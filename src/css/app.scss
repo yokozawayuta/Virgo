@@ -1,0 +1,64 @@
+// app global css in SCSS form
+// app global css in SCSS form
+.b-pointer {
+  cursor: pointer;
+}
+.b-width-full {
+  width: 100%;
+}
+.b-height-full {
+  height: 100%;
+}
+.b-flex {
+  display: flex;
+}
+.b-row {
+  flex-flow: row;
+}
+.b-row-nowarp {
+  flex-flow: row nowrap;
+}
+.b-row-warp {
+  flex-flow: row wrap;
+}
+.b-column {
+  flex-flow: column;
+}
+.b-align-center {
+  align-items: center;
+}
+.b-align-start {
+  align-items: flex-start;
+}
+.b-align-end {
+  align-items: flex-end;
+}
+.b-self-align-end {
+  align-self: flex-end;
+}
+.b-self-align-start {
+  align-self: flex-start;
+}
+.b-justify-center {
+  justify-content: center;
+}
+.b-justify-end {
+  justify-content: flex-end;
+}
+.b-justify-start {
+  justify-content: flex-start;
+}
+.b-space-around {
+  justify-content: space-around;
+}
+.b-space-between {
+  justify-content: space-between;
+}
+.b-flex-direction-column {
+  flex-direction: column;
+}
+
+// .headerIcon {
+//   color: rgba(13, 84, 172, 0.1) !important;
+//   text-shadow: 1px 1px 2px #116bdb, 0 0 0 #0a4186;
+// }
