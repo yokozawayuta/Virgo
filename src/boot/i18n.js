@@ -11,5 +11,5 @@ export default boot(({ app }) => {
   // Set i18n instance on app
   app.use(mi18n)
 })
-const t = mi18n.global.t
-export { t }
+const $t = mi18n.global.t
+export { $t }

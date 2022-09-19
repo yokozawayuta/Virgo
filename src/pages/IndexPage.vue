@@ -1,16 +1,22 @@
 <template>
   <div>
     <Condition />
+    <Chart> </Chart>
+    <DetailTable></DetailTable>
   </div>
 </template>
 
 <script>
 import { defineComponent } from 'vue'
 import Condition from 'src/pages/makerGrownth/Condition'
+import Chart from 'src/pages/makerGrownth/Chart'
+import DetailTable from 'src/pages/makerGrownth/DetailTable'
 export default defineComponent({
   name: 'IndexPage',
   components: {
-    Condition
+    Condition,
+    Chart,
+    DetailTable
   },
   setup() {
     function handleClick() {

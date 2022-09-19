@@ -19,6 +19,7 @@
         @click="validate"
       />
     </el-select>
+    <div class="errorMsg" v-if="!passValidate">{{ $t('$errorMsg') }}</div>
   </div>
 </template>
 <script>
@@ -32,7 +33,7 @@ export default {
         return ['2021-01', '2021-02', '2021-03']
       }
     },
-    defaultValue: {
+    modelValue: {
       //   default() {
       //     return {
       //       startMonth: '2021-01',
@@ -44,24 +45,48 @@ export default {
       default: false
     }
   },
+  emits: ['update:modelValue', 'validate'],
   setup(props, { emit }) {
     const state = reactive({
       startMonth: '',
-      endMonth: ''
+      endMonth: '',
+      passValidate: true
     })
 
     function initDefaultValue() {
-      if (props.defaultValue) {
-        state.startMonth = props.defaultValue.startMonth
-        state.endMonth = props.defaultValue.endMonth
+      if (props.modelValue.startMonth || props.modelValue.endMonth) {
+        state.startMonth = props.modelValue.startMonth
+        state.endMonth = props.modelValue.endMonth
       } else {
         state.startMonth = props.monthArr[0]
         state.endMonth = props.monthArr[props.monthArr.length - 1]
+        emit('update:modelValue', {
+          stateMonth: state.startMonth,
+          endMonth: state.endMonth
+        })
       }
     }
+
+    function validate() {
+      state.passValidate = true
+      if (state.startMonth && state.endMonth) {
+        const date1 = new Date(state.startMonth)
+        const date2 = new Date(state.endMonth)
+        if (Date.parse(date1) > Date.parse(date2)) {
+          state.passValidate = false
+        }
+      }
+      emit('validate')
+      emit('update:modelValue', {
+        stateMonth: state.startMonth,
+        endMonth: state.endMonth
+      })
+    }
+
     initDefaultValue()
     return {
-      ...toRefs(state)
+      ...toRefs(state),
+      validate
     }
   }
 }
@@ -76,7 +101,11 @@ export default {
   flex-direction: column;
   align-items: center;
 }
+
 .margin_10 {
-  margin: 10;
+  margin: 10px;
+}
+.errorMsg {
+  color: red;
 }
 </style>

@@ -24,8 +24,8 @@ export default {
   background: #ffffff;
   border: 1px solid #95abd0;
   box-sizing: border-box;
-  border-radius: 3px;
-  padding: 4px 12px 4px 12px;
+  border-radius: 8px;
+  padding: 4px 20px 4px 20px;
   height: 36px;
   min-height: unset;
   font-size: 12px;

@@ -1,12 +1,13 @@
 <template>
   <div>
     <el-row v-for="(option, index) in categoryOptions" :key="index">
-      <el-select :style="{width: '100%',maxWidth:maxWidth}" v-model="category[index]">
+      <el-select :style="{ width: '100%', maxWidth: maxWidth }" v-model="category[index]">
         <el-option
           v-for="item in option"
           :key="item.value"
           :label="item.label"
           :value="item.value"
+          :disabled="item.disabled"
           @click="handleClick(item.value, index, item.isParent)"
         />
       </el-select>
@@ -15,11 +16,13 @@
 </template>
 <script>
 import { watch, reactive, toRefs } from 'vue'
-import { getChildCategory } from 'src/api/dashboard.js'
 
 export default {
   name: 'Category',
   props: {
+    amazontree: {
+      default: 1
+    },
     market: {},
     getCategoryApi: {}
   },
@@ -34,11 +37,13 @@ export default {
       state.category = []
       state.categoryOptions = []
       state.categoryInfo = []
-      props.getCategoryApi({ market: props.market }).then((res) => {
-        if (res.data?.code === 20000) {
-          geneOption(res.data.data)
-        }
-      })
+      props
+        .getCategoryApi({ market: props.market, cid: 0, is_tree: props.isTree })
+        .then((res) => {
+          if (res.data?.code === 20000) {
+            geneOption(res.data.data)
+          }
+        })
     }
 
     function handleClick(pid, index, isParent) {
@@ -49,11 +54,14 @@ export default {
       state.categoryInfo.splice(index + 1, deleteNum)
       emit('update:modelValue', formatCategoryResult())
       if (pid && isParent) {
-        getChildCategory({ cid: pid }).then((res) => {
-          if (res.data?.code === 20000) {
-            geneOption(res.data.data)
-          }
-        })
+        props
+          .getCategoryApi({ market: props.market, cid: pid, is_tree: props.isTree }).then(
+            (res) => {
+              if (res.data?.code === 20000) {
+                geneOption(res.data.data)
+              }
+            }
+          )
       }
     }
 
@@ -63,15 +71,6 @@ export default {
         return state.category[len - 1]
       } else {
         return state.category[len - 2]
-      }
-    }
-
-    function formatCategoryInfoResult() {
-      const len = state.category.length
-      if (state.category[len - 1] !== 0) {
-        return state.categoryInfo[len - 1]
-      } else {
-        return state.categoryInfo[len - 2]
       }
     }
 
@@ -86,7 +85,8 @@ export default {
         const obj = {
           label: item1.cname,
           value: item1.cid,
-          isParent: item1.isParent
+          isParent: item1.is_parent,
+          disabled: item1.flag === 3
         }
         formatOption.push(obj)
       })
@@ -98,6 +98,14 @@ export default {
       }
     }
 
+    watch(
+      () => props.market,
+      () => {
+        init()
+      }
+    )
+
+    init()
     return {
       ...toRefs(state),
       handleClick

@@ -76,7 +76,7 @@ export default {
 
   border: 1px solid #ddd;
   box-sizing: border-box;
-  border-radius: 3px 3px 0px 0px;
+  border-radius: 8px 8px 0px 0px;
   height: 52px;
   display: flex;
   align-items: center;
@@ -101,5 +101,12 @@ h4 {
 }
 .btn:last-of-type {
   margin-right: 15px;
+}
+
+.main {
+  margin: 1px;
+  border: 1px solid #cccccc;
+  border-top: unset;
+  border-radius:0px 0px  8px 8px;
 }
 </style>
