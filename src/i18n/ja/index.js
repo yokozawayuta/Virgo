@@ -83,5 +83,8 @@ export default {
   $next: '下の階層へ',
   $hotShop: '人気ショップ',
   $hotJan: 'JAN別人気商品',
-  $price: '価格分布'
+  $price: '価格分布',
+  $clevel: '第{num}階層',
+  $makerGrownthLoss: 'メーカー売上成長機会'
+
 }

@@ -65,12 +65,12 @@
     </q-header>
     <!-- page -->
     <q-page-container class="container">
-      <q-page>
+      <q-page class=" q-mb-md">
         <router-view />
       </q-page>
     </q-page-container>
     <!-- footer -->
-    <q-footer class="footer row items-center">
+    <q-footer class="footer row items-center q-mt-md">
       <div class="col-3 vertical-center">
         <img class="logo" src="~assets/img/logoEC_white_landscape.png" alt="Logo" />
       </div>
@@ -152,6 +152,10 @@ export default {
 .container {
   padding-left: 12px;
   padding-right: 12px;
+}
+
+.container {
+  background: #f6f5f6;
 }
 .logo {
   height: 30px;

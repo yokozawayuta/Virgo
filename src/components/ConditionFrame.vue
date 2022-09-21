@@ -1,10 +1,10 @@
 <template>
   <div class="title">
     <q-icon name="fas fa-search"></q-icon>
-    <span>{{$t('$condition')}}</span>
+    <span>{{ $t('$condition') }}</span>
   </div>
   <div class="main">
-  <slot></slot>
+    <slot></slot>
   </div>
 </template>
 
@@ -16,20 +16,20 @@ export default defineComponent({
 })
 </script>
 <style lang="scss" scoped>
- .title{
-    color: #777777;
-    font-size:18px;
-    margin:20px 0;
-    span{
-        margin-left:8px;
-    }
- }
- .main{
-    width:100%;
-    padding:15px;
-    background-color: #fafafa;
-    box-shadow: 0 0 4px rgb(0 0 0 / 8%) inset;
-    border: solid 1px #eee;
-    border-radius: 4px;
- }
+.title {
+  color: #777777;
+  font-size: 18px;
+  margin: 20px 0 10px 0;
+  span {
+    margin-left: 8px;
+  }
+}
+.main {
+  width: 100%;
+  padding: 15px;
+  background-color: #fafafa;
+  box-shadow: 0 0 4px rgb(0 0 0 / 8%) inset;
+  border: solid 1px #eee;
+  border-radius: 4px;
+}
 </style>

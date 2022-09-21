@@ -11,13 +11,13 @@
           class="btn"
           label="XLS DL"
           iconLeft="fas fa-download"
-          @click="downloadEmit('xld')"
+          @click="emitDownload('xls')"
         ></NormalBtn>
         <NormalBtn
           class="btn"
           label="CSV DL"
           iconLeft="fas fa-download"
-          @click="downloadEmit('csv')"
+          @click="emitDownload('csv')"
         ></NormalBtn>
       </div>
       <div class="main">
@@ -41,7 +41,7 @@ export default {
   },
   emits: ['download', 'resize'],
   setup(props, { emit }) {
-    function downloadEmit(type) {
+    function emitDownload(type) {
       emit('download', type)
     }
 
@@ -64,7 +64,7 @@ export default {
     })
 
     return {
-      downloadEmit
+      emitDownload
     }
   }
 }

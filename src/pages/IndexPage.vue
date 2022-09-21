@@ -1,22 +1,17 @@
 <template>
   <div>
-    <Condition />
-    <Chart> </Chart>
-    <DetailTable></DetailTable>
-  </div>
+  <Index></Index>
+</div>
 </template>
 
 <script>
 import { defineComponent } from 'vue'
-import Condition from 'src/pages/makerGrownth/Condition'
-import Chart from 'src/pages/makerGrownth/Chart'
-import DetailTable from 'src/pages/makerGrownth/DetailTable'
+import Index from 'src/pages/makerGrownth/Index'
+
 export default defineComponent({
   name: 'IndexPage',
   components: {
-    Condition,
-    Chart,
-    DetailTable
+    Index
   },
   setup() {
     function handleClick() {

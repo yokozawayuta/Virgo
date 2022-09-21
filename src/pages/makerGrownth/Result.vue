@@ -1,0 +1,54 @@
+<template>
+  <ResultFrame>
+    <Chart :result="result.chartData" @download="emitDownload"></Chart>
+    <DetailTable
+      class="q-mt-md"
+      :categoryColumns="categoryColumns"
+      :showJump="showJump"
+      :result="result.tableData"
+      @download="emitDownload"
+      @search="emitSearch"
+      @jump="emitJump"
+    ></DetailTable>
+  </ResultFrame>
+</template>
+
+<script>
+import { defineComponent, reactive, toRefs } from 'vue'
+import ResultFrame from 'src/components/ResultFrame'
+import Chart from './Chart'
+import DetailTable from './DetailTable'
+export default defineComponent({
+  name: 'Result',
+  components: {
+    ResultFrame,
+    Chart,
+    DetailTable
+  },
+  props: {
+    result: {},
+    categoryColumns: {},
+    showJump: {}
+  },
+  emits: ['download', 'search', 'jump'],
+  setup(props, { emit }) {
+    const state = reactive({})
+    function emitDownload(type) {
+      emit('download', type)
+    }
+    function emitSearch(cids, isParent) {
+      emit('search', cids, isParent)
+    }
+    function emitJump(type) {
+      emit('jump', type)
+    }
+    return {
+      ...toRefs(state),
+      emitDownload,
+      emitSearch,
+      emitJump
+    }
+  }
+})
+</script>
+<style lang="scss" scoped></style>

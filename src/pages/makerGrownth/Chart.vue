@@ -1,5 +1,5 @@
 <template>
-  <ChartFrame :chartId="chartId" @resize="resize">
+  <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
     <template #title>
       <q-icon name="fas fa-chart-line"></q-icon>
       {{ $t('$grownthLoss') }}
@@ -59,7 +59,8 @@ export default defineComponent({
       }
     }
   },
-  setup(props) {
+  emit: ['download'],
+  setup(props, { emit }) {
     function geneData() {
       state.xAxis = []
       state.seriesData = []
@@ -107,6 +108,9 @@ export default defineComponent({
           axisPointer: {
             type: 'shadow'
           },
+          textStyle: {
+            color: 'black'
+          },
           formatter: function (params) {
             const tar = params[1]
             return tar.name + '<br/>' + tar.seriesName + ' : ' + tar.value
@@ -152,10 +156,6 @@ export default defineComponent({
             name: $t('$expectedSales'),
             type: 'bar',
             stack: 'Total',
-            label: {
-              show: true,
-              position: 'inside'
-            },
             data: state.seriesData,
             color: '#1054ab'
           }
@@ -182,9 +182,14 @@ export default defineComponent({
       }
     )
 
+    function emitDownload(type) {
+      emit('download', type)
+    }
+
     return {
       ...toRefs(state),
-      resize
+      resize,
+      emitDownload
     }
   }
 })

@@ -26,6 +26,7 @@
               :key="item.value"
               :label="item.label"
               :value="item.value"
+              @click="handleClick(item.label)"
             />
             <div class="addBtn">
               <NormalBtn
@@ -56,6 +57,7 @@
             :amazontree="amazontree"
             :getCategoryApi="getChildCategories"
             v-model="category"
+            ref="categoryRef"
           />
           <template v-if="market === 'Amazon'">
             <div class="label">{{ $t('$amazonType') }}</div>
@@ -85,6 +87,7 @@
             :vertical="true"
             v-model="beforeDate"
             @validate="handleValidate"
+            :monthArr="monthArr"
             ref="beforeDateRef"
           />
         </el-col>
@@ -99,6 +102,7 @@
             :vertical="true"
             v-model="afterDate"
             @validate="handleValidate"
+            :monthArr="monthArr"
             ref="afterDateRef"
           />
         </el-col>
@@ -134,7 +138,7 @@
           <NormalBtn
             :label="$t('$search')"
             class="blueBtn searchBtn"
-            @click="addMaker"
+            @click="emitSearch"
             :disabled="!validate"
           ></NormalBtn>
         </div>
@@ -152,13 +156,13 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs } from 'vue'
+import { defineComponent, reactive, toRefs, watch } from 'vue'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NormalBtn from 'src/components/NormalBtn'
 import DateRange from 'src/components/DateRange'
 import Category from 'src/components/Category'
 import AddMaker from './AddMaker'
-import { getChildCategories } from 'src/api/makerGrownth.js'
+import { getChildCategories, getInitCondition } from 'src/api/makerGrownth.js'
 import { $t } from 'boot/i18n.js'
 export default defineComponent({
   name: 'Condition',
@@ -169,16 +173,18 @@ export default defineComponent({
     Category,
     AddMaker
   },
-  setup() {
+  emits: ['search'],
+  setup(props, { emit }) {
     const condition = reactive({
       market: 'Rakuten',
       maker: '',
       maxItems: 100,
       isShowLevel: false,
       showLevelNum: 2,
-      amazontree: 1,
-      calculation: 'origin',
-      category: '',
+      amazontreeShow: '',
+      amazontree: '',
+      calculation: '',
+      category: {},
       beforeDate: {
         startMonth: '',
         endMonth: ''
@@ -203,20 +209,7 @@ export default defineComponent({
           value: 'Amazon'
         }
       ],
-      makerOption: [
-        {
-          label: 'Rakuten',
-          value: 'Rakuten'
-        },
-        {
-          label: 'Yahoo',
-          value: 'Yahoo'
-        },
-        {
-          label: 'Amazon',
-          value: 'Amazon'
-        }
-      ],
+      makerOption: [],
       maxItemsOption: [
         {
           label: 100,
@@ -231,20 +224,8 @@ export default defineComponent({
           value: 20
         }
       ],
-      calculationOption: [
-        {
-          label: $t('$amazonCalculation1'),
-          value: 'origin'
-        },
-        {
-          label: $t('$amazonCalculation2'),
-          value: 'formal'
-        },
-        {
-          label: $t('$amazonCalculation3'),
-          value: 'beta'
-        }
-      ],
+      calculationOption: [],
+
       amazontreeOption: [
         {
           label: $t('$amazonCategoryType'),
@@ -254,14 +235,16 @@ export default defineComponent({
           label: $t('$amazonCategoryType2'),
           value: 0
         }
-      ]
+      ],
+      monthArr: []
     })
 
     const state = reactive({
       dialogVisible: false,
       validate: true,
       beforeDateRef: null,
-      afterDateRef: null
+      afterDateRef: null,
+      categoryRef: null
     })
     function addMaker() {
       state.dialogVisible = true
@@ -295,6 +278,164 @@ export default defineComponent({
         condition.maker = options.makerOption[0].value
       }
     }
+
+    function initCondition() {
+      const params = {
+        market: condition.market,
+        amazontree: condition.amazontree === '' ? -1 : condition.amazontree
+      }
+
+      function geneMakerOption(maker) {
+        const result = []
+        maker.forEach((item) => {
+          const obj = {
+            label: item.makernm,
+            value: item.makercd
+          }
+          result.push(obj)
+        })
+
+        options.makerOption = result
+        if (options.makerOption.length > 0) {
+          condition.maker = options.makerOption.value
+        } else {
+          condition.maker = ''
+        }
+      }
+
+      function geneMonthArr(month) {
+        options.monthArr = month
+        if (month.length === 0) {
+          condition.beforeDate.startMonth = ''
+          condition.beforeDate.endMonth = ''
+          condition.afterDate.startMonth = ''
+          condition.afterDate.endMonth = ''
+        } else if (month.length > 0 && month.length <= 3) {
+          condition.beforeDate.startMonth = month[0]
+          condition.beforeDate.endMonth = month[month.length - 1]
+          condition.afterDate.startMonth = month[0]
+          condition.afterDate.endMonth = month[month.length - 1]
+        } else if (month.length > 3 && month.length < 6) {
+          condition.beforeDate.startMonth = month[0]
+          condition.beforeDate.endMonth = month[2]
+          condition.afterDate.startMonth = month[month.length - 4]
+          condition.afterDate.endMonth = month[month.length - 1]
+        } else {
+          condition.beforeDate.startMonth = month[month.length - 7]
+          condition.beforeDate.endMonth = month[month.length - 5]
+          condition.afterDate.startMonth = month[month.length - 4]
+          condition.afterDate.endMonth = month[month.length - 1]
+        }
+      }
+
+      function geneCalculationOption(auth) {
+        const resultArr = []
+        if (auth.AmazonCalculationBeta) {
+          resultArr.push({
+            label: $t('$amazonCalculation3'),
+            value: 'beta'
+          })
+        }
+        if (auth.AmazonCalculationFormal) {
+          resultArr.push({
+            label: $t('$amazonCalculation2'),
+            value: 'formal'
+          })
+        }
+        if (auth.AmazonCalculationOrigin) {
+          resultArr.push({
+            label: $t('$amazonCalculation1'),
+            value: 'origin'
+          })
+        }
+        options.calculationOption = resultArr
+
+        let result = ''
+        if (auth.AmazonCalculationBetaDefault) {
+          result = 'beta'
+        }
+        if (auth.AmazonCalculationFormalDefault) {
+          result = 'formal'
+        }
+        if (auth.AmazonCalculationOriginDefault) {
+          result = 'origin'
+        }
+        condition.calculation = result
+      }
+
+      function geneAmazontreeOption(auth) {
+        if (auth.AmazonCategoryTree) {
+          condition.amazontreeShow = true
+        } else {
+          condition.amazontreeShow = false
+        }
+        condition.amazontree = auth.AmazonCategory
+      }
+
+      return getInitCondition(params).then((res) => {
+        if (res.data.code === 20000) {
+          geneMakerOption(res.data.data.maker)
+          geneMonthArr(res.data.data.month)
+          geneCalculationOption(res.data.data.auth)
+          geneAmazontreeOption(res.data.data.auth)
+          state.categoryRef.init()
+        }
+      })
+    }
+
+    function emitSearch() {
+      function formatCondition() {
+        const params = {
+          cid: condition.category.value,
+          is_parent: condition.category.isParent,
+          mkcd: condition.maker,
+          makerName: condition.makerName,
+          before_start_month: condition.beforeDate.startMonth,
+          before_end_month: condition.beforeDate.endMonth,
+          after_start_month: condition.afterDate.startMonth,
+          after_end_month: condition.afterDate.endMonth,
+          market: condition.market,
+          calculation: condition.calculation,
+          amazontree: condition.amazontree,
+          showLevel:
+            condition.isShowLevel === false && condition.category.value === 0
+              ? -1
+              : condition.showLevelNum,
+          limit: condition.maxItems
+        }
+        return params
+      }
+
+      function geneSnapshot() {
+        const result = {
+          condition,
+          options,
+          categoryState: state.categoryRef.state
+        }
+        return result
+      }
+      emit(
+        'search',
+        formatCondition(),
+        { level: condition.category.level },
+        geneSnapshot()
+      )
+    }
+
+    initCondition().then(() => {
+      emitSearch()
+    })
+
+    watch(
+      () => condition.market,
+      () => {
+        initCondition()
+      }
+    )
+
+    function handleClick(name) {
+      condition.makerName = name
+    }
     return {
       ...toRefs(condition),
       ...toRefs(options),
@@ -302,7 +443,9 @@ export default defineComponent({
       addMaker,
       getChildCategories,
       handleValidate,
-      handleUpdateMaker
+      handleUpdateMaker,
+      emitSearch,
+      handleClick
     }
   }
 })

@@ -1,12 +1,16 @@
 <template>
   <div>
     <el-row v-for="(option, index) in categoryOptions" :key="index">
-      <el-select :style="{ width: '100%', maxWidth: maxWidth }" v-model="category[index]">
+      <el-select
+        :style="{ width: '100%', maxWidth: maxWidth }"
+        v-model="category[index]"
+        value-key="value"
+      >
         <el-option
           v-for="item in option"
           :key="item.value"
           :label="item.label"
-          :value="item.value"
+          :value="{ value: item.value, isParent: item.isParent }"
           :disabled="item.disabled"
           @click="handleClick(item.value, index, item.isParent)"
         />
@@ -20,25 +24,21 @@ import { watch, reactive, toRefs } from 'vue'
 export default {
   name: 'Category',
   props: {
-    amazontree: {
-      default: 1
-    },
+    amazontree: {},
     market: {},
     getCategoryApi: {}
   },
   setup(props, { emit }) {
     const state = reactive({
       category: [],
-      categoryOptions: [],
-      categoryInfo: []
+      categoryOptions: []
     })
 
     function init() {
       state.category = []
       state.categoryOptions = []
-      state.categoryInfo = []
-      props
-        .getCategoryApi({ market: props.market, cid: 0, is_tree: props.isTree })
+      return props
+        .getCategoryApi({ market: props.market, cid: 0, amazontree: props.amazontree })
         .then((res) => {
           if (res.data?.code === 20000) {
             geneOption(res.data.data)
@@ -51,26 +51,28 @@ export default {
       const deleteNum = length - 1 - index
       state.categoryOptions.splice(index + 1, deleteNum)
       state.category.splice(index + 1, deleteNum)
-      state.categoryInfo.splice(index + 1, deleteNum)
       emit('update:modelValue', formatCategoryResult())
       if (pid && isParent) {
         props
-          .getCategoryApi({ market: props.market, cid: pid, is_tree: props.isTree }).then(
-            (res) => {
-              if (res.data?.code === 20000) {
-                geneOption(res.data.data)
-              }
+          .getCategoryApi({
+            market: props.market,
+            cid: pid,
+            amazontree: props.amazontree
+          })
+          .then((res) => {
+            if (res.data?.code === 20000) {
+              geneOption(res.data.data)
             }
-          )
+          })
       }
     }
 
     function formatCategoryResult() {
       const len = state.category.length
       if (state.category[len - 1] !== 0) {
-        return state.category[len - 1]
+        return { ...state.category[len - 1], level: len }
       } else {
-        return state.category[len - 2]
+        return { ...state.category[len - 2], level: len - 1 }
       }
     }
 
@@ -79,7 +81,7 @@ export default {
       let exitDefault = false
       option.forEach((item1) => {
         if (item1.selected === 1) {
-          state.category.push(item1.cid)
+          state.category.push({ value: item1.cid, isParent: item1.is_parent })
           exitDefault = true
         }
         const obj = {
@@ -92,7 +94,10 @@ export default {
       })
       if (formatOption.length > 0) {
         if (!exitDefault) {
-          state.category.push(formatOption[0].value)
+          state.category.push({
+            value: formatOption[0].value.cid,
+            isParent: formatOption[0].value.is_parent
+          })
         }
         state.categoryOptions.push(formatOption)
       }
@@ -105,8 +110,8 @@ export default {
       }
     )
 
-    init()
     return {
+      state,
       ...toRefs(state),
       handleClick
     }

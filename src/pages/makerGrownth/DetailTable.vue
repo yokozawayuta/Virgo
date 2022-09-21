@@ -1,18 +1,13 @@
 <template>
-  <ChartFrame :chartId="chartId" @resize="resize">
+  <ChartFrame :chartId="chartId" @download="emitDownload">
     <template #title>
       <q-icon name="fas fa-list"></q-icon>
       {{ $t('$grownthLoss2') }}
     </template>
     <template #content>
       <div :id="chartId" v-if="!showNoData" class="table">
-        <el-table :data="tableData" style="width: 100%">
-          <el-table-column
-            prop="date"
-            :label="$t('$noticeRank')"
-            width="60"
-            header-align="center"
-          >
+        <el-table :data="result" style="width: 100%" stripe>
+          <el-table-column prop="date" width="60" header-align="center">
             <template #header>
               <span>{{ $t('$noticeRankp1') }}</span>
               <br />
@@ -21,32 +16,40 @@
             </template>
           </el-table-column>
           <el-table-column :label="$t('$category')" header-align="center">
-            <el-table-column :label="$t('$notSet')" width="120" header-align="center" />
-            <el-table-column :label="$t('$notSet')" width="120" header-align="center" />
-            <el-table-column :label="$t('$notSet')" width="120" header-align="center" />
+            <el-table-column
+              v-for="item in categoryColumns"
+              :key="item.label"
+              :label="item.label"
+              header-align="center"
+            />
           </el-table-column>
           <el-table-column :label="$t('$categorySales')" header-align="center">
-            <el-table-column :label="$t('$range1')" width="120" header-align="center" />
-            <el-table-column :label="$t('$range2')" width="120" header-align="center" />
+            <el-table-column :label="$t('$range1')" width="100" header-align="center" />
+            <el-table-column :label="$t('$range2')" width="100" header-align="center" />
           </el-table-column>
           <el-table-column :label="$t('$makerSales')" header-align="center">
-            <el-table-column :label="$t('$range1')" width="120" header-align="center" />
-            <el-table-column :label="$t('$range2')" width="120" header-align="center" />
+            <el-table-column :label="$t('$range1')" width="100" header-align="center" />
+            <el-table-column :label="$t('$range2')" width="100" header-align="center" />
           </el-table-column>
           <el-table-column header-align="center">
             <template #header>
               <span>{{ $t('$grownth') }}</span>
               <ToolTip :msg="$t('$grownthTip')"></ToolTip>
             </template>
-            <el-table-column :label="$t('$market2')" width="120" header-align="center" />
+            <el-table-column :label="$t('$market2')" width="100" header-align="center">
+              <template #default>
+                <q-icon name="fas fa-arrow-up" class="up" />
+                <q-icon name="fas fa-arrow-down" class="down" />
+              </template>
+            </el-table-column>
             <el-table-column
               :label="$t('$specification')"
-              width="120"
+              width="100"
               header-align="center"
             />
           </el-table-column>
           <el-table-column :label="$t('$diagnostics')" header-align="center">
-            <el-table-column :label="$t('$market2')" width="120" header-align="center">
+            <el-table-column :label="$t('$market2')" width="100" header-align="center">
               <template #header>
                 <span>{{ $t('$investmentp1') }}</span>
                 <br />
@@ -55,7 +58,7 @@
             </el-table-column>
             <el-table-column
               :label="$t('$specification')"
-              width="120"
+              width="100"
               header-align="center"
             >
               <template #header>
@@ -71,12 +74,31 @@
             </el-table-column>
           </el-table-column>
 
-          <el-table-column :label="$t('$operation')" header-align="center">
-            <template #default>
-              <NormalBtn :label="$t('$next')"></NormalBtn>
-              <NormalBtn :label="$t('$hotShop')"></NormalBtn>
-              <NormalBtn :label="$t('$hotJan')"></NormalBtn>
-              <NormalBtn :label="$t('$price')"></NormalBtn>
+          <el-table-column :label="$t('$operation')" header-align="center" width="360">
+            <template #default="scoped">
+              <NormalBtn
+                :label="$t('$next')"
+                :disabled="[1, 3].includes(scoped.row.flag)"
+                @click="emitSearch(getCids(scoped.row), scoped.row.is_parent)"
+              ></NormalBtn>
+
+              <template v-if="showJump">
+                <NormalBtn
+                  :label="$t('$hotShop')"
+                  :disabled="[2, 4].includes(scoped.row.flag)"
+                  @click="jump('hotShop')"
+                ></NormalBtn>
+                <NormalBtn
+                  :label="$t('$hotJan')"
+                  :disabled="[2, 4].includes(scoped.row.flag)"
+                  @click="jump('hotJan')"
+                ></NormalBtn>
+                <NormalBtn
+                  :label="$t('$price')"
+                  :disabled="[2, 4].includes(scoped.row.flag)"
+                  @click="jump('price')"
+                ></NormalBtn>
+              </template>
             </template>
           </el-table-column>
         </el-table>
@@ -101,107 +123,53 @@ export default defineComponent({
   props: {
     result: {
       default() {
-        return [
-          // {
-          //   cid: 1,
-          //   cname: 'aaa',
-          //   diffSales: 10111
-          // },
-          // {
-          //   cid: 2,
-          //   cname: 'aaa1',
-          //   diffSales: 9111
-          // },
-          // {
-          //   cid: 3,
-          //   cname: 'aaa2',
-          //   diffSales: 711
-          // },
-          // {
-          //   cid: 4,
-          //   cname: 'aaa3',
-          //   diffSales: 5
-          // },
-          // {
-          //   cid: 5,
-          //   cname: 'aaa4',
-          //   diffSales: 2
-          // },
-          // {
-          //   cid: 6,
-          //   cname: 'aaa5',
-          //   diffSales: 1
-          // }
-        ]
+        return []
+      }
+    },
+    categoryColumns: {
+      default() {
+        return []
+      }
+    },
+    showJump: {
+      default() {
+        return true
       }
     }
   },
-  setup(props) {
+  emits: ['search', 'jump', 'download'],
+  setup(props, { emit }) {
     const state = reactive({
       chartId: 'grownthLossDetailTable',
       showNoData: false
     })
-    const tableData = [
-      {
-        date: '2016',
-        name: 'Tom',
-        state: 'California',
-        city: 'Los Angeles',
-        address: 'No. 189, Grove St, Los Angeles',
-        zip: 'CA 90036'
-      },
-      {
-        date: '2016',
-        name: 'Tom',
-        state: 'California',
-        city: 'Los Angeles',
-        address: 'No. 189, Grove St, Los Angeles',
-        zip: 'CA 90036'
-      },
-      {
-        date: '2016',
-        name: 'Tom',
-        state: 'California',
-        city: 'Los Angeles',
-        address: 'No. 189, Grove St, Los Angeles',
-        zip: 'CA 90036'
-      },
-      {
-        date: '2016',
-        name: 'Tom',
-        state: 'California',
-        city: 'Los Angeles',
-        address: 'No. 189, Grove St, Los Angeles',
-        zip: 'CA 90036'
-      },
-      {
-        date: '2016',
-        name: 'Tom',
-        state: 'California',
-        city: 'Los Angeles',
-        address: 'No. 189, Grove St, Los Angeles',
-        zip: 'CA 90036'
-      },
-      {
-        date: '2016',
-        name: 'Tom',
-        state: 'California',
-        city: 'Los Angeles',
-        address: 'No. 189, Grove St, Los Angeles',
-        zip: 'CA 90036'
-      },
-      {
-        date: '2016',
-        name: 'Tom',
-        state: 'California',
-        city: 'Los Angeles',
-        address: 'No. 189, Grove St, Los Angeles',
-        zip: 'CA 90036'
+
+    function emitSearch(cids, isParent) {
+      emit('search', cids, isParent)
+    }
+
+    function jump(type) {
+      emit('jump', type)
+    }
+    function emitDownload(type) {
+      emit('download', type)
+    }
+
+    function getCid(row) {
+      const cids = []
+      for (let i = 0; i < props.categoryColumns.length; i++) {
+        if (row['lv' + props.categoryColumns[i].level + 'cid']) {
+          cids.push(row['lv' + props.categoryColumns[i].level + 'cid'])
+        }
       }
-    ]
+      return cids
+    }
     return {
       ...toRefs(state),
-      tableData
+      emitSearch,
+      jump,
+      emitDownload,
+      getCid
     }
   }
 })
@@ -217,5 +185,13 @@ export default defineComponent({
   height: 27px;
   border-radius: 3px;
   margin-right: 2px;
+  font-size: 13px;
+}
+
+.up {
+  color: #37bc7b;
+}
+.down {
+  color: #fb597b;
 }
 </style>
