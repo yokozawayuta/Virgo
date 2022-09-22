@@ -168,7 +168,7 @@ export default defineComponent({
 
     function resize() {
       nextTick(() => {
-        state.myChart.resize()
+        state.myChart?.resize()
       })
     }
     onMounted(() => {

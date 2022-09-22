@@ -55,6 +55,8 @@ module.exports = configure(function (ctx) {
             return require('./config/.env.testa.json')
           case 'testb':
             return require('./config/.env.testb.json')
+          case 'testb2':
+            return require('./config/.env.testb2.json')
           case 'pre':
             return require('./config/.env.pre.json')
           case 'prod':
