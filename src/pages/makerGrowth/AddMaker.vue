@@ -18,16 +18,16 @@
         @click="searchMaker"
       ></NormalBtn>
     </div>
-    <div class="tableWrap">
+    <div class="tableWrap" v-loading="loading">
       <el-table :data="searchResult" height="300" border>
-        <el-table-column prop="mname" :label="$t('$resultMakerName')" />
+        <el-table-column prop="makernm" :label="$t('$resultMakerName')" />
         <el-table-column :label="$t('$choose')" width="80">
           <template #default="scoped">
             <input
               type="checkbox"
-              @change="(e) => handlePickedMakerTemp(e, scoped.row)"
-              :checked="!canPickItem(scoped.row.mkcd)"
-              :disabled="!canPickItem(scoped.row.mkcd)"
+              @click="(e) => handlePickedMakerTemp(e, scoped.row)"
+              :checked="!canPickItem(scoped.row.makercd)"
+              :disabled="!canPickItem(scoped.row.makercd)"
             />
           </template>
         </el-table-column>
@@ -51,7 +51,7 @@
       <div v-for="item in pickedMaker" :key="item" class="item">
         {{ item.label }}&nbsp;&nbsp;<q-icon
           name="fas fa-times"
-          @click="deletePickedMaker(item.mkcd)"
+          @click="deletePickedMaker(item.makercd)"
         ></q-icon>
       </div>
     </div>
@@ -65,6 +65,7 @@
           :label="$t('$confirm')"
           class="orangeBtn q-mr-md"
           @click="showConfirmDialog"
+          :disable="pickedMaker.length === 0"
         ></NormalBtn>
         <NormalBtn
           :label="$t('$cancel')"
@@ -107,8 +108,8 @@
 import { defineComponent, reactive, toRefs } from 'vue'
 import NormalBtn from 'src/components/NormalBtn'
 import NDialog from 'src/components/NDialog'
-import { saveNoticeMaker, getMaker } from 'src/api/makerGrownth.js'
-
+import { saveNoticeMaker, getMaker } from 'src/api/makerGrowth.js'
+import { ElMessage } from 'element-plus'
 export default defineComponent({
   name: 'Condition',
   components: {
@@ -124,27 +125,11 @@ export default defineComponent({
   setup(props, { emit }) {
     const state = reactive({
       dialogVisible: false,
-      pickedMaker: [
-        { label: '任天堂 / Nintendo1', mkcd: 12341 },
-        { label: '任天堂 / Nintendo2', mkcd: 12342 },
-        { label: '任天堂 / Nintendo3', mkcd: 12343 },
-        { label: '任天堂 / Nintendo4', mkcd: 12344 }
-      ],
+      pickedMaker: [],
       keyword: '',
-      searchResult: [
-        { mname: '任天堂 / Nintendo1', mkcd: 12341 },
-        { mname: '任天堂 / Nintendo2', mkcd: 12342 },
-        { mname: '任天堂 / Nintendo3', mkcd: 12343 },
-        { mname: '任天堂 / Nintendo4', mkcd: 12344 },
-        { mname: '任天堂 / Nintendo5', mkcd: 12345 },
-        { mname: '任天堂 / Nintendo6', mkcd: 12346 },
-        { mname: '任天堂 / Nintendo8', mkcd: 12348 },
-        { mname: '任天堂 / Nintendo9', mkcd: 12349 },
-        { mname: '任天堂 / Nintendo10', mkcd: 123410 },
-        { mname: '任天堂 / Nintendo11', mkcd: 123411 },
-        { mname: '任天堂 / Nintendo12', mkcd: 123412 }
-      ],
-      pickedMakerTemp: []
+      searchResult: [],
+      pickedMakerTemp: [],
+      loading: false
     })
     function showConfirmDialog() {
       state.dialogVisible = true
@@ -154,7 +139,10 @@ export default defineComponent({
     }
 
     function addMaker() {
-      const midArr = state.pickedMaker.forEach((item) => item.mkcd)
+      const midArr = state.pickedMaker.map((item) => item.makercd)
+      if (midArr.length === 0) {
+        return
+      }
       saveNoticeMaker({
         mkcd: midArr
       }).then((res) => {
@@ -162,14 +150,19 @@ export default defineComponent({
           emit('updateMaker', state.pickedMaker)
           state.dialogVisible = false
           update(false)
+        } else {
+          ElMessage({
+            message: res.data.message,
+            type: 'error'
+          })
         }
       })
     }
 
-    function deletePickedMaker(mkcd) {
+    function deletePickedMaker(makercd) {
       let index = -1
       state.pickedMaker.forEach((item, index2) => {
-        if (item.mkcd === mkcd) {
+        if (item.makercd === makercd) {
           index = index2
         }
       })
@@ -179,15 +172,15 @@ export default defineComponent({
     }
 
     function handlePickedMakerTemp(e, item) {
-      if (e) {
+      if (e.target.checked) {
         state.pickedMakerTemp.push({
-          label: item.mname,
-          mkcd: item.mkcd
+          label: item.makernm,
+          makercd: item.makercd
         })
       } else {
         let index = -1
         state.pickedMakerTemp.forEach((item2, index2) => {
-          if (item2.mkcd === item.mkcd) {
+          if (item2.makercd === item.makercd) {
             index = index2
           }
         })
@@ -215,17 +208,17 @@ export default defineComponent({
       }
     }
 
-    function canPickItem(mkcd) {
+    function canPickItem(makercd) {
       let flag = true
       for (let i = 0; i < props.makers.length; i++) {
-        if (props.makers[i].mkcd === mkcd) {
+        if (props.makers[i].value === makercd) {
           flag = false
           break
         }
       }
       if (flag) {
         for (let i = 0; i < state.pickedMaker.length; i++) {
-          if (state.pickedMaker[i].mkcd === mkcd) {
+          if (state.pickedMaker[i].makercd === makercd) {
             flag = false
             break
           }
@@ -235,7 +228,9 @@ export default defineComponent({
     }
 
     function searchMaker() {
+      state.loading = true
       getMaker({ maker_name: state.keyword, market: props.market }).then((res) => {
+        state.loading = false
         if (res.data.code === 20000) {
           state.searchResult = res.data.data
         }

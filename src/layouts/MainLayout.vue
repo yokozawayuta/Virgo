@@ -1,5 +1,5 @@
 <template>
-  <q-layout view="hhh lpr fff" style="min-width:1000px">
+  <q-layout view="hhh lpr fff" style="min-width: 1000px">
     <!-- header -->
     <q-header class="header">
       <q-toolbar class="row items-center" style="padding-left: 15px; padding-right: 0">
@@ -10,34 +10,55 @@
         <q-space />
         <!-- 市场 -->
         <div>
-          <q-btn-dropdown class="market" :label="market" no-caps>
-            <q-list>
-              <q-item clickable v-close-popup @click="onItemClick(1)" class="mqitem">
+          <q-btn-dropdown
+            class="market"
+            no-caps
+            :menu-offset="[0, 3]"
+            content-style=" opacity:0.9"
+          >
+            <template #label>
+              <span style="text-transform: capitalize">{{ market }}</span>
+            </template>
+            <q-list class="mlist">
+              <q-item
+                clickable
+                v-close-popup
+                @click="onItemClick('rakuten')"
+                :class="['mqitem', market === 'rakuten' ? 'marketActive' : '']"
+              >
                 <q-item-section>
                   <q-item-label>Rakuten</q-item-label>
                 </q-item-section>
               </q-item>
 
-              <q-item clickable v-close-popup @click="onItemClick(2)" class="mqitem">
+              <q-item
+                clickable
+                v-close-popup
+                @click="onItemClick('yahoo')"
+                :class="['mqitem', market === 'yahoo' ? 'marketActive' : '']"
+              >
                 <q-item-section>
                   <q-item-label>Yahoo</q-item-label>
                 </q-item-section>
               </q-item>
 
-              <q-item clickable v-close-popup @click="onItemClick(3)" class="mqitem">
+              <q-item
+                clickable
+                v-close-popup
+                @click="onItemClick('amazon')"
+                :class="['mqitem', market === 'amazon' ? 'marketActive' : '']"
+              >
                 <q-item-section>
                   <q-item-label>Amazon</q-item-label>
                 </q-item-section>
               </q-item>
-              <q-item clickable v-close-popup @click="onItemClick(3)" class="mqitem">
-                <q-item-section>
-                  <q-item-label>すべて</q-item-label>
-                </q-item-section>
+              <q-item clickable v-close-popup class="mqitem">
+                <a :href="url.url24" target="_blank" class="noDecoration">すべて</a>
               </q-item>
-              <q-item clickable v-close-popup @click="onItemClick(3)" class="mqitem">
-                <q-item-section>
-                  <q-item-label>アドバンスレポート</q-item-label>
-                </q-item-section>
+              <q-item clickable v-close-popup class="mqitem">
+                <a :href="url.url25" target="_blank" class="noDecoration"
+                  >アドバンスレポート</a
+                >
               </q-item>
             </q-list>
           </q-btn-dropdown>
@@ -48,34 +69,41 @@
         </div>
         <!-- 下拉框 -->
         <div>
-          <q-btn-dropdown class="user" :label="username" no-caps>
+          <q-btn-dropdown
+            class="user"
+            :label="username"
+            no-caps
+            content-class="noMinWidth"
+            :menu-offset="[-6, 7]"
+            content-style="border-top-left-radius:unset;border-top-right-radius:unset; opacity:0.9"
+          >
             <template #label>
               {{ userName }}
               <span class="menu">&nbsp;メニュー</span>
             </template>
-            <q-list>
-              <q-item clickable v-close-popup @click="onItemClick2()" class="mqitem">
-                <q-item-section>
-                  <q-item-label>価格シュミレーション</q-item-label>
-                </q-item-section>
+            <q-list class="mlist">
+              <q-item clickable v-close-popup class="mqitem">
+                <a :href="url.url26" target="_blank" class="noDecoration"
+                  >お薦め購入内容</a
+                >
               </q-item>
 
-              <q-item clickable v-close-popup @click="onItemClick2()" class="mqitem">
-                <q-item-section>
-                  <q-item-label>追加購入</q-item-label>
-                </q-item-section>
+              <q-item clickable v-close-popup class="mqitem">
+                <a :href="url.url27" target="_blank" class="noDecoration"
+                  >価格シュミレーション</a
+                >
               </q-item>
-              <q-item clickable v-close-popup @click="onItemClick2()" class="mqitem">
-                <q-item-section>
-                  <q-item-label>導入企業例</q-item-label>
-                </q-item-section>
+
+              <q-item clickable v-close-popup class="mqitem">
+                <a :href="url.url28" target="_blank" class="noDecoration">追加購入</a>
               </q-item>
-              <q-item clickable v-close-popup @click="onItemClick2()" class="mqitem">
-                <q-item-section>
-                  <q-item-label>お知らせ</q-item-label>
-                </q-item-section>
+              <q-item clickable v-close-popup class="mqitem">
+                <a :href="url.url29" target="_blank" class="noDecoration">導入企業例</a>
               </q-item>
-              <q-item clickable v-close-popup @click="onItemClick2()" class="mqitem">
+              <q-item clickable v-close-popup class="mqitem">
+                <a :href="url.url30" target="_blank" class="noDecoration">お知らせ</a>
+              </q-item>
+              <q-item clickable v-close-popup @click="alert = true" class="mqitem logout">
                 <q-item-section>
                   <q-item-label>ログアウト</q-item-label>
                 </q-item-section>
@@ -84,7 +112,7 @@
           </q-btn-dropdown>
         </div>
       </q-toolbar>
-      <div class="nav" v-if="market === 'Rakuten'">
+      <div class="nav" v-if="market === 'rakuten'">
         <a
           :class="['navItem', tab === 'A' ? 'navItemActive' : '']"
           :href="url.url2"
@@ -154,7 +182,7 @@
         >
       </div>
 
-      <div class="nav" v-else-if="market === 'Yahoo'">
+      <div class="nav" v-else-if="market === 'yahoo'">
         <a
           :class="['navItem', tab === 'A' ? 'navItemActive' : '']"
           :href="url.url12"
@@ -253,7 +281,7 @@
       </q-page>
     </q-page-container>
     <!-- footer -->
-    <q-footer class="footer row items-center q-mt-md">
+    <q-footer class="footer row items-center">
       <div class="col-3 vertical-center">
         <img class="logo" src="~assets/img/logoEC_white_landscape.png" alt="Logo" />
       </div>
@@ -282,18 +310,29 @@
     </q-footer>
     <!-- drawer -->
   </q-layout>
+  <q-dialog v-model="alert">
+    <q-card class="q-pa-lg">
+      <q-card-section> ログアウトしますか？ </q-card-section>
+
+      <q-card-actions align="center">
+        <q-btn flat label="キャンセル" color="primary" v-close-popup />
+        <q-btn flat label="ログアウト" color="primary" v-close-popup @click="logout" />
+      </q-card-actions>
+    </q-card>
+  </q-dialog>
+
+  <form :action="url.url31" style="display: none" ref="form"></form>
 </template>
 
 <script>
 import { ref } from 'vue'
-import { useStore } from 'vuex'
-// import router from '../router/index.js'
+// import { useStore } from 'vuex'
+import { useRoute } from 'vue-router'
 
 export default {
   name: 'MainLayout',
   data() {
     return {
-      market: 'Rakuten',
       serviceTime: '2021-09-01',
       username: 'zhu.yicheng(Super Admin)'
     }
@@ -317,18 +356,34 @@ export default {
   //   }
   // },
   setup() {
-    const store = useStore()
+    // const store = useStore()
+    const route = useRoute()
     const tab = ref('A')
+    const alert = ref(false)
+    const form = ref(null)
     // tab.value = router.currentRoute.value.name
     // watch(tab, (newValue, oldValue) => {
     //   router.push({ name: tab.value })
     // })
-    function onItemClick() {
-      console.log('MainLayout')
-      console.log(store.state.app.breadList)
-      console.log('mainlayoutend')
-      store.commit('breadcrumb/setBreadcrumbByRouter', 'mainchangelayout')
-      console.log(store.state.app.breadList)
+
+    const market = ref(route.query.Cpage || 'rakuten')
+    function getQuery(url) {
+      const arr = url.split('?')
+      return arr.length === 2 ? arr[1] : ''
+    }
+
+    function getUrlWithoutQuery(url) {
+      return url.split('?')[0]
+    }
+    function onItemClick(newMarket) {
+      let query = getQuery(route.path)
+      if (query) {
+        query = query + 'Cpage=' + newMarket
+      } else {
+        query = query + '?Cpage=' + newMarket
+      }
+      const url = getUrlWithoutQuery(route.path) + query
+      window.location.href = url
     }
 
     const url = {
@@ -357,13 +412,31 @@ export default {
       url20: `${process.env.BASEURL}/amazon/stat`,
       url21: `${process.env.BASEURL}/amazon/shop`,
       url22: `${process.env.BASEURL}/amazon/item`,
-      url23: `${process.env.BASEURL}/personal?Cpage=amazon`
+      url23: `${process.env.BASEURL}/personal?Cpage=amazon`,
 
+      url24: `${process.env.BASEURL}/attributeAll/index`,
+      url25: `${process.env.BASEURL}/report/index`,
+
+      url26: `${process.env.BASEURL}/personal/recommand?Cpage=${market.value}`,
+      url27: `${process.env.BASEURL}/personal/priceSimulation?Cpage=${market.value}`,
+      url28: `${process.env.BASEURL}/personal/addPriceSimulation?Cpage=${market.value}`,
+      url29: `${process.env.BASEURL}/site/casestudy?Cpage=${market.value}`,
+      url30: `${process.env.BASEURL}/news/notice?Cpage=${market.value}`,
+
+      url31: `${process.env.BASEURL}/site/logout`
+    }
+
+    function logout() {
+      form.value.submit()
     }
     return {
       url,
       onItemClick,
-      tab
+      tab,
+      market,
+      alert,
+      form,
+      logout
     }
   }
 }
@@ -372,18 +445,20 @@ export default {
 <style lang="scss" scoped>
 .footer {
   background: #0d54ac;
+  margin-top: 50px;
 }
 .header {
   background: $dark;
 }
 .footer,
 .container {
-  padding-left: 12px;
-  padding-right: 12px;
+  padding-left: 19px;
+  padding-right: 19px;
 }
 
 .container {
   background: #f6f5f6;
+  padding-bottom: 90px !important;
 }
 .logo {
   height: 30px;
@@ -401,6 +476,7 @@ export default {
   font-weight: normal;
   color: #9d9d9d;
   font-size: 14px;
+  margin-right: 10px;
 }
 .user:hover {
   color: white;
@@ -449,7 +525,7 @@ export default {
 }
 
 :deep(.mqitem) {
-  padding: 3px 20px;
+  padding: 4px 20px;
   font-size: 14px;
   min-height: unset;
   line-height: unset !important;
@@ -457,6 +533,9 @@ export default {
 :deep(.mqitem:hover) {
   background-color: rgba(13, 84, 172);
   color: #fff;
+  a {
+    color: #fff;
+  }
 }
 .menu {
   font-size: 14px;
@@ -488,5 +567,26 @@ export default {
 
 .nav .navItemActive {
   background: #0d54ac;
+}
+
+.noDecoration {
+  text-decoration: none;
+  color: black;
+}
+.logout {
+  border-top: 2px solid #eee;
+}
+.mlist {
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+.marketActive {
+  background-color: #0d54ac;
+  color: #fff;
+}
+.market:hover {
+  background-color: rgba(13, 84, 172, 0.8);
+  color: #fff;
+  border:1px solid white
 }
 </style>

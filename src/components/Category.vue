@@ -1,26 +1,28 @@
 <template>
   <div>
     <el-row v-for="(option, index) in categoryOptions" :key="index">
-      <el-select
-        :style="{ width: '100%', maxWidth: maxWidth }"
-        v-model="category[index]"
-        value-key="value"
-      >
+      <el-select :style="{ width: '100%' }" v-model="category[index]" value-key="value">
         <el-option
           v-for="item in option"
-          :key="item.value"
+          :key="index + '' + item.value"
           :label="item.label"
-          :value="{ value: item.value, isParent: item.isParent }"
+          :value="item"
           :disabled="item.disabled"
-          @click="handleClick(item.value, index, item.isParent)"
+          @click="throttleHandleClick(item.disabled, item.value, index, item.isParent)"
         />
       </el-select>
+      <div
+        class="b-flex b-align-center"
+        v-if="loading && index === categoryOptions.length - 1"
+      >
+        <img src="~assets/img/loading.gif" style="height: 15px; width: 15px" />
+      </div>
     </el-row>
   </div>
 </template>
 <script>
-import { watch, reactive, toRefs } from 'vue'
-
+import { reactive, toRefs } from 'vue'
+import { throttle } from 'quasar'
 export default {
   name: 'Category',
   props: {
@@ -31,28 +33,43 @@ export default {
   setup(props, { emit }) {
     const state = reactive({
       category: [],
-      categoryOptions: []
+      categoryOptions: [],
+      loading: false
     })
 
     function init() {
+      emit('update:modelValue', {})
       state.category = []
       state.categoryOptions = []
       return props
         .getCategoryApi({ market: props.market, cid: 0, amazontree: props.amazontree })
         .then((res) => {
           if (res.data?.code === 20000) {
-            geneOption(res.data.data)
+            geneOption(res.data.data.category)
+            emit('update:modelValue', formatCategoryResult())
           }
         })
     }
 
-    function handleClick(pid, index, isParent) {
+    const throttleHandleClick = throttle(handleClick, 1000)
+
+    function handleClick(disabled, pid, index, isParent) {
+      if (disabled) {
+        return
+      }
       const length = state.categoryOptions.length
       const deleteNum = length - 1 - index
       state.categoryOptions.splice(index + 1, deleteNum)
       state.category.splice(index + 1, deleteNum)
       emit('update:modelValue', formatCategoryResult())
-      if (pid && isParent) {
+      if (pid * 1 && isParent) {
+        if (
+          state.category.length >= 2 &&
+          pid === state.category[state.category.length - 2].value
+        ) {
+          return
+        }
+        state.loading = true
         props
           .getCategoryApi({
             market: props.market,
@@ -61,12 +78,23 @@ export default {
           })
           .then((res) => {
             if (res.data?.code === 20000) {
-              geneOption(res.data.data)
+              geneOption(res.data.data.category)
+              state.loading = false
             }
           })
       }
     }
 
+    function handleClickByCid(cid) {
+      for (let i = 0; i < state.categoryOptions[state.categoryOptions.length - 1].length; i++) {
+        const item = state.categoryOptions[state.categoryOptions.length - 1][i]
+        if (item.value === cid) {
+          state.category[state.category.length - 1] = item
+          handleClick(item.disabled, item.value, state.category.length - 1, item.isParent)
+          break
+        }
+      }
+    }
     function formatCategoryResult() {
       const len = state.category.length
       if (state.category[len - 1] !== 0) {
@@ -95,25 +123,21 @@ export default {
       if (formatOption.length > 0) {
         if (!exitDefault) {
           state.category.push({
-            value: formatOption[0].value.cid,
-            isParent: formatOption[0].value.is_parent
+            value: formatOption[0].value,
+            isParent: formatOption[0].isParent
           })
         }
         state.categoryOptions.push(formatOption)
       }
     }
 
-    watch(
-      () => props.market,
-      () => {
-        init()
-      }
-    )
-
     return {
       state,
       ...toRefs(state),
-      handleClick
+      handleClick,
+      throttleHandleClick,
+      init,
+      handleClickByCid
     }
   }
 }

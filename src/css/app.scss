@@ -60,3 +60,7 @@
 .b-flex-direction-column {
   flex-direction: column;
 }
+
+.noMinWidth{
+  min-width: unset !important;
+}

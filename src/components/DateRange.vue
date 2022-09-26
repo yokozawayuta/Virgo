@@ -23,7 +23,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, watch } from 'vue'
 
 export default {
   name: 'DateRange',
@@ -61,7 +61,7 @@ export default {
         state.startMonth = props.monthArr[0]
         state.endMonth = props.monthArr[props.monthArr.length - 1]
         emit('update:modelValue', {
-          stateMonth: state.startMonth,
+          startMonth: state.startMonth,
           endMonth: state.endMonth
         })
       }
@@ -78,10 +78,17 @@ export default {
       }
       emit('validate')
       emit('update:modelValue', {
-        stateMonth: state.startMonth,
+        startMonth: state.startMonth,
         endMonth: state.endMonth
       })
     }
+
+    watch(
+      () => props.modelValue,
+      () => {
+        initDefaultValue()
+      }
+    )
 
     initDefaultValue()
     return {

@@ -4,12 +4,12 @@
   </div>
   <div class="b-flex">
     <div class="tab">
-      {{ $t('$makerGrownthLoss') }}
+      {{ $t('$makerGrowthLoss') }}
     </div>
   </div>
 
   <div class="mainBox">
-    <Condition @search="handleSearch"></Condition>
+    <Condition @search="handleSearch" ref="conditionRef"></Condition>
     <Result
       :categoryColumns="categoryColumns"
       :result="result"
@@ -25,7 +25,7 @@
 import { defineComponent, reactive, toRefs, computed } from 'vue'
 import Condition from './Condition'
 import Result from './Result'
-import { getData, DLDATA } from 'src/api/makerGrownth.js'
+import { getData, DLDATA } from 'src/api/makerGrowth.js'
 import { $t } from 'boot/i18n.js'
 export default defineComponent({
   name: 'Index',
@@ -46,7 +46,8 @@ export default defineComponent({
       },
       level: null,
       snapShot: null,
-      conditionRef: null
+      conditionRef: null,
+      categoryColumns: []
     })
 
     function handleSearch(condition, level, snapShot) {
@@ -57,6 +58,7 @@ export default defineComponent({
       if (snapShot) {
         state.snapShot = snapShot
       }
+      geneCategoryColumns()
       getData(condition).then((res) => {
         if (res.data.code === 20000) {
           state.result = res.data.data
@@ -71,18 +73,20 @@ export default defineComponent({
       Object.assign(state.conditionRef.condition, state.snapShot.condition)
       Object.assign(state.conditionRef.options, state.snapShot.options)
       Object.assign(state.conditionRef.categoryRef.state, state.snapShot.categoryState)
-      for (let i = 0; i < cids.length; i++) {
-        await state.conditionRef.categoryRef.handleClick(
-          cids[i],
-          state.conditionRef.categoryRef.category.length - 1,
-          true
+      let i = 1
+      if (cids.length === 1) {
+        i = 0
+      }
+      for (i; i < cids.length; i++) {
+        await state.conditionRef.categoryRef.handleClickByCid(
+          cids[i]
         )
       }
 
       state.conditionRef.emitSearch()
     }
 
-    const categoryColumns = computed(() => {
+    function geneCategoryColumns() {
       let result = []
       if (!state.condition?.show_level) {
         result = [
@@ -101,7 +105,7 @@ export default defineComponent({
         result = [
           {
             label: $t('$clevel', { num: 1 }),
-            key: 'lv1Name',
+            key: 'lv1name',
             level: 1
           },
           {
@@ -114,12 +118,12 @@ export default defineComponent({
         result = [
           {
             label: $t('$clevel', { num: state.level }),
-            key: `lv${state.level}Name`,
+            key: `lv${state.level}name`,
             level: state.level
           },
           {
             label: $t('$clevel', { num: state.level + 1 }),
-            key: `lv${state.level + 1}Name`,
+            key: `lv${state.level + 1}name`,
             level: state.level + 1
           }
         ]
@@ -127,23 +131,23 @@ export default defineComponent({
         result = [
           {
             label: $t('$clevel', { num: state.level }),
-            key: `lv${state.level}Name`,
+            key: `lv${state.level}name`,
             level: state.level + 1
           },
           {
             label: $t('$clevel', { num: state.level + 1 }),
-            key: `lv${state.level + 1}Name`,
+            key: `lv${state.level + 1}name`,
             level: state.level + 1
           },
           {
             label: $t('$clevel', { num: state.level + 2 }),
-            key: `lv${state.level + 2}Name`,
+            key: `lv${state.level + 2}name`,
             level: state.level + 2
           }
         ]
       }
-      return result
-    })
+      state.categoryColumns = result
+    }
 
     const showJump = computed(() => {
       if (state.condition?.show_level === 1) {
@@ -174,7 +178,6 @@ export default defineComponent({
     }
     return {
       ...toRefs(state),
-      categoryColumns,
       showJump,
       handleSearch,
       handleSearchNext,

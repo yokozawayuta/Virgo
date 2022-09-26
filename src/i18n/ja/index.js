@@ -35,11 +35,11 @@ export default {
   $confirm2: 'OK',
   $cancel2: 'Cancel',
   $errorMsg: '开始时间不能小于结束时间', // 待翻译
-  $grownthLoss: '機会損失グラフ',
+  $growthLoss: '機会損失グラフ',
   $expectedSales: '追加想定売上',
   $kunit: '千円',
-  $noData: 'No Data',
-  $grownthLoss2: '売上成長機会',
+  $noData: 'データが見つかりません',
+  $growthLoss2: '売上成長機会',
   $noticeRankp1: '注目', // p1+p2 = 注目Rank
   $noticeRankp2: 'Rank',
   $noticeRankTip: `【仮】注目 Rank は、xxx と xxx を比較し
@@ -51,10 +51,10 @@ export default {
   $range1: '期間 1',
   $range2: '期間 2',
   $makerSales: '指定メーカー売上（千円）',
-  $grownth: '成長度',
+  $growth: '成長度',
   $market2: '市場',
   $specification: '指定',
-  $grownthTip: `ご契約中のジャンルは増減を率で表
+  $growthTip: `ご契約中のジャンルは増減を率で表
             示します。未契約のジャンルの場合は
             空白です。下層のジャンルを契約して
             いる場合は、記号で表示します。
@@ -85,6 +85,6 @@ export default {
   $hotJan: 'JAN別人気商品',
   $price: '価格分布',
   $clevel: '第{num}階層',
-  $makerGrownthLoss: 'メーカー売上成長機会'
+  $makerGrowthLoss: 'メーカー売上成長機会'
 
 }

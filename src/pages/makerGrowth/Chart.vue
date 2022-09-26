@@ -2,7 +2,7 @@
   <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
     <template #title>
       <q-icon name="fas fa-chart-line"></q-icon>
-      {{ $t('$grownthLoss') }}
+      {{ $t('$growthLoss') }}
     </template>
     <template #content>
       <div :id="chartId" style="height: 400px" v-if="!showNoData"></div>
@@ -85,7 +85,7 @@ export default defineComponent({
     }
 
     const state = reactive({
-      chartId: 'grownthLoss',
+      chartId: 'growthLoss',
       myChart: null,
       xAxis: [],
       seriesData: [],

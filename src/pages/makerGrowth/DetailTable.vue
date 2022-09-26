@@ -2,12 +2,16 @@
   <ChartFrame :chartId="chartId" @download="emitDownload">
     <template #title>
       <q-icon name="fas fa-list"></q-icon>
-      {{ $t('$grownthLoss2') }}
+      {{ $t('$growthLoss2') }}
     </template>
     <template #content>
       <div :id="chartId" v-if="!showNoData" class="table">
         <el-table :data="result" style="width: 100%" stripe>
-          <el-table-column prop="date" width="60" header-align="center">
+          <template #empty>
+            <span class="textBlack">{{ $t('$noData') }} </span>
+          </template>
+
+          <el-table-column prop="rank" width="60" header-align="center">
             <template #header>
               <span>{{ $t('$noticeRankp1') }}</span>
               <br />
@@ -20,36 +24,70 @@
               v-for="item in categoryColumns"
               :key="item.label"
               :label="item.label"
+              :prop="item.key"
               header-align="center"
             />
           </el-table-column>
           <el-table-column :label="$t('$categorySales')" header-align="center">
-            <el-table-column :label="$t('$range1')" width="100" header-align="center" />
-            <el-table-column :label="$t('$range2')" width="100" header-align="center" />
+            <el-table-column
+              :label="$t('$range1')"
+              width="100"
+              header-align="center"
+              prop="marketSales1"
+            />
+            <el-table-column
+              :label="$t('$range2')"
+              width="100"
+              header-align="center"
+              prop="marketSales2"
+            />
           </el-table-column>
           <el-table-column :label="$t('$makerSales')" header-align="center">
-            <el-table-column :label="$t('$range1')" width="100" header-align="center" />
-            <el-table-column :label="$t('$range2')" width="100" header-align="center" />
+            <el-table-column
+              :label="$t('$range1')"
+              width="100"
+              header-align="center"
+              prop="makerSales1"
+            />
+            <el-table-column
+              :label="$t('$range2')"
+              width="100"
+              header-align="center"
+              prop="makerSales2"
+            />
           </el-table-column>
           <el-table-column header-align="center">
             <template #header>
-              <span>{{ $t('$grownth') }}</span>
-              <ToolTip :msg="$t('$grownthTip')"></ToolTip>
+              <span>{{ $t('$growth') }}</span>
+              <ToolTip :msg="$t('$growthTip')"></ToolTip>
             </template>
-            <el-table-column :label="$t('$market2')" width="100" header-align="center">
-              <template #default>
-                <q-icon name="fas fa-arrow-up" class="up" />
-                <q-icon name="fas fa-arrow-down" class="down" />
+            <el-table-column
+              :label="$t('$market2')"
+              width="100"
+              header-align="center"
+            >
+              <template #default="scoped">
+                <q-icon name="fas fa-arrow-up" class="up" v-if="scoped.row.marketGrowth === 'up'"/>
+                <q-icon name="fas fa-arrow-down" class="down" v-if="scoped.row.marketGrowth === 'down'"/>
+                <q-icon name="fas fa-arrow-down" class="middle" v-if="scoped.row.marketGrowth === 'middle'"/>
+                <span v-if="scoped.row.marketGrowth!==''">{{scoped.row.marketGrowth + '%'}}</span>
               </template>
             </el-table-column>
             <el-table-column
               :label="$t('$specification')"
               width="100"
               header-align="center"
-            />
+            >
+              <template #default="scoped">
+                <q-icon name="fas fa-arrow-up" class="up" v-if="scoped.row.makerGrowth === 'up'"/>
+                <q-icon name="fas fa-arrow-down" class="down" v-if="scoped.row.makerGrowth === 'down'"/>
+                <q-icon name="fas fa-arrow-down" class="middle" v-if="scoped.row.makerGrowth === 'middle'"/>
+                <span v-if="scoped.row.makerGrowth!==''">{{scoped.row.makerGrowth + '%'}}</span>
+              </template>
+            </el-table-column>
           </el-table-column>
           <el-table-column :label="$t('$diagnostics')" header-align="center">
-            <el-table-column :label="$t('$market2')" width="100" header-align="center">
+            <el-table-column :label="$t('$market2')" width="100" header-align="center" prop="judge">
               <template #header>
                 <span>{{ $t('$investmentp1') }}</span>
                 <br />
@@ -60,6 +98,7 @@
               :label="$t('$specification')"
               width="100"
               header-align="center"
+              prop="lossSales"
             >
               <template #header>
                 <div class="b-flex b-align-center">
@@ -140,7 +179,7 @@ export default defineComponent({
   emits: ['search', 'jump', 'download'],
   setup(props, { emit }) {
     const state = reactive({
-      chartId: 'grownthLossDetailTable',
+      chartId: 'growthLossDetailTable',
       showNoData: false
     })
 
@@ -155,7 +194,7 @@ export default defineComponent({
       emit('download', type)
     }
 
-    function getCid(row) {
+    function getCids(row) {
       const cids = []
       for (let i = 0; i < props.categoryColumns.length; i++) {
         if (row['lv' + props.categoryColumns[i].level + 'cid']) {
@@ -169,7 +208,7 @@ export default defineComponent({
       emitSearch,
       jump,
       emitDownload,
-      getCid
+      getCids
     }
   }
 })
@@ -194,4 +233,13 @@ export default defineComponent({
 .down {
   color: #fb597b;
 }
+
+.middle{
+  color:black;
+  transform: rotate(-90deg);
+}
+.textBlack {
+  color: black;
+}
+
 </style>

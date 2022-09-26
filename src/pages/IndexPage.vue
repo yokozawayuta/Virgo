@@ -6,7 +6,7 @@
 
 <script>
 import { defineComponent } from 'vue'
-import Index from 'src/pages/makerGrownth/Index'
+import Index from 'src/pages/makerGrowth/Index'
 
 export default defineComponent({
   name: 'IndexPage',

@@ -1,10 +1,11 @@
 <template>
   <div>
     <ConditionFrame>
-      <el-row justify="center">
+      <div v-loading="loading">
+      <el-row justify="center" :gutter="20">
         <el-col :span="4" class="borderRight">
           <div class="label">{{ $t('$market') }}</div>
-          <el-select v-model="market">
+          <el-select v-model="market" @change="initCondition(true)">
             <el-option
               v-for="item in marketOption"
               :key="item.value"
@@ -59,7 +60,7 @@
             v-model="category"
             ref="categoryRef"
           />
-          <template v-if="market === 'Amazon'">
+          <template v-if="market === 'amazon'">
             <div class="label">{{ $t('$amazonType') }}</div>
             <el-select v-model="calculation">
               <el-option
@@ -70,7 +71,7 @@
               />
             </el-select>
             <div class="label">{{ $t('$amazontree') }}</div>
-            <el-select v-model="amazontree">
+            <el-select v-model="amazontree" @change="initCondition(true)">
               <el-option
                 v-for="item in amazontreeOption"
                 :key="item.value"
@@ -91,7 +92,7 @@
             ref="beforeDateRef"
           />
         </el-col>
-        <el-col :span="1" class="b-flex b-justify-center">
+        <el-col :span="1" class="b-flex">
           <div class="linkIcon">
             <q-icon name="fas fa-link" style="transform: rotate(45deg)" />
           </div>
@@ -143,26 +144,28 @@
           ></NormalBtn>
         </div>
       </el-row>
+      </div>
     </ConditionFrame>
   </div>
 
   <!-- 弹框部分 -->
   <AddMaker
+    v-if="dialogVisible"
     v-model="dialogVisible"
-    :makers="marketOption"
+    :makers="makerOption"
     @updateMaker="handleUpdateMaker"
     :market="market"
   ></AddMaker>
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, watch } from 'vue'
+import { defineComponent, reactive, toRefs, nextTick } from 'vue'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NormalBtn from 'src/components/NormalBtn'
 import DateRange from 'src/components/DateRange'
 import Category from 'src/components/Category'
 import AddMaker from './AddMaker'
-import { getChildCategories, getInitCondition } from 'src/api/makerGrownth.js'
+import { getChildCategories, getInitCondition } from 'src/api/makerGrowth.js'
 import { $t } from 'boot/i18n.js'
 export default defineComponent({
   name: 'Condition',
@@ -176,7 +179,7 @@ export default defineComponent({
   emits: ['search'],
   setup(props, { emit }) {
     const condition = reactive({
-      market: 'Rakuten',
+      market: 'rakuten',
       maker: '',
       maxItems: 100,
       isShowLevel: false,
@@ -198,15 +201,15 @@ export default defineComponent({
       marketOption: [
         {
           label: 'Rakuten',
-          value: 'Rakuten'
+          value: 'rakuten'
         },
         {
           label: 'Yahoo',
-          value: 'Yahoo'
+          value: 'yahoo'
         },
         {
           label: 'Amazon',
-          value: 'Amazon'
+          value: 'amazon'
         }
       ],
       makerOption: [],
@@ -244,7 +247,8 @@ export default defineComponent({
       validate: true,
       beforeDateRef: null,
       afterDateRef: null,
-      categoryRef: null
+      categoryRef: null,
+      loading: false
     })
     function addMaker() {
       state.dialogVisible = true
@@ -252,7 +256,6 @@ export default defineComponent({
 
     function handleValidate() {
       state.validate = true
-      console.log(state.beforeDateRef)
       if (!state.beforeDateRef.passValidate) {
         state.validate = false
       }
@@ -270,19 +273,20 @@ export default defineComponent({
       newMakerArr.forEach((item) => {
         formatArr.push({
           label: item.label,
-          value: item.mkcd
+          value: item.makercd
         })
       })
-      options.makerOption.push(...newMakerArr)
+      options.makerOption.push(...formatArr)
       if (!condition.maker) {
         condition.maker = options.makerOption[0].value
       }
     }
 
-    function initCondition() {
+    function initCondition(onlyMonth = false) {
+      state.loading = true
       const params = {
         market: condition.market,
-        amazontree: condition.amazontree === '' ? -1 : condition.amazontree
+        amazontree: condition.amazontree === '' ? 0 : condition.amazontree
       }
 
       function geneMakerOption(maker) {
@@ -297,7 +301,7 @@ export default defineComponent({
 
         options.makerOption = result
         if (options.makerOption.length > 0) {
-          condition.maker = options.makerOption.value
+          condition.maker = options.makerOption[0].value
         } else {
           condition.maker = ''
         }
@@ -350,7 +354,7 @@ export default defineComponent({
         }
         options.calculationOption = resultArr
 
-        let result = ''
+        let result = 'beta'
         if (auth.AmazonCalculationBetaDefault) {
           result = 'beta'
         }
@@ -374,12 +378,18 @@ export default defineComponent({
 
       return getInitCondition(params).then((res) => {
         if (res.data.code === 20000) {
-          geneMakerOption(res.data.data.maker)
           geneMonthArr(res.data.data.month)
-          geneCalculationOption(res.data.data.auth)
-          geneAmazontreeOption(res.data.data.auth)
-          state.categoryRef.init()
+          if (!onlyMonth) {
+            geneMakerOption(res.data.data.maker)
+            geneCalculationOption(res.data.data.auth)
+            geneAmazontreeOption(res.data.data.auth)
+          }
         }
+        nextTick(() => {
+          state.categoryRef.init().then(() => {
+            state.loading = false
+          })
+        })
       })
     }
 
@@ -397,10 +407,12 @@ export default defineComponent({
           market: condition.market,
           calculation: condition.calculation,
           amazontree: condition.amazontree,
-          showLevel:
-            condition.isShowLevel === false && condition.category.value === 0
-              ? -1
-              : condition.showLevelNum,
+          show_level:
+            condition.isShowLevel === false && condition.category.value === '0'
+              ? 1
+              : condition.isShowLevel === false
+                ? 2
+                : condition.showLevelNum,
           limit: condition.maxItems
         }
         return params
@@ -417,7 +429,7 @@ export default defineComponent({
       emit(
         'search',
         formatCondition(),
-        { level: condition.category.level },
+        condition.category.level,
         geneSnapshot()
       )
     }
@@ -426,17 +438,14 @@ export default defineComponent({
       emitSearch()
     })
 
-    watch(
-      () => condition.market,
-      () => {
-        initCondition()
-      }
-    )
-
     function handleClick(name) {
       condition.makerName = name
     }
+
     return {
+      condition,
+      options,
+      state,
       ...toRefs(condition),
       ...toRefs(options),
       ...toRefs(state),
@@ -445,7 +454,8 @@ export default defineComponent({
       handleValidate,
       handleUpdateMaker,
       emitSearch,
-      handleClick
+      handleClick,
+      initCondition
     }
   }
 })
@@ -506,6 +516,7 @@ export default defineComponent({
   padding: 0px 5px;
   border-radius: 3px;
   height: 25px;
+  margin-top: 70px;
 }
 
 .placeholder :deep(.el-input__inner::placeholder) {
