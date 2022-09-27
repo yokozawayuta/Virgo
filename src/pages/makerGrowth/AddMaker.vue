@@ -7,7 +7,7 @@
     :show-close="false"
   >
     <template #title>
-      <div>{{ $t('$addMakerDialogTitle', { num: 5 - makers.length }) }}</div>
+      <div v-if="auth!=='manager'">{{ $t('$addMakerDialogTitle', { num: 5 - makers.length }) }}</div>
     </template>
 
     <div class="b-flex b-justify-center b-align-center">
@@ -246,7 +246,7 @@ export default defineComponent({
     function validateMaxMaker() {
       if (
         props.makers.length + state.pickedMaker.length + state.pickedMakerTemp.length >
-        5
+        5 || state.auth === 'manager'
       ) {
         return false
       } else {

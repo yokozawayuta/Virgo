@@ -34,6 +34,9 @@ const Router = createRouter({
 })
 // 路由守卫
 Router.beforeEach(async (to, from, next) => {
+  if (to.meta.title) {
+    document.title = 'Nint-' + to.meta.title
+  }
   next()
 })
 
