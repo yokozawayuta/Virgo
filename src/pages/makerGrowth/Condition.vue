@@ -86,8 +86,8 @@
             <div class="label">{{ $t('$dateRange1') }}</div>
             <DateRange
               :vertical="true"
-              v-model.startMonth="beforeDate.startMonth"
-              v-model.endMonth="beforeDate.endMonth"
+              v-model:startMonth="beforeDate.startMonth"
+              v-model:endMonth="beforeDate.endMonth"
               @validate="handleValidate"
               :monthArr="monthArr"
               ref="beforeDateRef"
@@ -102,8 +102,8 @@
             <div class="label">{{ $t('$dateRange2') }}</div>
             <DateRange
               :vertical="true"
-              v-model.startMonth="afterDate.startMonth"
-              v-model.endMonth="afterDate.endMonth"
+              v-model:startMonth="afterDate.startMonth"
+              v-model:endMonth="afterDate.endMonth"
               @validate="handleValidate"
               :monthArr="monthArr"
               ref="afterDateRef"
