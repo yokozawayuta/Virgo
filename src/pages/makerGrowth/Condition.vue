@@ -2,43 +2,33 @@
   <div>
     <ConditionFrame>
       <div v-loading="loading">
-      <el-row justify="center" :gutter="20">
-        <el-col :span="4" class="borderRight">
-          <div class="label">{{ $t('$market') }}</div>
-          <el-select v-model="market" @change="initCondition(true)">
-            <el-option
-              v-for="item in marketOption"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
+        <el-row justify="center" :gutter="20">
+          <el-col :span="4" class="borderRight">
+            <div class="label">{{ $t('$market') }}</div>
+            <el-select v-model="market" @change="initCondition(true)">
+              <el-option
+                v-for="item in marketOption"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
 
-          <div class="label">{{ $t('$maker') }}</div>
-          <el-select
-            v-model="maker"
-            :class="[makerOption.length === 0 ? 'placeholder' : '']"
-            :placeholder="
-              makerOption.length === 0 ? $t('$pleaseAddMaker') : $t('$pleaseChoose')
-            "
-          >
-            <el-option
-              v-for="item in makerOption"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-              @click="handleClick(item.label)"
-            />
-            <div class="addBtn">
-              <NormalBtn
-                iconLeft="fas fa-plus"
-                :label="$t('$addMaker')"
-                class="blueBtn"
-                @click="addMaker"
-              ></NormalBtn>
-            </div>
-
-            <template v-slot:empty>
+            <div class="label">{{ $t('$maker') }}</div>
+            <el-select
+              v-model="maker"
+              :class="[makerOption.length === 0 ? 'placeholder' : '']"
+              :placeholder="
+                makerOption.length === 0 ? $t('$pleaseAddMaker') : $t('$pleaseChoose')
+              "
+            >
+              <el-option
+                v-for="item in makerOption"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+                @click="handleClick(item.label)"
+              />
               <div class="addBtn">
                 <NormalBtn
                   iconLeft="fas fa-plus"
@@ -47,103 +37,115 @@
                   @click="addMaker"
                 ></NormalBtn>
               </div>
-            </template>
-          </el-select>
-        </el-col>
 
-        <el-col :span="4" class="borderRight">
-          <div class="label">{{ $t('$category') }}</div>
-          <Category
-            :market="market"
-            :amazontree="amazontree"
-            :getCategoryApi="getChildCategories"
-            v-model="category"
-            ref="categoryRef"
-          />
-          <template v-if="market === 'amazon'">
-            <div class="label">{{ $t('$amazonType') }}</div>
-            <el-select v-model="calculation">
-              <el-option
-                v-for="item in calculationOption"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
+              <template v-slot:empty>
+                <div class="addBtn">
+                  <NormalBtn
+                    iconLeft="fas fa-plus"
+                    :label="$t('$addMaker')"
+                    class="blueBtn"
+                    @click="addMaker"
+                  ></NormalBtn>
+                </div>
+              </template>
             </el-select>
-            <div class="label">{{ $t('$amazontree') }}</div>
-            <el-select v-model="amazontree" @change="initCondition(true)">
-              <el-option
-                v-for="item in amazontreeOption"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </el-select>
-          </template>
-        </el-col>
+          </el-col>
 
-        <el-col :span="4">
-          <div class="label">{{ $t('$dateRange1') }}</div>
-          <DateRange
-            :vertical="true"
-            v-model="beforeDate"
-            @validate="handleValidate"
-            :monthArr="monthArr"
-            ref="beforeDateRef"
-          />
-        </el-col>
-        <el-col :span="1" class="b-flex">
-          <div class="linkIcon">
-            <q-icon name="fas fa-link" style="transform: rotate(45deg)" />
-          </div>
-        </el-col>
-        <el-col :span="4" class="borderRight">
-          <div class="label">{{ $t('$dateRange2') }}</div>
-          <DateRange
-            :vertical="true"
-            v-model="afterDate"
-            @validate="handleValidate"
-            :monthArr="monthArr"
-            ref="afterDateRef"
-          />
-        </el-col>
-
-        <el-col :span="4">
-          <div class="label">{{ $t('$maxItems') }}</div>
-          <el-select v-model="maxItems">
-            <el-option
-              v-for="item in maxItemsOption"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
+          <el-col :span="4" class="borderRight">
+            <div class="label">{{ $t('$category') }}</div>
+            <Category
+              :market="market"
+              :amazontree="amazontree"
+              :getCategoryApi="getChildCategories"
+              v-model="category"
+              ref="categoryRef"
             />
-          </el-select>
-          <div class="label">{{ $t('$showLevel') }}</div>
-          <div class="choiceGroup">
-            <el-checkbox v-model="isShowLevel">
-              {{ $t('$showLevel1') }}
-            </el-checkbox>
-            <el-radio-group v-model="showLevelNum" class="ml-4">
-              <el-radio :label="2" :disabled="!isShowLevel">{{
-                $t('$show2Level')
-              }}</el-radio>
-              <el-radio :label="3" :disabled="!isShowLevel">{{
-                $t('$show3Level')
-              }}</el-radio>
-            </el-radio-group>
+            <template v-if="market === 'amazon'">
+              <div class="label">{{ $t('$amazonType') }}</div>
+              <el-select v-model="calculation">
+                <el-option
+                  v-for="item in calculationOption"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
+              <div class="label">{{ $t('$amazontree') }}</div>
+              <el-select v-model="amazontree" @change="initCondition(true)">
+                <el-option
+                  v-for="item in amazontreeOption"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
+            </template>
+          </el-col>
+
+          <el-col :span="4">
+            <div class="label">{{ $t('$dateRange1') }}</div>
+            <DateRange
+              :vertical="true"
+              v-model.startMonth="beforeDate.startMonth"
+              v-model.endMonth="beforeDate.endMonth"
+              @validate="handleValidate"
+              :monthArr="monthArr"
+              ref="beforeDateRef"
+            />
+          </el-col>
+          <el-col :span="1" class="b-flex">
+            <div class="linkIcon">
+              <q-icon name="fas fa-link" style="transform: rotate(45deg)" />
+            </div>
+          </el-col>
+          <el-col :span="4" class="borderRight">
+            <div class="label">{{ $t('$dateRange2') }}</div>
+            <DateRange
+              :vertical="true"
+              v-model.startMonth="afterDate.startMonth"
+              v-model.endMonth="afterDate.endMonth"
+              @validate="handleValidate"
+              :monthArr="monthArr"
+              ref="afterDateRef"
+            />
+          </el-col>
+
+          <el-col :span="4">
+            <div class="label">{{ $t('$maxItems') }}</div>
+            <el-select v-model="maxItems">
+              <el-option
+                v-for="item in maxItemsOption"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+            <div class="label">{{ $t('$showLevel') }}</div>
+            <div class="choiceGroup">
+              <el-checkbox v-model="isShowLevel">
+                {{ $t('$showLevel1') }}
+              </el-checkbox>
+              <el-radio-group v-model="showLevelNum" class="ml-4">
+                <el-radio :label="2" :disabled="!isShowLevel">{{
+                  $t('$show2Level')
+                }}</el-radio>
+                <el-radio :label="3" :disabled="!isShowLevel">{{
+                  $t('$show3Level')
+                }}</el-radio>
+              </el-radio-group>
+            </div>
+          </el-col>
+        </el-row>
+        <el-row justify="center" class="q-mt-md">
+          <div>
+            <NormalBtn
+              :label="$t('$search')"
+              class="blueBtn searchBtn"
+              @click="emitSearch"
+              :disabled="!validate"
+            ></NormalBtn>
           </div>
-        </el-col>
-      </el-row>
-      <el-row justify="center" class="q-mt-md">
-        <div>
-          <NormalBtn
-            :label="$t('$search')"
-            class="blueBtn searchBtn"
-            @click="emitSearch"
-            :disabled="!validate"
-          ></NormalBtn>
-        </div>
-      </el-row>
+        </el-row>
       </div>
     </ConditionFrame>
   </div>
@@ -415,12 +417,7 @@ export default defineComponent({
         }
         return result
       }
-      emit(
-        'search',
-        formatCondition(),
-        condition.category.level,
-        geneSnapshot()
-      )
+      emit('search', formatCondition(), condition.category.level, geneSnapshot())
     }
 
     initCondition().then(() => {
