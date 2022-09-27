@@ -20,8 +20,8 @@
     </div>
     <div class="tableWrap" v-loading="loading">
       <el-table :data="searchResult" height="300" border>
-        <el-table-column prop="makernm" :label="$t('$resultMakerName')" />
-        <el-table-column :label="$t('$choose')" width="80">
+        <el-table-column prop="makernm" :label="t('$resultMakerName')" />
+        <el-table-column :label="t('$choose')" width="80">
           <template #default="scoped">
             <input
               type="checkbox"
@@ -45,9 +45,19 @@
       {{ $t('$hasNoticed') }}
     </div>
     <div>
-      <div v-for="item in makers" :key="item" class="item itemUnClickable">
-        {{ item.label }}
-      </div>
+      <template v-if="auth === 'manager'">
+        <div v-for="item in oriMaker" :key="item" class="item">
+          {{ item.label }}&nbsp;&nbsp;<q-icon
+            name="fas fa-times"
+            @click="deleteOriMaker(item)"
+          ></q-icon>
+        </div>
+      </template>
+      <template v-if="auth === 'else'">
+        <div v-for="item in makers" :key="item" class="item itemUnClickable">
+          {{ item.label }}
+        </div>
+      </template>
       <div v-for="item in pickedMaker" :key="item" class="item">
         {{ item.label }}&nbsp;&nbsp;<q-icon
           name="fas fa-times"
@@ -65,7 +75,7 @@
           :label="$t('$confirm')"
           class="orangeBtn q-mr-md"
           @click="showConfirmDialog"
-          :disable="pickedMaker.length === 0"
+          :disable="pickedMaker.length === 0 && auth !== 'manager'"
         ></NormalBtn>
         <NormalBtn
           :label="$t('$cancel')"
@@ -81,18 +91,31 @@
       <div class="dialogTitle">{{ $t('$notice1') }}</div>
     </template>
     <div class="dialogContent">
-      <span v-for="item in pickedMaker" :key="item" class="wordKeep">
-        {{ item.label }}&nbsp;&nbsp;&nbsp;
-      </span>
-      <br />
+      <template v-if="pickedMaker.length !== 0">
+        <span v-for="item in pickedMaker" :key="item" class="wordKeep">
+          {{ item.label }}&nbsp;&nbsp;&nbsp;
+        </span>
+        <br />
+      </template>
+      <template v-else>
+        {{ '(' + $t('$empty') + ')' }}
+      </template>
       {{ $t('$notice2') }}
+      <template v-if="auth === 'manager'">
+        <br/>
+        <span v-for="item in delOriMaker" :key="item" class="wordKeep">
+          {{ item.label }}&nbsp;&nbsp;&nbsp;
+        </span>
+        <br/>
+        {{$t('$delete2')}}
+      </template>
     </div>
     <template #footer>
       <div class="dialog-footer b-justify-center">
         <NormalBtn
           :label="$t('$confirm2')"
           class="orangeBtn q-mr-md"
-          @click="addMaker"
+          @click="auth === 'manager' ? managerAddMaker() : addMaker()"
         ></NormalBtn>
         <NormalBtn
           :label="$t('$cancel2')"
@@ -110,6 +133,8 @@ import NormalBtn from 'src/components/NormalBtn'
 import NDialog from 'src/components/NDialog'
 import { saveNoticeMaker, getMaker } from 'src/api/makerGrowth.js'
 import { ElMessage } from 'element-plus'
+import { $t as t } from 'boot/i18n.js'
+import { cloneDeep } from 'lodash'
 export default defineComponent({
   name: 'Condition',
   components: {
@@ -129,7 +154,10 @@ export default defineComponent({
       keyword: '',
       searchResult: [],
       pickedMakerTemp: [],
-      loading: false
+      loading: false,
+      auth: 'manager',
+      delOriMaker: [],
+      oriMaker: cloneDeep(props.makers)
     })
     function showConfirmDialog() {
       state.dialogVisible = true
@@ -141,13 +169,14 @@ export default defineComponent({
     function addMaker() {
       const midArr = state.pickedMaker.map((item) => item.makercd)
       if (midArr.length === 0) {
+        state.dialogVisible = false
         return
       }
       saveNoticeMaker({
         mkcd: midArr
       }).then((res) => {
         if (res.data.code === 20000) {
-          emit('updateMaker', state.pickedMaker)
+          emit('updateMaker', geneUpdateMaker(props.makers, state.pickedMaker))
           state.dialogVisible = false
           update(false)
         } else {
@@ -157,6 +186,23 @@ export default defineComponent({
           })
         }
       })
+    }
+
+    function geneUpdateMaker(oriMakerArr, newMakerArr) {
+      if (newMakerArr.length === 0) {
+        return
+      }
+
+      const formatArr = []
+      newMakerArr.forEach((item) => {
+        formatArr.push({
+          label: item.label,
+          value: item.makercd
+        })
+      })
+      const result = cloneDeep(oriMakerArr)
+      result.push(...formatArr)
+      return result
     }
 
     function deletePickedMaker(makercd) {
@@ -236,6 +282,45 @@ export default defineComponent({
         }
       })
     }
+
+    function deleteOriMaker(item) {
+      let index = -1
+      state.oriMaker.forEach((item2, index2) => {
+        if (item2.value === item.value) {
+          index = index2
+        }
+      })
+      if (index >= 0) {
+        state.oriMaker.splice(index, 1)
+      }
+      state.delOriMaker.push(item)
+    }
+
+    function managerAddMaker() {
+      const midArr = state.pickedMaker.map((item) => item.makercd)
+      const dmidArr = state.delOriMaker.map((item) => item.value)
+      if (midArr.length === 0 && dmidArr.length === 0) {
+        state.dialogVisible = false
+        return
+      }
+      console.log(midArr)
+      saveNoticeMaker({
+        mkcd: midArr,
+        delmkcd: dmidArr
+      }).then((res) => {
+        if (res.data.code === 20000) {
+          emit('updateMaker', geneUpdateMaker(state.oriMaker, state.pickedMaker))
+          state.dialogVisible = false
+          update(false)
+        } else {
+          ElMessage({
+            message: res.data.message,
+            type: 'error'
+          })
+        }
+      })
+    }
+
     return {
       ...toRefs(state),
       showConfirmDialog,
@@ -245,7 +330,10 @@ export default defineComponent({
       handlePickedMakerTemp,
       handlePickedMakerTemp2PickedMaker,
       canPickItem,
-      searchMaker
+      searchMaker,
+      t,
+      deleteOriMaker,
+      managerAddMaker
     }
   }
 })

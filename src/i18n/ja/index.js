@@ -85,6 +85,8 @@ export default {
   $hotJan: 'JAN別人気商品',
   $price: '価格分布',
   $clevel: '第{num}階層',
-  $makerGrowthLoss: 'メーカー売上成長機会'
-
+  $makerGrowthLoss: 'メーカー売上成長機会',
+  $growthAnalysis: '成長機会分析',
+  $empty: '空白',
+  $delete2: 'を削除します'
 }

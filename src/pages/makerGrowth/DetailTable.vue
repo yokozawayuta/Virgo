@@ -61,16 +61,26 @@
               <span>{{ $t('$growth') }}</span>
               <ToolTip :msg="$t('$growthTip')"></ToolTip>
             </template>
-            <el-table-column
-              :label="$t('$market2')"
-              width="100"
-              header-align="center"
-            >
+            <el-table-column :label="$t('$market2')" width="100" header-align="center">
               <template #default="scoped">
-                <q-icon name="fas fa-arrow-up" class="up" v-if="scoped.row.marketGrowth === 'up'"/>
-                <q-icon name="fas fa-arrow-down" class="down" v-if="scoped.row.marketGrowth === 'down'"/>
-                <q-icon name="fas fa-arrow-down" class="middle" v-if="scoped.row.marketGrowth === 'middle'"/>
-                <span v-if="scoped.row.marketGrowth!==''">{{scoped.row.marketGrowth + '%'}}</span>
+                <q-icon
+                  name="fas fa-arrow-up"
+                  class="up"
+                  v-if="scoped.row.marketGrowth === 'up'"
+                />
+                <q-icon
+                  name="fas fa-arrow-down"
+                  class="down"
+                  v-if="scoped.row.marketGrowth === 'down'"
+                />
+                <q-icon
+                  name="fas fa-arrow-down"
+                  class="middle"
+                  v-if="scoped.row.marketGrowth === 'middle'"
+                />
+                <span v-if="scoped.row.marketGrowth !== ''">{{
+                  scoped.row.marketGrowth + '%'
+                }}</span>
               </template>
             </el-table-column>
             <el-table-column
@@ -79,15 +89,34 @@
               header-align="center"
             >
               <template #default="scoped">
-                <q-icon name="fas fa-arrow-up" class="up" v-if="scoped.row.makerGrowth === 'up'"/>
-                <q-icon name="fas fa-arrow-down" class="down" v-if="scoped.row.makerGrowth === 'down'"/>
-                <q-icon name="fas fa-arrow-down" class="middle" v-if="scoped.row.makerGrowth === 'middle'"/>
-                <span v-if="scoped.row.makerGrowth!==''">{{scoped.row.makerGrowth + '%'}}</span>
+                <q-icon
+                  name="fas fa-arrow-up"
+                  class="up"
+                  v-if="scoped.row.makerGrowth === 'up'"
+                />
+                <q-icon
+                  name="fas fa-arrow-down"
+                  class="down"
+                  v-if="scoped.row.makerGrowth === 'down'"
+                />
+                <q-icon
+                  name="fas fa-arrow-down"
+                  class="middle"
+                  v-if="scoped.row.makerGrowth === 'middle'"
+                />
+                <span v-if="scoped.row.makerGrowth !== ''">{{
+                  scoped.row.makerGrowth + '%'
+                }}</span>
               </template>
             </el-table-column>
           </el-table-column>
           <el-table-column :label="$t('$diagnostics')" header-align="center">
-            <el-table-column :label="$t('$market2')" width="100" header-align="center" prop="judge">
+            <el-table-column
+              :label="$t('$market2')"
+              width="100"
+              header-align="center"
+              prop="judge"
+            >
               <template #header>
                 <span>{{ $t('$investmentp1') }}</span>
                 <br />
@@ -117,24 +146,23 @@
             <template #default="scoped">
               <NormalBtn
                 :label="$t('$next')"
-                :disabled="[1, 3].includes(scoped.row.flag)"
+                :disabled="!['all', 'next'].includes(handleFlag(scoped.row))"
                 @click="emitSearch(getCids(scoped.row), scoped.row.is_parent)"
               ></NormalBtn>
-
               <template v-if="showJump">
                 <NormalBtn
                   :label="$t('$hotShop')"
-                  :disabled="[2, 4].includes(scoped.row.flag)"
+                  :disabled="!['all', 'jump'].includes(handleFlag(scoped.row))"
                   @click="jump('hotShop')"
                 ></NormalBtn>
                 <NormalBtn
                   :label="$t('$hotJan')"
-                  :disabled="[2, 4].includes(scoped.row.flag)"
+                  :disabled="!['all', 'jump'].includes(handleFlag(scoped.row))"
                   @click="jump('hotJan')"
                 ></NormalBtn>
                 <NormalBtn
                   :label="$t('$price')"
-                  :disabled="[2, 4].includes(scoped.row.flag)"
+                  :disabled="!['all', 'jump'].includes(handleFlag(scoped.row))"
                   @click="jump('price')"
                 ></NormalBtn>
               </template>
@@ -203,12 +231,31 @@ export default defineComponent({
       }
       return cids
     }
+
+    // 都可以点 all
+    // 都不可以点 none
+    // 仅跳转可点 jump
+    // 仅下层可点 next
+    function handleFlag(item) {
+      const flag = item.flag * 1
+      const isParent = item.isParent * 1
+      if (flag === 4) {
+        return 'none'
+      } else if (flag === 1 && isParent === 1) {
+        return 'all'
+      } else if (flag === 1 && isParent === 0) {
+        return 'jump'
+      } else {
+        return 'next'
+      }
+    }
     return {
       ...toRefs(state),
       emitSearch,
       jump,
       emitDownload,
-      getCids
+      getCids,
+      handleFlag
     }
   }
 })
@@ -234,12 +281,11 @@ export default defineComponent({
   color: #fb597b;
 }
 
-.middle{
-  color:black;
+.middle {
+  color: black;
   transform: rotate(-90deg);
 }
 .textBlack {
   color: black;
 }
-
 </style>

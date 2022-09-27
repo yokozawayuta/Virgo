@@ -133,6 +133,12 @@
           >業種分析</a
         >
         <a
+          :class="['navItem', tab === 'C' ? 'navItemActive' : '']"
+          :href="url.url32"
+          target="_blank"
+          >成長機会分析</a
+        >
+        <a
           :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
           :href="url.url5"
           target="_blank"
@@ -202,6 +208,12 @@
           target="_blank"
           >業種分析</a
         >
+         <a
+          :class="['navItem', tab === 'C' ? 'navItemActive' : '']"
+          :href="url.url32"
+          target="_blank"
+          >成長機会分析</a
+        >
         <a
           :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
           :href="url.url15"
@@ -247,6 +259,12 @@
           :href="url.url20"
           target="_blank"
           >業種分析</a
+        >
+         <a
+          :class="['navItem', tab === 'C' ? 'navItemActive' : '']"
+          :href="url.url32"
+          target="_blank"
+          >成長機会分析</a
         >
         <a
           :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
@@ -423,7 +441,9 @@ export default {
       url29: `${process.env.BASEURL}/site/casestudy?Cpage=${market.value}`,
       url30: `${process.env.BASEURL}/news/notice?Cpage=${market.value}`,
 
-      url31: `${process.env.BASEURL}/site/logout`
+      url31: `${process.env.BASEURL}/site/logout`,
+
+      url32: `${process.env.BASEURL}/analysis`
     }
 
     function logout() {
@@ -552,7 +572,8 @@ export default {
 }
 .nav .navItem {
   max-width: 198px;
-  min-width: 154px;
+  width: 8.33333%;
+  min-width: 121px;
   padding: 14px 0;
   text-align: center;
   cursor: pointer;

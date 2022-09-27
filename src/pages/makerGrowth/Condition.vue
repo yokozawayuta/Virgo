@@ -265,19 +265,8 @@ export default defineComponent({
     }
 
     function handleUpdateMaker(newMakerArr) {
-      if (newMakerArr.length === 0) {
-        return
-      }
-
-      const formatArr = []
-      newMakerArr.forEach((item) => {
-        formatArr.push({
-          label: item.label,
-          value: item.makercd
-        })
-      })
-      options.makerOption.push(...formatArr)
-      if (!condition.maker) {
+      options.makerOption = newMakerArr
+      if (!condition.maker && newMakerArr.length > 0) {
         condition.maker = options.makerOption[0].value
       }
     }

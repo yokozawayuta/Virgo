@@ -1,6 +1,9 @@
 <template>
   <div class="breadCrumb">
-    {{ breadCrumb }}
+    <template v-for="(item, index) in breadCrumb" :key="index">
+      <span class="split" v-if="index !== 0"> > </span>
+      <span>{{ item }}</span>
+    </template>
   </div>
   <div class="b-flex">
     <div class="tab">
@@ -36,8 +39,7 @@ export default defineComponent({
   props: {},
   setup(props, { emit }) {
     const state = reactive({
-      breadCrumb:
-        'Rakuten　>　成長機会分析　＞　メーカー売上成長機会　＞　すべてのジャンル　＞インテリア・寝具・収納　＞収納家具',
+      breadCrumb: ['Rakuten', $t('$growthAnalysis'), $t('$makerGrowthLoss')],
 
       condition: null,
       result: {
@@ -58,6 +60,7 @@ export default defineComponent({
       if (snapShot) {
         state.snapShot = snapShot
       }
+      geneBreadCrumb()
       geneCategoryColumns()
       getData(condition).then((res) => {
         if (res.data.code === 20000) {
@@ -78,9 +81,7 @@ export default defineComponent({
         i = 0
       }
       for (i; i < cids.length; i++) {
-        await state.conditionRef.categoryRef.handleClickByCid(
-          cids[i]
-        )
+        await state.conditionRef.categoryRef.handleClickByCid(cids[i])
       }
 
       state.conditionRef.emitSearch()
@@ -147,6 +148,22 @@ export default defineComponent({
         ]
       }
       state.categoryColumns = result
+    }
+
+    function geneBreadCrumb() {
+      const condition = state.snapShot.condition
+      const category = state.snapShot.categoryState.category
+      state.breadCrumb = []
+      state.breadCrumb.push(condition.market.replace(/^\S/, (s) => s.toUpperCase()))
+      state.breadCrumb.push($t('$growthAnalysis'))
+      state.breadCrumb.push($t('$makerGrowthLoss'))
+      let lastCid = ''
+      category.forEach((item) => {
+        if (item.value !== lastCid) {
+          lastCid = item.value
+          state.breadCrumb.push(item.label)
+        }
+      })
     }
 
     const showJump = computed(() => {

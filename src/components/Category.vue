@@ -86,7 +86,11 @@ export default {
     }
 
     function handleClickByCid(cid) {
-      for (let i = 0; i < state.categoryOptions[state.categoryOptions.length - 1].length; i++) {
+      for (
+        let i = 0;
+        i < state.categoryOptions[state.categoryOptions.length - 1].length;
+        i++
+      ) {
         const item = state.categoryOptions[state.categoryOptions.length - 1][i]
         if (item.value === cid) {
           state.category[state.category.length - 1] = item
@@ -109,7 +113,12 @@ export default {
       let exitDefault = false
       option.forEach((item1) => {
         if (item1.selected === 1) {
-          state.category.push({ value: item1.cid, isParent: item1.is_parent })
+          state.category.push({
+            label: item1.cname,
+            value: item1.cid,
+            isParent: item1.is_parent,
+            disabled: item1.flag === 3
+          })
           exitDefault = true
         }
         const obj = {
@@ -123,8 +132,7 @@ export default {
       if (formatOption.length > 0) {
         if (!exitDefault) {
           state.category.push({
-            value: formatOption[0].value,
-            isParent: formatOption[0].isParent
+            ...formatOption[0]
           })
         }
         state.categoryOptions.push(formatOption)
