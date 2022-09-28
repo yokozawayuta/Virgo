@@ -358,7 +358,7 @@
     </q-header>
     <!-- page -->
     <q-page-container
-      :class="['container', background === 'blue' ? 'mbgBlue' : 'mbgWhite']"
+      :class="['container', route.path === '/error' ? 'mbgBlue' : 'mbgWhite']"
     >
       <q-page class="q-mb-md">
         <router-view />
@@ -409,11 +409,10 @@
 </template>
 
 <script>
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 // import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
 import { getAuth } from 'src/api/base.js'
-import store from 'src/store/index.js'
 export default {
   name: 'MainLayout',
   setup() {
@@ -492,21 +491,18 @@ export default {
     let auth = {}
     const serviceTime = ref('')
     const username = ref('')
-    getAuth().then((res) => {
+    getAuth({ market: market.value }).then((res) => {
       if (res.data.code === 20000) {
         auth = res.data.data.auth
-        serviceTime.value = res.data.data.serviceTime
-        username.value = res.data.data.username + '(' + res.data.data.role + ')'
+        serviceTime.value = res.data.data.info.serviceTime
+        username.value = res.data.data.info.username + '(' + res.data.data.info.role + ')'
       }
     })
 
     function checkAccess(key) {
-      console.log(auth)
-      // return auth[key]
-      return true
+      return auth[key]
     }
 
-    const background = computed(() => store.getters['example/getBackground'])
     return {
       url,
       onItemClick,
@@ -516,8 +512,7 @@ export default {
       form,
       logout,
       checkAccess,
-      route,
-      background
+      route
     }
   }
 }

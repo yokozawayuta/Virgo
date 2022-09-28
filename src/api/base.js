@@ -1,7 +1,7 @@
 import { _post } from 'boot/axios'
 
 const BASE_URL = {
-  GETAUTH: ''
+  GETAUTH: '/maker-growth/get-auth'
 }
 
 export function getAuth(params) {

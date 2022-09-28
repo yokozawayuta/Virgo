@@ -30,7 +30,6 @@ import Condition from './Condition'
 import Result from './Result'
 import { getData, DLDATA } from 'src/api/makerGrowth.js'
 import { $t } from 'boot/i18n.js'
-import store from 'src/store/index.js'
 export default defineComponent({
   name: 'Index',
   components: {
@@ -195,7 +194,6 @@ export default defineComponent({
       window.open(`${process.env.BASEURL}/statPro/attribute/index?${query}`)
     }
 
-    store.commit('example/setBreadcrumb', 'white')
     return {
       ...toRefs(state),
       showJump,

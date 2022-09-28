@@ -369,22 +369,23 @@ export default defineComponent({
         condition.amazontree = auth.AmazonCategory
       }
 
-      return getInitCondition(params).then((res) => {
-        if (res.data.code === 20000) {
-          geneMonthArr(res.data.data.month)
-          if (!onlyMonth) {
-            state.managerAuth = res.data.data.auth.manager
-            geneMakerOption(res.data.data.maker)
-            geneCalculationOption(res.data.data.auth)
-            geneAmazontreeOption(res.data.data.auth)
+      return getInitCondition(params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            geneMonthArr(res.data.data.month)
+            if (!onlyMonth) {
+              state.managerAuth = res.data.data.auth.manager
+              geneMakerOption(res.data.data.maker)
+              geneCalculationOption(res.data.data.auth)
+              geneAmazontreeOption(res.data.data.auth)
+            }
           }
-        }
-        nextTick(() => {
-          state.categoryRef.init().then(() => {
+        })
+        .then(() => {
+          return state.categoryRef.init().then(() => {
             state.loading = false
           })
         })
-      })
     }
 
     function emitSearch() {
@@ -423,8 +424,10 @@ export default defineComponent({
       emit('search', formatCondition(), condition.category.level, geneSnapshot())
     }
 
-    initCondition().then(() => {
-      emitSearch()
+    Promise.all([initCondition()]).then(() => {
+      nextTick(() => {
+        emitSearch()
+      })
     })
 
     function handleClick(name) {

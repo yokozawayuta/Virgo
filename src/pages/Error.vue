@@ -6,11 +6,9 @@
   </div>
 </template>
 <script>
-import store from 'src/store/index.js'
 export default {
   name: 'Error',
   setup() {
-    store.commit('example/setBreadcrumb', 'blue')
   }
 }
 </script>

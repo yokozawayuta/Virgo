@@ -25,6 +25,7 @@ export default {
   $notice1: 'ご注意：この設定は固定されます',
   $notice2: 'を貴社のメーカー名として固定します。',
   $addMakerDialogTitle: '貴社のメーカー名を指定して下さい。（残り {num} 項目）',
+  $addMakerDialogTitle2: '貴社のメーカー名を指定して下さい。',
   $addMakerNotice: '一度追加したメーカーは、変更できません。',
   $add: '追加',
   $hasNoticed: '追加済み：',
