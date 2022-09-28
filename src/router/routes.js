@@ -6,7 +6,10 @@ const routes = [
     meta: {
       title: $t('$growthAnalysis')
     },
-    children: [{ path: '', component: () => import('pages/IndexPage.vue') }]
+    children: [
+      { path: '', component: () => import('pages/IndexPage.vue') },
+      { path: 'error', component: () => import('pages/Error.vue') }
+    ]
   },
 
   // Always leave this as last one,

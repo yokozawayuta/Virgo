@@ -1,2 +1,3 @@
-export function someGetter (/* state */) {
+export function getBackground(state) {
+  return state.background
 }

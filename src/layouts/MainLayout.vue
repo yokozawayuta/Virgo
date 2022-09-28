@@ -52,10 +52,20 @@
                   <q-item-label>Amazon</q-item-label>
                 </q-item-section>
               </q-item>
-              <q-item clickable v-close-popup class="mqitem">
+              <q-item
+                clickable
+                v-close-popup
+                class="mqitem"
+                v-if="checkAccess('attributeAllVisiable')"
+              >
                 <a :href="url.url24" target="_blank" class="noDecoration">すべて</a>
               </q-item>
-              <q-item clickable v-close-popup class="mqitem">
+              <q-item
+                clickable
+                v-close-popup
+                class="mqitem"
+                v-if="checkAccess('reportVisiable')"
+              >
                 <a :href="url.url25" target="_blank" class="noDecoration"
                   >アドバンスレポート</a
                 >
@@ -82,26 +92,52 @@
               <span class="menu">&nbsp;メニュー</span>
             </template>
             <q-list class="mlist">
-              <q-item clickable v-close-popup class="mqitem">
+              <q-item
+                clickable
+                v-close-popup
+                class="mqitem"
+                v-if="checkAccess('recommandVisiable')"
+              >
                 <a :href="url.url26" target="_blank" class="noDecoration"
                   >お薦め購入内容</a
                 >
               </q-item>
 
-              <q-item clickable v-close-popup class="mqitem">
+              <q-item
+                clickable
+                v-close-popup
+                class="mqitem"
+                v-if="checkAccess('priceSimulationVisiable')"
+              >
                 <a :href="url.url27" target="_blank" class="noDecoration"
                   >価格シュミレーション</a
                 >
               </q-item>
 
-              <q-item clickable v-close-popup class="mqitem">
+              <q-item
+                clickable
+                v-close-popup
+                class="mqitem"
+                v-if="checkAccess('addPriceSimulationVisiable')"
+              >
                 <a :href="url.url28" target="_blank" class="noDecoration">追加購入</a>
               </q-item>
-              <q-item clickable v-close-popup class="mqitem">
+              <q-item
+                clickable
+                v-close-popup
+                class="mqitem"
+                v-if="checkAccess('casestudyVisiable')"
+              >
                 <a :href="url.url29" target="_blank" class="noDecoration">導入企業例</a>
               </q-item>
               <q-item clickable v-close-popup class="mqitem">
-                <a :href="url.url30" target="_blank" class="noDecoration">お知らせ</a>
+                <a
+                  :href="url.url30"
+                  target="_blank"
+                  class="noDecoration"
+                  v-if="checkAccess('noticeVisiable')"
+                  >お知らせ</a
+                >
               </q-item>
               <q-item clickable v-close-popup @click="alert = true" class="mqitem logout">
                 <q-item-section>
@@ -117,12 +153,14 @@
           :class="['navItem', tab === 'A' ? 'navItemActive' : '']"
           :href="url.url2"
           target="_blank"
+          v-if="checkAccess('shareVisiable')"
           >ランク分析</a
         >
         <a
           :class="['navItem', tab === 'B' ? 'navItemActive' : '']"
           :href="url.url3"
           target="_blank"
+          v-if="checkAccess('dashboardVisiable')"
         >
           ダッシュボードβ版
         </a>
@@ -130,60 +168,70 @@
           :class="['navItem', tab === 'C' ? 'navItemActive' : '']"
           :href="url.url4"
           target="_blank"
+          v-if="checkAccess('statVisiable')"
           >業種分析</a
         >
         <a
-          :class="['navItem', tab === 'C' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
           target="_blank"
+          v-if="checkAccess('analysisVisiable')"
           >成長機会分析</a
         >
         <a
           :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
           :href="url.url5"
           target="_blank"
+          v-if="checkAccess('shopVisiable')"
           >ショップ分析</a
         >
         <a
           :class="['navItem', tab === 'E' ? 'navItemActive' : '']"
           :href="url.url6"
           target="_blank"
+          v-if="checkAccess('itemVisiable')"
           >商品分析</a
         >
         <a
           :class="['navItem', tab === 'F' ? 'navItemActive' : '']"
           :href="url.url7"
           target="_blank"
+          v-if="checkAccess('historyVisiable')"
           >過去広告</a
         >
         <a
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url8"
           target="_blank"
+          v-if="checkAccess('brandVisiable')"
           >ブランド分析</a
         >
         <a
           :class="['navItem', tab === 'H' ? 'navItemActive' : '']"
           :href="url.url9"
           target="_blank"
+          v-if="checkAccess('edcVisiable')"
           >EC Dr.</a
         >
         <a
           :class="['navItem', tab === 'I' ? 'navItemActive' : '']"
           :href="url.url10"
           target="_blank"
+          v-if="checkAccess('rankVisiable')"
           >SEO分析</a
         >
         <a
           :class="['navItem', tab === 'J' ? 'navItemActive' : '']"
           :href="url.url11"
           target="_blank"
+          v-if="checkAccess('personalVisiable')"
           >アカウント</a
         >
         <a
           :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
           href="https://cs-support.nint.jp/knowledge"
           target="_blank"
+          v-if="checkAccess('knowledgeVisiable')"
           >ヘルプセンター</a
         >
       </div>
@@ -193,12 +241,14 @@
           :class="['navItem', tab === 'A' ? 'navItemActive' : '']"
           :href="url.url12"
           target="_blank"
+          v-if="checkAccess('yahooShareVisiable')"
           >ランク分析</a
         >
         <a
           :class="['navItem', tab === 'B' ? 'navItemActive' : '']"
           :href="url.url13"
           target="_blank"
+          v-if="checkAccess('yahooDashboardVisiable')"
         >
           ダッシュボードβ版
         </a>
@@ -206,36 +256,42 @@
           :class="['navItem', tab === 'C' ? 'navItemActive' : '']"
           :href="url.url14"
           target="_blank"
+          v-if="checkAccess('yahooStatVisiable')"
           >業種分析</a
         >
-         <a
-          :class="['navItem', tab === 'C' ? 'navItemActive' : '']"
+        <a
+          :class="['navItem', tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
           target="_blank"
+          v-if="checkAccess('yahooAnalysisVisiable')"
           >成長機会分析</a
         >
         <a
           :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
           :href="url.url15"
           target="_blank"
+          v-if="checkAccess('yahooShopVisiable')"
           >ショップ分析</a
         >
         <a
           :class="['navItem', tab === 'E' ? 'navItemActive' : '']"
           :href="url.url16"
           target="_blank"
+          v-if="checkAccess('yahooItemVisiable')"
           >商品分析</a
         >
         <a
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url17"
           target="_blank"
+          v-if="checkAccess('yahooPersonalVisiable')"
           >ブランド分析</a
         >
         <a
           :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
           href="https://cs-support.nint.jp/knowledge"
           target="_blank"
+          v-if="checkAccess('yahooKnowledgeVisiable')"
           >ヘルプセンター</a
         >
       </div>
@@ -245,12 +301,14 @@
           :class="['navItem', tab === 'A' ? 'navItemActive' : '']"
           :href="url.url18"
           target="_blank"
+          v-if="checkAccess('amazonShareVisiable')"
           >ランク分析</a
         >
         <a
           :class="['navItem', tab === 'B' ? 'navItemActive' : '']"
           :href="url.url19"
           target="_blank"
+          v-if="checkAccess('amazonTopVisiable')"
         >
           ダッシュボード
         </a>
@@ -258,42 +316,50 @@
           :class="['navItem', tab === 'C' ? 'navItemActive' : '']"
           :href="url.url20"
           target="_blank"
+          v-if="checkAccess('amazonStatVisiable')"
           >業種分析</a
         >
-         <a
+        <a
           :class="['navItem', tab === 'C' ? 'navItemActive' : '']"
           :href="url.url32"
           target="_blank"
+          v-if="checkAccess('amazonAnalysisVisiable')"
           >成長機会分析</a
         >
         <a
           :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
           :href="url.url21"
           target="_blank"
+          v-if="checkAccess('amazonShopVisiable')"
           >ショップ分析</a
         >
         <a
           :class="['navItem', tab === 'E' ? 'navItemActive' : '']"
           :href="url.url22"
           target="_blank"
+          v-if="checkAccess('amazonItemVisiable')"
           >ASIN分析</a
         >
         <a
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url23"
           target="_blank"
+          v-if="checkAccess('amazonPersonalVisiable')"
           >ブランド分析</a
         >
         <a
           :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
           href="https://cs-support.nint.jp/knowledge"
           target="_blank"
+          v-if="checkAccess('amazonKnowledgeVisiable')"
           >ヘルプセンター</a
         >
       </div>
     </q-header>
     <!-- page -->
-    <q-page-container class="container">
+    <q-page-container
+      :class="['container', background === 'blue' ? 'mbgBlue' : 'mbgWhite']"
+    >
       <q-page class="q-mb-md">
         <router-view />
       </q-page>
@@ -343,46 +409,19 @@
 </template>
 
 <script>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 // import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
-
+import { getAuth } from 'src/api/base.js'
+import store from 'src/store/index.js'
 export default {
   name: 'MainLayout',
-  data() {
-    return {
-      serviceTime: '2021-09-01',
-      username: 'zhu.yicheng(Super Admin)'
-    }
-  },
-  // methods: {
-  //   onItemClick: function (val) {
-  //     switch (val) {
-  //       case 1:
-  //         this.market = 'Rakuten'
-  //         break
-  //       case 2:
-  //         this.market = 'Yahoo'
-  //         break
-  //       case 3:
-  //         this.market = 'Amazon'
-  //         break
-  //       default:
-  //         this.market = 'Rakuten'
-  //         break
-  //     }
-  //   }
-  // },
   setup() {
     // const store = useStore()
     const route = useRoute()
-    const tab = ref('A')
+    const tab = ref('analysis')
     const alert = ref(false)
     const form = ref(null)
-    // tab.value = router.currentRoute.value.name
-    // watch(tab, (newValue, oldValue) => {
-    //   router.push({ name: tab.value })
-    // })
 
     const market = ref(route.query.Cpage || 'rakuten')
     function getQuery(url) {
@@ -449,6 +488,25 @@ export default {
     function logout() {
       form.value.submit()
     }
+
+    let auth = {}
+    const serviceTime = ref('')
+    const username = ref('')
+    getAuth().then((res) => {
+      if (res.data.code === 20000) {
+        auth = res.data.data.auth
+        serviceTime.value = res.data.data.serviceTime
+        username.value = res.data.data.username + '(' + res.data.data.role + ')'
+      }
+    })
+
+    function checkAccess(key) {
+      console.log(auth)
+      // return auth[key]
+      return true
+    }
+
+    const background = computed(() => store.getters['example/getBackground'])
     return {
       url,
       onItemClick,
@@ -456,7 +514,10 @@ export default {
       market,
       alert,
       form,
-      logout
+      logout,
+      checkAccess,
+      route,
+      background
     }
   }
 }
@@ -477,7 +538,6 @@ export default {
 }
 
 .container {
-  background: #f6f5f6;
   padding-bottom: 90px !important;
 }
 .logo {
@@ -608,6 +668,13 @@ export default {
 .market:hover {
   background-color: rgba(13, 84, 172, 0.8);
   color: #fff;
-  border:1px solid white
+  border: 1px solid white;
+}
+
+.mbgBlue {
+  background: #0c4d9e;
+}
+.mbgWhite {
+  background: #f6f5f6;
 }
 </style>

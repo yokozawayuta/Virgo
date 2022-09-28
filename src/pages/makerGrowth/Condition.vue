@@ -157,6 +157,7 @@
     :makers="makerOption"
     @updateMaker="handleUpdateMaker"
     :market="market"
+    :auth="managerAuth"
   ></AddMaker>
 </template>
 
@@ -250,7 +251,8 @@ export default defineComponent({
       beforeDateRef: null,
       afterDateRef: null,
       categoryRef: null,
-      loading: false
+      loading: false,
+      managerAuth: ''
     })
     function addMaker() {
       state.dialogVisible = true
@@ -371,6 +373,7 @@ export default defineComponent({
         if (res.data.code === 20000) {
           geneMonthArr(res.data.data.month)
           if (!onlyMonth) {
+            state.managerAuth = res.data.data.auth.manager
             geneMakerOption(res.data.data.maker)
             geneCalculationOption(res.data.data.auth)
             geneAmazontreeOption(res.data.data.auth)
