@@ -1,6 +1,5 @@
 import { boot } from 'quasar/wrappers'
 import axios from 'axios'
-import qs from 'qs'
 import router from 'src/router/index.js'
 import { CODE } from 'src/api/code.js'
 import JSEncrypt from 'jsencrypt'
@@ -63,12 +62,6 @@ function superLongPublicKeyEncrypt(content) {
   let result = ''
   if (['pre', 'prod'].includes(process.env.ENV)) {
     // 前端加密
-    content = qs.stringify(content)
-    if (content === '') {
-      return undefined
-    } else {
-      content = qs.parse(content)
-    }
     content = JSON.stringify(content)
     content = encodeURIComponent(content)
     const encrypt = new JSEncrypt()
@@ -139,7 +132,6 @@ api.interceptors.response.use(
 api.interceptors.request.use(
   function (config) {
     config.data = { data: superLongPublicKeyEncrypt(config.data) }
-    config.data = qs.stringify(config.data)
     // 在发送请求之前做些什么
     return config
   },
