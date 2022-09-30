@@ -100,7 +100,7 @@ const api = axios.create({
   timeout: 1000 * 5,
   withCredentials: true,
   headers: {
-    'Content-Type': 'application/x-www-form-urlencoded'
+    'Content-Type': 'application/json'
   }
 })
 api.interceptors.response.use(
