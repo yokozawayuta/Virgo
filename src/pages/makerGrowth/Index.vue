@@ -29,7 +29,7 @@
 import { defineComponent, reactive, toRefs, computed } from 'vue'
 import Condition from './Condition'
 import Result from './Result'
-import { getData, DLDATA } from 'src/api/makerGrowth.js'
+import { getData, dlData } from 'src/api/makerGrowth.js'
 import { $t } from 'boot/i18n.js'
 export default defineComponent({
   name: 'Index',
@@ -180,12 +180,7 @@ export default defineComponent({
 
     function handleDownload(type) {
       const params = { ...state.condition, is_xls: type === 'xls' ? 1 : 0 }
-      let query = ''
-      Object.keys(params).forEach((key) => {
-        query += key + '=' + params[key] + '&'
-      })
-      query = query.substr(0, query.length - 1)
-      window.open(`${process.env.BASEURL}${DLDATA}?${query}`)
+      dlData(params)
     }
 
     function handleJump(type) {
