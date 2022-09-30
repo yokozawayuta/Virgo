@@ -89,5 +89,6 @@ export default {
   $makerGrowthLoss: 'メーカー売上成長機会',
   $growthAnalysis: '成長機会分析',
   $empty: '空白',
-  $delete2: 'を削除します'
+  $delete2: 'を削除します',
+  $nomoreAdd: '剩余0可添加' // 待翻译
 }

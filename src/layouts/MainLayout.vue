@@ -1,5 +1,9 @@
 <template>
-  <q-layout view="hhh lpr fff" style="min-width: 1000px">
+  <q-layout
+    view="hhh lpr fff"
+    style="min-width: 1000px"
+    v-if="Object.keys(auth).length > 0"
+  >
     <!-- header -->
     <q-header class="header">
       <q-toolbar class="row items-center" style="padding-left: 15px; padding-right: 0">
@@ -81,14 +85,13 @@
         <div>
           <q-btn-dropdown
             class="user"
-            :label="username"
             no-caps
             content-class="noMinWidth"
             :menu-offset="[-6, 7]"
             content-style="border-top-left-radius:unset;border-top-right-radius:unset; opacity:0.9"
           >
             <template #label>
-              {{ userName }}
+              {{ username }}
               <span class="menu">&nbsp;メニュー</span>
             </template>
             <q-list class="mlist">
@@ -488,19 +491,20 @@ export default {
       form.value.submit()
     }
 
-    let auth = {}
+    const auth = ref({})
     const serviceTime = ref('')
     const username = ref('')
     getAuth({ market: market.value }).then((res) => {
       if (res.data.code === 20000) {
-        auth = res.data.data.auth
-        serviceTime.value = res.data.data.info.serviceTime
-        username.value = res.data.data.info.username + '(' + res.data.data.info.role + ')'
+        auth.value = res.data.data.auth
+        serviceTime.value = res.data.data.info.expireTime
+        username.value =
+          res.data.data.info.userName + '(' + res.data.data.info.userRole + ')'
       }
     })
 
     function checkAccess(key) {
-      return auth[key]
+      return auth.value[key]
     }
 
     return {
@@ -512,7 +516,10 @@ export default {
       form,
       logout,
       checkAccess,
-      route
+      route,
+      username,
+      serviceTime,
+      auth
     }
   }
 }

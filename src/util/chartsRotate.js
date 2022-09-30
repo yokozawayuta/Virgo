@@ -21,7 +21,7 @@ function getRotate(xData, dom) {
   )
   // 计算组件容器宽度
   const width = dom._dom.clientWidth
-  const rotate = width - 50 > textWidth ? 0 : 45
+  const rotate = width - 600 > textWidth ? 0 : 45
   return rotate
 }
 

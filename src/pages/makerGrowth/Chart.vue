@@ -16,6 +16,7 @@ import { defineComponent, reactive, toRefs, onMounted, nextTick, watch } from 'v
 import ChartFrame from 'src/components/ChartFrame'
 import * as echarts from 'echarts'
 import { $t } from 'boot/i18n.js'
+import { getRotate } from 'src/util/chartsRotate.js'
 export default defineComponent({
   name: 'Chart',
   components: {
@@ -24,38 +25,7 @@ export default defineComponent({
   props: {
     result: {
       default() {
-        return [
-          {
-            cid: 1,
-            cname: 'aaa',
-            diffSales: 10111
-          },
-          {
-            cid: 2,
-            cname: 'aaa1',
-            diffSales: 9111
-          },
-          {
-            cid: 3,
-            cname: 'aaa2',
-            diffSales: 711
-          },
-          {
-            cid: 4,
-            cname: 'aaa3',
-            diffSales: 5
-          },
-          {
-            cid: 5,
-            cname: 'aaa4',
-            diffSales: 2
-          },
-          {
-            cid: 6,
-            cname: 'aaa5',
-            diffSales: 1
-          }
-        ]
+        return []
       }
     }
   },
@@ -69,6 +39,8 @@ export default defineComponent({
       if (props.result.length === 0) {
         state.showNoData = true
         return
+      } else {
+        state.showNoData = false
       }
 
       let bottomNum = 0
@@ -98,87 +70,101 @@ export default defineComponent({
       if (state.showNoData) {
         return
       }
-      const chartDom = document.getElementById(state.chartId)
-      echarts.dispose(chartDom)
-      const chartInstance = echarts.init(chartDom, null, { renderer: 'svg' })
-      // const xTooltip = ref('')
-      const option = {
-        tooltip: {
-          trigger: 'axis',
-          axisPointer: {
-            type: 'shadow'
-          },
-          textStyle: {
-            color: 'black'
-          },
-          formatter: function (params) {
-            const tar = params[1]
-            return tar.name + '<br/>' + tar.seriesName + ' : ' + tar.value
-          }
-        },
-        grid: {
-          left: '3%',
-          right: '4%',
-          bottom: '3%',
-          containLabel: true
-        },
-        xAxis: {
-          type: 'category',
-          splitLine: { show: false },
-          data: state.xAxis
-        },
-        yAxis: {
-          type: 'value',
-          axisLabel: {
-            formatter: function (value, index) {
-              return value + $t('$kunit')
-            }
-          }
-        },
-        series: [
-          {
-            name: 'Placeholder',
-            type: 'bar',
-            stack: 'Total',
-            itemStyle: {
-              borderColor: 'transparent',
-              color: 'transparent'
+
+      nextTick(() => {
+        const chartDom = document.getElementById(state.chartId)
+        // if (chartDom) {
+        //   echarts.dispose(chartDom)
+        // }
+        echarts.dispose(chartDom)
+        const chartInstance = echarts.init(chartDom, null, { renderer: 'svg' })
+        // const xTooltip = ref('')
+        const option = {
+          tooltip: {
+            trigger: 'axis',
+            axisPointer: {
+              type: 'shadow'
             },
-            emphasis: {
+            textStyle: {
+              color: 'black'
+            },
+            formatter: function (params) {
+              const tar = params[1]
+              return tar.name + '<br/>' + tar.seriesName + ' : ' + tar.value
+            }
+          },
+          grid: {
+            left: '3%',
+            right: '4%',
+            bottom: '3%',
+            containLabel: true
+          },
+          xAxis: {
+            type: 'category',
+            splitLine: { show: false },
+            data: state.xAxis,
+            axisLabel: {
+              interval: 0,
+              rotate: getRotate(state.xAxis, chartInstance)
+            }
+          },
+          yAxis: {
+            type: 'value',
+            axisLabel: {
+              formatter: function (value, index) {
+                return value + $t('$kunit')
+              }
+            }
+          },
+          series: [
+            {
+              name: 'Placeholder',
+              type: 'bar',
+              stack: 'Total',
               itemStyle: {
                 borderColor: 'transparent',
                 color: 'transparent'
-              }
+              },
+              emphasis: {
+                itemStyle: {
+                  borderColor: 'transparent',
+                  color: 'transparent'
+                }
+              },
+              data: state.seriesTransparentData
             },
-            data: state.seriesTransparentData
-          },
-          {
-            name: $t('$expectedSales'),
-            type: 'bar',
-            stack: 'Total',
-            data: state.seriesData,
-            color: '#1054ab'
-          }
-        ]
-      }
+            {
+              name: $t('$expectedSales'),
+              type: 'bar',
+              stack: 'Total',
+              data: state.seriesData,
+              color: '#1054ab'
+            }
+          ]
+        }
 
-      option && chartInstance.setOption(option)
-      return chartInstance
+        option && chartInstance.setOption(option)
+        state.myChart = chartInstance
+        return chartInstance
+      })
     }
 
     function resize() {
       nextTick(() => {
-        state.myChart?.resize()
+        drawChart()
       })
     }
     onMounted(() => {
-      state.myChart = drawChart()
+      drawChart()
     })
 
     watch(
       () => props.result,
       () => {
         drawChart()
+      },
+      {
+        deep: true
       }
     )
 

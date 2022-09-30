@@ -1,0 +1,46 @@
+// decimals 小数点后保存的位数
+function numFormat(num, decimals = 0) {
+  if (num === undefined || num === null || num === '-') {
+    return '-'
+  }
+  if (num === '') {
+    return ''
+  }
+  num = num + ''
+  const isNum = Number(num)
+  if (isNaN(isNum)) {
+    return num
+  }
+  if (num.indexOf('.') !== -1) {
+    let ispositive = ''
+    if (Number(num) < 0) {
+      num = num.slice(1)
+      ispositive = '-'
+    }
+    let newNum = num
+    if (decimals >= 0) {
+      const pow = Math.pow(10, decimals)
+      newNum = Math.round(num * pow) / pow + ''
+    }
+    const oindexOf = newNum.indexOf('.')
+    let intNum = oindexOf === -1 ? newNum : newNum.slice(0, oindexOf)
+    intNum = Number(intNum).toLocaleString()
+    if (oindexOf !== -1) {
+      let decimalNum = newNum.slice(oindexOf + 1)
+      if (decimalNum.length <= decimals) {
+        const diff = decimals - decimalNum.length
+        for (let i = 0; i < diff; i++) {
+          decimalNum += '0'
+        }
+      }
+      return ispositive + intNum + '.' + decimalNum
+    } else {
+      return ispositive + intNum
+    }
+  } else {
+    const b = num.toString().replace(/(\d)(?=(?:\d{3})+$)/g, '$1,')
+    return b
+  }
+}
+
+export { numFormat }

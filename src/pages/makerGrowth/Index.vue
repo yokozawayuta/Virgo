@@ -11,7 +11,7 @@
     </div>
   </div>
 
-  <div class="mainBox">
+  <div class="mainBox"  v-loading="loading">
     <Condition @search="handleSearch" ref="conditionRef"></Condition>
     <Result
       :categoryColumns="categoryColumns"
@@ -20,6 +20,7 @@
       @search="handleSearchNext"
       @download="handleDownload"
       @jump="handleJump"
+
     ></Result>
   </div>
 </template>
@@ -49,10 +50,12 @@ export default defineComponent({
       level: null,
       snapShot: null,
       conditionRef: null,
-      categoryColumns: []
+      categoryColumns: [],
+      loading: false
     })
 
     function handleSearch(condition, level, snapShot) {
+      state.loading = true
       state.condition = condition
       if (level) {
         state.level = level
@@ -66,6 +69,7 @@ export default defineComponent({
         if (res.data.code === 20000) {
           state.result = res.data.data
         }
+        state.loading = false
       })
     }
 
@@ -188,10 +192,17 @@ export default defineComponent({
       const typeMap = {
         price: 7,
         hotJan: 3,
-        hotShop: -1
+        hotShop: 5
       }
-      const query = `AttributeForm[cid]=${state.condition.cid}&AttributeForm[maker]=${state.condition.makerName}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
-      window.open(`${process.env.BASEURL}/statPro/attribute/index?${query}`)
+
+      const cid = state.snapShot.level + '_' + state.condition.cid
+      const action = {
+        rakuten: 'index',
+        yahoo: 'yahooindex',
+        amazon: 'amazonindex'
+      }
+      const query = `AttributeForm[cid]=${cid}&AttributeForm[maker]=${state.condition.makerName}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
+      window.open(`${process.env.BASEURL}/statPro/attribute/${action[state.condition.market]}?${query}`)
     }
 
     return {

@@ -23,7 +23,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, nextTick } from 'vue'
 
 export default {
   name: 'DateRange',
@@ -56,15 +56,17 @@ export default {
     }
 
     function validate() {
-      state.passValidate = true
-      if (props.startMonth && props.endMonth) {
-        const date1 = new Date(props.startMonth)
-        const date2 = new Date(props.endMonth)
-        if (Date.parse(date1) > Date.parse(date2)) {
-          state.passValidate = false
+      nextTick(() => {
+        state.passValidate = true
+        if (props.startMonth && props.endMonth) {
+          const date1 = new Date(props.startMonth)
+          const date2 = new Date(props.endMonth)
+          if (Date.parse(date1) > Date.parse(date2)) {
+            state.passValidate = false
+          }
         }
-      }
-      emit('validate')
+        emit('validate')
+      })
     }
 
     function updateStartMonth(e) {

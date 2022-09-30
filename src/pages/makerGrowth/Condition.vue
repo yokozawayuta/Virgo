@@ -70,8 +70,8 @@
                   :value="item.value"
                 />
               </el-select>
-              <div class="label">{{ $t('$amazontree') }}</div>
-              <el-select v-model="amazontree" @change="initCondition(true)">
+              <div class="label" v-if="amazontreeShow">{{ $t('$amazontree') }}</div>
+              <el-select v-model="amazontree" @change="initCondition(true)" v-if="amazontreeShow">
                 <el-option
                   v-for="item in amazontreeOption"
                   :key="item.value"
@@ -184,6 +184,7 @@ export default defineComponent({
     const condition = reactive({
       market: 'rakuten',
       maker: '',
+      makerName: '',
       maxItems: 100,
       isShowLevel: false,
       showLevelNum: 2,
@@ -295,6 +296,7 @@ export default defineComponent({
         options.makerOption = result
         if (options.makerOption.length > 0) {
           condition.maker = options.makerOption[0].value
+          condition.makerName = options.makerOption[0].label
         } else {
           condition.maker = ''
         }
@@ -374,7 +376,7 @@ export default defineComponent({
           if (res.data.code === 20000) {
             geneMonthArr(res.data.data.month)
             if (!onlyMonth) {
-              state.managerAuth = res.data.data.auth.manager
+              state.managerAuth = res.data.data.auth.ServicePackAdmin || res.data.data.auth.ServicePackSuperAdmin ? 'manager' : ''
               geneMakerOption(res.data.data.maker)
               geneCalculationOption(res.data.data.auth)
               geneAmazontreeOption(res.data.data.auth)
@@ -417,7 +419,8 @@ export default defineComponent({
         const result = {
           condition,
           options,
-          categoryState: state.categoryRef.state
+          categoryState: state.categoryRef.state,
+          level: condition.category.level
         }
         return result
       }

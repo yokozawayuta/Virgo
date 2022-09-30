@@ -29,18 +29,22 @@
             />
           </el-table-column>
           <el-table-column :label="$t('$categorySales')" header-align="center">
-            <el-table-column
-              :label="$t('$range1')"
-              width="100"
-              header-align="center"
-              prop="marketSales1"
-            />
+            <el-table-column :label="$t('$range1')" width="100" header-align="center">
+              <template #default="scoped">
+                {{ numFormat(scoped.row.marketSales1) }}
+              </template>
+            </el-table-column>
+
             <el-table-column
               :label="$t('$range2')"
               width="100"
               header-align="center"
               prop="marketSales2"
-            />
+            >
+              <template #default="scoped">
+                {{ numFormat(scoped.row.marketSales2) }}
+              </template>
+            </el-table-column>
           </el-table-column>
           <el-table-column :label="$t('$makerSales')" header-align="center">
             <el-table-column
@@ -48,13 +52,21 @@
               width="100"
               header-align="center"
               prop="makerSales1"
-            />
+            >
+              <template #default="scoped">
+                {{ numFormat(scoped.row.makerSales1) }}
+              </template>
+            </el-table-column>
             <el-table-column
               :label="$t('$range2')"
               width="100"
               header-align="center"
               prop="makerSales2"
-            />
+            >
+              <template #default="scoped">
+                {{ numFormat(scoped.row.makerSales2) }}
+              </template>
+            </el-table-column>
           </el-table-column>
           <el-table-column header-align="center">
             <template #header>
@@ -71,16 +83,26 @@
                 <q-icon
                   name="fas fa-arrow-down"
                   class="down"
-                  v-if="scoped.row.marketGrowth === 'down'"
+                  v-else-if="scoped.row.marketGrowth === 'down'"
                 />
                 <q-icon
                   name="fas fa-arrow-down"
                   class="middle"
-                  v-if="scoped.row.marketGrowth === 'middle'"
+                  v-else-if="scoped.row.marketGrowth === 'middle'"
                 />
-                <span v-if="scoped.row.marketGrowth !== ''">{{
-                  scoped.row.marketGrowth + '%'
-                }}</span>
+                <span v-else-if="scoped.row.marketGrowth === '-'">-</span>
+                <span
+                  v-else-if="scoped.row.marketGrowth !== ''"
+                  :class="
+                    scoped.row.marketGrowth * 1 > 0
+                      ? 'up'
+                      : scoped.row.marketGrowth * 1 < 0
+                      ? 'down'
+                      : ''
+                  "
+                  >{{ scoped.row.marketGrowth + '%' }}</span
+                >
+                <span v-else></span>
               </template>
             </el-table-column>
             <el-table-column
@@ -97,16 +119,26 @@
                 <q-icon
                   name="fas fa-arrow-down"
                   class="down"
-                  v-if="scoped.row.makerGrowth === 'down'"
+                  v-else-if="scoped.row.makerGrowth === 'down'"
                 />
                 <q-icon
                   name="fas fa-arrow-down"
                   class="middle"
-                  v-if="scoped.row.makerGrowth === 'middle'"
+                  v-else-if="scoped.row.makerGrowth === 'middle'"
                 />
-                <span v-if="scoped.row.makerGrowth !== ''">{{
-                  scoped.row.makerGrowth + '%'
-                }}</span>
+                <span v-else-if="scoped.row.makerGrowth === '-'">-</span>
+                <span
+                  v-else-if="scoped.row.makerGrowth !== ''"
+                  :class="
+                    scoped.row.marketGrowth * 1 > 0
+                      ? 'up'
+                      : scoped.row.marketGrowth * 1 < 0
+                      ? 'down'
+                      : ''
+                  "
+                  >{{ scoped.row.makerGrowth + '%' }}</span
+                >
+                <span v-else></span>
               </template>
             </el-table-column>
           </el-table-column>
@@ -138,6 +170,11 @@
                   </div>
                   <ToolTip :msg="$t('$chanceLossTip')"></ToolTip>
                 </div>
+              </template>
+
+               <template #default="scoped">
+                  <span v-if="!isNaN(scoped.row.lossSales)">{{numFormat(scoped.row.lossSales)}}</span>
+                 <span  v-else>{{scoped.row.lossSales}}</span>
               </template>
             </el-table-column>
           </el-table-column>
@@ -180,6 +217,7 @@ import { defineComponent, reactive, toRefs } from 'vue'
 import ChartFrame from 'src/components/ChartFrame'
 import ToolTip from 'src/components/Tooltip'
 import NormalBtn from 'src/components/NormalBtn'
+import { numFormat } from 'src/util/numFormat.js'
 export default defineComponent({
   name: 'DetailTable',
   components: {
@@ -238,7 +276,7 @@ export default defineComponent({
     // 仅下层可点 next
     function handleFlag(item) {
       const flag = item.flag * 1
-      const isParent = item.isParent * 1
+      const isParent = item.is_parent * 1
       if (flag === 4) {
         return 'none'
       } else if (flag === 1 && isParent === 1) {
@@ -255,7 +293,8 @@ export default defineComponent({
       jump,
       emitDownload,
       getCids,
-      handleFlag
+      handleFlag,
+      numFormat
     }
   }
 })

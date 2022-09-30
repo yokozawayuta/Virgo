@@ -7,7 +7,13 @@
     :show-close="false"
   >
     <template #title>
-      <div>{{ auth!=='manager' ?  $t('$addMakerDialogTitle', { num: 5 - makers.length }) :  $t('$addMakerDialogTitle')  }}</div>
+      <div>
+        {{
+          auth !== 'manager'
+            ? $t('$addMakerDialogTitle', { num: 5 - makers.length })
+            : $t('$addMakerDialogTitle2')
+        }}
+      </div>
     </template>
 
     <div class="b-flex b-justify-center b-align-center">
@@ -53,7 +59,7 @@
           ></q-icon>
         </div>
       </template>
-      <template v-if="auth === 'else'">
+      <template v-else>
         <div v-for="item in makers" :key="item" class="item itemUnClickable">
           {{ item.label }}
         </div>
@@ -101,13 +107,13 @@
         {{ '(' + $t('$empty') + ')' }}
       </template>
       {{ $t('$notice2') }}
-      <template v-if="auth === 'manager'">
-        <br/>
+      <template v-if="auth === 'manager' && delOriMaker.length !== 0">
+        <br />
         <span v-for="item in delOriMaker" :key="item" class="wordKeep">
           {{ item.label }}&nbsp;&nbsp;&nbsp;
         </span>
-        <br/>
-        {{$t('$delete2')}}
+        <br />
+        {{ $t('$delete2') }}
       </template>
     </div>
     <template #footer>
@@ -144,7 +150,8 @@ export default defineComponent({
   props: {
     modelValue: {},
     makers: {},
-    market: {}
+    market: {},
+    auth: {}
   },
   emits: ['update:modelValue', 'updateMaker'],
   setup(props, { emit }) {
@@ -155,7 +162,6 @@ export default defineComponent({
       searchResult: [],
       pickedMakerTemp: [],
       loading: false,
-      auth: 'manager',
       delOriMaker: [],
       oriMaker: cloneDeep(props.makers)
     })
@@ -189,10 +195,6 @@ export default defineComponent({
     }
 
     function geneUpdateMaker(oriMakerArr, newMakerArr) {
-      if (newMakerArr.length === 0) {
-        return
-      }
-
       const formatArr = []
       newMakerArr.forEach((item) => {
         formatArr.push({
@@ -246,8 +248,13 @@ export default defineComponent({
     function validateMaxMaker() {
       if (
         props.makers.length + state.pickedMaker.length + state.pickedMakerTemp.length >
-        5 && state.auth !== 'manager'
+          5 &&
+        props.auth !== 'manager'
       ) {
+        ElMessage({
+          message: t('$nomoreAdd'),
+          type: 'error'
+        })
         return false
       } else {
         return true
@@ -306,7 +313,7 @@ export default defineComponent({
       console.log(midArr)
       saveNoticeMaker({
         mkcd: midArr,
-        delmkcd: dmidArr
+        dlmkcd: dmidArr
       }).then((res) => {
         if (res.data.code === 20000) {
           emit('updateMaker', geneUpdateMaker(state.oriMaker, state.pickedMaker))
