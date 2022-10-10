@@ -17,6 +17,7 @@ function reGenMarketValue(params) {
     params.market = 'amazontree'
   }
   delete params.amazontree
+  return params
 }
 
 export function getChildCategories(params) {

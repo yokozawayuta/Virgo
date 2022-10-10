@@ -10,7 +10,7 @@
       <div>
         {{
           auth !== 'manager'
-            ? $t('$addMakerDialogTitle', { num: 5 - makers.length })
+            ? $t('$addMakerDialogTitle', { num: makerLimit - makers.length })
             : $t('$addMakerDialogTitle2')
         }}
       </div>
@@ -74,7 +74,9 @@
 
     <template #footer>
       <div class="dialog-footer">
-        <div class="b-flex b-align-center notice">{{ $t('$addMakerNotice') }}</div>
+        <div class="b-flex b-align-center notice" v-if="auth !== 'manager'">
+          {{ $t('$addMakerNotice') }}
+        </div>
         <q-space />
 
         <NormalBtn
@@ -151,7 +153,8 @@ export default defineComponent({
     modelValue: {},
     makers: {},
     market: {},
-    auth: {}
+    auth: {},
+    makerLimit: {}
   },
   emits: ['update:modelValue', 'updateMaker'],
   setup(props, { emit }) {
@@ -248,7 +251,7 @@ export default defineComponent({
     function validateMaxMaker() {
       if (
         props.makers.length + state.pickedMaker.length + state.pickedMakerTemp.length >
-          5 &&
+          props.makerLimit &&
         props.auth !== 'manager'
       ) {
         ElMessage({
@@ -263,10 +266,19 @@ export default defineComponent({
 
     function canPickItem(makercd) {
       let flag = true
-      for (let i = 0; i < props.makers.length; i++) {
-        if (props.makers[i].value === makercd) {
-          flag = false
-          break
+      if (props.auth !== 'manager') {
+        for (let i = 0; i < props.makers.length; i++) {
+          if (props.makers[i].value === makercd) {
+            flag = false
+            break
+          }
+        }
+      } else {
+        for (let i = 0; i < state.oriMaker.length; i++) {
+          if (state.oriMaker[i].value === makercd) {
+            flag = false
+            break
+          }
         }
       }
       if (flag) {
@@ -310,7 +322,6 @@ export default defineComponent({
         state.dialogVisible = false
         return
       }
-      console.log(midArr)
       saveNoticeMaker({
         mkcd: midArr,
         dlmkcd: dmidArr

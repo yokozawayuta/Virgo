@@ -71,7 +71,11 @@
                 />
               </el-select>
               <div class="label" v-if="amazontreeShow">{{ $t('$amazontree') }}</div>
-              <el-select v-model="amazontree" @change="initCondition(true)" v-if="amazontreeShow">
+              <el-select
+                v-model="amazontree"
+                @change="initCondition(true)"
+                v-if="amazontreeShow"
+              >
                 <el-option
                   v-for="item in amazontreeOption"
                   :key="item.value"
@@ -158,6 +162,7 @@
     @updateMaker="handleUpdateMaker"
     :market="market"
     :auth="managerAuth"
+    :makerLimit="makerLimit"
   ></AddMaker>
 </template>
 
@@ -182,7 +187,7 @@ export default defineComponent({
   emits: ['search'],
   setup(props, { emit }) {
     const condition = reactive({
-      market: 'rakuten',
+      market: '',
       maker: '',
       makerName: '',
       maxItems: 100,
@@ -202,20 +207,7 @@ export default defineComponent({
       }
     })
     const options = reactive({
-      marketOption: [
-        {
-          label: 'Rakuten',
-          value: 'rakuten'
-        },
-        {
-          label: 'Yahoo',
-          value: 'yahoo'
-        },
-        {
-          label: 'Amazon',
-          value: 'amazon'
-        }
-      ],
+      marketOption: [],
       makerOption: [],
       maxItemsOption: [
         {
@@ -253,7 +245,8 @@ export default defineComponent({
       afterDateRef: null,
       categoryRef: null,
       loading: false,
-      managerAuth: ''
+      managerAuth: '',
+      makerLimit: 0
     })
     function addMaker() {
       state.dialogVisible = true
@@ -273,6 +266,9 @@ export default defineComponent({
       options.makerOption = newMakerArr
       if (!condition.maker && newMakerArr.length > 0) {
         condition.maker = options.makerOption[0].value
+      }
+      if (newMakerArr.length === 0) {
+        condition.maker = ''
       }
     }
 
@@ -371,12 +367,42 @@ export default defineComponent({
         condition.amazontree = auth.AmazonCategory
       }
 
+      function geneMarketOption(marketList) {
+        const resultArr = []
+        const map = {
+          rakuten: {
+            label: 'Rakuten',
+            value: 'rakuten'
+          },
+          yahoo: {
+            label: 'Yahoo',
+            value: 'yahoo'
+          },
+          amazon: {
+            label: 'Amazon',
+            value: 'amazon'
+          }
+        }
+        marketList.forEach((item) => {
+          resultArr.push(map[item])
+        })
+
+        options.marketOption = resultArr
+        condition.market = resultArr?.[0]?.value || ''
+      }
+
       return getInitCondition(params)
         .then((res) => {
           if (res.data.code === 20000) {
             geneMonthArr(res.data.data.month)
             if (!onlyMonth) {
-              state.managerAuth = res.data.data.auth.ServicePackAdmin || res.data.data.auth.ServicePackSuperAdmin ? 'manager' : ''
+              state.managerAuth =
+                res.data.data.auth.ServicePackAdmin ||
+                res.data.data.auth.ServicePackSuperAdmin
+                  ? 'manager'
+                  : ''
+              state.makerLimit = res.data.data.maker_limit
+              geneMarketOption(res.data.data.market_list)
               geneMakerOption(res.data.data.maker)
               geneCalculationOption(res.data.data.auth)
               geneAmazontreeOption(res.data.data.auth)

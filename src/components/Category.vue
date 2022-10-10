@@ -42,7 +42,7 @@ export default {
       state.category = []
       state.categoryOptions = []
       return props
-        .getCategoryApi({ market: props.market, cid: 0, amazontree: props.amazontree })
+        .getCategoryApi({ market: props.market, cid: '0', amazontree: props.amazontree })
         .then((res) => {
           if (res.data?.code === 20000) {
             geneOption(res.data.data.category)

@@ -48,11 +48,11 @@ export default defineComponent({
         state.seriesTransparentData.push(bottomNum)
         const obj = {
           ...item,
-          value: item.diffSales
+          value: item.chance_loss
         }
         state.seriesData.push(obj)
         state.xAxis.push(item.cname)
-        bottomNum = item.diffSales + bottomNum
+        bottomNum = item.chance_loss + bottomNum
       })
     }
 
