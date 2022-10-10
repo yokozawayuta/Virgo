@@ -441,7 +441,7 @@ export default {
       } else {
         query = query + '?Cpage=' + newMarket
       }
-      const url = getUrlWithoutQuery(route.path) + query
+      const url = getUrlWithoutQuery(window.location.href) + query
       window.location.href = url
     }
 
