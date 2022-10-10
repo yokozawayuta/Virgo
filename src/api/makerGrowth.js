@@ -28,7 +28,6 @@ export function saveNoticeMaker(params) {
 }
 
 export function getMaker(params) {
-  params = reGenMarketValue(params)
   return _post(MAKERGROWTH_URL.GETMAKER, params)
 }
 export function getData(params) {
