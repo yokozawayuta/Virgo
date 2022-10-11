@@ -323,7 +323,7 @@
           >業種分析</a
         >
         <a
-          :class="['navItem', tab === 'C' ? 'navItemActive' : '']"
+          :class="['navItem',  tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
           target="_blank"
           v-if="checkAccess('amazonAnalysisVisiable')"
@@ -460,14 +460,14 @@ export default {
       url11: `${process.env.BASEURL}/personal`,
 
       url12: `${process.env.BASEURL}/share?market=1`,
-      url13: `${process.env.BASEURL} /dashboard?Cpage=yahoo`,
+      url13: `${process.env.BASEURL}/dashboard?Cpage=yahoo`,
       url14: `${process.env.BASEURL}/yahoo/stat`,
       url15: `${process.env.BASEURL}/yahoo/shop`,
       url16: `${process.env.BASEURL}/yahoo/item`,
       url17: `${process.env.BASEURL}/personal?Cpage=yahoo`,
 
       url18: `${process.env.BASEURL}/share?market=2`,
-      url19: `${process.env.BASEURL} /top?Cpage=amazon`,
+      url19: `${process.env.BASEURL}/top?Cpage=amazon`,
       url20: `${process.env.BASEURL}/amazon/stat`,
       url21: `${process.env.BASEURL}/amazon/shop`,
       url22: `${process.env.BASEURL}/amazon/item`,
