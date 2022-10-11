@@ -1,6 +1,6 @@
 import { boot } from 'quasar/wrappers'
 import axios from 'axios'
-import router from 'src/router/index.js'
+// import router from 'src/router/index.js'
 import { CODE } from 'src/api/code.js'
 import JSEncrypt from 'jsencrypt'
 // import { isNewVersion } from 'src/util/checkVersion'
@@ -76,17 +76,17 @@ function superLongPublicKeyEncrypt(content) {
   return result
 }
 
-function getQuery(url) {
-  const obj = {}
-  const arrNew = url.split('?')?.[1]?.split('&') || []
-  arrNew.forEach((item) => {
-    const keyValue = item.split('=')
-    if (keyValue.length === 2) {
-      obj[keyValue[0]] = keyValue[1]
-    }
-  })
-  return obj
-}
+// function getQuery(url) {
+//   const obj = {}
+//   const arrNew = url.split('?')?.[1]?.split('&') || []
+//   arrNew.forEach((item) => {
+//     const keyValue = item.split('=')
+//     if (keyValue.length === 2) {
+//       obj[keyValue[0]] = keyValue[1]
+//     }
+//   })
+//   return obj
+// }
 
 // Be careful when using SSR for cross-request state pollution
 // due to creating a Singleton instance here;
@@ -107,10 +107,10 @@ api.interceptors.response.use(
   (response) => {
     if (
       response.data.code === CODE.NO_TOKEN ||
-      response.data.code === CODE.UNKNOWN_TOKEN
+      response.data.code === CODE.UNKNOWN_TOKEN ||
+      response.data.code === CODE.NOTLOGIN
     ) {
-      router.push({ name: 'Login', query: getQuery(window.location.href) })
-      return Promise.resolve(response)
+      window.location.href = `${process.env.BASEURL}`
     }
     response.data.data = superLongPrivateKeyDecrypt(response.data.data)
     return Promise.resolve(response)
