@@ -189,17 +189,17 @@
                 <NormalBtn
                   :label="$t('$hotShop')"
                   :disabled="!['all', 'jump'].includes(handleFlag(scoped.row))"
-                  @click="jump('hotShop')"
+                  @click="jump('hotShop', scoped.row.level + '_' + scoped.row.cid)"
                 ></NormalBtn>
                 <NormalBtn
                   :label="$t('$hotJan')"
                   :disabled="!['all', 'jump'].includes(handleFlag(scoped.row))"
-                  @click="jump('hotJan')"
+                  @click="jump('hotJan', scoped.row.level + '_' + scoped.row.cid)"
                 ></NormalBtn>
                 <NormalBtn
                   :label="$t('$price')"
                   :disabled="!['all', 'jump'].includes(handleFlag(scoped.row))"
-                  @click="jump('price')"
+                  @click="jump('price', scoped.row.level + '_' + scoped.row.cid)"
                 ></NormalBtn>
               </template>
             </template>
@@ -252,8 +252,8 @@ export default defineComponent({
       emit('search', cids, isParent)
     }
 
-    function jump(type) {
-      emit('jump', type)
+    function jump(type, cid) {
+      emit('jump', type, cid)
     }
     function emitDownload(type) {
       emit('download', type)

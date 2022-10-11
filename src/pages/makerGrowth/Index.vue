@@ -185,14 +185,12 @@ export default defineComponent({
       dlData(params)
     }
 
-    function handleJump(type) {
+    function handleJump(type, cid) {
       const typeMap = {
         price: 7,
         hotJan: 3,
         hotShop: 5
       }
-
-      const cid = state.snapShot.level + '_' + state.condition.cid
       const action = {
         rakuten: 'index',
         yahoo: 'yahooindex',

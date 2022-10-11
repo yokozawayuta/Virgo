@@ -39,8 +39,8 @@ export default defineComponent({
     function emitSearch(cids, isParent) {
       emit('search', cids, isParent)
     }
-    function emitJump(type) {
-      emit('jump', type)
+    function emitJump(type, cid) {
+      emit('jump', type, cid)
     }
     return {
       ...toRefs(state),
