@@ -162,7 +162,6 @@
         <a
           :class="['navItem', tab === 'B' ? 'navItemActive' : '']"
           :href="url.url3"
-          target="_blank"
           v-if="checkAccess('dashboardVisiable')"
         >
           ダッシュボードβ版
@@ -170,63 +169,54 @@
         <a
           :class="['navItem', tab === 'C' ? 'navItemActive' : '']"
           :href="url.url4"
-          target="_blank"
           v-if="checkAccess('statVisiable')"
           >業種分析</a
         >
         <a
           :class="['navItem', tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
-          target="_blank"
           v-if="checkAccess('analysisVisiable')"
           >成長機会分析</a
         >
         <a
           :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
           :href="url.url5"
-          target="_blank"
           v-if="checkAccess('shopVisiable')"
           >ショップ分析</a
         >
         <a
           :class="['navItem', tab === 'E' ? 'navItemActive' : '']"
           :href="url.url6"
-          target="_blank"
           v-if="checkAccess('itemVisiable')"
           >商品分析</a
         >
         <a
           :class="['navItem', tab === 'F' ? 'navItemActive' : '']"
           :href="url.url7"
-          target="_blank"
           v-if="checkAccess('historyVisiable')"
           >過去広告</a
         >
         <a
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url8"
-          target="_blank"
           v-if="checkAccess('brandVisiable')"
           >ブランド分析</a
         >
         <a
           :class="['navItem', tab === 'H' ? 'navItemActive' : '']"
           :href="url.url9"
-          target="_blank"
           v-if="checkAccess('edcVisiable')"
           >EC Dr.</a
         >
         <a
           :class="['navItem', tab === 'I' ? 'navItemActive' : '']"
           :href="url.url10"
-          target="_blank"
           v-if="checkAccess('rankVisiable')"
           >SEO分析</a
         >
         <a
           :class="['navItem', tab === 'J' ? 'navItemActive' : '']"
           :href="url.url11"
-          target="_blank"
           v-if="checkAccess('personalVisiable')"
           >アカウント</a
         >
@@ -250,7 +240,6 @@
         <a
           :class="['navItem', tab === 'B' ? 'navItemActive' : '']"
           :href="url.url13"
-          target="_blank"
           v-if="checkAccess('yahooDashboardVisiable')"
         >
           ダッシュボードβ版
@@ -258,35 +247,30 @@
         <a
           :class="['navItem', tab === 'C' ? 'navItemActive' : '']"
           :href="url.url14"
-          target="_blank"
           v-if="checkAccess('yahooStatVisiable')"
           >業種分析</a
         >
         <a
           :class="['navItem', tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
-          target="_blank"
           v-if="checkAccess('yahooAnalysisVisiable')"
           >成長機会分析</a
         >
         <a
           :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
           :href="url.url15"
-          target="_blank"
           v-if="checkAccess('yahooShopVisiable')"
           >ショップ分析</a
         >
         <a
           :class="['navItem', tab === 'E' ? 'navItemActive' : '']"
           :href="url.url16"
-          target="_blank"
           v-if="checkAccess('yahooItemVisiable')"
           >商品分析</a
         >
         <a
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url17"
-          target="_blank"
           v-if="checkAccess('yahooPersonalVisiable')"
           >ブランド分析</a
         >
@@ -310,7 +294,6 @@
         <a
           :class="['navItem', tab === 'B' ? 'navItemActive' : '']"
           :href="url.url19"
-          target="_blank"
           v-if="checkAccess('amazonTopVisiable')"
         >
           ダッシュボード
@@ -318,35 +301,30 @@
         <a
           :class="['navItem', tab === 'C' ? 'navItemActive' : '']"
           :href="url.url20"
-          target="_blank"
           v-if="checkAccess('amazonStatVisiable')"
           >業種分析</a
         >
         <a
-          :class="['navItem', tab === 'C' ? 'navItemActive' : '']"
+          :class="['navItem',  tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
-          target="_blank"
           v-if="checkAccess('amazonAnalysisVisiable')"
           >成長機会分析</a
         >
         <a
           :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
           :href="url.url21"
-          target="_blank"
           v-if="checkAccess('amazonShopVisiable')"
           >ショップ分析</a
         >
         <a
           :class="['navItem', tab === 'E' ? 'navItemActive' : '']"
           :href="url.url22"
-          target="_blank"
           v-if="checkAccess('amazonItemVisiable')"
           >ASIN分析</a
         >
         <a
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url23"
-          target="_blank"
           v-if="checkAccess('amazonPersonalVisiable')"
           >ブランド分析</a
         >
@@ -460,14 +438,14 @@ export default {
       url11: `${process.env.BASEURL}/personal`,
 
       url12: `${process.env.BASEURL}/share?market=1`,
-      url13: `${process.env.BASEURL} /dashboard?Cpage=yahoo`,
+      url13: `${process.env.BASEURL}/dashboard?Cpage=yahoo`,
       url14: `${process.env.BASEURL}/yahoo/stat`,
       url15: `${process.env.BASEURL}/yahoo/shop`,
       url16: `${process.env.BASEURL}/yahoo/item`,
       url17: `${process.env.BASEURL}/personal?Cpage=yahoo`,
 
       url18: `${process.env.BASEURL}/share?market=2`,
-      url19: `${process.env.BASEURL} /top?Cpage=amazon`,
+      url19: `${process.env.BASEURL}/top?Cpage=amazon`,
       url20: `${process.env.BASEURL}/amazon/stat`,
       url21: `${process.env.BASEURL}/amazon/shop`,
       url22: `${process.env.BASEURL}/amazon/item`,
