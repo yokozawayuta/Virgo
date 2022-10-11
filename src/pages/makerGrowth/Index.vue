@@ -11,8 +11,11 @@
     </div>
   </div>
 
-  <div class="mainBox"  v-loading="loading">
-    <Condition @search="handleSearch" ref="conditionRef"></Condition>
+  <div class="mainBox" v-loading="loading">
+    <Condition
+      @search="handleSearch"
+      ref="conditionRef"
+    ></Condition>
     <Result
       :categoryColumns="categoryColumns"
       :result="result"
@@ -20,7 +23,6 @@
       @search="handleSearchNext"
       @download="handleDownload"
       @jump="handleJump"
-
     ></Result>
   </div>
 </template>
@@ -197,7 +199,11 @@ export default defineComponent({
         amazon: 'amazonindex'
       }
       const query = `AttributeForm[cid]=${cid}&AttributeForm[maker]=${state.condition.makerName}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
-      window.open(`${process.env.BASEURL}/statPro/attribute/${action[state.condition.market]}?${query}`)
+      window.open(
+        `${process.env.BASEURL}/statPro/attribute/${
+          action[state.condition.market]
+        }?${query}`
+      )
     }
 
     return {

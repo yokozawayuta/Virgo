@@ -167,7 +167,7 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, nextTick } from 'vue'
+import { defineComponent, reactive, toRefs, nextTick, watch } from 'vue'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NormalBtn from 'src/components/NormalBtn'
 import DateRange from 'src/components/DateRange'
@@ -254,10 +254,41 @@ export default defineComponent({
 
     function handleValidate() {
       state.validate = true
-      if (!state.beforeDateRef.passValidate) {
+      if (state.beforeDateRef && !state.beforeDateRef.passValidate) {
         state.validate = false
       }
-      if (!state.afterDateRef.passValidate) {
+      if (state.afterDateRef && !state.afterDateRef.passValidate) {
+        state.validate = false
+      }
+
+      if (condition.market === '') {
+        state.validate = false
+      }
+      if (condition.maker === '') {
+        state.validate = false
+      }
+      if (condition.makerName === '') {
+        state.validate = false
+      }
+      if (condition.market === '') {
+        state.validate = false
+      }
+      if (
+        condition.market === 'amazon' &&
+        (condition.amazontree === '' || condition.calculation === '')
+      ) {
+        state.validate = false
+      }
+      if (
+        condition.beforeDate.startMonth === '' ||
+        condition.beforeDate.endMonth === ''
+      ) {
+        state.validate = false
+      }
+      if (condition.afterDate.startMonth === '' || condition.afterDate.endMonth === '') {
+        state.validate = false
+      }
+      if (Object.keys(condition.category).length === 0) {
         state.validate = false
       }
     }
@@ -266,9 +297,11 @@ export default defineComponent({
       options.makerOption = newMakerArr
       if (!condition.maker && newMakerArr.length > 0) {
         condition.maker = options.makerOption[0].value
+        condition.makerName = options.makerOption[0].label
       }
       if (newMakerArr.length === 0) {
         condition.maker = ''
+        condition.makerName = ''
       }
     }
 
@@ -410,9 +443,11 @@ export default defineComponent({
           }
         })
         .then(() => {
-          return state.categoryRef.init().then(() => {
-            state.loading = false
-          })
+          return state.categoryRef
+            .init()
+            .then(() => {
+              state.loading = false
+            })
         })
     }
 
@@ -450,7 +485,9 @@ export default defineComponent({
         }
         return result
       }
-      emit('search', formatCondition(), condition.category.level, geneSnapshot())
+      if (state.validate) {
+        emit('search', formatCondition(), condition.category.level, geneSnapshot())
+      }
     }
 
     Promise.all([initCondition()]).then(() => {
@@ -463,6 +500,10 @@ export default defineComponent({
       condition.makerName = name
     }
 
+    watch(() => condition, handleValidate, {
+      immediate: true,
+      deep: true
+    })
     return {
       condition,
       options,
