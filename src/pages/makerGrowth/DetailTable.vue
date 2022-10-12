@@ -29,7 +29,12 @@
             />
           </el-table-column>
           <el-table-column :label="$t('$categorySales')" header-align="center">
-            <el-table-column :label="$t('$range1')" width="100" header-align="center">
+            <el-table-column
+              :label="$t('$range1')"
+              width="100"
+              header-align="center"
+              align="right"
+            >
               <template #default="scoped">
                 {{ numFormat(scoped.row.category_sales_before) }}
               </template>
@@ -40,6 +45,7 @@
               width="100"
               header-align="center"
               prop="category_sales_after"
+              align="right"
             >
               <template #default="scoped">
                 {{ numFormat(scoped.row.category_sales_after) }}
@@ -52,6 +58,7 @@
               width="100"
               header-align="center"
               prop="maker_sales_before"
+              align="right"
             >
               <template #default="scoped">
                 {{ numFormat(scoped.row.maker_sales_before) }}
@@ -62,6 +69,7 @@
               width="100"
               header-align="center"
               prop="maker_sales_after"
+              align="right"
             >
               <template #default="scoped">
                 {{ numFormat(scoped.row.maker_sales_after) }}
@@ -73,7 +81,12 @@
               <span>{{ $t('$growth') }}</span>
               <ToolTip :msg="$t('$growthTip')"></ToolTip>
             </template>
-            <el-table-column :label="$t('$market2')" width="100" header-align="center">
+            <el-table-column
+              :label="$t('$market2')"
+              width="100"
+              header-align="center"
+              align="right"
+            >
               <template #default="scoped">
                 <q-icon
                   name="fas fa-arrow-up"
@@ -100,7 +113,7 @@
                       ? 'down'
                       : ''
                   "
-                  >{{ scoped.row.category_growth_rate + '%' }}</span
+                  >{{ numFormat(scoped.row.category_growth_rate, 2) + '%' }}</span
                 >
                 <span v-else></span>
               </template>
@@ -109,6 +122,7 @@
               :label="$t('$specification')"
               width="100"
               header-align="center"
+              align="right"
             >
               <template #default="scoped">
                 <q-icon
@@ -136,7 +150,7 @@
                       ? 'down'
                       : ''
                   "
-                  >{{ scoped.row.maker_growth_rate + '%' }}</span
+                  >{{ numFormat(scoped.row.maker_growth_rate, 2) + '%' }}</span
                 >
                 <span v-else></span>
               </template>
@@ -148,6 +162,7 @@
               width="100"
               header-align="center"
               prop="judge"
+              align="center"
             >
               <template #header>
                 <span>{{ $t('$investmentp1') }}</span>
@@ -159,6 +174,7 @@
               :label="$t('$specification')"
               width="100"
               header-align="center"
+              align="right"
             >
               <template #header>
                 <div class="b-flex b-align-center">
@@ -171,9 +187,11 @@
                 </div>
               </template>
 
-               <template #default="scoped">
-                  <span v-if="!isNaN(scoped.row.chance_loss)">{{numFormat(scoped.row.chance_loss)}}</span>
-                 <span  v-else>{{scoped.row.chance_loss}}</span>
+              <template #default="scoped">
+                <span v-if="!isNaN(scoped.row.chance_loss)" class="bold">{{
+                  numFormat(scoped.row.chance_loss)
+                }}</span>
+                <span v-else>{{ scoped.row.chance_loss }}</span>
               </template>
             </el-table-column>
           </el-table-column>
@@ -325,5 +343,9 @@ export default defineComponent({
 }
 .textBlack {
   color: black;
+}
+
+.bold {
+  font-weight: 900;
 }
 </style>

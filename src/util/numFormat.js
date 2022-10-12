@@ -38,7 +38,14 @@ function numFormat(num, decimals = 0) {
       return ispositive + intNum
     }
   } else {
-    const b = num.toString().replace(/(\d)(?=(?:\d{3})+$)/g, '$1,')
+    let b = num.toString().replace(/(\d)(?=(?:\d{3})+$)/g, '$1,')
+    if (decimals) {
+      b = b + '.'
+      for (let i = 0; i < decimals; i++) {
+        b = b + '0'
+      }
+    }
+
     return b
   }
 }
