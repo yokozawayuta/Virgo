@@ -6,7 +6,7 @@
     </template>
     <template #content>
       <div :id="chartId" v-if="!showNoData" class="table">
-        <el-table :data="result" style="width: 100%" stripe>
+        <el-table :data="result" style="width: 100%" stripe :cell-style="top">
           <template #empty>
             <span class="textBlack">{{ $t('$noData') }} </span>
           </template>
@@ -175,6 +175,7 @@
               width="100"
               header-align="center"
               align="right"
+              class-name=""
             >
               <template #header>
                 <div class="b-flex b-align-center">
@@ -304,6 +305,15 @@ export default defineComponent({
         return 'next'
       }
     }
+
+    function top({ row, column, rowIndex, columnIndex }) {
+      console.log(column)
+      if (row.top3 && columnIndex === 10) {
+        return {
+          background: '#accd44'
+        }
+      }
+    }
     return {
       ...toRefs(state),
       emitSearch,
@@ -311,7 +321,8 @@ export default defineComponent({
       emitDownload,
       getCids,
       handleFlag,
-      numFormat
+      numFormat,
+      top
     }
   }
 })
