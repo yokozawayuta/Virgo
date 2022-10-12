@@ -44,7 +44,7 @@ export function dlData(params) {
   params = reGenMarketValue(params)
   let query = ''
   Object.keys(params).forEach((key) => {
-    query += key + '=' + params[key] + '&'
+    query += 'data[' + key + ']=' + params[key] + '&'
   })
   query = query.substr(0, query.length - 1)
   window.open(`${process.env.BASEURL}${MAKERGROWTH_URL.DLDATA}?${query}`)
