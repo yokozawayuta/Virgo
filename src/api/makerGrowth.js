@@ -6,7 +6,7 @@ const MAKERGROWTH_URL = {
   GETMAKER: '/maker-growth/get-maker',
   GETDATA: '/maker-growth/get-data',
   GETINITCONDITION: '/maker-growth/get-init-condition',
-  DLDATA: '/maker-growth/dl-data'
+  DLDATA: '/api/maker-growth/dl-data'
 }
 
 // market为amazon时特殊处理其值
