@@ -345,6 +345,12 @@
       </q-page>
     </q-page-container>
 
+    <q-page-container :class="['container', 'mbgBlue']" v-if="error === 'error'">
+      <q-page class="q-mb-md">
+        <Error />
+      </q-page>
+    </q-page-container>
+
     <q-page-container :class="['container', 'mbgWhite']" v-else>
       <q-page class="q-mb-md">
         <router-view />
@@ -395,16 +401,18 @@
 </template>
 
 <script>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 // import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
 import { getAuth } from 'src/api/base.js'
 import ErrorExpired from 'src/pages/ErrorExpired'
+import Error from 'src/pages/Error'
 import store from 'src/store/index.js'
 export default {
   name: 'MainLayout',
   components: {
-    ErrorExpired
+    ErrorExpired,
+    Error
   },
   setup() {
     // const store = useStore()
@@ -492,7 +500,6 @@ export default {
         let now = new Date()
         now = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate()
         const serviceDate = new Date(serviceTime.value)
-        now = '2023-04-02'
         now = new Date(now)
         if (serviceDate < now) {
           store.commit('example/setErrorExpired')
@@ -506,6 +513,22 @@ export default {
 
     const error = computed(() => store.getters['example/getError'])
 
+    watch(
+      [() => route, () => auth.value],
+      () => {
+        if (
+          route.name === 'growth' &&
+          Object.keys(auth.value).length !== 0 &&
+          !checkAccess('analysisVisiable')
+        ) {
+          store.commit('example/setError')
+        }
+      },
+      {
+        deep: true,
+        immediate: true
+      }
+    )
     return {
       url,
       onItemClick,

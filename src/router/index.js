@@ -38,6 +38,7 @@ Router.beforeEach(async (to, from, next) => {
     document.title = 'Nint-' + to.meta.title
   }
   store.commit('example/resetError')
+
   next()
 })
 

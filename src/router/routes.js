@@ -1,16 +1,16 @@
 import { $t } from 'boot/i18n'
 const routes = [
   {
-    path: '',
+    path: '/',
     component: () => import('layouts/MainLayout.vue'),
     meta: {
       title: $t('$growthAnalysis')
     },
     children: [
       {
-        path: '/',
-        component: () => import('pages/IndexPage.vue'),
-        name: 'growth'
+        path: '',
+        name: 'growth',
+        component: () => import('pages/IndexPage.vue')
       }
     ]
   },
