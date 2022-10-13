@@ -17,7 +17,7 @@
     </template>
 
     <div class="b-flex b-justify-center b-align-center">
-      <el-input v-model="keyword" class="searchInput" />
+      <el-input v-model="keyword" class="searchInput" :placeholder="$t('$pleaseAddKeyword')"/>
       <NormalBtn
         :label="$t('$search')"
         class="blueBtn q-ml-md"
