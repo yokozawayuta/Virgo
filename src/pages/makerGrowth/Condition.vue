@@ -338,20 +338,20 @@ export default defineComponent({
           condition.beforeDate.endMonth = ''
           condition.afterDate.startMonth = ''
           condition.afterDate.endMonth = ''
-        } else if (month.length > 0 && month.length <= 3) {
-          condition.beforeDate.startMonth = month[0]
+        } else if (month.length < 2) {
+          condition.beforeDate.startMonth = month[month.length - 1]
           condition.beforeDate.endMonth = month[month.length - 1]
-          condition.afterDate.startMonth = month[0]
+          condition.afterDate.startMonth = month[month.length - 1]
           condition.afterDate.endMonth = month[month.length - 1]
-        } else if (month.length > 3 && month.length < 6) {
-          condition.beforeDate.startMonth = month[0]
-          condition.beforeDate.endMonth = month[2]
-          condition.afterDate.startMonth = month[month.length - 4]
+        } else if (month.length >= 2 && month.length < 6) {
+          condition.beforeDate.startMonth = month[month.length - 2]
+          condition.beforeDate.endMonth = month[month.length - 2]
+          condition.afterDate.startMonth = month[month.length - 1]
           condition.afterDate.endMonth = month[month.length - 1]
         } else {
-          condition.beforeDate.startMonth = month[month.length - 7]
-          condition.beforeDate.endMonth = month[month.length - 5]
-          condition.afterDate.startMonth = month[month.length - 4]
+          condition.beforeDate.startMonth = month[month.length - 6]
+          condition.beforeDate.endMonth = month[month.length - 4]
+          condition.afterDate.startMonth = month[month.length - 3]
           condition.afterDate.endMonth = month[month.length - 1]
         }
       }
