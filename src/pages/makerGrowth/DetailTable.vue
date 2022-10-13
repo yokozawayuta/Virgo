@@ -159,7 +159,7 @@
           <el-table-column :label="$t('$diagnostics')" header-align="center">
             <el-table-column
               :label="$t('$market2')"
-              width="100"
+              width="120"
               header-align="center"
               prop="judge"
               align="center"
