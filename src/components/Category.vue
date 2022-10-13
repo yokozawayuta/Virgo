@@ -22,7 +22,7 @@
 </template>
 <script>
 import { reactive, toRefs } from 'vue'
-import { throttle } from 'quasar'
+import { debounce } from 'quasar'
 export default {
   name: 'Category',
   props: {
@@ -51,7 +51,7 @@ export default {
         })
     }
 
-    const throttleHandleClick = throttle(handleClick, 1000)
+    const throttleHandleClick = debounce(handleClick, 500)
 
     function handleClick(disabled, pid, index, isParent) {
       if (disabled) {
