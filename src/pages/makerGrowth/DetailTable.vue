@@ -204,23 +204,22 @@
                 :disabled="!['all', 'next'].includes(handleFlag(scoped.row))"
                 @click="emitSearch(getCids(scoped.row), scoped.row.is_parent)"
               ></NormalBtn>
-              <template v-if="showJump">
-                <NormalBtn
-                  :label="$t('$hotShop')"
-                  :disabled="!['all', 'jump'].includes(handleFlag(scoped.row))"
-                  @click="jump('hotShop', scoped.row.level + '_' + scoped.row.cid)"
-                ></NormalBtn>
-                <NormalBtn
-                  :label="$t('$hotJan')"
-                  :disabled="!['all', 'jump'].includes(handleFlag(scoped.row))"
-                  @click="jump('hotJan', scoped.row.level + '_' + scoped.row.cid)"
-                ></NormalBtn>
-                <NormalBtn
-                  :label="$t('$price')"
-                  :disabled="!['all', 'jump'].includes(handleFlag(scoped.row))"
-                  @click="jump('price', scoped.row.level + '_' + scoped.row.cid)"
-                ></NormalBtn>
-              </template>
+
+              <NormalBtn
+                :label="$t('$hotShop')"
+                :disabled="!['all', 'jump'].includes(handleFlag(scoped.row))"
+                @click="jump('hotShop', scoped.row.level + '_' + scoped.row.cid)"
+              ></NormalBtn>
+              <NormalBtn
+                :label="$t('$hotJan')"
+                :disabled="!['all', 'jump'].includes(handleFlag(scoped.row))"
+                @click="jump('hotJan', scoped.row.level + '_' + scoped.row.cid)"
+              ></NormalBtn>
+              <NormalBtn
+                :label="$t('$price')"
+                :disabled="!['all', 'jump'].includes(handleFlag(scoped.row))"
+                @click="jump('price', scoped.row.level + '_' + scoped.row.cid)"
+              ></NormalBtn>
             </template>
           </el-table-column>
         </el-table>
@@ -252,11 +251,6 @@ export default defineComponent({
     categoryColumns: {
       default() {
         return []
-      }
-    },
-    showJump: {
-      default() {
-        return true
       }
     }
   },

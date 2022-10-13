@@ -19,7 +19,6 @@
     <Result
       :categoryColumns="categoryColumns"
       :result="result"
-      :showJump="showJump"
       @search="handleSearchNext"
       @download="handleDownload"
       @jump="handleJump"
@@ -28,7 +27,7 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, computed } from 'vue'
+import { defineComponent, reactive, toRefs } from 'vue'
 import Condition from './Condition'
 import Result from './Result'
 import { getData, dlData } from 'src/api/makerGrowth.js'
@@ -172,14 +171,6 @@ export default defineComponent({
       })
     }
 
-    const showJump = computed(() => {
-      if (state.condition?.show_level === 1) {
-        return false
-      } else {
-        return true
-      }
-    })
-
     function handleDownload(type) {
       const params = { ...state.condition, is_xls: type === 'xls' ? 1 : 0 }
       dlData(params)
@@ -206,7 +197,6 @@ export default defineComponent({
 
     return {
       ...toRefs(state),
-      showJump,
       handleSearch,
       handleSearchNext,
       handleDownload,

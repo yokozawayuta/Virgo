@@ -4,7 +4,6 @@
     <DetailTable
       class="q-mt-md"
       :categoryColumns="categoryColumns"
-      :showJump="showJump"
       :result="result.tableData"
       @download="emitDownload"
       @search="emitSearch"
@@ -27,8 +26,7 @@ export default defineComponent({
   },
   props: {
     result: {},
-    categoryColumns: {},
-    showJump: {}
+    categoryColumns: {}
   },
   emits: ['download', 'search', 'jump'],
   setup(props, { emit }) {
