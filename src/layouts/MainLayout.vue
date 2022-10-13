@@ -345,7 +345,7 @@
       </q-page>
     </q-page-container>
 
-    <q-page-container :class="['container', 'mbgBlue']" v-if="error === 'error'">
+    <q-page-container :class="['container', 'mbgBlue']" v-else-if="error === 'error'">
       <q-page class="q-mb-md">
         <Error />
       </q-page>
