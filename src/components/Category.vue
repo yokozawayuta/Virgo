@@ -102,9 +102,9 @@ export default {
     function formatCategoryResult() {
       const len = state.category.length
       if (len >= 2 && state.category[len - 1] === state.category[len - 2]) {
-        return { ...state.category[len - 1], level: len - 1 }
+        return { ...state.category[len - 1], level: len }
       } else {
-        return { ...state.category[len - 2], level: len - 2 }
+        return { ...state.category[len - 2], level: len - 1 }
       }
     }
 
