@@ -104,7 +104,7 @@ export default {
       if (len === 1) {
         return { ...state.category[len - 1], level: len }
       } else {
-        if (state.category[len - 1] === state.category[len - 2]) {
+        if (state.category[len - 1].value === state.category[len - 2].value) {
           return { ...state.category[len - 2], level: len - 1 }
         } else {
           return { ...state.category[len - 1], level: len }
