@@ -307,7 +307,13 @@ export default defineComponent({
     }
 
     function top({ row, column, rowIndex, columnIndex }) {
-      if (row.top3 && columnIndex === 10) {
+      let index = 0
+      if (props.categoryColumns.length === 2) {
+        index = 10
+      } else {
+        index = 11
+      }
+      if (row.top3 && columnIndex === index) {
         return {
           background: '#accd44'
         }
