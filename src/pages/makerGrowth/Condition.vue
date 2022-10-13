@@ -35,6 +35,7 @@
                   :label="$t('$addMaker')"
                   class="blueBtn"
                   @click="addMaker"
+                  :disabled="managerAuth!=='manager' && makerOption.length >= makerLimit"
                 ></NormalBtn>
               </div>
 
