@@ -307,7 +307,6 @@ export default defineComponent({
     }
 
     function top({ row, column, rowIndex, columnIndex }) {
-      console.log(column)
       if (row.top3 && columnIndex === 10) {
         return {
           background: '#accd44'

@@ -305,7 +305,7 @@
           >業種分析</a
         >
         <a
-          :class="['navItem',  tab === 'analysis' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
           v-if="checkAccess('amazonAnalysisVisiable')"
           >成長機会分析</a
@@ -338,9 +338,14 @@
       </div>
     </q-header>
     <!-- page -->
-    <q-page-container
-      :class="['container', route.path === '/error' ? 'mbgBlue' : 'mbgWhite']"
-    >
+
+    <q-page-container :class="['container', 'mbgBlue']" v-if="error === 'expired'">
+      <q-page class="q-mb-md">
+        <ErrorExpired />
+      </q-page>
+    </q-page-container>
+
+    <q-page-container :class="['container', 'mbgWhite']" v-else>
       <q-page class="q-mb-md">
         <router-view />
       </q-page>
@@ -390,12 +395,17 @@
 </template>
 
 <script>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 // import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
 import { getAuth } from 'src/api/base.js'
+import ErrorExpired from 'src/pages/ErrorExpired'
+import store from 'src/store/index.js'
 export default {
   name: 'MainLayout',
+  components: {
+    ErrorExpired
+  },
   setup() {
     // const store = useStore()
     const route = useRoute()
@@ -478,12 +488,23 @@ export default {
         serviceTime.value = res.data.data.info.expireTime
         username.value =
           res.data.data.info.userName + '(' + res.data.data.info.userRole + ')'
+
+        let now = new Date()
+        now = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate()
+        const serviceDate = new Date(serviceTime.value)
+        now = '2023-04-02'
+        now = new Date(now)
+        if (serviceDate < now) {
+          store.commit('example/setErrorExpired')
+        }
       }
     })
 
     function checkAccess(key) {
       return auth.value[key]
     }
+
+    const error = computed(() => store.getters['example/getError'])
 
     return {
       url,
@@ -497,7 +518,8 @@ export default {
       route,
       username,
       serviceTime,
-      auth
+      auth,
+      error
     }
   }
 }

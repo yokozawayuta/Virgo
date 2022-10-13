@@ -5,7 +5,7 @@ import {
   createWebHashHistory
 } from 'vue-router'
 import routes from './routes'
-
+import store from 'src/store/index.js'
 /*
  * If not building with SSR mode, you can
  * directly export the Router instantiation;
@@ -37,6 +37,7 @@ Router.beforeEach(async (to, from, next) => {
   if (to.meta.title) {
     document.title = 'Nint-' + to.meta.title
   }
+  store.commit('example/resetError')
   next()
 })
 
