@@ -83,7 +83,7 @@
           :label="$t('$confirm')"
           class="orangeBtn q-mr-md"
           @click="showConfirmDialog"
-          :disable="pickedMaker.length === 0 && auth !== 'manager'"
+          :disable="pickedMaker.length === 0 && delOriMaker.length === 0 "
         ></NormalBtn>
         <NormalBtn
           :label="$t('$cancel')"
