@@ -185,7 +185,8 @@ export default defineComponent({
       const action = {
         rakuten: 'index',
         yahoo: 'yahooindex',
-        amazon: 'amazonindex'
+        amazon: 'amazonindex',
+        amazontree: 'amazonindex'
       }
       const query = `AttributeForm[cid]=${cid}&AttributeForm[maker]=${state.condition.makerName}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
       window.open(
