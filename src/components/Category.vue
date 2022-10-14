@@ -70,7 +70,7 @@ export default {
           return
         }
         state.loading = true
-        props
+        return props
           .getCategoryApi({
             market: props.market,
             cid: pid,
@@ -85,7 +85,7 @@ export default {
       }
     }
 
-    function handleClickByCid(cid) {
+    async function handleClickByCid(cid) {
       for (
         let i = 0;
         i < state.categoryOptions[state.categoryOptions.length - 1].length;
@@ -94,7 +94,7 @@ export default {
         const item = state.categoryOptions[state.categoryOptions.length - 1][i]
         if (item.value === cid) {
           state.category[state.category.length - 1] = item
-          handleClick(item.disabled, item.value, state.category.length - 1, item.isParent)
+          await handleClick(item.disabled, item.value, state.category.length - 1, item.isParent)
           break
         }
       }

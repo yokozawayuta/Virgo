@@ -82,7 +82,7 @@ export default defineComponent({
       Object.assign(state.conditionRef.options, state.snapShot.options)
       Object.assign(state.conditionRef.categoryRef.state, state.snapShot.categoryState)
       let i = 1
-      if (cids.length === 1) {
+      if (state.condition.cid * 1 === 0) {
         i = 0
       }
       for (i; i < cids.length; i++) {
@@ -138,7 +138,7 @@ export default defineComponent({
           {
             label: $t('$clevel', { num: state.level }),
             key: `lv${state.level}name`,
-            level: state.level + 1
+            level: state.level
           },
           {
             label: $t('$clevel', { num: state.level + 1 }),
