@@ -184,7 +184,13 @@ export default defineComponent({
         amazon: 'amazonindex',
         amazontree: 'amazonindex'
       }
-      const query = `AttributeForm[cid]=${cid}&AttributeForm[maker]=${state.condition.makerName}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
+      let query = `AttributeForm[cid]=${cid}&AttributeForm[maker]=${state.condition.makerName}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
+      if (state.condition.market === 'amazon') {
+        query += '&amazontree=0'
+      }
+      if (state.condition.market === 'amazontree') {
+        query += '&amazontree=1'
+      }
       window.open(
         `${process.env.BASEURL}/statPro/attribute/${
           action[state.condition.market]
