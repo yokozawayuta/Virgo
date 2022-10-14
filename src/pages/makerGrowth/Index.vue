@@ -184,7 +184,8 @@ export default defineComponent({
         amazon: 'amazonindex',
         amazontree: 'amazonindex'
       }
-      let query = `AttributeForm[cid]=${cid}&AttributeForm[maker]=${state.condition.makerName}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
+
+      let query = `AttributeForm[cid]=${cid}&AttributeForm[maker]=${encodeURIComponent(state.condition.makerName)}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
       if (state.condition.market === 'amazon') {
         query += '&amazontree=0'
       }
