@@ -17,7 +17,11 @@
     </template>
 
     <div class="b-flex b-justify-center b-align-center">
-      <el-input v-model="keyword" class="searchInput" :placeholder="$t('$pleaseAddKeyword')"/>
+      <el-input
+        v-model="keyword"
+        class="searchInput"
+        :placeholder="$t('$pleaseAddKeyword')"
+      />
       <NormalBtn
         :label="$t('$search')"
         class="blueBtn q-ml-md"
@@ -83,7 +87,7 @@
           :label="$t('$confirm')"
           class="orangeBtn q-mr-md"
           @click="showConfirmDialog"
-          :disable="pickedMaker.length === 0 && delOriMaker.length === 0 "
+          :disable="(pickedMaker.length === 0 && auth!=='manager')  || auth === 'manager' ? false : true"
         ></NormalBtn>
         <NormalBtn
           :label="$t('$cancel')"
@@ -99,19 +103,27 @@
       <div class="dialogTitle">{{ $t('$notice1') }}</div>
     </template>
     <div class="dialogContent">
-      <template v-if="pickedMaker.length !== 0">
+      <template v-if="pickedMaker2.length !== 0 && auth === 'manager'">
+        <span v-for="item in pickedMaker2" :key="item" class="wordKeep">
+          {{ item.label }}&nbsp;&nbsp;&nbsp;
+        </span>
+        <br />
+      </template>
+
+      <template v-else-if="pickedMaker.length !== 0 && auth !== 'manager'">
         <span v-for="item in pickedMaker" :key="item" class="wordKeep">
           {{ item.label }}&nbsp;&nbsp;&nbsp;
         </span>
         <br />
       </template>
+
       <template v-else>
         {{ '(' + $t('$empty') + ')' }}
       </template>
       {{ $t('$notice2') }}
-      <template v-if="auth === 'manager' && delOriMaker.length !== 0">
+      <template v-if="auth === 'manager' && delOriMaker2.length !== 0">
         <br />
-        <span v-for="item in delOriMaker" :key="item" class="wordKeep">
+        <span v-for="item in delOriMaker2" :key="item" class="wordKeep">
           {{ item.label }}&nbsp;&nbsp;&nbsp;
         </span>
         <br />
@@ -136,7 +148,7 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs } from 'vue'
+import { defineComponent, reactive, toRefs, computed } from 'vue'
 import NormalBtn from 'src/components/NormalBtn'
 import NDialog from 'src/components/NDialog'
 import { saveNoticeMaker, getMaker } from 'src/api/makerGrowth.js'
@@ -339,6 +351,34 @@ export default defineComponent({
       })
     }
 
+    const pickedMaker2 = computed(() => {
+      const result = []
+      state.oriMaker.forEach((item) => {
+        const obj = {
+          makercd: item.value,
+          label: item.label
+        }
+        result.push(obj)
+      })
+      result.push(...state.pickedMaker)
+      return result
+    })
+
+    const delOriMaker2 = computed(() => {
+      const result = []
+      state.delOriMaker.forEach((item) => {
+        let index = -1
+        pickedMaker2.value.forEach((item2, index2) => {
+          if (item2.makercd === item.value) {
+            index = index2
+          }
+        })
+        if (index === -1) {
+          result.push(item)
+        }
+      })
+      return result
+    })
     return {
       ...toRefs(state),
       showConfirmDialog,
@@ -351,7 +391,9 @@ export default defineComponent({
       searchMaker,
       t,
       deleteOriMaker,
-      managerAddMaker
+      managerAddMaker,
+      pickedMaker2,
+      delOriMaker2
     }
   }
 })
