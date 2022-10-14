@@ -12,10 +12,7 @@
   </div>
 
   <div class="mainBox" v-loading="loading">
-    <Condition
-      @search="handleSearch"
-      ref="conditionRef"
-    ></Condition>
+    <Condition @search="handleSearch" ref="conditionRef"></Condition>
     <Result
       :categoryColumns="categoryColumns"
       :result="result"
@@ -85,9 +82,8 @@ export default defineComponent({
       if (state.condition.cid * 1 === 0) {
         i = 0
       }
-      for (i; i < cids.length; i++) {
-        await state.conditionRef.categoryRef.handleClickByCid(cids[i])
-      }
+
+      state.conditionRef.categoryRef.handleClickByCid(cids[i])
 
       state.conditionRef.emitSearch()
     }

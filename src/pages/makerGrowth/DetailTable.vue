@@ -289,14 +289,14 @@ export default defineComponent({
     function handleFlag(item) {
       const flag = item.flag * 1
       const isParent = item.is_parent * 1
-      if (flag === 4) {
-        return 'none'
-      } else if (flag === 1 && isParent === 1) {
+      if (flag === 1 && isParent === 1) {
         return 'all'
       } else if (flag === 1 && isParent === 0) {
         return 'jump'
-      } else {
+      } else if ((flag === 2 || flag === 3) && isParent === 1) {
         return 'next'
+      } else {
+        return 'none'
       }
     }
 
