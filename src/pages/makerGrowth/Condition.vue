@@ -190,7 +190,7 @@ export default defineComponent({
     const condition = reactive({
       market: '',
       maker: '',
-      makerName: '',
+      mkname: '',
       maxItems: 100,
       isShowLevel: false,
       showLevelNum: 2,
@@ -268,7 +268,7 @@ export default defineComponent({
       if (condition.maker === '') {
         state.validate = false
       }
-      if (condition.makerName === '') {
+      if (condition.mkname === '') {
         state.validate = false
       }
       if (condition.market === '') {
@@ -298,11 +298,11 @@ export default defineComponent({
       options.makerOption = newMakerArr
       if (!condition.maker && newMakerArr.length > 0) {
         condition.maker = options.makerOption[0].value
-        condition.makerName = options.makerOption[0].label
+        condition.mkname = options.makerOption[0].label
       }
       if (newMakerArr.length === 0) {
         condition.maker = ''
-        condition.makerName = ''
+        condition.mkname = ''
       }
     }
 
@@ -326,7 +326,7 @@ export default defineComponent({
         options.makerOption = result
         if (options.makerOption.length > 0) {
           condition.maker = options.makerOption[0].value
-          condition.makerName = options.makerOption[0].label
+          condition.mkname = options.makerOption[0].label
         } else {
           condition.maker = ''
         }
@@ -458,7 +458,7 @@ export default defineComponent({
           cid: condition.category.value,
           is_parent: condition.category.isParent,
           mkcd: condition.maker,
-          makerName: condition.makerName,
+          mkname: condition.mkname,
           before_start_month: condition.beforeDate.startMonth,
           before_end_month: condition.beforeDate.endMonth,
           after_start_month: condition.afterDate.startMonth,
@@ -498,7 +498,7 @@ export default defineComponent({
     })
 
     function handleClick(name) {
-      condition.makerName = name
+      condition.mkname = name
     }
 
     watch(() => condition, handleValidate, {
