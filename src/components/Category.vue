@@ -53,7 +53,7 @@ export default {
 
     const throttleHandleClick = debounce(handleClick, 500)
 
-    function handleClick(disabled, pid, index, isParent) {
+    function handleClick(disabled, pid, index) {
       if (disabled) {
         return
       }
@@ -62,7 +62,7 @@ export default {
       state.categoryOptions.splice(index + 1, deleteNum)
       state.category.splice(index + 1, deleteNum)
       emit('update:modelValue', formatCategoryResult())
-      if (pid * 1 && isParent * 1) {
+      if (pid * 1) {
         if (
           state.category.length >= 2 &&
           pid === state.category[state.category.length - 2].value
@@ -94,7 +94,7 @@ export default {
         const item = state.categoryOptions[state.categoryOptions.length - 1][i]
         if (item.value === cid) {
           state.category[state.category.length - 1] = item
-          await handleClick(item.disabled, item.value, state.category.length - 1, item.isParent)
+          await handleClick(item.disabled, item.value, state.category.length - 1)
           break
         }
       }
