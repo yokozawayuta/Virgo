@@ -16,6 +16,8 @@
     <Result
       :categoryColumns="categoryColumns"
       :result="result"
+      :market="condition?.market"
+      :calculation="condition?.calculation"
       @search="handleSearchNext"
       @download="handleDownload"
       @jump="handleJump"

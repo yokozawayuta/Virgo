@@ -91,5 +91,6 @@ export default {
   $empty: '空白',
   $delete2: 'を削除します',
   $nomoreAdd: '剩余0可添加', // 待翻译
-  $pleaseAddKeyword: 'キーワードを入力してください'
+  $pleaseAddKeyword: 'キーワードを入力してください',
+  $hotAsin: 'ASIN別人気商品'
 }

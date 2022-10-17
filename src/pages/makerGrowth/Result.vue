@@ -4,6 +4,8 @@
     <DetailTable
       class="q-mt-md"
       :categoryColumns="categoryColumns"
+      :market="market"
+      :calculation="calculation"
       :result="result.tableData"
       @download="emitDownload"
       @search="emitSearch"
@@ -26,7 +28,9 @@ export default defineComponent({
   },
   props: {
     result: {},
-    categoryColumns: {}
+    categoryColumns: {},
+    market: {},
+    calculation: {}
   },
   emits: ['download', 'search', 'jump'],
   setup(props, { emit }) {

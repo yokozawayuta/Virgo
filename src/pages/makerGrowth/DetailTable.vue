@@ -197,7 +197,7 @@
             </el-table-column>
           </el-table-column>
 
-          <el-table-column :label="$t('$operation')" header-align="center" width="360">
+          <el-table-column :label="$t('$operation')" header-align="center" width="380">
             <template #default="scoped">
               <NormalBtn
                 :label="$t('$next')"
@@ -209,9 +209,10 @@
                 :label="$t('$hotShop')"
                 :disabled="!['all', 'jump'].includes(handleFlag(scoped.row))"
                 @click="jump('hotShop', scoped.row.level + '_' + scoped.row.cid)"
+                 v-if="!(['amazon','amazontree'].includes(market) && calculation ==='origin')"
               ></NormalBtn>
               <NormalBtn
-                :label="$t('$hotJan')"
+                :label="['amazon','amazontree'].includes(market) ? $t('$hotAsin') : $t('$hotJan')"
                 :disabled="!['all', 'jump'].includes(handleFlag(scoped.row))"
                 @click="jump('hotJan', scoped.row.level + '_' + scoped.row.cid)"
               ></NormalBtn>
@@ -252,6 +253,10 @@ export default defineComponent({
       default() {
         return []
       }
+    },
+    market: {
+    },
+    calculation: {
     }
   },
   emits: ['search', 'jump', 'download'],
