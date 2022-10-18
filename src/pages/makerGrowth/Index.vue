@@ -202,10 +202,14 @@ export default defineComponent({
         amazon: 'amazonindex',
         amazontree: 'amazonindex'
       }
+      let markerCondition = ''
+      if (type !== 'price') {
+        markerCondition = `&AttributeForm[maker]=${encodeURIComponent(
+          state.condition.mkname
+        )}`
+      }
 
-      let query = `AttributeForm[cid]=${cid}&AttributeForm[maker]=${encodeURIComponent(
-        state.condition.mkname
-      )}&AttributeForm[startMonth]=${
+      let query = `AttributeForm[cid]=${cid}${markerCondition}&AttributeForm[startMonth]=${
         state.condition.after_start_month
       }&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
       if (state.condition.market === 'amazon') {
