@@ -208,18 +208,24 @@
               <NormalBtn
                 :label="$t('$hotShop')"
                 :disabled="!['all', 'jump'].includes(handleFlag(scoped.row))"
-                @click="jump('hotShop', scoped.row.level + '_' + scoped.row.cid)"
-                 v-if="!(['amazon','amazontree'].includes(market) && calculation ==='origin')"
+                @click="jump('hotShop', scoped.row)"
+                v-if="
+                  !(['amazon', 'amazontree'].includes(market) && calculation === 'origin')
+                "
               ></NormalBtn>
               <NormalBtn
-                :label="['amazon','amazontree'].includes(market) ? $t('$hotAsin') : $t('$hotJan')"
+                :label="
+                  ['amazon', 'amazontree'].includes(market)
+                    ? $t('$hotAsin')
+                    : $t('$hotJan')
+                "
                 :disabled="!['all', 'jump'].includes(handleFlag(scoped.row))"
-                @click="jump('hotJan', scoped.row.level + '_' + scoped.row.cid)"
+                @click="jump('hotJan', scoped.row)"
               ></NormalBtn>
               <NormalBtn
                 :label="$t('$price')"
                 :disabled="!['all', 'jump'].includes(handleFlag(scoped.row))"
-                @click="jump('price', scoped.row.level + '_' + scoped.row.cid)"
+                @click="jump('price', scoped.row)"
               ></NormalBtn>
             </template>
           </el-table-column>
@@ -254,10 +260,8 @@ export default defineComponent({
         return []
       }
     },
-    market: {
-    },
-    calculation: {
-    }
+    market: {},
+    calculation: {}
   },
   emits: ['search', 'jump', 'download'],
   setup(props, { emit }) {
@@ -270,7 +274,19 @@ export default defineComponent({
       emit('search', cids, isParent)
     }
 
-    function jump(type, cid) {
+    function jump(type, row) {
+      let cid = ''
+      if (props.market === 'amazon') {
+        cid = '1'
+        for (let i = 1; i < row.level; i++) {
+          cid += '/'
+          cid += row['lv' + i + 'cid']
+        }
+        cid = cid + '_' + row['lv' + row.level + 'cid']
+      } else {
+        cid = row.level + '_' + row.cid
+      }
+
       emit('jump', type, cid)
     }
     function emitDownload(type) {
