@@ -45,7 +45,8 @@ export default defineComponent({
       condition: null,
       result: {
         chartData: [],
-        tableData: []
+        tableData: [],
+        auth: {}
       },
       level: null,
       snapShot: null,

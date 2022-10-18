@@ -10,6 +10,7 @@
       @download="emitDownload"
       @search="emitSearch"
       @jump="emitJump"
+      :auth="result.auth"
     ></DetailTable>
   </ResultFrame>
 </template>

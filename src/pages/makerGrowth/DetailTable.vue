@@ -207,7 +207,7 @@
 
               <NormalBtn
                 :label="$t('$hotShop')"
-                :disabled="!['all', 'jump'].includes(handleFlag(scoped.row))"
+                :disabled="!(['all', 'jump'].includes(handleFlag(scoped.row)) && auth?.hasHotShopSearch)"
                 @click="jump('hotShop', scoped.row)"
                 v-if="
                   !(['amazon', 'amazontree'].includes(market) && calculation === 'origin')
@@ -219,12 +219,12 @@
                     ? $t('$hotAsin')
                     : $t('$hotJan')
                 "
-                :disabled="!['all', 'jump'].includes(handleFlag(scoped.row))"
+                :disabled="!(['all', 'jump'].includes(handleFlag(scoped.row)) && auth?.hasHotItem)"
                 @click="jump('hotJan', scoped.row)"
               ></NormalBtn>
               <NormalBtn
                 :label="$t('$price')"
-                :disabled="!['all', 'jump'].includes(handleFlag(scoped.row))"
+                :disabled="!(['all', 'jump'].includes(handleFlag(scoped.row)) && auth?.hasAttributePrice)"
                 @click="jump('price', scoped.row)"
               ></NormalBtn>
             </template>
@@ -261,7 +261,8 @@ export default defineComponent({
       }
     },
     market: {},
-    calculation: {}
+    calculation: {},
+    auth: {}
   },
   emits: ['search', 'jump', 'download'],
   setup(props, { emit }) {
