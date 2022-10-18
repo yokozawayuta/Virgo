@@ -279,11 +279,12 @@ export default defineComponent({
       let cid = ''
       if (props.market === 'amazon') {
         cid = '1'
-        for (let i = 1; i < row.level; i++) {
+        const oriCidArr = row.cid.split('_')
+        for (let i = 0; i < oriCidArr.length - 1; i++) {
           cid += '/'
-          cid += row['lv' + i + 'cid']
+          cid += oriCidArr[i]
         }
-        cid = cid + '_' + row['lv' + row.level + 'cid']
+        cid = cid + '_' + oriCidArr[oriCidArr.length - 1]
       } else {
         cid = row.level + '_' + row.cid
       }
