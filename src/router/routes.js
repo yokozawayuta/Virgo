@@ -4,6 +4,7 @@ const routes = [
   {
     path: '/',
     component: () => import('layouts/MainLayout.vue'),
+    name: 'mainlayout',
     meta: {
       title: $t('$growthAnalysis')
     },
@@ -17,8 +18,10 @@ const routes = [
         path: 'error',
         beforeEnter: (to, from, next) => {
           store.commit('example/setError')
+          next()
           // ...
-        }
+        },
+        component: () => import('pages/BlankPage.vue')
       }
     ]
   },

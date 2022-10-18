@@ -49,7 +49,5 @@ export function dlData(params) {
   })
 
   query += 'data[error_url]=' + MAKERGROWTH_URL.ERRORURL
-
-  query = query.substr(0, query.length - 1)
   window.open(`${process.env.BASEURL}${MAKERGROWTH_URL.DLDATA}?${query}`)
 }
