@@ -214,9 +214,11 @@ export default defineComponent({
       }&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
       if (state.condition.market === 'amazon') {
         query += '&amazontree=0'
+        query = query + '&AttributeForm[calculation]=' + state.condition.calculation
       }
       if (state.condition.market === 'amazontree') {
         query += '&amazontree=1'
+        query = query + '&AttributeForm[calculation]=' + state.condition.calculation
       }
       window.open(
         `${process.env.BASEURL}/statPro/attribute/${
