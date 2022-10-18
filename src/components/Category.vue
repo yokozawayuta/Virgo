@@ -62,7 +62,7 @@ export default {
       state.categoryOptions.splice(index + 1, deleteNum)
       state.category.splice(index + 1, deleteNum)
       emit('update:modelValue', formatCategoryResult())
-      if (pid === '0') {
+      if (pid !== '0') {
         if (
           state.category.length >= 2 &&
           pid === state.category[state.category.length - 2].value
