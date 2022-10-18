@@ -18,7 +18,7 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 120px;
+  padding-top: 120px;
   a{
     text-decoration:none;
     color:white

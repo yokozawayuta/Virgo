@@ -17,7 +17,7 @@ const routes = [
       {
         path: 'error',
         beforeEnter: (to, from, next) => {
-          store.commit('example/setError')
+          store.commit('example/setErrorNoAuth')
           next()
           // ...
         },

@@ -340,14 +340,20 @@
     <!-- page -->
 
     <q-page-container :class="['container', 'mbgBlue']" v-if="error === 'expired'">
-      <q-page class="q-mb-md">
+      <q-page class="q-pb-md">
         <ErrorExpired />
       </q-page>
     </q-page-container>
 
     <q-page-container :class="['container', 'mbgBlue']" v-else-if="error === 'error'">
-      <q-page class="q-mb-md">
+      <q-page class="q-pb-md">
         <Error />
+      </q-page>
+    </q-page-container>
+
+     <q-page-container :class="['container', 'mbgBlue']" v-else-if="error === 'noAuth'">
+      <q-page class="q-pb-md">
+        <ErrorNoAuth />
       </q-page>
     </q-page-container>
 
@@ -407,12 +413,14 @@ import { useRoute } from 'vue-router'
 import { getAuth } from 'src/api/base.js'
 import ErrorExpired from 'src/pages/ErrorExpired'
 import Error from 'src/pages/Error'
+import ErrorNoAuth from 'src/pages/ErrorNoAuth'
 import store from 'src/store/index.js'
 export default {
   name: 'MainLayout',
   components: {
     ErrorExpired,
-    Error
+    Error,
+    ErrorNoAuth
   },
   setup() {
     // const store = useStore()
@@ -550,8 +558,7 @@ export default {
 
 <style lang="scss" scoped>
 .footer {
-  background: #0d54ac;
-  margin-top: 50px;
+  background: #0d54ac
 }
 .header {
   background: $dark;
