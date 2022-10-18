@@ -207,7 +207,7 @@
 
               <NormalBtn
                 :label="$t('$hotShop')"
-                :disabled="!(['all', 'jump'].includes(handleFlag(scoped.row)) && auth?.hasHotShopSearch)"
+                :disabled="!(['all', 'jump'].includes(handleFlag(scoped.row)) && auth?.hasShopSearch)"
                 @click="jump('hotShop', scoped.row)"
                 v-if="
                   !(['amazon', 'amazontree'].includes(market) && calculation === 'origin')
