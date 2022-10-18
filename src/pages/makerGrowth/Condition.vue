@@ -87,7 +87,7 @@
             </template>
           </el-col>
 
-          <el-col :span="4">
+          <el-col :span="4"  class="borderRight">
             <div class="label">{{ $t('$dateRange1') }}</div>
             <DateRange
               :vertical="true"
@@ -98,11 +98,7 @@
               ref="beforeDateRef"
             />
           </el-col>
-          <el-col :span="1" class="b-flex">
-            <div class="linkIcon">
-              <q-icon name="fas fa-link" style="transform: rotate(45deg)" />
-            </div>
-          </el-col>
+
           <el-col :span="4" class="borderRight">
             <div class="label">{{ $t('$dateRange2') }}</div>
             <DateRange

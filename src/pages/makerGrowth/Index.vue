@@ -21,6 +21,7 @@
       @search="handleSearchNext"
       @download="handleDownload"
       @jump="handleJump"
+      @chartSearch="handleChartSearchNext"
     ></Result>
   </div>
 </template>
@@ -74,10 +75,7 @@ export default defineComponent({
       })
     }
 
-    async function handleSearchNext(cids, isParent) {
-      if (!isParent) {
-        return
-      }
+    async function handleSearchNext(cids) {
       Object.assign(state.conditionRef.condition, state.snapShot.condition)
       Object.assign(state.conditionRef.options, state.snapShot.options)
       Object.assign(state.conditionRef.categoryRef.state, state.snapShot.categoryState)
@@ -87,6 +85,22 @@ export default defineComponent({
       }
 
       state.conditionRef.categoryRef.handleClickByCid(cids[i])
+
+      state.conditionRef.emitSearch()
+    }
+
+    async function handleChartSearchNext(cids) {
+      Object.assign(state.conditionRef.condition, state.snapShot.condition)
+      Object.assign(state.conditionRef.options, state.snapShot.options)
+      Object.assign(state.conditionRef.categoryRef.state, state.snapShot.categoryState)
+      let i = 1
+      if (state.condition.cid * 1 === 0) {
+        i = 0
+      }
+
+      for (i; i < cids.length; i++) {
+        await state.conditionRef.categoryRef.handleClickByCid(cids[i])
+      }
 
       state.conditionRef.emitSearch()
     }
@@ -189,7 +203,11 @@ export default defineComponent({
         amazontree: 'amazonindex'
       }
 
-      let query = `AttributeForm[cid]=${cid}&AttributeForm[maker]=${encodeURIComponent(state.condition.mkname)}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
+      let query = `AttributeForm[cid]=${cid}&AttributeForm[maker]=${encodeURIComponent(
+        state.condition.mkname
+      )}&AttributeForm[startMonth]=${
+        state.condition.after_start_month
+      }&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
       if (state.condition.market === 'amazon') {
         query += '&amazontree=0'
       }
@@ -208,7 +226,8 @@ export default defineComponent({
       handleSearch,
       handleSearchNext,
       handleDownload,
-      handleJump
+      handleJump,
+      handleChartSearchNext
     }
   }
 })

@@ -1,6 +1,6 @@
 <template>
   <ResultFrame>
-    <Chart :result="result.chartData" @download="emitDownload"></Chart>
+    <Chart :result="result.chartData" @download="emitDownload"  :categoryColumns="categoryColumns" @chartSearch="emitChartSearch"></Chart>
     <DetailTable
       class="q-mt-md"
       :categoryColumns="categoryColumns"
@@ -33,7 +33,7 @@ export default defineComponent({
     market: {},
     calculation: {}
   },
-  emits: ['download', 'search', 'jump'],
+  emits: ['download', 'search', 'jump', 'chartSearch'],
   setup(props, { emit }) {
     const state = reactive({})
     function emitDownload(type) {
@@ -42,6 +42,9 @@ export default defineComponent({
     function emitSearch(cids, isParent) {
       emit('search', cids, isParent)
     }
+    function emitChartSearch(cids, isParent) {
+      emit('chartSearch', cids, isParent)
+    }
     function emitJump(type, cid) {
       emit('jump', type, cid)
     }
@@ -49,7 +52,8 @@ export default defineComponent({
       ...toRefs(state),
       emitDownload,
       emitSearch,
-      emitJump
+      emitJump,
+      emitChartSearch
     }
   }
 })

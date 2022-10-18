@@ -27,9 +27,10 @@ export default defineComponent({
       default() {
         return []
       }
-    }
+    },
+    categoryColumns: {}
   },
-  emit: ['download'],
+  emit: ['download', 'chartSearch'],
   setup(props, { emit }) {
     function geneData() {
       state.xAxis = []
@@ -42,7 +43,6 @@ export default defineComponent({
       } else {
         state.showNoData = false
       }
-
       let bottomNum = 0
       props.result.forEach((item) => {
         state.seriesTransparentData.push(bottomNum)
@@ -51,7 +51,7 @@ export default defineComponent({
           value: item.chance_loss
         }
         state.seriesData.push(obj)
-        state.xAxis.push(item.cname)
+        state.xAxis.push(item.name)
         bottomNum = item.chance_loss + bottomNum
       })
     }
@@ -145,8 +145,31 @@ export default defineComponent({
 
         option && chartInstance.setOption(option)
         state.myChart = chartInstance
+
+        chartInstance.getZr().on('click', (params) => {
+          const pointInPixel = [params.offsetX, params.offsetY]
+          if (chartInstance.containPixel('grid', pointInPixel)) {
+            const xIndex = chartInstance.convertFromPixel({ seriesIndex: 0 }, [
+              params.offsetX,
+              params.offsetY
+            ])[0]
+
+            emit('chartSearch', getCids(props.result[xIndex]))
+          }
+        })
+
         return chartInstance
       })
+    }
+
+    function getCids(row) {
+      const cids = []
+      for (let i = 0; i < props.categoryColumns.length; i++) {
+        if (row['lv' + props.categoryColumns[i].level + 'cid']) {
+          cids.push(row['lv' + props.categoryColumns[i].level + 'cid'])
+        }
+      }
+      return cids
     }
 
     function resize() {
