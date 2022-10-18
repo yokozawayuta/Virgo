@@ -1,4 +1,5 @@
 import { $t } from 'boot/i18n'
+import store from 'src/store/index.js'
 const routes = [
   {
     path: '/',
@@ -11,6 +12,13 @@ const routes = [
         path: '',
         name: 'growth',
         component: () => import('pages/IndexPage.vue')
+      },
+      {
+        path: 'error',
+        beforeEnter: (to, from, next) => {
+          store.commit('example/setError')
+          // ...
+        }
       }
     ]
   },

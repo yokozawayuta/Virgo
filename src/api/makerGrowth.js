@@ -6,7 +6,8 @@ const MAKERGROWTH_URL = {
   GETMAKER: '/maker-growth/get-maker',
   GETDATA: '/maker-growth/get-data',
   GETINITCONDITION: '/maker-growth/get-init-condition',
-  DLDATA: '/api/maker-growth/dl-data'
+  DLDATA: '/api/maker-growth/dl-data',
+  ERRORURL: `${process.env.BASEURL}/analysis/error`
 }
 
 // market为amazon时特殊处理其值
@@ -46,6 +47,9 @@ export function dlData(params) {
   Object.keys(params).forEach((key) => {
     query += 'data[' + key + ']=' + params[key] + '&'
   })
+
+  query += 'data[error_url]=' + MAKERGROWTH_URL.ERRORURL
+
   query = query.substr(0, query.length - 1)
   window.open(`${process.env.BASEURL}${MAKERGROWTH_URL.DLDATA}?${query}`)
 }
