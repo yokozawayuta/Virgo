@@ -3,7 +3,7 @@
     <img style="height: 128px; width: 91px" src="~assets/img/error-man.png" />
     <h1 class="text-center aj_white_text">error</h1>
     <p>
-      権限がありません。
+      {{errorName}}
       <br />
       <a href="javascript:history.go(-1);">&gt;&gt;ここをクリックで戻る</a>
     </p>
@@ -12,7 +12,12 @@
 <script>
 export default {
   name: 'ErrorNoAuth',
-  setup() {}
+  setup() {
+    const errorName = 'このタイプのファイルダウンロード権限はありません'
+    return {
+      errorName
+    }
+  }
 }
 </script>
 <style lang="scss" scoped>
