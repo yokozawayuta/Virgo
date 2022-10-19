@@ -617,7 +617,7 @@ export default {
   padding: 10px 15px 5px 0;
 }
 .serviceTime {
-  width: 161px;
+  width: 165px;
   padding: 15px;
   color: #9d9d9d;
   font-size: 13px;
