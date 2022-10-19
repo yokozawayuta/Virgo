@@ -30,7 +30,7 @@ export default defineComponent({
     },
     categoryColumns: {}
   },
-  emit: ['download', 'chartSearch'],
+  emits: ['download', 'chartSearch'],
   setup(props, { emit }) {
     function geneData() {
       state.xAxis = []
