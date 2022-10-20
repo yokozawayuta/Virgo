@@ -7,6 +7,7 @@
   </div>
   <div class="b-flex">
     <div class="tab">
+      <q-icon name="fas fa-industry"></q-icon>
       {{ $t('$makerGrowthLoss') }}
     </div>
   </div>

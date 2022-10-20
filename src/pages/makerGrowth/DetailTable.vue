@@ -6,7 +6,13 @@
     </template>
     <template #content>
       <div :id="chartId" v-if="!showNoData" class="table">
-        <el-table :data="result" style="width: 100%" stripe :cell-style="top">
+        <el-table
+          :data="result"
+          style="width: 100%"
+          stripe
+          :cell-style="top"
+          ref="stickyTable"
+        >
           <template #empty>
             <span class="textBlack">{{ $t('$noData') }} </span>
           </template>
@@ -207,7 +213,12 @@
 
               <NormalBtn
                 :label="$t('$hotShop')"
-                :disabled="!(['all', 'jump'].includes(handleFlag(scoped.row)) && auth?.hasShopSearch)"
+                :disabled="
+                  !(
+                    ['all', 'jump'].includes(handleFlag(scoped.row)) &&
+                    auth?.hasShopSearch
+                  )
+                "
                 @click="jump('hotShop', scoped.row)"
                 v-if="
                   !(['amazon', 'amazontree'].includes(market) && calculation === 'origin')
@@ -219,12 +230,19 @@
                     ? $t('$hotAsin')
                     : $t('$hotJan')
                 "
-                :disabled="!(['all', 'jump'].includes(handleFlag(scoped.row)) && auth?.hasHotItem)"
+                :disabled="
+                  !(['all', 'jump'].includes(handleFlag(scoped.row)) && auth?.hasHotItem)
+                "
                 @click="jump('hotJan', scoped.row)"
               ></NormalBtn>
               <NormalBtn
                 :label="$t('$price')"
-                :disabled="!(['all', 'jump'].includes(handleFlag(scoped.row)) && auth?.hasAttributePrice)"
+                :disabled="
+                  !(
+                    ['all', 'jump'].includes(handleFlag(scoped.row)) &&
+                    auth?.hasAttributePrice
+                  )
+                "
                 @click="jump('price', scoped.row)"
               ></NormalBtn>
             </template>
@@ -237,7 +255,7 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs } from 'vue'
+import { defineComponent, reactive, toRefs, onMounted, onUnmounted, ref } from 'vue'
 import ChartFrame from 'src/components/ChartFrame'
 import ToolTip from 'src/components/Tooltip'
 import NormalBtn from 'src/components/NormalBtn'
@@ -336,6 +354,35 @@ export default defineComponent({
         }
       }
     }
+
+    const stickyTable = ref(null)
+    function handleScroll(e) {
+      const scrollTop = document.documentElement.scrollTop // 滑动的距离
+      const heightTop = stickyTable.value.$parent.$parent.$el.offsetTop // 距离顶部高度
+
+      const dom = document.getElementsByClassName('el-table__header-wrapper')[0]
+      const height = dom.offsetHeight
+      if (scrollTop >= (heightTop + height + 52)) { // 52 frame高度
+        // 表头到达页面顶部固定表头
+        // console.log('固定')
+        dom.style.position = 'fixed'
+        dom.style.zIndex = '500'
+        dom.style.top = '0'
+      } else {
+        dom.style.position = ''
+        dom.style.top = ''
+        dom.style.zIndex = ''
+      }
+    }
+
+    onMounted(() => {
+      // 添加监听滚动条事件
+      window.addEventListener('scroll', handleScroll, true)
+    })
+    onUnmounted(() => {
+      // 移除（跳转页面后移除）
+      window.removeEventListener('scroll', handleScroll, true)
+    })
     return {
       ...toRefs(state),
       emitSearch,
@@ -344,7 +391,8 @@ export default defineComponent({
       getCids,
       handleFlag,
       numFormat,
-      top
+      top,
+      stickyTable
     }
   }
 })
