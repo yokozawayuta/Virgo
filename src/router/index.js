@@ -5,7 +5,7 @@ import {
   createWebHashHistory
 } from 'vue-router'
 import routes from './routes'
-import store from 'src/store/index.js'+
+import store from 'src/store/index.js'
 import { isNewVersion } from 'src/util/checkVersion'
 /*
  * If not building with SSR mode, you can
