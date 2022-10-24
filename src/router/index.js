@@ -5,7 +5,8 @@ import {
   createWebHashHistory
 } from 'vue-router'
 import routes from './routes'
-import store from 'src/store/index.js'
+import store from 'src/store/index.js'+
+import { isNewVersion } from 'src/util/checkVersion'
 /*
  * If not building with SSR mode, you can
  * directly export the Router instantiation;
@@ -38,7 +39,10 @@ Router.beforeEach(async (to, from, next) => {
     document.title = 'Nint-' + to.meta.title
   }
   store.commit('example/resetError')
-
+  const isUpdate = await isNewVersion()
+  if (isUpdate) {
+    return false
+  }
   next()
 })
 
