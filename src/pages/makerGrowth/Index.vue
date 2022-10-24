@@ -7,7 +7,7 @@
   </div>
   <div class="b-flex">
     <div class="tab">
-      <q-icon name="fas fa-industry"></q-icon>
+      <q-icon name="factory"></q-icon>
       {{ $t('$makerGrowthLoss') }}
     </div>
   </div>
@@ -256,6 +256,8 @@ export default defineComponent({
   border-bottom: 1px solid white;
   background: white;
   cursor: pointer;
+  display:flex;
+  align-items:center;
 }
 .breadCrumb {
   padding-top: 20px;
