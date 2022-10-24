@@ -342,26 +342,38 @@ export default defineComponent({
 
       function geneMonthArr(month) {
         options.monthArr = month
-        if (month.length === 0) {
-          condition.beforeDate.startMonth = ''
-          condition.beforeDate.endMonth = ''
-          condition.afterDate.startMonth = ''
-          condition.afterDate.endMonth = ''
-        } else if (month.length < 2) {
-          condition.beforeDate.startMonth = month[month.length - 1]
-          condition.beforeDate.endMonth = month[month.length - 1]
-          condition.afterDate.startMonth = month[month.length - 1]
-          condition.afterDate.endMonth = month[month.length - 1]
-        } else if (month.length >= 2 && month.length < 6) {
-          condition.beforeDate.startMonth = month[month.length - 2]
-          condition.beforeDate.endMonth = month[month.length - 2]
-          condition.afterDate.startMonth = month[month.length - 1]
-          condition.afterDate.endMonth = month[month.length - 1]
-        } else {
-          condition.beforeDate.startMonth = month[month.length - 6]
-          condition.beforeDate.endMonth = month[month.length - 4]
-          condition.afterDate.startMonth = month[month.length - 3]
-          condition.afterDate.endMonth = month[month.length - 1]
+        if (
+          !month.includes(condition.beforeDate.startMonth) ||
+          !month.includes(condition.beforeDate.endMonth) ||
+          !month.includes(condition.afterDate.startMonth) ||
+          !month.includes(condition.afterDate.endMonth)
+        ) {
+          if (month.length === 0) {
+            condition.beforeDate.startMonth = ''
+            condition.beforeDate.endMonth = ''
+            condition.afterDate.startMonth = ''
+            condition.afterDate.endMonth = ''
+          } else if (month.length < 2) {
+            condition.beforeDate.startMonth = month[month.length - 1]
+            condition.beforeDate.endMonth = month[month.length - 1]
+            condition.afterDate.startMonth = month[month.length - 1]
+            condition.afterDate.endMonth = month[month.length - 1]
+          } else if (month.length >= 2 && month.length < 6) {
+            condition.beforeDate.startMonth = month[month.length - 2]
+            condition.beforeDate.endMonth = month[month.length - 2]
+            condition.afterDate.startMonth = month[month.length - 1]
+            condition.afterDate.endMonth = month[month.length - 1]
+          } else if (month.length >= 12) {
+            condition.beforeDate.startMonth = month[month.length - 13]
+            condition.beforeDate.endMonth = month[month.length - 13]
+            condition.afterDate.startMonth = month[month.length - 1]
+            condition.afterDate.endMonth = month[month.length - 1]
+          } else {
+            condition.beforeDate.startMonth = month[month.length - 6]
+            condition.beforeDate.endMonth = month[month.length - 4]
+            condition.afterDate.startMonth = month[month.length - 3]
+            condition.afterDate.endMonth = month[month.length - 1]
+          }
         }
       }
 
