@@ -342,7 +342,6 @@ export default defineComponent({
 
       function geneMonthArr(month) {
         options.monthArr = month
-        options.monthArr.push('1999-01')
         if (month.length === 0) {
           condition.beforeDate.startMonth = ''
           condition.beforeDate.endMonth = ''
