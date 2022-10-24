@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { ElMessageBox } from 'element-plus'
-import { t } from 'boot/i18n.js'
+import { $t as t } from 'boot/i18n.js'
 const getVersion = () => {
   return new Promise((resolve) => {
     axios
