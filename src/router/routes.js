@@ -12,7 +12,14 @@ const routes = [
       {
         path: '',
         name: 'growth',
-        component: () => import('pages/IndexPage.vue')
+        component: () => import('pages/IndexPage.vue'),
+        beforeEnter: (to, from, next) => {
+          const market = ['rakuten', 'yahoo', 'amazon']
+          if (to.query.Cpage && !market.includes(to.query.Cpage)) {
+            next({ name: '404' })
+          }
+          next()
+        }
       },
       {
         path: 'error',
@@ -28,6 +35,11 @@ const routes = [
 
   // Always leave this as last one,
   // but you can also remove it
+  {
+    path: '/error',
+    name: '404',
+    component: () => import('pages/ErrorNotFound.vue')
+  },
   {
     path: '/:catchAll(.*)*',
     component: () => import('pages/ErrorNotFound.vue')

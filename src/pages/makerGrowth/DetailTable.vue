@@ -11,7 +11,7 @@
           style="width: 100%"
           stripe
           :cell-style="top"
-          ref="stickyTable"
+          v-stickyHeader
         >
           <template #empty>
             <span class="textBlack">{{ $t('$noData') }} </span>
@@ -255,7 +255,7 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, onMounted, onUnmounted, ref } from 'vue'
+import { defineComponent, reactive, toRefs } from 'vue'
 import ChartFrame from 'src/components/ChartFrame'
 import ToolTip from 'src/components/Tooltip'
 import NormalBtn from 'src/components/NormalBtn'
@@ -355,34 +355,6 @@ export default defineComponent({
       }
     }
 
-    const stickyTable = ref(null)
-    function handleScroll(e) {
-      const scrollTop = document.documentElement.scrollTop // 滑动的距离
-      const heightTop = stickyTable.value.$parent.$parent.$el.offsetTop // 距离顶部高度
-
-      const dom = document.getElementsByClassName('el-table__header-wrapper')[0]
-      const height = dom.offsetHeight
-      if (scrollTop >= (heightTop + height + 52)) { // 52 frame高度
-        // 表头到达页面顶部固定表头
-        // console.log('固定')
-        dom.style.position = 'fixed'
-        dom.style.zIndex = '500'
-        dom.style.top = '0'
-      } else {
-        dom.style.position = ''
-        dom.style.top = ''
-        dom.style.zIndex = ''
-      }
-    }
-
-    onMounted(() => {
-      // 添加监听滚动条事件
-      window.addEventListener('scroll', handleScroll, true)
-    })
-    onUnmounted(() => {
-      // 移除（跳转页面后移除）
-      window.removeEventListener('scroll', handleScroll, true)
-    })
     return {
       ...toRefs(state),
       emitSearch,
@@ -391,8 +363,7 @@ export default defineComponent({
       getCids,
       handleFlag,
       numFormat,
-      top,
-      stickyTable
+      top
     }
   }
 })

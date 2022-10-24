@@ -430,6 +430,7 @@ export default {
     const form = ref(null)
 
     const market = ref(route.query.Cpage || 'rakuten')
+
     function getQuery(url) {
       const arr = url.split('?')
       return arr.length === 2 ? arr[1] : ''
