@@ -36,7 +36,7 @@ const routes = [
   // Always leave this as last one,
   // but you can also remove it
   {
-    path: '/error',
+    path: '/error/404',
     name: '404',
     component: () => import('pages/ErrorNotFound.vue')
   },
