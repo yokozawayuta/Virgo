@@ -35,7 +35,7 @@ export default {
   $confirm: '確認',
   $confirm2: 'OK',
   $cancel2: 'Cancel',
-  $errorMsg: '开始时间不能小于结束时间', // 待翻译
+  $errorMsg: '期間の入力が不正です ', // 待翻译
   $growthLoss: '機会損失グラフ',
   $expectedSales: '追加想定売上',
   $kunit: '千円',
@@ -43,10 +43,10 @@ export default {
   $growthLoss2: '売上成長機会',
   $noticeRankp1: '注目', // p1+p2 = 注目Rank
   $noticeRankp2: 'Rank',
-  $noticeRankTip: `【仮】注目 Rank は、xxx と xxx を比較し
-                  xxx を算出して優先度を付けています
-                  （ここは算出方法が確定してからテキスト
-                  を考えます。`,
+  $noticeRankTip: `注目Rankは、市場の伸び率と指定メーカーの
+                  伸び率を比較し、機会損失を算出して優先度を付けています。
+                  成長しているジャンルにおいて、指定メーカーの伸
+                  び率が鈍化している場合ほど上に表示されます。`,
   $notSet: '（Not Set）',
   $categorySales: 'ジャンル売上（千円）',
   $range1: '期間 1',
@@ -90,7 +90,7 @@ export default {
   $growthAnalysis: '成長機会分析',
   $empty: '空白',
   $delete2: 'を削除します',
-  $nomoreAdd: '剩余0可添加', // 待翻译
+  $nomoreAdd: '上限を超えているため、追加できません。', // 待翻译
   $pleaseAddKeyword: 'キーワードを入力してください',
   $hotAsin: 'ASIN別人気商品'
 }

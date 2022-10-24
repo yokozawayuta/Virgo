@@ -38,6 +38,7 @@
               @click="(e) => handlePickedMakerTemp(e, scoped.row)"
               :checked="!canPickItem(scoped.row.makercd)"
               :disabled="!canPickItem(scoped.row.makercd)"
+              :key="scoped.row.makercd"
             />
           </template>
         </el-table-column>

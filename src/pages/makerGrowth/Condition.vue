@@ -35,7 +35,9 @@
                   :label="$t('$addMaker')"
                   class="blueBtn"
                   @click="addMaker"
-                  :disabled="managerAuth!=='manager' && makerOption.length >= makerLimit"
+                  :disabled="
+                    managerAuth !== 'manager' && makerOption.length >= makerLimit
+                  "
                 ></NormalBtn>
               </div>
 
@@ -87,7 +89,7 @@
             </template>
           </el-col>
 
-          <el-col :span="4"  class="borderRight">
+          <el-col :span="4" class="borderRight">
             <div class="label">{{ $t('$dateRange1') }}</div>
             <DateRange
               :vertical="true"
@@ -300,6 +302,16 @@ export default defineComponent({
         condition.maker = ''
         condition.mkname = ''
       }
+      let exist = false
+      options.marketOption.forEach((item) => {
+        if (item.value === condition.maker) {
+          exist = true
+        }
+      })
+      if (!exist) {
+        condition.maker = options.makerOption[0].value
+        condition.mkname = options.makerOption[0].label
+      }
     }
 
     function initCondition(onlyMonth = false) {
@@ -330,6 +342,7 @@ export default defineComponent({
 
       function geneMonthArr(month) {
         options.monthArr = month
+        options.monthArr.push('1999-01')
         if (month.length === 0) {
           condition.beforeDate.startMonth = ''
           condition.beforeDate.endMonth = ''
@@ -440,11 +453,9 @@ export default defineComponent({
           }
         })
         .then(() => {
-          return state.categoryRef
-            .init()
-            .then(() => {
-              state.loading = false
-            })
+          return state.categoryRef.init().then(() => {
+            state.loading = false
+          })
         })
     }
 
