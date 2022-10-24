@@ -4,7 +4,7 @@ import { t } from 'boot/i18n.js'
 const getVersion = () => {
   return new Promise((resolve) => {
     axios
-      .get(`${process.env.UCBASEURL}/version.json`, {
+      .get(`${process.env.BASEURL}/version.json`, {
         params: {
           t: new Date().getTime()
         }
