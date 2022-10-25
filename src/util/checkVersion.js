@@ -1,6 +1,4 @@
 import axios from 'axios'
-import { ElMessageBox } from 'element-plus'
-import { $t as t } from 'boot/i18n.js'
 const getVersion = () => {
   return new Promise((resolve) => {
     axios
@@ -25,15 +23,8 @@ export async function isNewVersion() {
   } else {
     isUpdate = newVersion + '' !== oldVersion + ''
     if (isUpdate) {
-      ElMessageBox.alert(t('$newVersion'), '', {
-        confirmButtonText: t('$ok'),
-        callback: (action) => {
-          if (action === 'confirm') {
-            localStorage.setItem('vueAppVersion', newVersion + '')
-            window.location.reload()
-          }
-        }
-      })
+      localStorage.setItem('vueAppVersion', newVersion + '')
+      window.location.reload()
     }
   }
   return isUpdate
