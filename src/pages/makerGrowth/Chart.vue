@@ -17,6 +17,7 @@ import ChartFrame from 'src/components/ChartFrame'
 import * as echarts from 'echarts'
 import { $t } from 'boot/i18n.js'
 import { getRotate } from 'src/util/chartsRotate.js'
+import { numFormat } from 'src/util/numFormat.js'
 export default defineComponent({
   name: 'Chart',
   components: {
@@ -90,7 +91,7 @@ export default defineComponent({
             },
             formatter: function (params) {
               const tar = params[1]
-              return tar.name + '<br/>' + tar.seriesName + ' : ' + tar.value
+              return tar.name + '<br/>' + tar.seriesName + ' : ' + numFormat(tar.value)
             }
           },
           grid: {
@@ -112,7 +113,7 @@ export default defineComponent({
             type: 'value',
             axisLabel: {
               formatter: function (value, index) {
-                return value + $t('$kunit')
+                return numFormat(value) + $t('$kunit')
               }
             }
           },
