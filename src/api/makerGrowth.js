@@ -48,6 +48,6 @@ export function dlData(params) {
     query += 'data[' + key + ']=' + params[key] + '&'
   })
 
-  query += 'data[error_url]=' + MAKERGROWTH_URL.ERRORURL + '?t=' + new Date().getTime()
+  query += 'data[error_url]=' + MAKERGROWTH_URL.ERRORURL
   window.open(`${process.env.BASEURL}${MAKERGROWTH_URL.DLDATA}?${query}`)
 }
