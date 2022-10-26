@@ -3,7 +3,6 @@ import axios from 'axios'
 // import router from 'src/router/index.js'
 import { CODE } from 'src/api/code.js'
 import JSEncrypt from 'jsencrypt'
-// import { isNewVersion } from 'src/util/checkVersion'
 
 // 加密处理
 const PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
@@ -144,10 +143,6 @@ api.interceptors.request.use(
 )
 
 async function _post(url, data = {}, config) {
-  // const isUpdate = await isNewVersion()
-  // if (isUpdate) {
-  //   return false
-  // }
   if (!url) {
     return
   }
