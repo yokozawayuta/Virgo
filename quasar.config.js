@@ -11,8 +11,6 @@
 const ESLintPlugin = require('eslint-webpack-plugin')
 
 const { configure } = require('quasar/wrappers')
-const path = require('path')
-const fs = require('fs')
 module.exports = configure(function (ctx) {
   return {
     // https://v2.quasar.dev/quasar-cli-webpack/supporting-ts
@@ -89,17 +87,6 @@ module.exports = configure(function (ctx) {
         chain
           .plugin('eslint-webpack-plugin')
           .use(ESLintPlugin, [{ extensions: ['js', 'vue'] }])
-      },
-
-      beforeBuild: function () {
-        const newVersion = (new Date()).getTime()
-        const versionJson = require('./public/version.json')
-        const versionFile = path.resolve('./public/version.json')
-        fs.writeFileSync(versionFile, JSON.stringify({
-          ...versionJson,
-          version: newVersion
-        }, null, 2))
-        return Promise.resolve()
       }
     },
 
