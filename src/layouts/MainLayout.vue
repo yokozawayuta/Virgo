@@ -546,7 +546,6 @@ export default {
       window.dataLayer = []
       window.dataLayer.push({ uid: userName.replace('_a', '').replace('_y', '') })
       gtm.enable(true)
-      window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' })
     }
     return {
       url,
