@@ -19,6 +19,7 @@
     "build:prod": "cross-env NODE_ENV=prod quasar build"
   },
   "dependencies": {
+    "@gtm-support/vue-gtm": "^2.0.0",
     "@quasar/extras": "^1.0.0",
     "axios": "^0.21.1",
     "core-js": "^3.6.5",

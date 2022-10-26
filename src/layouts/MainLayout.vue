@@ -351,7 +351,7 @@
       </q-page>
     </q-page-container>
 
-     <q-page-container :class="['container', 'mbgBlue']" v-else-if="error === 'noAuth'">
+    <q-page-container :class="['container', 'mbgBlue']" v-else-if="error === 'noAuth'">
       <q-page class="q-pb-md">
         <ErrorNoAuth />
       </q-page>
@@ -415,6 +415,7 @@ import ErrorExpired from 'src/pages/ErrorExpired'
 import Error from 'src/pages/Error'
 import ErrorNoAuth from 'src/pages/ErrorNoAuth'
 import store from 'src/store/index.js'
+import { useGtm } from '@gtm-support/vue-gtm'
 export default {
   name: 'MainLayout',
   components: {
@@ -513,6 +514,7 @@ export default {
         if (serviceDate < now) {
           store.commit('example/setErrorExpired')
         }
+        setGtm(res.data.data.info.userName)
       }
     })
 
@@ -538,6 +540,14 @@ export default {
         immediate: true
       }
     )
+
+    function setGtm(userName) {
+      const gtm = useGtm()
+      window.dataLayer = []
+      window.dataLayer.push({ uid: userName.replace('_a', '').replace('_y', '') })
+      gtm.enable(true)
+      window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' })
+    }
     return {
       url,
       onItemClick,
@@ -559,7 +569,7 @@ export default {
 
 <style lang="scss" scoped>
 .footer {
-  background: #0d54ac
+  background: #0d54ac;
 }
 .header {
   background: $dark;
