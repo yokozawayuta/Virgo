@@ -1,6 +1,11 @@
 <template>
   <ResultFrame>
-    <Chart :result="result.chartData" @download="emitDownload"  :categoryColumns="categoryColumns" @chartSearch="emitChartSearch"></Chart>
+    <Chart
+      :result="result.chartData"
+      @download="emitDownload"
+      :categoryColumns="categoryColumns"
+      @chartSearch="emitChartSearch"
+    ></Chart>
     <DetailTable
       class="q-mt-md"
       :categoryColumns="categoryColumns"
@@ -11,6 +16,7 @@
       @search="emitSearch"
       @jump="emitJump"
       :auth="result.auth"
+      :tab="tab"
     ></DetailTable>
   </ResultFrame>
 </template>
@@ -31,7 +37,8 @@ export default defineComponent({
     result: {},
     categoryColumns: {},
     market: {},
-    calculation: {}
+    calculation: {},
+    tab: {}
   },
   emits: ['download', 'search', 'jump', 'chartSearch'],
   setup(props, { emit }) {

@@ -10,10 +10,14 @@
       <q-icon name="factory"></q-icon>
       {{ $t('$makerGrowthLoss') }}
     </div>
+     <div class="tab">
+      <q-icon name="factory"></q-icon>
+      {{ $t('$shopGrowthLoss') }}
+    </div>
   </div>
 
   <div class="mainBox" v-loading="loading">
-    <Condition @search="handleSearch" ref="conditionRef"></Condition>
+    <Condition @search="handleSearch" ref="conditionRef" :tab='tab'></Condition>
     <Result
       :categoryColumns="categoryColumns"
       :result="result"
@@ -23,15 +27,17 @@
       @download="handleDownload"
       @jump="handleJump"
       @chartSearch="handleChartSearchNext"
+      :tab='tab'
     ></Result>
   </div>
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs } from 'vue'
+import { defineComponent, reactive, toRefs, computed } from 'vue'
 import Condition from './Condition'
 import Result from './Result'
-import { getData, dlData } from 'src/api/makerGrowth.js'
+import { getData as makerGetData, dlData as makerDlData } from 'src/api/makerGrowth.js'
+import { getData as shopGetData, dlData as shopDlData } from 'src/api/shopGrowth.js'
 import { $t } from 'boot/i18n.js'
 export default defineComponent({
   name: 'Index',
@@ -41,6 +47,8 @@ export default defineComponent({
   },
   props: {},
   setup(props, { emit }) {
+    const getData = computed(() => (state.tab === 'maker' ? makerGetData : shopGetData))
+    const dlData = computed(() => (state.tab === 'maker' ? makerDlData : shopDlData))
     const state = reactive({
       breadCrumb: ['Rakuten', $t('$growthAnalysis'), $t('$makerGrowthLoss')],
 
@@ -54,7 +62,8 @@ export default defineComponent({
       snapShot: null,
       conditionRef: null,
       categoryColumns: [],
-      loading: false
+      loading: false,
+      tab: 'maker'
     })
 
     function handleSearch(condition, level, snapShot) {
@@ -204,9 +213,7 @@ export default defineComponent({
         amazontree: 'amazonindex'
       }
 
-      let query = `AttributeForm[cid]=${cid}&AttributeForm[startMonth]=${
-        state.condition.after_start_month
-      }&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
+      let query = `AttributeForm[cid]=${cid}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
       if (state.condition.market === 'amazon') {
         query += '&amazontree=0'
         query = query + '&AttributeForm[calculation]=' + state.condition.calculation
@@ -250,8 +257,8 @@ export default defineComponent({
   border-bottom: 1px solid white;
   background: white;
   cursor: pointer;
-  display:flex;
-  align-items:center;
+  display: flex;
+  align-items: center;
 }
 .breadCrumb {
   padding-top: 20px;

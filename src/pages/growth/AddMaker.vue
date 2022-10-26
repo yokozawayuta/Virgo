@@ -10,13 +10,25 @@
       <div>
         {{
           auth !== 'manager'
-            ? $t('$addMakerDialogTitle', { num: limit - noticeList.length })
+            ? tab === 'maker'
+              ? $t('$addMakerDialogTitle', { num: limit - noticeList.length })
+              : $t('$addShopDialogTitle', { num: limit - noticeList.length })
+            : tab === 'maker'
+            ? $t('$addMakerDialogTitle2')
             : $t('$addMakerDialogTitle2')
         }}
       </div>
     </template>
 
     <div class="b-flex b-justify-center b-align-center">
+      <el-select v-model="shopMarket">
+        <el-option
+          v-for="item in marketOption"
+          :key="item.value"
+          :label="item.label"
+          :value="item.value"
+        />
+      </el-select>
       <el-input
         v-model="keyword"
         class="searchInput"
@@ -25,7 +37,7 @@
       <NormalBtn
         :label="$t('$search')"
         class="blueBtn q-ml-md"
-        @click="searchMaker"
+        @click="search"
       ></NormalBtn>
     </div>
     <div class="tableWrap" v-loading="loading">
@@ -35,7 +47,7 @@
           <template #default="scoped">
             <input
               type="checkbox"
-              @click="(e) => handlePickedMakerTemp(e, scoped.row)"
+              @click="(e) => handlePickedTemp(e, scoped.row)"
               :checked="!canPickItem(scoped.row.id)"
               :disabled="!canPickItem(scoped.row.id)"
               :key="scoped.row.id"
@@ -49,7 +61,7 @@
       <NormalBtn
         :label="$t('$add')"
         class="blueBtn q-mt-md"
-        @click="handlePickedMakerTemp2PickedMaker"
+        @click="handlePickedTemp2Picked"
       ></NormalBtn>
     </div>
     <div class="colorBlack">
@@ -60,7 +72,7 @@
         <div v-for="item in oriNotice" :key="item" class="item">
           {{ item.label }}&nbsp;&nbsp;<q-icon
             name="fas fa-times"
-            @click="deleteOriMaker(item)"
+            @click="deleteOriNotice(item)"
           ></q-icon>
         </div>
       </template>
@@ -72,7 +84,7 @@
       <div v-for="item in picked" :key="item" class="item">
         {{ item.label }}&nbsp;&nbsp;<q-icon
           name="fas fa-times"
-          @click="deletePickedMaker(item.makercd)"
+          @click="deletePicked(item.id)"
         ></q-icon>
       </div>
     </div>
@@ -80,7 +92,7 @@
     <template #footer>
       <div class="dialog-footer">
         <div class="b-flex b-align-center notice" v-if="auth !== 'manager'">
-          {{ $t('$addMakerNotice') }}
+          {{ tab === 'maker' ? $t('$addMakerNotice') : $t('$addShopNotice') }}
         </div>
         <q-space />
 
@@ -88,7 +100,11 @@
           :label="$t('$confirm')"
           class="orangeBtn q-mr-md"
           @click="showConfirmDialog"
-          :disable="(picked.length !== 0 && auth!=='manager')  || auth === 'manager' ? false : true"
+          :disable="
+            (picked.length !== 0 && auth !== 'manager') || auth === 'manager'
+              ? false
+              : true
+          "
         ></NormalBtn>
         <NormalBtn
           :label="$t('$cancel')"
@@ -104,8 +120,8 @@
       <div class="dialogTitle">{{ $t('$notice1') }}</div>
     </template>
     <div class="dialogContent">
-      <template v-if="pickedMaker2.length !== 0 && auth === 'manager'">
-        <span v-for="item in pickedMaker2" :key="item" class="wordKeep">
+      <template v-if="picked2.length !== 0 && auth === 'manager'">
+        <span v-for="item in picked2" :key="item" class="wordKeep">
           {{ item.label }}&nbsp;&nbsp;&nbsp;
         </span>
         <br />
@@ -122,9 +138,9 @@
         {{ '(' + $t('$empty') + ')' }}
       </template>
       {{ $t('$notice2') }}
-      <template v-if="auth === 'manager' && delOriMaker2.length !== 0">
+      <template v-if="auth === 'manager' && delOriNotice2.length !== 0">
         <br />
-        <span v-for="item in delOriMaker2" :key="item" class="wordKeep">
+        <span v-for="item in delOriNotice2" :key="item" class="wordKeep">
           {{ item.label }}&nbsp;&nbsp;&nbsp;
         </span>
         <br />
@@ -136,7 +152,7 @@
         <NormalBtn
           :label="$t('$confirm2')"
           class="orangeBtn q-mr-md"
-          @click="auth === 'manager' ? managerAddMaker() : addMaker()"
+          @click="auth === 'manager' ? managerAddNotice() : addNotice()"
         ></NormalBtn>
         <NormalBtn
           :label="$t('$cancel2')"
@@ -179,7 +195,22 @@ export default defineComponent({
       pickedTemp: [],
       loading: false,
       delOriNotice: [],
-      oriNotice: cloneDeep(props.noticeList)
+      oriNotice: cloneDeep(props.noticeList),
+      shopMarket: '',
+      marketOption: [
+        {
+          label: 'Rakuten',
+          value: 'rakuten'
+        },
+        {
+          label: 'Yahoo',
+          value: 'yahoo'
+        },
+        {
+          label: 'Amazon',
+          value: 'amazon'
+        }
+      ]
     })
     function showConfirmDialog() {
       state.dialogVisible = true
@@ -188,7 +219,7 @@ export default defineComponent({
       emit('update:modelValue', e)
     }
 
-    function addMaker() {
+    function addNotice() {
       const midArr = state.picked.map((item) => item.id)
       if (midArr.length === 0) {
         state.dialogVisible = false
@@ -198,7 +229,7 @@ export default defineComponent({
         id: midArr
       }).then((res) => {
         if (res.data.code === 20000) {
-          emit('updateNotice', geneUpdateMaker(props.noticeList, state.picked))
+          emit('updateNotice', geneUpdateNoticeList(props.noticeList, state.picked))
           state.dialogVisible = false
           update(false)
         } else {
@@ -210,20 +241,20 @@ export default defineComponent({
       })
     }
 
-    function geneUpdateMaker(oriMakerArr, newMakerArr) {
+    function geneUpdateNoticeList(oriArr, newArr) {
       const formatArr = []
-      newMakerArr.forEach((item) => {
+      newArr.forEach((item) => {
         formatArr.push({
           label: item.label,
-          value: item.makercd
+          value: item.id
         })
       })
-      const result = cloneDeep(oriMakerArr)
+      const result = cloneDeep(oriArr)
       result.push(...formatArr)
       return result
     }
 
-    function deletePickedMaker(id) {
+    function deletePicked(id) {
       let index = -1
       state.picked.forEach((item, index2) => {
         if (item.id === id) {
@@ -235,7 +266,7 @@ export default defineComponent({
       }
     }
 
-    function handlePickedMakerTemp(e, item) {
+    function handlePickedTemp(e, item) {
       if (e.target.checked) {
         state.pickedTemp.push({
           label: item.name,
@@ -254,14 +285,14 @@ export default defineComponent({
       }
     }
 
-    function handlePickedMakerTemp2PickedMaker() {
-      if (validateMaxMaker()) {
+    function handlePickedTemp2Picked() {
+      if (validateMax()) {
         state.picked.push(...state.pickedTemp)
         state.pickedTemp = []
       }
     }
 
-    function validateMaxMaker() {
+    function validateMax() {
       if (
         props.noticeList.length + state.picked.length + state.pickedTemp.length >
           props.limit &&
@@ -305,9 +336,16 @@ export default defineComponent({
       return flag
     }
 
-    function searchMaker() {
+    function search() {
       state.loading = true
-      getMaker({ name: state.keyword, market: props.market }).then((res) => {
+
+      let market = ''
+      if (props.tab === 'maker') {
+        market = props.market
+      } else {
+        market = state.shopMarket
+      }
+      getMaker({ name: state.keyword, market }).then((res) => {
         state.loading = false
         if (res.data.code === 20000) {
           state.searchResult = res.data.data
@@ -315,7 +353,7 @@ export default defineComponent({
       })
     }
 
-    function deleteOriMaker(item) {
+    function deleteOriNotice(item) {
       let index = -1
       state.oriNotice.forEach((item2, index2) => {
         if (item2.value === item.value) {
@@ -328,7 +366,7 @@ export default defineComponent({
       state.delOriNotice.push(item)
     }
 
-    function managerAddMaker() {
+    function managerAddNotice() {
       const midArr = state.picked.map((item) => item.id)
       const dmidArr = state.delOriNotice.map((item) => item.value)
       if (midArr.length === 0 && dmidArr.length === 0) {
@@ -340,7 +378,7 @@ export default defineComponent({
         dl_id: dmidArr
       }).then((res) => {
         if (res.data.code === 20000) {
-          emit('updateNotice', geneUpdateMaker(state.oriNotice, state.picked))
+          emit('updateNotice', geneUpdateNoticeList(state.oriNotice, state.picked))
           state.dialogVisible = false
           update(false)
         } else {
@@ -352,7 +390,7 @@ export default defineComponent({
       })
     }
 
-    const pickedMaker2 = computed(() => {
+    const picked2 = computed(() => {
       const result = []
       state.oriNotice.forEach((item) => {
         const obj = {
@@ -365,11 +403,11 @@ export default defineComponent({
       return result
     })
 
-    const delOriMaker2 = computed(() => {
+    const delOriNotice2 = computed(() => {
       const result = []
       state.delOriNotice.forEach((item) => {
         let index = -1
-        pickedMaker2.value.forEach((item2, index2) => {
+        picked2.value.forEach((item2, index2) => {
           if (item2.id === item.value) {
             index = index2
           }
@@ -385,17 +423,17 @@ export default defineComponent({
       ...toRefs(state),
       showConfirmDialog,
       update,
-      addMaker,
-      deletePickedMaker,
-      handlePickedMakerTemp,
-      handlePickedMakerTemp2PickedMaker,
+      addNotice,
+      deletePicked,
+      handlePickedTemp,
+      handlePickedTemp2Picked,
       canPickItem,
-      searchMaker,
+      search,
       t,
-      deleteOriMaker,
-      managerAddMaker,
-      pickedMaker2,
-      delOriMaker2
+      deleteOriNotice,
+      managerAddNotice,
+      picked2,
+      delOriNotice2
     }
   }
 })

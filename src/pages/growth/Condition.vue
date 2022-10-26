@@ -14,12 +14,18 @@
               />
             </el-select>
 
-            <div class="label">{{ $t('$maker') }}</div>
+            <div class="label">
+              {{ tab === 'maker' ? $t('$maker') : $t('$designatedShop') }}
+            </div>
             <el-select
               v-model="noticeId"
               :class="[noticeOption.length === 0 ? 'placeholder' : '']"
               :placeholder="
-                noticeOption.length === 0 ? $t('$pleaseAddMaker') : $t('$pleaseChoose')
+                noticeOption.length === 0
+                  ? tab === 'maker'
+                    ? $t('$pleaseAddMaker')
+                    : $t('$pleaseAddShop')
+                  : $t('$pleaseChoose')
               "
             >
               <el-option
@@ -27,17 +33,16 @@
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
+                :disabled="item.disabled"
                 @click="handleClick(item.label)"
               />
               <div class="addBtn">
                 <NormalBtn
                   iconLeft="fas fa-plus"
-                  :label="$t('$addMaker')"
+                  :label="tab === 'maker' ? $t('$addMaker') : $t('$addShop')"
                   class="blueBtn"
                   @click="addNotice"
-                  :disabled="
-                    managerAuth !== 'manager' && noticeOption.length >= limit
-                  "
+                  :disabled="managerAuth !== 'manager' && noticeOption.length >= limit"
                 ></NormalBtn>
               </div>
 
@@ -45,9 +50,9 @@
                 <div class="addBtn">
                   <NormalBtn
                     iconLeft="fas fa-plus"
-                    :label="$t('$addMaker')"
+                    :label="tab === 'maker' ? $t('$addMaker') : $t('$addShop')"
                     class="blueBtn"
-                    @click="addMaker"
+                    @click="addNotice"
                   ></NormalBtn>
                 </div>
               </template>
@@ -162,17 +167,22 @@
     :market="market"
     :auth="managerAuth"
     :limit="limit"
+    :tab="tab"
   ></AddMaker>
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, nextTick, watch } from 'vue'
+import { defineComponent, reactive, toRefs, nextTick, watch, computed } from 'vue'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NormalBtn from 'src/components/NormalBtn'
 import DateRange from 'src/components/DateRange'
 import Category from 'src/components/Category'
 import AddMaker from './AddMaker'
-import { getChildCategories, getInitCondition } from 'src/api/makerGrowth.js'
+import {
+  getChildCategories,
+  getInitCondition as makerGetInitCondition
+} from 'src/api/makerGrowth.js'
+import { getInitCondition as shopGetInitCondition } from 'src/api/shopGrowth.js'
 import { $t } from 'boot/i18n.js'
 export default defineComponent({
   name: 'Condition',
@@ -184,7 +194,14 @@ export default defineComponent({
     AddMaker
   },
   emits: ['search'],
+  props: {
+    tab: {}
+  },
   setup(props, { emit }) {
+    const getInitCondition = computed(() =>
+      props.tab === 'maker' ? makerGetInitCondition : shopGetInitCondition
+    )
+
     const condition = reactive({
       market: '',
       noticeId: '',
@@ -476,7 +493,6 @@ export default defineComponent({
         const params = {
           cid: condition.category.value,
           is_parent: condition.category.isParent,
-          mkcd: condition.noticeId,
           name: condition.noticeName,
           before_start_month: condition.beforeDate.startMonth,
           before_end_month: condition.beforeDate.endMonth,

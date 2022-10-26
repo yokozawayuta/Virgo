@@ -58,7 +58,10 @@
               </template>
             </el-table-column>
           </el-table-column>
-          <el-table-column :label="$t('$makerSales')" header-align="center">
+          <el-table-column
+            :label="tab === 'maker' ? $t('$makerSales') : $t('$shopSales')"
+            header-align="center"
+          >
             <el-table-column
               :label="$t('$range1')"
               width="100"
@@ -279,7 +282,8 @@ export default defineComponent({
     },
     market: {},
     calculation: {},
-    auth: {}
+    auth: {},
+    tab: {}
   },
   emits: ['search', 'jump', 'download'],
   setup(props, { emit }) {

@@ -90,5 +90,15 @@ export default {
   $delete2: 'を削除します',
   $nomoreAdd: '上限を超えているため、追加できません。', // 待翻译
   $pleaseAddKeyword: 'キーワードを入力してください',
-  $hotAsin: 'ASIN別人気商品'
+  $hotAsin: 'ASIN別人気商品',
+  /// ///
+  $shopGrowthLoss: '店铺机会损失',
+  $designatedShop: '指定店铺',
+  $pleaseAddShop: '请指定店铺',
+  $addShop: '店铺增加',
+  $shopSales: '指定店铺売上（千円）',
+  $addShopNotice: '一点追加店铺不可删除',
+
+  $addShopDialogTitle: '貴社のメーカー名を指定して下さい。（残り {num} 項目）',
+  $addShopDialogTitle2: '貴社のメーカー名を指定して下さい。'
 }
