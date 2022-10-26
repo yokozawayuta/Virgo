@@ -63,22 +63,21 @@
               :label="$t('$range1')"
               width="100"
               header-align="center"
-              prop="maker_sales_before"
               align="right"
             >
               <template #default="scoped">
-                {{ numFormat(scoped.row.maker_sales_before) }}
+                {{ numFormat(scoped.row.sales_before) }}
               </template>
             </el-table-column>
             <el-table-column
               :label="$t('$range2')"
               width="100"
               header-align="center"
-              prop="maker_sales_after"
+              prop="sales_after"
               align="right"
             >
               <template #default="scoped">
-                {{ numFormat(scoped.row.maker_sales_after) }}
+                {{ numFormat(scoped.row.sales_after) }}
               </template>
             </el-table-column>
           </el-table-column>
@@ -134,29 +133,29 @@
                 <q-icon
                   name="fas fa-arrow-up"
                   class="up"
-                  v-if="scoped.row.maker_growth_rate === 'up'"
+                  v-if="scoped.row.growth_rate === 'up'"
                 />
                 <q-icon
                   name="fas fa-arrow-down"
                   class="down"
-                  v-else-if="scoped.row.maker_growth_rate === 'down'"
+                  v-else-if="scoped.row.growth_rate === 'down'"
                 />
                 <q-icon
                   name="fas fa-arrow-down"
                   class="middle"
-                  v-else-if="scoped.row.maker_growth_rate === 'middle'"
+                  v-else-if="scoped.row.growth_rate === 'middle'"
                 />
-                <span v-else-if="scoped.row.maker_growth_rate === '-'">-</span>
+                <span v-else-if="scoped.row.growth_rate === '-'">-</span>
                 <span
-                  v-else-if="scoped.row.maker_growth_rate !== ''"
+                  v-else-if="scoped.row.growth_rate !== ''"
                   :class="
-                    scoped.row.maker_growth_rate * 1 > 0
+                    scoped.row.growth_rate * 1 > 0
                       ? 'up'
-                      : scoped.row.maker_growth_rate * 1 < 0
+                      : scoped.row.growth_rate * 1 < 0
                       ? 'down'
                       : ''
                   "
-                  >{{ numFormat(scoped.row.maker_growth_rate, 2) + '%' }}</span
+                  >{{ numFormat(scoped.row.growth_rate, 2) + '%' }}</span
                 >
                 <span v-else></span>
               </template>

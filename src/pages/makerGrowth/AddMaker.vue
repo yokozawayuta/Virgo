@@ -10,7 +10,7 @@
       <div>
         {{
           auth !== 'manager'
-            ? $t('$addMakerDialogTitle', { num: makerLimit - makers.length })
+            ? $t('$addMakerDialogTitle', { num: limit - noticeList.length })
             : $t('$addMakerDialogTitle2')
         }}
       </div>
@@ -30,15 +30,15 @@
     </div>
     <div class="tableWrap" v-loading="loading">
       <el-table :data="searchResult" height="300" border>
-        <el-table-column prop="makernm" :label="t('$resultMakerName')" />
+        <el-table-column prop="name" :label="t('$resultMakerName')" />
         <el-table-column :label="t('$choose')" width="80">
           <template #default="scoped">
             <input
               type="checkbox"
               @click="(e) => handlePickedMakerTemp(e, scoped.row)"
-              :checked="!canPickItem(scoped.row.makercd)"
-              :disabled="!canPickItem(scoped.row.makercd)"
-              :key="scoped.row.makercd"
+              :checked="!canPickItem(scoped.row.id)"
+              :disabled="!canPickItem(scoped.row.id)"
+              :key="scoped.row.id"
             />
           </template>
         </el-table-column>
@@ -57,7 +57,7 @@
     </div>
     <div>
       <template v-if="auth === 'manager'">
-        <div v-for="item in oriMaker" :key="item" class="item">
+        <div v-for="item in oriNotice" :key="item" class="item">
           {{ item.label }}&nbsp;&nbsp;<q-icon
             name="fas fa-times"
             @click="deleteOriMaker(item)"
@@ -65,11 +65,11 @@
         </div>
       </template>
       <template v-else>
-        <div v-for="item in makers" :key="item" class="item itemUnClickable">
+        <div v-for="item in noticeList" :key="item" class="item itemUnClickable">
           {{ item.label }}
         </div>
       </template>
-      <div v-for="item in pickedMaker" :key="item" class="item">
+      <div v-for="item in picked" :key="item" class="item">
         {{ item.label }}&nbsp;&nbsp;<q-icon
           name="fas fa-times"
           @click="deletePickedMaker(item.makercd)"
@@ -88,7 +88,7 @@
           :label="$t('$confirm')"
           class="orangeBtn q-mr-md"
           @click="showConfirmDialog"
-          :disable="(pickedMaker.length !== 0 && auth!=='manager')  || auth === 'manager' ? false : true"
+          :disable="(picked.length !== 0 && auth!=='manager')  || auth === 'manager' ? false : true"
         ></NormalBtn>
         <NormalBtn
           :label="$t('$cancel')"
@@ -111,8 +111,8 @@
         <br />
       </template>
 
-      <template v-else-if="pickedMaker.length !== 0 && auth !== 'manager'">
-        <span v-for="item in pickedMaker" :key="item" class="wordKeep">
+      <template v-else-if="picked.length !== 0 && auth !== 'manager'">
+        <span v-for="item in picked" :key="item" class="wordKeep">
           {{ item.label }}&nbsp;&nbsp;&nbsp;
         </span>
         <br />
@@ -164,22 +164,22 @@ export default defineComponent({
   },
   props: {
     modelValue: {},
-    makers: {},
+    noticeList: {},
     market: {},
     auth: {},
-    makerLimit: {}
+    limit: {}
   },
-  emits: ['update:modelValue', 'updateMaker'],
+  emits: ['update:modelValue', 'updateNotice'],
   setup(props, { emit }) {
     const state = reactive({
       dialogVisible: false,
-      pickedMaker: [],
+      picked: [],
       keyword: '',
       searchResult: [],
-      pickedMakerTemp: [],
+      pickedTemp: [],
       loading: false,
-      delOriMaker: [],
-      oriMaker: cloneDeep(props.makers)
+      delOriNotice: [],
+      oriNotice: cloneDeep(props.noticeList)
     })
     function showConfirmDialog() {
       state.dialogVisible = true
@@ -189,16 +189,16 @@ export default defineComponent({
     }
 
     function addMaker() {
-      const midArr = state.pickedMaker.map((item) => item.makercd)
+      const midArr = state.picked.map((item) => item.id)
       if (midArr.length === 0) {
         state.dialogVisible = false
         return
       }
       saveNoticeMaker({
-        mkcd: midArr
+        id: midArr
       }).then((res) => {
         if (res.data.code === 20000) {
-          emit('updateMaker', geneUpdateMaker(props.makers, state.pickedMaker))
+          emit('updateNotice', geneUpdateMaker(props.noticeList, state.picked))
           state.dialogVisible = false
           update(false)
         } else {
@@ -223,48 +223,48 @@ export default defineComponent({
       return result
     }
 
-    function deletePickedMaker(makercd) {
+    function deletePickedMaker(id) {
       let index = -1
-      state.pickedMaker.forEach((item, index2) => {
-        if (item.makercd === makercd) {
+      state.picked.forEach((item, index2) => {
+        if (item.id === id) {
           index = index2
         }
       })
       if (index >= 0) {
-        state.pickedMaker.splice(index, 1)
+        state.picked.splice(index, 1)
       }
     }
 
     function handlePickedMakerTemp(e, item) {
       if (e.target.checked) {
-        state.pickedMakerTemp.push({
-          label: item.makernm,
-          makercd: item.makercd
+        state.pickedTemp.push({
+          label: item.name,
+          id: item.id
         })
       } else {
         let index = -1
-        state.pickedMakerTemp.forEach((item2, index2) => {
-          if (item2.makercd === item.makercd) {
+        state.pickedTemp.forEach((item2, index2) => {
+          if (item2.id === item.id) {
             index = index2
           }
         })
         if (index >= 0) {
-          state.pickedMakerTemp.splice(index, 1)
+          state.pickedTemp.splice(index, 1)
         }
       }
     }
 
     function handlePickedMakerTemp2PickedMaker() {
       if (validateMaxMaker()) {
-        state.pickedMaker.push(...state.pickedMakerTemp)
-        state.pickedMakerTemp = []
+        state.picked.push(...state.pickedTemp)
+        state.pickedTemp = []
       }
     }
 
     function validateMaxMaker() {
       if (
-        props.makers.length + state.pickedMaker.length + state.pickedMakerTemp.length >
-          props.makerLimit &&
+        props.noticeList.length + state.picked.length + state.pickedTemp.length >
+          props.limit &&
         props.auth !== 'manager'
       ) {
         ElMessage({
@@ -277,26 +277,26 @@ export default defineComponent({
       }
     }
 
-    function canPickItem(makercd) {
+    function canPickItem(id) {
       let flag = true
       if (props.auth !== 'manager') {
-        for (let i = 0; i < props.makers.length; i++) {
-          if (props.makers[i].value === makercd) {
+        for (let i = 0; i < props.noticeList.length; i++) {
+          if (props.noticeList[i].value === id) {
             flag = false
             break
           }
         }
       } else {
-        for (let i = 0; i < state.oriMaker.length; i++) {
-          if (state.oriMaker[i].value === makercd) {
+        for (let i = 0; i < state.oriNotice.length; i++) {
+          if (state.oriNotice[i].value === id) {
             flag = false
             break
           }
         }
       }
       if (flag) {
-        for (let i = 0; i < state.pickedMaker.length; i++) {
-          if (state.pickedMaker[i].makercd === makercd) {
+        for (let i = 0; i < state.picked.length; i++) {
+          if (state.picked[i].id === id) {
             flag = false
             break
           }
@@ -307,7 +307,7 @@ export default defineComponent({
 
     function searchMaker() {
       state.loading = true
-      getMaker({ maker_name: state.keyword, market: props.market }).then((res) => {
+      getMaker({ name: state.keyword, market: props.market }).then((res) => {
         state.loading = false
         if (res.data.code === 20000) {
           state.searchResult = res.data.data
@@ -317,30 +317,30 @@ export default defineComponent({
 
     function deleteOriMaker(item) {
       let index = -1
-      state.oriMaker.forEach((item2, index2) => {
+      state.oriNotice.forEach((item2, index2) => {
         if (item2.value === item.value) {
           index = index2
         }
       })
       if (index >= 0) {
-        state.oriMaker.splice(index, 1)
+        state.oriNotice.splice(index, 1)
       }
-      state.delOriMaker.push(item)
+      state.delOriNotice.push(item)
     }
 
     function managerAddMaker() {
-      const midArr = state.pickedMaker.map((item) => item.makercd)
-      const dmidArr = state.delOriMaker.map((item) => item.value)
+      const midArr = state.picked.map((item) => item.id)
+      const dmidArr = state.delOriNotice.map((item) => item.value)
       if (midArr.length === 0 && dmidArr.length === 0) {
         state.dialogVisible = false
         return
       }
       saveNoticeMaker({
-        mkcd: midArr,
-        dlmkcd: dmidArr
+        id: midArr,
+        dl_id: dmidArr
       }).then((res) => {
         if (res.data.code === 20000) {
-          emit('updateMaker', geneUpdateMaker(state.oriMaker, state.pickedMaker))
+          emit('updateNotice', geneUpdateMaker(state.oriNotice, state.picked))
           state.dialogVisible = false
           update(false)
         } else {
@@ -354,23 +354,23 @@ export default defineComponent({
 
     const pickedMaker2 = computed(() => {
       const result = []
-      state.oriMaker.forEach((item) => {
+      state.oriNotice.forEach((item) => {
         const obj = {
-          makercd: item.value,
+          id: item.value,
           label: item.label
         }
         result.push(obj)
       })
-      result.push(...state.pickedMaker)
+      result.push(...state.picked)
       return result
     })
 
     const delOriMaker2 = computed(() => {
       const result = []
-      state.delOriMaker.forEach((item) => {
+      state.delOriNotice.forEach((item) => {
         let index = -1
         pickedMaker2.value.forEach((item2, index2) => {
-          if (item2.makercd === item.value) {
+          if (item2.id === item.value) {
             index = index2
           }
         })
@@ -380,6 +380,7 @@ export default defineComponent({
       })
       return result
     })
+
     return {
       ...toRefs(state),
       showConfirmDialog,

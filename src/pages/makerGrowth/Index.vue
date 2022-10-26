@@ -187,7 +187,7 @@ export default defineComponent({
 
     function handleDownload(type) {
       const params = { ...state.condition, is_xls: type === 'xls' ? 1 : 0 }
-      params.mkname = encodeURIComponent(params.mkname)
+      params.name = encodeURIComponent(params.name)
       dlData(params)
     }
 

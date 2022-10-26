@@ -16,14 +16,14 @@
 
             <div class="label">{{ $t('$maker') }}</div>
             <el-select
-              v-model="maker"
-              :class="[makerOption.length === 0 ? 'placeholder' : '']"
+              v-model="noticeId"
+              :class="[noticeOption.length === 0 ? 'placeholder' : '']"
               :placeholder="
-                makerOption.length === 0 ? $t('$pleaseAddMaker') : $t('$pleaseChoose')
+                noticeOption.length === 0 ? $t('$pleaseAddMaker') : $t('$pleaseChoose')
               "
             >
               <el-option
-                v-for="item in makerOption"
+                v-for="item in noticeOption"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
@@ -34,9 +34,9 @@
                   iconLeft="fas fa-plus"
                   :label="$t('$addMaker')"
                   class="blueBtn"
-                  @click="addMaker"
+                  @click="addNotice"
                   :disabled="
-                    managerAuth !== 'manager' && makerOption.length >= makerLimit
+                    managerAuth !== 'manager' && noticeOption.length >= limit
                   "
                 ></NormalBtn>
               </div>
@@ -157,11 +157,11 @@
   <AddMaker
     v-if="dialogVisible"
     v-model="dialogVisible"
-    :makers="makerOption"
-    @updateMaker="handleUpdateMaker"
+    :noticeList="noticeOption"
+    @updateNotice="handleUpdateNotice"
     :market="market"
     :auth="managerAuth"
-    :makerLimit="makerLimit"
+    :limit="limit"
   ></AddMaker>
 </template>
 
@@ -187,8 +187,8 @@ export default defineComponent({
   setup(props, { emit }) {
     const condition = reactive({
       market: '',
-      maker: '',
-      mkname: '',
+      noticeId: '',
+      noticeName: '',
       maxItems: 100,
       isShowLevel: false,
       showLevelNum: 2,
@@ -207,7 +207,7 @@ export default defineComponent({
     })
     const options = reactive({
       marketOption: [],
-      makerOption: [],
+      noticeOption: [],
       maxItemsOption: [
         {
           label: 100,
@@ -245,9 +245,9 @@ export default defineComponent({
       categoryRef: null,
       loading: false,
       managerAuth: '',
-      makerLimit: 0
+      limit: 0
     })
-    function addMaker() {
+    function addNotice() {
       state.dialogVisible = true
     }
 
@@ -263,10 +263,10 @@ export default defineComponent({
       if (condition.market === '') {
         state.validate = false
       }
-      if (condition.maker === '') {
+      if (condition.noticeId === '') {
         state.validate = false
       }
-      if (condition.mkname === '') {
+      if (condition.noticeName === '') {
         state.validate = false
       }
       if (condition.market === '') {
@@ -292,25 +292,25 @@ export default defineComponent({
       }
     }
 
-    function handleUpdateMaker(newMakerArr) {
-      options.makerOption = newMakerArr
-      if (!condition.maker && newMakerArr.length > 0) {
-        condition.maker = options.makerOption[0].value
-        condition.mkname = options.makerOption[0].label
+    function handleUpdateNotice(newMakerArr) {
+      options.noticeOption = newMakerArr
+      if (!condition.noticeId && newMakerArr.length > 0) {
+        condition.noticeId = options.noticeOption[0].value
+        condition.noticeName = options.noticeOption[0].label
       }
       if (newMakerArr.length === 0) {
-        condition.maker = ''
-        condition.mkname = ''
+        condition.noticeId = ''
+        condition.noticeName = ''
       }
       let exist = false
       options.marketOption.forEach((item) => {
-        if (item.value === condition.maker) {
+        if (item.value === condition.noticeId) {
           exist = true
         }
       })
       if (!exist) {
-        condition.maker = options.makerOption[0].value
-        condition.mkname = options.makerOption[0].label
+        condition.noticeId = options.noticeOption[0].value
+        condition.noticeName = options.noticeOption[0].label
       }
     }
 
@@ -321,9 +321,9 @@ export default defineComponent({
         amazontree: condition.amazontree === '' ? 0 : condition.amazontree
       }
 
-      function geneMakerOption(maker) {
+      function geneNoticeOption(noticeList) {
         const result = []
-        maker.forEach((item) => {
+        noticeList.forEach((item) => {
           const obj = {
             label: item.makernm,
             value: item.makercd
@@ -331,12 +331,13 @@ export default defineComponent({
           result.push(obj)
         })
 
-        options.makerOption = result
-        if (options.makerOption.length > 0) {
-          condition.maker = options.makerOption[0].value
-          condition.mkname = options.makerOption[0].label
+        options.noticeOption = result
+        if (options.noticeOption.length > 0) {
+          condition.noticeId = options.noticeOption[0].value
+          condition.noticeName = options.noticeOption[0].label
         } else {
-          condition.maker = ''
+          condition.noticeId = ''
+          condition.noticeName = ''
         }
       }
 
@@ -455,9 +456,9 @@ export default defineComponent({
                 res.data.data.auth.ServicePackSuperAdmin
                   ? 'manager'
                   : ''
-              state.makerLimit = res.data.data.maker_limit
+              state.limit = res.data.data.maker_limit
               geneMarketOption(res.data.data.market_list)
-              geneMakerOption(res.data.data.maker)
+              geneNoticeOption(res.data.data.notice_list)
               geneCalculationOption(res.data.data.auth)
               geneAmazontreeOption(res.data.data.auth)
             }
@@ -475,8 +476,8 @@ export default defineComponent({
         const params = {
           cid: condition.category.value,
           is_parent: condition.category.isParent,
-          mkcd: condition.maker,
-          mkname: condition.mkname,
+          mkcd: condition.noticeId,
+          name: condition.noticeName,
           before_start_month: condition.beforeDate.startMonth,
           before_end_month: condition.beforeDate.endMonth,
           after_start_month: condition.afterDate.startMonth,
@@ -516,7 +517,7 @@ export default defineComponent({
     })
 
     function handleClick(name) {
-      condition.mkname = name
+      condition.noticeName = name
     }
 
     watch(() => condition, handleValidate, {
@@ -530,10 +531,10 @@ export default defineComponent({
       ...toRefs(condition),
       ...toRefs(options),
       ...toRefs(state),
-      addMaker,
+      addNotice,
       getChildCategories,
       handleValidate,
-      handleUpdateMaker,
+      handleUpdateNotice,
       emitSearch,
       handleClick,
       initCondition
