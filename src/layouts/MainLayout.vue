@@ -416,7 +416,6 @@ import Error from 'src/pages/Error'
 import ErrorNoAuth from 'src/pages/ErrorNoAuth'
 import store from 'src/store/index.js'
 import { useGtm } from '@gtm-support/vue-gtm'
-import { capitalize } from 'lodash'
 export default {
   name: 'MainLayout',
   components: {
@@ -506,7 +505,7 @@ export default {
         auth.value = res.data.data.auth
         serviceTime.value = res.data.data.info.expireTime
         username.value =
-          capitalize(res.data.data.info.userName) + '(' + res.data.data.info.userRole + ')'
+          res.data.data.info.userName + '(' + res.data.data.info.userRole + ')'
 
         let now = new Date()
         now = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate()
@@ -515,7 +514,7 @@ export default {
         if (serviceDate < now) {
           store.commit('example/setErrorExpired')
         }
-        setGtm(capitalize(res.data.data.info.userName))
+        setGtm(res.data.data.info.userName)
       }
     })
 
