@@ -34,6 +34,10 @@ export function getMaker(params) {
 }
 export function getData(params) {
   params = reGenMarketValue(params)
+
+  if (params.shop_id) {
+    params.shop_id = params.shop_id.split('_')[1]
+  }
   return _post(MAKERGROWTH_URL.GETDATA, params)
 }
 export function getInitCondition(params) {
