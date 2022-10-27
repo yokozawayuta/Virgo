@@ -92,26 +92,25 @@ export default {
   $pleaseAddKeyword: 'キーワードを入力してください',
   $hotAsin: 'ASIN別人気商品',
   /// ///
-  $shopGrowthLoss: '店铺机会损失',
-  $designatedShop: '指定店铺',
-  $pleaseAddShop: '请指定店铺',
-  $addShop: '店铺增加',
-  $shopSales: '指定店铺売上（千円）',
-  $addShopNotice: '一点追加店铺不可删除',
+  $shopGrowthLoss: 'ショップ売上成長機会',
+  $designatedShop: '指定ショップ',
+  $addShop: 'ショップを追加',
+  $shopSales: '指定ショップ売上（千円）',
+  $addShopNotice: '一度追加したショップは、変更できません。',
 
-  $addShopDialogTitle: '貴社の店铺名を指定して下さい。（残り {num} 項目）',
-  $addShopDialogTitle2: '貴社の店铺名を指定して下さい。',
-  $shopGrowthLoss2: '店铺売上成長機会',
-  $grownTip: `ご契約中のジャンルは増減を率で表
+  $addShopDialogTitle: '貴社のショップを指定して下さい。（残り {num} 項目）',
+  $addShopDialogTitle2: '貴社のショップを指定して下さい。',
+  $notice4: 'を貴社のショップ名として固定します',
+  $growthTip2: `ご契約中のジャンルは増減を率で表
   示します。未契約のジャンルの場合は
   空白です。下層のジャンルを契約して
   いる場合は、記号で表示します。
   「成長度 / 市場」とは、期間１と期間
   ２のジャンルの売上の増減を率で表
   したものです。「成長度 / 指定」とは
-  、期間 1 と期間 2 の指定店铺の
+  、期間 1 と期間 2 の指定ショップの
   売上の増減を率で表したものです。`,
-  $noticeRankTip2: `注目Rankは、市場の伸び率と指定店铺の伸び率を比較し、機会損失を算出して優先度を付けています。
-  成長しているジャンルにおいて、指定店铺の伸び率が鈍化している場合ほど上に表示されます。`,
-  $resultMakerName2: '検索結果（店铺名）'
+  $noticeRankTip2: `注目Rankは、市場の伸び率と指定ショップの伸び率を比較し、機会損失を算出して優先度を付けています。
+  成長しているジャンルにおいて、指定ショップの伸び率が鈍化している場合ほど上に表示されます。`,
+  $resultShopName: '検索結果（ショップ名）'
 }

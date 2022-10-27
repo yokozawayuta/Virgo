@@ -21,11 +21,7 @@
               v-model="noticeId"
               :class="[noticeOption.length === 0 ? 'placeholder' : '']"
               :placeholder="
-                noticeOption.length === 0
-                  ? tab === 'maker'
-                    ? $t('$pleaseAddMaker')
-                    : $t('$pleaseAddShop')
-                  : $t('$pleaseChoose')
+                noticeOption.length === 0 ? $t('$pleaseAddMaker') : $t('$pleaseChoose')
               "
             >
               <el-option

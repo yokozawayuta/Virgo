@@ -22,7 +22,7 @@
               <span>{{ $t('$noticeRankp1') }}</span>
               <br />
               <span>{{ $t('$noticeRankp2') }}</span>
-              <ToolTip :msg="$t('$noticeRankTip')"></ToolTip>
+              <ToolTip :msg="tab === 'maker' ? $t('$noticeRankTip') : $t('$noticeRankTip2')"></ToolTip>
             </template>
           </el-table-column>
           <el-table-column :label="$t('$category')" header-align="center">
@@ -87,7 +87,7 @@
           <el-table-column header-align="center">
             <template #header>
               <span>{{ $t('$growth') }}</span>
-              <ToolTip :msg="$t('$growthTip')"></ToolTip>
+              <ToolTip :msg="tab === 'maker' ? $t('$growthTip') :  $t('$growthTip2')"></ToolTip>
             </template>
             <el-table-column
               :label="$t('$market2')"

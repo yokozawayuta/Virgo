@@ -15,7 +15,7 @@
               : $t('$addShopDialogTitle', { num: limit - noticeList.length })
             : tab === 'maker'
             ? $t('$addMakerDialogTitle2')
-            : $t('$addMakerDialogTitle2')
+            : $t('$addShopDialogTitle2')
         }}
       </div>
     </template>
@@ -42,7 +42,7 @@
     </div>
     <div class="tableWrap" v-loading="loading">
       <el-table :data="searchResult" height="300" border>
-        <el-table-column prop="name" :label="t('$resultMakerName')" />
+        <el-table-column prop="name" :label="tab === 'maker' ? t('$resultMakerName') : t('$resultShopName')"  />
         <el-table-column :label="t('$choose')" width="80">
           <template #default="scoped">
             <input
@@ -137,7 +137,7 @@
       <template v-else>
         {{ '(' + $t('$empty') + ')' }}
       </template>
-      {{ $t('$notice2') }}
+      {{ tab === 'maker' ? $t('$notice2') :  $t('$notice4')}}
       <template v-if="auth === 'manager' && delOriNotice2.length !== 0">
         <br />
         <span v-for="item in delOriNotice2" :key="item" class="wordKeep">
