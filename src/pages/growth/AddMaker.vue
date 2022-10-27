@@ -200,7 +200,7 @@ export default defineComponent({
       loading: false,
       delOriNotice: [],
       oriNotice: cloneDeep(props.noticeList),
-      shopMarket: '',
+      shopMarket: 'rakuten',
       marketOption: [
         {
           label: 'Rakuten',
@@ -229,7 +229,7 @@ export default defineComponent({
         state.dialogVisible = false
         return
       }
-      saveNotice({
+      saveNotice.value({
         id: midArr
       }).then((res) => {
         if (res.data.code === 20000) {
@@ -350,7 +350,7 @@ export default defineComponent({
       } else {
         market = state.shopMarket
       }
-      getSearch({ name: state.keyword, market }).then((res) => {
+      getSearch.value({ name: state.keyword, market }).then((res) => {
         state.loading = false
         if (res.data.code === 20000) {
           state.searchResult = res.data.data
@@ -378,7 +378,7 @@ export default defineComponent({
         state.dialogVisible = false
         return
       }
-      saveNotice({
+      saveNotice.value({
         id: midArr,
         dl_id: dmidArr
       }).then((res) => {

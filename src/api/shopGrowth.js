@@ -2,8 +2,8 @@ import { _post } from 'boot/axios'
 
 const MAKERGROWTH_URL = {
   GETCHILDCATEGORIES: '/growth/get-category-infos',
-  SAVENOTICEMAKER: '/growth/save-notice-maker',
-  GETMAKER: '/growth/get-maker',
+  SAVENOTICESHOP: '/growth/save-notice-shop',
+  GETSHOP: '/growth/get-shop',
   GETDATA: '/growth/get-data',
   GETINITCONDITION: '/growth/get-init-condition',
   DLDATA: '/api/growth/dl-data',
@@ -26,11 +26,11 @@ export function getChildCategories(params) {
   return _post(MAKERGROWTH_URL.GETCHILDCATEGORIES, params)
 }
 export function saveNoticeShop(params) {
-  return _post(MAKERGROWTH_URL.SAVENOTICEMAKER, params)
+  return _post(MAKERGROWTH_URL.SAVENOTICESHOP, params)
 }
 
 export function getShop(params) {
-  return _post(MAKERGROWTH_URL.GETMAKER, params)
+  return _post(MAKERGROWTH_URL.GETSHOP, params)
 }
 export function getData(params) {
   params = reGenMarketValue(params)

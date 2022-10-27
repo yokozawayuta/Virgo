@@ -427,6 +427,22 @@ export default defineComponent({
         if (auth.AmazonCalculationOriginDefault) {
           result = 'origin'
         }
+
+        // amazon 旧算法，没有shop成长损失功能，在marketOPtion 删除
+        if (props.tab === 'shop') {
+          if (resultArr.length === 1 && resultArr[0].value === 'origin') {
+            let index = -1
+            options.marketOption.forEach((item, index2) => {
+              if (item.value === 'amazon') {
+                index = index2
+              }
+            })
+            if (index >= 0) {
+              options.marketOption.splice(index, 1)
+            }
+          }
+        }
+
         condition.calculation = result
       }
 
