@@ -29,7 +29,7 @@
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
-                :disabled="item.disabled"
+                :disabled="tab === 'shop' && item.market === market"
                 @click="handleClick(item.label)"
               />
               <div class="addBtn">
@@ -168,7 +168,7 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, nextTick, watch, computed } from 'vue'
+import { defineComponent, reactive, toRefs, nextTick, watch } from 'vue'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NormalBtn from 'src/components/NormalBtn'
 import DateRange from 'src/components/DateRange'
@@ -176,9 +176,8 @@ import Category from 'src/components/Category'
 import AddMaker from './AddMaker'
 import {
   getChildCategories,
-  getInitCondition as makerGetInitCondition
+  getInitCondition
 } from 'src/api/makerGrowth.js'
-import { getInitCondition as shopGetInitCondition } from 'src/api/shopGrowth.js'
 import { $t } from 'boot/i18n.js'
 export default defineComponent({
   name: 'Condition',
@@ -194,10 +193,6 @@ export default defineComponent({
     tab: {}
   },
   setup(props, { emit }) {
-    const getInitCondition = computed(() =>
-      props.tab === 'maker' ? makerGetInitCondition : shopGetInitCondition
-    )
-
     const condition = reactive({
       market: '',
       noticeId: '',
@@ -475,8 +470,7 @@ export default defineComponent({
         condition.market = resultArr?.[0]?.value || ''
       }
 
-      return getInitCondition
-        .value(params)
+      return getInitCondition(params)
         .then((res) => {
           if (res.data.code === 20000) {
             geneMonthArr(res.data.data.month)

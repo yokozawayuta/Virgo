@@ -34,7 +34,6 @@ export function getMaker(params) {
 }
 export function getData(params) {
   params = reGenMarketValue(params)
-  params.type = 'maker'
   return _post(MAKERGROWTH_URL.GETDATA, params)
 }
 export function getInitCondition(params) {
@@ -45,7 +44,6 @@ export function getInitCondition(params) {
 
 export function dlData(params) {
   params = reGenMarketValue(params)
-  params.type = 'maker'
   let query = ''
   Object.keys(params).forEach((key) => {
     query += 'data[' + key + ']=' + params[key] + '&'

@@ -1,56 +1,14 @@
 import { _post } from 'boot/axios'
 
 const MAKERGROWTH_URL = {
-  GETCHILDCATEGORIES: '/growth/get-category-infos',
   SAVENOTICESHOP: '/growth/save-notice-shop',
-  GETSHOP: '/growth/get-shop',
-  GETDATA: '/growth/get-data',
-  GETINITCONDITION: '/growth/get-init-condition',
-  DLDATA: '/api/growth/dl-data',
-  ERRORURL: `${process.env.BASEURL}/analysis/error`
+  GETSHOP: '/growth/get-shop'
 }
 
-// market为amazon时特殊处理其值
-// market（amazon）+ amazontree（0） = amazon
-// market （amazon） + amazontree（1） = amazontree
-function reGenMarketValue(params) {
-  if (params.market === 'amazon' && params.amazontree === 1) {
-    params.market = 'amazontree'
-  }
-  delete params.amazontree
-  return params
-}
-
-export function getChildCategories(params) {
-  params = reGenMarketValue(params)
-  return _post(MAKERGROWTH_URL.GETCHILDCATEGORIES, params)
-}
 export function saveNoticeShop(params) {
   return _post(MAKERGROWTH_URL.SAVENOTICESHOP, params)
 }
 
 export function getShop(params) {
   return _post(MAKERGROWTH_URL.GETSHOP, params)
-}
-export function getData(params) {
-  params = reGenMarketValue(params)
-  params.type = 'shop'
-  return _post(MAKERGROWTH_URL.GETDATA, params)
-}
-export function getInitCondition(params) {
-  params = reGenMarketValue(params)
-  params.type = 'shop'
-  return _post(MAKERGROWTH_URL.GETINITCONDITION, params)
-}
-
-export function dlData(params) {
-  params = reGenMarketValue(params)
-  params.type = 'shop'
-  let query = ''
-  Object.keys(params).forEach((key) => {
-    query += 'data[' + key + ']=' + params[key] + '&'
-  })
-
-  query += 'data[error_url]=' + MAKERGROWTH_URL.ERRORURL
-  window.open(`${process.env.BASEURL}${MAKERGROWTH_URL.DLDATA}?${query}`)
 }

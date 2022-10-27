@@ -41,8 +41,7 @@
 import { defineComponent, reactive, toRefs, computed, nextTick } from 'vue'
 import Condition from './Condition'
 import Result from './Result'
-import { getData as makerGetData, dlData as makerDlData } from 'src/api/makerGrowth.js'
-import { getData as shopGetData, dlData as shopDlData } from 'src/api/shopGrowth.js'
+import { getData, dlData } from 'src/api/makerGrowth.js'
 import { $t } from 'boot/i18n.js'
 import store from 'src/store/index.js'
 
@@ -54,8 +53,6 @@ export default defineComponent({
   },
   props: {},
   setup(props, { emit }) {
-    const getData = computed(() => (state.tab === 'maker' ? makerGetData : shopGetData))
-    const dlData = computed(() => (state.tab === 'maker' ? makerDlData : shopDlData))
     const state = reactive({
       breadCrumb: ['Rakuten', $t('$growthAnalysis'), $t('$makerGrowthLoss')],
 
@@ -85,7 +82,7 @@ export default defineComponent({
       }
       geneBreadCrumb()
       geneCategoryColumns()
-      getData.value(condition).then((res) => {
+      getData(condition).then((res) => {
         if (res.data.code === 20000) {
           state.result = res.data.data
         }
@@ -211,7 +208,7 @@ export default defineComponent({
     function handleDownload(type) {
       const params = { ...state.condition, is_xls: type === 'xls' ? 1 : 0 }
       params.name = encodeURIComponent(params.name)
-      dlData.value(params)
+      dlData(params)
     }
 
     function handleJump(type, cid) {
