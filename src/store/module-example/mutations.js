@@ -12,3 +12,7 @@ export function setErrorNoAuth(state) {
 export function resetError(state) {
   state.error = ''
 }
+
+export function setAuth(state, auth) {
+  state.auth = auth
+}

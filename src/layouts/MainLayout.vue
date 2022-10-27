@@ -253,7 +253,7 @@
         <a
           :class="['navItem', tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
-          v-if="checkAccess('yahooAnalysisVisiable')"
+          v-if="checkAccess('analysisVisiable')"
           >成長機会分析</a
         >
         <a
@@ -307,7 +307,7 @@
         <a
           :class="['navItem', tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
-          v-if="checkAccess('amazonAnalysisVisiable')"
+          v-if="checkAccess('analysisVisiable')"
           >成長機会分析</a
         >
         <a
@@ -503,6 +503,7 @@ export default {
     getAuth({ market: market.value }).then((res) => {
       if (res.data.code === 20000) {
         auth.value = res.data.data.auth
+        store.commit('example/setAuth', auth.value)
         serviceTime.value = res.data.data.info.expireTime
         username.value =
           res.data.data.info.userName + '(' + res.data.data.info.userRole + ')'

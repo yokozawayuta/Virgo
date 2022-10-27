@@ -10,7 +10,7 @@
       <q-icon name="factory"></q-icon>
       {{ $t('$makerGrowthLoss') }}
     </div>
-    <div :class="[tab === 'shop' ? 'active' : '', 'tab']" @click="switchTab('shop')">
+    <div :class="[tab === 'shop' ? 'active' : '', 'tab']" @click="switchTab('shop')" v-if="shopAnalysisVisiable">
       <q-icon name="store"></q-icon>
       {{ $t('$shopGrowthLoss') }}
     </div>
@@ -44,6 +44,8 @@ import Result from './Result'
 import { getData as makerGetData, dlData as makerDlData } from 'src/api/makerGrowth.js'
 import { getData as shopGetData, dlData as shopDlData } from 'src/api/shopGrowth.js'
 import { $t } from 'boot/i18n.js'
+import store from 'src/store/index.js'
+
 export default defineComponent({
   name: 'Index',
   components: {
@@ -250,6 +252,7 @@ export default defineComponent({
       })
     }
 
+    const shopAnalysisVisiable = computed(() => store.getters['example/getAuth'])('shopAnalysisVisiable')
     return {
       ...toRefs(state),
       handleSearch,
@@ -257,7 +260,8 @@ export default defineComponent({
       handleDownload,
       handleJump,
       handleChartSearchNext,
-      switchTab
+      switchTab,
+      shopAnalysisVisiable
     }
   }
 })

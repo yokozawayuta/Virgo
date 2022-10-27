@@ -169,6 +169,7 @@ import { defineComponent, reactive, toRefs, computed } from 'vue'
 import NormalBtn from 'src/components/NormalBtn'
 import NDialog from 'src/components/NDialog'
 import { saveNoticeMaker, getMaker } from 'src/api/makerGrowth.js'
+import { saveNoticeShop, getShop } from 'src/api/shopGrowth.js'
 import { ElMessage } from 'element-plus'
 import { $t as t } from 'boot/i18n.js'
 import { cloneDeep } from 'lodash'
@@ -188,6 +189,8 @@ export default defineComponent({
   },
   emits: ['update:modelValue', 'updateNotice'],
   setup(props, { emit }) {
+    const getSearch = computed(() => (props.tab === 'maker' ? getMaker : getShop))
+    const saveNotice = computed(() => (props.tab === 'maker' ? saveNoticeMaker : saveNoticeShop))
     const state = reactive({
       dialogVisible: false,
       picked: [],
@@ -226,7 +229,7 @@ export default defineComponent({
         state.dialogVisible = false
         return
       }
-      saveNoticeMaker({
+      saveNotice({
         id: midArr
       }).then((res) => {
         if (res.data.code === 20000) {
@@ -347,7 +350,7 @@ export default defineComponent({
       } else {
         market = state.shopMarket
       }
-      getMaker({ name: state.keyword, market }).then((res) => {
+      getSearch({ name: state.keyword, market }).then((res) => {
         state.loading = false
         if (res.data.code === 20000) {
           state.searchResult = res.data.data
@@ -375,7 +378,7 @@ export default defineComponent({
         state.dialogVisible = false
         return
       }
-      saveNoticeMaker({
+      saveNotice({
         id: midArr,
         dl_id: dmidArr
       }).then((res) => {

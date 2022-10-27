@@ -463,7 +463,8 @@ export default defineComponent({
         condition.market = resultArr?.[0]?.value || ''
       }
 
-      return getInitCondition.value(params)
+      return getInitCondition
+        .value(params)
         .then((res) => {
           if (res.data.code === 20000) {
             geneMonthArr(res.data.data.month)
@@ -473,7 +474,7 @@ export default defineComponent({
                 res.data.data.auth.ServicePackSuperAdmin
                   ? 'manager'
                   : ''
-              state.limit = res.data.data.maker_limit
+              state.limit = res.data.data.limit
               geneMarketOption(res.data.data.market_list)
               geneNoticeOption(res.data.data.notice_list)
               geneCalculationOption(res.data.data.auth)
@@ -493,7 +494,6 @@ export default defineComponent({
         const params = {
           cid: condition.category.value,
           is_parent: condition.category.isParent,
-          name: condition.noticeName,
           before_start_month: condition.beforeDate.startMonth,
           before_end_month: condition.beforeDate.endMonth,
           after_start_month: condition.afterDate.startMonth,
@@ -508,6 +508,11 @@ export default defineComponent({
                 ? 2
                 : condition.showLevelNum,
           limit: condition.maxItems
+        }
+        if (props.tab === 'maker') {
+          params.mkname = condition.noticeName
+        } else {
+          params.shop_id = condition.noticeId
         }
         return params
       }
