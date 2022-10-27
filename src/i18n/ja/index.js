@@ -100,5 +100,6 @@ export default {
   $addShopNotice: '一点追加店铺不可删除',
 
   $addShopDialogTitle: '貴社のメーカー名を指定して下さい。（残り {num} 項目）',
-  $addShopDialogTitle2: '貴社のメーカー名を指定して下さい。'
+  $addShopDialogTitle2: '貴社のメーカー名を指定して下さい。',
+  $shopGrowthLoss2: '店铺売上成長機会'
 }

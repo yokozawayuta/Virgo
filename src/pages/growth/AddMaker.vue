@@ -21,7 +21,7 @@
     </template>
 
     <div class="b-flex b-justify-center b-align-center">
-      <el-select v-model="shopMarket">
+      <el-select v-model="shopMarket" v-if="tab !== 'maker'">
         <el-option
           v-for="item in marketOption"
           :key="item.value"
@@ -183,7 +183,8 @@ export default defineComponent({
     noticeList: {},
     market: {},
     auth: {},
-    limit: {}
+    limit: {},
+    tab: {}
   },
   emits: ['update:modelValue', 'updateNotice'],
   setup(props, { emit }) {
@@ -340,6 +341,7 @@ export default defineComponent({
       state.loading = true
 
       let market = ''
+      console.log(props.tab)
       if (props.tab === 'maker') {
         market = props.market
       } else {

@@ -6,18 +6,23 @@
     </template>
   </div>
   <div class="b-flex">
-    <div class="tab">
+    <div :class="[tab === 'maker' ? 'active' : '', 'tab']" @click="switchTab('maker')">
       <q-icon name="factory"></q-icon>
       {{ $t('$makerGrowthLoss') }}
     </div>
-     <div class="tab">
-      <q-icon name="factory"></q-icon>
+    <div :class="[tab === 'shop' ? 'active' : '', 'tab']" @click="switchTab('shop')">
+      <q-icon name="store"></q-icon>
       {{ $t('$shopGrowthLoss') }}
     </div>
   </div>
 
   <div class="mainBox" v-loading="loading">
-    <Condition @search="handleSearch" ref="conditionRef" :tab='tab'></Condition>
+    <Condition
+      @search="handleSearch"
+      ref="conditionRef"
+      :tab="tab"
+      v-if="!reload"
+    ></Condition>
     <Result
       :categoryColumns="categoryColumns"
       :result="result"
@@ -27,13 +32,13 @@
       @download="handleDownload"
       @jump="handleJump"
       @chartSearch="handleChartSearchNext"
-      :tab='tab'
+      :tab="tab"
     ></Result>
   </div>
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, computed } from 'vue'
+import { defineComponent, reactive, toRefs, computed, nextTick } from 'vue'
 import Condition from './Condition'
 import Result from './Result'
 import { getData as makerGetData, dlData as makerDlData } from 'src/api/makerGrowth.js'
@@ -63,7 +68,8 @@ export default defineComponent({
       conditionRef: null,
       categoryColumns: [],
       loading: false,
-      tab: 'maker'
+      tab: 'maker',
+      reload: false
     })
 
     function handleSearch(condition, level, snapShot) {
@@ -77,7 +83,7 @@ export default defineComponent({
       }
       geneBreadCrumb()
       geneCategoryColumns()
-      getData(condition).then((res) => {
+      getData.value(condition).then((res) => {
         if (res.data.code === 20000) {
           state.result = res.data.data
         }
@@ -184,7 +190,13 @@ export default defineComponent({
       state.breadCrumb = []
       state.breadCrumb.push(condition.market.replace(/^\S/, (s) => s.toUpperCase()))
       state.breadCrumb.push($t('$growthAnalysis'))
-      state.breadCrumb.push($t('$makerGrowthLoss'))
+
+      if (state.tab === 'maker') {
+        state.breadCrumb.push($t('$makerGrowthLoss'))
+      } else {
+        state.breadCrumb.push($t('$shopGrowthLoss'))
+      }
+
       let lastCid = ''
       category.forEach((item) => {
         if (item.value !== lastCid) {
@@ -197,7 +209,7 @@ export default defineComponent({
     function handleDownload(type) {
       const params = { ...state.condition, is_xls: type === 'xls' ? 1 : 0 }
       params.name = encodeURIComponent(params.name)
-      dlData(params)
+      dlData.value(params)
     }
 
     function handleJump(type, cid) {
@@ -229,13 +241,23 @@ export default defineComponent({
       )
     }
 
+    function switchTab(newTab) {
+      state.tab = newTab
+      geneBreadCrumb()
+      state.reload = true
+      nextTick(() => {
+        state.reload = false
+      })
+    }
+
     return {
       ...toRefs(state),
       handleSearch,
       handleSearchNext,
       handleDownload,
       handleJump,
-      handleChartSearchNext
+      handleChartSearchNext,
+      switchTab
     }
   }
 })
@@ -249,16 +271,19 @@ export default defineComponent({
 .tab {
   padding: 10px;
   border: 1px solid #cccccc;
-  border-top: 2px solid #0f55ad;
   font-weight: 700;
-  color: #0f55ad;
-  position: relative;
-  bottom: -1px;
-  border-bottom: 1px solid white;
+  color: #777777;
   background: white;
   cursor: pointer;
   display: flex;
   align-items: center;
+  position: relative;
+  bottom: -1px;
+}
+
+.active {
+  border-top: 2px solid #0f55ad;
+  color: #0f55ad;
 }
 .breadCrumb {
   padding-top: 20px;

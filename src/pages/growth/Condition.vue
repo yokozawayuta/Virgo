@@ -309,23 +309,23 @@ export default defineComponent({
       }
     }
 
-    function handleUpdateNotice(newMakerArr) {
-      options.noticeOption = newMakerArr
-      if (!condition.noticeId && newMakerArr.length > 0) {
+    function handleUpdateNotice(newArr) {
+      options.noticeOption = newArr
+      if (!condition.noticeId && newArr.length > 0) {
         condition.noticeId = options.noticeOption[0].value
         condition.noticeName = options.noticeOption[0].label
       }
-      if (newMakerArr.length === 0) {
+      if (newArr.length === 0) {
         condition.noticeId = ''
         condition.noticeName = ''
       }
       let exist = false
-      options.marketOption.forEach((item) => {
+      options.noticeOption.forEach((item) => {
         if (item.value === condition.noticeId) {
           exist = true
         }
       })
-      if (!exist) {
+      if (!exist && newArr.length > 0) {
         condition.noticeId = options.noticeOption[0].value
         condition.noticeName = options.noticeOption[0].label
       }
@@ -342,8 +342,8 @@ export default defineComponent({
         const result = []
         noticeList.forEach((item) => {
           const obj = {
-            label: item.makernm,
-            value: item.makercd
+            label: item.name,
+            value: item.id
           }
           result.push(obj)
         })
@@ -463,7 +463,7 @@ export default defineComponent({
         condition.market = resultArr?.[0]?.value || ''
       }
 
-      return getInitCondition(params)
+      return getInitCondition.value(params)
         .then((res) => {
           if (res.data.code === 20000) {
             geneMonthArr(res.data.data.month)
