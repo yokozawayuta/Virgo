@@ -252,7 +252,7 @@ export default defineComponent({
       })
     }
 
-    const shopAnalysisVisiable = computed(() => store.getters['example/getAuth'])('shopAnalysisVisiable')
+    const shopAnalysisVisiable = computed(() => store.getters['example/getAuth']('shopAnalysisVisiable'))
     return {
       ...toRefs(state),
       handleSearch,
