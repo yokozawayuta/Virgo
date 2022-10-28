@@ -7,6 +7,7 @@ const MAKERGROWTH_URL = {
   GETDATA: '/growth/get-data',
   GETINITCONDITION: '/growth/get-init-condition',
   DLDATA: '/api/growth/dl-data',
+  DLDATA2: '/growth/dl-data',
   ERRORURL: `${process.env.BASEURL}/analysis/error`
 }
 
@@ -46,8 +47,12 @@ export function getInitCondition(params) {
   return _post(MAKERGROWTH_URL.GETINITCONDITION, params)
 }
 
-export function dlData(params) {
+export function dlDataByHref(params) {
   params = reGenMarketValue(params)
+  if (params.mkname) {
+    params.mkname = encodeURIComponent(params.mkname)
+  }
+
   let query = ''
   Object.keys(params).forEach((key) => {
     query += 'data[' + key + ']=' + params[key] + '&'
@@ -55,4 +60,40 @@ export function dlData(params) {
 
   query += 'data[error_url]=' + MAKERGROWTH_URL.ERRORURL
   window.open(`${process.env.BASEURL}${MAKERGROWTH_URL.DLDATA}?${query}`)
+}
+
+export function isSupported(responseType) {
+  if (typeof XMLHttpRequest === 'undefined') {
+    return false
+  }
+  const xhr = new XMLHttpRequest()
+  xhr.open('GET', '/')
+  try {
+    xhr.responseType = responseType.toLowerCase()
+  } catch (e) {
+    return false
+  }
+  const x = xhr.responseType === responseType.toLowerCase()
+  // response type support detected, move on..
+  if (x) {
+    if (window[responseType]) {
+      return x
+    } else {
+      return false
+    }
+  } else {
+    return x
+  }
+}
+
+export function dlData(params) {
+  params = reGenMarketValue(params)
+  if (params.shop_id) {
+    params.shop_id = params.shop_id.split('_')[1]
+  }
+  return _post(MAKERGROWTH_URL.DLDATA2, params, {
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    responseType: 'arraybuffer',
+    timeout: 180000
+  })
 }

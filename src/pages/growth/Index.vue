@@ -45,9 +45,10 @@
 import { defineComponent, reactive, toRefs, computed, nextTick } from 'vue'
 import Condition from './Condition'
 import Result from './Result'
-import { getData, dlData } from 'src/api/makerGrowth.js'
+import { getData, dlData, isSupported, dlDataByHref } from 'src/api/makerGrowth.js'
 import { $t } from 'boot/i18n.js'
 import store from 'src/store/index.js'
+import { download } from 'downloadjs'
 
 export default defineComponent({
   name: 'Index',
@@ -211,8 +212,25 @@ export default defineComponent({
 
     function handleDownload(type) {
       const params = { ...state.condition, is_xls: type === 'xls' ? 1 : 0 }
-      params.name = encodeURIComponent(params.name)
-      dlData(params)
+
+      if (!isSupported('ArrayBuffer') || !isSupported('Blob')) {
+        dlDataByHref(params)
+      } else {
+        dlData(params).then((resp) => {
+          const arrayBufferView = new Uint8Array(resp)
+          if (type === 'csv') {
+            download(
+              new Blob([resp], { type: 'text/csv;charset=utf-8' }),
+              new Date().getTime() + '.csv'
+            )
+          } else if (type === 'xls') {
+            const result = new Blob([arrayBufferView], {
+              type: 'application/vnd.ms-excel;charset=utf-8'
+            })
+            download(result, new Date().getTime() + '.xlsx')
+          }
+        })
+      }
     }
 
     function handleJump(type, cid) {

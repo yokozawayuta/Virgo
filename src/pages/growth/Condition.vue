@@ -29,7 +29,7 @@
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
-                :disabled="tab === 'shop' && item.market === market"
+                :disabled="tab === 'shop' && item.value.split('_')[0] === market"
                 @click="handleClick(item.label)"
               />
               <div class="addBtn">
