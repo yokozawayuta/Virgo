@@ -8,8 +8,14 @@ const loginCode = {
   NO_TOKEN: 30006, // 未传token
   NOTLOGIN: 31001
 }
+const growthCode = {
+  DL_NO_AUTH: 60003,
+  DATE_NO_AUTH: 60002,
+  CID_NO_AUTH: 60001
+}
 const CODE = {
   ...loginCode,
+  ...growthCode,
   // common code
   SUCCESS: 20000
 }

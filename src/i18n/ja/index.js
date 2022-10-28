@@ -1,4 +1,7 @@
 export default {
+  // 报错msg
+  $permissionDenied: 'permission denied',
+  //
   $condition: '詳細表示条件',
   $result: '結果',
   $market: 'モール',

@@ -49,7 +49,8 @@ import { getData, dlData, isSupported, dlDataByHref } from 'src/api/makerGrowth.
 import { $t } from 'boot/i18n.js'
 import store from 'src/store/index.js'
 import { download } from 'downloadjs'
-
+import { CODE } from 'src/api/code.js'
+import { ElMessage } from 'element-plus'
 export default defineComponent({
   name: 'Index',
   components: {
@@ -90,6 +91,14 @@ export default defineComponent({
       getData(condition).then((res) => {
         if (res.data.code === 20000) {
           state.result = res.data.data
+        } else if (
+          res.data.data === CODE.DATE_NO_AUTH ||
+          res.data.data === CODE.CID_NO_AUTH
+        ) {
+          ElMessage({
+            message: res.data.message,
+            type: 'error'
+          })
         }
         state.loading = false
       })
@@ -217,6 +226,21 @@ export default defineComponent({
         dlDataByHref(params)
       } else {
         dlData(params).then((resp) => {
+          if (resp?.data?.code) {
+            if (
+              resp.data.code === CODE.DATE_NO_AUTH ||
+              resp.data.code === CODE.CID_NO_AUTH
+            ) {
+              ElMessage({
+                message: resp.data.message,
+                type: 'error'
+              })
+            } else if (resp.data.code === CODE.DL_NO_AUTH) {
+              store.commit('example/setError', resp.data.message)
+            }
+            return
+          }
+
           const arrayBufferView = new Uint8Array(resp)
           if (type === 'csv') {
             download(

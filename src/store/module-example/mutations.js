@@ -1,8 +1,9 @@
 export function setErrorExpired(state) {
   state.error = 'expired'
 }
-export function setError(state) {
+export function setError(state, message) {
   state.error = 'error'
+  state.errorMsg = message
 }
 
 export function setErrorNoAuth(state) {

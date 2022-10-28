@@ -416,6 +416,7 @@ import Error from 'src/pages/Error'
 import ErrorNoAuth from 'src/pages/ErrorNoAuth'
 import store from 'src/store/index.js'
 import { useGtm } from '@gtm-support/vue-gtm'
+import { $t } from 'boot/i18n.js'
 export default {
   name: 'MainLayout',
   components: {
@@ -533,7 +534,7 @@ export default {
           Object.keys(auth.value).length !== 0 &&
           !checkAccess('analysisVisiable')
         ) {
-          store.commit('example/setError')
+          store.commit('example/setError', $t('$permissionDenied'))
         }
       },
       {
