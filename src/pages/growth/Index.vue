@@ -10,7 +10,11 @@
       <q-icon name="factory"></q-icon>
       {{ $t('$makerGrowthLoss') }}
     </div>
-    <div :class="[tab === 'shop' ? 'active' : '', 'tab']" @click="switchTab('shop')" v-if="shopAnalysisVisiable">
+    <div
+      :class="[tab === 'shop' ? 'active' : '', 'tab']"
+      @click="switchTab('shop')"
+      v-if="shopAnalysisVisiable"
+    >
       <q-icon name="store"></q-icon>
       {{ $t('$shopGrowthLoss') }}
     </div>
@@ -21,7 +25,7 @@
       @search="handleSearch"
       ref="conditionRef"
       :tab="tab"
-      v-if="!reload"
+      :key="updateKey"
     ></Condition>
     <Result
       :categoryColumns="categoryColumns"
@@ -68,7 +72,7 @@ export default defineComponent({
       categoryColumns: [],
       loading: false,
       tab: 'maker',
-      reload: false
+      updateKey: new Date().getTime()
     })
 
     function handleSearch(condition, level, snapShot) {
@@ -243,13 +247,14 @@ export default defineComponent({
     function switchTab(newTab) {
       state.tab = newTab
       geneBreadCrumb()
-      state.reload = true
       nextTick(() => {
-        state.reload = false
+        state.updateKey = new Date().getTime()
       })
     }
 
-    const shopAnalysisVisiable = computed(() => store.getters['example/getAuth']('shopAnalysisVisiable'))
+    const shopAnalysisVisiable = computed(() =>
+      store.getters['example/getAuth']('shopAnalysisVisiable')
+    )
     return {
       ...toRefs(state),
       handleSearch,
