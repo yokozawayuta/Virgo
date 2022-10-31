@@ -243,7 +243,7 @@ export default defineComponent({
           const arrayBufferView = new Uint8Array(resp.data)
           if (type === 'csv') {
             download(
-              new Blob([resp], { type: 'text/csv;charset=utf-8' }),
+              new Blob([resp.data], { type: 'text/csv;charset=utf-8' }),
               new Date().getTime() + '.csv'
             )
           } else if (type === 'xls') {
