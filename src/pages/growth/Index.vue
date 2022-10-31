@@ -21,11 +21,7 @@
   </div>
 
   <div class="mainBox" v-loading="loading">
-    <Condition
-      @search="handleSearch"
-      ref="conditionRef"
-      :tab="tab"
-    ></Condition>
+    <Condition @search="handleSearch" ref="conditionRef" :tab="tab"></Condition>
     <Result
       :categoryColumns="categoryColumns"
       :result="result"
@@ -227,18 +223,24 @@ export default defineComponent({
         dlDataByHref(params)
       } else {
         dlData(params).then((resp) => {
-          if (resp?.data?.code) {
+          let data = {}
+          const res = resp.data
+
+          const enc = new TextDecoder('utf-8')
+          data = JSON.parse(enc.decode(new Uint8Array(res))) || {}
+
+          if (data?.code) {
             if (
-              resp.data.code === CODE.DATE_NO_AUTH ||
-              resp.data.code === CODE.CID_NO_AUTH ||
-               resp.data.code === CODE.PARAMSERROR
+              data.code === CODE.DATE_NO_AUTH ||
+              data.code === CODE.CID_NO_AUTH ||
+              data.code === CODE.PARAMSERROR
             ) {
               ElMessage({
-                message: resp.data.message,
+                message: data.message,
                 type: 'error'
               })
-            } else if (resp.data.code === CODE.DL_NO_AUTH) {
-              store.commit('example/setError', resp.data.message)
+            } else if (data.code === CODE.DL_NO_AUTH) {
+              store.commit('example/setError', data.message)
             }
             return
           }

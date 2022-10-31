@@ -169,6 +169,13 @@
             </el-table-column>
           </el-table-column>
           <el-table-column :label="$t('$diagnostics')" header-align="center">
+            <template #header>
+              <span>{{ $t('$diagnostics') }}</span>
+              <ToolTip
+                :msg="$t('$chanceLossTip')"
+                @click="dialogVisible = true"
+              ></ToolTip>
+            </template>
             <el-table-column
               :label="$t('$market2')"
               width="120"
@@ -196,10 +203,6 @@
                     <br />
                     <span>{{ $t('$chanceLossp2') }}</span>
                   </div>
-                  <ToolTip
-                    :msg="$t('$chanceLossTip')"
-                    @click="dialogVisible = true"
-                  ></ToolTip>
                 </div>
               </template>
 
