@@ -328,11 +328,11 @@ export default defineComponent({
   display: flex;
   align-items: center;
   position: relative;
-  bottom: -2px;
+  bottom: -1px;
 }
 
 .active {
-  border-top: 3px solid #0f55ad;
+  border-top: 2px solid #0f55ad;
   color: #0f55ad;
 }
 .breadCrumb {
