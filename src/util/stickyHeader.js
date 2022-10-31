@@ -1,14 +1,16 @@
 function handleScroll(el) {
   const heightTop = el.getBoundingClientRect().top // 距离顶部高度
   const dom = document.getElementsByClassName('el-table__header-wrapper')[0]
-  if (heightTop <= 0) {
-    dom.style.position = 'fixed'
-    dom.style.zIndex = '500'
-    dom.style.top = '0'
-  } else {
-    dom.style.position = ''
-    dom.style.top = ''
-    dom.style.zIndex = ''
+  if (dom) {
+    if (heightTop <= 0) {
+      dom.style.position = 'fixed'
+      dom.style.zIndex = '500'
+      dom.style.top = '0'
+    } else {
+      dom.style.position = ''
+      dom.style.top = ''
+      dom.style.zIndex = ''
+    }
   }
 }
 
