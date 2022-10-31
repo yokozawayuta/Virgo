@@ -22,7 +22,9 @@
               <span>{{ $t('$noticeRankp1') }}</span>
               <br />
               <span>{{ $t('$noticeRankp2') }}</span>
-              <ToolTip :msg="tab === 'maker' ? $t('$noticeRankTip') : $t('$noticeRankTip2')"></ToolTip>
+              <ToolTip
+                :msg="tab === 'maker' ? $t('$noticeRankTip') : $t('$noticeRankTip2')"
+              ></ToolTip>
             </template>
           </el-table-column>
           <el-table-column :label="$t('$category')" header-align="center">
@@ -87,7 +89,9 @@
           <el-table-column header-align="center">
             <template #header>
               <span>{{ $t('$growth') }}</span>
-              <ToolTip :msg="tab === 'maker' ? $t('$growthTip') :  $t('$growthTip2')"></ToolTip>
+              <ToolTip
+                :msg="tab === 'maker' ? $t('$growthTip') : $t('$growthTip2')"
+              ></ToolTip>
             </template>
             <el-table-column
               :label="$t('$market2')"
@@ -192,7 +196,10 @@
                     <br />
                     <span>{{ $t('$chanceLossp2') }}</span>
                   </div>
-                  <ToolTip :msg="$t('$chanceLossTip')"></ToolTip>
+                  <ToolTip
+                    :msg="$t('$chanceLossTip')"
+                    @click="dialogVisible = true"
+                  ></ToolTip>
                 </div>
               </template>
 
@@ -254,6 +261,95 @@
       <div v-else class="showNoData">{{ $t('$noData') }}</div>
     </template>
   </ChartFrame>
+
+  <NDialog v-model="dialogVisible" width="800px" :show-close="true" align-center>
+    <template #title>
+      <div>{{ $t('$chanceLossTipTableTitle') }}</div>
+    </template>
+    <p class="black">{{ $t('$chanceLossTipTableText') }}</p>
+    <table class="chanceLossTip" cellpadding="0" cellspacing="0">
+      <tr>
+        <td class="col1 bold center bgGrey">{{ $t('$chanceLossTipTableTh1') }}</td>
+        <td class="col2 bold center bgGrey">{{ $t('$chanceLossTipTableTh2') }}</td>
+        <td class="col3 bold center bgGrey">{{ $t('$chanceLossTipTableTh3') }}</td>
+        <td class="col4 bold center bgGrey">{{ $t('$chanceLossTipTableTh4') }}</td>
+      </tr>
+
+      <tr>
+        <td rowspan="4" class="col1 bold">{{ $t('$chanceLossTipTableTd11') }}</td>
+        <td class="center col2 bold">
+          {{
+            tab === 'maker'
+              ? $t('$chanceLossTipTableTd12')
+              : $t('$chanceLossTipTableTd122')
+          }}
+        </td>
+        <td class="col3">
+          {{
+            tab === 'maker'
+              ? $t('$chanceLossTipTableTd13')
+              : $t('$chanceLossTipTableTd132')
+          }}
+        </td>
+        <td class="center col4">{{ $t('$chanceLossTipTableTd14') }}</td>
+      </tr>
+      <tr>
+        <td class="center col2 bold">{{ $t('$chanceLossTipTableTd22') }}</td>
+        <td class="col3">
+          {{
+            tab === 'maker'
+              ? $t('$chanceLossTipTableTd23')
+              : $t('$chanceLossTipTableTd232')
+          }}
+        </td>
+        <td class="center col4">{{ $t('$chanceLossTipTableTd24') }}</td>
+      </tr>
+      <tr>
+        <td class="center col2 bold">{{ $t('$chanceLossTipTableTd32') }}</td>
+        <td class="col3">{{ $t('$chanceLossTipTableTd33') }}</td>
+        <td class="center col4">{{ $t('$chanceLossTipTableTd34') }}</td>
+      </tr>
+      <tr>
+        <td class="center col2 bold">{{ $t('$chanceLossTipTableTd42') }}</td>
+        <td class="col3">
+          {{
+            tab === 'maker'
+              ? $t('$chanceLossTipTableTd43')
+              : $t('$chanceLossTipTableTd432')
+          }}
+        </td>
+        <td class="center col4">{{ $t('$chanceLossTipTableTd44') }}</td>
+      </tr>
+
+      <tr>
+        <td rowspan="3" class="col1 bold">{{ $t('$chanceLossTipTableTd51') }}</td>
+        <td class="col2 center bold top">{{ $t('$chanceLossTipTableTd52') }}</td>
+        <td class="col3">{{ $t('$chanceLossTipTableTd53') }}</td>
+        <td rowspan="3" class="center col4">{{ $t('$chanceLossTipTableTd54') }}</td>
+      </tr>
+
+      <tr>
+        <td class="col2 center bold">{{ $t('$chanceLossTipTableTd62') }}</td>
+        <td class="col3">
+          {{
+            tab === 'maker'
+              ? $t('$chanceLossTipTableTd63')
+              : $t('$chanceLossTipTableTd632')
+          }}
+        </td>
+      </tr>
+      <tr>
+        <td class="col2 center bold">{{ $t('$chanceLossTipTableTd72') }}</td>
+        <td class="col3">
+          {{
+            tab === 'maker'
+              ? $t('$chanceLossTipTableTd73')
+              : $t('$chanceLossTipTableTd732')
+          }}
+        </td>
+      </tr>
+    </table>
+  </NDialog>
 </template>
 
 <script>
@@ -262,12 +358,14 @@ import ChartFrame from 'src/components/ChartFrame'
 import ToolTip from 'src/components/Tooltip'
 import NormalBtn from 'src/components/NormalBtn'
 import { numFormat } from 'src/util/numFormat.js'
+import NDialog from 'src/components/NDialog'
 export default defineComponent({
   name: 'DetailTable',
   components: {
     ChartFrame,
     ToolTip,
-    NormalBtn
+    NormalBtn,
+    NDialog
   },
   props: {
     result: {
@@ -289,7 +387,8 @@ export default defineComponent({
   setup(props, { emit }) {
     const state = reactive({
       chartId: 'growthLossDetailTable',
-      showNoData: false
+      showNoData: false,
+      dialogVisible: false
     })
 
     function emitSearch(cids, isParent) {
@@ -402,5 +501,41 @@ export default defineComponent({
 
 .bold {
   font-weight: 900;
+}
+
+.chanceLossTip {
+  border-collapse: collapse;
+  color: black;
+  td {
+    border: 1px solid #7f7f7f;
+    padding: 5px;
+  }
+  .center {
+    text-align: center;
+  }
+  .col1 {
+    width: 160px;
+  }
+  .col2 {
+    width: 125px;
+  }
+  .col3 {
+    width: 400px;
+  }
+  .col4 {
+    width: 82px;
+  }
+  .bold {
+    font-weight: 900;
+  }
+  .top {
+    background: #accd44;
+  }
+  .bgGrey {
+    background: #f1f1f1;
+  }
+}
+.black {
+  color: black;
 }
 </style>

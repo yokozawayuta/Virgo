@@ -70,17 +70,7 @@ export default {
   $investmentp2: '（健全性）',
   $chanceLossp1: '機会損失', // p1 + p2 = 機会損失（千円）
   $chanceLossp2: '（千円）',
-  $chanceLossTip: `ご契約中のジャンルは機会損失の数
-                  字を表示します。未契約のジャンル
-                  の場合は空白です。下層のジャンル
-                  を契約している場合は、記号で表示
-                  します。機会損失「大 / 中 / 小」の
-                  判定基準は以下の通りです。表示さ
-                  れている機会損失全体に占めるジャ
-                  ンルの機会損失の構成比が、50% 以
-                  上の場合は「大」10~49% の場合は
-                  「中」10% 未満の場合は「小」と表
-                  示されます。`,
+  $chanceLossTip: 'クリックすると説明を表示します',
   $operation: '操作',
   $next: '下の階層へ',
   $hotShop: '人気ショップ',
@@ -115,5 +105,46 @@ export default {
   売上の増減を率で表したものです。`,
   $noticeRankTip2: `注目Rankは、市場の伸び率と指定ショップの伸び率を比較し、機会損失を算出して優先度を付けています。
   成長しているジャンルにおいて、指定ショップの伸び率が鈍化している場合ほど上に表示されます。`,
-  $resultShopName: '検索結果（ショップ名）'
+  $resultShopName: '検索結果（ショップ名）',
+
+  $chanceLossTipTableTitle: '簡易診断における判断基準',
+  $chanceLossTipTableText:
+    '簡易診断は「期間1」と「期間2」を比較から導き出される結果です。',
+  $chanceLossTipTableTh1: '列',
+  $chanceLossTipTableTh2: '記号',
+  $chanceLossTipTableTh3: '判断基準',
+  $chanceLossTipTableTh4: '表示優先度',
+
+  $chanceLossTipTableTd11: '投資判断（健全性）',
+  $chanceLossTipTableTd12: 'メーカーに課題',
+  $chanceLossTipTableTd13: '市場はプラス成長で、指定メーカーはマイナス成長。',
+  $chanceLossTipTableTd14: '1',
+  $chanceLossTipTableTd22: '〇',
+  $chanceLossTipTableTd23: '市場と指定メーカー、どちらもプラス成長。',
+  $chanceLossTipTableTd24: '2',
+  $chanceLossTipTableTd32: '―',
+  $chanceLossTipTableTd33: 'どちらもマイナス成長（計算不可能な場合を含む）。',
+  $chanceLossTipTableTd34: '3',
+  $chanceLossTipTableTd42: '市場に課題',
+  $chanceLossTipTableTd43: '市場はマイナス成長で、指定メーカーはプラス成長。',
+  $chanceLossTipTableTd44: '4',
+
+  $chanceLossTipTableTd51: '機会損失（千円）　',
+  $chanceLossTipTableTd52: '0以上（色付き）',
+  $chanceLossTipTableTd53: '特に機会損失が大きい上位3ジャンル。',
+  $chanceLossTipTableTd54: '投資判断をベースに降順表示　　',
+
+  $chanceLossTipTableTd62: '0以上',
+  $chanceLossTipTableTd63:
+    '市場に対して、指定メーカーの機会損失を千円単位で表示。',
+  $chanceLossTipTableTd72: '0',
+  $chanceLossTipTableTd73: '指定メーカーの機会損失がない状態。',
+
+  $chanceLossTipTableTd122: 'ショップに課題',
+  $chanceLossTipTableTd132: '市場はプラス成長で、指定ショップはマイナス成長。',
+  $chanceLossTipTableTd232: '市場と指定ショップ、どちらもプラス成長。',
+  $chanceLossTipTableTd432: '市場はマイナス成長で、指定ショップはプラス成長。',
+  $chanceLossTipTableTd632:
+    '市場に対して、指定ショップの機会損失を千円単位で表示。',
+  $chanceLossTipTableTd732: '指定ショップの機会損失がない状態。'
 }
