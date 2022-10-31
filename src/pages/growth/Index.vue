@@ -235,10 +235,7 @@ export default defineComponent({
               data.code === CODE.CID_NO_AUTH ||
               data.code === CODE.PARAMSERROR
             ) {
-              ElMessage({
-                message: data.message,
-                type: 'error'
-              })
+              store.commit('example/setError', $t('$paramsInValid'))
             } else if (data.code === CODE.DL_NO_AUTH) {
               store.commit('example/setError', data.message)
             }
