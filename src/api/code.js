@@ -9,6 +9,7 @@ const loginCode = {
   NOTLOGIN: 31001
 }
 const growthCode = {
+  PARAMSERROR: 30012,
   DL_NO_AUTH: 60003,
   DATE_NO_AUTH: 60002,
   CID_NO_AUTH: 60001

@@ -1,6 +1,6 @@
 // app global css in SCSS form
 * {
-  font-family: 'Noto Sans Japanese';
+  font-family: Noto Sans Japanese, sans-serif;
 }
 
 .b-pointer {
@@ -61,6 +61,6 @@
   flex-direction: column;
 }
 
-.noMinWidth{
+.noMinWidth {
   min-width: unset !important;
 }

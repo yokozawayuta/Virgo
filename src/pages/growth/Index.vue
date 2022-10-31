@@ -230,7 +230,8 @@ export default defineComponent({
           if (resp?.data?.code) {
             if (
               resp.data.code === CODE.DATE_NO_AUTH ||
-              resp.data.code === CODE.CID_NO_AUTH
+              resp.data.code === CODE.CID_NO_AUTH ||
+               resp.data.code === CODE.PARAMSERROR
             ) {
               ElMessage({
                 message: resp.data.message,
