@@ -48,9 +48,9 @@ import Result from './Result'
 import { getData, dlData, isSupported, dlDataByHref } from 'src/api/makerGrowth.js'
 import { $t } from 'boot/i18n.js'
 import store from 'src/store/index.js'
-import { download } from 'downloadjs'
 import { CODE } from 'src/api/code.js'
 import { ElMessage } from 'element-plus'
+const download = require('downloadjs')
 export default defineComponent({
   name: 'Index',
   components: {
@@ -240,8 +240,7 @@ export default defineComponent({
             }
             return
           }
-
-          const arrayBufferView = new Uint8Array(resp)
+          const arrayBufferView = new Uint8Array(resp.data)
           if (type === 'csv') {
             download(
               new Blob([resp], { type: 'text/csv;charset=utf-8' }),
