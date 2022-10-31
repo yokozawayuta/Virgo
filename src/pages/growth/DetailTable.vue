@@ -202,6 +202,9 @@
                     <span>{{ $t('$chanceLossp1') }}</span>
                     <br />
                     <span>{{ $t('$chanceLossp2') }}</span>
+                    <ToolTip
+                      :msg="$t('$chanceLossTip2')"
+                    ></ToolTip>
                   </div>
                 </div>
               </template>
