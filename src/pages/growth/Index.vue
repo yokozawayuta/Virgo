@@ -223,35 +223,36 @@ export default defineComponent({
         dlDataByHref(params)
       } else {
         dlData(params).then((resp) => {
-          let data = {}
-          const res = resp.data
-
-          const enc = new TextDecoder('utf-8')
-          data = JSON.parse(enc.decode(new Uint8Array(res))) || {}
-
-          if (data?.code) {
-            if (
-              data.code === CODE.DATE_NO_AUTH ||
-              data.code === CODE.CID_NO_AUTH ||
-              data.code === CODE.PARAMSERROR
-            ) {
-              store.commit('example/setError', $t('$paramsInValid'))
-            } else if (data.code === CODE.DL_NO_AUTH) {
-              store.commit('example/setError', data.message)
+          try {
+            let data = {}
+            const res = resp.data
+            const enc = new TextDecoder('utf-8')
+            data = JSON.parse(enc.decode(new Uint8Array(res))) || {}
+            if (data?.code) {
+              if (
+                data.code === CODE.DATE_NO_AUTH ||
+                data.code === CODE.CID_NO_AUTH ||
+                data.code === CODE.PARAMSERROR
+              ) {
+                store.commit('example/setError', $t('$paramsInValid'))
+              } else if (data.code === CODE.DL_NO_AUTH) {
+                store.commit('example/setError', data.message)
+              }
+              return
             }
-            return
-          }
-          const arrayBufferView = new Uint8Array(resp.data)
-          if (type === 'csv') {
-            download(
-              new Blob([resp.data], { type: 'text/csv;charset=utf-8' }),
-              new Date().getTime() + '.csv'
-            )
-          } else if (type === 'xls') {
-            const result = new Blob([arrayBufferView], {
-              type: 'application/vnd.ms-excel;charset=utf-8'
-            })
-            download(result, new Date().getTime() + '.xlsx')
+          } catch {
+            const arrayBufferView = new Uint8Array(resp.data)
+            if (type === 'csv') {
+              download(
+                new Blob([resp.data], { type: 'text/csv;charset=utf-8' }),
+                new Date().getTime() + '.csv'
+              )
+            } else if (type === 'xls') {
+              const result = new Blob([arrayBufferView], {
+                type: 'application/vnd.ms-excel;charset=utf-8'
+              })
+              download(result, new Date().getTime() + '.xlsx')
+            }
           }
         })
       }
