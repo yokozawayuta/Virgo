@@ -263,7 +263,7 @@
   </ChartFrame>
 
   <NDialog v-model="dialogVisible" width="800px" :show-close="true" align-center>
-    <template #title>
+    <template #header>
       <div>{{ $t('$chanceLossTipTableTitle') }}</div>
     </template>
     <p class="black">{{ $t('$chanceLossTipTableText') }}</p>

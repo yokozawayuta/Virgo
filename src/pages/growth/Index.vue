@@ -25,7 +25,6 @@
       @search="handleSearch"
       ref="conditionRef"
       :tab="tab"
-      :key="updateKey"
     ></Condition>
     <Result
       :categoryColumns="categoryColumns"
@@ -42,7 +41,7 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, computed, nextTick } from 'vue'
+import { defineComponent, reactive, toRefs, computed } from 'vue'
 import Condition from './Condition'
 import Result from './Result'
 import { getData, dlData, isSupported, dlDataByHref } from 'src/api/makerGrowth.js'
@@ -50,6 +49,8 @@ import { $t } from 'boot/i18n.js'
 import store from 'src/store/index.js'
 import { CODE } from 'src/api/code.js'
 import { ElMessage } from 'element-plus'
+import { useRouter } from 'vue-router'
+import router from 'src/router/index.js'
 const download = require('downloadjs')
 export default defineComponent({
   name: 'Index',
@@ -59,6 +60,7 @@ export default defineComponent({
   },
   props: {},
   setup(props, { emit }) {
+    const route = useRouter()
     const state = reactive({
       breadCrumb: ['Rakuten', $t('$growthAnalysis'), $t('$makerGrowthLoss')],
 
@@ -73,8 +75,7 @@ export default defineComponent({
       conditionRef: null,
       categoryColumns: [],
       loading: false,
-      tab: 'maker',
-      updateKey: new Date().getTime()
+      tab: route.currentRoute.value.name === 'shopGrowth' ? 'shop' : 'maker'
     })
 
     function handleSearch(condition, level, snapShot) {
@@ -286,16 +287,18 @@ export default defineComponent({
     }
 
     function switchTab(newTab) {
-      state.tab = newTab
-      geneBreadCrumb()
-      nextTick(() => {
-        state.updateKey = new Date().getTime()
-      })
+      if (newTab === 'maker') {
+        router.push({ name: 'makerGrowth' })
+      }
+      if (newTab === 'shop') {
+        router.push({ name: 'shopGrowth' })
+      }
     }
 
     const shopAnalysisVisiable = computed(() =>
       store.getters['example/getAuth']('shopAnalysisVisiable')
     )
+
     return {
       ...toRefs(state),
       handleSearch,
@@ -325,11 +328,11 @@ export default defineComponent({
   display: flex;
   align-items: center;
   position: relative;
-  bottom: -1px;
+  bottom: -2px;
 }
 
 .active {
-  border-top: 2px solid #0f55ad;
+  border-top: 3px solid #0f55ad;
   color: #0f55ad;
 }
 .breadCrumb {

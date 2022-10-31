@@ -6,7 +6,7 @@
     width="50%"
     :show-close="false"
   >
-    <template #title>
+    <template #header>
       <div>
         {{
           auth !== 'manager'
@@ -116,7 +116,7 @@
   </NDialog>
 
   <NDialog v-model="dialogVisible" width="30%" :show-close="false" align-center>
-    <template #title>
+    <template #header>
       <div class="dialogTitle">{{ $t('$notice1') }}</div>
     </template>
     <div class="dialogContent">
@@ -344,7 +344,6 @@ export default defineComponent({
       state.loading = true
 
       let market = ''
-      console.log(props.tab)
       if (props.tab === 'maker') {
         market = props.market
       } else {

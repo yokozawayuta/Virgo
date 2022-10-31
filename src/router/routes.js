@@ -8,10 +8,23 @@ const routes = [
     meta: {
       title: $t('$growthAnalysis')
     },
+    redirect: { name: 'makerGrowth' },
     children: [
       {
-        path: '',
-        name: 'growth',
+        path: '/maker',
+        name: 'makerGrowth',
+        component: () => import('pages/IndexPage.vue'),
+        beforeEnter: (to, from, next) => {
+          const market = ['rakuten', 'yahoo', 'amazon']
+          if (to.query.Cpage && !market.includes(to.query.Cpage)) {
+            next({ name: '404' })
+          }
+          next()
+        }
+      },
+      {
+        path: '/shop',
+        name: 'shopGrowth',
         component: () => import('pages/IndexPage.vue'),
         beforeEnter: (to, from, next) => {
           const market = ['rakuten', 'yahoo', 'amazon']

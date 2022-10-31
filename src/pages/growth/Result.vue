@@ -6,18 +6,19 @@
       :categoryColumns="categoryColumns"
       @chartSearch="emitChartSearch"
     ></Chart>
-    <DetailTable
-      class="q-mt-md"
-      :categoryColumns="categoryColumns"
-      :market="market"
-      :calculation="calculation"
-      :result="result.tableData"
-      @download="emitDownload"
-      @search="emitSearch"
-      @jump="emitJump"
-      :auth="result.auth"
-      :tab="tab"
-    ></DetailTable>
+    <div class="q-mt-md">
+      <DetailTable
+        :categoryColumns="categoryColumns"
+        :market="market"
+        :calculation="calculation"
+        :result="result.tableData"
+        @download="emitDownload"
+        @search="emitSearch"
+        @jump="emitJump"
+        :auth="result.auth"
+        :tab="tab"
+      ></DetailTable>
+    </div>
   </ResultFrame>
 </template>
 
