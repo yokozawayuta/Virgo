@@ -1,15 +1,18 @@
 function handleScroll(el) {
   const heightTop = el.getBoundingClientRect().top // 距离顶部高度
   const dom = document.getElementsByClassName('el-table__header-wrapper')[0]
+  const bodyDom = document.getElementsByClassName('el-table__body-wrapper')[0]
   if (dom) {
     if (heightTop <= 0) {
       dom.style.position = 'fixed'
       dom.style.zIndex = '500'
       dom.style.top = '0'
+      bodyDom.style.marginTop = dom.getBoundingClientRect().height + 'px'
     } else {
       dom.style.position = ''
       dom.style.top = ''
       dom.style.zIndex = ''
+      bodyDom.style.marginTop = ''
     }
   }
 }
@@ -50,7 +53,7 @@ const myDirective = {
   // 绑定元素的父组件卸载后调用
   unmounted(el, binding, vnode, prevVnode) {
     const scrollParent = binding?.value?.parent || window
-    const uid = 1234
+    const uid = binding.instance._.uid
     scrollParent.addEventListener('scroll', fixFunObj[uid], true)
   }
 }
