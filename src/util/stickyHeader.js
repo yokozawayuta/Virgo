@@ -1,18 +1,18 @@
-function handleScroll(el) {
+function handleScroll(el, newDomId) {
   const heightTop = el.getBoundingClientRect().top // 距离顶部高度
   const dom = document.getElementsByClassName('el-table__header-wrapper')[0]
   const bodyDom = document.getElementsByClassName('el-table__body-wrapper')[0]
   if (dom) {
-    if (heightTop <= 0) {
+    if (heightTop < 0) {
+      bodyDom.style.marginTop = dom.getBoundingClientRect().height + 'px'
       dom.style.position = 'fixed'
       dom.style.zIndex = '500'
       dom.style.top = '0'
-      bodyDom.style.marginTop = dom.getBoundingClientRect().height + 'px'
     } else {
+      bodyDom.style.marginTop = 0
       dom.style.position = ''
       dom.style.top = ''
       dom.style.zIndex = ''
-      bodyDom.style.marginTop = ''
     }
   }
 }
@@ -37,9 +37,10 @@ const myDirective = {
   mounted(el, binding, vnode, prevVnode) {
     const scrollParent = binding?.value?.parent || window
     const uid = binding.instance._.uid
+    const newDomId = uid + 'clone'
     scrollParent.addEventListener(
       'scroll',
-      (fixFunObj[uid] = () => handleScroll(el)),
+      (fixFunObj[uid] = () => handleScroll(el, newDomId)),
       true
     )
   },
