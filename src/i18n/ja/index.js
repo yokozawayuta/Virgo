@@ -21,7 +21,7 @@ export default {
   $amazonCalculation2: '正式版',
   $amazonCalculation3: 'β版',
   $amazontree: 'カテゴリ構造',
-  $amazonCategoryType: 'New（ツリー型））',
+  $amazonCategoryType: 'New（ツリー型）',
   $amazonCategoryType2: 'Original（ネット型）',
   $pleaseChoose: '選択してください',
   $pleaseAddMaker: '指定して下さい',
