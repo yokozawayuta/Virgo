@@ -1,4 +1,5 @@
 import { _post } from 'boot/axios'
+import { cloneDeep } from 'lodash'
 
 const MAKERGROWTH_URL = {
   GETCHILDCATEGORIES: '/growth/get-category-infos',
@@ -35,11 +36,11 @@ export function getMaker(params) {
 }
 export function getData(params) {
   params = reGenMarketValue(params)
-
-  if (params.shop_id) {
-    params.shop_id = params.shop_id.split('_')[1]
+  const paramsTmp = cloneDeep(params)
+  if (paramsTmp.shop_id) {
+    paramsTmp.shop_id = paramsTmp.shop_id.split('_')[1]
   }
-  return _post(MAKERGROWTH_URL.GETDATA, params)
+  return _post(MAKERGROWTH_URL.GETDATA, paramsTmp)
 }
 export function getInitCondition(params) {
   params = reGenMarketValue(params)
@@ -88,10 +89,11 @@ export function isSupported(responseType) {
 
 export function dlData(params) {
   params = reGenMarketValue(params)
-  if (params.shop_id) {
-    params.shop_id = params.shop_id.split('_')[1]
+  const paramsTmp = cloneDeep(params)
+  if (paramsTmp.shop_id) {
+    paramsTmp.shop_id = paramsTmp.shop_id.split('_')[1]
   }
-  return _post(MAKERGROWTH_URL.DLDATA2, params, {
+  return _post(MAKERGROWTH_URL.DLDATA2, paramsTmp, {
     headers: { 'X-Requested-With': 'XMLHttpRequest' },
     responseType: 'arraybuffer',
     timeout: 180000

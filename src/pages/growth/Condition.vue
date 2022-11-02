@@ -307,8 +307,7 @@ export default defineComponent({
     function handleUpdateNotice(newArr) {
       options.noticeOption = newArr
       if (!condition.noticeId && newArr.length > 0) {
-        condition.noticeId = options.noticeOption[0].value
-        condition.noticeName = options.noticeOption[0].label
+        getFirstAllowedNoticeOption()
       }
       if (newArr.length === 0) {
         condition.noticeId = ''
@@ -321,8 +320,34 @@ export default defineComponent({
         }
       })
       if (!exist && newArr.length > 0) {
-        condition.noticeId = options.noticeOption[0].value
-        condition.noticeName = options.noticeOption[0].label
+        getFirstAllowedNoticeOption()
+      }
+    }
+
+    function getFirstAllowedNoticeOption() {
+      let value = '',
+        label = ''
+
+      if (options.noticeOption.length > 0) {
+        if (props.tab === 'maker') {
+          value = options.noticeOption[0].value
+          label = options.noticeOption[0].label
+        } else {
+          for (let i = 0; i < options.noticeOption.length; i++) {
+            const item = options.noticeOption[i]
+            if (item.value.split('_')[0] === condition.market) {
+              value = item.value
+              label = item.label
+              break
+            }
+          }
+        }
+
+        condition.noticeId = value
+        condition.noticeName = label
+      } else {
+        condition.noticeId = ''
+        condition.noticeName = ''
       }
     }
 
@@ -344,13 +369,7 @@ export default defineComponent({
         })
 
         options.noticeOption = result
-        if (options.noticeOption.length > 0) {
-          condition.noticeId = options.noticeOption[0].value
-          condition.noticeName = options.noticeOption[0].label
-        } else {
-          condition.noticeId = ''
-          condition.noticeName = ''
-        }
+        getFirstAllowedNoticeOption()
       }
 
       function geneMonthArr(month) {
@@ -474,7 +493,8 @@ export default defineComponent({
         condition.market = resultArr?.[0]?.value || ''
       }
 
-      return getInitCondition.value(params)
+      return getInitCondition
+        .value(params)
         .then((res) => {
           if (res.data.code === 20000) {
             geneMonthArr(res.data.data.month)
@@ -489,6 +509,10 @@ export default defineComponent({
               geneNoticeOption(res.data.data.notice_list)
               geneCalculationOption(res.data.data.auth)
               geneAmazontreeOption(res.data.data.auth)
+            }
+            if (onlyMonth) {
+              // 更新店铺的默认值
+              getFirstAllowedNoticeOption()
             }
           }
         })
