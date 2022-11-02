@@ -349,6 +349,7 @@ export default defineComponent({
       } else {
         market = state.shopMarket
       }
+      state.pickedTemp = []
       getSearch.value({ name: state.keyword, market }).then((res) => {
         state.loading = false
         if (res.data.code === 20000) {
