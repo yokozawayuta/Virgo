@@ -106,7 +106,14 @@ export default defineComponent({
             data: state.xAxis,
             axisLabel: {
               interval: 0,
-              rotate: getRotate(state.xAxis, chartInstance)
+              rotate: getRotate(state.xAxis, chartInstance),
+              formatter: function (value) {
+                if (value.length > 11) {
+                  return value.slice(0, 11) + '...'
+                } else {
+                  return value
+                }
+              }
             }
           },
           yAxis: {
