@@ -12,12 +12,18 @@
           stripe
           :cell-style="top"
           v-stickyHeader
+          v-fit-column
         >
           <template #empty>
             <span class="textBlack">{{ $t('$noData') }} </span>
           </template>
 
-          <el-table-column prop="rank" width="60" header-align="center">
+          <el-table-column
+            prop="rank"
+            width="60"
+            header-align="center"
+            class-name="leave-alone"
+          >
             <template #header>
               <span>{{ $t('$noticeRankp1') }}</span>
               <br />
@@ -34,6 +40,7 @@
               :label="item.label"
               :prop="item.key"
               header-align="center"
+              class-name="leave-alone"
             />
           </el-table-column>
           <el-table-column :label="$t('$categorySales')" header-align="center">
@@ -43,7 +50,7 @@
               header-align="center"
               align="right"
             >
-              <template #default="scoped">
+              <template #default>
                 {{ numFormat(scoped.row.category_sales_before) }}
               </template>
             </el-table-column>
@@ -182,6 +189,7 @@
               header-align="center"
               prop="judge"
               align="center"
+              class-name="leave-alone"
             >
               <template #header>
                 <span>{{ $t('$investmentp1') }}</span>
@@ -202,9 +210,7 @@
                     <span>{{ $t('$chanceLossp1') }}</span>
                     <br />
                     <span>{{ $t('$chanceLossp2') }}</span>
-                    <ToolTip
-                      :msg="$t('$chanceLossTip2')"
-                    ></ToolTip>
+                    <ToolTip :msg="$t('$chanceLossTip2')"></ToolTip>
                   </div>
                 </div>
               </template>
@@ -218,7 +224,12 @@
             </el-table-column>
           </el-table-column>
 
-          <el-table-column :label="$t('$operation')" header-align="center" width="380">
+          <el-table-column
+            :label="$t('$operation')"
+            header-align="center"
+            width="380"
+            class-name="leave-alone"
+          >
             <template #default="scoped">
               <NormalBtn
                 :label="$t('$next')"
