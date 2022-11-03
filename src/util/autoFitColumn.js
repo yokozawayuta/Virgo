@@ -13,7 +13,6 @@ function adjustColumnWidth(table) {
     const widthList = cells.map((el) => {
       return el.querySelector('.cell')?.getBoundingClientRect().width || 0
     })
-    console.log(widthList)
     const max = Math.max(...widthList)
     table.querySelectorAll(`col[name=${clsName}]`).forEach((el) => {
       el.setAttribute('width', max)
