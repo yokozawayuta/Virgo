@@ -50,7 +50,7 @@
               header-align="center"
               align="right"
             >
-              <template #default>
+              <template #default="scoped">
                 {{ numFormat(scoped.row.category_sales_before) }}
               </template>
             </el-table-column>
