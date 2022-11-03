@@ -2,17 +2,20 @@ function handleScroll(el, newDomId) {
   const heightTop = el.getBoundingClientRect().top // 距离顶部高度
   const dom = document.getElementsByClassName('el-table__header-wrapper')[0]
   const bodyDom = document.getElementsByClassName('el-table__body-wrapper')[0]
+  const tableDom = document.getElementsByClassName('el-table__inner-wrapper')[0]
   if (dom) {
     if (heightTop < 0) {
       bodyDom.style.marginTop = dom.getBoundingClientRect().height + 'px'
       dom.style.position = 'fixed'
       dom.style.zIndex = '500'
       dom.style.top = '0'
+      dom.style.width = tableDom.getBoundingClientRect().width + 'px'
     } else {
       bodyDom.style.marginTop = 0
       dom.style.position = ''
       dom.style.top = ''
       dom.style.zIndex = ''
+      dom.style.width = ''
     }
   }
 }
@@ -43,6 +46,11 @@ const myDirective = {
       (fixFunObj[uid] = () => handleScroll(el, newDomId)),
       true
     )
+    scrollParent.addEventListener(
+      'resize',
+      (fixFunObj[uid + 'resize'] = () => handleScroll(el, newDomId)),
+      true
+    )
   },
   // 绑定元素的父组件更新前调用
   beforeUpdate(el, binding, vnode, prevVnode) {},
@@ -55,7 +63,8 @@ const myDirective = {
   unmounted(el, binding, vnode, prevVnode) {
     const scrollParent = binding?.value?.parent || window
     const uid = binding.instance._.uid
-    scrollParent.addEventListener('scroll', fixFunObj[uid], true)
+    scrollParent.removeEventListener('scroll', fixFunObj[uid], true)
+    scrollParent.removeEventListener('resize', fixFunObj[uid + 'resize'], true)
   }
 }
 
