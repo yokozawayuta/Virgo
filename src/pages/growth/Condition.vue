@@ -423,7 +423,7 @@ export default defineComponent({
             value: 'formal'
           })
         }
-        if (auth.AmazonCalculationOrigin) {
+        if (auth.AmazonCalculationOrigin && props.tab === 'maker') {
           resultArr.push({
             label: $t('$amazonCalculation1'),
             value: 'origin'
@@ -438,7 +438,7 @@ export default defineComponent({
         if (auth.AmazonCalculationFormalDefault) {
           result = 'formal'
         }
-        if (auth.AmazonCalculationOriginDefault) {
+        if (auth.AmazonCalculationOriginDefault && props.tab === 'maker') {
           result = 'origin'
         }
 
