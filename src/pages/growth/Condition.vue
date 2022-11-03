@@ -423,7 +423,7 @@ export default defineComponent({
             value: 'formal'
           })
         }
-        if (auth.AmazonCalculationOrigin && props.tab === 'maker') {
+        if (auth.AmazonCalculationOrigin) {
           resultArr.push({
             label: $t('$amazonCalculation1'),
             value: 'origin'
@@ -438,7 +438,7 @@ export default defineComponent({
         if (auth.AmazonCalculationFormalDefault) {
           result = 'formal'
         }
-        if (auth.AmazonCalculationOriginDefault && props.tab === 'maker') {
+        if (auth.AmazonCalculationOriginDefault) {
           result = 'origin'
         }
 
@@ -454,6 +454,16 @@ export default defineComponent({
             if (index >= 0) {
               options.marketOption.splice(index, 1)
             }
+          }
+          let index = -1
+
+          options.calculationOption.forEach((item, index2) => {
+            if (item.value === 'origin') {
+              index = index2
+            }
+          })
+          if (index >= 0) {
+            options.calculationOption.splice(index, 1)
           }
         }
 
