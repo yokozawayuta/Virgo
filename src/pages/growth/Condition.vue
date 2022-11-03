@@ -465,6 +465,9 @@ export default defineComponent({
           if (index >= 0) {
             options.calculationOption.splice(index, 1)
           }
+          if (result === 'origin') {
+            result = options.calculationOption[0].value
+          }
         }
 
         condition.calculation = result
