@@ -3,6 +3,8 @@ function handleScroll(el, newDomId) {
   const dom = document.getElementsByClassName('el-table__header-wrapper')[0]
   const bodyDom = document.getElementsByClassName('el-table__body-wrapper')[0]
   const tableDom = document.getElementsByClassName('el-table__inner-wrapper')[0]
+  const bodyDom2 = document.getElementsByClassName('el-scrollbar__wrap')[0]
+
   if (dom) {
     if (heightTop < 0) {
       bodyDom.style.marginTop = dom.getBoundingClientRect().height + 'px'
@@ -10,6 +12,7 @@ function handleScroll(el, newDomId) {
       dom.style.zIndex = '500'
       dom.style.top = '0'
       dom.style.width = tableDom.getBoundingClientRect().width + 'px'
+      dom.scrollLeft = bodyDom2.scrollLeft
     } else {
       bodyDom.style.marginTop = 0
       dom.style.position = ''
