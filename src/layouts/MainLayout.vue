@@ -530,9 +530,16 @@ export default {
       [() => route, () => auth.value],
       () => {
         if (
-          route.name === 'growth' &&
+          route.name === 'makerGrowth' &&
           Object.keys(auth.value).length !== 0 &&
           !checkAccess('analysisVisiable')
+        ) {
+          store.commit('example/setError', $t('$permissionDenied'))
+        }
+        if (
+          route.name === 'shopGrowth' &&
+          Object.keys(auth.value).length !== 0 &&
+          !checkAccess('shopAnalysisVisiable')
         ) {
           store.commit('example/setError', $t('$permissionDenied'))
         }
