@@ -180,6 +180,7 @@ import {
 } from 'src/api/makerGrowth.js'
 import { getInitCondition as shopGetInitCondition } from 'src/api/shopGrowth.js'
 import { $t } from 'boot/i18n.js'
+import { cloneDeep } from 'lodash'
 export default defineComponent({
   name: 'Condition',
   components: {
@@ -566,9 +567,9 @@ export default defineComponent({
 
       function geneSnapshot() {
         const result = {
-          condition,
-          options,
-          categoryState: state.categoryRef.state,
+          condition: cloneDeep(condition),
+          options: cloneDeep(options),
+          categoryState: cloneDeep(state.categoryRef.state),
           level: condition.category.level
         }
         return result
