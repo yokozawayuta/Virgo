@@ -110,7 +110,7 @@ export default defineComponent({
         i = 0
       }
 
-      state.conditionRef.categoryRef.handleClickByCid(cids[i])
+      await state.conditionRef.categoryRef.handleClickByCid(cids[i])
 
       state.conditionRef.emitSearch()
     }
