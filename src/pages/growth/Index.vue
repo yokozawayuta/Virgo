@@ -335,6 +335,7 @@ export default defineComponent({
 .active {
   border-top: 2px solid #0f55ad;
   color: #0f55ad;
+  border-bottom: 0;
 }
 .breadCrumb {
   padding-top: 20px;
