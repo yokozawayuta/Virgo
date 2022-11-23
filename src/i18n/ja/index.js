@@ -1,6 +1,6 @@
 export default {
   // 报错msg
-  $permissionDenied: 'permission denied',
+  $permissionDenied: '権限がありません',
   //
   $condition: '詳細表示条件',
   $result: '結果',

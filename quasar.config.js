@@ -25,7 +25,7 @@ module.exports = configure(function (ctx) {
     boot: ['i18n', 'axios', 'elementui', 'directive', 'gtm'],
 
     // https://v2.quasar.dev/quasar-cli-webpack/quasar-config-js#Property%3A-css
-    css: ['app.scss', 'element.scss'],
+    css: ['app.scss', 'element.scss', 'font.scss'],
 
     // https://github.com/quasarframework/quasar/tree/dev/extras
     extras: [
@@ -148,7 +148,7 @@ module.exports = configure(function (ctx) {
       config: {},
 
       // iconSet: 'material-icons', // Quasar icon set
-      // lang: 'ja', // Quasar language pack
+      lang: 'ja', // Quasar language pack
 
       // For special cases outside of where the auto-import strategy can have an impact
       // (like functional components as one of the examples),
