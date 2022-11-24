@@ -2,7 +2,7 @@
   "name": "ec",
   "version": "0.0.1",
   "description": "市場・競合の売上を見える化。革新的ECリサーチツール　Nint ECommerce",
-  "productName": "Nint-成長機会分析",
+  "productName": "Nint ECommerce",
   "author": "zhu.yicheng <zhu.yicheng@nint.com>",
   "private": true,
   "scripts": {
