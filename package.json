@@ -1,8 +1,8 @@
 {
   "name": "ec",
   "version": "0.0.1",
-  "description": "A Quasar Project",
-  "productName": "EC",
+  "description": "市場・競合の売上を見える化。革新的ECリサーチツール　Nint ECommerce",
+  "productName": "Nint-成長機会分析",
   "author": "zhu.yicheng <zhu.yicheng@nint.com>",
   "private": true,
   "scripts": {

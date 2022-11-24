@@ -207,7 +207,7 @@ module.exports = configure(function (ctx) {
       manifest: {
         name: 'EC',
         short_name: 'EC',
-        description: 'A Quasar Project',
+        description: '市場・競合の売上を見える化。革新的ECリサーチツール　Nint ECommerce',
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#ffffff',
