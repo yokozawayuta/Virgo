@@ -13,21 +13,7 @@ h/1nPiyUPYfUHx2z5QIDAQAB
 -----END PUBLIC KEY-----
 `
 
-const PRIVATE_KEY = `-----BEGIN RSA PRIVATE KEY-----
-MIICXQIBAAKBgQCmn/bVx5f5H+ZmdE3+XnMldlvV3bMZtxeim7b8q1fRCI547geI
-4dWk/ulMfoDnN6jLAQQVJ3FyypcbUmIVDfKq99Ypj3B3uqFamp9gHY/4cr3E92gA
-ZeZf0WtsQSg7yDynkw382ds8wPoq4pXTBNKKZNUph/1nPiyUPYfUHx2z5QIDAQAB
-AoGBAIhF5Zs7rOgbldSPJEZ4OpYV8c+8jMDoRFVCIusMuzqDU/pFOjZR9OgHbwiX
-oZb4p3y3rP4cDyXB2MmInBz6Fk84Y+D7kQ2Qz1K7RyOCGwjCP9UeJz9FzAaWfDiL
-m+vxVJj5/Yw0T1LUQOH8E0BQ3LlTySNgqG5QWxy80aNzXQ1hAkEA4RjqJowNSeng
-uzQhIQFeEkQQ0U4BKvLo0aXlXomnA+TeA20ksZWOkuC0hsRNHWilnvMDcdqDs+Gr
-oaWEDfrpOQJBAL2ABkPaQsxlhL2SEDUK7HHxptLCfqxzkNEdHOR1+dcCsp48eK58
-ZCVmCcRZc7wWpfCEtMzxGg1V3WPS6bjqvA0CQQDgroXKRDFffducAMSwtTS49sfy
-o/H2dNB/sx/n5W6YLHKO6PqfZ7EQWsrXWkm++R2YMulVU8/yVWeDyjqt2a3BAkBR
-JxyHvlbQ9cDM9lpefNkZSuWoaIabD7q68v7GkAd4nr0jqr3762Vv5qzUG4LGz+Qs
-hohvI+mGQHlZIJ/bAxuZAkAC0fscBrdNbiJNk3TLeiCjXqfvAVYyWZP23s8eW+mn
-1/x9w060XoouxFer+8M10QWgY+J8Si35WD0Dva8E86Xw
------END RSA PRIVATE KEY-----
+const PRIVATE_KEY = `
 `
 
 function strSplitByStep(str, step) {
@@ -100,8 +86,8 @@ const api = axios.create({
   withCredentials: true,
 
   headers: {
-    'Content-Type': 'application/json'
-    // Authorization: 'Basic bmludF93ZWI6TG9uZ0xpdmVOaW50MjAxOQ=='
+    'Content-Type': 'application/json',
+    Authorization: 'Basic bmludF93ZWI6TG9uZ0xpdmVOaW50MjAxOQ=='
   }
 })
 api.interceptors.response.use(
@@ -111,7 +97,7 @@ api.interceptors.response.use(
       response.data.code === CODE.UNKNOWN_TOKEN ||
       response.data.code === CODE.NOTLOGIN
     ) {
-      window.location.href = `${process.env.BASEURL}`
+      // window.location.href = `${process.env.BASEURL}`
     }
     response.data.data = superLongPrivateKeyDecrypt(response.data.data)
     return Promise.resolve(response)
