@@ -381,7 +381,7 @@
       <a
         flat
         class="footer-btn"
-        href="https://cs-support.nint.jp/knowledge/kb-tickets/new"
+        href="https://docs.google.com/forms/d/e/1FAIpQLSfbWzLe8Lfdr1cVZbCdYGlLZZCnIEMNvRXY-Faug_DAHhdvFQ/viewform"
         target="_blank"
         >お問い合わせ</a
       >
