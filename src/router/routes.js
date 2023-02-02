@@ -5,34 +5,62 @@ const routes = [
     path: '/',
     component: () => import('layouts/MainLayout.vue'),
     name: 'mainlayout',
-    meta: {
-      title: $t('$growthAnalysis')
-    },
     redirect: { name: 'makerGrowth' },
     children: [
       {
-        path: '/maker',
-        name: 'makerGrowth',
-        component: () => import('pages/IndexPage.vue'),
-        beforeEnter: (to, from, next) => {
-          const market = ['rakuten', 'yahoo', 'amazon']
-          if (to.query.Cpage && !market.includes(to.query.Cpage)) {
-            next({ name: '404' })
+        path: '/growth',
+        meta: {
+          title: $t('$growthAnalysis')
+        },
+        children: [
+          {
+            path: '/maker',
+            name: 'makerGrowth',
+            component: () => import('pages/growth/IndexPage.vue'),
+            beforeEnter: (to, from, next) => {
+              const market = ['rakuten', 'yahoo', 'amazon']
+              if (to.query.Cpage && !market.includes(to.query.Cpage)) {
+                next({ name: '404' })
+              }
+              next()
+            }
+          },
+          {
+            path: '/shop',
+            name: 'shopGrowth',
+            component: () => import('pages/growth/IndexPage.vue'),
+            beforeEnter: (to, from, next) => {
+              const market = ['rakuten', 'yahoo', 'amazon']
+              if (to.query.Cpage && !market.includes(to.query.Cpage)) {
+                next({ name: '404' })
+              }
+              next()
+            }
           }
-          next()
-        }
+        ]
       },
       {
-        path: '/shop',
-        name: 'shopGrowth',
-        component: () => import('pages/IndexPage.vue'),
-        beforeEnter: (to, from, next) => {
-          const market = ['rakuten', 'yahoo', 'amazon']
-          if (to.query.Cpage && !market.includes(to.query.Cpage)) {
-            next({ name: '404' })
+        path: '/noticeSetting',
+        meta: {
+          title: '通知設定'
+        },
+        children: [
+          {
+            path: '/email',
+            name: 'emailSetting',
+            component: () => import('pages/noticeSetting/IndexPage.vue')
+          },
+          {
+            path: '/item',
+            name: 'itemSetting',
+            component: () => import('pages/noticeSetting/IndexPage.vue')
+          },
+          {
+            path: '/log',
+            name: 'emaillog',
+            component: () => import('pages/noticeSetting/IndexPage.vue')
           }
-          next()
-        }
+        ]
       },
       {
         path: 'error',
@@ -45,7 +73,6 @@ const routes = [
       }
     ]
   },
-
   // Always leave this as last one,
   // but you can also remove it
   {
