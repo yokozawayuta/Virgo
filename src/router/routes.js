@@ -12,6 +12,7 @@ const routes = [
         meta: {
           title: $t('$growthAnalysis')
         },
+        redirect: { name: 'makerGrowth' },
         children: [
           {
             path: 'maker',
@@ -40,14 +41,15 @@ const routes = [
         ]
       },
       {
-        path: '/noticeSetting',
+        path: '/notification',
         meta: {
           title: '通知設定'
         },
+        redirect: { name: 'setting' },
         children: [
           {
-            path: 'email',
-            name: 'emailSetting',
+            path: 'setting',
+            name: 'setting',
             component: () => import('pages/noticeSetting/IndexPage.vue')
           },
           {
