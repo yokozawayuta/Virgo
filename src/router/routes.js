@@ -14,7 +14,7 @@ const routes = [
         },
         children: [
           {
-            path: '/maker',
+            path: 'maker',
             name: 'makerGrowth',
             component: () => import('pages/growth/IndexPage.vue'),
             beforeEnter: (to, from, next) => {
@@ -26,7 +26,7 @@ const routes = [
             }
           },
           {
-            path: '/shop',
+            path: 'shop',
             name: 'shopGrowth',
             component: () => import('pages/growth/IndexPage.vue'),
             beforeEnter: (to, from, next) => {
@@ -46,17 +46,17 @@ const routes = [
         },
         children: [
           {
-            path: '/email',
+            path: 'email',
             name: 'emailSetting',
             component: () => import('pages/noticeSetting/IndexPage.vue')
           },
           {
-            path: '/item',
+            path: 'item',
             name: 'itemSetting',
             component: () => import('pages/noticeSetting/IndexPage.vue')
           },
           {
-            path: '/log',
+            path: 'log',
             name: 'emaillog',
             component: () => import('pages/noticeSetting/IndexPage.vue')
           }
