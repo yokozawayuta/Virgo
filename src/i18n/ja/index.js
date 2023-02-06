@@ -53,7 +53,7 @@ export default {
   $range1: '期間 1',
   $range2: '期間 2',
   $makerSales: '指定メーカー売上（千円）',
-  $growth: '成長度',
+  $growth: '成長率',
   $market2: '市場',
   $specification: '指定',
   $growthTip: `ご契約中のジャンルは増減を率で表示します。未契約のジャンルの場合は空白です。下層のジャンルを契約して
