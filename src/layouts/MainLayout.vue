@@ -191,6 +191,11 @@
           >商品分析</a
         >
         <a
+          :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
+          :href="url.url33"
+          >通知設定</a
+        >
+        <a
           :class="['navItem', tab === 'F' ? 'navItemActive' : '']"
           :href="url.url7"
           v-if="checkAccess('historyVisiable')"
@@ -269,6 +274,11 @@
           >商品分析</a
         >
         <a
+          :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
+          :href="url.url33"
+          >通知設定</a
+        >
+        <a
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url17"
           v-if="checkAccess('yahooPersonalVisiable')"
@@ -315,6 +325,11 @@
           :href="url.url21"
           v-if="checkAccess('amazonShopVisiable')"
           >ショップ分析</a
+        >
+        <a
+          :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
+          :href="url.url33"
+          >通知設定</a
         >
         <a
           :class="['navItem', tab === 'E' ? 'navItemActive' : '']"
@@ -428,9 +443,11 @@ export default {
     // const store = useStore()
     const route = useRoute()
     const tab = ref('analysis')
+    if (route.path.indexOf('notification') > -1) {
+      tab.value = 'notification'
+    }
     const alert = ref(false)
     const form = ref(null)
-
     const market = ref(route.query.Cpage || 'rakuten')
 
     function getQuery(url) {
@@ -491,7 +508,8 @@ export default {
 
       url31: `${process.env.BASEURL}/site/logout`,
 
-      url32: `${process.env.BASEURL}/analysis`
+      url32: `${process.env.BASEURL}/analysis`,
+      url33: `${process.env.BASEURL}/notification`
     }
 
     function logout() {

@@ -337,8 +337,4 @@ export default defineComponent({
   color: #0f55ad;
   border-bottom: 0;
 }
-.breadCrumb {
-  padding-top: 20px;
-  padding-bottom: 20px;
-}
 </style>
