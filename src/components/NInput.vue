@@ -39,6 +39,7 @@ export default {
       } else {
         isShow.value = false
         errorMsg.value = ''
+        emit('validateResult', true)
       }
     }
     return {

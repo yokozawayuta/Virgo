@@ -146,5 +146,18 @@ export default {
   $chanceLossTipTableTd632:
     '市場に対して、指定ショップの機会損失を千円単位で表示。',
   $chanceLossTipTableTd732: '指定ショップの機会損失がない状態。',
-  $paramsInValid: 'パラメータ確認して再度アクセスしてください！'
+  $paramsInValid: 'パラメータ確認して再度アクセスしてください！',
+
+  // 通知设定
+  $noticeSettingTitle: '通知方法と連絡先',
+  $noticeSettingEmail: 'メールアドレス',
+  $noticeSettingPolicyP1: 'プライバシーポリシー',
+  $noticeSettingPolicyP2: '記載の「各サービスに関する情報提供」の目的で利用します。',
+  $save: '保存',
+  $emailEmpty: 'メールアドレスを入力して下さい。',
+  $emailDuplicate: '同じメールアドレスが登録されています。別のメールアドレスをご登録ください。',
+  $emailError: '正しいメールアドレスではありません。',
+  $noChange: '変更ありません、ご確認ください。',
+  $saveSuccess: '連絡先を保存しました。',
+  $saveFail: '保存に失敗しました。'
 }
