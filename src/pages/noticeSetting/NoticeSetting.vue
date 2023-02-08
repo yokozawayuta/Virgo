@@ -1,7 +1,7 @@
 <template>
   <div>
     <q-icon name="fas fa-sliders-h"></q-icon>
-    <span class="noticeSettingTitle">&nbsp;&nbsp;通知方法と連絡先</span>
+    <span class="noticeSettingTitle">&nbsp;&nbsp;{{$t('$noticeSettingTitle')}}</span>
   </div>
   <div class="b-flex b-flex-direction-column b-align-center">
     <el-row
@@ -9,8 +9,11 @@
       :key="index"
       class="b-align-center marginTop"
     >
-      <el-checkbox v-model="email.isChecked"></el-checkbox>&nbsp;メールアドレス{{
-        index + 1
+      <el-checkbox
+        v-model="email.isChecked"
+        @change="(value) => handleChange(value, index)"
+      ></el-checkbox
+      >&nbsp;{{$t('$noticeSettingEmail') +  (index + 1)
       }}<NInput
         v-model="email.email"
         :validate="validate"
@@ -18,6 +21,7 @@
         @validateResult="(value) => handleValidateResult(email, value)"
         class="userInput"
         :NDisabled="!email.isChecked"
+        :ref="(el) => (emailDoms[index] = el)"
       ></NInput>
     </el-row>
     <div class="marginTop">
@@ -26,17 +30,27 @@
           href="https://www.nint-holdings.co.jp/policy/privacy-policy/"
           class="link"
           target="_blank"
-          >プライバシーポリシー</a
-        >記載の「各サービスに関する情報提供」の目的で利用します。</span
+          >{{$t('$noticeSettingPolicyP1')}}</a
+        >{{$t('$noticeSettingPolicyP2')}}</span
       >
     </div>
-    <div class="q-mt-md"><NormalBtn label="保存" class="saveBtn"></NormalBtn></div>
+    <div class="q-mt-md">
+      <NormalBtn
+        :label="$t('$save')"
+        class="saveBtn"
+        :disabled="!isAllPass"
+        @click="saveFunc"
+      ></NormalBtn>
+    </div>
   </div>
 </template>
 <script>
-import { reactive } from 'vue'
+import { reactive, computed, ref } from 'vue'
 import NInput from 'src/components/NInput'
 import NormalBtn from 'src/components/NormalBtn'
+import { getChannel, setChannel } from 'src/api/noticeSetting.js'
+import { ElMessage } from 'element-plus'
+import { $t } from 'boot/i18n.js'
 export default {
   name: 'NoticeSetting',
   components: {
@@ -54,16 +68,22 @@ export default {
       emailsConst.push(email)
     }
     const emails = reactive(emailsConst)
+    const emailDoms = reactive([])
 
     const validate = function (value) {
       return new Promise((resolve, reject) => {
         const reg = /^\w+([-+.]\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*$/
         if (value.trim() === '') {
-          reject('不能为空')
+          reject($t('$emailEmpty'))
         } else if (reg.test(value)) {
-          resolve()
+          const emailMap = emails.filter((i) => i.email !== '').map((i) => i.email)
+          if (new Set(emailMap).size !== emailMap.length) {
+            reject($t('$emailDuplicate'))
+          } else {
+            resolve()
+          }
         } else {
-          reject('abasc报错')
+          reject($t('$emailError'))
         }
       })
     }
@@ -72,7 +92,7 @@ export default {
       email.validate = result
     }
 
-    const isAllPass = function () {
+    const isAllPass = computed(() => {
       let isAllPass = true
       emails.forEach((email) => {
         if (!email.validate) {
@@ -80,13 +100,70 @@ export default {
         }
       })
       return isAllPass
+    })
+
+    const handleChange = function (value, index) {
+      if (!value) {
+        emailDoms[index].handleValidate()
+      }
     }
 
+    const loading = ref(true)
+    let emailsCopy = []
+    getChannel().then((res) => {
+      if (res.data.code === 20000) {
+        res.data.data.email.forEach((email, index) => {
+          emails[index].isChecked = !!email.need_send
+          emails[index].email = email.email
+        })
+        emailsCopy = res.data.data.email
+      }
+      loading.value = false
+    })
+
+    function isChangeEmails() {
+      let emailCopy = {}
+      let isChange = false
+      emails.forEach((email, index) => {
+        emailCopy = emailsCopy[index]
+        if (email.isChecked !== (!!emailCopy.need_send) || email.email !== emailCopy.email) {
+          isChange = true
+        }
+      })
+      return isChange
+    }
+
+    const dialogVisible = ref(false)
+    function saveFunc() {
+      if (isChangeEmails()) {
+        const params = []
+        emails.forEach((email, index) => {
+          params.push({
+            email: email.email,
+            index: index + 1,
+            need_send: email.isChecked
+          })
+        })
+        setChannel(JSON.stringify(params)).then((res) => {
+          if (res.data.code === 20000) {
+            ElMessage.success($t('$saveSuccess'))
+          } else {
+            ElMessage.error($t('$saveFail'))
+          }
+        })
+      } else {
+        ElMessage.error($t('$noChange'))
+      }
+    }
     return {
       emails,
       validate,
       handleValidateResult,
-      isAllPass
+      isAllPass,
+      emailDoms,
+      handleChange,
+      saveFunc,
+      dialogVisible
     }
   }
 }
