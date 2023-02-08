@@ -93,6 +93,7 @@ export default defineComponent({
   background: #ffffff;
   border:1px solid #cccccc;
   border-top: 0;
+  padding:20px;
 }
 
 </style>
