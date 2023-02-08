@@ -24,16 +24,19 @@
   </div>
   <div class="content">
     <NoticeSetting v-if="tab==='setting'"></NoticeSetting>
+    <notice-item v-if="tab==='item'"></notice-item>
+    <notice-log v-if="tab==='log'"></notice-log>
   </div>
 </template>
 <script>
 import { defineComponent, reactive, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
 import router from 'src/router/index.js'
-// import IndexPage from '../IndexPage.vue'
 import NoticeSetting from './NoticeSetting.vue'
+import NoticeItem from './NoticeItem.vue'
+import NoticeLog from './NoticeLog.vue'
 export default defineComponent({
-  components: { NoticeSetting },
+  components: { NoticeSetting, NoticeItem, NoticeLog },
   setup() {
     const route = useRouter()
     const state = reactive({
