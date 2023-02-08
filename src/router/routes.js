@@ -50,17 +50,17 @@ const routes = [
           {
             path: 'setting',
             name: 'setting',
-            component: () => import('pages/noticeSetting/IndexPage.vue')
+            component: () => import('pages/noticeSetting/index.vue')
           },
           {
             path: 'item',
-            name: 'itemSetting',
-            component: () => import('pages/noticeSetting/IndexPage.vue')
+            name: 'item',
+            component: () => import('pages/noticeSetting/index.vue')
           },
           {
             path: 'log',
-            name: 'emaillog',
-            component: () => import('pages/noticeSetting/IndexPage.vue')
+            name: 'log',
+            component: () => import('pages/noticeSetting/index.vue')
           }
         ]
       },
