@@ -1,7 +1,7 @@
 <template>
   <div>
     <q-icon name="fas fa-sliders-h"></q-icon>
-    <span class="noticeSettingTitle">&nbsp;&nbsp;{{$t('$noticeSettingTitle')}}</span>
+    <span class="noticeSettingTitle">&nbsp;&nbsp;{{ $t('$noticeSettingTitle') }}</span>
   </div>
   <div class="b-flex b-flex-direction-column b-align-center">
     <el-row
@@ -13,7 +13,7 @@
         v-model="email.isChecked"
         @change="(value) => handleChange(value, index)"
       ></el-checkbox
-      >&nbsp;{{$t('$noticeSettingEmail') +  (index + 1)
+      >&nbsp;{{ $t('$noticeSettingEmail') + (index + 1)
       }}<NInput
         v-model="email.email"
         :validate="validate"
@@ -30,8 +30,8 @@
           href="https://www.nint-holdings.co.jp/policy/privacy-policy/"
           class="link"
           target="_blank"
-          >{{$t('$noticeSettingPolicyP1')}}</a
-        >{{$t('$noticeSettingPolicyP2')}}</span
+          >{{ $t('$noticeSettingPolicyP1') }}</a
+        >{{ $t('$noticeSettingPolicyP2') }}</span
       >
     </div>
     <div class="q-mt-md">
@@ -39,7 +39,7 @@
         :label="$t('$save')"
         class="saveBtn"
         :disabled="!isAllPass"
-        @click="saveFunc"
+        @click="debounceSaveFunc"
       ></NormalBtn>
     </div>
   </div>
@@ -51,6 +51,7 @@ import NormalBtn from 'src/components/NormalBtn'
 import { getChannel, setChannel } from 'src/api/noticeSetting.js'
 import { ElMessage } from 'element-plus'
 import { $t } from 'boot/i18n.js'
+import { debounce } from 'quasar'
 export default {
   name: 'NoticeSetting',
   components: {
@@ -58,6 +59,7 @@ export default {
     NormalBtn
   },
   setup() {
+    // 变量email含义=address
     const emailsConst = []
     for (let index = 0; index < 5; index++) {
       const email = {
@@ -114,7 +116,7 @@ export default {
       if (res.data.code === 20000) {
         res.data.data.email.forEach((email, index) => {
           emails[index].isChecked = !!email.need_send
-          emails[index].email = email.email
+          emails[index].email = email.address
         })
         emailsCopy = res.data.data.email
       }
@@ -126,7 +128,10 @@ export default {
       let isChange = false
       emails.forEach((email, index) => {
         emailCopy = emailsCopy[index]
-        if (email.isChecked !== (!!emailCopy.need_send) || email.email !== emailCopy.email) {
+        if (
+          email.isChecked !== !!emailCopy.need_send ||
+          email.email !== emailCopy.email
+        ) {
           isChange = true
         }
       })
@@ -139,7 +144,7 @@ export default {
         const params = []
         emails.forEach((email, index) => {
           params.push({
-            email: email.email,
+            address: email.email,
             index: index + 1,
             need_send: email.isChecked
           })
@@ -155,6 +160,8 @@ export default {
         ElMessage.error($t('$noChange'))
       }
     }
+
+    const debounceSaveFunc = debounce(saveFunc, 500)
     return {
       emails,
       validate,
@@ -162,7 +169,7 @@ export default {
       isAllPass,
       emailDoms,
       handleChange,
-      saveFunc,
+      debounceSaveFunc,
       dialogVisible
     }
   }

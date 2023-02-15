@@ -159,5 +159,8 @@ export default {
   $emailError: '正しいメールアドレスではありません。',
   $noChange: '何も変更されていません。入力内容をご確認下さい。',
   $saveSuccess: '連絡先を保存しました。',
-  $saveFail: '保存に失敗しました。しばらく時間をおいてお試し下さい。'
+  $saveFail: '保存に失敗しました。しばらく時間をおいてお試し下さい。',
+  $logList: '通知一览',
+  $logDate: '日時',
+  $logTitle: '表題'
 }

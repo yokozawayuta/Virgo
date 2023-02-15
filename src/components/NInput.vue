@@ -1,6 +1,12 @@
 <template>
   <div class="n-input-wrapper">
-    <el-input v-bind="$attrs" @blur="handleValidate" :disabled="NDisabled">
+    <el-input
+      v-bind="$attrs"
+      @blur="handleValidate"
+      :disabled="NDisabled"
+      :modelValue="modelValue"
+      @update:modelValue="handleUpdate"
+    >
       <template v-for="(index, name) in $slots" v-slot:[name]>
         <slot :name="name"></slot>
       </template>
@@ -15,9 +21,10 @@ export default {
   props: {
     validate: {},
     required: {},
-    NDisabled: {}
+    NDisabled: {},
+    modelValue: {}
   },
-  emits: ['validateResult'],
+  emits: ['validateResult', 'update:modelValue'],
   setup(props, { attrs, emit }) {
     const errorMsg = ref('')
     const isShow = ref(false)
@@ -42,10 +49,15 @@ export default {
         emit('validateResult', true)
       }
     }
+
+    function handleUpdate(value) {
+      emit('update:modelValue', value.trim())
+    }
     return {
       errorMsg,
       handleValidate,
-      isShow
+      isShow,
+      handleUpdate
     }
   }
 }
@@ -54,7 +66,7 @@ export default {
 .errorMsg {
   color: red;
   font-size: 14px;
-  margin-bottom:-21px;
+  margin-bottom: -21px;
 }
 .n-input-wrapper {
   text-align: left;

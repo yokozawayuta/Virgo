@@ -1,6 +1,6 @@
 // app global css in SCSS form
 * {
-  font-family: "Noto Sans", sans-serif;
+  font-family: 'Noto Sans', sans-serif;
 }
 
 .b-pointer {
@@ -67,4 +67,9 @@
 .breadCrumb {
   padding-top: 20px;
   padding-bottom: 20px;
+}
+
+a {
+  text-decoration: none;
+  color: #409eff;
 }

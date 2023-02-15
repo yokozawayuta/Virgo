@@ -1,12 +1,12 @@
 <template>
   <div class="title">
     <q-icon name="fas fa-sliders-h"></q-icon>
-    <span class="noticeSettingTitle">&nbsp;&nbsp; 通知一览</span>
+    <span class="noticeSettingTitle">&nbsp;&nbsp; {{$t('$logList')}}</span>
   </div>
   <div>
     <div class="b-flex header b-align-center">
-      <div class="dateHeader">日時</div>
-      <div>表題</div>
+      <div class="dateHeader">{{$t('$logDate')}}</div>
+      <div>{{$t('$logTitle')}}</div>
     </div>
     <el-collapse v-model="activeNames">
       <el-collapse-item :name="index" v-for="(log, index) in logs" :key="index">
@@ -15,7 +15,9 @@
             <div class="date">{{ log.date }}</div>
             <div class="marginLeft27">
               <div>{{ log.detail[0].text }}</div>
-              <div>{{ log.detail[0].url }}</div>
+              <div>
+                <a :href="log.detail[0].url">{{ log.detail[0].url }}</a>
+              </div>
             </div>
           </el-row>
         </template>
@@ -31,7 +33,9 @@
             <div class="date">{{ log.date }}</div>
             <div>
               <div>{{ logDetail.text }}</div>
-              <div>{{ logDetail.url }}</div>
+              <div>
+                <a :href="logDetail.url">{{ logDetail.url }}</a>
+              </div>
             </div>
           </el-row>
         </template>
