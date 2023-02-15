@@ -162,7 +162,7 @@ export default {
   $saveFail: '保存に失敗しました。しばらく時間をおいてお試し下さい。',
   $logList: '通知一览',
   $logDate: '日時',
-  $logTitle: '表題'
+  $logTitle: '表題',
   $itemAll: '商品一览',
   $isAllColumn: 'カラムをすべて表示',
   $itemNotice: '商品通知',
