@@ -13,7 +13,7 @@ function useMixPagination(options) {
   const state = reactive({
     loading: false,
     result: [],
-    pageSize: options.initPageSize || 3,
+    pageSize: options.initPageSize || 20,
     curPage: options.initPage || 1,
     totalNum: 0
   })
@@ -31,7 +31,10 @@ function useMixPagination(options) {
     ) {
       // 假分页
       const sliceFrom = ((curPage % (step + 1)) - 1) * state.pageSize
-      state.result = totalData.value.slice(sliceFrom, sliceFrom + state.pageSize)
+      state.result = totalData.value.slice(
+        sliceFrom,
+        sliceFrom + state.pageSize
+      )
       state.loading = false
     } else {
       // mix分页提前获取数据
@@ -76,11 +79,14 @@ function useMixPagination(options) {
   )
   watch(
     () => state.pageSize,
-    (newVal) => queryData(newVal)
+    (newVal) => {
+      queryData(newVal)
+    }
   )
 
   return {
-    ...toRefs(state)
+    ...toRefs(state),
+    queryData
   }
 }
 

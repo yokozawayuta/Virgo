@@ -66,8 +66,9 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       activeNames: undefined
     })
+
     const { loading, curPage, pageSize, result: logs, totalNum } = useMixPagination({
-      step: 2,
+      step: 10,
       apiFunc: getLog,
       params: { market: state.market }
     })
