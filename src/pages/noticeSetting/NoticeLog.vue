@@ -1,99 +1,148 @@
 <template>
+  <div class="title">
+    <q-icon name="fas fa-sliders-h"></q-icon>
+    <span class="noticeSettingTitle">&nbsp;&nbsp; 通知一览</span>
+  </div>
   <div>
-    <div class="b-flex header">
-      <div class="dateHeader">时间header</div>
-      <div>标题header</div>
+    <div class="b-flex header b-align-center">
+      <div class="dateHeader">日時</div>
+      <div>表題</div>
     </div>
-    <el-collapse v-model="activeNames" @change="handleChange">
-      <el-collapse-item name="1">
-        <template v-slot:title> <span class="collapseTitle">Consistency</span></template>
+    <el-collapse v-model="activeNames">
+      <el-collapse-item :name="index" v-for="(log, index) in logs" :key="index">
+        <template v-slot:title v-if="log.summary === ''">
+          <el-row class="collapseTitle">
+            <div class="date">{{ log.date }}</div>
+            <div class="marginLeft27">
+              <div>{{ log.detail[0].text }}</div>
+              <div>{{ log.detail[0].url }}</div>
+            </div>
+          </el-row>
+        </template>
+        <template v-slot:title v-else>
+          <el-row class="collapseTitle">
+            <div class="date">{{ log.date }}</div>
+            <div class="marginLeft27">{{ log.summary }}</div>
+          </el-row>
+        </template>
 
-        <el-row class="detail">
-          <div class="date">时间</div>
-          <div>标题</div>
-        </el-row>
-        <el-row class="detail">
-          <div class="date">时间</div>
-          <div>标题</div></el-row
-        >
-        <el-row class="detail">
-          <div class="date">时间</div>
-          <div>标题</div></el-row
-        >
-        <el-row class="detail">
-          <div class="date">时间</div>
-          <div>标题</div></el-row
-        >
-        <el-row class="detail">
-          <div class="date">时间</div>
-          <div>标题</div></el-row
-        >
-      </el-collapse-item>
-      <el-collapse-item name="2">
-        <template v-slot:title> <span class="collapseTitle">Feedback</span></template>
-        <el-row class="detail">
-          <div class="date">时间</div>
-          <div>标题</div></el-row
-        >
-        <el-row class="detail">
-          <div class="date">时间</div>
-          <div>标题</div></el-row
-        >
-        <el-row class="detail">
-          <div class="date">时间</div>
-          <div>标题</div></el-row
-        >
-        <el-row class="detail">
-          <div class="date">时间</div>
-          <div>标题</div></el-row
-        >
-        <el-row class="detail">
-          <div class="date">时间</div>
-          <div>标题</div></el-row
-        >
+        <template v-if="log.summary !== ''">
+          <el-row class="detail" v-for="(logDetail, index) in log.detail" :key="index">
+            <div class="date">{{ log.date }}</div>
+            <div>
+              <div>{{ logDetail.text }}</div>
+              <div>{{ logDetail.url }}</div>
+            </div>
+          </el-row>
+        </template>
       </el-collapse-item>
     </el-collapse>
 
-     <el-pagination background layout="prev, pager, next" :total="1000" class="b-justify-end "/>
+    <el-pagination
+      background
+      layout="prev, pager, next"
+      :total="totalNum"
+      v-model:current-page="curPage"
+      :pageSize="pageSize"
+      class="b-justify-end q-mt-md"
+      @current-change="getLogsData"
+    />
   </div>
 </template>
 <script>
+import { reactive, toRefs, onMounted } from 'vue'
+import { getLog } from 'src/api/noticeSetting.js'
+import { useRouter } from 'vue-router'
 export default {
   name: 'NoticeLog',
   components: {},
   setup() {
-    return {}
+    const route = useRouter()
+    const state = reactive({
+      logs: {},
+      totalNum: 0,
+      curPage: 1,
+      pageSize: 20,
+      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      activeNames: undefined
+    })
+
+    const getLogsData = () => {
+      getLog({
+        page: state.curPage,
+        pageSize: state.pageSize,
+        market: state.market
+      }).then((res) => {
+        if (res.data.code === 20000) {
+          const data = res.data.data
+          state.logs = data.log
+          state.curPage = data.cur_page
+          state.totalNum = data.total_num
+        }
+      })
+    }
+    onMounted(() => {
+      getLogsData()
+    })
+
+    return {
+      ...toRefs(state),
+      getLogsData
+    }
   }
 }
 </script>
 <style lang="scss" scoped>
 .detail {
-  padding: 20px 0px;
-  padding-left: 30px;
-  border-bottom: 1px solid red;
+  padding: 10px 0px;
+  padding-left: 86px;
+  border-bottom: 1px solid #efebeb;
   display: flex;
+  flex-wrap: nowrap;
 }
 :deep(.el-collapse-item__header) {
-  border-bottom: 1px solid red;
+  border-bottom: 1px solid #efebeb;
+  line-height: unset;
+  min-height: 48px;
+  height: unset;
 }
 :deep(.el-collapse-item__content) {
   padding-bottom: 0;
 }
 .date {
-  width: 200px;
+  min-width: 184px;
+  display: flex;
+  align-items: center;
 }
 .dateHeader {
-  width: 230px;
+  width: 210px;
+  margin-left: 60px;
 }
 .header {
   height: 38px;
-  border-bottom: 1px solid red;
+  background: #f8f8f8;
 }
 .collapseTitle {
   flex: 1 0 90%;
   order: 1;
+  margin-left: 30px;
+  flex-wrap: nowrap;
 }
-:deep(.el-collapse-item__arrow)  {
+:deep(.el-collapse-item__arrow) {
   margin-left: 8px;
+}
+.title {
+  margin-bottom: 20px;
+}
+
+:deep(.el-collapse-item__wrap) {
+  border-bottom: none;
+}
+
+.marginLeft27 {
+  margin-left: 27px;
+  span {
+    line-height: 28px;
+  }
 }
 </style>
