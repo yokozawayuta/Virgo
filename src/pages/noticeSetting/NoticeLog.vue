@@ -1,12 +1,12 @@
 <template>
   <div class="title">
     <q-icon name="fas fa-sliders-h"></q-icon>
-    <span class="noticeSettingTitle">&nbsp;&nbsp; {{$t('$logList')}}</span>
+    <span class="noticeSettingTitle">&nbsp;&nbsp; {{ $t('$logList') }}</span>
   </div>
-  <div>
+  <div v-loading="loading">
     <div class="b-flex header b-align-center">
-      <div class="dateHeader">{{$t('$logDate')}}</div>
-      <div>{{$t('$logTitle')}}</div>
+      <div class="dateHeader">{{ $t('$logDate') }}</div>
+      <div>{{ $t('$logTitle') }}</div>
     </div>
     <el-collapse v-model="activeNames">
       <el-collapse-item :name="index" v-for="(log, index) in logs" :key="index">
@@ -49,49 +49,36 @@
       v-model:current-page="curPage"
       :pageSize="pageSize"
       class="b-justify-end q-mt-md"
-      @current-change="getLogsData"
     />
   </div>
 </template>
 <script>
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs } from 'vue'
 import { getLog } from 'src/api/noticeSetting.js'
 import { useRouter } from 'vue-router'
+import { useMixPagination } from 'src/util/mixPagination.js'
 export default {
   name: 'NoticeLog',
   components: {},
   setup() {
     const route = useRouter()
     const state = reactive({
-      logs: {},
-      totalNum: 0,
-      curPage: 1,
-      pageSize: 20,
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       activeNames: undefined
     })
-
-    const getLogsData = () => {
-      getLog({
-        page: state.curPage,
-        pageSize: state.pageSize,
-        market: state.market
-      }).then((res) => {
-        if (res.data.code === 20000) {
-          const data = res.data.data
-          state.logs = data.log
-          state.curPage = data.cur_page
-          state.totalNum = data.total_num
-        }
-      })
-    }
-    onMounted(() => {
-      getLogsData()
+    const { loading, curPage, pageSize, result: logs, totalNum } = useMixPagination({
+      step: 2,
+      apiFunc: getLog,
+      params: { market: state.market }
     })
 
     return {
       ...toRefs(state),
-      getLogsData
+      loading,
+      curPage,
+      pageSize,
+      logs,
+      totalNum
     }
   }
 }

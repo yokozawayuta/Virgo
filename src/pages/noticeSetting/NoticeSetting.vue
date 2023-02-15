@@ -107,6 +107,8 @@ export default {
     const handleChange = function (value, index) {
       if (!value) {
         emailDoms[index].handleValidate()
+      } else {
+        emailDoms[index].elInput.focus()
       }
     }
 
@@ -141,15 +143,20 @@ export default {
     const dialogVisible = ref(false)
     function saveFunc() {
       if (isChangeEmails()) {
-        const params = []
+        let params = []
         emails.forEach((email, index) => {
           params.push({
             address: email.email,
-            index: index + 1,
-            need_send: email.isChecked
+            idx: index + 1,
+            need_send: email.isChecked ? 1 : 0
           })
         })
-        setChannel(JSON.stringify(params)).then((res) => {
+
+        params = {
+          email: JSON.stringify(params)
+        }
+
+        setChannel(params).then((res) => {
           if (res.data.code === 20000) {
             ElMessage.success($t('$saveSuccess'))
           } else {

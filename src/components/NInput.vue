@@ -6,6 +6,7 @@
       :disabled="NDisabled"
       :modelValue="modelValue"
       @update:modelValue="handleUpdate"
+      ref="elInput"
     >
       <template v-for="(index, name) in $slots" v-slot:[name]>
         <slot :name="name"></slot>
@@ -29,7 +30,7 @@ export default {
     const errorMsg = ref('')
     const isShow = ref(false)
     function handleValidate() {
-      const value = attrs.modelValue
+      const value = props.modelValue
       if (props.required || value !== '') {
         props
           .validate(value)
@@ -53,11 +54,14 @@ export default {
     function handleUpdate(value) {
       emit('update:modelValue', value.trim())
     }
+
+    const elInput = ref(null)
     return {
       errorMsg,
       handleValidate,
       isShow,
-      handleUpdate
+      handleUpdate,
+      elInput
     }
   }
 }
