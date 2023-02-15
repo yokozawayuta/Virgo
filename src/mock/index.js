@@ -172,3 +172,90 @@ Mock.mock('/api/notification/get-log', 'post', function () {
     }
   }
 })
+// 获取下拉列表
+Mock.mock('/api/notification/catalog-dropdown', 'post', function () {
+  return {
+    code: 20000,
+    message: 'OK',
+    success: true,
+    data: {
+      list: [
+        {
+          key: 'catalog_0',
+          value: '追蹤中的商品全閲覧（100/100）',
+          child: [
+            {
+              key: 'catalog_0',
+              value: 'All'
+            },
+            {
+              key: 'type_price',
+              value: '價格追蹤中列表（50/100）'
+            },
+            {
+              key: 'type_title',
+              value: '改名追蹤中列表（50/100）'
+            },
+            {
+              key: 'type_notification',
+              value: '通知列表（0/100）'
+            }
+          ]
+        },
+        {
+          key: 'catalog_1111',
+          value: '商品文件夾1',
+          child: []
+        }
+      ]
+    }
+  }
+})
+// 获取商品列表
+Mock.mock('/api/notification/get-item-list', 'post', function () {
+  return {
+    code: 20000,
+    message: 'OK',
+    success: true,
+    data: {
+      total_num: 1000, // 多少条数据
+      cur_page: 10,
+      notification_limit: 100,
+      notification_num: 10,
+      item: [
+        {
+          unique_item_code: '1#:bbb#:aaa',
+          iid: 123123, // 亚马逊key为 iid 值为 p_id
+          shop_id: 123, // 亚马逊传空
+          item_code: 'aaa', // 亚马逊为ASIN
+          title: 'asdasdsasd',
+          item_img: 'img.url',
+          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+          shop_name: 'bbb', // 亚马逊为空
+          shop_title: '店铺bbb', // 亚马逊为空
+          shop_url: 'https://item.rakuten.co.jp/bbb', // 亚马逊为空
+          price: 1231,
+          free_postage: '込/別',
+          inventory: '有/無',
+          point: '1倍',
+          sales_7: 123,
+          num_7: 1,
+          sales_14: 123,
+          num_14: 1,
+          sales_30: 123,
+          num_30: 1,
+          review_num: 13123,
+          review_rate: 4.3,
+          add_date: '2022-01-01',
+          status: {
+            folder: ['文件夹1', '文件夹2'],
+            notification: '1000元以下', // 未设置则是空字符串
+            price_track: 1,
+            title_track: 1
+          },
+          category: ['类目1', '类目2']
+        }
+      ]
+    }
+  }
+})

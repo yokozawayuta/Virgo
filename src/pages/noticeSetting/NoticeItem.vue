@@ -2,10 +2,10 @@
   <div class="b-flex b-row-nowarp b-align-center b-space-between">
     <span>
       <q-icon name="fas fa-sliders-h"></q-icon>
-      <span class="noticeSettingTitle">&nbsp;&nbsp;{{'商品一览'}}</span>
+      <span class="noticeSettingTitle">&nbsp;&nbsp;{{$t('$itemAll')}}</span>
     </span>
     <span>
-      カラムをすべて表示
+      {{$t('$isAllColumn')}}
       <el-switch v-model="isAll" />
     </span>
   </div>
@@ -28,20 +28,20 @@
     </el-select>
   </div>
   <div>
-    <p class="notice">{{'商品通知'}}</p>
+    <p class="notice">{{$t('$itemNotice')}}</p>
     <div class="b-flex b-row-nowarp b-align-center b-space-between">
       <span>
-        <normal-btn label="追加・編輯" iconLeft="fas fa-edit" class="blueBtn q-ml-md" @click="dialogShow = true"></normal-btn>
-        <normal-btn label="解除" iconLeft="fas fa-minus-circle" class="blueBtn q-ml-md"></normal-btn>
+        <normal-btn :label="$t('$addUpdate')" iconLeft="fas fa-edit" class="blueBtn q-ml-md" @click="dialogShow = true"></normal-btn>
+        <normal-btn :label="$t('$delete')" iconLeft="fas fa-minus-circle" class="blueBtn q-ml-md" @click="relieve = true"></normal-btn>
       </span>
       <span class="b-flex b-row-nowarp b-align-center b-justify-start">
-        <el-input placeholder="商品名を入力 or 商品URI" v-model="title"></el-input>
-        <normal-btn label="フィルター"  class="blueBtn search"></normal-btn>
+        <el-input :placeholder="$t('$itemNameOrUrl')" v-model="title"></el-input>
+        <normal-btn :label="$t('$filter')"  class="blueBtn search" @click="getItemData"></normal-btn>
       </span>
     </div>
   </div>
   <div class="table-content">
-    <n-table :tableName="tableName" :tableData="tableData" :checkAll="true"></n-table>
+    <n-table :tableName="tableName" :tableData="tableData" :checkAll="true" @changeSort="getItemData"></n-table>
   </div>
   <div class="pagination-content">
     <el-pagination
@@ -53,18 +53,18 @@
       @current-change="handleCurrentChange"
     />
   </div>
-  <n-dialog v-model="dialogShow" width="30%" :show-close="true" align-center id="notice">
+  <n-dialog v-model="dialogShow" width="35%" :show-close="true" align-center id="notice">
     <template #header>
-      <div >{{ '価格通知条件の編集（残り 100/100）' }}</div>
+      <div >{{ $t('$itemAddTitle') + limit + '/' + num +'）' }}</div>
     </template>
     <div>
-      <p>通知条件を設定して下さい。</p>
+      <p>{{$t('$noticeDialog')}}</p>
       <el-radio-group v-model="notice" class="notice-obj">
         <el-radio label="1">
-          <el-input v-model="price" class="small" @input="price=price.replace(/^(0+)|[^\d]+/g, '')"></el-input>円以下
+          <el-input v-model="price" class="small" @input="price=price.replace(/^(0+)|[^\d]+/g, '')"></el-input>{{$t('$minPrice')}}
         </el-radio>
         <el-radio label="2">
-          前日価格の  <el-input v-model="percent" class="small" @input="percent=percent.replace(/^(0+)|[^\d]+/g, '')"></el-input> %以下
+          {{$t('$beforeDayPrice')}}  <el-input v-model="percent" class="small" @input="percent=percent.replace(/^(0+)|[^\d]+/g, '')"></el-input> {{$t('$minPercent')}}
         </el-radio>
       </el-radio-group>
     </div>
@@ -72,13 +72,37 @@
       <div class="dialog-footer b-justify-center">
         <NormalBtn
           :label="$t('$confirm2')"
-          class="orangeBtn q-mr-md"
+          class="orangeBtn q-mr-md blueBtn"
           @click="auth === 'manager' ? managerAddNotice() : addNotice()"
         ></NormalBtn>
         <NormalBtn
           :label="$t('$cancel2')"
-          class="orangeBtn"
-          @click="() => (dialogVisible = false)"
+          no-caps
+          class=""
+          @click="() => (dialogShow = false)"
+        ></NormalBtn>
+      </div>
+    </template>
+  </n-dialog>
+  <n-dialog v-model="relieve" width="35%" :show-close="true" align-center id="notice">
+    <template #header>
+      <div >{{ $t('$deleteNotice') }}</div>
+    </template>
+    <div>
+      <p>{{$t('$deleteItemNotice')}}</p>
+    </div>
+    <template #footer>
+      <div class="dialog-footer b-justify-center">
+        <NormalBtn
+          :label="$t('$confirm2')"
+          class="orangeBtn q-mr-md blueBtn"
+          @click="auth === 'manager' ? managerAddNotice() : addNotice()"
+        ></NormalBtn>
+        <NormalBtn
+          :label="$t('$cancel2')"
+          no-caps
+          class=""
+          @click="() => (relieve = false)"
         ></NormalBtn>
       </div>
     </template>
@@ -89,7 +113,11 @@ import NTable from 'src/components/n-table.vue'
 import NDialog from 'src/components/NDialog.vue'
 import NormalBtn from 'src/components/NormalBtn.vue'
 import { defineComponent, reactive, toRefs, watch } from 'vue'
+import { catalogDropDown, getItemList } from 'src/api/noticeItem'
+import { $t } from 'boot/i18n.js'
 import { useRouter } from 'vue-router'
+import { numFormat } from 'src/util/numFormat'
+import dayjs from 'dayjs'
 export default defineComponent({
   components: { NormalBtn, NTable, NDialog },
   setup() {
@@ -97,176 +125,242 @@ export default defineComponent({
     const state = reactive({
       isAll: false,
       dialogShow: false,
+      relieve: false,
       cateList: [],
       catelog: {},
       catelog2: '',
       tableName: [],
       tableData: [],
       currentPage3: 1,
-      total: 1000,
+      total_num: 0,
+      limit: 0,
+      num: 0,
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       notice: '1',
       price: '',
-      percent: ''
+      percent: '',
+      title: ''
     })
+    // 简版，详细版切换监听
     watch(
       () => state.isAll,
       (newVal, oldVal) => {
-        if ((state.market === 'rakuten' || state.market === 'yahoo') && state.isAll) { // 乐天,雅虎详细版
+        if (state.market === 'rakuten' && state.isAll) { // 乐天详细版
           state.tableName = [
-            { label: '画像', prop: 'img', children: [], fixed: true, width: 80 },
-            { label: '商品名', prop: 'name', children: [], fixed: true, width: 280 },
-            { label: 'ジャンル', prop: 'category', children: [], fixed: false, width: 280 },
-            { label: 'ショップ名', prop: 'shopName', children: [], fixed: false, width: 120 },
-            { label: '価格', prop: 'price', children: [], fixed: false, width: 80 },
-            { label: '送料', prop: 'send', children: [], fixed: false, width: 80 },
-            { label: '在庫', prop: '', children: [], fixed: false, width: 80 },
-            { label: 'P', prop: 'num', children: [], fixed: false, width: 80 },
+            { label: $t('$itemImg'), prop: 'item_img', children: [], fixed: true, width: 80 },
+            { label: $t('$itemName'), prop: 'title', children: [], fixed: true, width: 280 },
+            { label: $t('$category'), prop: 'category', children: [], fixed: false, width: 280 },
+            { label: $t('$shopName'), prop: 'shop_name', children: [], fixed: false, width: 120 },
+            { label: $t('$price2'), prop: 'price', children: [], fixed: false, width: 80 },
+            { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 80 },
+            { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 80 },
+            { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80 },
             {
-              label: '直近売上指数（千円）・販売量',
+              label: $t('$lastSaleAll'),
               needTitle: true,
               prop: 'lastsale',
               children: [
-                { label: '7日売上', prop: 'last7Day', children: [], fixed: false, width: 80 },
-                { label: '個', prop: 'last7DayNum', children: [], fixed: false, width: 40 },
-                { label: '14日売上', prop: 'last14Day', children: [], fixed: false, width: 80 },
-                { label: '個', prop: 'last14DayNum', children: [], fixed: false, width: 40 },
-                { label: '30日売上', prop: 'last30Day', children: [], fixed: false, width: 80 },
-                { label: '個', prop: 'last30DayNum', children: [], fixed: false, width: 40 }
+                { label: $t('$sales7'), prop: 'sales_7', children: [], fixed: false, width: 80 },
+                { label: $t('$numUnit'), prop: 'num_7', children: [], fixed: false, width: 40 },
+                { label: $t('$sales14'), prop: 'sales_14', children: [], fixed: false, width: 80 },
+                { label: $t('$numUnit'), prop: 'num_14', children: [], fixed: false, width: 40 },
+                { label: $t('$sales30'), prop: 'sales_30', children: [], fixed: false, width: 80 },
+                { label: $t('$numUnit'), prop: 'num_30', children: [], fixed: false, width: 40 }
               ],
               fixed: false,
               width: 360
             },
             {
-              label: 'レビュー',
-              prop: 'recever',
+              label: $t('$review'),
+              prop: 'review',
               children: [
-                { label: '件数', prop: 'last7Day', children: [], fixed: false, width: 60 },
-                { label: '評価', prop: 'last14Day', children: [], fixed: false, width: 60 }
+                { label: $t('$reviewNum'), prop: 'review_num', children: [], fixed: false, width: 60 },
+                { label: $t('$reviewRate'), prop: 'review_rate', children: [], fixed: false, width: 60 }
               ],
               fixed: false,
               width: 120
             },
-            { label: '追加時間', prop: 'addTime', children: [], fixed: false, width: 120 },
-            { label: 'ステータス', prop: 'status', children: [], fixed: false, width: 140 },
-            { label: '操作', prop: 'operate', children: [], fixed: false, width: 120 }
+            { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120 },
+            { label: $t('$status'), prop: 'status', children: [], fixed: false, width: 140 },
+            { label: $t('$operate'), prop: 'operate', children: [], fixed: false, width: 120 }
+          ]
+        } else if (state.market === 'yahoo' && state.isAll) { // 雅虎详细版
+          state.tableName = [
+            { label: $t('$itemImg'), prop: 'item_img', children: [], fixed: true, width: 80 },
+            { label: $t('$itemName'), prop: 'title', children: [], fixed: true, width: 280 },
+            { label: $t('$category'), prop: 'category', children: [], fixed: false, width: 280 },
+            { label: $t('$shopName'), prop: 'shop_name', children: [], fixed: false, width: 120 },
+            { label: $t('$price2'), prop: 'price', children: [], fixed: false, width: 80 },
+            { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80 },
+            {
+              label: $t('$lastSaleAll'),
+              needTitle: true,
+              prop: 'lastsale',
+              children: [
+                { label: $t('$sales7'), prop: 'sales_7', children: [], fixed: false, width: 80 },
+                { label: $t('$numUnit'), prop: 'num_7', children: [], fixed: false, width: 40 },
+                { label: $t('$sales14'), prop: 'sales_14', children: [], fixed: false, width: 80 },
+                { label: $t('$numUnit'), prop: 'num_14', children: [], fixed: false, width: 40 },
+                { label: $t('$sales30'), prop: 'sales_30', children: [], fixed: false, width: 80 },
+                { label: $t('$numUnit'), prop: 'num_30', children: [], fixed: false, width: 40 }
+              ],
+              fixed: false,
+              width: 360
+            },
+            {
+              label: $t('$review'),
+              prop: 'review',
+              children: [
+                { label: $t('$reviewNum'), prop: 'review_num', children: [], fixed: false, width: 60 },
+                { label: $t('$reviewRate'), prop: 'review_rate', children: [], fixed: false, width: 60 }
+              ],
+              fixed: false,
+              width: 120
+            },
+            { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120 },
+            { label: $t('$status'), prop: 'status', children: [], fixed: false, width: 140 },
+            { label: $t('$operate'), prop: 'operate', children: [], fixed: false, width: 120 }
+          ]
+        } else if (state.market === 'yahoo' && state.isAll) { // 雅虎简版
+          state.tableName = [
+            { label: $t('$itemName'), prop: 'title', children: [], fixed: true, width: 280 },
+            { label: $t('$shopName'), prop: 'shop_name', children: [], fixed: false, width: 120 },
+            { label: $t('$price2'), prop: 'price', children: [], fixed: false, width: 80 },
+            { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80 },
+            {
+              label: $t('$lastSaleAll'),
+              needTitle: true,
+              prop: 'lastsale',
+              children: [
+                { label: $t('$sales7'), prop: 'sales_7', children: [], fixed: false, width: 80 },
+                { label: $t('$numUnit'), prop: 'num_7', children: [], fixed: false, width: 40 },
+                { label: $t('$sales30'), prop: 'sales_30', children: [], fixed: false, width: 80 },
+                { label: $t('$numUnit'), prop: 'num_30', children: [], fixed: false, width: 40 }
+              ],
+              fixed: false,
+              width: 360
+            },
+            {
+              label: $t('$review'),
+              prop: 'review',
+              children: [
+                { label: $t('$reviewNum'), prop: 'review_num', children: [], fixed: false, width: 60 },
+                { label: $t('$reviewRate'), prop: 'review_rate', children: [], fixed: false, width: 60 }
+              ],
+              fixed: false,
+              width: 120
+            },
+            { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120 },
+            { label: $t('$status'), prop: 'status', children: [], fixed: false, width: 140 },
+            { label: $t('$operate'), prop: 'operate', children: [], fixed: false, width: 120 }
           ]
         } else if (state.market === 'amazon' && state.isAll) { // 亚马逊详细版
           state.tableName = [
-            { label: '画像', prop: 'img', children: [], fixed: true, width: 280 },
-            { label: '商品名', prop: 'name', children: [], fixed: true, width: 280 },
-            { label: 'ASIN', prop: 'asin', children: [], fixed: false, width: 280 },
-            { label: 'ジャンル', prop: 'category', children: [], fixed: false, width: 280 },
-            { label: 'ショップ名', prop: 'shopName', children: [], fixed: false, width: 120 },
-            { label: '価格', prop: 'price', children: [], fixed: false, width: 80 },
-            { label: '送料', prop: 'send', children: [], fixed: false, width: 80 },
-            { label: '在庫', prop: '', children: [], fixed: false, width: 80 },
-            { label: 'P', prop: 'num', children: [], fixed: false, width: 80 },
+            { label: $t('$itemImg'), prop: 'item_img', children: [], fixed: true, width: 80 },
+            { label: $t('$itemName'), prop: 'title', children: [], fixed: true, width: 280 },
+            { label: $t('$asin'), prop: 'item_code', children: [], fixed: false, width: 280 },
+            { label: $t('$category'), prop: 'category', children: [], fixed: false, width: 280 },
+            { label: $t('$shopName'), prop: 'shop_name', children: [], fixed: false, width: 120 },
+            { label: $t('$price3'), prop: 'price', children: [], fixed: false, width: 80 },
             {
-              label: '直近売上指数（千円）・販売量',
-              prop: 'lastsale',
+              label: $t('$lastSaleAll'),
               needTitle: true,
+              prop: 'lastsale',
               children: [
-                { label: '7日売上', prop: 'last7Day', children: [], fixed: false, width: 80 },
-                { label: '個', prop: 'last7DayNum', children: [], fixed: false, width: 40 },
-                { label: '14日売上', prop: 'last14Day', children: [], fixed: false, width: 80 },
-                { label: '個', prop: 'last14DayNum', children: [], fixed: false, width: 40 },
-                { label: '30日売上', prop: 'last30Day', children: [], fixed: false, width: 80 },
-                { label: '個', prop: 'last30DayNum', children: [], fixed: false, width: 40 }
+                { label: $t('$sales7'), prop: 'sales_7', children: [], fixed: false, width: 80 },
+                { label: $t('$numUnit'), prop: 'num_7', children: [], fixed: false, width: 40 },
+                { label: $t('$sales14'), prop: 'sales_14', children: [], fixed: false, width: 80 },
+                { label: $t('$numUnit'), prop: 'num_14', children: [], fixed: false, width: 40 },
+                { label: $t('$sales30'), prop: 'sales_30', children: [], fixed: false, width: 80 },
+                { label: $t('$numUnit'), prop: 'num_30', children: [], fixed: false, width: 40 }
               ],
               fixed: false,
               width: 360
             },
             {
-              label: 'レビュー',
-              prop: 'recever',
+              label: $t('$review'),
+              prop: 'review',
               children: [
-                { label: '件数', prop: 'last7Day', children: [], fixed: false, width: 60 },
-                { label: '評価', prop: 'last14Day', children: [], fixed: false, width: 60 }
+                { label: $t('$reviewNum'), prop: 'review_num', children: [], fixed: false, width: 60 },
+                { label: $t('$reviewRate'), prop: 'review_rate', children: [], fixed: false, width: 60 }
               ],
               fixed: false,
               width: 120
             },
-            { label: '出品 者数', prop: 'sendNum', children: [], fixed: false, width: 55 },
-            { label: 'FBA出品者数', prop: 'fbaNum', children: [], fixed: false, width: 70 },
-            { label: 'データ更新日', prop: 'updateTime', children: [], fixed: false, width: 120 },
-            { label: '追加時間', prop: 'addTime', children: [], fixed: false, width: 120 },
-            { label: 'ステータス', prop: 'status', children: [], fixed: false, width: 140 },
-            { label: '操作', prop: 'operate', children: [], fixed: false, width: 120 }
+            { label: $t('$visitors'), prop: 'sendNum', children: [], fixed: false, width: 55 },
+            { label: $t('$fbaVisitors'), prop: 'fbaNum', children: [], fixed: false, width: 70 },
+            { label: $t('$updateTime'), prop: 'updateTime', children: [], fixed: false, width: 120 },
+            { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120 },
+            { label: $t('$status'), prop: 'status', children: [], fixed: false, width: 140 },
+            { label: $t('$operate'), prop: 'operate', children: [], fixed: false, width: 120 }
           ]
         } else if (state.market === 'amazon' && !state.isAll) { // 亚马逊简版k
           state.tableName = [
-            { label: '商品名', prop: 'name', children: [], fixed: true, width: 280 },
-            { label: 'ASIN', prop: 'asin', children: [], fixed: false, width: 120 },
-            { label: 'ショップ名', prop: 'shopName', children: [], fixed: false, width: 120 },
-            { label: '平均価格', prop: 'price', children: [], fixed: false, width: 80 },
-            { label: '送料', prop: 'send', children: [], fixed: false, width: 80 },
-            { label: '在庫', prop: '', children: [], fixed: false, width: 80 },
-            { label: 'P', prop: 'num', children: [], fixed: false, width: 80 },
+            { label: $t('$itemName'), prop: 'title', children: [], fixed: true, width: 280 },
+            { label: $t('$asin'), prop: 'item_code', children: [], fixed: false, width: 280 },
+            { label: $t('$shopName'), prop: 'shop_name', children: [], fixed: false, width: 120 },
+            { label: $t('$price3'), prop: 'price', children: [], fixed: false, width: 80 },
             {
-              label: '直近売上指数（千円）・販売量',
-              prop: 'lastsale',
+              label: $t('$lastSaleAll'),
               needTitle: true,
+              prop: 'lastsale',
               children: [
-                { label: '7日売上', prop: 'last7Day', children: [], fixed: false, width: 80 },
-                { label: '個', prop: 'last7DayNum', children: [], fixed: false, width: 40 },
-                { label: '14日売上', prop: 'last14Day', children: [], fixed: false, width: 80 },
-                { label: '個', prop: 'last14DayNum', children: [], fixed: false, width: 40 },
-                { label: '30日売上', prop: 'last30Day', children: [], fixed: false, width: 80 },
-                { label: '個', prop: 'last30DayNum', children: [], fixed: false, width: 40 }
+                { label: $t('$sales7'), prop: 'sales_7', children: [], fixed: false, width: 80 },
+                { label: $t('$numUnit'), prop: 'num_7', children: [], fixed: false, width: 40 },
+                { label: $t('$sales30'), prop: 'sales_30', children: [], fixed: false, width: 80 },
+                { label: $t('$numUnit'), prop: 'num_30', children: [], fixed: false, width: 40 }
               ],
               fixed: false,
               width: 360
             },
             {
-              label: 'レビュー',
-              prop: 'recever',
+              label: $t('$review'),
+              prop: 'review',
               children: [
-                { label: '件数', prop: 'last7Day', children: [], fixed: false, width: 60 },
-                { label: '評価', prop: 'last14Day', children: [], fixed: false, width: 60 }
+                { label: $t('$reviewNum'), prop: 'review_num', children: [], fixed: false, width: 60 },
+                { label: $t('$reviewRate'), prop: 'review_rate', children: [], fixed: false, width: 60 }
               ],
               fixed: false,
               width: 120
             },
-            { label: 'データ更新日', prop: 'updateTime', children: [], fixed: false, width: 120 },
-            { label: '追加時間', prop: 'addTime', children: [], fixed: false, width: 120 },
-            { label: 'ステータス', prop: 'status', children: [], fixed: false, width: 140 },
-            { label: '操作', prop: 'operate', children: [], fixed: false, width: 120 }
+            { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120 },
+            { label: $t('$status'), prop: 'status', children: [], fixed: false, width: 140 },
+            { label: $t('$operate'), prop: 'operate', children: [], fixed: false, width: 120 }
           ]
-        } else {
+        } else { // 乐天简版
           state.tableName = [
-            { label: '商品名', prop: 'name', children: [], fixed: true, width: 280 },
-            { label: 'ショップ名', prop: 'shopName', children: [], fixed: false, width: 120 },
-            { label: '平均価格', prop: 'price', children: [], fixed: false, width: 80 },
-            { label: '送料', prop: 'send', children: [], fixed: false, width: 80 },
-            { label: '在庫', prop: '', children: [], fixed: false, width: 80 },
-            { label: 'P', prop: 'num', children: [], fixed: false, width: 80 },
+            { label: $t('$itemName'), prop: 'title', children: [], fixed: true, width: 280 },
+            { label: $t('$shopName'), prop: 'shop_name', children: [], fixed: false, width: 120 },
+            { label: $t('$price2'), prop: 'price', children: [], fixed: false, width: 80 },
+            { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 80 },
+            { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 80 },
+            { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80 },
             {
-              label: '直近売上指数（千円）・販売量',
-              prop: 'lastsale',
+              label: $t('$lastSaleAll'),
               needTitle: true,
+              prop: 'lastsale',
               children: [
-                { label: '7日売上', prop: 'last7Day', children: [], fixed: false, width: 80 },
-                { label: '個', prop: 'last7DayNum', children: [], fixed: false, width: 40 },
-                { label: '30日売上', prop: 'last30Day', children: [], fixed: false, width: 80 },
-                { label: '個', prop: 'last30DayNum', children: [], fixed: false, width: 40 }
+                { label: $t('$sales7'), prop: 'sales_7', children: [], fixed: false, width: 80 },
+                { label: $t('$numUnit'), prop: 'num_7', children: [], fixed: false, width: 40 },
+                { label: $t('$sales30'), prop: 'sales_30', children: [], fixed: false, width: 80 },
+                { label: $t('$numUnit'), prop: 'num_30', children: [], fixed: false, width: 40 }
               ],
               fixed: false,
-              width: 240
+              width: 360
             },
             {
-              label: 'レビュー',
-              prop: 'recever',
+              label: $t('$review'),
+              prop: 'review',
               children: [
-                { label: '件数', prop: 'last7Day', children: [], fixed: false, width: 60 },
-                { label: '評価', prop: 'last14Day', children: [], fixed: false, width: 60 }
+                { label: $t('$reviewNum'), prop: 'review_num', children: [], fixed: false, width: 60 },
+                { label: $t('$reviewRate'), prop: 'review_rate', children: [], fixed: false, width: 60 }
               ],
               fixed: false,
               width: 120
             },
-            { label: '追加時間', prop: 'addTime', children: [], fixed: false, width: 120 },
-            { label: 'ステータス', prop: 'status', children: [], fixed: false, width: 140 },
-            { label: '操作', prop: 'operate', children: [], fixed: false, width: 120 }
+            { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120 },
+            { label: $t('$status'), prop: 'status', children: [], fixed: false, width: 140 },
+            { label: $t('$operate'), prop: 'operate', children: [], fixed: false, width: 120 }
           ]
         }
       },
@@ -275,12 +369,13 @@ export default defineComponent({
         deep: true
       }
     )
+    // 追加编辑单选切换
     watch(
       () => state.notice,
       (newVal, oldVal) => {
-        if (state.notice === '1') { // 乐天,雅虎详细版
+        if (state.notice === '1') {
           state.percent = ''
-        } else { // 亚马逊详细版
+        } else {
           state.price = ''
         }
       },
@@ -289,43 +384,67 @@ export default defineComponent({
         deep: true
       }
     )
-    state.cateList = [
-      {
-        key: 'catalog_0',
-        value: '追蹤中的商品全閲覧（100/100）',
-        child: [
-          {
-            key: 'catalog_0',
-            value: 'All'
-          },
-          {
-            key: 'type_price',
-            value: '價格追蹤中列表（50/100）'
-          },
-          {
-            key: 'type_title',
-            value: '改名追蹤中列表（50/100）'
-          },
-          {
-            key: 'type_notification',
-            value: '通知列表（0/100）'
+    // 获取下拉列表
+    function getCatalog() {
+      catalogDropDown().then(res => {
+        if (res.data.code === 20000) {
+          state.cateList = res.data.data.list
+          if (state.cateList.length > 0) {
+            state.catelog = state.cateList[0]
           }
-        ]
-      },
-      {
-        key: 'catalog_1111',
-        value: '商品文件夾1',
-        child: []
+          if (state.catelog?.child?.length > 0) {
+            state.catelog2 = state.catelog.child[0].key
+          }
+        }
+      })
+    }
+    getCatalog()
+    // 获取商品数据
+    function getItemData(info) {
+      state.tableData = []
+      const params = {
+        market: state.market,
+        sort_type: '',
+        order_type: '',
+        title: ''
       }
-    ]
-    if (state.cateList.length > 0) {
-      state.catelog = state.cateList[0]
+      if (info) {
+        params.sort_type = info.sort_type
+        params.order_type = info.order_type
+      } else {
+        params.title = state.title
+      }
+
+      getItemList(params).then(res => {
+        if (res.data.code === 20000) {
+          state.total_num = res.data.data.total_num
+          state.limit = res.data.data.notification_limit
+          state.num = res.data.data.notification_num
+          state.title = ''
+          res.data.data.item.forEach(item => {
+            item.Id = item.unique_item_code
+            item.price = numFormat(item.price)
+            item.sales_30 = numFormat(item.sales_30)
+            item.num_30 = numFormat(item.num_30)
+            item.sales_7 = numFormat(item.sales_7)
+            item.num_7 = numFormat(item.num_7)
+            item.sales_14 = numFormat(item.sales_14)
+            item.num_14 = numFormat(item.num_14)
+            item.review_num = numFormat(item.review_num)
+            item.review_rate = numFormat(item.review_rate, 1)
+            item.sendNum = numFormat(item.sendNum)
+            item.fbaNum = numFormat(item.fbaNum)
+            item.add_date = dayjs(item.add_date).format('YYYY-MM-DD')
+            item.updateTime = dayjs(item.updateTime).format('YYYY-MM-DD')
+            state.tableData.push(item)
+          })
+        }
+      })
     }
-    if (state.catelog?.child?.length > 0) {
-      state.catelog2 = state.catelog.child[0].key
-    }
+    getItemData()
     return {
-      ...toRefs(state)
+      ...toRefs(state),
+      getItemData
     }
   }
 })
@@ -372,10 +491,13 @@ export default defineComponent({
 }
 :deep(#notice .el-dialog__header) {
   background: #ffffff;
-  padding: 16px 16px;
+  padding: 14px 16px;
   font-weight: bold;
   margin-right: 0px;
   border-bottom: 1px solid #cccccc;
+}
+:deep(.el-dialog__headerbtn){
+  top: 2px;
 }
 .notice-obj{
   display: flex;

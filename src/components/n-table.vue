@@ -1,16 +1,14 @@
 <template>
-  <el-table>
+  <el-table
+    v-bind="$attrs"
+    ref = 'TableRef'
+    :data="tableData"
+    @sort-change='changeSort'
+    @select="selectHandle"
+    @select-all="selectAllHandle">
     <el-table-column type="selection" width="75" v-if="checkAll" label="xuanzhe">
     </el-table-column>
-    <el-table-column v-for="(item,index) in tableName" :key="index" :label="item.label" :prop="item.prop" :fixed="item.fixed" :min-width="item.width" align="center">
-      <el-table-column v-for="(items, index1) in item?.children" :key="index1" :label="items.label" :prop="items.prop" :fixed="items.fixed" :min-width="items.width" align="center">
-        <template #header v-if="items?.needHeader">
-          <span>{{ items.label }}</span>
-        </template>
-        <template #default="scope">
-          <span>{{ scope.row[items.prop] }}</span>
-        </template>
-      </el-table-column>
+    <el-table-column v-for="(item,index) in tableName" :key="index" v-bind="item" :label="item.label" :prop="item.prop" :fixed="item.fixed" :min-width="item.width" align="center">
       <template v-if="item?.needTitle" #header>
         <span>{{ item.label }}
           <tooltip
@@ -18,14 +16,25 @@
               ></tooltip>
         </span>
       </template>
-      <!-- <template #default="scope">
+      <template v-if="item?.children?.length > 0" >
+        <el-table-column  v-for="(items, index1) in item?.children" :key="index1" :label="items.label" :prop="items.prop" :fixed="items.fixed" :min-width="items.width" align="center">
+          <template #header v-if="items?.needHeader">
+            <span>{{ items.label }}</span>
+          </template>
+          <template #default="scope">
+            <span>{{ scope.row[items.prop] }}</span>
+          </template>
+        </el-table-column>
+      </template>
+      <template #default="scope"  v-if="item?.children?.length <= 0">
         <span>{{ scope.row[item.prop] }}</span>
-      </template> -->
+      </template>
     </el-table-column>
   </el-table>
 </template>
 <script>
-import { defineComponent } from 'vue'
+import { cloneDeep } from 'lodash'
+import { defineComponent, ref, watch } from 'vue'
 import Tooltip from './Tooltip.vue'
 
 export default defineComponent({
@@ -39,7 +48,7 @@ export default defineComponent({
       type: Array,
       default: () => []
     },
-    selectData: { // 已经勾选得数据，主要用来分页多选，或者默认勾选
+    selectData: { // 已经勾选的数据，主要用来分页多选，或者默认勾选
       type: Array,
       default: () => []
     },
@@ -48,8 +57,94 @@ export default defineComponent({
       default: true
     }
   },
-  setup(prop, { emit }) {
-    console.log(prop.tableName)
+  setup(prop, context) {
+    const codeList = ref([])
+    const TableRef = ref(null)
+    codeList.value = cloneDeep(prop.selectData)
+    // 排序
+    function changeSort(row) {
+      if (row.prop === 'main_category') {
+        row.prop = 'category'
+      }
+      const param = {
+        sort_type: row.prop,
+        order_type: row.order === 'descending' ? 'desc' : 'asc'
+      }
+      context.emit('changeSort', param)
+    }
+    if (prop.selectData.length > 0) {
+      prop.selectData.forEach(item => {
+        TableRef.value.toggleRowSelection(item, true)
+      })
+    }
+    // 单选
+    function selectHandle(val, row) {
+      if (codeList.value.length > 0) {
+        if (val.indexOf(row) > -1) { // 勾选
+          codeList.value.push(row)
+        } else { // 取消勾选
+          for (let i = 0; i < codeList.value.length; i++) {
+            if (codeList.value[i].Id === row.Id) {
+              codeList.value.splice(i, 1)
+              i--
+            }
+          }
+        }
+      } else {
+        if (row.Id) {
+          codeList.value.push(row)
+        }
+      }
+      context.emit('selectData', codeList.value)
+    }
+    // 全选
+    function selectAllHandle(val) {
+      if (val.length > 0) { // 勾选
+        prop.tableData.forEach(item => {
+          let flag = false
+          if (codeList.value.length > 0) {
+            codeList.value.forEach(items => {
+              if (items.Id === item.Id) {
+                flag = true
+              }
+            })
+            if (!flag) {
+              if (item.Id) {
+                codeList.value.push(item)
+              }
+            }
+          } else {
+            if (item.Id) {
+              codeList.value.push(item)
+            }
+          }
+        })
+      } else { // 取消勾选
+        codeList.value = []
+      }
+      context.emit('selectData', codeList.value)
+    }
+    watch(
+      () => prop.tableData,
+      (newVal, oldVal) => {
+        codeList.value = []
+        prop.tableData.forEach(item => {
+          if (item?.ischecked) {
+            TableRef.value.toggleRowSelection(item, true)
+            codeList.value.push(item)
+          }
+        })
+      },
+      {
+        deep: true
+      }
+    )
+    return {
+      TableRef,
+      selectHandle,
+      selectAllHandle,
+      changeSort
+    }
   }
 })
 </script>
