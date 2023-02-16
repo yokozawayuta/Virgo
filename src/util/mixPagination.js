@@ -15,7 +15,8 @@ function useMixPagination(options) {
     result: [],
     pageSize: options.initPageSize || 20,
     curPage: options.initPage || 1,
-    totalNum: 0
+    totalNum: 0,
+    resData: {}
   })
 
   const oldPage = ref(0)
@@ -53,8 +54,9 @@ function useMixPagination(options) {
         .then((res) => {
           if (res.data.code === 20000) {
             const resData = res.data.data
-            totalData.value = resData.data
+            totalData.value = resData.list
             state.curPage = resData.cur_page
+            state.resData = res.data.data
             state.totalNum = resData.total_num
             state.result = totalData.value.slice(0, state.pageSize)
 
