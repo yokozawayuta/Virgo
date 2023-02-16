@@ -6,39 +6,40 @@
     @sort-change='changeSort'
     @select="selectHandle"
     @select-all="selectAllHandle">
-    <el-table-column type="selection" width="75" v-if="checkAll" label="xuanzhe">
-    </el-table-column>
-    <el-table-column v-for="(item,index) in tableName" :key="index" v-bind="item" :label="item.label" :prop="item.prop" :fixed="item.fixed" :min-width="item.width" align="center">
-      <template v-if="item?.needTitle" #header>
-        <span>{{ item.label }}
-          <tooltip
-                msg="楽天のランキング順位、レビュー数、価格、トレンドから算出した直近の売上推定値です。"
-              ></tooltip>
+    <el-table-column type="selection" width="75" v-if="checkAll" label="xuanzhe"></el-table-column>
+      <el-table-column v-for="(item,index) in tableName"  :label="item.label" :prop="item.prop" :fixed="item.fixed" :min-width="item.width" align="center" :key="index">
+        <template #header v-if="item?.needTitle">
+          <span>{{ item.label }}
+          <tooltip :msg="item.tooltip"></tooltip>
         </span>
-      </template>
-      <template v-if="item?.children?.length > 0" >
-        <el-table-column  v-for="(items, index1) in item?.children" :key="index1" :label="items.label" :prop="items.prop" :fixed="items.fixed" :min-width="items.width" align="center">
-          <template #header v-if="items?.needHeader">
-            <span>{{ items.label }}</span>
-          </template>
-          <template #default="scope">
-            <span>{{ scope.row[items.prop] }}</span>
-          </template>
-        </el-table-column>
-      </template>
-      <template #default="scope"  v-if="item?.children?.length <= 0">
-        <span>{{ scope.row[item.prop] }}</span>
-      </template>
-    </el-table-column>
+        </template>
+        <template #default="scope" v-if="item?.children.length <= 0 && item.render">
+          <extend :render="item.render" :params="scope.row" :index="scope.$index"></extend>
+        </template>
+        <template v-if="item?.children?.length > 0" >
+          <el-table-column  v-for="(items, index1) in item?.children"  :key="index1" :label="items.label" :prop="items.prop" :fixed="items.fixed" :min-width="items.width" align="center">
+            <template #header v-if="items?.needTitle">
+              <tooltip :msg="items.tooltip"></tooltip>
+            </template>
+            <template #default="scope" v-if="items.render">
+              <extend :render="items.render" :params="scope.row" :index="scope.$index"></extend>
+            </template>
+            <template #default="scope" v-else>
+              <span>{{ scope.row[items.prop] }}</span>
+            </template>
+          </el-table-column>
+        </template>
+      </el-table-column>
   </el-table>
 </template>
 <script>
+import extend from 'src/pages/noticeSetting/extend.vue'
 import { cloneDeep } from 'lodash'
 import { defineComponent, ref, watch } from 'vue'
 import Tooltip from './Tooltip.vue'
 
 export default defineComponent({
-  components: { Tooltip },
+  components: { extend, Tooltip },
   props: {
     tableName: { // 列名称数组
       type: Array,

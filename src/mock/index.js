@@ -218,20 +218,20 @@ Mock.mock('/api/notification/get-item-list', 'post', function () {
     message: 'OK',
     success: true,
     data: {
-      total_num: 1000, // 多少条数据
-      cur_page: 10,
+      total_num: 220, // 多少条数据
+      cur_page: 1,
       notification_limit: 100,
       notification_num: 10,
-      item: [
+      list: [
         {
           unique_item_code: '1#:bbb#:aaa',
           iid: 123123, // 亚马逊key为 iid 值为 p_id
           shop_id: 123, // 亚马逊传空
           item_code: 'aaa', // 亚马逊为ASIN
-          title: 'asdasdsasd',
+          title: '正式答复烦烦烦烦烦烦烦烦烦烦烦烦烦烦烦四u风格士大夫敢死队急急急急急急急急急圣诞节急急急急急急急急急急急急急急急就斤斤计较急急急急急急急急急急急急急急急，正式答复烦烦烦烦烦烦烦烦烦烦烦烦烦烦烦四u风格士大夫敢死队急急急急急急急急急圣诞节急急急急急急急急急急急急急急急就斤斤计较急急急急急急急急急急急急急急急，正式答复烦烦烦烦烦烦烦烦烦烦烦烦烦烦烦四u风格士大夫敢死队急急急急急急急急急圣诞节急急急急急急急急急急急急急急急就斤斤计较急急急急急急急急急急急急急急急asdddddddddddddddddasdddddddddddddddddasdddddddddddddddddasddddddddddddddddd',
           item_img: 'img.url',
           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-          shop_name: 'bbb', // 亚马逊为空
+          shop_name: 'aaaa', // 亚马逊为空
           shop_title: '店铺bbb', // 亚马逊为空
           shop_url: 'https://item.rakuten.co.jp/bbb', // 亚马逊为空
           price: 1231,
@@ -246,7 +246,39 @@ Mock.mock('/api/notification/get-item-list', 'post', function () {
           num_30: 1,
           review_num: 13123,
           review_rate: 4.3,
-          add_date: '2022-01-01',
+          add_date: '2022-1-1',
+          status: {
+            folder: ['文件夹1', '文件夹2'],
+            notification: '1000元以下', // 未设置则是空字符串
+            price_track: 1,
+            title_track: 1
+          },
+          category: ['类目1', '类目2']
+        },
+        {
+          unique_item_code: '1#:bbb#:aaa',
+          iid: 1123, // 亚马逊key为 iid 值为 p_id
+          shop_id: 13, // 亚马逊传空
+          item_code: 'aaa', // 亚马逊为ASIN
+          title: 'asdasdsasd',
+          item_img: 'img.url',
+          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+          shop_name: 'bbbbb', // 亚马逊为空
+          shop_title: '店铺bbb', // 亚马逊为空
+          shop_url: 'https://item.rakuten.co.jp/bbb', // 亚马逊为空
+          price: 1231,
+          free_postage: '込/別',
+          inventory: '有/無',
+          point: '1倍',
+          sales_7: 123,
+          num_7: 1,
+          sales_14: 123,
+          num_14: 1,
+          sales_30: 123,
+          num_30: 1,
+          review_num: 13123,
+          review_rate: 4.3,
+          add_date: '2022-1-1',
           status: {
             folder: ['文件夹1', '文件夹2'],
             notification: '1000元以下', // 未设置则是空字符串

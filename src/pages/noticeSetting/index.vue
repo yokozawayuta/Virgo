@@ -7,19 +7,19 @@
   </div>
   <div class="b-flex">
     <div :class="[tab === 'setting' ? 'active' : '', 'tab']" @click="switchTab('setting')">
-      {{ '連絡先の設定' }}
+      {{ $t('$noticeSetting') }}
     </div>
     <div
       :class="[tab === 'item' ? 'active' : '', 'tab']"
       @click="switchTab('item')"
     >
-      {{ '商品通知设定' }}
+      {{ $t('$itemNoticeSetting') }}
     </div>
     <div
       :class="[tab === 'log' ? 'active' : '', 'tab']"
       @click="switchTab('log')"
     >
-      {{ '通知ログ' }}
+      {{ $t('$noticeLog') }}
     </div>
   </div>
   <div class="content">
@@ -35,6 +35,7 @@ import router from 'src/router/index.js'
 import NoticeSetting from './NoticeSetting.vue'
 import NoticeItem from './NoticeItem.vue'
 import NoticeLog from './NoticeLog.vue'
+import { $t } from 'src/boot/i18n'
 export default defineComponent({
   components: { NoticeSetting, NoticeItem, NoticeLog },
   setup() {
@@ -46,13 +47,13 @@ export default defineComponent({
     })
     if (route.currentRoute.value.fullPath.indexOf('setting') > -1) {
       state.tab = 'setting'
-      state.breadCrumb.push(state.market, '通知設定')
+      state.breadCrumb.push(state.market, $t('$noticeSetting'))
     } else if (route.currentRoute.value.fullPath.indexOf('item') > -1) {
       state.tab = 'item'
-      state.breadCrumb.push(state.market, '商品通知設定')
+      state.breadCrumb.push(state.market, $t('$itemNoticeSetting'))
     } else if (route.currentRoute.value.fullPath.indexOf('log') > -1) {
       state.tab = 'log'
-      state.breadCrumb.push(state.market, '通知日志')
+      state.breadCrumb.push(state.market, $t('$noticeLog'))
     }
     function switchTab(newTab) {
       if (newTab === 'setting') {

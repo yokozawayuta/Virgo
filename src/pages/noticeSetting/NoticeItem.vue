@@ -40,17 +40,17 @@
       </span>
     </div>
   </div>
-  <div class="table-content">
-    <n-table :tableName="tableName" :tableData="tableData" :checkAll="true" @changeSort="getItemData"></n-table>
+  <div class="table-content"  v-loading="loading">
+    <n-table border :tableName="tableName" :tableData="tableData" :checkAll="true" @changeSort="getItemData"></n-table>
   </div>
   <div class="pagination-content">
     <el-pagination
-      v-model:current-page="currentPage3"
-      :page-size="20"
       background
       layout="prev, pager, next"
-      :total="total"
-      @current-change="handleCurrentChange"
+      :total="totalNum"
+      v-model:current-page="curPage"
+      :pageSize="pageSize"
+      class="b-justify-end q-mt-md"
     />
   </div>
   <n-dialog v-model="dialogShow" width="35%" :show-close="true" align-center id="notice">
@@ -109,15 +109,16 @@
   </n-dialog>
 </template>
 <script>
+import { defineComponent, reactive, toRefs, watch } from 'vue'
 import NTable from 'src/components/n-table.vue'
 import NDialog from 'src/components/NDialog.vue'
 import NormalBtn from 'src/components/NormalBtn.vue'
-import { defineComponent, reactive, toRefs, watch } from 'vue'
 import { catalogDropDown, getItemList } from 'src/api/noticeItem'
 import { $t } from 'boot/i18n.js'
 import { useRouter } from 'vue-router'
 import { numFormat } from 'src/util/numFormat'
 import dayjs from 'dayjs'
+import { useMixPagination } from 'src/util/mixPagination.js'
 export default defineComponent({
   components: { NormalBtn, NTable, NDialog },
   setup() {
@@ -130,9 +131,6 @@ export default defineComponent({
       catelog: {},
       catelog2: '',
       tableName: [],
-      tableData: [],
-      currentPage3: 1,
-      total_num: 0,
       limit: 0,
       num: 0,
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
@@ -145,19 +143,124 @@ export default defineComponent({
     watch(
       () => state.isAll,
       (newVal, oldVal) => {
-        if (state.market === 'rakuten' && state.isAll) { // 乐天详细版
-          state.tableName = [
-            { label: $t('$itemImg'), prop: 'item_img', children: [], fixed: true, width: 80 },
-            { label: $t('$itemName'), prop: 'title', children: [], fixed: true, width: 280 },
-            { label: $t('$category'), prop: 'category', children: [], fixed: false, width: 280 },
-            { label: $t('$shopName'), prop: 'shop_name', children: [], fixed: false, width: 120 },
-            { label: $t('$price2'), prop: 'price', children: [], fixed: false, width: 80 },
-            { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 80 },
-            { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 80 },
-            { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80 },
+        state.tableName = []
+        if (state.isAll) { // 详细版
+          state.tableName.push( // 插入画像，商品名
+            {
+              label: $t('$itemImg'),
+              prop: 'item_img',
+              children: [],
+              fixed: true,
+              width: 100,
+              render(h, scope, $index) {
+                return h(
+                  'div',
+                  {
+                    style: { display: 'flex', flexFlow: 'row', alignItems: 'center', justifyContent: 'flex-start' }
+                  },
+                  null,
+                  [
+                    h(
+                      'span',
+                      scope.rk + '.'
+                    ),
+                    h(
+                      'img',
+                      {
+                        src: scope.item_img,
+                        style: { width: '60px', height: '60px' }
+                      }
+                    )
+                  ]
+                )
+              }
+            },
+            {
+              label: $t('$itemName'),
+              prop: 'title',
+              children: [],
+              fixed: true,
+              width: 280,
+              render(h, scope, $index) {
+                return h(
+                  'div',
+                  {
+                    style: { color: 'blue' }
+                  },
+                  null,
+                  [
+                    h(
+                      'a',
+                      {
+                        href: scope.item_url,
+                        target: '_blank',
+                        style: { overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', webkitLineClamp: 5, webkitBoxOrient: 'vertical' }
+                      },
+                      scope.title
+                    )
+                  ]
+                )
+              }
+            }
+          )
+          if (state.market === 'amazon') { // 插入asin
+            state.tableName.push({ label: $t('$asin'), prop: 'item_code', children: [], fixed: false, width: 100 })
+          }
+          state.tableName.push( // 插入类目,shop，price
+            {
+              label: $t('$category'),
+              prop: 'category',
+              children: [],
+              fixed: false,
+              width: 280,
+              render(h, scope, $index) {
+                return h(
+                  'div',
+                  null,
+                  [
+                    h(
+                      'span',
+                      scope.category
+                    )
+                  ]
+                )
+              }
+            },
+            {
+              label: $t('$shopName'),
+              prop: 'shop_name',
+              children: [],
+              fixed: false,
+              width: 120,
+              render(h, scope) {
+                return h(
+                  'a',
+                  {
+                    href: scope.shop_url,
+                    target: '_blank'
+                  },
+                  scope.shop_name
+                )
+              }
+            },
+            { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', children: [], fixed: false, width: 80 }
+          )
+          if (state.market === 'rakuten') { // 插入free_postage, inventory, point
+            state.tableName.push(
+              { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 80 },
+              { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 80 },
+              { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80 }
+            )
+          } else if (state.market === 'yahoo') { // 插入free_postage, inventory, point
+            state.tableName.push(
+              { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80 }
+            )
+          }
+          state.tableName.push( // 插入销售量，评价
             {
               label: $t('$lastSaleAll'),
               needTitle: true,
+              tooltip: $t('$salesTootip'),
               prop: 'lastsale',
               children: [
                 { label: $t('$sales7'), prop: 'sales_7', children: [], fixed: false, width: 80 },
@@ -179,28 +282,208 @@ export default defineComponent({
               ],
               fixed: false,
               width: 120
-            },
+            }
+          )
+          if (state.market === 'amazon') {
+            state.tableName.push(
+              { label: $t('$visitors'), prop: 'sendNum', children: [], fixed: false, width: 55 },
+              { label: $t('$fbaVisitors'), prop: 'fbaNum', children: [], fixed: false, width: 70 },
+              { label: $t('$updateTime'), prop: 'updateTime', children: [], fixed: false, width: 120 }
+            )
+          }
+          state.tableName.push(
             { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120 },
-            { label: $t('$status'), prop: 'status', children: [], fixed: false, width: 140 },
-            { label: $t('$operate'), prop: 'operate', children: [], fixed: false, width: 120 }
-          ]
-        } else if (state.market === 'yahoo' && state.isAll) { // 雅虎详细版
-          state.tableName = [
-            { label: $t('$itemImg'), prop: 'item_img', children: [], fixed: true, width: 80 },
-            { label: $t('$itemName'), prop: 'title', children: [], fixed: true, width: 280 },
-            { label: $t('$category'), prop: 'category', children: [], fixed: false, width: 280 },
-            { label: $t('$shopName'), prop: 'shop_name', children: [], fixed: false, width: 120 },
-            { label: $t('$price2'), prop: 'price', children: [], fixed: false, width: 80 },
-            { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80 },
+            {
+              label: $t('$status'),
+              prop: 'status',
+              children: [],
+              fixed: false,
+              width: 160,
+              render(h, scope) {
+                return h(
+                  'div',
+                  {
+                    style: { display: 'flex', flexFlow: 'column', alignItems: 'flex-start', justifyContent: 'flex-start' }
+                  },
+                  null,
+                  [
+                    h(
+                      'span',
+                      scope.status?.folder ? scope.status?.folder.join(',') : '--'
+                    ),
+                    h(
+                      'span',
+                      [
+                        h(
+                          'span',
+                          '通知'
+                        ),
+                        h(
+                          'span',
+                          {
+                            style: { margin: '5px' }
+                          },
+                          ':'
+                        ),
+                        h(
+                          'span',
+                          scope.status?.notification
+                        )
+                      ]
+                    ),
+                    h(
+                      'span',
+                      [
+                        h(
+                          'span',
+                          '価格追跡'
+                        ),
+                        h(
+                          'span',
+                          {
+                            style: { margin: '5px' }
+                          },
+                          ':'
+                        ),
+                        h(
+                          'span',
+                          scope.status?.price_track ? 'オフ' : 'オン'
+                        )
+                      ]
+                    ),
+                    h(
+                      'span',
+                      [
+                        h(
+                          'span',
+                          '改名追跡'
+                        ),
+                        h(
+                          'span',
+                          {
+                            style: { margin: '5px' }
+                          },
+                          ':'
+                        ),
+                        h(
+                          'span',
+                          scope.status?.title_track ? 'オフ' : 'オン'
+                        )
+                      ]
+                    )
+                  ]
+                )
+              }
+            },
+            {
+              label: $t('$operate'),
+              prop: 'operate',
+              children: [],
+              fixed: false,
+              width: 120,
+              render(h, scope) {
+                return h(
+                  'span',
+                  {
+                    style: { display: 'inline-block', width: '72px', height: '29px', border: '1px solid #ccc', cursor: 'pointer', borderRadius: '5px', fontSize: '12px', lineHeight: '29px' },
+                    onclick: function () {
+                      const url = `${process.env.BASEURL}/item`
+                      window.location.href = url
+                    }
+                  },
+                  '商品詳細'
+                )
+              }
+            }
+          )
+        } else { // 简版
+          state.tableName.push( // 商品名
+            {
+              label: $t('$itemName'),
+              prop: 'title',
+              children: [],
+              fixed: true,
+              width: 240,
+              render(h, scope, $index) {
+                return h(
+                  'div',
+                  {
+                    style: { color: 'blue' }
+                  },
+                  null,
+                  [
+                    h(
+                      'div',
+                      {
+                        style: { overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', webkitLineClamp: 5, webkitBoxOrient: 'vertical' }
+                      },
+                      null,
+                      [
+                        h(
+                          'span',
+                          {
+                            style: { color: 'black' }
+                          },
+                          scope.rk + '.'
+                        ),
+                        h(
+                          'a',
+                          {
+                            href: scope.item_url,
+                            target: '_blank'
+                          },
+                          scope.title
+                        )
+                      ]
+                    )
+                  ]
+                )
+              }
+            }
+          )
+          if (state.market === 'amazon') { // 插入asin
+            state.tableName.push({ label: $t('$asin'), prop: 'item_code', children: [], fixed: false, width: 100 })
+          }
+          state.tableName.push( //  插入 shop. price
+            {
+              label: $t('$shopName'),
+              prop: 'shop_name',
+              children: [],
+              fixed: false,
+              width: 120,
+              render(h, scope) {
+                return h(
+                  'a',
+                  {
+                    href: scope.shop_url,
+                    target: '_blank'
+                  },
+                  scope.shop_name
+                )
+              }
+            },
+            { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', children: [], fixed: false, width: 80 }
+          )
+          if (state.market === 'rakuten') { // 插入free_postage, inventory, point
+            state.tableName.push(
+              { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 80 },
+              { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 80 },
+              { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80 }
+            )
+          } else if (state.market === 'yahoo') { // 插入free_postage, inventory, point
+            state.tableName.push(
+              { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80 }
+            )
+          }
+          state.tableName.push( // 插入销售量，评价
             {
               label: $t('$lastSaleAll'),
               needTitle: true,
+              tooltip: $t('$salesTootip'),
               prop: 'lastsale',
               children: [
                 { label: $t('$sales7'), prop: 'sales_7', children: [], fixed: false, width: 80 },
                 { label: $t('$numUnit'), prop: 'num_7', children: [], fixed: false, width: 40 },
-                { label: $t('$sales14'), prop: 'sales_14', children: [], fixed: false, width: 80 },
-                { label: $t('$numUnit'), prop: 'num_14', children: [], fixed: false, width: 40 },
                 { label: $t('$sales30'), prop: 'sales_30', children: [], fixed: false, width: 80 },
                 { label: $t('$numUnit'), prop: 'num_30', children: [], fixed: false, width: 40 }
               ],
@@ -218,150 +501,109 @@ export default defineComponent({
               width: 120
             },
             { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120 },
-            { label: $t('$status'), prop: 'status', children: [], fixed: false, width: 140 },
-            { label: $t('$operate'), prop: 'operate', children: [], fixed: false, width: 120 }
-          ]
-        } else if (state.market === 'yahoo' && state.isAll) { // 雅虎简版
-          state.tableName = [
-            { label: $t('$itemName'), prop: 'title', children: [], fixed: true, width: 280 },
-            { label: $t('$shopName'), prop: 'shop_name', children: [], fixed: false, width: 120 },
-            { label: $t('$price2'), prop: 'price', children: [], fixed: false, width: 80 },
-            { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80 },
             {
-              label: $t('$lastSaleAll'),
-              needTitle: true,
-              prop: 'lastsale',
-              children: [
-                { label: $t('$sales7'), prop: 'sales_7', children: [], fixed: false, width: 80 },
-                { label: $t('$numUnit'), prop: 'num_7', children: [], fixed: false, width: 40 },
-                { label: $t('$sales30'), prop: 'sales_30', children: [], fixed: false, width: 80 },
-                { label: $t('$numUnit'), prop: 'num_30', children: [], fixed: false, width: 40 }
-              ],
+              label: $t('$status'),
+              prop: 'status',
+              children: [],
               fixed: false,
-              width: 360
+              width: 160,
+              render(h, scope) {
+                return h(
+                  'div',
+                  {
+                    style: { display: 'flex', flexFlow: 'column', alignItems: 'flex-start', justifyContent: 'flex-start' }
+                  },
+                  null,
+                  [
+                    h(
+                      'span',
+                      scope.status?.folder ? scope.status?.folder.join(',') : '--'
+                    ),
+                    h(
+                      'span',
+                      [
+                        h(
+                          'span',
+                          '通知'
+                        ),
+                        h(
+                          'span',
+                          {
+                            style: { margin: '5px' }
+                          },
+                          ':'
+                        ),
+                        h(
+                          'span',
+                          scope.status?.notification
+                        )
+                      ]
+                    ),
+                    h(
+                      'span',
+                      [
+                        h(
+                          'span',
+                          '価格追跡'
+                        ),
+                        h(
+                          'span',
+                          {
+                            style: { margin: '5px' }
+                          },
+                          ':'
+                        ),
+                        h(
+                          'span',
+                          scope.status?.price_track ? 'オフ' : 'オン'
+                        )
+                      ]
+                    ),
+                    h(
+                      'span',
+                      [
+                        h(
+                          'span',
+                          '改名追跡'
+                        ),
+                        h(
+                          'span',
+                          {
+                            style: { margin: '5px' }
+                          },
+                          ':'
+                        ),
+                        h(
+                          'span',
+                          scope.status?.title_track ? 'オフ' : 'オン'
+                        )
+                      ]
+                    )
+                  ]
+                )
+              }
             },
             {
-              label: $t('$review'),
-              prop: 'review',
-              children: [
-                { label: $t('$reviewNum'), prop: 'review_num', children: [], fixed: false, width: 60 },
-                { label: $t('$reviewRate'), prop: 'review_rate', children: [], fixed: false, width: 60 }
-              ],
+              label: $t('$operate'),
+              prop: 'operate',
+              children: [],
               fixed: false,
-              width: 120
-            },
-            { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120 },
-            { label: $t('$status'), prop: 'status', children: [], fixed: false, width: 140 },
-            { label: $t('$operate'), prop: 'operate', children: [], fixed: false, width: 120 }
-          ]
-        } else if (state.market === 'amazon' && state.isAll) { // 亚马逊详细版
-          state.tableName = [
-            { label: $t('$itemImg'), prop: 'item_img', children: [], fixed: true, width: 80 },
-            { label: $t('$itemName'), prop: 'title', children: [], fixed: true, width: 280 },
-            { label: $t('$asin'), prop: 'item_code', children: [], fixed: false, width: 280 },
-            { label: $t('$category'), prop: 'category', children: [], fixed: false, width: 280 },
-            { label: $t('$shopName'), prop: 'shop_name', children: [], fixed: false, width: 120 },
-            { label: $t('$price3'), prop: 'price', children: [], fixed: false, width: 80 },
-            {
-              label: $t('$lastSaleAll'),
-              needTitle: true,
-              prop: 'lastsale',
-              children: [
-                { label: $t('$sales7'), prop: 'sales_7', children: [], fixed: false, width: 80 },
-                { label: $t('$numUnit'), prop: 'num_7', children: [], fixed: false, width: 40 },
-                { label: $t('$sales14'), prop: 'sales_14', children: [], fixed: false, width: 80 },
-                { label: $t('$numUnit'), prop: 'num_14', children: [], fixed: false, width: 40 },
-                { label: $t('$sales30'), prop: 'sales_30', children: [], fixed: false, width: 80 },
-                { label: $t('$numUnit'), prop: 'num_30', children: [], fixed: false, width: 40 }
-              ],
-              fixed: false,
-              width: 360
-            },
-            {
-              label: $t('$review'),
-              prop: 'review',
-              children: [
-                { label: $t('$reviewNum'), prop: 'review_num', children: [], fixed: false, width: 60 },
-                { label: $t('$reviewRate'), prop: 'review_rate', children: [], fixed: false, width: 60 }
-              ],
-              fixed: false,
-              width: 120
-            },
-            { label: $t('$visitors'), prop: 'sendNum', children: [], fixed: false, width: 55 },
-            { label: $t('$fbaVisitors'), prop: 'fbaNum', children: [], fixed: false, width: 70 },
-            { label: $t('$updateTime'), prop: 'updateTime', children: [], fixed: false, width: 120 },
-            { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120 },
-            { label: $t('$status'), prop: 'status', children: [], fixed: false, width: 140 },
-            { label: $t('$operate'), prop: 'operate', children: [], fixed: false, width: 120 }
-          ]
-        } else if (state.market === 'amazon' && !state.isAll) { // 亚马逊简版k
-          state.tableName = [
-            { label: $t('$itemName'), prop: 'title', children: [], fixed: true, width: 280 },
-            { label: $t('$asin'), prop: 'item_code', children: [], fixed: false, width: 280 },
-            { label: $t('$shopName'), prop: 'shop_name', children: [], fixed: false, width: 120 },
-            { label: $t('$price3'), prop: 'price', children: [], fixed: false, width: 80 },
-            {
-              label: $t('$lastSaleAll'),
-              needTitle: true,
-              prop: 'lastsale',
-              children: [
-                { label: $t('$sales7'), prop: 'sales_7', children: [], fixed: false, width: 80 },
-                { label: $t('$numUnit'), prop: 'num_7', children: [], fixed: false, width: 40 },
-                { label: $t('$sales30'), prop: 'sales_30', children: [], fixed: false, width: 80 },
-                { label: $t('$numUnit'), prop: 'num_30', children: [], fixed: false, width: 40 }
-              ],
-              fixed: false,
-              width: 360
-            },
-            {
-              label: $t('$review'),
-              prop: 'review',
-              children: [
-                { label: $t('$reviewNum'), prop: 'review_num', children: [], fixed: false, width: 60 },
-                { label: $t('$reviewRate'), prop: 'review_rate', children: [], fixed: false, width: 60 }
-              ],
-              fixed: false,
-              width: 120
-            },
-            { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120 },
-            { label: $t('$status'), prop: 'status', children: [], fixed: false, width: 140 },
-            { label: $t('$operate'), prop: 'operate', children: [], fixed: false, width: 120 }
-          ]
-        } else { // 乐天简版
-          state.tableName = [
-            { label: $t('$itemName'), prop: 'title', children: [], fixed: true, width: 280 },
-            { label: $t('$shopName'), prop: 'shop_name', children: [], fixed: false, width: 120 },
-            { label: $t('$price2'), prop: 'price', children: [], fixed: false, width: 80 },
-            { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 80 },
-            { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 80 },
-            { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80 },
-            {
-              label: $t('$lastSaleAll'),
-              needTitle: true,
-              prop: 'lastsale',
-              children: [
-                { label: $t('$sales7'), prop: 'sales_7', children: [], fixed: false, width: 80 },
-                { label: $t('$numUnit'), prop: 'num_7', children: [], fixed: false, width: 40 },
-                { label: $t('$sales30'), prop: 'sales_30', children: [], fixed: false, width: 80 },
-                { label: $t('$numUnit'), prop: 'num_30', children: [], fixed: false, width: 40 }
-              ],
-              fixed: false,
-              width: 360
-            },
-            {
-              label: $t('$review'),
-              prop: 'review',
-              children: [
-                { label: $t('$reviewNum'), prop: 'review_num', children: [], fixed: false, width: 60 },
-                { label: $t('$reviewRate'), prop: 'review_rate', children: [], fixed: false, width: 60 }
-              ],
-              fixed: false,
-              width: 120
-            },
-            { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120 },
-            { label: $t('$status'), prop: 'status', children: [], fixed: false, width: 140 },
-            { label: $t('$operate'), prop: 'operate', children: [], fixed: false, width: 120 }
-          ]
+              width: 120,
+              render(h, scope) {
+                return h(
+                  'span',
+                  {
+                    style: { display: 'inline-block', width: '72px', height: '29px', border: '1px solid #ccc', cursor: 'pointer', borderRadius: '5px', fontSize: '12px', lineHeight: '29px' },
+                    onclick: function () {
+                      const url = `${process.env.BASEURL}/item`
+                      window.location.href = url
+                    }
+                  },
+                  '商品詳細'
+                )
+              }
+            }
+          )
         }
       },
       {
@@ -399,52 +641,48 @@ export default defineComponent({
       })
     }
     getCatalog()
-    // 获取商品数据
-    function getItemData(info) {
-      state.tableData = []
-      const params = {
+    const { loading, curPage, pageSize, result: tableData, totalNum, resData } = useMixPagination({
+      step: 10,
+      apiFunc: getItemList,
+      initPageSize: 1,
+      params: {
         market: state.market,
         sort_type: '',
         order_type: '',
         title: ''
-      }
-      if (info) {
-        params.sort_type = info.sort_type
-        params.order_type = info.order_type
-      } else {
-        params.title = state.title
-      }
-
-      getItemList(params).then(res => {
-        if (res.data.code === 20000) {
-          state.total_num = res.data.data.total_num
-          state.limit = res.data.data.notification_limit
-          state.num = res.data.data.notification_num
-          state.title = ''
-          res.data.data.item.forEach(item => {
-            item.Id = item.unique_item_code
-            item.price = numFormat(item.price)
-            item.sales_30 = numFormat(item.sales_30)
-            item.num_30 = numFormat(item.num_30)
-            item.sales_7 = numFormat(item.sales_7)
-            item.num_7 = numFormat(item.num_7)
-            item.sales_14 = numFormat(item.sales_14)
-            item.num_14 = numFormat(item.num_14)
-            item.review_num = numFormat(item.review_num)
-            item.review_rate = numFormat(item.review_rate, 1)
-            item.sendNum = numFormat(item.sendNum)
-            item.fbaNum = numFormat(item.fbaNum)
-            item.add_date = dayjs(item.add_date).format('YYYY-MM-DD')
-            item.updateTime = dayjs(item.updateTime).format('YYYY-MM-DD')
-            state.tableData.push(item)
-          })
-        }
+      },
+      formatter
+    })
+    state.limit = resData.notification_limit
+    state.num = resData.notification_num
+    function formatter(data) {
+      data.forEach((item, index) => {
+        item.rk = (curPage.value - 1) * pageSize.value + index + 1
+        item.Id = item.unique_item_code
+        item.price = numFormat(item.price)
+        item.sales_30 = numFormat(item.sales_30)
+        item.num_30 = numFormat(item.num_30)
+        item.sales_14 = numFormat(item.sales_14)
+        item.num_14 = numFormat(item.num_14)
+        item.sales_7 = numFormat(item.sales_7)
+        item.num_7 = numFormat(item.num_7)
+        item.review_num = numFormat(item.review_num)
+        item.review_rate = numFormat(item.review_rate)
+        item.sendNum = numFormat(item.sendNum)
+        item.fbaNum = numFormat(item.fbaNum)
+        item.add_date = dayjs(item.add_date).format('YYYY-MM-DD')
+        item.update_date = dayjs(item.update_date).format('YYYY-MM-DD')
+        item.category = item.category ? item.category.join('>') : ''
       })
+      return data
     }
-    getItemData()
     return {
       ...toRefs(state),
-      getItemData
+      loading,
+      curPage,
+      pageSize,
+      tableData,
+      totalNum
     }
   }
 })

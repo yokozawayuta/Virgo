@@ -6,7 +6,8 @@ import { reactive, onMounted, watch, toRefs, ref } from 'vue'
         step, // 真假分页边界
         params: {}, // 除page pageSize之外的参数，
         initPageSize: 20,
-        initPage: 1
+        initPage: 1,
+        formatter: func
     }
  */
 function useMixPagination(options) {
@@ -54,7 +55,11 @@ function useMixPagination(options) {
         .then((res) => {
           if (res.data.code === 20000) {
             const resData = res.data.data
-            totalData.value = resData.list
+            if (options.formatter) {
+              totalData.value = options.formatter(resData.list)
+            } else {
+              totalData.value = resData.list
+            }
             state.curPage = resData.cur_page
             state.resData = res.data.data
             state.totalNum = resData.total_num
