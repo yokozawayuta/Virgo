@@ -71,7 +71,10 @@ export default {
     }
     const emails = reactive(emailsConst)
     const emailDoms = reactive([])
+    const loading = ref(true)
+    let emailsCopy = []
 
+    // 校验相关
     const validate = function (value) {
       return new Promise((resolve, reject) => {
         const reg = /^\w+([-+.]\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*$/
@@ -112,8 +115,8 @@ export default {
       }
     }
 
-    const loading = ref(true)
-    let emailsCopy = []
+    // 获取数据操作
+
     getChannel().then((res) => {
       if (res.data.code === 20000) {
         res.data.data.email.forEach((email, index) => {
@@ -124,6 +127,8 @@ export default {
       }
       loading.value = false
     })
+
+    // 保存操作
 
     function isChangeEmails() {
       let emailCopy = {}
@@ -140,7 +145,6 @@ export default {
       return isChange
     }
 
-    const dialogVisible = ref(false)
     function saveFunc() {
       if (isChangeEmails()) {
         let params = []
@@ -169,6 +173,7 @@ export default {
     }
 
     const debounceSaveFunc = debounce(saveFunc, 500)
+
     return {
       emails,
       validate,
@@ -176,8 +181,7 @@ export default {
       isAllPass,
       emailDoms,
       handleChange,
-      debounceSaveFunc,
-      dialogVisible
+      debounceSaveFunc
     }
   }
 }
