@@ -9,27 +9,27 @@ Mock.mock('/api/notification/get-channel', 'post', function () {
       email: [
         {
           need_send: 1,
-          email: 'aaa1@aa.aa',
+          address: 'aaa1@aa.aa',
           index: 1
         },
         {
           need_send: 0,
-          email: 'aaa2@bb.cc',
+          address: 'aaa2@bb.cc',
           index: 2
         },
         {
           need_send: 1,
-          email: 'aaa3@aa.aa',
+          address: 'aaa3@aa.aa',
           index: 3
         },
         {
           need_send: 0,
-          email: 'aaa4@bb.cc',
+          address: 'aaa4@bb.cc',
           index: 4
         },
         {
           need_send: 1,
-          email: 'aaa5@aa.aa',
+          address: 'aaa5@aa.aa',
           index: 5
         }
       ]
