@@ -5,9 +5,10 @@
     :data="tableData"
     @sort-change='changeSort'
     @select="selectHandle"
+    :default-sort="defaultSort"
     @select-all="selectAllHandle">
     <el-table-column type="selection" width="75" v-if="checkAll" label="xuanzhe"></el-table-column>
-      <el-table-column v-for="(item,index) in tableName"  :label="item.label" :prop="item.prop" :fixed="item.fixed" :min-width="item.width" align="center" :key="index">
+      <el-table-column v-for="(item,index) in tableName" :sortable='item.sortable || false'  :label="item.label" :prop="item.prop" :fixed="item.fixed" :min-width="item.width" align="center" :key="index">
         <template #header v-if="item?.needTitle">
           <span>{{ item.label }}
           <tooltip :msg="item.tooltip"></tooltip>
@@ -17,7 +18,7 @@
           <extend :render="item.render" :params="scope.row" :index="scope.$index"></extend>
         </template>
         <template v-if="item?.children?.length > 0" >
-          <el-table-column  v-for="(items, index1) in item?.children"  :key="index1" :label="items.label" :prop="items.prop" :fixed="items.fixed" :min-width="items.width" align="center">
+          <el-table-column  v-for="(items, index1) in item?.children" :sortable='item.sortable || false'  :key="index1" :label="items.label" :prop="items.prop" :fixed="items.fixed" :min-width="items.width" align="center">
             <template #header v-if="items?.needTitle">
               <tooltip :msg="items.tooltip"></tooltip>
             </template>
@@ -56,6 +57,10 @@ export default defineComponent({
     checkAll: { // 是否多选
       type: Boolean,
       default: true
+    },
+    defaultSort: { // 排序图标高亮 { prop: '', order: 'descending' || 'ascending'}
+      type: Object,
+      default: () => {}
     }
   },
   setup(prop, context) {
@@ -64,12 +69,9 @@ export default defineComponent({
     codeList.value = cloneDeep(prop.selectData)
     // 排序
     function changeSort(row) {
-      if (row.prop === 'main_category') {
-        row.prop = 'category'
-      }
       const param = {
-        sort_type: row.prop,
-        order_type: row.order === 'descending' ? 'desc' : 'asc'
+        prop: row.prop,
+        order: row.order
       }
       context.emit('changeSort', param)
     }

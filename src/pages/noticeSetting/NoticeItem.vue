@@ -41,7 +41,7 @@
     </div>
   </div>
   <div class="table-content"  v-loading="loading">
-    <n-table border :tableName="tableName" :tableData="tableData" :checkAll="true" @changeSort="getItemData"></n-table>
+    <n-table border :tableName="tableName" :tableData="tableData" :checkAll="true" @changeSort="getItemData" :defaultSort="defaultSort"></n-table>
   </div>
   <div class="pagination-content">
     <el-pagination
@@ -119,6 +119,7 @@ import { useRouter } from 'vue-router'
 import { numFormat } from 'src/util/numFormat'
 import dayjs from 'dayjs'
 import { useMixPagination } from 'src/util/mixPagination.js'
+import { cloneDeep } from 'lodash-es'
 export default defineComponent({
   components: { NormalBtn, NTable, NDialog },
   setup() {
@@ -137,7 +138,8 @@ export default defineComponent({
       notice: '1',
       price: '',
       percent: '',
-      title: ''
+      title: '',
+      defaultSort: {}
     })
     // 简版，详细版切换监听
     watch(
@@ -145,7 +147,7 @@ export default defineComponent({
       (newVal, oldVal) => {
         state.tableName = []
         if (state.isAll) { // 详细版
-          state.tableName.push( // 插入画像，商品名
+          const arr = [ // 画像,商品名 asin category shop price 送料 库存 point 销售额 评价 出品 fba出品 更新日期 追加日期 状态 操作
             {
               label: $t('$itemImg'),
               prop: 'item_img',
@@ -201,12 +203,8 @@ export default defineComponent({
                   ]
                 )
               }
-            }
-          )
-          if (state.market === 'amazon') { // 插入asin
-            state.tableName.push({ label: $t('$asin'), prop: 'item_code', children: [], fixed: false, width: 100 })
-          }
-          state.tableName.push( // 插入类目,shop，price
+            },
+            { label: $t('$asin'), prop: 'item_code', children: [], fixed: false, width: 100 },
             {
               label: $t('$category'),
               prop: 'category',
@@ -243,20 +241,10 @@ export default defineComponent({
                 )
               }
             },
-            { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', children: [], fixed: false, width: 80 }
-          )
-          if (state.market === 'rakuten') { // 插入free_postage, inventory, point
-            state.tableName.push(
-              { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 80 },
-              { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 80 },
-              { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80 }
-            )
-          } else if (state.market === 'yahoo') { // 插入free_postage, inventory, point
-            state.tableName.push(
-              { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80 }
-            )
-          }
-          state.tableName.push( // 插入销售量，评价
+            { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', children: [], fixed: false, width: 80 },
+            { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 80 },
+            { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 80 },
+            { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80, sortable: true },
             {
               label: $t('$lastSaleAll'),
               needTitle: true,
@@ -282,16 +270,10 @@ export default defineComponent({
               ],
               fixed: false,
               width: 120
-            }
-          )
-          if (state.market === 'amazon') {
-            state.tableName.push(
-              { label: $t('$visitors'), prop: 'sendNum', children: [], fixed: false, width: 55 },
-              { label: $t('$fbaVisitors'), prop: 'fbaNum', children: [], fixed: false, width: 70 },
-              { label: $t('$updateTime'), prop: 'updateTime', children: [], fixed: false, width: 120 }
-            )
-          }
-          state.tableName.push(
+            },
+            { label: $t('$visitors'), prop: 'sendNum', children: [], fixed: false, width: 55 },
+            { label: $t('$fbaVisitors'), prop: 'fbaNum', children: [], fixed: false, width: 70 },
+            { label: $t('$updateTime'), prop: 'updateTime', children: [], fixed: false, width: 120 },
             { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120 },
             {
               label: $t('$status'),
@@ -395,9 +377,25 @@ export default defineComponent({
                 )
               }
             }
-          )
+          ]
+          if (state.market === 'amazon') {
+            const arr1 = cloneDeep(arr)
+            arr1.splice(6, 3)
+            state.tableName = cloneDeep(arr1)
+          } else if (state.market === 'rakuten') {
+            const arr1 = cloneDeep(arr)
+            arr1.splice(2, 1)
+            arr1.splice(10, 3)
+            state.tableName = cloneDeep(arr1)
+          } else {
+            const arr1 = cloneDeep(arr)
+            arr1.splice(2, 1)
+            arr1.splice(5, 2)
+            arr1.splice(8, 3)
+            state.tableName = cloneDeep(arr1)
+          }
         } else { // 简版
-          state.tableName.push( // 商品名
+          const arr1 = [ // 商品名, asin, shop. price, free_postage, inventory, point, 插入销售量，评价, 追加时间 status 操作
             {
               label: $t('$itemName'),
               prop: 'title',
@@ -439,12 +437,8 @@ export default defineComponent({
                   ]
                 )
               }
-            }
-          )
-          if (state.market === 'amazon') { // 插入asin
-            state.tableName.push({ label: $t('$asin'), prop: 'item_code', children: [], fixed: false, width: 100 })
-          }
-          state.tableName.push( //  插入 shop. price
+            },
+            { label: $t('$asin'), prop: 'item_code', children: [], fixed: false, width: 100 },
             {
               label: $t('$shopName'),
               prop: 'shop_name',
@@ -462,29 +456,19 @@ export default defineComponent({
                 )
               }
             },
-            { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', children: [], fixed: false, width: 80 }
-          )
-          if (state.market === 'rakuten') { // 插入free_postage, inventory, point
-            state.tableName.push(
-              { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 80 },
-              { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 80 },
-              { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80 }
-            )
-          } else if (state.market === 'yahoo') { // 插入free_postage, inventory, point
-            state.tableName.push(
-              { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80 }
-            )
-          }
-          state.tableName.push( // 插入销售量，评价
+            { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', children: [], fixed: false, width: 80, sortable: true },
+            { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 80 },
+            { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 80 },
+            { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80, sortable: true },
             {
               label: $t('$lastSaleAll'),
               needTitle: true,
               tooltip: $t('$salesTootip'),
               prop: 'lastsale',
               children: [
-                { label: $t('$sales7'), prop: 'sales_7', children: [], fixed: false, width: 80 },
+                { label: $t('$sales7'), prop: 'sales_7', children: [], fixed: false, width: 80, sortable: true },
                 { label: $t('$numUnit'), prop: 'num_7', children: [], fixed: false, width: 40 },
-                { label: $t('$sales30'), prop: 'sales_30', children: [], fixed: false, width: 80 },
+                { label: $t('$sales30'), prop: 'sales_30', children: [], fixed: false, width: 80, sortable: true },
                 { label: $t('$numUnit'), prop: 'num_30', children: [], fixed: false, width: 40 }
               ],
               fixed: false,
@@ -500,7 +484,7 @@ export default defineComponent({
               fixed: false,
               width: 120
             },
-            { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120 },
+            { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120, sortable: true },
             {
               label: $t('$status'),
               prop: 'status',
@@ -603,7 +587,21 @@ export default defineComponent({
                 )
               }
             }
-          )
+          ]
+          if (state.market === 'amazon') { // 插入asin
+            const arr = cloneDeep(arr1)
+            arr.splice(4, 3)
+            state.tableName = cloneDeep(arr)
+          } else if (state.market === 'rakuten') { // 插入free_postage, inventory, point
+            const arr = cloneDeep(arr1)
+            arr.splice(1, 1)
+            state.tableName = cloneDeep(arr)
+          } else if (state.market === 'yahoo') { // 插入free_postage, inventory, point
+            const arr = cloneDeep(arr1)
+            arr.splice(1, 1)
+            arr.splice(3, 2)
+            state.tableName = cloneDeep(arr)
+          }
         }
       },
       {
@@ -641,15 +639,21 @@ export default defineComponent({
       })
     }
     getCatalog()
+    function getItemData(order) {
+      state.defaultSort = {
+        prop: order.prop,
+        order: order.order
+      }
+    }
     const { loading, curPage, pageSize, result: tableData, totalNum, resData } = useMixPagination({
       step: 10,
       apiFunc: getItemList,
-      initPageSize: 1,
       params: {
         market: state.market,
-        sort_type: '',
-        order_type: '',
-        title: ''
+        catalog: state.catelog?.child?.length > 0 ? state.catelog2 : state.catelog,
+        sort_type: state.defaultSort.prop,
+        order_type: state.defaultSort.order === 'descending' ? 'desc' : 'asc',
+        title: state.title
       },
       formatter
     })
@@ -682,7 +686,8 @@ export default defineComponent({
       curPage,
       pageSize,
       tableData,
-      totalNum
+      totalNum,
+      getItemData
     }
   }
 })
