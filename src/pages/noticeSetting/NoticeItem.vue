@@ -640,21 +640,28 @@ export default defineComponent({
     }
     getCatalog()
     function getItemData(order) {
-      state.defaultSort = {
-        prop: order.prop,
-        order: order.order
-      }
+      state.defaultSort.prop = order.prop
+      state.defaultSort.order = order.order
+      // const params: {
+      //   market: state.market,
+      //   catalog: state.catelog?.child?.length > 0 ? state.catelog2 : state.catelog,
+      //   sort_type: state.defaultSort.prop,
+      //   order_type: state.defaultSort.order === 'descending' ? 'desc' : 'asc',
+      //   title: state.title
+      // },
+      console.log(order)
+      queryData(1, true)
     }
-    const { loading, curPage, pageSize, result: tableData, totalNum, resData } = useMixPagination({
+    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
       step: 10,
       apiFunc: getItemList,
-      params: {
+      params: reactive({
         market: state.market,
         catalog: state.catelog?.child?.length > 0 ? state.catelog2 : state.catelog,
         sort_type: state.defaultSort.prop,
         order_type: state.defaultSort.order === 'descending' ? 'desc' : 'asc',
         title: state.title
-      },
+      }),
       formatter
     })
     state.limit = resData.notification_limit

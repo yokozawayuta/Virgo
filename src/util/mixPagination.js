@@ -23,13 +23,13 @@ function useMixPagination(options) {
   const oldPage = ref(0)
   const totalData = ref([])
 
-  const queryData = (curPage) => {
+  const queryData = (curPage, isFocus) => {
     state.loading = true
     const step = options.step
     if (
       step &&
       totalData.value.length > 0 &&
-      parseInt(curPage / (step + 1)) === parseInt(oldPage.value / (step + 1))
+      parseInt(curPage / (step + 1)) === parseInt(oldPage.value / (step + 1)) && !isFocus
     ) {
       // 假分页
       const sliceFrom = ((curPage % (step + 1)) - 1) * state.pageSize
@@ -46,6 +46,7 @@ function useMixPagination(options) {
       } else {
         handlePageSize = state.pageSize
       }
+      console.log(options.params, 465646)
       options
         .apiFunc({
           page: curPage,
