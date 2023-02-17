@@ -1,4 +1,4 @@
-import { reactive, onMounted, watch, toRefs, ref } from 'vue'
+import { reactive, onMounted, watch, toRefs, ref, toRaw } from 'vue'
 
 /*
     option = {
@@ -46,12 +46,12 @@ function useMixPagination(options) {
       } else {
         handlePageSize = state.pageSize
       }
-      console.log(options.params, 465646)
+
       options
         .apiFunc({
           page: curPage,
           pageSize: handlePageSize,
-          ...options.params
+          ...toRaw(options.params)
         })
         .then((res) => {
           if (res.data.code === 20000) {
