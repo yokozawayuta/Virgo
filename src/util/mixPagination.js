@@ -26,13 +26,15 @@ function useMixPagination(options) {
   const queryData = (curPage, isFocus) => {
     state.loading = true
     const step = options.step
+    const sliceFrom =
+      (curPage % step ? (curPage % step) - 1 : step - 1) * state.pageSize
     if (
       step &&
       totalData.value.length > 0 &&
-      parseInt(curPage / (step + 1)) === parseInt(oldPage.value / (step + 1)) && !isFocus
+      parseInt(curPage / (step + 1) + 1) === oldPage.value &&
+      !isFocus
     ) {
       // 假分页
-      const sliceFrom = ((curPage % (step + 1)) - 1) * state.pageSize
       state.result = totalData.value.slice(
         sliceFrom,
         sliceFrom + state.pageSize
@@ -49,8 +51,8 @@ function useMixPagination(options) {
 
       options
         .apiFunc({
-          page: curPage,
-          pageSize: handlePageSize,
+          page: parseInt(curPage / (step + 1) + 1),
+          page_size: handlePageSize,
           ...toRaw(options.params)
         })
         .then((res) => {
@@ -61,10 +63,13 @@ function useMixPagination(options) {
             } else {
               totalData.value = resData.list
             }
-            state.curPage = resData.cur_page
+            state.curPage = curPage
             state.resData = res.data.data
             state.totalNum = resData.total_num
-            state.result = totalData.value.slice(0, state.pageSize)
+            state.result = totalData.value.slice(
+              sliceFrom,
+              sliceFrom + state.pageSize
+            )
 
             oldPage.value = resData.cur_page
           }
