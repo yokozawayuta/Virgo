@@ -11,7 +11,7 @@
     <el-collapse v-model="activeNames">
       <el-collapse-item :name="index" v-for="(log, index) in logs" :key="index">
         <template v-slot:title v-if="log.summary === ''">
-          <el-row class="collapseTitle">
+          <el-row class="collapseTitle noArrow">
             <div class="date">{{ log.date }}</div>
             <div class="marginLeft27">
               <div>{{ log.detail[0].text }}</div>
@@ -122,6 +122,10 @@ export default {
 }
 :deep(.el-collapse-item__arrow) {
   margin-left: 8px;
+}
+
+:deep(.noArrow + .el-collapse-item__arrow) {
+  visibility: hidden;
 }
 .title {
   margin-bottom: 20px;
