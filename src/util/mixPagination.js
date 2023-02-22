@@ -22,11 +22,12 @@ function useMixPagination(options) {
 
   const oldPage = ref(0)
   const totalData = ref([])
+  let isTotalLessFlag = false
 
   const queryData = (curPage, isFocus) => {
     state.loading = true
     const step = options.step
-    const sliceFrom =
+    let sliceFrom =
       (curPage % step ? (curPage % step) - 1 : step - 1) * state.pageSize
     if (
       step &&
@@ -63,14 +64,25 @@ function useMixPagination(options) {
             } else {
               totalData.value = resData.list
             }
-            state.curPage = curPage
             state.resData = res.data.data
-            state.totalNum = resData.total_num
+
+            if (curPage * state.pageSize <= resData.total_num) {
+              state.curPage = curPage
+            } else {
+              // 如果总数减少，默认去最后一页
+              if (state.curPage !== parseInt(resData.total_num / state.pageSize)) {
+                isTotalLessFlag = true
+              }
+              state.curPage = parseInt(resData.total_num / state.pageSize)
+              sliceFrom =
+                (curPage % step ? (curPage % step) - 1 : step - 1) *
+                state.pageSize
+            }
             state.result = totalData.value.slice(
               sliceFrom,
               sliceFrom + state.pageSize
             )
-
+            state.totalNum = resData.total_num
             oldPage.value = resData.cur_page
           }
         })
@@ -87,7 +99,11 @@ function useMixPagination(options) {
   watch(
     () => state.curPage,
     (newVal) => {
-      queryData(newVal)
+      if (!isTotalLessFlag) {
+        queryData(newVal)
+      } else {
+        isTotalLessFlag = false
+      }
     }
   )
   watch(
