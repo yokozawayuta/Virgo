@@ -203,6 +203,7 @@ export default {
   $noticeSetting: '連絡先の設定',
   $itemNoticeSetting: '商品通知设定',
   $noticeLog: '通知ログ',
-  $salesTootip: '楽天のランキング順位、レビュー数、価格、トレンドから算出した直近の売上推定値です。'
+  $salesTootip: '楽天のランキング順位、レビュー数、価格、トレンドから算出した直近の売上推定値です。',
+  $cancleSuccess: '商品通知取消成功' // 待翻译
 
 }
