@@ -3,6 +3,8 @@
     v-bind="$attrs"
     ref = 'TableRef'
     :data="tableData"
+    :cell-style="top"
+    v-stickyHeader
     @sort-change='changeSort'
     @select="selectHandle"
     :default-sort="defaultSort"
@@ -18,7 +20,7 @@
           <extend :render="item.render" :params="scope.row" :index="scope.$index"></extend>
         </template>
         <template v-if="item?.children?.length > 0" >
-          <el-table-column  v-for="(items, index1) in item?.children" :sortable='item.sortable || false'  :key="index1" :label="items.label" :prop="items.prop" :fixed="items.fixed" :min-width="items.width" align="center">
+          <el-table-column  v-for="(items, index1) in item?.children" :sortable='items.sortable || false'  :key="index1" :label="items.label" :prop="items.prop" :fixed="items.fixed" :min-width="items.width" align="center">
             <template #header v-if="items?.needTitle">
               <tooltip :msg="items.tooltip"></tooltip>
             </template>
@@ -50,7 +52,7 @@ export default defineComponent({
       type: Array,
       default: () => []
     },
-    selectData: { // 已经勾选的数据，主要用来分页多选，或者默认勾选
+    selectData: { // 已经勾选的数据只要Id的数组 Id 根据你勾选需要返回的值作为Id
       type: Array,
       default: () => []
     },
@@ -77,17 +79,21 @@ export default defineComponent({
     }
     if (prop.selectData.length > 0) {
       prop.selectData.forEach(item => {
-        TableRef.value.toggleRowSelection(item, true)
+        prop.tableData.forEach(items => {
+          if (items.Id === item) {
+            TableRef.value.toggleRowSelection(items, true)
+          }
+        })
       })
     }
     // 单选
     function selectHandle(val, row) {
       if (codeList.value.length > 0) {
         if (val.indexOf(row) > -1) { // 勾选
-          codeList.value.push(row)
+          codeList.value.push(row.Id)
         } else { // 取消勾选
           for (let i = 0; i < codeList.value.length; i++) {
-            if (codeList.value[i].Id === row.Id) {
+            if (codeList.value[i] === row.Id) {
               codeList.value.splice(i, 1)
               i--
             }
@@ -95,10 +101,10 @@ export default defineComponent({
         }
       } else {
         if (row.Id) {
-          codeList.value.push(row)
+          codeList.value.push(row.Id)
         }
       }
-      context.emit('selectData', codeList.value)
+      context.emit('checkSelect', codeList.value)
     }
     // 全选
     function selectAllHandle(val) {
@@ -107,25 +113,25 @@ export default defineComponent({
           let flag = false
           if (codeList.value.length > 0) {
             codeList.value.forEach(items => {
-              if (items.Id === item.Id) {
+              if (items === item.Id) {
                 flag = true
               }
             })
             if (!flag) {
               if (item.Id) {
-                codeList.value.push(item)
+                codeList.value.push(item.Id)
               }
             }
           } else {
             if (item.Id) {
-              codeList.value.push(item)
+              codeList.value.push(item.Id)
             }
           }
         })
       } else { // 取消勾选
         codeList.value = []
       }
-      context.emit('selectData', codeList.value)
+      context.emit('checkSelect', codeList.value)
     }
     watch(
       () => prop.tableData,
@@ -134,7 +140,7 @@ export default defineComponent({
         prop.tableData.forEach(item => {
           if (item?.ischecked) {
             TableRef.value.toggleRowSelection(item, true)
-            codeList.value.push(item)
+            codeList.value.push(item.Id)
           }
         })
       },
