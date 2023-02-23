@@ -11,10 +11,8 @@
     @select-all="selectAllHandle">
     <el-table-column type="selection" width="75" v-if="checkAll" label="xuanzhe"></el-table-column>
       <el-table-column v-for="(item,index) in tableName" :sortable='item.sortable || false'  :label="item.label" :prop="item.prop" :fixed="item.fixed" :min-width="item.width" align="center" :key="index">
-        <template #header v-if="item?.needTitle">
-          <span>{{ item.label }}
-          <tooltip :msg="item.tooltip"></tooltip>
-        </span>
+        <template #header v-if="item?.headerRender">
+          <extend :render="item.headerRender"></extend>
         </template>
         <template #default="scope" v-if="item?.children.length <= 0 && item.render">
           <extend :render="item.render" :params="scope.row" :index="scope.$index"></extend>
