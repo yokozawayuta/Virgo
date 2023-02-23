@@ -121,6 +121,7 @@ import { numFormat } from 'src/util/numFormat'
 import dayjs from 'dayjs'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { cloneDeep } from 'lodash-es'
+import Tooltip from 'src/components/Tooltip.vue'
 export default defineComponent({
   components: { NormalBtn, NTable, NDialog },
   setup() {
@@ -240,21 +241,21 @@ export default defineComponent({
                 )
               }
             },
-            { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', children: [], fixed: false, width: 100, sortable: true },
+            { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', children: [], fixed: false, width: 100, sortable: 'custom' },
             { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 80 },
             { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 80 },
-            { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80, sortable: true },
+            { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80, sortable: 'custom' },
             {
               label: $t('$lastSaleAll'),
               needTitle: true,
               tooltip: $t('$salesTootip'),
               prop: 'lastsale',
               children: [
-                { label: $t('$sales7'), prop: 'last_7_sales_index', children: [], fixed: false, width: 100, sortable: true },
+                { label: $t('$sales7'), prop: 'last_7_sales_index', children: [], fixed: false, width: 100, sortable: 'custom' },
                 { label: $t('$numUnit'), prop: 'last_7_num', children: [], fixed: false, width: 50 },
-                { label: $t('$sales14'), prop: 'last_14_sales_index', children: [], fixed: false, width: 100, sortable: true },
+                { label: $t('$sales14'), prop: 'last_14_sales_index', children: [], fixed: false, width: 100, sortable: 'custom' },
                 { label: $t('$numUnit'), prop: 'last_14_num', children: [], fixed: false, width: 50 },
-                { label: $t('$sales30'), prop: 'last_30_sales_index', children: [], fixed: false, width: 100, sortable: true },
+                { label: $t('$sales30'), prop: 'last_30_sales_index', children: [], fixed: false, width: 100, sortable: 'custom' },
                 { label: $t('$numUnit'), prop: 'last_30_num', children: [], fixed: false, width: 50 }
               ],
               fixed: false,
@@ -264,8 +265,8 @@ export default defineComponent({
               label: $t('$review'),
               prop: 'review',
               children: [
-                { label: $t('$reviewNum'), prop: 'review_num', children: [], fixed: false, width: 80, sortable: true },
-                { label: $t('$reviewRate'), prop: 'review_rate', children: [], fixed: false, width: 80, sortable: true }
+                { label: $t('$reviewNum'), prop: 'review_num', children: [], fixed: false, width: 80, sortable: 'custom' },
+                { label: $t('$reviewRate'), prop: 'review_rate', children: [], fixed: false, width: 80, sortable: 'custom' }
               ],
               fixed: false,
               width: 120
@@ -273,7 +274,7 @@ export default defineComponent({
             { label: $t('$visitors'), prop: 'shop_count', children: [], fixed: false, width: 55 },
             { label: $t('$fbaVisitors'), prop: 'shop_fba_count', children: [], fixed: false, width: 70 },
             { label: $t('$updateTime'), prop: 'update_date', children: [], fixed: false, width: 120 },
-            { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120, sortable: true },
+            { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120, sortable: 'custom' },
             {
               label: $t('$status'),
               prop: 'status',
@@ -403,25 +404,10 @@ export default defineComponent({
               width: 240,
               render(h, scope, $index) {
                 return h(
-                  'div',
-                  null,
-                  [
-                    h(
-                      'span',
-                      {
-                        style: { color: 'black' }
-                      },
-                      scope.rk + '.'
-                    ),
-                    h(
-                      'a',
-                      {
-                        href: scope.item_url,
-                        target: '_blank'
-                      },
-                      scope.title
-                    )
-                  ]
+                  <div>
+                    <span style='color: black'>{scope.rk + '.'}</span>
+                    <a target='_blank' href={scope.item_url}> {scope.title}</a>
+                  </div>
                 )
               }
             },
@@ -443,19 +429,26 @@ export default defineComponent({
                 )
               }
             },
-            { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', children: [], fixed: false, width: 100, sortable: true },
+            { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', children: [], fixed: false, width: 100, sortable: 'custom' },
             { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 80 },
             { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 80 },
-            { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80, sortable: true },
+            { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80, sortable: 'custom' },
             {
               label: $t('$lastSaleAll'),
-              needTitle: true,
+              headerRender(h, scope) {
+                return (
+                  <div>
+                    <span>{$t('$lastSaleAll')}</span>
+                    <Tooltip></Tooltip>
+                  </div>
+                )
+              },
               tooltip: $t('$salesTootip'),
               prop: 'lastsale',
               children: [
-                { label: $t('$sales7'), prop: 'last_7_sales_index', children: [], fixed: false, width: 90, sortable: true },
+                { label: $t('$sales7'), prop: 'last_7_sales_index', children: [], fixed: false, width: 90, sortable: 'custom' },
                 { label: $t('$numUnit'), prop: 'last_7_num', children: [], fixed: false, width: 60 },
-                { label: $t('$sales30'), prop: 'last_30_sales_index', children: [], fixed: false, width: 100, sortable: true },
+                { label: $t('$sales30'), prop: 'last_30_sales_index', children: [], fixed: false, width: 100, sortable: 'custom' },
                 { label: $t('$numUnit'), prop: 'last_30_num', children: [], fixed: false, width: 60 }
               ],
               fixed: false,
@@ -465,13 +458,13 @@ export default defineComponent({
               label: $t('$review'),
               prop: 'review',
               children: [
-                { label: $t('$reviewNum'), prop: 'review_num', children: [], fixed: false, width: 80, sortable: true },
-                { label: $t('$reviewRate'), prop: 'review_rate', children: [], fixed: false, width: 80, sortable: true }
+                { label: $t('$reviewNum'), prop: 'review_num', children: [], fixed: false, width: 80, sortable: 'custom' },
+                { label: $t('$reviewRate'), prop: 'review_rate', children: [], fixed: false, width: 80, sortable: 'custom' }
               ],
               fixed: false,
               width: 120
             },
-            { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120, sortable: true },
+            { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120, sortable: 'custom' },
             {
               label: $t('$status'),
               prop: 'status',
@@ -667,7 +660,6 @@ export default defineComponent({
         item.shop_fba_count = numFormat(item.shop_fba_count)
         item.add_date = dayjs(item.add_date).format('YYYY-MM-DD')
         item.update_date = dayjs(item.update_date).format('YYYY-MM-DD')
-        item.category = item.category ? item.category.join('>') : ''
       })
       return data
     }

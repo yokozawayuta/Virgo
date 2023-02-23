@@ -204,6 +204,10 @@ export default {
   $itemNoticeSetting: '商品通知设定',
   $noticeLog: '通知ログ',
   $salesTootip: '楽天のランキング順位、レビュー数、価格、トレンドから算出した直近の売上推定値です。',
-  $cancleSuccess: '商品通知取消成功' // 待翻译
+  $cancleSuccess: '商品通知取消成功', // 待翻译
+  $isFreePostage: '込',
+  $notFreePostage: '別',
+  $isInventory: '有',
+  $notInventory: '無'
 
 }

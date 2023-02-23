@@ -49,7 +49,6 @@ function useMixPagination(options) {
       } else {
         handlePageSize = state.pageSize
       }
-      console.log(options.params, 6456464)
       options
         .apiFunc({
           page: parseInt(curPage / (step + 1) + 1),
