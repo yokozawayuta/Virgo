@@ -8,8 +8,8 @@ module.exports = api => {
         api.caller(caller => caller && caller.target === 'node')
           ? { targets: { node: 'current' } }
           : {}
-      ],
-      '@vue/babel-preset-jsx'
-    ]
+      ]
+    ],
+    plugins:['@vue/babel-plugin-jsx']
   }
 }
