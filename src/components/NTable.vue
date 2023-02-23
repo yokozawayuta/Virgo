@@ -12,18 +12,18 @@
     <el-table-column type="selection" width="75" v-if="checkAll" label="xuanzhe"></el-table-column>
       <el-table-column v-for="(item,index) in tableName" :sortable='item.sortable || false'  :label="item.label" :prop="item.prop" :fixed="item.fixed" :min-width="item.width" align="center" :key="index">
         <template #header v-if="item?.headerRender">
-          <extend :render="item.headerRender"></extend>
+          <Extend :render="item.headerRender"></Extend>
         </template>
         <template #default="scope" v-if="item?.children.length <= 0 && item.render">
-          <extend :render="item.render" :params="scope.row" :index="scope.$index"></extend>
+          <Extend :render="item.render" :params="scope.row" :index="scope.$index"></Extend>
         </template>
         <template v-if="item?.children?.length > 0" >
           <el-table-column  v-for="(items, index1) in item?.children" :sortable='items.sortable || false'  :key="index1" :label="items.label" :prop="items.prop" :fixed="items.fixed" :min-width="items.width" align="center">
-            <template #header v-if="items?.needTitle">
-              <tooltip :msg="items.tooltip"></tooltip>
+            <template #header v-if="items?.headerRender">
+              <Extend :render="items.headerRender"></Extend>
             </template>
             <template #default="scope" v-if="items.render">
-              <extend :render="items.render" :params="scope.row" :index="scope.$index"></extend>
+              <Extend :render="items.render" :params="scope.row" :index="scope.$index"></Extend>
             </template>
             <template #default="scope" v-else>
               <span>{{ scope.row[items.prop] }}</span>
@@ -34,13 +34,13 @@
   </el-table>
 </template>
 <script>
-import extend from 'src/pages/noticeSetting/extend.vue'
+import Extend from 'src/components/Extend.vue'
 import { cloneDeep } from 'lodash'
 import { defineComponent, ref, watch } from 'vue'
-import Tooltip from './Tooltip.vue'
 
 export default defineComponent({
-  components: { extend, Tooltip },
+  name: 'NTable',
+  components: { Extend },
   props: {
     tableName: { // 列名称数组
       type: Array,

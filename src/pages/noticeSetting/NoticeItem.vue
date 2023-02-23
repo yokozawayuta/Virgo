@@ -41,7 +41,7 @@
     </div>
   </div>
   <div class="table-content"  v-loading="loading">
-    <n-table border :tableName="tableName" :tableData="tableData" :checkAll="true" @changeSort="getItemData('order', $event)" @checkSelect="checkSelect" :defaultSort="defaultSort"></n-table>
+    <NTable border :tableName="tableName" :tableData="tableData" :checkAll="true" @changeSort="getItemData('order', $event)" @checkSelect="checkSelect" :defaultSort="defaultSort"></NTable>
   </div>
   <div class="pagination-content">
     <el-pagination
@@ -111,7 +111,7 @@
 <script>
 import { ElMessage } from 'element-plus'
 import { defineComponent, reactive, toRefs, watch, ref } from 'vue'
-import NTable from 'src/components/n-table.vue'
+import NTable from 'src/components/NTable.vue'
 import NDialog from 'src/components/NDialog.vue'
 import NormalBtn from 'src/components/NormalBtn.vue'
 import { catalogDropDown, getItemList, cancelItemNotification, setItemNotification } from 'src/api/noticeItem'
