@@ -7,7 +7,7 @@ import { reactive, onMounted, watch, toRefs, ref, toRaw } from 'vue'
         params: {}, // 除page pageSize之外的参数，
         initPageSize: 20,
         initPage: 1,
-        formatter: func
+        resultFunc: func  一般传format
     }
  */
 function useMixPagination(options) {
@@ -40,6 +40,11 @@ function useMixPagination(options) {
         sliceFrom,
         sliceFrom + state.pageSize
       )
+
+      if (options.resultFunc) {
+        state.result = options.resultFunc(state.result)
+      }
+
       state.loading = false
     } else {
       // mix分页提前获取数据
@@ -58,11 +63,7 @@ function useMixPagination(options) {
         .then((res) => {
           if (res.data.code === 20000) {
             const resData = res.data.data
-            if (options.formatter) {
-              totalData.value = options.formatter(resData.list)
-            } else {
-              totalData.value = resData.list
-            }
+            totalData.value = resData.list
             state.resData = res.data.data
 
             if (curPage * state.pageSize <= resData.total_num) {
@@ -81,6 +82,11 @@ function useMixPagination(options) {
               sliceFrom,
               sliceFrom + state.pageSize
             )
+
+            if (options.resultFunc) {
+              state.result = options.resultFunc(state.result)
+            }
+
             state.totalNum = resData.total_num
             oldPage.value = resData.cur_page
           }
