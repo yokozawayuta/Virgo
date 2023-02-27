@@ -9,24 +9,33 @@
     @select="selectHandle"
     :default-sort="defaultSort"
     @select-all="selectAllHandle">
-    <el-table-column type="selection" width="75" v-if="checkAll" label="xuanzhe"></el-table-column>
-      <el-table-column v-for="(item,index) in tableName" :sortable='item.sortable || false'  :label="item.label" :prop="item.prop" :fixed="item.fixed" :min-width="item.width" align="center" :key="index">
+      <el-table-column v-for="(item,index) in tableName" :sortable='item?.sortable || false'  :label="item?.label" :prop="item?.prop" :fixed="item?.fixed" :width="item?.width" :min-width="item?.minWidth" align="center" :key="index" :type="item?.type">
         <template #header v-if="item?.headerRender">
-          <Extend :render="item.headerRender"></Extend>
+          <Extend :render="item?.headerRender"></Extend>
         </template>
-        <template #default="scope" v-if="item?.children.length <= 0 && item.render">
-          <Extend :render="item.render" :params="scope.row" :index="scope.$index"></Extend>
+        <template #default="scope" v-if="item?.children?.length <= 0 && item?.render">
+          <Extend :render="item?.render" :params="scope.row" :index="scope.$index"></Extend>
         </template>
         <template v-if="item?.children?.length > 0" >
-          <el-table-column  v-for="(items, index1) in item?.children" :sortable='items.sortable || false'  :key="index1" :label="items.label" :prop="items.prop" :fixed="items.fixed" :min-width="items.width" align="center">
+          <el-table-column  v-for="(items, index1) in item?.children" :sortable='items?.sortable || false'  :key="index1" :label="items?.label" :prop="items?.prop" :fixed="items?.fixed" :min-width="items?.width" align="center" :type="item?.type">
             <template #header v-if="items?.headerRender">
               <Extend :render="items.headerRender"></Extend>
             </template>
-            <template #default="scope" v-if="items.render">
+            <template #default="scope" v-if="items?.children?.length <= 0 && items.render">
               <Extend :render="items.render" :params="scope.row" :index="scope.$index"></Extend>
             </template>
-            <template #default="scope" v-else>
-              <span>{{ scope.row[items.prop] }}</span>
+            <template v-if="items?.children?.length > 0">
+              <el-table-column  v-for="(item1, index1) in items?.children" :sortable='item1.sortable || false'  :key="index1" :label="item1.label" :prop="item1.prop" :fixed="item1.fixed" :min-width="item1.width" align="center" :type="item?.type">
+                <template #header v-if="item1?.headerRender">
+                  <Extend :render="item1.headerRender"></Extend>
+                </template>
+                <template #default="scope" v-if="item1?.children?.length <= 0 && item1.render">
+                  <Extend :render="item1?.render" :params="scope.row" :index="scope.$index"></Extend>
+                </template>
+                <template #default="scope" v-else>
+                  <span>{{ scope.row[item1.prop] }}</span>
+                </template>
+              </el-table-column>
             </template>
           </el-table-column>
         </template>
@@ -35,8 +44,7 @@
 </template>
 <script>
 import Extend from 'src/components/Extend.vue'
-import { cloneDeep } from 'lodash'
-import { defineComponent, ref, watch } from 'vue'
+import { defineComponent, nextTick, ref, watch } from 'vue'
 
 export default defineComponent({
   name: 'NTable',
@@ -50,23 +58,19 @@ export default defineComponent({
       type: Array,
       default: () => []
     },
-    selectData: { // 已经勾选的数据只要Id的数组 Id 根据你勾选需要返回的值作为Id
-      type: Array,
-      default: () => []
-    },
-    checkAll: { // 是否多选
+    multipleSelect: { // 是否需要分页多选
       type: Boolean,
       default: true
     },
-    defaultSort: { // 排序图标高亮 { prop: '', order: 'descending' || 'ascending'}
+    defaultSort: { // 默认排序图标高亮 { prop: '', order: 'descending' || 'ascending'}
       type: Object,
       default: () => {}
     }
   },
   setup(prop, context) {
-    const codeList = ref([])
     const TableRef = ref(null)
-    codeList.value = cloneDeep(prop.selectData)
+    // 保存选择的数据
+    const codeList = ref([])
     // 排序
     function changeSort(row) {
       const param = {
@@ -75,75 +79,58 @@ export default defineComponent({
       }
       context.emit('changeSort', param)
     }
-    if (prop.selectData.length > 0) {
-      prop.selectData.forEach(item => {
-        prop.tableData.forEach(items => {
-          if (items.Id === item) {
-            TableRef.value.toggleRowSelection(items, true)
-          }
-        })
-      })
-    }
     // 单选
     function selectHandle(val, row) {
-      if (codeList.value.length > 0) {
-        if (val.indexOf(row) > -1) { // 勾选
-          codeList.value.push(row.Id)
-        } else { // 取消勾选
-          for (let i = 0; i < codeList.value.length; i++) {
-            if (codeList.value[i] === row.Id) {
-              codeList.value.splice(i, 1)
-              i--
-            }
-          }
-        }
-      } else {
-        if (row.Id) {
-          codeList.value.push(row.Id)
+      if (val.indexOf(row) > -1) { // 选中
+        codeList.value.push(row)
+      } else { // 取消勾选
+        if (codeList.value.includes(row)) {
+          codeList.value.splice(codeList.value.indexOf(row), 1)
         }
       }
       context.emit('checkSelect', codeList.value)
     }
     // 全选
     function selectAllHandle(val) {
-      if (val.length > 0) { // 勾选
-        prop.tableData.forEach(item => {
-          let flag = false
-          if (codeList.value.length > 0) {
-            codeList.value.forEach(items => {
-              if (items === item.Id) {
-                flag = true
-              }
-            })
-            if (!flag) {
-              if (item.Id) {
-                codeList.value.push(item.Id)
-              }
-            }
-          } else {
-            if (item.Id) {
-              codeList.value.push(item.Id)
-            }
+      if (val.length > 0) { // 勾选上全选按钮
+        prop.tableData.forEach(item => { // 遍历表格数据
+          if (!codeList.value.includes(item)) {
+            codeList.value.push(item)
           }
         })
-      } else { // 取消勾选
-        codeList.value = []
+      } else { // 取消全选勾选
+        prop.tableData.forEach(item => { // 遍历表格数据
+          if (codeList.value.includes(item)) {
+            codeList.value.splice(codeList.value.indexOf(item), 1)
+          }
+        })
       }
       context.emit('checkSelect', codeList.value)
     }
     watch(
       () => prop.tableData,
       (newVal, oldVal) => {
-        codeList.value = []
-        prop.tableData.forEach(item => {
-          if (item?.ischecked) {
-            TableRef.value.toggleRowSelection(item, true)
-            codeList.value.push(item.Id)
+        if (!prop.multipleSelect) {
+          codeList.value = []
+        }
+        newVal.forEach(item => {
+          if (item.checked) {
+            if (!codeList.value.includes(item)) {
+              codeList.value.push(item)
+            }
+          }
+        })
+        codeList.value.forEach(item => {
+          if (newVal.includes(item)) {
+            nextTick(() => {
+              TableRef.value.toggleRowSelection(item, true)
+            })
           }
         })
       },
       {
         deep: true
+        // immediate: true
       }
     )
     return {

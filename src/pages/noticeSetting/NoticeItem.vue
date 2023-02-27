@@ -41,7 +41,7 @@
     </div>
   </div>
   <div class="table-content"  v-loading="loading">
-    <NTable border :tableName="tableName" :tableData="tableData" :checkAll="true" @changeSort="getItemData('order', $event)" @checkSelect="checkSelect" :defaultSort="defaultSort"></NTable>
+    <NTable border :tableName="tableName" :tableData="tableData" :multipleSelect="true" :checkAll="true" @changeSort="getItemData('order', $event)" @checkSelect="checkSelect" :selectFunc="selectFunc" ></NTable>
   </div>
   <div class="pagination-content">
     <el-pagination
@@ -110,7 +110,7 @@
 </template>
 <script>
 import { ElMessage } from 'element-plus'
-import { defineComponent, reactive, toRefs, watch, ref } from 'vue'
+import { defineComponent, reactive, toRefs, watch, ref, nextTick } from 'vue'
 import NTable from 'src/components/NTable.vue'
 import NDialog from 'src/components/NDialog.vue'
 import NormalBtn from 'src/components/NormalBtn.vue'
@@ -126,6 +126,9 @@ export default defineComponent({
   components: { NormalBtn, NTable, NDialog },
   setup() {
     const route = useRouter()
+    const tableName1 = [
+      { width: 100 }
+    ]
     const state = reactive({
       isAll: false,
       dialogShow: false,
@@ -141,7 +144,6 @@ export default defineComponent({
       percent: '',
       percentError: false,
       title: '',
-      defaultSort: {},
       selectData: []
     })
     const params = ref({
@@ -151,6 +153,13 @@ export default defineComponent({
       order_type: '',
       title: ''
     })
+    function selectFunc(row, row1) {
+      if (row?.unique_item_code && row1?.unique_item_code && row?.unique_item_code === row1?.unique_item_code) {
+        return true
+      } else {
+        return false
+      }
+    }
     // 简版，详细版切换监听
     watch(
       () => state.isAll,
@@ -159,6 +168,10 @@ export default defineComponent({
         if (state.isAll) { // 详细版
           const arr = [ // 画像,商品名 asin category shop price 送料 库存 point 销售额 评价 出品 fba出品 更新日期 追加日期 状态 操作
             {
+              width: 80,
+              type: 'selection'
+            },
+            {
               label: $t('$itemImg'),
               prop: 'item_img',
               children: [],
@@ -166,24 +179,10 @@ export default defineComponent({
               width: 100,
               render(h, scope, $index) {
                 return h(
-                  'div',
-                  {
-                    style: { display: 'flex', flexFlow: 'row', alignItems: 'center', justifyContent: 'flex-start' }
-                  },
-                  null,
-                  [
-                    h(
-                      'span',
-                      scope.rk + '.'
-                    ),
-                    h(
-                      'img',
-                      {
-                        src: scope.item_img,
-                        style: { width: '60px', height: '60px' }
-                      }
-                    )
-                  ]
+                  <div style="display:flex; flex-flow:row; align-items:center; justify-content:flex-start">
+                    <span>{ scope.rk}</span>
+                    <img src={scope.item_img} style="width:60px;height:60px"/>
+                  </div>
                 )
               }
             },
@@ -195,12 +194,9 @@ export default defineComponent({
               width: 280,
               render(h, scope, $index) {
                 return h(
-                  'a',
-                  {
-                    href: scope.item_url,
-                    target: '_blank'
-                  },
-                  scope.title
+                  <div style="text-align:left">
+                    <a target='_blank' href={scope.item_url}> {scope.title}</a>
+                  </div>
                 )
               }
             },
@@ -213,14 +209,9 @@ export default defineComponent({
               width: 280,
               render(h, scope, $index) {
                 return h(
-                  'div',
-                  null,
-                  [
-                    h(
-                      'span',
-                      scope.category
-                    )
-                  ]
+                  <div>
+                    <span>{scope.category}</span>
+                  </div>
                 )
               }
             },
@@ -232,12 +223,9 @@ export default defineComponent({
               width: 120,
               render(h, scope) {
                 return h(
-                  'a',
-                  {
-                    href: scope.shop_url,
-                    target: '_blank'
-                  },
-                  scope.shop_name
+                  <div>
+                    <a href={scope.shop_url} target='_blank'>{scope.shop_name}</a>
+                  </div>
                 )
               }
             },
@@ -247,16 +235,22 @@ export default defineComponent({
             { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80, sortable: 'custom' },
             {
               label: $t('$lastSaleAll'),
-              needTitle: true,
-              tooltip: $t('$salesTootip'),
+              headerRender(h, scope) {
+                return h(
+                  <div>
+                    <span>{$t('$lastSaleAll')}</span>
+                    <Tooltip msg={$t('$salesTootip')}></Tooltip>
+                  </div>
+                )
+              },
               prop: 'lastsale',
               children: [
                 { label: $t('$sales7'), prop: 'last_7_sales_index', children: [], fixed: false, width: 100, sortable: 'custom' },
-                { label: $t('$numUnit'), prop: 'last_7_num', children: [], fixed: false, width: 50 },
+                { label: $t('$numUnit'), prop: 'last_7_num', children: [], fixed: false, width: 50, sortable: 'custom' },
                 { label: $t('$sales14'), prop: 'last_14_sales_index', children: [], fixed: false, width: 100, sortable: 'custom' },
-                { label: $t('$numUnit'), prop: 'last_14_num', children: [], fixed: false, width: 50 },
+                { label: $t('$numUnit'), prop: 'last_14_num', children: [], fixed: false, width: 50, sortable: 'custom' },
                 { label: $t('$sales30'), prop: 'last_30_sales_index', children: [], fixed: false, width: 100, sortable: 'custom' },
-                { label: $t('$numUnit'), prop: 'last_30_num', children: [], fixed: false, width: 50 }
+                { label: $t('$numUnit'), prop: 'last_30_num', children: [], fixed: false, width: 50, sortable: 'custom' }
               ],
               fixed: false,
               width: 450
@@ -271,8 +265,26 @@ export default defineComponent({
               fixed: false,
               width: 120
             },
-            { label: $t('$visitors'), prop: 'shop_count', children: [], fixed: false, width: 55 },
-            { label: $t('$fbaVisitors'), prop: 'shop_fba_count', children: [], fixed: false, width: 70 },
+            {
+              label: $t('$visitors'),
+              prop: 'shop_count',
+              children: [],
+              fixed: false,
+              width: 55,
+              headerRender(h, scope) {
+                return <div>{$t('$visitors1')} <p style="margin-bottom: 0px">{$t('$visitors2')}</p></div>
+              }
+            },
+            {
+              label: $t('$fbaVisitors'),
+              prop: 'shop_fba_count',
+              children: [],
+              fixed: false,
+              width: 70,
+              headerRender(h, scope) {
+                return <div>{$t('$fba')} <p style="margin-bottom: 0px">{$t('$visitors')}</p></div>
+              }
+            },
             { label: $t('$updateTime'), prop: 'update_date', children: [], fixed: false, width: 120 },
             { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120, sortable: 'custom' },
             {
@@ -283,77 +295,12 @@ export default defineComponent({
               width: 160,
               render(h, scope) {
                 return h(
-                  'div',
-                  {
-                    style: { display: 'flex', flexFlow: 'column', alignItems: 'flex-start', justifyContent: 'flex-start' }
-                  },
-                  null,
-                  [
-                    h(
-                      'span',
-                      scope.status?.folder ? scope.status?.folder.join(',') : '--'
-                    ),
-                    h(
-                      'span',
-                      [
-                        h(
-                          'span',
-                          '通知'
-                        ),
-                        h(
-                          'span',
-                          {
-                            style: { margin: '5px' }
-                          },
-                          ':'
-                        ),
-                        h(
-                          'span',
-                          scope.status?.notification
-                        )
-                      ]
-                    ),
-                    h(
-                      'span',
-                      [
-                        h(
-                          'span',
-                          '価格追跡'
-                        ),
-                        h(
-                          'span',
-                          {
-                            style: { margin: '5px' }
-                          },
-                          ':'
-                        ),
-                        h(
-                          'span',
-                          scope.status?.price_track ? 'オフ' : 'オン'
-                        )
-                      ]
-                    ),
-                    h(
-                      'span',
-                      [
-                        h(
-                          'span',
-                          '改名追跡'
-                        ),
-                        h(
-                          'span',
-                          {
-                            style: { margin: '5px' }
-                          },
-                          ':'
-                        ),
-                        h(
-                          'span',
-                          scope.status?.title_track ? 'オフ' : 'オン'
-                        )
-                      ]
-                    )
-                  ]
+                  <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start ">
+                    <span>{scope.status?.folder ? scope.status?.folder.join(',') : '--'}</span>
+                    <span><span>{$t('$notice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.notification ? scope.status?.notification : $t('$close')}</span></span>
+                    <span><span>{$t('$addPrice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.price_track ? $t('$open') : $t('$close')}</span></span>
+                    <span><span>{$t('$addChangeName')}</span><span style="margin: '5px'">:</span><span>{scope.status?.title_track ? $t('$open') : $t('$close')}</span></span>
+                  </div>
                 )
               }
             },
@@ -365,46 +312,46 @@ export default defineComponent({
               width: 120,
               render(h, scope) {
                 return h(
-                  'span',
-                  {
-                    style: { display: 'inline-block', width: '72px', height: '29px', border: '1px solid #ccc', cursor: 'pointer', borderRadius: '5px', fontSize: '12px', lineHeight: '29px' },
-                    onclick: function () {
-                      const url = `${process.env.BASEURL}/item`
-                      window.location.href = url
-                    }
-                  },
-                  '商品詳細'
+                  <div>
+                    <span
+                      style="display:inline-block; width:72px; height:29px; border:1px solid #ccc; cursor:pointer; border-radius:5px; fontSize:12px; line-height:29px;"
+                      onClick={() => { const url = `${process.env.BASEURL}/item`; window.location.href = url }}>
+                      {$t('$itemDetail')}
+                    </span>
+                  </div>
                 )
               }
             }
           ]
+          const arr1 = cloneDeep(arr)
           if (state.market === 'amazon') {
-            const arr1 = cloneDeep(arr)
-            arr1.splice(6, 3)
-            state.tableName = cloneDeep(arr1)
+            arr1.splice(7, 3)
           } else if (state.market === 'rakuten') {
-            const arr1 = cloneDeep(arr)
-            arr1.splice(2, 1)
-            arr1.splice(10, 3)
-            state.tableName = cloneDeep(arr1)
+            arr1.splice(3, 1)
+            arr1.splice(11, 3)
           } else {
-            const arr1 = cloneDeep(arr)
-            arr1.splice(2, 1)
-            arr1.splice(5, 2)
-            arr1.splice(8, 3)
-            state.tableName = cloneDeep(arr1)
+            arr1.splice(3, 1)
+            arr1.splice(6, 2)
+            arr1.splice(9, 3)
           }
+          nextTick(() => {
+            state.tableName = cloneDeep(arr1)
+          })
         } else { // 简版
           const arr1 = [ // 商品名, asin, shop. price, free_postage, inventory, point, 插入销售量，评价, 追加时间 status 操作
+            {
+              width: 80,
+              type: 'selection'
+            },
             {
               label: $t('$itemName'),
               prop: 'title',
               children: [],
               fixed: true,
-              width: 240,
+              minWidth: 240,
               render(h, scope, $index) {
                 return h(
-                  <div>
+                  <div style="text-align:left">
                     <span style='color: black'>{scope.rk + '.'}</span>
                     <a target='_blank' href={scope.item_url}> {scope.title}</a>
                   </div>
@@ -420,12 +367,9 @@ export default defineComponent({
               width: 120,
               render(h, scope) {
                 return h(
-                  'a',
-                  {
-                    href: scope.shop_url,
-                    target: '_blank'
-                  },
-                  scope.shop_name
+                  <div>
+                    <a href={scope.shop_url} target='_blank'>{scope.shop_name}</a>
+                  </div>
                 )
               }
             },
@@ -439,17 +383,16 @@ export default defineComponent({
                 return (
                   <div>
                     <span>{$t('$lastSaleAll')}</span>
-                    <Tooltip></Tooltip>
+                    <Tooltip msg={$t('$salesTootip')}></Tooltip>
                   </div>
                 )
               },
-              tooltip: $t('$salesTootip'),
               prop: 'lastsale',
               children: [
                 { label: $t('$sales7'), prop: 'last_7_sales_index', children: [], fixed: false, width: 90, sortable: 'custom' },
-                { label: $t('$numUnit'), prop: 'last_7_num', children: [], fixed: false, width: 60 },
+                { label: $t('$numUnit'), prop: 'last_7_num', children: [], fixed: false, width: 60, sortable: 'custom' },
                 { label: $t('$sales30'), prop: 'last_30_sales_index', children: [], fixed: false, width: 100, sortable: 'custom' },
-                { label: $t('$numUnit'), prop: 'last_30_num', children: [], fixed: false, width: 60 }
+                { label: $t('$numUnit'), prop: 'last_30_num', children: [], fixed: false, width: 60, sortable: 'custom' }
               ],
               fixed: false,
               width: 310
@@ -473,77 +416,12 @@ export default defineComponent({
               width: 160,
               render(h, scope) {
                 return h(
-                  'div',
-                  {
-                    style: { display: 'flex', flexFlow: 'column', alignItems: 'flex-start', justifyContent: 'flex-start' }
-                  },
-                  null,
-                  [
-                    h(
-                      'span',
-                      scope.status?.folder ? scope.status?.folder.join(',') : '--'
-                    ),
-                    h(
-                      'span',
-                      [
-                        h(
-                          'span',
-                          '通知'
-                        ),
-                        h(
-                          'span',
-                          {
-                            style: { margin: '5px' }
-                          },
-                          ':'
-                        ),
-                        h(
-                          'span',
-                          scope.status?.notification
-                        )
-                      ]
-                    ),
-                    h(
-                      'span',
-                      [
-                        h(
-                          'span',
-                          '価格追跡'
-                        ),
-                        h(
-                          'span',
-                          {
-                            style: { margin: '5px' }
-                          },
-                          ':'
-                        ),
-                        h(
-                          'span',
-                          scope.status?.price_track ? 'オフ' : 'オン'
-                        )
-                      ]
-                    ),
-                    h(
-                      'span',
-                      [
-                        h(
-                          'span',
-                          '改名追跡'
-                        ),
-                        h(
-                          'span',
-                          {
-                            style: { margin: '5px' }
-                          },
-                          ':'
-                        ),
-                        h(
-                          'span',
-                          scope.status?.title_track ? 'オフ' : 'オン'
-                        )
-                      ]
-                    )
-                  ]
+                  <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start ">
+                    <span>{scope.status?.folder ? scope.status?.folder.join(',') : '--'}</span>
+                    <span><span>{$t('$notice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.notification}</span></span>
+                    <span><span>{$t('$addPrice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.price_track ? $t('$open') : $t('$close')}</span></span>
+                    <span><span>{$t('$addChangeName')}</span><span style="margin: '5px'">:</span><span>{scope.status?.title_track ? $t('$open') : $t('$close')}</span></span>
+                  </div>
                 )
               }
             },
@@ -555,33 +433,29 @@ export default defineComponent({
               width: 120,
               render(h, scope) {
                 return h(
-                  'span',
-                  {
-                    style: { display: 'inline-block', width: '72px', height: '29px', border: '1px solid #ccc', cursor: 'pointer', borderRadius: '5px', fontSize: '12px', lineHeight: '29px' },
-                    onclick: function () {
-                      const url = `${process.env.BASEURL}/item`
-                      window.location.href = url
-                    }
-                  },
-                  '商品詳細'
+                  <div>
+                    <span
+                      style="display:inline-block; width:72px; height:29px; border:1px solid #ccc; cursor:pointer; border-radius:5px; fontSize:12px; line-height:29px;"
+                      onClick={() => { const url = `${process.env.BASEURL}/item`; window.location.href = url }}>
+                      {$t('$itemDetail')}
+                    </span>
+                  </div>
                 )
               }
             }
           ]
-          if (state.market === 'amazon') { // 插入asin
-            const arr = cloneDeep(arr1)
-            arr.splice(4, 3)
-            state.tableName = cloneDeep(arr)
-          } else if (state.market === 'rakuten') { // 插入free_postage, inventory, point
-            const arr = cloneDeep(arr1)
-            arr.splice(1, 1)
-            state.tableName = cloneDeep(arr)
-          } else if (state.market === 'yahoo') { // 插入free_postage, inventory, point
-            const arr = cloneDeep(arr1)
-            arr.splice(1, 1)
-            arr.splice(3, 2)
-            state.tableName = cloneDeep(arr)
+          const arr = cloneDeep(arr1)
+          if (state.market === 'amazon') {
+            arr.splice(5, 3)
+          } else if (state.market === 'rakuten') {
+            arr.splice(2, 1)
+          } else if (state.market === 'yahoo') {
+            arr.splice(2, 1)
+            arr.splice(4, 2)
           }
+          nextTick(() => {
+            state.tableName = cloneDeep(arr)
+          })
         }
       },
       {
@@ -640,7 +514,7 @@ export default defineComponent({
       step: 10,
       apiFunc: getItemList,
       params: params.value,
-      formatter
+      resultFunc: formatter
     })
     function formatter(data) {
       data.forEach((item, index) => {
@@ -648,14 +522,14 @@ export default defineComponent({
         item.Id = item.unique_item_code
         item.price = numFormat(item.price)
         item.title = item.title.length > 100 ? item.title.substring(0, 100) + '...' : item.title
-        item.last_30_sales_index = numFormat(item.last_30_sales_index)
+        item.last_30_sales_index = numFormat(item.last_30_sales_index / 1000, 2)
         item.last_30_num = numFormat(item.last_30_num)
-        item.last_14_sales_index = numFormat(item.last_14_sales_index)
+        item.last_14_sales_index = numFormat(item.last_14_sales_index / 1000, 2)
         item.last_14_num = numFormat(item.last_14_num)
-        item.last_7_sales_index = numFormat(item.last_7_sales_index)
+        item.last_7_sales_index = numFormat(item.last_7_sales_index / 1000, 2)
         item.last_7_num = numFormat(item.last_7_num)
         item.review_num = numFormat(item.review_num)
-        item.review_rate = numFormat(item.review_rate)
+        item.review_rate = numFormat(item.review_rate, 2)
         item.shop_count = numFormat(item.shop_count)
         item.shop_fba_count = numFormat(item.shop_fba_count)
         item.add_date = dayjs(item.add_date).format('YYYY-MM-DD')
@@ -665,6 +539,7 @@ export default defineComponent({
     }
     // table勾选回调
     function checkSelect(data) {
+      console.log(data)
       state.selectData = data
     }
     function cancelItem() {
@@ -713,6 +588,8 @@ export default defineComponent({
       tableData,
       totalNum,
       resData,
+      tableName1,
+      selectFunc,
       getItemData,
       checkSelect,
       cancelItem,

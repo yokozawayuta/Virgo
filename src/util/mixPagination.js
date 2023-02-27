@@ -70,10 +70,10 @@ function useMixPagination(options) {
               state.curPage = curPage
             } else {
               // 如果总数减少，默认去最后一页
-              if (state.curPage !== parseInt(resData.total_num / state.pageSize)) {
+              if (state.curPage !== parseInt(resData.total_num / state.pageSize) + 1) {
                 isTotalLessFlag = true
               }
-              state.curPage = parseInt(resData.total_num / state.pageSize)
+              state.curPage = parseInt(resData.total_num / state.pageSize) + 1
               sliceFrom =
                 (curPage % step ? (curPage % step) - 1 : step - 1) *
                 state.pageSize

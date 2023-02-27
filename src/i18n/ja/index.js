@@ -197,8 +197,10 @@ export default {
   $status: 'ステータス',
   $operate: '操作',
   $asin: 'ASIN',
-  $visitors: '出品 者数',
-  $fbaVisitors: 'FBA出品者数',
+  $visitors: '出品者数',
+  $visitors1: '出品',
+  $visitors2: '者数',
+  $fba: 'FBA',
   $updateTime: 'データ更新日',
   $noticeSetting: '連絡先の設定',
   $itemNoticeSetting: '商品通知设定',
@@ -208,6 +210,12 @@ export default {
   $isFreePostage: '込',
   $notFreePostage: '別',
   $isInventory: '有',
-  $notInventory: '無'
+  $notInventory: '無',
+  $notice: '通知',
+  $addPrice: '価格追跡',
+  $addChangeName: '改名追跡',
+  $close: 'オフ',
+  $open: 'オン',
+  $itemDetail: '商品詳細'
 
 }
