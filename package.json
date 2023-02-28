@@ -15,6 +15,7 @@
     "build:local": "cross-env NODE_ENV=local quasar build",
     "build:testa": "cross-env NODE_ENV=testa quasar build",
     "build:testb": "cross-env NODE_ENV=testb quasar build",
+    "build:testb2": "cross-env NODE_ENV=testb2 quasar build",
     "build:pre": "cross-env NODE_ENV=pre quasar build",
     "build:prod": "cross-env NODE_ENV=prod quasar build"
   },

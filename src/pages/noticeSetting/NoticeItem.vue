@@ -31,7 +31,7 @@
     <p class="notice">{{$t('$itemNotice')}}</p>
     <div class="b-flex b-row-nowarp b-align-center b-space-between">
       <span>
-        <normal-btn :label="$t('$addUpdate')" iconLeft="fas fa-edit" :disabled="selectData.length > 0 ? false : true" class="blueBtn q-ml-md" @click="selectData.length > 0 ? dialogShow = true : ''"></normal-btn>
+        <normal-btn :label="$t('$addUpdate')" iconLeft="fas fa-edit" :disabled="selectData.length > 0 ? false : true" class="blueBtn q-ml-md" @click="selectData.length > 0 ? openSetDialog() : ''"></normal-btn>
         <normal-btn :label="$t('$delete')" iconLeft="fas fa-minus-circle" :disabled="selectData.length > 0 ? false : true" class="blueBtn q-ml-md" @click="selectData.length > 0 ? relieve = true : '' "></normal-btn>
       </span>
       <span class="b-flex b-row-nowarp b-align-center b-justify-start">
@@ -41,7 +41,7 @@
     </div>
   </div>
   <div class="table-content"  v-loading="loading">
-    <NTable border :tableName="tableName" :tableData="tableData" :multipleSelect="true" :checkAll="true" @changeSort="getItemData('order', $event)" @checkSelect="checkSelect" :selectFunc="selectFunc" ></NTable>
+    <NTable border :tableName="tableName" :tableData="tableData" :multipleSelect="false" :checkAll="true" @changeSort="getItemData('order', $event)" @checkSelect="checkSelect" :selectFunc="selectFunc" ></NTable>
   </div>
   <div class="pagination-content">
     <el-pagination
@@ -297,9 +297,9 @@ export default defineComponent({
                 return h(
                   <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start ">
                     <span>{scope.status?.folder ? scope.status?.folder.join(',') : '--'}</span>
-                    <span><span>{$t('$notice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.notification ? scope.status?.notification : $t('$close')}</span></span>
-                    <span><span>{$t('$addPrice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.price_track ? $t('$open') : $t('$close')}</span></span>
-                    <span><span>{$t('$addChangeName')}</span><span style="margin: '5px'">:</span><span>{scope.status?.title_track ? $t('$open') : $t('$close')}</span></span>
+                    <span><span>{$t('$notice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.notificationTitle}</span></span>
+                    <span><span>{$t('$addPrice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.price_track }</span></span>
+                    <span><span>{$t('$addChangeName')}</span><span style="margin: '5px'">:</span><span>{scope.status?.title_track}</span></span>
                   </div>
                 )
               }
@@ -418,9 +418,9 @@ export default defineComponent({
                 return h(
                   <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start ">
                     <span>{scope.status?.folder ? scope.status?.folder.join(',') : '--'}</span>
-                    <span><span>{$t('$notice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.notification}</span></span>
-                    <span><span>{$t('$addPrice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.price_track ? $t('$open') : $t('$close')}</span></span>
-                    <span><span>{$t('$addChangeName')}</span><span style="margin: '5px'">:</span><span>{scope.status?.title_track ? $t('$open') : $t('$close')}</span></span>
+                    <span><span>{$t('$notice')}</span><span style="margin: '5px'">:</span><span>{ scope.status?.notificationTitle }</span></span>
+                    <span><span>{$t('$addPrice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.price_track }</span></span>
+                    <span><span>{$t('$addChangeName')}</span><span style="margin: '5px'">:</span><span>{scope.status?.title_track}</span></span>
                   </div>
                 )
               }
@@ -468,10 +468,10 @@ export default defineComponent({
       () => state.notice,
       (newVal, oldVal) => {
         if (state.notice === 'price_rate') {
-          state.percent = ''
+          state.price = ''
           state.priceError = false
         } else {
-          state.price = ''
+          state.percent = ''
           state.percentError00 = false
         }
       },
@@ -534,18 +534,21 @@ export default defineComponent({
         item.shop_fba_count = numFormat(item.shop_fba_count)
         item.add_date = dayjs(item.add_date).format('YYYY-MM-DD')
         item.update_date = dayjs(item.update_date).format('YYYY-MM-DD')
+        item.status.notificationTitle = item.status.notification_type === 'price_num' ? item.status.notification + $t('$minPrice') : item.status.notification_type === 'price_rate'
+          ? $t('$beforeDayPrice') + item.status.notification + $t('$minPercent') : $t('$close')
+        item.status.price_track = item.status.price_track ? $t('$open') : $t('$close')
+        item.status.title_track = item.status.price_track ? $t('$open') : $t('$close')
       })
       return data
     }
     // table勾选回调
     function checkSelect(data) {
-      console.log(data)
       state.selectData = data
     }
     function cancelItem() {
       const params = {
         market: state.market,
-        unique_item_codes: state.selectData
+        unique_item_codes: state.selectData.map(item => { return item.unique_item_code })
       }
       cancelItemNotification(params).then(res => {
         if (res.data.code === 20000) {
@@ -555,10 +558,23 @@ export default defineComponent({
         }
       })
     }
+    function openSetDialog() {
+      state.dialogShow = true
+      state.notice = state.selectData[0].status.notification_type ? state.selectData[0].status.notification_type : 'price_num'
+      if (state.selectData.length === 1 && state.selectData[0].status.notification_type === 'price_num') {
+        state.price = state.selectData[0].status.notification
+      } else if (state.selectData.length === 1 && state.selectData[0].status.notification_type === 'price_rate') {
+        state.percent = state.selectData[0].status.notification
+      } else {
+        state.notice = 'price_num'
+        state.price = ''
+        state.percent = ''
+      }
+    }
     function setNotice() {
       const params = {
         market: state.market,
-        unique_item_codes: state.selectData,
+        unique_item_codes: state.selectData.map(item => { return item.unique_item_code }),
         trigger_type: state.notice,
         trigger_value: state.notice === 'price_num' ? state.price : state.percent
       }
@@ -593,7 +609,8 @@ export default defineComponent({
       getItemData,
       checkSelect,
       cancelItem,
-      setNotice
+      setNotice,
+      openSetDialog
     }
   }
 })
