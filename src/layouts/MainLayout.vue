@@ -509,7 +509,7 @@ export default {
       url31: `${process.env.BASEURL}/site/logout`,
 
       url32: `${process.env.BASEURL}/v`,
-      url33: `${process.env.BASEURL}/notification`
+      url33: `${process.env.BASEURL}/v/notification`
     }
 
     function logout() {
