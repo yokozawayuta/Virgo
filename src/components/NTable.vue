@@ -82,7 +82,9 @@ export default defineComponent({
     // 单选
     function selectHandle(val, row) {
       if (val.indexOf(row) > -1) { // 选中
-        codeList.value.push(row)
+        if (!codeList.value.includes(row)) {
+          codeList.value.push(row)
+        }
       } else { // 取消勾选
         if (codeList.value.includes(row)) {
           codeList.value.splice(codeList.value.indexOf(row), 1)
