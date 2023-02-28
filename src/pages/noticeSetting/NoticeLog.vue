@@ -54,7 +54,7 @@
 </template>
 <script>
 import { reactive, toRefs } from 'vue'
-import { getLog } from 'src/api/noticeSetting.js'
+import { getLog } from 'src/api/noticeLog.js'
 import { useRouter } from 'vue-router'
 import { useMixPagination } from 'src/util/mixPagination.js'
 export default {
