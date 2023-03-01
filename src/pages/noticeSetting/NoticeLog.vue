@@ -1,7 +1,7 @@
 <template>
   <div class="title">
     <q-icon name="fas fa-sliders-h"></q-icon>
-    <span class="noticeSettingTitle">&nbsp;&nbsp; {{ $t('$logList') }}</span>
+    <span class="noticeLogTitle">&nbsp;&nbsp; {{ $t('$logList') }}</span>
   </div>
   <div v-loading="loading">
     <div class="b-flex header b-align-center">
@@ -140,5 +140,9 @@ export default {
   span {
     line-height: 28px;
   }
+}
+
+.noticeLogTitle {
+  font-weight: 900;
 }
 </style>

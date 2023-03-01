@@ -202,7 +202,7 @@ export default {
   $visitors2: '者数',
   $fba: 'FBA',
   $updateTime: 'データ更新日',
-  $noticeSetting: '連絡先の設定',
+  $noticeSetting: '連絡先設定',
   $itemNoticeSetting: '商品通知设定',
   $noticeLog: '通知ログ',
   $salesTootip: '楽天のランキング順位、レビュー数、価格、トレンドから算出した直近の売上推定値です。',

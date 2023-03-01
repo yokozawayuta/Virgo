@@ -75,10 +75,11 @@ export default defineComponent({
 </script>
 <style scoped lang="scss">
 .tab {
-  padding: 5px 10px;
+  padding: 10px;
   border: 1px solid #cccccc;
   font-weight: 700;
   color: #777777;
+  background: white;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -89,7 +90,6 @@ export default defineComponent({
 .active {
   border-top: 2px solid #0f55ad;
   color: #0f55ad;
-  background: #ffffff;
   border-bottom: 0;
 }
 .content {

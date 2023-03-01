@@ -191,7 +191,7 @@ export default {
   font-weight: 900;
 }
 .saveBtn {
-  background: #286090;
+  background: #337ab7;
   color: white;
 }
 .userInput {
