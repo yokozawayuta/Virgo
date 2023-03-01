@@ -129,7 +129,8 @@ export default {
 }
 .title {
   margin-bottom: 20px;
-  font-size:15px;
+  font-size: 18px;
+  color:#777
 }
 
 :deep(.el-collapse-item__wrap) {
@@ -144,9 +145,10 @@ export default {
 }
 
 .noticeLogTitle {
-  font-weight: 900;
+  font-weight: 500;
 }
 .bold{
   font-weight:900
 }
+
 </style>

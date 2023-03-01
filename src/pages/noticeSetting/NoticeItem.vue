@@ -684,9 +684,10 @@ export default defineComponent({
   }
 }
 .title {
-  font-size: 15px;
+  font-size: 18px;
+  color:#777
 }
 .noticeItemTitle {
-  font-weight: 900;
+  font-weight: 500;
 }
 </style>

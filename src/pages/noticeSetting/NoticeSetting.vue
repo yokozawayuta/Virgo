@@ -188,7 +188,7 @@ export default {
 </script>
 <style lang="scss" scoped>
 .noticeSettingTitle {
-  font-weight: 900;
+  font-weight: 500;
 }
 .saveBtn {
   background: #337ab7;
@@ -210,6 +210,7 @@ export default {
   color: #409eff;
 }
 .title {
-  font-size: 15px;
+  font-size: 18px;
+  color: #777;
 }
 </style>
