@@ -146,6 +146,10 @@ export default {
     }
 
     function saveFunc() {
+      if (!isAllPass.value) {
+        return
+      }
+
       if (isChangeEmails()) {
         let params = []
         emails.forEach((email, index) => {
@@ -172,7 +176,7 @@ export default {
       }
     }
 
-    const debounceSaveFunc = debounce(saveFunc, 500)
+    const debounceSaveFunc = debounce(() => { setTimeout(saveFunc, 300) }, 500)
 
     return {
       emails,
