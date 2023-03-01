@@ -5,8 +5,8 @@
   </div>
   <div v-loading="loading">
     <div class="b-flex header b-align-center">
-      <div class="dateHeader">{{ $t('$logDate') }}</div>
-      <div>{{ $t('$logTitle') }}</div>
+      <div class="dateHeader bold">{{ $t('$logDate') }}</div>
+      <div class="bold">{{ $t('$logTitle') }}</div>
     </div>
     <el-collapse v-model="activeNames">
       <el-collapse-item :name="index" v-for="(log, index) in logs" :key="index">
@@ -129,6 +129,7 @@ export default {
 }
 .title {
   margin-bottom: 20px;
+  font-size:15px;
 }
 
 :deep(.el-collapse-item__wrap) {
@@ -144,5 +145,8 @@ export default {
 
 .noticeLogTitle {
   font-weight: 900;
+}
+.bold{
+  font-weight:900
 }
 </style>

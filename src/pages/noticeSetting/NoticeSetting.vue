@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="title">
     <q-icon name="fas fa-sliders-h"></q-icon>
     <span class="noticeSettingTitle">&nbsp;&nbsp;{{ $t('$noticeSettingTitle') }}</span>
   </div>
@@ -208,5 +208,8 @@ export default {
 .link {
   text-decoration: none;
   color: #409eff;
+}
+.title {
+  font-size: 15px;
 }
 </style>

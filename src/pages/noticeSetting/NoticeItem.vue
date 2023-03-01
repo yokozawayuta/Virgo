@@ -1,9 +1,9 @@
 <template>
-  <div class="b-flex b-row-nowarp b-align-center b-space-between">
-    <span>
+  <div class="b-flex b-row-nowarp b-align-center b-space-between" style="height:23px">
+    <div class="title">
       <q-icon name="fas fa-sliders-h"></q-icon>
-      <span class="noticeSettingTitle">&nbsp;&nbsp;{{$t('$itemAll')}}</span>
-    </span>
+      <span class="noticeItemTitle">&nbsp;&nbsp;{{$t('$itemAll')}}</span>
+    </div>
     <span>
       {{$t('$isAllColumn')}}
       <el-switch v-model="isAll" />
@@ -682,5 +682,11 @@ export default defineComponent({
   :deep(.el-input__wrapper){
     border: 1px solid red;
   }
+}
+.title {
+  font-size: 15px;
+}
+.noticeItemTitle {
+  font-weight: 900;
 }
 </style>
