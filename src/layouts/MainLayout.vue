@@ -422,6 +422,7 @@ import ErrorNoAuth from 'src/pages/ErrorNoAuth'
 import store from 'src/store/index.js'
 import { useGtm } from '@gtm-support/vue-gtm'
 import { $t } from 'boot/i18n.js'
+import router from 'src/router/index.js'
 export default {
   name: 'MainLayout',
   components: {
@@ -439,6 +440,9 @@ export default {
     const alert = ref(false)
     const form = ref(null)
     const market = ref(route.query.Cpage || 'rakuten')
+    if (!['rakuten', 'yahoo', 'amazon'].includes(market.value)) {
+      router.push({ name: '404' })
+    }
 
     function getQuery(url) {
       const arr = url.split('?')
