@@ -317,15 +317,15 @@
           >ショップ分析</a
         >
         <a
-          :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
-          :href="url.url33"
-          >通知設定</a
-        >
-        <a
           :class="['navItem', tab === 'E' ? 'navItemActive' : '']"
           :href="url.url22"
           v-if="checkAccess('amazonItemVisiable')"
           >ASIN分析</a
+        >
+        <a
+          :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
+          :href="url.url33"
+          >通知設定</a
         >
         <a
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
