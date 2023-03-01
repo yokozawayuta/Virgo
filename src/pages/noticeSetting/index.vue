@@ -47,13 +47,13 @@ export default defineComponent({
     })
     if (route.currentRoute.value.fullPath.indexOf('setting') > -1) {
       state.tab = 'setting'
-      state.breadCrumb.push(state.market, $t('$noticeSetting'))
+      state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$noticeSetting'))
     } else if (route.currentRoute.value.fullPath.indexOf('item') > -1) {
       state.tab = 'item'
-      state.breadCrumb.push(state.market, $t('$itemNoticeSetting'))
+      state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$itemNoticeSetting'))
     } else if (route.currentRoute.value.fullPath.indexOf('log') > -1) {
       state.tab = 'log'
-      state.breadCrumb.push(state.market, $t('$noticeLog'))
+      state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$noticeLog'))
     }
     function switchTab(newTab) {
       if (newTab === 'setting') {
@@ -75,8 +75,10 @@ export default defineComponent({
 </script>
 <style scoped lang="scss">
 .tab {
-  padding: 10px;
-  border: 1px solid #cccccc;
+  padding: 10px 15px;
+  border: 1px solid transparent;
+  box-shadow:0 -1px 1px rgb(0 0 0 / 8%);
+  height:38px;
   font-weight: 700;
   color: #777777;
   background: white;
@@ -85,6 +87,7 @@ export default defineComponent({
   align-items: center;
   position: relative;
   bottom: -1px;
+  margin-right:1px;
 }
 
 .active {
@@ -95,7 +98,7 @@ export default defineComponent({
 .content {
   min-height: 500px;
   background: #ffffff;
-  border:1px solid #cccccc;
+  box-shadow: -1px -1px 1px rgb(0 0 0 / 8%);
   border-top: 0;
   padding:20px;
 }
