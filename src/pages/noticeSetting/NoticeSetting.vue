@@ -81,8 +81,13 @@ export default {
         if (value.trim() === '') {
           reject($t('$emailEmpty'))
         } else if (reg.test(value)) {
-          const emailMap = emails.filter((i) => i.email !== '').map((i) => i.email)
-          if (new Set(emailMap).size !== emailMap.length) {
+          let isDuplicate = 0
+          emails.filter((i) => i.email !== '').forEach(email => {
+            if (email.email === value) {
+              isDuplicate++
+            }
+          })
+          if (isDuplicate > 1) {
             reject($t('$emailDuplicate'))
           } else {
             resolve()
