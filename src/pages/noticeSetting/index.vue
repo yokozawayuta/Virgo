@@ -7,21 +7,21 @@
   </div>
   <div class="b-flex">
     <div :class="[tab === 'setting' ? 'active' : '', 'tab']" @click="switchTab('setting')">
-      <i class="iconfont icon-email"></i>
+      <i class="fas fa-envelope"></i>
       {{ $t('$noticeSetting') }}
     </div>
     <div
       :class="[tab === 'item' ? 'active' : '', 'tab' , 'noborder']"
       @click="switchTab('item')"
     >
-    <i class="iconfont icon-shezhi"></i>
+    <i class="fas fa-table"></i>
       {{ $t('$itemNoticeSetting') }}
     </div>
     <div
       :class="[tab === 'log' ? 'active' : '', 'tab']"
       @click="switchTab('log')"
     >
-    <i class="iconfont icon-jurassic_log"></i>
+    <i class="fas fa-clipboard-list"></i>
       {{ $t('$noticeLog') }}
     </div>
   </div>
