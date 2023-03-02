@@ -272,7 +272,7 @@
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url17"
           v-if="checkAccess('yahooPersonalVisiable')"
-          >ブランド分析</a
+          >アカウント</a
         >
         <a
           :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
@@ -326,7 +326,7 @@
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url23"
           v-if="checkAccess('amazonPersonalVisiable')"
-          >ブランド分析</a
+          >アカウント</a
         >
         <a
           :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
