@@ -74,11 +74,10 @@ export default defineComponent({
 })
 </script>
 <style scoped lang="scss">
+
 .tab {
-  padding: 10px 15px;
-  border: 1px solid transparent;
-  box-shadow:0 -1px 1px rgb(0 0 0 / 8%);
-  height:38px;
+  padding: 10px;
+  border: 1px solid #cccccc;
   font-weight: 700;
   color: #777777;
   background: white;
@@ -87,7 +86,6 @@ export default defineComponent({
   align-items: center;
   position: relative;
   bottom: -1px;
-  margin-right:1px;
 }
 
 .active {
@@ -95,12 +93,12 @@ export default defineComponent({
   color: #0f55ad;
   border-bottom: 0;
 }
+
 .content {
   min-height: 500px;
   background: #ffffff;
-  box-shadow: -1px -1px 1px rgb(0 0 0 / 8%);
+  border: 1px solid #cccccc;
   border-top: 0;
   padding:20px;
 }
-
 </style>
