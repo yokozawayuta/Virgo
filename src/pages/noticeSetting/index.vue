@@ -90,7 +90,7 @@ export default defineComponent({
   position: relative;
   bottom: -1px;
   i{
-    font-size: 14px;
+    font-size: 12px;
     color: #777;
     margin-right: 2px;
   }
@@ -108,12 +108,19 @@ export default defineComponent({
     color:#0f55ad
   }
 }
-
+.tab:hover{
+  border-top: 2px solid #0f55ad;
+  color: #0f55ad;
+  border-bottom: 0;
+  i{
+    color:#0f55ad
+  }
+  opacity:0.7
+}
 .content {
   min-height: 500px;
   background: #ffffff;
   border: 1px solid #cccccc;
-  border-top: 0;
   padding:20px;
 }
 </style>
