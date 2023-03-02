@@ -9,14 +9,15 @@
     @select="selectHandle"
     :default-sort="defaultSort"
     @select-all="selectAllHandle">
-      <el-table-column v-for="(item,index) in tableName" :sortable='item?.sortable || false'  :label="item?.label" :prop="item?.prop" :fixed="item?.fixed" :width="item?.width" :min-width="item?.minWidth" :resizable="false" align="center" :key="index" :type="item?.type">
+      <el-table-column v-for="(item,index) in tableName" :sortable='item?.sortable || false'  :label="item?.label" :prop="item?.prop" :fixed="item?.fixed" :width="item?.width" :resizable="false" align="center" :key="index" :type="item?.type">
         <template #header v-if="item?.headerRender">
           <Extend :render="item?.headerRender"></Extend>
         </template>
-        <template #default="scope" v-if="item?.children?.length <= 0 && item?.render">
-          <Extend :render="item?.render" :params="scope.row" :index="scope.$index"></Extend>
+        <template #default="scope" v-if="item?.children?.length <= 0">
+          <Extend :render="item?.render" :params="scope.row" :index="scope.$index" v-if="item?.render"></Extend>
+          <div v-else :class="item.fitColumn ? 'fitColumn' : ''">{{ scope.row[item.prop] }}</div>
         </template>
-        <template v-if="item?.children?.length > 0" >
+        <template v-if="item?.children?.length > 0">
           <el-table-column  v-for="(items, index1) in item?.children" :sortable='items?.sortable || false'  :key="index1" :label="items?.label" :prop="items?.prop" :fixed="items?.fixed" :min-width="items?.width" :resizable="false" align="center" :type="item?.type">
             <template #header v-if="items?.headerRender">
               <Extend :render="items.headerRender"></Extend>
@@ -154,5 +155,11 @@ export default defineComponent({
   font-size: 16px;
   margin-left: 5px;
   font-weight: bold;
+  }
+  .fitColumn{
+    white-space: nowrap
+  }
+  :deep(.displayNone){
+    display: none;
   }
 </style>
