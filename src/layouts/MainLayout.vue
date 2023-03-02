@@ -15,10 +15,10 @@
         <!-- 市场 -->
         <div>
           <q-btn-dropdown
-            class="market"
+            class="market noMinWidth"
             no-caps
             :menu-offset="[0, 3]"
-            content-style=" opacity:0.9"
+             content-style=" opacity:0.9;width:160px"
           >
             <template #label>
               <span style="text-transform: capitalize">{{ market }}</span>
@@ -27,34 +27,24 @@
               <q-item
                 clickable
                 v-close-popup
-                @click="onItemClick('rakuten')"
                 :class="['mqitem', market === 'rakuten' ? 'marketActive' : '']"
               >
-                <q-item-section>
-                  <q-item-label>Rakuten</q-item-label>
-                </q-item-section>
+                <a :href ="onItemClick('rakuten')" class="noDecoration">Rakuten</a>
               </q-item>
-
               <q-item
                 clickable
                 v-close-popup
-                @click="onItemClick('yahoo')"
                 :class="['mqitem', market === 'yahoo' ? 'marketActive' : '']"
               >
-                <q-item-section>
-                  <q-item-label>Yahoo</q-item-label>
-                </q-item-section>
+               <a :href ="onItemClick('yahoo')" class="noDecoration">Yahoo</a>
               </q-item>
 
               <q-item
                 clickable
                 v-close-popup
-                @click="onItemClick('amazon')"
                 :class="['mqitem', market === 'amazon' ? 'marketActive' : '']"
               >
-                <q-item-section>
-                  <q-item-label>Amazon</q-item-label>
-                </q-item-section>
+               <a :href ="onItemClick('amazon')" class="noDecoration">Amazon</a>
               </q-item>
               <q-item
                 clickable
@@ -282,7 +272,7 @@
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url17"
           v-if="checkAccess('yahooPersonalVisiable')"
-          >アカウント</a
+          >ブランド分析</a
         >
         <a
           :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
@@ -327,21 +317,21 @@
           >ショップ分析</a
         >
         <a
-          :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
-          :href="url.url33"
-          >通知設定</a
-        >
-        <a
           :class="['navItem', tab === 'E' ? 'navItemActive' : '']"
           :href="url.url22"
           v-if="checkAccess('amazonItemVisiable')"
           >ASIN分析</a
         >
         <a
+          :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
+          :href="url.url33"
+          >通知設定</a
+        >
+        <a
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url23"
           v-if="checkAccess('amazonPersonalVisiable')"
-          >アカウント</a
+          >ブランド分析</a
         >
         <a
           :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
@@ -432,6 +422,7 @@ import ErrorNoAuth from 'src/pages/ErrorNoAuth'
 import store from 'src/store/index.js'
 import { useGtm } from '@gtm-support/vue-gtm'
 import { $t } from 'boot/i18n.js'
+import router from 'src/router/index.js'
 export default {
   name: 'MainLayout',
   components: {
@@ -449,6 +440,9 @@ export default {
     const alert = ref(false)
     const form = ref(null)
     const market = ref(route.query.Cpage || 'rakuten')
+    if (!['rakuten', 'yahoo', 'amazon'].includes(market.value)) {
+      router.push({ name: '404' })
+    }
 
     function getQuery(url) {
       const arr = url.split('?')
@@ -466,7 +460,7 @@ export default {
         query = query + '?Cpage=' + newMarket
       }
       const url = getUrlWithoutQuery(window.location.href) + query
-      window.location.href = url
+      return url
     }
 
     const url = {
@@ -508,8 +502,8 @@ export default {
 
       url31: `${process.env.BASEURL}/site/logout`,
 
-      url32: `${process.env.BASEURL}/analysis`,
-      url33: `${process.env.BASEURL}/notification`
+      url32: `${process.env.BASEURL}/v?Cpage=${market.value}`,
+      url33: `${process.env.BASEURL}/v/notification?Cpage=${market.value}`
     }
 
     function logout() {
@@ -722,6 +716,7 @@ export default {
 .noDecoration {
   text-decoration: none;
   color: black;
+  width:100%
 }
 .logout {
   border-top: 2px solid #eee;
@@ -732,7 +727,18 @@ export default {
 }
 .marketActive {
   background-color: #0d54ac;
-  color: #fff;
   a{color: #fff};
+}
+.market:hover {
+  background-color: rgba(13, 84, 172, 0.8);
+  color: #fff;
+  border: 1px solid white;
+}
+
+.mbgBlue {
+  background: #0c4d9e;
+}
+.mbgWhite {
+  background: #f6f5f6;
 }
 </style>

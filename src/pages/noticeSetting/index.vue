@@ -77,25 +77,11 @@ export default defineComponent({
 })
 </script>
 <style scoped lang="scss">
-.content {
-  min-height: 500px;
-  background: #ffffff;
-  border:1px solid #cccccc;
-  border-top: 0;
-  padding:20px;
-}
 .tab {
-<<<<<<< .mine
-  padding: 10px;
-  border: 1px solid #cccccc;
-
-
-=======
   padding: 10px 15px;
   border: 1px solid transparent;
   box-shadow:0 -1px 1px rgb(0 0 0 / 8%);
   height:38px;
->>>>>>> .theirs
   font-weight: 700;
   color: #777777;
   background: white;
@@ -104,19 +90,12 @@ export default defineComponent({
   align-items: center;
   position: relative;
   bottom: -1px;
-<<<<<<< .mine
+  margin-right:1px;
   i{
     font-size: 14px;
     color: #777;
     margin-right: 2px;
   }
-=======
-  margin-right:1px;
-
-
-
-
->>>>>>> .theirs
 }
 .noborder{
   border-left: none;
@@ -131,15 +110,6 @@ export default defineComponent({
     color:#0f55ad
   }
 }
-<<<<<<< .mine
-
-
-
-
-
-
-
-=======
 .content {
   min-height: 500px;
   background: #ffffff;
@@ -147,6 +117,4 @@ export default defineComponent({
   border-top: 0;
   padding:20px;
 }
->>>>>>> .theirs
-
 </style>
