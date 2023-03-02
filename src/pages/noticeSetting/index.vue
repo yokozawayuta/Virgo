@@ -7,18 +7,21 @@
   </div>
   <div class="b-flex">
     <div :class="[tab === 'setting' ? 'active' : '', 'tab']" @click="switchTab('setting')">
+      <i class="fas fa-envelope"></i>
       {{ $t('$noticeSetting') }}
     </div>
     <div
-      :class="[tab === 'item' ? 'active' : '', 'tab']"
+      :class="[tab === 'item' ? 'active' : '', 'tab' , 'noborder']"
       @click="switchTab('item')"
     >
+    <i class="fas fa-table"></i>
       {{ $t('$itemNoticeSetting') }}
     </div>
     <div
       :class="[tab === 'log' ? 'active' : '', 'tab']"
       @click="switchTab('log')"
     >
+    <i class="fas fa-clipboard-list"></i>
       {{ $t('$noticeLog') }}
     </div>
   </div>
@@ -86,12 +89,24 @@ export default defineComponent({
   align-items: center;
   position: relative;
   bottom: -1px;
+  i{
+    font-size: 14px;
+    color: #777;
+    margin-right: 2px;
+  }
+}
+.noborder{
+  border-left: none;
+  border-right: none;
 }
 
 .active {
   border-top: 2px solid #0f55ad;
   color: #0f55ad;
   border-bottom: 0;
+  i{
+    color:#0f55ad
+  }
 }
 
 .content {

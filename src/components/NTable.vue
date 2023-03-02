@@ -40,6 +40,9 @@
           </el-table-column>
         </template>
       </el-table-column>
+      <template v-for="(index, name) in $slots" v-slot:[name]>
+        <slot :name="name"></slot>
+      </template>
   </el-table>
 </template>
 <script>

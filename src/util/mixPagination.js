@@ -1,5 +1,5 @@
+import { cloneDeep } from 'lodash'
 import { reactive, onMounted, watch, toRefs, ref, toRaw } from 'vue'
-
 /*
     option = {
         apiFunc,
@@ -42,7 +42,8 @@ function useMixPagination(options) {
       )
 
       if (options.resultFunc) {
-        state.result = options.resultFunc(state.result)
+        const data = cloneDeep(state.result)
+        state.result = options.resultFunc(data)
       }
 
       state.loading = false
@@ -84,7 +85,8 @@ function useMixPagination(options) {
             )
 
             if (options.resultFunc) {
-              state.result = options.resultFunc(state.result)
+              const data = cloneDeep(state.result)
+              state.result = options.resultFunc(data)
             }
 
             state.totalNum = resData.total_num
