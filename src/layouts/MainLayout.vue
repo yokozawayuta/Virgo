@@ -733,17 +733,6 @@ export default {
 .marketActive {
   background-color: #0d54ac;
   color: #fff;
-}
-.market:hover {
-  background-color: rgba(13, 84, 172, 0.8);
-  color: #fff;
-  border: 1px solid white;
-}
-
-.mbgBlue {
-  background: #0c4d9e;
-}
-.mbgWhite {
-  background: #f6f5f6;
+  a{color: #fff};
 }
 </style>

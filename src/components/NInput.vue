@@ -30,25 +30,27 @@ export default {
     const errorMsg = ref('')
     const isShow = ref(false)
     function handleValidate() {
-      const value = props.modelValue
-      if (props.required || value !== '') {
-        props
-          .validate(value)
-          .then(() => {
-            isShow.value = false
-            errorMsg.value = ''
-            emit('validateResult', true)
-          })
-          .catch((message) => {
-            errorMsg.value = message
-            isShow.value = true
-            emit('validateResult', false)
-          })
-      } else {
-        isShow.value = false
-        errorMsg.value = ''
-        emit('validateResult', true)
-      }
+      setTimeout(() => {
+        const value = props.modelValue
+        if (props.required || value !== '') {
+          props
+            .validate(value)
+            .then(() => {
+              isShow.value = false
+              errorMsg.value = ''
+              emit('validateResult', true)
+            })
+            .catch((message) => {
+              errorMsg.value = message
+              isShow.value = true
+              emit('validateResult', false)
+            })
+        } else {
+          isShow.value = false
+          errorMsg.value = ''
+          emit('validateResult', true)
+        }
+      }, 100)
     }
 
     function handleUpdate(value) {

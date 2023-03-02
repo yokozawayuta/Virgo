@@ -97,7 +97,7 @@ api.interceptors.response.use(
       response.data.code === CODE.UNKNOWN_TOKEN ||
       response.data.code === CODE.NOTLOGIN
     ) {
-      window.location.href = `${process.env.BASEURL}`
+      window.location.href = `${process.env.BASEURL}?redirect_url=${encodeURI(window.location.href)}`
     }
     response.data.data = superLongPrivateKeyDecrypt(response.data.data)
     return Promise.resolve(response)

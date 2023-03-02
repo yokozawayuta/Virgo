@@ -160,10 +160,10 @@ export default {
   $noChange: '何も変更されていません。入力内容をご確認下さい。',
   $saveSuccess: '連絡先を保存しました。',
   $saveFail: '保存に失敗しました。しばらく時間をおいてお試し下さい。',
-  $logList: '通知一览',
+  $logList: '通知一覧',
   $logDate: '日時',
   $logTitle: '表題',
-  $itemAll: '商品一览',
+  $itemAll: '商品一覧',
   $isAllColumn: 'カラムをすべて表示',
   $itemNotice: '商品通知',
   $addUpdate: '追加・編輯',
@@ -202,8 +202,8 @@ export default {
   $visitors2: '者数',
   $fba: 'FBA',
   $updateTime: 'データ更新日',
-  $noticeSetting: '連絡先の設定',
-  $itemNoticeSetting: '商品通知设定',
+  $noticeSetting: '連絡先設定',
+  $itemNoticeSetting: '商品通知設定',
   $noticeLog: '通知ログ',
   $salesTootip: '楽天のランキング順位、レビュー数、価格、トレンドから算出した直近の売上推定値です。',
   $cancleSuccess: '商品通知取消成功', // 待翻译
@@ -216,6 +216,8 @@ export default {
   $addChangeName: '改名追跡',
   $close: 'オフ',
   $open: 'オン',
-  $itemDetail: '商品詳細'
+  $itemDetail: '商品詳細',
+  $noNoticeData: '追跡している商品がありません。',
+  $itemMove: '商品分析へ移動'
 
 }
