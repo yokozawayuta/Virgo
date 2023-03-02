@@ -217,7 +217,7 @@ export default defineComponent({
             },
             {
               label: $t('$shopName'),
-              prop: 'shop_name',
+              prop: 'shop_title',
               children: [],
               fixed: false,
               width: 120,
@@ -340,15 +340,16 @@ export default defineComponent({
         } else { // 简版
           const arr1 = [ // 商品名, asin, shop. price, free_postage, inventory, point, 插入销售量，评价, 追加时间 status 操作
             {
-              width: 80,
+              width: 50,
               type: 'selection'
             },
             {
               label: $t('$itemName'),
+              fitColumn: 'leave-alone',
               prop: 'title',
               children: [],
+              width: 250,
               fixed: true,
-              minWidth: 240,
               render(h, scope, $index) {
                 return h(
                   <div style="text-align:left">
@@ -361,7 +362,8 @@ export default defineComponent({
             { label: $t('$asin'), prop: 'item_code', children: [], fixed: false, width: 100 },
             {
               label: $t('$shopName'),
-              prop: 'shop_name',
+              fitColumn: 'leave-alone',
+              prop: 'shop_title',
               children: [],
               fixed: false,
               width: 120,
@@ -373,10 +375,10 @@ export default defineComponent({
                 )
               }
             },
-            { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', children: [], fixed: false, width: 100, sortable: 'custom' },
-            { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 80 },
-            { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 80 },
-            { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80, sortable: 'custom' },
+            { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', children: [], fixed: false, sortable: 'custom' },
+            { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 50 },
+            { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 50 },
+            { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 100, sortable: 'custom' },
             {
               label: $t('$lastSaleAll'),
               headerRender(h, scope) {
@@ -389,13 +391,13 @@ export default defineComponent({
               },
               prop: 'lastsale',
               children: [
-                { label: $t('$sales7'), prop: 'last_7_sales_index', children: [], fixed: false, width: 90, sortable: 'custom' },
-                { label: $t('$numUnit'), prop: 'last_7_num', children: [], fixed: false, width: 60, sortable: 'custom' },
+                { label: $t('$sales7'), prop: 'last_7_sales_index', children: [], fixed: false, width: 100, sortable: 'custom' },
+                { label: $t('$numUnit'), prop: 'last_7_num', children: [], fixed: false, 'min-width': 80, sortable: 'custom' },
                 { label: $t('$sales30'), prop: 'last_30_sales_index', children: [], fixed: false, width: 100, sortable: 'custom' },
-                { label: $t('$numUnit'), prop: 'last_30_num', children: [], fixed: false, width: 60, sortable: 'custom' }
+                { label: $t('$numUnit'), prop: 'last_30_num', children: [], fixed: false, 'min-width': 80, sortable: 'custom' }
               ],
               fixed: false,
-              width: 310
+              width: 360
             },
             {
               label: $t('$review'),
@@ -416,7 +418,7 @@ export default defineComponent({
               width: 160,
               render(h, scope) {
                 return h(
-                  <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start ">
+                  <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start;width:100%;text-align:left;padding:10px">
                     <span>{scope.status?.folder ? scope.status?.folder.join(',') : '--'}</span>
                     <span><span>{$t('$notice')}</span><span style="margin: '5px'">:</span><span>{ scope.status?.notificationTitle }</span></span>
                     <span><span>{$t('$addPrice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.price_track }</span></span>
@@ -481,7 +483,7 @@ export default defineComponent({
       }
     )
     // 获取下拉列表
-    function getCatalog() {
+    function getCatalog(flag) {
       catalogDropDown({ market: state.market }).then(res => {
         if (res.data.code === 20000) {
           state.cateList = res.data.data.catalog
@@ -520,13 +522,13 @@ export default defineComponent({
       data.forEach((item, index) => {
         item.rk = (curPage.value - 1) * pageSize.value + index + 1
         item.Id = item.unique_item_code
-        item.price = numFormat(item.price)
+        item.price = numFormat(item.price + 100000)
         item.title = item.title.length > 100 ? item.title.substring(0, 100) + '...' : item.title
-        item.last_30_sales_index = numFormat(item.last_30_sales_index / 1000, 2)
-        item.last_30_num = numFormat(item.last_30_num)
-        item.last_14_sales_index = numFormat(item.last_14_sales_index / 1000, 2)
+        item.last_30_sales_index = numFormat(item.last_30_sales_index / 1000)
+        item.last_30_num = numFormat(item.last_30_num + 10000)
+        item.last_14_sales_index = numFormat(item.last_14_sales_index / 1000)
         item.last_14_num = numFormat(item.last_14_num)
-        item.last_7_sales_index = numFormat(item.last_7_sales_index / 1000, 2)
+        item.last_7_sales_index = numFormat(item.last_7_sales_index / 1000)
         item.last_7_num = numFormat(item.last_7_num)
         item.review_num = numFormat(item.review_num)
         item.review_rate = numFormat(item.review_rate, 2)
@@ -554,6 +556,7 @@ export default defineComponent({
         if (res.data.code === 20000) {
           state.relieve = false
           getItemData()
+          getCatalog(true)
           ElMessage.success($t('$cancleSuccess'))
         }
       })
@@ -591,6 +594,7 @@ export default defineComponent({
         if (res.data.code === 20000) {
           state.dialogShow = false
           getItemData()
+          getCatalog(true)
           ElMessage.success($t('$saveSuccess'))
         }
       })
@@ -616,6 +620,11 @@ export default defineComponent({
 })
 </script>
 <style lang="scss" scoped>
+.mainBox {
+  border: 1px solid #cccccc;
+  padding: 0 20px 20px 20px;
+  background: white;
+}
 .cateSelect{
   margin-top: 10px;
   :deep(.big) {

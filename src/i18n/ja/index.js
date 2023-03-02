@@ -184,7 +184,7 @@ export default {
   $price3: '平均価格',
   $freePostage: '送料',
   $inventory: '在庫',
-  $point: 'P',
+  $point: 'ポイント',
   $lastSaleAll: '直近売上指数（千円）・販売量',
   $sales7: '7日売上',
   $sales14: '14日売上',

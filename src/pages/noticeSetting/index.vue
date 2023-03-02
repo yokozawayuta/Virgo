@@ -7,18 +7,21 @@
   </div>
   <div class="b-flex">
     <div :class="[tab === 'setting' ? 'active' : '', 'tab']" @click="switchTab('setting')">
+      <i class="iconfont icon-email"></i>
       {{ $t('$noticeSetting') }}
     </div>
     <div
-      :class="[tab === 'item' ? 'active' : '', 'tab']"
+      :class="[tab === 'item' ? 'active' : '', 'tab' , 'noborder']"
       @click="switchTab('item')"
     >
+    <i class="iconfont icon-shezhi"></i>
       {{ $t('$itemNoticeSetting') }}
     </div>
     <div
       :class="[tab === 'log' ? 'active' : '', 'tab']"
       @click="switchTab('log')"
     >
+    <i class="iconfont icon-jurassic_log"></i>
       {{ $t('$noticeLog') }}
     </div>
   </div>
@@ -74,30 +77,42 @@ export default defineComponent({
 })
 </script>
 <style scoped lang="scss">
-.tab {
-  padding: 5px 10px;
-  border: 1px solid #cccccc;
-  font-weight: 700;
-  color: #777777;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  position: relative;
-  bottom: -1px;
-}
-
-.active {
-  border-top: 2px solid #0f55ad;
-  color: #0f55ad;
-  background: #ffffff;
-  border-bottom: 0;
-}
 .content {
   min-height: 500px;
   background: #ffffff;
   border:1px solid #cccccc;
   border-top: 0;
   padding:20px;
+}
+.tab {
+  padding: 10px;
+  border: 1px solid #cccccc;
+  font-weight: 700;
+  color: #777777;
+  background: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  position: relative;
+  bottom: -1px;
+  i{
+    font-size: 14px;
+    color: #777;
+    margin-right: 2px;
+  }
+}
+.noborder{
+  border-left: none;
+  border-right: none;
+}
+
+.active {
+  border-top: 2px solid #0f55ad;
+  color: #0f55ad;
+  border-bottom: 0;
+  i{
+    color:#0f55ad
+  }
 }
 
 </style>
