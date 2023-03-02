@@ -59,7 +59,7 @@
   </div>
   <n-dialog v-model="dialogShow" width="35%" :show-close="true" align-center id="notice" :close-on-click-modal="false">
     <template #header>
-      <div >{{ $t('$itemAddTitle') + resData.notification_limit + '/' + resData.notification_num +'）' }}</div>
+      <div >{{ $t('$itemAddTitle') + resData.notification_num  + '/' + resData.notification_limit +'）' }}</div>
     </template>
     <div>
       <p>{{$t('$noticeDialog')}}</p>
