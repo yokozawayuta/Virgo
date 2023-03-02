@@ -235,7 +235,7 @@ export default defineComponent({
                 )
               }
             },
-            { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', children: [], fixed: false, width: 100, sortable: 'custom' },
+            { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', children: [], fixed: false, width: 120, sortable: 'custom' },
             { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 80 },
             { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 80 },
             { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80, sortable: 'custom' },
@@ -251,15 +251,15 @@ export default defineComponent({
               },
               prop: 'lastsale',
               children: [
-                { label: $t('$sales7'), prop: 'last_7_sales_index', children: [], fixed: false, width: 100, sortable: 'custom' },
-                { label: $t('$numUnit'), prop: 'last_7_num', children: [], fixed: false, width: 50, sortable: 'custom' },
-                { label: $t('$sales14'), prop: 'last_14_sales_index', children: [], fixed: false, width: 100, sortable: 'custom' },
-                { label: $t('$numUnit'), prop: 'last_14_num', children: [], fixed: false, width: 50, sortable: 'custom' },
-                { label: $t('$sales30'), prop: 'last_30_sales_index', children: [], fixed: false, width: 100, sortable: 'custom' },
-                { label: $t('$numUnit'), prop: 'last_30_num', children: [], fixed: false, width: 50, sortable: 'custom' }
+                { label: $t('$sales7'), prop: 'last_7_sales_index', children: [], fixed: false, width: 120, sortable: 'custom' },
+                { label: $t('$numUnit'), prop: 'last_7_num', children: [], fixed: false, width: 90, sortable: 'custom' },
+                { label: $t('$sales14'), prop: 'last_14_sales_index', children: [], fixed: false, width: 120, sortable: 'custom' },
+                { label: $t('$numUnit'), prop: 'last_14_num', children: [], fixed: false, width: 90, sortable: 'custom' },
+                { label: $t('$sales30'), prop: 'last_30_sales_index', children: [], fixed: false, width: 120, sortable: 'custom' },
+                { label: $t('$numUnit'), prop: 'last_30_num', children: [], fixed: false, width: 90, sortable: 'custom' }
               ],
               fixed: false,
-              width: 450
+              width: 630
             },
             {
               label: $t('$review'),
@@ -304,8 +304,8 @@ export default defineComponent({
                   <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start ">
                     <span>{scope.status?.folder ? scope.status?.folder.join(',') : '--'}</span>
                     <span><span>{$t('$notice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.notificationTitle}</span></span>
-                    <span><span>{$t('$addPrice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.price_track }</span></span>
-                    <span><span>{$t('$addChangeName')}</span><span style="margin: '5px'">:</span><span>{scope.status?.title_track}</span></span>
+                    <span class={state.market === 'amazon' ? 'displayNone' : ''}><span>{$t('$addPrice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.price_track }</span></span>
+                    <span class={state.market === 'amazon' ? 'displayNone' : ''}><span>{$t('$addChangeName')}</span><span style="margin: '5px'">:</span><span>{scope.status?.title_track}</span></span>
                   </div>
                 )
               }
@@ -331,7 +331,8 @@ export default defineComponent({
           ]
           const arr1 = cloneDeep(arr)
           if (state.market === 'amazon') {
-            arr1.splice(7, 3)
+            arr1.splice(5, 1)
+            arr1.splice(6, 3)
           } else if (state.market === 'rakuten') {
             arr1.splice(3, 1)
             arr1.splice(11, 3)
@@ -346,7 +347,7 @@ export default defineComponent({
         } else { // 简版
           const arr1 = [ // 商品名, asin, shop. price, free_postage, inventory, point, 插入销售量，评价, 追加时间 status 操作
             {
-              width: 50,
+              width: 80,
               type: 'selection'
             },
             {
@@ -381,7 +382,14 @@ export default defineComponent({
                 )
               }
             },
-            { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', children: [], fixed: false, sortable: 'custom' },
+            {
+              label: state.market === 'amazon' ? $t('$price3') : $t('$price2'),
+              prop: 'price',
+              children: [],
+              fixed: false,
+              sortable: 'custom',
+              width: 100
+            },
             { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 50 },
             { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 50 },
             { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 100, sortable: 'custom' },
@@ -397,13 +405,13 @@ export default defineComponent({
               },
               prop: 'lastsale',
               children: [
-                { label: $t('$sales7'), prop: 'last_7_sales_index', children: [], fixed: false, width: 100, sortable: 'custom' },
-                { label: $t('$numUnit'), prop: 'last_7_num', children: [], fixed: false, 'min-width': 80, sortable: 'custom' },
-                { label: $t('$sales30'), prop: 'last_30_sales_index', children: [], fixed: false, width: 100, sortable: 'custom' },
-                { label: $t('$numUnit'), prop: 'last_30_num', children: [], fixed: false, 'min-width': 80, sortable: 'custom' }
+                { label: $t('$sales7'), prop: 'last_7_sales_index', children: [], fixed: false, width: 120, sortable: 'custom' },
+                { label: $t('$numUnit'), prop: 'last_7_num', children: [], fixed: false, 'min-width': 90, sortable: 'custom' },
+                { label: $t('$sales30'), prop: 'last_30_sales_index', children: [], fixed: false, width: 120, sortable: 'custom' },
+                { label: $t('$numUnit'), prop: 'last_30_num', children: [], fixed: false, 'min-width': 90, sortable: 'custom' }
               ],
               fixed: false,
-              width: 360
+              width: 420
             },
             {
               label: $t('$review'),
@@ -427,8 +435,8 @@ export default defineComponent({
                   <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start;width:100%;text-align:left;padding:10px">
                     <span>{scope.status?.folder ? scope.status?.folder.join(',') : '--'}</span>
                     <span><span>{$t('$notice')}</span><span style="margin: '5px'">:</span><span>{ scope.status?.notificationTitle }</span></span>
-                    <span><span>{$t('$addPrice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.price_track }</span></span>
-                    <span><span>{$t('$addChangeName')}</span><span style="margin: '5px'">:</span><span>{scope.status?.title_track}</span></span>
+                    <span class={state.market === 'amazon' ? 'displayNone' : ''}><span>{$t('$addPrice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.price_track }</span></span>
+                    <span class={state.market === 'amazon' ? 'displayNone' : ''}><span>{$t('$addChangeName')}</span><span style="margin: '5px'">:</span><span>{scope.status?.title_track}</span></span>
                   </div>
                 )
               }
@@ -454,7 +462,8 @@ export default defineComponent({
           ]
           const arr = cloneDeep(arr1)
           if (state.market === 'amazon') {
-            arr.splice(5, 3)
+            arr.splice(3, 1)
+            arr.splice(4, 3)
           } else if (state.market === 'rakuten') {
             arr.splice(2, 1)
           } else if (state.market === 'yahoo') {
@@ -531,9 +540,6 @@ export default defineComponent({
       queryData(1, true)
       params.value.sort_type = ''
       params.value.order_type = ''
-      if (type === 'title') {
-        params.value.title = ''
-      }
     }
     const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
       step: 10,
@@ -558,11 +564,11 @@ export default defineComponent({
         item.shop_count = numFormat(item.shop_count)
         item.shop_fba_count = numFormat(item.shop_fba_count)
         item.add_date = item.add_date ? dayjs(item.add_date).format('YYYY-MM-DD') : ''
-        item.update_date = item.update_date ? dayjs(item.update_date).format('YYYY-MM-DD') : ''
+        item.update_date = item.update_date ? dayjs(item.update_date).format('YYYY-MM-DD') : '1970-01-01'
         item.status.notificationTitle = item.status.notification_type === 'price_num' ? item.status.notification + $t('$minPrice') : item.status.notification_type === 'price_rate'
           ? $t('$beforeDayPrice') + item.status.notification + $t('$minPercent') : $t('$close')
         item.status.price_track = item.status.price_track ? $t('$open') : $t('$close')
-        item.status.title_track = item.status.price_track ? $t('$open') : $t('$close')
+        item.status.title_track = item.status.title_track ? $t('$open') : $t('$close')
       })
       return data
     }
@@ -629,7 +635,7 @@ export default defineComponent({
       })
     }
     function goToItemAnalyse() {
-      const url = `${process.env.BASEURL}/item`
+      const url = `${process.env.BASEURL}/item?Cpage=` + state.market
       window.location.href = url
     }
     return {
@@ -740,5 +746,8 @@ export default defineComponent({
   flex-flow: row nowrap;
   align-items: center;
   justify-content:center ;
+}
+.displayNone{
+  display: none;
 }
 </style>
