@@ -215,9 +215,7 @@ export default defineComponent({
               width: 280,
               render(h, scope, $index) {
                 return h(
-                  <div>
-                    <span>{scope.category}</span>
-                  </div>
+                  <div class="category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span style="color:#FF8000">»</span> : ''} {item}</span>) : '' }</div>
                 )
               }
             },
