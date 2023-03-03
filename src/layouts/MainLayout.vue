@@ -15,10 +15,10 @@
         <!-- 市场 -->
         <div>
           <q-btn-dropdown
-            class="market"
+            class="market noMinWidth"
             no-caps
             :menu-offset="[0, 3]"
-            content-style=" opacity:0.9"
+            content-style=" opacity:0.9;width:160px"
           >
             <template #label>
               <span style="text-transform: capitalize">{{ market }}</span>
@@ -30,9 +30,7 @@
                 @click="onItemClick('rakuten')"
                 :class="['mqitem', market === 'rakuten' ? 'marketActive' : '']"
               >
-                <q-item-section>
-                  <q-item-label>Rakuten</q-item-label>
-                </q-item-section>
+                <a :href ="onItemClick('rakuten')" class="noDecoration">Rakuten</a>
               </q-item>
 
               <q-item
@@ -41,9 +39,7 @@
                 @click="onItemClick('yahoo')"
                 :class="['mqitem', market === 'yahoo' ? 'marketActive' : '']"
               >
-                <q-item-section>
-                  <q-item-label>Yahoo</q-item-label>
-                </q-item-section>
+                <a :href ="onItemClick('yahoo')" class="noDecoration">Yahoo</a>
               </q-item>
 
               <q-item
@@ -52,9 +48,7 @@
                 @click="onItemClick('amazon')"
                 :class="['mqitem', market === 'amazon' ? 'marketActive' : '']"
               >
-                <q-item-section>
-                  <q-item-label>Amazon</q-item-label>
-                </q-item-section>
+                 <a :href ="onItemClick('amazon')" class="noDecoration">Amazon</a>
               </q-item>
               <q-item
                 clickable
@@ -224,7 +218,6 @@
           :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
           href="https://cs-support.nint.jp/knowledge"
           target="_blank"
-          v-if="checkAccess('knowledgeVisiable')"
           >ヘルプセンター</a
         >
       </div>
@@ -278,7 +271,6 @@
           :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
           href="https://cs-support.nint.jp/knowledge"
           target="_blank"
-          v-if="checkAccess('yahooKnowledgeVisiable')"
           >ヘルプセンター</a
         >
       </div>
@@ -332,7 +324,6 @@
           :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
           href="https://cs-support.nint.jp/knowledge"
           target="_blank"
-          v-if="checkAccess('amazonKnowledgeVisiable')"
           >ヘルプセンター</a
         >
       </div>
@@ -449,7 +440,7 @@ export default {
         query = query + '?Cpage=' + newMarket
       }
       const url = getUrlWithoutQuery(window.location.href) + query
-      window.location.href = url
+      return url
     }
 
     const url = {
@@ -491,7 +482,7 @@ export default {
 
       url31: `${process.env.BASEURL}/site/logout`,
 
-      url32: `${process.env.BASEURL}/analysis`
+      url32: `${process.env.BASEURL}/analysis?Cpage=${market.value}`
     }
 
     function logout() {
@@ -704,6 +695,7 @@ export default {
 .noDecoration {
   text-decoration: none;
   color: black;
+  width:100%
 }
 .logout {
   border-top: 2px solid #eee;
@@ -715,6 +707,7 @@ export default {
 .marketActive {
   background-color: #0d54ac;
   color: #fff;
+  a{color: #fff};
 }
 .market:hover {
   background-color: rgba(13, 84, 172, 0.8);
