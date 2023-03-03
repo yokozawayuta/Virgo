@@ -215,9 +215,7 @@ export default defineComponent({
               width: 280,
               render(h, scope, $index) {
                 return h(
-                  <div>
-                    <span>{scope.category}</span>
-                  </div>
+                  <div class="category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span style="color:#FF8000">»</span> : ''} {item}</span>) : '' }</div>
                 )
               }
             },
@@ -525,6 +523,8 @@ export default defineComponent({
               }
             })
           }
+        } else {
+          ElMessage.error(res.data.msg)
         }
       })
     }
@@ -593,6 +593,8 @@ export default defineComponent({
           getItemData()
           getCatalog(true)
           ElMessage.success($t('$cancleSuccess'))
+        } else {
+          ElMessage.error(res.data.msg)
         }
       })
     }
@@ -631,11 +633,20 @@ export default defineComponent({
           getItemData()
           getCatalog(true)
           ElMessage.success($t('$saveSuccess'))
+        } else {
+          ElMessage.error(res.data.msg)
         }
       })
     }
     function goToItemAnalyse() {
-      const url = `${process.env.BASEURL}/item?Cpage=` + state.market
+      let url = ''
+      if (state.market === 'rakuten') {
+        url = `${process.env.BASEURL}/item`
+      } else if (state.market === 'yahoo') {
+        url = `${process.env.BASEURL}/yahoo/item`
+      } else {
+        url = `${process.env.BASEURL}/amazon/item`
+      }
       window.location.href = url
     }
     return {
