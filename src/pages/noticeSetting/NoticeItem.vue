@@ -525,6 +525,8 @@ export default defineComponent({
               }
             })
           }
+        } else {
+          ElMessage.error(res.data.msg)
         }
       })
     }
@@ -593,6 +595,8 @@ export default defineComponent({
           getItemData()
           getCatalog(true)
           ElMessage.success($t('$cancleSuccess'))
+        } else {
+          ElMessage.error(res.data.msg)
         }
       })
     }
@@ -631,11 +635,20 @@ export default defineComponent({
           getItemData()
           getCatalog(true)
           ElMessage.success($t('$saveSuccess'))
+        } else {
+          ElMessage.error(res.data.msg)
         }
       })
     }
     function goToItemAnalyse() {
-      const url = `${process.env.BASEURL}/item?Cpage=` + state.market
+      let url = ''
+      if (state.market === 'rakuten') {
+        url = `${process.env.BASEURL}/item`
+      } else if (state.market === 'yahoo') {
+        url = `${process.env.BASEURL}/yahoo/item`
+      } else {
+        url = `${process.env.BASEURL}/amazon/item`
+      }
       window.location.href = url
     }
     return {
