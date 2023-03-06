@@ -299,7 +299,7 @@ export default defineComponent({
               width: 160,
               render(h, scope) {
                 return h(
-                  <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start ">
+                  <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start;width:100%;text-align:left;padding:10px">
                     <span>{scope.status?.folder ? scope.status?.folder.join(',') : '--'}</span>
                     <span><span>{$t('$notice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.notificationTitle}</span></span>
                     <span class={state.market === 'amazon' ? 'displayNone' : ''}><span>{$t('$addPrice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.price_track }</span></span>
