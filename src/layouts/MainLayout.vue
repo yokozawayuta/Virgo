@@ -77,7 +77,7 @@
             class="user"
             no-caps
             content-class="layoutMinWidth"
-            :menu-offset="[0, 3]"
+            :menu-offset="[-4, 7]"
             content-style="border-top-left-radius:unset;border-top-right-radius:unset; opacity:0.9;"
           >
             <template #label>
