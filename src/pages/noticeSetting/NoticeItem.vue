@@ -634,7 +634,7 @@ export default defineComponent({
           getCatalog(true)
           ElMessage.success($t('$saveSuccess'))
         } else {
-          ElMessage.error(res.data.msg)
+          ElMessage.error(res.data.message)
         }
       })
     }
