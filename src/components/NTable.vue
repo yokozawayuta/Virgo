@@ -152,7 +152,7 @@ export default defineComponent({
 :deep(.el-table__header .el-table-column--selection .cell .el-checkbox:after) {
   color: #333;
   content: "選択";
-  font-size: 16px;
+  font-size: 14px;
   margin-left: 5px;
   font-weight: bold;
   }

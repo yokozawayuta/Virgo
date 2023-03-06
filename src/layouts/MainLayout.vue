@@ -119,7 +119,7 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="checkAccess('casestudyVisiable')"
+                v-if="checkAccess('casestudyVisiable') && $route.fullPath.indexOf('/growth') > -1"
               >
                 <a :href="url.url29" target="_blank" class="noDecoration">導入企業例</a>
               </q-item>
