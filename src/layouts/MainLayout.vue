@@ -76,9 +76,9 @@
           <q-btn-dropdown
             class="user"
             no-caps
-            content-class="noMinWidth"
+            content-class="layoutMinWidth"
             :menu-offset="[0, 3]"
-            content-style="border-top-left-radius:unset;border-top-right-radius:unset; opacity:0.9; width:180px"
+            content-style="border-top-left-radius:unset;border-top-right-radius:unset; opacity:0.9;"
           >
             <template #label>
               {{ username }}
@@ -123,12 +123,12 @@
               >
                 <a :href="url.url29" target="_blank" class="noDecoration">導入企業例</a>
               </q-item>
-              <q-item clickable v-close-popup class="mqitem">
+              <q-item clickable v-close-popup class="mqitem"  v-if="checkAccess('noticeVisiable')">
                 <a
                   :href="url.url30"
                   target="_blank"
                   class="noDecoration"
-                  v-if="checkAccess('noticeVisiable')"
+
                   >お知らせ</a
                 >
               </q-item>
