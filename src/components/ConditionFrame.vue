@@ -1,6 +1,6 @@
 <template>
   <div class="title">
-    <q-icon name="fas fa-search"></q-icon>
+    <q-icon :name="icon"></q-icon>
     <span>{{ $t('$condition') }}</span>
   </div>
   <div class="main">
@@ -12,6 +12,11 @@
 import { defineComponent } from 'vue'
 export default defineComponent({
   name: 'ConditionFrame',
+  props: {
+    icon: {
+      default: 'fas fa-search'
+    }
+  },
   setup() {}
 })
 </script>

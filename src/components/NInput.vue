@@ -31,23 +31,25 @@ export default {
     const isShow = ref(false)
     function handleValidate() {
       const value = props.modelValue
-      if (props.required || value !== '') {
-        props
-          .validate(value)
-          .then(() => {
-            isShow.value = false
-            errorMsg.value = ''
-            emit('validateResult', true)
-          })
-          .catch((message) => {
-            errorMsg.value = message
-            isShow.value = true
-            emit('validateResult', false)
-          })
-      } else {
-        isShow.value = false
-        errorMsg.value = ''
-        emit('validateResult', true)
+      if (props.validate) {
+        if (props.required || value !== '') {
+          props
+            .validate(value)
+            .then(() => {
+              isShow.value = false
+              errorMsg.value = ''
+              emit('validateResult', true)
+            })
+            .catch((message) => {
+              errorMsg.value = message
+              isShow.value = true
+              emit('validateResult', false)
+            })
+        } else {
+          isShow.value = false
+          errorMsg.value = ''
+          emit('validateResult', true)
+        }
       }
     }
 
@@ -66,7 +68,7 @@ export default {
   }
 }
 </script>
-<style>
+<style lang="scss" scoped>
 .errorMsg {
   color: red;
   font-size: 14px;

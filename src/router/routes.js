@@ -65,6 +65,17 @@ const routes = [
         ]
       },
       {
+        path: '/shop',
+        children: [
+          {
+            path: '',
+            name: 'index',
+            component: () => import('pages/shop/Index.vue')
+          }
+        ]
+      },
+
+      {
         path: 'error',
         beforeEnter: (to, from, next) => {
           store.commit('example/setErrorNoAuth')

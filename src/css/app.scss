@@ -73,3 +73,28 @@ a {
   text-decoration: none;
   color: #409eff;
 }
+
+
+.mainBox {
+  border: 1px solid #cccccc;
+  padding: 0 20px 20px 20px;
+  background: white;
+}
+.tab {
+  padding: 10px;
+  border: 1px solid #cccccc;
+  font-weight: 700;
+  color: #777777;
+  background: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  position: relative;
+  bottom: -1px;
+}
+
+.active {
+  border-top: 2px solid #0f55ad;
+  color: #0f55ad;
+  border-bottom: 0;
+}
