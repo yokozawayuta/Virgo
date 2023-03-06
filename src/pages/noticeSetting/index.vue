@@ -7,18 +7,21 @@
   </div>
   <div class="b-flex">
     <div :class="[tab === 'setting' ? 'active' : '', 'tab']" @click="switchTab('setting')">
+      <i class="fas fa-envelope"></i>
       {{ $t('$noticeSetting') }}
     </div>
     <div
-      :class="[tab === 'item' ? 'active' : '', 'tab']"
+      :class="[tab === 'item' ? 'active' : '', 'tab' , 'noborder']"
       @click="switchTab('item')"
     >
+    <i class="fas fa-table"></i>
       {{ $t('$itemNoticeSetting') }}
     </div>
     <div
       :class="[tab === 'log' ? 'active' : '', 'tab']"
       @click="switchTab('log')"
     >
+    <i class="fas fa-clipboard-list"></i>
       {{ $t('$noticeLog') }}
     </div>
   </div>
@@ -47,13 +50,13 @@ export default defineComponent({
     })
     if (route.currentRoute.value.fullPath.indexOf('setting') > -1) {
       state.tab = 'setting'
-      state.breadCrumb.push(state.market, $t('$noticeSetting'))
+      state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$noticeSetting'))
     } else if (route.currentRoute.value.fullPath.indexOf('item') > -1) {
       state.tab = 'item'
-      state.breadCrumb.push(state.market, $t('$itemNoticeSetting'))
+      state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$itemNoticeSetting'))
     } else if (route.currentRoute.value.fullPath.indexOf('log') > -1) {
       state.tab = 'log'
-      state.breadCrumb.push(state.market, $t('$noticeLog'))
+      state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$noticeLog'))
     }
     function switchTab(newTab) {
       if (newTab === 'setting') {
@@ -74,30 +77,50 @@ export default defineComponent({
 })
 </script>
 <style scoped lang="scss">
+
 .tab {
-  padding: 5px 10px;
+  padding: 10px;
   border: 1px solid #cccccc;
   font-weight: 700;
   color: #777777;
+  background: white;
   cursor: pointer;
   display: flex;
   align-items: center;
   position: relative;
   bottom: -1px;
+  i{
+    font-size: 12px;
+    color: #777;
+    margin-right: 2px;
+  }
+}
+.noborder{
+  border-left: none;
+  border-right: none;
 }
 
 .active {
   border-top: 2px solid #0f55ad;
   color: #0f55ad;
-  background: #ffffff;
   border-bottom: 0;
+  i{
+    color:#0f55ad
+  }
+}
+.tab:hover{
+  border-top: 2px solid #0f55ad;
+  color: #0f55ad;
+  border-bottom: 0;
+  i{
+    color:#0f55ad
+  }
+  opacity:0.7
 }
 .content {
   min-height: 500px;
   background: #ffffff;
-  border:1px solid #cccccc;
-  border-top: 0;
+  border: 1px solid #cccccc;
   padding:20px;
 }
-
 </style>

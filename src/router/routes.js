@@ -17,26 +17,12 @@ const routes = [
           {
             path: 'maker',
             name: 'makerGrowth',
-            component: () => import('pages/growth/IndexPage.vue'),
-            beforeEnter: (to, from, next) => {
-              const market = ['rakuten', 'yahoo', 'amazon']
-              if (to.query.Cpage && !market.includes(to.query.Cpage)) {
-                next({ name: '404' })
-              }
-              next()
-            }
+            component: () => import('pages/growth/IndexPage.vue')
           },
           {
             path: 'shop',
             name: 'shopGrowth',
-            component: () => import('pages/growth/IndexPage.vue'),
-            beforeEnter: (to, from, next) => {
-              const market = ['rakuten', 'yahoo', 'amazon']
-              if (to.query.Cpage && !market.includes(to.query.Cpage)) {
-                next({ name: '404' })
-              }
-              next()
-            }
+            component: () => import('pages/growth/IndexPage.vue')
           }
         ]
       },
@@ -45,7 +31,7 @@ const routes = [
         meta: {
           title: '通知設定'
         },
-        redirect: { name: 'setting' },
+        redirect: { name: 'log' },
         children: [
           {
             path: 'setting',
@@ -91,7 +77,7 @@ const routes = [
   {
     path: '/error/404',
     name: '404',
-    component: () => import('pages/ErrorNotFound.vue')
+    component: () => import('pages/ErrorNotFoundWithoutBack.vue')
   },
   {
     path: '/:catchAll(.*)*',

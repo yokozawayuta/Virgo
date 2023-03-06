@@ -9,15 +9,16 @@
     @select="selectHandle"
     :default-sort="defaultSort"
     @select-all="selectAllHandle">
-      <el-table-column v-for="(item,index) in tableName" :sortable='item?.sortable || false'  :label="item?.label" :prop="item?.prop" :fixed="item?.fixed" :width="item?.width" :min-width="item?.minWidth" align="center" :key="index" :type="item?.type">
+      <el-table-column v-for="(item,index) in tableName" :sortable='item?.sortable || false'  :label="item?.label" :prop="item?.prop" :fixed="item?.fixed" :width="item?.width" :resizable="false" align="center" :key="index" :type="item?.type">
         <template #header v-if="item?.headerRender">
           <Extend :render="item?.headerRender"></Extend>
         </template>
-        <template #default="scope" v-if="item?.children?.length <= 0 && item?.render">
-          <Extend :render="item?.render" :params="scope.row" :index="scope.$index"></Extend>
+        <template #default="scope" v-if="item?.children?.length <= 0">
+          <Extend :render="item?.render" :params="scope.row" :index="scope.$index" v-if="item?.render"></Extend>
+          <div v-else :class="item.fitColumn ? 'fitColumn' : ''">{{ scope.row[item.prop] }}</div>
         </template>
-        <template v-if="item?.children?.length > 0" >
-          <el-table-column  v-for="(items, index1) in item?.children" :sortable='items?.sortable || false'  :key="index1" :label="items?.label" :prop="items?.prop" :fixed="items?.fixed" :min-width="items?.width" align="center" :type="item?.type">
+        <template v-if="item?.children?.length > 0">
+          <el-table-column  v-for="(items, index1) in item?.children" :sortable='items?.sortable || false'  :key="index1" :label="items?.label" :prop="items?.prop" :fixed="items?.fixed" :min-width="items?.width" :resizable="false" align="center" :type="item?.type">
             <template #header v-if="items?.headerRender">
               <Extend :render="items.headerRender"></Extend>
             </template>
@@ -25,7 +26,7 @@
               <Extend :render="items.render" :params="scope.row" :index="scope.$index"></Extend>
             </template>
             <template v-if="items?.children?.length > 0">
-              <el-table-column  v-for="(item1, index1) in items?.children" :sortable='item1.sortable || false'  :key="index1" :label="item1.label" :prop="item1.prop" :fixed="item1.fixed" :min-width="item1.width" align="center" :type="item?.type">
+              <el-table-column  v-for="(item1, index1) in items?.children" :sortable='item1.sortable || false'  :key="index1" :label="item1.label" :prop="item1.prop" :fixed="item1.fixed" :min-width="item1.width" :resizable="false" align="center" :type="item?.type">
                 <template #header v-if="item1?.headerRender">
                   <Extend :render="item1.headerRender"></Extend>
                 </template>
@@ -40,6 +41,9 @@
           </el-table-column>
         </template>
       </el-table-column>
+      <template v-for="(index, name) in $slots" v-slot:[name]>
+        <slot :name="name"></slot>
+      </template>
   </el-table>
 </template>
 <script>
@@ -82,7 +86,9 @@ export default defineComponent({
     // 单选
     function selectHandle(val, row) {
       if (val.indexOf(row) > -1) { // 选中
-        codeList.value.push(row)
+        if (!codeList.value.includes(row)) {
+          codeList.value.push(row)
+        }
       } else { // 取消勾选
         if (codeList.value.includes(row)) {
           codeList.value.splice(codeList.value.indexOf(row), 1)
@@ -146,8 +152,14 @@ export default defineComponent({
 :deep(.el-table__header .el-table-column--selection .cell .el-checkbox:after) {
   color: #333;
   content: "選択";
-  font-size: 16px;
+  font-size: 14px;
   margin-left: 5px;
   font-weight: bold;
+  }
+  .fitColumn{
+    white-space: nowrap
+  }
+  :deep(.displayNone){
+    display: none;
   }
 </style>

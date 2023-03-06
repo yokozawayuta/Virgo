@@ -19,6 +19,7 @@ function handleScroll(el, newDomId) {
       dom.style.top = ''
       dom.style.zIndex = ''
       dom.style.width = ''
+      dom.scrollLeft = bodyDom2.scrollLeft
     }
   }
 }

@@ -1,12 +1,12 @@
 <template>
   <div class="title">
     <q-icon name="fas fa-sliders-h"></q-icon>
-    <span class="noticeSettingTitle">&nbsp;&nbsp; {{ $t('$logList') }}</span>
+    <span class="noticeLogTitle">&nbsp;&nbsp;{{ $t('$logList') }}</span>
   </div>
   <div v-loading="loading">
     <div class="b-flex header b-align-center">
-      <div class="dateHeader">{{ $t('$logDate') }}</div>
-      <div>{{ $t('$logTitle') }}</div>
+      <div class="dateHeader bold">{{ $t('$logDate') }}</div>
+      <div class="bold">{{ $t('$logTitle') }}</div>
     </div>
     <el-collapse v-model="activeNames">
       <el-collapse-item :name="index" v-for="(log, index) in logs" :key="index">
@@ -54,7 +54,7 @@
 </template>
 <script>
 import { reactive, toRefs } from 'vue'
-import { getLog } from 'src/api/noticeSetting.js'
+import { getLog } from 'src/api/noticeLog.js'
 import { useRouter } from 'vue-router'
 import { useMixPagination } from 'src/util/mixPagination.js'
 export default {
@@ -129,6 +129,8 @@ export default {
 }
 .title {
   margin-bottom: 20px;
+  font-size: 18px;
+  color:#777
 }
 
 :deep(.el-collapse-item__wrap) {
@@ -141,4 +143,12 @@ export default {
     line-height: 28px;
   }
 }
+
+.noticeLogTitle {
+  font-weight: 500;
+}
+.bold{
+  font-weight:900
+}
+
 </style>

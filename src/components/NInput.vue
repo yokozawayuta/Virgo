@@ -30,8 +30,8 @@ export default {
     const errorMsg = ref('')
     const isShow = ref(false)
     function handleValidate() {
-      const value = props.modelValue
-      if (props.validate) {
+      setTimeout(() => {
+        const value = props.modelValue
         if (props.required || value !== '') {
           props
             .validate(value)
@@ -50,7 +50,7 @@ export default {
           errorMsg.value = ''
           emit('validateResult', true)
         }
-      }
+      }, 100)
     }
 
     function handleUpdate(value) {

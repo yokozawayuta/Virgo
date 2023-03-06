@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="title">
     <q-icon name="fas fa-sliders-h"></q-icon>
     <span class="noticeSettingTitle">&nbsp;&nbsp;{{ $t('$noticeSettingTitle') }}</span>
   </div>
@@ -81,8 +81,13 @@ export default {
         if (value.trim() === '') {
           reject($t('$emailEmpty'))
         } else if (reg.test(value)) {
-          const emailMap = emails.filter((i) => i.email !== '').map((i) => i.email)
-          if (new Set(emailMap).size !== emailMap.length) {
+          let isDuplicate = 0
+          emails.filter((i) => i.email !== '').forEach(email => {
+            if (email.email === value) {
+              isDuplicate++
+            }
+          })
+          if (isDuplicate > 1) {
             reject($t('$emailDuplicate'))
           } else {
             resolve()
@@ -146,6 +151,10 @@ export default {
     }
 
     function saveFunc() {
+      if (!isAllPass.value) {
+        return
+      }
+
       if (isChangeEmails()) {
         let params = []
         emails.forEach((email, index) => {
@@ -172,7 +181,7 @@ export default {
       }
     }
 
-    const debounceSaveFunc = debounce(saveFunc, 500)
+    const debounceSaveFunc = debounce(() => { setTimeout(saveFunc, 300) }, 500)
 
     return {
       emails,
@@ -188,10 +197,10 @@ export default {
 </script>
 <style lang="scss" scoped>
 .noticeSettingTitle {
-  font-weight: 900;
+  font-weight: 500;
 }
 .saveBtn {
-  background: #286090;
+  background: #337ab7;
   color: white;
 }
 .userInput {
@@ -208,5 +217,9 @@ export default {
 .link {
   text-decoration: none;
   color: #409eff;
+}
+.title {
+  font-size: 18px;
+  color: #777;
 }
 </style>

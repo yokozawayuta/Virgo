@@ -64,14 +64,26 @@
 .noMinWidth {
   min-width: unset !important;
 }
+
+.layoutMinWidth {
+  min-width: 160px !important;
+}
 .breadCrumb {
-  padding-top: 20px;
-  padding-bottom: 20px;
+  padding-top: 26px;
+  padding-bottom: 26px;
+  span{
+    color:#333;
+    font-size:14px;
+  }
+  .split{
+    margin: 0 5px;
+    color:#ccc
+  }
 }
 
 a {
   text-decoration: none;
-  color: #409eff;
+  color: #337ab7;
 }
 
 .tab {
