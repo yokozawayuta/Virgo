@@ -524,7 +524,7 @@ export default defineComponent({
             })
           }
         } else {
-          ElMessage.error(res.data.msg)
+          ElMessage.error(res.data.message)
         }
       })
     }
@@ -594,7 +594,7 @@ export default defineComponent({
           getCatalog(true)
           ElMessage.success($t('$cancleSuccess'))
         } else {
-          ElMessage.error(res.data.msg)
+          ElMessage.error(res.data.message)
         }
       })
     }
