@@ -126,6 +126,7 @@ import dayjs from 'dayjs'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { cloneDeep } from 'lodash-es'
 import Tooltip from 'src/components/Tooltip.vue'
+import { getSmallImg } from 'src/util/getSmallImg.js'
 export default defineComponent({
   components: { NormalBtn, NTable, NDialog },
   setup() {
@@ -551,6 +552,7 @@ export default defineComponent({
       data.forEach((item, index) => {
         item.rk = (curPage.value - 1) * pageSize.value + index + 1
         item.Id = item.unique_item_code
+        item.item_img = getSmallImg(state.market, item.item_img)
         item.price = numFormat(item.price)
         item.title = item.title.length > 100 ? item.title.substring(0, 100) + '...' : item.title
         item.last_30_sales_index = numFormat(item.last_30_sales_index * 1 / 1000)
