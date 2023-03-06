@@ -93,6 +93,7 @@ import ToolTip from 'src/components/Tooltip'
 import { numFormat } from 'src/util/numFormat.js'
 import { noticeList } from 'src/api/shopIndex.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
+import { useRouter } from 'vue-router'
 export default {
   name: 'Index',
   components: {
@@ -275,7 +276,9 @@ export default {
       apiFunc: noticeList,
       params: {}
     })
-    return { handleValue, tab, tableName, colorExplosive, numFormat, loading, result }
+    const route = useRouter()
+    const breadCrumb = [route.currentRoute.value.query?.Cpage || 'rakuten', 'ショップ分析 ', ' ショップ一覧']
+    return { handleValue, tab, tableName, colorExplosive, numFormat, loading, result, breadCrumb }
   }
 }
 </script>
@@ -308,5 +311,12 @@ export default {
 
 .color-red {
   color: #ff0000;
+}
+
+.mainBox{
+  border: 1px solid transparent;
+  padding: 0 20px 20px 20px;
+  background: white;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
 }
 </style>
