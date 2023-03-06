@@ -77,8 +77,8 @@
             class="user"
             no-caps
             content-class="noMinWidth"
-            :menu-offset="[-6, 7]"
-            content-style="border-top-left-radius:unset;border-top-right-radius:unset; opacity:0.9"
+            :menu-offset="[0, 3]"
+            content-style="border-top-left-radius:unset;border-top-right-radius:unset; opacity:0.9; width:180px"
           >
             <template #label>
               {{ username }}

@@ -186,7 +186,7 @@ export default defineComponent({
               render(h, scope, $index) {
                 return h(
                   <div style="display:flex; flex-flow:row; align-items:center; justify-content:flex-start">
-                    <span>{ scope.rk}</span>
+                    <span style='color: black'>{scope.rk + '.'}</span>
                     <img src={scope.item_img} style="width:60px;height:60px"/>
                   </div>
                 )
