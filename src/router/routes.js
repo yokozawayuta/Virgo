@@ -31,7 +31,7 @@ const routes = [
         meta: {
           title: '通知設定'
         },
-        redirect: { name: 'setting' },
+        redirect: { name: 'log' },
         children: [
           {
             path: 'setting',
