@@ -42,7 +42,6 @@
               <q-item
                 clickable
                 v-close-popup
-                @click="onItemClick('amazon')"
                 :class="['mqitem', market === 'amazon' ? 'marketActive' : '']"
               >
                  <a :href ="onItemClick('amazon')" class="noDecoration">Amazon</a>
@@ -725,7 +724,7 @@ export default {
 }
 .marketActive {
   background-color: #0d54ac;
-  a{color: #fff};
+  color: #fff;
   a{color: #fff};
 }
 .market:hover {
