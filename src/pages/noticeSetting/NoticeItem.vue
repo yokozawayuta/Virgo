@@ -270,7 +270,21 @@ export default defineComponent({
             label: $t('$review'),
             prop: 'review',
             children: [
-              { label: $t('$reviewNum'), prop: 'review_num', children: [], fixed: false, width: 80, sortable: 'custom' },
+              {
+                label: $t('$reviewNum'),
+                prop: 'review_num',
+                fixed: false,
+                width: 80,
+                sortable: 'custom',
+                children: [
+                  { label: $t('$sales7'), prop: 'last_7_sales_index', children: [], fixed: false, width: 120, sortable: 'custom' },
+                  { label: $t('$numUnit'), prop: 'last_7_num', children: [], fixed: false, width: 90, sortable: 'custom' },
+                  { label: $t('$sales14'), prop: 'last_14_sales_index', children: [], fixed: false, width: 120, sortable: 'custom' },
+                  { label: $t('$numUnit'), prop: 'last_14_num', children: [], fixed: false, width: 90, sortable: 'custom' },
+                  { label: $t('$sales30'), prop: 'last_30_sales_index', children: [], fixed: false, width: 120, sortable: 'custom' },
+                  { label: $t('$numUnit'), prop: 'last_30_num', children: [], fixed: false, width: 90, sortable: 'custom' }
+                ]
+              },
               { label: $t('$reviewRate'), prop: 'review_rate', children: [], fixed: false, width: 80, sortable: 'custom' }
             ],
             fixed: false,
@@ -301,9 +315,10 @@ export default defineComponent({
           {
             label: $t('$status'),
             prop: 'status',
+            fitColumn: 'leave-alone',
             children: [],
             fixed: false,
-            width: 160,
+            width: 250,
             render(h, scope) {
               return h(
                   <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start;width:100%;text-align:left;padding:10px">
@@ -358,16 +373,14 @@ export default defineComponent({
           {
             label: $t('$itemName'),
             fitColumn: 'leave-alone',
-            prop: 'title',
-            children: [],
             width: 400,
             fixed: true,
             render(h, scope, $index) {
               return h(
-                  <div style="text-align:left">
-                    <span style='color: black'>{scope.rk + '.'}</span>
-                    <a target='_blank' href={scope.item_url}> {scope.title}</a>
-                  </div>
+                <div style="text-align:left">
+                  <span style='color: black'>{scope.rk + '.'}</span>
+                  <a target='_blank' href={scope.item_url}> {scope.title}</a>
+                </div>
               )
             }
           },
@@ -375,7 +388,6 @@ export default defineComponent({
           {
             label: $t('$shopName'),
             fitColumn: 'leave-alone',
-            prop: 'shop_title',
             children: [],
             fixed: false,
             width: 120,
@@ -408,7 +420,7 @@ export default defineComponent({
                   </div>
               )
             },
-            prop: 'lastsale',
+            // prop: 'lastsale',
             children: [
               { label: $t('$sales7'), prop: 'last_7_sales_index', children: [], fixed: false, width: 120, sortable: 'custom' },
               { label: $t('$numUnit'), prop: 'last_7_num', children: [], fixed: false, width: 90, sortable: 'custom' },
@@ -432,9 +444,10 @@ export default defineComponent({
           {
             label: $t('$status'),
             prop: 'status',
+            fitColumn: 'leave-alone',
             children: [],
             fixed: false,
-            width: 160,
+            width: 250,
             render(h, scope) {
               return h(
                   <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start;width:100%;text-align:left;padding:10px">
@@ -654,7 +667,7 @@ export default defineComponent({
       } else {
         url = `${process.env.BASEURL}/amazon/item`
       }
-      window.open(url, '_blank')
+      location.href = url
     }
     return {
       ...toRefs(state),
