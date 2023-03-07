@@ -18,7 +18,7 @@
             class="market noMinWidth"
             no-caps
             :menu-offset="[0, 3]"
-             content-style=" opacity:0.9;width:160px"
+            content-style=" opacity:0.9;width:160px"
           >
             <template #label>
               <span style="text-transform: capitalize">{{ market }}</span>
@@ -36,15 +36,16 @@
                 v-close-popup
                 :class="['mqitem', market === 'yahoo' ? 'marketActive' : '']"
               >
-               <a :href ="onItemClick('yahoo')" class="noDecoration">Yahoo</a>
+                <a :href ="onItemClick('yahoo')" class="noDecoration">Yahoo</a>
               </q-item>
 
               <q-item
                 clickable
                 v-close-popup
+                @click="onItemClick('amazon')"
                 :class="['mqitem', market === 'amazon' ? 'marketActive' : '']"
               >
-               <a :href ="onItemClick('amazon')" class="noDecoration">Amazon</a>
+                 <a :href ="onItemClick('amazon')" class="noDecoration">Amazon</a>
               </q-item>
               <q-item
                 clickable
@@ -76,9 +77,9 @@
           <q-btn-dropdown
             class="user"
             no-caps
-            content-class="noMinWidth"
-            :menu-offset="[-6, 7]"
-            content-style="border-top-left-radius:unset;border-top-right-radius:unset; opacity:0.9"
+            content-class="layoutMinWidth"
+            :menu-offset="[-4, 7]"
+            content-style="border-top-left-radius:unset;border-top-right-radius:unset; opacity:0.9;"
           >
             <template #label>
               {{ username }}
@@ -119,16 +120,16 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="checkAccess('casestudyVisiable')"
+                v-if="checkAccess('casestudyVisiable') && $route.fullPath.indexOf('/growth') > -1"
               >
                 <a :href="url.url29" target="_blank" class="noDecoration">導入企業例</a>
               </q-item>
-              <q-item clickable v-close-popup class="mqitem">
+              <q-item clickable v-close-popup class="mqitem"  v-if="checkAccess('noticeVisiable')">
                 <a
                   :href="url.url30"
                   target="_blank"
                   class="noDecoration"
-                  v-if="checkAccess('noticeVisiable')"
+
                   >お知らせ</a
                 >
               </q-item>
@@ -219,7 +220,6 @@
           :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
           href="https://cs-support.nint.jp/knowledge"
           target="_blank"
-          v-if="checkAccess('knowledgeVisiable')"
           >ヘルプセンター</a
         >
       </div>
@@ -272,13 +272,12 @@
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url17"
           v-if="checkAccess('yahooPersonalVisiable')"
-          >ブランド分析</a
+          >アカウント</a
         >
         <a
           :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
           href="https://cs-support.nint.jp/knowledge"
           target="_blank"
-          v-if="checkAccess('yahooKnowledgeVisiable')"
           >ヘルプセンター</a
         >
       </div>
@@ -331,13 +330,12 @@
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url23"
           v-if="checkAccess('amazonPersonalVisiable')"
-          >ブランド分析</a
+          >アカウント</a
         >
         <a
           :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
           href="https://cs-support.nint.jp/knowledge"
           target="_blank"
-          v-if="checkAccess('amazonKnowledgeVisiable')"
           >ヘルプセンター</a
         >
       </div>
@@ -727,6 +725,7 @@ export default {
 }
 .marketActive {
   background-color: #0d54ac;
+  a{color: #fff};
   a{color: #fff};
 }
 .market:hover {

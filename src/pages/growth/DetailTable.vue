@@ -132,7 +132,7 @@
                       ? 'down'
                       : ''
                   "
-                  >{{ numFormat(scoped.row.category_growth_rate, 2) + '%' }}</span
+                  >{{(scoped.row.category_growth_rate * 1 > 0 ? '+' : '') + numFormat(scoped.row.category_growth_rate, 2) + '%' }}</span
                 >
                 <span v-else></span>
               </template>
@@ -169,7 +169,7 @@
                       ? 'down'
                       : ''
                   "
-                  >{{ numFormat(scoped.row.growth_rate, 2) + '%' }}</span
+                  >{{(scoped.row.growth_rate * 1 > 0 ? '+' : '') + numFormat(scoped.row.growth_rate, 2) + '%' }}</span
                 >
                 <span v-else></span>
               </template>

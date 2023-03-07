@@ -41,7 +41,7 @@
     </div>
   </div>
   <div class="table-content"  v-loading="loading">
-    <NTable border :tableName="tableName" :defaultSort="defaultSort" :tableData="tableData" :multipleSelect="false" :checkAll="true" @changeSort="getItemData('order', $event)" @checkSelect="checkSelect" :selectFunc="selectFunc" >
+<NTable border :tableName="tableName" :defaultSort="defaultSort" :tableData="tableData" :multipleSelect="false" :checkAll="true" @changeSort="getItemData('order', $event)" @checkSelect="checkSelect" :selectFunc="selectFunc" >
       <template v-slot:empty>
         <div class="noData">{{$t('$noNoticeData')}}<el-button @click="goToItemAnalyse">{{ $t('$itemMove') }}</el-button></div>
       </template>
@@ -65,6 +65,7 @@
       <p>{{$t('$noticeDialog')}}</p>
       <el-radio-group v-model="notice" class="notice-obj">
         <el-radio label="price_num">
+
           <el-input v-model="price" :class="priceError ? 'small error':'small'" id="price" @input="price=price.replace(/^\\d+$/g, '')"></el-input>{{$t('$minPrice')}}
         </el-radio>
         <el-radio label="price_rate">
@@ -114,6 +115,7 @@
 </template>
 <script>
 import { ElMessage } from 'element-plus'
+
 import { defineComponent, reactive, toRefs, watch, ref } from 'vue'
 import NTable from 'src/components/NTable.vue'
 import NDialog from 'src/components/NDialog.vue'
@@ -126,10 +128,12 @@ import dayjs from 'dayjs'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { cloneDeep } from 'lodash-es'
 import Tooltip from 'src/components/Tooltip.vue'
+import { getSmallImg } from 'src/util/getSmallImg.js'
 export default defineComponent({
   components: { NormalBtn, NTable, NDialog },
   setup() {
     const route = useRouter()
+
     const cateList = ref([])
     const state = reactive({
       isAll: false,
@@ -183,7 +187,7 @@ export default defineComponent({
             render(h, scope, $index) {
               return h(
                   <div style="display:flex; flex-flow:row; align-items:center; justify-content:flex-start">
-                    <span>{ scope.rk}</span>
+                    <span style='color: black'>{scope.rk + '.'}</span>
                     <img src={scope.item_img} style="width:60px;height:60px"/>
                   </div>
               )
@@ -210,9 +214,9 @@ export default defineComponent({
             children: [],
             fixed: false,
             width: 280,
-            render(h, scope, $index) {
+            render(h, scope) {
               return h(
-                  <div class="category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span style="color:#FF8000">»</span> : ''} {item}</span>) : '' }</div>
+                <div class="category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span style="color:#FF8000">»</span> : ''} {item}</span>) : '' }</div>
               )
             }
           },
@@ -227,6 +231,7 @@ export default defineComponent({
                   <div>
                     <a href={scope.shop_url} target='_blank'>{scope.shop_title}</a>
                   </div>
+
               )
             }
           },
@@ -242,8 +247,10 @@ export default defineComponent({
                     <span>{$t('$lastSaleAll')}</span>
                     <Tooltip msg={$t('$salesTootip')}></Tooltip>
                   </div>
+
               )
             },
+
             prop: 'lastsale',
             children: [
               { label: $t('$sales7'), prop: 'last_7_sales_index', children: [], fixed: false, width: 120, sortable: 'custom' },
@@ -296,7 +303,7 @@ export default defineComponent({
             width: 160,
             render(h, scope) {
               return h(
-                  <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start ">
+                  <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start;width:100%;text-align:left;padding:10px">
                     <span>{scope.status?.folder ? scope.status?.folder.join(',') : '--'}</span>
                     <span><span>{$t('$notice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.notificationTitle}</span></span>
                     <span class={state.market === 'amazon' ? 'displayNone' : ''}><span>{$t('$addPrice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.price_track }</span></span>
@@ -320,6 +327,7 @@ export default defineComponent({
                       {$t('$itemDetail')}
                     </span>
                   </div>
+
               )
             }
           }
@@ -357,6 +365,7 @@ export default defineComponent({
                     <span style='color: black'>{scope.rk + '.'}</span>
                     <a target='_blank' href={scope.item_url}> {scope.title}</a>
                   </div>
+
               )
             }
           },
@@ -373,6 +382,7 @@ export default defineComponent({
                   <div>
                     <a href={scope.shop_url} target='_blank'>{scope.shop_title}</a>
                   </div>
+
               )
             }
           },
@@ -395,8 +405,10 @@ export default defineComponent({
                     <span>{$t('$lastSaleAll')}</span>
                     <Tooltip msg={$t('$salesTootip')}></Tooltip>
                   </div>
+
               )
             },
+
             prop: 'lastsale',
             children: [
               { label: $t('$sales7'), prop: 'last_7_sales_index', children: [], fixed: false, width: 90, sortable: 'custom' },
@@ -432,6 +444,7 @@ export default defineComponent({
                     <span class={state.market === 'amazon' ? 'displayNone' : ''}><span>{$t('$addPrice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.price_track }</span></span>
                     <span class={state.market === 'amazon' ? 'displayNone' : ''}><span>{$t('$addChangeName')}</span><span style="margin: '5px'">:</span><span>{scope.status?.title_track}</span></span>
                   </div>
+
               )
             }
           },
@@ -446,13 +459,17 @@ export default defineComponent({
                   <div>
                     <span
                       style="display:inline-block; width:72px; height:29px; border:1px solid #ccc; cursor:pointer; border-radius:5px; fontSize:12px; line-height:29px;"
+
                       onClick={() => { window.open(scope.track_url, '_blank') }}>
                       {$t('$itemDetail')}
                     </span>
                   </div>
+
               )
             }
+
           }
+
         ]
         const arr = cloneDeep(arr1)
         if (state.market === 'amazon') {
@@ -464,6 +481,7 @@ export default defineComponent({
           arr.splice(2, 1)
           arr.splice(4, 2)
         }
+
         state.tableName = cloneDeep(arr)
       }
     }
@@ -543,6 +561,7 @@ export default defineComponent({
       data.forEach((item, index) => {
         item.rk = (curPage.value - 1) * pageSize.value + index + 1
         item.Id = item.unique_item_code
+        item.item_img = getSmallImg(state.market, item.item_img)
         item.price = numFormat(item.price)
         item.title = item.title.length > 100 ? item.title.substring(0, 100) + '...' : item.title
         item.last_30_sales_index = numFormat(item.last_30_sales_index * 1 / 1000)
@@ -650,6 +669,7 @@ export default defineComponent({
       tableData,
       totalNum,
       resData,
+
       cateList,
       selectFunc,
       getItemData,
