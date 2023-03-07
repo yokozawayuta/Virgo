@@ -173,15 +173,9 @@ export default defineComponent({
     function getNameList() {
       if (state.isAll) { // 详细版
         const arr = [ // 画像,商品名 asin category shop price 送料 库存 point 销售额 评价 出品 fba出品 更新日期 追加日期 状态 操作
-          {
-            width: 80,
-            type: 'selection',
-            fitColumn: 'leave-alone'
-          },
+          { width: 80, type: 'selection', fitColumn: 'leave-alone' },
           {
             label: $t('$itemImg'),
-            prop: 'item_img',
-            children: [],
             fixed: true,
             fitColumn: 'leave-alone',
             width: 100,
@@ -196,8 +190,6 @@ export default defineComponent({
           },
           {
             label: $t('$itemName'),
-            prop: 'title',
-            children: [],
             fitColumn: 'leave-alone',
             fixed: true,
             width: 400,
@@ -209,13 +201,10 @@ export default defineComponent({
               )
             }
           },
-          { label: $t('$asin'), prop: 'item_code', children: [], fixed: false, width: 100 },
+          { label: $t('$asin'), prop: 'item_code', width: 100 },
           {
             label: $t('$category'),
-            prop: 'category',
             fitColumn: 'leave-alone',
-            children: [],
-            fixed: false,
             width: 280,
             render(h, scope) {
               return h(
@@ -225,9 +214,6 @@ export default defineComponent({
           },
           {
             label: $t('$shopName'),
-            prop: 'shop_title',
-            children: [],
-            fixed: false,
             width: 120,
             render(h, scope) {
               return h(
@@ -238,86 +224,56 @@ export default defineComponent({
               )
             }
           },
-          { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', children: [], fixed: false, width: 120, sortable: 'custom' },
-          { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 80, fitColumn: 'leave-alone' },
-          { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 80, fitColumn: 'leave-alone' },
-          { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80, sortable: 'custom', fitColumn: 'leave-alone' },
+          { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', width: 120, sortable: 'custom' },
+          { label: $t('$freePostage'), prop: 'free_postage', width: 80, fitColumn: 'leave-alone' },
+          { label: $t('$inventory'), prop: 'inventory', width: 80, fitColumn: 'leave-alone' },
+          { label: $t('$point'), prop: 'point', width: 80, sortable: 'custom', fitColumn: 'leave-alone' },
           {
-            label: $t('$lastSaleAll'),
             headerRender(h, scope) {
               return h(
                   <div>
                     <span>{$t('$lastSaleAll')}</span>
                     <Tooltip msg={$t('$salesTootip')}></Tooltip>
                   </div>
-
               )
             },
-
-            prop: 'lastsale',
             children: [
-              { label: $t('$sales7'), prop: 'last_7_sales_index', children: [], fixed: false, width: 120, sortable: 'custom' },
+              { label: $t('$sales7'), prop: 'last_7_sales', children: [], fixed: false, width: 120, sortable: 'custom' },
               { label: $t('$numUnit'), prop: 'last_7_num', children: [], fixed: false, width: 90, sortable: 'custom' },
-              { label: $t('$sales14'), prop: 'last_14_sales_index', children: [], fixed: false, width: 120, sortable: 'custom' },
+              { label: $t('$sales14'), prop: 'last_14_sales', children: [], fixed: false, width: 120, sortable: 'custom' },
               { label: $t('$numUnit'), prop: 'last_14_num', children: [], fixed: false, width: 90, sortable: 'custom' },
-              { label: $t('$sales30'), prop: 'last_30_sales_index', children: [], fixed: false, width: 120, sortable: 'custom' },
+              { label: $t('$sales30'), prop: 'last_30_sales', children: [], fixed: false, width: 120, sortable: 'custom' },
               { label: $t('$numUnit'), prop: 'last_30_num', children: [], fixed: false, width: 90, sortable: 'custom' }
             ],
-            fixed: false,
             width: 630
           },
           {
             label: $t('$review'),
-            prop: 'review',
             children: [
-              {
-                label: $t('$reviewNum'),
-                prop: 'review_num',
-                fixed: false,
-                width: 80,
-                sortable: 'custom',
-                children: [
-                  { label: $t('$sales7'), prop: 'last_7_sales_index', children: [], fixed: false, width: 120, sortable: 'custom' },
-                  { label: $t('$numUnit'), prop: 'last_7_num', children: [], fixed: false, width: 90, sortable: 'custom' },
-                  { label: $t('$sales14'), prop: 'last_14_sales_index', children: [], fixed: false, width: 120, sortable: 'custom' },
-                  { label: $t('$numUnit'), prop: 'last_14_num', children: [], fixed: false, width: 90, sortable: 'custom' },
-                  { label: $t('$sales30'), prop: 'last_30_sales_index', children: [], fixed: false, width: 120, sortable: 'custom' },
-                  { label: $t('$numUnit'), prop: 'last_30_num', children: [], fixed: false, width: 90, sortable: 'custom' }
-                ]
-              },
-              { label: $t('$reviewRate'), prop: 'review_rate', children: [], fixed: false, width: 80, sortable: 'custom' }
+              { label: $t('$reviewNum'), prop: 'review_num', width: 80, sortable: 'custom' },
+              { label: $t('$reviewRate'), prop: 'review_rate', width: 80, sortable: 'custom' }
             ],
-            fixed: false,
             width: 160
           },
           {
-            label: $t('$visitors'),
             prop: 'shop_count',
-            children: [],
-            fixed: false,
             width: 55,
             headerRender(h, scope) {
               return <div>{$t('$visitors1')} <p style="margin-bottom: 0px">{$t('$visitors2')}</p></div>
             }
           },
           {
-            label: $t('$fbaVisitors'),
             prop: 'shop_fba_count',
-            children: [],
-            fixed: false,
             width: 70,
             headerRender(h, scope) {
               return <div>{$t('$fba')} <p style="margin-bottom: 0px">{$t('$visitors')}</p></div>
             }
           },
-          { label: $t('$updateTime'), prop: 'update_date', children: [], fixed: false, width: 120 },
-          { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120, sortable: 'custom' },
+          { label: $t('$updateTime'), prop: 'update_date', width: 120 },
+          { label: $t('$addTime'), prop: 'add_date', width: 120, sortable: 'custom' },
           {
             label: $t('$status'),
-            prop: 'status',
             fitColumn: 'leave-alone',
-            children: [],
-            fixed: false,
             width: 250,
             render(h, scope) {
               return h(
@@ -332,9 +288,6 @@ export default defineComponent({
           },
           {
             label: $t('$operate'),
-            prop: 'operate',
-            children: [],
-            fixed: false,
             width: 120,
             render(h, scope) {
               return h(
@@ -365,11 +318,7 @@ export default defineComponent({
         state.tableName = cloneDeep(arr1)
       } else { // 简版
         const arr1 = [ // 商品名, asin, shop. price, free_postage, inventory, point, 插入销售量，评价, 追加时间 status 操作
-          {
-            width: 80,
-            type: 'selection',
-            fitColumn: 'leave-alone'
-          },
+          { width: 80, type: 'selection', fitColumn: 'leave-alone' },
           {
             label: $t('$itemName'),
             fitColumn: 'leave-alone',
@@ -384,12 +333,10 @@ export default defineComponent({
               )
             }
           },
-          { label: $t('$asin'), prop: 'item_code', children: [], fixed: false, width: 100, fitColumn: 'leave-alone' },
+          { label: $t('$asin'), prop: 'item_code', width: 100, fitColumn: 'leave-alone' },
           {
             label: $t('$shopName'),
             fitColumn: 'leave-alone',
-            children: [],
-            fixed: false,
             width: 120,
             render(h, scope) {
               return h(
@@ -399,19 +346,11 @@ export default defineComponent({
               )
             }
           },
-          {
-            label: state.market === 'amazon' ? $t('$price3') : $t('$price2'),
-            prop: 'price',
-            width: 80,
-            children: [],
-            fixed: false,
-            sortable: 'custom'
-          },
+          { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', width: 80, sortable: 'custom' },
           { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 50, fitColumn: 'leave-alone' },
           { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 50, fitColumn: 'leave-alone' },
           { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 100, sortable: 'custom', fitColumn: 'leave-alone' },
           {
-            label: $t('$lastSaleAll'),
             headerRender(h, scope) {
               return (
                   <div>
@@ -420,33 +359,26 @@ export default defineComponent({
                   </div>
               )
             },
-            // prop: 'lastsale',
             children: [
-              { label: $t('$sales7'), prop: 'last_7_sales_index', children: [], fixed: false, width: 120, sortable: 'custom' },
+              { label: $t('$sales7'), prop: 'last_7_sales', children: [], fixed: false, width: 120, sortable: 'custom' },
               { label: $t('$numUnit'), prop: 'last_7_num', children: [], fixed: false, width: 90, sortable: 'custom' },
-              { label: $t('$sales30'), prop: 'last_30_sales_index', children: [], fixed: false, width: 120, sortable: 'custom' },
+              { label: $t('$sales30'), prop: 'last_30_sales', children: [], fixed: false, width: 120, sortable: 'custom' },
               { label: $t('$numUnit'), prop: 'last_30_num', children: [], fixed: false, width: 90, sortable: 'custom' }
             ],
-            fixed: false,
             width: 420
           },
           {
             label: $t('$review'),
-            prop: 'review',
             children: [
               { label: $t('$reviewNum'), prop: 'review_num', children: [], fixed: false, width: 80, sortable: 'custom' },
               { label: $t('$reviewRate'), prop: 'review_rate', children: [], fixed: false, width: 80, sortable: 'custom' }
             ],
-            fixed: false,
             width: 160
           },
           { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120, sortable: 'custom' },
           {
             label: $t('$status'),
-            prop: 'status',
             fitColumn: 'leave-alone',
-            children: [],
-            fixed: false,
             width: 250,
             render(h, scope) {
               return h(
@@ -462,16 +394,12 @@ export default defineComponent({
           },
           {
             label: $t('$operate'),
-            prop: 'operate',
-            children: [],
-            fixed: false,
             width: 120,
             render(h, scope) {
               return h(
                   <div>
                     <span
                       style="display:inline-block; width:72px; height:29px; border:1px solid #ccc; cursor:pointer; border-radius:5px; fontSize:12px; line-height:29px;"
-
                       onClick={() => { window.open(scope.track_url, '_blank') }}>
                       {$t('$itemDetail')}
                     </span>
@@ -573,11 +501,11 @@ export default defineComponent({
         item.item_img = getSmallImg(state.market, item.item_img)
         item.price = numFormat(item.price)
         item.title = item.title.length > 100 ? item.title.substring(0, 100) + '...' : item.title
-        item.last_30_sales_index = numFormat(item.last_30_sales_index * 1 / 1000)
+        item.last_30_sales = numFormat(item.last_30_sales * 1 / 1000)
         item.last_30_num = numFormat(item.last_30_num)
-        item.last_14_sales_index = numFormat(item.last_14_sales_index * 1 / 1000)
+        item.last_14_sales = numFormat(item.last_14_sales * 1 / 1000)
         item.last_14_num = numFormat(item.last_14_num)
-        item.last_7_sales_index = numFormat(item.last_7_sales_index * 1 / 1000)
+        item.last_7_sales = numFormat(item.last_7_sales * 1 / 1000)
         item.last_7_num = numFormat(item.last_7_num)
         item.review_num = numFormat(item.review_num)
         item.review_rate = numFormat(item.review_rate, 2)

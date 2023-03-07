@@ -24,7 +24,7 @@ export default defineComponent({
   name: 'NTable',
   components: { TableColumn },
   props: {
-    tableName: { // 列名称数组
+    tableName: { // 列名称数组,每一项的width必传
       type: Array,
       default: () => []
     },
