@@ -19,7 +19,7 @@
           <div v-else>{{ scope.row[item.prop] }}</div>
         </template>
         <template v-if="item?.children?.length > 0">
-          <el-table-column  v-for="(items, index1) in item?.children" :sortable='items?.sortable || false'  :key="index1" :label="items?.label" :prop="items?.prop" :fixed="items?.fixed" :min-width="items?.width" :resizable="false" align="center" :type="item?.type">
+          <el-table-column  v-for="(items, index1) in item?.children" :class-name="items.fitColumn" :sortable='items?.sortable || false'  :key="index1" :label="items?.label" :prop="items?.prop" :fixed="items?.fixed" :min-width="items?.width" :resizable="false" align="center" :type="item?.type">
             <template #header v-if="items?.headerRender">
               <Extend :render="items.headerRender"></Extend>
             </template>
@@ -27,12 +27,12 @@
               <Extend :render="items.render" :params="scope.row" :index="scope.$index"></Extend>
             </template>
             <template v-if="items?.children?.length > 0">
-              <el-table-column  v-for="(item1, index1) in items?.children" :sortable='item1.sortable || false'  :key="index1" :label="item1.label" :prop="item1.prop" :fixed="item1.fixed" :min-width="item1.width" :resizable="false" align="center" :type="item?.type">
+              <el-table-column  v-for="(item1, index1) in items?.children" :class-name="item1.fitColumn" :sortable='item1.sortable || false'  :key="index1" :label="item1.label" :prop="item1.prop" :fixed="item1.fixed" :min-width="item1.width" :resizable="false" align="center" :type="item?.type">
                 <template #header v-if="item1?.headerRender">
                   <Extend :render="item1.headerRender"></Extend>
                 </template>
                 <template #default="scope" v-if="item1?.children?.length <= 0 && item1.render">
-                  <Extend :render="item1?.render" :params="scope.row" :index="scope.$index" :class="item.fitColumn ? 'fitColumn' : ''"></Extend>
+                  <Extend :render="item1?.render" :params="scope.row" :index="scope.$index"></Extend>
                 </template>
                 <template #default="scope" v-else>
                   <span>{{ scope.row[item1.prop] }}</span>
@@ -191,6 +191,15 @@ export default defineComponent({
       {
         deep: true
         // immediate: true
+      }
+    )
+    watch(
+      () => prop.tableName,
+      (newVal, oldVal) => {
+        nameList.value = cloneDeep(prop.tableName)
+      },
+      {
+        deep: true
       }
     )
     return {

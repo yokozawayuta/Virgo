@@ -41,7 +41,7 @@
     </div>
   </div>
   <div class="table-content"  v-loading="loading">
-<NTable border :tableName="tableName" :defaultSort="defaultSort" :tableData="tableData" :multipleSelect="false" :checkAll="true" @changeSort="getItemData('order', $event)" @checkSelect="checkSelect" :selectFunc="selectFunc" >
+    <NTable border :tableName="tableName" :defaultSort="defaultSort" :tableData="tableData" :multipleSelect="false" :checkAll="true" @changeSort="getItemData('order', $event)" @checkSelect="checkSelect" :selectFunc="selectFunc" >
       <template v-slot:empty>
         <div class="noData">{{$t('$noNoticeData')}}<el-button @click="goToItemAnalyse">{{ $t('$itemMove') }}</el-button></div>
       </template>
@@ -65,11 +65,10 @@
       <p>{{$t('$noticeDialog')}}</p>
       <el-radio-group v-model="notice" class="notice-obj">
         <el-radio label="price_num">
-
-          <el-input v-model="price" :class="priceError ? 'small error':'small'" id="price" @input="price=price.replace(/^\\d+$/g, '')"></el-input>{{$t('$minPrice')}}
+          <el-input v-model="price" :class="priceError ? 'small error':'small'" id="price" @input="price=price.replace(/\D/g, '')"></el-input>{{$t('$minPrice')}}
         </el-radio>
         <el-radio label="price_rate">
-          {{$t('$beforeDayPrice')}}  <el-input v-model="percent" :class="percentError ? 'small error':'small'" id="percent" @input="percent=percent.replace(/^\\d+$/g, '')"></el-input> {{$t('$minPercent')}}
+          {{$t('$beforeDayPrice')}}  <el-input v-model="percent" :class="percentError ? 'small error':'small'" id="percent" @input="percent=percent.replace(/^(0+)|[^\d]+/g, '')"></el-input> {{$t('$minPercent')}}
         </el-radio>
       </el-radio-group>
     </div>
@@ -175,14 +174,16 @@ export default defineComponent({
       if (state.isAll) { // 详细版
         const arr = [ // 画像,商品名 asin category shop price 送料 库存 point 销售额 评价 出品 fba出品 更新日期 追加日期 状态 操作
           {
-            width: 60,
-            type: 'selection'
+            width: 80,
+            type: 'selection',
+            fitColumn: 'leave-alone'
           },
           {
             label: $t('$itemImg'),
             prop: 'item_img',
             children: [],
             fixed: true,
+            fitColumn: 'leave-alone',
             width: 100,
             render(h, scope, $index) {
               return h(
@@ -197,8 +198,9 @@ export default defineComponent({
             label: $t('$itemName'),
             prop: 'title',
             children: [],
+            fitColumn: 'leave-alone',
             fixed: true,
-            width: 280,
+            width: 400,
             render(h, scope, $index) {
               return h(
                   <div style="text-align:left">
@@ -211,6 +213,7 @@ export default defineComponent({
           {
             label: $t('$category'),
             prop: 'category',
+            fitColumn: 'leave-alone',
             children: [],
             fixed: false,
             width: 280,
@@ -236,9 +239,9 @@ export default defineComponent({
             }
           },
           { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', children: [], fixed: false, width: 120, sortable: 'custom' },
-          { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 80 },
-          { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 80 },
-          { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80, sortable: 'custom' },
+          { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 80, fitColumn: 'leave-alone' },
+          { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 80, fitColumn: 'leave-alone' },
+          { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 80, sortable: 'custom', fitColumn: 'leave-alone' },
           {
             label: $t('$lastSaleAll'),
             headerRender(h, scope) {
@@ -271,7 +274,7 @@ export default defineComponent({
               { label: $t('$reviewRate'), prop: 'review_rate', children: [], fixed: false, width: 80, sortable: 'custom' }
             ],
             fixed: false,
-            width: 120
+            width: 160
           },
           {
             label: $t('$visitors'),
@@ -357,7 +360,7 @@ export default defineComponent({
             fitColumn: 'leave-alone',
             prop: 'title',
             children: [],
-            width: 250,
+            width: 400,
             fixed: true,
             render(h, scope, $index) {
               return h(
@@ -365,11 +368,10 @@ export default defineComponent({
                     <span style='color: black'>{scope.rk + '.'}</span>
                     <a target='_blank' href={scope.item_url}> {scope.title}</a>
                   </div>
-
               )
             }
           },
-          { label: $t('$asin'), prop: 'item_code', children: [], fixed: false, width: 100 },
+          { label: $t('$asin'), prop: 'item_code', children: [], fixed: false, width: 100, fitColumn: 'leave-alone' },
           {
             label: $t('$shopName'),
             fitColumn: 'leave-alone',
@@ -379,10 +381,9 @@ export default defineComponent({
             width: 120,
             render(h, scope) {
               return h(
-                  <div>
-                    <a href={scope.shop_url} target='_blank'>{scope.shop_title}</a>
-                  </div>
-
+                <div>
+                  <a href={scope.shop_url} target='_blank'>{scope.shop_title}</a>
+                </div>
               )
             }
           },
@@ -394,9 +395,9 @@ export default defineComponent({
             fixed: false,
             sortable: 'custom'
           },
-          { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 50 },
-          { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 50 },
-          { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 100, sortable: 'custom' },
+          { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 50, fitColumn: 'leave-alone' },
+          { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 50, fitColumn: 'leave-alone' },
+          { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 100, sortable: 'custom', fitColumn: 'leave-alone' },
           {
             label: $t('$lastSaleAll'),
             headerRender(h, scope) {
@@ -405,19 +406,17 @@ export default defineComponent({
                     <span>{$t('$lastSaleAll')}</span>
                     <Tooltip msg={$t('$salesTootip')}></Tooltip>
                   </div>
-
               )
             },
-
             prop: 'lastsale',
             children: [
-              { label: $t('$sales7'), prop: 'last_7_sales_index', children: [], fixed: false, width: 90, sortable: 'custom' },
-              { label: $t('$numUnit'), prop: 'last_7_num', children: [], fixed: false, width: 60, sortable: 'custom' },
-              { label: $t('$sales30'), prop: 'last_30_sales_index', children: [], fixed: false, width: 100, sortable: 'custom' },
-              { label: $t('$numUnit'), prop: 'last_30_num', children: [], fixed: false, width: 60, sortable: 'custom' }
+              { label: $t('$sales7'), prop: 'last_7_sales_index', children: [], fixed: false, width: 120, sortable: 'custom' },
+              { label: $t('$numUnit'), prop: 'last_7_num', children: [], fixed: false, width: 90, sortable: 'custom' },
+              { label: $t('$sales30'), prop: 'last_30_sales_index', children: [], fixed: false, width: 120, sortable: 'custom' },
+              { label: $t('$numUnit'), prop: 'last_30_num', children: [], fixed: false, width: 90, sortable: 'custom' }
             ],
             fixed: false,
-            width: 360
+            width: 420
           },
           {
             label: $t('$review'),
@@ -427,7 +426,7 @@ export default defineComponent({
               { label: $t('$reviewRate'), prop: 'review_rate', children: [], fixed: false, width: 80, sortable: 'custom' }
             ],
             fixed: false,
-            width: 120
+            width: 160
           },
           { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120, sortable: 'custom' },
           {
@@ -467,9 +466,7 @@ export default defineComponent({
 
               )
             }
-
           }
-
         ]
         const arr = cloneDeep(arr1)
         if (state.market === 'amazon') {
@@ -481,7 +478,6 @@ export default defineComponent({
           arr.splice(2, 1)
           arr.splice(4, 2)
         }
-
         state.tableName = cloneDeep(arr)
       }
     }
@@ -627,17 +623,17 @@ export default defineComponent({
         market: state.market,
         unique_item_codes: state.selectData.map(item => { return item.unique_item_code }),
         trigger_type: state.notice,
-        trigger_value: state.notice === 'price_num' ? state.price : state.percent
-      }
-      if (state.notice === 'price_num' && state.price <= 0) {
-        state.priceError = true
-        return false
-      } else if (state.notice === 'price_rate' && state.percent <= 0) {
-        state.percentError = true
-        return false
+        trigger_value: state.notice === 'price_num' ? state.price * 1 : state.percent * 1
       }
       state.priceError = false
       state.percentError = false
+      if (state.notice === 'price_num' && state.price === '') {
+        state.priceError = true
+        return false
+      } else if (state.notice === 'price_rate' && state.percent === '') {
+        state.percentError = true
+        return false
+      }
       setItemNotification(params).then(res => {
         if (res.data.code === 20000) {
           state.dialogShow = false
@@ -658,7 +654,7 @@ export default defineComponent({
       } else {
         url = `${process.env.BASEURL}/amazon/item`
       }
-      window.location.href = url
+      window.open(url, '_blank')
     }
     return {
       ...toRefs(state),
