@@ -47,11 +47,17 @@ export default defineComponent({
     const route = useRouter()
     const authNameMap = new Map([['rakuten', 'itemVisiable'], ['yahoo', 'yahooItemVisiable'], ['amazon', 'amazonItemVisiable']])
     const itemAuth = computed(() => store.getters['example/getAuth'](authNameMap.get(state.market.toLowerCase())))
+    const statSimpleController = computed(() => store.getters['example/getAuth']('StatSimpleController'))
     const state = reactive({
       breadCrumb: [],
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tab: ''
     })
+
+    if (!statSimpleController.value) {
+      store.commit('example/setError', $t('$permissionDenied'))
+    }
+
     if (route.currentRoute.value.fullPath.indexOf('setting') > -1) {
       state.tab = 'setting'
       state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$noticeSetting'))
@@ -62,7 +68,7 @@ export default defineComponent({
       state.tab = 'log'
       state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$noticeLog'))
     } else {
-      store.commit('example/setErrorNoAuth')
+      store.commit('example/setError', $t('$permissionDenied'))
     }
     function switchTab(newTab) {
       if (newTab === 'setting') {
