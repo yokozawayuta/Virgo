@@ -1,6 +1,7 @@
 <template>
   <el-table
     v-bind="$attrs"
+    class="r-table"
     ref = 'TableRef'
     :data="tableData"
     :cell-style="top"
@@ -9,16 +10,16 @@
     @select="selectHandle"
     :default-sort="defaultSort"
     @select-all="selectAllHandle">
-      <el-table-column v-for="(item,index) in tableName" :sortable='item?.sortable || false'  :label="item?.label" :prop="item?.prop" :fixed="item?.fixed" :width="item?.width" :resizable="false" align="center" :key="index" :type="item?.type">
+      <el-table-column v-for="(item,index) in nameList" :class-name="item.fitColumn" :sortable='item?.sortable || false'  :label="item?.label" :prop="item?.prop" :fixed="item?.fixed" :width="item?.width" :resizable="false" align="center" :key="index" :type="item?.type">
         <template #header v-if="item?.headerRender">
           <Extend :render="item?.headerRender"></Extend>
         </template>
         <template #default="scope" v-if="item?.children?.length <= 0">
           <Extend :render="item?.render" :params="scope.row" :index="scope.$index" v-if="item?.render"></Extend>
-          <div v-else :class="item.fitColumn ? 'fitColumn' : ''">{{ scope.row[item.prop] }}</div>
+          <div v-else>{{ scope.row[item.prop] }}</div>
         </template>
         <template v-if="item?.children?.length > 0">
-          <el-table-column  v-for="(items, index1) in item?.children" :sortable='items?.sortable || false'  :key="index1" :label="items?.label" :prop="items?.prop" :fixed="items?.fixed" :min-width="items?.width" :resizable="false" align="center" :type="item?.type">
+          <el-table-column  v-for="(items, index1) in item?.children" :class-name="items.fitColumn" :sortable='items?.sortable || false'  :key="index1" :label="items?.label" :prop="items?.prop" :fixed="items?.fixed" :min-width="items?.width" :resizable="false" align="center" :type="item?.type">
             <template #header v-if="items?.headerRender">
               <Extend :render="items.headerRender"></Extend>
             </template>
@@ -26,7 +27,7 @@
               <Extend :render="items.render" :params="scope.row" :index="scope.$index"></Extend>
             </template>
             <template v-if="items?.children?.length > 0">
-              <el-table-column  v-for="(item1, index1) in items?.children" :sortable='item1.sortable || false'  :key="index1" :label="item1.label" :prop="item1.prop" :fixed="item1.fixed" :min-width="item1.width" :resizable="false" align="center" :type="item?.type">
+              <el-table-column  v-for="(item1, index1) in items?.children" :class-name="item1.fitColumn" :sortable='item1.sortable || false'  :key="index1" :label="item1.label" :prop="item1.prop" :fixed="item1.fixed" :min-width="item1.width" :resizable="false" align="center" :type="item?.type">
                 <template #header v-if="item1?.headerRender">
                   <Extend :render="item1.headerRender"></Extend>
                 </template>
@@ -47,9 +48,9 @@
   </el-table>
 </template>
 <script>
+import { cloneDeep } from 'lodash'
 import Extend from 'src/components/Extend.vue'
-import { defineComponent, nextTick, ref, watch } from 'vue'
-
+import { defineComponent, nextTick, onUpdated, ref, watch } from 'vue'
 export default defineComponent({
   name: 'NTable',
   components: { Extend },
@@ -72,6 +73,8 @@ export default defineComponent({
     }
   },
   setup(prop, context) {
+    const nameList = ref([])
+    nameList.value = cloneDeep(prop.tableName)
     const TableRef = ref(null)
     // 保存选择的数据
     const codeList = ref([])
@@ -113,6 +116,57 @@ export default defineComponent({
       }
       context.emit('checkSelect', codeList.value)
     }
+    onUpdated(() => {
+      adjustColumnWidth()
+    })
+    // 递归扁平化
+    function flatArr(data) {
+      let arr = []
+      data.forEach(item => {
+        if (item?.children?.length > 0) {
+          arr = arr.concat(flatArr(item.children))
+        } else {
+          arr.push(item)
+        }
+      })
+      return arr
+    }
+    // 递归遍历
+    function digui(arr1, arr) {
+      arr1.forEach(item => {
+        if (item?.children?.length > 0) {
+          digui(item?.children, arr)
+        } else {
+          arr.forEach(items => {
+            if (item.prop === items.prop) {
+              item.width = items.width
+            }
+          })
+        }
+      })
+    }
+    function adjustColumnWidth() {
+      const colgroup = TableRef.value.$el.querySelector('colgroup')
+      const colDefs = [...colgroup.querySelectorAll('col')]
+      const arr1 = flatArr(cloneDeep(prop.tableName))
+      const arr = flatArr(cloneDeep(nameList.value))
+      colDefs.forEach((col, index) => {
+        const clsName = col.getAttribute('name')
+        const cells = [
+          ...TableRef.value.$el.querySelectorAll(`td.${clsName}`)
+        ]
+        if (cells[0]?.classList?.contains?.('leave-alone')) {
+          return
+        }
+        const widthList = cells.map((el) => {
+          return el.querySelector('.cell')?.getBoundingClientRect().width || 0
+        })
+        const max = Math.max(...widthList, arr1[index]?.width ? arr1[index]?.width : 0)
+        arr[index].width = max
+      })
+      digui(nameList.value, arr)
+      TableRef.value.doLayout()
+    }
     watch(
       () => prop.tableData,
       (newVal, oldVal) => {
@@ -139,8 +193,18 @@ export default defineComponent({
         // immediate: true
       }
     )
+    watch(
+      () => prop.tableName,
+      (newVal, oldVal) => {
+        nameList.value = cloneDeep(prop.tableName)
+      },
+      {
+        deep: true
+      }
+    )
     return {
       TableRef,
+      nameList,
       selectHandle,
       selectAllHandle,
       changeSort
@@ -155,11 +219,18 @@ export default defineComponent({
   font-size: 14px;
   margin-left: 5px;
   font-weight: bold;
-  }
-  .fitColumn{
-    white-space: nowrap
-  }
-  :deep(.displayNone){
-    display: none;
-  }
+}
+:deep(.displayNone){
+  display: none;
+}
+:deep(.el-table.r-table td:not(.leave-alone) .cell) {
+  display: inline-block;
+  white-space: nowrap;
+  width: auto;
+  overflow: auto;
+}
+
+:deep(.el-table.r-table .el-table__body-wrapper) {
+  overflow-x: auto;
+}
 </style>
