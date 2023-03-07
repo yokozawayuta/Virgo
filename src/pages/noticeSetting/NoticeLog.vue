@@ -16,7 +16,7 @@
             <div class="marginLeft27">
               <div>{{ log.detail[0].text }}</div>
               <div>
-                <a :href="log.detail[0].url"  target="_blank">{{ log.detail[0].url }}</a>
+                <a :href="log.detail[0].url" >{{ log.detail[0].url }}</a>
               </div>
             </div>
           </el-row>
@@ -34,7 +34,7 @@
             <div>
               <div>{{ logDetail.text }}</div>
               <div>
-                <a :href="logDetail.url"  target="_blank">{{ logDetail.url }}</a>
+                <a :href="logDetail.url" >{{ logDetail.url }}</a>
               </div>
             </div>
           </el-row>
