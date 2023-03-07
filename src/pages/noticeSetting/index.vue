@@ -13,6 +13,7 @@
     <div
       :class="[tab === 'item' ? 'active' : '', 'tab' , 'noborder']"
       @click="switchTab('item')"
+      v-if="itemAuth"
     >
     <i class="fas fa-table"></i>
       {{ $t('$itemNoticeSetting') }}
@@ -27,51 +28,64 @@
   </div>
   <div class="content">
     <NoticeSetting v-if="tab==='setting'"></NoticeSetting>
-    <notice-item v-if="tab==='item'"></notice-item>
+    <notice-item v-if="tab==='item' && itemAuth"></notice-item>
     <notice-log v-if="tab==='log'"></notice-log>
   </div>
 </template>
 <script>
-import { defineComponent, reactive, toRefs } from 'vue'
+import { defineComponent, reactive, toRefs, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import router from 'src/router/index.js'
 import NoticeSetting from './NoticeSetting.vue'
 import NoticeItem from './NoticeItem.vue'
 import NoticeLog from './NoticeLog.vue'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 export default defineComponent({
   components: { NoticeSetting, NoticeItem, NoticeLog },
   setup() {
     const route = useRouter()
+    const authNameMap = new Map([['rakuten', 'itemVisiable'], ['yahoo', 'yahooItemVisiable'], ['amazon', 'amazonItemVisiable']])
+    const itemAuth = computed(() => store.getters['example/getAuth'](authNameMap.get(state.market.toLowerCase())))
+    const statSimpleController = computed(() => store.getters['example/getAuth']('StatSimpleController'))
     const state = reactive({
       breadCrumb: [],
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tab: ''
     })
+
+    if (!statSimpleController.value) {
+      store.commit('example/setError', $t('$permissionDenied'))
+    }
+
     if (route.currentRoute.value.fullPath.indexOf('setting') > -1) {
       state.tab = 'setting'
       state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$noticeSetting'))
-    } else if (route.currentRoute.value.fullPath.indexOf('item') > -1) {
+    } else if (route.currentRoute.value.fullPath.indexOf('item') > -1 && itemAuth.value) {
       state.tab = 'item'
       state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$itemNoticeSetting'))
     } else if (route.currentRoute.value.fullPath.indexOf('log') > -1) {
       state.tab = 'log'
       state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$noticeLog'))
+    } else {
+      store.commit('example/setError', $t('$permissionDenied'))
     }
     function switchTab(newTab) {
       if (newTab === 'setting') {
         router.push({ name: 'setting', query: { Cpage: state.market } })
       }
-      if (newTab === 'item') {
+      if (newTab === 'item' && itemAuth.value) {
         router.push({ name: 'item', query: { Cpage: state.market } })
       }
       if (newTab === 'log') {
         router.push({ name: 'log', query: { Cpage: state.market } })
       }
     }
+
     return {
       ...toRefs(state),
-      switchTab
+      switchTab,
+      itemAuth
     }
   }
 })
