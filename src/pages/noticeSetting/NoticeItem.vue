@@ -137,7 +137,7 @@ export default defineComponent({
     const state = reactive({
       isAll: false,
       defaultSort: {
-        prop: 'last_30_sales_index',
+        prop: 'last_30_sales',
         order: 'descending'
       },
       reload: false,
@@ -301,11 +301,11 @@ export default defineComponent({
             }
           },
           { label: $t('$updateTime'), prop: 'update_date', width: 100 },
-          { label: $t('$addTime'), prop: 'add_date', width: 100, sortable: 'custom' },
+          { label: $t('$addTime'), prop: 'add_date', fitColumn: true, minWidth: 100, sortable: 'custom' },
           {
             label: $t('$status'),
             fitColumn: true,
-            width: 200,
+            minWidth: 200,
             render(h, scope) {
               return h(
                   <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start;width:100%;text-align:left;padding:10px">
@@ -319,7 +319,8 @@ export default defineComponent({
           },
           {
             label: $t('$operate'),
-            width: 120,
+            fitColumn: true,
+            minWidth: 120,
             render(h, scope) {
               return h(
                   <div>
@@ -434,13 +435,14 @@ export default defineComponent({
               { label: $t('$reviewNum'), prop: 'review_num', width: 80, sortable: 'custom' },
               { label: $t('$reviewRate'), prop: 'review_rate', width: 80, sortable: 'custom' }
             ],
-            width: 160
+            fitColumn: true,
+            minWidth: 160
           },
           { label: $t('$addTime'), prop: 'add_date', width: 100, sortable: 'custom' },
           {
             label: $t('$status'),
             fitColumn: true,
-            width: 200,
+            minWidth: 200,
             render(h, scope) {
               return h(
                   <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start;width:100%;text-align:left;padding:10px">
@@ -455,6 +457,7 @@ export default defineComponent({
           },
           {
             label: $t('$operate'),
+            fitColumn: true,
             width: 120,
             render(h, scope) {
               return h(
