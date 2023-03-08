@@ -50,7 +50,7 @@ export default {
           errorMsg.value = ''
           emit('validateResult', true)
         }
-      }
+      }, 100)
     }
 
     function handleUpdate(value) {
