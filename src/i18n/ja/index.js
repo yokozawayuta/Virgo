@@ -211,6 +211,7 @@ export default {
   $notFreePostage: '別',
   $isInventory: '有',
   $notInventory: '無',
+  $pointUnit: '倍',
   $notice: '通知',
   $addPrice: '価格追跡',
   $addChangeName: '改名追跡',

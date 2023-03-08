@@ -4,13 +4,12 @@
     class="r-table"
     ref = 'TableRef'
     :data="tableData"
-    :cell-style="top"
     v-stickyHeader
     @sort-change='changeSort'
     @select="selectHandle"
     :default-sort="defaultSort"
     @select-all="selectAllHandle">
-      <TableColumn  v-for="(item, index) in nameList" :key="index" :Col="item"></TableColumn>
+      <TableColumn  v-for="(item, index) in columnList" :key="index" :Col="item"></TableColumn>
       <template v-for="(index, name) in $slots" v-slot:[name]>
         <slot :name="name"></slot>
       </template>
@@ -24,7 +23,7 @@ export default defineComponent({
   name: 'NTable',
   components: { TableColumn },
   props: {
-    tableName: { // 列名称数组,每一项的width必传
+    tableName: { // 列名称数组,每一项的width必传 可传项 label: 列的名称 prop, 显示的值 fixed,是否固定 render, 内容自定义 headerRender, 表头自定义 fitColumn 是否固定宽度, children: 子列数组 sortable 可排序列
       type: Array,
       default: () => []
     },
@@ -42,8 +41,8 @@ export default defineComponent({
     }
   },
   setup(prop, context) {
-    const nameList = ref([])
-    nameList.value = cloneDeep(prop.tableName)
+    const columnList = ref([])
+    columnList.value = cloneDeep(prop.tableName)
     const TableRef = ref(null)
     // 保存选择的数据
     const codeList = ref([])
@@ -85,10 +84,11 @@ export default defineComponent({
       }
       context.emit('checkSelect', codeList.value)
     }
+    // 页面渲染完在调用
     onUpdated(() => {
       adjustColumnWidth()
     })
-    // 递归扁平化
+    // 深度有先扁平化数组
     function flatArr(data) {
       let arr = []
       data.forEach(item => {
@@ -101,20 +101,21 @@ export default defineComponent({
       return arr
     }
     // 递归遍历
-    function digui(arr1, arr) {
-      arr1.forEach(item => {
+    function recursion(Arr1, Arr) {
+      Arr1.forEach(item => {
         if (item?.children?.length > 0) {
-          digui(item?.children, arr)
+          recursion(item?.children, Arr)
         } else {
-          item.width = arr.shift().width
+          item.width = Arr.shift().width
         }
       })
     }
+    // 表格列宽度自适应
     function adjustColumnWidth() {
       const colgroup = TableRef.value.$el.querySelector('colgroup')
       const colDefs = [...colgroup.querySelectorAll('col')]
-      const arr1 = flatArr(cloneDeep(prop.tableName))
-      const arr = flatArr(cloneDeep(nameList.value))
+      const nameList = flatArr(cloneDeep(prop.tableName))
+      const columnFlatArr = flatArr(cloneDeep(columnList.value))
       colDefs.forEach((col, index) => {
         const clsName = col.getAttribute('name')
         const cells = [
@@ -126,10 +127,10 @@ export default defineComponent({
         const widthList = cells.map((el) => {
           return el.querySelector('.cell')?.getBoundingClientRect().width || 0
         })
-        const max = Math.max(...widthList, arr1[index]?.width ? arr1[index]?.width : 0)
-        arr[index].width = max
+        const max = Math.max(...widthList, nameList[index]?.width ? nameList[index]?.width : 0)
+        columnFlatArr[index].width = max
       })
-      digui(nameList.value, arr)
+      recursion(columnList.value, columnFlatArr)
       TableRef.value.doLayout()
     }
     watch(
@@ -161,7 +162,7 @@ export default defineComponent({
     watch(
       () => prop.tableName,
       (newVal, oldVal) => {
-        nameList.value = cloneDeep(prop.tableName)
+        columnList.value = cloneDeep(prop.tableName)
       },
       {
         deep: true
@@ -169,7 +170,7 @@ export default defineComponent({
     )
     return {
       TableRef,
-      nameList,
+      columnList,
       selectHandle,
       selectAllHandle,
       changeSort

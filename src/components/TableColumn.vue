@@ -1,6 +1,6 @@
 <template>
   <el-table-column
-  :class-name="Col.fitColumn"
+  :class-name="Col.fitColumn ? 'leave-alone' : ''"
   :sortable='Col.sortable || false'
   :width="Col.width"
   :label="Col.label"
@@ -28,7 +28,7 @@ export default defineComponent({
   name: 'TableColumn',
   components: { Extend },
   props: {
-    Col: { // 表格数据
+    Col: {
       type: Object
     }
   }

@@ -173,11 +173,11 @@ export default defineComponent({
     function getNameList() {
       if (state.isAll) { // 详细版
         const arr = [ // 画像,商品名 asin category shop price 送料 库存 point 销售额 评价 出品 fba出品 更新日期 追加日期 状态 操作
-          { width: 80, type: 'selection', fitColumn: 'leave-alone' },
+          { width: 80, type: 'selection', fitColumn: true },
           {
             label: $t('$itemImg'),
             fixed: true,
-            fitColumn: 'leave-alone',
+            fitColumn: true,
             width: 100,
             render(h, scope, $index) {
               return h(
@@ -190,7 +190,7 @@ export default defineComponent({
           },
           {
             label: $t('$itemName'),
-            fitColumn: 'leave-alone',
+            fitColumn: true,
             fixed: true,
             width: 400,
             render(h, scope, $index) {
@@ -204,7 +204,7 @@ export default defineComponent({
           { label: $t('$asin'), prop: 'item_code', width: 100 },
           {
             label: $t('$category'),
-            fitColumn: 'leave-alone',
+            fitColumn: true,
             width: 280,
             render(h, scope) {
               return h(
@@ -224,10 +224,41 @@ export default defineComponent({
               )
             }
           },
-          { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', width: 120, sortable: 'custom' },
-          { label: $t('$freePostage'), prop: 'free_postage', width: 80, fitColumn: 'leave-alone' },
-          { label: $t('$inventory'), prop: 'inventory', width: 80, fitColumn: 'leave-alone' },
-          { label: $t('$point'), prop: 'point', width: 80, sortable: 'custom', fitColumn: 'leave-alone' },
+          { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', width: 100, sortable: 'custom' },
+          {
+            label: $t('$freePostage'),
+            prop: 'free_postage',
+            width: 40,
+            fitColumn: true,
+            render(h, scope) {
+              return h(
+                <div> <span class={scope.free_postage > 0 ? 'postage-blue' : 'postage-red'}>{scope.free_postage > 0 ? $t('$isFreePostage') : $t('$notFreePostage')}</span></div>
+              )
+            }
+          },
+          {
+            label: $t('$inventory'),
+            prop: 'inventory',
+            width: 40,
+            fitColumn: true,
+            render(h, scope) {
+              return h(
+                <div> <span class={scope.inventory > 0 ? 'postage-green' : 'postage-red'}>{scope.inventory > 0 ? $t('$isInventory') : $t('$notInventory')}</span></div>
+              )
+            }
+          },
+          {
+            label: $t('$point'),
+            prop: 'point',
+            width: 80,
+            sortable: 'custom',
+            fitColumn: true,
+            render(h, scope) {
+              return h(
+                <div> <span>{scope.point !== '' ? scope.point + $t('$pointUnit') : ''}</span></div>
+              )
+            }
+          },
           {
             headerRender(h, scope) {
               return h(
@@ -238,14 +269,14 @@ export default defineComponent({
               )
             },
             children: [
-              { label: $t('$sales7'), prop: 'last_7_sales', children: [], fixed: false, width: 120, sortable: 'custom' },
-              { label: $t('$numUnit'), prop: 'last_7_num', children: [], fixed: false, width: 90, sortable: 'custom' },
-              { label: $t('$sales14'), prop: 'last_14_sales', children: [], fixed: false, width: 120, sortable: 'custom' },
-              { label: $t('$numUnit'), prop: 'last_14_num', children: [], fixed: false, width: 90, sortable: 'custom' },
-              { label: $t('$sales30'), prop: 'last_30_sales', children: [], fixed: false, width: 120, sortable: 'custom' },
-              { label: $t('$numUnit'), prop: 'last_30_num', children: [], fixed: false, width: 90, sortable: 'custom' }
+              { label: $t('$sales7'), prop: 'last_7_sales', children: [], fixed: false, width: 100, sortable: 'custom' },
+              { label: $t('$numUnit'), prop: 'last_7_num', children: [], fixed: false, width: 60, sortable: 'custom' },
+              { label: $t('$sales14'), prop: 'last_14_sales', children: [], fixed: false, width: 100, sortable: 'custom' },
+              { label: $t('$numUnit'), prop: 'last_14_num', children: [], fixed: false, width: 60, sortable: 'custom' },
+              { label: $t('$sales30'), prop: 'last_30_sales', children: [], fixed: false, width: 100, sortable: 'custom' },
+              { label: $t('$numUnit'), prop: 'last_30_num', children: [], fixed: false, width: 60, sortable: 'custom' }
             ],
-            width: 630
+            width: 480
           },
           {
             label: $t('$review'),
@@ -269,12 +300,12 @@ export default defineComponent({
               return <div>{$t('$fba')} <p style="margin-bottom: 0px">{$t('$visitors')}</p></div>
             }
           },
-          { label: $t('$updateTime'), prop: 'update_date', width: 120 },
-          { label: $t('$addTime'), prop: 'add_date', width: 120, sortable: 'custom' },
+          { label: $t('$updateTime'), prop: 'update_date', width: 100 },
+          { label: $t('$addTime'), prop: 'add_date', width: 100, sortable: 'custom' },
           {
             label: $t('$status'),
-            fitColumn: 'leave-alone',
-            width: 250,
+            fitColumn: true,
+            width: 200,
             render(h, scope) {
               return h(
                   <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start;width:100%;text-align:left;padding:10px">
@@ -318,10 +349,10 @@ export default defineComponent({
         state.tableName = cloneDeep(arr1)
       } else { // 简版
         const arr1 = [ // 商品名, asin, shop. price, free_postage, inventory, point, 插入销售量，评价, 追加时间 status 操作
-          { width: 80, type: 'selection', fitColumn: 'leave-alone' },
+          { width: 80, type: 'selection', fitColumn: true },
           {
             label: $t('$itemName'),
-            fitColumn: 'leave-alone',
+            fitColumn: true,
             width: 400,
             fixed: true,
             render(h, scope, $index) {
@@ -333,10 +364,10 @@ export default defineComponent({
               )
             }
           },
-          { label: $t('$asin'), prop: 'item_code', width: 100, fitColumn: 'leave-alone' },
+          { label: $t('$asin'), prop: 'item_code', width: 100, fitColumn: true },
           {
             label: $t('$shopName'),
-            fitColumn: 'leave-alone',
+            fitColumn: true,
             width: 120,
             render(h, scope) {
               return h(
@@ -346,10 +377,40 @@ export default defineComponent({
               )
             }
           },
-          { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', width: 80, sortable: 'custom' },
-          { label: $t('$freePostage'), prop: 'free_postage', children: [], fixed: false, width: 50, fitColumn: 'leave-alone' },
-          { label: $t('$inventory'), prop: 'inventory', children: [], fixed: false, width: 50, fitColumn: 'leave-alone' },
-          { label: $t('$point'), prop: 'point', children: [], fixed: false, width: 100, sortable: 'custom', fitColumn: 'leave-alone' },
+          { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', width: 100, sortable: 'custom' },
+          {
+            label: $t('$freePostage'),
+            width: 40,
+            fitColumn: true,
+            render(h, scope) {
+              return h(
+                <div> <span class={scope.free_postage > 0 ? 'postage-blue' : 'postage-red'}>{scope.free_postage > 0 ? $t('$isFreePostage') : $t('$notFreePostage')}</span></div>
+              )
+            }
+          },
+          {
+            label: $t('$inventory'),
+            prop: 'inventory',
+            width: 40,
+            fitColumn: true,
+            render(h, scope) {
+              return h(
+                <div> <span class={scope.inventory > 0 ? 'postage-green' : 'postage-red'}>{scope.inventory > 0 ? $t('$isInventory') : $t('$notInventory')}</span></div>
+              )
+            }
+          },
+          {
+            label: $t('$point'),
+            prop: 'point',
+            width: 100,
+            sortable: 'custom',
+            fitColumn: true,
+            render(h, scope) {
+              return h(
+                <div> <span>{scope.point !== '' ? scope.point + $t('$pointUnit') : ''}</span></div>
+              )
+            }
+          },
           {
             headerRender(h, scope) {
               return (
@@ -360,26 +421,26 @@ export default defineComponent({
               )
             },
             children: [
-              { label: $t('$sales7'), prop: 'last_7_sales', children: [], fixed: false, width: 120, sortable: 'custom' },
-              { label: $t('$numUnit'), prop: 'last_7_num', children: [], fixed: false, width: 90, sortable: 'custom' },
-              { label: $t('$sales30'), prop: 'last_30_sales', children: [], fixed: false, width: 120, sortable: 'custom' },
-              { label: $t('$numUnit'), prop: 'last_30_num', children: [], fixed: false, width: 90, sortable: 'custom' }
+              { label: $t('$sales7'), prop: 'last_7_sales', width: 100, sortable: 'custom' },
+              { label: $t('$numUnit'), prop: 'last_7_num', width: 60, sortable: 'custom' },
+              { label: $t('$sales30'), prop: 'last_30_sales', width: 100, sortable: 'custom' },
+              { label: $t('$numUnit'), prop: 'last_30_num', width: 60, sortable: 'custom' }
             ],
-            width: 420
+            width: 320
           },
           {
             label: $t('$review'),
             children: [
-              { label: $t('$reviewNum'), prop: 'review_num', children: [], fixed: false, width: 80, sortable: 'custom' },
-              { label: $t('$reviewRate'), prop: 'review_rate', children: [], fixed: false, width: 80, sortable: 'custom' }
+              { label: $t('$reviewNum'), prop: 'review_num', width: 80, sortable: 'custom' },
+              { label: $t('$reviewRate'), prop: 'review_rate', width: 80, sortable: 'custom' }
             ],
             width: 160
           },
-          { label: $t('$addTime'), prop: 'add_date', children: [], fixed: false, width: 120, sortable: 'custom' },
+          { label: $t('$addTime'), prop: 'add_date', width: 100, sortable: 'custom' },
           {
             label: $t('$status'),
-            fitColumn: 'leave-alone',
-            width: 250,
+            fitColumn: true,
+            width: 200,
             render(h, scope) {
               return h(
                   <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start;width:100%;text-align:left;padding:10px">
