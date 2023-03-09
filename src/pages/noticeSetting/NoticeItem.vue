@@ -366,7 +366,7 @@ export default defineComponent({
               )
             }
           },
-          { label: $t('$asin'), prop: 'item_code', width: 100, fitColumn: true },
+          { label: $t('$asin'), prop: 'item_code', width: 100 },
           {
             label: $t('$shopName'),
             fitColumn: true,
@@ -549,6 +549,8 @@ export default defineComponent({
       } else if (type === 'catelog') {
         params.value.catalog = state.catelog?.child?.length > 0 ? state.catelog2 : state.catelog.key
       }
+      state.selectData = []
+      state.showCancle = false
       queryData(1, true)
     }
     const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
