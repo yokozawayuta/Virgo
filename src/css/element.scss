@@ -114,12 +114,34 @@
   border-color: #204d74;
 }
 
+.blue .el-button:focus {
+  color: #fff;
+  background-color: #286090;
+  border-color: #122b40;
+}
+.blue .el-button:active {
+  color: #fff;
+  background-color: #286090;
+  border-color: #204d74;
+}
+
 .green .el-button {
   color: #fff;
   background-color: #5cb85c;
   border-color: #4cae4c;
 }
 .green .el-button:hover {
+  color: #fff;
+  background-color: #449d44;
+  border-color: #398439;
+}
+
+.green .el-button:focus {
+  color: #fff;
+  background-color: #449d44;
+  border-color: #255625;
+}
+.green .el-button:active {
   color: #fff;
   background-color: #449d44;
   border-color: #398439;
@@ -136,6 +158,16 @@
   border-color: #adadad;
 }
 
+.white .el-button:focus {
+  background-color: rgba(13, 84, 172, 0.8);
+  color: #fff;
+}
+.white .el-button:active {
+  color: #333;
+  background-color: #e6e6e6;
+  border-color: #adadad;
+}
+
 .orange .el-button {
   color: #333;
   background-color: #fff;
@@ -145,6 +177,17 @@
   background-color: rgba(13, 84, 172, 0.8);
   color: #fff;
   border-color: #adadad;
+}
+
+.orange .el-button:focus {
+  color: #fff;
+  background-color: #ec971f;
+  border-color: #985f0d;
+}
+.orange .el-button:active {
+  color: #fff;
+  background-color: #ec971f;
+  border-color: #d58512;
 }
 
 .el-input.is-disabled .el-input__wrapper{

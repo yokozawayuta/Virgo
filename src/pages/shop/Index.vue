@@ -79,6 +79,8 @@
         </ChartFrame>
       </ResultFrame>
     </div>
+
+    <Compare></Compare>
   </div>
 </template>
 <script>
@@ -87,7 +89,7 @@ import NInputWithBtn from 'src/components/NInputWithBtn'
 import NButton from 'src/components/NButton'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
-
+import Compare from '../shop/compare/Compare'
 import NTable from 'src/components/NTable'
 import ToolTip from 'src/components/Tooltip'
 import { numFormat } from 'src/util/numFormat.js'
@@ -102,7 +104,8 @@ export default {
     NButton,
     ResultFrame,
     ChartFrame,
-    NTable
+    NTable,
+    Compare
   },
   setup() {
     const handleValue = function (v) {
@@ -117,13 +120,11 @@ export default {
         render(h, row) {
           return h(
             <div>
-            12314
               <a href={row.shop_url}>{row.shop_title}</a>
               <NButton colorType="orange">比较</NButton>
             </div>
           )
         }
-
       },
       {
         prop: 'main_category',
@@ -277,8 +278,21 @@ export default {
       params: {}
     })
     const route = useRouter()
-    const breadCrumb = [route.currentRoute.value.query?.Cpage || 'rakuten', 'ショップ分析 ', ' ショップ一覧']
-    return { handleValue, tab, tableName, colorExplosive, numFormat, loading, result, breadCrumb }
+    const breadCrumb = [
+      route.currentRoute.value.query?.Cpage || 'rakuten',
+      'ショップ分析 ',
+      ' ショップ一覧'
+    ]
+    return {
+      handleValue,
+      tab,
+      tableName,
+      colorExplosive,
+      numFormat,
+      loading,
+      result,
+      breadCrumb
+    }
   }
 }
 </script>
@@ -313,7 +327,7 @@ export default {
   color: #ff0000;
 }
 
-.mainBox{
+.mainBox {
   border: 1px solid transparent;
   padding: 0 20px 20px 20px;
   background: white;
