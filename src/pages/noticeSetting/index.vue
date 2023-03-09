@@ -1,5 +1,5 @@
 <template>
-  <div class="breadCrumb" v-if="statSimpleController">
+  <div class="breadCrumb">
     <template v-for="(item, index) in breadCrumb" :key="index">
       <span class="split" v-if="index !== 0"> > </span>
       <span>{{ item }}</span>
@@ -26,7 +26,7 @@
       {{ $t('$noticeLog') }}
     </div>
   </div>
-  <div class="content">
+  <div class="content" v-if="statSimpleController">
     <NoticeSetting v-if="tab==='setting'"></NoticeSetting>
     <notice-item v-if="tab==='item' && itemAuth"></notice-item>
     <notice-log v-if="tab==='log'"></notice-log>
