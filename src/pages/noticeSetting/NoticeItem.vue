@@ -205,7 +205,8 @@ export default defineComponent({
           { label: $t('$asin'), prop: 'item_code', width: 100 },
           {
             label: $t('$category'),
-            width: 280,
+            width: 250,
+            fitColumn: true,
             render(h, scope) {
               return h(
                 <div class="category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span style="color:#FF8000">»</span> : ''} {item}</span>) : '' }</div>
@@ -214,6 +215,7 @@ export default defineComponent({
           },
           {
             label: $t('$shopName'),
+            fitColumn: true,
             width: 120,
             render(h, scope) {
               return h(
