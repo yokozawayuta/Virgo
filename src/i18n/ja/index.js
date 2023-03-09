@@ -211,6 +211,7 @@ export default {
   $notFreePostage: '別',
   $isInventory: '有',
   $notInventory: '無',
+  $pointUnit: '倍',
   $notice: '通知',
   $addPrice: '価格追跡',
   $addChangeName: '改名追跡',
@@ -218,6 +219,7 @@ export default {
   $open: 'オン',
   $itemDetail: '商品詳細',
   $noNoticeData: '追跡している商品がありません。',
-  $itemMove: '商品分析へ移動'
+  $itemMove: '商品分析へ移動',
+  $setSuccess: '商品通知设定成功'
 
 }

@@ -725,7 +725,6 @@ export default {
 .marketActive {
   background-color: #0d54ac;
   a{color: #fff};
-  a{color: #fff};
 }
 .market:hover {
   background-color: rgba(13, 84, 172, 0.8);
