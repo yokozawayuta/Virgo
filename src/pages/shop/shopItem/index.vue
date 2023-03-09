@@ -10,11 +10,19 @@
 </template>
 <script>
 import { useRouter } from 'vue-router'
+import { reactive, toRefs } from 'vue'
 export default {
   setup() {
     const route = useRouter()
-    const breadCrumb = [route.currentRoute.value.query?.Cpage || 'rakuten', 'ショップ分析 ', ' ショップ一覧']
-    return { breadCrumb }
+    const state = reactive({
+      shopName: '',
+      shopId: '',
+      breadCrumb: [route.currentRoute.value.query?.Cpage || 'rakuten', 'ショップ分析 ', ' ショップ一覧']
+    })
+    console.log(route.currentRoute.value.query)
+    return {
+      ...toRefs(state)
+    }
   }
 }
 </script>
