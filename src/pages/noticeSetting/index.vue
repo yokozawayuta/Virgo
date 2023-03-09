@@ -1,5 +1,5 @@
 <template>
-  <div class="breadCrumb">
+  <div class="breadCrumb" v-if="statSimpleController">
     <template v-for="(item, index) in breadCrumb" :key="index">
       <span class="split" v-if="index !== 0"> > </span>
       <span>{{ item }}</span>
@@ -85,7 +85,8 @@ export default defineComponent({
     return {
       ...toRefs(state),
       switchTab,
-      itemAuth
+      itemAuth,
+      statSimpleController
     }
   }
 })
