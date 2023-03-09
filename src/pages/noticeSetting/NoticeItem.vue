@@ -550,7 +550,7 @@ export default defineComponent({
         params.value.catalog = state.catelog?.child?.length > 0 ? state.catelog2 : state.catelog.key
       }
       state.selectData = []
-      state.showCancle = false
+      state.showCancle = true
       queryData(1, true)
     }
     const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
@@ -589,7 +589,7 @@ export default defineComponent({
       () => pageSize.value,
       (newVal, oldVal) => {
         state.selectData = []
-        state.showCancle = false
+        state.showCancle = true
       },
       {
         deep: true
@@ -599,7 +599,7 @@ export default defineComponent({
       () => curPage.value,
       (newVal, oldVal) => {
         state.selectData = []
-        state.showCancle = false
+        state.showCancle = true
       },
       {
         deep: true
