@@ -355,8 +355,8 @@ export default defineComponent({
         arr1.splice(9, 3)
       } else if (state.market === 'amazon' && !state.isAll) {
         arr1.splice(1, 1)
-        arr1.splice(4, 1)
-        arr1.splice(5, 3)
+        arr1.splice(3, 2)
+        arr1.splice(4, 3)
         arr1.splice(7, 3)
       } else if (state.market === 'rakuten' && !state.isAll) {
         arr1.splice(1, 1)
