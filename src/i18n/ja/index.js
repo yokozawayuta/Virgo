@@ -168,7 +168,7 @@ export default {
   $itemNotice: '商品通知',
   $addUpdate: '追加・編輯',
   $delete: '解除',
-  $itemNameOrUrl: '商品名を入力 or 商品URL',
+  $itemNameOrUrl: '商品名を入力 or 商品URLを入力',
   $filter: 'フィルター',
   $itemAddTitle: '価格通知条件の編集（残り',
   $noticeDialog: '通知条件を設定して下さい。',
