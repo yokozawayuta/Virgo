@@ -1,6 +1,5 @@
 <template>
   <div class="b-flex b-row-nowarp b-align-center b-space-between" style="height:23px">
-    <!-- <TableDemo></TableDemo> -->
     <div class="title">
       <q-icon name="fas fa-sliders-h"></q-icon>
       <span class="noticeItemTitle">&nbsp;&nbsp;{{$t('$itemAll')}}</span>
@@ -42,7 +41,7 @@
     </div>
   </div>
   <div class="table-content"  v-loading="loading">
-    <NTable border :tableName="tableName" :defaultSort="defaultSort" :tableData="tableData" :multipleSelect="true"  @changeSort="getItemData('order', $event)" @checkSelect="checkSelect" >
+    <NTable border :tableName="tableName" :defaultSort="defaultSort" :tableData="tableData" :multipleSelect="false" :selectFunc="selectFunc"  @changeSort="getItemData('order', $event)" @checkSelect="checkSelect" >
       <template v-slot:empty>
         <div class="noData">{{$t('$noNoticeData')}}<el-button @click="goToItemAnalyse">{{ $t('$itemMove') }}</el-button></div>
       </template>

@@ -39,6 +39,9 @@ export default defineComponent({
     defaultSort: { // 默认排序图标高亮 { prop: '', order: 'descending' || 'ascending'}
       type: Object,
       default: () => {}
+    },
+    selectFunc: {
+      type: Function
     }
   },
   setup(prop, context) {
@@ -138,40 +141,30 @@ export default defineComponent({
       })
       recursion(columnList.value, columnFlatArr)
       TableRef.value.doLayout()
-      // gouxuan()
+      gouxuan()
     }
-    // function gouxuan() {
-    //   if (!prop.multipleSelect) {
-    //     codeList.value = []
-    //   } else {
-    //     prop.tableData.forEach(item => {
-    //       if (item.checked) {
-    //         if (!codeList.value.includes(item)) {
-    //           codeList.value.push(item)
-    //         }
-    //       }
-    //     })
-    //     codeList.value.forEach(item => {
-    //       prop.tableData.forEach(items => {
-    //         if (item.unique_item_code === items.unique_item_code) {
-    //           nextTick(() => {
-    //             TableRef.value.toggleRowSelection(item, true)
-    //           })
-    //         }
-    //       })
-    //     })
-    //   }
-    // }
-    // watch(
-    //   () => prop.tableData,
-    //   (newVal, oldVal) => {
-
-    //   },
-    //   {
-    //     deep: true
-    //     // immediate: true
-    //   }
-    // )
+    function gouxuan() {
+      if (!prop.multipleSelect) {
+        codeList.value = []
+      } else {
+        prop.tableData.forEach(item => {
+          if (item.checked) {
+            if (!codeList.value.includes(item)) {
+              codeList.value.push(item)
+            }
+          }
+        })
+        codeList.value.forEach(item => {
+          prop.tableData.forEach(items => {
+            if (prop.selectFunc(item, items)) {
+              nextTick(() => {
+                TableRef.value.toggleRowSelection(items, true)
+              })
+            }
+          })
+        })
+      }
+    }
     watch(
       () => prop.tableName,
       (newVal, oldVal) => {
