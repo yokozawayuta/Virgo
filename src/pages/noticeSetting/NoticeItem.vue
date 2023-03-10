@@ -1,5 +1,5 @@
 <template>
-  <div class="b-flex b-row-nowarp b-align-center b-space-between" style="height:23px">
+  <div class="b-flex b-row-nowarp b-align-center b-space-between container" style="height:23px" >
     <div class="title">
       <q-icon name="fas fa-sliders-h"></q-icon>
       <span class="noticeItemTitle">&nbsp;&nbsp;{{$t('$itemAll')}}</span>
@@ -354,19 +354,19 @@ export default defineComponent({
         arr1.splice(6, 2)
         arr1.splice(9, 3)
       } else if (state.market === 'amazon' && !state.isAll) {
-        arr.splice(1, 1)
-        arr.splice(4, 1)
-        arr.splice(5, 3)
-        arr.splice(7, 3)
+        arr1.splice(1, 1)
+        arr1.splice(4, 1)
+        arr1.splice(5, 3)
+        arr1.splice(7, 3)
       } else if (state.market === 'rakuten' && !state.isAll) {
-        arr.splice(1, 1)
-        arr.splice(2, 2)
-        arr.splice(9, 3)
+        arr1.splice(1, 1)
+        arr1.splice(2, 2)
+        arr1.splice(9, 3)
       } else if (state.market === 'yahoo' && !state.isAll) {
-        arr.splice(1, 1)
-        arr.splice(2, 2)
-        arr.splice(4, 2)
-        arr.splice(7, 3)
+        arr1.splice(1, 1)
+        arr1.splice(2, 2)
+        arr1.splice(4, 2)
+        arr1.splice(7, 3)
       }
       state.tableName = cloneDeep(arr1)
     }
