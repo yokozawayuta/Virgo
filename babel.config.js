@@ -10,6 +10,6 @@ module.exports = api => {
           : {}
       ]
     ],
-    plugins:['@vue/babel-plugin-jsx']
+    plugins:['@vue/babel-plugin-jsx', "@babel/plugin-proposal-class-properties"]
   }
 }

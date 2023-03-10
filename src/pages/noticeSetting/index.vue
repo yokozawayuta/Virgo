@@ -26,7 +26,7 @@
       {{ $t('$noticeLog') }}
     </div>
   </div>
-  <div class="content">
+  <div class="content" v-if="statSimpleController">
     <NoticeSetting v-if="tab==='setting'"></NoticeSetting>
     <notice-item v-if="tab==='item' && itemAuth"></notice-item>
     <notice-log v-if="tab==='log'"></notice-log>
@@ -85,7 +85,8 @@ export default defineComponent({
     return {
       ...toRefs(state),
       switchTab,
-      itemAuth
+      itemAuth,
+      statSimpleController
     }
   }
 })

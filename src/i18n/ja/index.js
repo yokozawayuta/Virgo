@@ -220,6 +220,14 @@ export default {
   $itemDetail: '商品詳細',
   $noNoticeData: '追跡している商品がありません。',
   $itemMove: '商品分析へ移動',
-  $setSuccess: '商品通知设定成功'
+  $setSuccess: '商品通知设定成功',
+  // shop
+  $ShopSituation: 'ショップ情勢',
+  $shopAdd: 'ショップ追跡',
+  $shopDetail: 'ショップ詳細',
+  $structuralAnalysis: '構造分析',
+  $categoryAnalysis: 'ジャンル分析',
+  $itemAdvertisement: '商品別広告解析',
+  $advertisementAnalysis: '広告解析'
 
 }

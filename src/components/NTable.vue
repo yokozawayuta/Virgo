@@ -132,6 +132,8 @@ export default defineComponent({
       })
       recursion(columnList.value, columnFlatArr)
       TableRef.value.doLayout()
+      TableRef.value.clearSort()
+      TableRef.value.sort(prop.defaultSort.prop, prop.defaultSort.order)
     }
     watch(
       () => prop.tableData,
@@ -194,9 +196,5 @@ export default defineComponent({
   white-space: nowrap;
   width: auto;
   overflow: auto;
-}
-
-:deep(.el-table.r-table .el-table__body-wrapper) {
-  overflow-x: auto;
 }
 </style>
