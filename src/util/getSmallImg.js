@@ -1,6 +1,6 @@
 function getAmazonSmallImg(img, isSmall = 1) {
   if (img === '') {
-    img = '/sample_img_4@1x.png'
+    img = '/v/sample_img_4@1x.png'
     return img
   }
   img = addAmazonImgPrefix(img)
@@ -31,7 +31,7 @@ function addAmazonImgPrefix(image) {
 
 function getYahooSmallImg(img, isSmall = 1) {
   if (img === '') {
-    img = '/sample_img_4@1x.png'
+    img = '/v/sample_img_4@1x.png'
     return img
   }
   img = img.replace(
@@ -47,6 +47,9 @@ function getYahooSmallImg(img, isSmall = 1) {
 }
 
 function getRakutenSmallImg(img) {
+  if (!img) {
+    img = '/v/sample_img_4@1x.png'
+  }
   return img
 }
 

@@ -192,7 +192,8 @@ export default defineComponent({
             label: $t('$itemName'),
             fitColumn: true,
             fixed: true,
-            width: 400,
+            width: 'auto',
+            minWidth: 400,
             render(h, scope, $index) {
               return h(
                   <div style="text-align:left">
@@ -204,8 +205,8 @@ export default defineComponent({
           { label: $t('$asin'), prop: 'item_code', width: 100 },
           {
             label: $t('$category'),
+            width: 250,
             fitColumn: true,
-            width: 280,
             render(h, scope) {
               return h(
                 <div class="category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span style="color:#FF8000">»</span> : ''} {item}</span>) : '' }</div>
@@ -214,6 +215,7 @@ export default defineComponent({
           },
           {
             label: $t('$shopName'),
+            fitColumn: true,
             width: 120,
             render(h, scope) {
               return h(
@@ -300,12 +302,12 @@ export default defineComponent({
               return <div>{$t('$fba')} <p style="margin-bottom: 0px">{$t('$visitors')}</p></div>
             }
           },
-          { label: $t('$updateTime'), prop: 'update_date', width: 100 },
-          { label: $t('$addTime'), prop: 'add_date', fitColumn: true, minWidth: 100, sortable: 'custom' },
+          { label: $t('$updateTime'), prop: 'update_date', width: 120, fitColumn: true },
+          { label: $t('$addTime'), prop: 'add_date', fitColumn: true, width: 100, sortable: 'custom' },
           {
             label: $t('$status'),
             fitColumn: true,
-            minWidth: 200,
+            width: 250,
             render(h, scope) {
               return h(
                   <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start;width:100%;text-align:left;padding:10px">
@@ -320,7 +322,7 @@ export default defineComponent({
           {
             label: $t('$operate'),
             fitColumn: true,
-            minWidth: 120,
+            width: 120,
             render(h, scope) {
               return h(
                   <div>
@@ -354,7 +356,8 @@ export default defineComponent({
           {
             label: $t('$itemName'),
             fitColumn: true,
-            width: 400,
+            width: 'auto',
+            minWidth: 400,
             fixed: true,
             render(h, scope, $index) {
               return h(
@@ -365,7 +368,7 @@ export default defineComponent({
               )
             }
           },
-          { label: $t('$asin'), prop: 'item_code', width: 100, fitColumn: true },
+          { label: $t('$asin'), prop: 'item_code', width: 100 },
           {
             label: $t('$shopName'),
             fitColumn: true,
@@ -436,13 +439,13 @@ export default defineComponent({
               { label: $t('$reviewRate'), prop: 'review_rate', width: 80, sortable: 'custom' }
             ],
             fitColumn: true,
-            minWidth: 160
+            width: 160
           },
           { label: $t('$addTime'), prop: 'add_date', width: 100, sortable: 'custom' },
           {
             label: $t('$status'),
             fitColumn: true,
-            minWidth: 200,
+            width: 250,
             render(h, scope) {
               return h(
                   <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start;width:100%;text-align:left;padding:10px">
@@ -548,9 +551,9 @@ export default defineComponent({
       } else if (type === 'catelog') {
         params.value.catalog = state.catelog?.child?.length > 0 ? state.catelog2 : state.catelog.key
       }
+      state.selectData = []
+      state.showCancle = true
       queryData(1, true)
-      params.value.sort_type = ''
-      params.value.order_type = ''
     }
     const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
       step: 10,
@@ -584,6 +587,26 @@ export default defineComponent({
       })
       return data
     }
+    watch(
+      () => pageSize.value,
+      (newVal, oldVal) => {
+        state.selectData = []
+        state.showCancle = true
+      },
+      {
+        deep: true
+      }
+    )
+    watch(
+      () => curPage.value,
+      (newVal, oldVal) => {
+        state.selectData = []
+        state.showCancle = true
+      },
+      {
+        deep: true
+      }
+    )
     // table勾选回调
     function checkSelect(data) {
       state.selectData = data

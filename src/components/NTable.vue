@@ -163,6 +163,9 @@ export default defineComponent({
       () => prop.tableName,
       (newVal, oldVal) => {
         columnList.value = cloneDeep(prop.tableName)
+        nextTick(() => {
+          TableRef.value.sort(prop.defaultSort.prop, prop.defaultSort.order)
+        })
       },
       {
         deep: true
