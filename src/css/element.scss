@@ -169,14 +169,14 @@
 }
 
 .orange .el-button {
-  color: #333;
-  background-color: #fff;
-  border-color: #ccc;
+  color: #fff;
+  background-color: #f0ad4e;
+  border-color: #eea236;
 }
 .orange .el-button:hover {
-  background-color: rgba(13, 84, 172, 0.8);
+  background-color: #ec971f;
   color: #fff;
-  border-color: #adadad;
+  border-color: #d58512;
 }
 
 .orange .el-button:focus {
@@ -200,4 +200,8 @@
 
 .el-pagination.is-background .el-pager li:not(.is-disabled).is-active{
   background-color: #2e6ab1 !important;
+}
+
+.el-button a{
+  color:inherit
 }

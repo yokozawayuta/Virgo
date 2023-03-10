@@ -1,6 +1,6 @@
 <template>
-  <div id="selectShop" class="flex-container selectContainer" style="display: block">
-    <div class="item-ul-container">
+  <div id="selectShop" class="flex-container selectContainer" style="display: none">
+    <div class="item-ul-container" style="margin:0">
       <ul
         class="bul flex-container compare-item-ul"
         :max="shopNumberMax"
@@ -17,9 +17,14 @@
         </li>
       </ul>
     </div>
-    <button id="compare-shop-btn" type="submit" class="btn btn-success compare-item-btn">
+    <NButton
+      id="compare-shop-btn"
+      type="submit"
+      class="compare-item-btn"
+      colorType="green"
+    >
       比较
-    </button>
+    </NButton>
     <div id="shopNum" class="itemNum">
       <span>{{ shopData.length }}</span>
     </div>
@@ -40,10 +45,14 @@
 <script>
 import { onMounted } from 'vue'
 import { loadJs } from 'src/util/loadjs.js'
+import NButton from 'src/components/NButton'
 export default {
   name: 'Compare',
+  components: {
+    NButton
+  },
   props: {
-    shopData: { default: [{ shop_id: 111, name: 'abc', title: 'def' }] },
+    shopData: { default: [{ shop_id: 111, name: 'abc', title: 'def' }, { shop_id: 111, name: 'abc', title: 'def111111111111111111111111111111' }, { shop_id: 111, name: 'abc', title: 'de11111111111111111111111111111111111f' }, { shop_id: 111, name: 'abc', title: 'def' }] },
     shopNumberMax: { default: 4 }
   },
   setup() {
@@ -64,5 +73,5 @@ export default {
 </script>
 
 <style scoped>
- @import url(./shopCompare.css);
+@import url(./shopCompare.css);
 </style>

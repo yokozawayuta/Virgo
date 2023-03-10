@@ -92,45 +92,6 @@ export default defineComponent({
 </script>
 <style scoped lang="scss">
 
-.tab {
-  padding: 10px;
-  border: 1px solid #cccccc;
-  font-weight: 700;
-  color: #777777;
-  background: white;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  position: relative;
-  bottom: -1px;
-  i{
-    font-size: 12px;
-    color: #777;
-    margin-right: 2px;
-  }
-}
-.noborder{
-  border-left: none;
-  border-right: none;
-}
-
-.active {
-  border-top: 2px solid #0f55ad;
-  color: #0f55ad;
-  border-bottom: 0;
-  i{
-    color:#0f55ad
-  }
-}
-.tab:hover{
-  border-top: 2px solid #0f55ad;
-  color: #0f55ad;
-  border-bottom: 0;
-  i{
-    color:#0f55ad
-  }
-  opacity:0.7
-}
 .content {
   min-height: 500px;
   background: #ffffff;

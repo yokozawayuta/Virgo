@@ -52,12 +52,10 @@ const routes = [
       },
       {
         path: '/shop',
+        name: 'index',
+        component: () => import('pages/shop/list/Index.vue'),
         children: [
-          {
-            path: '',
-            name: 'index',
-            component: () => import('pages/shop/Index.vue')
-          },
+
           {
             path: 'itemList/:id',
             name: 'index',
