@@ -1,5 +1,6 @@
 <template>
   <el-table
+    v-if="showTable"
     v-bind="$attrs"
     class="r-table"
     ref = 'TableRef'
@@ -33,15 +34,19 @@ export default defineComponent({
     },
     multipleSelect: { // 是否需要分页多选
       type: Boolean,
-      default: true
+      default: false
     },
     defaultSort: { // 默认排序图标高亮 { prop: '', order: 'descending' || 'ascending'}
       type: Object,
       default: () => {}
+    },
+    selectFunc: {
+      type: Function
     }
   },
   setup(prop, context) {
     const columnList = ref([])
+    const showTable = ref(true)
     columnList.value = cloneDeep(prop.tableName)
     const TableRef = ref(null)
     // 保存选择的数据
@@ -85,8 +90,12 @@ export default defineComponent({
       context.emit('checkSelect', codeList.value)
     }
     // 页面渲染完在调用
+
     onUpdated(() => {
-      adjustColumnWidth()
+      showTable.value = true
+      nextTick(() => {
+        adjustColumnWidth()
+      })
     })
     // 深度有先扁平化数组
     function flatArr(data) {
@@ -133,15 +142,13 @@ export default defineComponent({
       recursion(columnList.value, columnFlatArr)
       TableRef.value.doLayout()
       TableRef.value.clearSort()
-      TableRef.value.sort(prop.defaultSort.prop, prop.defaultSort.order)
+      gouxuan()
     }
-    watch(
-      () => prop.tableData,
-      (newVal, oldVal) => {
-        if (!prop.multipleSelect) {
-          codeList.value = []
-        }
-        newVal.forEach(item => {
+    function gouxuan() {
+      if (!prop.multipleSelect) {
+        codeList.value = []
+      } else {
+        prop.tableData.forEach(item => {
           if (item.checked) {
             if (!codeList.value.includes(item)) {
               codeList.value.push(item)
@@ -149,22 +156,21 @@ export default defineComponent({
           }
         })
         codeList.value.forEach(item => {
-          if (newVal.includes(item)) {
-            nextTick(() => {
-              TableRef.value.toggleRowSelection(item, true)
-            })
-          }
+          prop.tableData.forEach(items => {
+            if (prop.selectFunc(item, items)) {
+              nextTick(() => {
+                TableRef.value.toggleRowSelection(items, true)
+              })
+            }
+          })
         })
-      },
-      {
-        deep: true
-        // immediate: true
       }
-    )
+    }
     watch(
       () => prop.tableName,
       (newVal, oldVal) => {
         columnList.value = cloneDeep(prop.tableName)
+        showTable.value = false
       },
       {
         deep: true
@@ -173,6 +179,7 @@ export default defineComponent({
     return {
       TableRef,
       columnList,
+      showTable,
       selectHandle,
       selectAllHandle,
       changeSort
