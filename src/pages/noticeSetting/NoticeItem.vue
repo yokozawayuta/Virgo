@@ -177,12 +177,11 @@ export default defineComponent({
         {
           label: $t('$itemImg'),
           fixed: true,
-          fitColumn: true,
-          width: 100,
+          width: 120,
           render(h, scope, $index) {
             return h(
                 <div style="display:flex; flex-flow:row; align-items:center; justify-content:flex-start">
-                  <span style='color: black; margin-right: 10px'>{scope.rk + '.'}</span>
+                  <span style='color: black; margin-right: 10px;white-space:nowrap'>{scope.rk + '.'}</span>
                   <img src={scope.item_img} style="width:60px;height:60px"/>
                 </div>
             )
