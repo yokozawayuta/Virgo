@@ -35,7 +35,7 @@
         <normal-btn :label="$t('$delete')" iconLeft="fas fa-minus-circle" :disabled="showCancle" class="blueBtn q-ml-md" @click="!showCancle ? relieve = true : '' "></normal-btn>
       </span>
       <span class="b-flex b-row-nowarp b-align-center b-justify-start">
-        <el-input :placeholder="$t('$itemNameOrUrl')" v-model="params.title" clearable></el-input>
+        <el-input :placeholder="$t('$itemNameOrUrl')" v-model="params.title" clearable @clear="getItemData('title')"></el-input>
         <normal-btn :label="$t('$filter')"  class="blueBtn search" @click="getItemData('title')"></normal-btn>
       </span>
     </div>
@@ -182,7 +182,7 @@ export default defineComponent({
           render(h, scope, $index) {
             return h(
                 <div style="display:flex; flex-flow:row; align-items:center; justify-content:flex-start">
-                  <span style='color: black'>{scope.rk + '.'}</span>
+                  <span style='color: black; margin-right: 10px'>{scope.rk + '.'}</span>
                   <img src={scope.item_img} style="width:60px;height:60px"/>
                 </div>
             )
