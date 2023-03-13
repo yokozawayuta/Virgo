@@ -141,7 +141,6 @@ export default defineComponent({
       })
       recursion(columnList.value, columnFlatArr)
       TableRef.value.doLayout()
-      TableRef.value.clearSort()
       gouxuan()
     }
     function gouxuan() {
@@ -203,5 +202,9 @@ export default defineComponent({
   white-space: nowrap;
   width: auto;
   overflow: auto;
+}
+
+:deep(.el-table.r-table .el-table__body-wrapper) {
+  overflow-x: auto;
 }
 </style>
