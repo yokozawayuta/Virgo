@@ -197,7 +197,7 @@ export default defineComponent({
           render(h, scope, $index) {
             return h(
                 <div style="text-align:left">
-                  <span style='color: black'>{ state.isAll ? scope.rk + '.' : ''}</span>
+                  <span style='color: black'>{ !state.isAll ? scope.rk + '.' : ''}</span>
                   <a target='_blank' href={scope.item_url} title={scope?.title?.length > 100 ? scope.title : ''}> {scope?.title?.length > 100 ? scope?.title?.substring(0, 100) + '...' : scope.title}</a>
                 </div>
             )
@@ -266,7 +266,7 @@ export default defineComponent({
             return (
                 <div>
                   <span>{$t('$lastSaleAll')}</span>
-                  <Tooltip msg={$t('$salesTootip')}></Tooltip>
+                  <Tooltip msg={(state.market === 'amazon' ? $t('$amazon') : state.market === 'yahoo' ? $t('$yahoo') : $t('$rakuten')) + $t('$salesTootip')}></Tooltip>
                 </div>
             )
           },

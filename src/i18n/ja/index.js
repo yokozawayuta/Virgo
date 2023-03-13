@@ -205,7 +205,10 @@ export default {
   $noticeSetting: '連絡先設定',
   $itemNoticeSetting: '商品通知設定',
   $noticeLog: '通知ログ',
-  $salesTootip: '楽天のランキング順位、レビュー数、価格、トレンドから算出した直近の売上推定値です。',
+  $salesTootip: 'のランキング順位、レビュー数、価格、トレンドから算出した直近の売上推定値です。',
+  $rakuten: '楽天',
+  $yahoo: 'Yahoo',
+  $amazon: 'Amazon',
   $cancleSuccess: '商品通知取消成功', // 待翻译
   $isFreePostage: '込',
   $notFreePostage: '別',
