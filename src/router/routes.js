@@ -53,13 +53,28 @@ const routes = [
       {
         path: '/shop',
         name: 'index',
-        component: () => import('pages/shop/list/Index.vue'),
+        meta: {
+          title: $t('$growthAnalysis')
+        },
+        redirect: { name: '' },
         children: [
-
           {
-            path: 'itemList/:id',
-            name: 'index',
-            component: () => import('pages/shop/shopItem/index.vue')
+            path: '',
+            name: '',
+            component: () => import('pages/shop/list/Index.vue')
+          },
+          {
+            path: '/',
+            component: () => import('pages/shop/shopItem/Info.vue'),
+            name: 'info',
+            redirect: { name: 'itemList' },
+            children: [
+              {
+                path: 'itemList',
+                name: 'itemList',
+                component: () => import('pages/shop/shopItem/itemList.vue')
+              }
+            ]
           }
         ]
       },

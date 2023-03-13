@@ -226,6 +226,7 @@ export default {
   $setSuccess: '商品通知设定成功',
   // shop
   $ShopSituation: 'ショップ情勢',
+  $shopAnalysis: 'ショップ分析',
   $shopAdd: 'ショップ追跡',
   $shopDetail: 'ショップ詳細',
   $structuralAnalysis: '構造分析',
