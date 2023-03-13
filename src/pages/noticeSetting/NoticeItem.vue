@@ -492,7 +492,7 @@ export default defineComponent({
       state.selectData = data
       state.showCancle = true
       state.selectData.forEach(item => {
-        if (item.status.notification) {
+        if (item.status.notification !== '') {
           state.showCancle = false
         }
       })

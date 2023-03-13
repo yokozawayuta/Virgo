@@ -34,7 +34,7 @@ export default defineComponent({
     },
     multipleSelect: { // 是否需要分页多选
       type: Boolean,
-      default: true
+      default: false
     },
     defaultSort: { // 默认排序图标高亮 { prop: '', order: 'descending' || 'ascending'}
       type: Object,

@@ -166,7 +166,7 @@ export default {
   $itemAll: '商品一覧',
   $isAllColumn: 'カラムをすべて表示',
   $itemNotice: '商品通知',
-  $addUpdate: '追加・編輯',
+  $addUpdate: '追加・編集',
   $delete: '解除',
   $itemNameOrUrl: '商品名を入力 or 商品URLを入力',
   $filter: 'フィルター',
