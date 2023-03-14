@@ -56,6 +56,7 @@ const routes = [
         meta: {
           title: $t('$growthAnalysis')
         },
+        component: () => import('pages/shop/index.vue'),
         redirect: { name: '' },
         children: [
           {
@@ -64,17 +65,9 @@ const routes = [
             component: () => import('pages/shop/list/Index.vue')
           },
           {
-            path: '/',
-            component: () => import('pages/shop/shopItem/Info.vue'),
-            name: 'info',
-            redirect: { name: 'itemList' },
-            children: [
-              {
-                path: 'itemList',
-                name: 'itemList',
-                component: () => import('pages/shop/shopItem/itemList.vue')
-              }
-            ]
+            path: 'itemList/:id',
+            name: 'itemList',
+            component: () => import('pages/shop/shopItem/itemList.vue')
           }
         ]
       },
