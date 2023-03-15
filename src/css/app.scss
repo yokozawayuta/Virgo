@@ -2,6 +2,9 @@
 * {
   font-family: 'Noto Sans', sans-serif;
 }
+body{
+  -webkit-font-smoothing: subpixel-antialiased;
+}
 
 .b-pointer {
   cursor: pointer;

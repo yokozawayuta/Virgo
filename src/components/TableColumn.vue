@@ -1,6 +1,6 @@
 <template>
   <el-table-column
-  :class-name="Col.fitColumn ? 'leave-alone' : ''"
+  :class-name="Col.fitColumn ? '' : 'leave-alone'"
   :sortable='Col.sortable || false'
   :width="Col.width"
   :min-width="Col.minWidth"
