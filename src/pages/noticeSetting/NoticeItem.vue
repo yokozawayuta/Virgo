@@ -326,7 +326,7 @@ export default defineComponent({
         {
           label: $t('$operate'),
           fitColumn: true,
-          width: 120,
+          width: 100,
           render(h, scope) {
             return h(
                 <div>
@@ -394,7 +394,7 @@ export default defineComponent({
         if (res.data.code === 20000) {
           cateList.value = res.data.data.catalog
           if (!flag) {
-            if (cateList.value.length > 0) {
+            if (cateList.value?.length > 0) {
               state.catelog = cateList.value[0]
             }
             if (state.catelog?.child?.length > 0) {
@@ -447,14 +447,14 @@ export default defineComponent({
         item.Id = item.unique_item_code
         item.item_img = getSmallImg(state.market, item.item_img)
         item.price = numFormat(item.price)
-        item.last_30_sales = numFormat(item.last_30_sales * 1 / 1000)
+        item.last_30_sales = item.last_30_sales ? numFormat(item.last_30_sales * 1 / 1000) : item.last_30_sales
         item.last_30_num = numFormat(item.last_30_num)
-        item.last_14_sales = numFormat(item.last_14_sales * 1 / 1000)
+        item.last_14_sales = item.last_14_sales ? numFormat(item.last_14_sales * 1 / 1000) : item.last_14_sales
         item.last_14_num = numFormat(item.last_14_num)
-        item.last_7_sales = numFormat(item.last_7_sales * 1 / 1000)
+        item.last_7_sales = item.last_7_sales ? numFormat(item.last_7_sales * 1 / 1000) : item.last_7_sales
         item.last_7_num = numFormat(item.last_7_num)
         item.review_num = numFormat(item.review_num)
-        item.review_rate = numFormat(item.review_rate, 2)
+        item.review_rate = item.review_rate ? numFormat(item.review_rate, 2) : item.review_rate
         item.shop_count = numFormat(item.shop_count)
         item.shop_fba_count = numFormat(item.shop_fba_count)
         item.add_date = item.add_date ? dayjs(item.add_date).format('YYYY-MM-DD') : ''
