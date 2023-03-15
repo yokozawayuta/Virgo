@@ -51,14 +51,14 @@ export default defineComponent({
     const codeList = ref([])
     // 排序
     function changeSort(row) {
-      if (row.prop === prop.defaultSort.prop) {
+      if (row.prop === prop.defaultSort.prop && row.order === prop.defaultSort.order) {
         return
       }
       const param = {
         prop: row.prop,
         order: row.order
       }
-      context.emit('changeSort', param)
+      context.emit('changeSort', cloneDeep(param))
     }
     // 单选
     function selectHandle(val, row) {
