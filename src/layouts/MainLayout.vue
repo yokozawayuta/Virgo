@@ -107,7 +107,7 @@
                 v-if="checkAccess('priceSimulationVisiable')"
               >
                 <a :href="url.url27" target="_blank" class="noDecoration"
-                  >価格シュミレーション</a
+                  >価格シミュレーション</a
                 >
               </q-item>
 
