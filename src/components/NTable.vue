@@ -51,15 +51,9 @@ export default defineComponent({
     const codeList = ref([])
     // 排序
     function changeSort(row) {
-<<<<<<< .mine
-      if (row.prop === prop.defaultSort.prop) {
-        return
-      }
-=======
       if (row.prop === prop.defaultSort.prop && row.order === prop.defaultSort.order) {
         return
       }
->>>>>>> .theirs
       const param = {
         prop: row.prop,
         order: row.order
