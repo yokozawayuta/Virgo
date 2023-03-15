@@ -86,7 +86,6 @@
         </ChartFrame>
       </ResultFrame>
     </div>
-
     <Compare></Compare>
 
     <NDialog v-model="dialogShow" style="width: 360px" :show-close="false" top="30vh">

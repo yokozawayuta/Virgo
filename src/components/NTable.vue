@@ -1,6 +1,5 @@
 <template>
   <el-table
-    v-if="showTable"
     v-bind="$attrs"
     class="r-table"
     ref = 'TableRef'
@@ -10,7 +9,7 @@
     @select="selectHandle"
     :default-sort="defaultSort"
     @select-all="selectAllHandle">
-      <TableColumn  v-for="(item, index) in columnList" :key="index" :Col="item"></TableColumn>
+      <TableColumn  v-for="item in columnList" :key="item" :Col="item"></TableColumn>
       <template v-for="(index, name) in $slots" v-slot:[name]>
         <slot :name="name"></slot>
       </template>
@@ -46,13 +45,15 @@ export default defineComponent({
   },
   setup(prop, context) {
     const columnList = ref([])
-    const showTable = ref(true)
     columnList.value = cloneDeep(prop.tableName)
     const TableRef = ref(null)
     // 保存选择的数据
     const codeList = ref([])
     // 排序
     function changeSort(row) {
+      if (row.prop === prop.defaultSort.prop) {
+        return
+      }
       const param = {
         prop: row.prop,
         order: row.order
@@ -92,7 +93,6 @@ export default defineComponent({
     // 页面渲染完在调用
 
     onUpdated(() => {
-      showTable.value = true
       nextTick(() => {
         adjustColumnWidth()
       })
@@ -125,31 +125,41 @@ export default defineComponent({
       const colDefs = [...colgroup.querySelectorAll('col')]
       const nameList = flatArr(cloneDeep(prop.tableName))
       const columnFlatArr = flatArr(cloneDeep(columnList.value))
+      console.log(colDefs)
       colDefs.forEach((col, index) => {
         const clsName = col.getAttribute('name')
         const cells = [
           ...TableRef.value.$el.querySelectorAll(`td.${clsName}`)
         ]
+        console.log(cells[0]?.classList?.contains?.('leave-alone'))
         if (cells[0]?.classList?.contains?.('leave-alone')) {
           return
         }
         const widthList = cells.map((el) => {
           return el.querySelector('.cell')?.getBoundingClientRect().width || 0
         })
-        const max = Math.max(...widthList, nameList[index]?.width ? nameList[index]?.width : 0)
+        const max = Math.max(...widthList, nameList[index]?.minWidth ? nameList[index]?.minWidth : nameList[index]?.width ? nameList[index]?.width : 0)
         columnFlatArr[index].width = max
       })
       recursion(columnList.value, columnFlatArr)
       TableRef.value.doLayout()
-      gouxuan()
+      TableRef.value.sort(prop.defaultSort.prop, prop.defaultSort.order)
+      toggleRow()
     }
-    function gouxuan() {
+    // 默认勾选
+    function toggleRow() {
       if (!prop.multipleSelect) {
         codeList.value = []
       } else {
         prop.tableData.forEach(item => {
           if (item.checked) {
-            if (!codeList.value.includes(item)) {
+            let flag = true
+            codeList.value.forEach(items => {
+              if (prop.selectFunc(item, items)) {
+                flag = false
+              }
+            })
+            if (flag) {
               codeList.value.push(item)
             }
           }
@@ -169,7 +179,6 @@ export default defineComponent({
       () => prop.tableName,
       (newVal, oldVal) => {
         columnList.value = cloneDeep(prop.tableName)
-        showTable.value = false
       },
       {
         deep: true
@@ -178,7 +187,6 @@ export default defineComponent({
     return {
       TableRef,
       columnList,
-      showTable,
       selectHandle,
       selectAllHandle,
       changeSort

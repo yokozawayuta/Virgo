@@ -67,7 +67,7 @@ const routes = [
           {
             path: 'itemList/:id',
             name: 'itemList',
-            component: () => import('pages/shop/shopItem/itemList.vue')
+            component: () => import('src/pages/shop/shopItem/ItemList.vue')
           }
         ]
       },

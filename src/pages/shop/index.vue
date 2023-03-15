@@ -43,9 +43,7 @@
       </div>
     </div>
     <div class="mainBox">
-      <router-view v-slot="{ Component }">
-        <component :is="Component"/>
-      </router-view>
+      <router-view :key="$route.fullPath"/>
     </div>
   </div>
 </template>
@@ -106,7 +104,7 @@ export default {
 
 .mainBox {
   border: 1px solid transparent;
-  padding: 0 20px 20px 20px;
+  padding: 20px 10px 60px;
   background: white;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
 }
