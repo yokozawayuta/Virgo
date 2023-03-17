@@ -4,17 +4,17 @@
     <span>{{ $t('$condition') }}</span>
   </div>
   <div class="search">
-    <Nform :formList="formList" :data="data" v-bind="$attrs" @search="search"></Nform>
+    <Nform :rowList="rowList" :data="data" v-bind="$attrs" @search="search"></Nform>
   </div>
 </template>
 <script>
 import { defineComponent } from 'vue'
 import Nform from 'src/components/Nform.vue'
 export default defineComponent({
-  name: 'ShopCondition',
+  name: 'ShopCondition1',
   components: { Nform },
   props: {
-    formList: {
+    rowList: {
       type: Array,
       default: () => []
     },
