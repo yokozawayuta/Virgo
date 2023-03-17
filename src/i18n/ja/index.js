@@ -209,7 +209,7 @@ export default {
   $rakuten: '楽天',
   $yahoo: 'Yahoo',
   $amazon: 'Amazon',
-  $cancleSuccess: '商品通知取消成功', // 待翻译
+  $cancleSuccess: '通知を解除しました',
   $isFreePostage: '込',
   $notFreePostage: '別',
   $isInventory: '有',
@@ -223,6 +223,6 @@ export default {
   $itemDetail: '商品詳細',
   $noNoticeData: '追跡している商品がありません。',
   $itemMove: '商品分析へ移動',
-  $setSuccess: '商品通知设定成功'
+  $setSuccess: '通知を設定しました'
 
 }
