@@ -1,15 +1,11 @@
 <template>
   <el-form ref="form" :model="state" v-bind="$attrs" class="formContent">
     <el-row  v-for="(Row, index) in rowList" :key="index">
-      <el-col  v-for="Col in Row.colList" :key="Col.prop" :span="Col.col">
+      <el-col  v-for="Col in Row.colList" :key="Col.prop" :span="Col.col ? Col.col : 24">
         <el-form-item prop="Col.prop" :label="Col.label">
           <el-input v-if="Col.type === 'Input'"  v-model="state[Col.prop]" :placeholder="Col.placeholder" :disabled="Col.disabled" ></el-input>
-          <el-select v-if="Col.type === 'Select'" v-model="state[Col.prop]" :disabled="Col.disabled" >
-            <el-option v-for="item in Col.dataList" :key="item.value" :label="item.label" :value="item.value" ></el-option>
-          </el-select>
-          <el-radio-group v-if="Col.type === 'Radio'" v-model="state[Col.prop]" :disabled="Col.disabled">
-            <el-radio v-for="items in Col.dataList" :key="items.value" :label="items.value">{{items.label}}</el-radio>
-          </el-radio-group>
+          <Nselect v-if="Col.type === 'Select'" v-model="state[Col.prop]" :dataList="Col.dataList" :disabled="Col.disabled"></Nselect>
+          <NRadio v-if="Col.type === 'Radio'" v-model="state[Col.prop]" :dataList="Col.dataList" :disabled="Col.disabled"></NRadio>
           <el-radio-group v-if="Col.type === 'DatePick'" v-model="state[Col.prop]" :disabled="Col.disabled">
             <el-radio v-for="items in Col.dataList" :key="items.value" :label="items.value">{{items.label}}</el-radio>
           </el-radio-group>
@@ -34,6 +30,13 @@
             :shortcuts="shortcuts"
           >
           </el-date-picker>
+          <Category
+            :market="market"
+            :amazontree="amazontree"
+            :getCategoryApi="getChildCategories"
+            v-model="state[Col.prop]"
+            ref="categoryRef"
+          />
         </el-form-item>
       </el-col>
     </el-row>
@@ -43,12 +46,15 @@
 <script>
 import { ref } from 'vue'
 import { cloneDeep } from 'lodash'
+import Nselect from 'src/components/form/Nselect.vue'
+import NRadio from 'src/components/form/NRadio.vue'
 import { $t } from 'src/boot/i18n'
 
 export default {
   name: 'Nform',
+  components: { Nselect, NRadio },
   props: {
-    rowList: {
+    rowList: { // rowList :[{ colList: [{ label: '商品番号 ', prop: 'itemCode', type: 'Input', col: 12 }, { label: '商品名', prop: 'itemName', type: 'Input', col: 12 }] }],
       type: Array,
       default: () => []
     },

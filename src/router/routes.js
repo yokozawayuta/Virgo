@@ -54,7 +54,7 @@ const routes = [
         path: '/shop',
         name: 'index',
         meta: {
-          title: $t('$growthAnalysis')
+          title: $t('$shopAnalysis')
         },
         component: () => import('pages/shop/index.vue'),
         redirect: { name: '' },

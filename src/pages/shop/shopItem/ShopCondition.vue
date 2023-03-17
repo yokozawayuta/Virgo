@@ -9,9 +9,9 @@
 </template>
 <script>
 import { defineComponent } from 'vue'
-import Nform from 'src/components/Nform.vue'
+import Nform from 'src/components/form/Nform.vue'
 export default defineComponent({
-  name: 'ShopCondition1',
+  name: 'ShopCondition',
   components: { Nform },
   props: {
     rowList: {
