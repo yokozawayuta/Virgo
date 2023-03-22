@@ -3,56 +3,32 @@
     <el-row  v-for="(Row, index) in rowList" :key="index">
       <el-col  v-for="Col in Row.colList" :key="Col.prop" :span="Col.col ? Col.col : 24">
         <el-form-item prop="Col.prop" :label="Col.label">
-          <el-input v-if="Col.type === 'Input'"  v-model="state[Col.prop]" :placeholder="Col.placeholder" :disabled="Col.disabled" ></el-input>
-          <Nselect v-if="Col.type === 'Select'" v-model="state[Col.prop]" :dataList="Col.dataList" :disabled="Col.disabled"></Nselect>
-          <NRadio v-if="Col.type === 'Radio'" v-model="state[Col.prop]" :dataList="Col.dataList" :disabled="Col.disabled"></NRadio>
-          <el-radio-group v-if="Col.type === 'DatePick'" v-model="state[Col.prop]" :disabled="Col.disabled">
-            <el-radio v-for="items in Col.dataList" :key="items.value" :label="items.value">{{items.label}}</el-radio>
-          </el-radio-group>
-          <el-date-picker
-            v-if="Col.type === 'DatePickRange'"
-            v-model="state[Col.prop][0]"
-            type="date"
-            :clearable="false"
-            :placeholder="Col.placeholder"
-            :disabled-date="disabledDate"
-            :shortcuts="shortcuts"
-          >
-          </el-date-picker>
-          <span  v-if="Col.type === 'DatePickRange'">〜</span>
-          <el-date-picker
-            v-if="Col.type === 'DatePickRange'"
-            v-model="state[Col.prop][1]"
-            :clearable="false"
-            type="date"
-            :placeholder="Col.placeholder"
-            :disabled-date="disabledDate"
-            :shortcuts="shortcuts"
-          >
-          </el-date-picker>
-          <Category
-            :market="market"
-            :amazontree="amazontree"
-            :getCategoryApi="getChildCategories"
-            v-model="state[Col.prop]"
-            ref="categoryRef"
-          />
+          <NInput ref="inpurtRef" v-if="Col.type === 'Input'" v-model="state[Col.prop]" :disabled="Col.disabled" placeholder="清输入名字" @focus="(handleValidate(state[Col.prop]))"></NInput>
+          <NSelect ref="selectRef" v-if="Col.type === 'Select'" v-model="state[Col.prop]" :dataList="Col.dataList" :disabled="Col.disabled" ></NSelect>
+          <NRadio ref="radioRef " v-if="Col.type === 'Radio'" v-model="state[Col.prop]" :dataList="Col.dataList"></NRadio>
+          <NDatePicker v-if="Col.type === 'DatePickRange'" v-model="state[Col.prop][0]" :type="Col.dateType" :clearable="false"></NDatePicker>
+          <span  v-if="Col.type === 'DatePickRange'" class="b-margin10">〜</span>
+          <NDatePicker v-if="Col.type === 'DatePickRange'" v-model="state[Col.prop][1]" :type="Col.dateType" :clearable="false"></NDatePicker>
         </el-form-item>
       </el-col>
     </el-row>
+    <NCategory></NCategory>
     <el-button @click="search">{{searchName}}</el-button>
   </el-form>
 </template>
 <script>
 import { ref } from 'vue'
 import { cloneDeep } from 'lodash'
-import Nselect from 'src/components/form/Nselect.vue'
+import NSelect from 'src/components/form/NSelect.vue'
+import NInput from 'src/components/form/NInput.vue'
 import NRadio from 'src/components/form/NRadio.vue'
+import NDatePicker from 'src/components/form/NDatePicker.vue'
 import { $t } from 'src/boot/i18n'
+import NCategory from 'src/components/form/NCategory.vue'
 
 export default {
   name: 'Nform',
-  components: { Nselect, NRadio },
+  components: { NSelect, NRadio, NInput, NDatePicker, NCategory },
   props: {
     rowList: { // rowList :[{ colList: [{ label: '商品番号 ', prop: 'itemCode', type: 'Input', col: 12 }, { label: '商品名', prop: 'itemName', type: 'Input', col: 12 }] }],
       type: Array,
@@ -69,26 +45,46 @@ export default {
   },
   setup(prop, { emit }) {
     const state = ref({})
+    const selectRef = ref(null)
+    const inpurtRef = ref(null)
+    const radioRef = ref(null)
     state.value = cloneDeep(prop.data)
     function search() {
       emit('search', state.value)
     }
+    function showError1(type, index, message) {
+      if (type === 'Select') {
+        selectRef.value[index].showError(message)
+      } else if (type === 'Input') {
+        inpurtRef.value[index].showError(message)
+      } else if (type === 'Radio') {
+        radioRef.value[index].showError(message)
+      }
+    }
+    function handleValidate($event) {
+      console.log($event)
+    }
     return {
+      showError1,
       state,
-      search
+      selectRef,
+      inpurtRef,
+      radioRef,
+      search,
+      handleValidate
     }
   }
 }
 </script>
 
 <style scoped lang="scss">
+.el-form .el-select{
+  width: 130px;
+}
+.el-form .el-input{
+  width: 200px;
+}
 .formContent {
-  .el-input {
-    width: 200px;
-  }
-  :deep(.el-select .el-input__inner) {
-    max-width: 70px;
-  }
   :deep(.el-form-item__label){
     padding: 0 2px 0 0 ;
     font-size: 14px;
@@ -98,25 +94,8 @@ export default {
   .el-radio{
     margin-right: 10px;
   }
-  :deep(.el-date-editor) {
-    position: relative;
-    width: 148px;
-    padding: 0px ;
-    .el-input__prefix {
-      display: none;
-    }
-    .el-input__wrapper{
-      padding: 0 0px 0 12px
-    }
-    .el-input__inner{
-
-    }
-    .el-input__suffix::before{
-      content: '';
-      background: url('src/assets/img/datepicker-icon.png') no-repeat;
-      background-size: 32px 31px;
-      padding-right: 33px;
-    }
-  }
+}
+.b-margin10{
+  margin: 0 10px;
 }
 </style>

@@ -695,3 +695,48 @@ Mock.mock('/api/shop/get-shop-info', 'post', function () {
     }
   }
 })
+Mock.mock('/api/shop/get-category', 'post', function () {
+  return {
+    code: 20000,
+    message: '',
+    success: true,
+    data: {
+      list: [
+        {
+          category_name: '百貨店・総合通販・ギフト',
+          platform_cid_path: '1',
+          leaf: true,
+          children: [
+            {
+              category_name: '百貨店',
+              platform_cid_path: '1>1',
+              leaf: true
+            },
+            {
+              category_name: '総合通販・ディスカウント',
+              platform_cid_path: '1>2',
+              leaf: true
+            }
+          ]
+        },
+        {
+          category_name: '花・ガーデン・DIY',
+          platform_cid_path: '2',
+          leaf: true,
+          children: [
+            {
+              category_name: 'ガーデニング・農業',
+              platform_cid_path: '2>1',
+              leaf: true
+            },
+            {
+              category_name: 'エクステリア・ガーデンファニチャー',
+              platform_cid_path: '2>2',
+              leaf: true
+            }
+          ]
+        }
+      ]
+    }
+  }
+})

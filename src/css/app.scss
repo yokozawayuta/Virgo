@@ -151,7 +151,7 @@ a {
     margin-right: 2px;
   }
   a{
-    color: #777777; 
+    color: #777777;
   }
 }
 .tab2:hover{
@@ -207,5 +207,8 @@ a {
 .color-red {
   color: #ff0000;
 }
-
-
+.errorMsg {
+  color: red;
+  font-size: 14px;
+  margin-bottom: -21px;
+}

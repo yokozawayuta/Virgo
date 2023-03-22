@@ -4,11 +4,11 @@
     <span>{{ $t('$condition') }}</span>
   </div>
   <div class="search">
-    <Nform :rowList="rowList" :data="data" v-bind="$attrs" @search="search"></Nform>
+    <Nform ref="NformRef" :rowList="rowList" :data="data" v-bind="$attrs" @search="search"></Nform>
   </div>
 </template>
 <script>
-import { defineComponent } from 'vue'
+import { defineComponent, ref } from 'vue'
 import Nform from 'src/components/form/Nform.vue'
 export default defineComponent({
   name: 'ShopCondition',
@@ -24,11 +24,17 @@ export default defineComponent({
     }
   },
   setup(prop, { emit }) {
+    const NformRef = ref(null)
     function search(param) {
       emit('callback', param)
     }
+    function showError1(type, index, message) {
+      NformRef.value.showError1(type, index, message)
+    }
     return {
-      search
+      NformRef,
+      search,
+      showError1
     }
   }
 })
