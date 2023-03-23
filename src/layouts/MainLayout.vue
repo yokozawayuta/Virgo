@@ -157,7 +157,7 @@
           ダッシュボードβ版
         </a>
         <a
-          :class="['navItem', tab === 'C' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url4"
           v-if="checkAccess('statVisiable')"
           >業種分析</a
@@ -239,7 +239,7 @@
           ダッシュボードβ版
         </a>
         <a
-          :class="['navItem', tab === 'C' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url14"
           v-if="checkAccess('yahooStatVisiable')"
           >業種分析</a
@@ -297,7 +297,7 @@
           ダッシュボード
         </a>
         <a
-          :class="['navItem', tab === 'C' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url20"
           v-if="checkAccess('amazonStatVisiable')"
           >業種分析</a
@@ -433,6 +433,8 @@ export default {
     const tab = ref('analysis')
     if (route.path.indexOf('notification') > -1) {
       tab.value = 'notification'
+    } else if (route.path.indexOf('stat') > -1 || route.path.indexOf('ent') > -1) {
+      tab.value = 'stat'
     }
     const alert = ref(false)
     const form = ref(null)

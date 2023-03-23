@@ -1,4 +1,6 @@
+import stat from './stat.js'
 export default {
+  ...stat,
   // 报错msg
   $permissionDenied: '権限がありません',
   //

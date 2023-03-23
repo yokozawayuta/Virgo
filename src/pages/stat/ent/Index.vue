@@ -1,5 +1,88 @@
-leftCondition
-breadcrumb
-tab
+<template>
+  <div class="content">
+    <div class="left-content">
+      <p class="category-search">
+        <i class="fa fa-fw fa-search"></i>
+        {{$t('$stat_show_category')}}
+      </p>
+      <LeftCondition></LeftCondition>
+    </div>
+    <div class="right-content">
+      <div class="breadCrumb">
+        <template v-for="(item, index) in breadCrumb" :key="index">
+          <span class="split" v-if="index !== 0"> > </span>
+          <span>{{ item }}</span>
+        </template>
+      </div>
+      <div class="b-flex">
+        <div v-for="item in tabList" :key="item.router" :class="[tab === item.type ? 'active' : '', 'tab']" @click="switchTab(item.type)">
+          <i :class="item.icon"></i>
+          {{ item.name }}
+          <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
+        </div>
+      </div>
+      <div class="tab-content">
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+import { reactive, toRefs } from 'vue'
+import LeftCondition from '../component/LeftCondition.vue'
+import Tooltip from 'src/components/Tooltip.vue'
+import { useRouter } from 'vue-router'
+import { $t } from 'src/boot/i18n'
+export default {
+  components: { LeftCondition, Tooltip },
+  setup() {
+    const route = useRouter()
+    const state = reactive({
+      breadCrumb: [],
+      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      tab: route.currentRoute.value.query?.type || 1,
+      tabList: [
+        { type: 1, name: $t('$stat_shopScale'), icon: 'fa fa-fw fa-cubes' },
+        { type: 2, name: $t('$stat_shopSituation'), icon: 'fas fa-chart-line' },
+        { type: 3, name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
+        { type: 4, name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' },
+        { type: 5, name: $t('$stat_shopPrice'), icon: 'fas fa-chart-line' },
+        { type: 6, name: $t('$stat_janHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_janHotItem_tootip') },
+        { type: 7, name: $t('$stat_asinHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_asinHotItem_tootip') }
+      ]
+    })
+    state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$stat_stat'))
+    return {
+      ...toRefs(state)
+    }
+  }
+}
+</script>
+<style scoped lang="scss">
+.content{
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: stretch;
+  justify-content: center;
 
-各自的主体
+  .left-content {
+    width: 285px ;
+    margin: 0 15px 0 0;
+    .category-search{
+      color: #777;
+      font-size: 18px;
+      margin: 26px 0 10px 0;
+    }
+  }
+  .right-content {
+    width: 0;
+    flex:1;
+    min-height: 766px;
+  }
+}
+.tab-content{
+  min-height: 666px;
+  background: #ffffff;
+  border: 1px solid #cccccc;
+  padding:20px;
+}
+</style>

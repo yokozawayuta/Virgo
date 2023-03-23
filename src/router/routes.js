@@ -71,7 +71,34 @@ const routes = [
           }
         ]
       },
-
+      {
+        path: '/stat',
+        name: 'stat',
+        meta: {
+          title: $t('$stat_stat')
+        },
+        redirect: { name: '' },
+        children: [
+          {
+            path: '',
+            name: '',
+            component: () => import('pages/stat/stat/stat/Index.vue')
+          },
+          {
+            path: 'simple',
+            name: 'simple',
+            component: () => import('pages/stat/stat/statSimple/Index.vue')
+          }
+        ]
+      },
+      {
+        path: '/ent',
+        name: 'ent',
+        meta: {
+          title: $t('$stat_stat')
+        },
+        component: () => import('pages/stat/ent/Index.vue')
+      },
       {
         path: 'error',
         beforeEnter: (to, from, next) => {
