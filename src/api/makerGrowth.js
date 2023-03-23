@@ -9,7 +9,7 @@ const MAKERGROWTH_URL = {
   GETINITCONDITION: '/growth/get-init-condition',
   DLDATA: '/api/growth/dl-data',
   DLDATA2: '/growth/dl-data',
-  ERRORURL: `${process.env.BASEURL}/analysis/error`
+  ERRORURL: `${process.env.BASEURL}/v/error`
 }
 
 // market为amazon时特殊处理其值

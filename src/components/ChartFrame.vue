@@ -7,18 +7,20 @@
         </h4>
         <q-space />
 
-        <NormalBtn
-          class="btn"
-          label="XLS DL"
-          iconLeft="fas fa-download"
-          @click="emitDownload('xls')"
-        ></NormalBtn>
-        <NormalBtn
-          class="btn"
-          label="CSV DL"
-          iconLeft="fas fa-download"
-          @click="emitDownload('csv')"
-        ></NormalBtn>
+        <slot name="btns">
+          <NormalBtn
+            class="btn"
+            label="XLS DL"
+            iconLeft="fas fa-download"
+            @click="emitDownload('xls')"
+          ></NormalBtn>
+          <NormalBtn
+            class="btn"
+            label="CSV DL"
+            iconLeft="fas fa-download"
+            @click="emitDownload('csv')"
+          ></NormalBtn>
+        </slot>
       </div>
       <div class="main">
         <slot name="content"></slot>
@@ -107,6 +109,6 @@ h4 {
   margin: 1px;
   border: 1px solid #cccccc;
   border-top: unset;
-  border-radius:0px 0px  8px 8px;
+  border-radius: 0px 0px 8px 8px;
 }
 </style>
