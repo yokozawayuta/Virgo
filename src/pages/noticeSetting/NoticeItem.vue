@@ -57,7 +57,7 @@
       class="b-justify-end q-mt-md"
     />
   </div>
-  <n-dialog v-model="dialogShow" width="35%" :show-close="true" align-center id="notice" :close-on-click-modal="false">
+  <n-dialog v-model="dialogShow" width="35%" :show-close="true" align-center id="notice">
     <template #header>
       <div >{{ $t('$itemAddTitle') + (resData.notification_limit - resData.notification_num)  + '/' + resData.notification_limit +'）' }}</div>
     </template>
@@ -88,7 +88,7 @@
       </div>
     </template>
   </n-dialog>
-  <n-dialog v-model="relieve" width="35%" :show-close="true" align-center id="notice" :close-on-click-modal="false">
+  <n-dialog v-model="relieve" width="35%" :show-close="true" align-center id="notice" >
     <template #header>
       <div >{{ $t('$deleteNotice') }}</div>
     </template>

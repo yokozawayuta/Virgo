@@ -12,7 +12,6 @@
         </el-form-item>
       </el-col>
     </el-row>
-    <NCategory></NCategory>
     <el-button @click="search">{{searchName}}</el-button>
   </el-form>
 </template>
@@ -24,11 +23,10 @@ import NInput from 'src/components/form/NInput.vue'
 import NRadio from 'src/components/form/NRadio.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 import { $t } from 'src/boot/i18n'
-import NCategory from 'src/components/form/NCategory.vue'
 
 export default {
   name: 'Nform',
-  components: { NSelect, NRadio, NInput, NDatePicker, NCategory },
+  components: { NSelect, NRadio, NInput, NDatePicker },
   props: {
     rowList: { // rowList :[{ colList: [{ label: '商品番号 ', prop: 'itemCode', type: 'Input', col: 12 }, { label: '商品名', prop: 'itemName', type: 'Input', col: 12 }] }],
       type: Array,
