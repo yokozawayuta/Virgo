@@ -223,7 +223,6 @@ export default {
   $itemDetail: '商品詳細',
   $noNoticeData: '追跡している商品がありません。',
   $itemMove: '商品分析へ移動',
-<<<<<<< .mine
   $setSuccess: '商品通知設定に成功しました',
   // shop
   $ShopSituation: 'ショップ情勢',
@@ -234,17 +233,5 @@ export default {
   $categoryAnalysis: 'ジャンル分析',
   $itemAdvertisement: '商品別広告解析',
   $advertisementAnalysis: '広告解析'
-=======
-  $setSuccess: '通知を設定しました'
-
-
-
-
-
-
-
-
-
->>>>>>> .theirs
 
 }
