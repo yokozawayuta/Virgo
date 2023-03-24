@@ -87,7 +87,7 @@ export default {
 </script>
 <style lang="scss" scoped>
 .condition {
-  width: 285px;
+  width:100%;
   padding: 15px;
   background: white;
   p {

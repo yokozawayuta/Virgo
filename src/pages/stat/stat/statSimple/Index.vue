@@ -22,7 +22,7 @@
         </div>
       </div>
       <div class="tab-content">
-
+        <CategoryPrice v-if="tab === '7'"></CategoryPrice>
       </div>
     </div>
   </div>
@@ -30,11 +30,12 @@
 <script>
 import { reactive, toRefs } from 'vue'
 import LeftCondition from '../../component/LeftCondition.vue'
+import CategoryPrice from '../../CategoryPrice.vue'
 import Tooltip from 'src/components/Tooltip.vue'
 import { useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 export default {
-  components: { LeftCondition, Tooltip },
+  components: { LeftCondition, Tooltip, CategoryPrice },
   setup() {
     const route = useRouter()
     const state = reactive({
@@ -46,9 +47,9 @@ export default {
         { type: '2', name: $t('$stat_shopSituation'), icon: 'fas fa-chart-line' },
         { type: '3', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
         { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' },
-        { type: '5', name: $t('$stat_shopPrice'), icon: 'fas fa-chart-line' },
+        { type: '7', name: $t('$stat_shopPrice'), icon: 'fas fa-chart-line' },
         { type: '6', name: $t('$stat_janHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_janHotItem_tootip') },
-        { type: '7', name: $t('$stat_asinHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_asinHotItem_tootip') }
+        { type: '5', name: $t('$stat_asinHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_asinHotItem_tootip') }
       ]
     })
     state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$stat_stat'))
@@ -70,7 +71,8 @@ export default {
   justify-content: center;
 
   .left-content {
-    width: 285px ;
+    max-width: 285px ;
+    width: 17%;
     margin: 0 15px 0 0;
     .category-search{
       color: #777;
@@ -88,6 +90,6 @@ export default {
   min-height: 666px;
   background: #ffffff;
   border: 1px solid #cccccc;
-  padding:20px;
+  padding:20px 10px 60px;
 }
 </style>
