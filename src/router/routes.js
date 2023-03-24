@@ -100,6 +100,10 @@ const routes = [
         component: () => import('pages/stat/ent/Index.vue')
       },
       {
+        path: 'test',
+        component: () => import('pages/stat/component/index.vue')
+      },
+      {
         path: 'error',
         beforeEnter: (to, from, next) => {
           store.commit('example/setErrorNoAuth')
