@@ -15,7 +15,7 @@
         </template>
       </div>
       <div class="b-flex">
-        <div v-for="item in tabList" :key="item.router" :class="[tab === item.type ? 'active' : '', 'tab']" @click="switchTab(item.type)">
+        <div v-for="item in tabList" :key="item.type" :class="[tab === item.type ? 'active' : '', 'tab']" @click="switchTab(item.type)">
           <i :class="item.icon"></i>
           {{ item.name }}
           <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
@@ -40,20 +40,24 @@ export default {
     const state = reactive({
       breadCrumb: [],
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      tab: route.currentRoute.value.query?.type || 1,
+      tab: route.currentRoute.value.query?.type || '1',
       tabList: [
-        { type: 1, name: $t('$stat_shopScale'), icon: 'fa fa-fw fa-cubes' },
-        { type: 2, name: $t('$stat_shopSituation'), icon: 'fas fa-chart-line' },
-        { type: 3, name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
-        { type: 4, name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' },
-        { type: 5, name: $t('$stat_shopPrice'), icon: 'fas fa-chart-line' },
-        { type: 6, name: $t('$stat_janHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_janHotItem_tootip') },
-        { type: 7, name: $t('$stat_asinHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_asinHotItem_tootip') }
+        { type: '1', name: $t('$stat_shopScale'), icon: 'fa fa-fw fa-cubes' },
+        { type: '2', name: $t('$stat_shopSituation'), icon: 'fas fa-chart-line' },
+        { type: '3', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
+        { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' },
+        { type: '5', name: $t('$stat_shopPrice'), icon: 'fas fa-chart-line' },
+        { type: '6', name: $t('$stat_janHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_janHotItem_tootip') },
+        { type: '7', name: $t('$stat_asinHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_asinHotItem_tootip') }
       ]
     })
     state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$stat_stat'))
+    function switchTab(type) {
+      state.tab = type
+    }
     return {
-      ...toRefs(state)
+      ...toRefs(state),
+      switchTab
     }
   }
 }
