@@ -62,13 +62,18 @@ export default {
       emit('click', modelValue.value)
     }
     const elInput = ref(null)
+
+    function clear() {
+      modelValue.value = ''
+    }
     return {
       errorMsg,
       handleValidate,
       isShow,
       handleEmitClick,
       elInput,
-      modelValue
+      modelValue,
+      clear
     }
   }
 }

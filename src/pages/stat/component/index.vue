@@ -7,26 +7,31 @@
   </el-select>
   <p>type</p>
   <el-select v-model="type">
-    <el-option label="stat" value="stat" />
+    <el-option label="pro" value="pro" />
     <el-option label="ent" value="ent" />
-    <el-option label="statSimple" value="statSimple" />
   </el-select>
+  <div style="width: 285px">
   <LeftCondition v-model="condition" :type="type" :market="market"></LeftCondition>
+  </div>
+
+  <Tag></Tag>
   {{ condition }}
 </template>
 <script>
 import LeftCondition from './LeftCondition'
+import Tag from './Tag'
 import { reactive, toRefs } from 'vue'
 export default {
   name: 'index',
   components: {
-    LeftCondition
+    LeftCondition,
+    Tag
   },
   setup() {
     const state = reactive({
       condition: {},
-      market: '',
-      type: ''
+      market: 'rakuten',
+      type: 'ent'
     })
     return {
       ...toRefs(state)
