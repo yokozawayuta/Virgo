@@ -1,0 +1,57 @@
+<template>
+  <div class="select-content">
+   <span class="title">{{title}}</span>
+   <select size="4" class="select" name="makerAmount" :value="modelValue"  @change="changeSelect" id="selectId">
+     <option v-for="index of 20" :value="index" :key="index" @update:modelValue="changeSelect">{{ index }}</option>
+   </select>
+ </div>
+</template>
+<script>
+import { defineComponent } from 'vue'
+
+export default defineComponent({
+  name: 'NStatSelect',
+  props: ['modelValue', 'dataList', 'title'],
+  setup(prop, { emit }) {
+    function changeSelect(value) {
+      const myselect = document.getElementById('selectId')
+      const index = myselect.selectedIndex
+      emit('update:modelValue', myselect.options[index].value)
+    }
+    return {
+      changeSelect
+    }
+  }
+})
+</script>
+<style lang="scss" scoped>
+.select-content{
+ width: 100%;
+ text-align: center;
+}
+ .title{
+   margin: 4px 0;
+   color: rgba(0, 0, 0, 0.4);
+   font-size: 12px;
+   font-weight: 700;
+ }
+ .select {
+   width: 100%;
+   height: auto;
+   margin-bottom: 10px;
+   border: 1px solid #ccc;
+   border-radius: 4px;
+   color:#555;
+   font-size: 14px;
+   overflow-y: scroll;
+   option{
+     padding: 4px 10px;
+     color: #666;
+     text-shadow: none;
+   }
+ }
+ .select:focus {
+   outline: none;
+   border-color: #66afe9;
+ }
+ </style>
