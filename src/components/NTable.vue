@@ -143,7 +143,9 @@ export default defineComponent({
       })
       recursion(columnList.value, columnFlatArr)
       TableRef.value.doLayout()
-      TableRef.value.sort(prop.defaultSort.prop, prop.defaultSort.order)
+      if (prop.defaultSort) {
+        TableRef.value.sort(prop.defaultSort.prop, prop.defaultSort.order)
+      }
       toggleRow()
     }
     // 默认勾选

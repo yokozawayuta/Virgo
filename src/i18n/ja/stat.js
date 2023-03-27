@@ -93,5 +93,10 @@ export default {
   $stat_add_item_analysis: '商品分析に登録',
   $stat_product: '商品',
   $stat_top100_price: 'Top100平均価格',
-  $stat_category: 'ジャンル'
+  $stat_category: 'ジャンル',
+  $stat_messageError: '金額間隔値を100単位で入力してください',
+  $stat_messageError1: '金額フォーマットが間違っていますので、正しい金額を入力してください',
+  $stat_differPrice_placeholder: '100単位で入力して下さい',
+  $stat_priceStart_placeholder: '最小値を入力して下さい',
+  $stat_priceEnd_placeholder: '最大値を入力して下さい'
 }

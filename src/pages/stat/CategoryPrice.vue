@@ -5,9 +5,9 @@
         <el-col :span="4">
           <div class="search-condition">
             <span class="title">{{ $t('$stat_min') }}</span>
-            <el-input v-model="priceStart"  @input="changePriceMin"></el-input>
+            <el-input v-model="priceStart"  @input="changePriceMin" :placeholder="$t('$stat_priceStart_placeholder')"></el-input>
             <span class="title">{{ $t('$stat_max') }}</span>
-            <el-input v-model="priceEnd" :disabled="priceMaxDisabled" @input="changePriceMax"></el-input>
+            <el-input v-model="priceEnd" :disabled="priceMaxDisabled" @input="changePriceMax" :placeholder="$t('$stat_priceEnd_placeholder')"></el-input>
           </div>
         </el-col>
         <el-col :span="4">
@@ -25,7 +25,7 @@
         <el-col :span="4">
           <div class="search-condition">
             <span class="title">{{ $t('$stat_money_scope') }}</span>
-            <el-input v-model="differPrice" :disabled="differPriceDisabled" @input="changeDifferPrice"></el-input>
+            <el-input v-model="differPrice" :disabled="differPriceDisabled" @input="changeDifferPrice" :placeholder="$t('$stat_differPrice_placeholder')"></el-input>
             <NStatSelect :title="$t('$stat_statistics_value')" size="2" v-model="otherPrice" :dataList="priceList" Id="priceListId"></NStatSelect>
           </div>
         </el-col>
@@ -36,8 +36,8 @@
         </el-col>
       </el-row>
       <div class="btn">
-        <span>{{$t('$stat_reset')}}</span>
-        <span>{{ $t('$stat_search_data') }}</span>
+        <span @click="reset">{{$t('$stat_reset')}}</span>
+        <span @click="getData">{{ $t('$stat_search_data') }}</span>
       </div>
     </ConditionFrame>
     <ResultFrame>
@@ -57,7 +57,7 @@
           {{ $t('$stat_category_price_table') }}
         </template>
         <template #content>
-          <NTable border :tableName="tableName" :tableData="tableData"></NTable>
+          <NTable show-summary="true" border :tableName="tableName" :tableData="tableData"></NTable>
         </template>
       </ChartFrame>
     </ResultFrame>
@@ -75,6 +75,7 @@ import { getDefaultMaxPrice, getPriceDifferData } from 'src/api/stat/CategortPri
 import { $t } from 'src/boot/i18n'
 import { useRouter } from 'vue-router'
 import { numFormat } from 'src/util/numFormat'
+import { warnMessageBox } from 'src/util/messagebox'
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NStatSelect },
   name: 'CategoryPrice',
@@ -84,6 +85,7 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tableName: [],
       tableData: [],
+      loading: true,
       priceStart: 0,
       priceEnd: '',
       defaultPrice: '',
@@ -127,13 +129,81 @@ export default {
       })
     }
     function getData() {
+      if (state.differPrice <= 0) {
+        return warnMessageBox($t('$stat_messageError1'), '警告')
+      } else if (state.differPrice % 100 > 0) {
+        return warnMessageBox($t('$stat_messageError'), '警告')
+      }
+      if (state.otherPrice) {
+        if (state.priceStart * 1 > 0) {
+          if (state.priceEnd < (state.differPrice * state.differNum - 3) + state.priceStart * 1) {
+            return warnMessageBox($t('$stat_messageError'), '警告')
+          }
+        } else {
+          if (state.priceEnd <= (state.differPrice * state.differNum - 2)) {
+            return warnMessageBox($t('$stat_messageError'), '警告')
+          }
+        }
+      } else {
+        if (state.priceEnd <= (state.differPrice * state.differNum - 1)) {
+          return warnMessageBox($t('$stat_messageError'), '警告')
+        }
+      }
       getPriceDifferData(formatter()).then(res => {
         if (res.data.code === 20000) {
-          // state.tableData = res.data.data.sales_data
+          state.loading = false
+          res.data.data.sales_data.forEach(item => {
+            const obj = {
+              maker_name: item.maker_name,
+              total: 0
+            }
+            item.data.forEach((items, index) => {
+              obj['data' + index] = state.showType === 'sales' ? items.sales : items.num
+              obj.total += state.showType === 'sales' ? items.sales * 1 : items.num * 1
+            })
+            state.tableData.push(obj)
+          })
+          formatterTableName(res.data.data.sales_data)
         } else {
           ElMessage.error(res.data.message)
         }
       })
+    }
+    function formatterTableName(data) {
+      state.tableName = [
+        {
+          label: state.showType === 'sales' ? $t('$stat_maker') + '/' + $t('$stat_sale') + '(' + $t('$stat_thousand_money') + ')'
+            : $t('$stat_maker') + '/' + $t('$stat_sale_num') + '(' + $t('$stat_num') + ')',
+          width: 'auto',
+          minWidth: 400,
+          prop: 'maker_name'
+        }
+      ]
+      data[0].data.forEach((item, index) => {
+        state.tableName.push({
+          label: item.min_price + '-' + item.max_price + $t('$stat_money'),
+          width: 80,
+          fitColumn: true,
+          prop: 'data' + index
+        })
+      })
+      state.tableName.push({
+        label: $t('$stat_amount_to'),
+        width: 80,
+        fitColumn: true,
+        prop: 'total'
+      })
+    }
+    function reset() {
+      state.priceStart = 0
+      state.priceEnd = state.defaultPrice
+      state.makerNum = 10
+      state.showType = 'sales'
+      state.cutType = '0'
+      state.differNum = 10
+      state.differPrice = parseInt(state.priceEnd ? numFormat(state.priceEnd / 1000) : 0) * 100
+      state.otherPrice = 0
+      state.otherMaker = 0
     }
     function formatter(download) {
       return {
@@ -158,46 +228,67 @@ export default {
         dl_type: download // 下载方式
       }
     }
+    // 改变最大值
+    function watchPriceEnd() {
+      if (state.otherPrice * 1 > 0) {
+        if (state.priceStart > 0) {
+          state.priceEnd = (state.priceStart + (state.differNum - 2) * state.differPrice) * 1
+        } else {
+          state.priceEnd = (state.priceStart + (state.differNum - 1) * state.differPrice) * 1
+        }
+      } else {
+        state.priceEnd = (state.priceStart + state.differNum * state.differPrice * 1) * 1
+      }
+    }
+    // 改变金额
+    function watchDifferPrice() {
+      if (state.otherPrice * 1 > 0) {
+        if (state.priceStart > 0) {
+          state.differPrice = Math.ceil((state.priceEnd - state.priceStart) / (state.differNum - 2) / 100) * 100
+        } else {
+          state.differPrice = Math.ceil((state.priceEnd - state.priceStart) / (state.differNum - 1) / 100) * 100
+        }
+      } else {
+        state.differPrice = Math.ceil((state.priceEnd - state.priceStart) / state.differNum / 100) * 100
+      }
+    }
+    // 改变分割数
+    function watchDifferNum() {
+      if (state.otherPrice * 1 > 0) {
+        if (state.priceStart > 0) {
+          state.differNum = Math.ceil((state.priceEnd - state.priceStart) / (state.differPrice * 1)) + 2 > 10 ? 10 : Math.ceil((state.priceEnd - state.priceStart) / (state.differPrice * 1)) + 2
+        } else {
+          state.differNum = Math.ceil((state.priceEnd - state.priceStart) / (state.differPrice * 1)) + 1 > 10 ? 10 : Math.ceil((state.priceEnd - state.priceStart) / (state.differPrice * 1)) + 1
+        }
+      } else {
+        state.differNum = Math.ceil((state.priceEnd - state.priceStart) / (state.differPrice * 1)) > 10 ? 10 : Math.ceil((state.priceEnd - state.priceStart) / (state.differPrice * 1))
+      }
+    }
     function changePriceMax() {
       state.priceEnd = state.priceEnd.replace(/\D/g, '')
       if (state.cutType === '2') {
-        if (state.other_price) {
-          if (state.priceStart > 0) {
-            state.differPrice = parseInt((state.priceEnd - state.priceStart) / (state.differNum - 2) / 100) * 100
-          } else {
-            state.differPrice = parseInt((state.priceEnd - state.priceStart) / (state.differNum - 1) / 100) * 100
-          }
-        } else {
-          state.differPrice = parseInt((state.priceEnd - state.priceStart) / state.differNum / 100) * 100
-        }
+        watchDifferPrice()
+      } else if (state.cutType === '3') {
+        watchDifferNum()
       }
     }
+    // 最小值改变
     function changePriceMin() {
-      state.priceStart = state.priceStart.replace(/\D/g, '') * 1
+      state.priceStart = state.priceStart.replace(/\D/g, '')
       if (state.cutType === '1') {
-        if (state.other_price) {
-          if (state.priceStart > 0) {
-            state.priceEnd = (state.priceStart + (state.differNum - 1) * state.differPrice) * 1
-          } else {
-            state.priceEnd = (state.priceStart + (state.differNum - 2) * state.differPrice) * 1
-          }
-        } else {
-          state.priceEnd = (state.priceStart + state.differNum * state.differPrice * 1) * 1
-        }
+        watchPriceEnd()
+      } else if (state.cutType === '2') { // 分割数指定
+        watchDifferPrice()
+      } else if (state.cutType === '3') {
+        watchDifferNum()
       }
     }
     function changeDifferPrice() {
       state.differPrice = state.differPrice.replace(/\D/g, '')
       if (state.cutType === '1') {
-        if (state.other_price) {
-          if (state.priceStart > 0) {
-            state.priceEnd = (state.priceStart + (state.differNum - 1) * state.differPrice) * 1
-          } else {
-            state.priceEnd = (state.priceStart + (state.differNum - 2) * state.differPrice) * 1
-          }
-        } else {
-          state.priceEnd = (state.priceStart + state.differNum * state.differPrice) * 1
-        }
+        watchPriceEnd()
+      } else if (state.cutType === '3') {
+        watchDifferNum()
       }
     }
     getDefault()
@@ -212,16 +303,17 @@ export default {
           state.priceMaxDisabled = true
           state.differNumDisabled = false
           state.differPriceDisabled = false
-          state.priceEnd = state.differPrice * state.differNum * 1 + state.priceStart * 1
+          watchPriceEnd()
         } else if (state.cutType === '2') { // 分割数指定
           state.priceMaxDisabled = false
           state.differNumDisabled = false
           state.differPriceDisabled = true
-          state.differPrice = parseInt(state.priceEnd / state.differNum / 100) * 100
+          watchDifferPrice()
         } else if (state.cutType === '3') { // 金额指定
           state.priceMaxDisabled = false
           state.differNumDisabled = true
           state.differPriceDisabled = false
+          watchDifferNum()
         }
       }
     )
@@ -229,32 +321,28 @@ export default {
       () => state.differNum,
       (newVal, oldVal) => {
         if (state.cutType === '1') { // 最大值计算
-          console.log(state.priceStart)
-          console.log(state.priceStart > 0)
-          if (state.other_price) {
-            if (state.priceStart > 0) {
-              state.priceEnd = (state.priceStart + (state.differNum - 1) * state.differPrice) * 1
-            } else {
-              state.priceEnd = (state.priceStart + (state.differNum - 2) * state.differPrice) * 1
-            }
-          } else {
-            state.priceEnd = (state.priceStart + state.differNum * state.differPrice) * 1
-          }
+          watchPriceEnd()
         } else if (state.cutType === '2') { // 分割数指定
-          if (state.other_price) {
-            if (state.priceStart > 0) {
-              state.differPrice = parseInt((state.priceEnd - state.priceStart) / (state.differNum - 2) / 100) * 100
-            } else {
-              state.differPrice = parseInt((state.priceEnd - state.priceStart) / (state.differNum - 1) / 100) * 100
-            }
-          } else {
-            state.differPrice = parseInt((state.priceEnd - state.priceStart) / state.differNum / 100) * 100
-          }
+          watchDifferPrice()
+        }
+      }
+    )
+    watch(
+      () => state.otherPrice,
+      (newVal, oldVal) => {
+        if (state.cutType === '1') {
+          watchPriceEnd()
+        } else if (state.cutType === '2') { // 分割数指定
+          watchDifferPrice()
+        } else if (state.cutType === '3') { // 金额指定
+          watchDifferNum()
         }
       }
     )
     return {
       ...toRefs(state),
+      reset,
+      getData,
       changePriceMax,
       changePriceMin,
       changeDifferPrice
@@ -266,9 +354,8 @@ export default {
 .mainBox {
   margin-top:  -20px ;
   :deep(.main){
-    margin: 15px;
-    width: calc(100% - 30px);
-    padding: 45px 15px 15px 15px;
+    width: 100%;
+    padding: 0px;
   }
 }
 
@@ -338,4 +425,5 @@ export default {
     color: #ffffff;
   }
 }
+
 </style>

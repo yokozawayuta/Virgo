@@ -212,3 +212,36 @@ a {
   font-size: 14px;
   margin-bottom: -21px;
 }
+.warning-dialog{
+  border-radius: 10px 10px 0 0;
+  .el-message-box__header{
+    height: 30px;
+    padding: 0;
+    background-color: #3346ba;
+    text-align: center;
+    .el-message-box__title{
+      color: white;
+      height: 30px;
+      line-height: 30px;
+      font-size: 14px;
+    }
+    .el-message-box__headerbtn{
+      .el-message-box__close {
+        color: white;
+      }
+      top: 5px;
+    }
+  }
+  .el-message-box__container{
+    width: 440px;
+    font-size: 10px;
+    color: black;
+  }
+  .el-message-box__btns{
+    justify-content: center;
+    .el-button{
+      background-color: #5bc0de;
+      border-color: #46b8da;
+    }
+  }
+}
