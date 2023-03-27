@@ -14,18 +14,15 @@
   <LeftCondition v-model="condition" :type="type" :market="market"></LeftCondition>
   </div>
 
-  <Tag></Tag>
   {{ condition }}
 </template>
 <script>
 import LeftCondition from './LeftCondition'
-import Tag from './Tag'
 import { reactive, toRefs } from 'vue'
 export default {
   name: 'index',
   components: {
-    LeftCondition,
-    Tag
+    LeftCondition
   },
   setup() {
     const state = reactive({
