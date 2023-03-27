@@ -82,7 +82,7 @@ function superLongPublicKeyEncrypt(content) {
 const api = axios.create({
   baseURL: '/api',
   // baseURL: '/mock',
-  timeout: 1000 * 30,
+  timeout: 1000 * 60,
   withCredentials: true,
 
   headers: {
