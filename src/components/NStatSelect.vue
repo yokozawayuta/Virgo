@@ -1,8 +1,8 @@
 <template>
   <div class="select-content">
    <span class="title">{{title}}</span>
-   <select size="4" class="select" name="makerAmount" :value="modelValue"  @change="changeSelect" id="selectId">
-     <option v-for="index of 20" :value="index" :key="index" @update:modelValue="changeSelect">{{ index }}</option>
+   <select  class="select" name="makerAmount"  v-bind="$attrs" :value="modelValue" :disabled="disabled"  @change="changeSelect" :id="Id">
+     <option v-for="item in dataList" :value="item.value" :key="item.value" @update:modelValue="changeSelect">{{ item.label }}</option>
    </select>
  </div>
 </template>
@@ -11,10 +11,10 @@ import { defineComponent } from 'vue'
 
 export default defineComponent({
   name: 'NStatSelect',
-  props: ['modelValue', 'dataList', 'title'],
+  props: ['modelValue', 'dataList', 'title', 'Id', 'disabled'],
   setup(prop, { emit }) {
     function changeSelect(value) {
-      const myselect = document.getElementById('selectId')
+      const myselect = document.getElementById(prop.Id)
       const index = myselect.selectedIndex
       emit('update:modelValue', myselect.options[index].value)
     }
@@ -54,4 +54,9 @@ export default defineComponent({
    outline: none;
    border-color: #66afe9;
  }
+ :disabled{
+  background:#eee;
+  color:black;
+  opacity: 1!important;
+}
  </style>

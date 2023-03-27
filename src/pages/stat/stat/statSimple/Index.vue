@@ -5,7 +5,7 @@
         <i class="fa fa-fw fa-search"></i>
         {{$t('$stat_show_category')}}
       </p>
-      <LeftCondition></LeftCondition>
+      <!-- <LeftCondition></LeftCondition> -->
     </div>
     <div class="right-content">
       <div class="breadCrumb">
@@ -29,13 +29,13 @@
 </template>
 <script>
 import { reactive, toRefs } from 'vue'
-import LeftCondition from '../../component/LeftCondition.vue'
+// import LeftCondition from '../../component/LeftCondition.vue'
 import CategoryPrice from '../../CategoryPrice.vue'
 import Tooltip from 'src/components/Tooltip.vue'
 import { useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 export default {
-  components: { LeftCondition, Tooltip, CategoryPrice },
+  components: { Tooltip, CategoryPrice },
   setup() {
     const route = useRouter()
     const state = reactive({

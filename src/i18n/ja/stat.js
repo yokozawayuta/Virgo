@@ -18,6 +18,7 @@ export default {
   $stat_sale: '売上',
   $stat_sale_num: '販売量',
   $stat_cut_way: '分割方式',
+  $stat_cut: '分割',
   $stat_cut_auto_calculate: '自動計算しない',
   $stat_cut_auto_max: '最大値を自動',
   $stat_cut_auto_num: '分割数を指定',
