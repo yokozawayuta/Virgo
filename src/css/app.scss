@@ -1,6 +1,9 @@
 // app global css in SCSS form
 * {
-  font-family: "Noto Sans", sans-serif;
+  font-family: 'Noto Sans', sans-serif;
+}
+body{
+  -webkit-font-smoothing: subpixel-antialiased;
 }
 
 .b-pointer {
@@ -63,4 +66,37 @@
 
 .noMinWidth {
   min-width: unset !important;
+}
+
+.layoutMinWidth {
+  min-width: 160px !important;
+}
+.breadCrumb {
+  padding-top: 26px;
+  padding-bottom: 26px;
+  span{
+    color:#333;
+    font-size:14px;
+  }
+  .split{
+    margin: 0 5px;
+    color:#ccc
+  }
+}
+
+a {
+  text-decoration: none;
+  color: #337ab7;
+}
+.postage-green {
+  background-color: #00BB00;
+  color: #ffffff;
+}
+.postage-red {
+  background-color: #bf0000;
+  color: #ffffff;
+}
+.postage-blue {
+  background-color: #1473cb;
+  color: #ffffff;
 }

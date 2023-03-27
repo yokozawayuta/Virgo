@@ -27,16 +27,13 @@
               <q-item
                 clickable
                 v-close-popup
-                @click="onItemClick('rakuten')"
                 :class="['mqitem', market === 'rakuten' ? 'marketActive' : '']"
               >
                 <a :href ="onItemClick('rakuten')" class="noDecoration">Rakuten</a>
               </q-item>
-
               <q-item
                 clickable
                 v-close-popup
-                @click="onItemClick('yahoo')"
                 :class="['mqitem', market === 'yahoo' ? 'marketActive' : '']"
               >
                 <a :href ="onItemClick('yahoo')" class="noDecoration">Yahoo</a>
@@ -45,7 +42,6 @@
               <q-item
                 clickable
                 v-close-popup
-                @click="onItemClick('amazon')"
                 :class="['mqitem', market === 'amazon' ? 'marketActive' : '']"
               >
                  <a :href ="onItemClick('amazon')" class="noDecoration">Amazon</a>
@@ -80,9 +76,9 @@
           <q-btn-dropdown
             class="user"
             no-caps
-            content-class="noMinWidth"
-            :menu-offset="[-6, 7]"
-            content-style="border-top-left-radius:unset;border-top-right-radius:unset; opacity:0.9"
+            content-class="layoutMinWidth"
+            :menu-offset="[-4, 7]"
+            content-style="border-top-left-radius:unset;border-top-right-radius:unset; opacity:0.9;"
           >
             <template #label>
               {{ username }}
@@ -123,16 +119,16 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="checkAccess('casestudyVisiable')"
+                v-if="checkAccess('casestudyVisiable') && $route.fullPath.indexOf('/growth') > -1"
               >
                 <a :href="url.url29" target="_blank" class="noDecoration">導入企業例</a>
               </q-item>
-              <q-item clickable v-close-popup class="mqitem">
+              <q-item clickable v-close-popup class="mqitem"  v-if="checkAccess('noticeVisiable')">
                 <a
                   :href="url.url30"
                   target="_blank"
                   class="noDecoration"
-                  v-if="checkAccess('noticeVisiable')"
+
                   >お知らせ</a
                 >
               </q-item>
@@ -183,6 +179,11 @@
           :href="url.url6"
           v-if="checkAccess('itemVisiable')"
           >商品分析</a
+        >
+        <a
+          :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
+          :href="url.url33"
+          >通知設定</a
         >
         <a
           :class="['navItem', tab === 'F' ? 'navItemActive' : '']"
@@ -262,6 +263,11 @@
           >商品分析</a
         >
         <a
+          :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
+          :href="url.url33"
+          >通知設定</a
+        >
+        <a
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url17"
           v-if="checkAccess('yahooPersonalVisiable')"
@@ -313,6 +319,11 @@
           :href="url.url22"
           v-if="checkAccess('amazonItemVisiable')"
           >ASIN分析</a
+        >
+        <a
+          :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
+          :href="url.url33"
+          >通知設定</a
         >
         <a
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
@@ -408,6 +419,7 @@ import ErrorNoAuth from 'src/pages/ErrorNoAuth'
 import store from 'src/store/index.js'
 import { useGtm } from '@gtm-support/vue-gtm'
 import { $t } from 'boot/i18n.js'
+import router from 'src/router/index.js'
 export default {
   name: 'MainLayout',
   components: {
@@ -419,10 +431,15 @@ export default {
     // const store = useStore()
     const route = useRoute()
     const tab = ref('analysis')
+    if (route.path.indexOf('notification') > -1) {
+      tab.value = 'notification'
+    }
     const alert = ref(false)
     const form = ref(null)
-
     const market = ref(route.query.Cpage || 'rakuten')
+    if (!['rakuten', 'yahoo', 'amazon'].includes(market.value)) {
+      router.push({ name: '404' })
+    }
 
     function getQuery(url) {
       const arr = url.split('?')
@@ -482,7 +499,8 @@ export default {
 
       url31: `${process.env.BASEURL}/site/logout`,
 
-      url32: `${process.env.BASEURL}/analysis?Cpage=${market.value}`
+      url32: `${process.env.BASEURL}/v?Cpage=${market.value}`,
+      url33: `${process.env.BASEURL}/v/notification?Cpage=${market.value}`
     }
 
     function logout() {

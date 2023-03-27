@@ -1,0 +1,562 @@
+const Mock = require('mockjs')
+
+Mock.mock('/api/notification/get-channel', 'post', function () {
+  return {
+    code: 20000,
+    message: 'OK',
+    success: true,
+    data: {
+      email: [
+        {
+          need_send: 1,
+          address: 'aaa1@aa.aa',
+          index: 1
+        },
+        {
+          need_send: 0,
+          address: 'aaa2@bb.cc',
+          index: 2
+        },
+        {
+          need_send: 1,
+          address: 'aaa3@aa.aa',
+          index: 3
+        },
+        {
+          need_send: 0,
+          address: 'aaa4@bb.cc',
+          index: 4
+        },
+        {
+          need_send: 1,
+          address: 'aaa5@aa.aa',
+          index: 5
+        }
+      ]
+    }
+  }
+})
+
+Mock.mock('/api/notification/set-channel', 'post', function (options) {
+  console.log(options)
+  return {
+    code: 20000,
+    message: 'ok',
+    success: true,
+    data: {}
+  }
+})
+
+Mock.mock('/api/notification/get-log', 'post', function () {
+  return {
+    code: 20000,
+    message: 'OK',
+    success: true,
+    data: {
+      total_num: 2000,
+      cur_page: 1,
+      data: [
+        {
+          date: '2023-01-01',
+          summary: '商品名（20文字數以後省略）…檢測到異常、還有其他x件通知。',
+          detail: [
+            {
+              text: '商品名（20文字數以後省略）...現在的價格是x円.',
+              url: 'https://ec-test4.nint.jp/item/itemRankTrend/306273?catalogId=34081&itemCode=9000009984074&access_type=item&date=0'
+            },
+            {
+              text: '商品名（20文字數以後省略）...現在的價格是x円.',
+              url: 'https://ec-test4.nint.jp/item/itemRankTrend/306273?catalogId=34081&itemCode=9000009984074&access_type=item&date=0'
+            }
+          ]
+        },
+        {
+          date: '2023-01-02',
+          summary: '',
+          detail: [
+            {
+              text: '商品名（20文字數以後省略）...現在的價格是x円.',
+              url: 'https://ec-test4.nint.jp/item/itemRankTrend/306273?catalogId=34081&itemCode=9000009984074&access_type=item&date=0'
+            },
+            {
+              text: '商品名（20文字數以後省略）...現在的價格是x円.',
+              url: 'https://ec-test4.nint.jp/item/itemRankTrend/306273?catalogId=34081&itemCode=9000009984074&access_type=item&date=0'
+            }
+          ]
+        },
+        {
+          date: '2023-01-03',
+          summary: '商品名（20文字數以後省略）…檢測到異常、還有其他x件通知。',
+          detail: [
+            {
+              text: '商品名（20文字數以後省略）...現在的價格是x円.',
+              url: 'https://ec-test4.nint.jp/item/itemRankTrend/306273?catalogId=34081&itemCode=9000009984074&access_type=item&date=0'
+            },
+            {
+              text: '商品名（20文字數以後省略）...現在的價格是x円.',
+              url: 'https://ec-test4.nint.jp/item/itemRankTrend/306273?catalogId=34081&itemCode=9000009984074&access_type=item&date=0'
+            }
+          ]
+        },
+        {
+          date: '2023-01-04',
+          summary: '',
+          detail: [
+            {
+              text: '商品名（20文字數以後省略）...現在的價格是x円.',
+              url: 'https://ec-test4.nint.jp/item/itemRankTrend/306273?catalogId=34081&itemCode=9000009984074&access_type=item&date=0'
+            },
+            {
+              text: '商品名（20文字數以後省略）...現在的價格是x円.',
+              url: 'https://ec-test4.nint.jp/item/itemRankTrend/306273?catalogId=34081&itemCode=9000009984074&access_type=item&date=0'
+            }
+          ]
+        },
+        {
+          date: '2023-01-05',
+          summary: '商品名（20文字數以後省略）…檢測到異常、還有其他x件通知。',
+          detail: [
+            {
+              text: '商品名（20文字數以後省略）...現在的價格是x円.',
+              url: 'https://ec-test4.nint.jp/item/itemRankTrend/306273?catalogId=34081&itemCode=9000009984074&access_type=item&date=0'
+            },
+            {
+              text: '商品名（20文字數以後省略）...現在的價格是x円.',
+              url: 'https://ec-test4.nint.jp/item/itemRankTrend/306273?catalogId=34081&itemCode=9000009984074&access_type=item&date=0'
+            }
+          ]
+        },
+        {
+          date: '2023-01-06',
+          summary: '',
+          detail: [
+            {
+              text: '商品名（20文字數以後省略）...現在的價格是x円.',
+              url: 'https://ec-test4.nint.jp/item/itemRankTrend/306273?catalogId=34081&itemCode=9000009984074&access_type=item&date=0'
+            },
+            {
+              text: '商品名（20文字數以後省略）...現在的價格是x円.',
+              url: 'https://ec-test4.nint.jp/item/itemRankTrend/306273?catalogId=34081&itemCode=9000009984074&access_type=item&date=0'
+            }
+          ]
+        },
+        {
+          date: '2023-01-07',
+          summary: '商品名（20文字數以後省略）…檢測到異常、還有其他x件通知。',
+          detail: [
+            {
+              text: '商品名（20文字數以後省略）...現在的價格是x円.',
+              url: 'https://ec-test4.nint.jp/item/itemRankTrend/306273?catalogId=34081&itemCode=9000009984074&access_type=item&date=0'
+            },
+            {
+              text: '商品名（20文字數以後省略）...現在的價格是x円.',
+              url: 'https://ec-test4.nint.jp/item/itemRankTrend/306273?catalogId=34081&itemCode=9000009984074&access_type=item&date=0'
+            }
+          ]
+        },
+        {
+          date: '2023-01-08',
+          summary: '',
+          detail: [
+            {
+              text: '商品名（20文字數以後省略）...現在的價格是x円.',
+              url: 'https://ec-test4.nint.jp/item/itemRankTrend/306273?catalogId=34081&itemCode=9000009984074&access_type=item&date=0'
+            },
+            {
+              text: '商品名（20文字數以後省略）...現在的價格是x円.',
+              url: 'https://ec-test4.nint.jp/item/itemRankTrend/306273?catalogId=34081&itemCode=9000009984074&access_type=item&date=0'
+            }
+          ]
+        }
+      ]
+    }
+  }
+})
+// 获取下拉列表
+Mock.mock('/api/notification/catalog-dropdown', 'post', function () {
+  return {
+    code: 20000,
+    message: 'OK',
+    success: true,
+    data: {
+      list: [
+        {
+          key: 'catalog_0',
+          value: '追蹤中的商品全閲覧（100/100）',
+          child: [
+            {
+              key: 'catalog_0',
+              value: 'All'
+            },
+            {
+              key: 'type_price',
+              value: '價格追蹤中列表（50/100）'
+            },
+            {
+              key: 'type_title',
+              value: '改名追蹤中列表（50/100）'
+            },
+            {
+              key: 'type_notification',
+              value: '通知列表（0/100）'
+            }
+          ]
+        },
+        {
+          key: 'catalog_1111',
+          value: '商品文件夾1',
+          child: []
+        }
+      ]
+    }
+  }
+})
+// 获取商品列表
+Mock.mock('/api/notification/get-item-list', 'post', function () {
+  return {
+    code: 20000,
+    message: 'OK',
+    success: true,
+    data: {
+      total_num: 220, // 多少条数据
+      cur_page: 1,
+      notification_limit: 100,
+      notification_num: 10,
+      list: [
+        {
+          unique_item_code: '1#:bbb#:aaa',
+          iid: 123123, // 亚马逊key为 iid 值为 p_id
+          shop_id: 123, // 亚马逊传空
+          item_code: 'aaa', // 亚马逊为ASIN
+          title: 'sdfjkkkkkkkkkkkkkkkkkkkkkkkkkk时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶1时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶时间顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶顶',
+          item_img: 'img.url',
+          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+          shop_name: 'bbb', // 亚马逊为空
+          shop_title: '店铺bbb', // 亚马逊为空
+          shop_url: 'https://item.rakuten.co.jp/bbb', // 亚马逊为空
+          price: 1231,
+          free_postage: '込/別',
+          inventory: '有/無',
+          point: '1倍',
+          last_7_sales_index: 123,
+          last_7_num: 1,
+          last_14_sales_index: 123,
+          last_14_num: 1,
+          last_30_sales_index: 123,
+          last_30_num: 1,
+          review_num: 13123,
+          review_rate: 4.3,
+          add_date: '2022-01-01',
+          status: {
+            folder: ['文件夹1', '文件夹2'],
+            notification: '1000元以下', // 未设置则是空字符串
+            price_track: 1,
+            title_track: 1
+          },
+          category: ['类目1', '类目2'],
+          shop_count: 11,
+          shop_fba_count: 11,
+          update_date: '2020-01-01'
+        },
+        {
+          unique_item_code: '1#:bbb#:aaa',
+          iid: 123123, // 亚马逊key为 iid 值为 p_id
+          shop_id: 123, // 亚马逊传空
+          item_code: 'aaa', // 亚马逊为ASIN
+          title: 'asdasdsasd',
+          item_img: 'img.url',
+          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+          shop_name: 'bbb', // 亚马逊为空
+          shop_title: '店铺bbb', // 亚马逊为空
+          shop_url: 'https://item.rakuten.co.jp/bbb', // 亚马逊为空
+          price: 1231,
+          free_postage: '込/別',
+          inventory: '有/無',
+          point: '1倍',
+          last_7_sales_index: 123,
+          last_7_num: 1,
+          last_14_sales_index: 123,
+          last_14_num: 1,
+          last_30_sales_index: 123,
+          last_30_num: 1,
+          review_num: 13123,
+          review_rate: 4.3,
+          add_date: '2022-01-01',
+          status: {
+            folder: ['文件夹1', '文件夹2'],
+            notification: '1000元以下', // 未设置则是空字符串
+            price_track: 1,
+            title_track: 1
+          },
+          category: ['类目1', '类目2'],
+          shop_count: 11,
+          shop_fba_count: 11,
+          update_date: '2020-01-01'
+        },
+        {
+          unique_item_code: '1#:bbb#:aaa',
+          iid: 123123, // 亚马逊key为 iid 值为 p_id
+          shop_id: 123, // 亚马逊传空
+          item_code: 'aaa', // 亚马逊为ASIN
+          title: 'asdasdsasd',
+          item_img: 'img.url',
+          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+          shop_name: 'bbb', // 亚马逊为空
+          shop_title: '店铺bbb', // 亚马逊为空
+          shop_url: 'https://item.rakuten.co.jp/bbb', // 亚马逊为空
+          price: 1231,
+          free_postage: '込/別',
+          inventory: '有/無',
+          point: '1倍',
+          last_7_sales_index: 123,
+          last_7_num: 1,
+          last_14_sales_index: 123,
+          last_14_num: 1,
+          last_30_sales_index: 123,
+          last_30_num: 1,
+          review_num: 13123,
+          review_rate: 4.3,
+          add_date: '2022-01-01',
+          status: {
+            folder: ['文件夹1', '文件夹2'],
+            notification: '1000元以下', // 未设置则是空字符串
+            price_track: 1,
+            title_track: 1
+          },
+          category: ['类目1', '类目2'],
+          shop_count: 11,
+          shop_fba_count: 11,
+          update_date: '2020-01-01'
+        },
+        {
+          unique_item_code: '1#:bbb#:aaa',
+          iid: 123123, // 亚马逊key为 iid 值为 p_id
+          shop_id: 123, // 亚马逊传空
+          item_code: 'aaa', // 亚马逊为ASIN
+          title: 'asdasdsasd',
+          item_img: 'img.url',
+          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+          shop_name: 'bbb', // 亚马逊为空
+          shop_title: '店铺bbb', // 亚马逊为空
+          shop_url: 'https://item.rakuten.co.jp/bbb', // 亚马逊为空
+          price: 1231,
+          free_postage: '込/別',
+          inventory: '有/無',
+          point: '1倍',
+          last_7_sales_index: 123,
+          last_7_num: 1,
+          last_14_sales_index: 123,
+          last_14_num: 1,
+          last_30_sales_index: 123,
+          last_30_num: 1,
+          review_num: 13123,
+          review_rate: 4.3,
+          add_date: '2022-01-01',
+          status: {
+            folder: ['文件夹1', '文件夹2'],
+            notification: '1000元以下', // 未设置则是空字符串
+            price_track: 1,
+            title_track: 1
+          },
+          category: ['类目1', '类目2'],
+          shop_count: 11,
+          shop_fba_count: 11,
+          update_date: '2020-01-01'
+        },
+        {
+          unique_item_code: '1#:bbb#:aaa',
+          iid: 123123, // 亚马逊key为 iid 值为 p_id
+          shop_id: 123, // 亚马逊传空
+          item_code: 'aaa', // 亚马逊为ASIN
+          title: 'asdasdsasd',
+          item_img: 'img.url',
+          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+          shop_name: 'bbb', // 亚马逊为空
+          shop_title: '店铺bbb', // 亚马逊为空
+          shop_url: 'https://item.rakuten.co.jp/bbb', // 亚马逊为空
+          price: 1231,
+          free_postage: '込/別',
+          inventory: '有/無',
+          point: '1倍',
+          last_7_sales_index: 123,
+          last_7_num: 1,
+          last_14_sales_index: 123,
+          last_14_num: 1,
+          last_30_sales_index: 123,
+          last_30_num: 1,
+          review_num: 13123,
+          review_rate: 4.3,
+          add_date: '2022-01-01',
+          status: {
+            folder: ['文件夹1', '文件夹2'],
+            notification: '1000元以下', // 未设置则是空字符串
+            price_track: 1,
+            title_track: 1
+          },
+          category: ['类目1', '类目2'],
+          shop_count: 11,
+          shop_fba_count: 11,
+          update_date: '2020-01-01'
+        },
+        {
+          unique_item_code: '1#:bbb#:aaa',
+          iid: 123123, // 亚马逊key为 iid 值为 p_id
+          shop_id: 123, // 亚马逊传空
+          item_code: 'aaa', // 亚马逊为ASIN
+          title: 'asdasdsasd',
+          item_img: 'img.url',
+          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+          shop_name: 'bbb', // 亚马逊为空
+          shop_title: '店铺bbb', // 亚马逊为空
+          shop_url: 'https://item.rakuten.co.jp/bbb', // 亚马逊为空
+          price: 1231,
+          free_postage: '込/別',
+          inventory: '有/無',
+          point: '1倍',
+          last_7_sales_index: 123,
+          last_7_num: 1,
+          last_14_sales_index: 123,
+          last_14_num: 1,
+          last_30_sales_index: 123,
+          last_30_num: 1,
+          review_num: 13123,
+          review_rate: 4.3,
+          add_date: '2022-01-01',
+          status: {
+            folder: ['文件夹1', '文件夹2'],
+            notification: '1000元以下', // 未设置则是空字符串
+            price_track: 1,
+            title_track: 1
+          },
+          category: ['类目1', '类目2'],
+          shop_count: 11,
+          shop_fba_count: 11,
+          update_date: '2020-01-01'
+        },
+        {
+          unique_item_code: '1#:bbb#:aaa',
+          iid: 123123, // 亚马逊key为 iid 值为 p_id
+          shop_id: 123, // 亚马逊传空
+          item_code: 'aaa', // 亚马逊为ASIN
+          title: 'asdasdsasd',
+          item_img: 'img.url',
+          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+          shop_name: 'bbb', // 亚马逊为空
+          shop_title: '店铺bbb', // 亚马逊为空
+          shop_url: 'https://item.rakuten.co.jp/bbb', // 亚马逊为空
+          price: 1231,
+          free_postage: '込/別',
+          inventory: '有/無',
+          point: '1倍',
+          last_7_sales_index: 123,
+          last_7_num: 1,
+          last_14_sales_index: 123,
+          last_14_num: 1,
+          last_30_sales_index: 123,
+          last_30_num: 1,
+          review_num: 13123,
+          review_rate: 4.3,
+          add_date: '2022-01-01',
+          status: {
+            folder: ['文件夹1', '文件夹2'],
+            notification: '1000元以下', // 未设置则是空字符串
+            price_track: 1,
+            title_track: 1
+          },
+          category: ['类目1', '类目2'],
+          shop_count: 11,
+          shop_fba_count: 11,
+          update_date: '2020-01-01'
+        },
+        {
+          unique_item_code: '1#:bbb#:aaa',
+          iid: 123123, // 亚马逊key为 iid 值为 p_id
+          shop_id: 123, // 亚马逊传空
+          item_code: 'aaa', // 亚马逊为ASIN
+          title: 'asdasdsasd',
+          item_img: 'img.url',
+          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+          shop_name: 'bbb', // 亚马逊为空
+          shop_title: '店铺bbb', // 亚马逊为空
+          shop_url: 'https://item.rakuten.co.jp/bbb', // 亚马逊为空
+          price: 1231,
+          free_postage: '込/別',
+          inventory: '有/無',
+          point: '1倍',
+          last_7_sales_index: 123,
+          last_7_num: 1,
+          last_14_sales_index: 123,
+          last_14_num: 1,
+          last_30_sales_index: 123,
+          last_30_num: 1,
+          review_num: 13123,
+          review_rate: 4.3,
+          add_date: '2022-01-01',
+          status: {
+            folder: ['文件夹1', '文件夹2'],
+            notification: '1000元以下', // 未设置则是空字符串
+            price_track: 1,
+            title_track: 1
+          },
+          category: ['类目1', '类目2'],
+          shop_count: 11,
+          shop_fba_count: 11,
+          update_date: '2020-01-01'
+        },
+        {
+          unique_item_code: '1#:bbb#:aaa',
+          iid: 123123, // 亚马逊key为 iid 值为 p_id
+          shop_id: 123, // 亚马逊传空
+          item_code: 'aaa', // 亚马逊为ASIN
+          title: 'asdasdsasd',
+          item_img: 'img.url',
+          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+          shop_name: 'bbb', // 亚马逊为空
+          shop_title: '店铺bbb', // 亚马逊为空
+          shop_url: 'https://item.rakuten.co.jp/bbb', // 亚马逊为空
+          price: 1231,
+          free_postage: '込/別',
+          inventory: '有/無',
+          point: '1倍',
+          last_7_sales_index: 123,
+          last_7_num: 1,
+          last_14_sales_index: 123,
+          last_14_num: 1,
+          last_30_sales_index: 123,
+          last_30_num: 1,
+          review_num: 13123,
+          review_rate: 4.3,
+          add_date: '2022-01-01',
+          status: {
+            folder: ['文件夹1', '文件夹2'],
+            notification: '1000元以下', // 未设置则是空字符串
+            price_track: 1,
+            title_track: 1
+          },
+          category: ['类目1', '类目2'],
+          shop_count: 11,
+          shop_fba_count: 11,
+          update_date: '2020-01-01'
+        }
+      ]
+    }
+  }
+})
+// 取消商品通知
+Mock.mock('/api/notification/cancel-item-notification', 'post', function () {
+  return {
+    code: 20000,
+    message: '',
+    success: true,
+    data: {}
+  }
+})
+// 设置商品通知
+Mock.mock('/api/notification/set-item-notification', 'post', function () {
+  return {
+    code: 20000,
+    message: '',
+    success: true,
+    data: {}
+  }
+})
