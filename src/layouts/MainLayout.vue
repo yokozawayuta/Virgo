@@ -183,6 +183,7 @@
         <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
+          v-if="checkAccess('StatSimpleController')"
           >通知設定</a
         >
         <a
@@ -265,6 +266,7 @@
         <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
+          v-if="checkAccess('StatSimpleController')"
           >通知設定</a
         >
         <a
@@ -323,6 +325,7 @@
         <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
+          v-if="checkAccess('StatSimpleController')"
           >通知設定</a
         >
         <a
