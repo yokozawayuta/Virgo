@@ -1,4 +1,5 @@
 <template>
+  //全-》没有权限取第一个cid // 时间取第一个子的时间
   <div class="condition">
     <div>
       <p><q-icon name="fas fa-th"></q-icon>ジャンル</p>
@@ -49,38 +50,52 @@
 
     <div v-if="authVisiableMap.get('maker').value">
       <p>メーカー</p>
-      <el-select
-        v-model="condition.maker"
-        filterable
-        remote
-        :remote-method="remoteMaker"
-        :loading="makerLoading"
-      >
-        <el-option
-          v-for="item in makerOptions"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value"
+      <div class="b-flex b-align-center">
+        <el-select
+          v-model="condition.maker"
+          filterable
+          remote
+          :remote-method="remoteMaker"
+          :loading="makerLoading"
+        >
+          <el-option
+            v-for="item in makerOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+        <img
+          src="~assets/img/loading.gif"
+          style="height: 15px; width: 15px"
+          v-if="makerLoading"
         />
-      </el-select>
+      </div>
     </div>
     <div v-if="authVisiableMap.get('shop').value">
       <p>ショップ</p>
-      <el-select
-        v-model="condition.unique_shop_code"
-        @change="updateShopValue"
-        filterable
-        remote
-        :remote-method="remoteShop"
-        :loading="shopLoading"
-      >
-        <el-option
-          v-for="item in shopOptions"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value"
+      <div class="b-flex b-align-center">
+        <el-select
+          v-model="condition.unique_shop_code"
+          @change="updateShopValue"
+          filterable
+          remote
+          :remote-method="remoteShop"
+          :loading="shopLoading"
+        >
+          <el-option
+            v-for="item in shopOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+        <img
+          src="~assets/img/loading.gif"
+          style="height: 15px; width: 15px"
+          v-if="shopLoading"
         />
-      </el-select>
+      </div>
     </div>
 
     <div v-if="authVisiableMap.get('price').value">
@@ -134,7 +149,9 @@
   <div class="condition" v-if="entTreeOption.length > 0">
     <div>
       <p><q-icon name="fas fa-th"></q-icon>Enterprise</p>
-      <div v-for="item in entTreeOption" :key="item.cid_path" class="item"><q-icon name="fas fa-caret-right"></q-icon>{{item.label}}</div>
+      <div v-for="item in entTreeOption" :key="item.cid_path" class="item">
+        <q-icon name="fas fa-caret-right"></q-icon>{{ item.label }}
+      </div>
     </div>
   </div>
 </template>
@@ -178,7 +195,7 @@ export default {
       monthOption: [],
       shopLoading: false,
       shopOptions: [],
-      markerLoading: false,
+      makerLoading: false,
       makerOptions: [],
       treeLoading: false,
       treeOption: [],
@@ -236,8 +253,10 @@ export default {
           condition.value.age = condition.value.age || 0
         }
         if (authVisiableMap.get('date').value) {
-          condition.value.date_start = condition.value.date_start || state.monthOption[state.monthOption.length - 1]
-          condition.value.date_end = condition.value.date_end || state.monthOption[state.monthOption.length - 1]
+          condition.value.date_start =
+            condition.value.date_start || state.monthOption[state.monthOption.length - 1]
+          condition.value.date_end =
+            condition.value.date_end || state.monthOption[state.monthOption.length - 1]
         }
       } else {
         Object.keys(condition.value).forEach((key) => {
@@ -499,7 +518,9 @@ export default {
                 item.label = geneTreeLabel(item.title, item.status)
               })
               console.log(data)
-              state.treeRef.append(data, node)
+              data.forEach((item) => {
+                state.treeRef.append(item, node)
+              })
             } else {
               state.treeRef.append(null, node)
             }
@@ -735,11 +756,11 @@ export default {
   }
 }
 .item {
-    display: inline-block;
-    color: #0d54ac;
-    cursor: pointer;
-    &:hover {
-      text-decoration: underline;
-    }
+  display: inline-block;
+  color: #0d54ac;
+  cursor: pointer;
+  &:hover {
+    text-decoration: underline;
   }
+}
 </style>
