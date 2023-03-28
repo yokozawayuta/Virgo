@@ -23,6 +23,7 @@
       </div>
       <div class="tab-content">
         <CategoryPrice v-if="tab === '7'" :condition="condition"></CategoryPrice>
+        <JanHotItem v-if="tab === '6'" :condition="condition"></JanHotItem>
       </div>
     </div>
   </div>
@@ -30,12 +31,13 @@
 <script>
 import { reactive, toRefs } from 'vue'
 import LeftCondition from '../component/LeftCondition.vue'
+import JanHotItem from '../JanHotItem.vue'
 import CategoryPrice from '../CategoryPrice.vue'
 import Tooltip from 'src/components/Tooltip.vue'
 import { useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 export default {
-  components: { Tooltip, CategoryPrice, LeftCondition },
+  components: { Tooltip, CategoryPrice, LeftCondition, JanHotItem },
   setup() {
     const route = useRouter()
     const state = reactive({

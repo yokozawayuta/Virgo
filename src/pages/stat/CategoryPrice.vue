@@ -45,7 +45,7 @@
       </ConditionFrame>
     </div>
     <ResultFrame>
-      <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+      <ChartFrame :chartId="chartId" @resize="resize" @download="getData">
         <template #title>
           <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
           {{ $t('$stat_shopPrice') }}
@@ -55,7 +55,7 @@
           <div v-else class="showNoData">{{ $t('$noData') }}</div>
         </template>
       </ChartFrame>
-      <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+      <ChartFrame :chartId="chartId" @resize="resize" @download="getData">
         <template #title>
           <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
           {{ $t('$stat_category_price_table') }}
@@ -133,7 +133,8 @@ export default {
         }
       })
     }
-    function getData() {
+    function getData(downloadType) {
+      console.log(downloadType, 4656)
       if (state.differPrice <= 0) {
         return warnMessageBox($t('$stat_messageError1'), '警告')
       } else if (state.differPrice % 100 > 0) {
@@ -154,7 +155,7 @@ export default {
           return warnMessageBox($t('$stat_messageError'), '警告')
         }
       }
-      getPriceDifferData(formatter()).then(res => {
+      getPriceDifferData(formatter(downloadType)).then(res => {
         state.tableData = []
         if (res.data.code === 20000) {
           state.loading = false
@@ -211,7 +212,7 @@ export default {
       state.otherPrice = 0
       state.otherMaker = 0
     }
-    function formatter(download) {
+    function formatter(downloadType) {
       return {
         market: state.market, // 市场
         cid_path: prop.condition?.cid_path, // 类目id
@@ -231,7 +232,7 @@ export default {
         differ_price: state.defaultPrice,
         other_price: state.otherPrice,
         other_maker: state.otherMaker,
-        dl_type: download // 下载方式
+        dl_type: downloadType // 下载方式
       }
     }
     // 改变最大值
