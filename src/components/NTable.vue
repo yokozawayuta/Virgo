@@ -94,7 +94,9 @@ export default defineComponent({
 
     onUpdated(() => {
       nextTick(() => {
-        adjustColumnWidth()
+        if (prop.tableData.length > 0) {
+          adjustColumnWidth()
+        }
       })
     })
     // 深度有先扁平化数组
