@@ -503,10 +503,10 @@ export default defineComponent({
           getItemData()
           getCatalog(true)
           ElMessage.success($t('$cancleSuccess'))
-          state.setDisable = false
         } else {
           ElMessage.error(res.data.message)
         }
+        state.setDisable = false
       })
     }
     function openSetDialog() {
@@ -545,10 +545,10 @@ export default defineComponent({
           getItemData()
           getCatalog(true)
           ElMessage.success($t('$setSuccess'))
-          state.setDisable = false
         } else {
           ElMessage.error(res.data.message)
         }
+        state.setDisable = false
       })
     }
     function goToItemAnalyse() {
