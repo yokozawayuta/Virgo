@@ -78,6 +78,7 @@
           :label="$t('$confirm2')"
           class="orangeBtn q-mr-md blueBtn"
           @click="setNotice"
+          v-loading="setDisable"
         ></NormalBtn>
         <NormalBtn
           :label="$t('$cancel2')"
@@ -101,6 +102,7 @@
           :label="$t('$confirm2')"
           class="orangeBtn q-mr-md blueBtn"
           @click="cancelItem"
+          v-loading="setDisable"
         ></NormalBtn>
         <NormalBtn
           :label="$t('$cancel2')"
@@ -139,6 +141,7 @@ export default defineComponent({
       order: 'descending'
     })
     const state = reactive({
+      setDisable: false,
       isAll: false,
       reload: false,
       dialogShow: false,
@@ -493,12 +496,14 @@ export default defineComponent({
         market: state.market,
         unique_item_codes: state.selectData.map(item => { return item.unique_item_code })
       }
+      state.setDisable = true
       cancelItemNotification(params).then(res => {
         if (res.data.code === 20000) {
           state.relieve = false
           getItemData()
           getCatalog(true)
           ElMessage.success($t('$cancleSuccess'))
+          state.setDisable = false
         } else {
           ElMessage.error(res.data.message)
         }
@@ -533,12 +538,14 @@ export default defineComponent({
         state.percentError = true
         return false
       }
+      state.setDisable = true
       setItemNotification(params).then(res => {
         if (res.data.code === 20000) {
           state.dialogShow = false
           getItemData()
           getCatalog(true)
           ElMessage.success($t('$setSuccess'))
+          state.setDisable = false
         } else {
           ElMessage.error(res.data.message)
         }
