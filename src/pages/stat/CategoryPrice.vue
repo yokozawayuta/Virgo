@@ -1,45 +1,49 @@
 <template>
   <div class="mainBox" v-loading="loading">
-    <ConditionFrame icon="fas fa-sliders-h" class="frame-title">
-      <el-row>
-        <el-col :span="4">
-          <div class="search-condition">
-            <span class="title">{{ $t('$stat_min') }}</span>
-            <el-input v-model="priceStart"  @input="changePriceMin" :placeholder="$t('$stat_priceStart_placeholder')"></el-input>
-            <span class="title">{{ $t('$stat_max') }}</span>
-            <el-input v-model="priceEnd" :disabled="priceMaxDisabled" @input="changePriceMax" :placeholder="$t('$stat_priceEnd_placeholder')"></el-input>
+    <div  class="frame-title">
+      <ConditionFrame icon="fas fa-sliders-h">
+        <div class="conditon-header">
+          <el-row>
+            <el-col :span="4">
+              <div class="search-condition">
+                <span class="title">{{ $t('$stat_min') }}</span>
+                <el-input v-model="priceStart"  @input="changePriceMin" :placeholder="$t('$stat_priceStart_placeholder')"></el-input>
+                <span class="title">{{ $t('$stat_max') }}</span>
+                <el-input v-model="priceEnd" :disabled="priceMaxDisabled" @input="changePriceMax" :placeholder="$t('$stat_priceEnd_placeholder')"></el-input>
+              </div>
+            </el-col>
+            <el-col :span="4">
+              <NStatSelect :title="$t('$stat_maker_num')" size="4" v-model="makerNum" :dataList="makerList" Id="makerListId"></NStatSelect>
+            </el-col>
+            <el-col :span="4">
+              <NStatSelect :title="$t('$stat_show_unit')" size="2" v-model="showType" :dataList="showList" Id="showListId"></NStatSelect>
+            </el-col>
+            <el-col :span="4">
+              <NStatSelect :title="$t('$stat_cut_way')" size="4" v-model="cutType" :dataList="cutList" Id="cutListId"></NStatSelect>
+            </el-col>
+            <el-col :span="4">
+              <NStatSelect :title="$t('$stat_cut_num')" size="4" v-model="differNum" :dataList="differList" :disabled="differNumDisabled" Id="differListId"></NStatSelect>
+            </el-col>
+            <el-col :span="4">
+              <div class="search-condition">
+                <span class="title">{{ $t('$stat_money_scope') }}</span>
+                <el-input v-model="differPrice" :disabled="differPriceDisabled" @input="changeDifferPrice" :placeholder="$t('$stat_differPrice_placeholder')"></el-input>
+                <NStatSelect :title="$t('$stat_statistics_value')" size="2" v-model="otherPrice" :dataList="priceList" Id="priceListId"></NStatSelect>
+              </div>
+            </el-col>
+          </el-row>
+          <el-row>
+            <el-col :span="4">
+              <NStatSelect :title="$t('$stat_other')" size="2" v-model="otherMaker" :dataList="priceList" Id="priceListId1"></NStatSelect>
+            </el-col>
+          </el-row>
+          <div class="btn">
+            <span @click="reset">{{$t('$stat_reset')}}</span>
+            <span @click="getData">{{ $t('$stat_search_data') }}</span>
           </div>
-        </el-col>
-        <el-col :span="4">
-          <NStatSelect :title="$t('$stat_maker_num')" size="4" v-model="makerNum" :dataList="makerList" Id="makerListId"></NStatSelect>
-        </el-col>
-        <el-col :span="4">
-          <NStatSelect :title="$t('$stat_show_unit')" size="2" v-model="showType" :dataList="showList" Id="showListId"></NStatSelect>
-        </el-col>
-        <el-col :span="4">
-          <NStatSelect :title="$t('$stat_cut_way')" size="4" v-model="cutType" :dataList="cutList" Id="cutListId"></NStatSelect>
-        </el-col>
-        <el-col :span="4">
-          <NStatSelect :title="$t('$stat_cut_num')" size="4" v-model="differNum" :dataList="differList" :disabled="differNumDisabled" Id="differListId"></NStatSelect>
-        </el-col>
-        <el-col :span="4">
-          <div class="search-condition">
-            <span class="title">{{ $t('$stat_money_scope') }}</span>
-            <el-input v-model="differPrice" :disabled="differPriceDisabled" @input="changeDifferPrice" :placeholder="$t('$stat_differPrice_placeholder')"></el-input>
-            <NStatSelect :title="$t('$stat_statistics_value')" size="2" v-model="otherPrice" :dataList="priceList" Id="priceListId"></NStatSelect>
-          </div>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="4">
-          <NStatSelect :title="$t('$stat_other')" size="2" v-model="otherMaker" :dataList="priceList" Id="priceListId1"></NStatSelect>
-        </el-col>
-      </el-row>
-      <div class="btn">
-        <span @click="reset">{{$t('$stat_reset')}}</span>
-        <span @click="getData">{{ $t('$stat_search_data') }}</span>
-      </div>
-    </ConditionFrame>
+        </div>
+      </ConditionFrame>
+    </div>
     <ResultFrame>
       <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
         <template #title>
@@ -79,7 +83,8 @@ import { warnMessageBox } from 'src/util/messagebox'
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NStatSelect },
   name: 'CategoryPrice',
-  setup() {
+  props: ['condition'],
+  setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
@@ -150,6 +155,7 @@ export default {
         }
       }
       getPriceDifferData(formatter()).then(res => {
+        state.tableData = []
         if (res.data.code === 20000) {
           state.loading = false
           res.data.data.sales_data.forEach(item => {
@@ -208,15 +214,15 @@ export default {
     function formatter(download) {
       return {
         market: state.market, // 市场
-        cid_path: '', // 类目id
-        date_start: '', // 开始日期
-        date_end: '', // 结束日期
-        unique_shop_code: '', // 店铺code
-        shop_title: '', // 店铺code
-        maker_title: '', // maker名称
-        age: '', // 年龄
-        gender: '', // 性别
-        calculation: '', // 算法
+        cid_path: prop.condition?.cid_path, // 类目id
+        date_start: prop.condition?.date_start, // 开始日期
+        date_end: prop.condition?.date_end, // 结束日期
+        unique_shop_code: prop.condition?.unique_shop_code, // 店铺code
+        shop_title: prop.condition?.shop_title, // 店铺code
+        maker_title: prop.condition?.maker_title, // maker名称
+        age: prop.condition?.age, // 年龄
+        gender: prop.condition?.gender, // 性别
+        calculation: prop.condition?.calculation, // 算法
         price_start: state.priceStart,
         price_end: state.priceEnd,
         maker_num: state.makerNum,
@@ -366,7 +372,10 @@ export default {
   -webkit-text-fill-color: black !important;
 }
 .frame-title{
-  padding: 30px 0 0 0;
+  :deep(.main){
+    width: calc(100% - 30px);
+    margin: 0 15px!important;
+  }
 }
 .el-col {
   padding:0 15px;
@@ -425,5 +434,7 @@ export default {
     color: #ffffff;
   }
 }
-
+.conditon-header{
+  padding: 45px 15px 15px 15px;
+}
 </style>

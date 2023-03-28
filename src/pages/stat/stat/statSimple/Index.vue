@@ -5,7 +5,7 @@
         <i class="fa fa-fw fa-search"></i>
         {{$t('$stat_show_category')}}
       </p>
-      <!-- <LeftCondition></LeftCondition> -->
+      <LeftCondition type="pro" :market="market" v-model="condition"></LeftCondition>
     </div>
     <div class="right-content">
       <div class="breadCrumb">
@@ -22,24 +22,23 @@
         </div>
       </div>
       <div class="tab-content">
-        <CategoryPrice v-if="tab === '7'"></CategoryPrice>
       </div>
     </div>
   </div>
 </template>
 <script>
 import { reactive, toRefs } from 'vue'
-// import LeftCondition from '../../component/LeftCondition.vue'
-import CategoryPrice from '../../CategoryPrice.vue'
+import LeftCondition from '../../component/LeftCondition.vue'
 import Tooltip from 'src/components/Tooltip.vue'
 import { useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 export default {
-  components: { Tooltip, CategoryPrice },
+  components: { Tooltip, LeftCondition },
   setup() {
     const route = useRouter()
     const state = reactive({
       breadCrumb: [],
+      condition: {},
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tab: route.currentRoute.value.query?.type || '1',
       tabList: [

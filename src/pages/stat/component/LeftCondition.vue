@@ -3,18 +3,31 @@
     <div>
       <p><q-icon name="fas fa-th"></q-icon>ジャンル</p>
 
-      <h6>全てのジャンル</h6>
-      <NInputWithBtn buttonLabel="検索" class="btnInput"></NInputWithBtn>
+      <h6 @click="initTreeAndDate">全てのジャンル</h6>
+      <NInputWithBtn
+        buttonLabel="検索"
+        class="btnInput"
+        @click="searchCategory"
+        :initValue="categoryName"
+        ref="InputBtnRef"
+      ></NInputWithBtn>
       <el-tree
         id="tree"
+        ref="treeRef"
         :class="['tree']"
-        :data="data"
+        :data="treeOption"
         :props="defaultProps"
         :highlight-current="true"
         :expand-on-click-node="false"
         accordion
+        lazy
+        node-key="cid_path"
+        :default-expanded-keys="expandKeysArr"
+        @node-expand="loadChildTree"
+        @node-click="handleNodeClick"
+        v-loading="treeLoading"
       />
-      <div @click="expandFunc" class="expand">
+      <div @click="expandFunc" class="expand" v-if="treeOption.length > 0">
         <template v-if="!expand">
           展開する <img src="../../../assets/img/down-circle.png" />
         </template>
@@ -24,25 +37,14 @@
       </div>
     </div>
 
-    <div>
+    <div v-if="authVisiableMap.get('date').value">
       <p><q-icon name="fas fa-calendar-alt"></q-icon>期間選択</p>
-      <el-select v-model="value">
-        <el-option
-          v-for="item in shopOptions"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value"
-        />
-      </el-select>
-      <p>~</p>
-      <el-select v-model="value">
-        <el-option
-          v-for="item in shopOptions"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value"
-        />
-      </el-select>
+      <DateRange
+        :vertical="true"
+        v-model:startMonth="condition.date_start"
+        v-model:endMonth="condition.date_end"
+        :monthArr="monthOption"
+      />
     </div>
 
     <div v-if="authVisiableMap.get('maker').value">
@@ -62,10 +64,10 @@
         />
       </el-select>
     </div>
-
     <div v-if="authVisiableMap.get('shop').value">
       <p>ショップ</p>
       <el-select
+        v-model="condition.unique_shop_code"
         @change="updateShopValue"
         filterable
         remote
@@ -81,11 +83,11 @@
       </el-select>
     </div>
 
-    <div>
+    <div v-if="authVisiableMap.get('price').value">
       <p>価格</p>
-      <el-input v-model="price_start"></el-input>
+      <el-input v-model="condition.price_start"></el-input>
       <p>-</p>
-      <el-input v-model="price_end"></el-input>
+      <el-input v-model="condition.price_end"></el-input>
     </div>
 
     <div v-if="authVisiableMap.get('age').value">
@@ -116,34 +118,51 @@
     <!--  算法权限，后端返回 选项值？ -->
     <div v-if="authVisiableMap.get('calculation').value">
       <p>推測アルゴリズム</p>
-      <!-- <el-radio-group v-model="condition.calculation">
+      <el-radio-group v-model="condition.calculation">
         <el-radio
           :label="item.value"
           v-for="item in calculationMap.get(market).list"
           :key="item.value"
           >{{ item.label }}</el-radio
         >
-      </el-radio-group> -->
+      </el-radio-group>
       <p>{{ calculationMap.get(market).tooltip }}</p>
+    </div>
+  </div>
+  <Tag :tags="tags" v-if="tags.length > 0" @getTags="handleGetTag"></Tag>
+
+  <div class="condition" v-if="entTreeOption.length > 0">
+    <div>
+      <p><q-icon name="fas fa-th"></q-icon>Enterprise</p>
+      <div v-for="item in entTreeOption" :key="item.cid_path" class="item"><q-icon name="fas fa-caret-right"></q-icon>{{item.label}}</div>
     </div>
   </div>
 </template>
 <script>
 import Tooltip from 'src/components/Tooltip'
 import NInputWithBtn from 'src/components/NInputWithBtn'
-
-import { toRefs, reactive, computed, onMounted } from 'vue'
-import { searchShop, searchMaker } from 'src/api/stat.js'
+import DateRange from 'src/components/DateRange'
+import Tag from './Tag'
+import { toRefs, reactive, computed, onMounted, watch } from 'vue'
+import { searchShop, searchMaker, getTags } from 'src/api/stat.js'
+import { getMonthsInRange } from 'src/util/date.js'
+import {
+  getChildrenList,
+  searchCategory as searchCategoryApi,
+  getAllList
+} from 'src/api/genre.js'
 export default {
   name: 'LeftCondition',
   components: {
     Tooltip,
-    NInputWithBtn
+    NInputWithBtn,
+    DateRange,
+    Tag
   },
 
   props: {
     type: {
-      // stat statSimple ent
+      // pro ent
     },
     market: {
       default: 'amazon'
@@ -153,208 +172,25 @@ export default {
     modelValue: {}
   },
 
+  emits: ['search'],
   setup(props, { emit }) {
     const state = reactive({
+      monthOption: [],
       shopLoading: false,
       shopOptions: [],
       markerLoading: false,
       makerOptions: [],
-      expand: false
+      treeLoading: false,
+      treeOption: [],
+      expand: false,
+      isTreeByName: false,
+      categoryName: '',
+      expandKeysArr: [],
+      treeRef: null,
+      InputBtnRef: null,
+      tags: [],
+      entTreeOption: []
     })
-    function remoteMethod(query) {
-      console.log(1231)
-      if (query) {
-        state.shopLoading = true
-        setTimeout(() => {
-          state.shopLoading = false
-          state.ShopOptions = [1, 2, 3]
-        }, 200)
-      }
-    }
-
-    const data = [
-      {
-        label: 'Level one 1',
-        children: [
-          {
-            label: 'Level two 1-1',
-            children: [
-              {
-                label: 'Level three 1-1-1'
-              }
-            ]
-          }
-        ]
-      },
-      {
-        label: 'Level one 2',
-        children: [
-          {
-            label: 'Level two 2-1',
-            children: [
-              {
-                label: 'Level three 2-1-1'
-              }
-            ]
-          },
-          {
-            label: 'Level two 2-2',
-            children: [
-              {
-                label: 'Level three 2-2-1'
-              }
-            ]
-          }
-        ]
-      },
-      {
-        label: 'Level one 3',
-        children: [
-          {
-            label: 'Level two 3-1',
-            children: [
-              {
-                label: 'Level three 3-1-1'
-              }
-            ]
-          },
-          {
-            label: 'Level two 3-2',
-            children: [
-              {
-                label: 'Level three 3-2-1'
-              }
-            ]
-          }
-        ]
-      },
-      {
-        label: 'Level one 4',
-        children: [
-          {
-            label: 'Level two 3-1',
-            children: [
-              {
-                label: 'Level three 3-1-1'
-              }
-            ]
-          },
-          {
-            label: 'Level two 3-2',
-            children: [
-              {
-                label: 'Level three 3-2-1'
-              }
-            ]
-          }
-        ]
-      },
-      {
-        label: 'Level one 5',
-        children: [
-          {
-            label: 'Level two 3-1',
-            children: [
-              {
-                label: 'Level three 3-1-1'
-              }
-            ]
-          },
-          {
-            label: 'Level two 3-2',
-            children: [
-              {
-                label: 'Level three 3-2-1'
-              }
-            ]
-          }
-        ]
-      },
-      {
-        label: 'Level one 6',
-        children: [
-          {
-            label: 'Level two 3-1',
-            children: [
-              {
-                label: 'Level three 3-1-1'
-              }
-            ]
-          },
-          {
-            label: 'Level two 3-2',
-            children: [
-              {
-                label: 'Level three 3-2-1'
-              }
-            ]
-          }
-        ]
-      },
-      {
-        label: 'Level one 7',
-        children: [
-          {
-            label: 'Level two 3-1',
-            children: [
-              {
-                label: 'Level three 3-1-1'
-              }
-            ]
-          },
-          {
-            label: 'Level two 3-2',
-            children: [
-              {
-                label: 'Level three 3-2-1'
-              }
-            ]
-          }
-        ]
-      },
-      {
-        label: 'Level one 8',
-        children: [
-          {
-            label: 'Level two 3-1',
-            children: [
-              {
-                label: 'Level three 3-1-1'
-              }
-            ]
-          },
-          {
-            label: 'Level two 3-2',
-            children: [
-              {
-                label: 'Level three 3-2-1'
-              }
-            ]
-          }
-        ]
-      },
-      {
-        label: 'Level one 9',
-        children: [
-          {
-            label: 'Level two 3-1',
-            children: [
-              {
-                label: 'Level three 3-1-1'
-              }
-            ]
-          },
-          {
-            label: 'Level two 3-2',
-            children: [
-              {
-                label: 'Level three 3-2-1'
-              }
-            ]
-          }
-        ]
-      }
-    ]
 
     const defaultProps = {
       children: 'children',
@@ -387,31 +223,122 @@ export default {
     const condition = computed({
       get: () => props.modelValue,
       set: (newVal) => {
-        console.log(newVal)
         emit('update:modelValue', newVal)
       }
     })
 
-    function initCondition() {
-      if (authVisiableMap.get('gender')) {
-        condition.value.gender = 0
-      }
-      if (authVisiableMap.get('age')) {
-        condition.value.age = 0
+    function initCondition(force = 1) {
+      if (!force) {
+        if (authVisiableMap.get('gender').value) {
+          condition.value.gender = condition.value.gender || 0
+        }
+        if (authVisiableMap.get('age').value) {
+          condition.value.age = condition.value.age || 0
+        }
+        if (authVisiableMap.get('date').value) {
+          condition.value.date_start = condition.value.date_start || state.monthOption[state.monthOption.length - 1]
+          condition.value.date_end = condition.value.date_end || state.monthOption[state.monthOption.length - 1]
+        }
+      } else {
+        Object.keys(condition.value).forEach((key) => {
+          delete condition.value[key]
+        })
+
+        if (authVisiableMap.get('gender').value) {
+          condition.value.gender = 0
+        }
+        if (authVisiableMap.get('age').value) {
+          condition.value.age = 0
+        }
+        if (authVisiableMap.get('date').value) {
+          condition.value.date_start = state.monthOption[state.monthOption.length - 1]
+          condition.value.date_end = state.monthOption[state.monthOption.length - 1]
+        }
       }
     }
 
-    function initOption() {
+    function geneTreeLabel(label, status) {
+      if (status.type === 0) {
+        return label
+      } else if (status.type === 1) {
+        return label + '(' + status.time + '删除' + ')'
+      } else if (status.type === 2) {
+        return label + '(' + status.time + '变级' + ')'
+      }
+    }
+
+    function correctDate() {
+      if (condition.value.date_start) {
+        const startDate = new Date(condition.value.date_start)
+        const optionStartDate = new Date(state.monthOption[0])
+        if (startDate < optionStartDate) {
+          condition.value.date_start = state.monthOption[0]
+        }
+      }
+      if (condition.value.date_end) {
+        const endDate = new Date(condition.value.date_end)
+        const optionEndDate = new Date(state.monthOption[state.monthOption.length - 1])
+        if (endDate < optionEndDate) {
+          condition.value.date_end = state.monthOption[state.monthOption.length - 1]
+        }
+      }
+    }
+
+    async function initTreeAndDate() {
+      const params = {
+        market: props.market,
+        product_type: props.type
+      }
+      state.treeLoading = true
+      delete condition.value.cid_path
+      const res = await getChildrenList(params)
+
+      if (res.data.code === 20000) {
+        const data = res.data.data.children
+        data.forEach((item) => {
+          item.label = geneTreeLabel(item.title, item.status)
+        })
+        state.treeOption = data
+
+        if (props.type === 'ent') {
+          const startDate = new Date(res.data.data.date_start)
+          const endDate = new Date(res.data.data.date_end)
+          state.monthOption = getMonthsInRange(startDate, endDate)
+          correctDate()
+        }
+      }
+
+      state.treeLoading = false
+    }
+
+    async function initOption() {
       state.shopOptions = []
       state.makerOptions = []
+      state.tags = []
+      // 缺算法
+      await initTreeAndDate()
     }
 
     const authVisiableMap = new Map([
-      ['calculation', computed(() => ['rakuten', 'amazon'].includes(props.market))],
-      ['gender', computed(() => ['rakuten'].includes(props.market))],
-      ['age', computed(() => ['rakuten'].includes(props.market))],
-      ['maker', true],
-      ['shop', true]
+      [
+        'calculation',
+        computed(
+          () =>
+            ['rakuten', 'amazon'].includes(props.market) && ['ent'].includes(props.type)
+        )
+      ],
+      [
+        'gender',
+        computed(() => ['rakuten'].includes(props.market) && ['ent'].includes(props.type))
+      ],
+      [
+        'age',
+        computed(() => ['rakuten'].includes(props.market) && ['ent'].includes(props.type))
+      ],
+      ['maker', computed(() => ['ent'].includes(props.type))],
+      ['shop', computed(() => ['ent'].includes(props.type))],
+      ['date', computed(() => ['ent'].includes(props.type))],
+      ['price', computed(() => ['ent'].includes(props.type))]
     ])
 
     const calculationMap = new Map([
@@ -439,33 +366,41 @@ export default {
     ])
 
     function updateShopValue(val) {
-      condition.value.shop_title = val.shop_title
-      condition.value.unique_shop_code = val.unique_shop_code
+      console.log(state.shopOptions)
+      state.shopOptions.forEach((item) => {
+        if (item.value === val) {
+          condition.value.shop_title = item.label
+        }
+      })
+      condition.value.unique_shop_code = val
     }
 
     function remoteShop(value) {
+      condition.value.shop_title = value
+      delete condition.value.unique_shop_code
       if (value.length < 2) {
         return
       }
       state.shopLoading = true
       const params = {
-        keyword: value.trim()
+        keyword: value.trim(),
+        market: props.market
       }
-      searchShop(params).then((res) => {
-        if (res.data.code === 20000) {
-          const list = res.data.data.list
-          list.forEach((item) => {
-            state.shopOptions.push({
-              label: item.shop_title,
-              value: item
+      searchShop(params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            const list = res.data.data.list
+            list.forEach((item) => {
+              state.shopOptions.push({
+                label: item.shop_title,
+                value: item.unique_shop_code
+              })
             })
-          })
-        }
-      }).finally(
-        () => {
+          }
+        })
+        .finally(() => {
           state.shopLoading = false
-        }
-      )
+        })
     }
 
     function remoteMaker(value) {
@@ -474,33 +409,205 @@ export default {
       }
       state.makerLoading = true
       const params = {
-        keyword: value.trim()
+        keyword: value.trim(),
+        market: props.market
       }
-      searchMaker(params).then((res) => {
-        if (res.data.code === 20000) {
-          const list = res.data.data.list
-          list.forEach((item) => {
-            state.makerOptions.push({
-              label: item,
-              value: item
+      searchMaker(params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            const list = res.data.data.list
+            list.forEach((item) => {
+              state.makerOptions.push({
+                label: item,
+                value: item
+              })
             })
-          })
-        }
-      }).finally(
-        () => {
+          }
+        })
+        .finally(() => {
           state.makerLoading = false
-        }
-      )
+        })
     }
 
-    onMounted(() => {
+    function searchCategory(val) {
+      const params = {
+        market: props.market,
+        keyword: val.trim(),
+        product_type: props.type
+      }
+      state.isTreeByName = true
+      searchCategoryApi(params).then((res) => {
+        if (res.data.code === 20000) {
+          const data = res.data.data.list
+          data.forEach((item) => {
+            item.label = geneTreeLabel(item.title, item.status)
+          })
+          state.treeOption = data
+          state.InputBtnRef.clear()
+        }
+      })
+    }
+
+    function traverseTree(node) {
+      if (node.is_checked) {
+        state.expandKeysArr.push(node.cid_path)
+      }
+      node.label = geneTreeLabel(node.title, node.status)
+      if (node.children && node.children.length > 0) {
+        // 如果有子节点
+        for (let i = 0; i < node.children.length; i++) {
+          traverseTree(node.children[i]) // 递归遍历每个子节点
+        }
+      }
+    }
+
+    function loadChildTree(data1, node) {
+      const params = {
+        market: props.market,
+        product_type: props.type,
+        cid_path: data1.cid_path
+      }
+      if (!params.cid_path) {
+        return
+      }
+      state.treeLoading = true
+
+      if (state.isTreeByName) {
+        state.isTreeByName = false
+        getAllList(params)
+          .then((res) => {
+            if (res.data.code === 20000) {
+              const data = res.data.data.list
+              data.forEach((item) => {
+                traverseTree(item)
+              })
+              state.treeOption = data
+            } else {
+              state.treeOption = []
+            }
+          })
+          .finally(() => {
+            state.treeLoading = false
+          })
+      } else {
+        getChildrenList(params)
+          .then((res) => {
+            console.log(res)
+            if (res.data.code === 20000) {
+              const data = res.data.data.children
+              data.forEach((item) => {
+                item.label = geneTreeLabel(item.title, item.status)
+              })
+              console.log(data)
+              state.treeRef.append(data, node)
+            } else {
+              state.treeRef.append(null, node)
+            }
+          })
+          .finally(() => {
+            state.treeLoading = false
+          })
+      }
+    }
+
+    async function getEntTreeOption() {
+      const params = {
+        market: props.market,
+        product_type: 'ent'
+      }
+      const res = await getChildrenList(params)
+      if (res.data.code === 20000) {
+        const data = res.data.data.children
+        data.forEach((item) => {
+          item.label = geneTreeLabel(item.title, item.status)
+        })
+        state.entTreeOption = data
+      }
+    }
+    function handleNodeClick(node) {
+      condition.value.cid_path = node.cid_path
+      delete condition.value.tag_group_id
+      delete condition.value.tag_id
+      if (props.type === 'ent') {
+        const startDate = new Date(node.date_start)
+        const endDate = new Date(node.date_end)
+        state.monthOption = getMonthsInRange(startDate, endDate)
+        correctDate()
+      }
+      if (props.market === 'rakuten' && props.type === 'pro') {
+        getTags({ cid_path: node.cid_path })
+          .then((res) => {
+            if (res.data.code === 20000) {
+              state.tags = res.data.data.list
+            }
+          })
+          .catch(() => {
+            state.tags = []
+          })
+      } else {
+        state.tags = []
+      }
+      emit('search')
+    }
+
+    function handleGetTag(params) {
+      condition.value[params.type] = params.value
+      emit('search')
+    }
+
+    onMounted(async () => {
+      if (condition.value.cid_path) {
+        const params = {
+          market: props.market,
+          product_type: props.type,
+          cid_path: condition.value.cid_path
+        }
+        state.treeLoading = true
+
+        if (state.isTreeByName) {
+          state.isTreeByName = false
+          getAllList(params)
+            .then((res) => {
+              if (res.data.code === 20000) {
+                const data = res.data.data.list
+                data.forEach((item) => {
+                  traverseTree(item)
+                })
+                state.treeOption = data
+              } else {
+                state.treeOption = []
+              }
+              if (props.type === 'ent') {
+                const startDate = new Date(res.data.data.date_start)
+                const endDate = new Date(res.data.data.date_end)
+                state.monthOption = getMonthsInRange(startDate, endDate)
+                correctDate()
+              }
+            })
+            .finally(() => {
+              state.treeLoading = false
+            })
+        }
+      } else {
+        await initOption()
+      }
+
       initCondition()
-      initOption()
+
+      if (props.type === 'pro') {
+        getEntTreeOption()
+      }
+    })
+
+    watch([() => props.type, () => props.market], async () => {
+      await initOption()
+      if (props.type === 'pro') {
+        getEntTreeOption()
+      }
+      initCondition()
     })
     return {
       ...toRefs(state),
-      remoteMethod,
-      data,
       defaultProps,
       expandFunc,
       calculationMap,
@@ -508,26 +615,41 @@ export default {
       authVisiableMap,
       updateShopValue,
       remoteShop,
-      remoteMaker
+      remoteMaker,
+      initTreeAndDate,
+      searchCategory,
+      loadChildTree,
+      handleNodeClick,
+      handleGetTag
     }
   }
 }
 </script>
 <style lang="scss" scoped>
 .condition {
-  width:100%;
+  width: 100%;
   padding: 15px;
   background: white;
+  margin-bottom: 20px;
+  border: 0px solid transparent;
+  border-radius: 4px;
+  -webkit-box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
   h6 {
     margin: 0;
     color: #337ab7;
     font-size: 15px;
     font-weight: 700;
+    cursor: pointer;
+    &:hover {
+      text-decoration: underline;
+    }
   }
   div p {
     display: flex;
     align-items: center;
   }
+
   p {
     margin-bottom: 0px;
     color: #333;
@@ -606,6 +728,18 @@ export default {
     img {
       width: 15px;
     }
+    cursor: pointer;
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }
+.item {
+    display: inline-block;
+    color: #0d54ac;
+    cursor: pointer;
+    &:hover {
+      text-decoration: underline;
+    }
+  }
 </style>
