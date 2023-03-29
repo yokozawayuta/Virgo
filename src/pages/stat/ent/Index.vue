@@ -23,7 +23,8 @@
       </div>
       <div class="tab-content">
         <CategoryPrice v-if="tab === '7'" :condition="condition"></CategoryPrice>
-        <JanHotItem v-if="tab === '6'" :condition="condition"></JanHotItem>
+        <JanHotItem v-if="tab === '3' && market !== 'amazon'" :condition="condition"></JanHotItem>
+        <AsinHotItem v-if="tab === '3' && market !== 'amazon'" :condition="condition"></AsinHotItem>
       </div>
     </div>
   </div>
@@ -36,8 +37,9 @@ import CategoryPrice from '../CategoryPrice.vue'
 import Tooltip from 'src/components/Tooltip.vue'
 import { useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
+import AsinHotItem from '../AsinHotItem.vue'
 export default {
-  components: { Tooltip, CategoryPrice, LeftCondition, JanHotItem },
+  components: { Tooltip, CategoryPrice, LeftCondition, JanHotItem, AsinHotItem },
   setup() {
     const route = useRouter()
     const state = reactive({
@@ -48,13 +50,16 @@ export default {
       tabList: [
         { type: '1', name: $t('$stat_shopScale'), icon: 'fa fa-fw fa-cubes' },
         { type: '2', name: $t('$stat_shopSituation'), icon: 'fas fa-chart-line' },
-        { type: '3', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
+        { type: '6', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
         { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' },
-        { type: '7', name: $t('$stat_shopPrice'), icon: 'fas fa-chart-line' },
-        { type: '6', name: $t('$stat_janHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_janHotItem_tootip') },
-        { type: '5', name: $t('$stat_asinHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_asinHotItem_tootip') }
+        { type: '7', name: $t('$stat_shopPrice'), icon: 'fas fa-chart-line' }
       ]
     })
+    if (state.market === 'amazon') {
+      state.tabList.push({ type: '3', name: $t('$stat_asinHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_asinHotItem_tootip') })
+    } else {
+      state.tabList.push({ type: '3', name: $t('$stat_janHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_janHotItem_tootip') })
+    }
     state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$stat_stat'))
     function switchTab(type) {
       state.tab = type

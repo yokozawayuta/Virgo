@@ -4,10 +4,10 @@
       <ConditionFrame icon="fas fa-sliders-h">
         <div class="conditon-header">
           <el-row>
-            <el-col :span="3">
+            <el-col :span="3" style="min-width: 150px">
               <NStatSelect :title="$t('$stat_show_unit')" size="2" v-model="showType" :dataList="showList" Id="showListId"></NStatSelect>
             </el-col>
-            <el-col :span="4" class="stat-rank">
+            <el-col :span="4" class="stat-rank" style="min-width: 150px">
               <NStatSelect :title="$t('$stat_rank')" size="4"  v-model="sortType" :dataList="sortList" Id="showSortId"></NStatSelect>
             </el-col>
             <el-col :span="11">
@@ -21,7 +21,7 @@
             </el-col>
           </el-row>
           <div class="btn">
-            <span @click="getData">{{ $t('$stat_search') }}</span>
+            <span @click="getData('')">{{ $t('$stat_search') }}</span>
           </div>
         </div>
       </ConditionFrame>
@@ -43,7 +43,7 @@
           {{ $t('$stat_category_price_table') }}
         </template>
         <template #content>
-          <NTable show-summary="true" border :tableName="tableName" :tableData="tableData"></NTable>
+          <NTable border :tableName="tableName" :tableData="tableData" class="janTable" :arraySpanMethod="arraySpanMethod"></NTable>
         </template>
       </ChartFrame>
     </ResultFrame>
@@ -70,9 +70,11 @@
             <el-input v-model='keywordNot' :placeholder='$t("$stat_key_not_placholder")' class='search-select'></el-input>
           </div>
           <span class="keyword-btn" @click="getKeyWord">{{$t('$stat_sure')}}</span>
+          <span v-for="(item, index) in keywordList" :key="index" class="keyList">{{ item }} <i class="fa fa-remove"></i></span>
         </div>
       </div>
     </n-dialog>
+    <JanDialog ref="janRef"></JanDialog>
   </div>
 </template>
 <script>
@@ -82,19 +84,24 @@ import ConditionFrame from 'src/components/ConditionFrame'
 import NDialog from 'src/components/NDialog.vue'
 import NStatSelect from 'src/components/NStatSelect'
 import NTable from 'src/components/NTable'
-import { reactive, toRefs } from 'vue'
+import { reactive, ref, toRefs } from 'vue'
 import { $t } from 'src/boot/i18n'
-import { getJanData } from 'src/api/stat/CategortPrice'
+import { getTrendData } from 'src/api/stat/CategortPrice'
 import { ElMessage } from 'element-plus'
+import { useRouter } from 'vue-router'
+import JanDialog from 'src/components/JanDialog.vue'
+import { numFormat } from 'src/util/numFormat'
 export default {
-  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NStatSelect, NDialog },
+  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NStatSelect, NDialog, JanDialog },
   props: ['condition'],
   setup(prop, { emit }) {
+    const route = useRouter()
     const state = reactive({
-      showType: '',
+      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      showType: 'sales',
       showList: [{ value: 'sales', label: $t('$stat_sale') }, { value: 'num', label: $t('$stat_sale_num') }],
-      sortType: 'first_month',
-      sortList: [{ value: 'sales', label: $t('$stat_first_month') }, { value: 'last_month', label: $t('$stat_last_month') }, { value: 'total_month', label: $t('$stat_total') }],
+      sortType: 'total_month',
+      sortList: [{ value: 'first_month', label: $t('$stat_first_month') }, { value: 'last_month', label: $t('$stat_last_month') }, { value: 'total_month', label: $t('$stat_total') }],
       keyword: '',
       keywordList: '',
       showKey: false,
@@ -144,42 +151,211 @@ export default {
       state.showKey = false
     }
     function getData(downloadType) {
-      getJanData(formatter(downloadType)).then(res => {
+      state.tableData = []
+      getTrendData(formatter(downloadType)).then(res => {
         if (res.data.code === 20000) {
-          state.tableData = res.data.data.sales_data
-          const list = JSON.parse(localStorage.getItem('keyWordList'))
-          if (!list.includes(state.keyword)) {
-            list.push(state.keyword)
+          formatterData(res.data.data)
+          formatterTableName(res.data.data.dates)
+          if (state.keyword !== '') {
+            if (state.keywordList.indexOf(state.keyword) < 0) {
+              state.keywordList.push(state.keyword)
+            }
+            localStorage.setItem('keyWordList', JSON.stringify(state.keywordList))
           }
-          localStorage.setItem('keyWordList', JSON.stringify(list))
         } else {
           ElMessage.error(res.data.message)
         }
       })
     }
+    const janRef = ref(null)
+    function formatterTableName(dates) {
+      state.tableName = [
+        {
+          label: $t('$stat_rank'),
+          width: 60,
+          prop: 'index'
+        },
+        {
+          label: $t('$stat_item_title'),
+          width: 'auto',
+          minWidth: 250,
+          render(h, scope) {
+            if (scope?.maker_title === $t('$stat_all')) {
+              return (
+                <div>
+                  <span style="margin-left: 20px;" title={scope.title}>{scope.title?.length > 200 ? scope.title.substring(0, 200) : scope.title}</span>
+                </div>
+              )
+            } else {
+              return (
+                <div style="display:flex;flex-flow: row nowarp; alige-item: flex-center;justify-content:flex-start;">
+                  <img src={scope.item_img} width="60" height="60"/>
+                  <span style="margin-left: 20px;" title={scope.title}>{scope.title?.length > 200 ? scope.title.substring(0, 200) : scope.title}</span>
+                </div>
+              )
+            }
+          }
+        },
+        {
+          label: $t('$stat_maker'),
+          width: 180,
+          render(h, scope) {
+            return (
+              <div>
+                <span>{scope.maker_title}</span>
+                <span>{scope?.maker_title === $t('$stat_all') ? '' : $t('$stat_update_maker')}</span>
+              </div>
+            )
+          }
+        },
+        {
+          label: $t('$stat_JAN'),
+          width: 170,
+          prop: 'jan',
+          render(h, scope) {
+            if (scope?.maker_title === $t('$stat_all')) {
+              return (
+                <div class="table-column">
+                  <span>{state.showType === 'sales' ? $t('$stat_sales_price') : $t('$stat_sales_num_price')}</span>
+                  <span>{$t('$stat_avg_price')}</span>
+                  <span>{$t('$stat_sale_share')}</span>
+                </div>
+              )
+            } else {
+              return (
+                <div><span onClick={() => { janRef.value.openDialog() }} style="color:#337ab7">{scope.jan}</span></div>
+              )
+            }
+          }
+        },
+        {
+          label: $t('$stat_sale_first_month'),
+          width: 120,
+          prop: 'first_log_month'
+        },
+        {
+          label: state.showType === 'sales' ? $t('$stat_jan_sales_table') : $t('$stat_jan_salesNum_table'),
+          width: 320,
+          children: getChildren(dates)
+        }
+      ]
+    }
+    function formatterData(data) {
+      let arr = []
+      if (data?.list?.length > 0) {
+        arr = arr.concat(data?.list)
+      }
+      arr.forEach(item => {
+        const obj = {
+          index: item.index,
+          item_img: item.info.item_img,
+          title: item.title.substring(0, 200),
+          maker_title: item.maker_title,
+          jan: item.info.jan,
+          first_log_month: item.info.first_log_month
+        }
+        item.trend.push(item.total)
+        item.trend.forEach((item, index) => {
+          obj['date' + index] = item
+        })
+        state.tableData.push(obj)
+      })
+      const TotalArr = []
+      TotalArr.push(data.total_data.top_sum, data.total_data.condition_sum, data.total_data.category_sum, data.total_data.category_sum_cut)
+      TotalArr.forEach(item => {
+        const obj = {
+          index: item.index,
+          item_img: '',
+          title: item.title,
+          maker_title: $t('$stat_all'),
+          jan: '',
+          first_log_month: ''
+        }
+        item.trend.push(item.total)
+        item.trend.forEach((item, index) => {
+          obj['date' + index] = item
+        })
+        state.tableData.push(obj)
+      })
+      console.log(state.tableData)
+    }
+    function getChildren(dates) {
+      const arr = []
+      dates.forEach((item, index) => {
+        arr.push({
+          width: 160,
+          headerRender(h, scope) {
+            return <div>{item.substring(0, 7).replace('-', '')}</div>
+          },
+          render(h, scope) {
+            return (
+              <div class="table-column">
+                <span>{state.showType === 'sales' ? numFormat(scope['date' + index]?.sales) : numFormat(scope['date' + index]?.num)}</span>
+                <span>{numFormat(scope['date' + index]?.price)}</span>
+                <span>{state.showType === 'sales' ? numFormat(scope['date' + index]?.sales_share * 100, 2) + '%' : numFormat(scope['date' + index]?.num_share * 100, 2) + '%'}</span>
+              </div>
+            )
+          }
+        })
+      })
+      arr.push({
+        label: $t('$stat_total'),
+        width: 160,
+        prop: 'date' + dates.length,
+        render(h, scope) {
+          return (
+              <div class="table-column">
+                <span>{state.showType === 'sales' ? numFormat(scope['date' + dates.length]?.sales) : numFormat(scope['date' + dates.length]?.num)}</span>
+                <span>{numFormat(scope['date' + dates.length]?.price)}</span>
+                <span>{state.showType === 'sales' ? numFormat(scope['date' + dates.length]?.sales_share * 100, 2) + '%' : numFormat(scope['date' + dates.length]?.num_share * 100, 2) + '%'}</span>
+              </div>
+          )
+        }
+      })
+      console.log(arr)
+      return arr
+    }
     function formatter(download) {
       return {
         market: state.market, // 市场
+        product_type: 'ent',
         cid_path: prop.condition?.cid_path, // 类目id
-        date_start: prop.condition?.date_start, // 开始日期
-        date_end: prop.condition?.date_end, // 结束日期
+        date_start: prop.condition?.date_start || '2023-01-01', // 开始日期
+        date_end: prop.condition?.date_end || '2023-03-01', // 结束日期
         unique_shop_code: prop.condition?.unique_shop_code, // 店铺code
         shop_title: prop.condition?.shop_title, // 店铺code
         maker_title: prop.condition?.maker_title, // maker名称
+        price_start: prop.condition?.price_start,
+        price_end: prop.condition?.price_end,
         age: prop.condition?.age, // 年龄
         gender: prop.condition?.gender, // 性别
-        calculation: prop.condition?.calculation, // 算法
+        rakuten_calculation: prop.condition?.calculation, // 算法
+        segment_type: 'jan',
         show_type: state.showType,
         sort_type: state.sortType,
-        key_word: state.keyword,
+        item_keyword: state.keyword,
         dl_type: download // 下载方式
       }
     }
     getData()
+    function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
+      if (columnIndex === 3) {
+        if (rowIndex >= state.tableData.length - 4) {
+          return [1, 2]
+        }
+      }
+      if (columnIndex === 4) {
+        if (rowIndex >= state.tableData.length - 4) {
+          return [0, 0]
+        }
+      }
+    }
     return {
       ...toRefs(state),
       ...toRefs(dialogObj),
+      janRef,
       getKeyWord,
+      arraySpanMethod,
       getData
     }
   }
@@ -230,9 +406,6 @@ export default {
     .el-input{
       min-width: 285px;
       margin-right: 30px;
-    }
-    .stat-rank{
-      min-width: 150px;
     }
   }
   .search-key{
@@ -340,4 +513,16 @@ export default {
     margin-right: 20px;
   }
 }
+.keyList {
+  display: block;
+  background: #E6E6E6 ;
+  border-radius: 6px;
+  padding-left: 15px;
+  margin-right:5px;
+}
+.janTable{
+  max-height: 500px;
+  overflow-y: auto;
+}
+
 </style>

@@ -223,7 +223,8 @@ export default {
         maker_title: prop.condition?.maker_title, // maker名称
         age: prop.condition?.age, // 年龄
         gender: prop.condition?.gender, // 性别
-        calculation: prop.condition?.calculation, // 算法
+        rakuten_calculation: prop.condition?.rakuten_calculation, // 算法
+        amazon_calculation: prop.condition?.amazon_calculation, // 算法
         price_start: state.priceStart,
         price_end: state.priceEnd,
         maker_num: state.makerNum,

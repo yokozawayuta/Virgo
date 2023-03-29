@@ -74,10 +74,17 @@ export default {
   $stat_ASIN: 'ASIN',
   $stat_sale_first_month: '初回売上計上月',
   $stat_sale_share: 'シェア',
+  $stat_jan_sales_table: '売上指数(千円)/平均価格(円)/シェア',
+  $stat_jan_salesNum_table: '販売指数(個)/平均価格(円)/シェア',
+  $stat_avg_price: '平均価格(円)',
+  $stat_sales_price: '売上(千円)',
+  $stat_sales_num_price: '販売量(個)',
+
   $stat_right_maker: '正しいメーカー',
   $stat_new_maker: '新規メーカー',
   $stat_office_URL: '公式サイトURL',
   $stat_day: '日付',
+  $stat_update_maker: '修正依頼',
   $stat_item_name: '商品名',
   $stat_select_folder: '登録先フォルダを選択してください',
   $stat_add_Item: '現在 XX 商品が登録されており',
@@ -99,5 +106,7 @@ export default {
   $stat_messageError1: '金額フォーマットが間違っていますので、正しい金額を入力してください',
   $stat_differPrice_placeholder: '100単位で入力して下さい',
   $stat_priceStart_placeholder: '最小値を入力して下さい',
-  $stat_priceEnd_placeholder: '最大値を入力して下さい'
+  $stat_priceEnd_placeholder: '最大値を入力して下さい',
+  $stat_item_history: '商品名履歴',
+  $stat_all: '全体'
 }
