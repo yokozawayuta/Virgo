@@ -16,11 +16,13 @@
       <template #content>
         <div :id="chartId + 'line1'" style="height: 400px" v-if="!showNoData"></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
-        <NLegend
-          :legend="legend"
-          :legendToggleSelect="legendToggleSelect"
-        >
-        </NLegend>
+        <div class="b-flex b-justify-center ">
+          <NLegend
+            :legend="legend"
+            :legendToggleSelect="legendToggleSelect"
+          >
+          </NLegend>
+         </div>
       </template>
     </ChartFrame>
   </div>
@@ -31,6 +33,7 @@ import Tooltip from 'src/components/Tooltip'
 import NLegend from 'src/components/NLegend'
 import { reactive, toRefs, onMounted } from 'vue'
 import { useChart } from 'src/util/chart.js'
+import { numFormat } from 'src/util/numFormat.js'
 
 export default {
   name: 'Line1',
@@ -39,61 +42,93 @@ export default {
     Tooltip,
     NLegend
   },
+  props: {
+    data: {},
+    segmentType: { default: 'category' },
+    showType: {
+      default: 'sales'
+    }
+  },
   setup(props) {
     const state = reactive({
       showNoData: false,
-      chartId: 'trend'
+      chartId: 'trend',
+      legend: []
     })
 
     const { mergeOption, init, legendToggleSelect, resize } = useChart({
       type: 'line',
-      id: state.chartId + 'line1'
+      id: state.chartId + 'line1',
+      unitType: props.showType
     })
 
     const option = {
       tooltip: {
-        trigger: 'axis',
+        // trigger: 'axis',
         // confine: true,
         formatter: function (params) {
-          const html = ''
+          console.log(params)
+          const title = `<div>${params.name}</div>`
+          const data = `<div style="display:flex">
+                          <div style="color:${params.color}">${params.seriesName}</div> <div style="margin-left:30px">${numFormat(params.data)}</div>
+                        </div>`
+          const html = '<div style="font-size:10px; font-weight: 700; color:#000">' + title + data + '</div>'
           return html
         }
       },
-      xAxis: { data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] },
-      series: [
-        {
-          data: [150, 230, 224, 218, 135, 147, 260],
-          name: '行业11111111111111'
-        },
-        {
-          data: [1150, 1230, 224, 218, 135, 147, 260],
-          name: '行业大类2'
-        },
-        {
-          data: [2150, 2230, 224, 218, 135, 147, 260],
-          name: '行业大类3'
-        },
-        {
-          data: [3150, 2230, 224, 218, 135, 147, 260],
-          name: '行业大类4'
-        }
-      ]
+      xAxis: { data: [] },
+      series: []
 
     }
-    mergeOption(option)
 
-    const legend = [
-      { title: '行业11111111111111', isActive: true, name: '行业11111111111111' },
-      { title: '行业大类2', isActive: true, name: '行业大类2' },
-      { title: '行业大类3', isActive: false, name: '行业大类3' },
-      { title: '行业大类4', isActive: true, name: '行业大类4' }
-    ]
-    onMounted(init)
+    function geneData() {
+      const legend = []
+      const seriesData = []
+      const xAxisData = []
+      let xAxisHasGened = false
+      const list = props.data.list
+      list.forEach((item, index) => {
+        legend.push({
+          title: item.title,
+          isActive: index < 10,
+          name: item.title
+        })
+
+        const trend = item.trend
+        const trendArr = []
+        trend.forEach(trendData => {
+          trendArr.push(trendData[props.showType])
+          if (!xAxisHasGened) {
+            xAxisData.push(trendData.date)
+          }
+        })
+        xAxisHasGened = true
+        seriesData.push({
+          name: item.title,
+          data: trendArr
+        })
+      })
+
+      return {
+        legend,
+        seriesData,
+        xAxisData
+      }
+    }
+
+    onMounted(() => {
+      const { legend, seriesData, xAxisData } = geneData()
+      option.series = seriesData
+      option.xAxis.data = xAxisData
+      state.legend = legend
+
+      mergeOption(option)
+      init()
+    })
     return {
       ...toRefs(state),
       legendToggleSelect,
-      resize,
-      legend
+      resize
     }
   }
 }

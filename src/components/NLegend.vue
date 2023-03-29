@@ -1,7 +1,6 @@
 <template>
   <div :class="align === 'horizontal' ? 'b-flex' : ''">
     <div style="padding: 10px;display: flex;flex-wrap: wrap;">
-    {{legend}}
       <div
         v-for="(item, index) in legend"
         :key="index"
@@ -11,7 +10,7 @@
         <div
           class="circle"
           v-bind:style="{
-            background: item.isActive ? colorArr[index] : 'rgb(201 201 201)'
+            background: item.isActive ? (item.color ? item.color :colorArr[index]) : 'rgb(201 201 201)'
           }"
         ></div>
         <span
@@ -19,7 +18,7 @@
             fontSize: 11,
             fontWeight: 'bold',
             fontFamily: 'Noto Sans',
-            color: item.isActive ? '#224996' : 'rgb(201 201 201)',
+            color: item.isActive ? '#000' : 'rgb(201 201 201)',
             marginRight: '5px'
           }"
           >{{ item.title }}</span

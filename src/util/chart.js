@@ -4,6 +4,7 @@ import { nextTick } from 'vue'
 /* eslint-disable camelcase */
 import { colors } from 'quasar'
 import { numFormat } from './numFormat'
+import { getRotate } from 'src/util/chartsRotate.js'
 /*
     options = {
        type:  'line'||'bar',
@@ -11,11 +12,78 @@ import { numFormat } from './numFormat'
        unitType: 'sales||num'
     }
  */
+const img = new Image()
+img.src = require('../assets/img/graph_backtile_logo-plane-glay.png')
 
-const barBaseOption = {}
+const barBaseOption = {
+  xAxis: {
+    type: 'value',
+    splitNumber: 30,
+    splitLine: {
+      show: true
+    },
+    axisLabel: {
+      color: '#000',
+      fontStyle: 'normal',
+      fontWeight: 'normal',
+      fontFamily: 'Helvetica',
+      fontSize: 10
+    }
+  },
+  yAxis: {
+    type: 'category',
+    axisLabel: {
+      color: '#000',
+      interval: 0,
+      formatter: function (value) {
+        if (value.length > 11) {
+          return value.slice(0, 11) + '...'
+        } else {
+          return value
+        }
+      }
+    }
+
+  },
+  series: [],
+  legend: { show: false },
+  grid: {
+    left: '2%',
+    right: '2%',
+    top: '5%',
+    bottom: '1%',
+    containLabel: true
+  },
+  graphic: [
+    {
+      type: 'image', // 图形元素类型
+      id: 'logo', // 更新或删除图形元素时指定更新哪个图形元素，如果不需要用可以忽略。
+      right: 'center', // 根据父元素进行定位 （居中）
+      bottom: '40%', // 根据父元素进行定位   （0%）, 如果bottom的值是 0，也可以删除该bottom属性值。
+      z: 3, // 层叠
+      bounding: 'all', // 决定此图形元素在定位时，对自身的包围盒计算方式
+      style: {
+        image: img, // 这里一定要注意、注意，必须是https开头的图片路径地址
+        width: 140,
+        height: 40
+      }
+    }
+  ]
+}
 const lineBaseOption = {
   xAxis: {
-    type: 'category'
+    type: 'category',
+    axisLabel: {
+      color: '#000',
+      interval: 0,
+      formatter: function (value) {
+        if (value.length > 11) {
+          return value.slice(0, 11) + '...'
+        } else {
+          return value
+        }
+      }
+    }
   },
   yAxis: {
     type: 'value',
@@ -24,7 +92,7 @@ const lineBaseOption = {
     },
     zlevel: 1,
     axisLabel: {
-      color: '#A3A3A3',
+      color: '#000',
       fontStyle: 'normal',
       fontWeight: 'normal',
       fontFamily: 'Helvetica',
@@ -34,12 +102,27 @@ const lineBaseOption = {
   series: [],
   legend: { show: false },
   grid: {
-    left: '0',
-    right: '0',
+    left: '2%',
+    right: '2%',
     top: '5%',
     bottom: '1%',
     containLabel: true
-  }
+  },
+  graphic: [
+    {
+      type: 'image', // 图形元素类型
+      id: 'logo', // 更新或删除图形元素时指定更新哪个图形元素，如果不需要用可以忽略。
+      right: 'center', // 根据父元素进行定位 （居中）
+      bottom: '40%', // 根据父元素进行定位   （0%）, 如果bottom的值是 0，也可以删除该bottom属性值。
+      z: 3, // 层叠
+      bounding: 'all', // 决定此图形元素在定位时，对自身的包围盒计算方式
+      style: {
+        image: img, // 这里一定要注意、注意，必须是https开头的图片路径地址
+        width: 140,
+        height: 40
+      }
+    }
+  ]
 }
 
 const { lighten } = colors
@@ -154,31 +237,34 @@ function useChart(options) {
   let baseOption
   if (options.type === 'line') {
     baseOption = cloneDeep(lineBaseOption)
-  } else if (options.type === 'line') {
+  } else if (options.type === 'bar') {
     baseOption = cloneDeep(barBaseOption)
   }
 
-  baseOption.yAxis.formatter = {
-    formatter: function (value) {
-      if (options.unitType === 'sales') {
-        return formatSalesUnit(value)
-      } else {
-        return formatNumUnit(value)
-      }
+  let axis = 'yAxis'
+  if (options.type === 'line') {
+    axis = 'yAxis'
+  } else if (options.type === 'bar') {
+    axis = 'xAxis'
+  }
+
+  if (options.unitType === 'sales') {
+    baseOption[axis].axisLabel.formatter = function (value) {
+      return formatSalesUnit(value)
+    }
+  } else {
+    baseOption[axis].axisLabel.formatter = function (value) {
+      return formatNumUnit(value)
     }
   }
 
   function drawChart(dom) {
     const chartDom = dom
-    myChart = echarts.init(chartDom)
-    baseOption && myChart.setOption(baseOption)
-  }
-
-  function mergeOption(option) {
-    baseOption = deepMerge(baseOption, option)
+    echarts.dispose(chartDom)
+    myChart = echarts.init(chartDom, null, { renderer: 'svg' })
     if (options.type === 'line') {
       baseOption.series.forEach((item, index) => {
-        item = Object.assign(item, {
+        baseOption.series[index] = deepMerge({
           type: 'line',
           smooth: true,
           itemStyle: {
@@ -193,13 +279,41 @@ function useChart(options) {
           emphasis: {
             focus: 'series'
           }
-        })
+        }, item)
       })
+
+      baseOption.xAxis.axisLabel.rotate = getRotate(baseOption.xAxis.data, myChart)
+    } else if (options.type === 'bar') {
+      baseOption.series.forEach((item, index) => {
+        baseOption.series[index] = deepMerge({
+          type: 'bar',
+          barMaxWidth: 30,
+          barMinWidth: 100,
+          itemStyle: {
+            normal: {
+              color: colorArr[index]
+            }
+          },
+          emphasis: {
+            focus: 'series'
+          }
+        }, item)
+      })
+      baseOption.xAxis.axisLabel.rotate = 45
     }
+    baseOption && myChart.setOption(baseOption)
+  }
+
+  function mergeOption(option) {
+    baseOption = deepMerge(baseOption, option)
   }
 
   function getOption() {
     return baseOption
+  }
+
+  function setOption(option) {
+    baseOption = option
   }
 
   function init() {
@@ -226,6 +340,7 @@ function useChart(options) {
     mergeOption,
     drawChart,
     getOption,
+    setOption,
     init,
     legendToggleSelect,
     resize
