@@ -101,7 +101,8 @@ const routes = [
       },
       {
         path: 'test',
-        component: () => import('pages/stat/component/index.vue')
+        // component: () => import('pages/stat/component/index.vue')
+        component: () => import('pages/stat/ent/trend/test.vue')
       },
       {
         path: 'error',
