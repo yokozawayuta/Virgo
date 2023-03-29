@@ -22,10 +22,10 @@ module.exports = configure(function (ctx) {
     // app boot file (/src/boot)
     // --> boot files are part of "main.js"
     // https://v2.quasar.dev/quasar-cli-webpack/boot-files
-    boot: ['i18n', 'axios', 'elementui', 'directive', 'gtm'],
+    boot: ['i18n', 'axios', 'elementui', 'directive', 'gtm', 'mock'],
 
     // https://v2.quasar.dev/quasar-cli-webpack/quasar-config-js#Property%3A-css
-    css: ['app.scss', 'element.scss', 'font.scss'],
+    css: ['font.scss', 'app.scss', 'element.scss'],
 
     // https://github.com/quasarframework/quasar/tree/dev/extras
     extras: [
@@ -65,7 +65,7 @@ module.exports = configure(function (ctx) {
 
       // transpile: false,
       // publicPath: '/',
-      publicPath: 'analysis',
+      publicPath: 'v',
       // Add dependencies for transpiling with Babel (Array of string/regex)
       // (from node_modules, which are by default not transpiled).
       // Applies only if "transpile" is set to true.
@@ -98,7 +98,7 @@ module.exports = configure(function (ctx) {
       proxy: {
         '/api': {
           // '/api'是代理标识，用于告诉node，url前面是/api的就是使用代理的
-          target: 'https://ec-test.nint.jp/api',
+          target: 'https://ec-test2.nint.jp/api',
           // target: 'http://ec.tnint.jp/api',
           changeOrigin: true, // 是否跨域
           pathRewrite: {

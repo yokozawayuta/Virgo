@@ -15,6 +15,7 @@
     "build:local": "cross-env NODE_ENV=local quasar build",
     "build:testa": "cross-env NODE_ENV=testa quasar build",
     "build:testb": "cross-env NODE_ENV=testb quasar build",
+    "build:testb2": "cross-env NODE_ENV=testb2 quasar build",
     "build:pre": "cross-env NODE_ENV=pre quasar build",
     "build:prod": "cross-env NODE_ENV=prod quasar build"
   },
@@ -23,11 +24,13 @@
     "@quasar/extras": "^1.0.0",
     "axios": "^0.21.1",
     "core-js": "^3.6.5",
+    "dayjs": "^1.11.7",
     "downloadjs": "^1.4.7",
     "echarts": "^5.3.3",
     "element-plus": "^2.2.16",
     "jsencrypt": "^3.2.1",
     "lodash": "^4.17.21",
+    "mockjs": "^1.1.0",
     "quasar": "^2.6.0",
     "vue": "^3.0.0",
     "vue-i18n": "^9.0.0",
@@ -36,7 +39,9 @@
   },
   "devDependencies": {
     "@babel/eslint-parser": "^7.13.14",
+    "@babel/plugin-proposal-class-properties": "^7.18.6",
     "@quasar/app-webpack": "^3.0.0",
+    "@vue/babel-plugin-jsx": "^1.1.1",
     "cross-env": "^7.0.3",
     "eslint": "^8.10.0",
     "eslint-config-standard": "^17.0.0",
@@ -44,7 +49,8 @@
     "eslint-plugin-n": "^15.0.0",
     "eslint-plugin-promise": "^6.0.0",
     "eslint-plugin-vue": "^9.0.0",
-    "eslint-webpack-plugin": "^3.1.1"
+    "eslint-webpack-plugin": "^3.1.1",
+    "vue-eslint-parser": "^9.1.0"
   },
   "browserslist": [
     "last 10 Chrome versions",

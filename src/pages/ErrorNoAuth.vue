@@ -13,7 +13,7 @@
 export default {
   name: 'ErrorNoAuth',
   setup() {
-    const errorName = 'このタイプのファイルダウンロード権限はありません'
+    const errorName = 'このタイプのファイルダウンロード権限はありません' // 无权限下载
     return {
       errorName
     }
