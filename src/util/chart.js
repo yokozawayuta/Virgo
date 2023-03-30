@@ -1,0 +1,350 @@
+import { cloneDeep } from 'lodash'
+import * as echarts from 'echarts'
+import { nextTick } from 'vue'
+/* eslint-disable camelcase */
+import { colors } from 'quasar'
+import { numFormat } from './numFormat'
+import { getRotate } from 'src/util/chartsRotate.js'
+/*
+    options = {
+       type:  'line'||'bar',
+       id: 'xxx',
+       unitType: 'sales||num'
+    }
+ */
+const img = new Image()
+img.src = require('../assets/img/graph_backtile_logo-plane-glay.png')
+
+const barBaseOption = {
+  xAxis: {
+    type: 'value',
+    splitNumber: 30,
+    splitLine: {
+      show: true
+    },
+    axisLabel: {
+      color: '#000',
+      fontStyle: 'normal',
+      fontWeight: 'normal',
+      fontFamily: 'Helvetica',
+      fontSize: 10
+    }
+  },
+  yAxis: {
+    type: 'category',
+    axisLabel: {
+      color: '#000',
+      interval: 0,
+      formatter: function (value) {
+        if (value.length > 11) {
+          return value.slice(0, 11) + '...'
+        } else {
+          return value
+        }
+      }
+    }
+
+  },
+  series: [],
+  legend: { show: false },
+  grid: {
+    left: '2%',
+    right: '2%',
+    top: '5%',
+    bottom: '1%',
+    containLabel: true
+  },
+  graphic: [
+    {
+      type: 'image', // 图形元素类型
+      id: 'logo', // 更新或删除图形元素时指定更新哪个图形元素，如果不需要用可以忽略。
+      right: 'center', // 根据父元素进行定位 （居中）
+      bottom: '40%', // 根据父元素进行定位   （0%）, 如果bottom的值是 0，也可以删除该bottom属性值。
+      z: 3, // 层叠
+      bounding: 'all', // 决定此图形元素在定位时，对自身的包围盒计算方式
+      style: {
+        image: img, // 这里一定要注意、注意，必须是https开头的图片路径地址
+        width: 140,
+        height: 40
+      }
+    }
+  ]
+}
+const lineBaseOption = {
+  xAxis: {
+    type: 'category',
+    axisLabel: {
+      color: '#000',
+      interval: 0,
+      formatter: function (value) {
+        if (value.length > 11) {
+          return value.slice(0, 11) + '...'
+        } else {
+          return value
+        }
+      }
+    }
+  },
+  yAxis: {
+    type: 'value',
+    splitLine: {
+      show: true
+    },
+    zlevel: 1,
+    axisLabel: {
+      color: '#000',
+      fontStyle: 'normal',
+      fontWeight: 'normal',
+      fontFamily: 'Helvetica',
+      fontSize: 10
+    }
+  },
+  series: [],
+  legend: { show: false },
+  grid: {
+    left: '2%',
+    right: '2%',
+    top: '5%',
+    bottom: '1%',
+    containLabel: true
+  },
+  graphic: [
+    {
+      type: 'image', // 图形元素类型
+      id: 'logo', // 更新或删除图形元素时指定更新哪个图形元素，如果不需要用可以忽略。
+      right: 'center', // 根据父元素进行定位 （居中）
+      bottom: '40%', // 根据父元素进行定位   （0%）, 如果bottom的值是 0，也可以删除该bottom属性值。
+      z: 3, // 层叠
+      bounding: 'all', // 决定此图形元素在定位时，对自身的包围盒计算方式
+      style: {
+        image: img, // 这里一定要注意、注意，必须是https开头的图片路径地址
+        width: 140,
+        height: 40
+      }
+    }
+  ]
+}
+
+const { lighten } = colors
+const createColors = function (pre_colorBases, pre_color_step) {
+  let base, i, j, k, l, len, len1, m, ref, ref1
+  const colors = []
+  const colorStpVal = 50 / pre_color_step
+  for (
+    i = j = 0, ref = pre_color_step;
+    ref >= 0 ? j <= ref : j >= ref;
+    i = ref >= 0 ? ++j : --j
+  ) {
+    for (k = 0, len = pre_colorBases.length; k < len; k++) {
+      base = pre_colorBases[k]
+      colors.push(lighten(base, i * colorStpVal).toString())
+    }
+  }
+  for (
+    i = l = 0, ref1 = pre_color_step;
+    ref1 >= 0 ? l <= ref1 : l >= ref1;
+    i = ref1 >= 0 ? ++l : --l
+  ) {
+    for (m = 0, len1 = pre_colorBases.length; m < len1; m++) {
+      base = pre_colorBases[m]
+      colors.push(lighten(base, -i * colorStpVal).toString())
+    }
+  }
+  const temp = []
+  for (const i in colors) {
+    const t = colors[i].indexOf('#f')
+    if (t < 0) {
+      temp.push(colors[i])
+    }
+  }
+  return temp
+}
+
+function deepMerge(target, source) {
+  // 如果源对象为空，则直接返回目标对象
+  if (source == null) return target
+
+  // 如果目标对象为空，则直接返回源对象
+  if (target == null) return source
+
+  // 如果源对象和目标对象不是对象类型，则直接返回源对象
+  if (typeof source !== 'object' || typeof target !== 'object') {
+    return source
+  }
+
+  // 如果源对象和目标对象都是数组，则合并数组
+  if (Array.isArray(source) && Array.isArray(target)) {
+    return [...target, ...source]
+  }
+
+  // 合并对象
+  return Object.keys({ ...target, ...source }).reduce((result, key) => {
+    // eslint-disable-next-line no-prototype-builtins
+    if (target.hasOwnProperty(key) && source.hasOwnProperty(key)) {
+      result[key] = deepMerge(target[key], source[key])
+      // eslint-disable-next-line no-prototype-builtins
+    } else if (target.hasOwnProperty(key)) {
+      result[key] = target[key]
+    } else {
+      result[key] = source[key]
+    }
+    return result
+  }, {})
+}
+
+function formatSalesUnit(item) {
+  if (item >= 100000000) {
+    return numFormat(item / 100000000) + ' 億円'
+    // } else if(this.value>=1000000){
+    // return this.value/1000000 + " 億円";
+  } else if (item >= 10000) {
+    return numFormat(item / 10000) + ' 萬円'
+  } else {
+    return numFormat(item) + ' 円'
+  }
+}
+
+function formatNumUnit(item) {
+  //   if (item >= 1000000) {
+  //     item = item / 1000000
+  //     item = numFormat(item)
+  //     return item + t('$numbwunit')
+  //   } else if (item >= 1000) {
+  //     item = item / 1000
+  //     item = numFormat(item)
+  //     return item + t('$numqunit')
+  //   } else {
+  //     item = numFormat(item)
+  return item
+  //   }
+}
+const colorBases_ec = [
+  '#0D54AC',
+  '#ECC81D',
+  '#E74C3C',
+  '#1ca78b',
+  '#a73dba',
+  '#808080'
+]
+const COLOR_STEP1 = 4
+const COLOR_STEP2 = 8
+const colorArr1 = createColors(colorBases_ec, COLOR_STEP1)
+const colorArr = createColors(colorArr1, COLOR_STEP2)
+
+function useChart(options) {
+  const domId = options.id
+  let myChart = null
+  let baseOption
+  if (options.type === 'line') {
+    baseOption = cloneDeep(lineBaseOption)
+  } else if (options.type === 'bar') {
+    baseOption = cloneDeep(barBaseOption)
+  }
+
+  let axis = 'yAxis'
+  if (options.type === 'line') {
+    axis = 'yAxis'
+  } else if (options.type === 'bar') {
+    axis = 'xAxis'
+  }
+
+  if (options.unitType === 'sales') {
+    baseOption[axis].axisLabel.formatter = function (value) {
+      return formatSalesUnit(value)
+    }
+  } else {
+    baseOption[axis].axisLabel.formatter = function (value) {
+      return formatNumUnit(value)
+    }
+  }
+
+  function drawChart(dom) {
+    const chartDom = dom
+    echarts.dispose(chartDom)
+    myChart = echarts.init(chartDom, null, { renderer: 'svg' })
+    if (options.type === 'line') {
+      baseOption.series.forEach((item, index) => {
+        baseOption.series[index] = deepMerge({
+          type: 'line',
+          smooth: true,
+          itemStyle: {
+            normal: {
+              color: colorArr[index]
+            },
+            emphasis: {
+              borderWidth: 4, //  拐点边框宽度
+              shadowBlur: 6 //  阴影渐变范围控制
+            }
+          },
+          emphasis: {
+            focus: 'series'
+          }
+        }, item)
+      })
+
+      baseOption.xAxis.axisLabel.rotate = getRotate(baseOption.xAxis.data, myChart)
+    } else if (options.type === 'bar') {
+      baseOption.series.forEach((item, index) => {
+        baseOption.series[index] = deepMerge({
+          type: 'bar',
+          barMaxWidth: 30,
+          barMinWidth: 100,
+          itemStyle: {
+            normal: {
+              color: colorArr[index]
+            }
+          },
+          emphasis: {
+            focus: 'series'
+          }
+        }, item)
+      })
+      baseOption.xAxis.axisLabel.rotate = 45
+    }
+    baseOption && myChart.setOption(baseOption)
+  }
+
+  function mergeOption(option) {
+    baseOption = deepMerge(baseOption, option)
+  }
+
+  function getOption() {
+    return baseOption
+  }
+
+  function setOption(option) {
+    baseOption = option
+  }
+
+  function init() {
+    const dom = document.getElementById(domId)
+    drawChart(dom)
+  }
+
+  function legendToggleSelect(item) {
+    item.isActive = !item.isActive
+    myChart.dispatchAction({
+      type: 'legendToggleSelect',
+      // 图例名称
+      name: item.name // 此处为series的data中设置的name属性
+    })
+  }
+
+  function resize() {
+    nextTick(() => {
+      myChart.resize()
+    })
+  }
+  return {
+    baseOption,
+    mergeOption,
+    drawChart,
+    getOption,
+    setOption,
+    init,
+    legendToggleSelect,
+    resize
+  }
+}
+
+export { useChart, colorArr }

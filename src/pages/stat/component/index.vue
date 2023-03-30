@@ -7,11 +7,13 @@
   </el-select>
   <p>type</p>
   <el-select v-model="type">
-    <el-option label="stat" value="stat" />
+    <el-option label="pro" value="pro" />
     <el-option label="ent" value="ent" />
-    <el-option label="statSimple" value="statSimple" />
   </el-select>
+  <div style="width: 285px">
   <LeftCondition v-model="condition" :type="type" :market="market"></LeftCondition>
+  </div>
+
   {{ condition }}
 </template>
 <script>
@@ -25,8 +27,8 @@ export default {
   setup() {
     const state = reactive({
       condition: {},
-      market: '',
-      type: ''
+      market: 'rakuten',
+      type: 'ent'
     })
     return {
       ...toRefs(state)
