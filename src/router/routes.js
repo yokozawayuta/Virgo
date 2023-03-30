@@ -82,12 +82,12 @@ const routes = [
           {
             path: '',
             name: '',
-            component: () => import('pages/stat/stat/stat/Index.vue')
+            component: () => import('pages/stat/stat/StatIndex.vue')
           },
           {
             path: 'simple',
             name: 'simple',
-            component: () => import('pages/stat/stat/statSimple/Index.vue')
+            component: () => import('pages/stat/stat/StatSimpleIndex.vue')
           }
         ]
       },

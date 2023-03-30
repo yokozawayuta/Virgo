@@ -5,12 +5,47 @@ const GENRE_URL = {
   SEARCHCATEGORY: '/genre/search-category',
   GETALLLIST: '/genre/get-all-list'
 }
-export function getChildrenList(params) {
-  return _post(GENRE_URL.GETCHILDRENLIST, params)
+export function getChildrenList(params, uniqueKey = '1_') {
+  const level = uniqueKey.split('_')[0] + 1
+  return _post(GENRE_URL.GETCHILDRENLIST, params).then(res => {
+    if (res.data.code === 200000) {
+      res.data.data.children.forEach((item) => {
+        item.unique_key = level + '_' + item.cid_path
+      })
+    }
+    return res
+  })
 }
 export function searchCategory(params) {
-  return _post(GENRE_URL.SEARCHCATEGORY, params)
+  return _post(GENRE_URL.SEARCHCATEGORY, params).then(res => {
+    if (res.data.code === 200000) {
+      res.data.data.list.forEach((item) => {
+        item.unique_key = '1_' + item.cid_path
+        item.children.forEach(item2 => {
+          item2.unique_key = '2_' + item2.cid_path
+        })
+      })
+    }
+    return res
+  })
 }
 export function getAllList(params) {
-  return _post(GENRE_URL.GETALLLIST, params)
+  return _post(GENRE_URL.GETALLLIST, params).then(res => {
+    if (res.data.code === 20000) {
+      res.data.data.list.forEach(item => traverseTree(item))
+    }
+    console.log(res.data.data)
+    return res
+  })
+}
+
+function traverseTree(node, level = 1) {
+  node.unique_key = level + '_' + node.cid_path
+  const nextLevel = ++level
+  if (node.children && node.children.length > 0) {
+    // 如果有子节点
+    for (let i = 0; i < node.children.length; i++) {
+      traverseTree(node.children[i], nextLevel) // 递归遍历每个子节点
+    }
+  }
 }

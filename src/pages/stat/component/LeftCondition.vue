@@ -20,9 +20,10 @@
         :props="defaultProps"
         :highlight-current="true"
         :expand-on-click-node="false"
-        accordion
+        :accordion="!isTreeByName"
         lazy
-        node-key="cid_path"
+        node-key="unique_key"
+        :render-after-expand="false"
         :default-expanded-keys="expandKeysArr"
         @node-expand="loadChildTree"
         @node-click="handleNodeClick"
@@ -459,8 +460,13 @@ export default {
         if (res.data.code === 20000) {
           const data = res.data.data.list
           data.forEach((item) => {
+            state.expandKeysArr.push(item.unique_key)
             item.label = geneTreeLabel(item.title, item.status)
+            item.children.forEach(item2 => {
+              item2.label = geneTreeLabel(item2.title, item2.status)
+            })
           })
+          console.log(data)
           state.treeOption = data
           state.InputBtnRef.clear()
         }
@@ -469,7 +475,7 @@ export default {
 
     function traverseTree(node) {
       if (node.is_checked) {
-        state.expandKeysArr.push(node.cid_path)
+        state.expandKeysArr.push(node.unique_key)
       }
       node.label = geneTreeLabel(node.title, node.status)
       if (node.children && node.children.length > 0) {
@@ -481,6 +487,10 @@ export default {
     }
 
     function loadChildTree(data1, node) {
+      if (node.data.children.length > 0) {
+        console.log(node)
+        return
+      }
       const params = {
         market: props.market,
         product_type: props.type,
@@ -509,7 +519,7 @@ export default {
             state.treeLoading = false
           })
       } else {
-        getChildrenList(params)
+        getChildrenList(params, data1.unique_key)
           .then((res) => {
             console.log(res)
             if (res.data.code === 20000) {
