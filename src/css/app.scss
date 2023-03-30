@@ -212,3 +212,107 @@ a {
   font-size: 14px;
   margin-bottom: -21px;
 }
+.warning-dialog{
+  border-radius: 10px 10px 0 0;
+  .el-message-box__header{
+    height: 30px;
+    padding: 0;
+    background-color: #3346ba;
+    text-align: center;
+    .el-message-box__title{
+      color: white;
+      height: 30px;
+      line-height: 30px;
+      font-size: 14px;
+    }
+    .el-message-box__headerbtn{
+      .el-message-box__close {
+        color: white;
+      }
+      top: 5px;
+    }
+  }
+  .el-message-box__container{
+    width: 440px;
+    font-size: 10px;
+    color: black;
+  }
+  .el-message-box__btns{
+    justify-content: center;
+    .el-button{
+      background-color: #5bc0de;
+      border-color: #46b8da;
+    }
+  }
+}
+.ovflow-ellipsis{
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 7;
+}
+.table-column{
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+  justify-content: center;
+  span{
+    display: block;
+    width: 100%;
+    height: 40px;
+    line-height: 40px;
+    border-bottom: 1px solid #eee;
+  }
+  span:last-child{
+    border-bottom: none;
+  }
+}
+.btn-maker{
+  margin-top: 15px;
+  color: #333;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  display: inline-block;
+  margin-bottom: 0;
+  font-weight: 500;
+  text-align: center;
+  vertical-align: middle;
+  touch-action: manipulation;
+  cursor: pointer;
+  background-image: none;
+  white-space: nowrap;
+  padding: 6px 12px;
+  font-size: 14px;
+  line-height: 1.42857;
+  border-radius: 4px;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+.maker-table{
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+  justify-content: center;
+}
+.scatter-tootip{
+  max-width:600px;
+  white-space:pre-line;
+  background: #F5F5F3;
+  padding: 5px;
+  color: black;
+  font-size: 12;
+  border:none;
+
+  .title {
+    color: black;
+    font-weight: 300;
+  }
+  p{
+    padding: 0;
+    margin: 0;
+    margin-bottom: 0px;
+  }
+}

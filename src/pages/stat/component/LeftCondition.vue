@@ -133,14 +133,14 @@
     <!--  算法权限，后端返回 选项值？ -->
     <div v-if="authVisiableMap.get('calculation').value">
       <p>推測アルゴリズム</p>
-      <!-- <el-radio-group v-model="condition.calculation">
+      <el-radio-group v-model="condition.calculation">
         <el-radio
           :label="item.value"
           v-for="item in calculationMap.get(market).list"
           :key="item.value"
           >{{ item.label }}</el-radio
         >
-      </el-radio-group> -->
+      </el-radio-group>
       <p>{{ calculationMap.get(market).tooltip }}</p>
     </div>
   </div>
