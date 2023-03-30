@@ -6,6 +6,7 @@
     :data="tableData"
     v-stickyHeader
     @sort-change='changeSort'
+    :span-method='arraySpanMethod'
     @select="selectHandle"
     :default-sort="defaultSort"
     @select-all="selectAllHandle">
@@ -40,6 +41,9 @@ export default defineComponent({
       default: () => {}
     },
     selectFunc: {
+      type: Function
+    },
+    arraySpanMethod: {
       type: Function
     }
   },
@@ -94,7 +98,9 @@ export default defineComponent({
 
     onUpdated(() => {
       nextTick(() => {
-        adjustColumnWidth()
+        if (prop.tableData.length > 0) {
+          adjustColumnWidth()
+        }
       })
     })
     // 深度有先扁平化数组
@@ -125,13 +131,11 @@ export default defineComponent({
       const colDefs = [...colgroup.querySelectorAll('col')]
       const nameList = flatArr(cloneDeep(prop.tableName))
       const columnFlatArr = flatArr(cloneDeep(columnList.value))
-      console.log(colDefs)
       colDefs.forEach((col, index) => {
         const clsName = col.getAttribute('name')
         const cells = [
           ...TableRef.value.$el.querySelectorAll(`td.${clsName}`)
         ]
-        console.log(cells[0]?.classList?.contains?.('leave-alone'))
         if (cells[0]?.classList?.contains?.('leave-alone')) {
           return
         }
@@ -143,7 +147,9 @@ export default defineComponent({
       })
       recursion(columnList.value, columnFlatArr)
       TableRef.value.doLayout()
-      TableRef.value.sort(prop.defaultSort.prop, prop.defaultSort.order)
+      if (prop.defaultSort) {
+        TableRef.value.sort(prop.defaultSort.prop, prop.defaultSort.order)
+      }
       toggleRow()
     }
     // 默认勾选

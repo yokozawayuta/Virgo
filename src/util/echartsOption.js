@@ -1,0 +1,100 @@
+// 散点图
+import { colorArr } from './chart'
+const iconType = [
+  'path://M 8 6 C 14.66 6 14.66 16 8 16 C 1.3399999999999999 16 1.3399999999999999 6 8 6 Z',
+  'path://M 8 6 L 13 11 8 16 3 11 Z',
+  'path://M 3 6 L 13 6 13 16 3 16 Z',
+  'path://M 8 6 L 13 16 3 16 Z',
+  'path://M 3 6 L 13 6 8 16 Z'
+]
+export const statScatterOption = function (data, saleType) {
+  let setSeries = []
+  if (data.length === 0) {
+    return {}
+  } else {
+    setSeries = data.map((item, index) => {
+      return {
+        name: item.name,
+        type: 'scatter',
+        symbol: iconType[index % 5],
+        symbolSize: 15,
+        itemStyle: {
+          normal: {
+            color: colorArr[index]
+          }
+        },
+        data: [item.value]
+      }
+    })
+  }
+  const options = {
+    legend: {
+      type: 'scroll', // 分页类型
+      orient: 'vertical', // 纵向
+      height: 258,
+      pageIconColor: '#274b6d', // 翻页箭头颜色
+      pageTextStyle: {
+        color: 'black' // 翻页数字颜色
+      }, // 翻页数字设置
+      pageIconSize: 12,
+      data: data.map(item => {
+        return item.name
+      }),
+      pageButtonPosition: 'end',
+      textStyle: { // 图例文字的样式
+        color: '#333333',
+        fontSize: 12,
+        fontWeight: 'bold'
+      },
+      itemHeight: 10,
+      itemWidth: 10,
+      itemGap: 7,
+      left: 40,
+      bottom: 40
+    },
+    grid: {
+      left: 100,
+      right: 30,
+      top: 20,
+      bottom: 340
+    },
+    tooltip: {
+      position: 'top',
+      borderWidth: '0',
+      padding: 0,
+      confine: true,
+      formatter: function (param) {
+        return `<div class="scatter-tootip">
+        <p class="title">${param.seriesName}</p>
+        <p>販売数:${param.data[0].toLocaleString()}個</p>
+        <p>平均価格:${param.data[1].toLocaleString()}円</p>
+        </div>`
+      }
+    },
+    xAxis: {
+      name: '平均価格 (円)',
+      nameRotate: 0,
+      nameGap: 20,
+      nameLocation: 'middle',
+      boundaryGap: false,
+      splitLine: {
+        show: false
+      }
+    },
+    yAxis: {
+      name: '販売数(個)',
+      nameRotate: 90,
+      nameGap: 60,
+      axisLine: {
+        show: false
+      },
+      axisTick: {
+        show: false
+      },
+      nameLocation: 'middle',
+      boundaryGap: false
+    },
+    series: setSeries
+  }
+  return options
+}

@@ -20,7 +20,7 @@ export default defineComponent({
   setup() {}
 })
 </script>
-<style lang="scss" scoped>
+<style lang="scss">
 .title {
   color: #777777;
   font-size: 18px;

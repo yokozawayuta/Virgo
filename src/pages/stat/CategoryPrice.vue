@@ -1,0 +1,442 @@
+<template>
+  <div class="mainBox" v-loading="loading">
+    <div  class="frame-title">
+      <ConditionFrame icon="fas fa-sliders-h">
+        <div class="conditon-header">
+          <el-row>
+            <el-col :span="4">
+              <div class="search-condition">
+                <span class="title">{{ $t('$stat_min') }}</span>
+                <el-input v-model="priceStart"  @input="changePriceMin" :placeholder="$t('$stat_priceStart_placeholder')"></el-input>
+                <span class="title">{{ $t('$stat_max') }}</span>
+                <el-input v-model="priceEnd" :disabled="priceMaxDisabled" @input="changePriceMax" :placeholder="$t('$stat_priceEnd_placeholder')"></el-input>
+              </div>
+            </el-col>
+            <el-col :span="4">
+              <NStatSelect :title="$t('$stat_maker_num')" size="4" v-model="makerNum" :dataList="makerList" Id="makerListId"></NStatSelect>
+            </el-col>
+            <el-col :span="4">
+              <NStatSelect :title="$t('$stat_show_unit')" size="2" v-model="showType" :dataList="showList" Id="showListId"></NStatSelect>
+            </el-col>
+            <el-col :span="4">
+              <NStatSelect :title="$t('$stat_cut_way')" size="4" v-model="cutType" :dataList="cutList" Id="cutListId"></NStatSelect>
+            </el-col>
+            <el-col :span="4">
+              <NStatSelect :title="$t('$stat_cut_num')" size="4" v-model="differNum" :dataList="differList" :disabled="differNumDisabled" Id="differListId"></NStatSelect>
+            </el-col>
+            <el-col :span="4">
+              <div class="search-condition">
+                <span class="title">{{ $t('$stat_money_scope') }}</span>
+                <el-input v-model="differPrice" :disabled="differPriceDisabled" @input="changeDifferPrice" :placeholder="$t('$stat_differPrice_placeholder')"></el-input>
+                <NStatSelect :title="$t('$stat_statistics_value')" size="2" v-model="otherPrice" :dataList="priceList" Id="priceListId"></NStatSelect>
+              </div>
+            </el-col>
+          </el-row>
+          <el-row>
+            <el-col :span="4">
+              <NStatSelect :title="$t('$stat_other')" size="2" v-model="otherMaker" :dataList="priceList" Id="priceListId1"></NStatSelect>
+            </el-col>
+          </el-row>
+          <div class="btn">
+            <span @click="reset">{{$t('$stat_reset')}}</span>
+            <span @click="getData">{{ $t('$stat_search_data') }}</span>
+          </div>
+        </div>
+      </ConditionFrame>
+    </div>
+    <ResultFrame>
+      <ChartFrame :chartId="chartId" @resize="resize" @download="getData">
+        <template #title>
+          <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+          {{ $t('$stat_shopPrice') }}
+        </template>
+        <template #content>
+          <div :id="chartId" style="height: 400px" v-if="!showNoData"></div>
+          <div v-else class="showNoData">{{ $t('$noData') }}</div>
+        </template>
+      </ChartFrame>
+      <ChartFrame :chartId="chartId" @resize="resize" @download="getData">
+        <template #title>
+          <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+          {{ $t('$stat_category_price_table') }}
+        </template>
+        <template #content>
+          <NTable show-summary="true" border :tableName="tableName" :tableData="tableData"></NTable>
+        </template>
+      </ChartFrame>
+    </ResultFrame>
+  </div>
+</template>
+<script>
+import ResultFrame from 'src/components/ResultFrame'
+import ChartFrame from 'src/components/ChartFrame'
+import ConditionFrame from 'src/components/ConditionFrame'
+import NStatSelect from 'src/components/NStatSelect'
+import NTable from 'src/components/NTable'
+import { reactive, toRefs, watch } from 'vue'
+import { ElMessage } from 'element-plus'
+import { getDefaultMaxPrice, getPriceDifferData } from 'src/api/stat/CategortPrice.js'
+import { $t } from 'src/boot/i18n'
+import { useRouter } from 'vue-router'
+import { numFormat } from 'src/util/numFormat'
+import { warnMessageBox } from 'src/util/messagebox'
+export default {
+  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NStatSelect },
+  name: 'CategoryPrice',
+  props: ['condition'],
+  setup(prop, { emit }) {
+    const route = useRouter()
+    const state = reactive({
+      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      tableName: [],
+      tableData: [],
+      loading: true,
+      priceStart: 0,
+      priceEnd: '',
+      defaultPrice: '',
+      makerNum: 10,
+      makerList: [],
+      showType: 'sales',
+      showList: [{ value: 'sales', label: $t('$stat_sale') }, { value: 'num', label: $t('$stat_sale_num') }],
+      cutType: '0',
+      cutList: [
+        { label: $t('$stat_cut_auto_calculate'), value: '0' },
+        { label: $t('$stat_cut_auto_max'), value: '1' },
+        { label: $t('$stat_cut_auto_num'), value: '2' },
+        { label: $t('$stat_cut_money'), value: '3' }
+      ],
+      differNum: 10,
+      differList: [],
+      differPrice: '',
+      otherPrice: 0,
+      priceList: [{ label: $t('$stat_include'), value: 1 }, { label: $t('$stat_not_include'), value: 0 }],
+      otherMaker: 0,
+      priceMaxDisabled: false,
+      differNumDisabled: false,
+      differPriceDisabled: false
+    })
+    for (let i = 1; i <= 20; i++) {
+      state.makerList.push({ value: i, label: i })
+    }
+    for (let i = 2; i <= 10; i++) {
+      state.differList.push({ value: i, label: i + $t('$stat_cut') })
+    }
+    function getDefault() {
+      getDefaultMaxPrice().then(res => {
+        if (res.data.code === 20000) {
+          state.defaultPrice = res.data.data.max_price * 1
+          state.priceEnd = res.data.data.max_price * 1
+          state.differPrice = parseInt(state.priceEnd ? numFormat(state.priceEnd / 1000) : 0) * 100
+          getData()
+        } else {
+          ElMessage.error(res.data.message)
+        }
+      })
+    }
+    function getData(downloadType) {
+      console.log(downloadType, 4656)
+      if (state.differPrice <= 0) {
+        return warnMessageBox($t('$stat_messageError1'), '警告')
+      } else if (state.differPrice % 100 > 0) {
+        return warnMessageBox($t('$stat_messageError'), '警告')
+      }
+      if (state.otherPrice) {
+        if (state.priceStart * 1 > 0) {
+          if (state.priceEnd < (state.differPrice * state.differNum - 3) + state.priceStart * 1) {
+            return warnMessageBox($t('$stat_messageError'), '警告')
+          }
+        } else {
+          if (state.priceEnd <= (state.differPrice * state.differNum - 2)) {
+            return warnMessageBox($t('$stat_messageError'), '警告')
+          }
+        }
+      } else {
+        if (state.priceEnd <= (state.differPrice * state.differNum - 1)) {
+          return warnMessageBox($t('$stat_messageError'), '警告')
+        }
+      }
+      getPriceDifferData(formatter(downloadType)).then(res => {
+        state.tableData = []
+        if (res.data.code === 20000) {
+          state.loading = false
+          res.data.data.sales_data.forEach(item => {
+            const obj = {
+              maker_name: item.maker_name,
+              total: 0
+            }
+            item.data.forEach((items, index) => {
+              obj['data' + index] = state.showType === 'sales' ? items.sales : items.num
+              obj.total += state.showType === 'sales' ? items.sales * 1 : items.num * 1
+            })
+            state.tableData.push(obj)
+          })
+          formatterTableName(res.data.data.sales_data)
+        } else {
+          ElMessage.error(res.data.message)
+        }
+      })
+    }
+    function formatterTableName(data) {
+      state.tableName = [
+        {
+          label: state.showType === 'sales' ? $t('$stat_maker') + '/' + $t('$stat_sale') + '(' + $t('$stat_thousand_money') + ')'
+            : $t('$stat_maker') + '/' + $t('$stat_sale_num') + '(' + $t('$stat_num') + ')',
+          width: 'auto',
+          minWidth: 400,
+          prop: 'maker_name'
+        }
+      ]
+      data[0].data.forEach((item, index) => {
+        state.tableName.push({
+          label: item.min_price + '-' + item.max_price + $t('$stat_money'),
+          width: 80,
+          fitColumn: true,
+          prop: 'data' + index
+        })
+      })
+      state.tableName.push({
+        label: $t('$stat_amount_to'),
+        width: 80,
+        fitColumn: true,
+        prop: 'total'
+      })
+    }
+    function reset() {
+      state.priceStart = 0
+      state.priceEnd = state.defaultPrice
+      state.makerNum = 10
+      state.showType = 'sales'
+      state.cutType = '0'
+      state.differNum = 10
+      state.differPrice = parseInt(state.priceEnd ? numFormat(state.priceEnd / 1000) : 0) * 100
+      state.otherPrice = 0
+      state.otherMaker = 0
+    }
+    function formatter(downloadType) {
+      return {
+        market: state.market, // 市场
+        cid_path: prop.condition?.cid_path, // 类目id
+        date_start: prop.condition?.date_start, // 开始日期
+        date_end: prop.condition?.date_end, // 结束日期
+        unique_shop_code: prop.condition?.unique_shop_code, // 店铺code
+        shop_title: prop.condition?.shop_title, // 店铺code
+        maker_title: prop.condition?.maker_title, // maker名称
+        age: prop.condition?.age, // 年龄
+        gender: prop.condition?.gender, // 性别
+        rakuten_calculation: prop.condition?.rakuten_calculation, // 算法
+        amazon_calculation: prop.condition?.amazon_calculation, // 算法
+        price_start: state.priceStart,
+        price_end: state.priceEnd,
+        maker_num: state.makerNum,
+        show_type: state.showType,
+        differ_num: state.differNum,
+        differ_price: state.defaultPrice,
+        other_price: state.otherPrice,
+        other_maker: state.otherMaker,
+        dl_type: downloadType // 下载方式
+      }
+    }
+    // 改变最大值
+    function watchPriceEnd() {
+      if (state.otherPrice * 1 > 0) {
+        if (state.priceStart > 0) {
+          state.priceEnd = (state.priceStart + (state.differNum - 2) * state.differPrice) * 1
+        } else {
+          state.priceEnd = (state.priceStart + (state.differNum - 1) * state.differPrice) * 1
+        }
+      } else {
+        state.priceEnd = (state.priceStart + state.differNum * state.differPrice * 1) * 1
+      }
+    }
+    // 改变金额
+    function watchDifferPrice() {
+      if (state.otherPrice * 1 > 0) {
+        if (state.priceStart > 0) {
+          state.differPrice = Math.ceil((state.priceEnd - state.priceStart) / (state.differNum - 2) / 100) * 100
+        } else {
+          state.differPrice = Math.ceil((state.priceEnd - state.priceStart) / (state.differNum - 1) / 100) * 100
+        }
+      } else {
+        state.differPrice = Math.ceil((state.priceEnd - state.priceStart) / state.differNum / 100) * 100
+      }
+    }
+    // 改变分割数
+    function watchDifferNum() {
+      if (state.otherPrice * 1 > 0) {
+        if (state.priceStart > 0) {
+          state.differNum = Math.ceil((state.priceEnd - state.priceStart) / (state.differPrice * 1)) + 2 > 10 ? 10 : Math.ceil((state.priceEnd - state.priceStart) / (state.differPrice * 1)) + 2
+        } else {
+          state.differNum = Math.ceil((state.priceEnd - state.priceStart) / (state.differPrice * 1)) + 1 > 10 ? 10 : Math.ceil((state.priceEnd - state.priceStart) / (state.differPrice * 1)) + 1
+        }
+      } else {
+        state.differNum = Math.ceil((state.priceEnd - state.priceStart) / (state.differPrice * 1)) > 10 ? 10 : Math.ceil((state.priceEnd - state.priceStart) / (state.differPrice * 1))
+      }
+    }
+    function changePriceMax() {
+      state.priceEnd = state.priceEnd.replace(/\D/g, '')
+      if (state.cutType === '2') {
+        watchDifferPrice()
+      } else if (state.cutType === '3') {
+        watchDifferNum()
+      }
+    }
+    // 最小值改变
+    function changePriceMin() {
+      state.priceStart = state.priceStart.replace(/\D/g, '')
+      if (state.cutType === '1') {
+        watchPriceEnd()
+      } else if (state.cutType === '2') { // 分割数指定
+        watchDifferPrice()
+      } else if (state.cutType === '3') {
+        watchDifferNum()
+      }
+    }
+    function changeDifferPrice() {
+      state.differPrice = state.differPrice.replace(/\D/g, '')
+      if (state.cutType === '1') {
+        watchPriceEnd()
+      } else if (state.cutType === '3') {
+        watchDifferNum()
+      }
+    }
+    getDefault()
+    watch(
+      () => state.cutType,
+      (newVal, oldVal) => {
+        if (state.cutType === '0') { // 不计算
+          state.priceMaxDisabled = false
+          state.differNumDisabled = false
+          state.differPriceDisabled = false
+        } else if (state.cutType === '1') { // 最大值计算
+          state.priceMaxDisabled = true
+          state.differNumDisabled = false
+          state.differPriceDisabled = false
+          watchPriceEnd()
+        } else if (state.cutType === '2') { // 分割数指定
+          state.priceMaxDisabled = false
+          state.differNumDisabled = false
+          state.differPriceDisabled = true
+          watchDifferPrice()
+        } else if (state.cutType === '3') { // 金额指定
+          state.priceMaxDisabled = false
+          state.differNumDisabled = true
+          state.differPriceDisabled = false
+          watchDifferNum()
+        }
+      }
+    )
+    watch(
+      () => state.differNum,
+      (newVal, oldVal) => {
+        if (state.cutType === '1') { // 最大值计算
+          watchPriceEnd()
+        } else if (state.cutType === '2') { // 分割数指定
+          watchDifferPrice()
+        }
+      }
+    )
+    watch(
+      () => state.otherPrice,
+      (newVal, oldVal) => {
+        if (state.cutType === '1') {
+          watchPriceEnd()
+        } else if (state.cutType === '2') { // 分割数指定
+          watchDifferPrice()
+        } else if (state.cutType === '3') { // 金额指定
+          watchDifferNum()
+        }
+      }
+    )
+    return {
+      ...toRefs(state),
+      reset,
+      getData,
+      changePriceMax,
+      changePriceMin,
+      changeDifferPrice
+    }
+  }
+}
+</script>
+<style scoped lang="scss">
+.mainBox {
+  margin-top:  -20px ;
+  :deep(.main){
+    width: 100%;
+    padding: 0px;
+  }
+}
+
+:deep(.el-input.is-disabled .el-input__wrapper) {
+  background-color: #cecece !important;
+}
+:deep(.el-input.is-disabled .el-input__inner) {
+  -webkit-text-fill-color: black !important;
+}
+.frame-title{
+  :deep(.main){
+    width: calc(100% - 30px);
+    margin: 0 15px!important;
+  }
+}
+.el-col {
+  padding:0 15px;
+  font-size:12px;
+}
+.search-condition{
+  height: 150px;
+  text-align: center;
+  .title{
+    margin: 4px 0;
+    color: rgba(0, 0, 0, 0.4);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .select {
+    width: 100%;
+    height: auto;
+    margin-bottom: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    color:#555;
+    font-size: 14px;
+    overflow-y: scroll;
+    option{
+      padding: 4px 10px;
+      color: #666;
+      text-shadow: none;
+    }
+  }
+  .select:focus {
+    outline: none;
+    border-color: #66afe9;
+  }
+}
+.btn{
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: center;
+  span{
+    display: inline-block;
+    height: 45px;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-size:18px;
+    color: black;
+    background: #ffffff;
+    border-radius: 6px;
+  }
+  span:first-child{
+    border: 1px solid #46b8da;
+    margin-right: 20px;
+  }
+  span:last-child{
+    background: #46b8da;
+    color: #ffffff;
+  }
+}
+.conditon-header{
+  padding: 45px 15px 15px 15px;
+}
+</style>
