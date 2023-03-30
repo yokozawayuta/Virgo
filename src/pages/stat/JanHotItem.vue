@@ -33,8 +33,7 @@
           {{ $t('$stat_shopPrice') }}
         </template>
         <template #content>
-          <div :id="chartId" style="height: 400px" v-if="!showNoData"></div>
-          <div v-else class="showNoData">{{ $t('$noData') }}</div>
+          <charts v-if='showcharts' :options='lineCompareOption'  height='660px' style='width: 100%;'></charts>
         </template>
       </ChartFrame>
       <ChartFrame :chartId="chartId" @resize="resize" @download="getData">
@@ -75,6 +74,7 @@
       </div>
     </n-dialog>
     <JanDialog ref="janRef"></JanDialog>
+    <MakerDialog ref="makerRef"></MakerDialog>
   </div>
 </template>
 <script>
@@ -90,14 +90,19 @@ import { getTrendData } from 'src/api/stat/CategortPrice'
 import { ElMessage } from 'element-plus'
 import { useRouter } from 'vue-router'
 import JanDialog from 'src/components/JanDialog.vue'
+import charts from 'src/components/charts.vue'
+import MakerDialog from 'src/components/MakerDialog.vue'
 import { numFormat } from 'src/util/numFormat'
+import { statScatterOption } from 'src/util/echartsOption'
 export default {
-  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NStatSelect, NDialog, JanDialog },
+  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NStatSelect, NDialog, JanDialog, MakerDialog, charts },
   props: ['condition'],
   setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      lineCompareOption: null,
+      showcharts: false,
       showType: 'sales',
       showList: [{ value: 'sales', label: $t('$stat_sale') }, { value: 'num', label: $t('$stat_sale_num') }],
       sortType: 'total_month',
@@ -154,6 +159,7 @@ export default {
       state.tableData = []
       getTrendData(formatter(downloadType)).then(res => {
         if (res.data.code === 20000) {
+          getCharts(res.data.data.list)
           formatterData(res.data.data)
           formatterTableName(res.data.data.dates)
           if (state.keyword !== '') {
@@ -168,6 +174,7 @@ export default {
       })
     }
     const janRef = ref(null)
+    const makerRef = ref(null)
     function formatterTableName(dates) {
       state.tableName = [
         {
@@ -188,7 +195,7 @@ export default {
               )
             } else {
               return (
-                <div style="display:flex;flex-flow: row nowarp; alige-item: flex-center;justify-content:flex-start;">
+                <div style="display:flex;flex-flow: row nowarp; alige-item: flex-start;justify-content:flex-start;">
                   <img src={scope.item_img} width="60" height="60"/>
                   <span style="margin-left: 20px;" title={scope.title}>{scope.title?.length > 200 ? scope.title.substring(0, 200) : scope.title}</span>
                 </div>
@@ -200,12 +207,20 @@ export default {
           label: $t('$stat_maker'),
           width: 180,
           render(h, scope) {
-            return (
-              <div>
-                <span>{scope.maker_title}</span>
-                <span>{scope?.maker_title === $t('$stat_all') ? '' : $t('$stat_update_maker')}</span>
-              </div>
-            )
+            if (scope?.maker_title === $t('$stat_all')) {
+              return (
+                <div>
+                  <span>{scope.maker_title}</span>
+                </div>
+              )
+            } else {
+              return (
+                <div class="maker-table">
+                  <span>{scope.maker_title}</span>
+                  <span onClick={() => makerRef.value.openDialog() } class="btn-maker">{$t('$stat_update_maker')}</span>
+                </div>
+              )
+            }
           }
         },
         {
@@ -223,7 +238,7 @@ export default {
               )
             } else {
               return (
-                <div><span onClick={() => { janRef.value.openDialog() }} style="color:#337ab7">{scope.jan}</span></div>
+                <div><span onClick={() => { janRef.value.openDialog() }} style="color:#337ab7;cursor: pointer;">{scope.jan}</span></div>
               )
             }
           }
@@ -250,7 +265,7 @@ export default {
           index: item.index,
           item_img: item.info.item_img,
           title: item.title.substring(0, 200),
-          maker_title: item.maker_title,
+          maker_title: item.info.maker_title,
           jan: item.info.jan,
           first_log_month: item.info.first_log_month
         }
@@ -350,10 +365,23 @@ export default {
         }
       }
     }
+    function getCharts(data) {
+      const arr = []
+      data.forEach(item => {
+        const data = {
+          name: item.title,
+          value: state.showType === 'sales' ? [item.total.price, item.total.sales] : [item.total.price, item.total.num]
+        }
+        arr.push(data)
+      })
+      state.lineCompareOption = statScatterOption(arr)
+      state.showcharts = true
+    }
     return {
       ...toRefs(state),
       ...toRefs(dialogObj),
       janRef,
+      makerRef,
       getKeyWord,
       arraySpanMethod,
       getData
