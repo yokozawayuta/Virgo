@@ -122,19 +122,19 @@ export default {
       state.differList.push({ value: i, label: i + $t('$stat_cut') })
     }
     function getDefault() {
-      getDefaultMaxPrice().then(res => {
+      getDefaultMaxPrice({ market: state.market }).then(res => {
         if (res.data.code === 20000) {
           state.defaultPrice = res.data.data.max_price * 1
           state.priceEnd = res.data.data.max_price * 1
           state.differPrice = parseInt(state.priceEnd ? numFormat(state.priceEnd / 1000) : 0) * 100
           getData()
         } else {
+          state.loading = false
           ElMessage.error(res.data.message)
         }
       })
     }
     function getData(downloadType) {
-      console.log(downloadType, 4656)
       if (state.differPrice <= 0) {
         return warnMessageBox($t('$stat_messageError1'), '警告')
       } else if (state.differPrice % 100 > 0) {
@@ -213,7 +213,7 @@ export default {
       state.otherMaker = 0
     }
     function formatter(downloadType) {
-      return {
+      const obj = {
         market: state.market, // 市场
         cid_path: prop.condition?.cid_path, // 类目id
         date_start: prop.condition?.date_start, // 开始日期
@@ -235,6 +235,7 @@ export default {
         other_maker: state.otherMaker,
         dl_type: downloadType // 下载方式
       }
+      return obj
     }
     // 改变最大值
     function watchPriceEnd() {
