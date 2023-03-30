@@ -18,7 +18,7 @@
 <script>
 import { ref } from 'vue'
 import { cloneDeep } from 'lodash'
-import NSelect from 'src/components/form/NSelect.vue'
+import NSelect from './NSelect.vue'
 import NInput from 'src/components/form/NInput.vue'
 import NRadio from 'src/components/form/NRadio.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'

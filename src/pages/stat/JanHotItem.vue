@@ -74,7 +74,7 @@
       </div>
     </n-dialog>
     <JanDialog ref="janRef"></JanDialog>
-    <MakerDialog ref="makerRef"></MakerDialog>
+    <MakerDialog ref="makerRef" :markerObj="makerObj"></MakerDialog>
   </div>
 </template>
 <script>
@@ -100,6 +100,7 @@ export default {
   setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({
+      makerObj: {},
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       lineCompareOption: null,
       showcharts: false,
@@ -217,7 +218,7 @@ export default {
               return (
                 <div class="maker-table">
                   <span>{scope.maker_title}</span>
-                  <span onClick={() => makerRef.value.openDialog() } class="btn-maker">{$t('$stat_update_maker')}</span>
+                  <span onClick={() => openDialog(scope) } class="btn-maker">{$t('$stat_update_maker')}</span>
                 </div>
               )
             }
@@ -376,6 +377,10 @@ export default {
       })
       state.lineCompareOption = statScatterOption(arr)
       state.showcharts = true
+    }
+    function openDialog(marketObj) {
+      state.makerObj = marketObj
+      makerRef.value.openDialog()
     }
     return {
       ...toRefs(state),

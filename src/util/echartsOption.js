@@ -50,6 +50,7 @@ export const statScatterOption = function (data, saleType) {
       itemWidth: 10,
       itemGap: 7,
       left: 40,
+      top: 360,
       bottom: 40
     },
     grid: {
