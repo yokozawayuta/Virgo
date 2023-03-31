@@ -34,7 +34,6 @@ export function getAllList(params) {
     if (res.data.code === 20000) {
       res.data.data.list.forEach(item => traverseTree(item))
     }
-    console.log(res.data.data)
     return res
   })
 }

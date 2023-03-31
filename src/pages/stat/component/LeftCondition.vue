@@ -386,7 +386,6 @@ export default {
     ])
 
     function updateShopValue(val) {
-      console.log(state.shopOptions)
       state.shopOptions.forEach((item) => {
         if (item.value === val) {
           condition.value.shop_title = item.label
@@ -466,7 +465,6 @@ export default {
               item2.label = geneTreeLabel(item2.title, item2.status)
             })
           })
-          console.log(data)
           state.treeOption = data
           state.InputBtnRef.clear()
         }
@@ -488,7 +486,6 @@ export default {
 
     function loadChildTree(data1, node) {
       if (node.data.children.length > 0) {
-        console.log(node)
         return
       }
       const params = {
@@ -521,13 +518,11 @@ export default {
       } else {
         getChildrenList(params, data1.unique_key)
           .then((res) => {
-            console.log(res)
             if (res.data.code === 20000) {
               const data = res.data.data.children
               data.forEach((item) => {
                 item.label = geneTreeLabel(item.title, item.status)
               })
-              console.log(data)
               data.forEach((item) => {
                 state.treeRef.append(item, node)
               })

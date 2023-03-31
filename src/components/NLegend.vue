@@ -15,7 +15,7 @@
         ></div>
         <span
           :style="{
-            fontSize: 11,
+            fontSize: '10px',
             fontWeight: 'bold',
             fontFamily: 'Noto Sans',
             color: item.isActive ? '#000' : 'rgb(201 201 201)',

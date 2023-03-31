@@ -4,7 +4,7 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
-          流通額推移
+          {{$t('$trend_line8')}}
         </div>
       </template>
       <template #content>
@@ -22,8 +22,8 @@ import ChartFrame from 'src/components/ChartFrame'
 import NLegend from 'src/components/NLegend'
 import { reactive, toRefs, onMounted } from 'vue'
 import { useChart } from 'src/util/chart.js'
-import { numFormat } from 'src/util/numFormat.js'
-
+import { numFormat, addPercent, getXox } from 'src/util/numFormat.js'
+import { $t } from 'src/boot/i18n'
 export default {
   name: 'Line3',
   components: {
@@ -34,7 +34,8 @@ export default {
     data: {},
     segmentType: { default: 'category' }
   },
-  setup(props) {
+  emits: ['download'],
+  setup(props, { emit }) {
     const state = reactive({
       showNoData: false,
       chartId: 'trend',
@@ -64,7 +65,7 @@ export default {
           params.forEach((item) => {
             data =
               data +
-              `<tr><td style="color:${item.color}">${item.seriesName}</td><td>:</td><td style="padding-left:20px">前月比${numFormat(item.data.sales_dod * 100)}%</td><td style="padding-left:20px">前年同月比${numFormat(item.data.sales_yoy * 100)}%</td></tr>`
+              `<tr><td style="color:${item.color}">${item.seriesName}</td><td>:</td><td style="padding-left:20px">${$t('$trend_line9')}${item.data.sales_dod}</td><td style="padding-left:20px">${$t('$trend_line10')}${item.data.sales_yoy}</td></tr>`
           })
           data = data + '</table>'
           const html =
@@ -97,8 +98,8 @@ export default {
         trend.forEach((trendData) => {
           trendArr.push({
             value: trendData.sales,
-            sales_yoy: trendData.sales_yoy,
-            sales_dod: trendData.sales_dod
+            sales_yoy: addPercent(numFormat(getXox(trendData.sales_yoy), 2)),
+            sales_dod: addPercent(numFormat(getXox(trendData.sales_dod), 2))
           })
           if (!xAxisHasGened) {
             xAxisData.push(trendData.date)
@@ -117,7 +118,9 @@ export default {
         xAxisData
       }
     }
-
+    function emitDownload(type) {
+      emit('download', type)
+    }
     onMounted(() => {
       const { legend, seriesData, xAxisData } = geneData()
       option.series = seriesData
@@ -135,7 +138,8 @@ export default {
     return {
       ...toRefs(state),
       legendToggleSelect,
-      resize
+      resize,
+      emitDownload
     }
   }
 }

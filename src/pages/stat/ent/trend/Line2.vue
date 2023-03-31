@@ -4,11 +4,11 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
-          前年比成長率推移
+          {{$t('$trend_line3')}}
           <div>
             <Tooltip
               class="tooltip"
-              msg="2021年2月以降の「年齢」別セグメント条件に関しては反映されておりません。過去の情報をご参考下さい。"
+              :msg="$t('$trend_line2')"
             ></Tooltip>
           </div>
         </div>
@@ -19,7 +19,9 @@
         <div class="b-flex b-justify-center">
           <NLegend :legend="legend" :legendToggleSelect="legendToggleSelect"> </NLegend>
         </div>
-        <p>※このグラフは過去1年分のデータを比較に使用します。過去データを追加すると、長期間の比較が可能です。</p>
+        <p>
+          {{$t('$trend_line4')}}
+        </p>
       </template>
     </ChartFrame>
   </div>
@@ -30,8 +32,8 @@ import Tooltip from 'src/components/Tooltip'
 import NLegend from 'src/components/NLegend'
 import { reactive, toRefs, onMounted } from 'vue'
 import { useChart } from 'src/util/chart.js'
-import { numFormat } from 'src/util/numFormat.js'
-
+import { numFormat, getXox, addPercent, getUpOrDown } from 'src/util/numFormat.js'
+import { $t } from 'src/boot/i18n'
 export default {
   name: 'Line2',
   components: {
@@ -41,12 +43,11 @@ export default {
   },
   props: {
     data: {},
-    segmentType: { default: 'category' },
-    showType: {
-      default: 'sales'
-    }
+    segmentType: {},
+    showType: {}
   },
-  setup(props) {
+  emits: ['emit'],
+  setup(props, { emit }) {
     const state = reactive({
       showNoData: false,
       chartId: 'trend',
@@ -62,8 +63,7 @@ export default {
       setOption
     } = useChart({
       type: 'line',
-      id: state.chartId + 'line2',
-      unitType: props.showType
+      id: state.chartId + 'line2'
     })
 
     const option = {
@@ -71,26 +71,27 @@ export default {
         // trigger: 'axis',
         // confine: true,
         formatter: function (params) {
-          console.log(params)
           const title = `<div>${params.name}</div>`
           let data = `<table>
                         <tr>
                           <td style="color:${params.color}">${params.seriesName}</td>
-                          <td style="margin-left:30px">前年成長率:${numFormat(
-                            params.data.value,
-                            2
-                          )}%</td>
+                          <td style="margin-left:30px">${$t('$trend_line5')}:
+                          <span class="${params.data.yoySign}">
+                            ${params.data.yoy}
+                          </span>
+                          </td>
                         </tr>
                        `
           if (Object.prototype.hasOwnProperty.call(params.data, 'avg')) {
             data =
               data +
               `<tr>
-                    <td>全体の平均</td>
-                    <td style="margin-left:30px">前年成長率:${numFormat(
-                      params.data.avg,
-                      2
-                    )}%</td>
+                    <td>${$t('$trend_line6')}</td>
+                    <td style="margin-left:30px">${$t('$trend_line5')}:
+                       <span class="${params.data.avgSign}">
+                             ${params.data.avg}
+                    </span>
+                    </td>
                 </tr>
             `
           }
@@ -98,11 +99,12 @@ export default {
             data =
               data +
               ` <tr>
-                  <td>平均上の差分</td>
-                   <td style="margin-left:30px">前年成長率:${numFormat(
-                     params.data.diff,
-                     2
-                   )}%</td>
+                  <td>${$t('$trend_line7')}</td>
+                   <td style="margin-left:30px">${$t('$trend_line5')}:
+                    <span class="${params.data.diffSign}">
+                    ${params.data.diff}
+                    </span>
+                   </td>
               </tr>
           `
           }
@@ -139,11 +141,21 @@ export default {
         trend.forEach((trendData, date) => {
           const avgTrend = avg.trend
           trendArr.push({
-            value: trendData[props.showType + '_yoy'] * 100,
-            avg: avgTrend[date][props.showType + '_yoy'] * 100,
-            diff:
-              trendData[props.showType + '_yoy'] * 100 -
-              avgTrend[date][props.showType + '_yoy'] * 100
+            value: getXox(trendData[props.showType + '_yoy']),
+            yoy: addPercent(numFormat(getXox(trendData[props.showType + '_yoy']), 2)),
+            valueSign: getUpOrDown(trendData[props.showType + '_yoy']),
+            avg: addPercent(numFormat(getXox(avgTrend[date][props.showType + '_yoy']), 2)),
+            avgSign: getUpOrDown(avgTrend[date][props.showType + '_yoy']),
+            diff: addPercent(
+              numFormat(
+                getXox(trendData[props.showType + '_yoy']) -
+                  getXox(avgTrend[date][props.showType + '_yoy'])
+              ), 2
+            ),
+            diffSign: getUpOrDown(
+              getXox(trendData[props.showType + '_yoy']) -
+                getXox(avgTrend[date][props.showType + '_yoy'])
+            )
           })
           if (!xAxisHasGened) {
             xAxisData.push(trendData.date)
@@ -157,8 +169,8 @@ export default {
       })
 
       legend.push({
-        title: '全体の平均',
-        name: '全体の平均',
+        title: $t('$trend_line6'),
+        name: $t('$trend_line6'),
         isActive: true,
         color: '#000'
       })
@@ -166,11 +178,12 @@ export default {
       const trendArr = []
       avg.trend.forEach((trendData) => {
         trendArr.push({
-          value: trendData[props.showType + '_yoy'] * 100
+          value: getXox(trendData[props.showType + '_yoy']),
+          yoy: addPercent(numFormat(getXox(trendData[props.showType + '_yoy']), 2))
         })
       })
       seriesData.push({
-        name: '全体の平均',
+        name: $t('$trend_line6'),
         data: trendArr
       })
 
@@ -180,7 +193,9 @@ export default {
         xAxisData
       }
     }
-
+    function emitDownload(type) {
+      emit('download', type)
+    }
     onMounted(() => {
       const { legend, seriesData, xAxisData } = geneData()
       option.series = seriesData
@@ -195,13 +210,18 @@ export default {
         normal: { color: '#000', lineStyle: { type: 'dotted' } }
       }
 
+      mergedOption.yAxis.axisLabel.formatter = function (item) {
+        return numFormat(item) + '%'
+      }
+
       setOption(mergedOption)
       init()
     })
     return {
       ...toRefs(state),
       legendToggleSelect,
-      resize
+      resize,
+      emitDownload
     }
   }
 }
@@ -219,9 +239,9 @@ export default {
     }
   }
 }
-p{
-    font-size:12px;
-    font-weight: 500;
-    margin-left:10px;
+p {
+  font-size: 12px;
+  font-weight: 500;
+  margin-left: 10px;
 }
 </style>

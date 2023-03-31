@@ -1,8 +1,8 @@
 <template>
   <div>
-    <ChartFrame>
+    <ChartFrame @download="emitDownload">
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>ジャンル別売上指数、シェア推移
+        <q-icon name="fas fa-list"></q-icon>{{$t('$trend_table1')}}
       </template>
 
       <template #content>
@@ -15,9 +15,10 @@
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
 import { reactive, toRefs } from 'vue'
-import { numFormat } from 'src/util/numFormat.js'
+import { numFormat, getXox, addPercent, getUpOrDown } from 'src/util/numFormat.js'
 import { QIcon } from 'quasar'
 import { cloneDeep } from 'lodash'
+import { $t } from 'src/boot/i18n'
 export default {
   name: 'Table1',
   components: {
@@ -30,7 +31,8 @@ export default {
       default: 'sales'
     }
   },
-  setup(props) {
+  emits: ['download'],
+  setup(props, { emit }) {
     const state = reactive({
       result: [],
       tableName: []
@@ -44,7 +46,8 @@ export default {
         prop: 'title',
         render(h, row) {
           return <div style="font-weight:700">{row.title}</div>
-        }
+        },
+        align: 'right'
       }
     ]
     const tableName2 = []
@@ -54,14 +57,16 @@ export default {
         width: 200,
         children: [
           {
-            label: '総計',
+            label: $t('$trend_table2'),
             width: 100,
-            prop: 'total_' + props.showType
+            prop: 'total_' + props.showType,
+            align: 'right'
           },
           {
-            label: 'シェア',
+            label: $t('$trend_table3'),
             width: 100,
-            prop: 'total_' + props.showType + '_share'
+            prop: 'total_' + props.showType + '_share',
+            align: 'right'
           }
         ]
       }
@@ -79,20 +84,17 @@ export default {
         }
         const trend = item.trend
         trend.forEach((trendData, date) => {
-          trendObj[trendData.date + '_' + props.showType] = numFormat(
+          trendObj[trendData.date + '_' + props.showType] = props.showType === 'sales' ? numFormat(
+            trendData[props.showType] / 1000
+          ) : numFormat(
             trendData[props.showType]
           )
           trendObj[trendData.date + '_' + props.showType + '_share'] =
-            numFormat(trendData[props.showType + '_' + 'share'] * 100) + '%'
+            addPercent(numFormat(trendData[props.showType + '_' + 'share'] * 100, 2), false)
           trendObj[trendData.date + '_' + props.showType + '_dod'] =
-            numFormat(trendData[props.showType + '_' + 'dod'] * 100) + '%'
+           addPercent(numFormat(getXox(trendData[props.showType + '_' + 'dod']), 2))
 
-          trendObj[trendData.date + '_' + props.showType + '_dod_sign'] =
-            typeof trendData[props.showType + '_' + 'dod'] === 'number'
-              ? trendData[props.showType + '_' + 'dod'] > 1
-                ? 'up'
-                : 'down'
-              : 'none'
+          trendObj[trendData.date + '_' + props.showType + '_dod_sign'] = getUpOrDown(trendData[props.showType + '_' + 'dod'])
           if (!xAxisHasGened) {
             geneDate.push(trendData.date)
           }
@@ -101,37 +103,42 @@ export default {
         xAxisHasGened = true
 
         const total = item.total
-        trendObj['total' + '_' + props.showType] = numFormat(total[props.showType])
+        trendObj['total' + '_' + props.showType] = props.showType === 'sales' ? numFormat(
+          total[props.showType] / 1000
+        ) : numFormat(total[props.showType])
         trendObj['total' + '_' + props.showType + '_share'] =
-          numFormat(total[props.showType + '_' + 'share'] * 100) + '%'
+           addPercent(numFormat(total[props.showType + '_' + 'share'] * 100, 2), false)
         state.result.push(trendObj)
       })
     }
 
     function geneHeader() {
+      const label = props.showType === 'sales' ? $t('$trend_table4') : $t('$trend_table5')
       geneDate.forEach((date) => {
         const header = {
           label: date,
           children: [
             {
-              label: '売上指数 (千円)',
+              label,
               width: 150,
-              prop: date + '_' + props.showType
+              prop: date + '_' + props.showType,
+              align: 'right'
             },
             {
-              label: 'シェア',
+              label: $t('$trend_table3'),
               width: 100,
               render(h, row) {
                 return (
-                  <div>
+                  <div style="display:flex; justify-content: flex-end">
                     {row[date + '_' + props.showType + '_share']}
-                    <div class={row[date + '_' + props.showType + '_dod_sign']}>
+                    <div class={row[date + '_' + props.showType + '_dod_sign']} style="margin-left: 10px">
                        <QIcon name={'fas fa-arrow-' + row[date + '_' + props.showType + '_dod_sign']}></QIcon>
                       {row[date + '_' + props.showType + '_dod']}
                     </div>
                   </div>
                 )
-              }
+              },
+              align: 'right'
             }
           ]
         }
@@ -142,8 +149,13 @@ export default {
     }
     geneData()
     geneHeader()
+    function emitDownload(type) {
+      emit('download', type)
+    }
+
     return {
-      ...toRefs(state)
+      ...toRefs(state),
+      emitDownload
     }
   }
 }

@@ -325,3 +325,21 @@ a {
     margin-bottom: 0px;
   }
 }
+.search-btn {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: center;
+  span {
+    display: inline-block;
+    height: 45px;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-size: 18px;
+    color: black;
+    background: #ffffff;
+    border-radius: 6px;
+    background: #46b8da;
+    color: #ffffff;
+  }
+}
