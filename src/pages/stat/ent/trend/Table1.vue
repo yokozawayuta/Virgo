@@ -126,7 +126,7 @@ export default {
             },
             {
               label: $t('$trend_table3'),
-              width: 100,
+              width: 150,
               render(h, row) {
                 return (
                   <div style="display:flex; justify-content: flex-end">

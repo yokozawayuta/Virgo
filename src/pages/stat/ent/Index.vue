@@ -22,6 +22,7 @@
         </div>
       </div>
       <div class="tab-content">
+        <Trend v-if="tab === '2'" :condition="condition" ></Trend>
         <CategoryPrice v-if="tab === '7'" :condition="condition"></CategoryPrice>
         <JanHotItem v-if="tab === '3' && market !== 'amazon'" :condition="condition"></JanHotItem>
         <AsinHotItem v-if="tab === '3' && market !== 'amazon'" :condition="condition"></AsinHotItem>
@@ -38,8 +39,9 @@ import Tooltip from 'src/components/Tooltip.vue'
 import { useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import AsinHotItem from '../AsinHotItem.vue'
+import Trend from './trend/TrendIndex'
 export default {
-  components: { Tooltip, CategoryPrice, LeftCondition, JanHotItem, AsinHotItem },
+  components: { Tooltip, CategoryPrice, LeftCondition, JanHotItem, AsinHotItem, Trend },
   setup() {
     const route = useRouter()
     const state = reactive({
@@ -55,6 +57,12 @@ export default {
         { type: '7', name: $t('$stat_shopPrice'), icon: 'fas fa-chart-line' }
       ]
     })
+
+    state.condition.market = state.market
+    state.condition.product_type = 'ent'
+    if (route.currentRoute.value.query?.cid_path) {
+      state.condition.cid_path = decodeURIComponent(route.currentRoute.value.query.cid_path)
+    }
     if (state.market === 'amazon') {
       state.tabList.push({ type: '3', name: $t('$stat_asinHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_asinHotItem_tootip') })
     } else {

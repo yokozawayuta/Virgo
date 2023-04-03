@@ -111,8 +111,8 @@ export default {
         })
     }
 
-    function getDateRange() {
-      getDateRangeApi({ market: props.condition?.market || 'rakuten' }).then((res) => {
+    async function getDateRange() {
+      await getDateRangeApi({ market: props.condition?.market || 'rakuten' }).then((res) => {
         if (res.data.code === 20000) {
           const startMonth = new Date(res.data.data.startMonth)
           const endMonth = new Date(res.data.data.endMonth)

@@ -77,22 +77,10 @@ const routes = [
         meta: {
           title: $t('$stat_stat')
         },
-        redirect: { name: '' },
-        children: [
-          {
-            path: '',
-            name: '',
-            component: () => import('pages/stat/stat/StatIndex.vue')
-          },
-          {
-            path: 'simple',
-            name: 'simple',
-            component: () => import('pages/stat/stat/StatSimpleIndex.vue')
-          }
-        ]
+        component: () => import('pages/stat/stat/Index.vue')
       },
       {
-        path: '/ent',
+        path: '/stat/ent',
         name: 'ent',
         meta: {
           title: $t('$stat_stat')

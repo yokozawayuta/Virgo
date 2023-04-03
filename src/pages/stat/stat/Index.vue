@@ -5,7 +5,7 @@
         <i class="fa fa-fw fa-search"></i>
         {{$t('$stat_show_category')}}
       </p>
-      <LeftCondition></LeftCondition>
+      <LeftCondition :market="market" type="pro" v-model="condition"></LeftCondition>
     </div>
     <div class="right-content">
       <div class="breadCrumb">
@@ -22,19 +22,20 @@
         </div>
       </div>
       <div class="tab-content">
-
+         <Trend v-if="tab === '2'" :condition="condition" ></Trend>
       </div>
     </div>
   </div>
 </template>
 <script>
 import { reactive, toRefs } from 'vue'
-import LeftCondition from '../../component/LeftCondition.vue'
+import LeftCondition from '../component/LeftCondition.vue'
 import Tooltip from 'src/components/Tooltip.vue'
 import { useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
+import Trend from './trend/TrendIndex'
 export default {
-  components: { LeftCondition, Tooltip },
+  components: { LeftCondition, Tooltip, Trend },
   setup() {
     const route = useRouter()
     const state = reactive({
@@ -49,8 +50,15 @@ export default {
         { type: '5', name: $t('$stat_shopPrice'), icon: 'fas fa-chart-line' },
         { type: '6', name: $t('$stat_janHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_janHotItem_tootip') },
         { type: '7', name: $t('$stat_asinHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_asinHotItem_tootip') }
-      ]
+      ],
+      condition: {}
     })
+    state.condition.market = state.market
+    state.condition.product_type = 'pro'
+    if (route.currentRoute.value.query?.cid_path) {
+      state.condition.cid_path = decodeURIComponent(route.currentRoute.value.query.cid_path)
+    }
+
     state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$stat_stat'))
     function switchTab(type) {
       state.tab = type
