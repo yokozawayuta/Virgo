@@ -740,3 +740,494 @@ Mock.mock('/api/shop/get-category', 'post', function () {
     }
   }
 })
+
+/* 价格分布 */
+// 获取默认价格最大值
+Mock.mock('/api/stat/get-default-max-price', 'post', function () {
+  return {
+    code: 20000,
+    message: '',
+    success: true,
+    data: {
+      max_price: 1000// 价格最大默认值
+    }
+  }
+})
+Mock.mock('/api/stat/get-price-differ-data', 'post', function () {
+  return {
+    code: 20000,
+    message: '',
+    success: true,
+    data: {
+      sales_data: [
+        {
+          maker_name: 'xxxx1',
+          data: [
+            {
+              min_price: 1000,
+              max_price: 2000,
+              sales: 613431,
+              num: 4651
+            },
+            {
+              min_price: 2000,
+              max_price: 3000,
+              sales: 613431,
+              num: 4651
+            }
+          ]
+        },
+        {
+          maker_name: 'xxxx2',
+          data: [
+            {
+              min_price: 1000,
+              max_price: 2000,
+              sales: 613431,
+              num: 4651
+            },
+            {
+              min_price: 2000,
+              max_price: 3000,
+              sales: 613431,
+              num: 4651
+            }
+          ]
+        }
+      ]
+    }
+  }
+})
+Mock.mock('/api/stat/get-trend-data', 'post', function () {
+  return {
+    success: true,
+    code: 20000,
+    message: '',
+    data: {
+      dates: ['2022-01-01', '2022-02-01', '2022-03-01'],
+      summary: {
+        condition_total: 100001, // 元/个
+        top_total: 3000000, // 元/个
+        top_share: 0.3161,
+        shop_num: 1000,
+        item_num: 1000, // 制品数 / 商品数
+        avg_price: 3016
+      },
+      list: [
+        {
+          index: 1,
+          info: {
+            // 情势
+            cid_path: '1#0@1#1@',
+            maker_title: 'maker1',
+            price_start: 0,
+            price_end: 20000,
+            age: 1,
+            tag_id: 10000,
+            gender: 1,
+            // 人气店铺
+            shop_title: 'dianpu111',
+            unique_shop_code: '1@aaaa',
+            shop_url: 'aaaa.aa.aa',
+            shop_noticed: 0 / 1,
+            region: 'XX县XX市',
+            // 人气商品
+            unique_item_code: '1@aad@asda',
+            item_title: '商品名',
+            item_img: 'pic.rak.co/aaa',
+            item_url: 'aaaa',
+
+            shop_noticeable: 0 / 1, // 大店铺可关注
+            item_noticed: 0 / 1,
+            first_log_month: '2022-01',
+            jan: '',
+            asin: '',
+            brand_name: ''
+            // jan /asin
+          },
+          trend: [
+            {
+              date: '2022-01-01',
+              sales: 317000, // 元
+              num: 200,
+              sales_dod: 1.1657,
+              num_dod: 1.2345,
+              sales_yoy: 0.9314,
+              num_yoy: 0.9630,
+              sales_share: 0.9,
+              num_share: 0.9,
+              price: 13333
+            },
+            {
+              date: '2022-02-01',
+              sales: 317000, // 元
+              num: 200,
+              sales_dod: 1.1657,
+              num_dod: 1.2345,
+              sales_yoy: 0.9314,
+              num_yoy: 0.9632,
+              sales_share: 0.9,
+              num_share: 0.9,
+              price: 13333
+            },
+            {
+              date: '2022-03-01',
+              sales: 317000, // 元
+              num: 200,
+              sales_dod: 1.1657,
+              num_dod: 1.2345,
+              sales_yoy: 0.9314,
+              num_yoy: 0.9632,
+              sales_share: 0.9,
+              num_share: 0.9,
+              price: 13333
+            }
+          ],
+          total: {
+            date: '2022-01-01',
+            sales: 317000, // 元
+            num: 200,
+            sales_dod: 1.1657,
+            num_dod: 1.2345,
+            sales_yoy: 0.9314,
+            num_yoy: 0.9630,
+            sales_share: 0.9,
+            num_share: 0.9,
+            price: 13333
+          }
+        }
+      ],
+      total_data: {
+        // avg
+        avg: {
+          index: 0,
+          title: 'avg',
+          trend: [
+            {
+              date: '2022-03-01',
+              sales: 317000, // 元
+              num: 200,
+              sales_dod: 1.1657,
+              num_dod: 1.2345,
+              sales_yoy: 0.9314,
+              num_yoy: 0.9632,
+              sales_share: 0.9,
+              num_share: 0.9,
+              price: 13333
+            },
+            {
+              date: '2022-03-02',
+              sales: 317000, // 元
+              num: 200,
+              sales_dod: 1.1657,
+              num_dod: 1.2345,
+              sales_yoy: 0.9314,
+              num_yoy: 0.9632,
+              sales_share: 0.9,
+              num_share: 0.9,
+              price: 13333
+            },
+            {
+              date: '2022-03-03',
+              sales: 317000, // 元
+              num: 200,
+              sales_dod: 1.1657,
+              num_dod: 1.2345,
+              sales_yoy: 0.9314,
+              num_yoy: 0.9632,
+              sales_share: 0.9,
+              num_share: 0.9,
+              price: 13333
+            }
+          ],
+          total: {
+            date: '2022-01-01',
+            sales: 317000, // 元
+            num: 200,
+            sales_dod: 1.1657,
+            num_dod: 1.2345,
+            sales_yoy: 0.9314,
+            num_yoy: 0.9630,
+            sales_share: 0.9,
+            num_share: 0.9,
+            price: 13333
+          }
+        },
+        // top累计 top20maker top_item_sum
+        top_sum: {
+          index: 201,
+          title: 'top200累计',
+          trend: [
+            {
+              date: '2022-03-01',
+              sales: 317000, // 元
+              num: 200,
+              sales_dod: 1.1657,
+              num_dod: 1.2345,
+              sales_yoy: 0.9314,
+              num_yoy: 0.9632,
+              sales_share: 0.9,
+              num_share: 0.9,
+              price: 13333
+            },
+            {
+              date: '2022-03-01',
+              sales: 317000, // 元
+              num: 200,
+              sales_dod: 1.1657,
+              num_dod: 1.2345,
+              sales_yoy: 0.9314,
+              num_yoy: 0.9632,
+              sales_share: 0.9,
+              num_share: 0.9,
+              price: 13333
+            },
+            {
+              date: '2022-03-01',
+              sales: 317000, // 元
+              num: 200,
+              sales_dod: 1.1657,
+              num_dod: 1.2345,
+              sales_yoy: 0.9314,
+              num_yoy: 0.9632,
+              sales_share: 0.9,
+              num_share: 0.9,
+              price: 13333
+            }
+          ],
+          total: {
+            date: '2022-01-01',
+            sales: 317000, // 元
+            num: 200,
+            sales_dod: 1.1657,
+            num_dod: 1.2345,
+            sales_yoy: 0.9314,
+            num_yoy: 0.9630,
+            sales_share: 0.9,
+            num_share: 0.9,
+            price: 13333
+          }
+        },
+        other_sum: {
+          index: 201,
+          title: '其他',
+          trend: [
+            {
+              date: '2022-03-01',
+              sales: 317000, // 元
+              num: 200,
+              sales_dod: 1.1657,
+              num_dod: 1.2345,
+              sales_yoy: 0.9314,
+              num_yoy: 0.9632,
+              sales_share: 0.9,
+              num_share: 0.9,
+              price: 13333
+            },
+            {
+              date: '2022-03-01',
+              sales: 317000, // 元
+              num: 200,
+              sales_dod: 1.1657,
+              num_dod: 1.2345,
+              sales_yoy: 0.9314,
+              num_yoy: 0.9632,
+              sales_share: 0.9,
+              num_share: 0.9,
+              price: 13333
+            },
+            {
+              date: '2022-03-01',
+              sales: 317000, // 元
+              num: 200,
+              sales_dod: 1.1657,
+              num_dod: 1.2345,
+              sales_yoy: 0.9314,
+              num_yoy: 0.9632,
+              sales_share: 0.9,
+              num_share: 0.9,
+              price: 13333
+            }
+          ],
+          total: {
+            date: '2022-01-01',
+            sales: 317000, // 元
+            num: 200,
+            sales_dod: 1.1657,
+            num_dod: 1.2345,
+            sales_yoy: 0.9314,
+            num_yoy: 0.9630,
+            sales_share: 0.9,
+            num_share: 0.9,
+            price: 13333
+          }
+        },
+        condition_sum: {
+          index: 201,
+          title: '条件累计',
+          trend: [
+            {
+              date: '2022-03-01',
+              sales: 317000, // 元
+              num: 200,
+              sales_dod: 1.1657,
+              num_dod: 1.2345,
+              sales_yoy: 0.9314,
+              num_yoy: 0.9632,
+              sales_share: 0.9,
+              num_share: 0.9,
+              price: 13333
+            },
+            {
+              date: '2022-03-01',
+              sales: 317000, // 元
+              num: 200,
+              sales_dod: 1.1657,
+              num_dod: 1.2345,
+              sales_yoy: 0.9314,
+              num_yoy: 0.9632,
+              sales_share: 0.9,
+              num_share: 0.9,
+              price: 13333
+            }, {
+              date: '2022-03-01',
+              sales: 317000, // 元
+              num: 200,
+              sales_dod: 1.1657,
+              num_dod: 1.2345,
+              sales_yoy: 0.9314,
+              num_yoy: 0.9632,
+              sales_share: 0.9,
+              num_share: 0.9,
+              price: 13333
+            }
+          ],
+          total: {
+            date: '2022-01-01',
+            sales: 317000, // 元
+            num: 200,
+            sales_dod: 1.1657,
+            num_dod: 1.2345,
+            sales_yoy: 0.9314,
+            num_yoy: 0.9630,
+            sales_share: 0.9,
+            num_share: 0.9,
+            price: 13333
+          }
+        }, // 条件累计 category age gender price_segment
+        category_sum: {
+          index: 203,
+          title: '类目累计',
+          trend: [
+            {
+              date: '2022-03-01',
+              sales: 317000, // 元
+              num: 200,
+              sales_dod: 1.1657,
+              num_dod: 1.2345,
+              sales_yoy: 0.9314,
+              num_yoy: 0.9632,
+              sales_share: 0.9,
+              num_share: 0.9,
+              price: 13333
+            },
+            {
+              date: '2022-03-01',
+              sales: 317000, // 元
+              num: 200,
+              sales_dod: 1.1657,
+              num_dod: 1.2345,
+              sales_yoy: 0.9314,
+              num_yoy: 0.9632,
+              sales_share: 0.9,
+              num_share: 0.9,
+              price: 13333
+            },
+            {
+              date: '2022-03-01',
+              sales: 317000, // 元
+              num: 200,
+              sales_dod: 1.1657,
+              num_dod: 1.2345,
+              sales_yoy: 0.9314,
+              num_yoy: 0.9632,
+              sales_share: 0.9,
+              num_share: 0.9,
+              price: 13333
+            }
+          ],
+          total: {
+            date: '2022-01-01',
+            sales: 317000, // 元
+            num: 200,
+            sales_dod: 1.1657,
+            num_dod: 1.2345,
+            sales_yoy: 0.9314,
+            num_yoy: 0.9630,
+            sales_share: 0.9,
+            num_share: 0.9,
+            price: 13333
+          }
+        }, // 类目累计 category top20maker age gender price_segment
+        category_sum_cut: {
+          index: 201,
+          title: '类目累计(重复CUT)',
+          trend: [
+            {
+              date: '2022-03-01',
+              sales: 317000, // 元
+              num: 200,
+              sales_dod: 1.1657,
+              num_dod: 1.2345,
+              sales_yoy: 0.9314,
+              num_yoy: 0.9632,
+              sales_share: 0.9,
+              num_share: 0.9,
+              price: 13333
+            },
+            {
+              date: '2022-03-01',
+              sales: 317000, // 元
+              num: 200,
+              sales_dod: 1.1657,
+              num_dod: 1.2345,
+              sales_yoy: 0.9314,
+              num_yoy: 0.9632,
+              sales_share: 0.9,
+              num_share: 0.9,
+              price: 13333
+            },
+            {
+              date: '2022-03-01',
+              sales: 317000, // 元
+              num: 200,
+              sales_dod: 1.1657,
+              num_dod: 1.2345,
+              sales_yoy: 0.9314,
+              num_yoy: 0.9632,
+              sales_share: 0.9,
+              num_share: 0.9,
+              price: 13333
+            }
+          ],
+          total: {
+            date: '2022-01-01',
+            sales: 317000, // 元
+            num: 200,
+            sales_dod: 1.1657,
+            num_dod: 1.2345,
+            sales_yoy: 0.9314,
+            num_yoy: 0.9630,
+            sales_share: 0.9,
+            num_share: 0.9,
+            price: 13333
+          }
+        } // 类目累计(cut) category top20maker age gender price_segment
+        // （key = top_item_sum,index = 301,title = 人気商品(TOP300)累計）
+        // （key = condition_sum,index = 302,title = 指定条件累計）
+        // （key = category_sum,index = 303,title = ジャンル累計）
+        // （key = category_sum_cut,index = 304,title = ジャンル累計(重複CUT)）
+      }
+    }
+  }
+})

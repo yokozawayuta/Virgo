@@ -95,6 +95,7 @@ import MakerDialog from 'src/components/MakerDialog.vue'
 import { numFormat } from 'src/util/numFormat'
 import { statScatterOption } from 'src/util/echartsOption'
 export default {
+  name: 'JanHotItem',
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NStatSelect, NDialog, JanDialog, MakerDialog, charts },
   props: ['condition'],
   setup(prop, { emit }) {
@@ -106,8 +107,8 @@ export default {
       showcharts: false,
       showType: 'sales',
       showList: [{ value: 'sales', label: $t('$stat_sale') }, { value: 'num', label: $t('$stat_sale_num') }],
-      sortType: 'total_month',
-      sortList: [{ value: 'first_month', label: $t('$stat_first_month') }, { value: 'last_month', label: $t('$stat_last_month') }, { value: 'total_month', label: $t('$stat_total') }],
+      sortType: 'total',
+      sortList: [{ value: 'first_month', label: $t('$stat_first_month') }, { value: 'last_month', label: $t('$stat_last_month') }, { value: 'total', label: $t('$stat_total') }],
       keyword: '',
       keywordList: '',
       showKey: false,
@@ -265,7 +266,7 @@ export default {
         const obj = {
           index: item.index,
           item_img: item.info.item_img,
-          title: item.title.substring(0, 200),
+          title: item.title ? item.title.substring(0, 200) : '',
           maker_title: item.info.maker_title,
           jan: item.info.jan,
           first_log_month: item.info.first_log_month
@@ -293,7 +294,6 @@ export default {
         })
         state.tableData.push(obj)
       })
-      console.log(state.tableData)
     }
     function getChildren(dates) {
       const arr = []
@@ -308,7 +308,7 @@ export default {
               <div class="table-column">
                 <span>{state.showType === 'sales' ? numFormat(scope['date' + index]?.sales) : numFormat(scope['date' + index]?.num)}</span>
                 <span>{numFormat(scope['date' + index]?.price)}</span>
-                <span>{state.showType === 'sales' ? numFormat(scope['date' + index]?.sales_share * 100, 2) + '%' : numFormat(scope['date' + index]?.num_share * 100, 2) + '%'}</span>
+                <span>{state.showType === 'sales' ? numFormat((scope['date' + index]?.sales_share * 100), 2) + '%' : numFormat((scope['date' + index]?.num_share * 100), 2) + '%'}</span>
               </div>
             )
           }
@@ -323,7 +323,7 @@ export default {
               <div class="table-column">
                 <span>{state.showType === 'sales' ? numFormat(scope['date' + dates.length]?.sales) : numFormat(scope['date' + dates.length]?.num)}</span>
                 <span>{numFormat(scope['date' + dates.length]?.price)}</span>
-                <span>{state.showType === 'sales' ? numFormat(scope['date' + dates.length]?.sales_share * 100, 2) + '%' : numFormat(scope['date' + dates.length]?.num_share * 100, 2) + '%'}</span>
+                <span>{state.showType === 'sales' ? numFormat((scope['date' + dates.length]?.sales_share || 0) * 100, 2) + '%' : (numFormat(scope['date' + dates.length]?.num_share || 0) * 100, 2) + '%'}</span>
               </div>
           )
         }
@@ -336,8 +336,8 @@ export default {
         market: state.market, // 市场
         product_type: 'ent',
         cid_path: prop.condition?.cid_path, // 类目id
-        date_start: prop.condition?.date_start || '2023-01-01', // 开始日期
-        date_end: prop.condition?.date_end || '2023-03-01', // 结束日期
+        date_start: prop.condition?.date_start || '2022-08', // 开始日期
+        date_end: prop.condition?.date_end || '2022-10', // 结束日期
         unique_shop_code: prop.condition?.unique_shop_code, // 店铺code
         shop_title: prop.condition?.shop_title, // 店铺code
         maker_title: prop.condition?.maker_title, // maker名称
@@ -346,7 +346,7 @@ export default {
         age: prop.condition?.age, // 年龄
         gender: prop.condition?.gender, // 性别
         rakuten_calculation: prop.condition?.calculation, // 算法
-        segment_type: 'jan',
+        segment_type: 'asin',
         show_type: state.showType,
         sort_type: state.sortType,
         item_keyword: state.keyword,
@@ -370,7 +370,7 @@ export default {
       const arr = []
       data.forEach(item => {
         const data = {
-          name: item.title,
+          name: item.info.item_title,
           value: state.showType === 'sales' ? [item.total.price, item.total.sales] : [item.total.price, item.total.num]
         }
         arr.push(data)
@@ -554,7 +554,7 @@ export default {
   margin-right:5px;
 }
 .janTable{
-  max-height: 500px;
+  max-height: 870px;
   overflow-y: auto;
 }
 

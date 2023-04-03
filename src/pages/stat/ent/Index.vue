@@ -24,7 +24,7 @@
       <div class="tab-content">
         <CategoryPrice v-if="tab === '7'" :condition="condition"></CategoryPrice>
         <JanHotItem v-if="tab === '3' && market !== 'amazon'" :condition="condition"></JanHotItem>
-        <AsinHotItem v-if="tab === '3' && market !== 'amazon'" :condition="condition"></AsinHotItem>
+        <AsinHotItem v-if="tab === '3' && market === 'amazon'" :condition="condition"></AsinHotItem>
       </div>
     </div>
   </div>

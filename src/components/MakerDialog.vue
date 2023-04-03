@@ -1,13 +1,23 @@
 <template>
   <div id="dialog">
-    <el-dialog v-model="showDialog" :title="markerObj.title" width="800px" :show-close="false">
-      <a class="input-title">{{ $t('$stat_right_maker') }}</a>
-      <el-select placeholder="请选择" v-model='marketName'></el-select>
-      <div v-if="showSearch">
-        <el-input placeholder="请选择" v-model='name' @input="getMakerList"></el-input>
-        <el-radio-group>
-          <el-radio v-for="item in makerList" :key="item.code" :label="item.market_title"></el-radio>
-        </el-radio-group>
+    <el-dialog v-model="showDialog" :title="markerObj.maker_title" width="800px" :show-close="false">
+      <div class="select-content">
+        <a class="input-title">{{ $t('$stat_right_maker') }}</a>
+        <el-select v-model="selectData" placeholder="请选择" :popper-append-to-body="false" popper-class="option">
+          <div class="searchDiv">
+            <el-input
+              placeholder="请输入"
+              v-model="searchTxt">
+            </el-input>
+          </div>
+          <el-option
+            v-for="item in makerList"
+            :key="item.code"
+            :label="item.market_title"
+            :value="item.code">
+            <el-radio :label="item.market_title" :value="item.code"></el-radio>
+          </el-option>
+        </el-select>
       </div>
     </el-dialog>
   </div>
@@ -48,12 +58,16 @@ export default defineComponent({
 </script>
 <style lang="scss" scoped>
 #dialog {
+  :deep(.el-dialog){
+    min-height: 600px;
+  }
   :deep(.el-dialog__body) {
     z-index: 999;
-    padding: 5px;
+    margin:10px;
+    padding: 0;
   }
   :deep(.el-dialog__header) {
-    min-height: 47px;
+    min-height: 100px;
     padding: 20px 15px;
     background: #ffffff;
     text-align: left;
@@ -73,10 +87,21 @@ export default defineComponent({
 }
 .input-title {
   color: #000000;
+  width: 100%;
   font-size: 24px;
   cursor: pointer;
+  margin: 20px 0 10px 0;
 }
 .input-title:hover{
   text-decoration: underline;
+}
+.select-content{
+  display: flex;
+  flex-flow: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+:deep(.el-select) {
+  width: 100%;
 }
 </style>

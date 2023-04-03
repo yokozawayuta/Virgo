@@ -61,7 +61,7 @@
           {{ $t('$stat_category_price_table') }}
         </template>
         <template #content>
-          <NTable show-summary="true" border :tableName="tableName" :tableData="tableData"></NTable>
+          <NTable show-summary border :tableName="tableName" :tableData="tableData" :summary-method="getSummaries"></NTable>
         </template>
       </ChartFrame>
     </ResultFrame>
@@ -92,7 +92,7 @@ export default {
       tableData: [],
       loading: true,
       priceStart: 0,
-      priceEnd: '',
+      priceEnd: null,
       defaultPrice: '',
       makerNum: 10,
       makerList: [],
@@ -122,7 +122,7 @@ export default {
       state.differList.push({ value: i, label: i + $t('$stat_cut') })
     }
     function getDefault() {
-      getDefaultMaxPrice({ market: state.market }).then(res => {
+      getDefaultMaxPrice(formatter()).then(res => {
         if (res.data.code === 20000) {
           state.defaultPrice = res.data.data.max_price * 1
           state.priceEnd = res.data.data.max_price * 1
@@ -191,14 +191,28 @@ export default {
           label: item.min_price + '-' + item.max_price + $t('$stat_money'),
           width: 80,
           fitColumn: true,
-          prop: 'data' + index
+          prop: 'data' + index,
+          render(h, scope) {
+            return (
+              <div>
+                <span>{numFormat(scope['data' + index])}</span>
+              </div>
+            )
+          }
         })
       })
       state.tableName.push({
         label: $t('$stat_amount_to'),
         width: 80,
         fitColumn: true,
-        prop: 'total'
+        prop: 'total',
+        render(h, scope) {
+          return (
+              <div>
+                <span>{numFormat(scope.total)}</span>
+              </div>
+          )
+        }
       })
     }
     function reset() {
@@ -215,16 +229,15 @@ export default {
     function formatter(downloadType) {
       const obj = {
         market: state.market, // 市场
-        cid_path: prop.condition?.cid_path, // 类目id
-        date_start: prop.condition?.date_start, // 开始日期
-        date_end: prop.condition?.date_end, // 结束日期
+        cid_path: prop.condition?.cid_path || '1#0@1#100000@', // 类目id
+        date_start: prop.condition?.date_start || '2021-01', // 开始日期
+        date_end: prop.condition?.date_end || '2021-03', // 结束日期
         unique_shop_code: prop.condition?.unique_shop_code, // 店铺code
         shop_title: prop.condition?.shop_title, // 店铺code
         maker_title: prop.condition?.maker_title, // maker名称
         age: prop.condition?.age, // 年龄
         gender: prop.condition?.gender, // 性别
-        rakuten_calculation: prop.condition?.rakuten_calculation, // 算法
-        amazon_calculation: prop.condition?.amazon_calculation, // 算法
+        calculation: prop.condition?.calculation, // 算法
         price_start: state.priceStart,
         price_end: state.priceEnd,
         maker_num: state.makerNum,
@@ -326,6 +339,35 @@ export default {
         }
       }
     )
+    function getSummaries(param) {
+      const { columns, data } = param
+      const sumDic = {}
+      columns.forEach((column, index) => {
+        // 第 1 列
+        if (index === 0) {
+          sumDic[column.property] = '合计'
+          return
+        }
+        // 其他列默认求和
+        const values = data.map((item) => Number(item[column.property]))
+
+        if (!values.every((value) => isNaN(value))) {
+          // 可以求和的列
+          sumDic[column.property] = numFormat(values.reduce((prev, curr) => {
+            const value = Number(curr)
+            if (!isNaN(value)) {
+              return prev + curr
+            } else {
+              return prev
+            }
+          }, 0))
+        } else {
+          // 无法求和的列
+          sumDic[column.property] = '——'
+        }
+      })
+      return Object.values(sumDic)
+    }
     watch(
       () => state.differNum,
       (newVal, oldVal) => {
@@ -354,7 +396,8 @@ export default {
       getData,
       changePriceMax,
       changePriceMin,
-      changeDifferPrice
+      changeDifferPrice,
+      getSummaries
     }
   }
 }

@@ -108,5 +108,6 @@ export default {
   $stat_priceStart_placeholder: '最小値を入力して下さい',
   $stat_priceEnd_placeholder: '最大値を入力して下さい',
   $stat_item_history: '商品名履歴',
-  $stat_all: '全体'
+  $stat_all: '全体',
+  $stat_brand_tootip: 'こちらのブランド名は、Amazonの商品ページの記載内容より取得したものです'
 }
