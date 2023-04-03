@@ -1,0 +1,160 @@
+<template>
+  <div>
+    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+      <template #title>
+        <div class="title">
+          <q-icon name="fas fa-chart-line"></q-icon>
+          {{$t('$trend_line8')}}
+        </div>
+      </template>
+      <template #content>
+        <div :id="chartId + 'line3'" style="height: 400px" v-if="!showNoData"></div>
+        <div v-else class="showNoData">{{ $t('$noData') }}</div>
+        <div class="b-flex b-justify-center">
+          <NLegend :legend="legend" :legendToggleSelect="legendToggleSelect"> </NLegend>
+        </div>
+      </template>
+    </ChartFrame>
+  </div>
+</template>
+<script>
+import ChartFrame from 'src/components/ChartFrame'
+import NLegend from 'src/components/NLegend'
+import { reactive, toRefs, onMounted } from 'vue'
+import { useChart } from 'src/util/chart.js'
+import { numFormat, addPercent, getXox } from 'src/util/numFormat.js'
+import { $t } from 'src/boot/i18n'
+export default {
+  name: 'Line3',
+  components: {
+    ChartFrame,
+    NLegend
+  },
+  props: {
+    data: {},
+    segmentType: { default: 'category' }
+  },
+  emits: ['download'],
+  setup(props, { emit }) {
+    const state = reactive({
+      showNoData: false,
+      chartId: 'trend',
+      legend: []
+    })
+
+    const {
+      mergeOption,
+      init,
+      legendToggleSelect,
+      resize,
+      getOption,
+      setOption
+    } = useChart({
+      type: 'line',
+      id: state.chartId + 'line3',
+      unitType: 'sales'
+    })
+
+    const option = {
+      tooltip: {
+        trigger: 'axis',
+        // confine: true,
+        formatter: function (params) {
+          const title = `<div>${params[0].name}</div>`
+          let data = '<table>'
+          params.forEach((item) => {
+            data =
+              data +
+              `<tr><td style="color:${item.color}">${item.seriesName}</td><td>:</td><td style="padding-left:20px">${$t('$trend_line9')}${item.data.sales_dod}</td><td style="padding-left:20px">${$t('$trend_line10')}${item.data.sales_yoy}</td></tr>`
+          })
+          data = data + '</table>'
+          const html =
+            '<div style="font-size:10px; font-weight: 700; color:#000">' +
+            title +
+            data +
+            '</div>'
+          return html
+        }
+      },
+      xAxis: { data: [] },
+      series: []
+    }
+
+    function geneData() {
+      const legend = []
+      const seriesData = []
+      const xAxisData = []
+      let xAxisHasGened = false
+      const list = props.data.list
+      list.forEach((item, index) => {
+        legend.push({
+          title: item.title,
+          isActive: index < 10,
+          name: item.title
+        })
+
+        const trend = item.trend
+        const trendArr = []
+        trend.forEach((trendData) => {
+          trendArr.push({
+            value: trendData.sales,
+            sales_yoy: addPercent(numFormat(getXox(trendData.sales_yoy), 2)),
+            sales_dod: addPercent(numFormat(getXox(trendData.sales_dod), 2))
+          })
+          if (!xAxisHasGened) {
+            xAxisData.push(trendData.date)
+          }
+        })
+        xAxisHasGened = true
+        seriesData.push({
+          name: item.title,
+          data: trendArr
+        })
+      })
+
+      return {
+        legend,
+        seriesData,
+        xAxisData
+      }
+    }
+    function emitDownload(type) {
+      emit('download', type)
+    }
+    onMounted(() => {
+      const { legend, seriesData, xAxisData } = geneData()
+      option.series = seriesData
+      option.xAxis.data = xAxisData
+      state.legend = legend
+      mergeOption(option)
+
+      const mergedOption = getOption()
+      mergedOption.yAxis.axisLabel.formatter = function (value) {
+        return ''
+      }
+      setOption(mergedOption)
+      init()
+    })
+    return {
+      ...toRefs(state),
+      legendToggleSelect,
+      resize,
+      emitDownload
+    }
+  }
+}
+</script>
+<style scoped lang="scss">
+.title {
+  display: flex;
+  align-items: center;
+
+  .tooltip {
+    height: 45px;
+    vertical-align: middle;
+    :deep(.q-icon) {
+      color: white !important;
+    }
+  }
+}
+</style>

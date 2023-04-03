@@ -162,6 +162,11 @@
           v-if="checkAccess('statVisiable')"
           >業種分析</a
         >
+         <a
+          :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
+          :href="url.url100"
+          >業種分析（新）</a
+        >
         <a
           :class="['navItem', tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
@@ -502,7 +507,9 @@ export default {
       url31: `${process.env.BASEURL}/site/logout`,
 
       url32: `${process.env.BASEURL}/v?Cpage=${market.value}`,
-      url33: `${process.env.BASEURL}/v/notification?Cpage=${market.value}`
+      url33: `${process.env.BASEURL}/v/notification?Cpage=${market.value}`,
+
+      url100: `${process.env.BASEURL}/v/stat?Cpage=${market.value}`
     }
 
     function logout() {

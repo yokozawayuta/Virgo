@@ -1,12 +1,71 @@
+const trend = {
+  $trend_bar1: '総流通額推移',
+  $trend_bar2: '販売指数(合計{value}個)',
+  $trend_bar3: '売上指数(合計{value}千円)',
+  $trend_bar4: '千円',
+  $trend_bar5: '個',
+  $trend_bar6: '総計売上指数',
+  $trend_bar7: '総計販売指数',
+
+  $trend_line1: 'ジャンル別流通額推移',
+  $trend_line2:
+    '2021年2月以降の「年齢」別セグメント条件に関しては反映されておりません。過去の情報をご参考下さい。',
+  $trend_line3: '前年比成長率推移',
+  $trend_line4:
+    '※このグラフは過去1年分のデータを比較に使用します。過去データを追加すると、長期間の比較が可能です。',
+  $trend_line5: '前年成長率',
+  $trend_line6: '全体の平均',
+  $trend_line7: '平均上の差分',
+  $trend_table1: 'ジャンル別売上指数、シェア推移',
+  $trend_table2: '総計',
+  $trend_table3: 'シェア',
+  $trend_table4: '売上指数 (千円)',
+  $trend_table5: '販売指数 (個)',
+
+  $trend_index1: 'セグメント',
+  $trend_index2: '価格比較分割',
+  $trend_index3: '表示単位',
+  $trend_index4: '順位',
+  $trend_index5: 'ジャンル',
+  $trend_index6: 'Top20メーカー',
+  $trend_index7: '年齢',
+  $trend_index8: '性別',
+  $trend_index9: '価格',
+  $trend_index10: '売上',
+  $trend_index11: '販売量',
+  $trend_index12: '最初の一ヶ月',
+  $trend_index13: '最後の一ヶ月',
+  $trend_index14: '総計',
+  $trend_index15: '価格比較{num}分割',
+
+  $trend_line8: '流通額推移',
+  $trend_line9: '前月比',
+  $trend_line10: '前年同月比',
+  $trend_line11: '曲線グラフ',
+  $trend_line12: '売上推移図',
+  $trend_line13: 'ランク入り商品数推移図',
+  $trend_table6: 'リスト',
+  $trend_table7: 'ジャンル名',
+  $trend_table8: '商品ランク入り数',
+  $trend_table9: '先月比',
+  $trend_table10: '全ジャンル情勢',
+
+  $trend_index16: '期間選択',
+  $trend_index17: '表示内容'
+
+}
+
 export default {
   $stat_shopSituation: 'ジャンル情勢',
   $stat_shopScale: 'ジャンル規模',
   $stat_hotItem: '人気商品',
-  $stat_hotItem_tootip: '同一商品でも、販売者が異なる場合は別項目として一覧に表示されます。',
+  $stat_hotItem_tootip:
+    '同一商品でも、販売者が異なる場合は別項目として一覧に表示されます。',
   $stat_hotShop: '人気ショップ',
   $stat_shopPrice: 'ジャンル価格分布',
   $stat_janHotItem: 'JAN別人気商品',
-  $stat_janHotItem_tootip: 'JANコード別にまとめた商品一覧になります。JANコードが設定されていない場合は一覧に表示されません。',
+  $stat_janHotItem_tootip:
+    'JANコード別にまとめた商品一覧になります。JANコードが設定されていない場合は一覧に表示されません。',
   $stat_asinHotItem: 'ASIN別人気商品',
   $stat_asinHotItem_tootip: 'ASINコード毎にまとめた商品一覧になります。',
   $stat_stat: '業種分析',
@@ -46,7 +105,8 @@ export default {
   $stat_last_month: '最後の一ヶ月',
   $stat_total: '総計',
   $stat_search_key: '検索キーワード',
-  $stat_placholder_jan: '特定製品を表示したい場合、キーワード・JANを入力ください',
+  $stat_placholder_jan:
+    '特定製品を表示したい場合、キーワード・JANを入力ください',
   $stat_search_btn: '検索オプション',
   $stat_search: '検索',
   $stat_key_like: '全部キーワードを含む',
@@ -96,18 +156,21 @@ export default {
   $stat_add_shop_analysis_num: '[ショップ分析を：XX 店舗]',
   $stat_brand: 'ブランド',
   $stat_brand_title: 'ブランド名',
-  $stat_brand_placholder: 'こちらのブランド名は、Amazonの商品ページの記載内容より取得したものです',
+  $stat_brand_placholder:
+    'こちらのブランド名は、Amazonの商品ページの記載内容より取得したものです',
   $stat_item_number: '商品数',
   $stat_add_item_analysis: '商品分析に登録',
   $stat_product: '商品',
   $stat_top100_price: 'Top100平均価格',
   $stat_category: 'ジャンル',
   $stat_messageError: '金額間隔値を100単位で入力してください',
-  $stat_messageError1: '金額フォーマットが間違っていますので、正しい金額を入力してください',
+  $stat_messageError1:
+    '金額フォーマットが間違っていますので、正しい金額を入力してください',
   $stat_differPrice_placeholder: '100単位で入力して下さい',
   $stat_priceStart_placeholder: '最小値を入力して下さい',
   $stat_priceEnd_placeholder: '最大値を入力して下さい',
   $stat_item_history: '商品名履歴',
   $stat_all: '全体',
-  $stat_brand_tootip: 'こちらのブランド名は、Amazonの商品ページの記載内容より取得したものです'
+  $stat_brand_tootip: 'こちらのブランド名は、Amazonの商品ページの記載内容より取得したものです',
+  ...trend
 }

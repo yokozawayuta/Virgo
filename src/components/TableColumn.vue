@@ -8,7 +8,7 @@
   :prop="Col.prop"
   :fixed="Col.fixed"
   :resizable="false"
-  align="center"
+  :align="Col.align ?Col.align: 'center'"
   :type="Col?.type">
   <template v-if=" Col?.children?.length > 0">
     <TableColumn v-for="(item, index) in Col?.children" :key="index"  :Col="item"></TableColumn>

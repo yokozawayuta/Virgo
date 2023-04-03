@@ -5,7 +5,7 @@
         <i class="fa fa-fw fa-search"></i>
         {{$t('$stat_show_category')}}
       </p>
-      <LeftCondition type="pro" :market="market" v-model="condition"></LeftCondition>
+      <LeftCondition :market="market" type="pro" v-model="condition"></LeftCondition>
     </div>
     <div class="right-content">
       <div class="breadCrumb">
@@ -22,23 +22,24 @@
         </div>
       </div>
       <div class="tab-content">
+         <Trend v-if="tab === '2'" :condition="condition" ></Trend>
       </div>
     </div>
   </div>
 </template>
 <script>
 import { reactive, toRefs } from 'vue'
-import LeftCondition from '../../component/LeftCondition.vue'
+import LeftCondition from '../component/LeftCondition.vue'
 import Tooltip from 'src/components/Tooltip.vue'
 import { useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
+import Trend from './trend/TrendIndex'
 export default {
-  components: { Tooltip, LeftCondition },
+  components: { LeftCondition, Tooltip, Trend },
   setup() {
     const route = useRouter()
     const state = reactive({
       breadCrumb: [],
-      condition: {},
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tab: route.currentRoute.value.query?.type || '1',
       tabList: [
@@ -46,11 +47,18 @@ export default {
         { type: '2', name: $t('$stat_shopSituation'), icon: 'fas fa-chart-line' },
         { type: '3', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
         { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' },
-        { type: '7', name: $t('$stat_shopPrice'), icon: 'fas fa-chart-line' },
+        { type: '5', name: $t('$stat_shopPrice'), icon: 'fas fa-chart-line' },
         { type: '6', name: $t('$stat_janHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_janHotItem_tootip') },
-        { type: '5', name: $t('$stat_asinHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_asinHotItem_tootip') }
-      ]
+        { type: '7', name: $t('$stat_asinHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_asinHotItem_tootip') }
+      ],
+      condition: {}
     })
+    state.condition.market = state.market
+    state.condition.product_type = 'pro'
+    if (route.currentRoute.value.query?.cid_path) {
+      state.condition.cid_path = decodeURIComponent(route.currentRoute.value.query.cid_path)
+    }
+
     state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$stat_stat'))
     function switchTab(type) {
       state.tab = type
@@ -70,8 +78,7 @@ export default {
   justify-content: center;
 
   .left-content {
-    max-width: 285px ;
-    width: 17%;
+    width: 285px ;
     margin: 0 15px 0 0;
     .category-search{
       color: #777;
@@ -89,6 +96,6 @@ export default {
   min-height: 666px;
   background: #ffffff;
   border: 1px solid #cccccc;
-  padding:20px 10px 60px;
+  padding:20px;
 }
 </style>
