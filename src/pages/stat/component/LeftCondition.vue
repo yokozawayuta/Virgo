@@ -1,5 +1,4 @@
 <template>
-  //全-》没有权限取第一个cid // 时间取第一个子的时间
   <div class="condition">
     <div>
       <p><q-icon name="fas fa-th"></q-icon>ジャンル</p>
@@ -20,9 +19,10 @@
         :props="defaultProps"
         :highlight-current="true"
         :expand-on-click-node="false"
-        accordion
+        :accordion="!isTreeByName"
         lazy
-        node-key="cid_path"
+        node-key="unique_key"
+        :render-after-expand="false"
         :default-expanded-keys="expandKeysArr"
         @node-expand="loadChildTree"
         @node-click="handleNodeClick"
@@ -149,7 +149,25 @@
   <div class="condition" v-if="entTreeOption.length > 0">
     <div>
       <p><q-icon name="fas fa-th"></q-icon>Enterprise</p>
-      <div v-for="item in entTreeOption" :key="item.cid_path" class="item">
+      <div
+        v-for="item in entTreeOption"
+        :key="item.cid_path"
+        class="item"
+        @click="jumpToEnt(item.cid_path)"
+      >
+        <q-icon name="fas fa-caret-right"></q-icon>{{ item.label }}
+      </div>
+    </div>
+  </div>
+  <div class="condition" v-if="proTreeOption.length > 0">
+    <div>
+      <p><q-icon name="fas fa-th"></q-icon>Professional</p>
+      <div
+        v-for="item in proTreeOption"
+        :key="item.cid_path"
+        class="item"
+        @click="jumpToPro(item.cid_path)"
+      >
         <q-icon name="fas fa-caret-right"></q-icon>{{ item.label }}
       </div>
     </div>
@@ -160,7 +178,7 @@ import Tooltip from 'src/components/Tooltip'
 import NInputWithBtn from 'src/components/NInputWithBtn'
 import DateRange from 'src/components/DateRange'
 import Tag from './Tag'
-import { toRefs, reactive, computed, onMounted, watch } from 'vue'
+import { toRefs, reactive, computed, onMounted, watch, nextTick } from 'vue'
 import { searchShop, searchMaker, getTags } from 'src/api/stat.js'
 import { getMonthsInRange } from 'src/util/date.js'
 import {
@@ -168,6 +186,7 @@ import {
   searchCategory as searchCategoryApi,
   getAllList
 } from 'src/api/genre.js'
+import router from 'src/router/index.js'
 export default {
   name: 'LeftCondition',
   components: {
@@ -182,7 +201,6 @@ export default {
       // pro ent
     },
     market: {
-      default: 'amazon'
       // rakuten yahoo amazon amazontree
     },
 
@@ -206,7 +224,8 @@ export default {
       treeRef: null,
       InputBtnRef: null,
       tags: [],
-      entTreeOption: []
+      entTreeOption: [],
+      proTreeOption: []
     })
 
     const defaultProps = {
@@ -244,7 +263,7 @@ export default {
       }
     })
 
-    function initCondition(force = 1) {
+    function initCondition(force = 0) {
       if (!force) {
         if (authVisiableMap.get('gender').value) {
           condition.value.gender = condition.value.gender || 0
@@ -257,6 +276,10 @@ export default {
             condition.value.date_start || state.monthOption[state.monthOption.length - 1]
           condition.value.date_end =
             condition.value.date_end || state.monthOption[state.monthOption.length - 1]
+        }
+        if (authVisiableMap.get('calculation').value) {
+          condition.value.calculation =
+            condition.value.calculation || calculationMap.get(props.market).list[0].value
         }
       } else {
         Object.keys(condition.value).forEach((key) => {
@@ -272,6 +295,9 @@ export default {
         if (authVisiableMap.get('date').value) {
           condition.value.date_start = state.monthOption[state.monthOption.length - 1]
           condition.value.date_end = state.monthOption[state.monthOption.length - 1]
+        }
+        if (authVisiableMap.get('calculation').value) {
+          condition.value.calculation = calculationMap.get(props.market).list[0].value
         }
       }
     }
@@ -316,12 +342,13 @@ export default {
         const data = res.data.data.children
         data.forEach((item) => {
           item.label = geneTreeLabel(item.title, item.status)
+          item.isLeaf = !item.is_parent
         })
         state.treeOption = data
 
         if (props.type === 'ent') {
-          const startDate = new Date(res.data.data.date_start)
-          const endDate = new Date(res.data.data.date_end)
+          const startDate = new Date(res.data.data.children[0].date_start)
+          const endDate = new Date(res.data.data.children[0].date_end)
           state.monthOption = getMonthsInRange(startDate, endDate)
           correctDate()
         }
@@ -365,9 +392,9 @@ export default {
         'amazon',
         {
           list: [
-            { label: '旧', value: 0 },
-            { label: 'ver2017', value: 1 },
-            { label: '正式版', value: 2 }
+            { label: '旧', value: 'v1' },
+            { label: 'ver2017', value: 'v2' },
+            { label: '正式版', value: 'v3' }
           ],
           tooltip: '※ver2017は2023/11/15 廃止予定'
         }
@@ -385,7 +412,6 @@ export default {
     ])
 
     function updateShopValue(val) {
-      console.log(state.shopOptions)
       state.shopOptions.forEach((item) => {
         if (item.value === val) {
           condition.value.shop_title = item.label
@@ -459,7 +485,13 @@ export default {
         if (res.data.code === 20000) {
           const data = res.data.data.list
           data.forEach((item) => {
+            state.expandKeysArr.push(item.unique_key)
             item.label = geneTreeLabel(item.title, item.status)
+            item.isLeaf = !item.is_parent
+            item.children.forEach((item2) => {
+              item2.label = geneTreeLabel(item2.title, item2.status)
+              item.isLeaf = !item.is_parent
+            })
           })
           state.treeOption = data
           state.InputBtnRef.clear()
@@ -469,9 +501,10 @@ export default {
 
     function traverseTree(node) {
       if (node.is_checked) {
-        state.expandKeysArr.push(node.cid_path)
+        state.expandKeysArr.push(node.unique_key)
       }
       node.label = geneTreeLabel(node.title, node.status)
+      node.isLeaf = !node.is_parent
       if (node.children && node.children.length > 0) {
         // 如果有子节点
         for (let i = 0; i < node.children.length; i++) {
@@ -481,6 +514,17 @@ export default {
     }
 
     function loadChildTree(data1, node) {
+      if (node.data.children.length > 0) {
+        const data = node.data.children
+        data.forEach((item) => {
+          item.label = geneTreeLabel(item.title, item.status)
+          item.isLeaf = !item.is_parent
+        })
+        data.forEach((item) => {
+          state.treeRef.append(item, node)
+        })
+        return
+      }
       const params = {
         market: props.market,
         product_type: props.type,
@@ -501,6 +545,13 @@ export default {
                 traverseTree(item)
               })
               state.treeOption = data
+              const key = state.expandKeysArr[0]
+              nextTick(() => {
+                const node = state.treeRef.getNode(key)
+                node.data.children.forEach(item => {
+                  state.treeRef.append(item, node)
+                })
+              })
             } else {
               state.treeOption = []
             }
@@ -509,15 +560,14 @@ export default {
             state.treeLoading = false
           })
       } else {
-        getChildrenList(params)
+        getChildrenList(params, data1.unique_key)
           .then((res) => {
-            console.log(res)
             if (res.data.code === 20000) {
               const data = res.data.data.children
               data.forEach((item) => {
                 item.label = geneTreeLabel(item.title, item.status)
+                item.isLeaf = !item.is_parent
               })
-              console.log(data)
               data.forEach((item) => {
                 state.treeRef.append(item, node)
               })
@@ -531,18 +581,23 @@ export default {
       }
     }
 
-    async function getEntTreeOption() {
+    async function getLinkTreeOption(type) {
       const params = {
         market: props.market,
-        product_type: 'ent'
+        product_type: type
       }
       const res = await getChildrenList(params)
       if (res.data.code === 20000) {
         const data = res.data.data.children
         data.forEach((item) => {
           item.label = geneTreeLabel(item.title, item.status)
+          item.isLeaf = !item.is_parent
         })
-        state.entTreeOption = data
+        if (type === 'ent') {
+          state.entTreeOption = data
+        } else {
+          state.proTreeOption = data
+        }
       }
     }
     function handleNodeClick(node) {
@@ -576,6 +631,13 @@ export default {
       emit('search')
     }
 
+    function jumpToEnt(cid) {
+      router.push({ name: 'ent', query: { cid_path: cid } })
+    }
+    function jumpToPro(cid) {
+      router.push({ name: 'stat', query: { cid_path: cid } })
+    }
+
     onMounted(async () => {
       if (condition.value.cid_path) {
         const params = {
@@ -585,30 +647,34 @@ export default {
         }
         state.treeLoading = true
 
-        if (state.isTreeByName) {
-          state.isTreeByName = false
-          getAllList(params)
-            .then((res) => {
-              if (res.data.code === 20000) {
-                const data = res.data.data.list
-                data.forEach((item) => {
-                  traverseTree(item)
+        await getAllList(params)
+          .then((res) => {
+            if (res.data.code === 20000) {
+              const data = res.data.data.list
+              data.forEach((item) => {
+                traverseTree(item)
+              })
+              state.treeOption = data
+              const key = state.expandKeysArr[0]
+              nextTick(() => {
+                const node = state.treeRef.getNode(key)
+                node.data.children.forEach(item => {
+                  state.treeRef.append(item, node)
                 })
-                state.treeOption = data
-              } else {
-                state.treeOption = []
-              }
-              if (props.type === 'ent') {
-                const startDate = new Date(res.data.data.date_start)
-                const endDate = new Date(res.data.data.date_end)
-                state.monthOption = getMonthsInRange(startDate, endDate)
-                correctDate()
-              }
-            })
-            .finally(() => {
-              state.treeLoading = false
-            })
-        }
+              })
+            } else {
+              state.treeOption = []
+            }
+            if (props.type === 'ent') {
+              const startDate = new Date(res.data.data.list[0].date_start)
+              const endDate = new Date(res.data.data.list[0].date_end)
+              state.monthOption = getMonthsInRange(startDate, endDate)
+              correctDate()
+            }
+          })
+          .finally(() => {
+            state.treeLoading = false
+          })
       } else {
         await initOption()
       }
@@ -616,14 +682,18 @@ export default {
       initCondition()
 
       if (props.type === 'pro') {
-        getEntTreeOption()
+        getLinkTreeOption('ent')
+      } else {
+        getLinkTreeOption('pro')
       }
     })
 
     watch([() => props.type, () => props.market], async () => {
       await initOption()
       if (props.type === 'pro') {
-        getEntTreeOption()
+        getLinkTreeOption('ent')
+      } else {
+        getLinkTreeOption('pro')
       }
       initCondition()
     })
@@ -641,7 +711,9 @@ export default {
       searchCategory,
       loadChildTree,
       handleNodeClick,
-      handleGetTag
+      handleGetTag,
+      jumpToEnt,
+      jumpToPro
     }
   }
 }
@@ -756,7 +828,6 @@ export default {
   }
 }
 .item {
-  display: inline-block;
   color: #0d54ac;
   cursor: pointer;
   &:hover {

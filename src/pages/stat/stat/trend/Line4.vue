@@ -1,0 +1,159 @@
+<template>
+  <div>
+    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+      <template #title>
+        <div class="title">
+          <q-icon name="fas fa-chart-line"></q-icon>
+           {{$t('$trend_line11')}}
+        </div>
+      </template>
+      <template #content>
+        <div class="total">
+          {{ showType === 'sales' ? $t('$trend_line12') : $t('$trend_line13') }}
+        </div>
+        <div :id="chartId + 'line4'" style="height: 400px" v-if="!showNoData"></div>
+        <div v-else class="showNoData">{{ $t('$noData') }}</div>
+        <div class="b-flex b-justify-center">
+          <NLegend :legend="legend" :legendToggleSelect="legendToggleSelect"> </NLegend>
+        </div>
+      </template>
+    </ChartFrame>
+  </div>
+</template>
+<script>
+import ChartFrame from 'src/components/ChartFrame'
+import NLegend from 'src/components/NLegend'
+import { reactive, toRefs, onMounted } from 'vue'
+import { useChart } from 'src/util/chart.js'
+import { numFormat, addPercent, getXox } from 'src/util/numFormat.js'
+import { $t } from 'src/boot/i18n'
+export default {
+  name: 'Line4',
+  components: {
+    ChartFrame,
+    NLegend
+  },
+  props: {
+    data: {},
+    showType: {}
+  },
+  emits: ['download'],
+  setup(props, { emit }) {
+    const state = reactive({
+      showNoData: false,
+      chartId: 'trend',
+      legend: []
+    })
+
+    const { mergeOption, init, legendToggleSelect, resize } = useChart({
+      type: 'line',
+      id: state.chartId + 'line4',
+      unitType: props.showType === 'sales' ? 'sales' : 'num'
+    })
+
+    const option = {
+      tooltip: {
+        trigger: 'axis',
+        formatter: function (params) {
+          const title = `<div>${params[0].name}</div>`
+          let data = '<table>'
+          params.forEach((item, index) => {
+            if (state.legend[index].isActive) {
+              data =
+                data +
+                `<tr><td style="color:${item.color}">${item.seriesName}</td><td>:${
+                  props.showType === 'sales'
+                    ? numFormat(item.data.value / 1000) + $t('$trend_bar4')
+                    : numFormat(item.data.value) + $t('$trend_bar5')
+                }</td><td style="padding-left:20px">${$t('$trend_line9')}${
+                  item.data.sales_dod
+                }</td><td style="padding-left:20px">${$t('$trend_line10')}${
+                  item.data.sales_yoy
+                }</td></tr>`
+            }
+          })
+          data = data + '</table>'
+          const html =
+            '<div style="font-size:10px; font-weight: 700; color:#000">' +
+            title +
+            data +
+            '</div>'
+          return html
+        }
+      },
+      xAxis: { data: [] },
+      series: []
+    }
+
+    function geneData() {
+      const legend = []
+      const seriesData = []
+      const xAxisData = []
+      let xAxisHasGened = false
+      const list = props.data.list
+      list.forEach((item, index) => {
+        const legendTmp = {
+          title: item.title,
+          isActive: index < 10,
+          name: item.title
+        }
+        legend.push(legendTmp)
+
+        const trend = item.trend
+        const trendArr = []
+        trend.forEach((trendData) => {
+          trendArr.push({
+            value: trendData.sales,
+            sales_yoy: addPercent(numFormat(getXox(trendData.sales_yoy), 2)),
+            sales_dod: addPercent(numFormat(getXox(trendData.sales_dod), 2))
+          })
+          if (!xAxisHasGened) {
+            xAxisData.push(trendData.date)
+          }
+        })
+        xAxisHasGened = true
+        seriesData.push({
+          name: item.title,
+          data: trendArr
+        })
+      })
+
+      return {
+        legend,
+        seriesData,
+        xAxisData
+      }
+    }
+
+    function emitDownload(type) {
+      emit('download', type)
+    }
+
+    onMounted(() => {
+      const { legend, seriesData, xAxisData } = geneData()
+      option.series = seriesData
+      option.xAxis.data = xAxisData
+      state.legend = legend
+      mergeOption(option)
+      init()
+    })
+    return {
+      ...toRefs(state),
+      legendToggleSelect,
+      resize,
+      emitDownload
+    }
+  }
+}
+</script>
+<style scoped lang="scss">
+.title {
+  display: flex;
+  align-items: center;
+}
+.total {
+  padding-top: 20px;
+  text-align: center;
+  font-weight: 600;
+}
+</style>

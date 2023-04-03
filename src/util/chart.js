@@ -43,7 +43,6 @@ const barBaseOption = {
         }
       }
     }
-
   },
   series: [],
   legend: { show: false },
@@ -195,28 +194,25 @@ function deepMerge(target, source) {
 function formatSalesUnit(item) {
   if (item >= 100000000) {
     return numFormat(item / 100000000) + ' 億円'
-    // } else if(this.value>=1000000){
-    // return this.value/1000000 + " 億円";
-  } else if (item >= 10000) {
-    return numFormat(item / 10000) + ' 萬円'
+  } else if (item > 1000000) {
+    return numFormat(item / 1000000) + '百万円'
+  } else if (item >= 1000) {
+    return numFormat(item / 1000) + '千円'
   } else {
-    return numFormat(item) + ' 円'
+    return numFormat(item) + '円'
   }
 }
 
 function formatNumUnit(item) {
-  //   if (item >= 1000000) {
-  //     item = item / 1000000
-  //     item = numFormat(item)
-  //     return item + t('$numbwunit')
-  //   } else if (item >= 1000) {
-  //     item = item / 1000
-  //     item = numFormat(item)
-  //     return item + t('$numqunit')
-  //   } else {
-  //     item = numFormat(item)
-  return item
-  //   }
+  if (item >= 100000000) {
+    return numFormat(item / 100000000) + ' 億個'
+  } else if (item > 1000000) {
+    return numFormat(item / 1000000) + '百万個'
+  } else if (item >= 1000) {
+    return numFormat(item / 1000) + '千個'
+  } else {
+    return numFormat(item) + '個'
+  }
 }
 const colorBases_ec = [
   '#0D54AC',
@@ -252,7 +248,7 @@ function useChart(options) {
     baseOption[axis].axisLabel.formatter = function (value) {
       return formatSalesUnit(value)
     }
-  } else {
+  } else if (options.unitType === 'num') {
     baseOption[axis].axisLabel.formatter = function (value) {
       return formatNumUnit(value)
     }
@@ -264,40 +260,49 @@ function useChart(options) {
     myChart = echarts.init(chartDom, null, { renderer: 'svg' })
     if (options.type === 'line') {
       baseOption.series.forEach((item, index) => {
-        baseOption.series[index] = deepMerge({
-          type: 'line',
-          smooth: true,
-          itemStyle: {
-            normal: {
-              color: colorArr[index]
+        baseOption.series[index] = deepMerge(
+          {
+            type: 'line',
+            smooth: true,
+            itemStyle: {
+              normal: {
+                color: colorArr[index]
+              },
+              emphasis: {
+                borderWidth: 4, //  拐点边框宽度
+                shadowBlur: 6 //  阴影渐变范围控制
+              }
             },
             emphasis: {
-              borderWidth: 4, //  拐点边框宽度
-              shadowBlur: 6 //  阴影渐变范围控制
+              focus: 'series'
             }
           },
-          emphasis: {
-            focus: 'series'
-          }
-        }, item)
+          item
+        )
       })
 
-      baseOption.xAxis.axisLabel.rotate = getRotate(baseOption.xAxis.data, myChart)
+      baseOption.xAxis.axisLabel.rotate = getRotate(
+        baseOption.xAxis.data,
+        myChart
+      )
     } else if (options.type === 'bar') {
       baseOption.series.forEach((item, index) => {
-        baseOption.series[index] = deepMerge({
-          type: 'bar',
-          barMaxWidth: 30,
-          barMinWidth: 100,
-          itemStyle: {
-            normal: {
-              color: colorArr[index]
+        baseOption.series[index] = deepMerge(
+          {
+            type: 'bar',
+            barMaxWidth: 30,
+            barMinWidth: 100,
+            itemStyle: {
+              normal: {
+                color: colorArr[index]
+              }
+            },
+            emphasis: {
+              focus: 'series'
             }
           },
-          emphasis: {
-            focus: 'series'
-          }
-        }, item)
+          item
+        )
       })
       baseOption.xAxis.axisLabel.rotate = 45
     }

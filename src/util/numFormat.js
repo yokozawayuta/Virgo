@@ -50,4 +50,44 @@ function numFormat(num, decimals = 0) {
   }
 }
 
-export { numFormat }
+function getXox(num) {
+  if (num === null || num === '') {
+    return ''
+  }
+  if (num === '-') {
+    return '-'
+  }
+  return (1 - num) * 100
+}
+
+function addPercent(num, needSign = true) {
+  if (num === null || num === '') {
+    return ''
+  }
+  if (num === '-') {
+    return '-'
+  }
+  if (num > 0 && needSign) {
+    return '+' + num + '%'
+  } else {
+    return num + '%'
+  }
+}
+
+function getUpOrDown(num) {
+  if (num === '-') {
+    return ''
+  }
+  if (typeof (num) === 'number') {
+    if (num > 1) {
+      return 'up'
+    } else if (num > 1) {
+      return 'down'
+    } else {
+      return ''
+    }
+  } else {
+    return 'none'
+  }
+}
+export { numFormat, getXox, addPercent, getUpOrDown }

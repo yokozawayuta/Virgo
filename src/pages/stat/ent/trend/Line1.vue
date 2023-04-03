@@ -4,25 +4,21 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
-          ジャンル別流通額推移
+          {{$t('$trend_line1')}}
           <div>
             <Tooltip
               class="tooltip"
-              msg="2021年2月以降の「年齢」別セグメント条件に関しては反映されておりません。過去の情報をご参考下さい。"
+              :msg="$t('$trend_line2')"
             ></Tooltip>
           </div>
         </div>
       </template>
       <template #content>
-        <div :id="chartId + 'line1'" style="height: 400px" v-if="!showNoData"></div>
+        <div :id="chartId + 'line1'" style="height: 300px" v-if="!showNoData"></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
-        <div class="b-flex b-justify-center ">
-          <NLegend
-            :legend="legend"
-            :legendToggleSelect="legendToggleSelect"
-          >
-          </NLegend>
-         </div>
+        <div class="b-flex b-justify-center">
+          <NLegend :legend="legend" :legendToggleSelect="legendToggleSelect"> </NLegend>
+        </div>
       </template>
     </ChartFrame>
   </div>
@@ -34,7 +30,7 @@ import NLegend from 'src/components/NLegend'
 import { reactive, toRefs, onMounted } from 'vue'
 import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
-
+import { $t } from 'src/boot/i18n'
 export default {
   name: 'Line1',
   components: {
@@ -44,12 +40,11 @@ export default {
   },
   props: {
     data: {},
-    segmentType: { default: 'category' },
-    showType: {
-      default: 'sales'
-    }
+    segmentType: {},
+    showType: {}
   },
-  setup(props) {
+  emits: ['emit'],
+  setup(props, { emit }) {
     const state = reactive({
       showNoData: false,
       chartId: 'trend',
@@ -67,18 +62,26 @@ export default {
         // trigger: 'axis',
         // confine: true,
         formatter: function (params) {
-          console.log(params)
           const title = `<div>${params.name}</div>`
           const data = `<div style="display:flex">
-                          <div style="color:${params.color}">${params.seriesName}</div> <div style="margin-left:30px">${numFormat(params.data)}</div>
+                          <div style="color:${params.color}">${
+            params.seriesName
+          }</div> <div style="margin-left:30px">${
+            props.showType === 'sales'
+              ? numFormat(params.data / 1000) + $t('trend_bar4')
+              : numFormat(params.data) + $t('trend_bar5')
+          }</div>
                         </div>`
-          const html = '<div style="font-size:10px; font-weight: 700; color:#000">' + title + data + '</div>'
+          const html =
+            '<div style="font-size:10px; font-weight: 700; color:#000">' +
+            title +
+            data +
+            '</div>'
           return html
         }
       },
       xAxis: { data: [] },
       series: []
-
     }
 
     function geneData() {
@@ -96,7 +99,7 @@ export default {
 
         const trend = item.trend
         const trendArr = []
-        trend.forEach(trendData => {
+        trend.forEach((trendData) => {
           trendArr.push(trendData[props.showType])
           if (!xAxisHasGened) {
             xAxisData.push(trendData.date)
@@ -115,7 +118,9 @@ export default {
         xAxisData
       }
     }
-
+    function emitDownload(type) {
+      emit('download', type)
+    }
     onMounted(() => {
       const { legend, seriesData, xAxisData } = geneData()
       option.series = seriesData
@@ -128,7 +133,8 @@ export default {
     return {
       ...toRefs(state),
       legendToggleSelect,
-      resize
+      resize,
+      emitDownload
     }
   }
 }

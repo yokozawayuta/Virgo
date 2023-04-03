@@ -4,11 +4,16 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-bar"></q-icon>
-          総流通額推移
+          {{ $t('$trend_bar1') }}
         </div>
       </template>
       <template #content>
-        <div class="total">販売指数(合計{{ numFormat(data.summary.condition_total) }}個)</div>
+        <div class="total" v-if="showType === 'num'">
+         {{ $t('$trend_bar2', {value:numFormat(data.summary.condition_total)}) }}
+        </div>
+        <div class="total" v-else>
+        {{ $t('$trend_bar2', {value:numFormat(data.summary.condition_total)}) }}
+        </div>
         <div :id="chartId + 'bar'" style="height: 400px" v-if="!showNoData"></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
         <div class="b-flex b-justify-center">
@@ -24,7 +29,7 @@ import NLegend from 'src/components/NLegend'
 import { reactive, toRefs, onMounted } from 'vue'
 import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
-
+import { $t } from 'src/boot/i18n'
 export default {
   name: 'bar',
   components: {
@@ -33,19 +38,18 @@ export default {
   },
   props: {
     data: {},
-    segmentType: { default: 'category' },
-    showType: {
-      default: 'sales'
-    }
+    segmentType: {},
+    showType: {}
   },
-  setup(props) {
+  emits: ['download'],
+  setup(props, { emit }) {
     const state = reactive({
       showNoData: false,
       chartId: 'trend',
       legend: []
     })
 
-    const { mergeOption, init, legendToggleSelect, resize, getOption } = useChart({
+    const { mergeOption, init, legendToggleSelect, resize } = useChart({
       type: 'bar',
       id: state.chartId + 'bar',
       unitType: props.showType
@@ -56,18 +60,16 @@ export default {
         // trigger: 'axis',
         // confine: true,
         formatter: function (params) {
-          console.log(params)
-          const title = `<div>${params.name}</div>`
           const data = `<div style="display:flex">
-                          <div style="color:${params.color}">${
-            params.seriesName
-          }</div> <div style="margin-left:30px">${numFormat(params.data)}</div>
+                           <div>${params.name}:</div>
+                           <div style="margin-left:30px">${
+                             props.showType === 'sales'
+                               ? numFormat(params.data / 1000) + $t('$trend_bar4')
+                               : numFormat(params.data) + $t('$trend_bar5')
+                           }</div>
                         </div>`
           const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            title +
-            data +
-            '</div>'
+            '<div style="font-size:10px; font-weight: 700; color:#000">' + data + '</div>'
           return html
         }
       },
@@ -81,10 +83,10 @@ export default {
       const yAxisData = []
 
       const trend = props.data.total_data.condition_sum.trend
-
+      const label = props.showType === 'sales' ? $t('$trend_bar6') : $t('$trend_bar7')
       legend.push({
-        title: '総計販売指数',
-        name: '総計販売指数',
+        title: label,
+        name: label,
         isActive: true
       })
       const trendArr = []
@@ -93,7 +95,7 @@ export default {
         yAxisData.push(trendData.date)
       })
       seriesData.push({
-        name: '総計販売指数',
+        name: label,
         data: trendArr
       })
 
@@ -103,7 +105,9 @@ export default {
         yAxisData
       }
     }
-
+    function emitDownload(type) {
+      emit('download', type)
+    }
     onMounted(() => {
       const { legend, seriesData, yAxisData } = geneData()
       option.series = seriesData
@@ -111,15 +115,14 @@ export default {
       state.legend = legend
 
       mergeOption(option)
-
-      console.log(getOption())
       init()
     })
     return {
       ...toRefs(state),
       legendToggleSelect,
       resize,
-      numFormat
+      numFormat,
+      emitDownload
     }
   }
 }
@@ -129,8 +132,9 @@ export default {
   display: flex;
   align-items: center;
 }
-.total{
-    text-align:center;
-    font-weight: 600;
+.total {
+  padding-top: 20px;
+  text-align: center;
+  font-weight: 600;
 }
 </style>

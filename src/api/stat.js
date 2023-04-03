@@ -4,7 +4,10 @@ const STAT_URL = {
   SEARCHSHOP: '/stat/search-shop',
   SEARCHMAKER: '/stat/search-maker',
   GETTAGS: '/stat/get-tags',
-  GETTRENDDATA: '/stat/get-trend-data'
+  GETTRENDDATA: '/stat/get-trend-data',
+  GETDATERANGE: '/stat/get-date-range',
+  ERRORURL: `${process.env.BASEURL}/v/error`,
+  GETTRENDDATA2: 'api/stat/get-trend-data'
 }
 export function searchShop(params) {
   return _post(STAT_URL.SEARCHSHOP, params)
@@ -18,4 +21,25 @@ export function getTags(params) {
 }
 export function getTrendData(params) {
   return _post(STAT_URL.GETTRENDDATA, params)
+}
+export function getDateRange(params) {
+  return _post(STAT_URL.GETDATERANGE, params)
+}
+
+export function dlTrendData(params) {
+  return _post(STAT_URL.GETTRENDDATA, params, {
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    responseType: 'arraybuffer',
+    timeout: 180000
+  })
+}
+
+export function dlTrendDataByHref(params) {
+  let query = ''
+  Object.keys(params).forEach((key) => {
+    query += 'data[' + key + ']=' + params[key] + '&'
+  })
+
+  query += 'data[error_url]=' + STAT_URL.ERRORURL
+  window.open(`${process.env.BASEURL}${STAT_URL.GETTRENDDATA2}?${query}`)
 }

@@ -3,7 +3,7 @@
     <q-icon name="fas fa-tachometer-alt"></q-icon>
     <span>{{ $t('$result') }}</span>
   </div>
-  <div>
+  <div v-loading="loading">
     <slot></slot>
   </div>
 </template>
@@ -11,7 +11,12 @@
 <script>
 import { defineComponent } from 'vue'
 export default defineComponent({
-  name: 'ResultFrame'
+  name: 'ResultFrame',
+  props: {
+    loading: {
+      default: false
+    }
+  }
 })
 </script>
 <style lang="scss" scoped>
