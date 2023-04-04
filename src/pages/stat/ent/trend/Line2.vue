@@ -141,16 +141,17 @@ export default {
         trend.forEach((trendData, date) => {
           const avgTrend = avg.trend
           trendArr.push({
-            value: getXox(trendData[props.showType + '_yoy']),
-            yoy: addPercent(numFormat(getXox(trendData[props.showType + '_yoy']), 2)),
+            value: getXox(trendData[props.showType + '_yoy'], 0),
+            yoy: addPercent(numFormat(getXox(trendData[props.showType + '_yoy'], 0), 2)),
             valueSign: getUpOrDown(trendData[props.showType + '_yoy']),
-            avg: addPercent(numFormat(getXox(avgTrend[date][props.showType + '_yoy']), 2)),
+            avg: addPercent(numFormat(getXox(avgTrend[date][props.showType + '_yoy'], 0), 2)),
             avgSign: getUpOrDown(avgTrend[date][props.showType + '_yoy']),
             diff: addPercent(
               numFormat(
-                getXox(trendData[props.showType + '_yoy']) -
-                  getXox(avgTrend[date][props.showType + '_yoy'])
-              ), 2
+                getXox(trendData[props.showType + '_yoy'], 0) -
+                  getXox(avgTrend[date][props.showType + '_yoy'], 0)
+                , 2
+              )
             ),
             diffSign: getUpOrDown(
               getXox(trendData[props.showType + '_yoy']) -
@@ -178,8 +179,8 @@ export default {
       const trendArr = []
       avg.trend.forEach((trendData) => {
         trendArr.push({
-          value: getXox(trendData[props.showType + '_yoy']),
-          yoy: addPercent(numFormat(getXox(trendData[props.showType + '_yoy']), 2))
+          value: getXox(trendData[props.showType + '_yoy'], 0),
+          yoy: addPercent(numFormat(getXox(trendData[props.showType + '_yoy'], 0), 2))
         })
       })
       seriesData.push({
@@ -187,6 +188,7 @@ export default {
         data: trendArr
       })
 
+      console.log(seriesData)
       return {
         legend,
         seriesData,

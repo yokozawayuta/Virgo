@@ -15,7 +15,7 @@
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
 import { reactive, toRefs } from 'vue'
-import { numFormat, getXox, addPercent, getUpOrDown } from 'src/util/numFormat.js'
+import { numFormat, getXox, addPercent, getUpOrDown, getShare } from 'src/util/numFormat.js'
 import { QIcon } from 'quasar'
 import { cloneDeep } from 'lodash'
 import { $t } from 'src/boot/i18n'
@@ -89,8 +89,7 @@ export default {
           ) : numFormat(
             trendData[props.showType]
           )
-          trendObj[trendData.date + '_' + props.showType + '_share'] =
-            addPercent(numFormat(trendData[props.showType + '_' + 'share'] * 100, 2), false)
+          trendObj[trendData.date + '_' + props.showType + '_share'] = getShare(trendData[props.showType + '_' + 'share'])
           trendObj[trendData.date + '_' + props.showType + '_dod'] =
            addPercent(numFormat(getXox(trendData[props.showType + '_' + 'dod']), 2))
 
@@ -106,8 +105,7 @@ export default {
         trendObj['total' + '_' + props.showType] = props.showType === 'sales' ? numFormat(
           total[props.showType] / 1000
         ) : numFormat(total[props.showType])
-        trendObj['total' + '_' + props.showType + '_share'] =
-           addPercent(numFormat(total[props.showType + '_' + 'share'] * 100, 2), false)
+        trendObj['total' + '_' + props.showType + '_share'] = getShare(total[props.showType + '_' + 'share'])
         state.result.push(trendObj)
       })
     }
@@ -120,21 +118,21 @@ export default {
           children: [
             {
               label,
-              width: 150,
+              width: 130,
               prop: date + '_' + props.showType,
               align: 'right'
             },
             {
               label: $t('$trend_table3'),
-              width: 150,
+              width: 100,
               render(h, row) {
                 return (
                   <div style="display:flex; justify-content: flex-end">
                     {row[date + '_' + props.showType + '_share']}
-                    <div class={row[date + '_' + props.showType + '_dod_sign']} style="margin-left: 10px">
+                    <span class={row[date + '_' + props.showType + '_dod_sign']} style="margin-left: 10px">
                        <QIcon name={'fas fa-arrow-' + row[date + '_' + props.showType + '_dod_sign']}></QIcon>
                       {row[date + '_' + props.showType + '_dod']}
-                    </div>
+                    </span>
                   </div>
                 )
               },

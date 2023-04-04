@@ -59,7 +59,7 @@ export default {
 
     const option = {
       tooltip: {
-        // trigger: 'axis',
+        trigger: 'item',
         // confine: true,
         formatter: function (params) {
           const title = `<div>${params.name}</div>`
@@ -68,8 +68,8 @@ export default {
             params.seriesName
           }</div> <div style="margin-left:30px">${
             props.showType === 'sales'
-              ? numFormat(params.data / 1000) + $t('trend_bar4')
-              : numFormat(params.data) + $t('trend_bar5')
+              ? numFormat(params.data / 1000) + $t('$trend_bar4')
+              : numFormat(params.data) + $t('$trend_bar5')
           }</div>
                         </div>`
           const html =

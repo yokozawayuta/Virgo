@@ -13,7 +13,7 @@
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
 import { reactive, toRefs } from 'vue'
-import { numFormat, getXox, addPercent, getUpOrDown } from 'src/util/numFormat.js'
+import { numFormat, getXox, addPercent, getUpOrDown, getShare } from 'src/util/numFormat.js'
 import { QIcon } from 'quasar'
 import { cloneDeep } from 'lodash'
 import { $t } from 'src/boot/i18n'
@@ -72,8 +72,6 @@ export default {
     function geneData() {
       const dataTmp = cloneDeep(props.data.list)
       dataTmp.push(props.data.total_data.condition_sum)
-      dataTmp.push(props.data.total_data.category_sum)
-      dataTmp.push(props.data.total_data.category_sum_cut)
       let xAxisHasGened = false
       dataTmp.forEach((item, index) => {
         const trendObj = {
@@ -84,8 +82,7 @@ export default {
           trendObj[trendData.date + '_' + props.showType] = numFormat(
             trendData[props.showType]
           )
-          trendObj[trendData.date + '_' + props.showType + '_share'] =
-            addPercent(numFormat(trendData[props.showType + '_' + 'share'] * 100, 2), false)
+          trendObj[trendData.date + '_' + props.showType + '_share'] = getShare(trendData[props.showType + '_' + 'share'], '-')
           trendObj[trendData.date + '_' + props.showType + '_dod'] =
             addPercent(numFormat(getXox(trendData[props.showType + '_' + 'dod']), 2))
           trendObj[trendData.date + '_' + props.showType + '_dod_sign'] = getUpOrDown(trendData[props.showType + '_' + 'dod'])
@@ -98,7 +95,7 @@ export default {
 
         const total = item.total
         trendObj['total' + '_' + props.showType] = numFormat(total[props.showType])
-        trendObj['total' + '_' + props.showType + '_share'] = addPercent(numFormat(total[props.showType + '_' + 'share'] * 100, 2), false)
+        trendObj['total' + '_' + props.showType + '_share'] = getShare(total[props.showType + '_' + 'share'])
         state.result.push(trendObj)
       })
     }
