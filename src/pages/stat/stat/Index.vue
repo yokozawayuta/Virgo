@@ -23,6 +23,7 @@
       </div>
       <div class="tab-content">
          <Trend v-if="tab === '2'" :condition="condition" ></Trend>
+         <HotShop v-if="tab === '4'" :condition="condition" ></HotShop>
       </div>
     </div>
   </div>
@@ -34,8 +35,9 @@ import Tooltip from 'src/components/Tooltip.vue'
 import { useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import Trend from './trend/TrendIndex'
+import HotShop from './shop/ShopIndex'
 export default {
-  components: { LeftCondition, Tooltip, Trend },
+  components: { LeftCondition, Tooltip, Trend, HotShop },
   setup() {
     const route = useRouter()
     const state = reactive({

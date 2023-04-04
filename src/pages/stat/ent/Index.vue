@@ -23,6 +23,7 @@
       </div>
       <div class="tab-content">
         <Trend v-if="tab === '2'" :condition="condition" ></Trend>
+        <HotShop v-if="tab === '4'" :condition="condition" ></HotShop>
         <CategoryPrice v-if="tab === '7'" :condition="condition"></CategoryPrice>
         <JanHotItem v-if="tab === '3' && market !== 'amazon'" :condition="condition"></JanHotItem>
         <AsinHotItem v-if="tab === '3' && market !== 'amazon'" :condition="condition"></AsinHotItem>
@@ -40,8 +41,9 @@ import { useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import AsinHotItem from '../AsinHotItem.vue'
 import Trend from './trend/TrendIndex'
+import HotShop from './shop/ShopIndex'
 export default {
-  components: { Tooltip, CategoryPrice, LeftCondition, JanHotItem, AsinHotItem, Trend },
+  components: { Tooltip, CategoryPrice, LeftCondition, JanHotItem, AsinHotItem, Trend, HotShop },
   setup() {
     const route = useRouter()
     const state = reactive({

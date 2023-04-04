@@ -55,6 +55,42 @@ const trend = {
 
 }
 
+const hotShop = {
+  $hotShop_index1: '指定条件累計(千円)',
+  $hotShop_index2: '商品検索キーワードは指定条件に含まない。',
+  $hotShop_index3: 'ショップ(Top200)累計(千円)',
+  $hotShop_index4: '占有率',
+  $hotShop_index5: 'ショップ数',
+  $hotShop_index6: '商品数',
+  $hotShop_index7: '平均価格(円)',
+  $hotShop_table1: '売上上位ショップ',
+  $hotShop_table2: '順位',
+  $hotShop_table3: 'ショップ名',
+  $hotShop_table4: '詳細',
+  $hotShop_table5: 'ショップ分析に登録',
+  $hotShop_table6: '地域',
+  $hotShop_table7: '全体 売上(千円)',
+  $hotShop_table8: 'シェア',
+  $hotShop_table9: '売上指数(千円)/シェア',
+  $hotShop_table10: '販売指数(個)/シェア',
+  $hotShop_table11: '総計',
+  $hotShop_index8: 'ジャンル累計(千円)',
+  $hotShop_index9: 'ショップ(Top100)累計(千円)',
+  $hotShop_index10: 'Top100平均価格',
+  $hotShop_index11: '平均価格',
+  $hotShop_table12: '売上上位ショップランキング',
+  $hotShop_table13: 'ランキング',
+  $hotShop_table14: '売上指数（千円）',
+  $hotShop_table15: '販売量（個）',
+  $hotShop_table16: '売上シェア率',
+  $hotShop_table17: '販売量シェア率',
+  $hotShop_table18: '商品ランク入り数',
+  $hotShop_table19: '選択',
+  $hotShop_table20: '追跡済み【ショップ分析】',
+  $hotShop_table21: 'ショップ分析',
+  $hotShop_table22: 'ご契約が必要です。お問い合わせください。'
+}
+
 export default {
   $stat_shopSituation: 'ジャンル情勢',
   $stat_shopScale: 'ジャンル規模',
@@ -171,5 +207,6 @@ export default {
   $stat_priceEnd_placeholder: '最大値を入力して下さい',
   $stat_item_history: '商品名履歴',
   $stat_all: '全体',
-  ...trend
+  ...trend,
+  ...hotShop
 }
