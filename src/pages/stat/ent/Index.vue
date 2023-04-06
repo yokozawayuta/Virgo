@@ -25,7 +25,8 @@
         <Trend v-if="tab === '2'" :condition="condition" ></Trend>
         <CategoryPrice v-if="tab === '7'" :condition="condition"></CategoryPrice>
         <JanHotItem v-if="tab === '3' && market !== 'amazon'" :condition="condition"></JanHotItem>
-        <AsinHotItem v-if="tab === '3' && market === 'amazon'" :condition="condition"></AsinHotItem>
+        <AsinHotItem v-if="tab === '3'" :condition="condition"></AsinHotItem>
+        <HotItem v-if="tab === '4'" :condition="condition" ></HotItem>
       </div>
     </div>
   </div>
@@ -39,9 +40,10 @@ import Tooltip from 'src/components/Tooltip.vue'
 import { useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import AsinHotItem from '../AsinHotItem.vue'
+import HotItem from '../HotItem.vue'
 import Trend from './trend/TrendIndex'
 export default {
-  components: { Tooltip, CategoryPrice, LeftCondition, JanHotItem, AsinHotItem, Trend },
+  components: { Tooltip, CategoryPrice, LeftCondition, JanHotItem, AsinHotItem, Trend, HotItem },
   setup() {
     const route = useRouter()
     const state = reactive({
@@ -52,8 +54,8 @@ export default {
       tabList: [
         { type: '1', name: $t('$stat_shopScale'), icon: 'fa fa-fw fa-cubes' },
         { type: '2', name: $t('$stat_shopSituation'), icon: 'fas fa-chart-line' },
-        { type: '6', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
-        { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' },
+        { type: '4', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
+        { type: '5', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' },
         { type: '7', name: $t('$stat_shopPrice'), icon: 'fas fa-chart-line' }
       ]
     })
@@ -63,6 +65,12 @@ export default {
     if (route.currentRoute.value.query?.cid_path) {
       state.condition.cid_path = decodeURIComponent(route.currentRoute.value.query.cid_path)
     }
+    if (route.currentRoute.value.query?.condition) {
+      state.condition.unique_shop_code = decodeURIComponent(route.currentRoute.value.query.unique_shop_code)
+    }
+    if (route.currentRoute.value.query?.condition) {
+      state.condition = { ...decodeURIComponent(route.currentRoute.value.query.condition) }
+    }
     if (state.market === 'amazon') {
       state.tabList.push({ type: '3', name: $t('$stat_asinHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_asinHotItem_tootip') })
     } else {
@@ -71,6 +79,7 @@ export default {
     state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$stat_stat'))
     function switchTab(type) {
       state.tab = type
+      route.push({ name: 'ent', query: { type: state.tab, Cpage: state.market } })
     }
     return {
       ...toRefs(state),

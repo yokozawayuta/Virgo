@@ -2,7 +2,9 @@ import { _post } from 'boot/axios'
 const CATEGORYPRICE_URL = {
   GETDEFAULTMAXPRICE: '/stat/get-default-max-price',
   GETPRICEDIFFERDATA: '/stat/get-price-differ-data',
-  GETTRENDDATA: '/stat/get-trend-data'
+  GETTRENDDATA: '/stat/get-trend-data',
+  SEARCHMAKER: '/stat/search-maker',
+  SAVEECREPORTITEM: '/stat/save-ec-report-item'
 }
 
 export function getDefaultMaxPrice(params) {
@@ -13,4 +15,10 @@ export function getPriceDifferData(params) {
 }
 export function getTrendData(params) {
   return _post(CATEGORYPRICE_URL.GETTRENDDATA, params)
+}
+export function searchMaker(params) {
+  return _post(CATEGORYPRICE_URL.SEARCHMAKER, params)
+}
+export function saveEcReportItem(params) {
+  return _post(CATEGORYPRICE_URL.SAVEECREPORTITEM, params)
 }

@@ -172,5 +172,9 @@ export default {
   $stat_item_history: '商品名履歴',
   $stat_all: '全体',
   $stat_brand_tootip: 'こちらのブランド名は、Amazonの商品ページの記載内容より取得したものです',
+  $stat_category_constitute: 'ジャンルー構成',
+  $stat_category_tootip: '表示されている数値は、期間選択、メーカー、ショップ、価格等の条件組み合わせには一部対応しておりません。',
+  $stat_category_tootip1: '入力された検索キーワードの対象商品が、どのカテゴリに多いかを判断するための参考数字としてご利用下さい。',
+  $stat_info: '詳細',
   ...trend
 }

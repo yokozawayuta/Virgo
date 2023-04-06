@@ -753,6 +753,7 @@ Mock.mock('/api/stat/get-default-max-price', 'post', function () {
     }
   }
 })
+// 获取价格带数据
 Mock.mock('/api/stat/get-price-differ-data', 'post', function () {
   return {
     code: 20000,
@@ -798,6 +799,7 @@ Mock.mock('/api/stat/get-price-differ-data', 'post', function () {
     }
   }
 })
+// 获取趋势
 Mock.mock('/api/stat/get-trend-data', 'post', function () {
   return {
     success: true,
@@ -811,7 +813,68 @@ Mock.mock('/api/stat/get-trend-data', 'post', function () {
         top_share: 0.3161,
         shop_num: 1000,
         item_num: 1000, // 制品数 / 商品数
-        avg_price: 3016
+        avg_price: 3016,
+        category_num: [ // 当页面有类目数量需求时会有这个字段
+          {
+            cidPath: 'xxxx',
+            cidName: 'xxxx',
+            num: 123
+          },
+          {
+            cidPath: 'xxxx',
+            cidName: 'xxxx',
+            num: 123
+          },
+          {
+            cidPath: 'xxxx',
+            cidName: 'xxxx',
+            num: 123
+          },
+          {
+            cidPath: 'xxxx',
+            cidName: 'xxxx',
+            num: 123
+          },
+          {
+            cidPath: 'xxxx',
+            cidName: 'xxxx',
+            num: 123
+          },
+          {
+            cidPath: 'xxxx',
+            cidName: 'xxxx',
+            num: 123
+          },
+          {
+            cidPath: 'xxxx',
+            cidName: 'xxxx',
+            num: 123
+          },
+          {
+            cidPath: 'xxxx',
+            cidName: 'xxsjdsdgjKJGFJGJHJSHDGFJS接电话附近的广东福建的技术规范等级划分改善肌肤xx',
+            num: 123
+          }, {
+            cidPath: 'xxxx',
+            cidName: 'xxxx',
+            num: 123
+          },
+          {
+            cidPath: 'xxxx',
+            cidName: 'xxxx',
+            num: 123
+          },
+          {
+            cidPath: 'xxxx',
+            cidName: 'xxxx',
+            num: 123
+          },
+          {
+            cidPath: 'xxsjdsdgjKJGFJGJHJSHDGFJS接电话附近的广东福建的技术规范等级划分改善肌肤xx',
+            cidName: 'xxsjdsdgjKJGFJGJHJSHDGFJS接电话附近的广东福建的技术规范等级划分改善肌肤xx',
+            num: 123
+          }
+        ]
       },
       list: [
         {
@@ -1229,5 +1292,46 @@ Mock.mock('/api/stat/get-trend-data', 'post', function () {
         // （key = category_sum_cut,index = 304,title = ジャンル累計(重複CUT)）
       }
     }
+  }
+})
+// 搜索maker
+Mock.mock('/api/stat/search-maker', 'post', function () {
+  return {
+    code: 20000,
+    message: '',
+    success: true,
+    data: {
+      list: [
+        {
+          maker_cd: 1,
+          maker_nm: 'maker1',
+          maker_url: 'xxxxx'
+        },
+        {
+          maker_cd: 2,
+          maker_nm: 'maker2',
+          maker_url: 'xxxxx'
+        },
+        {
+          maker_cd: 3,
+          maker_nm: 'maker3',
+          maker_url: 'xxxxx'
+        },
+        {
+          maker_cd: 4,
+          maker_nm: 'maker4',
+          maker_url: 'xxxxx'
+        }
+      ]
+    }
+  }
+})
+// 修正依赖
+Mock.mock('/api/stat/save-ec-report-item', 'post', function () {
+  return {
+    code: 20000,
+    message: '',
+    success: true,
+    data: {}
   }
 })
