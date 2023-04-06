@@ -3,11 +3,11 @@ import * as echarts from 'echarts'
 import { nextTick } from 'vue'
 /* eslint-disable camelcase */
 import { colors } from 'quasar'
-import { numFormat } from './numFormat'
+import { formatSalesUnit, formatNumUnit } from './numFormat'
 import { getRotate } from 'src/util/chartsRotate.js'
 /*
     options = {
-       type:  'line'||'bar',
+       type:  'line'||'bar'||"pie",
        id: 'xxx',
        unitType: 'sales||num'
     }
@@ -32,6 +32,7 @@ const barBaseOption = {
   },
   yAxis: {
     type: 'category',
+    inverse: true,
     axisLabel: {
       color: '#000',
       interval: 0,
@@ -124,6 +125,33 @@ const lineBaseOption = {
   ]
 }
 
+const PieBaseOption = {
+  series: [],
+  legend: { show: false },
+  grid: {
+    left: '2%',
+    right: '2%',
+    top: '1%',
+    bottom: '1%',
+    containLabel: true
+  },
+  graphic: [
+    {
+      type: 'image', // 图形元素类型
+      id: 'logo', // 更新或删除图形元素时指定更新哪个图形元素，如果不需要用可以忽略。
+      right: 'center', // 根据父元素进行定位 （居中）
+      bottom: '40%', // 根据父元素进行定位   （0%）, 如果bottom的值是 0，也可以删除该bottom属性值。
+      z: 3, // 层叠
+      bounding: 'all', // 决定此图形元素在定位时，对自身的包围盒计算方式
+      style: {
+        image: img, // 这里一定要注意、注意，必须是https开头的图片路径地址
+        width: 140,
+        height: 40
+      }
+    }
+  ]
+}
+
 const { lighten } = colors
 const createColors = function (pre_colorBases, pre_color_step) {
   let base, i, j, k, l, len, len1, m, ref, ref1
@@ -191,29 +219,6 @@ function deepMerge(target, source) {
   }, {})
 }
 
-function formatSalesUnit(item) {
-  if (item >= 100000000) {
-    return numFormat(item / 100000000) + ' 億円'
-  } else if (item > 1000000) {
-    return numFormat(item / 1000000) + '百万円'
-  } else if (item >= 1000) {
-    return numFormat(item / 1000) + '千円'
-  } else {
-    return numFormat(item) + '円'
-  }
-}
-
-function formatNumUnit(item) {
-  if (item >= 100000000) {
-    return numFormat(item / 100000000) + ' 億個'
-  } else if (item > 1000000) {
-    return numFormat(item / 1000000) + '百万個'
-  } else if (item >= 1000) {
-    return numFormat(item / 1000) + '千個'
-  } else {
-    return numFormat(item) + '個'
-  }
-}
 const colorBases_ec = [
   '#0D54AC',
   '#ECC81D',
@@ -235,6 +240,8 @@ function useChart(options) {
     baseOption = cloneDeep(lineBaseOption)
   } else if (options.type === 'bar') {
     baseOption = cloneDeep(barBaseOption)
+  } else if (options.type === 'pie') {
+    baseOption = cloneDeep(PieBaseOption)
   }
 
   let axis = 'yAxis'
@@ -291,7 +298,7 @@ function useChart(options) {
           {
             type: 'bar',
             barMaxWidth: 100,
-            barMinWidth: 30,
+            barMinWidth: 12,
             itemStyle: {
               normal: {
                 color: colorArr[index]
@@ -305,7 +312,34 @@ function useChart(options) {
         )
       })
       baseOption.xAxis.axisLabel.rotate = 45
+    } else if (options.type === 'pie') {
+      baseOption.series.forEach((item, index) => {
+        baseOption.series[index] = deepMerge(
+          {
+            type: 'pie',
+            radius: '80%',
+            itemStyle: {
+              normal: {
+                color: function (colors) {
+                  return colorArr[colors.dataIndex]
+                }
+              }
+            },
+            emphasis: {
+              itemStyle: {
+                shadowBlur: 10,
+                shadowOffsetX: 0,
+                shadowColor: 'rgba(0, 0, 0, 0.5)'
+              },
+              focus: 'item'
+            }
+          },
+          item
+
+        )
+      })
     }
+
     baseOption && myChart.setOption(baseOption)
   }
 
@@ -340,7 +374,12 @@ function useChart(options) {
       myChart.resize()
     })
   }
+
+  function getMyChart() {
+    return myChart
+  }
   return {
+
     baseOption,
     mergeOption,
     drawChart,
@@ -348,8 +387,9 @@ function useChart(options) {
     setOption,
     init,
     legendToggleSelect,
-    resize
+    resize,
+    getMyChart
   }
 }
 
-export { useChart, colorArr }
+export { useChart, colorArr, formatSalesUnit, formatNumUnit }

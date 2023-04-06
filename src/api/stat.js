@@ -7,7 +7,8 @@ const STAT_URL = {
   GETTRENDDATA: '/stat/get-trend-data',
   GETDATERANGE: '/stat/get-date-range',
   ERRORURL: `${process.env.BASEURL}/v/error`,
-  GETTRENDDATA2: 'api/stat/get-trend-data'
+  GETTRENDDATA2: 'api/stat/get-trend-data',
+  GETSCALEDATA: '/stat/get-scale-data'
 }
 export function searchShop(params) {
   return _post(STAT_URL.SEARCHSHOP, params)
@@ -42,4 +43,8 @@ export function dlTrendDataByHref(params) {
 
   query += 'data[error_url]=' + STAT_URL.ERRORURL
   window.open(`${process.env.BASEURL}${STAT_URL.GETTRENDDATA2}?${query}`)
+}
+
+export function getScaleData(params) {
+  return _post(STAT_URL.GETSCALEDATA, params)
 }

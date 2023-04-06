@@ -57,6 +57,7 @@
           remote
           :remote-method="remoteMaker"
           :loading="makerLoading"
+          clearable
         >
           <el-option
             v-for="item in makerOptions"
@@ -82,6 +83,7 @@
           remote
           :remote-method="remoteShop"
           :loading="shopLoading"
+          clearable
         >
           <el-option
             v-for="item in shopOptions"
