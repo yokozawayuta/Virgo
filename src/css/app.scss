@@ -362,3 +362,15 @@ a {
   text-align: center;
   border-radius: 5px;
 }
+.flex-column{
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+  justify-content: center;
+}
+.resultTotal{
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: flex-start;
+}

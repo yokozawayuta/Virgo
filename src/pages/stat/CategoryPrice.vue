@@ -18,7 +18,7 @@
             <el-col :span="4">
               <NStatSelect :title="$t('$stat_show_unit')" size="2" v-model="showType" :dataList="showList" Id="showListId"></NStatSelect>
             </el-col>
-            <el-col :span="4">
+            <el-col :span="4" style="min-width:160px">
               <NStatSelect :title="$t('$stat_cut_way')" size="4" v-model="cutType" :dataList="cutList" Id="cutListId"></NStatSelect>
             </el-col>
             <el-col :span="4">
@@ -39,7 +39,7 @@
           </el-row>
           <div class="btn">
             <span @click="reset">{{$t('$stat_reset')}}</span>
-            <span @click="getData">{{ $t('$stat_search_data') }}</span>
+            <span @click="getData('')">{{ $t('$stat_search_data') }}</span>
           </div>
         </div>
       </ConditionFrame>
@@ -73,13 +73,14 @@ import ChartFrame from 'src/components/ChartFrame'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NStatSelect from 'src/components/NStatSelect'
 import NTable from 'src/components/NTable'
-import { reactive, toRefs, watch } from 'vue'
+import { nextTick, reactive, toRefs, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getDefaultMaxPrice, getPriceDifferData } from 'src/api/stat/CategortPrice.js'
 import { $t } from 'src/boot/i18n'
 import { useRouter } from 'vue-router'
 import { numFormat } from 'src/util/numFormat'
 import { warnMessageBox } from 'src/util/messagebox'
+import { NDownLoad } from 'src/util/download'
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NStatSelect },
   name: 'CategoryPrice',
@@ -155,26 +156,32 @@ export default {
           return warnMessageBox($t('$stat_messageError'), '警告')
         }
       }
-      getPriceDifferData(formatter(downloadType)).then(res => {
-        state.tableData = []
-        if (res.data.code === 20000) {
-          state.loading = false
-          res.data.data.sales_data.forEach(item => {
-            const obj = {
-              maker_name: item.maker_name,
-              total: 0
-            }
-            item.data.forEach((items, index) => {
-              obj['data' + index] = state.showType === 'sales' ? items.sales : items.num
-              obj.total += state.showType === 'sales' ? items.sales * 1 : items.num * 1
+      if (downloadType) {
+        NDownLoad(formatter(downloadType), '/stat/get-price-differ-data', downloadType)
+      } else {
+        state.loading = true
+        getPriceDifferData(formatter()).then(res => {
+          state.tableData = []
+          if (res.data.code === 20000) {
+            state.loading = false
+            res.data.data.list.forEach(item => {
+              const obj = {
+                maker_name: item.maker_name,
+                total: 0
+              }
+              item.data.forEach((items, index) => {
+                obj['data' + index] = state.showType === 'sales' ? items.sales : items.num
+                obj.total += state.showType === 'sales' ? items.sales * 1 : items.num * 1
+              })
+              state.tableData.push(obj)
             })
-            state.tableData.push(obj)
-          })
-          formatterTableName(res.data.data.sales_data)
-        } else {
-          ElMessage.error(res.data.message)
-        }
-      })
+            formatterTableName(res.data.data.list)
+          } else {
+            ElMessage.error(res.data.message)
+          }
+          state.loading = false
+        })
+      }
     }
     function formatterTableName(data) {
       state.tableName = [
@@ -229,9 +236,9 @@ export default {
     function formatter(downloadType) {
       const obj = {
         market: state.market, // 市场
-        cid_path: prop.condition?.cid_path || '1#0@1#100000@', // 类目id
-        date_start: prop.condition?.date_start || '2021-01', // 开始日期
-        date_end: prop.condition?.date_end || '2021-03', // 结束日期
+        cid_path: prop.condition?.cid_path, // 类目id
+        date_start: prop.condition?.date_start || '2023-02', // 开始日期
+        date_end: prop.condition?.date_end || '2023-02', // 结束日期
         unique_shop_code: prop.condition?.unique_shop_code, // 店铺code
         shop_title: prop.condition?.shop_title, // 店铺code
         maker_title: prop.condition?.maker_title, // maker名称
@@ -243,7 +250,7 @@ export default {
         maker_num: state.makerNum,
         show_type: state.showType,
         differ_num: state.differNum,
-        differ_price: state.defaultPrice,
+        differ_price: state.differPrice,
         other_price: state.otherPrice,
         other_maker: state.otherMaker,
         dl_type: downloadType // 下载方式
@@ -313,7 +320,9 @@ export default {
         watchDifferNum()
       }
     }
-    getDefault()
+    nextTick(() => {
+      getDefault()
+    })
     watch(
       () => state.cutType,
       (newVal, oldVal) => {

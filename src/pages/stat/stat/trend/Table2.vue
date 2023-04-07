@@ -4,7 +4,7 @@
       <template #title> <q-icon name="fas fa-list"></q-icon>{{$t('$trend_table6')}}</template>
 
       <template #content>
-        <NTable :tableName="tableName" :tableData="result"></NTable>
+        <NTable :tableName="tableName" :tableData="result" @changeSort="handleSort" :defaultSort="defaultSort" v-if="finish"></NTable>
       </template>
     </ChartFrame>
   </div>
@@ -12,8 +12,8 @@
 <script>
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
-import { reactive, toRefs } from 'vue'
-import { numFormat, getXox, addPercent, getUpOrDown } from 'src/util/numFormat.js'
+import { reactive, toRefs, nextTick } from 'vue'
+import { numFormat, getXox, addPercent, getUpOrDown, getShare } from 'src/util/numFormat.js'
 import { QIcon } from 'quasar'
 import { cloneDeep } from 'lodash'
 import { $t } from 'src/boot/i18n'
@@ -33,8 +33,12 @@ export default {
   setup(props, { emit }) {
     const state = reactive({
       result: [],
-      tableName: []
+      tableName: [],
+      dataTmp: cloneDeep(props.data.list),
+      finish: true,
+      defaultSort: { prop: '', order: '' }
     })
+    state.dataTmp.push(props.data.total_data.condition_sum)
 
     const geneDate = []
     const tableName1 = [
@@ -70,12 +74,9 @@ export default {
     ]
 
     function geneData() {
-      const dataTmp = cloneDeep(props.data.list)
-      dataTmp.push(props.data.total_data.condition_sum)
-      dataTmp.push(props.data.total_data.category_sum)
-      dataTmp.push(props.data.total_data.category_sum_cut)
+      state.result = []
       let xAxisHasGened = false
-      dataTmp.forEach((item, index) => {
+      state.dataTmp.forEach((item, index) => {
         const trendObj = {
           title: item.title
         }
@@ -84,10 +85,12 @@ export default {
           trendObj[trendData.date + '_' + props.showType] = numFormat(
             trendData[props.showType]
           )
-          trendObj[trendData.date + '_' + props.showType + '_share'] =
-            addPercent(numFormat(trendData[props.showType + '_' + 'share'] * 100, 2), false)
+          trendObj[trendData.date + '_' + props.showType + '_o'] = trendData[props.showType] * 1
+          trendObj[trendData.date + '_' + props.showType + '_share_o'] = trendData[props.showType + '_' + 'share']
+          trendObj[trendData.date + '_' + props.showType + '_dod_o'] = trendData[props.showType + '_' + 'dod']
+          trendObj[trendData.date + '_' + props.showType + '_share'] = getShare(trendData[props.showType + '_' + 'share'], '-')
           trendObj[trendData.date + '_' + props.showType + '_dod'] =
-            addPercent(numFormat(getXox(trendData[props.showType + '_' + 'dod']), 2))
+            addPercent(numFormat(getXox(trendData[props.showType + '_' + 'dod'], '-'), 2))
           trendObj[trendData.date + '_' + props.showType + '_dod_sign'] = getUpOrDown(trendData[props.showType + '_' + 'dod'])
           if (!xAxisHasGened) {
             geneDate.push(trendData.date)
@@ -98,7 +101,7 @@ export default {
 
         const total = item.total
         trendObj['total' + '_' + props.showType] = numFormat(total[props.showType])
-        trendObj['total' + '_' + props.showType + '_share'] = addPercent(numFormat(total[props.showType + '_' + 'share'] * 100, 2), false)
+        trendObj['total' + '_' + props.showType + '_share'] = getShare(total[props.showType + '_' + 'share'])
         state.result.push(trendObj)
       })
     }
@@ -113,15 +116,18 @@ export default {
               label,
               width: 150,
               prop: date + '_' + props.showType,
-              align: 'right'
+              align: 'right',
+              sortable: 'custom'
             },
             {
               label: $t('$trend_table3'),
               width: 100,
+              prop: date + '_' + props.showType + '_share',
               render(h, row) {
                 return <div>{row[date + '_' + props.showType + '_share']}</div>
               },
-              align: 'right'
+              align: 'right',
+              sortable: 'custom'
             }
           ]
         }
@@ -130,6 +136,7 @@ export default {
           header.children.push({
             label: $t('$trend_table9'),
             width: 100,
+            prop: date + '_' + props.showType + '_dod',
             render(h, row) {
               return (
                 <div class={row[date + '_' + props.showType + '_dod_sign']}>
@@ -142,7 +149,8 @@ export default {
                 </div>
               )
             },
-            align: 'right'
+            align: 'right',
+            sortable: 'custom'
           })
         }
 
@@ -158,9 +166,32 @@ export default {
       emit('download', type)
     }
 
+    function handleSort({ prop, order }) {
+      state.defaultSort.prop = prop
+      state.defaultSort.order = order
+      state.finish = false
+      const propo = prop + '_o'
+      function compareFunc(a, b) {
+        if (a[propo] === null || a[propo] === '-') {
+          return order === 'ascending' ? 1 : -1
+        } if (b[propo] === null || b[propo] === '-') {
+          return order === 'ascending' ? -1 : 1
+        }
+        if (a[propo] > b[propo]) {
+          return order === 'ascending' ? -1 : 1
+        } else if (b[propo] > a[propo]) {
+          return order === 'ascending' ? 1 : -1
+        } else {
+          return 0
+        }
+      }
+      state.result.sort(compareFunc)
+      nextTick(() => { state.finish = true })
+    }
     return {
       ...toRefs(state),
-      emitDownload
+      emitDownload,
+      handleSort
     }
   }
 }

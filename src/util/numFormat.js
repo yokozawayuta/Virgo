@@ -50,14 +50,14 @@ function numFormat(num, decimals = 0) {
   }
 }
 
-function getXox(num) {
+function getXox(num, defaultValue = '') {
   if (num === null || num === '') {
-    return ''
+    return defaultValue
   }
   if (num === '-') {
     return '-'
   }
-  return (1 - num) * 100
+  return (num - 1) * 100
 }
 
 function addPercent(num, needSign = true) {
@@ -74,14 +74,27 @@ function addPercent(num, needSign = true) {
   }
 }
 
+function getShare(num, defaultValue = '') {
+  if (num === null) {
+    return defaultValue
+  }
+  if (num === '-') {
+    return '-'
+  }
+  return addPercent(numFormat(num * 100, 2), false)
+}
+
 function getUpOrDown(num) {
   if (num === '-') {
+    return ''
+  }
+  if (num === null) {
     return ''
   }
   if (typeof (num) === 'number') {
     if (num > 1) {
       return 'up'
-    } else if (num > 1) {
+    } else if (num < 1) {
       return 'down'
     } else {
       return ''
@@ -90,4 +103,4 @@ function getUpOrDown(num) {
     return 'none'
   }
 }
-export { numFormat, getXox, addPercent, getUpOrDown }
+export { numFormat, getXox, addPercent, getUpOrDown, getShare }

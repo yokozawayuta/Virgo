@@ -225,7 +225,8 @@ export default {
       InputBtnRef: null,
       tags: [],
       entTreeOption: [],
-      proTreeOption: []
+      proTreeOption: [],
+      conditionFineshed: false
     })
 
     const defaultProps = {

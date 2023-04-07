@@ -6,6 +6,13 @@
       </ConditionFrame>
     </div>
     <ResultFrame>
+      <div>
+        <el-row>
+          <el-col :span="item.span" v-for="(item, index) in resultList" :key="index">
+            <Total  :title="item.title" :value="item.value"></Total>
+          </el-col>
+        </el-row>
+      </div>
       <Scatter v-if='showcharts' :lineCompareOption="lineCompareOption" class="stat-chartFrame"></Scatter>
       <CategoryList :categoryNum="categoryNum" class="stat-chartFrame"></CategoryList>
       <ChartFrame :chartId="chartId" @resize="resize" @download="getData">
@@ -14,7 +21,7 @@
           {{ $t('$stat_category_price_table') }}
         </template>
         <template #content>
-          <NTable border :tableName="tableName" :tableData="tableData" class="janTable" :arraySpanMethod="arraySpanMethod"></NTable>
+          <NTable border :tableName="tableName" :tableData="tableData" class="janTable" :arraySpanMethod="arraySpanMethod" style="height:100%"></NTable>
         </template>
       </ChartFrame>
     </ResultFrame>
@@ -39,10 +46,12 @@ import { statScatterOption } from 'src/util/echartsOption'
 import Tooltip from 'src/components/Tooltip.vue'
 import Scatter from './component/Scatter.vue'
 import ItemCondition from './component/ItemCondition.vue'
+import { cloneDeep } from 'lodash'
+import Total from './component/Total.vue'
 export default {
   name: 'HotItem',
-  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, JanDialog, MakerDialog, Scatter, ItemCondition },
-  props: ['condition'],
+  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, JanDialog, MakerDialog, Scatter, ItemCondition, Total },
+  props: ['condition', 'system'],
   setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({
@@ -55,14 +64,31 @@ export default {
       keyword: '',
       tableData: [],
       tableName: [],
-      categoryNum: []
+      categoryNum: [],
+      resultList: [],
+      loading: true
     })
     function getData(downloadType) {
       state.tableData = []
       state.categoryNum = []
+      state.loading = true
       getTrendData(formatter(downloadType)).then(res => {
         if (res.data.code === 20000) {
           state.categoryNum = res.data.data.summary?.category_num || []
+          state.resultList = [
+            { title: $t('$stat_specified_condition') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 5 },
+            { title: $t('$stat_item_top300') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 6 },
+            { title: $t('$stat_share'), value: 0, span: 3 },
+            { title: $t('$stat_shop_num'), value: 0, span: 3 },
+            { title: $t('$stat_item_number'), value: 0, span: 3 },
+            { title: $t('$stat_avg_price'), value: 0, span: 4 }
+          ]
+          state.resultList[0].value = numFormat(res.data.data.summary.condition_total)
+          state.resultList[1].value = numFormat(res.data.data.summary.top_total)
+          state.resultList[2].value = res.data.data.summary.top_share ? (res.data.data.summary.top_share + '%') : ''
+          state.resultList[3].value = numFormat(res.data.data.summary.shop_num)
+          state.resultList[4].value = numFormat(res.data.data.summary.item_num)
+          state.resultList[5].value = numFormat(res.data.data.summary.avg_price)
           getCharts(res.data.data.list)
           formatterData(res.data.data)
           formatterTableName(res.data.data.dates)
@@ -86,16 +112,35 @@ export default {
         } else {
           ElMessage.error(res.data.message)
         }
+        state.loading = false
       })
     }
     const janRef = ref(null)
     const makerRef = ref(null)
     function formatterTableName(dates) {
-      state.tableName = [
+      const arr = [ // 顺位，asin，商品名，店铺名，jan，maker，brand，初回売上計上月， 相同
         {
           label: $t('$stat_rank'),
           width: 60,
           prop: 'index'
+        },
+        {
+          label: $t('$stat_ASIN'),
+          width: 150,
+          prop: 'asin',
+          render(h, scope) {
+            if (scope?.maker_title === $t('$stat_all')) {
+              return (
+                <div class="table-column">
+                  <span style="margin-left: 20px;" >{scope.title?.length > 200 ? scope.title.substring(0, 200) : scope.title}</span>
+                </div>
+              )
+            } else {
+              return (
+                <div><span>{scope.asin}</span></div>
+              )
+            }
+          }
         },
         {
           label: $t('$stat_item_name'),
@@ -112,7 +157,7 @@ export default {
               return (
                 <div style="display:flex;flex-flow: column; alige-item: flex-start;justify-content:flex-start;">
                   <div style="display:flex;flex-flow: row nowarp; alige-item: flex-start;justify-content:flex-start;">
-                    <img src={scope.item_img} width="60" height="60"/>
+                    <img src={scope.item_image} width="60" height="60"/>
                     <a style="margin-left: 20px;flex:1;width:0;" target='_blank' href={scope.item_url} title={scope?.title?.length > 100 ? scope.title : ''}> {scope?.title?.length > 100 ? scope?.title?.substring(0, 100) + '...' : scope.title}</a>
                   </div>
                   <span class="add-btn">{$t('$stat_add_item_analysis')}</span>
@@ -143,59 +188,6 @@ export default {
           }
         },
         {
-          label: $t('$stat_maker'),
-          width: 180,
-          render(h, scope) {
-            if (scope?.maker_title === $t('$stat_all')) {
-              return (
-                <div>
-                  <span>{scope.maker_title}</span>
-                </div>
-              )
-            } else {
-              return (
-                <div class="maker-table">
-                  <span>{scope.maker_title}</span>
-                  <span onClick={() => openDialog(scope) } class="btn-maker">{$t('$stat_update_maker')}</span>
-                </div>
-              )
-            }
-          }
-        },
-        {
-          label: $t('$stat_brand'),
-          width: 180,
-          prop: 'brand_name',
-          headerRender(h, scope) {
-            return (
-              <div>
-                <span>{$t('$stat_brand')}</span>
-                <Tooltip msg={$t('$stat_brand_tootip')}></Tooltip>
-              </div>
-            )
-          }
-        },
-        {
-          label: $t('$stat_ASIN'),
-          width: 150,
-          prop: 'asin',
-          render(h, scope) {
-            if (scope?.maker_title === $t('$stat_all')) {
-              return (
-                <div class="table-column">
-                  <span>{state.showType === 'sales' ? $t('$stat_sales_price') : $t('$stat_sales_num_price')}</span>
-                  <span>{$t('$stat_avg_price')}</span>
-                  <span>{$t('$stat_sale_share')}</span>
-                </div>
-              )
-            } else {
-              return (
-                <div><span>{scope.asin}</span></div>
-              )
-            }
-          }
-        },
-        {
           label: $t('$stat_JAN'),
           width: 150,
           prop: 'jan',
@@ -217,6 +209,31 @@ export default {
           }
         },
         {
+          label: $t('$stat_maker'),
+          width: 180,
+          render(h, scope) {
+            return (
+              <div class="maker-table">
+                <span>{scope.maker_title}</span>
+                <span onClick={() => openDialog(scope) } class="btn-maker">{$t('$stat_update_maker')}</span>
+              </div>
+            )
+          }
+        },
+        {
+          label: $t('$stat_brand'),
+          width: 180,
+          prop: 'brand_name',
+          headerRender(h, scope) {
+            return (
+              <div>
+                <span>{$t('$stat_brand')}</span>
+                <Tooltip msg={$t('$stat_brand_tootip')}></Tooltip>
+              </div>
+            )
+          }
+        },
+        {
           label: $t('$stat_sale_first_month'),
           width: 120,
           prop: 'first_log_month'
@@ -227,6 +244,20 @@ export default {
           children: getChildren(dates)
         }
       ]
+      if (state.market === 'amazon' && prop.system === 'ent') {
+        state.tableName = arr
+      } else if (state.market === 'rakuten' && prop.system === 'ent') {
+        const arr1 = cloneDeep(arr)
+        arr1.splice(1, 1)
+        arr1.splice(5, 1)
+        state.tableName = arr1
+      }
+    }
+    function callback(params) {
+      state.showType = params.showType
+      state.sortType = params.sortType
+      state.keyword = params.keyword
+      getData('')
     }
     function formatterData(data) {
       let arr = []
@@ -239,6 +270,8 @@ export default {
           item_img: item.info.item_img,
           title: item.info.item_title,
           shop_title: item.info.shop_title,
+          shop_url: item.info.shop_url,
+          unique_shop_code: item.info.unique_shop_code,
           item_url: item.info.item_url,
           maker_title: item.info.maker_title,
           jan: item.info.jan,
@@ -271,7 +304,6 @@ export default {
         })
         state.tableData.push(obj)
       })
-      console.log(state.tableData)
     }
     function getChildren(dates) {
       const arr = []
@@ -311,10 +343,10 @@ export default {
     function formatter(download) {
       return {
         market: state.market, // 市场
-        product_type: 'ent',
+        product_type: prop.system,
         cid_path: prop.condition?.cid_path, // 类目id
-        date_start: prop.condition?.date_start || '2022-08', // 开始日期
-        date_end: prop.condition?.date_end || '2022-10', // 结束日期
+        date_start: prop.condition?.date_start || '2023-01', // 开始日期
+        date_end: prop.condition?.date_end || '2023-01', // 结束日期
         unique_shop_code: prop.condition?.unique_shop_code, // 店铺code
         shop_title: prop.condition?.shop_title, // 店铺code
         maker_title: prop.condition?.maker_title, // maker名称
@@ -323,7 +355,7 @@ export default {
         age: prop.condition?.age, // 年龄
         gender: prop.condition?.gender, // 性别
         rakuten_calculation: prop.condition?.calculation, // 算法
-        segment_type: 'jan',
+        segment_type: 'item',
         show_type: state.showType,
         sort_type: state.sortType,
         item_keyword: state.keyword.key,
@@ -332,14 +364,37 @@ export default {
     }
     getData()
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
-      if (columnIndex === 4) {
-        if (rowIndex >= state.tableData.length - 4) {
-          return [1, 3]
+      if (state.market === 'amazon' && prop.system === 'ent') { // ent版亚马逊
+        if (columnIndex === 1) {
+          if (rowIndex >= state.tableData.length - 4) {
+            return [1, 2]
+          }
         }
-      }
-      if (columnIndex === 6 || columnIndex === 5) {
-        if (rowIndex >= state.tableData.length - 4) {
-          return [0, 0]
+        if (columnIndex === 2) {
+          if (rowIndex >= state.tableData.length - 4) {
+            return [0, 0]
+          }
+        }
+        if (columnIndex === 4) {
+          if (rowIndex >= state.tableData.length - 4) {
+            return [1, 4]
+          }
+        }
+        if (columnIndex === 5 || columnIndex === 6 || columnIndex === 7) {
+          if (rowIndex >= state.tableData.length - 4) {
+            return [0, 0]
+          }
+        }
+      } else if (state.market === 'rakuten' && prop.system === 'ent') {
+        if (columnIndex === 3) {
+          if (rowIndex >= state.tableData.length - 4) {
+            return [1, 3]
+          }
+        }
+        if (columnIndex === 4 || columnIndex === 5) {
+          if (rowIndex >= state.tableData.length - 4) {
+            return [0, 0]
+          }
         }
       }
     }
@@ -361,14 +416,15 @@ export default {
       makerRef.value.openDialog()
     }
     function goToInfo(param) {
-      route.push({ name: 'ent', query: { type: 1, unique_shop_code: param.unique_shop_code, condition: prop.condition } })
+      route.push({ name: 'ent', query: { type: 1, unique_shop_code: param.unique_shop_code, condition: JSON.stringify(prop.condition) } })
     }
     return {
       ...toRefs(state),
       janRef,
       makerRef,
       arraySpanMethod,
-      getData
+      getData,
+      callback
     }
   }
 }

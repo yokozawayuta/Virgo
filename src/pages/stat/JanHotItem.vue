@@ -6,6 +6,13 @@
       </ConditionFrame>
     </div>
     <ResultFrame>
+      <div>
+        <el-row>
+          <el-col :span="item.span" v-for="(item, index) in resultList" :key="index">
+            <Total  :title="item.title" :value="item.value"></Total>
+          </el-col>
+        </el-row>
+      </div>
       <Scatter v-if='showcharts' :lineCompareOption="lineCompareOption" class="stat-chartFrame"></Scatter>
       <ChartFrame :chartId="chartId" @resize="resize" @download="getData">
         <template #title>
@@ -36,9 +43,10 @@ import MakerDialog from 'src/components/MakerDialog.vue'
 import { numFormat } from 'src/util/numFormat'
 import { statScatterOption } from 'src/util/echartsOption'
 import ItemCondition from './component/ItemCondition.vue'
+import Total from './component/Total.vue'
 export default {
   name: 'JanHotItem',
-  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, JanDialog, ItemCondition, MakerDialog },
+  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, JanDialog, ItemCondition, MakerDialog, Total },
   props: ['condition'],
   setup(prop, { emit }) {
     const route = useRouter()
@@ -51,15 +59,32 @@ export default {
       sortType: 'total',
       keyword: '',
       tableData: [],
-      tableName: []
+      tableName: [],
+      resultList: [],
+      loading: false
     })
     function getData(downloadType) {
       state.tableData = []
+      state.loading = true
       getTrendData(formatter(downloadType)).then(res => {
         if (res.data.code === 20000) {
           getCharts(res.data.data.list)
           formatterData(res.data.data)
           formatterTableName(res.data.data.dates)
+          state.resultList = [
+            { title: $t('$stat_specified_condition') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 5 },
+            { title: $t('$stat_item_top300') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 6 },
+            { title: $t('$stat_share'), value: 0, span: 3 },
+            { title: $t('$stat_shop_num'), value: 0, span: 3 },
+            { title: $t('$stat_item_number'), value: 0, span: 3 },
+            { title: $t('$stat_avg_price'), value: 0, span: 4 }
+          ]
+          state.resultList[0].value = res.data.data.summary.condition_total
+          state.resultList[1].value = res.data.data.summary.top_total
+          state.resultList[2].value = res.data.data.summary.top_share ? (res.data.data.summary.top_share + '%') : ''
+          state.resultList[3].value = res.data.data.summary.shop_num
+          state.resultList[4].value = res.data.data.summary.item_num
+          state.resultList[5].value = res.data.data.summary.avg_price
           if (state.keyword.key !== '') {
             const keywordList = JSON.parse(localStorage.getItem('keyWordList')) || []
             if (keywordList.length < 1) {
@@ -80,8 +105,10 @@ export default {
         } else {
           ElMessage.error(res.data.message)
         }
+        state.loading = false
       })
     }
+    getData()
     const janRef = ref(null)
     const makerRef = ref(null)
     function formatterTableName(dates) {
@@ -258,14 +285,13 @@ export default {
         age: prop.condition?.age, // 年龄
         gender: prop.condition?.gender, // 性别
         rakuten_calculation: prop.condition?.calculation, // 算法
-        segment_type: 'asin',
+        segment_type: 'jan',
         show_type: state.showType,
         sort_type: state.sortType,
         item_keyword: state.keyword.key,
         dl_type: download // 下载方式
       }
     }
-    getData()
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
       if (columnIndex === 3) {
         if (rowIndex >= state.tableData.length - 4) {

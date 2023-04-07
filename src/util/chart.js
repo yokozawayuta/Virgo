@@ -290,8 +290,8 @@ function useChart(options) {
         baseOption.series[index] = deepMerge(
           {
             type: 'bar',
-            barMaxWidth: 30,
-            barMinWidth: 100,
+            barMaxWidth: 100,
+            barMinWidth: 30,
             itemStyle: {
               normal: {
                 color: colorArr[index]

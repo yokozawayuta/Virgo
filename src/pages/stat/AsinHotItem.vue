@@ -6,6 +6,13 @@
       </ConditionFrame>
     </div>
     <ResultFrame>
+      <div>
+        <el-row>
+          <el-col :span="4" v-for="(item, index) in resultList" :key="index">
+            <Total  :title="item.title" :value="item.value"></Total>
+          </el-col>
+        </el-row>
+      </div>
       <Scatter v-if='showcharts' :lineCompareOption="lineCompareOption" class="stat-chartFrame"></Scatter>
       <CategoryList :categoryNum="categoryNum" class="stat-chartFrame"></CategoryList>
       <ChartFrame :chartId="chartId" @resize="resize" @download="getData" class="stat-chartFrame">
@@ -40,9 +47,10 @@ import Tooltip from 'src/components/Tooltip.vue'
 import ItemCondition from './component/ItemCondition.vue'
 import CategoryList from './component/CategoryList.vue'
 import Scatter from './component/Scatter.vue'
+import Total from './component/Total.vue'
 export default {
   name: 'AsinHotItem',
-  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, JanDialog, MakerDialog, ItemCondition, CategoryList, Scatter },
+  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, JanDialog, MakerDialog, ItemCondition, CategoryList, Scatter, Total },
   props: ['condition'],
   setup(prop, { emit }) {
     const route = useRouter()
@@ -57,15 +65,29 @@ export default {
       showKey: false,
       tableData: [],
       tableName: [],
-      categoryNum: []
+      categoryNum: [],
+      resultList: []
     })
-
     function getData(downloadType) {
       state.tableData = []
       state.categoryNum = []
       getTrendData(formatter(downloadType)).then(res => {
         if (res.data.code === 20000) {
           state.categoryNum = res.data.data.summary?.category_num || []
+          state.resultList = [
+            { title: $t('$stat_specified_condition') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0 },
+            { title: $t('$stat_item_top300') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0 },
+            { title: $t('$stat_share'), value: 0 },
+            { title: $t('$stat_shop_num'), value: 0 },
+            { title: $t('$stat_item_number'), value: 0 },
+            { title: $t('$stat_avg_price'), value: 0 }
+          ]
+          state.resultList[0].value = res.data.data.summary.condition_total
+          state.resultList[1].value = res.data.data.summary.top_total
+          state.resultList[2].value = res.data.data.summary.top_share + '%'
+          state.resultList[3].value = res.data.data.summary.shop_num
+          state.resultList[4].value = res.data.data.summary.item_num
+          state.resultList[5].value = res.data.data.summary.avg_price
           getCharts(res.data.data.list)
           formatterData(res.data.data)
           formatterTableName(res.data.data.dates)
@@ -305,7 +327,7 @@ export default {
         age: prop.condition?.age, // 年龄
         gender: prop.condition?.gender, // 性别
         rakuten_calculation: prop.condition?.calculation, // 算法
-        segment_type: 'jan',
+        segment_type: 'asin',
         show_type: state.showType,
         sort_type: state.sortType,
         item_keyword: state.keyword.key,

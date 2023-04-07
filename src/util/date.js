@@ -3,12 +3,12 @@
 import dayjs from 'dayjs'
 function getMonthsInRange(startDate, endDate) {
   const months = []
-  let currentMonth = startDate.getMonth()
-  let currentYear = startDate.getFullYear()
+  let currentMonth = new Date(startDate).getMonth()
+  let currentYear = new Date(startDate).getFullYear()
 
   while (
-    currentYear < endDate.getFullYear() ||
-      (currentYear === endDate.getFullYear() && currentMonth <= endDate.getMonth())
+    currentYear < new Date(endDate).getFullYear() ||
+      (currentYear === new Date(endDate).getFullYear() && currentMonth <= new Date(endDate).getMonth())
   ) {
     let date = new Date(currentYear, currentMonth)
     date = dayjs(date).format('YYYY-MM')

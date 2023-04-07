@@ -5,7 +5,7 @@
         <i class="fa fa-fw fa-search"></i>
         {{$t('$stat_show_category')}}
       </p>
-      <LeftCondition type="ent" :market="market" v-model="condition"></LeftCondition>
+      <LeftCondition  ref='conditionRef' type="ent" :market="market" v-model="condition"></LeftCondition>
     </div>
     <div class="right-content">
       <div class="breadCrumb">
@@ -23,16 +23,17 @@
       </div>
       <div class="tab-content">
         <Trend v-if="tab === '2'" :condition="condition" ></Trend>
+        <HotShop v-if="tab === '5'" :condition="condition" ></HotShop>
         <CategoryPrice v-if="tab === '7'" :condition="condition"></CategoryPrice>
         <JanHotItem v-if="tab === '3' && market !== 'amazon'" :condition="condition"></JanHotItem>
-        <AsinHotItem v-if="tab === '3'" :condition="condition"></AsinHotItem>
-        <HotItem v-if="tab === '4'" :condition="condition" ></HotItem>
+        <AsinHotItem v-if="tab === '3' && market === 'amazon'" :condition="condition"></AsinHotItem>
+        <HotItem v-if="tab === '4'" :condition="condition" system="ent" ></HotItem>
       </div>
     </div>
   </div>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, ref, toRefs } from 'vue'
 import LeftCondition from '../component/LeftCondition.vue'
 import JanHotItem from '../JanHotItem.vue'
 import CategoryPrice from '../CategoryPrice.vue'
@@ -42,8 +43,9 @@ import { $t } from 'src/boot/i18n'
 import AsinHotItem from '../AsinHotItem.vue'
 import HotItem from '../HotItem.vue'
 import Trend from './trend/TrendIndex'
+import HotShop from './shop/ShopIndex'
 export default {
-  components: { Tooltip, CategoryPrice, LeftCondition, JanHotItem, AsinHotItem, Trend, HotItem },
+  components: { Tooltip, CategoryPrice, LeftCondition, JanHotItem, AsinHotItem, Trend, HotItem, HotShop },
   setup() {
     const route = useRouter()
     const state = reactive({
@@ -65,11 +67,12 @@ export default {
     if (route.currentRoute.value.query?.cid_path) {
       state.condition.cid_path = decodeURIComponent(route.currentRoute.value.query.cid_path)
     }
-    if (route.currentRoute.value.query?.condition) {
+    if (route.currentRoute.value.query?.unique_shop_code) {
       state.condition.unique_shop_code = decodeURIComponent(route.currentRoute.value.query.unique_shop_code)
     }
     if (route.currentRoute.value.query?.condition) {
-      state.condition = { ...decodeURIComponent(route.currentRoute.value.query.condition) }
+      state.condition = { ...state.condition, ...JSON.parse(decodeURIComponent(route.currentRoute.value.query.condition)) }
+      console.log(state.condition)
     }
     if (state.market === 'amazon') {
       state.tabList.push({ type: '3', name: $t('$stat_asinHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_asinHotItem_tootip') })
@@ -78,12 +81,13 @@ export default {
     }
     state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$stat_stat'))
     function switchTab(type) {
-      state.tab = type
-      route.push({ name: 'ent', query: { type: state.tab, Cpage: state.market } })
+      route.push({ name: 'ent', query: { type, Cpage: state.market } })
     }
+    const conditionRef = ref(null)
     return {
       ...toRefs(state),
-      switchTab
+      switchTab,
+      conditionRef
     }
   }
 }
@@ -108,7 +112,7 @@ export default {
   .right-content {
     width: 0;
     flex:1;
-    min-height: 766px;
+    // min-height: 766px;
   }
 }
 .tab-content{

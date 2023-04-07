@@ -98,8 +98,8 @@ export default {
         trend.forEach((trendData) => {
           trendArr.push({
             value: trendData.sales,
-            sales_yoy: addPercent(numFormat(getXox(trendData.sales_yoy), 2)),
-            sales_dod: addPercent(numFormat(getXox(trendData.sales_dod), 2))
+            sales_yoy: addPercent(numFormat(getXox(trendData.sales_yoy, '-'))),
+            sales_dod: addPercent(numFormat(getXox(trendData.sales_dod, '-')))
           })
           if (!xAxisHasGened) {
             xAxisData.push(trendData.date)

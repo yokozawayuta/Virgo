@@ -760,7 +760,7 @@ Mock.mock('/api/stat/get-price-differ-data', 'post', function () {
     message: '',
     success: true,
     data: {
-      sales_data: [
+      list: [
         {
           maker_name: 'xxxx1',
           data: [
@@ -1290,6 +1290,79 @@ Mock.mock('/api/stat/get-trend-data', 'post', function () {
         // （key = condition_sum,index = 302,title = 指定条件累計）
         // （key = category_sum,index = 303,title = ジャンル累計）
         // （key = category_sum_cut,index = 304,title = ジャンル累計(重複CUT)）
+      }
+    }
+  }
+})
+// 获取趋势
+Mock.mock('/api/stat/get-scale-data', 'post', function () {
+  return {
+    success: true,
+    code: 20000,
+    message: '',
+    data: {
+      summary: {
+        condition_total: 100001, // 元/个
+        top_total: 3000000, // 元/个
+        top_share: 0.3161,
+        shop_num: 1000,
+        item_num: 1000, // 制品数 / 商品数
+        avg_price: 3016
+      },
+      list: [
+        {
+          index: 1,
+          title: '类目1',
+          info: {
+            // 规模
+            cid_path: '1#0@1#1@',
+            maker_title: 'maker1',
+            price_start: 0,
+            price_end: 20000,
+            age: 1,
+            tag_id: 10000,
+            gender: 1,
+            // 人气店铺
+            shop_title: 'dianpu111',
+            unique_shop_code: '1@aaaa',
+            shop_url: 'aaaa.aa.aa',
+            shop_noticed: 1,
+            region: 'XX县XX市',
+            // 人气商品
+            unique_item_code: '1@aad@asda',
+            item_title: '商品名',
+            item_img: 'pic.rak.co/aaa',
+            item_url: 'aaaa',
+            shop_noticeable: 1, // 大店铺可关注
+            item_noticed: 1,
+            jan: '',
+            asin: '',
+            brand_name: '',
+            review_num: 14566,
+            review_rate: 4.56,
+            price: 45611
+          },
+          sales: 1700000, // 元
+          num: 1200,
+          sales_share: 0.1936,
+          num_share: 0.0361,
+          sales_dod: 1.5634,
+          sales_yoy: 1.5634,
+          num_dod: 1.5634,
+          num_yoy: 1.5634
+        }
+      ],
+      total_data: {
+        top_sum: {
+          index: 201,
+          title: 'top200累计',
+          sales: 1700000, // 元
+          num: 1200
+        },
+        other_sum: {},
+        condition_sum: {},
+        category_sum: {},
+        category_sum_cut: {}
       }
     }
   }

@@ -163,6 +163,9 @@ export default {
 <style scoped lang="scss">
 .conditon-header{
   padding: 45px 15px 15px 15px;
+  .el-col{
+    padding: 0 15px;
+  }
 }
 .search-condition{
   height: 150px;
