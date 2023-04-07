@@ -6,7 +6,7 @@
       </template>
 
       <template #content>
-        <NTable :tableName="tableName" :tableData="result" border  :header-cell-style="{ background: '#f5f7fa' }"  @changeSort="handleSort" :defaultSort="defaultSort" v-if="finish"></NTable>
+        <NTable :tableName="tableName" :tableData="result" border  :header-cell-style="{ background: '#f5f7fa' }"></NTable>
       </template>
     </ChartFrame>
   </div>
@@ -14,7 +14,7 @@
 <script>
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
-import { reactive, toRefs, nextTick } from 'vue'
+import { reactive, toRefs } from 'vue'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 import { cloneDeep } from 'lodash'
 import { $t } from 'src/boot/i18n'
@@ -46,19 +46,14 @@ export default {
       {
         label: props.showType === 'sales' ? $t('$trend_table4') : $t('$trend_table5'),
         width: 400,
-        align: 'right',
-        prop: props.showType,
-        sortable: 'custom'
+        prop: props.showType
       },
       {
         label: $t('$trend_table3'),
         width: 400,
-        align: 'right',
-        prop: props.showType + '_share',
-        sortable: 'custom'
-      }],
-      finish: true,
-      defaultSort: { prop: '', order: '' }
+        prop: props.showType + '_share'
+
+      }]
     })
 
     function geneData() {
@@ -66,6 +61,9 @@ export default {
       if (props.segmentType === 'maker') {
         dataTmp.push(props.data.total_data.top_sum)
         dataTmp.push(props.data.total_data.other_sum)
+      }
+      if (props.segmentType !== 'maker') {
+        dataTmp.push(props.data.total_data.condition_sum)
       }
 
       dataTmp.push(props.data.total_data.category_sum)
@@ -81,28 +79,6 @@ export default {
         state.result.push(dataObj)
       })
     }
-    function handleSort({ prop, order }) {
-      state.defaultSort.prop = prop
-      state.defaultSort.order = order
-      state.finish = false
-      const propo = prop + '_o'
-      function compareFunc(a, b) {
-        if (a[propo] === null || a[propo] === '-') {
-          return order === 'ascending' ? 1 : -1
-        } if (b[propo] === null || b[propo] === '-') {
-          return order === 'ascending' ? -1 : 1
-        }
-        if (a[propo] > b[propo]) {
-          return order === 'ascending' ? -1 : 1
-        } else if (b[propo] > a[propo]) {
-          return order === 'ascending' ? 1 : -1
-        } else {
-          return 0
-        }
-      }
-      state.result.sort(compareFunc)
-      nextTick(() => { state.finish = true })
-    }
     geneData()
     function emitDownload(type) {
       emit('download', type)
@@ -110,8 +86,7 @@ export default {
 
     return {
       ...toRefs(state),
-      emitDownload,
-      handleSort
+      emitDownload
     }
   }
 }

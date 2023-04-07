@@ -8,17 +8,17 @@
         </div>
       </template>
       <template #content>
-        <div class="total" v-if="showType === 'num'">
+        <div class="total" v-if="showType === 'sales'">
           {{
-            $t('$trend_bar2', {
-              value: formatNumUnit(data.summary.condition_total)
+            $t('$scale_bar6', {
+              value: formatSalesUnit(data.summary.top_total)
             })
           }}
         </div>
         <div class="total" v-else>
           {{
             $t('$scale_bar5', {
-              value: formatNumUnit(data.summary.condition_total)
+              value: formatNumUnit(data.summary.top_total)
             })
           }}
         </div>
@@ -163,7 +163,7 @@ export default {
   }
 }
 .total {
-  padding-top: 20px;
+  padding-top: 12px;
   text-align: center;
   font-weight: 600;
 }

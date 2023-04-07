@@ -3,12 +3,12 @@
     <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-bar"></q-icon>
+          <q-icon name="fas fa-chart-pie"></q-icon>
           {{ title}}
         </div>
       </template>
       <template #content>
-        <div :id="chartId + 'pie' + (containOther ? '1' : '0')" style="height: 400px" v-if="!showNoData"></div>
+        <div :id="chartId + 'pie' + (containOther ? '1' : '0')" style="height: 400px; padding: 20px" v-if="!showNoData"></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
       </template>
     </ChartFrame>

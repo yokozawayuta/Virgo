@@ -50,7 +50,7 @@ const barBaseOption = {
   grid: {
     left: '2%',
     right: '2%',
-    top: '5%',
+    top: '2%',
     bottom: '1%',
     containLabel: true
   },
@@ -134,6 +134,9 @@ const PieBaseOption = {
     top: '1%',
     bottom: '1%',
     containLabel: true
+  },
+  label: {
+    fontWeight: 'bold'
   },
   graphic: [
     {
@@ -311,13 +314,13 @@ function useChart(options) {
           item
         )
       })
-      baseOption.xAxis.axisLabel.rotate = 45
+      baseOption.xAxis.axisLabel.rotate = 0
     } else if (options.type === 'pie') {
       baseOption.series.forEach((item, index) => {
         baseOption.series[index] = deepMerge(
           {
             type: 'pie',
-            radius: '80%',
+            radius: '75%',
             itemStyle: {
               normal: {
                 color: function (colors) {

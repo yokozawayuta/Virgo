@@ -333,6 +333,7 @@ export default {
     }
 
     async function initTreeAndDate() {
+      setCurrentKey(null)
       const params = {
         market: props.market,
         product_type: props.type
@@ -724,8 +725,13 @@ export default {
       return state.treeRef.getNode(params)
     }
 
+    function setCurrentKey(uniqueKey) {
+      state.treeRef.setCurrentKey(uniqueKey)
+    }
+
     function nextCid(cidPath) {
-      const nodeData = getCurrentNodeData()
+      let nodeData = getCurrentNodeData()
+      console.log(nodeData)
       let uniqueKey = ''
       let node = null
       if (nodeData) {
@@ -740,6 +746,8 @@ export default {
         })
         if (uniqueKey) {
           node = getCurrentNode(uniqueKey)
+          setCurrentKey(uniqueKey)
+          nodeData = getCurrentNodeData()
           loadChildTree(nodeData, node)
           state.treeRef.store.nodesMap[uniqueKey].expanded = true
           handleNodeClick(node.data)
@@ -753,6 +761,7 @@ export default {
         })
         if (uniqueKey) {
           node = getCurrentNode(uniqueKey)
+          setCurrentKey(uniqueKey)
           loadChildTree(node.data, node)
           state.treeRef.store.nodesMap[uniqueKey].expanded = true
           handleNodeClick(node.data)

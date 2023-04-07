@@ -3,18 +3,26 @@
     <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-bar"></q-icon>
+          <q-icon name="fas fa-chart-pie"></q-icon>
            {{$t('$scale_pie4')}}
         </div>
       </template>
       <template #content>
          <div class="total" v-if="showType === 'sales'">
-         {{ $t('$trend_bar3', {value:numFormat(data.summary.condition_total / 1000)}) }}
+          {{
+            $t('$scale_bar6', {
+              value: formatSalesUnit(data.summary.top_total)
+            })
+          }}
         </div>
         <div class="total" v-else>
-        {{ $t('$scale_bar5', {value:numFormat(data.summary.condition_total)}) }}
+          {{
+            $t('$scale_bar5', {
+              value: formatNumUnit(data.summary.top_total)
+            })
+          }}
         </div>
-        <div :id="chartId + 'pie'" style="height: 400px" v-if="!showNoData"></div>
+        <div :id="chartId + 'pie'" style="height: 400px;padding:20px" v-if="!showNoData"></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
       </template>
     </ChartFrame>
@@ -24,7 +32,7 @@
 import ChartFrame from 'src/components/ChartFrame'
 import { reactive, toRefs, onMounted } from 'vue'
 import { useChart } from 'src/util/chart.js'
-import { numFormat } from 'src/util/numFormat.js'
+import { getShare, formatSalesUnit, formatNumUnit } from 'src/util/numFormat.js'
 import { cloneDeep } from 'lodash'
 import { $t } from 'src/boot/i18n'
 export default {
@@ -62,9 +70,7 @@ export default {
                         <div style="display:flex">
                           <div>${props.showType === 'sales' ? $t('$scale_pie3') : $t('$trend_table8')} </div>
                          <div style="margin-left:30px">${
-                           props.showType === 'sales'
-                             ? numFormat(params.data.value / 1000) + $t('$trend_bar4')
-                             : numFormat(params.data.value) + $t('$trend_bar5')
+                             getShare(params.data.share)
                          }</div>
                         </div>
                         `
@@ -83,6 +89,7 @@ export default {
       list.forEach((item, index) => {
         data.push({
           value: item[props.showType],
+          share: item[props.showType + '_share'],
           name: item.title
         })
       })
@@ -115,7 +122,8 @@ export default {
       ...toRefs(state),
       resize,
       emitDownload,
-      numFormat
+      formatSalesUnit,
+      formatNumUnit
     }
   }
 }

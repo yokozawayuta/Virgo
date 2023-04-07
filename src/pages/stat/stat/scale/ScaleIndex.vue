@@ -25,7 +25,7 @@
     </div>
   </ConditionFrame>
   <ResultFrame :loading="loading">
-    <Bar1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload"></Bar1>
+    <Bar1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" @research="handleResearch"></Bar1>
     <Pie1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload"></Pie1>
     <Table1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload"></Table1>
   </ResultFrame>
@@ -58,7 +58,8 @@ export default {
     Table1
   },
   props: { condition: {}, isSimple: { default: false } },
-  setup(props) {
+  emits: ['research'],
+  setup(props, { emit }) {
     const showType = [
       {
         value: 'sales',
@@ -90,7 +91,7 @@ export default {
     function getData() {
       const params = {
         ...props.condition,
-
+        segment_type: 'category',
         date_start: conditionState.date_start,
         date_end: conditionState.date_start,
         show_type: conditionState.show_type === 'num' ? 'hot_item_num' : 'sales'
@@ -132,7 +133,7 @@ export default {
     function handleDownload(type) {
       const params = {
         ...props.condition,
-
+        segment_type: 'category',
         date_start: conditionState.date_start,
         date_end: conditionState.date_start,
         show_type: conditionState.show_type === 'num' ? 'hot_item_num' : 'sales',
@@ -184,6 +185,11 @@ export default {
       }
     }
 
+    function handleResearch(params) {
+      console.log(params)
+      params.segmentType = 'category'
+      emit('research', params)
+    }
     onMounted(async () => {
       await getDateRange()
       getData()
@@ -193,7 +199,8 @@ export default {
       ...toRefs(state),
       ...toRefs(conditionState),
       getData,
-      handleDownload
+      handleDownload,
+      handleResearch
     }
   }
 }

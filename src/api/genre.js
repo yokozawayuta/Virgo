@@ -11,6 +11,11 @@ export function getChildrenList(params, uniqueKey = '0_') {
     if (res.data.code === 20000) {
       res.data.data.children.forEach((item) => {
         item.unique_key = level + '_' + item.cid_path
+        if (item.children.length > 0) {
+          item.children.forEach(item2 => {
+            item2.unique_key = (level + 1) + '_' + item2.cid_path
+          })
+        }
       })
     }
     console.log(res)
