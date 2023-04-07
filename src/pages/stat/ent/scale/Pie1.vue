@@ -28,86 +28,15 @@ export default {
   },
   props: {
     data: {
-      default() {
-        return {
-          summary: {
-            condition_total: 100001, // 元/个
-            top_total: 3000000, // 元/个
-            top_share: 0.3161,
-            shop_num: 1000,
-            item_num: 1000, // 制品数 / 商品数
-            avg_price: 3016
-          },
-          list: [
-            {
-              index: 1,
-              title: '类目1',
-              info: {
-                // 规模
-                cid_path: '1#0@1#1@',
-                maker_title: 'maker1',
-                price_start: 0,
-                price_end: 20000,
-                age: 1,
-                tag_id: 10000,
-                gender: 1
-              },
-              sales: 1700000, // 元
-              num: 1200,
-              sales_share: 0.1936,
-              num_share: 0.0361,
-              sales_dod: 1.5634,
-              sales_yoy: 1.5634,
-              num_dod: 1.5634,
-              num_yoy: 1.5634
-            },
-            {
-              index: 2,
-              title: '类目2',
-              info: {
-                // 规模
-                cid_path: '1#0@1#1@',
-                maker_title: 'maker1',
-                price_start: 0,
-                price_end: 20000,
-                age: 1,
-                tag_id: 10000,
-                gender: 1
-              },
-              sales: 1700000, // 元
-              num: 1200,
-              sales_share: 0.1936,
-              num_share: 0.0361,
-              sales_dod: 1.5634,
-              sales_yoy: 1.5634,
-              num_dod: 1.5634,
-              num_yoy: 1.5634
-            }
-          ],
-          total_data: {
-            top_sum: {
-              index: 201,
-              title: 'top200累计',
-              sales: 1700000, // 元
-              num: 1200
-            },
-            other_sum: {},
-            condition_sum: {},
-            category_sum: {},
-            category_sum_cut: {}
-          }
-        }
-      }
     },
     segmentType: {},
     showType: {
-      default: 'sales'
     },
     containOther: {
       default: false
     },
     title: {
-      default: ' ジャンル別シェア'
+      default() { return $t('$scale_pie1') }
     }
   },
   emits: ['download'],
@@ -131,7 +60,7 @@ export default {
                            <div>${params.name}:</div>
                         </div>
                         <div style="display:flex">
-                          <div>${props.showType === 'sales' ? '売上シェア' : '販売シェア'} </div>
+                          <div>${props.showType === 'sales' ? $t('$scale_pie2') : $t('$scale_pie3')} </div>
                          <div style="margin-left:30px">${
                            props.showType === 'sales'
                              ? numFormat(params.data.value / 1000) + $t('$trend_bar4')

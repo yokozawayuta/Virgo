@@ -1,7 +1,7 @@
 <template>
   <div>
     <ChartFrame @download="emitDownload">
-      <template #title> <q-icon name="fas fa-list"></q-icon>リスト </template>
+      <template #title> <q-icon name="fas fa-list"></q-icon>{{$t('$trend_table6')}} </template>
 
       <template #content>
         <NTable :tableName="tableName" :tableData="result"></NTable>
@@ -15,7 +15,7 @@ import NTable from 'src/components/NTable'
 import { reactive, toRefs } from 'vue'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 import { cloneDeep } from 'lodash'
-// import { $t } from 'src/boot/i18n'
+import { $t } from 'src/boot/i18n'
 export default {
   name: 'Table1',
   components: {
@@ -31,10 +31,10 @@ export default {
     const state = reactive({
       result: [],
       tableName: [{
-        label: props.showType === 'sales' ? 'ジャンル内階層規模 [売上指数（千円）]' : 'ジャンル内階層規模 [商品ランク入り数]',
+        label: props.showType === 'sales' ? $t('$scale_table2') : $t('$scale_table3'),
         children: [
           {
-            label: 'ジャンル名',
+            label: $t('$trend_table7'),
             width: 'auto',
             prop: 'title',
             render(h, row) {
@@ -47,9 +47,9 @@ export default {
             width: 400,
             headerRender() {
               if (props.showType === 'sales') {
-                return (<div>売上指数（千円）<Tooltip msg="楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です"></Tooltip></div>)
+                return (<div>{$t('$hotShop_table14')}<Tooltip msg={$t('$scale_table4')}></Tooltip></div>)
               } else {
-                return (<div>商品ランク入り数<Tooltip msg="指定された期間内に楽天市場で該当ジャンルの商品がランキング入りした回数を確認することができます。"></Tooltip></div>)
+                return (<div>{$t('$trend_table8')}<Tooltip msg={$t('$scale_table5')}></Tooltip></div>)
               }
             },
             align: 'right',
@@ -59,7 +59,7 @@ export default {
             label: '',
             width: 400,
             headerRender() {
-              return (<div>シェア<Tooltip msg="指定された期間内に楽天市場で該当ジャンルが占めるシェアを確認することができます。"></Tooltip></div>)
+              return (<div>{$t('$trend_table3')}<Tooltip msg={$t('$scale_table6')}></Tooltip></div>)
             },
             align: 'right',
             prop: props.showType + '_share'

@@ -4,15 +4,15 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-bar"></q-icon>
-           円グラフ
+           {{$t('$scale_pie4')}}
         </div>
       </template>
       <template #content>
          <div class="total" v-if="showType === 'sales'">
-         {{ $t('売上指数(合計1,256,146.42百万円)', {value:numFormat(data.summary.condition_total)}) }}
+         {{ $t('$trend_bar3', {value:numFormat(data.summary.condition_total / 1000)}) }}
         </div>
         <div class="total" v-else>
-        {{ $t('$商品ランク入り数(合計81,011,328)', {value:numFormat(data.summary.condition_total)}) }}
+        {{ $t('$scale_bar5', {value:numFormat(data.summary.condition_total)}) }}
         </div>
         <div :id="chartId + 'pie'" style="height: 400px" v-if="!showNoData"></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
@@ -34,80 +34,9 @@ export default {
   },
   props: {
     data: {
-      default() {
-        return {
-          summary: {
-            condition_total: 100001, // 元/个
-            top_total: 3000000, // 元/个
-            top_share: 0.3161,
-            shop_num: 1000,
-            item_num: 1000, // 制品数 / 商品数
-            avg_price: 3016
-          },
-          list: [
-            {
-              index: 1,
-              title: '类目1',
-              info: {
-                // 规模
-                cid_path: '1#0@1#1@',
-                maker_title: 'maker1',
-                price_start: 0,
-                price_end: 20000,
-                age: 1,
-                tag_id: 10000,
-                gender: 1
-              },
-              sales: 1700000, // 元
-              num: 1200,
-              sales_share: 0.1936,
-              num_share: 0.0361,
-              sales_dod: 1.5634,
-              sales_yoy: 1.5634,
-              num_dod: 1.5634,
-              num_yoy: 1.5634
-            },
-            {
-              index: 2,
-              title: '类目2',
-              info: {
-                // 规模
-                cid_path: '1#0@1#1@',
-                maker_title: 'maker1',
-                price_start: 0,
-                price_end: 20000,
-                age: 1,
-                tag_id: 10000,
-                gender: 1
-              },
-              sales: 1700000, // 元
-              num: 1200,
-              sales_share: 0.1936,
-              num_share: 0.0361,
-              sales_dod: 1.5634,
-              sales_yoy: 1.5634,
-              num_dod: 1.5634,
-              num_yoy: 1.5634
-            }
-          ],
-          total_data: {
-            top_sum: {
-              index: 201,
-              title: 'top200累计',
-              sales: 1700000, // 元
-              num: 1200
-            },
-            other_sum: {},
-            condition_sum: {},
-            category_sum: {},
-            category_sum_cut: {}
-          }
-        }
-      }
     },
     segmentType: {},
     showType: {
-      default: 'sales'
     }
   },
   emits: ['download'],
@@ -131,7 +60,7 @@ export default {
                            <div>${params.name}:</div>
                         </div>
                         <div style="display:flex">
-                          <div>${props.showType === 'sales' ? '販売シェア' : '商品ランク入り数'} </div>
+                          <div>${props.showType === 'sales' ? $t('$scale_pie3') : $t('$trend_table8')} </div>
                          <div style="margin-left:30px">${
                            props.showType === 'sales'
                              ? numFormat(params.data.value / 1000) + $t('$trend_bar4')

@@ -2,7 +2,7 @@
   <div>
     <ChartFrame @download="emitDownload">
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>ジャンル別売上指数、シェア
+        <q-icon name="fas fa-list"></q-icon>{{$t('$scale_table1')}}
       </template>
 
       <template #content>
@@ -17,7 +17,7 @@ import NTable from 'src/components/NTable'
 import { reactive, toRefs, nextTick } from 'vue'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 import { cloneDeep } from 'lodash'
-// import { $t } from 'src/boot/i18n'
+import { $t } from 'src/boot/i18n'
 export default {
   name: 'Table1',
   components: {
@@ -44,14 +44,14 @@ export default {
         }
       },
       {
-        label: props.showType === 'sales' ? '売上指数 (千円)' : '販売指数(個)',
+        label: props.showType === 'sales' ? $t('$trend_table4') : $t('$trend_table5'),
         width: 400,
         align: 'right',
         prop: props.showType,
         sortable: 'custom'
       },
       {
-        label: 'シェア',
+        label: $t('$trend_table3'),
         width: 400,
         align: 'right',
         prop: props.showType + '_share',

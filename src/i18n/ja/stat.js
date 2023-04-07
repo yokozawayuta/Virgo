@@ -91,6 +91,25 @@ const hotShop = {
   $hotShop_table22: 'ご契約が必要です。お問い合わせください。'
 }
 
+const scale = {
+  $scale_bar1: 'ジャンル別流通額',
+  $scale_bar2: '売上指数',
+  $scale_bar3: '販売指数',
+  $scale_pie1: 'ジャンル別シェア',
+  $scale_pie2: '売上シェア',
+  $scale_pie3: '販売シェア',
+  $scale_index1: 'ジャンル別シェア（その他を除く）',
+  $scale_table1: 'ジャンル別売上指数、シェア',
+  $scale_bar4: '棒グラフ',
+  $scale_bar5: '商品ランク入り数(合計{value})',
+  $scale_pie4: '円グラフ',
+  $scale_table2: 'ジャンル内階層規模 [売上指数（千円）]',
+  $scale_table3: 'ジャンル内階層規模 [商品ランク入り数]',
+  $scale_table4: '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
+  $scale_table5: '指定された期間内に楽天市場で該当ジャンルの商品がランキング入りした回数を確認することができます。',
+  $scale_table6: '指定された期間内に楽天市場で該当ジャンルが占めるシェアを確認することができます。'
+}
+
 export default {
   $stat_shopSituation: 'ジャンル情勢',
   $stat_shopScale: 'ジャンル規模',
@@ -208,5 +227,6 @@ export default {
   $stat_item_history: '商品名履歴',
   $stat_all: '全体',
   ...trend,
-  ...hotShop
+  ...hotShop,
+  ...scale
 }

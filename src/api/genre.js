@@ -5,20 +5,21 @@ const GENRE_URL = {
   SEARCHCATEGORY: '/genre/search-category',
   GETALLLIST: '/genre/get-all-list'
 }
-export function getChildrenList(params, uniqueKey = '1_') {
-  const level = uniqueKey.split('_')[0] + 1
+export function getChildrenList(params, uniqueKey = '0_') {
+  const level = uniqueKey.split('_')[0] * 1 + 1
   return _post(GENRE_URL.GETCHILDRENLIST, params).then(res => {
-    if (res.data.code === 200000) {
+    if (res.data.code === 20000) {
       res.data.data.children.forEach((item) => {
         item.unique_key = level + '_' + item.cid_path
       })
     }
+    console.log(res)
     return res
   })
 }
 export function searchCategory(params) {
   return _post(GENRE_URL.SEARCHCATEGORY, params).then(res => {
-    if (res.data.code === 200000) {
+    if (res.data.code === 20000) {
       res.data.data.list.forEach((item) => {
         item.unique_key = '1_' + item.cid_path
         item.children.forEach(item2 => {

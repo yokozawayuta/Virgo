@@ -49,10 +49,11 @@
       :segmentType="dataSegmentType"
       :showType="dataShowType"
       @download="handleDownload"
+      @research ="handleResearch"
     ></Bar1>
     <Pie1
       v-if="finish && !loading && dataSegmentType === 'maker'"
-      title="ジャンル別シェア"
+      :title="$t('$scale_pie1')"
       :containOther="true"
       :data="data"
       :segmentType="dataSegmentType"
@@ -61,7 +62,7 @@
     ></Pie1>
     <Pie1
       v-if="finish && !loading"
-       :title=" dataSegmentType === 'maker' ? 'ジャンル別シェア（その他を除く）':'ジャンル別シェア'"
+       :title=" dataSegmentType === 'maker' ? $t('$scale_index1'):$t('$scale_pie1')"
       :data="data"
       :segmentType="dataSegmentType"
       :showType="dataShowType"
@@ -100,8 +101,9 @@ export default {
     Pie1,
     Table1
   },
+  emits: ['research'],
   props: { condition: {} },
-  setup(props) {
+  setup(props, { emit }) {
     const segment = [
       {
         value: 'category',
@@ -288,6 +290,10 @@ export default {
       }
     }
 
+    function handleResearch(params) {
+      emit('research', params)
+    }
+
     onMounted(() => {
       getData()
     })
@@ -300,7 +306,8 @@ export default {
       ...toRefs(state),
       ...toRefs(conditionState),
       getData,
-      handleDownload
+      handleDownload,
+      handleResearch
     }
   }
 }

@@ -5,7 +5,7 @@
         <i class="fa fa-fw fa-search"></i>
         {{$t('$stat_show_category')}}
       </p>
-      <LeftCondition type="ent" :market="market" v-model="condition"></LeftCondition>
+      <LeftCondition type="ent" :market="market" v-model="condition" ref="conditionRef"></LeftCondition>
     </div>
     <div class="right-content">
       <div class="breadCrumb">
@@ -22,7 +22,7 @@
         </div>
       </div>
       <div class="tab-content">
-        <ScaleIndex v-if="tab === '1'" :condition="condition" ></ScaleIndex>
+        <ScaleIndex v-if="tab === '1'" :condition="condition" @research="handleResearch"></ScaleIndex>
         <Trend v-if="tab === '2'" :condition="condition" ></Trend>
         <HotShop v-if="tab === '4'" :condition="condition" ></HotShop>
         <CategoryPrice v-if="tab === '7'" :condition="condition"></CategoryPrice>
@@ -49,6 +49,7 @@ export default {
   setup() {
     const route = useRouter()
     const state = reactive({
+      conditionRef: null,
       breadCrumb: [],
       condition: {},
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
@@ -76,9 +77,25 @@ export default {
     function switchTab(type) {
       state.tab = type
     }
+
+    function handleResearch(params) {
+      if (params.segmentType === 'category') {
+        state.conditionRef.nextCid(params.info.cid_path)
+      } else if (params.segmentType === 'maker') {
+        state.condition.maker = params.info.maker_title
+      } else if (params.segmentType === 'age') {
+        state.condition.age = params.info.age_key
+      } else if (params.segmentType === 'gender') {
+        state.condition.gender = params.info.gender_key
+      } else if (params.segmentType === 'price') {
+        state.condition.price_start = params.info.price_start
+        state.condition.price_end = params.info.price_end
+      }
+    }
     return {
       ...toRefs(state),
-      switchTab
+      switchTab,
+      handleResearch
     }
   }
 }
