@@ -1,0 +1,141 @@
+<template>
+  <div>
+    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+      <template #title>
+        <div class="title">
+          <q-icon name="fas fa-chart-pie"></q-icon>
+           {{$t('$scale_pie4')}}
+        </div>
+      </template>
+      <template #content>
+         <div class="total" v-if="showType === 'sales'">
+          {{
+            $t('$scale_bar6', {
+              value: formatSalesUnit(data.summary.top_total)
+            })
+          }}
+        </div>
+        <div class="total" v-else>
+          {{
+            $t('$scale_bar5', {
+              value: formatNumUnit(data.summary.top_total)
+            })
+          }}
+        </div>
+        <div :id="chartId + 'pie'" style="height: 400px;padding:20px" v-if="!showNoData"></div>
+        <div v-else class="showNoData">{{ $t('$noData') }}</div>
+      </template>
+    </ChartFrame>
+  </div>
+</template>
+<script>
+import ChartFrame from 'src/components/ChartFrame'
+import { reactive, toRefs, onMounted } from 'vue'
+import { useChart } from 'src/util/chart.js'
+import { getShare, formatSalesUnit, formatNumUnit } from 'src/util/numFormat.js'
+import { cloneDeep } from 'lodash'
+import { $t } from 'src/boot/i18n'
+export default {
+  name: 'Pie1',
+  components: {
+    ChartFrame
+  },
+  props: {
+    data: {
+    },
+    segmentType: {},
+    showType: {
+    }
+  },
+  emits: ['download'],
+  setup(props, { emit }) {
+    const state = reactive({
+      showNoData: false,
+      chartId: 'scale'
+    })
+
+    const { mergeOption, init, resize } = useChart({
+      type: 'pie',
+      id: state.chartId + 'pie'
+    })
+
+    const option = {
+      tooltip: {
+        // trigger: 'axis',
+        // confine: true,
+        formatter: function (params) {
+          const data = `<div>
+                           <div>${params.name}:</div>
+                        </div>
+                        <div style="display:flex">
+                          <div>${props.showType === 'sales' ? $t('$scale_pie3') : $t('$trend_table8')} </div>
+                         <div style="margin-left:30px">${
+                             getShare(params.data.share)
+                         }</div>
+                        </div>
+                        `
+          const html =
+            '<div style="font-size:10px; font-weight: 700; color:#000">' + data + '</div>'
+          return html
+        }
+      },
+      series: []
+    }
+
+    function geneData() {
+      const seriesData = []
+      const list = cloneDeep(props.data.list)
+      const data = []
+      list.forEach((item, index) => {
+        data.push({
+          value: item[props.showType],
+          share: item[props.showType + '_share'],
+          name: item.title
+        })
+      })
+      seriesData.push({
+        name: 'NoSense',
+        data,
+        label: {
+          normal: {
+            formatter: '{b}:{d}%'
+          }
+        }
+      })
+
+      return {
+        seriesData
+      }
+    }
+
+    function emitDownload(type) {
+      emit('download', type)
+    }
+    onMounted(() => {
+      const { seriesData } = geneData()
+      option.series = seriesData
+
+      mergeOption(option)
+      init()
+    })
+    return {
+      ...toRefs(state),
+      resize,
+      emitDownload,
+      formatSalesUnit,
+      formatNumUnit
+    }
+  }
+}
+</script>
+<style scoped lang="scss">
+.title {
+  display: flex;
+  align-items: center;
+}
+.total {
+  padding-top: 20px;
+  text-align: center;
+  font-weight: 600;
+}
+</style>

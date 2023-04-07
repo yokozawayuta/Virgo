@@ -5,7 +5,7 @@
         <i class="fa fa-fw fa-search"></i>
         {{$t('$stat_show_category')}}
       </p>
-      <LeftCondition :market="market" type="pro" v-model="condition"></LeftCondition>
+      <LeftCondition :market="market" type="pro" v-model="condition" ref="conditionRef"></LeftCondition>
     </div>
     <div class="right-content">
       <div class="breadCrumb">
@@ -22,6 +22,7 @@
         </div>
       </div>
       <div class="tab-content">
+        <Scale v-if="tab === '1'" :condition="condition" @research="handleResearch" ref="scaleRef" ></Scale>
          <Trend v-if="tab === '2'" :condition="condition" ></Trend>
          <HotShop v-if="tab === '4'" :condition="condition" ></HotShop>
       </div>
@@ -36,11 +37,14 @@ import { useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import Trend from './trend/TrendIndex'
 import HotShop from './shop/ShopIndex'
+import Scale from './scale/ScaleIndex'
 export default {
-  components: { LeftCondition, Tooltip, Trend, HotShop },
+  components: { LeftCondition, Tooltip, Trend, HotShop, Scale },
   setup() {
     const route = useRouter()
     const state = reactive({
+      conditionRef: null,
+      scaleRef: null,
       breadCrumb: [],
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tab: route.currentRoute.value.query?.type || '1',
@@ -65,9 +69,26 @@ export default {
     function switchTab(type) {
       state.tab = type
     }
+    function handleResearch(params) {
+      console.log(params)
+      if (params.segmentType === 'category') {
+        state.conditionRef.nextCid(params.info.cid_path)
+      } else if (params.segmentType === 'maker') {
+        state.condition.maker = params.info.maker_title
+      } else if (params.segmentType === 'age') {
+        state.condition.age = params.info.age_key
+      } else if (params.segmentType === 'gender') {
+        state.condition.gender = params.info.gender_key
+      } else if (params.segmentType === 'price_segment') {
+        state.condition.price_start = params.info.price_start
+        state.condition.price_end = params.info.price_end
+      }
+      state.scaleRef.getData()
+    }
     return {
       ...toRefs(state),
-      switchTab
+      switchTab,
+      handleResearch
     }
   }
 }

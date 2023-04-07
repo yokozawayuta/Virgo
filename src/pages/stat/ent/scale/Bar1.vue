@@ -1,0 +1,165 @@
+<template>
+  <div>
+    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+      <template #title>
+        <div class="title">
+          <q-icon name="fas fa-chart-bar"></q-icon>
+          {{$t('$scale_bar1')}}
+          <div>
+            <Tooltip
+              class="tooltip"
+              :msg="$t('$trend_line2')"
+            ></Tooltip>
+          </div>
+        </div>
+      </template>
+      <template #content>
+        <div class="total" v-if="showType === 'num'">  {{ $t('$scale_bar7', {value:formatNumUnit(data.summary.condition_total, 2)}) }}</div>
+        <div class="total" v-else> {{ $t('$scale_bar6', {value:formatSalesUnit(data.summary.condition_total, 2)}) }}</div>
+        <div :id="chartId + 'bar'" :style="{height: height + 'px', minHeight: '400px'}" v-if="!showNoData"></div>
+        <div v-else class="showNoData">{{ $t('$noData') }}</div>
+        <div class="b-flex b-justify-center">
+          <NLegend :legend="legend" :legendToggleSelect="legendToggleSelect"> </NLegend>
+        </div>
+      </template>
+    </ChartFrame>
+  </div>
+</template>
+<script>
+import ChartFrame from 'src/components/ChartFrame'
+import NLegend from 'src/components/NLegend'
+import Tooltip from 'src/components/Tooltip'
+import { reactive, toRefs, onMounted } from 'vue'
+import { useChart } from 'src/util/chart.js'
+import { formatNumUnit, formatSalesUnit } from 'src/util/numFormat.js'
+import { $t } from 'src/boot/i18n'
+export default {
+  name: 'Bar1',
+  components: {
+    ChartFrame,
+    NLegend,
+    Tooltip
+  },
+  props: {
+    data: {
+    },
+    segmentType: {},
+    showType: {
+    }
+  },
+  emits: ['download', 'research'],
+  setup(props, { emit }) {
+    const state = reactive({
+      showNoData: false,
+      chartId: 'scale',
+      legend: [],
+      height: 400
+    })
+
+    const { getMyChart, mergeOption, init, legendToggleSelect, resize } = useChart({
+      type: 'bar',
+      id: state.chartId + 'bar',
+      unitType: props.showType
+    })
+
+    const option = {
+      tooltip: {
+        // trigger: 'axis',
+        // confine: true,
+        formatter: function (params) {
+          const data = `<div style="display:flex">
+                           <div>${params.name}:</div>
+                           <div style="margin-left:30px">${
+                             props.showType === 'sales'
+                               ? formatSalesUnit(params.data.value, 2)
+                               : formatNumUnit(params.data.value, 2)
+                           }</div>
+                        </div>`
+          const html =
+            '<div style="font-size:10px; font-weight: 700; color:#000">' + data + '</div>'
+          return html
+        }
+      },
+      yAxis: { data: [] },
+      series: []
+    }
+
+    function geneData() {
+      const legend = []
+      const seriesData = []
+      const yAxisData = []
+
+      const list = props.data.list
+
+      const label = props.showType === 'sales' ? $t('$scale_bar2') : $t('$scale_bar3')
+      legend.push({
+        title: label,
+        name: label,
+        isActive: true
+      })
+      const data = []
+      list.forEach((item) => {
+        data.push({ value: item[props.showType], info: item.info })
+        yAxisData.push(item.title)
+      })
+      seriesData.push({
+        name: label,
+        data
+      })
+
+      state.height = list.length * 25
+      return {
+        legend,
+        seriesData,
+        yAxisData
+      }
+    }
+
+    function emitDownload(type) {
+      emit('download', type)
+    }
+    onMounted(() => {
+      const { legend, seriesData, yAxisData } = geneData()
+      option.series = seriesData
+      option.yAxis.data = yAxisData
+      state.legend = legend
+
+      mergeOption(option)
+      init()
+      const myChart = getMyChart()
+      myChart.on('click', function (params) {
+        console.log(params)
+        emit('research', { segmentType: props.segmentType, info: params.data.info })
+      })
+    })
+    return {
+      ...toRefs(state),
+      legendToggleSelect,
+      resize,
+      formatSalesUnit,
+      formatNumUnit,
+      emitDownload
+    }
+  }
+}
+</script>
+<style scoped lang="scss">
+.title {
+  display: flex;
+  align-items: center;
+
+  .tooltip {
+    height: 45px;
+    vertical-align: middle;
+    :deep(.q-icon) {
+      color: white !important;
+    }
+  }
+}
+.total {
+  padding-top: 12px;
+  text-align: center;
+  font-weight: 600;
+  font-size:16px
+}
+</style>
