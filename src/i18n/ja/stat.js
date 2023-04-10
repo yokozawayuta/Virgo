@@ -6,7 +6,6 @@ const trend = {
   $trend_bar5: '個',
   $trend_bar6: '総計売上指数',
   $trend_bar7: '総計販売指数',
-
   $trend_line1: 'ジャンル別流通額推移',
   $trend_line2:
     '2021年2月以降の「年齢」別セグメント条件に関しては反映されておりません。過去の情報をご参考下さい。',
@@ -37,7 +36,6 @@ const trend = {
   $trend_index13: '最後の一ヶ月',
   $trend_index14: '総計',
   $trend_index15: '価格比較{num}分割',
-
   $trend_line8: '流通額推移',
   $trend_line9: '前月比',
   $trend_line10: '前年同月比',
@@ -49,10 +47,29 @@ const trend = {
   $trend_table8: '商品ランク入り数',
   $trend_table9: '先月比',
   $trend_table10: '全ジャンル情勢',
-
   $trend_index16: '期間選択',
   $trend_index17: '表示内容'
+}
 
+const scale = {
+  $scale_bar1: 'ジャンル別流通額',
+  $scale_bar2: '売上指数',
+  $scale_bar3: '販売指数',
+  $scale_pie1: 'ジャンル別シェア',
+  $scale_pie2: '売上シェア',
+  $scale_pie3: '販売シェア',
+  $scale_index1: 'ジャンル別シェア（その他を除く）',
+  $scale_table1: 'ジャンル別売上指数、シェア',
+  $scale_bar4: '棒グラフ',
+  $scale_bar5: '商品ランク入り数(合計{value})',
+  $scale_pie4: '円グラフ',
+  $scale_table2: 'ジャンル内階層規模 [売上指数（千円）]',
+  $scale_table3: 'ジャンル内階層規模 [商品ランク入り数]',
+  $scale_table4: '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
+  $scale_table5: '指定された期間内に楽天市場で該当ジャンルの商品がランキング入りした回数を確認することができます。',
+  $scale_table6: '指定された期間内に楽天市場で該当ジャンルが占めるシェアを確認することができます。',
+  $scale_bar6: '売上指数(合計{value})',
+  $scale_bar7: '販売指数(合計{value})'
 }
 
 export default {
@@ -176,6 +193,7 @@ export default {
   $stat_priceEnd_placeholder: '最大値を入力して下さい',
   $stat_item_history: '商品名履歴',
   $stat_all: '全体',
+
   $stat_brand_tootip: 'こちらのブランド名は、Amazonの商品ページの記載内容より取得したものです',
   $stat_category_constitute: 'ジャンルー構成',
   $stat_category_tootip: '表示されている数値は、期間選択、メーカー、ショップ、価格等の条件組み合わせには一部対応しておりません。',
@@ -192,4 +210,5 @@ export default {
   $stat_item_top100_sales: '商品(Top100)累計(千円)',
   $stat_item_top100_num: '商品(Top100)累計(個)',
   ...trend
+  // ...hotShop
 }

@@ -1,0 +1,113 @@
+<template>
+  <div>
+    <ChartFrame @download="emitDownload">
+      <template #title>
+        <q-icon name="fas fa-list"></q-icon>{{ $t('$trend_table6') }}
+      </template>
+
+      <template #content>
+        <NTable :tableName="tableName" :tableData="result"></NTable>
+      </template>
+    </ChartFrame>
+  </div>
+</template>
+<script>
+import ChartFrame from 'src/components/ChartFrame'
+import NTable from 'src/components/NTable'
+import { reactive, toRefs } from 'vue'
+import { numFormat, getShare } from 'src/util/numFormat.js'
+import Tooltip from 'src/components/Tooltip'
+import { cloneDeep } from 'lodash'
+import { $t } from 'src/boot/i18n'
+export default {
+  name: 'Table1',
+  components: {
+    ChartFrame,
+    NTable
+  },
+  props: {
+    data: {},
+    showType: {}
+  },
+  emits: ['download'],
+  setup(props, { emit }) {
+    const state = reactive({
+      result: [],
+      tableName: [
+        {
+          label: props.showType === 'sales' ? $t('$scale_table2') : $t('$scale_table3'),
+          children: [
+            {
+              label: $t('$trend_table7'),
+              width: 'auto',
+              prop: 'title',
+              render(h, row) {
+                return <div style="font-weight:700">{row.title}</div>
+              }
+            },
+            {
+              label: '',
+              width: 400,
+              headerRender() {
+                if (props.showType === 'sales') {
+                  return (
+                    <div>
+                      {$t('$hotShop_table14')}
+                      <Tooltip msg={$t('$scale_table4')}></Tooltip>
+                    </div>
+                  )
+                } else {
+                  return (
+                    <div>
+                      {$t('$trend_table8')}
+                      <Tooltip msg={$t('$scale_table5')}></Tooltip>
+                    </div>
+                  )
+                }
+              },
+
+              prop: props.showType
+            },
+            {
+              label: '',
+              width: 400,
+              headerRender() {
+                return (
+                  <div>
+                    {$t('$trend_table3')}
+                    <Tooltip msg={$t('$scale_table6')}></Tooltip>
+                  </div>
+                )
+              },
+
+              prop: props.showType + '_share'
+            }
+          ]
+        }
+      ]
+    })
+
+    function geneData() {
+      const dataTmp = cloneDeep(props.data.list)
+      dataTmp.forEach((item, index) => {
+        const dataObj = {
+          title: item.title,
+          [props.showType]: props.showType === 'sales' ? numFormat(item[props.showType] / 1000, 2) : numFormat(item[props.showType]),
+          [props.showType + '_share']: getShare(item[props.showType + '_share'], '-')
+        }
+        state.result.push(dataObj)
+      })
+    }
+
+    geneData()
+    function emitDownload(type) {
+      emit('download', type)
+    }
+
+    return {
+      ...toRefs(state),
+      emitDownload
+    }
+  }
+}
+</script>

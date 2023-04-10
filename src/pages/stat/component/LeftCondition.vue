@@ -57,6 +57,7 @@
           remote
           :remote-method="remoteMaker"
           :loading="makerLoading"
+          clearable
         >
           <el-option
             v-for="item in makerOptions"
@@ -82,6 +83,7 @@
           remote
           :remote-method="remoteShop"
           :loading="shopLoading"
+          clearable
         >
           <el-option
             v-for="item in shopOptions"
@@ -226,7 +228,7 @@ export default {
       tags: [],
       entTreeOption: [],
       proTreeOption: [],
-      conditionFineshed: false
+      conditionFinish: false
     })
 
     const defaultProps = {
@@ -331,12 +333,14 @@ export default {
     }
 
     async function initTreeAndDate() {
+      setCurrentKey(null)
       const params = {
         market: props.market,
         product_type: props.type
       }
       state.treeLoading = true
       delete condition.value.cid_path
+      state.expandKeysArr = []
       const res = await getChildrenList(params)
 
       if (res.data.code === 20000) {
@@ -482,9 +486,11 @@ export default {
         product_type: props.type
       }
       state.isTreeByName = true
+      state.treeOption = []
       searchCategoryApi(params).then((res) => {
         if (res.data.code === 20000) {
           const data = res.data.data.list
+          state.expandKeysArr = []
           data.forEach((item) => {
             state.expandKeysArr.push(item.unique_key)
             item.label = geneTreeLabel(item.title, item.status)
@@ -495,6 +501,15 @@ export default {
             })
           })
           state.treeOption = data
+
+          setTimeout(() => {
+            state.expandKeysArr.forEach(key => {
+              const node = state.treeRef.getNode(key)
+              node.data.children.forEach(item => {
+                state.treeRef.append(item, node)
+              })
+            })
+          }, 100)
           state.InputBtnRef.clear()
         }
       })
@@ -516,14 +531,16 @@ export default {
 
     function loadChildTree(data1, node) {
       if (node.data.children.length > 0) {
-        const data = node.data.children
-        data.forEach((item) => {
-          item.label = geneTreeLabel(item.title, item.status)
-          item.isLeaf = !item.is_parent
-        })
-        data.forEach((item) => {
-          state.treeRef.append(item, node)
-        })
+        if (node.childNodes.length === 0) {
+          const data = node.data.children
+          data.forEach((item) => {
+            item.label = geneTreeLabel(item.title, item.status)
+            item.isLeaf = !item.is_parent
+          })
+          data.forEach((item) => {
+            state.treeRef.append(item, node)
+          })
+        }
         return
       }
       const params = {
@@ -683,10 +700,12 @@ export default {
       initCondition()
 
       if (props.type === 'pro') {
-        getLinkTreeOption('ent')
+        await getLinkTreeOption('ent')
       } else {
-        getLinkTreeOption('pro')
+        await getLinkTreeOption('pro')
       }
+
+      state.conditionFinish = true
     })
 
     watch([() => props.type, () => props.market], async () => {
@@ -698,6 +717,57 @@ export default {
       }
       initCondition()
     })
+
+    function getCurrentNodeData() {
+      return state.treeRef.getCurrentNode()
+    }
+    function getCurrentNode(params) {
+      return state.treeRef.getNode(params)
+    }
+
+    function setCurrentKey(uniqueKey) {
+      state.treeRef.setCurrentKey(uniqueKey)
+    }
+
+    function nextCid(cidPath) {
+      let nodeData = getCurrentNodeData()
+      console.log(nodeData)
+      let uniqueKey = ''
+      let node = null
+      if (nodeData) {
+        node = getCurrentNode(nodeData.unique_key)
+        loadChildTree(nodeData, node)
+
+        const children = getCurrentNodeData().children
+        children.forEach(item => {
+          if (item.cid_path === cidPath) {
+            uniqueKey = item.unique_key
+          }
+        })
+        if (uniqueKey) {
+          node = getCurrentNode(uniqueKey)
+          setCurrentKey(uniqueKey)
+          nodeData = getCurrentNodeData()
+          loadChildTree(nodeData, node)
+          state.treeRef.store.nodesMap[uniqueKey].expanded = true
+          handleNodeClick(node.data)
+        }
+      } else {
+        const children = state.treeRef.data
+        children.forEach(item => {
+          if (item.cid_path === cidPath) {
+            uniqueKey = item.unique_key
+          }
+        })
+        if (uniqueKey) {
+          node = getCurrentNode(uniqueKey)
+          setCurrentKey(uniqueKey)
+          loadChildTree(node.data, node)
+          state.treeRef.store.nodesMap[uniqueKey].expanded = true
+          handleNodeClick(node.data)
+        }
+      }
+    }
     return {
       ...toRefs(state),
       defaultProps,
@@ -714,7 +784,10 @@ export default {
       handleNodeClick,
       handleGetTag,
       jumpToEnt,
-      jumpToPro
+      jumpToPro,
+      getCurrentNode,
+      getCurrentNodeData,
+      nextCid
     }
   }
 }

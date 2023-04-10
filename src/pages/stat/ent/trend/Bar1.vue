@@ -31,7 +31,7 @@ import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
 import { $t } from 'src/boot/i18n'
 export default {
-  name: 'bar',
+  name: 'Bar1',
   components: {
     ChartFrame,
     NLegend
