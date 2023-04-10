@@ -6,6 +6,7 @@ const trend = {
   $trend_bar5: '個',
   $trend_bar6: '総計売上指数',
   $trend_bar7: '総計販売指数',
+
   $trend_line1: 'ジャンル別流通額推移',
   $trend_line2:
     '2021年2月以降の「年齢」別セグメント条件に関しては反映されておりません。過去の情報をご参考下さい。',
@@ -36,6 +37,7 @@ const trend = {
   $trend_index13: '最後の一ヶ月',
   $trend_index14: '総計',
   $trend_index15: '価格比較{num}分割',
+
   $trend_line8: '流通額推移',
   $trend_line9: '前月比',
   $trend_line10: '前年同月比',
@@ -47,8 +49,46 @@ const trend = {
   $trend_table8: '商品ランク入り数',
   $trend_table9: '先月比',
   $trend_table10: '全ジャンル情勢',
+
   $trend_index16: '期間選択',
   $trend_index17: '表示内容'
+
+}
+
+const hotShop = {
+  $hotShop_index1: '指定条件累計(千円)',
+  $hotShop_index2: '商品検索キーワードは指定条件に含まない。',
+  $hotShop_index3: 'ショップ(Top200)累計(千円)',
+  $hotShop_index4: '占有率',
+  $hotShop_index5: 'ショップ数',
+  $hotShop_index6: '商品数',
+  $hotShop_index7: '平均価格(円)',
+  $hotShop_table1: '売上上位ショップ',
+  $hotShop_table2: '順位',
+  $hotShop_table3: 'ショップ名',
+  $hotShop_table4: '詳細',
+  $hotShop_table5: 'ショップ分析に登録',
+  $hotShop_table6: '地域',
+  $hotShop_table7: '全体 売上(千円)',
+  $hotShop_table8: 'シェア',
+  $hotShop_table9: '売上指数(千円)/シェア',
+  $hotShop_table10: '販売指数(個)/シェア',
+  $hotShop_table11: '総計',
+  $hotShop_index8: 'ジャンル累計(千円)',
+  $hotShop_index9: 'ショップ(Top100)累計(千円)',
+  $hotShop_index10: 'Top100平均価格',
+  $hotShop_index11: '平均価格',
+  $hotShop_table12: '売上上位ショップランキング',
+  $hotShop_table13: 'ランキング',
+  $hotShop_table14: '売上指数（千円）',
+  $hotShop_table15: '販売量（個）',
+  $hotShop_table16: '売上シェア率',
+  $hotShop_table17: '販売量シェア率',
+  $hotShop_table18: '商品ランク入り数',
+  $hotShop_table19: '選択',
+  $hotShop_table20: '追跡済み【ショップ分析】',
+  $hotShop_table21: 'ショップ分析',
+  $hotShop_table22: 'ご契約が必要です。お問い合わせください。'
 }
 
 const scale = {
@@ -209,6 +249,7 @@ export default {
   $stat_category_total_num: 'ジャンル累計(個)',
   $stat_item_top100_sales: '商品(Top100)累計(千円)',
   $stat_item_top100_num: '商品(Top100)累計(個)',
-  ...trend
-  // ...hotShop
+  ...trend,
+  ...hotShop,
+  ...scale
 }
