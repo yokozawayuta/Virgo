@@ -19,7 +19,7 @@
           </el-col>
         </el-row>
         <div class="btn">
-          <span @click="getData">{{ $t('$stat_search') }}</span>
+          <span @click="getData('')">{{ $t('$stat_search') }}</span>
         </div>
       </ConditionFrame>
     </div>
@@ -228,7 +228,6 @@ export default {
         }
       })
     }
-    getDate()
     function getData(downloadType) {
       state.loading = true
       state.tableData = []
@@ -347,6 +346,7 @@ export default {
       ...toRefs(state),
       tableRef,
       getData,
+      getDate,
       checkSelect
     }
   }

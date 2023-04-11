@@ -85,7 +85,8 @@ export default {
     }
     state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$stat_stat'))
     function switchTab(type) {
-      route.push({ name: 'ent', query: { type, Cpage: state.market } })
+      state.tab = type
+      route.push({ name: 'ent', query: { type: state.tab, Cpage: state.market } })
     }
 
     function handleResearch(params) {

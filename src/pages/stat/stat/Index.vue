@@ -5,7 +5,7 @@
         <i class="fa fa-fw fa-search"></i>
         {{$t('$stat_show_category')}}
       </p>
-      <LeftCondition :market="market" type="pro" v-model="condition" ref="conditionRef"></LeftCondition>
+      <LeftCondition :market="market" type="pro" v-model="condition" ref="conditionRef" @search="searchData"></LeftCondition>
     </div>
     <div class="right-content">
       <div class="breadCrumb">
@@ -22,16 +22,16 @@
         </div>
       </div>
       <div class="tab-content">
-        <Scale v-if="tab === '1'" :condition="condition" @research="handleResearch" ref="scaleRef" ></Scale>
+         <Scale v-if="tab === '1'" :condition="condition" @research="handleResearch" ref="scaleRef" ></Scale>
          <Trend v-if="tab === '2'" :condition="condition" ></Trend>
-         <HotShop v-if="tab === '4'" :condition="condition" ></HotShop>
-         <SimpleHotItem v-if="tab === '3'" :condition="condition" system="simple"></SimpleHotItem>
+         <HotShop v-if="tab === '5'" :condition="condition" ></HotShop>
+         <SimpleHotItem v-if="tab === '4'" :condition="condition" system="simple" ref="hotItemRef"></SimpleHotItem>
       </div>
     </div>
   </div>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { nextTick, reactive, toRefs } from 'vue'
 import LeftCondition from '../component/LeftCondition.vue'
 import Tooltip from 'src/components/Tooltip.vue'
 import { useRouter } from 'vue-router'
@@ -39,25 +39,22 @@ import { $t } from 'src/boot/i18n'
 import Trend from './trend/TrendIndex'
 import HotShop from './shop/ShopIndex'
 import Scale from './scale/ScaleIndex'
-import SimpleHotItem from '../simpleHotItem.vue'
 export default {
-  components: { LeftCondition, Tooltip, Trend, HotShop, Scale, SimpleHotItem },
+  components: { LeftCondition, Tooltip, Trend, HotShop, Scale },
   setup() {
     const route = useRouter()
     const state = reactive({
       conditionRef: null,
       scaleRef: null,
+      hotItemRef: null,
       breadCrumb: [],
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tab: route.currentRoute.value.query?.type || '1',
       tabList: [
         { type: '1', name: $t('$stat_shopScale'), icon: 'fa fa-fw fa-cubes' },
         { type: '2', name: $t('$stat_shopSituation'), icon: 'fas fa-chart-line' },
-        { type: '3', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
-        { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' },
-        { type: '5', name: $t('$stat_shopPrice'), icon: 'fas fa-chart-line' },
-        { type: '6', name: $t('$stat_janHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_janHotItem_tootip') },
-        { type: '7', name: $t('$stat_asinHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_asinHotItem_tootip') }
+        { type: '4', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
+        { type: '5', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' }
       ],
       condition: {}
     })
@@ -70,9 +67,9 @@ export default {
     state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$stat_stat'))
     function switchTab(type) {
       state.tab = type
+      route.push({ name: 'stat', query: { type: state.tab, Cpage: state.market } })
     }
     function handleResearch(params) {
-      console.log(params)
       if (params.segmentType === 'category') {
         state.conditionRef.nextCid(params.info.cid_path)
       } else if (params.segmentType === 'maker') {
@@ -87,10 +84,18 @@ export default {
       }
       state.scaleRef.getData()
     }
+    function searchData() {
+      if (state.tab === '4') {
+        nextTick(() => {
+          state.hotItemRef.getDate('')
+        })
+      }
+    }
     return {
       ...toRefs(state),
       switchTab,
-      handleResearch
+      handleResearch,
+      searchData
     }
   }
 }

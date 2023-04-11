@@ -51,8 +51,9 @@
           {{ $t('$stat_shopPrice') }}
         </template>
         <template #content>
-          <div :id="chartId" style="height: 400px" v-if="!showNoData"></div>
-          <div v-else class="showNoData">{{ $t('$noData') }}</div>
+          <!-- <charts :options='lineCompareOption'  height='660px' style='width: 100%;' v-if="!showNoData"></charts> -->
+          <div id="guer" style="height: 700px"></div>
+          <!-- <div v-else class="showNoData">{{ $t('$noData') }}</div> -->
         </template>
       </ChartFrame>
       <ChartFrame :chartId="chartId" @resize="resize" @download="getData">
@@ -68,6 +69,11 @@
   </div>
 </template>
 <script>
+import Highcharts from 'highcharts'
+import Xrange from 'highcharts/modules/xrange'
+import Exporting from 'highcharts/modules/exporting'
+import Oldie from 'highcharts/modules/oldie'
+import Variwide from 'highcharts/modules/variwide'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
 import ConditionFrame from 'src/components/ConditionFrame'
@@ -81,6 +87,12 @@ import { useRouter } from 'vue-router'
 import { numFormat } from 'src/util/numFormat'
 import { warnMessageBox } from 'src/util/messagebox'
 import { NDownLoad } from 'src/util/download'
+import { replace } from 'lodash'
+import { colorArr } from 'src/util/chart'
+Xrange(Highcharts)
+Exporting(Highcharts)
+Oldie(Highcharts)
+Variwide(Highcharts)
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NStatSelect },
   name: 'CategoryPrice',
@@ -176,6 +188,9 @@ export default {
               state.tableData.push(obj)
             })
             formatterTableName(res.data.data.list)
+            nextTick(() => {
+              getOption(res.data.data.list)
+            })
           } else {
             ElMessage.error(res.data.message)
           }
@@ -399,6 +414,80 @@ export default {
         }
       }
     )
+    function getOption(data) {
+      let texts = ''
+      let total = 0
+      const seriesData = []
+      const totalArr = []
+      data.forEach(item => {
+        total += state.showType === 'sales' ? item.sales * 1 : item.num * 1
+        item.data.forEach((items, index) => {
+          totalArr[index] = (totalArr[index] ? totalArr[index] : 0) + (state.showType === 'sales' ? items.sales * 1 : items.num * 1)
+        })
+      })
+      texts = replace(state.showType === 'sales' ? $t('$stat_item_money_total') : $t('$stat_item_num_total'), 'value', total)
+      data.forEach((item, index1) => {
+        const all = state.showType === 'sales' ? item.sales * 1 : item.num * 1
+        const mayData = []
+        item.data.forEach((items, index) => {
+          mayData.push([items.price, totalArr[index] > 0 ? numFormat((state.showType === 'sales' ? items.sales * 1 : items.num * 1) / totalArr[index] * 100, 2) * 1 : 0, numFormat(all / total * 100, 2) * 1])
+        })
+        seriesData.push({
+          name: item.maker_name,
+          data: mayData,
+          dataLabels: {
+            enabled: true,
+            format: '{point.y:.2f}%'
+          },
+          tooltip: {
+            pointFormat: "<span style='color:" + colorArr[index1] + "'><i class='fa fa-fw fa-circle'></i></span>" + item.maker_name + '： <b>{point.y:.2f}%</b><br>'
+          },
+          color: colorArr[index1]
+        })
+      })
+      Highcharts.chart('guer', {
+        exporting: {
+          enabled: false
+        },
+        chart: {
+          type: 'variwide'
+        },
+        title: {
+          text: texts
+        },
+        xAxis: {
+          type: 'category',
+          labels: {
+            rotation: -45
+          }
+        },
+        yAxis: {
+          max: 100,
+          title: {
+            text: 'シェア(%)'
+          }
+        },
+        legend: {
+          enabled: true,
+          reversed: true
+        },
+        color: colorArr,
+        plotOptions: {
+          variwide: {
+            stacking: 'normal'
+          },
+          series: {
+            events: {
+              click: function (e) {
+                const jumpName = e.point.series.name
+                console.log(jumpName)
+              }
+            }
+          }
+        },
+        series: seriesData
+      })
+    }
     return {
       ...toRefs(state),
       reset,

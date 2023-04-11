@@ -61,7 +61,7 @@ export default {
       tableData: [],
       tableName: [],
       resultList: [],
-      loading: false
+      loading: true
     })
     function getData(downloadType) {
       state.tableData = []
@@ -108,7 +108,6 @@ export default {
         state.loading = false
       })
     }
-    getData()
     const janRef = ref(null)
     const makerRef = ref(null)
     function formatterTableName(dates) {
@@ -195,7 +194,7 @@ export default {
       state.showType = params.showType
       state.sortType = params.sortType
       state.keyword = params.keyword
-      getData('')
+      // getData('')
     }
     function formatterData(data) {
       let arr = []

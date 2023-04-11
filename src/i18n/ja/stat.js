@@ -249,6 +249,8 @@ export default {
   $stat_category_total_num: 'ジャンル累計(個)',
   $stat_item_top100_sales: '商品(Top100)累計(千円)',
   $stat_item_top100_num: '商品(Top100)累計(個)',
+  $stat_item_money_total: '売上指数(合計value百万円)',
+  $stat_item_num_total: '販売指数(合計value千個)',
   ...trend,
   ...hotShop,
   ...scale

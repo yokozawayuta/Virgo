@@ -705,7 +705,7 @@ export default {
         await getLinkTreeOption('pro')
       }
 
-      state.conditionFinish = true
+      emit('search')
     })
 
     watch([() => props.type, () => props.market], async () => {

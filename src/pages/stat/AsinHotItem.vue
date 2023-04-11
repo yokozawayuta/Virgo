@@ -334,7 +334,6 @@ export default {
         dl_type: download // 下载方式
       }
     }
-    getData()
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
       if (columnIndex === 4) {
         if (rowIndex >= state.tableData.length - 4) {
