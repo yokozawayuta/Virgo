@@ -24,11 +24,11 @@
       <div class="tab-content">
         <ScaleIndex v-if="tab === '1'" :condition="condition" @research="handleResearch" ref="scaleRef"></ScaleIndex>
         <Trend v-if="tab === '2'" :condition="condition" ></Trend>
-        <HotShop v-if="tab === '5'" :condition="condition" ></HotShop>
+        <HotShop v-if="tab === '4' && (market==='rakuten' ?  getAllAuthEnt('RakutenShopSearch') : market==='yahoo' ? getAllAuthEnt('YahooShopSearch') : getAllAuthEnt('AmazonShopSearch')) " :condition="condition" ></HotShop>
         <CategoryPrice v-if="tab === '7'" :condition="condition"></CategoryPrice>
         <JanHotItem v-if="tab === '3' && market !== 'amazon'" :condition="condition" ref="janItemRef"></JanHotItem>
         <AsinHotItem v-if="tab === '3' && market === 'amazon'" :condition="condition" ref="asinItemRef"></AsinHotItem>
-        <HotItem v-if="tab === '4'" :condition="condition" system="ent" ref="hotItemRef"></HotItem>
+        <HotItem v-if="tab === '5'" :condition="condition" system="ent" ref="hotItemRef"></HotItem>
       </div>
     </div>
   </div>
@@ -63,13 +63,12 @@ export default {
       tabList: [
         { type: '1', name: $t('$stat_shopScale'), icon: 'fa fa-fw fa-cubes' },
         { type: '2', name: $t('$stat_shopSituation'), icon: 'fas fa-chart-line' },
-        { type: '4', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
-        { type: '5', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' },
+        { type: '5', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
+        { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' },
         { type: '7', name: $t('$stat_shopPrice'), icon: 'fas fa-chart-line' }
       ]
     })
 
-    state.condition.market = state.market
     state.condition.product_type = 'ent'
     if (route.currentRoute.value.query?.cid_path) {
       state.condition.cid_path = decodeURIComponent(route.currentRoute.value.query.cid_path)
@@ -79,7 +78,6 @@ export default {
     }
     if (route.currentRoute.value.query?.condition) {
       state.condition = { ...state.condition, ...JSON.parse(decodeURIComponent(route.currentRoute.value.query.condition)) }
-      console.log(state.condition)
     }
     if (state.market === 'amazon') {
       state.tabList.push({ type: '3', name: $t('$stat_asinHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_asinHotItem_tootip') })
@@ -108,7 +106,7 @@ export default {
       state.scaleRef.getData()
     }
     function searchData() {
-      if (state.tab === '4') {
+      if (state.tab === '5') {
         nextTick(() => {
           state.hotItemRef.getData('')
         })

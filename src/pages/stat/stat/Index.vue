@@ -22,16 +22,23 @@
         </div>
       </div>
       <div class="tab-content">
-         <Scale v-if="tab === '1'" :condition="condition" @research="handleResearch" ref="scaleRef" ></Scale>
-         <Trend v-if="tab === '2'" :condition="condition" ></Trend>
-         <HotShop v-if="tab === '5'" :condition="condition" ></HotShop>
-         <SimpleHotItem v-if="tab === '4'" :condition="condition" system="pro" ref="hotItemRef"></SimpleHotItem>
+        <template v-if="isTagGroup">
+          <MakerScale v-if="tab === '1' && !isTag" :condition="condition" @research="handleResearch" ref="scaleRef" :isSimple="isSimple"></MakerScale>
+          <MakerTrend v-if="tab === '2' && !isTag" :condition="condition" :isSimple="isSimple"></MakerTrend>
+        </template>
+        <template v-else>
+          <Scale v-if="tab === '1' && !isTag" :condition="condition" @research="handleResearch" ref="scaleRef" :isSimple="isSimple"></Scale>
+          <Trend v-if="tab === '2' && !isTag" :condition="condition" :isSimple="isSimple"></Trend>
+        </template>
+        <HotShop v-if="tab === '4'" :condition="condition" :isTag="isTag" :isSimple="isSimple"></HotShop>
+        <SimpleHotItem v-if="tab === '5'" :condition="condition" system="pro" ref="hotItemRef"></SimpleHotItem>
       </div>
     </div>
   </div>
 </template>
 <script>
-import { nextTick, reactive, toRefs } from 'vue'
+
+import { reactive, toRefs, computed, nextTick } from 'vue'
 import LeftCondition from '../component/LeftCondition.vue'
 import Tooltip from 'src/components/Tooltip.vue'
 import { useRouter } from 'vue-router'
@@ -39,9 +46,12 @@ import { $t } from 'src/boot/i18n'
 import Trend from './trend/TrendIndex'
 import HotShop from './shop/ShopIndex'
 import Scale from './scale/ScaleIndex'
+import MakerScale from './scale/MakerScaleIndex'
+import MakerTrend from './trend/MakerTrendIndex'
 import SimpleHotItem from '../SimpleHotItem'
+
 export default {
-  components: { LeftCondition, Tooltip, Trend, HotShop, Scale, SimpleHotItem },
+  components: { LeftCondition, Tooltip, Trend, HotShop, Scale, MakerScale, MakerTrend, SimpleHotItem },
   setup() {
     const route = useRouter()
     const state = reactive({
@@ -54,12 +64,12 @@ export default {
       tabList: [
         { type: '1', name: $t('$stat_shopScale'), icon: 'fa fa-fw fa-cubes' },
         { type: '2', name: $t('$stat_shopSituation'), icon: 'fas fa-chart-line' },
-        { type: '4', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
-        { type: '5', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' }
+        { type: '5', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
+        { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' }
       ],
-      condition: {}
+      condition: {
+      }
     })
-    state.condition.market = state.market
     state.condition.product_type = 'pro'
     if (route.currentRoute.value.query?.cid_path) {
       state.condition.cid_path = decodeURIComponent(route.currentRoute.value.query.cid_path)
@@ -86,17 +96,30 @@ export default {
       state.scaleRef.getData()
     }
     function searchData() {
-      if (state.tab === '4') {
+      if (state.tab === '5') {
         nextTick(() => {
           state.hotItemRef.getDate('')
         })
       }
     }
+
+    const isTag = computed(() => {
+      return state.condition.tag_id
+    })
+
+    const isTagGroup = computed(() => {
+      return state.condition.tag_group_id
+    })
+
+    const isSimple = false
     return {
       ...toRefs(state),
       switchTab,
       handleResearch,
-      searchData
+      searchData,
+      isTag,
+      isTagGroup,
+      isSimple
     }
   }
 }

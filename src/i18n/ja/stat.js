@@ -108,10 +108,56 @@ const scale = {
   $scale_table4: '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
   $scale_table5: '指定された期間内に楽天市場で該当ジャンルの商品がランキング入りした回数を確認することができます。',
   $scale_table6: '指定された期間内に楽天市場で該当ジャンルが占めるシェアを確認することができます。',
+  $scale_table7: '全ジャンル規模 [売上指数（千円）]',
+  $scale_table8: '全ジャンル規模 [商品ランク入り数]',
   $scale_bar6: '売上指数(合計{value})',
   $scale_bar7: '販売指数(合計{value})'
 }
 
+const condition = {
+  $condition1: 'タグ一覧',
+  $condition2: '一覧で見る',
+  $condition3: 'ブランド',
+  $condition4: 'ジャンル',
+  $condition5: '全てのジャンル',
+  $condition6: '検索',
+  $condition7: '展開する',
+  $condition8: '折り畳み',
+  $condition9: '期間選択',
+  $condition10: 'メーカー',
+  $condition11: 'ショップ',
+  $condition12: '価格',
+  $condition13: '年龄',
+  $condition14: '2021年2月以降の「年齢」別セグメント条件に関しては反映されておりません。過去の情報をご参考下さい。',
+  $condition15: '指定しない',
+  $condition16: '10~19歳',
+  $condition17: '20~29歳',
+  $condition18: '30~39歳',
+  $condition19: ' 40~49歳',
+  $condition20: '50歳以上',
+  $condition21: '性別',
+  $condition22: '指定しない',
+  $condition23: '女',
+  $condition24: '男',
+  $condition25: '推測アルゴリズム',
+  $condition26: '删除',
+  $condition27: '变级',
+  $condition28: '旧',
+
+  $condition29: 'ver2017',
+  $condition30: '正式版',
+  $condition31: '正式版',
+  $condition32: 'β版',
+  $condition33: '※ver2017は2023/11/15 廃止予定'
+}
+
+const maker = {
+  $maker1: '売上指数(グラフ内合計{value1},总合計{value2})',
+  $maker2: 'ジャンル内階層規模 [売上指数（千円）]',
+  $maker3: '曲線グラフ',
+  $maker4: 'トレンド推移(TOP20)',
+  $maker5: '売上推移図(TOP20)'
+}
 export default {
   $stat_shopSituation: 'ジャンル情勢',
   $stat_shopScale: 'ジャンル規模',
@@ -253,5 +299,7 @@ export default {
   $stat_item_num_total: '販売指数(合計value千個)',
   ...trend,
   ...hotShop,
-  ...scale
+  ...scale,
+  ...condition,
+  ...maker
 }

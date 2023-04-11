@@ -8,8 +8,11 @@
         </div>
       </template>
       <template #content>
-        <div class="total">
+        <div class="total" v-if="!isTg">
           {{ showType === 'sales' ? $t('$trend_line12') : $t('$trend_line13') }}
+        </div>
+         <div class="total" v-else>
+          {{  $t('$maker5') }}
         </div>
         <div :id="chartId + 'line4'" style="height: 400px" v-if="!showNoData"></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>

@@ -4,10 +4,11 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
-          {{$t('$trend_line8')}}
+          {{isTg ? $t('$maker3'):$t('$trend_line8')}}
         </div>
       </template>
       <template #content>
+        <div v-if="isTg">{{$t('$maker4')}}</div>
         <div :id="chartId + 'line3'" style="height: 400px" v-if="!showNoData"></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
         <div class="b-flex b-justify-center">
@@ -32,7 +33,8 @@ export default {
   },
   props: {
     data: {},
-    segmentType: { default: 'category' }
+    segmentType: { default: 'category' },
+    isTg: {}
   },
   emits: ['download'],
   setup(props, { emit }) {

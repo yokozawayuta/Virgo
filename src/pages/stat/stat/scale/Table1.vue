@@ -27,7 +27,9 @@ export default {
   },
   props: {
     data: {},
-    showType: {}
+    showType: {},
+    isTg: {},
+    title: {}
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -35,7 +37,7 @@ export default {
       result: [],
       tableName: [
         {
-          label: props.showType === 'sales' ? $t('$scale_table2') : $t('$scale_table3'),
+          label: props.showType === 'sales' ? (props.title === 'all' ? $t('$scale_table7') : $t('$scale_table2')) : (props.title === 'all' ? $t('$scale_table9') : $t('$scale_table3')),
           children: [
             {
               label: $t('$trend_table7'),
@@ -86,6 +88,11 @@ export default {
         }
       ]
     })
+
+    if (props.isTg) {
+      console.log(1)
+      state.tableName[0].label = $t('$maker2')
+    }
 
     function geneData() {
       const dataTmp = cloneDeep(props.data.list)

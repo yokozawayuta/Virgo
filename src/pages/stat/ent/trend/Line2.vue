@@ -60,7 +60,8 @@ export default {
       legendToggleSelect,
       resize,
       getOption,
-      setOption
+      setOption,
+      getMyChart
     } = useChart({
       type: 'line',
       id: state.chartId + 'line2'
@@ -71,6 +72,7 @@ export default {
         // trigger: 'axis',
         // confine: true,
         formatter: function (params) {
+          console.log(params)
           const title = `<div>${params.name}</div>`
           let data = `<table>
                         <tr>
@@ -218,6 +220,16 @@ export default {
 
       setOption(mergedOption)
       init()
+      const myChart = getMyChart()
+      state.legend.forEach(item => {
+        if (!item.isActive) {
+          myChart.dispatchAction({
+            type: 'legendToggleSelect',
+            // 图例名称
+            name: item.name // 此处为series的data中设置的name属性
+          })
+        }
+      })
     })
     return {
       ...toRefs(state),
