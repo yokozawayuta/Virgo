@@ -4,23 +4,23 @@
       <p class="title"><q-icon name="fas fa-caret-down"></q-icon>タグ一覧</p>
     </div>
 
-    <div v-for="tagGroup in tags" :key="tagGroup.tag_group_id" class="tagGroup">
+    <div v-for="tagGroup in tags" :key="tagGroup.tg_id" class="tagGroup">
       <p
         class="groupTitle"
-        @click="emitTag({ type: 'tag_group_id', value: tagGroup.tag_group_id })"
+        @click="emitTag({ type: 'tag_group_id', value: tagGroup.tg_id })"
       >
-        {{ tagGroup.tag_group_title }}
+        {{ tagGroup.tg_title }}
       </p>
 
       <div v-for="i in 5" :key="i" class="list">
         <div
           v-if="tagGroup.tags[i - 1]"
-          @click="emitTag({ type: 'tag_id', value: tagGroup.tags[i - 1]?.tag_id })"
+          @click="emitTag({ type: 'tag_id', value: tagGroup.tags[i - 1]?.id })"
         >
-          <q-icon name="fas fa-caret-right"></q-icon>{{ tagGroup.tags[i - 1].tag_title }}
+          <q-icon name="fas fa-caret-right"></q-icon>{{ tagGroup.tags[i - 1].title }}
         </div>
       </div>
-      <div class="showAll" @click="showDialog(tagGroup.tag_group_id)">
+      <div class="showAll" @click="showDialog(tagGroup.tg_id)">
         一覧で見る <q-icon name="fas fa-caret-square-right"></q-icon>
       </div>
     </div>
@@ -37,10 +37,10 @@
       <div
         class="item"
         v-for="item in detailTag"
-        :key="item.tag_id"
-        @click="emitTag({ type: 'tag_id', value: item.tag_id })"
+        :key="item.id"
+        @click="emitTag({ type: 'tag_id', value: item.id })"
       >
-        <q-icon name="fas fa-caret-right"></q-icon>{{ item.tag_title }}
+        <q-icon name="fas fa-caret-right"></q-icon>{{ item.title }}
       </div>
     </div>
   </NDialog>
@@ -75,14 +75,14 @@ export default {
     }
 
     const detailTag = computed(() => {
-      const arr = props.tags.filter((item) => item.tag_group_id === state.checkedGroup)
+      const arr = props.tags.filter((item) => item.tg_id === state.checkedGroup)
       let result = []
       if (arr.length > 0) {
         result = arr[0].tags.filter((item) => {
           if (state.searchDetailInput === '') {
             return true
           } else {
-            if (item.tag_title.includes(state.searchDetailInput.trim())) {
+            if (item.title.includes(state.searchDetailInput.trim())) {
               return true
             } else {
               return false

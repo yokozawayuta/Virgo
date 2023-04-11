@@ -89,7 +89,7 @@ export default {
       {
         label: $t('$hotShop_table18'),
         width: 100,
-        prop: 'rank_num'
+        prop: 'hot_item_num'
       },
       {
         width: 200,
@@ -97,9 +97,9 @@ export default {
           return <ElCheckbox onChange={handleAll}>{$t('$hotShop_table19')}</ElCheckbox>
         },
         render(h, row) {
-          if (row.notice) {
+          if (row.shop_noticed) {
             return <a href={'shop/list/' + row.shop_id}>{$t('$hotShop_table20')}</a>
-          } else if (row.allow) {
+          } else if (row.shop_noticeable) {
             return <ElCheckbox onChange={handleSingle(row.shop_id)}>{$t('$hotShop_table21')}</ElCheckbox>
           } else {
             return (
@@ -128,7 +128,9 @@ export default {
           num: numFormat(item.total.num),
           sales_share: getShare(item.total.sales_share, '-'),
           num_share: getShare(item.total.num_share, '-'),
-          rank_num: numFormat(item.total.rank_num),
+          hot_item_num: numFormat(item.hot_item_num),
+          shop_noticeable: item.info.shop_noticeable,
+          shop_noticed: item.info.shop_noticed,
           checked: false
         }
 

@@ -22,7 +22,7 @@
         </div>
       </div>
       <div class="tab-content">
-        <Scale v-if="tab === '1'" :condition="condition" @research="handleResearch" ref="scaleRef" ></Scale>
+         <Scale v-if="tab === '1'" :condition="condition" @research="handleResearch" ref="scaleRef" ></Scale>
          <Trend v-if="tab === '2'" :condition="condition" ></Trend>
          <HotShop v-if="tab === '4'" :condition="condition" ></HotShop>
       </div>
@@ -57,7 +57,8 @@ export default {
         { type: '6', name: $t('$stat_janHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_janHotItem_tootip') },
         { type: '7', name: $t('$stat_asinHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_asinHotItem_tootip') }
       ],
-      condition: {}
+      condition: {
+      }
     })
     state.condition.market = state.market
     state.condition.product_type = 'pro'
