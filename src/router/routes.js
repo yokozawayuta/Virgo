@@ -27,26 +27,40 @@ const routes = [
         ]
       },
       {
-        path: '/notification',
+        path: '/personal',
         meta: {
-          title: '通知設定'
+          title: 'アカウント'
         },
-        redirect: { name: 'log' },
+        redirect: { name: 'information' },
         children: [
           {
-            path: 'setting',
-            name: 'setting',
-            component: () => import('pages/noticeSetting/index.vue')
+            path: 'information',
+            name: 'personalInformation',
+            component: () => import('pages/personal/index.vue')
           },
           {
-            path: 'item',
-            name: 'item',
-            component: () => import('pages/noticeSetting/index.vue')
+            path: 'password',
+            name: 'personalPassword',
+            component: () => import('pages/personal/index.vue')
+          }
+        ]
+      },
+      {
+        path: '/growth',
+        meta: {
+          title: $t('$growthAnalysis')
+        },
+        redirect: { name: 'makerGrowth' },
+        children: [
+          {
+            path: 'maker',
+            name: 'makerGrowth',
+            component: () => import('pages/growth/IndexPage.vue')
           },
           {
-            path: 'log',
-            name: 'log',
-            component: () => import('pages/noticeSetting/index.vue')
+            path: 'shop',
+            name: 'shopGrowth',
+            component: () => import('pages/growth/IndexPage.vue')
           }
         ]
       },
