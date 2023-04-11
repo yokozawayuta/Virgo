@@ -11,3 +11,15 @@ export function getAuth(state) {
     return state.auth[auth]
   }
 }
+
+export function getAllAuthEnt(state) {
+  return (auth) => {
+    return state.allAuth.ent[auth]
+  }
+}
+
+export function getAllAuthPro(state) {
+  return (auth) => {
+    return state.allAuth.pro[auth]
+  }
+}

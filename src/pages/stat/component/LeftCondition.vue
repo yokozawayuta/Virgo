@@ -1,11 +1,23 @@
 <template>
   <div class="condition">
     <div>
-      <p><q-icon name="fas fa-th"></q-icon>ジャンル</p>
+      <p>
+        <q-icon name="fas fa-th"></q-icon>{{$t('$condition4')}}<el-select
+          v-model="condition.market"
+          v-if="authVisiableMap.get('amazontree').value"
+        >
+          <el-option
+            v-for="item in amazontreeOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+      </p>
 
-      <h6 @click="initTreeAndDate">全てのジャンル</h6>
+      <h6 @click="initTreeAndDate">{{$t('$condition5')}}</h6>
       <NInputWithBtn
-        buttonLabel="検索"
+        :buttonLabel="$t('$condition6')"
         class="btnInput"
         @click="searchCategory"
         :initValue="categoryName"
@@ -30,16 +42,16 @@
       />
       <div @click="expandFunc" class="expand" v-if="treeOption.length > 0">
         <template v-if="!expand">
-          展開する <img src="../../../assets/img/down-circle.png" />
+          {{$t('$condition7')}} <img src="../../../assets/img/down-circle.png" />
         </template>
         <template v-else>
-          折り畳み <img src="../../../assets/img/up-circle.png" />
+          {{$t('$condition8')}} <img src="../../../assets/img/up-circle.png" />
         </template>
       </div>
     </div>
 
     <div v-if="authVisiableMap.get('date').value">
-      <p><q-icon name="fas fa-calendar-alt"></q-icon>期間選択</p>
+      <p><q-icon name="fas fa-calendar-alt"></q-icon>{{$t('$condition9')}}</p>
       <DateRange
         :vertical="true"
         v-model:startMonth="condition.date_start"
@@ -49,7 +61,7 @@
     </div>
 
     <div v-if="authVisiableMap.get('maker').value">
-      <p>メーカー</p>
+      <p>{{$t('$condition10')}}</p>
       <div class="b-flex b-align-center">
         <el-select
           v-model="condition.maker"
@@ -74,7 +86,7 @@
       </div>
     </div>
     <div v-if="authVisiableMap.get('shop').value">
-      <p>ショップ</p>
+      <p>{{$t('$condition11')}}</p>
       <div class="b-flex b-align-center">
         <el-select
           v-model="condition.unique_shop_code"
@@ -101,7 +113,7 @@
     </div>
 
     <div v-if="authVisiableMap.get('price').value">
-      <p>価格</p>
+      <p>{{$t('$condition12')}}</p>
       <el-input v-model="condition.price_start"></el-input>
       <p>-</p>
       <el-input v-model="condition.price_end"></el-input>
@@ -109,32 +121,32 @@
 
     <div v-if="authVisiableMap.get('age').value">
       <p>
-        年龄<Tooltip
-          msg="2021年2月以降の「年齢」別セグメント条件に関しては反映されておりません。過去の情報をご参考下さい。"
+        {{$t('$condition13')}}<Tooltip
+          :msg="$t('$condition14')"
         ></Tooltip>
       </p>
       <el-select v-model="condition.age" placeholder=" ">
-        <el-option label="指定しない" :value="0" />
-        <el-option label="10~19歳" :value="1" />
-        <el-option label="20~29歳" :value="2" />
-        <el-option label="30~39歳" :value="3" />
-        <el-option label="40~49歳" :value="4" />
-        <el-option label="50歳以上" :value="5" />
+        <el-option :label="$t('$condition15')" :value="0" />
+        <el-option :label="$t('$condition16')" :value="1" />
+        <el-option :label="$t('$condition17')" :value="2" />
+        <el-option :label="$t('$condition18')" :value="3" />
+        <el-option :label="$t('$condition19')" :value="4" />
+        <el-option :label="$t('$condition20')" :value="5" />
       </el-select>
     </div>
 
     <div v-if="authVisiableMap.get('gender').value">
-      <p>性別</p>
+      <p> {{$t('$condition21')}}</p>
       <el-select v-model="condition.gender" placeholder=" ">
-        <el-option label="指定しない" :value="0" />
-        <el-option label="女" :value="1" />
-        <el-option label="男" :value="2" />
+        <el-option :label="$t('$condition22')" :value="0" />
+        <el-option :label="$t('$condition23')" :value="1" />
+        <el-option :label="$t('$condition24')" :value="2" />
       </el-select>
     </div>
 
     <!--  算法权限，后端返回 选项值？ -->
     <div v-if="authVisiableMap.get('calculation').value">
-      <p>推測アルゴリズム</p>
+      <p>{{$t('$condition25')}}</p>
       <el-radio-group v-model="condition.calculation">
         <el-radio
           :label="item.value"
@@ -189,6 +201,8 @@ import {
   getAllList
 } from 'src/api/genre.js'
 import router from 'src/router/index.js'
+import store from 'src/store/index.js'
+import { $t } from 'src/boot/i18n'
 export default {
   name: 'LeftCondition',
   components: {
@@ -203,7 +217,7 @@ export default {
       // pro ent
     },
     market: {
-      // rakuten yahoo amazon amazontree
+      // rakuten yahoo amazon
     },
 
     modelValue: {}
@@ -228,7 +242,8 @@ export default {
       tags: [],
       entTreeOption: [],
       proTreeOption: [],
-      conditionFinish: false
+      conditionFinish: false,
+      amazontreeOptions: []
     })
 
     const defaultProps = {
@@ -267,6 +282,7 @@ export default {
     })
 
     function initCondition(force = 0) {
+      condition.value.market = props.market
       if (!force) {
         if (authVisiableMap.get('gender').value) {
           condition.value.gender = condition.value.gender || 0
@@ -282,7 +298,7 @@ export default {
         }
         if (authVisiableMap.get('calculation').value) {
           condition.value.calculation =
-            condition.value.calculation || calculationMap.get(props.market).list[0].value
+            condition.value.calculation || calculationMap.get(props.market).default
         }
       } else {
         Object.keys(condition.value).forEach((key) => {
@@ -309,9 +325,9 @@ export default {
       if (status.type === 0) {
         return label
       } else if (status.type === 1) {
-        return label + '(' + status.time + '删除' + ')'
+        return label + '(' + status.time + $t('$condition26') + ')'
       } else if (status.type === 2) {
-        return label + '(' + status.time + '变级' + ')'
+        return label + '(' + status.time + $t('$condition27') + ')'
       }
     }
 
@@ -357,6 +373,10 @@ export default {
           state.monthOption = getMonthsInRange(startDate, endDate)
           correctDate()
         }
+
+        if (getAllAuthPro('AttributeAllCategory')) {
+          condition.value.cid_path = data[0].cid_path
+        }
       }
 
       state.treeLoading = false
@@ -373,9 +393,24 @@ export default {
     const authVisiableMap = new Map([
       [
         'calculation',
+        computed(() =>
+          ['rakuten', 'amazon'].includes(props.market) &&
+          ['ent'].includes(props.type) &&
+          props.market === 'amazon'
+            ? getAllAuthPro('AmazonCalculationOrigin') ||
+              getAllAuthPro('AmazonCalculationFormal') ||
+              getAllAuthPro('AmazonCalculationBeta')
+            : getAllAuthPro('RakutenCalculationV1') ||
+              getAllAuthPro('RakutenCalculationV2')
+        )
+      ],
+      [
+        'amazontree',
         computed(
           () =>
-            ['rakuten', 'amazon'].includes(props.market) && ['ent'].includes(props.type)
+            ['amazon'].includes(props.market) &&
+            ['ent'].includes(props.type) &&
+            getAllAuthPro('AmazonCategoryTree')
         )
       ],
       [
@@ -387,34 +422,91 @@ export default {
         computed(() => ['rakuten'].includes(props.market) && ['ent'].includes(props.type))
       ],
       ['maker', computed(() => ['ent'].includes(props.type))],
-      ['shop', computed(() => ['ent'].includes(props.type))],
+      [
+        'shop',
+        computed(() =>
+          ['ent'].includes(props.type) && props.market === 'rakuten'
+            ? getAllAuthPro('RakutenShopSearch')
+            : props.market === 'yahoo'
+              ? getAllAuthPro('YahooShopSearch')
+              : getAllAuthPro('AmazonShopSearch')
+        )
+      ],
       ['date', computed(() => ['ent'].includes(props.type))],
       ['price', computed(() => ['ent'].includes(props.type))]
     ])
 
-    const calculationMap = new Map([
-      [
-        'amazon',
-        {
-          list: [
-            { label: '旧', value: 'v1' },
-            { label: 'ver2017', value: 'v2' },
-            { label: '正式版', value: 'v3' }
-          ],
-          tooltip: '※ver2017は2023/11/15 廃止予定'
-        }
-      ],
-      [
-        'rakuten',
-        {
-          list: [
-            { label: '正式版', value: 'v1' },
-            { label: 'β版', value: 'v2' }
-          ],
-          tooltip: ''
-        }
-      ]
-    ])
+    let calculationMap = null
+
+    function getCalculationMapList() {
+      const alist = []
+      let aDefault = ''
+      if (getAllAuthPro('AmazonCalculationOrigin')) {
+        alist.push({ label: $t('$condition28'), value: 'v1' })
+      }
+      if (getAllAuthPro('AmazonCalculationFormal')) {
+        alist.push({ label: $t('$condition29'), value: 'v2' })
+      }
+      if (getAllAuthPro('AmazonCalculationBeta')) {
+        alist.push({ label: $t('$condition30'), value: 'v3' })
+      }
+      if (getAllAuthPro('AmazonCalculationOriginDefault')) {
+        aDefault = 'v1'
+      }
+      if (getAllAuthPro('AmazonCalculationFormalDefault')) {
+        aDefault = 'v2'
+      }
+      if (getAllAuthPro('AmazonCalculationBetaDefault')) {
+        aDefault = 'v3'
+      }
+
+      const rlist = []
+      let rDefault = ''
+      if (getAllAuthPro('RakutenCalculationV1')) {
+        rlist.push({ label: $t('$condition31'), value: 'v1' })
+      }
+      if (getAllAuthPro('RakutenCalculationV2')) {
+        rlist.push({ label: $t('$condition32'), value: 'v2' })
+      }
+      if (getAllAuthPro('RakutenCalculationDefault')) {
+        rDefault = 'v1'
+      }
+      if (getAllAuthPro('RakutenCalculationDefault')) {
+        rDefault = 'v2'
+      }
+
+      calculationMap = new Map([
+        [
+          'amazon',
+          {
+            list: alist,
+            tooltip: $t('$condition33'),
+            default: aDefault
+          }
+        ],
+        [
+          'rakuten',
+          {
+            list: rlist,
+            tooltip: '',
+            default: rDefault
+          }
+        ]
+      ])
+    }
+    getCalculationMapList()
+
+    function getAmazontreeOption() {
+      state.amazontreeOptions.push({ label: 'Original', value: 'amazon' })
+      if (getAllAuthPro('AmazonCategoryTree')) {
+        state.amazontreeOptions.push({ label: 'New', value: 'amazontree' })
+      }
+
+      if (getAllAuthPro('AmazonCategory') && props.market === 'amazon') {
+        condition.value.market = 'amazontree'
+      }
+    }
+    getAmazontreeOption()
 
     function updateShopValue(val) {
       state.shopOptions.forEach((item) => {
@@ -503,9 +595,9 @@ export default {
           state.treeOption = data
 
           setTimeout(() => {
-            state.expandKeysArr.forEach(key => {
+            state.expandKeysArr.forEach((key) => {
               const node = state.treeRef.getNode(key)
-              node.data.children.forEach(item => {
+              node.data.children.forEach((item) => {
                 state.treeRef.append(item, node)
               })
             })
@@ -566,7 +658,7 @@ export default {
               const key = state.expandKeysArr[0]
               nextTick(() => {
                 const node = state.treeRef.getNode(key)
-                node.data.children.forEach(item => {
+                node.data.children.forEach((item) => {
                   state.treeRef.append(item, node)
                 })
               })
@@ -656,6 +748,10 @@ export default {
       router.push({ name: 'stat', query: { cid_path: cid } })
     }
 
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+
     onMounted(async () => {
       if (condition.value.cid_path) {
         const params = {
@@ -676,7 +772,7 @@ export default {
               const key = state.expandKeysArr[0]
               nextTick(() => {
                 const node = state.treeRef.getNode(key)
-                node.data.children.forEach(item => {
+                node.data.children.forEach((item) => {
                   state.treeRef.append(item, node)
                 })
               })
@@ -739,7 +835,7 @@ export default {
         loadChildTree(nodeData, node)
 
         const children = getCurrentNodeData().children
-        children.forEach(item => {
+        children.forEach((item) => {
           if (item.cid_path === cidPath) {
             uniqueKey = item.unique_key
           }
@@ -754,7 +850,7 @@ export default {
         }
       } else {
         const children = state.treeRef.data
-        children.forEach(item => {
+        children.forEach((item) => {
           if (item.cid_path === cidPath) {
             uniqueKey = item.unique_key
           }

@@ -2,6 +2,7 @@ export default function () {
   return {
     error: '',
     errorMsg: '',
-    auth: {}
+    auth: {},
+    allAuth: {}
   }
 }

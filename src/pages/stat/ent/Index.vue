@@ -24,7 +24,7 @@
       <div class="tab-content">
         <ScaleIndex v-if="tab === '1'" :condition="condition" @research="handleResearch" ref="scaleRef"></ScaleIndex>
         <Trend v-if="tab === '2'" :condition="condition" ></Trend>
-        <HotShop v-if="tab === '4'" :condition="condition" ></HotShop>
+        <HotShop v-if="tab === '4' && market==='rakuten' ?  getAllAuthPro('RakutenShopSearch') : market==='yahoo' ? getAllAuthPro('YahooShopSearch') : getAllAuthPro('AmazonShopSearch') " :condition="condition" ></HotShop>
         <CategoryPrice v-if="tab === '7'" :condition="condition"></CategoryPrice>
         <JanHotItem v-if="tab === '3' && market !== 'amazon'" :condition="condition"></JanHotItem>
         <AsinHotItem v-if="tab === '3' && market !== 'amazon'" :condition="condition"></AsinHotItem>
@@ -44,6 +44,7 @@ import AsinHotItem from '../AsinHotItem.vue'
 import Trend from './trend/TrendIndex'
 import HotShop from './shop/ShopIndex'
 import ScaleIndex from './scale/ScaleIndex'
+import store from 'src/store/index.js'
 export default {
   components: { Tooltip, CategoryPrice, LeftCondition, JanHotItem, AsinHotItem, Trend, HotShop, ScaleIndex },
   setup() {
@@ -95,10 +96,15 @@ export default {
       }
       state.scaleRef.getData()
     }
+
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
     return {
       ...toRefs(state),
       switchTab,
-      handleResearch
+      handleResearch,
+      getAllAuthPro
     }
   }
 }

@@ -112,6 +112,43 @@ const scale = {
   $scale_bar7: '販売指数(合計{value})'
 }
 
+const condition = {
+  $condition1: 'タグ一覧',
+  $condition2: '一覧で見る',
+  $condition3: 'ブランド',
+  $condition4: 'ジャンル',
+  $condition5: '全てのジャンル',
+  $condition6: '検索',
+  $condition7: '展開する',
+  $condition8: '折り畳み',
+  $condition9: '期間選択',
+  $condition10: 'メーカー',
+  $condition11: 'ショップ',
+  $condition12: '価格',
+  $condition13: '年龄',
+  $condition14: '2021年2月以降の「年齢」別セグメント条件に関しては反映されておりません。過去の情報をご参考下さい。',
+  $condition15: '指定しない',
+  $condition16: '10~19歳',
+  $condition17: '20~29歳',
+  $condition18: '30~39歳',
+  $condition19: ' 40~49歳',
+  $condition20: '50歳以上',
+  $condition21: '性別',
+  $condition22: '指定しない',
+  $condition23: '女',
+  $condition24: '男',
+  $condition25: '推測アルゴリズム',
+  $condition26: '删除',
+  $condition27: '变级',
+  $condition28: '旧',
+
+  $condition29: 'ver2017',
+  $condition30: '正式版',
+  $condition31: '正式版',
+  $condition32: 'β版',
+  $condition33: '※ver2017は2023/11/15 廃止予定'
+}
+
 export default {
   $stat_shopSituation: 'ジャンル情勢',
   $stat_shopScale: 'ジャンル規模',
@@ -230,5 +267,6 @@ export default {
   $stat_all: '全体',
   ...trend,
   ...hotShop,
-  ...scale
+  ...scale,
+  ...condition
 }

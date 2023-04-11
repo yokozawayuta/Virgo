@@ -1,7 +1,7 @@
 <template>
   <div class="tags">
     <div>
-      <p class="title"><q-icon name="fas fa-caret-down"></q-icon>タグ一覧</p>
+      <p class="title"><q-icon name="fas fa-caret-down"></q-icon>{{$t('$condition1')}}</p>
     </div>
 
     <div v-for="tagGroup in tags" :key="tagGroup.tg_id" class="tagGroup">
@@ -21,13 +21,13 @@
         </div>
       </div>
       <div class="showAll" @click="showDialog(tagGroup.tg_id)">
-        一覧で見る <q-icon name="fas fa-caret-square-right"></q-icon>
+        {{$t('$condition2')}} <q-icon name="fas fa-caret-square-right"></q-icon>
       </div>
     </div>
   </div>
   <NDialog v-model="dialogVisible" width="30%" align-center @close="closeDialog">
     <template #header>
-      <div class="dialogTitle">ブランド</div>
+      <div class="dialogTitle">{{$t('$condition3')}}</div>
     </template>
     <div class="dialogContent">
       <el-input style="" v-model="detailInput"></el-input>
