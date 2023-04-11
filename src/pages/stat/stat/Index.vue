@@ -48,7 +48,7 @@ import HotShop from './shop/ShopIndex'
 import Scale from './scale/ScaleIndex'
 import MakerScale from './scale/MakerScaleIndex'
 import MakerTrend from './trend/MakerTrendIndex'
-import SimpleHotItem from '../SimpleHotItem'
+import SimpleHotItem from '../simpleHotItem.vue'
 
 export default {
   components: { LeftCondition, Tooltip, Trend, HotShop, Scale, MakerScale, MakerTrend, SimpleHotItem },
