@@ -22,9 +22,16 @@
         </div>
       </div>
       <div class="tab-content">
-         <Scale v-if="tab === '1' && !isTag" :condition="condition" @research="handleResearch" ref="scaleRef" ></Scale>
-         <Trend v-if="tab === '2' && !isTag" :condition="condition" ></Trend>
-         <HotShop v-if="tab === '4'" :condition="condition" :isTag="isTag" ></HotShop>
+        <template v-if="isTagGroup">
+          <MakerScale v-if="tab === '1' && !isTag" :condition="condition" @research="handleResearch" ref="scaleRef" ></MakerScale>
+          <MakerTrend v-if="tab === '2' && !isTag" :condition="condition" ></MakerTrend>
+        </template>
+        <template>
+          <Scale v-if="tab === '1' && !isTag" :condition="condition" @research="handleResearch" ref="scaleRef" ></Scale>
+          <Trend v-if="tab === '2' && !isTag" :condition="condition" ></Trend>
+        </template>
+
+        <HotShop v-if="tab === '4'" :condition="condition" :isTag="isTag" ></HotShop>
       </div>
     </div>
   </div>
@@ -38,8 +45,10 @@ import { $t } from 'src/boot/i18n'
 import Trend from './trend/TrendIndex'
 import HotShop from './shop/ShopIndex'
 import Scale from './scale/ScaleIndex'
+import MakerScale from './scale/MakerScaleIndex'
+import MakerTrend from './trend/MakerTrendIndex'
 export default {
-  components: { LeftCondition, Tooltip, Trend, HotShop, Scale },
+  components: { LeftCondition, Tooltip, Trend, HotShop, Scale, MakerScale, MakerTrend },
   setup() {
     const route = useRouter()
     const state = reactive({
@@ -89,11 +98,16 @@ export default {
     const isTag = computed(() => {
       return state.condition.tag_id
     })
+
+    const isTagGroup = computed(() => {
+      return state.condition.tag_group_id
+    })
     return {
       ...toRefs(state),
       switchTab,
       handleResearch,
-      isTag
+      isTag,
+      isTagGroup
     }
   }
 }

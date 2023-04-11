@@ -27,7 +27,8 @@ export default {
   },
   props: {
     data: {},
-    showType: {}
+    showType: {},
+    isTg: {}
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -86,6 +87,10 @@ export default {
         }
       ]
     })
+
+    if (props.isTg) {
+      state.tableName[0].label = $t('$maker2')
+    }
 
     function geneData() {
       const dataTmp = cloneDeep(props.data.list)

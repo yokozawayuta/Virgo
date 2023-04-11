@@ -737,6 +737,11 @@ export default {
     }
 
     function handleGetTag(params) {
+      if (params.type === 'tag_group_id') {
+        delete condition.value.tag_id
+      } else {
+        delete condition.value.tag_group_id
+      }
       condition.value[params.type] = params.value
       emit('search')
     }

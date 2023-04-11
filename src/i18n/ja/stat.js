@@ -149,6 +149,13 @@ const condition = {
   $condition33: '※ver2017は2023/11/15 廃止予定'
 }
 
+const maker = {
+  $maker1: '売上指数(グラフ内合計{value1},总合計{value2})',
+  $maker2: 'ジャンル内階層規模 [売上指数（千円）]',
+  $maker3: '曲線グラフ',
+  $maker4: 'トレンド推移(TOP20)',
+  $maker5: '売上推移図(TOP20)'
+}
 export default {
   $stat_shopSituation: 'ジャンル情勢',
   $stat_shopScale: 'ジャンル規模',
@@ -268,5 +275,6 @@ export default {
   ...trend,
   ...hotShop,
   ...scale,
-  ...condition
+  ...condition,
+  ...maker
 }
