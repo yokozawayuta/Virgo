@@ -427,10 +427,9 @@ export default {
       })
       texts = replace(state.showType === 'sales' ? $t('$stat_item_money_total') : $t('$stat_item_num_total'), 'value', total)
       data.forEach((item, index1) => {
-        const all = state.showType === 'sales' ? item.sales * 1 : item.num * 1
         const mayData = []
         item.data.forEach((items, index) => {
-          mayData.push([items.price, totalArr[index] > 0 ? numFormat((state.showType === 'sales' ? items.sales * 1 : items.num * 1) / totalArr[index] * 100, 2) * 1 : 0, numFormat(all / total * 100, 2) * 1])
+          mayData.push([items.price + '(' + (numFormat(totalArr[index] / total * 100, 2) * 1) + '%)', totalArr[index] > 0 ? numFormat((state.showType === 'sales' ? items.sales * 1 : items.num * 1) / totalArr[index] * 100, 2) * 1 : 0, numFormat(totalArr[index] / total * 100, 2) * 1])
         })
         seriesData.push({
           name: item.maker_name,
@@ -454,6 +453,15 @@ export default {
         },
         title: {
           text: texts
+        },
+        tooltip: {
+          shared: true,
+          useHTML: true, // 是否使用HTML编辑提示信息
+          headerFormat: '<small>{point.key}</small><table></br>',
+          pointFormat: '<tr></tr><tr><td style="color: {series.color}">{series.name}: </td>' +
+          '<td style="text-align: right"><b>{point.y}</b></td></tr>',
+          footerFormat: '</table>',
+          valueDecimals: 2 // 数据值保留小数位数
         },
         xAxis: {
           type: 'category',

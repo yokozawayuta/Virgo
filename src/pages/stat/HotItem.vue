@@ -257,7 +257,7 @@ export default {
       state.showType = params.showType
       state.sortType = params.sortType
       state.keyword = params.keyword
-      getData('')
+      getData()
     }
     function formatterData(data) {
       let arr = []
@@ -362,7 +362,6 @@ export default {
         dl_type: download // 下载方式
       }
     }
-    getData()
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
       if (state.market === 'amazon' && prop.system === 'ent') { // ent版亚马逊
         if (columnIndex === 1) {
@@ -411,7 +410,6 @@ export default {
       state.showcharts = true
     }
     function openDialog(marketObj) {
-      console.log(marketObj)
       state.makerObj = marketObj
       makerRef.value.openDialog()
     }

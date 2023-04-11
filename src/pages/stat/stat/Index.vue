@@ -25,7 +25,7 @@
          <Scale v-if="tab === '1'" :condition="condition" @research="handleResearch" ref="scaleRef" ></Scale>
          <Trend v-if="tab === '2'" :condition="condition" ></Trend>
          <HotShop v-if="tab === '5'" :condition="condition" ></HotShop>
-         <SimpleHotItem v-if="tab === '4'" :condition="condition" system="simple" ref="hotItemRef"></SimpleHotItem>
+         <SimpleHotItem v-if="tab === '4'" :condition="condition" system="pro" ref="hotItemRef"></SimpleHotItem>
       </div>
     </div>
   </div>
@@ -39,8 +39,9 @@ import { $t } from 'src/boot/i18n'
 import Trend from './trend/TrendIndex'
 import HotShop from './shop/ShopIndex'
 import Scale from './scale/ScaleIndex'
+import SimpleHotItem from '../SimpleHotItem'
 export default {
-  components: { LeftCondition, Tooltip, Trend, HotShop, Scale },
+  components: { LeftCondition, Tooltip, Trend, HotShop, Scale, SimpleHotItem },
   setup() {
     const route = useRouter()
     const state = reactive({

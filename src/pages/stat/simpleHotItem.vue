@@ -214,13 +214,16 @@ export default {
     function getDate() {
       getDateRange({ market: state.market }).then(res => {
         if (res.data.code === 20000) {
-          if (new Date(res.data.data.endMonth).getMonth() < 9) {
-            state.dateStart = new Date(res.data.data.endMonth).getFullYear() - 1 + '-0' + (new Date(res.data.data.endMonth).getMonth())
-            state.dateEnd = new Date(res.data.data.endMonth).getFullYear() + '-0' + new Date(res.data.data.endMonth).getMonth()
-          } else {
-            state.dateStart = new Date(res.data.data.endMonth).getFullYear() - 1 + '-' + (new Date(res.data.data.endMonth).getMonth())
-            state.dateEnd = new Date(res.data.data.endMonth).getFullYear() + '-' + new Date(res.data.data.endMonth).getMonth()
-          }
+          // if (new Date(res.data.data.endMonth).getMonth() < 9) { 一年
+          //   state.dateStart = new Date(res.data.data.endMonth).getFullYear() - 1 + '-0' + (new Date(res.data.data.endMonth).getMonth())
+          //   state.dateEnd = new Date(res.data.data.endMonth).getFullYear() + '-0' + new Date(res.data.data.endMonth).getMonth()
+          // } else {
+          //   state.dateStart = new Date(res.data.data.endMonth).getFullYear() - 1 + '-' + (new Date(res.data.data.endMonth).getMonth())
+          //   state.dateEnd = new Date(res.data.data.endMonth).getFullYear() + '-' + new Date(res.data.data.endMonth).getMonth()
+          // }
+          state.dateStart = new Date(res.data.data.endMonth).getFullYear() + ((new Date(res.data.data.endMonth).getMonth() - 1) > 10 ? '-' + (new Date(res.data.data.endMonth).getMonth() - 1) : '-0' + (new Date(res.data.data.endMonth).getMonth() - 1))
+          state.dateEnd = new Date(res.data.data.endMonth).getFullYear() +
+          (new Date(res.data.data.endMonth).getMonth() > 9 ? '-' + new Date(res.data.data.endMonth).getMonth() : '-0' + new Date(res.data.data.endMonth).getMonth())
           state.monthOption = getMonthsInRange(res.data.data.startMonth, res.data.data.endMonth)
           getData()
         } else {
@@ -257,12 +260,14 @@ export default {
           ElMessage.error(res.data.message)
         }
         state.loading = false
+      }).catch(() => {
+        state.loading = false
       })
     }
     function formatter(download) {
       return {
         market: state.market, // 市场
-        product_type: 'pro',
+        product_type: prop.system,
         cid_path: prop.condition?.cid_path, // 类目id
         date_start: state.dateStart || '2022-08', // 开始日期
         date_end: state.dateEnd || '2022-10', // 结束日期

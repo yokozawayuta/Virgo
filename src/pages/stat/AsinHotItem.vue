@@ -66,11 +66,13 @@ export default {
       tableData: [],
       tableName: [],
       categoryNum: [],
-      resultList: []
+      resultList: [],
+      loading: true
     })
     function getData(downloadType) {
       state.tableData = []
       state.categoryNum = []
+      state.loading = true
       getTrendData(formatter(downloadType)).then(res => {
         if (res.data.code === 20000) {
           state.categoryNum = res.data.data.summary?.category_num || []
@@ -111,6 +113,7 @@ export default {
         } else {
           ElMessage.error(res.data.message)
         }
+        state.loading = false
       })
     }
     function callback(params) {
@@ -317,8 +320,8 @@ export default {
         market: state.market, // 市场
         product_type: 'ent',
         cid_path: prop.condition?.cid_path, // 类目id
-        date_start: prop.condition?.date_start || '2022-08', // 开始日期
-        date_end: prop.condition?.date_end || '2022-10', // 结束日期
+        date_start: prop.condition?.date_start, // 开始日期
+        date_end: prop.condition?.date_end, // 结束日期
         unique_shop_code: prop.condition?.unique_shop_code, // 店铺code
         shop_title: prop.condition?.shop_title, // 店铺code
         maker_title: prop.condition?.maker_title, // maker名称

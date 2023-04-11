@@ -5,7 +5,7 @@
         <i class="fa fa-fw fa-search"></i>
         {{$t('$stat_show_category')}}
       </p>
-      <LeftCondition  ref='conditionRef' type="ent" :market="market" v-model="condition"></LeftCondition>
+      <LeftCondition  ref='conditionRef' type="ent" :market="market" v-model="condition" @search="searchData"></LeftCondition>
     </div>
     <div class="right-content">
       <div class="breadCrumb">
@@ -26,15 +26,15 @@
         <Trend v-if="tab === '2'" :condition="condition" ></Trend>
         <HotShop v-if="tab === '5'" :condition="condition" ></HotShop>
         <CategoryPrice v-if="tab === '7'" :condition="condition"></CategoryPrice>
-        <JanHotItem v-if="tab === '3' && market !== 'amazon'" :condition="condition"></JanHotItem>
-        <AsinHotItem v-if="tab === '3' && market === 'amazon'" :condition="condition"></AsinHotItem>
-        <HotItem v-if="tab === '4'" :condition="condition" system="ent" ></HotItem>
+        <JanHotItem v-if="tab === '3' && market !== 'amazon'" :condition="condition" ref="janItemRef"></JanHotItem>
+        <AsinHotItem v-if="tab === '3' && market === 'amazon'" :condition="condition" ref="asinItemRef"></AsinHotItem>
+        <HotItem v-if="tab === '4'" :condition="condition" system="ent" ref="hotItemRef"></HotItem>
       </div>
     </div>
   </div>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { nextTick, reactive, toRefs } from 'vue'
 import LeftCondition from '../component/LeftCondition.vue'
 import JanHotItem from '../JanHotItem.vue'
 import CategoryPrice from '../CategoryPrice.vue'
@@ -53,6 +53,9 @@ export default {
     const state = reactive({
       conditionRef: null,
       scaleRef: null,
+      hotItemRef: null,
+      janItemRef: null,
+      asinItemRef: null,
       breadCrumb: [],
       condition: {},
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
@@ -104,10 +107,26 @@ export default {
       }
       state.scaleRef.getData()
     }
+    function searchData() {
+      if (state.tab === '4') {
+        nextTick(() => {
+          state.hotItemRef.getData('')
+        })
+      } else if (state.tab === '3' && state.market === 'amazon') {
+        nextTick(() => {
+          state.asinItemRef.getData('')
+        })
+      } else if (state.tab === '3' && state.market !== 'amazon') {
+        nextTick(() => {
+          state.janItemRef.getData('')
+        })
+      }
+    }
     return {
       ...toRefs(state),
       switchTab,
-      handleResearch
+      handleResearch,
+      searchData
     }
   }
 }

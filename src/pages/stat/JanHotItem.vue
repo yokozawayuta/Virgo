@@ -61,7 +61,7 @@ export default {
       tableData: [],
       tableName: [],
       resultList: [],
-      loading: true
+      loading: false
     })
     function getData(downloadType) {
       state.tableData = []
@@ -108,6 +108,7 @@ export default {
         state.loading = false
       })
     }
+    getData()
     const janRef = ref(null)
     const makerRef = ref(null)
     function formatterTableName(dates) {
@@ -194,7 +195,7 @@ export default {
       state.showType = params.showType
       state.sortType = params.sortType
       state.keyword = params.keyword
-      // getData('')
+      getData('')
     }
     function formatterData(data) {
       let arr = []
@@ -208,7 +209,7 @@ export default {
           title: item.title ? item.title.substring(0, 200) : '',
           maker_title: item.info.maker_title,
           jan: item.info.jan,
-          first_log_month: item.info.first_log_month
+          first_log_month: item.info.first_date
         }
         item.trend.push(item.total)
         item.trend.forEach((item, index) => {
@@ -274,8 +275,8 @@ export default {
         market: state.market, // 市场
         product_type: 'ent',
         cid_path: prop.condition?.cid_path, // 类目id
-        date_start: prop.condition?.date_start || '2022-08', // 开始日期
-        date_end: prop.condition?.date_end || '2022-10', // 结束日期
+        date_start: prop.condition?.date_start, // 开始日期
+        date_end: prop.condition?.date_end, // 结束日期
         unique_shop_code: prop.condition?.unique_shop_code, // 店铺code
         shop_title: prop.condition?.shop_title, // 店铺code
         maker_title: prop.condition?.maker_title, // maker名称
