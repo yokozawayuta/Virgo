@@ -57,7 +57,7 @@ export default {
     Line4,
     Table2
   },
-  props: { condition: {}, isSimple: { default: false } },
+  props: { condition: {}, isSimple: { } },
   setup(props) {
     const showType = [
       {

@@ -45,7 +45,7 @@ export default {
     Line4,
     Table2
   },
-  props: { condition: {}, isSimple: { default: false } },
+  props: { condition: {}, isSimple: { } },
   setup(props) {
     const showType = [
       {
@@ -83,6 +83,7 @@ export default {
         date_end: conditionState.date_start,
         show_type: conditionState.show_type === 'num' ? 'hot_item_num' : 'sales'
       }
+      params.segment_type = 'tag'
       state.data = {}
       state.dataShowType = conditionState.show_type
       state.loading = true
@@ -126,6 +127,7 @@ export default {
         show_type: conditionState.show_type === 'num' ? 'hot_item_num' : 'sales',
         dl_type: type
       }
+      params.segment_type = 'tag'
       if (conditionState.segment_type === 'maker') {
         params.sort_type = conditionState.sort_type
       }

@@ -162,7 +162,6 @@ export default {
         segment_type: 'shop',
         dl_type: type
       }
-
       if (!isSupported('ArrayBuffer') || !isSupported('Blob')) {
         dlTrendDataByHref(params)
       } else {

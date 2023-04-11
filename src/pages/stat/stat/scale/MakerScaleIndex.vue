@@ -16,7 +16,7 @@
   </ConditionFrame>
   <ResultFrame :loading="loading">
     <Bar1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" @research="handleResearch" :isTg="true"></Bar1>
-    <Pie1 v-if="finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" :isTg="true"></Pie1>
+    <Pie1 v-if="finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" :isTg="true" :isSimple="isSimple"></Pie1>
     <Table1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" :isTg="true"></Table1>
   </ResultFrame>
 </template>
@@ -45,7 +45,7 @@ export default {
     Pie1,
     Table1
   },
-  props: { condition: {}, isSimple: { default: true } },
+  props: { condition: {}, isSimple: { } },
   emits: ['research'],
   setup(props, { emit }) {
     const showType = [
@@ -79,9 +79,9 @@ export default {
     function getData() {
       const params = {
         ...props.condition,
-        segment_type: 'category',
+        segment_type: 'tag',
         date_start: conditionState.date_start,
-        date_end: conditionState.date_start,
+        date_end: conditionState.date_end,
         show_type: conditionState.show_type === 'num' ? 'hot_item_num' : 'sales'
       }
       state.data = {}
@@ -121,9 +121,9 @@ export default {
     function handleDownload(type) {
       const params = {
         ...props.condition,
-        segment_type: 'category',
+        segment_type: 'tag',
         date_start: conditionState.date_start,
-        date_end: conditionState.date_start,
+        date_end: conditionState.date_end,
         show_type: conditionState.show_type === 'num' ? 'hot_item_num' : 'sales',
         dl_type: type
       }

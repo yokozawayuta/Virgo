@@ -374,7 +374,7 @@ export default {
           correctDate()
         }
 
-        if (getAllAuthEnt('AttributeAllCategory')) {
+        if (!getAllAuthEnt('AttributeAllCategory')) {
           condition.value.cid_path = data[0].cid_path
         }
       }
@@ -396,12 +396,12 @@ export default {
         computed(() =>
           ['rakuten', 'amazon'].includes(props.market) &&
           ['ent'].includes(props.type) &&
-          props.market === 'amazon'
+          (props.market === 'amazon'
             ? getAllAuthEnt('AmazonCalculationOrigin') ||
               getAllAuthEnt('AmazonCalculationFormal') ||
               getAllAuthEnt('AmazonCalculationBeta')
             : getAllAuthEnt('RakutenCalculationV1') ||
-              getAllAuthEnt('RakutenCalculationV2')
+              getAllAuthEnt('RakutenCalculationV2'))
         )
       ],
       [
@@ -425,11 +425,11 @@ export default {
       [
         'shop',
         computed(() =>
-          ['ent'].includes(props.type) && props.market === 'rakuten'
+          ['ent'].includes(props.type) && (props.market === 'rakuten'
             ? getAllAuthEnt('RakutenShopSearch')
             : props.market === 'yahoo'
               ? getAllAuthEnt('YahooShopSearch')
-              : getAllAuthEnt('AmazonShopSearch')
+              : getAllAuthEnt('AmazonShopSearch'))
         )
       ],
       ['date', computed(() => ['ent'].includes(props.type))],
@@ -504,6 +504,8 @@ export default {
 
       if (getAllAuthEnt('AmazonCategory') && props.market === 'amazon') {
         condition.value.market = 'amazontree'
+      } else {
+        condition.value.market = props.market
       }
     }
     getAmazontreeOption()

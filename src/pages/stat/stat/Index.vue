@@ -23,15 +23,15 @@
       </div>
       <div class="tab-content">
         <template v-if="isTagGroup">
-          <MakerScale v-if="tab === '1' && !isTag" :condition="condition" @research="handleResearch" ref="scaleRef" ></MakerScale>
-          <MakerTrend v-if="tab === '2' && !isTag" :condition="condition" ></MakerTrend>
+          <MakerScale v-if="tab === '1' && !isTag" :condition="condition" @research="handleResearch" ref="scaleRef" :isSimple="isSimple"></MakerScale>
+          <MakerTrend v-if="tab === '2' && !isTag" :condition="condition" :isSimple="isSimple"></MakerTrend>
         </template>
-        <template>
-          <Scale v-if="tab === '1' && !isTag" :condition="condition" @research="handleResearch" ref="scaleRef" ></Scale>
-          <Trend v-if="tab === '2' && !isTag" :condition="condition" ></Trend>
+        <template v-else>
+          <Scale v-if="tab === '1' && !isTag" :condition="condition" @research="handleResearch" ref="scaleRef" :isSimple="isSimple"></Scale>
+          <Trend v-if="tab === '2' && !isTag" :condition="condition" :isSimple="isSimple"></Trend>
         </template>
 
-        <HotShop v-if="tab === '4'" :condition="condition" :isTag="isTag" ></HotShop>
+        <HotShop v-if="tab === '4'" :condition="condition" :isTag="isTag" :isSimple="isSimple"></HotShop>
       </div>
     </div>
   </div>
@@ -102,12 +102,15 @@ export default {
     const isTagGroup = computed(() => {
       return state.condition.tag_group_id
     })
+
+    const isSimple = false
     return {
       ...toRefs(state),
       switchTab,
       handleResearch,
       isTag,
-      isTagGroup
+      isTagGroup,
+      isSimple
     }
   }
 }
