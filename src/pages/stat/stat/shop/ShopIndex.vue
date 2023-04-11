@@ -52,6 +52,7 @@
       :data="data"
       :showType="dataShowType"
       @download="handleDownload"
+      :isTag="isTag"
     ></Table2>
   </ResultFrame>
 </template>
@@ -80,7 +81,7 @@ export default {
     Total,
     DateRange
   },
-  props: { condition: {} },
+  props: { condition: {}, isTag: {}, isSimple: {} },
   setup(props) {
     const showType = [
       {

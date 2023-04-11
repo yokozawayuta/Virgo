@@ -14,12 +14,12 @@ export function getAuth(state) {
 
 export function getAllAuthEnt(state) {
   return (auth) => {
-    return state.allAuth.ent[auth]
+    return state.allAuth.ent.includes(auth)
   }
 }
 
 export function getAllAuthPro(state) {
   return (auth) => {
-    return state.allAuth.pro[auth]
+    return state.allAuth.pro.includes(auth)
   }
 }

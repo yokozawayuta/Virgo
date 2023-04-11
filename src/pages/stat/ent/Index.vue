@@ -24,7 +24,7 @@
       <div class="tab-content">
         <ScaleIndex v-if="tab === '1'" :condition="condition" @research="handleResearch" ref="scaleRef"></ScaleIndex>
         <Trend v-if="tab === '2'" :condition="condition" ></Trend>
-        <HotShop v-if="tab === '4' && market==='rakuten' ?  getAllAuthPro('RakutenShopSearch') : market==='yahoo' ? getAllAuthPro('YahooShopSearch') : getAllAuthPro('AmazonShopSearch') " :condition="condition" ></HotShop>
+        <HotShop v-if="tab === '4' && (market==='rakuten' ?  getAllAuthEnt('RakutenShopSearch') : market==='yahoo' ? getAllAuthEnt('YahooShopSearch') : getAllAuthEnt('AmazonShopSearch')) " :condition="condition" ></HotShop>
         <CategoryPrice v-if="tab === '7'" :condition="condition"></CategoryPrice>
         <JanHotItem v-if="tab === '3' && market !== 'amazon'" :condition="condition"></JanHotItem>
         <AsinHotItem v-if="tab === '3' && market !== 'amazon'" :condition="condition"></AsinHotItem>
@@ -65,7 +65,6 @@ export default {
       ]
     })
 
-    state.condition.market = state.market
     state.condition.product_type = 'ent'
     if (route.currentRoute.value.query?.cid_path) {
       state.condition.cid_path = decodeURIComponent(route.currentRoute.value.query.cid_path)
@@ -97,14 +96,15 @@ export default {
       state.scaleRef.getData()
     }
 
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+    function getAllAuthEnt(auth) {
+      const result = store.getters['example/getAllAuthEnt'](auth)
+      return result
     }
     return {
       ...toRefs(state),
       switchTab,
       handleResearch,
-      getAllAuthPro
+      getAllAuthEnt
     }
   }
 }

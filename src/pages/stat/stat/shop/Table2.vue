@@ -32,7 +32,8 @@ export default {
   },
   props: {
     data: {},
-    isSimple: {}
+    isSimple: {},
+    isTag: {}
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -87,11 +88,6 @@ export default {
         prop: 'num_share'
       },
       {
-        label: $t('$hotShop_table18'),
-        width: 100,
-        prop: 'hot_item_num'
-      },
-      {
         width: 200,
         headerRender() {
           return <ElCheckbox onChange={handleAll}>{$t('$hotShop_table19')}</ElCheckbox>
@@ -112,6 +108,14 @@ export default {
         }
       }
     ]
+
+    if (props.isTag) {
+      state.tableName.splice(7, 0, {
+        label: $t('$hotShop_table18'),
+        width: 100,
+        prop: 'hot_item_num'
+      })
+    }
 
     function geneData() {
       const dataTmp = cloneDeep(props.data.list)

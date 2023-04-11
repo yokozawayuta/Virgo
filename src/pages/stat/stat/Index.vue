@@ -22,15 +22,15 @@
         </div>
       </div>
       <div class="tab-content">
-         <Scale v-if="tab === '1'" :condition="condition" @research="handleResearch" ref="scaleRef" ></Scale>
-         <Trend v-if="tab === '2'" :condition="condition" ></Trend>
-         <HotShop v-if="tab === '4'" :condition="condition" ></HotShop>
+         <Scale v-if="tab === '1' && !isTag" :condition="condition" @research="handleResearch" ref="scaleRef" ></Scale>
+         <Trend v-if="tab === '2' && !isTag" :condition="condition" ></Trend>
+         <HotShop v-if="tab === '4'" :condition="condition" :isTag="isTag" ></HotShop>
       </div>
     </div>
   </div>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, computed } from 'vue'
 import LeftCondition from '../component/LeftCondition.vue'
 import Tooltip from 'src/components/Tooltip.vue'
 import { useRouter } from 'vue-router'
@@ -60,7 +60,6 @@ export default {
       condition: {
       }
     })
-    state.condition.market = state.market
     state.condition.product_type = 'pro'
     if (route.currentRoute.value.query?.cid_path) {
       state.condition.cid_path = decodeURIComponent(route.currentRoute.value.query.cid_path)
@@ -86,10 +85,15 @@ export default {
       }
       state.scaleRef.getData()
     }
+
+    const isTag = computed(() => {
+      return state.condition.tag_id
+    })
     return {
       ...toRefs(state),
       switchTab,
-      handleResearch
+      handleResearch,
+      isTag
     }
   }
 }

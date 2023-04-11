@@ -374,7 +374,7 @@ export default {
           correctDate()
         }
 
-        if (getAllAuthPro('AttributeAllCategory')) {
+        if (getAllAuthEnt('AttributeAllCategory')) {
           condition.value.cid_path = data[0].cid_path
         }
       }
@@ -397,11 +397,11 @@ export default {
           ['rakuten', 'amazon'].includes(props.market) &&
           ['ent'].includes(props.type) &&
           props.market === 'amazon'
-            ? getAllAuthPro('AmazonCalculationOrigin') ||
-              getAllAuthPro('AmazonCalculationFormal') ||
-              getAllAuthPro('AmazonCalculationBeta')
-            : getAllAuthPro('RakutenCalculationV1') ||
-              getAllAuthPro('RakutenCalculationV2')
+            ? getAllAuthEnt('AmazonCalculationOrigin') ||
+              getAllAuthEnt('AmazonCalculationFormal') ||
+              getAllAuthEnt('AmazonCalculationBeta')
+            : getAllAuthEnt('RakutenCalculationV1') ||
+              getAllAuthEnt('RakutenCalculationV2')
         )
       ],
       [
@@ -410,7 +410,7 @@ export default {
           () =>
             ['amazon'].includes(props.market) &&
             ['ent'].includes(props.type) &&
-            getAllAuthPro('AmazonCategoryTree')
+            getAllAuthEnt('AmazonCategoryTree')
         )
       ],
       [
@@ -426,10 +426,10 @@ export default {
         'shop',
         computed(() =>
           ['ent'].includes(props.type) && props.market === 'rakuten'
-            ? getAllAuthPro('RakutenShopSearch')
+            ? getAllAuthEnt('RakutenShopSearch')
             : props.market === 'yahoo'
-              ? getAllAuthPro('YahooShopSearch')
-              : getAllAuthPro('AmazonShopSearch')
+              ? getAllAuthEnt('YahooShopSearch')
+              : getAllAuthEnt('AmazonShopSearch')
         )
       ],
       ['date', computed(() => ['ent'].includes(props.type))],
@@ -441,37 +441,37 @@ export default {
     function getCalculationMapList() {
       const alist = []
       let aDefault = ''
-      if (getAllAuthPro('AmazonCalculationOrigin')) {
+      if (getAllAuthEnt('AmazonCalculationOrigin')) {
         alist.push({ label: $t('$condition28'), value: 'v1' })
       }
-      if (getAllAuthPro('AmazonCalculationFormal')) {
+      if (getAllAuthEnt('AmazonCalculationFormal')) {
         alist.push({ label: $t('$condition29'), value: 'v2' })
       }
-      if (getAllAuthPro('AmazonCalculationBeta')) {
+      if (getAllAuthEnt('AmazonCalculationBeta')) {
         alist.push({ label: $t('$condition30'), value: 'v3' })
       }
-      if (getAllAuthPro('AmazonCalculationOriginDefault')) {
+      if (getAllAuthEnt('AmazonCalculationOriginDefault')) {
         aDefault = 'v1'
       }
-      if (getAllAuthPro('AmazonCalculationFormalDefault')) {
+      if (getAllAuthEnt('AmazonCalculationFormalDefault')) {
         aDefault = 'v2'
       }
-      if (getAllAuthPro('AmazonCalculationBetaDefault')) {
+      if (getAllAuthEnt('AmazonCalculationBetaDefault')) {
         aDefault = 'v3'
       }
 
       const rlist = []
       let rDefault = ''
-      if (getAllAuthPro('RakutenCalculationV1')) {
+      if (getAllAuthEnt('RakutenCalculationV1')) {
         rlist.push({ label: $t('$condition31'), value: 'v1' })
       }
-      if (getAllAuthPro('RakutenCalculationV2')) {
+      if (getAllAuthEnt('RakutenCalculationV2')) {
         rlist.push({ label: $t('$condition32'), value: 'v2' })
       }
-      if (getAllAuthPro('RakutenCalculationDefault')) {
+      if (getAllAuthEnt('RakutenCalculationDefault')) {
         rDefault = 'v1'
       }
-      if (getAllAuthPro('RakutenCalculationDefault')) {
+      if (getAllAuthEnt('RakutenCalculationDefault')) {
         rDefault = 'v2'
       }
 
@@ -498,11 +498,11 @@ export default {
 
     function getAmazontreeOption() {
       state.amazontreeOptions.push({ label: 'Original', value: 'amazon' })
-      if (getAllAuthPro('AmazonCategoryTree')) {
+      if (getAllAuthEnt('AmazonCategoryTree')) {
         state.amazontreeOptions.push({ label: 'New', value: 'amazontree' })
       }
 
-      if (getAllAuthPro('AmazonCategory') && props.market === 'amazon') {
+      if (getAllAuthEnt('AmazonCategory') && props.market === 'amazon') {
         condition.value.market = 'amazontree'
       }
     }
@@ -748,8 +748,8 @@ export default {
       router.push({ name: 'stat', query: { cid_path: cid } })
     }
 
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
     }
 
     onMounted(async () => {

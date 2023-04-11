@@ -57,7 +57,7 @@ export default {
     Pie1,
     Table1
   },
-  props: { condition: {}, isSimple: { default: false } },
+  props: { condition: {}, isSimple: { default: true } },
   emits: ['research'],
   setup(props, { emit }) {
     const showType = [
