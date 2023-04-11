@@ -52,6 +52,7 @@
       :data="data"
       :showType="dataShowType"
       @download="handleDownload"
+      :isTag="isTag"
     ></Table2>
   </ResultFrame>
 </template>
@@ -80,7 +81,7 @@ export default {
     Total,
     DateRange
   },
-  props: { condition: {} },
+  props: { condition: {}, isTag: {}, isSimple: {} },
   setup(props) {
     const showType = [
       {
@@ -112,9 +113,9 @@ export default {
     function getData() {
       const params = {
         ...props.condition,
-
+        date_start: conditionState.date_start,
+        date_end: conditionState.date_end,
         show_type: conditionState.show_type,
-        sort_type: conditionState.sort_type,
         segment_type: 'shop'
       }
 
@@ -161,7 +162,6 @@ export default {
         segment_type: 'shop',
         dl_type: type
       }
-
       if (!isSupported('ArrayBuffer') || !isSupported('Blob')) {
         dlTrendDataByHref(params)
       } else {

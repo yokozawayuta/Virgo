@@ -55,19 +55,20 @@ export default {
     const tableName3 = [
       {
         label: '',
-        width: 200,
         children: [
           {
             label: $t('$trend_table2'),
             width: 100,
             prop: 'total_' + props.showType,
-            align: 'right'
+            align: 'right',
+            sortable: 'custom'
           },
           {
             label: $t('$trend_table3'),
             width: 100,
             prop: 'total_' + props.showType + '_share',
-            align: 'right'
+            align: 'right',
+            sortable: 'custom'
           }
         ]
       }

@@ -22,15 +22,22 @@
         </div>
       </div>
       <div class="tab-content">
-        <Scale v-if="tab === '1'" :condition="condition" @research="handleResearch" ref="scaleRef" ></Scale>
-         <Trend v-if="tab === '2'" :condition="condition" ></Trend>
-         <HotShop v-if="tab === '4'" :condition="condition" ></HotShop>
+        <template v-if="isTagGroup">
+          <MakerScale v-if="tab === '1' && !isTag" :condition="condition" @research="handleResearch" ref="scaleRef" :isSimple="isSimple"></MakerScale>
+          <MakerTrend v-if="tab === '2' && !isTag" :condition="condition" :isSimple="isSimple"></MakerTrend>
+        </template>
+        <template v-else>
+          <Scale v-if="tab === '1' && !isTag" :condition="condition" @research="handleResearch" ref="scaleRef" :isSimple="isSimple"></Scale>
+          <Trend v-if="tab === '2' && !isTag" :condition="condition" :isSimple="isSimple"></Trend>
+        </template>
+
+        <HotShop v-if="tab === '4'" :condition="condition" :isTag="isTag" :isSimple="isSimple"></HotShop>
       </div>
     </div>
   </div>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, computed } from 'vue'
 import LeftCondition from '../component/LeftCondition.vue'
 import Tooltip from 'src/components/Tooltip.vue'
 import { useRouter } from 'vue-router'
@@ -38,8 +45,10 @@ import { $t } from 'src/boot/i18n'
 import Trend from './trend/TrendIndex'
 import HotShop from './shop/ShopIndex'
 import Scale from './scale/ScaleIndex'
+import MakerScale from './scale/MakerScaleIndex'
+import MakerTrend from './trend/MakerTrendIndex'
 export default {
-  components: { LeftCondition, Tooltip, Trend, HotShop, Scale },
+  components: { LeftCondition, Tooltip, Trend, HotShop, Scale, MakerScale, MakerTrend },
   setup() {
     const route = useRouter()
     const state = reactive({
@@ -57,9 +66,9 @@ export default {
         { type: '6', name: $t('$stat_janHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_janHotItem_tootip') },
         { type: '7', name: $t('$stat_asinHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_asinHotItem_tootip') }
       ],
-      condition: {}
+      condition: {
+      }
     })
-    state.condition.market = state.market
     state.condition.product_type = 'pro'
     if (route.currentRoute.value.query?.cid_path) {
       state.condition.cid_path = decodeURIComponent(route.currentRoute.value.query.cid_path)
@@ -85,10 +94,23 @@ export default {
       }
       state.scaleRef.getData()
     }
+
+    const isTag = computed(() => {
+      return state.condition.tag_id
+    })
+
+    const isTagGroup = computed(() => {
+      return state.condition.tag_group_id
+    })
+
+    const isSimple = false
     return {
       ...toRefs(state),
       switchTab,
-      handleResearch
+      handleResearch,
+      isTag,
+      isTagGroup,
+      isSimple
     }
   }
 }

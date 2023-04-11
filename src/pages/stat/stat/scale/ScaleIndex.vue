@@ -27,7 +27,7 @@
   <ResultFrame :loading="loading">
     <Bar1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" @research="handleResearch"></Bar1>
     <Pie1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload"></Pie1>
-    <Table1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload"></Table1>
+    <Table1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" :title="title"></Table1>
   </ResultFrame>
 </template>
 <script>
@@ -40,7 +40,7 @@ import Pie1 from './Pie1'
 import Table1 from './Table1'
 import { getMonthsInRange } from 'src/util/date.js'
 import { getScaleData, getDateRange as getDateRangeApi, dlTrendDataByHref, dlTrendData } from 'src/api/stat.js'
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs, onMounted, computed } from 'vue'
 import { isSupported } from 'src/api/makerGrowth'
 import { CODE } from 'src/api/code.js'
 import { $t } from 'src/boot/i18n'
@@ -57,7 +57,7 @@ export default {
     Pie1,
     Table1
   },
-  props: { condition: {}, isSimple: { default: false } },
+  props: { condition: {}, isSimple: { } },
   emits: ['research'],
   setup(props, { emit }) {
     const showType = [
@@ -93,7 +93,7 @@ export default {
         ...props.condition,
         segment_type: 'category',
         date_start: conditionState.date_start,
-        date_end: conditionState.date_start,
+        date_end: conditionState.date_end,
         show_type: conditionState.show_type === 'num' ? 'hot_item_num' : 'sales'
       }
       state.data = {}
@@ -135,7 +135,7 @@ export default {
         ...props.condition,
         segment_type: 'category',
         date_start: conditionState.date_start,
-        date_end: conditionState.date_start,
+        date_end: conditionState.date_end,
         show_type: conditionState.show_type === 'num' ? 'hot_item_num' : 'sales',
         dl_type: type
       }
@@ -190,6 +190,10 @@ export default {
       params.segmentType = 'category'
       emit('research', params)
     }
+
+    const title = computed(() => {
+      return props.condition.cid_path ? '' : 'all'
+    })
     onMounted(async () => {
       await getDateRange()
       getData()
@@ -200,7 +204,8 @@ export default {
       ...toRefs(conditionState),
       getData,
       handleDownload,
-      handleResearch
+      handleResearch,
+      title
     }
   }
 }

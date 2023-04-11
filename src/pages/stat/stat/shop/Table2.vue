@@ -32,7 +32,8 @@ export default {
   },
   props: {
     data: {},
-    isSimple: {}
+    isSimple: {},
+    isTag: {}
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -87,19 +88,14 @@ export default {
         prop: 'num_share'
       },
       {
-        label: $t('$hotShop_table18'),
-        width: 100,
-        prop: 'rank_num'
-      },
-      {
         width: 200,
         headerRender() {
           return <ElCheckbox onChange={handleAll}>{$t('$hotShop_table19')}</ElCheckbox>
         },
         render(h, row) {
-          if (row.notice) {
+          if (row.shop_noticed) {
             return <a href={'shop/list/' + row.shop_id}>{$t('$hotShop_table20')}</a>
-          } else if (row.allow) {
+          } else if (row.shop_noticeable) {
             return <ElCheckbox onChange={handleSingle(row.shop_id)}>{$t('$hotShop_table21')}</ElCheckbox>
           } else {
             return (
@@ -112,6 +108,14 @@ export default {
         }
       }
     ]
+
+    if (props.isTag) {
+      state.tableName.splice(7, 0, {
+        label: $t('$hotShop_table18'),
+        width: 100,
+        prop: 'hot_item_num'
+      })
+    }
 
     function geneData() {
       const dataTmp = cloneDeep(props.data.list)
@@ -128,7 +132,9 @@ export default {
           num: numFormat(item.total.num),
           sales_share: getShare(item.total.sales_share, '-'),
           num_share: getShare(item.total.num_share, '-'),
-          rank_num: numFormat(item.total.rank_num),
+          hot_item_num: numFormat(item.hot_item_num),
+          shop_noticeable: item.info.shop_noticeable,
+          shop_noticed: item.info.shop_noticed,
           checked: false
         }
 
