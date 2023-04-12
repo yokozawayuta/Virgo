@@ -8,7 +8,7 @@
         </div>
       </template>
       <template #content>
-        <div v-if="isTg">{{$t('$maker4')}}</div>
+        <div v-if="isTg" class="total">{{$t('$maker4')}}</div>
         <div :id="chartId + 'line3'" style="height: 400px" v-if="!showNoData"></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
         <div class="b-flex b-justify-center">
@@ -158,5 +158,10 @@ export default {
       color: white !important;
     }
   }
+}
+.total {
+  padding-top: 20px;
+  text-align: center;
+  font-weight: 600;
 }
 </style>

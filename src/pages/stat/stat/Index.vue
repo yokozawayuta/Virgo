@@ -105,6 +105,10 @@ export default {
     })
 
     const isSimple = store.getters['example/getAllAuthPro']('StatSimpleController')
+    if (isSimple.value) {
+      state.tabList.splice(0, 1)
+    }
+
     return {
       ...toRefs(state),
       switchTab,
