@@ -24,13 +24,13 @@
       <div class="tab-content">
         <template v-if="isTagGroup">
           <MakerScale v-if="tab === '1' && !isTag" :condition="condition" @research="handleResearch" ref="scaleRef" :isSimple="isSimple"></MakerScale>
-          <MakerTrend v-if="tab === '2' && !isTag" :condition="condition" :isSimple="isSimple"></MakerTrend>
+          <MakerTrend v-if="tab === '2' && !isTag" :condition="condition" :isSimple="isSimple" ref="trendRef"></MakerTrend>
         </template>
         <template v-else>
           <Scale v-if="tab === '1' && !isTag && !isSimple" :condition="condition" @research="handleResearch" ref="scaleRef" :isSimple="isSimple"></Scale>
-          <Trend v-if="tab === '2' && !isTag" :condition="condition" :isSimple="isSimple"></Trend>
+          <Trend v-if="tab === '2' && !isTag" :condition="condition" :isSimple="isSimple" ref="trendRef"></Trend>
         </template>
-        <HotShop v-if="tab === '4'" :condition="condition" :isTag="isTag" :isSimple="isSimple"></HotShop>
+        <HotShop v-if="tab === '4'" :condition="condition" :isTag="isTag" :isSimple="isSimple" ref="hotShop"></HotShop>
         <SimpleHotItem v-if="tab === '5'" :condition="condition" system="pro" ref="hotItemRef"></SimpleHotItem>
       </div>
     </div>
@@ -59,6 +59,8 @@ export default {
       conditionRef: null,
       scaleRef: null,
       hotItemRef: null,
+      hotShopRef: null,
+      trendRef: null,
       breadCrumb: [],
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tab: route.currentRoute.value.query?.type || '1',
@@ -97,9 +99,35 @@ export default {
       state.scaleRef.getData()
     }
     function searchData() {
+      if (isTagGroup.value) {
+        state.tabList = [{ type: '1', name: $t('$maker6'), icon: 'fa fa-fw fa-cubes' },
+          { type: '2', name: $t('$maker7'), icon: 'fas fa-chart-line' },
+          { type: '5', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
+          { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' }]
+      } else if (isTag.value) {
+        state.tabList = [{ type: '5', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
+          { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' }]
+      } else {
+        state.tabList = [{ type: '1', name: $t('$maker6'), icon: 'fa fa-fw fa-cubes' },
+          { type: '2', name: $t('$maker7'), icon: 'fas fa-chart-line' },
+          { type: '5', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
+          { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' }]
+      }
       if (state.tab === '5') {
         nextTick(() => {
           state.hotItemRef.getDate('')
+        })
+      } else if (state.tab === '1') {
+        nextTick(() => {
+          state.scaleRef.getDate()
+        })
+      } else if (state.tab === '2') {
+        nextTick(() => {
+          state.trendRef.getDate()
+        })
+      } else if (state.tab === '4') {
+        nextTick(() => {
+          state.hotShopRef.getDate()
         })
       }
     }

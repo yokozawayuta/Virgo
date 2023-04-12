@@ -157,7 +157,9 @@ const maker = {
   $maker2: 'ジャンル内階層規模 [売上指数（千円）]',
   $maker3: '曲線グラフ',
   $maker4: 'トレンド推移(TOP20)',
-  $maker5: '売上推移図(TOP20)'
+  $maker5: '売上推移図(TOP20)',
+  $maker6: 'タグシェア',
+  $maker7: 'タグ情勢'
 }
 export default {
   $stat_shopSituation: 'ジャンル情勢',
