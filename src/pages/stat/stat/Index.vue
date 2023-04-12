@@ -30,7 +30,7 @@
           <Scale v-if="tab === '1' && !isTag && !isSimple" :condition="condition" @research="handleResearch" ref="scaleRef" :isSimple="isSimple"></Scale>
           <Trend v-if="tab === '2' && !isTag" :condition="condition" :isSimple="isSimple" ref="trendRef"></Trend>
         </template>
-        <HotShop v-if="tab === '4'" :condition="condition" :isTag="isTag" :isSimple="isSimple" ref="hotShop"></HotShop>
+        <HotShop v-if="tab === '4'" :condition="condition" :isTag="isTag" :isSimple="isSimple" ref="hotShopRef"></HotShop>
         <SimpleHotItem v-if="tab === '5'" :condition="condition" system="pro" ref="hotItemRef"></SimpleHotItem>
       </div>
     </div>
@@ -82,6 +82,7 @@ export default {
     function switchTab(type) {
       state.tab = type
       route.push({ name: 'stat', query: { type: state.tab, Cpage: state.market } })
+      searchData()
     }
     function handleResearch(params) {
       if (params.segmentType === 'category') {
@@ -108,8 +109,8 @@ export default {
         state.tabList = [{ type: '5', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
           { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' }]
       } else {
-        state.tabList = [{ type: '1', name: $t('$maker6'), icon: 'fa fa-fw fa-cubes' },
-          { type: '2', name: $t('$maker7'), icon: 'fas fa-chart-line' },
+        state.tabList = [{ type: '1', name: $t('$stat_shopScale'), icon: 'fa fa-fw fa-cubes' },
+          { type: '2', name: $t('$stat_shopSituation'), icon: 'fas fa-chart-line' },
           { type: '5', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
           { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' }]
       }
@@ -118,16 +119,31 @@ export default {
           state.hotItemRef.getDate('')
         })
       } else if (state.tab === '1') {
-        nextTick(() => {
-          state.scaleRef.getDate()
+        nextTick(async () => {
+          if (state.scaleRef.conditionFinish) {
+            state.scaleRef.getData()
+          } else {
+            await state.scaleRef.getDateRange()
+            state.scaleRef.getData()
+          }
         })
       } else if (state.tab === '2') {
-        nextTick(() => {
-          state.trendRef.getDate()
+        nextTick(async () => {
+          if (state.trendRef.conditionFinish) {
+            state.trendRef.getData()
+          } else {
+            await state.trendRef.getDateRange()
+            state.trendRef.getData()
+          }
         })
       } else if (state.tab === '4') {
-        nextTick(() => {
-          state.hotShopRef.getDate()
+        nextTick(async () => {
+          if (state.hotShopRef.conditionFinish) {
+            state.hotShopRef.getData()
+          } else {
+            await state.hotShopRef.getDateRange()
+            state.hotShopRef.getData()
+          }
         })
       }
     }

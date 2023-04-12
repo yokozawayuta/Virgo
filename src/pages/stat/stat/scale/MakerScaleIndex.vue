@@ -29,7 +29,7 @@ import Pie1 from './Pie1'
 import Table1 from './Table1'
 import { getMonthsInRange } from 'src/util/date.js'
 import { getScaleData, getDateRange as getDateRangeApi, dlTrendDataByHref, dlTrendData } from 'src/api/stat.js'
-import { reactive, toRefs, onMounted, computed } from 'vue'
+import { reactive, toRefs, computed } from 'vue'
 import { isSupported } from 'src/api/makerGrowth'
 import { CODE } from 'src/api/code.js'
 import { $t } from 'src/boot/i18n'
@@ -181,10 +181,7 @@ export default {
     const title = computed(() => {
       return props.condition.cid_path ? '' : 'all'
     })
-    onMounted(async () => {
-      await getDateRange()
-      getData()
-    })
+
     return {
       showType,
       ...toRefs(state),
@@ -192,7 +189,8 @@ export default {
       getData,
       handleDownload,
       handleResearch,
-      title
+      title,
+      getDateRange
     }
   }
 }

@@ -29,7 +29,7 @@ import Line4 from './Line4'
 import Table2 from './Table2'
 import { getMonthsInRange } from 'src/util/date.js'
 import { getTrendData, getDateRange as getDateRangeApi, dlTrendDataByHref, dlTrendData } from 'src/api/stat.js'
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs } from 'vue'
 import { isSupported } from 'src/api/makerGrowth'
 import { CODE } from 'src/api/code.js'
 import { $t } from 'src/boot/i18n'
@@ -174,16 +174,13 @@ export default {
       }
     }
 
-    onMounted(async () => {
-      await getDateRange()
-      getData()
-    })
     return {
       showType,
       ...toRefs(state),
       ...toRefs(conditionState),
       getData,
-      handleDownload
+      handleDownload,
+      getDateRange
     }
   }
 }

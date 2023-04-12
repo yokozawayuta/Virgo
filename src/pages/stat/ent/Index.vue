@@ -23,8 +23,8 @@
       </div>
       <div class="tab-content">
         <ScaleIndex v-if="tab === '1'" :condition="condition" @research="handleResearch" ref="scaleRef"></ScaleIndex>
-        <Trend v-if="tab === '2'" :condition="condition" ></Trend>
-        <HotShop v-if="tab === '4' && (market==='rakuten' ?  getAllAuthEnt('RakutenShopSearch') : market==='yahoo' ? getAllAuthEnt('YahooShopSearch') : getAllAuthEnt('AmazonShopSearch')) " :condition="condition" ></HotShop>
+        <Trend v-if="tab === '2'" :condition="condition"  ref="trendRef"></Trend>
+        <HotShop v-if="tab === '4' && (market==='rakuten' ?  getAllAuthEnt('RakutenShopSearch') : market==='yahoo' ? getAllAuthEnt('YahooShopSearch') : getAllAuthEnt('AmazonShopSearch')) " :condition="condition" ref="hotShopRef"></HotShop>
         <CategoryPrice v-if="tab === '7'" :condition="condition"></CategoryPrice>
         <JanHotItem v-if="tab === '3' && market !== 'amazon'" :condition="condition" ref="janItemRef"></JanHotItem>
         <AsinHotItem v-if="tab === '3' && market === 'amazon'" :condition="condition" ref="asinItemRef"></AsinHotItem>
@@ -53,6 +53,8 @@ export default {
     const state = reactive({
       conditionRef: null,
       scaleRef: null,
+      trendRef: null,
+      hotShopRef: null,
       hotItemRef: null,
       janItemRef: null,
       asinItemRef: null,
@@ -88,6 +90,7 @@ export default {
     function switchTab(type) {
       state.tab = type
       route.push({ name: 'ent', query: { type: state.tab, Cpage: state.market } })
+      searchData()
     }
 
     function handleResearch(params) {
@@ -117,6 +120,18 @@ export default {
       } else if (state.tab === '3' && state.market !== 'amazon') {
         nextTick(() => {
           state.janItemRef.getData('')
+        })
+      } else if (state.tab === '1') {
+        nextTick(() => {
+          state.scaleRef.getData('')
+        })
+      } else if (state.tab === '2') {
+        nextTick(() => {
+          state.trendRef.getData('')
+        })
+      } else if (state.tab === '3') {
+        nextTick(() => {
+          state.hotShopRef.getData('')
         })
       }
     }

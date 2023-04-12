@@ -89,7 +89,7 @@ import Bar1 from './Bar1.vue'
 import Pie1 from './Pie1.vue'
 import Table1 from './Table1.vue'
 import { getScaleData, dlTrendDataByHref, dlTrendData } from 'src/api/stat.js'
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs } from 'vue'
 import { isSupported } from 'src/api/makerGrowth'
 import { CODE } from 'src/api/code.js'
 import { $t } from 'src/boot/i18n'
@@ -299,10 +299,6 @@ export default {
     function handleResearch(params) {
       emit('research', params)
     }
-
-    onMounted(() => {
-      getData()
-    })
 
     return {
       segment,

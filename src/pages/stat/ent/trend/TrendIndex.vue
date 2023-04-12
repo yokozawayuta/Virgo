@@ -86,7 +86,7 @@ import Line1 from './Line1'
 import Line2 from './Line2'
 import Table1 from './Table1'
 import { getTrendData, dlTrendDataByHref, dlTrendData } from 'src/api/stat.js'
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs } from 'vue'
 import { isSupported } from 'src/api/makerGrowth'
 import { CODE } from 'src/api/code.js'
 import { $t } from 'src/boot/i18n'
@@ -292,10 +292,6 @@ export default {
         })
       }
     }
-
-    onMounted(() => {
-      getData()
-    })
 
     return {
       segment,
