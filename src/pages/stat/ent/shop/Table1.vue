@@ -11,7 +11,7 @@
 <script>
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, nextTick } from 'vue'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 import { QIcon } from 'quasar'
 import { cloneDeep } from 'lodash'
@@ -134,6 +134,7 @@ export default {
         const header = {
           label: date,
           width: 150,
+          fitColumn: true,
           render(h, row) {
             return (
               <div>
@@ -149,6 +150,7 @@ export default {
       tableName2.push({
         label: $t('$hotShop_table11'),
         width: 150,
+        fitColumn: true,
         render(h, row) {
           return (
             <div>
@@ -162,8 +164,12 @@ export default {
 
       state.tableName = [...tableName1, ...tableName2Tmp]
     }
-    geneData()
-    geneHeader()
+
+    nextTick(() => {
+      geneData()
+      geneHeader()
+    })
+
     function emitDownload(type) {
       emit('download', type)
     }

@@ -14,7 +14,7 @@
 <script>
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, nextTick } from 'vue'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 import Tooltip from 'src/components/Tooltip'
 import { cloneDeep } from 'lodash'
@@ -36,7 +36,26 @@ export default {
   setup(props, { emit }) {
     const state = reactive({
       result: [],
-      tableName: [
+      tableName: []
+    })
+
+    function geneData() {
+      const dataTmp = cloneDeep(props.data.list)
+      dataTmp.forEach((item, index) => {
+        const dataObj = {
+          title: item.title,
+          [props.showType]:
+            props.showType === 'sales'
+              ? numFormat(item[props.showType] / 1000, 2)
+              : numFormat(item[props.showType]),
+          [props.showType + '_share']: getShare(item[props.showType + '_share'], '-')
+        }
+        state.result.push(dataObj)
+      })
+    }
+
+    nextTick(() => {
+      state.tableName = [
         {
           label:
             props.showType === 'sales'
@@ -83,7 +102,7 @@ export default {
                   }
                 }
               },
-
+              fitColumn: true,
               prop: props.showType
             },
             {
@@ -101,35 +120,17 @@ export default {
                   return <div>{$t('$trend_table3')}</div>
                 }
               },
-
+              fitColumn: true,
               prop: props.showType + '_share'
             }
           ]
         }
       ]
+      if (props.isTg) {
+        state.tableName[0].label = $t('$maker2')
+      }
+      geneData()
     })
-
-    if (props.isTg) {
-      console.log(1)
-      state.tableName[0].label = $t('$maker2')
-    }
-
-    function geneData() {
-      const dataTmp = cloneDeep(props.data.list)
-      dataTmp.forEach((item, index) => {
-        const dataObj = {
-          title: item.title,
-          [props.showType]:
-            props.showType === 'sales'
-              ? numFormat(item[props.showType] / 1000, 2)
-              : numFormat(item[props.showType]),
-          [props.showType + '_share']: getShare(item[props.showType + '_share'], '-')
-        }
-        state.result.push(dataObj)
-      })
-    }
-
-    geneData()
     function emitDownload(type) {
       emit('download', type)
     }
