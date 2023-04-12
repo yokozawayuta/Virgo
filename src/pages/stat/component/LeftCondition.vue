@@ -38,6 +38,7 @@
         node-key="unique_key"
         :render-after-expand="false"
         :default-expanded-keys="expandKeysArr"
+        @node-collapse="closeFunc"
         @node-expand="loadChildTree"
         @node-click="handleNodeClick"
         v-loading="treeLoading"
@@ -255,6 +256,16 @@ export default {
 
     function expandFunc() {
       state.expand = !state.expand
+      setTreeHeight(state.expand)
+    }
+
+    function closeFunc() {
+      setTimeout(() => {
+        setTreeHeight(true)
+      }, 100)
+    }
+
+    function setTreeHeight(expand) {
       const dom = document.getElementById('tree')
       const nowHeight = window.getComputedStyle(dom).height
       dom.style.height = 'auto'
@@ -264,7 +275,7 @@ export default {
         return
       }
       let toHeight = ''
-      if (state.expand) {
+      if (expand) {
         toHeight = realHeight
       } else {
         toHeight = 26 * 5 + 'px'
@@ -640,6 +651,7 @@ export default {
             state.treeRef.append(item, node)
           })
         }
+        setTreeHeight(true)
         return
       }
       const params = {
@@ -674,6 +686,7 @@ export default {
             }
           })
           .finally(() => {
+            setTreeHeight(true)
             state.treeLoading = false
           })
       } else {
@@ -693,6 +706,7 @@ export default {
             }
           })
           .finally(() => {
+            setTreeHeight(true)
             state.treeLoading = false
           })
       }
@@ -895,7 +909,8 @@ export default {
       jumpToPro,
       getCurrentNode,
       getCurrentNodeData,
-      nextCid
+      nextCid,
+      closeFunc
     }
   }
 }

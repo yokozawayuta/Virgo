@@ -366,7 +366,8 @@
 
     <q-page-container :class="['container', 'mbgWhite']" v-else>
       <q-page class="q-mb-md">
-        <router-view :key="$route.fullPath"/>
+        <router-view v-if="$route.fullPath.includes('stat')"/>
+        <router-view v-else :key="$route.fullPath"/>
       </q-page>
     </q-page-container>
     <!-- footer -->

@@ -46,8 +46,7 @@ export default {
         prop: 'title',
         render(h, row) {
           return <div style="font-weight:700">{row.title}</div>
-        },
-        align: 'right'
+        }
       }
     ]
     const tableName2 = []
