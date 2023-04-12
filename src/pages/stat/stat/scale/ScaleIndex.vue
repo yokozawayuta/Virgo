@@ -25,9 +25,9 @@
     </div>
   </ConditionFrame>
   <ResultFrame :loading="loading">
-    <Bar1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" @research="handleResearch"></Bar1>
-    <Pie1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload"></Pie1>
-    <Table1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" :title="title"></Table1>
+    <Bar1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" @research="handleResearch" class="q-mt-md"></Bar1>
+    <Pie1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" class="q-mt-md"></Pie1>
+    <Table1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" :title="title" :market="condition.market" class="q-mt-md"></Table1>
   </ResultFrame>
 </template>
 <script>
@@ -39,7 +39,7 @@ import Bar1 from './Bar1'
 import Pie1 from './Pie1'
 import Table1 from './Table1'
 import { getMonthsInRange } from 'src/util/date.js'
-import { getScaleData, getDateRange as getDateRangeApi, dlTrendDataByHref, dlTrendData } from 'src/api/stat.js'
+import { getScaleData, getDateRange as getDateRangeApi, dlScaleDataByHref, dlScaleData } from 'src/api/stat.js'
 import { reactive, toRefs, onMounted, computed } from 'vue'
 import { isSupported } from 'src/api/makerGrowth'
 import { CODE } from 'src/api/code.js'
@@ -113,7 +113,13 @@ export default {
     }
 
     async function getDateRange() {
-      await getDateRangeApi({ market: props.condition?.market || 'rakuten' }).then((res) => {
+      let market = ''
+      if (props.condition.market === 'amazontree') {
+        market = 'amazon'
+      } else {
+        market = props.condition.market
+      }
+      await getDateRangeApi({ market: market || 'rakuten' }).then((res) => {
         if (res.data.code === 20000) {
           const startMonth = new Date(res.data.data.startMonth)
           const endMonth = new Date(res.data.data.endMonth)
@@ -147,9 +153,9 @@ export default {
       }
 
       if (!isSupported('ArrayBuffer') || !isSupported('Blob')) {
-        dlTrendDataByHref(params)
+        dlScaleDataByHref(params)
       } else {
-        dlTrendData(params).then((resp) => {
+        dlScaleData(params).then((resp) => {
           try {
             let data = {}
             const res = resp.data

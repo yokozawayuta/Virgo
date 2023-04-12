@@ -2,7 +2,8 @@
   <div class="condition">
     <div>
       <p>
-        <q-icon name="fas fa-th"></q-icon>{{$t('$condition4')}}<el-select
+        <q-icon name="fas fa-th"></q-icon>{{$t('$condition4')}}<q-space /><el-select
+         style="width:110px"
           v-model="condition.market"
           v-if="authVisiableMap.get('amazontree').value"
         >
@@ -11,6 +12,7 @@
             :key="item.value"
             :label="item.label"
             :value="item.value"
+
           />
         </el-select>
       </p>
@@ -282,7 +284,6 @@ export default {
     })
 
     function initCondition(force = 0) {
-      condition.value.market = props.market
       if (!force) {
         if (authVisiableMap.get('gender').value) {
           condition.value.gender = condition.value.gender || 0
@@ -351,7 +352,7 @@ export default {
     async function initTreeAndDate() {
       setCurrentKey(null)
       const params = {
-        market: props.market,
+        market: condition.value.market,
         product_type: props.type
       }
       state.treeLoading = true
@@ -507,6 +508,10 @@ export default {
       } else {
         condition.value.market = props.market
       }
+
+      if (props.type === 'pro' && props.market === 'amazon') {
+        condition.value.market = 'amazontree'
+      }
     }
     getAmazontreeOption()
 
@@ -575,7 +580,7 @@ export default {
 
     function searchCategory(val) {
       const params = {
-        market: props.market,
+        market: condition.value.market,
         keyword: val.trim(),
         product_type: props.type
       }
@@ -638,7 +643,7 @@ export default {
         return
       }
       const params = {
-        market: props.market,
+        market: condition.value.market,
         product_type: props.type,
         cid_path: data1.cid_path
       }
@@ -695,7 +700,7 @@ export default {
 
     async function getLinkTreeOption(type) {
       const params = {
-        market: props.market,
+        market: condition.value.market,
         product_type: type
       }
       const res = await getChildrenList(params)
@@ -762,7 +767,7 @@ export default {
     onMounted(async () => {
       if (condition.value.cid_path) {
         const params = {
-          market: props.market,
+          market: condition.value.market,
           product_type: props.type,
           cid_path: condition.value.cid_path
         }

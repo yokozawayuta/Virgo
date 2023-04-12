@@ -29,7 +29,8 @@ export default {
     data: {},
     showType: {},
     isTg: {},
-    title: {}
+    title: {},
+    market: {}
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -37,7 +38,14 @@ export default {
       result: [],
       tableName: [
         {
-          label: props.showType === 'sales' ? (props.title === 'all' ? $t('$scale_table7') : $t('$scale_table2')) : (props.title === 'all' ? $t('$scale_table9') : $t('$scale_table3')),
+          label:
+            props.showType === 'sales'
+              ? props.title === 'all'
+                ? $t('$scale_table7')
+                : $t('$scale_table2')
+              : props.title === 'all'
+                ? $t('$scale_table9')
+                : $t('$scale_table3'),
           children: [
             {
               label: $t('$trend_table7'),
@@ -51,20 +59,28 @@ export default {
               label: '',
               width: 400,
               headerRender() {
-                if (props.showType === 'sales') {
-                  return (
-                    <div>
-                      {$t('$hotShop_table14')}
-                      <Tooltip msg={$t('$scale_table4')}></Tooltip>
-                    </div>
-                  )
+                if (props.market === 'rakuten') {
+                  if (props.showType === 'sales') {
+                    return (
+                      <div>
+                        {$t('$hotShop_table14')}
+                        <Tooltip msg={$t('$scale_table4')}></Tooltip>
+                      </div>
+                    )
+                  } else {
+                    return (
+                      <div>
+                        {$t('$trend_table8')}
+                        <Tooltip msg={$t('$scale_table5')}></Tooltip>
+                      </div>
+                    )
+                  }
                 } else {
-                  return (
-                    <div>
-                      {$t('$trend_table8')}
-                      <Tooltip msg={$t('$scale_table5')}></Tooltip>
-                    </div>
-                  )
+                  if (props.showType === 'sales') {
+                    return <div>{$t('$hotShop_table14')}</div>
+                  } else {
+                    return <div>{$t('$trend_table8')}</div>
+                  }
                 }
               },
 
@@ -74,12 +90,16 @@ export default {
               label: '',
               width: 400,
               headerRender() {
-                return (
-                  <div>
-                    {$t('$trend_table3')}
-                    <Tooltip msg={$t('$scale_table6')}></Tooltip>
-                  </div>
-                )
+                if (props.market === 'rakuten') {
+                  return (
+                    <div>
+                      {$t('$trend_table3')}
+                      <Tooltip msg={$t('$scale_table6')}></Tooltip>
+                    </div>
+                  )
+                } else {
+                  return <div>{$t('$trend_table3')}</div>
+                }
               },
 
               prop: props.showType + '_share'
@@ -99,7 +119,10 @@ export default {
       dataTmp.forEach((item, index) => {
         const dataObj = {
           title: item.title,
-          [props.showType]: props.showType === 'sales' ? numFormat(item[props.showType] / 1000, 2) : numFormat(item[props.showType]),
+          [props.showType]:
+            props.showType === 'sales'
+              ? numFormat(item[props.showType] / 1000, 2)
+              : numFormat(item[props.showType]),
           [props.showType + '_share']: getShare(item[props.showType + '_share'], '-')
         }
         state.result.push(dataObj)

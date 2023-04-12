@@ -69,7 +69,7 @@ export default {
       },
       {
         label: $t('$hotShop_table14'),
-        width: 100,
+        width: 150,
         prop: 'sales'
       },
       {
@@ -84,7 +84,7 @@ export default {
       },
       {
         label: $t('$hotShop_table17'),
-        width: 100,
+        width: 150,
         prop: 'num_share'
       },
       {
@@ -94,12 +94,12 @@ export default {
         },
         render(h, row) {
           if (row.shop_noticed) {
-            return <a href={'shop/list/' + row.shop_id}>{$t('$hotShop_table20')}</a>
+            return (<a href={'shop/list/' + row.shop_id}>{$t('$hotShop_table20')}</a>)
           } else if (row.shop_noticeable) {
-            return <ElCheckbox onChange={handleSingle(row.shop_id)}>{$t('$hotShop_table21')}</ElCheckbox>
+            return (<ElCheckbox onChange={() => handleSingle(row.shop_id)}>{$t('$hotShop_table21')}</ElCheckbox>)
           } else {
             return (
-              <div>
+              <div style="display:flex;align-items: center;justify-content: center;">
                 <ElCheckbox disabled>{$t('$hotShop_table21')}</ElCheckbox>
                 <Tooltip msg={$t('$hotShop_table22')}></Tooltip>
               </div>
@@ -109,10 +109,10 @@ export default {
       }
     ]
 
-    if (props.isTag) {
-      state.tableName.splice(7, 0, {
+    if (!props.isTag) {
+      state.tableName.splice(8, 0, {
         label: $t('$hotShop_table18'),
-        width: 100,
+        width: 150,
         prop: 'hot_item_num'
       })
     }

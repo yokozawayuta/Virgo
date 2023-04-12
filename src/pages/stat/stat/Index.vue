@@ -27,7 +27,7 @@
           <MakerTrend v-if="tab === '2' && !isTag" :condition="condition" :isSimple="isSimple"></MakerTrend>
         </template>
         <template v-else>
-          <Scale v-if="tab === '1' && !isTag" :condition="condition" @research="handleResearch" ref="scaleRef" :isSimple="isSimple"></Scale>
+          <Scale v-if="tab === '1' && !isTag && !isSimple" :condition="condition" @research="handleResearch" ref="scaleRef" :isSimple="isSimple"></Scale>
           <Trend v-if="tab === '2' && !isTag" :condition="condition" :isSimple="isSimple"></Trend>
         </template>
         <HotShop v-if="tab === '4'" :condition="condition" :isTag="isTag" :isSimple="isSimple"></HotShop>
@@ -50,6 +50,7 @@ import MakerScale from './scale/MakerScaleIndex'
 import MakerTrend from './trend/MakerTrendIndex'
 import SimpleHotItem from '../simpleHotItem.vue'
 
+import store from 'src/store/index.js'
 export default {
   components: { LeftCondition, Tooltip, Trend, HotShop, Scale, MakerScale, MakerTrend, SimpleHotItem },
   setup() {
@@ -111,7 +112,7 @@ export default {
       return state.condition.tag_group_id
     })
 
-    const isSimple = false
+    const isSimple = store.getters['example/getAllAuthPro']('StatSimpleController')
     return {
       ...toRefs(state),
       switchTab,

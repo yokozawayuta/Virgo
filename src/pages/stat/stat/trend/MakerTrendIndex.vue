@@ -15,9 +15,9 @@
     </div>
   </ConditionFrame>
   <ResultFrame :loading="loading">
-    <Line3 v-if="isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" :isTg="true"></Line3>
-    <Line4 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" :isTg="true"></Line4>
-    <Table2 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" ></Table2>
+    <Line3 v-if="isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" :isTg="true" class="q-mt-md"></Line3>
+    <Line4 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" :isTg="true" class="q-mt-md"></Line4>
+    <Table2 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" class="q-mt-md"></Table2>
   </ResultFrame>
 </template>
 <script>

@@ -15,9 +15,9 @@
     </div>
   </ConditionFrame>
   <ResultFrame :loading="loading">
-    <Bar1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" @research="handleResearch" :isTg="true"></Bar1>
-    <Pie1 v-if="finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" :isTg="true" :isSimple="isSimple"></Pie1>
-    <Table1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" :isTg="true"></Table1>
+    <Bar1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" @research="handleResearch" :isTg="true" class="q-mt-md"></Bar1>
+    <Pie1 v-if="finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" :isTg="true" :isSimple="isSimple" class="q-mt-md"></Pie1>
+    <Table1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" :isTg="true"  :title="title" :market="condition.market" class="q-mt-md"></Table1>
   </ResultFrame>
 </template>
 <script>
@@ -29,7 +29,7 @@ import Pie1 from './Pie1'
 import Table1 from './Table1'
 import { getMonthsInRange } from 'src/util/date.js'
 import { getScaleData, getDateRange as getDateRangeApi, dlTrendDataByHref, dlTrendData } from 'src/api/stat.js'
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs, onMounted, computed } from 'vue'
 import { isSupported } from 'src/api/makerGrowth'
 import { CODE } from 'src/api/code.js'
 import { $t } from 'src/boot/i18n'
@@ -178,6 +178,9 @@ export default {
       params.segmentType = 'category'
       emit('research', params)
     }
+    const title = computed(() => {
+      return props.condition.cid_path ? '' : 'all'
+    })
     onMounted(async () => {
       await getDateRange()
       getData()
@@ -188,7 +191,8 @@ export default {
       ...toRefs(conditionState),
       getData,
       handleDownload,
-      handleResearch
+      handleResearch,
+      title
     }
   }
 }
