@@ -314,7 +314,7 @@ function useChart(options) {
           item
         )
       })
-      baseOption.xAxis.axisLabel.rotate = 0
+      baseOption.xAxis.axisLabel.rotate = 30
     } else if (options.type === 'pie') {
       baseOption.series.forEach((item, index) => {
         baseOption.series[index] = deepMerge(

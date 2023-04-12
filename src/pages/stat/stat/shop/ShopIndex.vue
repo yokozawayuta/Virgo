@@ -26,22 +26,22 @@
   </ConditionFrame>
   <ResultFrame :loading="loading">
     <el-row  v-if="finish && !loading">
-      <el-col :span="4" v-if="!isSimple">
+      <el-col :span="6" v-if="!isSimple">
         <Total
           :title="$t('$hotShop_index8')"
           :value="data.summary.category_total"
         ></Total>
       </el-col>
 
-      <el-col :span="4">
-        <Total :title="$t('$hotShop_index9')" :value="data.summary.top_total"></Total>
+      <el-col :span="6">
+        <Total :title="dataShowType === 'sales' ? $t('$hotShop_index9') : $t('$hotShop_index12')" :value="data.summary.top_total"></Total>
       </el-col>
 
-      <el-col :span="4" v-if="!isSimple">
+      <el-col :span="6" v-if="!isSimple">
         <Total :title="$t('$hotShop_index4')" :value="data.summary.top_share"></Total>
       </el-col>
 
-      <el-col :span="4">
+      <el-col :span="6">
         <Total :title="isSimple ? $t('$hotShop_index10'):$t('$hotShop_index11')" :value="data.summary.avg_price"></Total>
       </el-col>
 
@@ -53,6 +53,7 @@
       :showType="dataShowType"
       @download="handleDownload"
       :isTag="isTag"
+      :isSimple="isSimple"
     ></Table2>
   </ResultFrame>
 </template>
@@ -137,7 +138,13 @@ export default {
         })
     }
     async function getDateRange() {
-      await getDateRangeApi({ market: props.condition?.market || 'rakuten' }).then((res) => {
+      let market = ''
+      if (props.condition.market === 'amazontree') {
+        market = 'amazon'
+      } else {
+        market = props.condition.market
+      }
+      await getDateRangeApi({ market: market || 'rakuten' }).then((res) => {
         if (res.data.code === 20000) {
           const startMonth = new Date(res.data.data.startMonth)
           const endMonth = new Date(res.data.data.endMonth)

@@ -88,7 +88,8 @@ const hotShop = {
   $hotShop_table19: '選択',
   $hotShop_table20: '追跡済み【ショップ分析】',
   $hotShop_table21: 'ショップ分析',
-  $hotShop_table22: 'ご契約が必要です。お問い合わせください。'
+  $hotShop_table22: 'ご契約が必要です。お問い合わせください。',
+  $hotShop_index12: 'ショップ(Top100)累計(個)'
 }
 
 const scale = {

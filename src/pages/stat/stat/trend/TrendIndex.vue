@@ -10,7 +10,7 @@
           :monthArr="monthOption"
       /></el-col>
 
-      <el-col :span="3" :offset="1">
+      <el-col :span="3" :offset="1" v-if="!isSimple">
         <NStatSelect
           v-model="show_type"
           :dataList="showType"
@@ -25,9 +25,9 @@
     </div>
   </ConditionFrame>
   <ResultFrame :loading="loading">
-    <Line3 v-if="isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload"></Line3>
-    <Line4 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload"></Line4>
-    <Table2 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload"></Table2>
+    <Line3 v-if="isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" class="q-mt-md"></Line3>
+    <Line4 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" class="q-mt-md"></Line4>
+    <Table2 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" class="q-mt-md"></Table2>
   </ResultFrame>
 </template>
 <script>
@@ -92,7 +92,7 @@ export default {
         ...props.condition,
 
         date_start: conditionState.date_start,
-        date_end: conditionState.date_start,
+        date_end: conditionState.date_end,
         show_type: conditionState.show_type === 'num' ? 'hot_item_num' : 'sales'
       }
       state.data = {}
@@ -134,7 +134,7 @@ export default {
         ...props.condition,
 
         date_start: conditionState.date_start,
-        date_end: conditionState.date_start,
+        date_end: conditionState.date_end,
         show_type: conditionState.show_type === 'num' ? 'hot_item_num' : 'sales',
         dl_type: type
       }
