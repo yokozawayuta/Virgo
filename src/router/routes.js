@@ -46,21 +46,26 @@ const routes = [
         ]
       },
       {
-        path: '/growth',
+        path: '/notification',
         meta: {
-          title: $t('$growthAnalysis')
+          title: '通知設定'
         },
-        redirect: { name: 'makerGrowth' },
+        redirect: { name: 'log' },
         children: [
           {
-            path: 'maker',
-            name: 'makerGrowth',
-            component: () => import('pages/growth/IndexPage.vue')
+            path: 'setting',
+            name: 'setting',
+            component: () => import('pages/noticeSetting/index.vue')
           },
           {
-            path: 'shop',
-            name: 'shopGrowth',
-            component: () => import('pages/growth/IndexPage.vue')
+            path: 'item',
+            name: 'item',
+            component: () => import('pages/noticeSetting/index.vue')
+          },
+          {
+            path: 'log',
+            name: 'log',
+            component: () => import('pages/noticeSetting/index.vue')
           }
         ]
       },

@@ -43,7 +43,22 @@ Mock.mock('/api/personal/information', 'post', function (options) {
     code: 20000,
     message: 'ok',
     success: true,
-    data: {}
+    data: {
+      item: [
+        {
+          name: '商品分析',
+          limit: 20
+        },
+        {
+          name: '広告分析',
+          limit: 35
+        },
+        {
+          name: '自ショップKPI',
+          limit: 5
+        }
+      ]
+    }
   }
 })
 

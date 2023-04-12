@@ -234,6 +234,10 @@ export default {
   $structuralAnalysis: '構造分析',
   $categoryAnalysis: 'ジャンル分析',
   $itemAdvertisement: '商品別広告解析',
-  $advertisementAnalysis: '広告解析'
+  $advertisementAnalysis: '広告解析',
+  // アカウント
+  $personalInformation: '会員情報',
+  $personalPassword: 'パスワード変更',
+  $personalList: '会員情報一覧'
 
 }

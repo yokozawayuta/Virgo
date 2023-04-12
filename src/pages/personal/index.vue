@@ -20,7 +20,7 @@
     </div>
     <div class="content" v-if="statSimpleController">
       <PersonalInformation v-if="tab==='information'"></PersonalInformation>
-      <PersonalPassword v-if="tab==='password' && passwordAuth"></PersonalPassword>
+      <PersonalPassword v-if="tab==='password'"></PersonalPassword>
     </div>
 </template>
 <script>
@@ -39,9 +39,9 @@ export default defineComponent({
     // const itemAuth = computed(() => store.getters['example/getAuth'](authNameMap.get(state.market.toLowerCase())))
     const statSimpleController = computed(() => store.getters['example/getAuth']('StatSimpleController'))
     const state = reactive({
-      breadCrumb: [],
+      breadCrumb: ['モール', '会員情報'],
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      tab: ''
+      tab: route.currentRoute.value.name === 'personalInformation' ? 'information' : 'password'
     })
 
     if (!statSimpleController.value) {
@@ -50,10 +50,10 @@ export default defineComponent({
 
     function switchTab(newTab) {
       if (newTab === 'information') {
-        router.push({ name: 'information', query: { Cpage: state.market } })
+        router.push({ name: 'personalInformation', query: { Cpage: state.market } })
       }
       if (newTab === 'password') {
-        router.push({ name: 'password', query: { Cpage: state.market } })
+        router.push({ name: 'personalPassword', query: { Cpage: state.market } })
       }
     }
 

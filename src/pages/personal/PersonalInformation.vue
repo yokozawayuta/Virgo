@@ -1,19 +1,29 @@
 <template>
     <div class="title">
       <q-icon name="fas fa-sliders-h"></q-icon>
-      <span class="noticeLogTitle">&nbsp;&nbsp;{{ $t('$logList') }}</span>
+      <span class="personalInformationTitle">&nbsp;&nbsp;{{ $t('$personalList') }}</span>
     </div>
     <div v-loading="loading">
-      <div class="b-flex header b-align-center">
-        <div class="dateHeader bold">{{ $t('$logDate') }}</div>
-        <div class="bold">{{ $t('$logTitle') }}</div>
-      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Limit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="item in itemsCopy" :key="item.name">
+            <td>{{ item.name }}</td>
+            <td>{{ item.limit }}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
     <div class="bold">会員情報101</div>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
-// import { getInformation } from 'src/api/personalInformation.js'
+import { reactive, toRefs, ref } from 'vue'
+import { getInformation } from 'src/api/personalInformation.js'
 import { useRouter } from 'vue-router'
 export default {
   name: 'NoticeLog',
@@ -25,7 +35,19 @@ export default {
       activeNames: undefined
     })
 
+    const itemsConst = []
+    const itemsCopy = reactive(itemsConst)
+    const loading = ref(true)
+
+    getInformation().then((res) => {
+      if (res.data.code === 20000) {
+        itemsCopy.splice(0, itemsCopy.length, ...res.data.data.item)
+      }
+      loading.value = false
+    })
+
     return {
+      itemsCopy,
       ...toRefs(state)
     }
   }
