@@ -94,6 +94,12 @@ export default defineComponent({
       }
       context.emit('checkSelect', codeList.value)
     }
+    function clearSelection() {
+      TableRef.value.clearSelection()
+    }
+    function toggleAllSelection() {
+      TableRef.value.toggleAllSelection()
+    }
     // 页面渲染完在调用
 
     onUpdated(() => {
@@ -195,7 +201,9 @@ export default defineComponent({
       columnList,
       selectHandle,
       selectAllHandle,
-      changeSort
+      changeSort,
+      clearSelection,
+      toggleAllSelection
     }
   }
 })

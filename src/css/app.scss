@@ -312,16 +312,24 @@ a {
   background: #F5F5F3;
   padding: 5px;
   color: black;
-  font-size: 12;
+  font-size: 12px;
   border:none;
-
+  display: flex;
+  flex-flow: column;
+  align-items: flex-start;
+  justify-content: flex-start;
   .title {
     color: black;
+    font-size: 13px;
     font-weight: 300;
+    font-weight: 700;
+    margin: 0;
+    padding: 0;
   }
   p{
     padding: 0;
     margin: 0;
+    margin-bottom: 0px;
     margin-bottom: 0px;
   }
 }
@@ -342,4 +350,27 @@ a {
     background: #46b8da;
     color: #ffffff;
   }
+}
+.add-btn{
+  display: inline-block;
+  width: 150px;
+  border: 1px solid #ccc;
+  padding: 5px;
+  height: 30px;
+  line-height: 20px;
+  margin: 5px;
+  text-align: center;
+  border-radius: 5px;
+}
+.flex-column{
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+  justify-content: center;
+}
+.resultTotal{
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: flex-start;
 }

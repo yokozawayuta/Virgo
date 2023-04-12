@@ -1,0 +1,394 @@
+<template>
+   <div class="mainBox" v-loading="loading">
+    <div  class="frame-title">
+      <ConditionFrame icon="fas fa-sliders-h">
+        <el-row>
+          <el-col :span="3" style="min-width: 150px">
+            <div class="search-condition">
+                <span class="title">{{ $t('$trend_index16') }}</span>
+                <DateRange
+                  :vertical="true"
+                  v-model:startMonth="dateStart"
+                  v-model:endMonth="dateEnd"
+                  :monthArr="monthOption"
+                />
+              </div>
+          </el-col>
+          <el-col :span="3" style="min-width: 200px">
+            <NStatSelect :title="$t('$stat_show_unit')" size="2" v-model="showType" :dataList="showList" Id="showListId" ></NStatSelect>
+          </el-col>
+        </el-row>
+        <div class="btn">
+          <span @click="getData('')">{{ $t('$stat_search') }}</span>
+        </div>
+      </ConditionFrame>
+    </div>
+    <ResultFrame>
+      <!-- <CategoryList :categoryNum="categoryNum" class="stat-chartFrame"></CategoryList> -->
+      <div>
+        <el-row>
+          <el-col :span="6" v-for="(item, index) in resultList" :key="index">
+            <Total  :title="item.title" :value="item.value"></Total>
+          </el-col>
+        </el-row>
+      </div>
+      <ChartFrame :chartId="chartId" @resize="resize" @download="getData">
+        <template #title>
+          <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+          {{ $t('$stat_category_price_table') }}
+        </template>
+        <template #content>
+          <NTable ref="tableRef" border :tableName="tableName" :tableData="tableData" class="janTable" @checkSelect="checkSelect"></NTable>
+        </template>
+      </ChartFrame>
+    </ResultFrame>
+    <JanDialog ref="janRef"></JanDialog>
+    <MakerDialog ref="makerRef" :markerObj="makerObj"></MakerDialog>
+  </div>
+</template>
+<script>
+import DateRange from 'src/components/DateRange'
+import ConditionFrame from 'src/components/ConditionFrame.vue'
+import ChartFrame from 'src/components/ChartFrame.vue'
+import NStatSelect from 'src/components/NStatSelect.vue'
+import NTable from 'src/components/NTable.vue'
+import Tooltip from 'src/components/Tooltip.vue'
+import { reactive, ref, toRefs } from 'vue'
+import { getDateRange } from 'src/api/stat'
+import { ElMessage } from 'element-plus'
+import { useRouter } from 'vue-router'
+import { getMonthsInRange } from 'src/util/date.js'
+import { $t } from 'src/boot/i18n'
+import { getScaleData } from 'src/api/stat/CategortPrice'
+import { numFormat } from 'src/util/numFormat'
+import { cloneDeep } from 'lodash'
+import Total from './component/Total.vue'
+import ResultFrame from 'src/components/ResultFrame'
+export default {
+  name: 'SimpleHotItem',
+  components: { DateRange, ConditionFrame, NTable, ChartFrame, NStatSelect, Total, ResultFrame },
+  props: ['system', 'condition'],
+  setup(prop, { emit }) {
+    const route = useRouter()
+    const state = reactive({
+      dateStart: '',
+      loading: true,
+      dateEnd: '',
+      showType: 'sales',
+      showList: [{ value: 'sales', label: $t('$stat_sale') }, { value: 'num', label: $t('$stat_sale_num') }],
+      resultList: [],
+      monthOption: [],
+      tableName: [],
+      tableData: [],
+      market: route.currentRoute.value.query?.Cpage || 'rakuten'
+    })
+    state.tableName = [ // 顺位 商品名 店铺名 价格 销售额 销售量 销售额占比 销售量占比 评价数 评分 选择
+      {
+        label: $t('$stat_rank'),
+        width: 60,
+        prop: 'index'
+      },
+      {
+        label: $t('$stat_ASIN'),
+        width: 120,
+        fitColumn: true,
+        prop: 'asin'
+      },
+      {
+        label: $t('$stat_item_name'),
+        width: 'auto',
+        minWidth: 250,
+        render(h, scope) {
+          return (
+            <div style="display:flex;flex-flow: column; alige-item: flex-start;justify-content:flex-start;">
+              <div style="display:flex;flex-flow: row nowarp; alige-item: flex-start;justify-content:flex-start;">
+                <img src={scope.item_img} width="60" height="60"/>
+                <a style="margin-left: 20px;flex:1;width:0;" target='_blank' href={scope.item_url} title={scope?.title?.length > 100 ? scope.title : ''}> {scope?.title?.length > 100 ? scope?.title?.substring(0, 100) + '...' : scope.title}</a>
+              </div>
+            </div>
+          )
+        }
+      },
+      {
+        label: $t('$shopName'),
+        width: 180,
+        render(h, scope) {
+          return (
+            <div class="maker-table">
+              <a target='_blank' href={scope.shop_url} title={scope?.shop_title?.length > 100 ? scope.shop_title : ''}> {scope?.shop_title?.length > 100 ? scope?.shop_title?.substring(0, 100) + '...' : scope.shop_title}</a>
+            </div>
+          )
+        }
+      },
+      {
+        label: $t('$trend_index9'),
+        width: 100,
+        prop: 'price',
+        fitColumn: true
+      },
+      {
+        label: $t('$trend_table4'),
+        width: 140,
+        fitColumn: true,
+        prop: 'sales',
+        headerRender(h, scope) {
+          return (
+            <div>
+              <span>{$t('$trend_table4') }</span>
+              <Tooltip msg={$t('$stat_sales_tootip')}></Tooltip>
+            </div>
+          )
+        }
+      },
+      {
+        label: $t('$stat_sales_num_price'),
+        width: 100,
+        prop: 'num',
+        fitColumn: true
+      },
+      {
+        label: $t('$stat_sales_share'),
+        width: 120,
+        fitColumn: true,
+        prop: 'sales_share'
+      },
+      {
+        label: $t('$stat_num_share'),
+        width: 120,
+        fitColumn: true,
+        prop: 'num_share'
+      },
+      {
+        width: 60,
+        prop: 'review_num',
+        fitColumn: true,
+        headerRender(h, scope) {
+          return (
+            <div class="flex-column">
+              <span>{$t('$stat_review_num1')}</span>
+              <span>{$t('$stat_review_num2')}</span>
+            </div>
+          )
+        }
+      },
+      {
+        width: 50,
+        prop: 'review_rate',
+        fitColumn: true,
+        headerRender(h, scope) {
+          return (
+            <div class="flex-column">
+              <span>{$t('$stat_product')}</span>
+              <span>{$t('$stat_review_rate')}</span>
+            </div>
+          )
+        }
+      },
+      {
+        type: 'selection',
+        width: 160,
+        fitColumn: true,
+        render(h, scope) {
+          if (scope.shop_noticeable > 0) {
+            return (
+              <div style="display:flex; flex-flow: row nowrap;align-item:center;">
+                <input type='checkbox' checked={scope.shop_noticed} onChange={() => goToInfo(scope) }></input>
+                <span>{$t('$stat_shopAnalysis')}</span>
+              </div>
+            )
+          } else {
+            return (
+              <div style="display:flex; flex-flow: row nowrap;align-item:center;">
+                <input type='checkbox' disabled={true} ></input>
+                <span>{$t('$stat_shopAnalysis')}</span>
+                <Tooltip msg={$t('$stat_shopAnalysis_tootip')}></Tooltip>
+              </div>
+            )
+          }
+        }
+      }
+    ]
+    if (state.market !== 'amazon') {
+      state.tableName.splice(1, 1)
+    }
+    function getDate() {
+      getDateRange({ market: state.market }).then(res => {
+        if (res.data.code === 20000) {
+          // if (new Date(res.data.data.endMonth).getMonth() < 9) { 一年
+          //   state.dateStart = new Date(res.data.data.endMonth).getFullYear() - 1 + '-0' + (new Date(res.data.data.endMonth).getMonth())
+          //   state.dateEnd = new Date(res.data.data.endMonth).getFullYear() + '-0' + new Date(res.data.data.endMonth).getMonth()
+          // } else {
+          //   state.dateStart = new Date(res.data.data.endMonth).getFullYear() - 1 + '-' + (new Date(res.data.data.endMonth).getMonth())
+          //   state.dateEnd = new Date(res.data.data.endMonth).getFullYear() + '-' + new Date(res.data.data.endMonth).getMonth()
+          // }
+          state.dateStart = new Date(res.data.data.endMonth).getFullYear() + ((new Date(res.data.data.endMonth).getMonth() - 1) > 10 ? '-' + (new Date(res.data.data.endMonth).getMonth() - 1) : '-0' + (new Date(res.data.data.endMonth).getMonth() - 1))
+          state.dateEnd = new Date(res.data.data.endMonth).getFullYear() +
+          (new Date(res.data.data.endMonth).getMonth() > 9 ? '-' + new Date(res.data.data.endMonth).getMonth() : '-0' + new Date(res.data.data.endMonth).getMonth())
+          state.monthOption = getMonthsInRange(res.data.data.startMonth, res.data.data.endMonth)
+          getData()
+        } else {
+          ElMessage.error(res.data.message)
+        }
+      })
+    }
+    function getData(downloadType) {
+      state.loading = true
+      state.tableData = []
+      getScaleData(formatter(downloadType)).then(res => {
+        if (res.data.code === 20000) {
+          formatterData(res.data.data)
+          if (prop.system === 'simple') { // 判断权限
+            state.resultList = [
+              { title: state.showType === 'sales' ? $t('$stat_item_top100_sales') : $t('$stat_item_top100_num'), value: 0 },
+              { title: $t('$stat_top100_price'), value: 0 }
+            ]
+            state.resultList[0].value = res.data.data.summary.top_total
+            state.resultList[1].value = res.data.data.summary.avg_price
+          } else {
+            state.resultList = [
+              { title: state.showType === 'sales' ? $t('$stat_category_total_sales') : $t('$stat_category_total_num'), value: 0 },
+              { title: state.showType === 'sales' ? $t('$stat_item_top100_sales') : $t('$stat_item_top100_num'), value: 0 },
+              { title: $t('$stat_share'), value: 0 },
+              { title: $t('$stat_average_price'), value: 0 }
+            ]
+            state.resultList[0].value = res.data.data.summary.condition_total
+            state.resultList[1].value = res.data.data.summary.top_total
+            state.resultList[2].value = res.data.data.summary.top_share
+            state.resultList[3].value = res.data.data.summary.avg_price
+          }
+        } else {
+          ElMessage.error(res.data.message)
+        }
+        state.loading = false
+      }).catch(() => {
+        state.loading = false
+      })
+    }
+    function formatter(download) {
+      return {
+        market: state.market, // 市场
+        product_type: prop.system,
+        cid_path: prop.condition?.cid_path, // 类目id
+        date_start: state.dateStart || '2022-08', // 开始日期
+        date_end: state.dateEnd || '2022-10', // 结束日期
+        segment_type: 'item',
+        show_type: state.showType,
+        sort_type: state.sortType,
+        dl_type: download // 下载方式
+      }
+    }
+    function formatterData(data) {
+      let arr = []
+      if (data?.list?.length > 0) {
+        arr = arr.concat(data?.list)
+      }
+      arr.forEach(item => {
+        if (item.info.shop_noticed) {
+          checked.value.push(item)
+        }
+        const obj = {
+          index: item.index,
+          item_img: item.info.item_img,
+          title: item.info.item_title,
+          shop_title: item.info.shop_title,
+          shop_url: item.info.shop_url,
+          unique_shop_code: item.info.unique_shop_code,
+          item_url: item.info.item_url,
+          maker_title: item.info.maker_title,
+          shop_noticeable: item.info.shop_noticeable,
+          shop_noticed: item.info.shop_noticed,
+          price: numFormat(item.info.price),
+          sales: numFormat(item.sales),
+          num: numFormat(item.num),
+          sales_share: item.sales_share ? numFormat(item.sales_share * 100, 2) + '%' : item.sales_share,
+          num_share: item.num_share ? numFormat(item.num_share * 100, 2) + '%' : item.num_share,
+          review_num: numFormat(item.info.review_num),
+          review_rate: item.info.review_rate
+        }
+        state.tableData.push(obj)
+      })
+      if (checked.value.length === state.tableData.length) {
+        tableRef.value.toggleAllSelection()
+      }
+    }
+    const checked = ref([])
+    const tableRef = ref(null)
+    function checkSelect(param) {
+      if (param.length > 0) {
+        state.tableData.forEach(item => {
+          item.shop_noticed = 1
+        })
+        checked.value = cloneDeep(state.tableData)
+      } else {
+        state.tableData.forEach(item => {
+          item.shop_noticed = 0
+        })
+        checked.value = []
+      }
+    }
+    function goToInfo(param) {
+      let flag = true
+      checked.value.forEach((item, index) => {
+        if (item.unique_shop_code === param.unique_shop_code) {
+          flag = false
+          checked.value.splice(index, 1)
+          state.tableData.forEach(item => {
+            if (item.unique_shop_code === param.unique_shop_code) {
+              item.shop_noticed = false
+            }
+          })
+          tableRef.value.clearSelection()
+        }
+      })
+      if (flag) {
+        checked.value.push(param)
+        if (checked.value.length === state.tableData.length) {
+          tableRef.value.toggleAllSelection()
+        }
+      }
+    }
+    return {
+      ...toRefs(state),
+      tableRef,
+      getData,
+      getDate,
+      checkSelect
+    }
+  }
+}
+</script>
+<style lang="scss" scoped>
+.search-condition{
+  height: 150px;
+  text-align: center;
+  .title{
+    margin: 4px 0;
+    color: rgba(0, 0, 0, 0.4);
+    font-size: 12px;
+    font-weight: 700;
+  }
+}
+.el-col{
+  padding: 0 15px;
+}
+.btn{
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: center;
+  span{
+    display: inline-block;
+    height: 45px;
+    padding: 9px 16px;
+    cursor: pointer;
+    font-size:18px;
+    color: #ffffff;
+    font-weight: 600;
+    background: #46b8da;
+    border-radius: 6px;
+    border: 1px solid #46b8da;
+    margin-right: 20px;
+  }
+}
+
+</style>
