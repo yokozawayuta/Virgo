@@ -114,11 +114,7 @@ export default {
 
     async function getDateRange() {
       let market = ''
-      if (props.condition.market === 'amazontree') {
-        market = 'amazon'
-      } else {
-        market = props.condition.market
-      }
+      market = props.condition.market
       await getDateRangeApi({ market: market || 'rakuten' }).then((res) => {
         if (res.data.code === 20000) {
           const startMonth = new Date(res.data.data.startMonth)
