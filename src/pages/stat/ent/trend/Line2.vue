@@ -72,7 +72,6 @@ export default {
         // trigger: 'axis',
         // confine: true,
         formatter: function (params) {
-          console.log(params)
           const title = `<div>${params.name}</div>`
           let data = `<table>
                         <tr>
@@ -190,7 +189,6 @@ export default {
         data: trendArr
       })
 
-      console.log(seriesData)
       return {
         legend,
         seriesData,

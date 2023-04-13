@@ -146,7 +146,6 @@ export default {
           }
         })
         .finally(() => {
-          console.log(1)
           state.loading = false
         })
     }

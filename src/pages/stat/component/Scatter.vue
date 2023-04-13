@@ -2,7 +2,7 @@
   <ChartFrame  @resize="resize" @download="getData" class="stat-chartFrame">
     <template #title>
       <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
-      {{ $t('$stat_shopPrice') }}
+      {{ title }}
     </template>
     <template #content>
       <charts :options='lineCompareOption'  height='660px' style='width: 100%;'></charts>
@@ -15,7 +15,7 @@ import charts from 'src/components/charts.vue'
 export default {
   name: 'Scatter',
   components: { ChartFrame, charts },
-  props: ['lineCompareOption'],
+  props: ['lineCompareOption', 'title'],
   setup() {
   }
 }

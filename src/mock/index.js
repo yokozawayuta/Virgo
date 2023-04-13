@@ -38,7 +38,6 @@ Mock.mock('/api/notification/get-channel', 'post', function () {
 })
 
 Mock.mock('/api/notification/set-channel', 'post', function (options) {
-  console.log(options)
   return {
     code: 20000,
     message: 'ok',

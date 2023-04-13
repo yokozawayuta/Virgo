@@ -261,9 +261,9 @@ export default {
       entTreeOption: [],
       proTreeOption: [],
       conditionFinish: false,
-      amazontreeOptions: []
+      amazontreeOptions: [],
+      parentArr: []
     })
-
     const defaultProps = {
       children: 'children',
       label: 'label'
@@ -302,6 +302,14 @@ export default {
         emit('update:modelValue', newVal)
       }
     })
+    function getAllParent(obj) {
+      if (obj.data.cid_path && obj.data.title) {
+        state.parentArr.unshift({ cid_path: obj.data.cid_path, title: obj.data.title })
+      }
+      if (obj.parent !== null) {
+        getAllParent(obj.parent)
+      }
+    }
 
     function initCondition(force = 0) {
       if (!force) {
@@ -737,7 +745,9 @@ export default {
         }
       }
     }
-    function handleNodeClick(node) {
+    function handleNodeClick(node, e) {
+      state.parentArr = []
+      getAllParent(e)
       condition.value.cid_path = node.cid_path
       delete condition.value.tag_group_id
       delete condition.value.tag_id
@@ -760,7 +770,8 @@ export default {
       } else {
         state.tags = []
       }
-      emit('search')
+      state.parentArr.unshift({ title: $t('$condition5'), cid_path: '' })
+      emit('search', state.parentArr)
     }
 
     function handleGetTag(params) {
@@ -832,8 +843,8 @@ export default {
       } else {
         await getLinkTreeOption('pro')
       }
-
-      emit('search')
+      state.parentArr.unshift({ title: $t('$condition5'), cid_path: '' })
+      emit('search', state.parentArr)
     })
 
     watch([() => props.type, () => props.market], async () => {
@@ -859,7 +870,6 @@ export default {
 
     function nextCid(cidPath) {
       let nodeData = getCurrentNodeData()
-      console.log(nodeData)
       let uniqueKey = ''
       let node = null
       if (nodeData) {

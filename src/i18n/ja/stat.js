@@ -300,6 +300,7 @@ export default {
   $stat_item_top100_num: '商品(Top100)累計(個)',
   $stat_item_money_total: '売上指数(合計value百万円)',
   $stat_item_num_total: '販売指数(合計value千個)',
+  $stat_route_change: '画面遷移',
   ...trend,
   ...hotShop,
   ...scale,

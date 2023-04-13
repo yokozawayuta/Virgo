@@ -11,7 +11,7 @@
       <div class="breadCrumb">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0"> > </span>
-          <span>{{ item }}</span>
+          <span :class="index > 1 && index < breadCrumb.length - 1 ? 'blue' : ''" @click="index > 1 && index < breadCrumb.length - 1 ? changeCid(item.cid_path) : ''">{{ item.title }}</span>
         </template>
       </div>
       <div class="b-flex">
@@ -25,10 +25,10 @@
         <ScaleIndex v-if="tab === '1'" :condition="condition" @research="handleResearch" ref="scaleRef"></ScaleIndex>
         <Trend v-if="tab === '2'" :condition="condition"  ref="trendRef"></Trend>
         <HotShop v-if="tab === '4' && (market==='rakuten' ?  getAllAuthEnt('RakutenShopSearch') : market==='yahoo' ? getAllAuthEnt('YahooShopSearch') : getAllAuthEnt('AmazonShopSearch')) " :condition="condition" ref="hotShopRef"></HotShop>
-        <CategoryPrice v-if="tab === '7'" :condition="condition"></CategoryPrice>
-        <JanHotItem v-if="tab === '3' && market !== 'amazon'" :condition="condition" ref="janItemRef"></JanHotItem>
-        <AsinHotItem v-if="tab === '3' && market === 'amazon'" :condition="condition" ref="asinItemRef"></AsinHotItem>
-        <HotItem v-if="tab === '5'" :condition="condition" system="ent" ref="hotItemRef"></HotItem>
+        <CategoryPrice v-if="tab === '7' && getAllAuthEnt('AttributePrice')" :condition="condition" ref="priceRef"></CategoryPrice>
+        <JanHotItem v-if="tab === '3' && (market === 'rakuten' && getAllAuthEnt('RakutenProduct')) || (market === 'yahoo' && getAllAuthEnt('YahooProduct'))" :condition="condition" ref="janItemRef"></JanHotItem>
+        <AsinHotItem v-if="tab === '3' && market === 'amazon' && getAllAuthEnt('AmazonProduct')" :condition="condition" ref="asinItemRef"></AsinHotItem>
+        <HotItem v-if="tab === '5' && (market==='rakuten' ?  getAllAuthEnt('RakutenHotItem') : market==='yahoo' ? getAllAuthEnt('YahooHotItem') : getAllAuthEnt('AmazonHotItem'))" :condition="condition" system="ent" ref="hotItemRef"></HotItem>
       </div>
     </div>
   </div>
@@ -46,6 +46,7 @@ import HotItem from '../HotItem.vue'
 import Trend from './trend/TrendIndex'
 import HotShop from './shop/ShopIndex'
 import ScaleIndex from './scale/ScaleIndex'
+import store from 'src/store/index.js'
 export default {
   components: { Tooltip, CategoryPrice, LeftCondition, JanHotItem, AsinHotItem, Trend, HotShop, HotItem, ScaleIndex },
   setup() {
@@ -58,22 +59,36 @@ export default {
       hotItemRef: null,
       janItemRef: null,
       asinItemRef: null,
+      priceRef: null,
       breadCrumb: [],
       condition: {},
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tab: route.currentRoute.value.query?.type || '1',
       tabList: [
         { type: '1', name: $t('$stat_shopScale'), icon: 'fa fa-fw fa-cubes' },
-        { type: '2', name: $t('$stat_shopSituation'), icon: 'fas fa-chart-line' },
-        { type: '5', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
-        { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' },
-        { type: '7', name: $t('$stat_shopPrice'), icon: 'fas fa-chart-line' }
+        { type: '2', name: $t('$stat_shopSituation'), icon: 'fas fa-chart-line' }
       ]
     })
-
-    state.condition.product_type = 'ent'
+    if (getAllAuthEnt('AttributePrice')) { // 价格带权限
+      state.tabList.push({ type: '7', name: $t('$stat_shopPrice'), icon: 'fas fa-chart-line' })
+    }
+    if (state.market === 'amazon' && getAllAuthEnt('AmazonProduct')) { // AmazonAsin
+      state.tabList.push({ type: '3', name: $t('$stat_asinHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_asinHotItem_tootip') })
+    }
+    if ((state.market === 'rakuten' && getAllAuthEnt('RakutenProduct')) || (state.market === 'yahoo' && getAllAuthEnt('YahooProduct'))) { // RakutenJAN别人气商品 || 可以访问YahooJAN别人气商品
+      state.tabList.push({ type: '3', name: $t('$stat_janHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_janHotItem_tootip') })
+    }
+    if ((state.market === 'rakuten' && getAllAuthEnt('RakutenHotItem')) || (state.market === 'yahoo' && getAllAuthEnt('YahooHotItem')) || (state.market === 'amazon' && getAllAuthEnt('AmazonHotItem'))) { // 人气商品
+      state.tabList.push({ type: '5', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') })
+    }
+    if ((state.market === 'rakuten' && getAllAuthEnt('RakutenShopSearch')) || (state.market === 'yahoo' && getAllAuthEnt('YahooShopSearch')) || (state.market === 'amazon' && getAllAuthEnt('AmazonShopSearch'))) { // 人气店铺
+      state.tabList.push({ type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' })
+    }
     if (route.currentRoute.value.query?.cid_path) {
       state.condition.cid_path = decodeURIComponent(route.currentRoute.value.query.cid_path)
+    }
+    if (route.currentRoute.value.query?.maker) {
+      state.condition.maker = decodeURIComponent(route.currentRoute.value.query.maker)
     }
     if (route.currentRoute.value.query?.unique_shop_code) {
       state.condition.unique_shop_code = decodeURIComponent(route.currentRoute.value.query.unique_shop_code)
@@ -81,12 +96,17 @@ export default {
     if (route.currentRoute.value.query?.condition) {
       state.condition = { ...state.condition, ...JSON.parse(decodeURIComponent(route.currentRoute.value.query.condition)) }
     }
-    if (state.market === 'amazon') {
-      state.tabList.push({ type: '3', name: $t('$stat_asinHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_asinHotItem_tootip') })
-    } else {
-      state.tabList.push({ type: '3', name: $t('$stat_janHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_janHotItem_tootip') })
+    state.condition.product_type = 'ent'
+    function getCategoryListArr(arr) {
+      state.breadCrumb = []
+      state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$stat_stat') })
+      state.tabList.forEach(item => {
+        if (item.type === state.tab) {
+          state.breadCrumb.push({ title: item.name })
+        }
+      })
+      state.breadCrumb.splice(2, 0, ...arr)
     }
-    state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$stat_stat'))
     function switchTab(type) {
       state.tab = type
       route.push({ name: 'ent', query: { type: state.tab, Cpage: state.market } })
@@ -108,16 +128,23 @@ export default {
       }
       state.scaleRef.getData()
     }
-    function searchData() {
-      if (state.tab === '5') {
+    function searchData(categoryArr) {
+      if (categoryArr?.length > 0) {
+        getCategoryListArr(categoryArr)
+      }
+      if (state.tab === '5' && ((state.market === 'rakuten' && getAllAuthEnt('RakutenHotItem')) || (state.market === 'yahoo' && getAllAuthEnt('YahooHotItem')) || (state.market === 'amazon' && getAllAuthEnt('AmazonHotItem')))) {
         nextTick(() => {
           state.hotItemRef.getData('')
         })
-      } else if (state.tab === '3' && state.market === 'amazon') {
+      } else if (state.tab === '7' && getAllAuthEnt('AttributePrice')) {
+        nextTick(() => {
+          state.priceRef.getDefault()
+        })
+      } else if (state.tab === '3' && state.market === 'amazon' && getAllAuthEnt('AmazonProduct')) {
         nextTick(() => {
           state.asinItemRef.getData('')
         })
-      } else if (state.tab === '3' && state.market !== 'amazon') {
+      } else if (state.tab === '3' && ((state.market === 'rakuten' && getAllAuthEnt('RakutenProduct')) || (state.market === 'yahoo' && getAllAuthEnt('YahooProduct')))) {
         nextTick(() => {
           state.janItemRef.getData('')
         })
@@ -135,11 +162,20 @@ export default {
         })
       }
     }
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
+    function changeCid(cidPath) {
+      state.condition.cid_path = cidPath
+      route.push({ name: 'ent', query: { type: state.tab, Cpage: state.market, cid_path: cidPath } })
+    }
     return {
       ...toRefs(state),
       switchTab,
       handleResearch,
-      searchData
+      searchData,
+      getAllAuthEnt,
+      changeCid
     }
   }
 }
@@ -172,5 +208,12 @@ export default {
   background: #ffffff;
   border: 1px solid #cccccc;
   padding:20px 10px 60px;
+}
+.blue{
+  color: #337ab7;
+  text-decoration: none;
+}
+.blue:hover{
+  text-decoration: underline;
 }
 </style>

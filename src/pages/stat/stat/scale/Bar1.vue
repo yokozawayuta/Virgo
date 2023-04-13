@@ -147,7 +147,6 @@ export default {
       init()
       const myChart = getMyChart()
       myChart.on('click', function (params) {
-        console.log(params)
         emit('research', { segmentType: props.segmentType, info: params.data.info })
       })
     })

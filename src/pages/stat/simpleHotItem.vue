@@ -1,5 +1,6 @@
 <template>
-   <div class="mainBox" v-loading="loading">
+  <div v-loading="loading" style="width:100%; height: 500px;text-align:center;" v-show="loading"></div>
+  <div class="mainBox" v-show="!loading">
     <div  class="frame-title">
       <ConditionFrame icon="fas fa-sliders-h">
         <el-row>
@@ -64,10 +65,11 @@ import { numFormat } from 'src/util/numFormat'
 import { cloneDeep } from 'lodash'
 import Total from './component/Total.vue'
 import ResultFrame from 'src/components/ResultFrame'
+import store from 'src/store/index.js'
 export default {
   name: 'SimpleHotItem',
   components: { DateRange, ConditionFrame, NTable, ChartFrame, NStatSelect, Total, ResultFrame },
-  props: ['system', 'condition'],
+  props: ['condition'],
   setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({
@@ -102,7 +104,7 @@ export default {
           return (
             <div style="display:flex;flex-flow: column; alige-item: flex-start;justify-content:flex-start;">
               <div style="display:flex;flex-flow: row nowarp; alige-item: flex-start;justify-content:flex-start;">
-                <img src={scope.item_img} width="60" height="60"/>
+                <img src={scope.item_image} width="60" height="60"/>
                 <a style="margin-left: 20px;flex:1;width:0;" target='_blank' href={scope.item_url} title={scope?.title?.length > 100 ? scope.title : ''}> {scope?.title?.length > 100 ? scope?.title?.substring(0, 100) + '...' : scope.title}</a>
               </div>
             </div>
@@ -237,7 +239,7 @@ export default {
       getScaleData(formatter(downloadType)).then(res => {
         if (res.data.code === 20000) {
           formatterData(res.data.data)
-          if (prop.system === 'simple') { // 判断权限
+          if (getAllAuthPro('StatSimpleController')) { // 判断权限
             state.resultList = [
               { title: state.showType === 'sales' ? $t('$stat_item_top100_sales') : $t('$stat_item_top100_num'), value: 0 },
               { title: $t('$stat_top100_price'), value: 0 }
@@ -264,13 +266,16 @@ export default {
         state.loading = false
       })
     }
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
     function formatter(download) {
       return {
         market: state.market, // 市场
-        product_type: prop.system,
+        product_type: 'pro',
         cid_path: prop.condition?.cid_path, // 类目id
-        date_start: state.dateStart || '2022-08', // 开始日期
-        date_end: state.dateEnd || '2022-10', // 结束日期
+        date_start: state.dateStart, // 开始日期
+        date_end: state.dateEnd, // 结束日期
         segment_type: 'item',
         show_type: state.showType,
         sort_type: state.sortType,
@@ -288,7 +293,7 @@ export default {
         }
         const obj = {
           index: item.index,
-          item_img: item.info.item_img,
+          item_image: item.info.item_image,
           title: item.info.item_title,
           shop_title: item.info.shop_title,
           shop_url: item.info.shop_url,

@@ -1,5 +1,6 @@
 <template>
-  <div class="mainBox" v-loading="loading">
+  <div v-loading="loading" style="width:100%; height: 500px;text-align:center;" v-show="loading"></div>
+  <div class="mainBox" v-show="!loading">
     <div  class="frame-title">
       <ConditionFrame icon="fas fa-sliders-h">
         <ItemCondition @callback="callback"></ItemCondition>
@@ -13,7 +14,7 @@
           </el-col>
         </el-row>
       </div>
-      <Scatter v-if='showcharts' :lineCompareOption="lineCompareOption" class="stat-chartFrame"></Scatter>
+      <Scatter v-if='showcharts' :lineCompareOption="lineCompareOption" class="stat-chartFrame" :title="$t('$stat_price_category_chart')"></Scatter>
       <ChartFrame :chartId="chartId" @resize="resize" @download="getData">
         <template #title>
           <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
@@ -43,10 +44,11 @@ import MakerDialog from 'src/components/MakerDialog.vue'
 import { numFormat } from 'src/util/numFormat'
 import { statScatterOption } from 'src/util/echartsOption'
 import ItemCondition from './component/ItemCondition.vue'
+import Scatter from './component/Scatter.vue'
 import Total from './component/Total.vue'
 export default {
   name: 'JanHotItem',
-  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, JanDialog, ItemCondition, MakerDialog, Total },
+  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, JanDialog, ItemCondition, MakerDialog, Total, Scatter },
   props: ['condition'],
   setup(prop, { emit }) {
     const route = useRouter()
@@ -61,7 +63,7 @@ export default {
       tableData: [],
       tableName: [],
       resultList: [],
-      loading: false
+      loading: true
     })
     function getData(downloadType) {
       state.tableData = []
@@ -108,7 +110,6 @@ export default {
         state.loading = false
       })
     }
-    getData()
     const janRef = ref(null)
     const makerRef = ref(null)
     function formatterTableName(dates) {
@@ -195,6 +196,7 @@ export default {
       state.showType = params.showType
       state.sortType = params.sortType
       state.keyword = params.keyword
+      alert(123)
       getData('')
     }
     function formatterData(data) {
@@ -279,7 +281,7 @@ export default {
         date_end: prop.condition?.date_end, // 结束日期
         unique_shop_code: prop.condition?.unique_shop_code, // 店铺code
         shop_title: prop.condition?.shop_title, // 店铺code
-        maker_title: prop.condition?.maker_title, // maker名称
+        maker_title: prop.condition?.maker, // maker名称
         price_start: prop.condition?.price_start,
         price_end: prop.condition?.price_end,
         age: prop.condition?.age, // 年龄
@@ -309,7 +311,7 @@ export default {
       data.forEach(item => {
         const data = {
           name: item.info.item_title,
-          value: state.showType === 'sales' ? [item.total.price, item.total.sales] : [item.total.price, item.total.num]
+          value: [item.total.price, item.total.num]
         }
         arr.push(data)
       })
@@ -419,9 +421,6 @@ export default {
 .janTable{
   max-height: 870px;
   overflow-y: auto;
-}
-.stat-chartFrame{
-  margin-bottom: 20px;
 }
 
 </style>

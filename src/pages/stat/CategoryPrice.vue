@@ -1,5 +1,6 @@
 <template>
-  <div class="mainBox" v-loading="loading">
+  <div v-loading="loading" style="width:100%; height: 500px;text-align:center;" v-show="loading"></div>
+  <div class="mainBox" v-show="!loading">
     <div  class="frame-title">
       <ConditionFrame icon="fas fa-sliders-h">
         <div class="conditon-header">
@@ -52,7 +53,7 @@
         </template>
         <template #content>
           <!-- <charts :options='lineCompareOption'  height='660px' style='width: 100%;' v-if="!showNoData"></charts> -->
-          <div id="guer" style="height: 700px"></div>
+          <div id="guer"   :style="tableData.length > 0? {height: '700px'} : ''"></div>
           <!-- <div v-else class="showNoData">{{ $t('$noData') }}</div> -->
         </template>
       </ChartFrame>
@@ -66,6 +67,13 @@
         </template>
       </ChartFrame>
     </ResultFrame>
+    <el-dialog v-model="showDialog" :title="$t('$stat_route_change')" width="600px" close-on-click-modal="false">
+      <div class="router-content">
+        <span @click="goTo('Jan')" v-if="(market === 'rakuten' && getAllAuthEnt('RakutenProduct')) || (market === 'yahoo' && getAllAuthEnt('YahooProduct'))">{{ market === 'amazon' ? $t('$stat_asinHotItem') : $t('$stat_janHotItem') }}</span>
+        <span @click="goTo('hotItem')" v-if="(market==='rakuten' ?  getAllAuthEnt('RakutenHotItem') : market==='yahoo' ? getAllAuthEnt('YahooHotItem') : getAllAuthEnt('AmazonHotItem'))">{{ $t('$stat_hotItem') }}</span>
+        <span @click="goTo('hotShop')" v-if="(market==='rakuten' ?  getAllAuthEnt('RakutenShopSearch') : market==='yahoo' ? getAllAuthEnt('YahooShopSearch') : getAllAuthEnt('AmazonShopSearch'))">{{ $t('$stat_hotShop') }}</span>
+      </div>
+    </el-dialog>
   </div>
 </template>
 <script>
@@ -89,6 +97,7 @@ import { warnMessageBox } from 'src/util/messagebox'
 import { NDownLoad } from 'src/util/download'
 import { replace } from 'lodash'
 import { colorArr } from 'src/util/chart'
+import store from 'src/store/index.js'
 Xrange(Highcharts)
 Exporting(Highcharts)
 Oldie(Highcharts)
@@ -102,6 +111,8 @@ export default {
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tableName: [],
+      makerName: '',
+      showDialog: false,
       tableData: [],
       loading: true,
       priceStart: 0,
@@ -149,26 +160,32 @@ export default {
     }
     function getData(downloadType) {
       if (state.differPrice <= 0) {
+        state.loading = false
         return warnMessageBox($t('$stat_messageError1'), '警告')
       } else if (state.differPrice % 100 > 0) {
+        state.loading = false
         return warnMessageBox($t('$stat_messageError'), '警告')
       }
       if (state.otherPrice) {
         if (state.priceStart * 1 > 0) {
-          if (state.priceEnd < (state.differPrice * state.differNum - 3) + state.priceStart * 1) {
-            return warnMessageBox($t('$stat_messageError'), '警告')
+          if (state.priceEnd < (state.differPrice * (state.differNum - 3)) + state.priceStart * 1) {
+            state.loading = false
+            return warnMessageBox($t('$stat_messageError1'), '警告')
           }
         } else {
-          if (state.priceEnd <= (state.differPrice * state.differNum - 2)) {
-            return warnMessageBox($t('$stat_messageError'), '警告')
+          if (state.priceEnd <= (state.differPrice * (state.differNum - 2))) {
+            state.loading = false
+            return warnMessageBox($t('$stat_messageError1'), '警告')
           }
         }
       } else {
-        if (state.priceEnd <= (state.differPrice * state.differNum - 1)) {
-          return warnMessageBox($t('$stat_messageError'), '警告')
+        if (state.priceEnd <= (state.differPrice * (state.differNum - 1))) {
+          state.loading = false
+          return warnMessageBox($t('$stat_messageError1'), '警告')
         }
       }
       if (downloadType) {
+        state.loading = false
         NDownLoad(formatter(downloadType), '/stat/get-price-differ-data', downloadType)
       } else {
         state.loading = true
@@ -335,9 +352,6 @@ export default {
         watchDifferNum()
       }
     }
-    nextTick(() => {
-      getDefault()
-    })
     watch(
       () => state.cutType,
       (newVal, oldVal) => {
@@ -425,7 +439,7 @@ export default {
           totalArr[index] = (totalArr[index] ? totalArr[index] : 0) + (state.showType === 'sales' ? items.sales * 1 : items.num * 1)
         })
       })
-      texts = replace(state.showType === 'sales' ? $t('$stat_item_money_total') : $t('$stat_item_num_total'), 'value', total)
+      texts = replace(state.showType === 'sales' ? $t('$stat_item_money_total') : $t('$stat_item_num_total'), 'value', numFormat(total))
       data.forEach((item, index1) => {
         const mayData = []
         item.data.forEach((items, index) => {
@@ -488,13 +502,29 @@ export default {
             events: {
               click: function (e) {
                 const jumpName = e.point.series.name
-                console.log(jumpName)
+                openDialog(jumpName)
               }
             }
           }
         },
         series: seriesData
       })
+    }
+    function openDialog(name) {
+      state.makerName = name
+      state.showDialog = true
+    }
+    function goTo(type) {
+      if (type === 'Jan') {
+        route.replace({ name: 'ent', query: { type: 3, Cpage: state.market, maker: state.makerName } })
+      } else if (type === 'hotItem') {
+        route.replace({ name: 'ent', query: { type: 5, Cpage: state.market, maker: state.makerName } })
+      } else if (type === 'shopItem') {
+        route.replace({ name: 'ent', query: { type: 4, Cpage: state.market, maker: state.makerName } })
+      }
+    }
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
     }
     return {
       ...toRefs(state),
@@ -503,7 +533,10 @@ export default {
       changePriceMax,
       changePriceMin,
       changeDifferPrice,
-      getSummaries
+      getSummaries,
+      getDefault,
+      goTo,
+      getAllAuthEnt
     }
   }
 }
@@ -588,5 +621,37 @@ export default {
 }
 .conditon-header{
   padding: 45px 15px 15px 15px;
+}
+:deep(.el-dialog__header) {
+  height: 47px;
+  padding: 8px 8px 8px 16px;
+  background: #3346ba;
+  margin-right: 0;
+  height: 67px;
+  line-height: 67px;
+  .el-dialog__title{
+    color: white;
+    font-size: 30px;
+  }
+  .el-dialog__headerbtn .el-dialog__close{
+    color: white;
+    font-size: 28px;
+  }
+}
+.router-content{
+  display: flex;
+  flex-flow: row nowrap;
+  color: #fff;
+  justify-content: flex-start;
+  span{
+    display: inline-block;
+    padding: 6px 12px 7px 12px;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    margin-right: 20px;
+    border-radius: 5px;
+    height: 35px;
+  }
 }
 </style>

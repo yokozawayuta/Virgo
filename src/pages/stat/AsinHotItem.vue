@@ -1,5 +1,6 @@
 <template>
-  <div class="mainBox" v-loading="loading">
+  <div v-loading="loading" style="width:100%; height: 500px;text-align:center;" v-show="loading"></div>
+  <div class="mainBox" v-show="!loading">
     <div  class="frame-title">
       <ConditionFrame icon="fas fa-sliders-h">
         <ItemCondition @callback="callback"></ItemCondition>
@@ -13,7 +14,7 @@
           </el-col>
         </el-row>
       </div>
-      <Scatter v-if='showcharts' :lineCompareOption="lineCompareOption" class="stat-chartFrame"></Scatter>
+      <Scatter v-if='showcharts' :lineCompareOption="lineCompareOption" class="stat-chartFrame" :title="$t('$stat_price_category_chart')"></Scatter>
       <CategoryList :categoryNum="categoryNum" class="stat-chartFrame"></CategoryList>
       <ChartFrame :chartId="chartId" @resize="resize" @download="getData" class="stat-chartFrame">
         <template #title>
@@ -324,7 +325,7 @@ export default {
         date_end: prop.condition?.date_end, // 结束日期
         unique_shop_code: prop.condition?.unique_shop_code, // 店铺code
         shop_title: prop.condition?.shop_title, // 店铺code
-        maker_title: prop.condition?.maker_title, // maker名称
+        maker_title: prop.condition?.maker, // maker名称
         price_start: prop.condition?.price_start,
         price_end: prop.condition?.price_end,
         age: prop.condition?.age, // 年龄
@@ -354,7 +355,7 @@ export default {
       data.forEach(item => {
         const data = {
           name: item.info.item_title,
-          value: state.showType === 'sales' ? [item.total.price, item.total.sales] : [item.total.price, item.total.num]
+          value: [item.total.price, item.total.num]
         }
         arr.push(data)
       })
@@ -417,8 +418,5 @@ export default {
   .text-black{
     margin-left: 400px;
   }
-}
-.stat-chartFrame{
-  margin-bottom: 20px;
 }
 </style>
