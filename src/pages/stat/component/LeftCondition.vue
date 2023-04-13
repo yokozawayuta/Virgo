@@ -788,10 +788,10 @@ export default {
     }
 
     function jumpToEnt(cid) {
-      router.push({ name: 'ent', query: { cid_path: cid } })
+      router.push({ name: 'ent', query: { cid_path: cid, Cpage: props.market } })
     }
     function jumpToPro(cid) {
-      router.push({ name: 'stat', query: { cid_path: cid } })
+      router.push({ name: 'stat', query: { cid_path: cid, Cpage: props.market } })
     }
 
     function getAllAuthEnt(auth) {
