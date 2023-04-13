@@ -186,7 +186,6 @@ export default {
     }
 
     function handleResearch(params) {
-      console.log(params)
       params.segmentType = 'category'
       emit('research', params)
     }

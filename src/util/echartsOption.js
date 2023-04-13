@@ -7,7 +7,7 @@ const iconType = [
   'path://M 8 6 L 13 16 3 16 Z',
   'path://M 3 6 L 13 6 8 16 Z'
 ]
-export const statScatterOption = function (data, saleType) {
+export const statScatterOption = function (data) {
   let setSeries = []
   if (data.length === 0) {
     return {}
@@ -49,7 +49,7 @@ export const statScatterOption = function (data, saleType) {
       itemHeight: 10,
       itemWidth: 10,
       itemGap: 7,
-      left: 40,
+      left: 60,
       top: 360,
       bottom: 40
     },
@@ -67,8 +67,8 @@ export const statScatterOption = function (data, saleType) {
       formatter: function (param) {
         return `<div class="scatter-tootip">
         <p class="title">${param.seriesName}</p>
-        <p>販売数:${param.data[0].toLocaleString()}個</p>
-        <p>平均価格:${param.data[1].toLocaleString()}円</p>
+        <p>販売数:${param.data[1].toLocaleString()}個</p>
+        <p>平均価格:${param.data[0].toLocaleString()}円</p>
         </div>`
       }
     },

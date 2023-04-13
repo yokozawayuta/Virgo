@@ -7,7 +7,7 @@
         </h4>
         <q-space />
 
-        <slot name="btns">
+        <slot name="btns" v-if="getAllAuthEnt('CsvDownload')">
           <NormalBtn
             class="btn"
             label="XLS DL"
@@ -30,7 +30,9 @@
 </template>
 <script>
 import NormalBtn from './NormalBtn'
+import store from 'src/store/index.js'
 import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { useRouter } from 'vue-router'
 export default {
   name: 'chartFrame',
   props: {
@@ -46,7 +48,7 @@ export default {
     function emitDownload(type) {
       emit('download', type)
     }
-
+    const route = useRouter()
     const observer = ref(null)
     onMounted(() => {
       const dom = document.querySelector('.Frameborder')
@@ -64,8 +66,16 @@ export default {
         observer.value = null
       }
     })
-
+    function getAllAuthEnt(auth) {
+      console.log(route.currentRoute.value.fullPath, 321213)
+      if (route.currentRoute.value.fullPath.indexOf('ent') > -1 || route.currentRoute.value.fullPath.indexOf('growth') > -1) {
+        return store.getters['example/getAllAuthEnt'](auth)
+      } else {
+        return store.getters['example/getAllAuthPro'](auth)
+      }
+    }
     return {
+      getAllAuthEnt,
       emitDownload
     }
   }

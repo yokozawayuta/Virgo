@@ -90,7 +90,6 @@ export default {
     })
 
     if (props.isTg) {
-      console.log(1)
       state.tableName[0].label = $t('$maker2')
     }
 

@@ -1,5 +1,6 @@
 <template>
-  <div class="mainBox" v-loading="loading">
+  <div v-loading="loading" style="width:100%; height: 500px;text-align:center;" v-show="loading"></div>
+  <div class="mainBox" v-show="!loading">
     <div  class="frame-title">
       <ConditionFrame icon="fas fa-sliders-h">
         <ItemCondition @callback="callback"></ItemCondition>
@@ -13,7 +14,7 @@
           </el-col>
         </el-row>
       </div>
-      <Scatter v-if='showcharts' :lineCompareOption="lineCompareOption" class="stat-chartFrame"></Scatter>
+      <Scatter v-if='showcharts' :lineCompareOption="lineCompareOption" class="stat-chartFrame" :title="$t('$stat_price_category_chart')"></Scatter>
       <CategoryList :categoryNum="categoryNum" class="stat-chartFrame"></CategoryList>
       <ChartFrame :chartId="chartId" @resize="resize" @download="getData">
         <template #title>
@@ -51,7 +52,7 @@ import Total from './component/Total.vue'
 export default {
   name: 'HotItem',
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, JanDialog, MakerDialog, Scatter, ItemCondition, Total },
-  props: ['condition', 'system'],
+  props: ['condition'],
   setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({
@@ -244,9 +245,9 @@ export default {
           children: getChildren(dates)
         }
       ]
-      if (state.market === 'amazon' && prop.system === 'ent') {
+      if (state.market === 'amazon') {
         state.tableName = arr
-      } else if (state.market === 'rakuten' && prop.system === 'ent') {
+      } else if (state.market === 'rakuten') {
         const arr1 = cloneDeep(arr)
         arr1.splice(1, 1)
         arr1.splice(5, 1)
@@ -267,7 +268,7 @@ export default {
       arr.forEach(item => {
         const obj = {
           index: item.index,
-          item_img: item.info.item_img,
+          item_image: item.info.item_image,
           title: item.info.item_title,
           shop_title: item.info.shop_title,
           shop_url: item.info.shop_url,
@@ -343,13 +344,13 @@ export default {
     function formatter(download) {
       return {
         market: state.market, // 市场
-        product_type: prop.system,
+        product_type: 'ent',
         cid_path: prop.condition?.cid_path, // 类目id
-        date_start: prop.condition?.date_start || '2023-01', // 开始日期
-        date_end: prop.condition?.date_end || '2023-01', // 结束日期
+        date_start: prop.condition?.date_start, // 开始日期
+        date_end: prop.condition?.date_end, // 结束日期
         unique_shop_code: prop.condition?.unique_shop_code, // 店铺code
         shop_title: prop.condition?.shop_title, // 店铺code
-        maker_title: prop.condition?.maker_title, // maker名称
+        maker_title: prop.condition?.maker, // maker名称
         price_start: prop.condition?.price_start,
         price_end: prop.condition?.price_end,
         age: prop.condition?.age, // 年龄
@@ -363,7 +364,7 @@ export default {
       }
     }
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
-      if (state.market === 'amazon' && prop.system === 'ent') { // ent版亚马逊
+      if (state.market === 'amazon') { // ent版亚马逊
         if (columnIndex === 1) {
           if (rowIndex >= state.tableData.length - 4) {
             return [1, 2]
@@ -384,7 +385,7 @@ export default {
             return [0, 0]
           }
         }
-      } else if (state.market === 'rakuten' && prop.system === 'ent') {
+      } else if (state.market === 'rakuten') {
         if (columnIndex === 3) {
           if (rowIndex >= state.tableData.length - 4) {
             return [1, 3]
@@ -402,7 +403,7 @@ export default {
       data.forEach(item => {
         const data = {
           name: item.info.item_title,
-          value: state.showType === 'sales' ? [item.total.price, item.total.sales] : [item.total.price, item.total.num]
+          value: [item.total.price, item.total.num]
         }
         arr.push(data)
       })

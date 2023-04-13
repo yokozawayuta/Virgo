@@ -11,7 +11,7 @@
       <div class="breadCrumb">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0"> > </span>
-          <span>{{ item }}</span>
+          <span :class="index > 1 && index < breadCrumb.length - 1 ? 'blue' : ''" @click="index > 1 && index < breadCrumb.length - 1 ? changeCid(item.cid_path) : ''">{{ item.title }}</span>
         </template>
       </div>
       <div class="b-flex">
@@ -49,7 +49,6 @@ import Scale from './scale/ScaleIndex'
 import MakerScale from './scale/MakerScaleIndex'
 import MakerTrend from './trend/MakerTrendIndex'
 import SimpleHotItem from '../SimpleHotItem'
-
 export default {
   components: { LeftCondition, Tooltip, Trend, HotShop, Scale, MakerScale, MakerTrend, SimpleHotItem },
   setup() {
@@ -70,12 +69,26 @@ export default {
       condition: {
       }
     })
+    state.tabList.forEach(item => {
+      if (item.type === state.tab) {
+        state.breadCrumb.push({ title: item.name })
+      }
+    })
     state.condition.product_type = 'pro'
     if (route.currentRoute.value.query?.cid_path) {
       state.condition.cid_path = decodeURIComponent(route.currentRoute.value.query.cid_path)
     }
-
-    state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$stat_stat'))
+    function getCategoryListArr(arr) {
+      state.breadCrumb = []
+      state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$stat_stat') })
+      state.breadCrumb.push({ title: $t('$condition5'), cid_path: '' })
+      state.tabList.forEach(item => {
+        if (item.type === state.tab) {
+          state.breadCrumb.push({ title: item.name })
+        }
+      })
+      state.breadCrumb.splice(3, 0, ...arr)
+    }
     function switchTab(type) {
       state.tab = type
       route.push({ name: 'stat', query: { type: state.tab, Cpage: state.market } })
@@ -95,14 +108,17 @@ export default {
       }
       state.scaleRef.getData()
     }
-    function searchData() {
+    function searchData(arr) {
+      getCategoryListArr(arr)
+      if (state.condition.cid_path) {
+        getCategoryListArr()
+      }
       if (state.tab === '5') {
         nextTick(() => {
           state.hotItemRef.getDate('')
         })
       }
     }
-
     const isTag = computed(() => {
       return state.condition.tag_id
     })
@@ -112,6 +128,9 @@ export default {
     })
 
     const isSimple = false
+    function changeCid(cidPath) {
+      route.replace({ name: 'stat', query: { type: state.tab, Cpage: state.market, cid_path: cidPath } })
+    }
     return {
       ...toRefs(state),
       switchTab,
@@ -119,7 +138,8 @@ export default {
       searchData,
       isTag,
       isTagGroup,
-      isSimple
+      isSimple,
+      changeCid
     }
   }
 }
@@ -151,5 +171,12 @@ export default {
   background: #ffffff;
   border: 1px solid #cccccc;
   padding:20px;
+}
+.blue{
+  color: #337ab7;
+  text-decoration: none;
+}
+.blue:hover{
+  text-decoration: underline;
 }
 </style>

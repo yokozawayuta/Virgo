@@ -243,7 +243,8 @@ export default {
       entTreeOption: [],
       proTreeOption: [],
       conditionFinish: false,
-      amazontreeOptions: []
+      amazontreeOptions: [],
+      parentArr: []
     })
 
     const defaultProps = {
@@ -280,6 +281,14 @@ export default {
         emit('update:modelValue', newVal)
       }
     })
+    function getAllParent(obj) {
+      if (obj.data.cid_path && obj.data.title) {
+        state.parentArr.unshift({ cid_path: obj.data.cid_path, title: obj.data.title })
+      }
+      if (obj.parent !== null) {
+        getAllParent(obj.parent)
+      }
+    }
 
     function initCondition(force = 0) {
       condition.value.market = props.market
@@ -712,7 +721,10 @@ export default {
         }
       }
     }
-    function handleNodeClick(node) {
+    function handleNodeClick(node, e) {
+      state.parentArr = []
+      getAllParent(e)
+      console.log(state.parentArr)
       condition.value.cid_path = node.cid_path
       delete condition.value.tag_group_id
       delete condition.value.tag_id
@@ -735,7 +747,7 @@ export default {
       } else {
         state.tags = []
       }
-      emit('search')
+      emit('search', state.parentArr)
     }
 
     function handleGetTag(params) {
@@ -808,7 +820,7 @@ export default {
         await getLinkTreeOption('pro')
       }
 
-      emit('search')
+      emit('search', state.parentArr)
     })
 
     watch([() => props.type, () => props.market], async () => {
@@ -834,7 +846,6 @@ export default {
 
     function nextCid(cidPath) {
       let nodeData = getCurrentNodeData()
-      console.log(nodeData)
       let uniqueKey = ''
       let node = null
       if (nodeData) {

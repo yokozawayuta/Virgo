@@ -96,8 +96,6 @@ export default {
         }
       })
 
-      console.log(seriesData)
-
       return {
         seriesData
       }
