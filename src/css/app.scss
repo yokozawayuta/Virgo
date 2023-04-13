@@ -221,8 +221,9 @@ a {
 .none{
   display: none;
 }
-.warning-dialog{
+.warning-dialog.el-message-box{
   border-radius: 10px 10px 0 0;
+  width: 298px;
   .el-message-box__header{
     height: 30px;
     padding: 0;
@@ -242,7 +243,6 @@ a {
     }
   }
   .el-message-box__container{
-    width: 440px;
     font-size: 10px;
     color: black;
   }
