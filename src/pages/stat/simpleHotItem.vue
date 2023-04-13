@@ -66,6 +66,7 @@ import { cloneDeep } from 'lodash'
 import Total from './component/Total.vue'
 import ResultFrame from 'src/components/ResultFrame'
 import store from 'src/store/index.js'
+import { NDownLoad } from 'src/util/download'
 export default {
   name: 'SimpleHotItem',
   components: { DateRange, ConditionFrame, NTable, ChartFrame, NStatSelect, Total, ResultFrame },
@@ -234,11 +235,17 @@ export default {
       })
     }
     function getData(downloadType) {
+      if (downloadType) {
+        NDownLoad(formatter(downloadType), '/stat/get-trend-data', downloadType)
+        return
+      }
       state.loading = true
       state.tableData = []
       getScaleData(formatter(downloadType)).then(res => {
         if (res.data.code === 20000) {
-          formatterData(res.data.data)
+          if (res.data.data.list?.length > 0) {
+            formatterData(res.data.data)
+          }
           if (getAllAuthPro('StatSimpleController')) { // 判断权限
             state.resultList = [
               { title: state.showType === 'sales' ? $t('$stat_item_top100_sales') : $t('$stat_item_top100_num'), value: 0 },

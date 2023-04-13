@@ -14,7 +14,7 @@
           </el-col>
         </el-row>
       </div>
-      <Scatter v-if='showcharts' :lineCompareOption="lineCompareOption" class="stat-chartFrame" :title="$t('$stat_price_category_chart')"></Scatter>
+      <Scatter v-if='showcharts' :lineCompareOption="lineCompareOption" class="stat-chartFrame" :title="$t('$stat_price_category_chart')" @getData="getData"></Scatter>
       <CategoryList :categoryNum="categoryNum" class="stat-chartFrame"></CategoryList>
       <ChartFrame :chartId="chartId" @resize="resize" @download="getData">
         <template #title>
@@ -49,6 +49,7 @@ import Scatter from './component/Scatter.vue'
 import ItemCondition from './component/ItemCondition.vue'
 import { cloneDeep } from 'lodash'
 import Total from './component/Total.vue'
+import { NDownLoad } from 'src/util/download'
 export default {
   name: 'HotItem',
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, JanDialog, MakerDialog, Scatter, ItemCondition, Total },
@@ -70,6 +71,10 @@ export default {
       loading: true
     })
     function getData(downloadType) {
+      if (downloadType) {
+        NDownLoad(formatter(downloadType), '/stat/get-trend-data', downloadType)
+        return
+      }
       state.tableData = []
       state.categoryNum = []
       state.loading = true
@@ -90,8 +95,10 @@ export default {
           state.resultList[3].value = numFormat(res.data.data.summary.shop_num)
           state.resultList[4].value = numFormat(res.data.data.summary.item_num)
           state.resultList[5].value = numFormat(res.data.data.summary.avg_price)
-          getCharts(res.data.data.list)
-          formatterData(res.data.data)
+          if (res.data.data.list?.length > 0) {
+            getCharts(res.data.data.list)
+            formatterData(res.data.data)
+          }
           formatterTableName(res.data.data.dates)
           if (state.keyword.key !== '') {
             const keywordList = JSON.parse(localStorage.getItem('keyWordList')) || []

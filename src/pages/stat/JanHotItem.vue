@@ -14,7 +14,7 @@
           </el-col>
         </el-row>
       </div>
-      <Scatter v-if='showcharts' :lineCompareOption="lineCompareOption" class="stat-chartFrame" :title="$t('$stat_price_category_chart')"></Scatter>
+      <Scatter v-if='showcharts' :lineCompareOption="lineCompareOption" class="stat-chartFrame" :title="$t('$stat_price_category_chart')" @getData="getData"></Scatter>
       <ChartFrame :chartId="chartId" @resize="resize" @download="getData">
         <template #title>
           <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
@@ -46,6 +46,7 @@ import { statScatterOption } from 'src/util/echartsOption'
 import ItemCondition from './component/ItemCondition.vue'
 import Scatter from './component/Scatter.vue'
 import Total from './component/Total.vue'
+import { NDownLoad } from 'src/util/download'
 export default {
   name: 'JanHotItem',
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, JanDialog, ItemCondition, MakerDialog, Total, Scatter },
@@ -66,12 +67,18 @@ export default {
       loading: true
     })
     function getData(downloadType) {
+      if (downloadType) {
+        NDownLoad(formatter(downloadType), '/stat/get-trend-data', downloadType)
+        return
+      }
       state.tableData = []
       state.loading = true
       getTrendData(formatter(downloadType)).then(res => {
         if (res.data.code === 20000) {
-          getCharts(res.data.data.list)
-          formatterData(res.data.data)
+          if (res.data.data.list?.length > 0) {
+            getCharts(res.data.data.list)
+            formatterData(res.data.data)
+          }
           formatterTableName(res.data.data.dates)
           state.resultList = [
             { title: $t('$stat_specified_condition') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 5 },
@@ -196,7 +203,6 @@ export default {
       state.showType = params.showType
       state.sortType = params.sortType
       state.keyword = params.keyword
-      alert(123)
       getData('')
     }
     function formatterData(data) {
