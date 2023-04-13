@@ -11,7 +11,7 @@
       <div class="breadCrumb">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0"> > </span>
-          <span :class="index > 1 && index < breadCrumb.length - 1 ? 'blue' : ''" @click="index > 1 && index < breadCrumb.length - 1 ? changeCid(item.cid_path) : ''">{{ item.title }}</span>
+          <span :class="index > 1 && index < breadCrumb.length - 1 ? 'blue' : ''" @click="index > 1 && index < breadCrumb.length - 1 ? changeCid(item) : ''">{{ item.title }}</span>
         </template>
       </div>
       <div class="b-flex">
@@ -25,7 +25,7 @@
         <ScaleIndex v-if="tab === '1'" :condition="condition" @research="handleResearch" ref="scaleRef"></ScaleIndex>
         <Trend v-if="tab === '2'" :condition="condition"  ref="trendRef"></Trend>
         <HotShop v-if="tab === '4' && (market==='rakuten' ?  getAllAuthEnt('RakutenShopSearch') : market==='yahoo' ? getAllAuthEnt('YahooShopSearch') : getAllAuthEnt('AmazonShopSearch')) " :condition="condition" ref="hotShopRef"></HotShop>
-        <CategoryPrice v-if="tab === '7' && getAllAuthEnt('AttributePrice')" :condition="condition" ref="priceRef"></CategoryPrice>
+        <CategoryPrice v-if="tab === '7' && getAllAuthEnt('AttributePrice')" :condition="condition" ref="priceRef" @changeTab="changeTab"></CategoryPrice>
         <JanHotItem v-if="tab === '3' && (market === 'rakuten' && getAllAuthEnt('RakutenProduct')) || (market === 'yahoo' && getAllAuthEnt('YahooProduct'))" :condition="condition" ref="janItemRef"></JanHotItem>
         <AsinHotItem v-if="tab === '3' && market === 'amazon' && getAllAuthEnt('AmazonProduct')" :condition="condition" ref="asinItemRef"></AsinHotItem>
         <HotItem v-if="tab === '5' && (market==='rakuten' ?  getAllAuthEnt('RakutenHotItem') : market==='yahoo' ? getAllAuthEnt('YahooHotItem') : getAllAuthEnt('AmazonHotItem'))" :condition="condition" system="ent" ref="hotItemRef"></HotItem>
@@ -105,7 +105,9 @@ export default {
           state.breadCrumb.push({ title: item.name })
         }
       })
-      state.breadCrumb.splice(2, 0, ...arr)
+      if (arr?.length > 0) {
+        state.breadCrumb.splice(2, 0, ...arr)
+      }
     }
     function switchTab(type) {
       state.tab = type
@@ -165,9 +167,20 @@ export default {
     function getAllAuthEnt(auth) {
       return store.getters['example/getAllAuthEnt'](auth)
     }
-    function changeCid(cidPath) {
-      state.condition.cid_path = cidPath
-      route.push({ name: 'ent', query: { type: state.tab, Cpage: state.market, cid_path: cidPath } })
+    function changeCid(param) {
+      state.condition.cid_path = param.cid_path
+      state.conditionRef.setCurrentKey(param.unique_key)
+      if (param.unique_key) {
+        state.conditionRef.handleNodeClick(state.conditionRef.getCurrentNode(param.unique_key).data, state.conditionRef.getCurrentNode(param.unique_key))
+      } else {
+        getCategoryListArr([{ title: $t('$condition5'), cid_path: '', unique_key: null }])
+        searchData()
+      }
+      route.push({ name: 'ent', query: { type: state.tab, Cpage: state.market, cid_path: param.cid_path } })
+    }
+    function changeTab(param) {
+      state.condition.maker = param.maker
+      switchTab(param.tab)
     }
     return {
       ...toRefs(state),
@@ -175,7 +188,8 @@ export default {
       handleResearch,
       searchData,
       getAllAuthEnt,
-      changeCid
+      changeCid,
+      changeTab
     }
   }
 }

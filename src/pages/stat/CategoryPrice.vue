@@ -69,9 +69,9 @@
     </ResultFrame>
     <el-dialog v-model="showDialog" :title="$t('$stat_route_change')" width="600px" close-on-click-modal="false">
       <div class="router-content">
-        <span @click="goTo('Jan')" v-if="(market === 'rakuten' && getAllAuthEnt('RakutenProduct')) || (market === 'yahoo' && getAllAuthEnt('YahooProduct'))">{{ market === 'amazon' ? $t('$stat_asinHotItem') : $t('$stat_janHotItem') }}</span>
-        <span @click="goTo('hotItem')" v-if="(market==='rakuten' ?  getAllAuthEnt('RakutenHotItem') : market==='yahoo' ? getAllAuthEnt('YahooHotItem') : getAllAuthEnt('AmazonHotItem'))">{{ $t('$stat_hotItem') }}</span>
-        <span @click="goTo('hotShop')" v-if="(market==='rakuten' ?  getAllAuthEnt('RakutenShopSearch') : market==='yahoo' ? getAllAuthEnt('YahooShopSearch') : getAllAuthEnt('AmazonShopSearch'))">{{ $t('$stat_hotShop') }}</span>
+        <span @click="goTo(3)" v-if="(market === 'rakuten' && getAllAuthEnt('RakutenProduct')) || (market === 'yahoo' && getAllAuthEnt('YahooProduct'))">{{ market === 'amazon' ? $t('$stat_asinHotItem') : $t('$stat_janHotItem') }}</span>
+        <span @click="goTo(5)" v-if="(market==='rakuten' ?  getAllAuthEnt('RakutenHotItem') : market==='yahoo' ? getAllAuthEnt('YahooHotItem') : getAllAuthEnt('AmazonHotItem'))">{{ $t('$stat_hotItem') }}</span>
+        <span @click="goTo(4)" v-if="(market==='rakuten' ?  getAllAuthEnt('RakutenShopSearch') : market==='yahoo' ? getAllAuthEnt('YahooShopSearch') : getAllAuthEnt('AmazonShopSearch'))">{{ $t('$stat_hotShop') }}</span>
       </div>
     </el-dialog>
   </div>
@@ -515,13 +515,7 @@ export default {
       state.showDialog = true
     }
     function goTo(type) {
-      if (type === 'Jan') {
-        route.replace({ name: 'ent', query: { type: 3, Cpage: state.market, maker: state.makerName } })
-      } else if (type === 'hotItem') {
-        route.replace({ name: 'ent', query: { type: 5, Cpage: state.market, maker: state.makerName } })
-      } else if (type === 'shopItem') {
-        route.replace({ name: 'ent', query: { type: 4, Cpage: state.market, maker: state.makerName } })
-      }
+      emit('changeTab', { tab: type, market: state.makerName })
     }
     function getAllAuthEnt(auth) {
       return store.getters['example/getAllAuthEnt'](auth)

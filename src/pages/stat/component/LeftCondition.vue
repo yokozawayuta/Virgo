@@ -304,7 +304,7 @@ export default {
     })
     function getAllParent(obj) {
       if (obj.data.cid_path && obj.data.title) {
-        state.parentArr.unshift({ cid_path: obj.data.cid_path, title: obj.data.title })
+        state.parentArr.unshift({ cid_path: obj.data.cid_path, title: obj.data.title, unique_key: obj.data.unique_key })
       }
       if (obj.parent !== null) {
         getAllParent(obj.parent)
@@ -770,7 +770,7 @@ export default {
       } else {
         state.tags = []
       }
-      state.parentArr.unshift({ title: $t('$condition5'), cid_path: '' })
+      state.parentArr.unshift({ title: $t('$condition5'), cid_path: '', unique_key: null })
       emit('search', state.parentArr)
     }
 
@@ -843,7 +843,7 @@ export default {
       } else {
         await getLinkTreeOption('pro')
       }
-      state.parentArr.unshift({ title: $t('$condition5'), cid_path: '' })
+      state.parentArr.unshift({ title: $t('$condition5'), cid_path: '', unique_key: null })
       emit('search', state.parentArr)
     })
 
@@ -925,7 +925,8 @@ export default {
       jumpToPro,
       getCurrentNode,
       getCurrentNodeData,
-      nextCid
+      nextCid,
+      setCurrentKey
     }
   }
 }

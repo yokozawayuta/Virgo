@@ -88,7 +88,7 @@ export default {
           state.breadCrumb.push({ title: item.name })
         }
       })
-      if (arr.length > 0) {
+      if (arr?.length > 0) {
         state.breadCrumb.splice(2, 0, ...arr)
       }
     }
@@ -176,9 +176,16 @@ export default {
       return state.condition.tag_group_id
     })
 
-    function changeCid(cidPath) {
-      state.condition.cid_path = cidPath
-      route.push({ name: 'stat', query: { type: state.tab, Cpage: state.market, cid_path: cidPath } })
+    function changeCid(param) {
+      state.condition.cid_path = param.cid_path
+      state.conditionRef.setCurrentKey(param.unique_key)
+      if (param.unique_key) {
+        state.conditionRef.handleNodeClick(state.conditionRef.getCurrentNode(param.unique_key).data, state.conditionRef.getCurrentNode(param.unique_key))
+      } else {
+        getCategoryListArr([{ title: $t('$condition5'), cid_path: '', unique_key: null }])
+        searchData()
+      }
+      route.push({ name: 'ent', query: { type: state.tab, Cpage: state.market, cid_path: param.cid_path } })
     }
     return {
       ...toRefs(state),
