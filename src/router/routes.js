@@ -27,6 +27,40 @@ const routes = [
         ]
       },
       {
+        path: '/personal',
+        meta: {
+          title: 'アカウント'
+        },
+        redirect: '/personal/information',
+        children: [
+          {
+            path: 'information',
+            name: 'personalInformation',
+            component: () => import('pages/personal/index.vue')
+          },
+          {
+            path: 'password',
+            name: 'personalPassword',
+            component: () => import('pages/personal/index.vue')
+          },
+          {
+            path: 'orderList',
+            name: 'personalOrderlist',
+            component: () => import('pages/personal/index.vue')
+          },
+          {
+            path: 'requestList',
+            name: 'personalRequestlist',
+            component: () => import('pages/personal/index.vue')
+          },
+          {
+            path: 'letter',
+            name: 'personalLetter',
+            component: () => import('pages/personal/index.vue')
+          }
+        ]
+      },
+      {
         path: '/notification',
         meta: {
           title: '通知設定'

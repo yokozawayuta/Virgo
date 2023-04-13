@@ -37,6 +37,92 @@ Mock.mock('/api/notification/get-channel', 'post', function () {
   }
 })
 
+Mock.mock('/api/personal/information', 'post', function (options) {
+  console.log(options)
+  return {
+    code: 20000,
+    message: 'ok',
+    success: true,
+    data: {
+      item: [
+        {
+          name: '商品分析',
+          limit: 20
+        },
+        {
+          name: '広告分析',
+          limit: 35
+        },
+        {
+          name: '自ショップKPI',
+          limit: 5
+        }
+      ]
+    }
+  }
+})
+
+Mock.mock('/api/personal/password', 'post', function (options) {
+  console.log(options)
+  return {
+    code: 20000,
+    message: 'ok',
+    success: true,
+    data: {}
+  }
+})
+
+Mock.mock('/api/personal/orderlist', 'post', function (options) {
+  return {
+    code: 20000,
+    message: 'ok',
+    success: true,
+    data: {
+      item: [
+        {
+          date: '2023-04-01',
+          title: 'タイトル',
+          description: '説明'
+        }
+      ]
+    }
+  }
+})
+
+Mock.mock('/api/personal/requestlist', 'post', function (options) {
+  return {
+    code: 20000,
+    message: 'ok',
+    success: true,
+    data: {
+      item: [
+        {
+          date: '2023-04-02',
+          title: 'タイトル',
+          description: '説明'
+        }
+      ]
+    }
+  }
+})
+
+Mock.mock('/api/personal/letter', 'post', function (options) {
+  return {
+    code: 20000,
+    message: 'ok',
+    success: true,
+    data: {
+      item: [
+        {
+          date: '2023-04-03',
+          title: 'タイトル',
+          description: '説明'
+        }
+      ]
+    }
+  }
+})
+
 Mock.mock('/api/notification/set-channel', 'post', function (options) {
   return {
     code: 20000,
