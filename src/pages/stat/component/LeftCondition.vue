@@ -17,7 +17,7 @@
         </el-select>
       </p>
 
-      <h6 @click="initTreeAndDate">{{$t('$condition5')}}</h6>
+      <h6 @click="clickAll">{{$t('$condition5')}}</h6>
       <NInputWithBtn
         :buttonLabel="$t('$condition6')"
         class="btnInput"
@@ -403,7 +403,7 @@ export default {
           correctDate()
         }
 
-        if (!getAllAuthEnt('AttributeAllCategory')) {
+        if (!getAllAuthEnt('AttributeAllCategory') && props.type === 'ent') {
           condition.value.cid_path = data[0].cid_path
         }
       }
@@ -917,6 +917,11 @@ export default {
         }
       }
     }
+
+    function clickAll() {
+      initTreeAndDate()
+      emit('search')
+    }
     return {
       ...toRefs(state),
       defaultProps,
@@ -937,7 +942,8 @@ export default {
       getCurrentNode,
       getCurrentNodeData,
       nextCid,
-      setCurrentKey
+      setCurrentKey,
+      clickAll
     }
   }
 }
