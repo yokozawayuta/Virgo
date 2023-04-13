@@ -34,7 +34,7 @@
             }}
           </div>
         </template>
-        <div :id="chartId + 'bar'" :style="{height: height + 'px'}"  v-if="!showNoData"></div>
+        <div :id="chartId + 'bar'" :style="{height: height + 'px', minHeight: '400px'}"  v-if="!showNoData"></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
       </template>
     </ChartFrame>
