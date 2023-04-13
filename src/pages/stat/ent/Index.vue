@@ -158,7 +158,7 @@ export default {
         nextTick(() => {
           state.trendRef.getData('')
         })
-      } else if (state.tab === '3') {
+      } else if (state.tab === '4' && ((state.market === 'rakuten' && getAllAuthEnt('RakutenShopSearch')) || (state.market === 'yahoo' && getAllAuthEnt('YahooShopSearch')) || (state.market === 'AmazonShopSearch' && getAllAuthEnt('AmazonHotItem')))) {
         nextTick(() => {
           state.hotShopRef.getData('')
         })
