@@ -7,14 +7,14 @@
     </div>
     <div class="b-flex">
       <div :class="[tab === 'information' ? 'active' : '', 'tab']" @click="switchTab('information')">
-        <i class="fas fa-envelope"></i>
+        <i class="fa fa-fw fa-cubes"></i>
         {{ $t('$personalInformation') }}
       </div>
       <div
         :class="[tab === 'password' ? 'active' : '', 'tab' , 'noborder']"
         @click="switchTab('password')"
       >
-      <i class="fas fa-table"></i>
+      <i class="fa fa-fw fa-line-chart"></i>
         {{ $t('$personalPassword') }}
       </div>
     </div>
@@ -39,12 +39,22 @@ export default defineComponent({
     // const itemAuth = computed(() => store.getters['example/getAuth'](authNameMap.get(state.market.toLowerCase())))
     const statSimpleController = computed(() => store.getters['example/getAuth']('StatSimpleController'))
     const state = reactive({
-      breadCrumb: ['モール', '会員情報'],
+      breadCrumb: [],
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tab: route.currentRoute.value.name === 'personalInformation' ? 'information' : 'password'
     })
 
     if (!statSimpleController.value) {
+      store.commit('example/setError', $t('$permissionDenied'))
+    }
+
+    if (route.currentRoute.value.fullPath.indexOf('information') > -1) {
+      state.tab = 'information'
+      state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$personal'), $t('$personalInformation'))
+    } else if (route.currentRoute.value.fullPath.indexOf('password') > -1) {
+      state.tab = 'password'
+      state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$personal'), $t('$personalPassword'))
+    } else {
       store.commit('example/setError', $t('$permissionDenied'))
     }
 

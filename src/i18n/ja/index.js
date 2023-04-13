@@ -238,6 +238,7 @@ export default {
   // アカウント
   $personalInformation: '会員情報',
   $personalPassword: 'パスワード変更',
-  $personalList: '会員情報一覧'
+  $personalList: '会員情報一覧',
+  $personal: 'アカウント'
 
 }
