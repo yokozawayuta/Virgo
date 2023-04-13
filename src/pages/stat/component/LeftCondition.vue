@@ -17,7 +17,7 @@
         </el-select>
       </p>
 
-      <h6 @click="initTreeAndDate">{{$t('$condition5')}}</h6>
+      <h6 @click="clickAll">{{$t('$condition5')}}</h6>
       <NInputWithBtn
         :buttonLabel="$t('$condition6')"
         class="btnInput"
@@ -403,7 +403,7 @@ export default {
           correctDate()
         }
 
-        if (!getAllAuthEnt('AttributeAllCategory')) {
+        if (!getAllAuthEnt('AttributeAllCategory') && props.type === 'ent') {
           condition.value.cid_path = data[0].cid_path
         }
       }
@@ -682,6 +682,7 @@ export default {
 
       if (state.isTreeByName) {
         state.isTreeByName = false
+        state.expandKeysArr = []
         getAllList(params)
           .then((res) => {
             if (res.data.code === 20000) {
@@ -690,11 +691,13 @@ export default {
                 traverseTree(item)
               })
               state.treeOption = data
-              const key = state.expandKeysArr[0]
-              nextTick(() => {
-                const node = state.treeRef.getNode(key)
-                node.data.children.forEach((item) => {
-                  state.treeRef.append(item, node)
+
+              state.expandKeysArr.forEach(key => {
+                nextTick(() => {
+                  const node = state.treeRef.getNode(key)
+                  node.data.children.forEach((item) => {
+                    state.treeRef.append(item, node)
+                  })
                 })
               })
             } else {
@@ -785,10 +788,10 @@ export default {
     }
 
     function jumpToEnt(cid) {
-      router.push({ name: 'ent', query: { cid_path: cid } })
+      router.push({ name: 'ent', query: { cid_path: cid, Cpage: props.market } })
     }
     function jumpToPro(cid) {
-      router.push({ name: 'stat', query: { cid_path: cid } })
+      router.push({ name: 'stat', query: { cid_path: cid, Cpage: props.market } })
     }
 
     function getAllAuthEnt(auth) {
@@ -812,11 +815,16 @@ export default {
                 traverseTree(item)
               })
               state.treeOption = data
-              const key = state.expandKeysArr[0]
-              nextTick(() => {
-                const node = state.treeRef.getNode(key)
-                node.data.children.forEach((item) => {
-                  state.treeRef.append(item, node)
+              state.expandKeysArr.forEach((key, index) => {
+                nextTick(() => {
+                  const node = state.treeRef.getNode(key)
+                  node.data.children.forEach((item) => {
+                    state.treeRef.append(item, node)
+                  })
+                  if (index === (state.expandKeysArr.length - 1)) {
+                    getAllParent(getCurrentNode(key))
+                    setCurrentKey(key)
+                  }
                 })
               })
             } else {
@@ -828,12 +836,15 @@ export default {
               state.monthOption = getMonthsInRange(startDate, endDate)
               correctDate()
             }
+
+            state.parentArr.unshift({ title: $t('$condition5'), cid_path: '', unique_key: null })
           })
           .finally(() => {
             state.treeLoading = false
           })
       } else {
         await initOption()
+        state.parentArr.unshift({ title: $t('$condition5'), cid_path: '', unique_key: null })
       }
 
       initCondition()
@@ -843,7 +854,7 @@ export default {
       } else {
         await getLinkTreeOption('pro')
       }
-      state.parentArr.unshift({ title: $t('$condition5'), cid_path: '', unique_key: null })
+
       emit('search', state.parentArr)
     })
 
@@ -888,7 +899,7 @@ export default {
           nodeData = getCurrentNodeData()
           loadChildTree(nodeData, node)
           state.treeRef.store.nodesMap[uniqueKey].expanded = true
-          handleNodeClick(node.data)
+          handleNodeClick(node.data, node)
         }
       } else {
         const children = state.treeRef.data
@@ -902,9 +913,14 @@ export default {
           setCurrentKey(uniqueKey)
           loadChildTree(node.data, node)
           state.treeRef.store.nodesMap[uniqueKey].expanded = true
-          handleNodeClick(node.data)
+          handleNodeClick(node.data, node)
         }
       }
+    }
+
+    function clickAll() {
+      initTreeAndDate()
+      emit('search')
     }
     return {
       ...toRefs(state),
@@ -926,7 +942,8 @@ export default {
       getCurrentNode,
       getCurrentNodeData,
       nextCid,
-      setCurrentKey
+      setCurrentKey,
+      clickAll
     }
   }
 }
