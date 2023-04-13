@@ -156,8 +156,9 @@ export default {
     function handleDownload(type) {
       const params = {
         ...props.condition,
+        date_start: conditionState.date_start,
+        date_end: conditionState.date_end,
         show_type: conditionState.show_type,
-        sort_type: conditionState.sort_type,
         segment_type: 'shop',
         dl_type: type
       }
