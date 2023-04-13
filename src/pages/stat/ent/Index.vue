@@ -160,7 +160,7 @@ export default {
         nextTick(() => {
           state.trendRef.getData('')
         })
-      } else if (state.tab === '4' && ((state.market === 'rakuten' && getAllAuthEnt('RakutenShopSearch')) || (state.market === 'yahoo' && getAllAuthEnt('YahooShopSearch')) || (state.market === 'AmazonShopSearch' && getAllAuthEnt('AmazonHotItem')))) {
+      } else if (state.tab === '4' && ((state.market === 'rakuten' && getAllAuthEnt('RakutenShopSearch')) || (state.market === 'yahoo' && getAllAuthEnt('YahooShopSearch')) || (state.market === 'amazon' && getAllAuthEnt('AmazonShopSearch')))) {
         nextTick(() => {
           state.hotShopRef.getData('')
         })

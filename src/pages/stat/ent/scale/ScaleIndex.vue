@@ -28,15 +28,6 @@
           Id="show_type"
         ></NStatSelect
       ></el-col>
-      <el-col :span="3" :offset="1" v-if="segment_type === 'maker'">
-        <NStatSelect
-          v-model="sort_type"
-          :dataList="sortType"
-          :size="3"
-          :title="$t('$trend_index4')"
-          Id="sort_type"
-        ></NStatSelect
-      ></el-col>
     </el-row>
     <div class="search-btn">
       <span @click="getData">{{ $t('$search') }}</span>
@@ -140,21 +131,6 @@ export default {
       }
     ]
 
-    const sortType = [
-      {
-        value: 'first_month',
-        label: $t('$trend_index12')
-      },
-      {
-        value: 'last_month',
-        label: $t('$trend_index13')
-      },
-      {
-        value: 'total',
-        label: $t('$trend_index14')
-      }
-    ]
-
     const priceSegment = [
       {
         value: 2,
@@ -197,8 +173,7 @@ export default {
     const conditionState = reactive({
       segment_type: 'category',
       price_segment_num: 2,
-      show_type: 'sales',
-      sort_type: 'first_month'
+      show_type: 'sales'
     })
 
     const state = reactive({
@@ -215,9 +190,6 @@ export default {
 
         segment_type: conditionState.segment_type,
         show_type: conditionState.show_type
-      }
-      if (conditionState.segment_type === 'maker') {
-        params.sort_type = conditionState.sort_type
       }
       if (conditionState.segment_type === 'price_segment') {
         params.price_segment_num = conditionState.price_segment_num
@@ -247,9 +219,7 @@ export default {
         show_type: conditionState.show_type,
         dl_type: type
       }
-      if (conditionState.segment_type === 'maker') {
-        params.sort_type = conditionState.sort_type
-      }
+
       if (conditionState.segment_type === 'price_segment') {
         params.price_segment_num = conditionState.price_segment_num
       }
@@ -263,7 +233,6 @@ export default {
 
     return {
       segment,
-      sortType,
       showType,
       priceSegment,
       ...toRefs(state),

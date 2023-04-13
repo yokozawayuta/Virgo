@@ -196,7 +196,7 @@ export default {
       segment_type: 'category',
       price_segment_num: 2,
       show_type: 'sales',
-      sort_type: 'first_month'
+      sort_type: 'total'
     })
 
     const state = reactive({
