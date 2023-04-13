@@ -16,7 +16,7 @@
       <template #content>
         <div class="total" v-if="showType === 'num'">  {{ $t('$scale_bar7', {value:formatNumUnit(data.summary.condition_total, 2)}) }}</div>
         <div class="total" v-else> {{ $t('$scale_bar6', {value:formatSalesUnit(data.summary.condition_total, 2)}) }}</div>
-        <div :id="chartId + 'bar'" :style="{height: height + 'px', 'min-height': '400px'}" v-if="!showNoData"></div>
+        <div :id="chartId + 'bar'" :style="{height: height + 'px', minHeight: '400px'}" v-if="!showNoData"></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
         <div class="b-flex b-justify-center">
           <NLegend :legend="legend" :legendToggleSelect="legendToggleSelect"> </NLegend>
