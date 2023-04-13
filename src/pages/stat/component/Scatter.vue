@@ -16,7 +16,13 @@ export default {
   name: 'Scatter',
   components: { ChartFrame, charts },
   props: ['lineCompareOption', 'title'],
-  setup() {
+  setup(prop, { emit }) {
+    function getData(param) {
+      emit('getData', param)
+    }
+    return {
+      getData
+    }
   }
 }
 </script>

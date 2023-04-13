@@ -193,21 +193,23 @@ export default {
           state.tableData = []
           if (res.data.code === 20000) {
             state.loading = false
-            res.data.data.list.forEach(item => {
-              const obj = {
-                maker_name: item.maker_name,
-                total: 0
-              }
-              item.data.forEach((items, index) => {
-                obj['data' + index] = state.showType === 'sales' ? items.sales : items.num
-                obj.total += state.showType === 'sales' ? items.sales * 1 : items.num * 1
+            if (res.data.data.list?.length > 0) {
+              res.data.data.list.forEach(item => {
+                const obj = {
+                  maker_name: item.maker_name,
+                  total: 0
+                }
+                item.data.forEach((items, index) => {
+                  obj['data' + index] = state.showType === 'sales' ? items.sales : items.num
+                  obj.total += state.showType === 'sales' ? items.sales * 1 : items.num * 1
+                })
+                state.tableData.push(obj)
               })
-              state.tableData.push(obj)
-            })
+              nextTick(() => {
+                getOption(res.data.data.list)
+              })
+            }
             formatterTableName(res.data.data.list)
-            nextTick(() => {
-              getOption(res.data.data.list)
-            })
           } else {
             ElMessage.error(res.data.message)
           }
