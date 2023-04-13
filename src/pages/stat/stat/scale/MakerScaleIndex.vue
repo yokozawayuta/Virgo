@@ -28,7 +28,7 @@ import Bar1 from './Bar1'
 import Pie1 from './Pie1'
 import Table1 from './Table1'
 import { getMonthsInRange } from 'src/util/date.js'
-import { getScaleData, getDateRange as getDateRangeApi, dlTrendDataByHref, dlTrendData } from 'src/api/stat.js'
+import { getScaleData, getDateRange as getDateRangeApi, dlScaleDataByHref, dlScaleData } from 'src/api/stat.js'
 import { reactive, toRefs, computed } from 'vue'
 import { isSupported } from 'src/api/makerGrowth'
 import { CODE } from 'src/api/code.js'
@@ -135,9 +135,9 @@ export default {
       }
 
       if (!isSupported('ArrayBuffer') || !isSupported('Blob')) {
-        dlTrendDataByHref(params)
+        dlScaleDataByHref(params)
       } else {
-        dlTrendData(params).then((resp) => {
+        dlScaleData(params).then((resp) => {
           try {
             let data = {}
             const res = resp.data
