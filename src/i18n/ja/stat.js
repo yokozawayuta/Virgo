@@ -88,7 +88,8 @@ const hotShop = {
   $hotShop_table19: '選択',
   $hotShop_table20: '追跡済み【ショップ分析】',
   $hotShop_table21: 'ショップ分析',
-  $hotShop_table22: 'ご契約が必要です。お問い合わせください。'
+  $hotShop_table22: 'ご契約が必要です。お問い合わせください。',
+  $hotShop_index12: 'ショップ(Top100)累計(個)'
 }
 
 const scale = {
@@ -108,10 +109,58 @@ const scale = {
   $scale_table4: '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
   $scale_table5: '指定された期間内に楽天市場で該当ジャンルの商品がランキング入りした回数を確認することができます。',
   $scale_table6: '指定された期間内に楽天市場で該当ジャンルが占めるシェアを確認することができます。',
+  $scale_table7: '全ジャンル規模 [売上指数（千円）]',
+  $scale_table8: '全ジャンル規模 [商品ランク入り数]',
   $scale_bar6: '売上指数(合計{value})',
   $scale_bar7: '販売指数(合計{value})'
 }
 
+const condition = {
+  $condition1: 'タグ一覧',
+  $condition2: '一覧で見る',
+  $condition3: 'ブランド',
+  $condition4: 'ジャンル',
+  $condition5: '全てのジャンル',
+  $condition6: '検索',
+  $condition7: '展開する',
+  $condition8: '折り畳み',
+  $condition9: '期間選択',
+  $condition10: 'メーカー',
+  $condition11: 'ショップ',
+  $condition12: '価格',
+  $condition13: '年龄',
+  $condition14: '2021年2月以降の「年齢」別セグメント条件に関しては反映されておりません。過去の情報をご参考下さい。',
+  $condition15: '指定しない',
+  $condition16: '10~19歳',
+  $condition17: '20~29歳',
+  $condition18: '30~39歳',
+  $condition19: ' 40~49歳',
+  $condition20: '50歳以上',
+  $condition21: '性別',
+  $condition22: '指定しない',
+  $condition23: '女',
+  $condition24: '男',
+  $condition25: '推測アルゴリズム',
+  $condition26: '删除',
+  $condition27: '变级',
+  $condition28: '旧',
+
+  $condition29: 'ver2017',
+  $condition30: '正式版',
+  $condition31: '正式版',
+  $condition32: 'β版',
+  $condition33: '※ver2017は2023/11/15 廃止予定'
+}
+
+const maker = {
+  $maker1: '売上指数(グラフ内合計{value1},总合計{value2})',
+  $maker2: 'ジャンル内階層規模 [売上指数（千円）]',
+  $maker3: '曲線グラフ',
+  $maker4: 'トレンド推移(TOP20)',
+  $maker5: '売上推移図(TOP20)',
+  $maker6: 'タグシェア',
+  $maker7: 'タグ情勢'
+}
 export default {
   $stat_shopSituation: 'ジャンル情勢',
   $stat_shopScale: 'ジャンル規模',
@@ -176,6 +225,9 @@ export default {
   $stat_key_not: '含めないキーワード',
   $stat_key_not_placholder: 'スペース分割｜例:A B CはAとBとC全部含めない',
   $stat_specified_condition: '指定条件累計',
+  $stat_item_top300: '商品(Top300)累計',
+  $stat_k_money_unit: '(千円)',
+  $stat_k_mum_unit: '(個)',
   $stat_sure: '確認',
   $stat_maker_item: '製品',
   $stat_add_totle: '累計',
@@ -208,6 +260,8 @@ export default {
   $stat_add_limit: 'あと XX 商品を登録することができます。',
   $stat_sure_add: '追加しますか？',
   $stat_add_shop: '既に登録済みの店舗',
+  $stat_shopAnalysis: 'ショップ分析',
+  $stat_shopAnalysis_tootip: 'ご契約が必要です。お問い合わせください。',
   $stat_shop_analysis: '[ショップ分析：XX 店舗]',
   $stat_add_shop_num: '追加可能な店舗数',
   $stat_add_shop_analysis_num: '[ショップ分析を：XX 店舗]',
@@ -228,7 +282,28 @@ export default {
   $stat_priceEnd_placeholder: '最大値を入力して下さい',
   $stat_item_history: '商品名履歴',
   $stat_all: '全体',
+
+  $stat_brand_tootip: 'こちらのブランド名は、Amazonの商品ページの記載内容より取得したものです',
+  $stat_category_constitute: 'ジャンルー構成',
+  $stat_category_tootip: '表示されている数値は、期間選択、メーカー、ショップ、価格等の条件組み合わせには一部対応しておりません。',
+  $stat_category_tootip1: '入力された検索キーワードの対象商品が、どのカテゴリに多いかを判断するための参考数字としてご利用下さい。',
+  $stat_info: '詳細',
+  $stat_sales_tootip: '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
+  $stat_sales_share: '売上シェア率',
+  $stat_num_share: '販売量シェア率',
+  $stat_review_num1: 'レビュ',
+  $stat_review_num2: 'ー数',
+  $stat_review_rate: '評価',
+  $stat_category_total_sales: 'ジャンル累計(千円)',
+  $stat_category_total_num: 'ジャンル累計(個)',
+  $stat_item_top100_sales: '商品(Top100)累計(千円)',
+  $stat_item_top100_num: '商品(Top100)累計(個)',
+  $stat_item_money_total: '売上指数(合計value百万円)',
+  $stat_item_num_total: '販売指数(合計value千個)',
+  $stat_route_change: '画面遷移',
   ...trend,
   ...hotShop,
-  ...scale
+  ...scale,
+  ...condition,
+  ...maker
 }

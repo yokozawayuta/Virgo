@@ -82,12 +82,12 @@ function superLongPublicKeyEncrypt(content) {
 const api = axios.create({
   baseURL: '/api',
   // baseURL: '/mock',
-  timeout: 1000 * 30,
+  timeout: 1000 * 60,
   withCredentials: true,
 
   headers: {
-    'Content-Type': 'application/json'
-    // Authorization: 'Basic bmludF93ZWI6TG9uZ0xpdmVOaW50MjAxOQ=='
+    'Content-Type': 'application/json',
+    Authorization: 'Basic bmludF93ZWI6TG9uZ0xpdmVOaW50MjAxOQ=='
   }
 })
 api.interceptors.response.use(
@@ -97,8 +97,8 @@ api.interceptors.response.use(
       response.data.code === CODE.UNKNOWN_TOKEN ||
       response.data.code === CODE.NOTLOGIN
     ) {
-      const url = encodeURI(window.location.href.replace(process.env.BASEURL, ''))
-      window.location.href = `${process.env.BASEURL}?redirect_url=${url}`
+      // const url = encodeURI(window.location.href.replace(process.env.BASEURL, ''))
+      // window.location.href = `${process.env.BASEURL}?redirect_url=${url}`
     }
     response.data.data = superLongPrivateKeyDecrypt(response.data.data)
     return Promise.resolve(response)

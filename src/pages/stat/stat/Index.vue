@@ -5,13 +5,13 @@
         <i class="fa fa-fw fa-search"></i>
         {{$t('$stat_show_category')}}
       </p>
-      <LeftCondition :market="market" type="pro" v-model="condition" ref="conditionRef"></LeftCondition>
+      <LeftCondition :market="market" type="pro" v-model="condition" ref="conditionRef" @search="searchData"></LeftCondition>
     </div>
-    <div class="right-content">
+    <div class="right-content" v-loading="loading">
       <div class="breadCrumb">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0"> > </span>
-          <span>{{ item }}</span>
+          <span :class="index > 1 && index < breadCrumb.length - 1 ? 'blue' : ''" @click="index > 1 && index < breadCrumb.length - 1 ? changeCid(item.cid_path) : ''">{{ item.title }}</span>
         </template>
       </div>
       <div class="b-flex">
@@ -21,16 +21,24 @@
           <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
         </div>
       </div>
-      <div class="tab-content">
-        <Scale v-if="tab === '1'" :condition="condition" @research="handleResearch" ref="scaleRef" ></Scale>
-         <Trend v-if="tab === '2'" :condition="condition" ></Trend>
-         <HotShop v-if="tab === '4'" :condition="condition" ></HotShop>
+      <div class="tab-content" v-if="tabList.length > 0">
+        <template v-if="isTagGroup">
+          <MakerScale v-if="tab === '1' && !isTag" :condition="condition" @research="handleResearch" ref="scaleRef" :isSimple="isSimple"></MakerScale>
+          <MakerTrend v-if="tab === '2' && !isTag" :condition="condition" :isSimple="isSimple" ref="trendRef"></MakerTrend>
+        </template>
+        <template v-else>
+          <Scale v-if="tab === '1' && !isTag && !isSimple" :condition="condition" @research="handleResearch" ref="scaleRef" :isSimple="isSimple"></Scale>
+          <Trend v-if="tab === '2' && !isTag" :condition="condition" :isSimple="isSimple" ref="trendRef"></Trend>
+        </template>
+        <HotShop v-if="tab === '4'" :condition="condition" :isTag="isTag" :isSimple="isSimple" ref="hotShopRef"></HotShop>
+        <SimpleHotItem v-if="tab === '5'" :condition="condition" system="pro" ref="hotItemRef"></SimpleHotItem>
       </div>
     </div>
   </div>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+
+import { reactive, toRefs, computed, nextTick } from 'vue'
 import LeftCondition from '../component/LeftCondition.vue'
 import Tooltip from 'src/components/Tooltip.vue'
 import { useRouter } from 'vue-router'
@@ -38,39 +46,58 @@ import { $t } from 'src/boot/i18n'
 import Trend from './trend/TrendIndex'
 import HotShop from './shop/ShopIndex'
 import Scale from './scale/ScaleIndex'
+import MakerScale from './scale/MakerScaleIndex'
+import MakerTrend from './trend/MakerTrendIndex'
+
+import SimpleHotItem from '../simpleHotItem.vue'
+import store from 'src/store/index.js'
 export default {
-  components: { LeftCondition, Tooltip, Trend, HotShop, Scale },
+  components: { LeftCondition, Tooltip, Trend, HotShop, Scale, MakerScale, MakerTrend, SimpleHotItem },
   setup() {
     const route = useRouter()
     const state = reactive({
       conditionRef: null,
       scaleRef: null,
+      hotItemRef: null,
+      hotShopRef: null,
+      trendRef: null,
       breadCrumb: [],
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tab: route.currentRoute.value.query?.type || '1',
-      tabList: [
-        { type: '1', name: $t('$stat_shopScale'), icon: 'fa fa-fw fa-cubes' },
-        { type: '2', name: $t('$stat_shopSituation'), icon: 'fas fa-chart-line' },
-        { type: '3', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
-        { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' },
-        { type: '5', name: $t('$stat_shopPrice'), icon: 'fas fa-chart-line' },
-        { type: '6', name: $t('$stat_janHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_janHotItem_tootip') },
-        { type: '7', name: $t('$stat_asinHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_asinHotItem_tootip') }
-      ],
-      condition: {}
+      tabList: [],
+      condition: {
+      },
+      loading: true
     })
-    state.condition.market = state.market
+    const isSimple = store.getters['example/getAllAuthPro']('StatSimpleController')
+    state.tabList.forEach(item => {
+      if (item.type === state.tab) {
+        state.breadCrumb.push({ title: item.name })
+      }
+    })
     state.condition.product_type = 'pro'
     if (route.currentRoute.value.query?.cid_path) {
       state.condition.cid_path = decodeURIComponent(route.currentRoute.value.query.cid_path)
     }
 
-    state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$stat_stat'))
+    function getCategoryListArr(arr) {
+      state.breadCrumb = []
+      state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$stat_stat') })
+      state.tabList.forEach(item => {
+        if (item.type === state.tab) {
+          state.breadCrumb.push({ title: item.name })
+        }
+      })
+      if (arr?.length > 0) {
+        state.breadCrumb.splice(2, 0, ...arr)
+      }
+    }
     function switchTab(type) {
       state.tab = type
+      route.push({ name: 'stat', query: { type: state.tab, Cpage: state.market } })
+      searchData()
     }
     function handleResearch(params) {
-      console.log(params)
       if (params.segmentType === 'category') {
         state.conditionRef.nextCid(params.info.cid_path)
       } else if (params.segmentType === 'maker') {
@@ -85,10 +112,90 @@ export default {
       }
       state.scaleRef.getData()
     }
+
+    function searchData(categoryArr) {
+      state.loading = false
+      if (isTagGroup.value) {
+        state.tabList = [{ type: '1', name: $t('$maker6'), icon: 'fa fa-fw fa-cubes' },
+          { type: '2', name: $t('$maker7'), icon: 'fas fa-chart-line' },
+          { type: '5', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
+          { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' }]
+      } else if (isTag.value) {
+        state.tabList = [{ type: '5', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
+          { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' }]
+      } else {
+        state.tabList = [{ type: '1', name: $t('$stat_shopScale'), icon: 'fa fa-fw fa-cubes' },
+          { type: '2', name: $t('$stat_shopSituation'), icon: 'fas fa-chart-line' },
+          { type: '5', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
+          { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' }]
+        if (isSimple) {
+          state.tabList.splice(0, 1)
+        }
+      }
+      if (categoryArr?.length > 0) {
+        getCategoryListArr(categoryArr)
+      }
+      if (state.tab === '5') {
+        nextTick(() => {
+          state.hotItemRef.getDate('')
+        })
+      } else if (state.tab === '1') {
+        nextTick(async () => {
+          if (state.scaleRef.conditionFinish) {
+            state.scaleRef.getData()
+          } else {
+            await state.scaleRef.getDateRange()
+            state.scaleRef.getData()
+          }
+        })
+      } else if (state.tab === '2') {
+        nextTick(async () => {
+          if (state.trendRef.conditionFinish) {
+            state.trendRef.getData()
+          } else {
+            await state.trendRef.getDateRange()
+            state.trendRef.getData()
+          }
+        })
+      } else if (state.tab === '4') {
+        nextTick(async () => {
+          if (state.hotShopRef.conditionFinish) {
+            state.hotShopRef.getData()
+          } else {
+            await state.hotShopRef.getDateRange()
+            state.hotShopRef.getData()
+          }
+        })
+      }
+    }
+    const isTag = computed(() => {
+      return state.condition.tag_id
+    })
+
+    const isTagGroup = computed(() => {
+      return state.condition.tag_group_id
+    })
+
+    function changeCid(param) {
+      state.condition.cid_path = param.cid_path
+      state.conditionRef.setCurrentKey(param.unique_key)
+      if (param.unique_key) {
+        state.conditionRef.handleNodeClick(state.conditionRef.getCurrentNode(param.unique_key).data, state.conditionRef.getCurrentNode(param.unique_key))
+      } else {
+        getCategoryListArr([{ title: $t('$condition5'), cid_path: '', unique_key: null }])
+        searchData()
+      }
+      route.push({ name: 'ent', query: { type: state.tab, Cpage: state.market, cid_path: param.cid_path } })
+    }
     return {
       ...toRefs(state),
       switchTab,
-      handleResearch
+      handleResearch,
+      searchData,
+      isTag,
+      isTagGroup,
+      isSimple,
+      changeCid
     }
   }
 }
@@ -120,5 +227,12 @@ export default {
   background: #ffffff;
   border: 1px solid #cccccc;
   padding:20px;
+}
+.blue{
+  color: #337ab7;
+  text-decoration: none;
+}
+.blue:hover{
+  text-decoration: underline;
 }
 </style>

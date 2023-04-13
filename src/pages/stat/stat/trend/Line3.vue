@@ -4,10 +4,11 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
-          {{$t('$trend_line8')}}
+          {{isTg ? $t('$maker3'):$t('$trend_line8')}}
         </div>
       </template>
       <template #content>
+        <div v-if="isTg" class="total">{{$t('$maker4')}}</div>
         <div :id="chartId + 'line3'" style="height: 400px" v-if="!showNoData"></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
         <div class="b-flex b-justify-center">
@@ -32,7 +33,8 @@ export default {
   },
   props: {
     data: {},
-    segmentType: { default: 'category' }
+    segmentType: { default: 'category' },
+    isTg: {}
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -48,7 +50,8 @@ export default {
       legendToggleSelect,
       resize,
       getOption,
-      setOption
+      setOption,
+      getMyChart
     } = useChart({
       type: 'line',
       id: state.chartId + 'line3',
@@ -134,6 +137,16 @@ export default {
       }
       setOption(mergedOption)
       init()
+      const myChart = getMyChart()
+      state.legend.forEach(item => {
+        if (!item.isActive) {
+          myChart.dispatchAction({
+            type: 'legendToggleSelect',
+            // 图例名称
+            name: item.name // 此处为series的data中设置的name属性
+          })
+        }
+      })
     })
     return {
       ...toRefs(state),
@@ -156,5 +169,10 @@ export default {
       color: white !important;
     }
   }
+}
+.total {
+  padding-top: 20px;
+  text-align: center;
+  font-weight: 600;
 }
 </style>

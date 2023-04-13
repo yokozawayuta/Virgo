@@ -17,3 +17,7 @@ export function resetError(state) {
 export function setAuth(state, auth) {
   state.auth = auth
 }
+
+export function setAllAuth(state, auth) {
+  state.allAuth = auth
+}

@@ -8,20 +8,32 @@
         </div>
       </template>
       <template #content>
-         <div class="total" v-if="showType === 'sales'">
-          {{
-            $t('$scale_bar6', {
-              value: formatSalesUnit(data.summary.top_total)
-            })
-          }}
-        </div>
-        <div class="total" v-else>
-          {{
-            $t('$scale_bar5', {
-              value: formatNumUnit(data.summary.top_total)
-            })
-          }}
-        </div>
+        <template v-if="!isTg">
+          <div class="total" v-if="showType === 'sales'">
+            {{
+              $t('$scale_bar6', {
+                value: formatSalesUnit(data.summary.top_total)
+              })
+            }}
+          </div>
+          <div class="total" v-else>
+            {{
+              $t('$scale_bar5', {
+                value: formatNumUnit(data.summary.top_total)
+              })
+            }}
+          </div>
+        </template>
+        <template v-else-if="isTg && !isSimple">
+          <div class="total" v-if="showType === 'sales'">
+            {{
+              $t('$maker1', {
+                value1: formatSalesUnit(data.summary.top_total),
+                value2: formatSalesUnit(data.summary.category_total)
+              })
+            }}
+          </div>
+        </template>
         <div :id="chartId + 'pie'" style="height: 400px;padding:20px" v-if="!showNoData"></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
       </template>
@@ -45,7 +57,9 @@ export default {
     },
     segmentType: {},
     showType: {
-    }
+    },
+    isTg: {},
+    isSimple: {}
   },
   emits: ['download'],
   setup(props, { emit }) {

@@ -49,6 +49,7 @@
       :segmentType="dataSegmentType"
       :showType="dataShowType"
       @download="handleDownload"
+      class="q-mt-md"
     ></Line1>
     <Line2
       v-if="finish && !loading"
@@ -56,6 +57,7 @@
       :segmentType="dataSegmentType"
       :showType="dataShowType"
       @download="handleDownload"
+      class="q-mt-md"
     ></Line2>
     <Bar1
       v-if="finish && !loading"
@@ -63,6 +65,7 @@
       :segmentType="dataSegmentType"
       :showType="dataShowType"
       @download="handleDownload"
+      class="q-mt-md"
     ></Bar1>
     <Table1
       v-if="finish && !loading"
@@ -70,6 +73,7 @@
       :segmentType="dataSegmentType"
       :showType="dataShowType"
       @download="handleDownload"
+      class="q-mt-md"
     ></Table1>
   </ResultFrame>
 </template>
@@ -82,7 +86,7 @@ import Line1 from './Line1'
 import Line2 from './Line2'
 import Table1 from './Table1'
 import { getTrendData, dlTrendDataByHref, dlTrendData } from 'src/api/stat.js'
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs } from 'vue'
 import { isSupported } from 'src/api/makerGrowth'
 import { CODE } from 'src/api/code.js'
 import { $t } from 'src/boot/i18n'
@@ -111,18 +115,20 @@ export default {
         label: $t('$trend_index6')
       },
       {
-        value: 'age',
-        label: $t('$trend_index7')
-      },
-      {
-        value: 'gender',
-        label: $t('$trend_index8')
-      },
-      {
         value: 'price_segment',
         label: $t('$trend_index9')
       }
     ]
+    if (props.condition.market === 'rakuten') {
+      segment.splice(2, 0, {
+        value: 'age',
+        label: $t('$trend_index7')
+      })
+      segment.splice(3, 0, {
+        value: 'gender',
+        label: $t('$trend_index8')
+      })
+    }
     const showType = [
       {
         value: 'sales',
@@ -286,10 +292,6 @@ export default {
         })
       }
     }
-
-    onMounted(() => {
-      getData()
-    })
 
     return {
       segment,

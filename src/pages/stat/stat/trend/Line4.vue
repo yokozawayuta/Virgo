@@ -8,8 +8,11 @@
         </div>
       </template>
       <template #content>
-        <div class="total">
+        <div class="total" v-if="!isTg">
           {{ showType === 'sales' ? $t('$trend_line12') : $t('$trend_line13') }}
+        </div>
+         <div class="total" v-else>
+          {{  $t('$maker5') }}
         </div>
         <div :id="chartId + 'line4'" style="height: 400px" v-if="!showNoData"></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
@@ -45,7 +48,7 @@ export default {
       legend: []
     })
 
-    const { mergeOption, init, legendToggleSelect, resize } = useChart({
+    const { mergeOption, init, legendToggleSelect, resize, getMyChart } = useChart({
       type: 'line',
       id: state.chartId + 'line4',
       unitType: props.showType === 'sales' ? 'sales' : 'num'
@@ -136,6 +139,16 @@ export default {
       state.legend = legend
       mergeOption(option)
       init()
+      const myChart = getMyChart()
+      state.legend.forEach(item => {
+        if (!item.isActive) {
+          myChart.dispatchAction({
+            type: 'legendToggleSelect',
+            // 图例名称
+            name: item.name // 此处为series的data中设置的name属性
+          })
+        }
+      })
     })
     return {
       ...toRefs(state),

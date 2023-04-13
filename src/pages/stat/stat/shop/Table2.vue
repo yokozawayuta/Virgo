@@ -18,7 +18,7 @@
 <script>
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, nextTick } from 'vue'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 import { cloneDeep } from 'lodash'
 import Tooltip from 'src/components/Tooltip'
@@ -32,7 +32,8 @@ export default {
   },
   props: {
     data: {},
-    isSimple: {}
+    isSimple: {},
+    isTag: {}
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -41,77 +42,6 @@ export default {
       tableName: [],
       checkList: []
     })
-
-    state.tableName = [
-      {
-        label: props.isSimple ? $t('$hotShop_table2') : $t('$hotShop_table13'),
-        width: 100,
-        prop: 'index'
-      },
-      {
-        label: $t('$hotShop_table3'),
-        width: 'auto',
-        prop: 'shop',
-        render(h, row) {
-          return <a href={row.shop_url}>{row.shop_title}</a>
-        }
-      },
-      {
-        label: $t('$hotShop_table6'),
-        width: 100,
-        prop: 'region'
-      },
-      {
-        label: $t('$trend_index9'),
-        width: 100,
-        prop: 'price'
-      },
-      {
-        label: $t('$hotShop_table14'),
-        width: 100,
-        prop: 'sales'
-      },
-      {
-        label: $t('$hotShop_table15'),
-        width: 100,
-        prop: 'num'
-      },
-      {
-        label: $t('$hotShop_table16'),
-        width: 100,
-        prop: 'sales_share'
-      },
-      {
-        label: $t('$hotShop_table17'),
-        width: 100,
-        prop: 'num_share'
-      },
-      {
-        label: $t('$hotShop_table18'),
-        width: 100,
-        prop: 'rank_num'
-      },
-      {
-        width: 200,
-        headerRender() {
-          return <ElCheckbox onChange={handleAll}>{$t('$hotShop_table19')}</ElCheckbox>
-        },
-        render(h, row) {
-          if (row.notice) {
-            return <a href={'shop/list/' + row.shop_id}>{$t('$hotShop_table20')}</a>
-          } else if (row.allow) {
-            return <ElCheckbox onChange={handleSingle(row.shop_id)}>{$t('$hotShop_table21')}</ElCheckbox>
-          } else {
-            return (
-              <div>
-                <ElCheckbox disabled>{$t('$hotShop_table21')}</ElCheckbox>
-                <Tooltip msg={$t('$hotShop_table22')}></Tooltip>
-              </div>
-            )
-          }
-        }
-      }
-    ]
 
     function geneData() {
       const dataTmp = cloneDeep(props.data.list)
@@ -128,7 +58,9 @@ export default {
           num: numFormat(item.total.num),
           sales_share: getShare(item.total.sales_share, '-'),
           num_share: getShare(item.total.num_share, '-'),
-          rank_num: numFormat(item.total.rank_num),
+          hot_item_num: numFormat(item.hot_item_num),
+          shop_noticeable: item.info.shop_noticeable,
+          shop_noticed: item.info.shop_noticed,
           checked: false
         }
 
@@ -136,7 +68,88 @@ export default {
       })
     }
 
-    geneData()
+    nextTick(() => {
+      state.tableName = [
+        {
+          label: props.isSimple ? $t('$hotShop_table2') : $t('$hotShop_table13'),
+          width: 100,
+          prop: 'index'
+        },
+        {
+          label: $t('$hotShop_table3'),
+          width: 'auto',
+          prop: 'shop',
+          render(h, row) {
+            return <a href={row.shop_url}>{row.shop_title}</a>
+          }
+        },
+        {
+          label: $t('$hotShop_table6'),
+          width: 100,
+          prop: 'region'
+        },
+        {
+          label: $t('$trend_index9'),
+          width: 100,
+          fitColumn: true,
+          prop: 'price'
+        },
+        {
+          label: $t('$hotShop_table14'),
+          width: 150,
+          fitColumn: true,
+          prop: 'sales'
+        },
+        {
+          label: $t('$hotShop_table15'),
+          width: 100,
+          fitColumn: true,
+          prop: 'num'
+        },
+        {
+          label: $t('$hotShop_table16'),
+          width: 100,
+          fitColumn: true,
+          prop: 'sales_share'
+        },
+        {
+          label: $t('$hotShop_table17'),
+          width: 150,
+          fitColumn: true,
+          prop: 'num_share'
+        },
+        {
+          width: 200,
+          headerRender() {
+            return <ElCheckbox onChange={handleAll}>{$t('$hotShop_table19')}</ElCheckbox>
+          },
+          render(h, row) {
+            if (row.shop_noticed) {
+              return (<a href={'shop/list/' + row.shop_id}>{$t('$hotShop_table20')}</a>)
+            } else if (row.shop_noticeable) {
+              return (<ElCheckbox onChange={() => handleSingle(row.shop_id)}>{$t('$hotShop_table21')}</ElCheckbox>)
+            } else {
+              return (
+              <div style="display:flex;align-items: center;justify-content: center;">
+                <ElCheckbox disabled>{$t('$hotShop_table21')}</ElCheckbox>
+                <Tooltip msg={$t('$hotShop_table22')}></Tooltip>
+              </div>
+              )
+            }
+          }
+        }
+      ]
+
+      if (!props.isTag) {
+        state.tableName.splice(8, 0, {
+          label: $t('$hotShop_table18'),
+          width: 150,
+          fitColumn: true,
+          prop: 'hot_item_num'
+        })
+      }
+      geneData()
+    })
 
     function handleAll(value) {
       state.checkList = []

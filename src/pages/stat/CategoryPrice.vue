@@ -1,5 +1,6 @@
 <template>
-  <div class="mainBox" v-loading="loading">
+  <div v-loading="loading" style="width:100%; height: 500px;text-align:center;" v-show="loading"></div>
+  <div class="mainBox" v-show="!loading">
     <div  class="frame-title">
       <ConditionFrame icon="fas fa-sliders-h">
         <div class="conditon-header">
@@ -18,7 +19,7 @@
             <el-col :span="4">
               <NStatSelect :title="$t('$stat_show_unit')" size="2" v-model="showType" :dataList="showList" Id="showListId"></NStatSelect>
             </el-col>
-            <el-col :span="4">
+            <el-col :span="4" style="min-width:160px">
               <NStatSelect :title="$t('$stat_cut_way')" size="4" v-model="cutType" :dataList="cutList" Id="cutListId"></NStatSelect>
             </el-col>
             <el-col :span="4">
@@ -39,7 +40,7 @@
           </el-row>
           <div class="btn">
             <span @click="reset">{{$t('$stat_reset')}}</span>
-            <span @click="getData">{{ $t('$stat_search_data') }}</span>
+            <span @click="getData('')">{{ $t('$stat_search_data') }}</span>
           </div>
         </div>
       </ConditionFrame>
@@ -51,8 +52,9 @@
           {{ $t('$stat_shopPrice') }}
         </template>
         <template #content>
-          <div :id="chartId" style="height: 400px" v-if="!showNoData"></div>
-          <div v-else class="showNoData">{{ $t('$noData') }}</div>
+          <!-- <charts :options='lineCompareOption'  height='660px' style='width: 100%;' v-if="!showNoData"></charts> -->
+          <div id="guer"   :style="tableData.length > 0? {height: '700px'} : ''"></div>
+          <!-- <div v-else class="showNoData">{{ $t('$noData') }}</div> -->
         </template>
       </ChartFrame>
       <ChartFrame :chartId="chartId" @resize="resize" @download="getData">
@@ -61,25 +63,45 @@
           {{ $t('$stat_category_price_table') }}
         </template>
         <template #content>
-          <NTable show-summary="true" border :tableName="tableName" :tableData="tableData"></NTable>
+          <NTable show-summary border :tableName="tableName" :tableData="tableData" :summary-method="getSummaries"></NTable>
         </template>
       </ChartFrame>
     </ResultFrame>
+    <el-dialog v-model="showDialog" :title="$t('$stat_route_change')" width="600px" close-on-click-modal="false">
+      <div class="router-content">
+        <span @click="goTo(3)" v-if="(market === 'rakuten' && getAllAuthEnt('RakutenProduct')) || (market === 'yahoo' && getAllAuthEnt('YahooProduct'))">{{ market === 'amazon' ? $t('$stat_asinHotItem') : $t('$stat_janHotItem') }}</span>
+        <span @click="goTo(5)" v-if="(market==='rakuten' ?  getAllAuthEnt('RakutenHotItem') : market==='yahoo' ? getAllAuthEnt('YahooHotItem') : getAllAuthEnt('AmazonHotItem'))">{{ $t('$stat_hotItem') }}</span>
+        <span @click="goTo(4)" v-if="(market==='rakuten' ?  getAllAuthEnt('RakutenShopSearch') : market==='yahoo' ? getAllAuthEnt('YahooShopSearch') : getAllAuthEnt('AmazonShopSearch'))">{{ $t('$stat_hotShop') }}</span>
+      </div>
+    </el-dialog>
   </div>
 </template>
 <script>
+import Highcharts from 'highcharts'
+import Xrange from 'highcharts/modules/xrange'
+import Exporting from 'highcharts/modules/exporting'
+import Oldie from 'highcharts/modules/oldie'
+import Variwide from 'highcharts/modules/variwide'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NStatSelect from 'src/components/NStatSelect'
 import NTable from 'src/components/NTable'
-import { reactive, toRefs, watch } from 'vue'
+import { nextTick, reactive, toRefs, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getDefaultMaxPrice, getPriceDifferData } from 'src/api/stat/CategortPrice.js'
 import { $t } from 'src/boot/i18n'
 import { useRouter } from 'vue-router'
 import { numFormat } from 'src/util/numFormat'
 import { warnMessageBox } from 'src/util/messagebox'
+import { NDownLoad } from 'src/util/download'
+import { replace } from 'lodash'
+import { colorArr } from 'src/util/chart'
+import store from 'src/store/index.js'
+Xrange(Highcharts)
+Exporting(Highcharts)
+Oldie(Highcharts)
+Variwide(Highcharts)
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NStatSelect },
   name: 'CategoryPrice',
@@ -89,10 +111,12 @@ export default {
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tableName: [],
+      makerName: '',
+      showDialog: false,
       tableData: [],
       loading: true,
       priceStart: 0,
-      priceEnd: '',
+      priceEnd: null,
       defaultPrice: '',
       makerNum: 10,
       makerList: [],
@@ -122,7 +146,7 @@ export default {
       state.differList.push({ value: i, label: i + $t('$stat_cut') })
     }
     function getDefault() {
-      getDefaultMaxPrice({ market: state.market }).then(res => {
+      getDefaultMaxPrice(formatter()).then(res => {
         if (res.data.code === 20000) {
           state.defaultPrice = res.data.data.max_price * 1
           state.priceEnd = res.data.data.max_price * 1
@@ -136,45 +160,60 @@ export default {
     }
     function getData(downloadType) {
       if (state.differPrice <= 0) {
+        state.loading = false
         return warnMessageBox($t('$stat_messageError1'), '警告')
       } else if (state.differPrice % 100 > 0) {
+        state.loading = false
         return warnMessageBox($t('$stat_messageError'), '警告')
       }
       if (state.otherPrice) {
         if (state.priceStart * 1 > 0) {
-          if (state.priceEnd < (state.differPrice * state.differNum - 3) + state.priceStart * 1) {
-            return warnMessageBox($t('$stat_messageError'), '警告')
+          if (state.priceEnd < (state.differPrice * (state.differNum - 3)) + state.priceStart * 1) {
+            state.loading = false
+            return warnMessageBox($t('$stat_messageError1'), '警告')
           }
         } else {
-          if (state.priceEnd <= (state.differPrice * state.differNum - 2)) {
-            return warnMessageBox($t('$stat_messageError'), '警告')
+          if (state.priceEnd <= (state.differPrice * (state.differNum - 2))) {
+            state.loading = false
+            return warnMessageBox($t('$stat_messageError1'), '警告')
           }
         }
       } else {
-        if (state.priceEnd <= (state.differPrice * state.differNum - 1)) {
-          return warnMessageBox($t('$stat_messageError'), '警告')
+        if (state.priceEnd <= (state.differPrice * (state.differNum - 1))) {
+          state.loading = false
+          return warnMessageBox($t('$stat_messageError1'), '警告')
         }
       }
-      getPriceDifferData(formatter(downloadType)).then(res => {
-        state.tableData = []
-        if (res.data.code === 20000) {
-          state.loading = false
-          res.data.data.sales_data.forEach(item => {
-            const obj = {
-              maker_name: item.maker_name,
-              total: 0
-            }
-            item.data.forEach((items, index) => {
-              obj['data' + index] = state.showType === 'sales' ? items.sales : items.num
-              obj.total += state.showType === 'sales' ? items.sales * 1 : items.num * 1
+      if (downloadType) {
+        state.loading = false
+        NDownLoad(formatter(downloadType), '/stat/get-price-differ-data', downloadType)
+      } else {
+        state.loading = true
+        getPriceDifferData(formatter()).then(res => {
+          state.tableData = []
+          if (res.data.code === 20000) {
+            state.loading = false
+            res.data.data.list.forEach(item => {
+              const obj = {
+                maker_name: item.maker_name,
+                total: 0
+              }
+              item.data.forEach((items, index) => {
+                obj['data' + index] = state.showType === 'sales' ? items.sales : items.num
+                obj.total += state.showType === 'sales' ? items.sales * 1 : items.num * 1
+              })
+              state.tableData.push(obj)
             })
-            state.tableData.push(obj)
-          })
-          formatterTableName(res.data.data.sales_data)
-        } else {
-          ElMessage.error(res.data.message)
-        }
-      })
+            formatterTableName(res.data.data.list)
+            nextTick(() => {
+              getOption(res.data.data.list)
+            })
+          } else {
+            ElMessage.error(res.data.message)
+          }
+          state.loading = false
+        })
+      }
     }
     function formatterTableName(data) {
       state.tableName = [
@@ -191,14 +230,28 @@ export default {
           label: item.min_price + '-' + item.max_price + $t('$stat_money'),
           width: 80,
           fitColumn: true,
-          prop: 'data' + index
+          prop: 'data' + index,
+          render(h, scope) {
+            return (
+              <div>
+                <span>{numFormat(scope['data' + index])}</span>
+              </div>
+            )
+          }
         })
       })
       state.tableName.push({
         label: $t('$stat_amount_to'),
         width: 80,
         fitColumn: true,
-        prop: 'total'
+        prop: 'total',
+        render(h, scope) {
+          return (
+              <div>
+                <span>{numFormat(scope.total)}</span>
+              </div>
+          )
+        }
       })
     }
     function reset() {
@@ -216,21 +269,20 @@ export default {
       const obj = {
         market: state.market, // 市场
         cid_path: prop.condition?.cid_path, // 类目id
-        date_start: prop.condition?.date_start, // 开始日期
-        date_end: prop.condition?.date_end, // 结束日期
+        date_start: prop.condition?.date_start || '2023-02', // 开始日期
+        date_end: prop.condition?.date_end || '2023-02', // 结束日期
         unique_shop_code: prop.condition?.unique_shop_code, // 店铺code
         shop_title: prop.condition?.shop_title, // 店铺code
         maker_title: prop.condition?.maker_title, // maker名称
         age: prop.condition?.age, // 年龄
         gender: prop.condition?.gender, // 性别
-        rakuten_calculation: prop.condition?.rakuten_calculation, // 算法
-        amazon_calculation: prop.condition?.amazon_calculation, // 算法
+        calculation: prop.condition?.calculation, // 算法
         price_start: state.priceStart,
         price_end: state.priceEnd,
         maker_num: state.makerNum,
         show_type: state.showType,
         differ_num: state.differNum,
-        differ_price: state.defaultPrice,
+        differ_price: state.differPrice,
         other_price: state.otherPrice,
         other_maker: state.otherMaker,
         dl_type: downloadType // 下载方式
@@ -300,7 +352,6 @@ export default {
         watchDifferNum()
       }
     }
-    getDefault()
     watch(
       () => state.cutType,
       (newVal, oldVal) => {
@@ -326,6 +377,35 @@ export default {
         }
       }
     )
+    function getSummaries(param) {
+      const { columns, data } = param
+      const sumDic = {}
+      columns.forEach((column, index) => {
+        // 第 1 列
+        if (index === 0) {
+          sumDic[column.property] = '合计'
+          return
+        }
+        // 其他列默认求和
+        const values = data.map((item) => Number(item[column.property]))
+
+        if (!values.every((value) => isNaN(value))) {
+          // 可以求和的列
+          sumDic[column.property] = numFormat(values.reduce((prev, curr) => {
+            const value = Number(curr)
+            if (!isNaN(value)) {
+              return prev + curr
+            } else {
+              return prev
+            }
+          }, 0))
+        } else {
+          // 无法求和的列
+          sumDic[column.property] = '——'
+        }
+      })
+      return Object.values(sumDic)
+    }
     watch(
       () => state.differNum,
       (newVal, oldVal) => {
@@ -348,13 +428,109 @@ export default {
         }
       }
     )
+    function getOption(data) {
+      let texts = ''
+      let total = 0
+      const seriesData = []
+      const totalArr = []
+      data.forEach(item => {
+        total += state.showType === 'sales' ? item.sales * 1 : item.num * 1
+        item.data.forEach((items, index) => {
+          totalArr[index] = (totalArr[index] ? totalArr[index] : 0) + (state.showType === 'sales' ? items.sales * 1 : items.num * 1)
+        })
+      })
+      texts = replace(state.showType === 'sales' ? $t('$stat_item_money_total') : $t('$stat_item_num_total'), 'value', numFormat(total))
+      data.forEach((item, index1) => {
+        const mayData = []
+        item.data.forEach((items, index) => {
+          mayData.push([items.price + '(' + (numFormat(totalArr[index] / total * 100, 2) * 1) + '%)', totalArr[index] > 0 ? numFormat((state.showType === 'sales' ? items.sales * 1 : items.num * 1) / totalArr[index] * 100, 2) * 1 : 0, numFormat(totalArr[index] / total * 100, 2) * 1])
+        })
+        seriesData.push({
+          name: item.maker_name,
+          data: mayData,
+          dataLabels: {
+            enabled: true,
+            format: '{point.y:.2f}%'
+          },
+          tooltip: {
+            pointFormat: "<span style='color:" + colorArr[index1] + "'><i class='fa fa-fw fa-circle'></i></span>" + item.maker_name + '： <b>{point.y:.2f}%</b><br>'
+          },
+          color: colorArr[index1]
+        })
+      })
+      Highcharts.chart('guer', {
+        exporting: {
+          enabled: false
+        },
+        chart: {
+          type: 'variwide'
+        },
+        title: {
+          text: texts
+        },
+        tooltip: {
+          shared: true,
+          useHTML: true, // 是否使用HTML编辑提示信息
+          headerFormat: '<small>{point.key}</small><table></br>',
+          pointFormat: '<tr></tr><tr><td style="color: {series.color}">{series.name}: </td>' +
+          '<td style="text-align: right"><b>{point.y}</b></td></tr>',
+          footerFormat: '</table>',
+          valueDecimals: 2 // 数据值保留小数位数
+        },
+        xAxis: {
+          type: 'category',
+          labels: {
+            rotation: -45
+          }
+        },
+        yAxis: {
+          max: 100,
+          title: {
+            text: 'シェア(%)'
+          }
+        },
+        legend: {
+          enabled: true,
+          reversed: true
+        },
+        color: colorArr,
+        plotOptions: {
+          variwide: {
+            stacking: 'normal'
+          },
+          series: {
+            events: {
+              click: function (e) {
+                const jumpName = e.point.series.name
+                openDialog(jumpName)
+              }
+            }
+          }
+        },
+        series: seriesData
+      })
+    }
+    function openDialog(name) {
+      state.makerName = name
+      state.showDialog = true
+    }
+    function goTo(type) {
+      emit('changeTab', { tab: type, market: state.makerName })
+    }
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
     return {
       ...toRefs(state),
       reset,
       getData,
       changePriceMax,
       changePriceMin,
-      changeDifferPrice
+      changeDifferPrice,
+      getSummaries,
+      getDefault,
+      goTo,
+      getAllAuthEnt
     }
   }
 }
@@ -439,5 +615,37 @@ export default {
 }
 .conditon-header{
   padding: 45px 15px 15px 15px;
+}
+:deep(.el-dialog__header) {
+  height: 47px;
+  padding: 8px 8px 8px 16px;
+  background: #3346ba;
+  margin-right: 0;
+  height: 67px;
+  line-height: 67px;
+  .el-dialog__title{
+    color: white;
+    font-size: 30px;
+  }
+  .el-dialog__headerbtn .el-dialog__close{
+    color: white;
+    font-size: 28px;
+  }
+}
+.router-content{
+  display: flex;
+  flex-flow: row nowrap;
+  color: #fff;
+  justify-content: flex-start;
+  span{
+    display: inline-block;
+    padding: 6px 12px 7px 12px;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    margin-right: 20px;
+    border-radius: 5px;
+    height: 35px;
+  }
 }
 </style>

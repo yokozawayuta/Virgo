@@ -9,7 +9,9 @@
   :fixed="Col.fixed"
   :resizable="false"
   :align="Col.align ?Col.align: 'center'"
-  :type="Col?.type">
+  :type="Col?.type"
+  :selectable="Col.selectable"
+  >
   <template v-if=" Col?.children?.length > 0">
     <TableColumn v-for="(item, index) in Col?.children" :key="index"  :Col="item"></TableColumn>
   </template>

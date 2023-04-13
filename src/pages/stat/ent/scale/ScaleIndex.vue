@@ -50,6 +50,7 @@
       :showType="dataShowType"
       @download="handleDownload"
       @research ="handleResearch"
+      class="q-mt-md"
     ></Bar1>
     <Pie1
       v-if="finish && !loading && dataSegmentType === 'maker'"
@@ -59,6 +60,7 @@
       :segmentType="dataSegmentType"
       :showType="dataShowType"
       @download="handleDownload"
+      class="q-mt-md"
     ></Pie1>
     <Pie1
       v-if="finish && !loading"
@@ -67,6 +69,7 @@
       :segmentType="dataSegmentType"
       :showType="dataShowType"
       @download="handleDownload"
+      class="q-mt-md"
     ></Pie1>
     <Table1
       v-if="finish && !loading"
@@ -74,6 +77,7 @@
       :segmentType="dataSegmentType"
       :showType="dataShowType"
       @download="handleDownload"
+      class="q-mt-md"
     ></Table1>
   </ResultFrame>
 </template>
@@ -85,7 +89,7 @@ import Bar1 from './Bar1.vue'
 import Pie1 from './Pie1.vue'
 import Table1 from './Table1.vue'
 import { getScaleData, dlTrendDataByHref, dlTrendData } from 'src/api/stat.js'
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs } from 'vue'
 import { isSupported } from 'src/api/makerGrowth'
 import { CODE } from 'src/api/code.js'
 import { $t } from 'src/boot/i18n'
@@ -114,18 +118,20 @@ export default {
         label: $t('$trend_index6')
       },
       {
-        value: 'age',
-        label: $t('$trend_index7')
-      },
-      {
-        value: 'gender',
-        label: $t('$trend_index8')
-      },
-      {
         value: 'price_segment',
         label: $t('$trend_index9')
       }
     ]
+    if (props.condition.market === 'rakuten') {
+      segment.splice(2, 0, {
+        value: 'age',
+        label: $t('$trend_index7')
+      })
+      segment.splice(3, 0, {
+        value: 'gender',
+        label: $t('$trend_index8')
+      })
+    }
     const showType = [
       {
         value: 'sales',
@@ -293,10 +299,6 @@ export default {
     function handleResearch(params) {
       emit('research', params)
     }
-
-    onMounted(() => {
-      getData()
-    })
 
     return {
       segment,

@@ -18,7 +18,6 @@ export function getChildrenList(params, uniqueKey = '0_') {
         }
       })
     }
-    console.log(res)
     return res
   })
 }

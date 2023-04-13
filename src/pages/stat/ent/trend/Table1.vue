@@ -14,7 +14,7 @@
 <script>
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, nextTick } from 'vue'
 import { numFormat, getXox, addPercent, getUpOrDown, getShare } from 'src/util/numFormat.js'
 import { QIcon } from 'quasar'
 import { cloneDeep } from 'lodash'
@@ -46,8 +46,7 @@ export default {
         prop: 'title',
         render(h, row) {
           return <div style="font-weight:700">{row.title}</div>
-        },
-        align: 'right'
+        }
       }
     ]
     const tableName2 = []
@@ -60,13 +59,15 @@ export default {
             label: $t('$trend_table2'),
             width: 100,
             prop: 'total_' + props.showType,
-            align: 'right'
+            align: 'right',
+            fitColumn: true
           },
           {
             label: $t('$trend_table3'),
             width: 100,
             prop: 'total_' + props.showType + '_share',
-            align: 'right'
+            align: 'right',
+            fitColumn: true
           }
         ]
       }
@@ -120,16 +121,18 @@ export default {
               label,
               width: 130,
               prop: date + '_' + props.showType,
-              align: 'right'
+              align: 'right',
+              fitColumn: true
             },
             {
               label: $t('$trend_table3'),
               width: 100,
+              fitColumn: true,
               render(h, row) {
                 return (
                   <div style="display:flex; justify-content: flex-end">
                     {row[date + '_' + props.showType + '_share']}
-                    <span class={row[date + '_' + props.showType + '_dod_sign']} style="margin-left: 10px">
+                    <span class={row[date + '_' + props.showType + '_dod_sign']} style="margin-left: 10px; white-space: nowrap;">
                        <QIcon name={'fas fa-arrow-' + row[date + '_' + props.showType + '_dod_sign']}></QIcon>
                       {row[date + '_' + props.showType + '_dod']}
                     </span>
@@ -145,8 +148,11 @@ export default {
 
       state.tableName = [...tableName1, ...tableName2, ...tableName3]
     }
-    geneData()
-    geneHeader()
+
+    nextTick(() => {
+      geneData()
+      geneHeader()
+    })
     function emitDownload(type) {
       emit('download', type)
     }

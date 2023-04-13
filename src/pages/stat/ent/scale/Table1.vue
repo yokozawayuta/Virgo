@@ -14,7 +14,7 @@
 <script>
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, nextTick } from 'vue'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 import { cloneDeep } from 'lodash'
 import { $t } from 'src/boot/i18n'
@@ -35,25 +35,7 @@ export default {
   setup(props, { emit }) {
     const state = reactive({
       result: [],
-      tableName: [{
-        label: '',
-        width: 'auto',
-        prop: 'title',
-        render(h, row) {
-          return <div style="font-weight:700">{row.title}</div>
-        }
-      },
-      {
-        label: props.showType === 'sales' ? $t('$trend_table4') : $t('$trend_table5'),
-        width: 400,
-        prop: props.showType
-      },
-      {
-        label: $t('$trend_table3'),
-        width: 400,
-        prop: props.showType + '_share'
-
-      }]
+      tableName: []
     })
 
     function geneData() {
@@ -79,7 +61,31 @@ export default {
         state.result.push(dataObj)
       })
     }
-    geneData()
+    nextTick(() => {
+      state.tableName = [{
+        label: '',
+        width: 'auto',
+        prop: 'title',
+        render(h, row) {
+          return <div style="font-weight:700">{row.title}</div>
+        }
+      },
+      {
+        label: props.showType === 'sales' ? $t('$trend_table4') : $t('$trend_table5'),
+        width: 400,
+        fitColumn: true,
+        prop: props.showType
+      },
+      {
+        label: $t('$trend_table3'),
+        width: 400,
+        fitColumn: true,
+        prop: props.showType + '_share'
+
+      }]
+      geneData()
+    })
+
     function emitDownload(type) {
       emit('download', type)
     }

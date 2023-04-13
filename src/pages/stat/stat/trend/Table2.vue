@@ -55,19 +55,22 @@ export default {
     const tableName3 = [
       {
         label: '',
-        width: 200,
         children: [
           {
             label: $t('$trend_table2'),
             width: 100,
             prop: 'total_' + props.showType,
-            align: 'right'
+            align: 'right',
+            fitColumn: true,
+            sortable: 'custom'
           },
           {
             label: $t('$trend_table3'),
             width: 100,
             prop: 'total_' + props.showType + '_share',
-            align: 'right'
+            align: 'right',
+            fitColumn: true,
+            sortable: 'custom'
           }
         ]
       }
@@ -117,6 +120,7 @@ export default {
               width: 150,
               prop: date + '_' + props.showType,
               align: 'right',
+              fitColumn: true,
               sortable: 'custom'
             },
             {
@@ -127,6 +131,7 @@ export default {
                 return <div>{row[date + '_' + props.showType + '_share']}</div>
               },
               align: 'right',
+              fitColumn: true,
               sortable: 'custom'
             }
           ]
@@ -149,6 +154,7 @@ export default {
                 </div>
               )
             },
+            fitColumn: true,
             align: 'right',
             sortable: 'custom'
           })
@@ -160,8 +166,12 @@ export default {
       state.tableName = [...tableName1, ...tableName2, ...tableName3]
       state.tableName = [{ label: $t('$trend_table10'), children: state.tableName }]
     }
-    geneData()
-    geneHeader()
+
+    nextTick(() => {
+      geneData()
+      geneHeader()
+    })
+
     function emitDownload(type) {
       emit('download', type)
     }

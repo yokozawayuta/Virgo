@@ -68,7 +68,7 @@ import ResultFrame from 'src/components/ResultFrame'
 import NStatSelect from 'src/components/NStatSelect'
 import Table1 from './Table1'
 import { getTrendData, dlTrendDataByHref, dlTrendData } from 'src/api/stat.js'
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs } from 'vue'
 import { isSupported } from 'src/api/makerGrowth'
 import { CODE } from 'src/api/code.js'
 import { $t } from 'src/boot/i18n'
@@ -146,7 +146,6 @@ export default {
           }
         })
         .finally(() => {
-          console.log(1)
           state.loading = false
         })
     }
@@ -198,10 +197,6 @@ export default {
         })
       }
     }
-
-    onMounted(() => {
-      getData()
-    })
 
     return {
       sortType,

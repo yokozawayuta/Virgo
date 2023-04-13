@@ -2,7 +2,7 @@
   <q-layout
     view="hhh lpr fff"
     style="min-width: 1000px"
-    v-if="Object.keys(auth).length > 0"
+    v-if="Object.keys(auth).length > 0 && allAuthLoaded"
   >
     <!-- header -->
     <q-header class="header">
@@ -366,7 +366,8 @@
 
     <q-page-container :class="['container', 'mbgWhite']" v-else>
       <q-page class="q-mb-md">
-        <router-view :key="$route.fullPath"/>
+        <router-view v-if="$route.fullPath.includes('stat')"/>
+        <router-view v-else :key="$route.fullPath"/>
       </q-page>
     </q-page-container>
     <!-- footer -->
@@ -417,7 +418,7 @@
 import { ref, computed, watch } from 'vue'
 // import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
-import { getAuth } from 'src/api/base.js'
+import { getAuth, getAllAuth } from 'src/api/base.js'
 import ErrorExpired from 'src/pages/ErrorExpired'
 import Error from 'src/pages/Error'
 import ErrorNoAuth from 'src/pages/ErrorNoAuth'
@@ -538,6 +539,14 @@ export default {
       }
     })
 
+    const allAuthLoaded = ref(false)
+    getAllAuth({ market: market.value }).then(res => {
+      if (res.data.code === 20000) {
+        store.commit('example/setAllAuth', res.data.data)
+        allAuthLoaded.value = true
+      }
+    })
+
     function checkAccess(key) {
       return auth.value[key]
     }
@@ -587,7 +596,8 @@ export default {
       username,
       serviceTime,
       auth,
-      error
+      error,
+      allAuthLoaded
     }
   }
 }
