@@ -25,9 +25,9 @@
     </div>
   </ConditionFrame>
   <ResultFrame :loading="loading">
-    <Bar1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" @research="handleResearch" class="q-mt-md"></Bar1>
-    <Pie1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" class="q-mt-md"></Pie1>
-    <Table1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" :title="title" :market="condition.market" class="q-mt-md"></Table1>
+    <Bar1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" @research="handleResearch" class="q-mt-md"  :showDlall="!!condition.cid_path"></Bar1>
+    <Pie1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" class="q-mt-md " :showDlall="!!condition.cid_path"></Pie1>
+    <Table1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" :title="title" :market="condition.market" class="q-mt-md" :showDlall="!!condition.cid_path"></Table1>
   </ResultFrame>
 </template>
 <script>

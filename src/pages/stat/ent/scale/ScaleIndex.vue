@@ -41,6 +41,7 @@
       :showType="dataShowType"
       @download="handleDownload"
       @research ="handleResearch"
+      :showDlall="!!condition.cid_path"
       class="q-mt-md"
     ></Bar1>
     <Pie1
@@ -51,6 +52,7 @@
       :segmentType="dataSegmentType"
       :showType="dataShowType"
       @download="handleDownload"
+      :showDlall="!!condition.cid_path"
       class="q-mt-md"
     ></Pie1>
     <Pie1
@@ -60,6 +62,7 @@
       :segmentType="dataSegmentType"
       :showType="dataShowType"
       @download="handleDownload"
+      :showDlall="!!condition.cid_path"
       class="q-mt-md"
     ></Pie1>
     <Table1
@@ -68,6 +71,7 @@
       :segmentType="dataSegmentType"
       :showType="dataShowType"
       @download="handleDownload"
+      :showDlall="!!condition.cid_path"
       class="q-mt-md"
     ></Table1>
   </ResultFrame>

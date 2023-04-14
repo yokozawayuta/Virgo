@@ -37,6 +37,26 @@
         <div :id="chartId + 'bar'" :style="{height: height + 'px', minHeight: '400px'}"  v-if="!showNoData"></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
       </template>
+       <template #btns v-if="$store.getters['example/getAllAuthPro']('CsvDownload') && showDlall">
+          <NormalBtn
+            class="btn"
+            label="XLS ALL"
+            iconLeft="fas fa-download"
+            @click="emitDownload('xls_all')"
+          ></NormalBtn>
+          <NormalBtn
+            class="btn"
+            label="XLS DL"
+            iconLeft="fas fa-download"
+            @click="emitDownload('xls')"
+          ></NormalBtn>
+          <NormalBtn
+            class="btn"
+            label="CSV DL"
+            iconLeft="fas fa-download"
+            @click="emitDownload('csv')"
+          ></NormalBtn>
+      </template>
     </ChartFrame>
   </div>
 </template>
@@ -45,11 +65,13 @@ import ChartFrame from 'src/components/ChartFrame'
 import { reactive, toRefs, onMounted } from 'vue'
 import { useChart, colorArr } from 'src/util/chart.js'
 import { formatNumUnit, formatSalesUnit } from 'src/util/numFormat.js'
+import NormalBtn from 'src/components/NormalBtn'
 // import { $t } from 'src/boot/i18n'
 export default {
   name: 'Bar1',
   components: {
-    ChartFrame
+    ChartFrame,
+    NormalBtn
   },
   props: {
     data: {
@@ -57,7 +79,8 @@ export default {
     segmentType: {},
     showType: {
     },
-    isTg: {}
+    isTg: {},
+    showDlall: { default: false }
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -178,5 +201,8 @@ export default {
   padding-top: 12px;
   text-align: center;
   font-weight: 600;
+}
+.btn{
+  margin-right: 8px
 }
 </style>

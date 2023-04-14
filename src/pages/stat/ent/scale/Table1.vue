@@ -8,6 +8,26 @@
       <template #content>
         <NTable :tableName="tableName" :tableData="result" border  :header-cell-style="{ background: '#f5f7fa' }"></NTable>
       </template>
+        <template #btns v-if="$store.getters['example/getAllAuthPro']('CsvDownload') && showDlall">
+        <NormalBtn
+          class="btn"
+          label="XLS ALL"
+          iconLeft="fas fa-download"
+          @click="emitDownload('xls_all')"
+        ></NormalBtn>
+        <NormalBtn
+          class="btn"
+          label="XLS DL"
+          iconLeft="fas fa-download"
+          @click="emitDownload('xls')"
+        ></NormalBtn>
+        <NormalBtn
+          class="btn"
+          label="CSV DL"
+          iconLeft="fas fa-download"
+          @click="emitDownload('csv')"
+        ></NormalBtn>
+      </template>
     </ChartFrame>
   </div>
 </template>
@@ -18,17 +38,22 @@ import { reactive, toRefs, nextTick } from 'vue'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 import { cloneDeep } from 'lodash'
 import { $t } from 'src/boot/i18n'
+import NormalBtn from 'src/components/NormalBtn'
 export default {
   name: 'Table1',
   components: {
     ChartFrame,
-    NTable
+    NTable,
+    NormalBtn
   },
   props: {
     data: {},
     segmentType: {},
     showType: {
       default: 'sales'
+    },
+    showDlall: {
+      default: false
     }
   },
   emits: ['download'],
@@ -97,3 +122,8 @@ export default {
   }
 }
 </script>
+<style scoped lang="scss">
+.btn{
+  margin-right: 8px
+}
+</style>
