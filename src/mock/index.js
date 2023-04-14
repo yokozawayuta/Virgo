@@ -44,19 +44,37 @@ Mock.mock('/api/personal/information', 'post', function (options) {
     message: 'ok',
     success: true,
     data: {
+      shopId: [
+        'lv.zemin'
+      ],
+      shopName: [
+        ''
+      ],
+      companyName: [
+        '株式会社Nint'
+      ],
+      email: [
+        'lv.zemin@nint.jp'
+      ],
       item: [
         {
+          name: '楽天業種分析(Professional版)',
+          limit: '39本'
+        },
+        {
+          name: '楽天業種分析(Enterprise版)',
+          limit: '12本'
+        },
+        {
           name: '商品分析',
-          limit: 20
-        },
-        {
-          name: '広告分析',
-          limit: 35
-        },
-        {
-          name: '自ショップKPI',
-          limit: 5
+          limit: '50アイテム'
         }
+      ],
+      startDate: [
+        '2022-11-14 12:19:48'
+      ],
+      endDate: [
+        '2023-12-31 23:59:59'
       ]
     }
   }

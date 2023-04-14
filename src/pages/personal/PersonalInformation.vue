@@ -3,23 +3,68 @@
       <q-icon name="fas fa-sliders-h"></q-icon>
       <span class="personalInformationTitle">&nbsp;&nbsp;{{ $t('$personalList') }}</span>
     </div>
-    <div v-loading="loading">
+    <div class="mainBox" v-loading="loading">
       <table>
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Limit</th>
+            <th style="width:20px;"></th>
+            <th style="width:210px;"></th>
+            <th style="width:210px;"></th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td>■</td>
+            <td>会員ID (ショップID)</td>
+            <td>{{ shopIdCopy[0] }}</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>■</td>
+            <td>ショップ名</td>
+            <td>{{ shopNameCopy[0] }}</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>■</td>
+            <td>会社名</td>
+            <td>{{ companyNameCopy[0] }}</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>■</td>
+            <td>Email</td>
+            <td>{{ emailCopy[0] }}</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>■</td>
+            <td>利用中の機能</td>
+            <td>メンバー</td>
+            <td></td>
+          </tr>
           <tr v-for="item in itemsCopy" :key="item.name">
+            <td></td>
+            <td></td>
             <td>{{ item.name }}</td>
             <td>{{ item.limit }}</td>
+          </tr>
+          <tr>
+            <td>■</td>
+            <td>利用開始日</td>
+            <td>{{ startDateCopy[0] }}</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>■</td>
+            <td>利用終了日</td>
+            <td>{{ endDateCopy[0] }}</td>
+            <td></td>
           </tr>
         </tbody>
       </table>
     </div>
-    <div class="bold">会員情報101</div>
 </template>
 <script>
 import { reactive, toRefs, ref } from 'vue'
@@ -35,89 +80,62 @@ export default {
       activeNames: undefined
     })
 
+    const shopIdConst = []
+    const shopIdCopy = reactive(shopIdConst)
+    const shopNameConst = []
+    const shopNameCopy = reactive(shopNameConst)
+    const companyNameConst = []
+    const companyNameCopy = reactive(companyNameConst)
+    const emailConst = []
+    const emailCopy = reactive(emailConst)
     const itemsConst = []
+    const startDateConst = []
+    const startDateCopy = reactive(startDateConst)
+    const endDateConst = []
+    const endDateCopy = reactive(endDateConst)
+
     const itemsCopy = reactive(itemsConst)
     const loading = ref(true)
 
     getInformation().then((res) => {
       if (res.data.code === 20000) {
+        shopIdCopy.splice(0, itemsCopy.length, ...res.data.data.shopId)
+        shopNameCopy.splice(0, itemsCopy.length, ...res.data.data.shopName)
+        companyNameCopy.splice(0, itemsCopy.length, ...res.data.data.companyName)
+        emailCopy.splice(0, itemsCopy.length, ...res.data.data.email)
         itemsCopy.splice(0, itemsCopy.length, ...res.data.data.item)
+        startDateCopy.splice(0, itemsCopy.length, ...res.data.data.startDate)
+        endDateCopy.splice(0, itemsCopy.length, ...res.data.data.endDate)
       }
       loading.value = false
     })
 
     return {
+      shopIdCopy,
+      shopNameCopy,
+      companyNameCopy,
+      emailCopy,
       itemsCopy,
+      startDateCopy,
+      endDateCopy,
       ...toRefs(state)
     }
   }
 }
 </script>
 <style lang="scss" scoped>
-.detail {
-  padding: 10px 0px;
-  padding-left: 86px;
-  border-bottom: 1px solid #efebeb;
-  display: flex;
-  flex-wrap: nowrap;
-}
-:deep(.el-collapse-item__header) {
-  border-bottom: 1px solid #efebeb;
-  line-height: unset;
-  min-height: 48px;
-  height: unset;
-}
-:deep(.el-collapse-item__content) {
-  padding-bottom: 0;
-}
-.date {
-  min-width: 184px;
-  display: flex;
-  align-items: center;
-}
-.dateHeader {
-  width: 210px;
-  margin-left: 60px;
-}
-.header {
-  height: 38px;
-  background: #f8f8f8;
-}
-.collapseTitle {
-  flex: 1 0 90%;
-  order: 1;
-  margin-left: 30px;
-  flex-wrap: nowrap;
-}
-:deep(.el-collapse-item__arrow) {
-  margin-left: 8px;
-}
-
-:deep(.noArrow + .el-collapse-item__arrow) {
-  visibility: hidden;
+.mainBox {
+  border: 1px solid #cccccc;
+  padding: 15px 15px 15px 15px;
+  line-height: 1.42857;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 13px;
+  background-color: #fafafa;
 }
 .title {
   margin-bottom: 20px;
   font-size: 18px;
   color:#777
-}
-
-:deep(.el-collapse-item__wrap) {
-  border-bottom: none;
-}
-
-.marginLeft27 {
-  margin-left: 27px;
-  span {
-    line-height: 28px;
-  }
-}
-
-.noticeLogTitle {
-  font-weight: 500;
-}
-.bold{
-  font-weight:900
 }
 
 </style>

@@ -18,7 +18,7 @@
         {{ $t('$personalPassword') }}
       </div>
     </div>
-    <div class="content" v-if="statSimpleController">
+    <div class="content" v-if="personalVisiable">
       <PersonalInformation v-if="tab==='information'"></PersonalInformation>
       <PersonalPassword v-if="tab==='password'"></PersonalPassword>
     </div>
@@ -35,16 +35,14 @@ export default defineComponent({
   components: { PersonalInformation, PersonalPassword },
   setup() {
     const route = useRouter()
-    // const authNameMap = new Map([['rakuten', 'itemVisiable'], ['yahoo', 'yahooItemVisiable'], ['amazon', 'amazonItemVisiable']])
-    // const itemAuth = computed(() => store.getters['example/getAuth'](authNameMap.get(state.market.toLowerCase())))
-    const statSimpleController = computed(() => store.getters['example/getAuth']('StatSimpleController'))
+    const personalVisiable = computed(() => store.getters['example/getAuth']('personalVisiable'))
     const state = reactive({
       breadCrumb: [],
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tab: route.currentRoute.value.name === 'personalInformation' ? 'information' : 'password'
     })
 
-    if (!statSimpleController.value) {
+    if (!personalVisiable.value) {
       store.commit('example/setError', $t('$permissionDenied'))
     }
 
@@ -70,7 +68,7 @@ export default defineComponent({
     return {
       ...toRefs(state),
       switchTab,
-      statSimpleController
+      personalVisiable
     }
   }
 })
