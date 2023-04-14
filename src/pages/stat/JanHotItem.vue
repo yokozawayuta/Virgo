@@ -292,7 +292,7 @@ export default {
         price_end: prop.condition?.price_end,
         age: prop.condition?.age, // 年龄
         gender: prop.condition?.gender, // 性别
-        rakuten_calculation: prop.condition?.calculation, // 算法
+        calculation: prop.condition?.calculation, // 算法
         segment_type: 'jan',
         show_type: state.showType,
         sort_type: state.sortType,
