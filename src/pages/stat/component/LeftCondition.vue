@@ -72,6 +72,7 @@
           :remote-method="remoteMaker"
           :loading="makerLoading"
           clearable
+          @clear ='clearMakerValue'
         >
           <el-option
             v-for="item in makerOptions"
@@ -98,6 +99,7 @@
           :remote-method="remoteShop"
           :loading="shopLoading"
           clearable
+          @clear="clearShopValue"
         >
           <el-option
             v-for="item in shopOptions"
@@ -116,9 +118,9 @@
 
     <div v-if="authVisiableMap.get('price').value">
       <p>{{$t('$condition12')}}</p>
-      <el-input v-model="condition.price_start"></el-input>
+      <el-input v-model="condition.price_start" @change="clearPrice('price_start')"></el-input>
       <p>-</p>
-      <el-input v-model="condition.price_end"></el-input>
+      <el-input v-model="condition.price_end" @change="clearPrice('price_end')"></el-input>
     </div>
 
     <div v-if="authVisiableMap.get('age').value">
@@ -497,10 +499,10 @@ export default {
       if (getAllAuthEnt('RakutenCalculationV2')) {
         rlist.push({ label: $t('$condition32'), value: 'v2' })
       }
-      if (getAllAuthEnt('RakutenCalculationDefault')) {
+      if (getAllAuthEnt('RakutenCalculationV1Default')) {
         rDefault = 'v1'
       }
-      if (getAllAuthEnt('RakutenCalculationDefault')) {
+      if (getAllAuthEnt('RakutenCalculationV2Default')) {
         rDefault = 'v2'
       }
 
@@ -550,6 +552,21 @@ export default {
         }
       })
       condition.value.unique_shop_code = val
+    }
+
+    function clearShopValue() {
+      delete condition.value.shop_title
+      delete condition.value.unique_shop_code
+    }
+
+    function clearMakerValue() {
+      delete condition.value.maker
+    }
+
+    function clearPrice(key) {
+      if (key.trim() === '') {
+        delete condition.value[key]
+      }
     }
 
     function remoteShop(value) {
@@ -692,12 +709,15 @@ export default {
               })
               state.treeOption = data
 
-              state.expandKeysArr.forEach(key => {
+              state.expandKeysArr.forEach((key, index) => {
                 nextTick(() => {
                   const node = state.treeRef.getNode(key)
                   node.data.children.forEach((item) => {
                     state.treeRef.append(item, node)
                   })
+                  if (index === (state.expandKeysArr.length - 1)) {
+                    setCurrentKey(key)
+                  }
                 })
               })
             } else {
@@ -949,7 +969,10 @@ export default {
       getCurrentNodeData,
       nextCid,
       setCurrentKey,
-      clickAll
+      clickAll,
+      clearShopValue,
+      clearMakerValue,
+      clearPrice
     }
   }
 }
