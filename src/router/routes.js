@@ -31,7 +31,7 @@ const routes = [
         meta: {
           title: 'アカウント'
         },
-        redirect: '/personal/information',
+        redirect: { name: 'information' },
         children: [
           {
             path: 'information',

@@ -238,8 +238,7 @@ export default {
   // アカウント
   $personalInformation: '会員情報',
   $personalPassword: 'パスワード変更',
-  $personalList: '会員情報一覧',
-  $personalOrderList: '見積書一覧',
-  $personalRequestList: '請求書一覧',
-  $personalLetter: '受信箱'
+  $personalList: '会員情報',
+  $personal: 'アカウント'
+
 }
