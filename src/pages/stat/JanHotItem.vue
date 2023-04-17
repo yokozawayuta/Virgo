@@ -72,6 +72,7 @@ export default {
         return
       }
       state.tableData = []
+      state.lineCompareOption = null
       state.loading = true
       getTrendData(formatter(downloadType)).then(res => {
         if (res.data.code === 20000) {
@@ -280,7 +281,7 @@ export default {
     }
     function formatter(download) {
       return {
-        market: state.market, // 市场
+        market: state.market === 'amazon' ? 'amazontree' : state.market, // 市场
         product_type: 'ent',
         cid_path: prop.condition?.cid_path, // 类目id
         date_start: prop.condition?.date_start, // 开始日期

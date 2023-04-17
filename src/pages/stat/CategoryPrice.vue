@@ -189,6 +189,7 @@ export default {
         NDownLoad(formatter(downloadType), '/stat/get-price-differ-data', downloadType)
       } else {
         state.loading = true
+        // document.getElementById('guer').Highcharts().destroy()
         getPriceDifferData(formatter()).then(res => {
           state.tableData = []
           if (res.data.code === 20000) {
@@ -269,7 +270,7 @@ export default {
     }
     function formatter(downloadType) {
       const obj = {
-        market: state.market, // 市场
+        market: state.market === 'amazon' ? 'amazontree' : state.market, // 市场
         cid_path: prop.condition?.cid_path, // 类目id
         date_start: prop.condition?.date_start || '2023-02', // 开始日期
         date_end: prop.condition?.date_end || '2023-02', // 结束日期
