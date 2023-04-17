@@ -42,14 +42,14 @@ const barBaseOption = {
     },
     axisLabel: {
       color: '#000',
-      interval: 0,
-      formatter: function (value) {
-        if (value.length > 11) {
-          return value.slice(0, 11) + '...'
-        } else {
-          return value
-        }
-      }
+      interval: 0
+      // formatter: function (value) {
+      //   if (value.length > 11) {
+      //     return value.slice(0, 11) + '...'
+      //   } else {
+      //     return value
+      //   }
+      // }
     }
   },
   series: [],
@@ -263,11 +263,11 @@ function useChart(options) {
 
   if (options.unitType === 'sales') {
     baseOption[axis].axisLabel.formatter = function (value) {
-      return formatSalesUnit(value, 0, true)
+      return formatSalesUnit(value, 1, true)
     }
   } else if (options.unitType === 'num') {
     baseOption[axis].axisLabel.formatter = function (value) {
-      return formatNumUnit(value, 0, true)
+      return formatNumUnit(value, 1, true)
     }
   }
 

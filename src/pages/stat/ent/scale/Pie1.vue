@@ -12,12 +12,7 @@
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
       </template>
        <template #btns v-if="$store.getters['example/getAllAuthPro']('CsvDownload') && showDlall">
-          <NormalBtn
-            class="btn"
-            label="XLS ALL"
-            iconLeft="fas fa-download"
-            @click="emitDownload('xls_all')"
-          ></NormalBtn>
+
           <NormalBtn
             class="btn"
             label="XLS DL"
@@ -29,6 +24,12 @@
             label="CSV DL"
             iconLeft="fas fa-download"
             @click="emitDownload('csv')"
+          ></NormalBtn>
+            <NormalBtn
+            class="btn"
+            label="XLS ALL"
+            iconLeft="fas fa-download"
+            @click="emitDownload('xls_all')"
           ></NormalBtn>
       </template>
     </ChartFrame>

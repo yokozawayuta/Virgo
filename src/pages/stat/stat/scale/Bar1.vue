@@ -12,14 +12,14 @@
           <div class="total" v-if="showType === 'sales'">
             {{
               $t('$scale_bar6', {
-                value: formatSalesUnit(data.summary.top_total)
+                value: formatSalesUnit(data.summary.condition_total)
               })
             }}
           </div>
           <div class="total" v-else>
             {{
               $t('$scale_bar5', {
-                value: formatNumUnit(data.summary.top_total)
+                value: formatNumUnit(data.summary.condition_total)
               })
             }}
           </div>
@@ -29,7 +29,7 @@
             {{
               $t('$maker1', {
                 value1: formatSalesUnit(data.summary.top_total),
-                value2: formatSalesUnit(data.summary.category_total)
+                value2: formatSalesUnit(data.summary.condition_total)
               })
             }}
           </div>
@@ -38,12 +38,7 @@
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
       </template>
        <template #btns v-if="$store.getters['example/getAllAuthPro']('CsvDownload') && showDlall">
-          <NormalBtn
-            class="btn"
-            label="XLS ALL"
-            iconLeft="fas fa-download"
-            @click="emitDownload('xls_all')"
-          ></NormalBtn>
+
           <NormalBtn
             class="btn"
             label="XLS DL"
@@ -55,6 +50,12 @@
             label="CSV DL"
             iconLeft="fas fa-download"
             @click="emitDownload('csv')"
+          ></NormalBtn>
+           <NormalBtn
+            class="btn"
+            label="XLS ALL"
+            iconLeft="fas fa-download"
+            @click="emitDownload('xls_all')"
           ></NormalBtn>
       </template>
     </ChartFrame>

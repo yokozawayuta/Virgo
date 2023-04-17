@@ -66,7 +66,7 @@
       <p>{{$t('$condition10')}}</p>
       <div class="b-flex b-align-center">
         <el-select
-          v-model="condition.maker"
+          v-model="condition.maker_title"
           filterable
           remote
           :remote-method="remoteMaker"
@@ -356,9 +356,14 @@ export default {
       if (status.type === 0) {
         return label
       } else if (status.type === 1) {
-        return label + '(' + status.time + $t('$condition26') + ')'
+        // state.time  = '2014-09-01'
+        const timeArr = status.time.split('-')
+        const time = timeArr[0].slice(2, 5) + timeArr[1]
+        return label + '(' + time + $t('$condition26') + ')'
       } else if (status.type === 2) {
-        return label + '(' + status.time + $t('$condition27') + ')'
+        const timeArr = status.time.split('-')
+        const time = timeArr[0].slice(2, 5) + timeArr[1]
+        return label + '(' + time + $t('$condition27') + ')'
       }
     }
 
@@ -373,7 +378,7 @@ export default {
       if (condition.value.date_end) {
         const endDate = new Date(condition.value.date_end)
         const optionEndDate = new Date(state.monthOption[state.monthOption.length - 1])
-        if (endDate < optionEndDate) {
+        if (endDate > optionEndDate) {
           condition.value.date_end = state.monthOption[state.monthOption.length - 1]
         }
       }
@@ -407,6 +412,10 @@ export default {
 
         if (!getAllAuthEnt('AttributeAllCategory') && props.type === 'ent') {
           condition.value.cid_path = data[0].cid_path
+          const startDate = new Date(res.data.data.children[0].date_start)
+          const endDate = new Date(res.data.data.children[0].date_end)
+          state.monthOption = getMonthsInRange(startDate, endDate)
+          correctDate()
         }
       }
 
@@ -493,11 +502,12 @@ export default {
 
       const rlist = []
       let rDefault = ''
-      if (getAllAuthEnt('RakutenCalculationV1')) {
-        rlist.push({ label: $t('$condition31'), value: 'v1' })
-      }
+
       if (getAllAuthEnt('RakutenCalculationV2')) {
         rlist.push({ label: $t('$condition32'), value: 'v2' })
+      }
+      if (getAllAuthEnt('RakutenCalculationV1')) {
+        rlist.push({ label: $t('$condition31'), value: 'v1' })
       }
       if (getAllAuthEnt('RakutenCalculationV1Default')) {
         rDefault = 'v1'
@@ -560,7 +570,7 @@ export default {
     }
 
     function clearMakerValue() {
-      delete condition.value.maker
+      delete condition.value.maker_title
     }
 
     function clearPrice(key) {
