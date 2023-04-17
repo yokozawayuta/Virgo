@@ -236,7 +236,7 @@ export default {
     }
     function getData(downloadType) {
       if (downloadType) {
-        NDownLoad(formatter(downloadType), '/stat/get-trend-data', downloadType)
+        NDownLoad(formatter(downloadType), '/stat/get-scale-data', downloadType)
         return
       }
       state.loading = true
