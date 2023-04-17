@@ -278,7 +278,7 @@ export default {
     }
     function formatter(download) {
       return {
-        market: state.market, // 市场
+        market: state.market === 'amazon' ? 'amazontree' : state.marke, // 市场
         product_type: 'pro',
         cid_path: prop.condition?.cid_path, // 类目id
         date_start: state.dateStart, // 开始日期
