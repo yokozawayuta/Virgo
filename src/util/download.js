@@ -47,6 +47,11 @@ function NDownLoad(params, url, type) {
             type: 'application/vnd.ms-excel;charset=utf-8'
           })
           download(result, new Date().getTime() + '.xlsx')
+        } else if (type === 'xls_all') {
+          const result = new Blob([arrayBufferView], {
+            type: 'application/vnd.ms-excel;charset=utf-8'
+          })
+          download(result, new Date().getTime() + '.xlsx')
         }
       }
     })

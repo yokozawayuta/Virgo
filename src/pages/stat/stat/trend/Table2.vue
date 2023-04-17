@@ -4,7 +4,13 @@
       <template #title> <q-icon name="fas fa-list"></q-icon>{{$t('$trend_table6')}}</template>
 
       <template #content>
-        <NTable :tableName="tableName" :tableData="result" @changeSort="handleSort" :defaultSort="defaultSort" v-if="finish"></NTable>
+        <NTable :tableName="tableName" :tableData="result" @changeSort="handleSort" :defaultSort="defaultSort" v-if="finish">
+         <template #empty>
+            <div style="color: #000">
+              {{$t('$scale_table9')}}
+            </div>
+          </template>
+        </NTable>
       </template>
     </ChartFrame>
   </div>
@@ -44,7 +50,8 @@ export default {
     const tableName1 = [
       {
         label: $t('$trend_table7'),
-        width: 'auto',
+        // width: 'auto',
+        width: 400,
         prop: 'title',
         render(h, row) {
           return <div style="font-weight:700">{row.title}</div>
@@ -79,6 +86,9 @@ export default {
     function geneData() {
       state.result = []
       let xAxisHasGened = false
+      if (state.dataTmp.length === 0) {
+        return
+      }
       state.dataTmp.forEach((item, index) => {
         const trendObj = {
           title: item.title
@@ -93,7 +103,7 @@ export default {
           trendObj[trendData.date + '_' + props.showType + '_dod_o'] = trendData[props.showType + '_' + 'dod']
           trendObj[trendData.date + '_' + props.showType + '_share'] = getShare(trendData[props.showType + '_' + 'share'], '-')
           trendObj[trendData.date + '_' + props.showType + '_dod'] =
-            addPercent(numFormat(getXox(trendData[props.showType + '_' + 'dod'], '-'), 2))
+            addPercent(numFormat(getXox(trendData[props.showType + '_' + 'dod'], '-'), 2), false)
           trendObj[trendData.date + '_' + props.showType + '_dod_sign'] = getUpOrDown(trendData[props.showType + '_' + 'dod'])
           if (!xAxisHasGened) {
             geneDate.push(trendData.date)

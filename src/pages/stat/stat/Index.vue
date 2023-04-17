@@ -130,6 +130,9 @@ export default {
           { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' }]
         if (isSimple) {
           state.tabList.splice(0, 1)
+          if (state.tab === '1') {
+            state.tab = '2'
+          }
         }
       }
       if (categoryArr?.length > 0) {

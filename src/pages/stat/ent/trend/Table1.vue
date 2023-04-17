@@ -6,7 +6,14 @@
       </template>
 
       <template #content>
-        <NTable :tableName="tableName" :tableData="result"></NTable>
+        <NTable :tableName="tableName" :tableData="result">
+           <template #empty>
+            <div style="color: #000">
+              {{$t('$scale_table9')}}
+            </div>
+          </template>
+        </NTable>
+
       </template>
     </ChartFrame>
   </div>
@@ -75,6 +82,9 @@ export default {
 
     function geneData() {
       const dataTmp = cloneDeep(props.data.list)
+      if (dataTmp.length === 0) {
+        return
+      }
       dataTmp.push(props.data.total_data.condition_sum)
       dataTmp.push(props.data.total_data.category_sum)
       dataTmp.push(props.data.total_data.category_sum_cut)
@@ -92,7 +102,7 @@ export default {
           )
           trendObj[trendData.date + '_' + props.showType + '_share'] = getShare(trendData[props.showType + '_' + 'share'])
           trendObj[trendData.date + '_' + props.showType + '_dod'] =
-           addPercent(numFormat(getXox(trendData[props.showType + '_' + 'dod']), 2))
+           addPercent(numFormat(getXox(trendData[props.showType + '_' + 'dod']), 2), false)
 
           trendObj[trendData.date + '_' + props.showType + '_dod_sign'] = getUpOrDown(trendData[props.showType + '_' + 'dod'])
           if (!xAxisHasGened) {

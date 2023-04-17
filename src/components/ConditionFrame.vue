@@ -30,11 +30,12 @@ export default defineComponent({
   }
 }
 .main {
-  width: 100%;
+  // width: 100%;
   padding: 15px;
   background-color: #fafafa;
   box-shadow: 0 0 4px rgb(0 0 0 / 8%) inset;
   border: solid 1px #eee;
   border-radius: 4px;
+  margin: 0 10px;
 }
 </style>

@@ -22,6 +22,7 @@ const barBaseOption = {
     splitLine: {
       show: true
     },
+
     axisLabel: {
       color: '#000',
       fontStyle: 'normal',
@@ -33,16 +34,22 @@ const barBaseOption = {
   yAxis: {
     type: 'category',
     inverse: true,
+    axisLine: {
+      lineStyle: {
+        color: '#CCD6EB',
+        width: 1 // 这里是为了突出显示加上的
+      }
+    },
     axisLabel: {
       color: '#000',
-      interval: 0,
-      formatter: function (value) {
-        if (value.length > 11) {
-          return value.slice(0, 11) + '...'
-        } else {
-          return value
-        }
-      }
+      interval: 0
+      // formatter: function (value) {
+      //   if (value.length > 11) {
+      //     return value.slice(0, 11) + '...'
+      //   } else {
+      //     return value
+      //   }
+      // }
     }
   },
   series: [],
@@ -90,7 +97,7 @@ const lineBaseOption = {
     splitLine: {
       show: true
     },
-    zlevel: 1,
+    zlevel: 0,
     axisLabel: {
       color: '#000',
       fontStyle: 'normal',
@@ -256,11 +263,20 @@ function useChart(options) {
 
   if (options.unitType === 'sales') {
     baseOption[axis].axisLabel.formatter = function (value) {
-      return formatSalesUnit(value)
+      if (((value + '').indexOf('.')) > -1) {
+        console.log(formatSalesUnit(value, 2, true))
+        return formatSalesUnit(value, 2, true)
+      } else {
+        return formatSalesUnit(value, 0, true)
+      }
     }
   } else if (options.unitType === 'num') {
     baseOption[axis].axisLabel.formatter = function (value) {
-      return formatNumUnit(value)
+      if (((value + '').indexOf('.')) > -1) {
+        return formatNumUnit(value, 2, true)
+      } else {
+        return formatNumUnit(value, 0, true)
+      }
     }
   }
 

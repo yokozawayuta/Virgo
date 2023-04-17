@@ -104,27 +104,32 @@ function getUpOrDown(num) {
   }
 }
 
-function formatSalesUnit(item, decimals = 0) {
-  if (item >= 100000000) {
-    return numFormat(item / 100000000, decimals) + ' 億円'
+function formatSalesUnit(item, decimals = 0, isAxisUnit = false) {
+  if (item >= 100000000 && isAxisUnit) {
+    return numFormat(item / 100000000, decimals) + '億円'
   } else if (item > 1000000) {
     return numFormat(item / 1000000, decimals) + '百万円'
   } else if (item >= 1000) {
     return numFormat(item / 1000, decimals) + '千円'
-  } else {
+  } else if (isAxisUnit) {
     return numFormat(item, decimals) + '円'
+  } else {
+    return numFormat(item) + '円'
   }
 }
 
-function formatNumUnit(item, decimals = 0) {
-  if (item >= 100000000) {
-    return numFormat(item / 100000000, decimals) + ' 億個'
+function formatNumUnit(item, decimals = 0, isAxisUnit = false) {
+  if (item >= 100000000 && isAxisUnit) {
+    return numFormat(item / 100000000, decimals) + '億個'
   } else if (item > 1000000) {
     return numFormat(item / 1000000, decimals) + '百万個'
   } else if (item >= 1000) {
     return numFormat(item / 1000, decimals) + '千個'
-  } else {
+  } else if (isAxisUnit) {
     return numFormat(item, decimals) + '個'
+  } else {
+    return numFormat(item) + '個'
   }
 }
+
 export { numFormat, getXox, addPercent, getUpOrDown, getShare, formatSalesUnit, formatNumUnit }

@@ -174,5 +174,6 @@ export default {
   padding-top: 20px;
   text-align: center;
   font-weight: 600;
+  font-size: 16px;
 }
 </style>
