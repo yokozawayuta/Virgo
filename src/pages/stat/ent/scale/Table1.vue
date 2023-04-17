@@ -78,7 +78,7 @@ export default {
       dataTmp.forEach((item, index) => {
         const dataObj = {
           title: item.title,
-          [props.showType]: props.showType === 'sales' ? numFormat(item[props.showType] / 1000, 2) : numFormat(item[props.showType], 2),
+          [props.showType]: props.showType === 'sales' ? numFormat(item[props.showType] / 1000) : numFormat(item[props.showType]),
           [props.showType + '_o']: item[props.showType],
           [props.showType + '_share']: getShare(item[props.showType + '_share'], '-'),
           [props.showType + '_share_o']: item[props.showType + '_share']

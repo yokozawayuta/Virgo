@@ -631,6 +631,7 @@ export default {
       }
       state.isTreeByName = true
       state.treeOption = []
+      state.treeLoading = true
       searchCategoryApi(params).then((res) => {
         if (res.data.code === 20000) {
           const data = res.data.data.list
@@ -656,6 +657,8 @@ export default {
           }, 100)
           state.InputBtnRef.clear()
         }
+      }).finally(() => {
+        state.treeLoading = false
       })
     }
 

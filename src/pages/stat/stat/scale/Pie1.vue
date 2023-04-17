@@ -173,6 +173,7 @@ export default {
 .total {
   padding-top: 20px;
   text-align: center;
+  font-size: 16px;
   font-weight: 600;
 }
 .btn{

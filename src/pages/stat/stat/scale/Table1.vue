@@ -70,7 +70,7 @@ export default {
           title: item.title,
           [props.showType]:
             props.showType === 'sales'
-              ? numFormat(item[props.showType] / 1000, 2)
+              ? numFormat(item[props.showType] / 1000)
               : numFormat(item[props.showType]),
           [props.showType + '_share']: getShare(item[props.showType + '_share'], '-')
         }

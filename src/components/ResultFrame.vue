@@ -3,7 +3,7 @@
     <q-icon name="fas fa-tachometer-alt"></q-icon>
     <span>{{ $t('$result') }}</span>
   </div>
-  <div v-loading="loading">
+  <div v-loading="loading" class="main">
     <slot></slot>
   </div>
 </template>
@@ -27,5 +27,8 @@ export default defineComponent({
   span {
     margin-left: 8px;
   }
+}
+.main {
+  margin: 0 10px
 }
 </style>

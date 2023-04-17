@@ -198,7 +198,7 @@ export default {
   }
 }
 .total {
-  padding-top: 12px;
+  padding-top: 16px;
   text-align: center;
   font-weight: 600;
 }

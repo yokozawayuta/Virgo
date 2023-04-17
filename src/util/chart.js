@@ -22,6 +22,7 @@ const barBaseOption = {
     splitLine: {
       show: true
     },
+
     axisLabel: {
       color: '#000',
       fontStyle: 'normal',
@@ -33,6 +34,12 @@ const barBaseOption = {
   yAxis: {
     type: 'category',
     inverse: true,
+    axisLine: {
+      lineStyle: {
+        color: '#CCD6EB',
+        width: 1 // 这里是为了突出显示加上的
+      }
+    },
     axisLabel: {
       color: '#000',
       interval: 0,
@@ -256,11 +263,11 @@ function useChart(options) {
 
   if (options.unitType === 'sales') {
     baseOption[axis].axisLabel.formatter = function (value) {
-      return formatSalesUnit(value)
+      return formatSalesUnit(value, 0, true)
     }
   } else if (options.unitType === 'num') {
     baseOption[axis].axisLabel.formatter = function (value) {
-      return formatNumUnit(value)
+      return formatNumUnit(value, 0, true)
     }
   }
 
