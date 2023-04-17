@@ -1062,6 +1062,7 @@ export default {
     svg {
       display: none;
     }
+    padding-top:3px;
   }
   :deep(.el-tree--highlight-current .el-tree-node.is-current > .el-tree-node__content) {
     background: #f0f0f0;
@@ -1097,6 +1098,14 @@ export default {
     &:hover {
       text-decoration: underline;
     }
+  }
+
+  :deep(.el-tree-node){
+    white-space: normal;
+  }
+  :deep(.el-tree-node__content){
+    height:unset;
+        align-items: flex-start;
   }
 }
 .item {

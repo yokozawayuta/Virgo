@@ -12,7 +12,7 @@
          {{ $t('$trend_bar2', {value:numFormat(data.summary.condition_total)}) }}
         </div>
         <div class="total" v-else>
-        {{ $t('$trend_bar2', {value:numFormat(data.summary.condition_total)}) }}
+        {{ $t('$trend_bar3', {value:numFormat(data.summary.condition_total /1000)}) }}
         </div>
         <div :id="chartId + 'bar'" :style="{height: height + 'px', minHeight: '400px'}"  v-if="!showNoData"></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>

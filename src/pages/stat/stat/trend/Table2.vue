@@ -93,7 +93,7 @@ export default {
           trendObj[trendData.date + '_' + props.showType + '_dod_o'] = trendData[props.showType + '_' + 'dod']
           trendObj[trendData.date + '_' + props.showType + '_share'] = getShare(trendData[props.showType + '_' + 'share'], '-')
           trendObj[trendData.date + '_' + props.showType + '_dod'] =
-            addPercent(numFormat(getXox(trendData[props.showType + '_' + 'dod'], '-'), 2))
+            addPercent(numFormat(getXox(trendData[props.showType + '_' + 'dod'], '-'), 2), false)
           trendObj[trendData.date + '_' + props.showType + '_dod_sign'] = getUpOrDown(trendData[props.showType + '_' + 'dod'])
           if (!xAxisHasGened) {
             geneDate.push(trendData.date)
