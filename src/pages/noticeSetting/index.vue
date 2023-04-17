@@ -6,12 +6,12 @@
     </template>
   </div>
   <div class="b-flex">
-    <div :class="[tab === 'setting' ? 'active' : '', 'tab']" @click="switchTab('setting')">
+    <div :class="[tab === 'setting' ? 'tab-active' : '', 'tab']" @click="switchTab('setting')">
       <i class="fas fa-envelope"></i>
       {{ $t('$noticeSetting') }}
     </div>
     <div
-      :class="[tab === 'item' ? 'active' : '', 'tab' , 'noborder']"
+      :class="[tab === 'item' ? 'tab-active' : '', 'tab' , 'noborder']"
       @click="switchTab('item')"
       v-if="itemAuth"
     >
@@ -19,7 +19,7 @@
       {{ $t('$itemNoticeSetting') }}
     </div>
     <div
-      :class="[tab === 'log' ? 'active' : '', 'tab']"
+      :class="[tab === 'log' ? 'tab-active' : '', 'tab']"
       @click="switchTab('log')"
     >
     <i class="fas fa-clipboard-list"></i>

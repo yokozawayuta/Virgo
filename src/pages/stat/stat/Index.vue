@@ -15,7 +15,7 @@
         </template>
       </div>
       <div class="b-flex">
-        <div v-for="item in tabList" :key="item.type" :class="[tab === item.type ? 'active' : '', 'tab']" @click="switchTab(item.type)">
+        <div v-for="item in tabList" :key="item.type" :class="[tab === item.type ? 'tab-active' : '', 'tab']" @click="switchTab(item.type)">
           <i :class="item.icon"></i>
           {{ item.name }}
           <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
