@@ -10,7 +10,13 @@
           :tableData="result"
           :header-cell-style="{ background: '#f5f7fa' }"
           border
-        ></NTable>
+        >
+         <template #empty>
+            <div style="color: #000">
+              {{$t('$scale_table9')}}
+            </div>
+          </template>
+        </NTable>
       </template>
     </ChartFrame>
   </div>
@@ -45,6 +51,9 @@ export default {
 
     function geneData() {
       const dataTmp = cloneDeep(props.data.list)
+      if (dataTmp.length === 0) {
+        return
+      }
       dataTmp.forEach((item, index) => {
         const trendObj = {
           title: item.title,

@@ -73,6 +73,7 @@
           :loading="makerLoading"
           clearable
           @clear ='clearMakerValue'
+          placeholder=" "
         >
           <el-option
             v-for="item in makerOptions"
@@ -100,6 +101,7 @@
           :loading="shopLoading"
           clearable
           @clear="clearShopValue"
+          placeholder=" "
         >
           <el-option
             v-for="item in shopOptions"

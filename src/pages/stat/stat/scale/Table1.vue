@@ -6,7 +6,13 @@
       </template>
 
       <template #content>
-        <NTable :tableName="tableName" :tableData="result"></NTable>
+        <NTable :tableName="tableName" :tableData="result">
+         <template #empty>
+            <div style="color: #000">
+              {{$t('$scale_table9')}}
+            </div>
+          </template>
+        </NTable>
       </template>
 
        <template #btns v-if="$store.getters['example/getAllAuthPro']('CsvDownload') && showDlall">
@@ -66,6 +72,9 @@ export default {
 
     function geneData() {
       const dataTmp = cloneDeep(props.data.list)
+      if (dataTmp.length === 0) {
+        return
+      }
       dataTmp.forEach((item, index) => {
         const dataObj = {
           title: item.title,

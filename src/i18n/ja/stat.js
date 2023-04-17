@@ -112,7 +112,8 @@ const scale = {
   $scale_table7: '全ジャンル規模 [売上指数（千円）]',
   $scale_table8: '全ジャンル規模 [商品ランク入り数]',
   $scale_bar6: '売上指数(合計{value})',
-  $scale_bar7: '販売指数(合計{value})'
+  $scale_bar7: '販売指数(合計{value})',
+  $scale_table9: 'データが見つかりません'
 }
 
 const condition = {

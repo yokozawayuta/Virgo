@@ -97,7 +97,7 @@ const lineBaseOption = {
     splitLine: {
       show: true
     },
-    zlevel: 1,
+    zlevel: 0,
     axisLabel: {
       color: '#000',
       fontStyle: 'normal',
@@ -263,11 +263,20 @@ function useChart(options) {
 
   if (options.unitType === 'sales') {
     baseOption[axis].axisLabel.formatter = function (value) {
-      return formatSalesUnit(value, 1, true)
+      if (((value + '').indexOf('.')) > -1) {
+        console.log(formatSalesUnit(value, 2, true))
+        return formatSalesUnit(value, 2, true)
+      } else {
+        return formatSalesUnit(value, 0, true)
+      }
     }
   } else if (options.unitType === 'num') {
     baseOption[axis].axisLabel.formatter = function (value) {
-      return formatNumUnit(value, 1, true)
+      if (((value + '').indexOf('.')) > -1) {
+        return formatNumUnit(value, 2, true)
+      } else {
+        return formatNumUnit(value, 0, true)
+      }
     }
   }
 

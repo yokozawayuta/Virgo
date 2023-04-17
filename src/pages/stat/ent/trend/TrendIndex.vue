@@ -194,7 +194,7 @@ export default {
 
     const conditionState = reactive({
       segment_type: 'category',
-      price_segment_num: 2,
+      price_segment_num: 10,
       show_type: 'sales',
       sort_type: 'total'
     })

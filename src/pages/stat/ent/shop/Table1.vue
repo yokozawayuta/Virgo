@@ -3,7 +3,13 @@
     <ChartFrame @download="emitDownload">
       <template #title> <q-icon name="fas fa-list"></q-icon> {{$t('$hotShop_table1')}} </template>
       <template #content>
-        <NTable :tableName="tableName" :tableData="result"></NTable>
+        <NTable :tableName="tableName" :tableData="result">
+           <template #empty>
+            <div style="color: #000">
+              {{$t('$scale_table9')}}
+            </div>
+          </template>
+        </NTable>
       </template>
     </ChartFrame>
   </div>
@@ -86,6 +92,9 @@ export default {
 
     function geneData() {
       const dataTmp = cloneDeep(props.data.list)
+      if (dataTmp.length === 0) {
+        return
+      }
       dataTmp.push(props.data.total_data.top_sum)
       dataTmp.push(props.data.total_data.condition_sum)
       dataTmp.push(props.data.total_data.category_sum)
