@@ -67,7 +67,6 @@ export default {
       }
     })
     function getAllAuthEnt(auth) {
-      console.log(route.currentRoute.value.fullPath, 321213)
       if (route.currentRoute.value.fullPath.indexOf('ent') > -1 || route.currentRoute.value.fullPath.indexOf('growth') > -1) {
         return store.getters['example/getAllAuthEnt'](auth)
       } else {

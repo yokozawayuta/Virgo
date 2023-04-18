@@ -161,27 +161,27 @@ export default {
     function getData(downloadType) {
       if (state.differPrice <= 0) {
         state.loading = false
-        return warnMessageBox($t('$stat_messageError1'), '警告')
+        return warnMessageBox($t('$stat_messageError1'), $t('$stat_warn_title'))
       } else if (state.differPrice % 100 > 0) {
         state.loading = false
-        return warnMessageBox($t('$stat_messageError'), '警告')
+        return warnMessageBox($t('$stat_messageError'), $t('$stat_warn_title'))
       }
       if (state.otherPrice) {
         if (state.priceStart * 1 > 0) {
           if (state.priceEnd < (state.differPrice * (state.differNum - 3)) + state.priceStart * 1) {
             state.loading = false
-            return warnMessageBox($t('$stat_messageError1'), '警告')
+            return warnMessageBox($t('$stat_messageError1'), $t('$stat_warn_title'))
           }
         } else {
           if (state.priceEnd <= (state.differPrice * (state.differNum - 2))) {
             state.loading = false
-            return warnMessageBox($t('$stat_messageError1'), '警告')
+            return warnMessageBox($t('$stat_messageError1'), $t('$stat_warn_title'))
           }
         }
       } else {
         if (state.priceEnd <= (state.differPrice * (state.differNum - 1))) {
           state.loading = false
-          return warnMessageBox($t('$stat_messageError1'), '警告')
+          return warnMessageBox($t('$stat_messageError1'), $t('$stat_warn_title'))
         }
       }
       if (downloadType) {
@@ -228,34 +228,36 @@ export default {
           prop: 'maker_name'
         }
       ]
-      data[0].data.forEach((item, index) => {
+      if (data[0]?.data?.length > 0) {
+        data[0].data.forEach((item, index) => {
+          state.tableName.push({
+            label: item.min_price + '-' + item.max_price + $t('$stat_money'),
+            width: 80,
+            fitColumn: true,
+            prop: 'data' + index,
+            render(h, scope) {
+              return (
+              <div>
+                <span>{numFormat(scope['data' + index] / 1000, 2)}</span>
+              </div>
+              )
+            }
+          })
+        })
         state.tableName.push({
-          label: item.min_price + '-' + item.max_price + $t('$stat_money'),
+          label: $t('$stat_amount_to'),
           width: 80,
           fitColumn: true,
-          prop: 'data' + index,
+          prop: 'total',
           render(h, scope) {
             return (
               <div>
-                <span>{numFormat(scope['data' + index])}</span>
+                <span>{numFormat(scope.total / 1000, 2)}</span>
               </div>
             )
           }
         })
-      })
-      state.tableName.push({
-        label: $t('$stat_amount_to'),
-        width: 80,
-        fitColumn: true,
-        prop: 'total',
-        render(h, scope) {
-          return (
-              <div>
-                <span>{numFormat(scope.total)}</span>
-              </div>
-          )
-        }
-      })
+      }
     }
     function reset() {
       state.priceStart = 0
@@ -401,7 +403,7 @@ export default {
             } else {
               return prev
             }
-          }, 0))
+          }, 0) / 1000, 2)
         } else {
           // 无法求和的列
           sumDic[column.property] = '——'
@@ -442,13 +444,20 @@ export default {
           totalArr[index] = (totalArr[index] ? totalArr[index] : 0) + (state.showType === 'sales' ? items.sales * 1 : items.num * 1)
         })
       })
-      texts = replace(state.showType === 'sales' ? $t('$stat_item_money_total') : $t('$stat_item_num_total'), 'value', numFormat(total))
+      if (total > 100000000) {
+        texts = replace(state.showType === 'sales' ? $t('$stat_item_million_total') : $t('$stat_item_million_num'), 'value', numFormat(total / 1000000, 2))
+      } else if (total > 100000) {
+        texts = replace(state.showType === 'sales' ? $t('$stat_item_thousand_total') : $t('$stat_item_thousand_num'), 'value', numFormat(total / 1000, 2))
+      } else {
+        texts = replace(state.showType === 'sales' ? $t('$stat_item_total') : $t('$stat_item_num_total'), 'value', numFormat(total))
+      }
+
       data.forEach((item, index1) => {
         const mayData = []
         item.data.forEach((items, index) => {
           mayData.push([items.price + '(' + (numFormat(totalArr[index] / total * 100, 2) * 1) + '%)', totalArr[index] > 0 ? numFormat((state.showType === 'sales' ? items.sales * 1 : items.num * 1) / totalArr[index] * 100, 2) * 1 : 0, numFormat(totalArr[index] / total * 100, 2) * 1])
         })
-        seriesData.push({
+        seriesData.unshift({
           name: item.maker_name,
           data: mayData,
           dataLabels: {

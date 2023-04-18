@@ -5,12 +5,11 @@
       <Tooltip :msg="msg" v-if="msg"></Tooltip>
     </div>
     <h3>
-      {{ numFormat(value) }}
+      {{ value }}
     </h3>
   </div>
 </template>
 <script>
-import { numFormat } from 'src/util/numFormat.js'
 import Tooltip from 'src/components/Tooltip'
 export default {
   name: 'Total',
@@ -22,7 +21,6 @@ export default {
   },
   setup() {
     return {
-      numFormat
     }
   }
 }

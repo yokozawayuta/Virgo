@@ -89,8 +89,8 @@ export default {
             { title: $t('$stat_item_number'), value: 0, span: 3 },
             { title: $t('$stat_avg_price'), value: 0, span: 4 }
           ]
-          state.resultList[0].value = res.data.data.summary.condition_total
-          state.resultList[1].value = res.data.data.summary.top_total
+          state.resultList[0].value = state.showType === 'sales' ? numFormat(res.data.data.summary.condition_total / 1000) : res.data.data.summary.condition_total
+          state.resultList[1].value = state.showType === 'sales' ? numFormat(res.data.data.summary.top_total / 1000) : res.data.data.summary.top_total
           state.resultList[2].value = res.data.data.summary.top_share ? (res.data.data.summary.top_share + '%') : ''
           state.resultList[3].value = res.data.data.summary.shop_num
           state.resultList[4].value = res.data.data.summary.item_num
