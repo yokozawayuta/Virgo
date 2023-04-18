@@ -1,11 +1,12 @@
 <template>
   <div>
-    <ChartFrame @download="emitDownload">
+    <ChartFrame @download="emitDownload" :collapse="true">
       <template #title>
         <q-icon name="fas fa-list"></q-icon>{{$t('$trend_table1')}}
       </template>
 
       <template #content>
+      {{segmentType}}
         <NTable :tableName="tableName" :tableData="result">
            <template #empty>
             <div style="color: #000">
@@ -36,7 +37,8 @@ export default {
     data: {},
     showType: {
       default: 'sales'
-    }
+    },
+    segmentType: {}
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -51,6 +53,7 @@ export default {
         label: '',
         width: 'auto',
         minWidth: 300,
+        fixed: true,
         prop: 'title',
         render(h, row) {
           return <div style="font-weight:700">{row.title}</div>
@@ -86,9 +89,16 @@ export default {
       if (dataTmp.length === 0) {
         return
       }
-      dataTmp.push(props.data.total_data.condition_sum)
-      dataTmp.push(props.data.total_data.category_sum)
-      dataTmp.push(props.data.total_data.category_sum_cut)
+      if (props.segmentType !== 'maker') {
+        dataTmp.push(props.data.total_data.condition_sum)
+        dataTmp.push(props.data.total_data.category_sum)
+        dataTmp.push(props.data.total_data.category_sum_cut)
+      } else {
+        dataTmp.push(props.data.total_data.other_sum)
+        dataTmp.push(props.data.total_data.category_sum)
+        dataTmp.push(props.data.total_data.category_sum_cut)
+      }
+
       let xAxisHasGened = false
       dataTmp.forEach((item, index) => {
         const trendObj = {
@@ -103,7 +113,7 @@ export default {
           )
           trendObj[trendData.date + '_' + props.showType + '_share'] = getShare(trendData[props.showType + '_' + 'share'])
           trendObj[trendData.date + '_' + props.showType + '_dod'] =
-           addPercent(numFormat(getXox(trendData[props.showType + '_' + 'dod']), 2), false)
+           addPercent(numFormat(getXox(trendData[props.showType + '_' + 'dod'], '-'), 2), false)
 
           trendObj[trendData.date + '_' + props.showType + '_dod_sign'] = getUpOrDown(trendData[props.showType + '_' + 'dod'])
           if (!xAxisHasGened) {
@@ -132,7 +142,6 @@ export default {
               label,
               width: 130,
               prop: date + '_' + props.showType,
-              align: 'right',
               fitColumn: true
             },
             {
@@ -157,8 +166,7 @@ export default {
                   </div>
                   )
                 }
-              },
-              align: 'right'
+              }
             }
           ]
         }

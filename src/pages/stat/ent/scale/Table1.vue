@@ -1,6 +1,6 @@
 <template>
   <div>
-    <ChartFrame @download="emitDownload">
+    <ChartFrame @download="emitDownload" :collapse="true">
       <template #title>
         <q-icon name="fas fa-list"></q-icon>{{$t('$scale_table1')}}
       </template>
@@ -15,24 +15,23 @@
         </NTable>
       </template>
         <template #btns v-if="$store.getters['example/getAllAuthPro']('CsvDownload') && showDlall">
-
         <NormalBtn
           class="btn"
           label="XLS DL"
           iconLeft="fas fa-download"
-          @click="emitDownload('xls')"
+          @click.stop="emitDownload('xls')"
         ></NormalBtn>
         <NormalBtn
           class="btn"
           label="CSV DL"
           iconLeft="fas fa-download"
-          @click="emitDownload('csv')"
+          @click.stop="emitDownload('csv')"
         ></NormalBtn>
           <NormalBtn
           class="btn"
           label="XLS ALL"
           iconLeft="fas fa-download"
-          @click="emitDownload('xls_all')"
+          @click.stop="emitDownload('xls_all')"
         ></NormalBtn>
       </template>
     </ChartFrame>

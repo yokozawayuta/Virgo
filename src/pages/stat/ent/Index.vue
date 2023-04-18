@@ -116,9 +116,9 @@ export default {
       searchData()
     }
 
-    function handleResearch(params) {
+    async function handleResearch(params) {
       if (params.segmentType === 'category') {
-        state.conditionRef.nextCid(params.info.cid_path)
+        await state.conditionRef.nextCid(params.info.cid_path)
       } else if (params.segmentType === 'maker') {
         state.condition.maker = params.info.maker_title
       } else if (params.segmentType === 'age') {
@@ -129,7 +129,9 @@ export default {
         state.condition.price_start = params.info.price_start
         state.condition.price_end = params.info.price_end
       }
-      state.scaleRef.getData()
+      if (params.segmentType !== 'category') {
+        state.scaleRef.getData()
+      }
     }
     function searchData(categoryArr) {
       state.loading = false

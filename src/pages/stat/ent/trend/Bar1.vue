@@ -1,6 +1,6 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload" :collapse="true">
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-bar"></q-icon>

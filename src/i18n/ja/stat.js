@@ -15,7 +15,7 @@ const trend = {
     '※このグラフは過去1年分のデータを比較に使用します。過去データを追加すると、長期間の比較が可能です。',
   $trend_line5: '前年成長率',
   $trend_line6: '全体の平均',
-  $trend_line7: '平均よの差分',
+  $trend_line7: '平均との差分',
   $trend_table1: 'ジャンル別売上指数、シェア推移',
   $trend_table2: '総計',
   $trend_table3: 'シェア',

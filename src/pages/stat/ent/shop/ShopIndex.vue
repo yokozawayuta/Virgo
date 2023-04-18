@@ -35,7 +35,8 @@
       </el-col>
 
       <el-col :span="4">
-        <Total :title="$t('$hotShop_index3')" :value="numFormat(data.summary.top_total)"></Total>
+        <Total :title="$t('$hotShop_index3')" :value="numFormat(data.summary.top_total)" v-if="getAllAuthEnt('HotShopDouble')"></Total>
+         <Total :title="$t('$hotShop_index9')" :value="numFormat(data.summary.top_total)" v-else></Total>
       </el-col>
 
       <el-col :span="4">
@@ -69,7 +70,7 @@ import NStatSelect from 'src/components/NStatSelect'
 import Table1 from './Table1'
 import { getTrendData, STAT_URL } from 'src/api/stat.js'
 import { reactive, toRefs } from 'vue'
-
+import store from 'src/store/index.js'
 import { $t } from 'src/boot/i18n'
 import { NDownLoad } from 'src/util/download'
 import Total from '../../component/Total'
@@ -113,7 +114,7 @@ export default {
 
     const conditionState = reactive({
       show_type: 'sales',
-      sort_type: 'first_month'
+      sort_type: 'total'
     })
 
     const state = reactive({
@@ -161,6 +162,9 @@ export default {
       NDownLoad(params, STAT_URL.GETTRENDDATA, type)
     }
 
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
     return {
       sortType,
       showType,
@@ -169,7 +173,8 @@ export default {
       getData,
       handleDownload,
       numFormat,
-      getShare
+      getShare,
+      getAllAuthEnt
     }
   }
 }

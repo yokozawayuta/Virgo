@@ -52,7 +52,7 @@
       </div>
     </div>
 
-    <div v-if="authVisiableMap.get('date').value">
+    <div v-if="authVisiableMap.get('date').value" class="q-mt-md">
       <p><q-icon name="fas fa-calendar-alt"></q-icon>{{$t('$condition9')}}</p>
       <DateRange
         :vertical="true"
@@ -62,7 +62,7 @@
       />
     </div>
 
-    <div v-if="authVisiableMap.get('maker').value">
+    <div v-if="authVisiableMap.get('maker').value" class="q-mt-md">
       <p>{{$t('$condition10')}}</p>
       <div class="b-flex b-align-center">
         <el-select
@@ -89,11 +89,11 @@
         />
       </div>
     </div>
-    <div v-if="authVisiableMap.get('shop').value">
+    <div v-if="authVisiableMap.get('shop').value" class="q-mt-md">
       <p>{{$t('$condition11')}}</p>
       <div class="b-flex b-align-center">
         <el-select
-          v-model="condition.unique_shop_code"
+          v-model="condition.shop_title"
           @change="updateShopValue"
           filterable
           remote
@@ -118,14 +118,14 @@
       </div>
     </div>
 
-    <div v-if="authVisiableMap.get('price').value">
+    <div v-if="authVisiableMap.get('price').value" class="q-mt-md">
       <p>{{$t('$condition12')}}</p>
       <el-input v-model="condition.price_start" @change="clearPrice('price_start')"></el-input>
       <p>-</p>
       <el-input v-model="condition.price_end" @change="clearPrice('price_end')"></el-input>
     </div>
 
-    <div v-if="authVisiableMap.get('age').value">
+    <div v-if="authVisiableMap.get('age').value" class="q-mt-md">
       <p>
         {{$t('$condition13')}}<Tooltip
           :msg="$t('$condition14')"
@@ -141,7 +141,7 @@
       </el-select>
     </div>
 
-    <div v-if="authVisiableMap.get('gender').value">
+    <div v-if="authVisiableMap.get('gender').value" class="q-mt-md">
       <p> {{$t('$condition21')}}</p>
       <el-select v-model="condition.gender" placeholder=" ">
         <el-option :label="$t('$condition22')" :value="0" />
@@ -151,7 +151,7 @@
     </div>
 
     <!--  算法权限，后端返回 选项值？ -->
-    <div v-if="authVisiableMap.get('calculation').value">
+    <div v-if="authVisiableMap.get('calculation').value" class="q-mt-md">
       <p>{{$t('$condition25')}}</p>
       <el-radio-group v-model="condition.calculation">
         <el-radio
@@ -370,16 +370,22 @@ export default {
     }
 
     function correctDate() {
+      const optionStartDate = new Date(state.monthOption[0])
+      const optionEndDate = new Date(state.monthOption[state.monthOption.length - 1])
       if (condition.value.date_start) {
         const startDate = new Date(condition.value.date_start)
-        const optionStartDate = new Date(state.monthOption[0])
         if (startDate < optionStartDate) {
           condition.value.date_start = state.monthOption[0]
+        }
+        if (startDate > optionEndDate) {
+          condition.value.date_start = state.monthOption[state.monthOption.length - 1]
         }
       }
       if (condition.value.date_end) {
         const endDate = new Date(condition.value.date_end)
-        const optionEndDate = new Date(state.monthOption[state.monthOption.length - 1])
+        if (endDate < optionStartDate) {
+          condition.value.date_end = state.monthOption[0]
+        }
         if (endDate > optionEndDate) {
           condition.value.date_end = state.monthOption[state.monthOption.length - 1]
         }
@@ -592,6 +598,7 @@ export default {
         keyword: value.trim(),
         market: props.market
       }
+      state.shopOptions = []
       searchShop(params)
         .then((res) => {
           if (res.data.code === 20000) {
@@ -613,11 +620,13 @@ export default {
       if (value.length < 2) {
         return
       }
+      condition.value.maker_title = value
       state.makerLoading = true
       const params = {
         keyword: value.trim(),
         market: props.market
       }
+      state.makerOptions = []
       searchMaker(params)
         .then((res) => {
           if (res.data.code === 20000) {
@@ -636,6 +645,11 @@ export default {
     }
 
     function searchCategory(val) {
+      if (!val.trim()) {
+        initTreeAndDate()
+        return
+      }
+
       const params = {
         market: condition.value.market,
         keyword: val.trim(),
@@ -667,7 +681,6 @@ export default {
               })
             })
           }, 100)
-          state.InputBtnRef.clear()
         }
       }).finally(() => {
         state.treeLoading = false
@@ -715,6 +728,7 @@ export default {
       if (state.isTreeByName) {
         state.isTreeByName = false
         state.expandKeysArr = []
+        state.InputBtnRef.clear()
         getAllList(params)
           .then((res) => {
             if (res.data.code === 20000) {
@@ -724,19 +738,35 @@ export default {
               })
               state.treeOption = data
 
-              state.expandKeysArr.forEach((key, index) => {
-                nextTick(() => {
-                  const node = state.treeRef.getNode(key)
-                  node.data.children.forEach((item) => {
-                    state.treeRef.append(item, node)
-                  })
-                  if (index === (state.expandKeysArr.length - 1)) {
-                    setCurrentKey(key)
-                  }
+              // state.expandKeysArr.forEach((key, index) => {
+              //   nextTick(() => {
+              //     setCurrentKey(key)
+              //     // const node = state.treeRef.getNode(key)
+              //     // node.data.children.forEach((item) => {
+              //     //   state.treeRef.append(item, node)
+              //     // })
+              //     // if (index === (state.expandKeysArr.length - 1)) {
+              //     //   setCurrentKey(key)
+              //     // }
+              //   })
+              // })
+              nextTick(() => {
+                const key = state.expandKeysArr[state.expandKeysArr.length - 1]
+                const node = state.treeRef.getNode(key)
+                node.data.children.forEach((item) => {
+                  state.treeRef.append(item, node)
                 })
+                setCurrentKey(key)
               })
             } else {
               state.treeOption = []
+            }
+            if (props.type === 'ent') {
+              const nodeData = state.treeRef.getNode(state.expandKeysArr[state.expandKeysArr.length - 1])
+              const startDate = new Date(nodeData.date_start)
+              const endDate = new Date(nodeData.date_end)
+              state.monthOption = getMonthsInRange(startDate, endDate)
+              correctDate()
             }
           })
           .finally(() => {
@@ -833,50 +863,50 @@ export default {
       return store.getters['example/getAllAuthEnt'](auth)
     }
 
+    async function initTreeByCid(cidPath) {
+      const params = {
+        market: condition.value.market,
+        product_type: props.type,
+        cid_path: cidPath
+      }
+      state.treeLoading = true
+      state.expandKeysArr = []
+      const res = await getAllList(params)
+
+      if (res.data.code === 20000) {
+        const data = res.data.data.list
+        data.forEach((item) => {
+          traverseTree(item)
+        })
+        state.treeOption = data
+        state.expandKeysArr.forEach((key, index) => {
+          nextTick(() => {
+            const node = state.treeRef.getNode(key)
+            node.data.children.forEach((item) => {
+              state.treeRef.append(item, node)
+            })
+            if (index === (state.expandKeysArr.length - 1)) {
+              getAllParent(getCurrentNode(key))
+              setCurrentKey(key)
+            }
+          })
+        })
+      } else {
+        state.treeOption = []
+      }
+      if (props.type === 'ent') {
+        const nodeData = state.treeRef.getNode(state.expandKeysArr[state.expandKeysArr.length - 1])
+        const startDate = new Date(nodeData.date_start)
+        const endDate = new Date(nodeData.date_end)
+        state.monthOption = getMonthsInRange(startDate, endDate)
+        correctDate()
+      }
+      state.InputBtnRef.clear()
+      state.treeLoading = false
+    }
     onMounted(async () => {
       if (condition.value.cid_path) {
-        const params = {
-          market: condition.value.market,
-          product_type: props.type,
-          cid_path: condition.value.cid_path
-        }
-        state.treeLoading = true
-
-        await getAllList(params)
-          .then((res) => {
-            if (res.data.code === 20000) {
-              const data = res.data.data.list
-              data.forEach((item) => {
-                traverseTree(item)
-              })
-              state.treeOption = data
-              state.expandKeysArr.forEach((key, index) => {
-                nextTick(() => {
-                  const node = state.treeRef.getNode(key)
-                  node.data.children.forEach((item) => {
-                    state.treeRef.append(item, node)
-                  })
-                  if (index === (state.expandKeysArr.length - 1)) {
-                    getAllParent(getCurrentNode(key))
-                    setCurrentKey(key)
-                  }
-                })
-              })
-            } else {
-              state.treeOption = []
-            }
-            if (props.type === 'ent') {
-              const startDate = new Date(res.data.data.list[0].date_start)
-              const endDate = new Date(res.data.data.list[0].date_end)
-              state.monthOption = getMonthsInRange(startDate, endDate)
-              correctDate()
-            }
-
-            state.parentArr.unshift({ title: $t('$condition5'), cid_path: '', unique_key: null })
-          })
-          .finally(() => {
-            state.treeLoading = false
-          })
+        initTreeByCid(condition.value.cid_path)
       } else {
         await initOption()
         state.parentArr.unshift({ title: $t('$condition5'), cid_path: '', unique_key: null })
@@ -920,7 +950,18 @@ export default {
       state.treeRef.setCurrentKey(uniqueKey)
     }
 
-    function nextCid(cidPath) {
+    async function nextCid(cidPath) {
+      if (state.isTreeByName) {
+        await initTreeByCid(cidPath)
+        setTimeout(() => {
+          const nodeData = getCurrentNodeData()
+          const node = getCurrentNode(nodeData.unique_key)
+          handleNodeClick(nodeData, node)
+          state.isTreeByName = false
+        }, 100)
+        return
+      }
+
       let nodeData = getCurrentNodeData()
       let uniqueKey = ''
       let node = null
@@ -959,8 +1000,8 @@ export default {
       }
     }
 
-    function clickAll() {
-      initTreeAndDate()
+    async function clickAll() {
+      await initTreeAndDate()
       emit('search')
     }
     return {

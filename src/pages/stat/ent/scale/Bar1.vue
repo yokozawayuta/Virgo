@@ -1,6 +1,6 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload" :collapse="true">
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-bar"></q-icon>
@@ -28,19 +28,19 @@
             class="btn"
             label="XLS DL"
             iconLeft="fas fa-download"
-            @click="emitDownload('xls')"
+            @click.stop="emitDownload('xls')"
           ></NormalBtn>
           <NormalBtn
             class="btn"
             label="CSV DL"
             iconLeft="fas fa-download"
-            @click="emitDownload('csv')"
+            @click.stop="emitDownload('csv')"
           ></NormalBtn>
             <NormalBtn
             class="btn"
             label="XLS ALL"
             iconLeft="fas fa-download"
-            @click="emitDownload('xls_all')"
+            @click.stop="emitDownload('xls_all')"
           ></NormalBtn>
       </template>
     </ChartFrame>
@@ -154,7 +154,6 @@ export default {
       init()
       const myChart = getMyChart()
       myChart.on('click', function (params) {
-        console.log(params)
         emit('research', { segmentType: props.segmentType, info: params.data.info })
       })
     })

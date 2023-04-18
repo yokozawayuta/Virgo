@@ -1,6 +1,6 @@
 <template>
   <div>
-    <ChartFrame @download="emitDownload">
+    <ChartFrame @download="emitDownload" :collapse="true">
       <template #title> <q-icon name="fas fa-list"></q-icon> {{$t('$hotShop_table1')}} </template>
       <template #content>
         <NTable :tableName="tableName" :tableData="result">
@@ -149,7 +149,7 @@ export default {
             return (
               <div>
                 <div> {row[date + '_' + props.showType]}</div>
-                <div style="border-top:1px solid #eee;"> {row[date + '_' + props.showType + '_share']}</div>
+                <div style="border-top:1px solid #eee; min-width: 150px"> {row[date + '_' + props.showType + '_share']}</div>
               </div>
             )
           }
@@ -165,7 +165,7 @@ export default {
           return (
             <div>
               <div> {row['total_' + props.showType]}</div>
-              <div style="border-top:1px solid #eee;"> {row['total_' + props.showType + '_share']}</div>
+              <div style="border-top:1px solid #eee; min-width: 150px"> {row['total_' + props.showType + '_share']}</div>
             </div>
           )
         }
