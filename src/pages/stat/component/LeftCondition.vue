@@ -308,7 +308,7 @@ export default {
     })
     function getAllParent(obj) {
       if (obj.data.cid_path && obj.data.title) {
-        state.parentArr.unshift({ cid_path: obj.data.cid_path, title: obj.data.title, unique_key: obj.data.unique_key })
+        state.parentArr.unshift({ cid_path: obj.data.cid_path, title: geneTreeLabel(obj.data.title, obj.data.status), unique_key: obj.data.unique_key })
       }
       if (obj.parent !== null) {
         getAllParent(obj.parent)

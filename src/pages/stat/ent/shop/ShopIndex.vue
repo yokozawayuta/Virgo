@@ -29,28 +29,28 @@
       <el-col :span="4">
         <Total
           :title="$t('$hotShop_index1')"
-          :value="data.summary.condition_total"
+          :value="numFormat(data.summary.condition_total)"
           :msg="$t('$hotShop_index2')"
         ></Total>
       </el-col>
 
       <el-col :span="4">
-        <Total :title="$t('$hotShop_index3')" :value="data.summary.top_total"></Total>
+        <Total :title="$t('$hotShop_index3')" :value="numFormat(data.summary.top_total)"></Total>
       </el-col>
 
       <el-col :span="4">
-        <Total :title="$t('$hotShop_index4')" :value="data.summary.top_share"></Total>
+        <Total :title="$t('$hotShop_index4')" :value="getShare(data.summary.top_share)"></Total>
       </el-col>
 
       <el-col :span="4">
-        <Total :title="$t('$hotShop_index5')" :value="data.summary.shop_num"></Total>
+        <Total :title="$t('$hotShop_index5')" :value="numFormat(data.summary.shop_num)"></Total>
       </el-col>
 
       <el-col :span="4">
-        <Total :title="$t('$hotShop_index6')" :value="data.summary.item_num"></Total>
+        <Total :title="$t('$hotShop_index6')" :value="numFormat(data.summary.item_num)"></Total>
       </el-col>
       <el-col :span="4">
-        <Total :title="$t('$hotShop_index7')" :value="data.summary.avg_price"></Total>
+        <Total :title="$t('$hotShop_index7')" :value="numFormat(data.summary.avg_price)"></Total>
       </el-col>
     </el-row>
 
@@ -73,6 +73,7 @@ import { reactive, toRefs } from 'vue'
 import { $t } from 'src/boot/i18n'
 import { NDownLoad } from 'src/util/download'
 import Total from '../../component/Total'
+import { numFormat, getShare } from 'src/util/numFormat.js'
 export default {
   name: 'TrendIndex',
   components: {
@@ -166,7 +167,9 @@ export default {
       ...toRefs(state),
       ...toRefs(conditionState),
       getData,
-      handleDownload
+      handleDownload,
+      numFormat,
+      getShare
     }
   }
 }

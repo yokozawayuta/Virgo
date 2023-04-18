@@ -52,6 +52,7 @@ export default {
       {
         label: $t('$hotShop_table3'),
         width: 'auto',
+        minWidth: 300,
         prop: 'shop_title',
         render(h, row) {
           if (row.shop_title) {

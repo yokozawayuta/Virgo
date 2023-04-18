@@ -103,6 +103,7 @@ export default {
             {
               label: $t('$trend_table7'),
               width: 'auto',
+              minWidth: 300,
               prop: 'title',
               render(h, row) {
                 return <div style="font-weight:700">{row.title}</div>

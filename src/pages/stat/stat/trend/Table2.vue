@@ -50,8 +50,8 @@ export default {
     const tableName1 = [
       {
         label: $t('$trend_table7'),
-        // width: 'auto',
-        width: 400,
+        width: 'auto',
+        minWidth: 300,
         prop: 'title',
         render(h, row) {
           return <div style="font-weight:700">{row.title}</div>

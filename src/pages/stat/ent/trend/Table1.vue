@@ -50,6 +50,7 @@ export default {
       {
         label: '',
         width: 'auto',
+        minWidth: 300,
         prop: 'title',
         render(h, row) {
           return <div style="font-weight:700">{row.title}</div>
@@ -123,7 +124,7 @@ export default {
 
     function geneHeader() {
       const label = props.showType === 'sales' ? $t('$trend_table4') : $t('$trend_table5')
-      geneDate.forEach((date) => {
+      geneDate.forEach((date, index) => {
         const header = {
           label: date,
           children: [
@@ -139,7 +140,8 @@ export default {
               width: 100,
               fitColumn: true,
               render(h, row) {
-                return (
+                if (index > 0) {
+                  return (
                   <div style="display:flex; justify-content: flex-end">
                     {row[date + '_' + props.showType + '_share']}
                     <span class={row[date + '_' + props.showType + '_dod_sign']} style="margin-left: 10px; white-space: nowrap;">
@@ -147,7 +149,14 @@ export default {
                       {row[date + '_' + props.showType + '_dod']}
                     </span>
                   </div>
-                )
+                  )
+                } else {
+                  return (
+                  <div style="display:flex; justify-content: flex-end">
+                    {row[date + '_' + props.showType + '_share']}
+                  </div>
+                  )
+                }
               },
               align: 'right'
             }

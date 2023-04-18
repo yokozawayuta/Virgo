@@ -101,6 +101,7 @@ export default {
         label: '',
         width: 'auto',
         prop: 'title',
+        minWidth: 400,
         render(h, row) {
           return <div style="font-weight:700">{row.title}</div>
         }

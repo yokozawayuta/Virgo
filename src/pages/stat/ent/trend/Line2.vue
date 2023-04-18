@@ -213,7 +213,9 @@ export default {
       }
 
       mergedOption.yAxis.axisLabel.formatter = function (item) {
-        return numFormat(item) + '%'
+        let data = numFormat(item, 2)
+        data = data.replace('.00', '')
+        return data + '%'
       }
 
       setOption(mergedOption)

@@ -263,20 +263,15 @@ function useChart(options) {
 
   if (options.unitType === 'sales') {
     baseOption[axis].axisLabel.formatter = function (value) {
-      if (((value + '').indexOf('.')) > -1) {
-        console.log(formatSalesUnit(value, 2, true))
-        return formatSalesUnit(value, 2, true)
-      } else {
-        return formatSalesUnit(value, 0, true)
-      }
+      let data = formatSalesUnit(value, 2, true)
+      data = data.replace('.00', '')
+      return data
     }
   } else if (options.unitType === 'num') {
     baseOption[axis].axisLabel.formatter = function (value) {
-      if (((value + '').indexOf('.')) > -1) {
-        return formatNumUnit(value, 2, true)
-      } else {
-        return formatNumUnit(value, 0, true)
-      }
+      let data = formatNumUnit(value, 2, true)
+      data = data.replace('.00', '')
+      return data
     }
   }
 

@@ -87,6 +87,7 @@ export default {
         {
           label: $t('$hotShop_table3'),
           width: 'auto',
+          minWidth: 300,
           prop: 'shop',
           render(h, row) {
             return <a href={row.shop_url}>{row.shop_title}</a>
