@@ -28,15 +28,22 @@
     <el-row  v-if="finish && !loading">
       <el-col :span="4">
         <Total
-          :title="$t('$hotShop_index1')"
-          :value="numFormat(data.summary.condition_total)"
+          :title="dataShowType === 'sales' ? $t('$hotShop_index1') : $t('$hotShop_index13')"
+          :value="dataShowType === 'sales' ? numFormat(data.summary.condition_total / 1000) :  numFormat(data.summary.condition_total)"
           :msg="$t('$hotShop_index2')"
         ></Total>
       </el-col>
 
       <el-col :span="4">
-        <Total :title="$t('$hotShop_index3')" :value="numFormat(data.summary.top_total)" v-if="getAllAuthEnt('HotShopDouble')"></Total>
-         <Total :title="$t('$hotShop_index9')" :value="numFormat(data.summary.top_total)" v-else></Total>
+      <template v-if="dataShowType === 'sales'">
+        <Total :title="$t('$hotShop_index3')" :value="numFormat(data.summary.top_total/1000)" v-if="getAllAuthEnt('HotShopDouble')"></Total>
+         <Total :title="$t('$hotShop_index9')" :value="numFormat(data.summary.top_total/1000)" v-else></Total>
+      </template>
+      <template v-else>
+        <Total :title="$t('$hotShop_index14')" :value="numFormat(data.summary.top_total)" v-if="getAllAuthEnt('HotShopDouble')"></Total>
+         <Total :title="$t('$hotShop_index15')" :value="numFormat(data.summary.top_total)" v-else></Total>
+      </template>
+
       </el-col>
 
       <el-col :span="4">

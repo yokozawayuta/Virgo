@@ -380,6 +380,8 @@ export default {
         if (startDate > optionEndDate) {
           condition.value.date_start = state.monthOption[state.monthOption.length - 1]
         }
+      } else {
+        condition.value.date_start = state.monthOption[0]
       }
       if (condition.value.date_end) {
         const endDate = new Date(condition.value.date_end)
@@ -389,6 +391,8 @@ export default {
         if (endDate > optionEndDate) {
           condition.value.date_end = state.monthOption[state.monthOption.length - 1]
         }
+      } else {
+        condition.value.date_end = state.monthOption[state.monthOption.length - 1]
       }
     }
 
@@ -895,18 +899,20 @@ export default {
         state.treeOption = []
       }
       if (props.type === 'ent') {
-        const nodeData = state.treeRef.getNode(state.expandKeysArr[state.expandKeysArr.length - 1])
-        const startDate = new Date(nodeData.date_start)
-        const endDate = new Date(nodeData.date_end)
-        state.monthOption = getMonthsInRange(startDate, endDate)
-        correctDate()
+        setTimeout(() => {
+          const nodeData = state.treeRef.getNode(state.expandKeysArr[state.expandKeysArr.length - 1])
+          const startDate = new Date(nodeData.data.date_start)
+          const endDate = new Date(nodeData.data.date_end)
+          state.monthOption = getMonthsInRange(startDate, endDate)
+          correctDate()
+        }, 100)
       }
       state.InputBtnRef.clear()
       state.treeLoading = false
     }
     onMounted(async () => {
       if (condition.value.cid_path) {
-        initTreeByCid(condition.value.cid_path)
+        await initTreeByCid(condition.value.cid_path)
       } else {
         await initOption()
       }
