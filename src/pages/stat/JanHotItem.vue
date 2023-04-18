@@ -141,7 +141,7 @@ export default {
             } else {
               return (
                 <div style="display:flex;flex-flow: row nowarp; alige-item: flex-start;justify-content:flex-start;">
-                  <img src={scope.item_img} width="60" height="60"/>
+                  <img src={scope.item_image} width="60" height="60"/>
                   <span style="margin-left: 20px;" title={scope.title}>{scope.title?.length > 200 ? scope.title.substring(0, 200) : scope.title}</span>
                 </div>
               )
@@ -214,7 +214,7 @@ export default {
       arr.forEach(item => {
         const obj = {
           index: item.index,
-          item_img: item.info.item_img,
+          item_image: item.info.item_image,
           title: item.title ? item.title.substring(0, 200) : '',
           maker_title: item.info.maker_title,
           jan: item.info.jan,
@@ -231,7 +231,7 @@ export default {
       TotalArr.forEach(item => {
         const obj = {
           index: item.index,
-          item_img: '',
+          item_image: '',
           title: item.title,
           maker_title: $t('$stat_all'),
           jan: '',

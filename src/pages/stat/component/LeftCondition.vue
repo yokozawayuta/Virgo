@@ -909,7 +909,6 @@ export default {
         initTreeByCid(condition.value.cid_path)
       } else {
         await initOption()
-        state.parentArr.unshift({ title: $t('$condition5'), cid_path: '', unique_key: null })
       }
 
       initCondition()
@@ -919,7 +918,7 @@ export default {
       } else {
         await getLinkTreeOption('pro')
       }
-
+      state.parentArr.unshift({ title: $t('$condition5'), cid_path: '', unique_key: null })
       emit('search', state.parentArr)
     })
 

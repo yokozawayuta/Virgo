@@ -131,7 +131,6 @@ h4 {
 
 .main {
   margin: 1px;
-  border: 1px solid #cccccc;
   border-top: unset;
   border-radius: 0px 0px 8px 8px;
 }

@@ -23,12 +23,9 @@ export default defineComponent({
 .title {
   color: #777777;
   font-size: 18px;
-  margin: 20px 0 10px 0;
+  margin: 10px 0 10px 0;
   span {
     margin-left: 8px;
   }
-}
-.main {
-  margin: 0 10px
 }
 </style>

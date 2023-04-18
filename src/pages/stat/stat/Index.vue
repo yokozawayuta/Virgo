@@ -1,5 +1,5 @@
 <template>
-  <div class="content">
+  <div class="main-content">
     <div class="left-content">
       <p class="category-search">
         <i class="fa fa-fw fa-search"></i>
@@ -8,14 +8,14 @@
       <LeftCondition :market="market" type="pro" v-model="condition" ref="conditionRef" @search="searchData"></LeftCondition>
     </div>
     <div class="right-content" v-loading="loading">
-      <div class="breadCrumb">
+      <div class="stat-breadCrumb ">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0"> > </span>
           <span :class="index > 1 && index < breadCrumb.length - 1 ? 'blue' : ''" @click="index > 1 && index < breadCrumb.length - 1 ? changeCid(item.cid_path) : ''">{{ item.title }}</span>
         </template>
       </div>
-      <div class="b-flex">
-        <div v-for="item in tabList" :key="item.type" :class="[tab === item.type ? 'tab-active' : '', 'tab']" @click="switchTab(item.type)">
+      <div class="b-flex stat-tab-content">
+        <div v-for="item in tabList" :key="item.type" :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']" @click="switchTab(item.type)">
           <i :class="item.icon"></i>
           {{ item.name }}
           <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
@@ -228,7 +228,7 @@ export default {
 .tab-content{
   min-height: 666px;
   background: #ffffff;
-  border: 1px solid #cccccc;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.15);
   padding:20px;
 }
 .blue{
