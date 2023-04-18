@@ -215,7 +215,7 @@ export default {
       state.tableName.splice(1, 1)
     }
     function getDate() {
-      getDateRange({ market: state.market }).then(res => {
+      getDateRange({ market: state.market === 'amazon' ? 'amazontree' : state.market }).then(res => {
         if (res.data.code === 20000) {
           // if (new Date(res.data.data.endMonth).getMonth() < 9) { 一年
           //   state.dateStart = new Date(res.data.data.endMonth).getFullYear() - 1 + '-0' + (new Date(res.data.data.endMonth).getMonth())
@@ -300,6 +300,7 @@ export default {
         }
         const obj = {
           index: item.index,
+          asin: item.info.asin,
           item_image: item.info.item_image,
           title: item.info.item_title,
           shop_title: item.info.shop_title,

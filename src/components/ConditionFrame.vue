@@ -24,7 +24,13 @@ export default defineComponent({
 .title {
   color: #777777;
   font-size: 18px;
-  margin: 20px 0 10px 0;
+  margin: 10px 0 10px 0;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items:center ;
+  i{
+    font-size: 16px;
+  }
   span {
     margin-left: 8px;
   }

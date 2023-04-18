@@ -857,8 +857,8 @@ export default {
                     state.treeRef.append(item, node)
                   })
                   if (index === (state.expandKeysArr.length - 1)) {
-                    getAllParent(getCurrentNode(key))
                     setCurrentKey(key)
+                    getAllParent(getCurrentNode(key))
                   }
                 })
               })
@@ -871,15 +871,12 @@ export default {
               state.monthOption = getMonthsInRange(startDate, endDate)
               correctDate()
             }
-
-            state.parentArr.unshift({ title: $t('$condition5'), cid_path: '', unique_key: null })
           })
           .finally(() => {
             state.treeLoading = false
           })
       } else {
         await initOption()
-        state.parentArr.unshift({ title: $t('$condition5'), cid_path: '', unique_key: null })
       }
 
       initCondition()
@@ -889,7 +886,7 @@ export default {
       } else {
         await getLinkTreeOption('pro')
       }
-
+      state.parentArr.unshift({ title: $t('$condition5'), cid_path: '', unique_key: null })
       emit('search', state.parentArr)
     })
 

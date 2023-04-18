@@ -15,7 +15,7 @@
         </el-row>
       </div>
       <Scatter v-if='showcharts' :lineCompareOption="lineCompareOption" class="stat-chartFrame" :title="$t('$stat_price_category_chart')" @getData="getData"></Scatter>
-      <CategoryList :categoryNum="categoryNum" class="stat-chartFrame"></CategoryList>
+      <CategoryList :categoryNum="categoryNum" v-if="categoryNum.length > 0" class="stat-chartFrame"></CategoryList>
       <ChartFrame :chartId="chartId" @resize="resize" @download="getData">
         <template #title>
           <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>

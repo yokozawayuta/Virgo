@@ -1,5 +1,5 @@
 <template>
-  <div class="content">
+  <div class="main-content">
     <div class="left-content">
       <p class="category-search">
         <i class="fa fa-fw fa-search"></i>
@@ -8,14 +8,14 @@
       <LeftCondition  ref='conditionRef' type="ent" :market="market" v-model="condition" @search="searchData"></LeftCondition>
     </div>
     <div class="right-content" v-loading="loading">
-      <div class="breadCrumb">
+      <div class="stat-breadCrumb">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0"> > </span>
           <span :class="index > 1 && index < breadCrumb.length - 1 ? 'blue' : ''" @click="index > 1 && index < breadCrumb.length - 1 ? changeCid(item) : ''">{{ item.title }}</span>
         </template>
       </div>
-      <div class="b-flex">
-        <div v-for="item in tabList" :key="item.type" :class="[tab === item.type ? 'tab-active' : '', 'tab']" @click="switchTab(item.type)">
+      <div class="b-flex stat-tab-content">
+        <div v-for="item in tabList" :key="item.type" :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']" @click="switchTab(item.type)">
           <i :class="item.icon"></i>
           {{ item.name }}
           <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
@@ -197,32 +197,10 @@ export default {
 }
 </script>
 <style scoped lang="scss">
-.content{
-  display: flex;
-  flex-flow: row nowrap;
-  align-items: stretch;
-  justify-content: center;
-
-  .left-content {
-    max-width: 285px ;
-    width: 17%;
-    margin: 0 15px 0 0;
-    .category-search{
-      color: #777;
-      font-size: 18px;
-      margin: 26px 0 10px 0;
-    }
-  }
-  .right-content {
-    width: 0;
-    flex:1;
-    // min-height: 766px;
-  }
-}
 .tab-content{
   min-height: 666px;
   background: #ffffff;
-  border: 1px solid #cccccc;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.15);
   padding:20px 10px 60px;
 }
 .blue{

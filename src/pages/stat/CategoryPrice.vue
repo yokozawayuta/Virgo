@@ -32,8 +32,6 @@
                 <NStatSelect :title="$t('$stat_statistics_value')" size="2" v-model="otherPrice" :dataList="priceList" Id="priceListId"></NStatSelect>
               </div>
             </el-col>
-          </el-row>
-          <el-row>
             <el-col :span="4">
               <NStatSelect :title="$t('$stat_other')" size="2" v-model="otherMaker" :dataList="priceList" Id="priceListId1"></NStatSelect>
             </el-col>
@@ -46,24 +44,26 @@
       </ConditionFrame>
     </div>
     <ResultFrame>
-      <ChartFrame :chartId="chartId" @resize="resize" @download="getData">
+      <ChartFrame :chartId="chartId" @resize="resize" @download="getData" class="n-margin-bottom20"  :collapse="true">
         <template #title>
           <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
           {{ $t('$stat_shopPrice') }}
         </template>
         <template #content>
           <!-- <charts :options='lineCompareOption'  height='660px' style='width: 100%;' v-if="!showNoData"></charts> -->
-          <div id="guer"   :style="tableData.length > 0? {height: '700px'} : ''"></div>
+          <div id="guer"  v-if="tableData.length > 0" style="height: 700px"></div>
+          <div v-else style="height: 700px"></div>
           <!-- <div v-else class="showNoData">{{ $t('$noData') }}</div> -->
         </template>
       </ChartFrame>
-      <ChartFrame :chartId="chartId" @resize="resize" @download="getData">
+      <ChartFrame :chartId="chartId" @resize="resize" @download="getData" class="n-margin-bottom20"  :collapse="true">
         <template #title>
           <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
           {{ $t('$stat_category_price_table') }}
         </template>
         <template #content>
-          <NTable show-summary border :tableName="tableName" :tableData="tableData" :summary-method="getSummaries"></NTable>
+          <NTable show-summary border :tableName="tableName" :tableData="tableData" :summary-method="getSummaries" v-if="tableData.length > 0"></NTable>
+          <div v-else style="padding:10px 0px;">{{ $t('$stat_no_data') }}</div>
         </template>
       </ChartFrame>
     </ResultFrame>
@@ -166,6 +166,10 @@ export default {
         state.loading = false
         return warnMessageBox($t('$stat_messageError'), $t('$stat_warn_title'))
       }
+      if (state.priceStart > state.priceEnd) {
+        state.loading = false
+        return warnMessageBox($t('$stat_priceEnd_placeholder1'), $t('$stat_warn_title'))
+      }
       if (state.otherPrice) {
         if (state.priceStart * 1 > 0) {
           if (state.priceEnd < (state.differPrice * (state.differNum - 3)) + state.priceStart * 1) {
@@ -238,7 +242,7 @@ export default {
             render(h, scope) {
               return (
               <div>
-                <span>{numFormat(scope['data' + index] / 1000, 2)}</span>
+                <span>{numFormat(scope['data' + index] / 1000)}</span>
               </div>
               )
             }
@@ -252,7 +256,7 @@ export default {
           render(h, scope) {
             return (
               <div>
-                <span>{numFormat(scope.total / 1000, 2)}</span>
+                <span>{numFormat(scope.total / 1000)}</span>
               </div>
             )
           }
@@ -403,7 +407,7 @@ export default {
             } else {
               return prev
             }
-          }, 0) / 1000, 2)
+          }, 0) / 1000)
         } else {
           // 无法求和的列
           sumDic[column.property] = '——'
@@ -445,9 +449,9 @@ export default {
         })
       })
       if (total > 100000000) {
-        texts = replace(state.showType === 'sales' ? $t('$stat_item_million_total') : $t('$stat_item_million_num'), 'value', numFormat(total / 1000000, 2))
+        texts = replace(state.showType === 'sales' ? $t('$stat_item_million_total') : $t('$stat_item_million_num'), 'value', numFormat(total / 1000000))
       } else if (total > 100000) {
-        texts = replace(state.showType === 'sales' ? $t('$stat_item_thousand_total') : $t('$stat_item_thousand_num'), 'value', numFormat(total / 1000, 2))
+        texts = replace(state.showType === 'sales' ? $t('$stat_item_thousand_total') : $t('$stat_item_thousand_num'), 'value', numFormat(total / 1000))
       } else {
         texts = replace(state.showType === 'sales' ? $t('$stat_item_total') : $t('$stat_item_num_total'), 'value', numFormat(total))
       }
@@ -455,7 +459,8 @@ export default {
       data.forEach((item, index1) => {
         const mayData = []
         item.data.forEach((items, index) => {
-          mayData.push([items.price + '(' + (numFormat(totalArr[index] / total * 100, 2) * 1) + '%)', totalArr[index] > 0 ? numFormat((state.showType === 'sales' ? items.sales * 1 : items.num * 1) / totalArr[index] * 100, 2) * 1 : 0, numFormat(totalArr[index] / total * 100, 2) * 1])
+          const price = items.min_price + '-' + items.max_price
+          mayData.push([price + '(' + (numFormat(totalArr[index] / total * 100, 2) * 1) + '%)', totalArr[index] > 0 ? numFormat((state.showType === 'sales' ? items.sales * 1 : items.num * 1) / totalArr[index] * 100, 2) * 1 : 0, numFormat(totalArr[index] / total * 100, 2) * 1])
         })
         seriesData.unshift({
           name: item.maker_name,
@@ -549,7 +554,6 @@ export default {
 </script>
 <style scoped lang="scss">
 .mainBox {
-  margin-top:  -20px ;
   :deep(.main){
     width: 100%;
     padding: 0px;
@@ -567,6 +571,7 @@ export default {
     width: calc(100% - 30px);
     margin: 0 15px!important;
   }
+  margin-bottom: 30px;
 }
 .el-col {
   padding:0 15px;
