@@ -133,7 +133,7 @@ const condition = {
   $condition10: 'メーカー',
   $condition11: 'ショップ',
   $condition12: '価格',
-  $condition13: '年龄',
+  $condition13: '年齢',
   $condition14: '2021年2月以降の「年齢」別セグメント条件に関しては反映されておりません。過去の情報をご参考下さい。',
   $condition15: '指定しない',
   $condition16: '10~19歳',
