@@ -299,6 +299,10 @@ a {
   -ms-user-select: none;
   user-select: none;
 }
+.btn-maker:hover{
+  background-color: rgba(13, 84, 172, 0.8);
+  color: #fff;
+}
 .maker-table{
   display: flex;
   flex-flow: column;
@@ -360,6 +364,11 @@ a {
   margin: 5px;
   text-align: center;
   border-radius: 5px;
+  cursor: pointer;
+}
+.add-btn:hover{
+  background-color: rgba(13, 84, 172, 0.8);
+  color: #fff;
 }
 .flex-column{
   display: flex;

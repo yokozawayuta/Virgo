@@ -18,7 +18,7 @@
       <ChartFrame :chartId="chartId" @resize="resize" @download="getData">
         <template #title>
           <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
-          {{ $t('$stat_category_price_table') }}
+          {{ $t('$stat_sale_top') }}
         </template>
         <template #content>
           <NTable border :tableName="tableName" :tableData="tableData" class="janTable" :arraySpanMethod="arraySpanMethod" style="height:100%"></NTable>
@@ -49,6 +49,7 @@ import ItemCondition from './component/ItemCondition.vue'
 import { cloneDeep } from 'lodash'
 import Total from './component/Total.vue'
 import { NDownLoad } from 'src/util/download'
+import store from 'src/store/index.js'
 export default {
   name: 'HotItem',
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, JanDialog, MakerDialog, Scatter, ItemCondition, Total },
@@ -82,11 +83,11 @@ export default {
         if (res.data.code === 20000) {
           state.categoryNum = res.data.data.summary?.category_num || []
           state.resultList = [
-            { title: $t('$stat_specified_condition') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 5 },
-            { title: $t('$stat_item_top300') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 6 },
-            { title: $t('$stat_share'), value: 0, span: 3 },
-            { title: $t('$stat_shop_num'), value: 0, span: 3 },
-            { title: $t('$stat_item_number'), value: 0, span: 3 },
+            { title: $t('$stat_specified_condition') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 4 },
+            { title: $t('$stat_item_top300') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 4 },
+            { title: $t('$stat_share'), value: 0, span: 4 },
+            { title: $t('$stat_shop_num'), value: 0, span: 4 },
+            { title: $t('$stat_item_number'), value: 0, span: 4 },
             { title: $t('$stat_avg_price'), value: 0, span: 4 }
           ]
           state.resultList[0].value = state.showType === 'sales' ? numFormat(res.data.data.summary.condition_total / 1000) : res.data.data.summary.condition_total
@@ -131,11 +132,13 @@ export default {
         {
           label: $t('$stat_rank'),
           width: 60,
+          fixed: true,
           prop: 'index'
         },
         {
           label: $t('$stat_ASIN'),
           width: 150,
+          fixed: true,
           prop: 'asin',
           render(h, scope) {
             if (scope?.maker_title === $t('$stat_all')) {
@@ -154,6 +157,7 @@ export default {
         {
           label: $t('$stat_item_name'),
           width: 'auto',
+          fixed: true,
           minWidth: 250,
           render(h, scope) {
             if (scope?.maker_title === $t('$stat_all')) {
@@ -178,6 +182,7 @@ export default {
         {
           label: $t('$shopName'),
           width: 180,
+          fixed: true,
           render(h, scope) {
             if (scope?.maker_title === $t('$stat_all')) {
               return (
@@ -190,7 +195,7 @@ export default {
                 <div class="maker-table">
                   <a target='_blank' href={scope.shop_url} title={scope?.shop_title?.length > 100 ? scope.shop_title : ''}> {scope?.shop_title?.length > 100 ? scope?.shop_title?.substring(0, 100) + '...' : scope.shop_title}</a>
                   <span class="add-btn" onClick={() => goToInfo(scope) } ><i class="far fa-chart-bar" style="margin-right: 10px"></i>{$t('$stat_info')}</span>
-                  <span class="add-btn">{$t('$stat_add_item_analysis')}</span>
+                  <span class="add-btn">{$t('$hotShop_table5')}</span>
                 </div>
               )
             }
@@ -201,6 +206,7 @@ export default {
           width: 150,
           prop: 'jan',
           fitColumn: true,
+          fixed: true,
           render(h, scope) {
             if (scope?.maker_title === $t('$stat_all')) {
               return (
@@ -220,6 +226,7 @@ export default {
         {
           label: $t('$stat_maker'),
           width: 180,
+          fixed: true,
           render(h, scope) {
             return (
               <div class="maker-table">
@@ -233,6 +240,7 @@ export default {
           label: $t('$stat_brand'),
           width: 180,
           prop: 'brand_name',
+          fixed: true,
           headerRender(h, scope) {
             return (
               <div>
@@ -240,25 +248,65 @@ export default {
                 <Tooltip msg={$t('$stat_brand_tootip')}></Tooltip>
               </div>
             )
+          },
+          render(h, scope) {
+            if (scope?.maker_title === $t('$stat_all')) {
+              return (
+                <div class="table-column">
+                  <span>{state.showType === 'sales' ? $t('$stat_sales_price') : $t('$stat_sales_num_price')}</span>
+                  <span>{$t('$stat_avg_price')}</span>
+                  <span>{$t('$stat_sale_share')}</span>
+                </div>
+              )
+            } else {
+              return (
+                <div>{scope.brand_name}</div>
+              )
+            }
           }
         },
         {
           label: $t('$stat_sale_first_month'),
           width: 120,
-          prop: 'first_log_month'
+          prop: 'first_date',
+          fixed: true,
+          render(h, scope) {
+            if (scope?.maker_title === $t('$stat_all')) {
+              return (
+                <div class="table-column">
+                  <span>{state.showType === 'sales' ? $t('$stat_sales_price') : $t('$stat_sales_num_price')}</span>
+                  <span>{$t('$stat_avg_price')}</span>
+                  <span>{$t('$stat_sale_share')}</span>
+                </div>
+              )
+            } else {
+              return (
+                <div>{scope.first_date}</div>
+              )
+            }
+          }
         },
         {
           label: state.showType === 'sales' ? $t('$stat_jan_sales_table') : $t('$stat_jan_salesNum_table'),
           width: 320,
+          fixed: true,
+          align: 'left',
           children: getChildren(dates)
         }
       ]
       if (state.market === 'amazon') {
-        state.tableName = arr
+        const arr1 = cloneDeep(arr)
+        if (!getAllAuthEnt('HotItemJanMaker')) { // 有jan，maker 权限
+          arr1.splice(4, 2)
+        }
+        state.tableName = arr1
       } else if (state.market === 'rakuten') {
         const arr1 = cloneDeep(arr)
         arr1.splice(1, 1)
         arr1.splice(5, 1)
+        if (!getAllAuthEnt('HotItemJanMaker')) { // 有jan，maker 权限
+          arr1.splice(3, 2)
+        }
         state.tableName = arr1
       }
     }
@@ -286,7 +334,7 @@ export default {
           jan: item.info.jan,
           asin: item.info.asin,
           brand_name: item.info.brand_name,
-          first_log_month: item.info.first_log_month
+          first_date: item.info.first_date
         }
         item.trend.push(item.total)
         item.trend.forEach((item, index) => {
@@ -305,7 +353,7 @@ export default {
           maker_title: $t('$stat_all'),
           jan: '',
           asin: '',
-          first_log_month: ''
+          first_date: ''
         }
         item.trend.push(item.total)
         item.trend.forEach((item, index) => {
@@ -383,25 +431,40 @@ export default {
             return [0, 0]
           }
         }
-        if (columnIndex === 4) {
-          if (rowIndex >= state.tableData.length - 4) {
-            return [1, 4]
+        if (getAllAuthEnt('HotItemJanMaker')) { // 有jan，maker 权限
+          if (columnIndex === 4) {
+            if (rowIndex >= state.tableData.length - 4) {
+              return [1, 4]
+            }
           }
-        }
-        if (columnIndex === 5 || columnIndex === 6 || columnIndex === 7) {
-          if (rowIndex >= state.tableData.length - 4) {
-            return [0, 0]
+          if (columnIndex === 5 || columnIndex === 6 || columnIndex === 7) {
+            if (rowIndex >= state.tableData.length - 4) {
+              return [0, 0]
+            }
+          }
+        } else {
+          if (columnIndex === 4) {
+            if (rowIndex >= state.tableData.length - 4) {
+              return [1, 2]
+            }
+          }
+          if (columnIndex === 5) {
+            if (rowIndex >= state.tableData.length - 4) {
+              return [0, 0]
+            }
           }
         }
       } else if (state.market === 'rakuten') {
-        if (columnIndex === 3) {
-          if (rowIndex >= state.tableData.length - 4) {
-            return [1, 3]
+        if (getAllAuthEnt('HotItemJanMaker')) { // 有jan，maker 权限
+          if (columnIndex === 3) {
+            if (rowIndex >= state.tableData.length - 4) {
+              return [1, 3]
+            }
           }
-        }
-        if (columnIndex === 4 || columnIndex === 5) {
-          if (rowIndex >= state.tableData.length - 4) {
-            return [0, 0]
+          if (columnIndex === 4 || columnIndex === 5) {
+            if (rowIndex >= state.tableData.length - 4) {
+              return [0, 0]
+            }
           }
         }
       }
@@ -424,6 +487,9 @@ export default {
     }
     function goToInfo(param) {
       route.push({ name: 'ent', query: { type: 1, unique_shop_code: param.unique_shop_code, condition: JSON.stringify(prop.condition) } })
+    }
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
     }
     return {
       ...toRefs(state),
@@ -450,10 +516,6 @@ export default {
     width: calc(100% - 30px);
     margin: 0 15px!important;
   }
-}
-.el-col {
-  padding:0 15px;
-  font-size:12px;
 }
 .search-condition{
   height: 150px;
