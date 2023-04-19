@@ -89,7 +89,7 @@ import { getTrendData, STAT_URL } from 'src/api/stat.js'
 import { reactive, toRefs } from 'vue'
 import { NDownLoad } from 'src/util/download'
 import { $t } from 'src/boot/i18n'
-
+import store from 'src/store/index.js'
 export default {
   name: 'TrendIndex',
   components: {
@@ -103,6 +103,9 @@ export default {
   },
   props: { condition: {} },
   setup(props) {
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
     const segment = [
       {
         value: 'category',
@@ -111,22 +114,28 @@ export default {
       {
         value: 'maker',
         label: $t('$trend_index6')
-      },
-      {
+      }
+
+    ]
+    if (getAllAuthEnt('AttributePrice')) {
+      segment.push({
         value: 'price_segment',
         label: $t('$trend_index9')
-      }
-    ]
-    if (props.condition.market === 'rakuten') {
-      segment.splice(2, 0, {
+      })
+    }
+    if (props.condition.market === 'rakuten' && getAllAuthEnt('AttributeAge')) {
+      segment.push({
         value: 'age',
         label: $t('$trend_index7')
       })
-      segment.splice(3, 0, {
+    }
+    if (props.condition.market === 'rakuten' && getAllAuthEnt('AttributeGender')) {
+      segment.push({
         value: 'gender',
         label: $t('$trend_index8')
       })
     }
+
     const showType = [
       {
         value: 'sales',
