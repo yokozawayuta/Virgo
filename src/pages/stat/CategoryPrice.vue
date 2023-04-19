@@ -149,7 +149,7 @@ export default {
         if (res.data.code === 20000) {
           state.defaultPrice = res.data.data.max_price * 1
           state.priceEnd = res.data.data.max_price * 1
-          state.differPrice = Math.floor(state.priceEnd ? (state.priceEnd / 1000) : 0) * 100 > 100 ? Math.floor(state.priceEnd ? (state.priceEnd / 1000) : 0) * 100 > 100 : 100
+          state.differPrice = Math.floor(state.priceEnd ? (state.priceEnd / 1000) : 0) * 100 > 100 ? Math.floor(state.priceEnd ? (state.priceEnd / 1000) : 0) * 100 : 100
           getData()
         } else {
           state.loading = false
