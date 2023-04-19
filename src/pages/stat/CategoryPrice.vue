@@ -1,6 +1,5 @@
 <template>
-  <div v-loading="loading" style="width:100%; height: 500px;text-align:center;" v-show="loading"></div>
-  <div class="mainBox" v-show="!loading">
+  <div class="mainBox" v-loading="loading">
     <div  class="frame-title">
       <ConditionFrame icon="fas fa-sliders-h">
         <div class="conditon-header">
@@ -168,7 +167,7 @@ export default {
         state.loading = false
         return warnMessageBox($t('$stat_messageError'), $t('$stat_warn_title'))
       }
-      if (state.priceStart > state.priceEnd) {
+      if (state.priceStart * 1 > state.priceEnd * 1) {
         state.loading = false
         return warnMessageBox($t('$stat_priceEnd_placeholder1'), $t('$stat_warn_title'))
       }

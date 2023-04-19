@@ -1,6 +1,5 @@
 <template>
-  <div v-loading="loading" style="width:100%; height: 500px;text-align:center;" v-show="loading"></div>
-  <div class="mainBox" v-show="!loading">
+  <div class="mainBox" v-loading="loading">
     <div  class="frame-title">
       <ConditionFrame icon="fas fa-sliders-h">
         <ItemCondition @callback="callback"></ItemCondition>
@@ -256,7 +255,7 @@ export default {
           render(h, scope) {
             return (
               <div class="table-column">
-                <span>{state.showType === 'sales' ? numFormat(scope['date' + index]?.sales) : numFormat(scope['date' + index]?.num)}</span>
+                <span>{state.showType === 'sales' ? numFormat(scope['date' + index]?.sales / 1000) : numFormat(scope['date' + index]?.num)}</span>
                 <span>{numFormat(scope['date' + index]?.price)}</span>
                 <span>{state.showType === 'sales' ? numFormat((scope['date' + index]?.sales_share * 100), 2) + '%' : numFormat((scope['date' + index]?.num_share * 100), 2) + '%'}</span>
               </div>
