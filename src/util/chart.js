@@ -313,6 +313,7 @@ function useChart(options) {
             type: 'bar',
             barMaxWidth: 100,
             barMinWidth: 12,
+            barMinHeight: 1,
             itemStyle: {
               normal: {
                 color: colorArr[index]

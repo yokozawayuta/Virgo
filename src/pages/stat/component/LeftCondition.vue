@@ -157,7 +157,7 @@
     </div>
 
     <!--  算法权限，后端返回 选项值？ -->
-    <div v-if="authVisiableMap.get('calculation').value" class="q-mt-md">
+    <div v-if="authVisiableMap.get('calculation').value && calculationMap.get(market).list.length > 1" class="q-mt-md">
       <p>{{ $t('$condition25') }}</p>
       <el-radio-group v-model="condition.calculation">
         <el-radio
@@ -484,11 +484,11 @@ export default {
       ],
       [
         'gender',
-        computed(() => ['rakuten'].includes(props.market) && ['ent'].includes(props.type))
+        computed(() => ['rakuten'].includes(props.market) && ['ent'].includes(props.type) && getAllAuthEnt('AttributeGender'))
       ],
       [
         'age',
-        computed(() => ['rakuten'].includes(props.market) && ['ent'].includes(props.type))
+        computed(() => ['rakuten'].includes(props.market) && ['ent'].includes(props.type) && getAllAuthEnt('AttributeAge'))
       ],
       ['maker', computed(() => ['ent'].includes(props.type))],
       [
@@ -504,7 +504,7 @@ export default {
         )
       ],
       ['date', computed(() => ['ent'].includes(props.type))],
-      ['price', computed(() => ['ent'].includes(props.type))]
+      ['price', computed(() => ['ent'].includes(props.type) && getAllAuthEnt('AttributePrice'))]
     ])
 
     let calculationMap = null
@@ -872,7 +872,7 @@ export default {
       }
       state.parentArr.unshift({
         title: $t('$condition5'),
-        cid_path: '',
+        cid_path: getAllAuthEnt('AttributeAllCategory') ? '' : state.treeOption[0].cid_path,
         unique_key: null
       })
       emit('search', state.parentArr)
@@ -964,7 +964,7 @@ export default {
       }
       state.parentArr.unshift({
         title: $t('$condition5'),
-        cid_path: '',
+        cid_path: getAllAuthEnt('AttributeAllCategory') ? '' : state.treeOption[0].cid_path,
         unique_key: null
       })
       emit('search', state.parentArr)
@@ -1053,7 +1053,7 @@ export default {
     async function clickAll() {
       await initTreeAndDate()
       state.parentArr = []
-      state.parentArr.unshift({ title: $t('$condition5'), cid_path: '', unique_key: null })
+      state.parentArr.unshift({ title: $t('$condition5'), cid_path: getAllAuthEnt('AttributeAllCategory') ? '' : state.treeOption[0].cid_path, unique_key: null })
       emit('search', state.parentArr)
     }
 
@@ -1068,8 +1068,10 @@ export default {
       if (!keyword) {
         return label
       }
-      const reg = new RegExp(keyword, 'g')
-      const replaceString = `<span style="font-weight: 700; color: #454545">${keyword.trim()}</span>`
+      const reg = new RegExp(keyword, 'gi')
+      function replaceString(item) {
+        return `<span style="font-weight: 700; color: #454545">${item}</span>`
+      }
       if (label.match(reg)) {
         // 为了不影响原始name，我们这里给item重新设置一个parseName，模板中显示的是parseName
         return label.replace(reg, replaceString)

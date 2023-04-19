@@ -6,7 +6,6 @@
       </template>
 
       <template #content>
-      {{segmentType}}
         <NTable :tableName="tableName" :tableData="result">
            <template #empty>
             <div style="color: #000">
