@@ -149,7 +149,7 @@ export default {
         if (res.data.code === 20000) {
           state.defaultPrice = res.data.data.max_price * 1
           state.priceEnd = res.data.data.max_price * 1
-          state.differPrice = Math.floor(state.priceEnd ? (state.priceEnd / 1000) : 0) * 100
+          state.differPrice = Math.floor(state.priceEnd ? (state.priceEnd / 1000) : 0) * 100 > 100 ? Math.floor(state.priceEnd ? (state.priceEnd / 1000) : 0) * 100 > 100 : 100
           getData()
         } else {
           state.loading = false
@@ -300,7 +300,6 @@ export default {
     }
     // 改变金额
     function watchDifferPrice() {
-      alert(123)
       if (state.otherPrice * 1 > 0) {
         if (state.priceStart > 0) {
           state.differPrice = Math.floor((state.priceEnd - state.priceStart) / (state.differNum - 2) / 100) * 100
