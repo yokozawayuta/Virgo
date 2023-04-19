@@ -1,6 +1,5 @@
 <template>
-  <div v-loading="loading" style="width:100%; height: 500px;text-align:center;" v-show="loading"></div>
-  <div class="mainBox" v-show="!loading">
+  <div class="mainBox" v-loading="loading">
     <div  class="frame-title">
       <ConditionFrame icon="fas fa-sliders-h">
         <ItemCondition @callback="callback"></ItemCondition>
@@ -90,8 +89,8 @@ export default {
             { title: $t('$stat_item_number'), value: 0, span: 3 },
             { title: $t('$stat_avg_price'), value: 0, span: 4 }
           ]
-          state.resultList[0].value = numFormat(res.data.data.summary.condition_total)
-          state.resultList[1].value = numFormat(res.data.data.summary.top_total)
+          state.resultList[0].value = state.showType === 'sales' ? numFormat(res.data.data.summary.condition_total / 1000) : res.data.data.summary.condition_total
+          state.resultList[1].value = state.showType === 'sales' ? numFormat(res.data.data.summary.top_total / 1000) : res.data.data.summary.top_total
           state.resultList[2].value = res.data.data.summary.top_share ? (res.data.data.summary.top_share + '%') : ''
           state.resultList[3].value = numFormat(res.data.data.summary.shop_num)
           state.resultList[4].value = numFormat(res.data.data.summary.item_num)
@@ -121,6 +120,7 @@ export default {
         } else {
           ElMessage.error(res.data.message)
         }
+      }).finally(() => {
         state.loading = false
       })
     }
@@ -325,7 +325,7 @@ export default {
           render(h, scope) {
             return (
               <div class="table-column">
-                <span>{state.showType === 'sales' ? numFormat(scope['date' + index]?.sales) : numFormat(scope['date' + index]?.num)}</span>
+                <span>{state.showType === 'sales' ? numFormat(scope['date' + index]?.sales / 1000) : numFormat(scope['date' + index]?.num)}</span>
                 <span>{numFormat(scope['date' + index]?.price)}</span>
                 <span>{state.showType === 'sales' ? numFormat(scope['date' + index]?.sales_share * 100, 2) + '%' : numFormat(scope['date' + index]?.num_share * 100, 2) + '%'}</span>
               </div>

@@ -3,7 +3,8 @@ import axios from 'axios'
 // import router from 'src/router/index.js'
 import { CODE } from 'src/api/code.js'
 import JSEncrypt from 'jsencrypt'
-
+import { ElMessage } from 'element-plus'
+import { $t } from 'src/boot/i18n'
 // 加密处理
 const PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
 MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCmn/bVx5f5H+ZmdE3+XnMldlvV
@@ -112,6 +113,7 @@ api.interceptors.response.use(
       console.error({ message: '未知错误!' })
     }
     // 转跳到错误页面
+    ElMessage.error($t('$stat_network_error'))
     return Promise.reject(err)
   }
 )

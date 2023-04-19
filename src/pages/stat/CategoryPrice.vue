@@ -1,6 +1,5 @@
 <template>
-  <div v-loading="loading" style="width:100%; height: 500px;text-align:center;" v-show="loading"></div>
-  <div class="mainBox" v-show="!loading">
+  <div class="mainBox" v-loading="loading">
     <div  class="frame-title">
       <ConditionFrame icon="fas fa-sliders-h">
         <div class="conditon-header">
@@ -63,7 +62,7 @@
         </template>
         <template #content>
           <NTable show-summary border :tableName="tableName" :tableData="tableData" :summary-method="getSummaries" v-if="tableData.length > 0"></NTable>
-          <div v-else style="padding:10px 0px;">{{ $t('$stat_no_data') }}</div>
+          <div v-else style="padding:10px 0px 0 10px;">{{ $t('$stat_no_data') }}</div>
         </template>
       </ChartFrame>
     </ResultFrame>
@@ -156,6 +155,8 @@ export default {
           state.loading = false
           ElMessage.error(res.data.message)
         }
+      }).catch(() => {
+        state.loading = false
       })
     }
     function getData(downloadType) {
@@ -166,7 +167,7 @@ export default {
         state.loading = false
         return warnMessageBox($t('$stat_messageError'), $t('$stat_warn_title'))
       }
-      if (state.priceStart > state.priceEnd) {
+      if (state.priceStart * 1 > state.priceEnd * 1) {
         state.loading = false
         return warnMessageBox($t('$stat_priceEnd_placeholder1'), $t('$stat_warn_title'))
       }
@@ -218,6 +219,7 @@ export default {
           } else {
             ElMessage.error(res.data.message)
           }
+        }).finally(() => {
           state.loading = false
         })
       }

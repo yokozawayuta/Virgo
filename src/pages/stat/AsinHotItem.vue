@@ -1,6 +1,5 @@
 <template>
-  <div v-loading="loading" style="width:100%; height: 500px;text-align:center;" v-show="loading"></div>
-  <div class="mainBox" v-show="!loading">
+  <div class="mainBox" v-loading="loading">
     <div  class="frame-title">
       <ConditionFrame icon="fas fa-sliders-h">
         <ItemCondition @callback="callback"></ItemCondition>
@@ -91,12 +90,12 @@ export default {
             { title: $t('$stat_item_number'), value: 0 },
             { title: $t('$stat_avg_price'), value: 0 }
           ]
-          state.resultList[0].value = res.data.data.summary.condition_total
-          state.resultList[1].value = res.data.data.summary.top_total
-          state.resultList[2].value = res.data.data.summary.top_share + '%'
-          state.resultList[3].value = res.data.data.summary.shop_num
-          state.resultList[4].value = res.data.data.summary.item_num
-          state.resultList[5].value = res.data.data.summary.avg_price
+          state.resultList[0].value = numFormat(res.data.data.summary.condition_total / 1000)
+          state.resultList[1].value = numFormat(res.data.data.summary.top_total / 1000)
+          state.resultList[2].value = numFormat(res.data.data.summary.top_share, 2) + '%'
+          state.resultList[3].value = numFormat(res.data.data.summary.shop_num)
+          state.resultList[4].value = numFormat(res.data.data.summary.item_num)
+          state.resultList[5].value = numFormat(res.data.data.summary.avg_price)
           if (res.data.data.list?.length > 0) {
             getCharts(res.data.data.list)
             formatterData(res.data.data)
@@ -122,6 +121,7 @@ export default {
         } else {
           ElMessage.error(res.data.message)
         }
+      }).finally(() => {
         state.loading = false
       })
     }

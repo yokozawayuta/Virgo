@@ -1,6 +1,5 @@
 <template>
-  <div v-loading="loading" style="width:100%; height: 500px;text-align:center;" v-show="loading"></div>
-  <div class="mainBox" v-show="!loading">
+  <div class="mainBox" v-loading="loading">
     <div  class="frame-title">
       <ConditionFrame icon="fas fa-sliders-h">
         <el-row>
@@ -251,8 +250,8 @@ export default {
               { title: state.showType === 'sales' ? $t('$stat_item_top100_sales') : $t('$stat_item_top100_num'), value: 0 },
               { title: $t('$stat_top100_price'), value: 0 }
             ]
-            state.resultList[0].value = res.data.data.summary.top_total
-            state.resultList[1].value = res.data.data.summary.avg_price
+            state.resultList[0].value = numFormat(res.data.data.summary.top_total / 1000)
+            state.resultList[1].value = numFormat(res.data.data.summary.avg_price)
           } else {
             state.resultList = [
               { title: state.showType === 'sales' ? $t('$stat_category_total_sales') : $t('$stat_category_total_num'), value: 0 },
@@ -260,16 +259,15 @@ export default {
               { title: $t('$stat_share'), value: 0 },
               { title: $t('$stat_average_price'), value: 0 }
             ]
-            state.resultList[0].value = res.data.data.summary.condition_total
-            state.resultList[1].value = res.data.data.summary.top_total
-            state.resultList[2].value = res.data.data.summary.top_share
-            state.resultList[3].value = res.data.data.summary.avg_price
+            state.resultList[0].value = numFormat(res.data.data.summary.condition_total / 1000)
+            state.resultList[1].value = numFormat(res.data.data.summary.top_total / 1000)
+            state.resultList[2].value = numFormat(res.data.data.summary.top_share, 2) + '%'
+            state.resultList[3].value = numFormat(res.data.data.summary.avg_price)
           }
         } else {
           ElMessage.error(res.data.message)
         }
-        state.loading = false
-      }).catch(() => {
+      }).finally(() => {
         state.loading = false
       })
     }
@@ -278,7 +276,7 @@ export default {
     }
     function formatter(download) {
       return {
-        market: state.market === 'amazon' ? 'amazontree' : state.marke, // 市场
+        market: state.market === 'amazon' ? 'amazontree' : state.market, // 市场
         product_type: 'pro',
         cid_path: prop.condition?.cid_path, // 类目id
         date_start: state.dateStart, // 开始日期

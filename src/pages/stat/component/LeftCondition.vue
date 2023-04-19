@@ -1052,7 +1052,9 @@ export default {
 
     async function clickAll() {
       await initTreeAndDate()
-      emit('search')
+      state.parentArr = []
+      state.parentArr.unshift({ title: $t('$condition5'), cid_path: '', unique_key: null })
+      emit('search', state.parentArr)
     }
 
     function setTreeHeightAuto() {
