@@ -28,13 +28,13 @@
     <el-row  v-if="finish && !loading">
       <el-col :span="6" v-if="!isSimple">
         <Total
-          :title="$t('$hotShop_index8')"
-          :value="numFormat(data.summary.category_total)"
+          :title="dataShowType === 'sales' ? $t('$hotShop_index8') : $t('$hotShop_index16')"
+          :value="dataShowType === 'sales' ? numFormat(data.summary.category_total/1000) : numFormat(data.summary.category_total)"
         ></Total>
       </el-col>
 
       <el-col :span="6">
-        <Total :title="dataShowType === 'sales' ? $t('$hotShop_index9') : $t('$hotShop_index12')" :value="numFormat(data.summary.top_total)"></Total>
+        <Total :title="dataShowType === 'sales' ? $t('$hotShop_index9') : $t('$hotShop_index12')" :value="dataShowType === 'sales' ? numFormat(data.summary.top_total/1000) :  numFormat(data.summary.top_total)"></Total>
       </el-col>
 
       <el-col :span="6" v-if="!isSimple">
