@@ -338,7 +338,7 @@ export default {
             if (state.monthOption.length >= 6 && props.type === 'pro') {
               condition.value.date_start = state.monthOption[state.monthOption.length - 6]
             } else {
-              condition.value.date_start = state.monthOption[0]
+              condition.value.date_start = state.monthOption[state.monthOption.length - 1]
             }
           }
           condition.value.date_end =
@@ -1060,6 +1060,7 @@ export default {
     function setTreeHeightAuto() {
       const dom = document.getElementById('tree')
       dom.style.height = 'auto'
+      state.expand = true
     }
 
     function setHightLight(label, keyword) {
@@ -1068,7 +1069,7 @@ export default {
         return label
       }
       const reg = new RegExp(keyword, 'g')
-      const replaceString = `<span style="font-weight: 700; color: #000">${keyword.trim()}</span>`
+      const replaceString = `<span style="font-weight: 700; color: #454545">${keyword.trim()}</span>`
       if (label.match(reg)) {
         // 为了不影响原始name，我们这里给item重新设置一个parseName，模板中显示的是parseName
         return label.replace(reg, replaceString)
