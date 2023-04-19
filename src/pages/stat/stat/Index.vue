@@ -116,7 +116,7 @@ export default {
       if (isTagGroup.value) {
         state.tabList = [{ type: '1', name: $t('$maker6'), icon: 'fa fa-fw fa-cubes' },
           { type: '2', name: $t('$maker7'), icon: 'fas fa-chart-line' },
-          { type: '5', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
+          { type: '5', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye' },
           { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' }]
       } else if (isTag.value) {
         state.tabList = [{ type: '5', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
@@ -124,7 +124,7 @@ export default {
       } else {
         state.tabList = [{ type: '1', name: $t('$stat_shopScale'), icon: 'fa fa-fw fa-cubes' },
           { type: '2', name: $t('$stat_shopSituation'), icon: 'fas fa-chart-line' },
-          { type: '5', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
+          { type: '5', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye' },
           { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' }]
         if (isSimple) {
           state.tabList.splice(0, 1)

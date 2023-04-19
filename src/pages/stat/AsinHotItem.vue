@@ -90,8 +90,8 @@ export default {
             { title: $t('$stat_item_number'), value: 0 },
             { title: $t('$stat_avg_price'), value: 0 }
           ]
-          state.resultList[0].value = numFormat(res.data.data.summary.condition_total / 1000)
-          state.resultList[1].value = numFormat(res.data.data.summary.top_total / 1000)
+          state.resultList[0].value = state.showType === 'sales' ? numFormat(res.data.data.summary.condition_total / 1000) : res.data.data.summary.condition_total
+          state.resultList[1].value = state.showType === 'sales' ? numFormat(res.data.data.summary.top_total / 1000) : res.data.data.summary.top_total
           state.resultList[2].value = numFormat(res.data.data.summary.top_share, 2) + '%'
           state.resultList[3].value = numFormat(res.data.data.summary.shop_num)
           state.resultList[4].value = numFormat(res.data.data.summary.item_num)
@@ -138,11 +138,13 @@ export default {
         {
           label: $t('$stat_rank'),
           width: 60,
-          prop: 'index'
+          prop: 'index',
+          fixed: true
         },
         {
           label: $t('$stat_item_title'),
           width: 'auto',
+          fixed: true,
           minWidth: 250,
           render(h, scope) {
             if (scope?.maker_title === $t('$stat_all')) {
@@ -164,6 +166,7 @@ export default {
         {
           label: $t('$stat_maker'),
           width: 180,
+          fixed: true,
           render(h, scope) {
             if (scope?.maker_title === $t('$stat_all')) {
               return (
@@ -184,6 +187,7 @@ export default {
         {
           label: $t('$stat_brand'),
           width: 180,
+          fixed: true,
           prop: 'brand_name',
           headerRender(h, scope) {
             return (
@@ -198,6 +202,7 @@ export default {
           label: $t('$stat_ASIN'),
           width: 150,
           prop: 'asin',
+          fixed: true,
           render(h, scope) {
             if (scope?.maker_title === $t('$stat_all')) {
               return (
@@ -217,6 +222,7 @@ export default {
         {
           label: $t('$stat_JAN'),
           width: 150,
+          fixed: true,
           prop: 'jan',
           fitColumn: true,
           render(h, scope) {
@@ -238,7 +244,8 @@ export default {
         {
           label: $t('$stat_sale_first_month'),
           width: 120,
-          prop: 'first_log_month'
+          fixed: true,
+          prop: 'first_date'
         },
         {
           label: state.showType === 'sales' ? $t('$stat_jan_sales_table') : $t('$stat_jan_salesNum_table'),
@@ -261,7 +268,7 @@ export default {
           jan: item.info.jan,
           asin: item.info.asin,
           brand_name: item.info.brand_name,
-          first_log_month: item.info.first_log_month
+          first_date: item.info.first_date
         }
         item.trend.push(item.total)
         item.trend.forEach((item, index) => {
@@ -280,7 +287,7 @@ export default {
           maker_title: $t('$stat_all'),
           jan: '',
           asin: '',
-          first_log_month: ''
+          first_date: ''
         }
         item.trend.push(item.total)
         item.trend.forEach((item, index) => {
@@ -300,7 +307,7 @@ export default {
           render(h, scope) {
             return (
               <div class="table-column">
-                <span>{state.showType === 'sales' ? numFormat(scope['date' + index]?.sales) : numFormat(scope['date' + index]?.num)}</span>
+                <span>{state.showType === 'sales' ? numFormat(scope['date' + index]?.sales / 1000) : numFormat(scope['date' + index]?.num)}</span>
                 <span>{numFormat(scope['date' + index]?.price)}</span>
                 <span>{state.showType === 'sales' ? numFormat(scope['date' + index]?.sales_share * 100, 2) + '%' : numFormat(scope['date' + index]?.num_share * 100, 2) + '%'}</span>
               </div>

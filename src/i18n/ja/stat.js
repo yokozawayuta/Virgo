@@ -243,6 +243,7 @@ export default {
   $stat_average_price: '平均価格',
   $stat_price_category_chart: '価格帯分布(販売数ｘ平均価格)',
   $stat_sale_top_item: '売上上位商品(製品別)',
+  $stat_sale_top: '売上上位商品',
   $stat_maker: 'メーカー名',
   $stat_JAN: 'JAN',
   $stat_ASIN: 'ASIN',

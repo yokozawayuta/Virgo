@@ -113,7 +113,7 @@ api.interceptors.response.use(
       console.error({ message: '未知错误!' })
     }
     // 转跳到错误页面
-    ElMessage.error($t('$stat_network_error'))
+    ElMessage.error(err.response.data.message ? err.response.data.message : $t('$stat_network_error'))
     return Promise.reject(err)
   }
 )

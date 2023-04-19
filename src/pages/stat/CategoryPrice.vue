@@ -149,7 +149,7 @@ export default {
         if (res.data.code === 20000) {
           state.defaultPrice = res.data.data.max_price * 1
           state.priceEnd = res.data.data.max_price * 1
-          state.differPrice = parseInt(state.priceEnd ? numFormat(state.priceEnd / 1000) : 0) * 100
+          state.differPrice = Math.floor(state.priceEnd ? (state.priceEnd / 1000) : 0) * 100
           getData()
         } else {
           state.loading = false
@@ -171,23 +171,9 @@ export default {
         state.loading = false
         return warnMessageBox($t('$stat_priceEnd_placeholder1'), $t('$stat_warn_title'))
       }
-      if (state.otherPrice) {
-        if (state.priceStart * 1 > 0) {
-          if (state.priceEnd < (state.differPrice * (state.differNum - 3)) + state.priceStart * 1) {
-            state.loading = false
-            return warnMessageBox($t('$stat_messageError1'), $t('$stat_warn_title'))
-          }
-        } else {
-          if (state.priceEnd <= (state.differPrice * (state.differNum - 2))) {
-            state.loading = false
-            return warnMessageBox($t('$stat_messageError1'), $t('$stat_warn_title'))
-          }
-        }
-      } else {
-        if (state.priceEnd <= (state.differPrice * (state.differNum - 1))) {
-          state.loading = false
-          return warnMessageBox($t('$stat_messageError1'), $t('$stat_warn_title'))
-        }
+      if (state.differPrice * 1 > state.priceEnd * 1) {
+        state.loading = false
+        return warnMessageBox($t('$stat_messageError1'), $t('$stat_warn_title'))
       }
       if (downloadType) {
         state.loading = false
@@ -244,7 +230,7 @@ export default {
             render(h, scope) {
               return (
               <div>
-                <span>{numFormat(scope['data' + index] / 1000)}</span>
+                <span>{numFormat(state.showType === 'sales' ? (scope['data' + index] / 1000) : scope['data' + index])}</span>
               </div>
               )
             }
@@ -258,7 +244,7 @@ export default {
           render(h, scope) {
             return (
               <div>
-                <span>{numFormat(scope.total / 1000)}</span>
+                <span>{numFormat(state.showType === 'sales' ? (scope.total / 1000) : scope.total)}</span>
               </div>
             )
           }
@@ -280,8 +266,8 @@ export default {
       const obj = {
         market: state.market === 'amazon' ? 'amazontree' : state.market, // 市场
         cid_path: prop.condition?.cid_path, // 类目id
-        date_start: prop.condition?.date_start || '2023-02', // 开始日期
-        date_end: prop.condition?.date_end || '2023-02', // 结束日期
+        date_start: prop.condition?.date_start, // 开始日期
+        date_end: prop.condition?.date_end, // 结束日期
         unique_shop_code: prop.condition?.unique_shop_code, // 店铺code
         shop_title: prop.condition?.shop_title, // 店铺code
         maker_title: prop.condition?.maker_title, // maker名称
@@ -314,15 +300,17 @@ export default {
     }
     // 改变金额
     function watchDifferPrice() {
+      alert(123)
       if (state.otherPrice * 1 > 0) {
         if (state.priceStart > 0) {
-          state.differPrice = Math.ceil((state.priceEnd - state.priceStart) / (state.differNum - 2) / 100) * 100
+          state.differPrice = Math.floor((state.priceEnd - state.priceStart) / (state.differNum - 2) / 100) * 100
         } else {
-          state.differPrice = Math.ceil((state.priceEnd - state.priceStart) / (state.differNum - 1) / 100) * 100
+          state.differPrice = Math.floor((state.priceEnd - state.priceStart) / (state.differNum - 1) / 100) * 100
         }
       } else {
-        state.differPrice = Math.ceil((state.priceEnd - state.priceStart) / state.differNum / 100) * 100
+        state.differPrice = Math.floor((state.priceEnd - state.priceStart) / state.differNum / 100) * 100
       }
+      console.log(state.differPrice)
     }
     // 改变分割数
     function watchDifferNum() {
