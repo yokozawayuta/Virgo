@@ -76,7 +76,6 @@ export default {
       state.loading = true
       getTrendData(formatter(downloadType)).then(res => {
         if (res.data.code === 20000) {
-          res.data.data.list = []
           if (res.data.data.list?.length > 0) {
             getCharts(res.data.data.list)
             formatterData(res.data.data)

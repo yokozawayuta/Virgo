@@ -184,12 +184,10 @@ export default {
         state.conditionRef.handleNodeClick(state.conditionRef.getCurrentNode(param.unique_key).data, state.conditionRef.getCurrentNode(param.unique_key))
       } else {
         if (param.cid_path) {
-          getCategoryListArr([{ title: $t('$condition5'), cid_path: param.cid_path, unique_key: null }])
+          searchData([{ title: $t('$condition5'), cid_path: param.cid_path, unique_key: null }])
         } else {
-          getCategoryListArr([{ title: $t('$condition5'), cid_path: '', unique_key: null }])
+          searchData([{ title: $t('$condition5'), cid_path: '', unique_key: null }])
         }
-
-        searchData()
       }
       route.push({ name: 'stat', query: { type: state.tab, Cpage: state.market, cid_path: param.cid_path } })
     }
