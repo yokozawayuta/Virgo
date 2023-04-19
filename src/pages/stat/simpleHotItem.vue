@@ -15,7 +15,8 @@
               </div>
           </el-col>
           <el-col :span="3" style="min-width: 200px">
-            <NStatSelect :title="$t('$stat_show_unit')" size="2" v-model="showType" :dataList="showList" Id="showListId" ></NStatSelect>
+            <NStatSelect v-if="tableData.length > 0" :title="$t('$stat_show_unit')" size="2" v-model="showType" :dataList="showList" Id="showListId" ></NStatSelect>
+            <div v-else style="padding:10px 0px 10px 10px; text-align:center">{{ $t('$stat_no_data') }}</div>
           </el-col>
         </el-row>
         <div class="btn">
@@ -32,7 +33,7 @@
           </el-col>
         </el-row>
       </div>
-      <ChartFrame :chartId="chartId" @resize="resize" @download="getData">
+      <ChartFrame :chartId="chartId" @resize="resize" @download="getData" :collapse="true">
         <template #title>
           <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
           {{ $t('$stat_category_price_table') }}

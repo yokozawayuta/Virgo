@@ -62,7 +62,7 @@
         </template>
         <template #content>
           <NTable show-summary border :tableName="tableName" :tableData="tableData" :summary-method="getSummaries" v-if="tableData.length > 0"></NTable>
-          <div v-else style="padding:10px 0px 0 10px;">{{ $t('$stat_no_data') }}</div>
+          <div v-else style="padding:10px 0px 10px 10px; text-align:center">{{ $t('$stat_no_data') }}</div>
         </template>
       </ChartFrame>
     </ResultFrame>
@@ -180,7 +180,6 @@ export default {
         NDownLoad(formatter(downloadType), '/stat/get-price-differ-data', downloadType)
       } else {
         state.loading = true
-        // document.getElementById('guer').Highcharts().destroy()
         getPriceDifferData(formatter()).then(res => {
           state.tableData = []
           if (res.data.code === 20000) {
@@ -222,10 +221,11 @@ export default {
       ]
       if (data[0]?.data?.length > 0) {
         data[0].data.forEach((item, index) => {
+          const str = item.min_price + '-' + item.max_price + $t('$stat_money')
           state.tableName.push({
-            label: item.min_price + '-' + item.max_price + $t('$stat_money'),
-            width: 80,
-            fitColumn: true,
+            label: str,
+            fitColumn: false,
+            width: str.length * 12,
             prop: 'data' + index,
             render(h, scope) {
               return (
@@ -322,6 +322,9 @@ export default {
         }
       } else {
         state.differNum = Math.ceil((state.priceEnd - state.priceStart) / (state.differPrice * 1)) > 10 ? 10 : Math.ceil((state.priceEnd - state.priceStart) / (state.differPrice * 1))
+        if (state.differNum < 2) {
+          state.differNum = 2
+        }
       }
     }
     function changePriceMax() {
@@ -439,9 +442,9 @@ export default {
         })
       })
       if (total > 100000000) {
-        texts = replace(state.showType === 'sales' ? $t('$stat_item_million_total') : $t('$stat_item_million_num'), 'value', numFormat(total / 1000000))
+        texts = replace(state.showType === 'sales' ? $t('$stat_item_million_total') : $t('$stat_item_million_num'), 'value', numFormat(total / 1000000, 2))
       } else if (total > 100000) {
-        texts = replace(state.showType === 'sales' ? $t('$stat_item_thousand_total') : $t('$stat_item_thousand_num'), 'value', numFormat(total / 1000))
+        texts = replace(state.showType === 'sales' ? $t('$stat_item_thousand_total') : $t('$stat_item_thousand_num'), 'value', numFormat(total / 1000, 2))
       } else {
         texts = replace(state.showType === 'sales' ? $t('$stat_item_total') : $t('$stat_item_num_total'), 'value', numFormat(total))
       }

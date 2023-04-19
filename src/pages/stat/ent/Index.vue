@@ -112,7 +112,7 @@ export default {
     function switchTab(type) {
       state.tab = type
       route.push({ name: 'ent', query: { type: state.tab, Cpage: state.market } })
-      searchData()
+      searchData([{ title: $t('$condition5'), cid_path: '', unique_key: null }])
     }
 
     async function handleResearch(params) {
@@ -133,9 +133,7 @@ export default {
       }
     }
     function searchData(categoryArr) {
-      if (categoryArr?.length > 0) {
-        getCategoryListArr(categoryArr)
-      }
+      getCategoryListArr(categoryArr)
       if (state.tab === '5' && ((state.market === 'rakuten' && getAllAuthEnt('RakutenHotItem')) || (state.market === 'yahoo' && getAllAuthEnt('YahooHotItem')) || (state.market === 'amazon' && getAllAuthEnt('AmazonHotItem')))) {
         nextTick(() => {
           state.hotItemRef.getData('')

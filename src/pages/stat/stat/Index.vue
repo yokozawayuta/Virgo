@@ -94,7 +94,7 @@ export default {
     function switchTab(type) {
       state.tab = type
       route.push({ name: 'stat', query: { type: state.tab, Cpage: state.market } })
-      searchData()
+      searchData([{ title: $t('$condition5'), cid_path: '', unique_key: null }])
     }
     function handleResearch(params) {
       if (params.segmentType === 'category') {
@@ -186,7 +186,7 @@ export default {
         getCategoryListArr([{ title: $t('$condition5'), cid_path: '', unique_key: null }])
         searchData()
       }
-      route.push({ name: 'ent', query: { type: state.tab, Cpage: state.market, cid_path: param.cid_path } })
+      route.push({ name: 'stat', query: { type: state.tab, Cpage: state.market, cid_path: param.cid_path } })
     }
     return {
       ...toRefs(state),

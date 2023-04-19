@@ -9,19 +9,20 @@
       <div>
         <el-row>
           <el-col :span="item.span" v-for="(item, index) in resultList" :key="index">
-            <Total  :title="item.title" :value="item.value"></Total>
+            <Total  :title="item.title" :value="item.value" :msg="item.msg"></Total>
           </el-col>
         </el-row>
       </div>
-      <Scatter v-if='showcharts' :lineCompareOption="lineCompareOption" class="stat-chartFrame" :title="$t('$stat_price_category_chart')" @getData="getData"></Scatter>
-      <CategoryList :categoryNum="categoryNum" v-if="categoryNum.length > 0" class="stat-chartFrame"></CategoryList>
-      <ChartFrame :chartId="chartId" @resize="resize" @download="getData">
+      <Scatter :showcharts='showcharts' :lineCompareOption="lineCompareOption" class="n-margin-bottom20" :title="$t('$stat_price_category_chart')" @getData="getData"></Scatter>
+      <CategoryList :categoryNum="categoryNum" v-if="categoryNum.length > 0" class="n-margin-bottom20"></CategoryList>
+      <ChartFrame :chartId="chartId" @resize="resize" @download="getData" :collapse="true">
         <template #title>
           <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
           {{ $t('$stat_sale_top') }}
         </template>
         <template #content>
-          <NTable border :tableName="tableName" :tableData="tableData" class="janTable" :arraySpanMethod="arraySpanMethod" style="height:100%"></NTable>
+          <NTable v-if="tableData.length > 0" border :tableName="tableName" :tableData="tableData" class="janTable" :arraySpanMethod="arraySpanMethod" style="height:100%"></NTable>
+          <div v-else style="padding:10px 0px 10px 10px; text-align:center">{{ $t('$stat_no_data') }}</div>
         </template>
       </ChartFrame>
     </ResultFrame>
@@ -83,7 +84,7 @@ export default {
         if (res.data.code === 20000) {
           state.categoryNum = res.data.data.summary?.category_num || []
           state.resultList = [
-            { title: $t('$stat_specified_condition') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 4 },
+            { title: $t('$stat_specified_condition') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 4, msg: $t('$hotShop_index2') },
             { title: $t('$stat_item_top300') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 4 },
             { title: $t('$stat_share'), value: 0, span: 4 },
             { title: $t('$stat_shop_num'), value: 0, span: 4 },
@@ -92,10 +93,10 @@ export default {
           ]
           state.resultList[0].value = state.showType === 'sales' ? numFormat(res.data.data.summary.condition_total / 1000) : res.data.data.summary.condition_total
           state.resultList[1].value = state.showType === 'sales' ? numFormat(res.data.data.summary.top_total / 1000) : res.data.data.summary.top_total
-          state.resultList[2].value = res.data.data.summary.top_share ? (res.data.data.summary.top_share + '%') : ''
-          state.resultList[3].value = numFormat(res.data.data.summary.shop_num)
-          state.resultList[4].value = numFormat(res.data.data.summary.item_num)
-          state.resultList[5].value = numFormat(res.data.data.summary.avg_price)
+          state.resultList[2].value = res.data.data.summary.top_share ? (res.data.data.summary.top_share + '%') : '0%'
+          state.resultList[3].value = res.data.data.summary.shop_num ? numFormat(res.data.data.summary.shop_num) : 0
+          state.resultList[4].value = res.data.data.summary.item_num ? numFormat(res.data.data.summary.item_num) : 0
+          state.resultList[5].value = res.data.data.summary.avg_price ? numFormat(res.data.data.summary.avg_price) : 0
           if (res.data.data.list?.length > 0) {
             getCharts(res.data.data.list)
             formatterData(res.data.data)
@@ -388,7 +389,7 @@ export default {
         render(h, scope) {
           return (
               <div class="table-column">
-                <span>{state.showType === 'sales' ? numFormat(scope['date' + dates.length]?.sales) : numFormat(scope['date' + dates.length]?.num)}</span>
+                <span>{state.showType === 'sales' ? numFormat(scope['date' + dates.length]?.sales / 1000) : numFormat(scope['date' + dates.length]?.num)}</span>
                 <span>{numFormat(scope['date' + dates.length]?.price)}</span>
                 <span>{state.showType === 'sales' ? numFormat(scope['date' + dates.length]?.sales_share * 100, 2) + '%' : numFormat(scope['date' + dates.length]?.num_share * 100, 2) + '%'}</span>
               </div>
@@ -406,7 +407,7 @@ export default {
         date_end: prop.condition?.date_end, // 结束日期
         unique_shop_code: prop.condition?.unique_shop_code, // 店铺code
         shop_title: prop.condition?.shop_title, // 店铺code
-        maker_title: prop.condition?.maker, // maker名称
+        maker_title: prop.condition?.maker_title, // maker名称
         price_start: prop.condition?.price_start,
         price_end: prop.condition?.price_end,
         age: prop.condition?.age, // 年龄
