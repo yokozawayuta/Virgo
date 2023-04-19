@@ -7,7 +7,7 @@
       </p>
       <LeftCondition :market="market" type="pro" v-model="condition" ref="conditionRef" @search="searchData"></LeftCondition>
     </div>
-    <div class="right-content" v-loading="loading">
+    <div class="right-content">
       <div class="stat-breadCrumb ">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0"> > </span>
@@ -66,8 +66,7 @@ export default {
       tab: route.currentRoute.value.query?.type || '1',
       tabList: [],
       condition: {
-      },
-      loading: true
+      }
     })
     const isSimple = store.getters['example/getAllAuthPro']('StatSimpleController')
     state.tabList.forEach(item => {
@@ -114,7 +113,6 @@ export default {
     }
 
     function searchData(categoryArr) {
-      state.loading = false
       if (isTagGroup.value) {
         state.tabList = [{ type: '1', name: $t('$maker6'), icon: 'fa fa-fw fa-cubes' },
           { type: '2', name: $t('$maker7'), icon: 'fas fa-chart-line' },

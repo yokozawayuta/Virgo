@@ -7,7 +7,7 @@
       </p>
       <LeftCondition  ref='conditionRef' type="ent" :market="market" v-model="condition" @search="searchData"></LeftCondition>
     </div>
-    <div class="right-content" v-loading="loading">
+    <div class="right-content">
       <div class="stat-breadCrumb">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0"> > </span>
@@ -62,7 +62,6 @@ export default {
       priceRef: null,
       breadCrumb: [],
       condition: {},
-      loading: true,
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tab: route.currentRoute.value.query?.type || '1',
       tabList: [
@@ -134,7 +133,6 @@ export default {
       }
     }
     function searchData(categoryArr) {
-      state.loading = false
       if (categoryArr?.length > 0) {
         getCategoryListArr(categoryArr)
       }

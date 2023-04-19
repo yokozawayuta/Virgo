@@ -63,7 +63,7 @@
         </template>
         <template #content>
           <NTable show-summary border :tableName="tableName" :tableData="tableData" :summary-method="getSummaries" v-if="tableData.length > 0"></NTable>
-          <div v-else style="padding:10px 0px;">{{ $t('$stat_no_data') }}</div>
+          <div v-else style="padding:10px 0px 0 10px;">{{ $t('$stat_no_data') }}</div>
         </template>
       </ChartFrame>
     </ResultFrame>
@@ -156,6 +156,8 @@ export default {
           state.loading = false
           ElMessage.error(res.data.message)
         }
+      }).catch(() => {
+        state.loading = false
       })
     }
     function getData(downloadType) {
@@ -218,6 +220,7 @@ export default {
           } else {
             ElMessage.error(res.data.message)
           }
+        }).finally(() => {
           state.loading = false
         })
       }

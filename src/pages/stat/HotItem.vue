@@ -121,6 +121,7 @@ export default {
         } else {
           ElMessage.error(res.data.message)
         }
+      }).finally(() => {
         state.loading = false
       })
     }

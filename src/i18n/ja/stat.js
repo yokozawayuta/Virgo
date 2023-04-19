@@ -309,6 +309,7 @@ export default {
   $stat_route_change: '画面遷移',
   $stat_warn_title: '警告',
   $stat_no_data: 'データが見つかりません',
+  $stat_network_error: '网络链接失败，请重试',
   ...trend,
   ...hotShop,
   ...scale,
