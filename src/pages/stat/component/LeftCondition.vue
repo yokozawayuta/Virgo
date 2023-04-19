@@ -1068,8 +1068,10 @@ export default {
       if (!keyword) {
         return label
       }
-      const reg = new RegExp(keyword, 'g')
-      const replaceString = `<span style="font-weight: 700; color: #454545">${keyword.trim()}</span>`
+      const reg = new RegExp(keyword, 'gi')
+      function replaceString(item) {
+        return `<span style="font-weight: 700; color: #454545">${item}</span>`
+      }
       if (label.match(reg)) {
         // 为了不影响原始name，我们这里给item重新设置一个parseName，模板中显示的是parseName
         return label.replace(reg, replaceString)
