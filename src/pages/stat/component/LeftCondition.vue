@@ -416,6 +416,7 @@ export default {
 
     async function initTreeAndDate() {
       setCurrentKey(null)
+
       const params = {
         market: condition.value.market,
         product_type: props.type
@@ -620,7 +621,7 @@ export default {
       state.shopLoading = true
       const params = {
         keyword: value.trim(),
-        market: props.market
+        market: props.market === 'amazon' ? 'amazontree' : props.market
       }
       state.shopOptions = []
       searchShop(params)
@@ -649,7 +650,7 @@ export default {
       state.makerLoading = true
       const params = {
         keyword: value.trim(),
-        market: props.market
+        market: props.market === 'amazon' ? 'amazontree' : props.market
       }
       state.makerOptions = []
       searchMaker(params)
@@ -1052,6 +1053,7 @@ export default {
     }
 
     async function clickAll() {
+      state.isTreeByName = false
       await initTreeAndDate()
       state.parentArr = []
       state.parentArr.unshift({ title: $t('$condition5'), cid_path: getAllAuthEnt('AttributeAllCategory') ? '' : state.treeOption[0].cid_path, unique_key: null })

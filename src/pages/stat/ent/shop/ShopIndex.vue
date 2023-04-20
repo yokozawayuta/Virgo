@@ -24,7 +24,7 @@
       <span @click="getData">{{ $t('$search') }}</span>
     </div>
   </ConditionFrame>
-  <ResultFrame :loading="loading">
+  <ResultFrame >
     <el-row  v-if="finish && !loading">
       <el-col :span="4">
         <Total
@@ -67,6 +67,7 @@
       :data="data"
       :showType="dataShowType"
       @download="handleDownload"
+      @switchTab="jumpToScale"
     ></Table1>
   </ResultFrame>
 </template>
@@ -92,7 +93,7 @@ export default {
     Total
   },
   props: { condition: {} },
-  setup(props) {
+  setup(props, { emit }) {
     const showType = [
       {
         value: 'sales',
@@ -172,6 +173,9 @@ export default {
     function getAllAuthEnt(auth) {
       return store.getters['example/getAllAuthEnt'](auth)
     }
+    function jumpToScale(shop) {
+      emit('switchTab', shop)
+    }
     return {
       sortType,
       showType,
@@ -181,7 +185,8 @@ export default {
       handleDownload,
       numFormat,
       getShare,
-      getAllAuthEnt
+      getAllAuthEnt,
+      jumpToScale
     }
   }
 }

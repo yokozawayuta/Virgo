@@ -14,7 +14,7 @@
       <span @click="getData">{{ $t('$search') }}</span>
     </div>
   </ConditionFrame>
-  <ResultFrame :loading="loading">
+  <ResultFrame >
     <Bar1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" @research="handleResearch" :isTg="true" class="q-mt-md"></Bar1>
     <Pie1 v-if="finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" :isTg="true" :isSimple="isSimple" class="q-mt-md"></Pie1>
     <Table1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" :isTg="true"  :title="title" :market="condition.market" class="q-mt-md"></Table1>

@@ -111,7 +111,7 @@ api.interceptors.response.use(
       } else if (
         (code + '').match(/^6[0-9]*/g)
       ) {
-        ElMessage.error(err.data.message)
+        ElMessage.error(err.response.data.message)
       } else {
         ElMessage.error($t('$stat_network_error'))
       }
