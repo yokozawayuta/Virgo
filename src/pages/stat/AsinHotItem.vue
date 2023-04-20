@@ -77,6 +77,7 @@ export default {
         return
       }
       state.tableData = []
+      state.showcharts = false
       state.lineCompareOption = null
       state.categoryNum = []
       state.loading = true
@@ -92,7 +93,7 @@ export default {
             { title: $t('$stat_jan_top300', { value: isDouble ? 300 : 150 }) + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0 },
             { title: $t('$stat_share'), value: 0 },
             { title: $t('$stat_shop_num'), value: 0 },
-            { title: $t('$stat_item_number'), value: 0 },
+            { title: $t('$stat_item_num'), value: 0 },
             { title: $t('$stat_avg_price'), value: 0 }
           ]
           state.resultList[0].value = state.showType === 'sales' ? numFormat(res.data.data.summary.condition_total / 1000) : res.data.data.summary.condition_total
@@ -255,6 +256,7 @@ export default {
         {
           label: state.showType === 'sales' ? $t('$stat_jan_sales_table') : $t('$stat_jan_salesNum_table'),
           width: 320,
+          align: 'left',
           children: getChildren(dates)
         }
       ]

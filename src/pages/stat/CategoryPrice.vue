@@ -170,9 +170,9 @@ export default {
         state.loading = false
         return warnMessageBox($t('$stat_priceEnd_placeholder1'), $t('$stat_warn_title'))
       }
-      if (state.differPrice * 1 > state.priceEnd * 1) {
+      if (state.differPrice * 1 >= state.priceEnd * 1 - state.priceStart * 1) {
         state.loading = false
-        return warnMessageBox($t('$stat_messageError1'), $t('$stat_warn_title'))
+        return warnMessageBox($t('$stat_differPrice_error'), $t('$stat_warn_title'))
       }
       if (downloadType) {
         state.loading = false
