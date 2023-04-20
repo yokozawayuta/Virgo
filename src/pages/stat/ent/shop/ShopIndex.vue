@@ -24,7 +24,7 @@
       <span @click="getData">{{ $t('$search') }}</span>
     </div>
   </ConditionFrame>
-  <ResultFrame :loading="loading">
+  <ResultFrame >
     <el-row  v-if="finish && !loading">
       <el-col :span="4">
         <Total
