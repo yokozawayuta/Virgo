@@ -329,7 +329,7 @@ export default {
         render(h, scope) {
           return (
               <div class="table-column">
-                <span>{state.showType === 'sales' ? numFormat(scope['date' + dates.length]?.sales) : numFormat(scope['date' + dates.length]?.num)}</span>
+                <span>{state.showType === 'sales' ? numFormat(scope['date' + dates.length]?.sales / 1000) : numFormat(scope['date' + dates.length]?.num)}</span>
                 <span>{numFormat(scope['date' + dates.length]?.price)}</span>
                 <span>{state.showType === 'sales' ? numFormat(scope['date' + dates.length]?.sales_share * 100, 2) + '%' : numFormat(scope['date' + dates.length]?.num_share * 100, 2) + '%'}</span>
               </div>
