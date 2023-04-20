@@ -13,7 +13,7 @@
           </el-col>
         </el-row>
       </div>
-      <Scatter :showChart='showcharts' :lineCompareOption="lineCompareOption" class="n-margin-bottom20" :title="$t('$stat_price_category_chart')" @getData="getData"></Scatter>
+      <Scatter :showCharts='showcharts' :lineCompareOption="lineCompareOption" class="n-margin-bottom20" :title="$t('$stat_price_category_chart')" @getData="getData"></Scatter>
       <ChartFrame :chartId="chartId" @resize="resize" @download="getData" class="n-margin-bottom20" :collapse="true">
         <template #title>
           <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
@@ -47,6 +47,7 @@ import ItemCondition from './component/ItemCondition.vue'
 import Scatter from './component/Scatter.vue'
 import Total from './component/Total.vue'
 import { NDownLoad } from 'src/util/download'
+import store from 'src/store/index.js'
 export default {
   name: 'JanHotItem',
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, JanDialog, ItemCondition, MakerDialog, Total, Scatter },
@@ -81,9 +82,13 @@ export default {
             formatterData(res.data.data)
           }
           formatterTableName(res.data.data.dates)
+          let isDouble = false
+          if (getAllAuthEnt('HotProductDouble')) {
+            isDouble = true
+          }
           state.resultList = [
             { title: $t('$stat_specified_condition') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 4, msg: $t('$hotShop_index2') },
-            { title: $t('$stat_item_top300') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 4 },
+            { title: $t('$stat_jan_top300', { value: isDouble ? 300 : 150 }) + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 4 },
             { title: $t('$stat_share'), value: 0, span: 4 },
             { title: $t('$stat_shop_num'), value: 0, span: 4 },
             { title: $t('$stat_item_number'), value: 0, span: 4 },
@@ -329,6 +334,9 @@ export default {
     function openDialog(marketObj) {
       state.makerObj = marketObj
       makerRef.value.openDialog()
+    }
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
     }
     return {
       ...toRefs(state),

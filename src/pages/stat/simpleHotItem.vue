@@ -251,8 +251,8 @@ export default {
               { title: state.showType === 'sales' ? $t('$stat_item_top100_sales') : $t('$stat_item_top100_num'), value: 0 },
               { title: $t('$stat_top100_price'), value: 0 }
             ]
-            state.resultList[0].value = numFormat(res.data.data.summary.top_total / 1000)
-            state.resultList[1].value = numFormat(res.data.data.summary.avg_price)
+            state.resultList[0].value = res.data.data.summary.top_total ? numFormat(res.data.data.summary.top_total / 1000) : 0
+            state.resultList[1].value = res.data.data.summary.avg_price ? numFormat(res.data.data.summary.avg_price) : 0
           } else {
             state.resultList = [
               { title: state.showType === 'sales' ? $t('$stat_category_total_sales') : $t('$stat_category_total_num'), value: 0 },
@@ -260,10 +260,10 @@ export default {
               { title: $t('$stat_share'), value: 0 },
               { title: $t('$stat_average_price'), value: 0 }
             ]
-            state.resultList[0].value = numFormat(res.data.data.summary.condition_total / 1000)
-            state.resultList[1].value = numFormat(res.data.data.summary.top_total / 1000)
-            state.resultList[2].value = numFormat(res.data.data.summary.top_share, 2) + '%'
-            state.resultList[3].value = numFormat(res.data.data.summary.avg_price)
+            state.resultList[0].value = res.data.data.summary.condition_total ? numFormat(res.data.data.summary.condition_total / 1000) : 0
+            state.resultList[1].value = res.data.data.summary.top_total ? numFormat(res.data.data.summary.top_total / 1000) : 0
+            state.resultList[2].value = res.data.data.summary.top_share ? numFormat(res.data.data.summary.top_share, 2) + '%' : '0%'
+            state.resultList[3].value = res.data.data.summary.avg_price ? numFormat(res.data.data.summary.avg_price) : 0
           }
         } else {
           ElMessage.error(res.data.message)

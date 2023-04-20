@@ -50,6 +50,7 @@ import CategoryList from './component/CategoryList.vue'
 import Scatter from './component/Scatter.vue'
 import Total from './component/Total.vue'
 import { NDownLoad } from 'src/util/download'
+import store from 'src/store/index.js'
 export default {
   name: 'AsinHotItem',
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, JanDialog, MakerDialog, ItemCondition, CategoryList, Scatter, Total },
@@ -83,9 +84,13 @@ export default {
       getTrendData(formatter(downloadType)).then(res => {
         if (res.data.code === 20000) {
           state.categoryNum = res.data.data.summary?.category_num || []
+          let isDouble = false
+          if (getAllAuthEnt('HotProductDouble')) {
+            isDouble = true
+          }
           state.resultList = [
             { title: $t('$stat_specified_condition') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, msg: $t('$hotShop_index2') },
-            { title: $t('$stat_item_top300') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0 },
+            { title: $t('$stat_jan_top300', { value: isDouble ? 300 : 150 }) + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0 },
             { title: $t('$stat_share'), value: 0 },
             { title: $t('$stat_shop_num'), value: 0 },
             { title: $t('$stat_item_number'), value: 0 },
@@ -331,6 +336,9 @@ export default {
         }
       })
       return arr
+    }
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
     }
     function formatter(download) {
       return {
