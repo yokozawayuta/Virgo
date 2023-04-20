@@ -149,7 +149,7 @@ export default {
         if (res.data.code === 20000) {
           state.defaultPrice = res.data.data.max_price * 1
           state.priceEnd = res.data.data.max_price * 1
-          state.differPrice = Math.floor(state.priceEnd ? (state.priceEnd / 1000) : 0) * 100
+          state.differPrice = Math.floor(state.priceEnd ? (state.priceEnd / 1000) : 0) * 100 > 100 ? Math.floor(state.priceEnd ? (state.priceEnd / 1000) : 0) * 100 : 100
           getData()
         } else {
           state.loading = false
@@ -290,17 +290,16 @@ export default {
     function watchPriceEnd() {
       if (state.otherPrice * 1 > 0) {
         if (state.priceStart > 0) {
-          state.priceEnd = (state.priceStart + (state.differNum - 2) * state.differPrice) * 1
+          state.priceEnd = (state.priceStart * 1 + (state.differNum - 2) * state.differPrice) * 1
         } else {
-          state.priceEnd = (state.priceStart + (state.differNum - 1) * state.differPrice) * 1
+          state.priceEnd = (state.priceStart * 1 + (state.differNum - 1) * state.differPrice) * 1
         }
       } else {
-        state.priceEnd = (state.priceStart + state.differNum * state.differPrice * 1) * 1
+        state.priceEnd = (state.priceStart * 1 + state.differNum * state.differPrice * 1) * 1
       }
     }
     // 改变金额
     function watchDifferPrice() {
-      alert(123)
       if (state.otherPrice * 1 > 0) {
         if (state.priceStart > 0) {
           state.differPrice = Math.floor((state.priceEnd - state.priceStart) / (state.differNum - 2) / 100) * 100
@@ -310,7 +309,6 @@ export default {
       } else {
         state.differPrice = Math.floor((state.priceEnd - state.priceStart) / state.differNum / 100) * 100
       }
-      console.log(state.differPrice)
     }
     // 改变分割数
     function watchDifferNum() {

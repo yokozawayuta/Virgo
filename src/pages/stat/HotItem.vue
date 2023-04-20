@@ -82,10 +82,14 @@ export default {
       state.loading = true
       getTrendData(formatter(downloadType)).then(res => {
         if (res.data.code === 20000) {
+          let isDouble = false
+          if (getAllAuthEnt('HotItemDouble')) {
+            isDouble = true
+          }
           state.categoryNum = res.data.data.summary?.category_num || []
           state.resultList = [
             { title: $t('$stat_specified_condition') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 4, msg: $t('$hotShop_index2') },
-            { title: $t('$stat_item_top300') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 4 },
+            { title: $t('$stat_item_top300', { value: isDouble ? 300 : 150 }) + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 4 },
             { title: $t('$stat_share'), value: 0, span: 4 },
             { title: $t('$stat_shop_num'), value: 0, span: 4 },
             { title: $t('$stat_item_number'), value: 0, span: 4 },

@@ -114,18 +114,18 @@ export default {
 
     function searchData(categoryArr) {
       if (isTagGroup.value) {
-        state.tabList = [{ type: '1', name: $t('$maker6'), icon: 'fa fa-fw fa-cubes' },
+        state.tabList = [{ type: '1', name: $t('$maker6'), icon: 'far fa-dot-circle' },
           { type: '2', name: $t('$maker7'), icon: 'fas fa-chart-line' },
-          { type: '5', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye' },
-          { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' }]
+          { type: '5', name: $t('$stat_hotItem'), icon: 'fas fa-cube' },
+          { type: '4', name: $t('$stat_hotShop'), icon: 'fas fa-shopping-cart' }]
       } else if (isTag.value) {
-        state.tabList = [{ type: '5', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') },
-          { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' }]
+        state.tabList = [{ type: '5', name: $t('$stat_hotItem'), icon: 'fas fa-cube', tootip: true, msg: $t('$stat_hotItem_tootip') },
+          { type: '4', name: $t('$stat_hotShop'), icon: 'fas fa-shopping-cart' }]
       } else {
-        state.tabList = [{ type: '1', name: $t('$stat_shopScale'), icon: 'fa fa-fw fa-cubes' },
+        state.tabList = [{ type: '1', name: $t('$stat_shopScale'), icon: 'far fa-dot-circle' },
           { type: '2', name: $t('$stat_shopSituation'), icon: 'fas fa-chart-line' },
-          { type: '5', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye' },
-          { type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' }]
+          { type: '5', name: $t('$stat_hotItem'), icon: 'fas fa-cube' },
+          { type: '4', name: $t('$stat_hotShop'), icon: 'fas fa-shopping-cart' }]
         if (isSimple) {
           state.tabList.splice(0, 1)
           if (state.tab === '1') {
@@ -184,12 +184,10 @@ export default {
         state.conditionRef.handleNodeClick(state.conditionRef.getCurrentNode(param.unique_key).data, state.conditionRef.getCurrentNode(param.unique_key))
       } else {
         if (param.cid_path) {
-          getCategoryListArr([{ title: $t('$condition5'), cid_path: param.cid_path, unique_key: null }])
+          searchData([{ title: $t('$condition5'), cid_path: param.cid_path, unique_key: null }])
         } else {
-          getCategoryListArr([{ title: $t('$condition5'), cid_path: '', unique_key: null }])
+          searchData([{ title: $t('$condition5'), cid_path: '', unique_key: null }])
         }
-
-        searchData()
       }
       route.push({ name: 'stat', query: { type: state.tab, Cpage: state.market, cid_path: param.cid_path } })
     }

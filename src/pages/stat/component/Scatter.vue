@@ -5,7 +5,7 @@
       {{ title }}
     </template>
     <template #content>
-      <charts v-if="showChart" :options='lineCompareOption'  height='660px' style='width: 100%;'></charts>
+      <charts v-if="showcharts" :options='lineCompareOption'  height='660px' style='width: 100%;'></charts>
       <div v-else style="height: 20px"></div>
     </template>
   </ChartFrame>
@@ -16,7 +16,7 @@ import charts from 'src/components/charts.vue'
 export default {
   name: 'Scatter',
   components: { ChartFrame, charts },
-  props: ['lineCompareOption', 'title', 'showChart'],
+  props: ['lineCompareOption', 'title', 'showcharts'],
   setup(prop, { emit }) {
     function getData(param) {
       emit('getData', param)
