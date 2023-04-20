@@ -84,6 +84,7 @@ export default {
     function handleClick() {
       if (props.collapse) {
         isCollapse.value = !isCollapse.value
+        emit('resize')
       }
     }
     return {
