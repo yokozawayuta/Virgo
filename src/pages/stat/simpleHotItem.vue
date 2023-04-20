@@ -224,7 +224,7 @@ export default {
           //   state.dateStart = new Date(res.data.data.endMonth).getFullYear() - 1 + '-' + (new Date(res.data.data.endMonth).getMonth())
           //   state.dateEnd = new Date(res.data.data.endMonth).getFullYear() + '-' + new Date(res.data.data.endMonth).getMonth()
           // }
-          state.dateStart = new Date(res.data.data.endMonth).getFullYear() + ((new Date(res.data.data.endMonth).getMonth() - 1) > 10 ? '-' + (new Date(res.data.data.endMonth).getMonth() - 1) : '-0' + (new Date(res.data.data.endMonth).getMonth() - 1))
+          state.dateStart = new Date(res.data.data.endMonth).getFullYear() + ((new Date(res.data.data.endMonth).getMonth() - 1) >= 10 ? '-' + (new Date(res.data.data.endMonth).getMonth() - 1) : '-0' + (new Date(res.data.data.endMonth).getMonth() - 1))
           state.dateEnd = new Date(res.data.data.endMonth).getFullYear() +
           (new Date(res.data.data.endMonth).getMonth() > 9 ? '-' + new Date(res.data.data.endMonth).getMonth() : '-0' + new Date(res.data.data.endMonth).getMonth())
           state.monthOption = getMonthsInRange(res.data.data.startMonth, res.data.data.endMonth)

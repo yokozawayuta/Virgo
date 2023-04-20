@@ -290,12 +290,12 @@ export default {
     function watchPriceEnd() {
       if (state.otherPrice * 1 > 0) {
         if (state.priceStart > 0) {
-          state.priceEnd = (state.priceStart + (state.differNum - 2) * state.differPrice) * 1
+          state.priceEnd = (state.priceStart * 1 + (state.differNum - 2) * state.differPrice) * 1
         } else {
-          state.priceEnd = (state.priceStart + (state.differNum - 1) * state.differPrice) * 1
+          state.priceEnd = (state.priceStart * 1 + (state.differNum - 1) * state.differPrice) * 1
         }
       } else {
-        state.priceEnd = (state.priceStart + state.differNum * state.differPrice * 1) * 1
+        state.priceEnd = (state.priceStart * 1 + state.differNum * state.differPrice * 1) * 1
       }
     }
     // 改变金额
@@ -309,7 +309,6 @@ export default {
       } else {
         state.differPrice = Math.floor((state.priceEnd - state.priceStart) / state.differNum / 100) * 100
       }
-      console.log(state.differPrice)
     }
     // 改变分割数
     function watchDifferNum() {

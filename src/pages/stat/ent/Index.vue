@@ -65,7 +65,7 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tab: route.currentRoute.value.query?.type || '1',
       tabList: [
-        { type: '1', name: $t('$stat_shopScale'), icon: 'fa fa-fw fa-cubes' },
+        { type: '1', name: $t('$stat_shopScale'), icon: 'far fa-dot-circle' },
         { type: '2', name: $t('$stat_shopSituation'), icon: 'fas fa-chart-line' }
       ]
     })
@@ -79,10 +79,10 @@ export default {
       state.tabList.push({ type: '3', name: $t('$stat_janHotItem'), icon: 'far fa-hdd', tootip: true, msg: $t('$stat_janHotItem_tootip') })
     }
     if ((state.market === 'rakuten' && getAllAuthEnt('RakutenHotItem')) || (state.market === 'yahoo' && getAllAuthEnt('YahooHotItem')) || (state.market === 'amazon' && getAllAuthEnt('AmazonHotItem'))) { // 人气商品
-      state.tabList.push({ type: '5', name: $t('$stat_hotItem'), icon: 'fa fa-fw fa-eye', tootip: true, msg: $t('$stat_hotItem_tootip') })
+      state.tabList.push({ type: '5', name: $t('$stat_hotItem'), icon: 'fas fa-cube', tootip: true, msg: $t('$stat_hotItem_tootip') })
     }
     if ((state.market === 'rakuten' && getAllAuthEnt('RakutenShopSearch')) || (state.market === 'yahoo' && getAllAuthEnt('YahooShopSearch')) || (state.market === 'amazon' && getAllAuthEnt('AmazonShopSearch'))) { // 人气店铺
-      state.tabList.push({ type: '4', name: $t('$stat_hotShop'), icon: 'fa fa-fw fa-info-circle' })
+      state.tabList.push({ type: '4', name: $t('$stat_hotShop'), icon: 'fas fa-shopping-cart' })
     }
     if (route.currentRoute.value.query?.cid_path) {
       state.condition.cid_path = decodeURIComponent(route.currentRoute.value.query.cid_path)
