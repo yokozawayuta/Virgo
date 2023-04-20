@@ -13,7 +13,7 @@
           </el-col>
         </el-row>
       </div>
-      <Scatter :showCharts='showcharts' :lineCompareOption="lineCompareOption" class="n-margin-bottom20" :title="$t('$stat_price_category_chart')" @getData="getData"></Scatter>
+      <Scatter :showcharts='showcharts' :lineCompareOption="lineCompareOption" class="n-margin-bottom20" :title="$t('$stat_price_category_chart')" @getData="getData"></Scatter>
       <ChartFrame :chartId="chartId" @resize="resize" @download="getData" class="n-margin-bottom20" :collapse="true">
         <template #title>
           <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
