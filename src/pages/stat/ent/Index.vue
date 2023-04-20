@@ -11,7 +11,8 @@
       <div class="stat-breadCrumb">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0"> > </span>
-          <span :class="index > 1 && index < breadCrumb.length - 1 ? 'blue' : ''" @click="index > 1 && index < breadCrumb.length - 1 ? changeCid(item) : ''">{{ item.title }}</span>
+          <span :class="((index > 1 && index < breadCrumb.length - 2) || item.title === $t('$condition5'))  ? 'blue' : ''"
+          @click="((index > 1 && index < breadCrumb.length - 2) || item.title === $t('$condition5')) ? changeCid(item) : ''">{{ item.title }}</span>
         </template>
       </div>
       <div class="b-flex stat-tab-content">
@@ -102,7 +103,11 @@ export default {
       state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$stat_stat') })
       state.tabList.forEach(item => {
         if (item.type === state.tab) {
-          state.breadCrumb.push({ title: item.name })
+          if (state.tab === 3) {
+            state.breadCrumb.push({ title: $t('stat_hot_item') })
+          } else {
+            state.breadCrumb.push({ title: item.name })
+          }
         }
       })
       if (arr?.length > 0) {
@@ -207,6 +212,7 @@ export default {
 .blue{
   color: #337ab7;
   text-decoration: none;
+  cursor: pointer;
 }
 .blue:hover{
   text-decoration: underline;

@@ -73,6 +73,7 @@ export default {
         return
       }
       state.tableData = []
+      state.showcharts = false
       state.lineCompareOption = null
       state.loading = true
       getTrendData(formatter(downloadType)).then(res => {
@@ -91,7 +92,7 @@ export default {
             { title: $t('$stat_jan_top300', { value: isDouble ? 300 : 150 }) + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 4 },
             { title: $t('$stat_share'), value: 0, span: 4 },
             { title: $t('$stat_shop_num'), value: 0, span: 4 },
-            { title: $t('$stat_item_number'), value: 0, span: 4 },
+            { title: $t('$stat_item_num'), value: 0, span: 4 },
             { title: $t('$stat_avg_price'), value: 0, span: 4 }
           ]
           state.resultList[0].value = state.showType === 'sales' ? numFormat(res.data.data.summary.condition_total / 1000) : res.data.data.summary.condition_total
@@ -131,12 +132,14 @@ export default {
         {
           label: $t('$stat_rank'),
           width: 60,
-          prop: 'index'
+          prop: 'index',
+          fixed: true
         },
         {
           label: $t('$stat_item_title'),
           width: 'auto',
           minWidth: 250,
+          fixed: true,
           render(h, scope) {
             if (scope?.maker_title === $t('$stat_all')) {
               return (
@@ -157,6 +160,7 @@ export default {
         {
           label: $t('$stat_maker'),
           width: 180,
+          fixed: true,
           render(h, scope) {
             if (scope?.maker_title === $t('$stat_all')) {
               return (
@@ -178,6 +182,7 @@ export default {
           label: $t('$stat_JAN'),
           width: 170,
           prop: 'jan',
+          fixed: true,
           render(h, scope) {
             if (scope?.maker_title === $t('$stat_all')) {
               return (
@@ -197,11 +202,13 @@ export default {
         {
           label: $t('$stat_sale_first_month'),
           width: 120,
+          fixed: true,
           prop: 'first_log_month'
         },
         {
           label: state.showType === 'sales' ? $t('$stat_jan_sales_table') : $t('$stat_jan_salesNum_table'),
           width: 320,
+          align: 'left',
           children: getChildren(dates)
         }
       ]

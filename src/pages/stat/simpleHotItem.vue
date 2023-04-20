@@ -15,8 +15,7 @@
               </div>
           </el-col>
           <el-col :span="3" style="min-width: 200px">
-            <NStatSelect v-if="tableData.length > 0" :title="$t('$stat_show_unit')" size="2" v-model="showType" :dataList="showList" Id="showListId" ></NStatSelect>
-            <div v-else style="padding:10px 0px 10px 10px; text-align:center">{{ $t('$stat_no_data') }}</div>
+            <NStatSelect  :title="$t('$stat_show_unit')" size="2" v-model="showType" :dataList="showList" Id="showListId" ></NStatSelect>
           </el-col>
         </el-row>
         <div class="btn">
@@ -36,10 +35,11 @@
       <ChartFrame :chartId="chartId" @resize="resize" @download="getData" :collapse="true">
         <template #title>
           <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
-          {{ $t('$stat_category_price_table') }}
+          {{tableTitle }}
         </template>
         <template #content>
-          <NTable ref="tableRef" border :tableName="tableName" :tableData="tableData" class="janTable" @checkSelect="checkSelect"></NTable>
+          <NTable v-if="tableData.length > 0" ref="tableRef" border :tableName="tableName" :tableData="tableData" class="janTable" @checkSelect="checkSelect"></NTable>
+          <div v-else style="padding:10px 0px 10px 10px; text-align:center">{{ $t('$stat_no_data') }}</div>
         </template>
       </ChartFrame>
     </ResultFrame>
@@ -75,6 +75,7 @@ export default {
     const route = useRouter()
     const state = reactive({
       dateStart: '',
+      tableTitle: '',
       loading: true,
       dateEnd: '',
       showType: 'sales',
@@ -201,7 +202,7 @@ export default {
             )
           } else {
             return (
-              <div style="display:flex; flex-flow: row nowrap;align-item:center;">
+              <div style="display:flex; flex-flow: row nowrap;align-item:center;overflow:hidden;">
                 <input type='checkbox' disabled={true} ></input>
                 <span>{$t('$stat_shopAnalysis')}</span>
                 <Tooltip msg={$t('$stat_shopAnalysis_tootip')}></Tooltip>
@@ -251,6 +252,7 @@ export default {
               { title: state.showType === 'sales' ? $t('$stat_item_top100_sales') : $t('$stat_item_top100_num'), value: 0 },
               { title: $t('$stat_top100_price'), value: 0 }
             ]
+            state.tableTitle = $t('$stat_item_table_simple')
             state.resultList[0].value = res.data.data.summary.top_total ? numFormat(res.data.data.summary.top_total / 1000) : 0
             state.resultList[1].value = res.data.data.summary.avg_price ? numFormat(res.data.data.summary.avg_price) : 0
           } else {
@@ -260,6 +262,7 @@ export default {
               { title: $t('$stat_share'), value: 0 },
               { title: $t('$stat_average_price'), value: 0 }
             ]
+            state.tableTitle = $t('$stat_item_table_stat')
             state.resultList[0].value = res.data.data.summary.condition_total ? numFormat(res.data.data.summary.condition_total / 1000) : 0
             state.resultList[1].value = res.data.data.summary.top_total ? numFormat(res.data.data.summary.top_total / 1000) : 0
             state.resultList[2].value = res.data.data.summary.top_share ? numFormat(res.data.data.summary.top_share, 2) + '%' : '0%'

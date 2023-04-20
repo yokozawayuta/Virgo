@@ -77,6 +77,7 @@ export default {
         return
       }
       state.tableData = []
+      state.showcharts = false
       state.lineCompareOption = null
       state.categoryNum = []
       state.loading = true
