@@ -100,7 +100,7 @@ export default {
       if (params.segmentType === 'category') {
         state.conditionRef.nextCid(params.info.cid_path)
       } else if (params.segmentType === 'maker') {
-        state.condition.maker = params.info.maker_title
+        state.condition.maker_title = params.info.maker_title
       } else if (params.segmentType === 'age') {
         state.condition.age = params.info.age_key
       } else if (params.segmentType === 'gender') {

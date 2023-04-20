@@ -2,7 +2,6 @@
   <ConditionFrame>
     <el-row>
       <el-col :span="3">
-      {{segment}}
         <NStatSelect
           v-model="segment_type"
           :dataList="segment"
@@ -139,13 +138,6 @@ export default {
         label: $t('$trend_index6')
       }
     ])
-    if (getAllAuthEnt('AttributePrice')) {
-      segment.value.push({
-        value: 'price_segment',
-        label: $t('$trend_index9'),
-        disabled: computed(() => ageDisabled.value)
-      })
-    }
     if (props.condition.market === 'rakuten' && getAllAuthEnt('AttributeAge')) {
       segment.value.push({
         value: 'age',
@@ -156,6 +148,13 @@ export default {
       segment.value.push({
         value: 'gender',
         label: $t('$trend_index8')
+      })
+    }
+    if (getAllAuthEnt('AttributePrice')) {
+      segment.value.push({
+        value: 'price_segment',
+        label: $t('$trend_index9'),
+        disabled: computed(() => ageDisabled.value)
       })
     }
 

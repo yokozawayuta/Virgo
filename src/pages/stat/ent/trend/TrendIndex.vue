@@ -86,7 +86,7 @@ import Line1 from './Line1'
 import Line2 from './Line2'
 import Table1 from './Table1'
 import { getTrendData, STAT_URL } from 'src/api/stat.js'
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, ref, watch, computed } from 'vue'
 import { NDownLoad } from 'src/util/download'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -106,7 +106,31 @@ export default {
     function getAllAuthEnt(auth) {
       return store.getters['example/getAllAuthEnt'](auth)
     }
-    const segment = [
+    const ageDisabled = ref(false)
+    watch([() => props.condition.date_start, () => props.condition.date_end], () => {
+      console.log(1)
+      if (![undefined, ''].includes(props.condition.date_start)) {
+        const date1 = new Date(props.condition.date_start)
+        const date2 = new Date('2021-02')
+        if (date1 > date2) {
+          ageDisabled.value = true
+          console.log(ageDisabled.value)
+          return
+        }
+      }
+      if (![undefined, ''].includes(props.condition.date_end)) {
+        const date1 = new Date(props.condition.date_end)
+        const date2 = new Date('2021-02')
+        if (date1 > date2) {
+          ageDisabled.value = true
+          console.log(ageDisabled.value)
+          return
+        }
+      }
+      ageDisabled.value = false
+      console.log(ageDisabled.value)
+    })
+    const segment = ref([
       {
         value: 'category',
         label: $t('$trend_index5')
@@ -115,24 +139,24 @@ export default {
         value: 'maker',
         label: $t('$trend_index6')
       }
-
-    ]
-    if (getAllAuthEnt('AttributePrice')) {
-      segment.push({
-        value: 'price_segment',
-        label: $t('$trend_index9')
-      })
-    }
+    ])
     if (props.condition.market === 'rakuten' && getAllAuthEnt('AttributeAge')) {
-      segment.push({
+      segment.value.push({
         value: 'age',
         label: $t('$trend_index7')
       })
     }
     if (props.condition.market === 'rakuten' && getAllAuthEnt('AttributeGender')) {
-      segment.push({
+      segment.value.push({
         value: 'gender',
         label: $t('$trend_index8')
+      })
+    }
+    if (getAllAuthEnt('AttributePrice')) {
+      segment.value.push({
+        value: 'price_segment',
+        label: $t('$trend_index9'),
+        disabled: computed(() => ageDisabled.value)
       })
     }
 

@@ -88,8 +88,8 @@ export default {
     if (route.currentRoute.value.query?.cid_path) {
       state.condition.cid_path = decodeURIComponent(route.currentRoute.value.query.cid_path)
     }
-    if (route.currentRoute.value.query?.maker) {
-      state.condition.maker = decodeURIComponent(route.currentRoute.value.query.maker)
+    if (route.currentRoute.value.query?.maker_title) {
+      state.condition.maker_title = decodeURIComponent(route.currentRoute.value.query.maker_title)
     }
     if (route.currentRoute.value.query?.unique_shop_code) {
       state.condition.unique_shop_code = decodeURIComponent(route.currentRoute.value.query.unique_shop_code)
@@ -124,7 +124,7 @@ export default {
       if (params.segmentType === 'category') {
         await state.conditionRef.nextCid(params.info.cid_path)
       } else if (params.segmentType === 'maker') {
-        state.condition.maker = params.info.maker_title
+        state.condition.maker_title = params.info.maker_title
       } else if (params.segmentType === 'age') {
         state.condition.age = params.info.age_key
       } else if (params.segmentType === 'gender') {
