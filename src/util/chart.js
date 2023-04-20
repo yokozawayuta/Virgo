@@ -2,9 +2,9 @@ import { cloneDeep } from 'lodash'
 import * as echarts from 'echarts'
 import { nextTick } from 'vue'
 /* eslint-disable camelcase */
-import { colors } from 'quasar'
 import { formatSalesUnit, formatNumUnit } from './numFormat'
 import { getRotate } from 'src/util/chartsRotate.js'
+import tinycolor from 'tinycolor2'
 /*
     options = {
        type:  'line'||'bar'||"pie",
@@ -162,7 +162,6 @@ const PieBaseOption = {
   ]
 }
 
-const { lighten } = colors
 const createColors = function (pre_colorBases, pre_color_step) {
   let base, i, j, k, l, len, len1, m, ref, ref1
   const colors = []
@@ -174,7 +173,7 @@ const createColors = function (pre_colorBases, pre_color_step) {
   ) {
     for (k = 0, len = pre_colorBases.length; k < len; k++) {
       base = pre_colorBases[k]
-      colors.push(lighten(base, i * colorStpVal).toString())
+      colors.push(tinycolor(base).lighten(i * colorStpVal).toString())
     }
   }
   for (
@@ -184,7 +183,7 @@ const createColors = function (pre_colorBases, pre_color_step) {
   ) {
     for (m = 0, len1 = pre_colorBases.length; m < len1; m++) {
       base = pre_colorBases[m]
-      colors.push(lighten(base, -i * colorStpVal).toString())
+      colors.push(tinycolor(base).darken(i * colorStpVal).toString())
     }
   }
   const temp = []
@@ -196,7 +195,6 @@ const createColors = function (pre_colorBases, pre_color_step) {
   }
   return temp
 }
-
 function deepMerge(target, source) {
   // 如果源对象为空，则直接返回目标对象
   if (source == null) return target
@@ -238,9 +236,9 @@ const colorBases_ec = [
   '#808080'
 ]
 const COLOR_STEP1 = 4
-const COLOR_STEP2 = 8
-const colorArr1 = createColors(colorBases_ec, COLOR_STEP1)
-const colorArr = createColors(colorArr1, COLOR_STEP2)
+// const COLOR_STEP2 = 8
+const colorArr = createColors(colorBases_ec, COLOR_STEP1)
+// const colorArr = createColors(colorArr1, COLOR_STEP2)
 
 function useChart(options) {
   const domId = options.id
