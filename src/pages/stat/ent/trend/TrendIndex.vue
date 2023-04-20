@@ -2,6 +2,7 @@
   <ConditionFrame>
     <el-row>
       <el-col :span="3">
+      {{segment}}
         <NStatSelect
           v-model="segment_type"
           :dataList="segment"
@@ -114,7 +115,6 @@ export default {
         const date2 = new Date('2021-02')
         if (date1 > date2) {
           ageDisabled.value = true
-          console.log(ageDisabled.value)
           return
         }
       }
@@ -123,13 +123,11 @@ export default {
         const date2 = new Date('2021-02')
         if (date1 > date2) {
           ageDisabled.value = true
-          console.log(ageDisabled.value)
           return
         }
       }
       ageDisabled.value = false
-      console.log(ageDisabled.value)
-    })
+    }, { immediate: true })
     const segment = ref([
       {
         value: 'category',
