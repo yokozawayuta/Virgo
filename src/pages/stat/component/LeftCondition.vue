@@ -621,7 +621,7 @@ export default {
       state.shopLoading = true
       const params = {
         keyword: value.trim(),
-        market: props.market
+        market: props.market === 'amazon' ? 'amazontree' : props.market
       }
       state.shopOptions = []
       searchShop(params)
@@ -650,7 +650,7 @@ export default {
       state.makerLoading = true
       const params = {
         keyword: value.trim(),
-        market: props.market
+        market: props.market === 'amazon' ? 'amazontree' : props.market
       }
       state.makerOptions = []
       searchMaker(params)
