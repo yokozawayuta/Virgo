@@ -116,8 +116,8 @@ export default {
     }
     function switchTab(type) {
       state.tab = type
+      searchData()
       route.push({ name: 'ent', query: { type: state.tab, Cpage: state.market } })
-      searchData([{ title: $t('$condition5'), cid_path: '', unique_key: null }])
     }
 
     async function handleResearch(params) {
@@ -138,7 +138,9 @@ export default {
       }
     }
     function searchData(categoryArr) {
-      getCategoryListArr(categoryArr)
+      if (categoryArr) {
+        getCategoryListArr(categoryArr)
+      }
       if (state.tab === '5' && ((state.market === 'rakuten' && getAllAuthEnt('RakutenHotItem')) || (state.market === 'yahoo' && getAllAuthEnt('YahooHotItem')) || (state.market === 'amazon' && getAllAuthEnt('AmazonHotItem')))) {
         nextTick(() => {
           state.hotItemRef.getData('')
@@ -178,17 +180,15 @@ export default {
       if (param.unique_key) {
         state.conditionRef.handleNodeClick(state.conditionRef.getCurrentNode(param.unique_key).data, state.conditionRef.getCurrentNode(param.unique_key))
       } else {
-        if (param.cid_path) {
-          searchData([{ title: $t('$condition5'), cid_path: param.cid_path, unique_key: null }])
-        } else {
-          searchData([{ title: $t('$condition5'), cid_path: '', unique_key: null }])
-        }
+        searchData([{ title: $t('$condition5'), cid_path: param.cid_path, unique_key: null }])
       }
-      route.push({ name: 'ent', query: { type: state.tab, Cpage: state.market, cid_path: param.cid_path } })
+      route.push({ name: 'ent', query: { type: state.tab, Cpage: state.market } })
     }
     function changeTab(param) {
-      state.condition.maker = param.maker
-      switchTab(param.tab)
+      state.condition.maker_title = param.maker_title
+      state.tab = param.tab
+      route.push({ name: 'ent', query: { type: state.tab, Cpage: state.market } })
+      searchData()
     }
     return {
       ...toRefs(state),

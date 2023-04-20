@@ -93,8 +93,8 @@ export default {
     }
     function switchTab(type) {
       state.tab = type
+      searchData()
       route.push({ name: 'stat', query: { type: state.tab, Cpage: state.market } })
-      searchData([{ title: $t('$condition5'), cid_path: '', unique_key: null }])
     }
     function handleResearch(params) {
       if (params.segmentType === 'category') {
@@ -183,11 +183,7 @@ export default {
       if (param.unique_key) {
         state.conditionRef.handleNodeClick(state.conditionRef.getCurrentNode(param.unique_key).data, state.conditionRef.getCurrentNode(param.unique_key))
       } else {
-        if (param.cid_path) {
-          searchData([{ title: $t('$condition5'), cid_path: param.cid_path, unique_key: null }])
-        } else {
-          searchData([{ title: $t('$condition5'), cid_path: '', unique_key: null }])
-        }
+        searchData([param])
       }
       route.push({ name: 'stat', query: { type: state.tab, Cpage: state.market, cid_path: param.cid_path } })
     }
