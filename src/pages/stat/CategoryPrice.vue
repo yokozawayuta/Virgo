@@ -61,8 +61,7 @@
           {{ $t('$stat_category_price_table') }}
         </template>
         <template #content>
-          <NTable show-summary border :tableName="tableName" :tableData="tableData" :summary-method="getSummaries" v-if="tableData.length > 0"></NTable>
-          <div v-else style="padding:10px 0px 10px 10px; text-align:center">{{ $t('$stat_no_data') }}</div>
+          <NTable show-summary border :tableName="tableName" :tableData="tableData" :summary-method="getSummaries"></NTable>
         </template>
       </ChartFrame>
     </ResultFrame>

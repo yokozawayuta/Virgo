@@ -21,8 +21,7 @@
           {{ $t('$stat_category_price_table') }}
         </template>
         <template #content>
-          <NTable border :tableName="tableName" :tableData="tableData" class="janTable" :arraySpanMethod="arraySpanMethod" v-if="tableData.length > 0"></NTable>
-          <div v-else style="padding:10px 0px 10px 10px; text-align:center">{{ $t('$stat_no_data') }}</div>
+          <NTable border :tableName="tableName" :tableData="tableData" class="janTable" :arraySpanMethod="arraySpanMethod"></NTable>
         </template>
       </ChartFrame>
     </ResultFrame>

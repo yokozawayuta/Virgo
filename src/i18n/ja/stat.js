@@ -154,7 +154,8 @@ const condition = {
   $condition30: '正式版',
   $condition31: '正式版',
   $condition32: 'β版',
-  $condition33: '※ver2017は2023/11/15 廃止予定'
+  $condition33: '※ver2017は2023/11/15 廃止予定',
+  $condition34: '价格条件错误'
 }
 
 const maker = {
@@ -315,7 +316,8 @@ export default {
   $stat_route_change: '画面遷移',
   $stat_warn_title: '警告',
   $stat_no_data: 'データが見つかりません',
-  $stat_network_error: '网络链接失败，请重试',
+  $stat_network_error: 'リクエストが失敗しました。再試行してください。',
+  $stat_params_error: 'パラメータエラー、条件をチェックしてください。',
   ...trend,
   ...hotShop,
   ...scale,

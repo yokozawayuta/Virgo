@@ -2,6 +2,7 @@
   <ConditionFrame>
     <el-row>
       <el-col :span="3">
+      {{segment}}
         <NStatSelect
           v-model="segment_type"
           :dataList="segment"
@@ -84,7 +85,7 @@ import Bar1 from './Bar1.vue'
 import Pie1 from './Pie1.vue'
 import Table1 from './Table1.vue'
 import { getScaleData, STAT_URL } from 'src/api/stat.js'
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, ref, watch, computed } from 'vue'
 import { NDownLoad } from 'src/util/download'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -104,7 +105,31 @@ export default {
     function getAllAuthEnt(auth) {
       return store.getters['example/getAllAuthEnt'](auth)
     }
-    const segment = [
+    const ageDisabled = ref(false)
+    watch([() => props.condition.date_start, () => props.condition.date_end], () => {
+      console.log(1)
+      if (![undefined, ''].includes(props.condition.date_start)) {
+        const date1 = new Date(props.condition.date_start)
+        const date2 = new Date('2021-02')
+        if (date1 > date2) {
+          ageDisabled.value = true
+          console.log(ageDisabled.value)
+          return
+        }
+      }
+      if (![undefined, ''].includes(props.condition.date_end)) {
+        const date1 = new Date(props.condition.date_end)
+        const date2 = new Date('2021-02')
+        if (date1 > date2) {
+          ageDisabled.value = true
+          console.log(ageDisabled.value)
+          return
+        }
+      }
+      ageDisabled.value = false
+      console.log(ageDisabled.value)
+    })
+    const segment = ref([
       {
         value: 'category',
         label: $t('$trend_index5')
@@ -113,25 +138,27 @@ export default {
         value: 'maker',
         label: $t('$trend_index6')
       }
-    ]
+    ])
     if (getAllAuthEnt('AttributePrice')) {
-      segment.push({
+      segment.value.push({
         value: 'price_segment',
-        label: $t('$trend_index9')
+        label: $t('$trend_index9'),
+        disabled: computed(() => ageDisabled.value)
       })
     }
     if (props.condition.market === 'rakuten' && getAllAuthEnt('AttributeAge')) {
-      segment.push({
+      segment.value.push({
         value: 'age',
         label: $t('$trend_index7')
       })
     }
     if (props.condition.market === 'rakuten' && getAllAuthEnt('AttributeGender')) {
-      segment.push({
+      segment.value.push({
         value: 'gender',
         label: $t('$trend_index8')
       })
     }
+
     const showType = [
       {
         value: 'sales',
@@ -184,7 +211,7 @@ export default {
 
     const conditionState = reactive({
       segment_type: 'category',
-      price_segment_num: 2,
+      price_segment_num: 10,
       show_type: 'sales'
     })
 

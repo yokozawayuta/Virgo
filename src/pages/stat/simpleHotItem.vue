@@ -15,8 +15,7 @@
               </div>
           </el-col>
           <el-col :span="3" style="min-width: 200px">
-            <NStatSelect v-if="tableData.length > 0" :title="$t('$stat_show_unit')" size="2" v-model="showType" :dataList="showList" Id="showListId" ></NStatSelect>
-            <div v-else style="padding:10px 0px 10px 10px; text-align:center">{{ $t('$stat_no_data') }}</div>
+            <NStatSelect :title="$t('$stat_show_unit')" size="2" v-model="showType" :dataList="showList" Id="showListId" ></NStatSelect>
           </el-col>
         </el-row>
         <div class="btn">

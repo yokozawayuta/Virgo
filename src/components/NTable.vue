@@ -1,5 +1,6 @@
 <template>
   <el-table
+    v-if="tableData.length > 0"
     v-bind="$attrs"
     class="r-table"
     ref = 'TableRef'
@@ -15,6 +16,7 @@
         <slot :name="name"></slot>
       </template>
   </el-table>
+  <div v-else style="padding:10px 0px 10px 10px; text-align:center">{{ $t('$stat_no_data') }}</div>
 </template>
 <script>
 import { cloneDeep } from 'lodash'

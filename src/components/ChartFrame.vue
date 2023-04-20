@@ -134,6 +134,7 @@ h4 {
   margin: 1px;
   border-top: unset;
   border-radius: 0px 0px 8px 8px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
 }
 .slide-up {
   cursor: url(src/assets/img/cursor-slideup-gray.ico),auto;

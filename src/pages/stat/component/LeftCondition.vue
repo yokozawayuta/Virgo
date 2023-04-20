@@ -133,11 +133,12 @@
         v-model="condition.price_end"
         @change="clearPrice('price_end')"
       ></el-input>
+      <div class="errorMsg" v-if="!passValidate">{{ $t('$condition34') }}</div>
     </div>
 
     <div v-if="authVisiableMap.get('age').value" class="q-mt-md">
       <p>{{ $t('$condition13') }}<Tooltip :msg="$t('$condition14')"></Tooltip></p>
-      <el-select v-model="condition.age" placeholder=" ">
+      <el-select v-model="condition.age" placeholder=" " :disabled="ageDisabled">
         <el-option :label="$t('$condition15')" :value="0" />
         <el-option :label="$t('$condition16')" :value="1" />
         <el-option :label="$t('$condition17')" :value="2" />
@@ -1079,6 +1080,44 @@ export default {
         return label
       }
     }
+
+    const passValidate = computed(() => {
+      if (![undefined, ''].includes(condition.value.price_start) && !((condition.value.price_start + '').match(/^[0-9]*$/g))) {
+        return false
+      }
+      if (![undefined, ''].includes(condition.value.price_end) && !((condition.value.price_end + '').match(/^[0-9]*$/g))) {
+        return false
+      }
+
+      if (![undefined, ''].includes(condition.value.price_start) && ![undefined, ''].includes(condition.value.price_end)) {
+        if (condition.value.price_start * 1 > condition.value.price_end * 1) {
+          return false
+        } else {
+          return true
+        }
+      } else {
+        return true
+      }
+    })
+
+    const ageDisabled = computed(() => {
+      if (![undefined, ''].includes(condition.value.date_start)) {
+        const date1 = new Date(condition.value.date_start)
+        const date2 = new Date('2021-02')
+        if (date1 > date2) {
+          return true
+        }
+      }
+      if (![undefined, ''].includes(condition.value.date_end)) {
+        const date1 = new Date(condition.value.date_end)
+        const date2 = new Date('2021-02')
+        if (date1 > date2) {
+          return true
+        }
+      }
+
+      return false
+    })
     return {
       ...toRefs(state),
       defaultProps,
@@ -1104,7 +1143,9 @@ export default {
       clearShopValue,
       clearMakerValue,
       clearPrice,
-      setTreeHeightAuto
+      setTreeHeightAuto,
+      passValidate,
+      ageDisabled
     }
   }
 }
@@ -1234,5 +1275,7 @@ export default {
     text-decoration: underline;
   }
 }
-
+.errorMsg {
+ text-align: center;
+}
 </style>

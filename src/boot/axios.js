@@ -1,7 +1,6 @@
 import { boot } from 'quasar/wrappers'
 import axios from 'axios'
 // import router from 'src/router/index.js'
-import { CODE } from 'src/api/code.js'
 import JSEncrypt from 'jsencrypt'
 import { ElMessage } from 'element-plus'
 import { $t } from 'src/boot/i18n'
@@ -87,33 +86,44 @@ const api = axios.create({
   withCredentials: true,
 
   headers: {
-    'Content-Type': 'application/json',
-    Authorization: 'Basic bmludF93ZWI6TG9uZ0xpdmVOaW50MjAxOQ=='
+    'Content-Type': 'application/json'
+    // Authorization: 'Basic bmludF93ZWI6TG9uZ0xpdmVOaW50MjAxOQ=='
   }
 })
 api.interceptors.response.use(
   (response) => {
-    if (
-      response.data.code === CODE.NO_TOKEN ||
-      response.data.code === CODE.UNKNOWN_TOKEN ||
-      response.data.code === CODE.NOTLOGIN
-    ) {
-      // const url = encodeURI(window.location.href.replace(process.env.BASEURL, ''))
-      // window.location.href = `${process.env.BASEURL}?redirect_url=${url}`
-    }
     response.data.data = superLongPrivateKeyDecrypt(response.data.data)
     return Promise.resolve(response)
   },
   (err) => {
-    if (err.response.status === 504 || err.response.status === 404) {
-      console.error({ message: '服务器被吃了⊙﹏⊙∥' })
-    } else if (err.response.status === 403) {
-      console.error({ message: '权限不足,请联系管理员!' })
-    } else {
-      console.error({ message: '未知错误!' })
+    console.log(err.response.data.code)
+    if (err.response?.data) {
+      const code = err.response.data.code
+      if (
+        (code + '').match(/^3[0-9]*/g)
+      ) {
+        const url = encodeURI(window.location.href.replace(process.env.BASEURL, ''))
+        window.location.href = `${process.env.BASEURL}?redirect_url=${url}`
+      } else if (
+        (code + '').match(/^4[0-9]*/g)
+      ) {
+        ElMessage.error($t('$stat_params_error'))
+      } else if (
+        (code + '').match(/^6[0-9]*/g)
+      ) {
+        ElMessage.error(err.data.message)
+      } else {
+        ElMessage.error($t('$stat_network_error'))
+      }
     }
-    // 转跳到错误页面
-    ElMessage.error(err.response.data.message ? err.response.data.message : $t('$stat_network_error'))
+
+    // if (err.response.status === 504 || err.response.status === 404) {
+    //   console.error({ message: '服务器被吃了⊙﹏⊙∥' })
+    // } else if (err.response.status === 403) {
+    //   console.error({ message: '权限不足,请联系管理员!' })
+    // } else {
+    //   console.error({ message: '未知错误!' })
+    // }
     return Promise.reject(err)
   }
 )

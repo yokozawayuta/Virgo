@@ -3,7 +3,7 @@
     <ChartFrame @download="emitDownload" :collapse="true">
       <template #title> <q-icon name="fas fa-list"></q-icon> {{$t('$hotShop_table1')}} </template>
       <template #content>
-        <NTable :tableName="tableName" :tableData="result">
+        <NTable :tableName="tableName" :tableData="result" class="mtable">
            <template #empty>
             <div style="color: #000">
               {{$t('$scale_table9')}}
@@ -47,12 +47,14 @@ export default {
       {
         label: $t('$hotShop_table2'),
         width: 100,
+        fixed: true,
         prop: 'index'
       },
       {
         label: $t('$hotShop_table3'),
         width: 'auto',
         minWidth: 300,
+        fixed: true,
         prop: 'shop_title',
         render(h, row) {
           if (row.shop_title) {
@@ -191,3 +193,10 @@ export default {
   }
 }
 </script>
+
+<style scoped lang="scss">
+  .mtable{
+  max-height: 870px;
+  overflow-y: auto;
+}
+</style>
