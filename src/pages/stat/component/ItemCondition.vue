@@ -1,17 +1,17 @@
 <template>
   <div class="conditon-header">
     <el-row>
-      <el-col :span="3" style="min-width: 150px">
+      <el-col :span="4" style="min-width: 150px">
         <NStatSelect :title="$t('$stat_show_unit')" size="2" v-model="showType" :dataList="showList" Id="showListId"></NStatSelect>
       </el-col>
       <el-col :span="4" class="stat-rank" style="min-width: 150px">
         <NStatSelect :title="$t('$stat_rank')" size="4"  v-model="sortType" :dataList="sortList" Id="showSortId"></NStatSelect>
       </el-col>
-      <el-col :span="11">
+      <el-col :span="10">
         <div class="search-condition">
           <span class="title">{{$t('$stat_search_key')}}</span>
           <div class="keyWord">
-            <el-input v-model="keyword.key" :placeholder="$t('$stat_key_placholder')"></el-input>
+            <el-input v-model="keyword.key" :placeholder="$t('$stat_key_placholder')" @input="changeValue"></el-input>
             <span class="search-key" @click="openDialog">{{ $t('$stat_search_btn') }}</span>
           </div>
         </div>
@@ -84,6 +84,9 @@ export default {
       keywordNot: ''
     })
     state.keywordList = JSON.parse(localStorage.getItem('keyWordList'))
+    function changeValue() {
+      state.keyword.value.have = state.keyword.key
+    }
     function getKeyWord() {
       const obj = {
         key: '',
@@ -155,7 +158,8 @@ export default {
       setKeyWord,
       search,
       openDialog,
-      deleteKey
+      deleteKey,
+      changeValue
     }
   }
 }
@@ -292,7 +296,7 @@ export default {
   margin-right: 6px;
   border-radius: 6px;
   padding: 0 10px 0 15px;
-  height: 26px;
+  min-height: 26px;
   line-height: 26px;
   i{
     font-size: 12px;
@@ -311,7 +315,6 @@ export default {
     cursor: pointer;
     font-size:18px;
     color: #ffffff;
-    font-weight: 600;
     background: #46b8da;
     border-radius: 6px;
     border: 1px solid #46b8da;

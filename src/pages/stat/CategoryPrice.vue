@@ -473,7 +473,10 @@ export default {
           type: 'variwide'
         },
         title: {
-          text: texts
+          text: texts,
+          style: {
+            fontWeight: 'bold'
+          }
         },
         tooltip: {
           shared: true,
