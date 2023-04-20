@@ -332,6 +332,11 @@ function useChart(options) {
         baseOption.series[index] = deepMerge(
           {
             type: 'pie',
+            emptyCircleStyle: {
+              borderWidth: 1,
+              color: 'rgba(255, 255, 255, 1)',
+              borderColor: 'grey'
+            },
             radius: '75%',
             itemStyle: {
               normal: {

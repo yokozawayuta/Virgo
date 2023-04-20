@@ -138,7 +138,8 @@ export default {
     if (props.condition.market === 'rakuten' && getAllAuthEnt('AttributeAge')) {
       segment.value.push({
         value: 'age',
-        label: $t('$trend_index7')
+        label: $t('$trend_index7'),
+        disabled: computed(() => ageDisabled.value)
       })
     }
     if (props.condition.market === 'rakuten' && getAllAuthEnt('AttributeGender')) {
@@ -150,8 +151,7 @@ export default {
     if (getAllAuthEnt('AttributePrice')) {
       segment.value.push({
         value: 'price_segment',
-        label: $t('$trend_index9'),
-        disabled: computed(() => ageDisabled.value)
+        label: $t('$trend_index9')
       })
     }
 

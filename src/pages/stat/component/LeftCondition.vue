@@ -416,6 +416,7 @@ export default {
 
     async function initTreeAndDate() {
       setCurrentKey(null)
+
       const params = {
         market: condition.value.market,
         product_type: props.type
@@ -1052,6 +1053,7 @@ export default {
     }
 
     async function clickAll() {
+      state.isTreeByName = false
       await initTreeAndDate()
       state.parentArr = []
       state.parentArr.unshift({ title: $t('$condition5'), cid_path: getAllAuthEnt('AttributeAllCategory') ? '' : state.treeOption[0].cid_path, unique_key: null })

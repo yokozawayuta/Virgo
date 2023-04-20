@@ -25,7 +25,7 @@
       <div class="tab-content">
         <ScaleIndex v-if="tab === '1'" :condition="condition" @research="handleResearch" ref="scaleRef"></ScaleIndex>
         <Trend v-if="tab === '2'" :condition="condition"  ref="trendRef"></Trend>
-        <HotShop v-if="tab === '4' && (market==='rakuten' ?  getAllAuthEnt('RakutenShopSearch') : market==='yahoo' ? getAllAuthEnt('YahooShopSearch') : getAllAuthEnt('AmazonShopSearch')) " :condition="condition" ref="hotShopRef"></HotShop>
+        <HotShop v-if="tab === '4' && (market==='rakuten' ?  getAllAuthEnt('RakutenShopSearch') : market==='yahoo' ? getAllAuthEnt('YahooShopSearch') : getAllAuthEnt('AmazonShopSearch')) " :condition="condition" ref="hotShopRef" @switchTab="changeTabFromShopToScale"></HotShop>
         <CategoryPrice v-if="tab === '7' && getAllAuthEnt('AttributePrice')" :condition="condition" ref="priceRef" @changeTab="changeTab"></CategoryPrice>
         <JanHotItem v-if="tab === '3' && (market === 'rakuten' && getAllAuthEnt('RakutenProduct')) || (market === 'yahoo' && getAllAuthEnt('YahooProduct'))" :condition="condition" ref="janItemRef"></JanHotItem>
         <AsinHotItem v-if="tab === '3' && market === 'amazon' && getAllAuthEnt('AmazonProduct')" :condition="condition" ref="asinItemRef"></AsinHotItem>
@@ -198,6 +198,13 @@ export default {
       route.push({ name: 'ent', query: { type: state.tab, Cpage: state.market } })
       searchData()
     }
+
+    function changeTabFromShopToScale(shopInfo) {
+      console.log(shopInfo)
+      state.condition.shop_title = shopInfo.shop_title
+      state.condition.unique_shop_code = shopInfo.unique_shop_code
+      switchTab('1')
+    }
     return {
       ...toRefs(state),
       switchTab,
@@ -205,7 +212,8 @@ export default {
       searchData,
       getAllAuthEnt,
       changeCid,
-      changeTab
+      changeTab,
+      changeTabFromShopToScale
     }
   }
 }
