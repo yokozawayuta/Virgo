@@ -11,7 +11,7 @@
         <div class="search-condition">
           <span class="title">{{$t('$stat_search_key')}}</span>
           <div class="keyWord">
-            <el-input v-model="keyword.key" :placeholder="$t('$stat_key_placholder')"></el-input>
+            <el-input v-model="keyword.key" :placeholder="$t('$stat_key_placholder')" @input="changeValue"></el-input>
             <span class="search-key" @click="openDialog">{{ $t('$stat_search_btn') }}</span>
           </div>
         </div>
@@ -84,6 +84,9 @@ export default {
       keywordNot: ''
     })
     state.keywordList = JSON.parse(localStorage.getItem('keyWordList'))
+    function changeValue() {
+      state.keyword.value.have = state.keyword.key
+    }
     function getKeyWord() {
       const obj = {
         key: '',
@@ -155,7 +158,8 @@ export default {
       setKeyWord,
       search,
       openDialog,
-      deleteKey
+      deleteKey,
+      changeValue
     }
   }
 }
