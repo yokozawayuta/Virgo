@@ -80,15 +80,29 @@ export default {
     }
 
     function getCategoryListArr(arr) {
-      state.breadCrumb = []
-      state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$stat_stat') })
-      state.tabList.forEach(item => {
-        if (item.type === state.tab) {
-          state.breadCrumb.push({ title: item.name })
-        }
-      })
       if (arr?.length > 0) {
+        state.breadCrumb = []
+        state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$stat_stat') })
+        state.tabList.forEach(item => {
+          if (item.type === state.tab) {
+            if (state.tab === '3') {
+              state.breadCrumb.push({ title: $t('$stat_hot_item') })
+            } else {
+              state.breadCrumb.push({ title: item.name })
+            }
+          }
+        })
         state.breadCrumb.splice(2, 0, ...arr)
+      } else {
+        state.tabList.forEach(item => {
+          if (item.type === state.tab) {
+            if (state.tab === '3') {
+              state.breadCrumb[state.breadCrumb.length - 1].title = $t('$stat_hot_item')
+            } else {
+              state.breadCrumb[state.breadCrumb.length - 1].title = item.name
+            }
+          }
+        })
       }
     }
     function switchTab(type) {
@@ -133,9 +147,7 @@ export default {
           }
         }
       }
-      if (categoryArr?.length > 0) {
-        getCategoryListArr(categoryArr)
-      }
+      getCategoryListArr(categoryArr)
       if (state.tab === '5') {
         nextTick(() => {
           state.hotItemRef.getDate('')
