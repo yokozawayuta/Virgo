@@ -27,7 +27,7 @@
         <Trend v-if="tab === '2'" :condition="condition"  ref="trendRef"></Trend>
         <HotShop v-if="tab === '4' && (market==='rakuten' ?  getAllAuthEnt('RakutenShopSearch') : market==='yahoo' ? getAllAuthEnt('YahooShopSearch') : getAllAuthEnt('AmazonShopSearch')) " :condition="condition" ref="hotShopRef" @switchTab="changeTabFromShopToScale"></HotShop>
         <CategoryPrice v-if="tab === '7' && getAllAuthEnt('AttributePrice')" :condition="condition" ref="priceRef" @changeTab="changeTab"></CategoryPrice>
-        <JanHotItem v-if="tab === '3' && (market === 'rakuten' && getAllAuthEnt('RakutenProduct')) || (market === 'yahoo' && getAllAuthEnt('YahooProduct'))" :condition="condition" ref="janItemRef"></JanHotItem>
+        <JanHotItem v-if="tab === '3' &&( (market === 'rakuten' && getAllAuthEnt('RakutenProduct') )|| (market === 'yahoo' && getAllAuthEnt('YahooProduct')))" :condition="condition" ref="janItemRef"></JanHotItem>
         <AsinHotItem v-if="tab === '3' && market === 'amazon' && getAllAuthEnt('AmazonProduct')" :condition="condition" ref="asinItemRef"></AsinHotItem>
         <HotItem v-if="tab === '5' && (market==='rakuten' ?  getAllAuthEnt('RakutenHotItem') : market==='yahoo' ? getAllAuthEnt('YahooHotItem') : getAllAuthEnt('AmazonHotItem'))" :condition="condition" system="ent" ref="hotItemRef"></HotItem>
       </div>

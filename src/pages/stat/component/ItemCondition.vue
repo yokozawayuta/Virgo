@@ -296,6 +296,7 @@ export default {
   margin-right: 6px;
   border-radius: 6px;
   padding: 0 10px 0 15px;
+  cursor: pointer;
   min-height: 26px;
   line-height: 26px;
   i{

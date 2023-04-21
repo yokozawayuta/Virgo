@@ -382,7 +382,7 @@ export default {
       columns.forEach((column, index) => {
         // 第 1 列
         if (index === 0) {
-          sumDic[column.property] = '合计'
+          sumDic[column.property] = $t('$stat_amount_to')
           return
         }
         // 其他列默认求和

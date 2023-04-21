@@ -17,7 +17,7 @@ export const statScatterOption = function (data) {
         name: item.name,
         type: 'scatter',
         symbol: iconType[index % 5],
-        symbolSize: 15,
+        symbolSize: 10,
         itemStyle: {
           normal: {
             color: colorArr[index]
@@ -44,7 +44,12 @@ export const statScatterOption = function (data) {
       textStyle: { // 图例文字的样式
         color: '#333333',
         fontSize: 12,
-        fontWeight: 'bold'
+        fontWeight: 'bold',
+        rich: {
+          a: {
+            width: 60
+          }
+        }
       },
       itemHeight: 10,
       itemWidth: 10,
