@@ -44,19 +44,17 @@ export const statScatterOption = function (data) {
       textStyle: { // 图例文字的样式
         color: '#333333',
         fontSize: 12,
-        fontWeight: 'bold',
-        rich: {
-          a: {
-            width: 60
-          }
-        }
+        fontWeight: 'bold'
       },
       itemHeight: 10,
       itemWidth: 10,
       itemGap: 7,
       left: 60,
       top: 360,
-      bottom: 40
+      bottom: 40,
+      formatter: function (name) {
+        return (name.length > 100 ? (name.slice(0, 100) + '...') : name)
+      }
     },
     grid: {
       left: 100,
