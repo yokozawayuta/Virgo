@@ -664,7 +664,6 @@ export default {
                 inner: setHightLight(item, value.trim())
               })
             })
-            console.log(state.makerOptions)
           }
         })
         .finally(() => {
@@ -1017,6 +1016,10 @@ export default {
       let nodeData = getCurrentNodeData()
       let uniqueKey = ''
       let node = null
+      if (!nodeData && !getAllAuthEnt('AttributeAllCategory')) {
+        setCurrentKey(state.treeOption[0].unique_key)
+        nodeData = getCurrentNodeData()
+      }
       if (nodeData) {
         node = getCurrentNode(nodeData.unique_key)
         loadChildTree(nodeData, node)

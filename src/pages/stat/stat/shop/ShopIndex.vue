@@ -165,7 +165,6 @@ export default {
       }
       NDownLoad(params, STAT_URL.GETTRENDDATA, type)
     }
-
     return {
       showType,
       ...toRefs(state),

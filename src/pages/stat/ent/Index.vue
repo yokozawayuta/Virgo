@@ -200,7 +200,6 @@ export default {
     }
 
     function changeTabFromShopToScale(shopInfo) {
-      console.log(shopInfo)
       state.condition.shop_title = shopInfo.shop_title
       state.condition.unique_shop_code = shopInfo.unique_shop_code
       switchTab('1')

@@ -108,7 +108,6 @@ export default {
     }
     const ageDisabled = ref(false)
     watch([() => props.condition.date_start, () => props.condition.date_end], () => {
-      console.log(1)
       if (![undefined, ''].includes(props.condition.date_start)) {
         const date1 = new Date(props.condition.date_start)
         const date2 = new Date('2021-02')

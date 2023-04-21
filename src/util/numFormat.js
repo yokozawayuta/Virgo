@@ -81,7 +81,7 @@ function getShare(num, defaultValue = '') {
   if (num === '-') {
     return '-'
   }
-  if (num === 0) {
+  if (num === 0 || num === 100) {
     return addPercent(numFormat(num * 100, 0), false)
   } else {
     return addPercent(numFormat(num * 100, 2), false)
