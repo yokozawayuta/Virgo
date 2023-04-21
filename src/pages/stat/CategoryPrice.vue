@@ -390,14 +390,25 @@ export default {
 
         if (!values.every((value) => isNaN(value))) {
           // 可以求和的列
-          sumDic[column.property] = numFormat(values.reduce((prev, curr) => {
-            const value = Number(curr)
-            if (!isNaN(value)) {
-              return prev + curr
-            } else {
-              return prev
-            }
-          }, 0) / 1000)
+          if (state.showType === 'sales') {
+            sumDic[column.property] = numFormat(values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0) / 1000)
+          } else {
+            sumDic[column.property] = numFormat(values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0))
+          }
         } else {
           // 无法求和的列
           sumDic[column.property] = '——'
