@@ -176,6 +176,7 @@ export default {
     function jumpToScale(shop) {
       emit('switchTab', shop)
     }
+
     return {
       sortType,
       showType,
