@@ -17,7 +17,7 @@ export const statScatterOption = function (data) {
         name: item.name,
         type: 'scatter',
         symbol: iconType[index % 5],
-        symbolSize: 15,
+        symbolSize: 10,
         itemStyle: {
           normal: {
             color: colorArr[index]
@@ -51,7 +51,10 @@ export const statScatterOption = function (data) {
       itemGap: 7,
       left: 60,
       top: 360,
-      bottom: 40
+      bottom: 40,
+      formatter: function (name) {
+        return (name.length > 100 ? (name.slice(0, 100) + '...') : name)
+      }
     },
     grid: {
       left: 100,

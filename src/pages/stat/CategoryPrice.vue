@@ -87,7 +87,7 @@ import NStatSelect from 'src/components/NStatSelect'
 import NTable from 'src/components/NTable'
 import { nextTick, reactive, toRefs, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { getDefaultMaxPrice, getPriceDifferData } from 'src/api/stat/CategortPrice.js'
+import { getDefaultMaxPrice, getPriceDifferData } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
 import { useRouter } from 'vue-router'
 import { numFormat } from 'src/util/numFormat'
@@ -382,7 +382,7 @@ export default {
       columns.forEach((column, index) => {
         // 第 1 列
         if (index === 0) {
-          sumDic[column.property] = '合计'
+          sumDic[column.property] = $t('$stat_amount_to')
           return
         }
         // 其他列默认求和
@@ -390,14 +390,25 @@ export default {
 
         if (!values.every((value) => isNaN(value))) {
           // 可以求和的列
-          sumDic[column.property] = numFormat(values.reduce((prev, curr) => {
-            const value = Number(curr)
-            if (!isNaN(value)) {
-              return prev + curr
-            } else {
-              return prev
-            }
-          }, 0) / 1000)
+          if (state.showType === 'sales') {
+            sumDic[column.property] = numFormat(values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0) / 1000)
+          } else {
+            sumDic[column.property] = numFormat(values.reduce((prev, curr) => {
+              const value = Number(curr)
+              if (!isNaN(value)) {
+                return prev + curr
+              } else {
+                return prev
+              }
+            }, 0))
+          }
         } else {
           // 无法求和的列
           sumDic[column.property] = '——'
