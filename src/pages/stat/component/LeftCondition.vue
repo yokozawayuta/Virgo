@@ -216,7 +216,7 @@ import {
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 import { $t } from 'src/boot/i18n'
-// import { useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 export default {
   name: 'LeftCondition',
   components: {
@@ -240,19 +240,24 @@ export default {
   emits: ['search'],
   setup(props, { emit }) {
     // 如果是亚马逊amazon 网状结构，跳回老的ec
-    // const route = useRouter()
+    const route = useRouter()
 
-    // if (route.currentRoute.value.query.amazontree !== undefined) {
-    //   if (props.market === 'amazon' && route.currentRoute.value.query?.amazontree === 0) {
-    //     location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
-    //     return
-    //   }
-    // } else {
-    //   if ((props.market === 'amazon' && !getAllAuthEnt('AmazonCategory'))) {
-    //     location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
-    //     return
-    //   }
-    // }
+    if (props.type === 'ent') {
+      if (route.currentRoute.value.query.amazontree !== undefined) {
+        if (props.market === 'amazon' && route.currentRoute.value.query?.amazontree !== 1) {
+          location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
+          return
+        } else if (props.market === 'amazon' && !getAllAuthEnt('AmazonCategory')) {
+          location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
+          return
+        }
+      } else {
+        if ((props.market === 'amazon' && !getAllAuthEnt('AmazonCategory'))) {
+          location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
+          return
+        }
+      }
+    }
 
     const state = reactive({
       monthOption: [],
@@ -984,7 +989,7 @@ export default {
     watch(
       () => condition.value.market,
       (newVal) => {
-        if (newVal === 'amazon') {
+        if (newVal === 'amazon' && props.type === 'ent') {
           location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
         }
       }
@@ -1066,6 +1071,8 @@ export default {
     function setTreeHeightAuto() {
       const dom = document.getElementById('tree')
       dom.style.height = 'auto'
+      dom.style.maxHeight = 'unset'
+
       state.expand = true
     }
 
