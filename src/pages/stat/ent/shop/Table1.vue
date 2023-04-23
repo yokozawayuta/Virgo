@@ -156,8 +156,15 @@ export default {
     }
 
     function geneHeader() {
-      const label =
+      let label
+      if (getAllAuthEnt('RateVisible')) {
+        label =
         props.showType === 'sales' ? $t('$hotShop_table9') : $t('$hotShop_table10')
+      } else {
+        label =
+        props.showType === 'sales' ? $t('$hotShop_table23') : $t('$hotShop_table24')
+      }
+
       geneDate.forEach((date) => {
         const header = {
           label: date,
@@ -165,7 +172,7 @@ export default {
           fitColumn: true,
           render(h, row) {
             let shareRow = ''
-            if (getAllAuthEnt('Version20150605') || getAllAuthEnt('CategorySearch')) {
+            if (getAllAuthEnt('RateVisible')) {
               shareRow = <div style="border-top:1px solid #eee; min-width: 150px"> {row[date + '_' + props.showType + '_share']}</div>
             }
             return (
@@ -184,10 +191,14 @@ export default {
         width: 150,
         fitColumn: true,
         render(h, row) {
+          let shareRow = ''
+          if (getAllAuthEnt('RateVisible')) {
+            shareRow = <div style="border-top:1px solid #eee; min-width: 150px">{row['total_' + props.showType + '_share']}</div>
+          }
           return (
             <div>
               <div> {row['total_' + props.showType]}</div>
-              <div style="border-top:1px solid #eee; min-width: 150px" v-if=""> {row['total_' + props.showType + '_share']}</div>
+              {shareRow}
             </div>
           )
         }
