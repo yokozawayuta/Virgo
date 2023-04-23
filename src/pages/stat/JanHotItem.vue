@@ -143,14 +143,14 @@ export default {
             if (scope?.maker_title === $t('$stat_all')) {
               return (
                 <div>
-                  <span style="margin-left: 20px;" title={scope.title}>{scope.title?.length > 200 ? scope.title.substring(0, 200) : scope.title}</span>
+                  <span style="margin-left: 20px;">{scope.title}</span>
                 </div>
               )
             } else {
               return (
                 <div style="display:flex;flex-flow: row nowarp; alige-item: flex-start;justify-content:flex-start;">
                   <img src={scope.item_image} width="60" height="60"/>
-                  <span style="margin-left: 20px;" title={scope.title}>{scope.title?.length > 200 ? scope.title.substring(0, 200) : scope.title}</span>
+                  <span style="margin-left: 20px;">{scope.title}</span>
                 </div>
               )
             }
@@ -229,7 +229,7 @@ export default {
           item_image: item.info.item_image,
           title: item.title ? item.title.substring(0, 200) : '',
           maker_title: item.info.maker_title,
-          jan: item.info.jan,
+          jan: item.info.jan || '--',
           first_log_month: item.info.first_date
         }
         item.trend.push(item.total)
@@ -246,7 +246,7 @@ export default {
           item_image: '',
           title: item.title,
           maker_title: $t('$stat_all'),
-          jan: '',
+          jan: '--',
           first_log_month: ''
         }
         item.trend.push(item.total)
@@ -434,11 +434,6 @@ export default {
     outline: none;
     border-color: #66afe9;
   }
-}
-
-.janTable{
-  max-height: 870px;
-  overflow-y: auto;
 }
 
 </style>

@@ -54,6 +54,20 @@ export const statScatterOption = function (data) {
       bottom: 40,
       formatter: function (name) {
         return (name.length > 100 ? (name.slice(0, 100) + '...') : name)
+      },
+      tooltip: {
+        show: true,
+        trigger: 'item',
+        padding: [10, 10],
+        formatter: function (param) {
+          console.log(param.name)
+          let str = ''
+          const n = Math.ceil(param.name.length / 50)
+          for (let i = 0; i < n; i++) {
+            str = str + param.name.substring((i - 1) * 50, i * 50) + '</br>'
+          }
+          return str
+        }
       }
     },
     grid: {
