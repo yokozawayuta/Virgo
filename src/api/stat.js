@@ -1,4 +1,5 @@
 import { _post } from 'boot/axios'
+import { close, open } from 'src/util/loading'
 
 export const STAT_URL = {
   SEARCHSHOP: '/stat/search-shop',
@@ -6,7 +7,10 @@ export const STAT_URL = {
   GETTAGS: '/stat/get-tags',
   GETTRENDDATA: '/stat/get-trend-data',
   GETDATERANGE: '/stat/get-date-range',
-  GETSCALEDATA: '/stat/get-scale-data'
+  GETSCALEDATA: '/stat/get-scale-data',
+  GETDEFAULTMAXPRICE: '/stat/get-default-max-price',
+  GETPRICEDIFFERDATA: '/stat/get-price-differ-data',
+  SAVEECREPORTITEM: '/stat/save-ec-report-item'
 }
 export function searchShop(params) {
   return _post(STAT_URL.SEARCHSHOP, params)
@@ -19,12 +23,30 @@ export function getTags(params) {
   return _post(STAT_URL.GETTAGS, params)
 }
 export function getTrendData(params) {
-  return _post(STAT_URL.GETTRENDDATA, params)
+  open()
+  return _post(STAT_URL.GETTRENDDATA, params).finally(() => {
+    close()
+  })
 }
 export function getDateRange(params) {
   return _post(STAT_URL.GETDATERANGE, params)
 }
 
 export function getScaleData(params) {
-  return _post(STAT_URL.GETSCALEDATA, params)
+  open()
+  return _post(STAT_URL.GETSCALEDATA, params).finally(() => {
+    close()
+  })
+}
+export function getDefaultMaxPrice(params) {
+  return _post(STAT_URL.GETDEFAULTMAXPRICE, params)
+}
+export function getPriceDifferData(params) {
+  open()
+  return _post(STAT_URL.GETPRICEDIFFERDATA, params).finally(() => {
+    close()
+  })
+}
+export function saveEcReportItem(params) {
+  return _post(STAT_URL.SAVEECREPORTITEM, params)
 }
