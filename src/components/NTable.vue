@@ -1,22 +1,24 @@
 <template>
-  <el-table
-    v-show="tableData.length > 0"
-    v-bind="$attrs"
-    class="r-table"
-    ref = 'TableRef'
-    :data="tableData"
-    v-stickyHeader
-    @sort-change='changeSort'
-    :span-method='arraySpanMethod'
-    @select="selectHandle"
-    :default-sort="defaultSort"
-    @select-all="selectAllHandle">
-      <TableColumn  v-for="item in columnList" :key="item" :Col="item"></TableColumn>
-      <template v-for="(index, name) in $slots" v-slot:[name]>
-        <slot :name="name"></slot>
-      </template>
-  </el-table>
-  <div v-if="tableData.length <= 0" style="padding:10px 0px 10px 10px; text-align:center">{{ $t('$stat_no_data') }}</div>
+  <div>
+    <el-table
+      v-show="tableData.length > 0"
+      v-bind="$attrs"
+      class="r-table"
+      ref = 'TableRef'
+      :data="tableData"
+      v-stickyHeader
+      @sort-change='changeSort'
+      :span-method='arraySpanMethod'
+      @select="selectHandle"
+      :default-sort="defaultSort"
+      @select-all="selectAllHandle">
+        <TableColumn  v-for="item in columnList" :key="item" :Col="item"></TableColumn>
+        <template v-for="(index, name) in $slots" v-slot:[name]>
+          <slot :name="name"></slot>
+        </template>
+    </el-table>
+    <div v-show="tableData.length <= 0" style="padding:10px 0px 10px 10px; text-align:center">{{ $t('$stat_no_data') }}</div>
+  </div>
 </template>
 <script>
 import { cloneDeep } from 'lodash'
