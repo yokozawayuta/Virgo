@@ -149,7 +149,7 @@ export default {
             if (scope?.maker_title === $t('$stat_all')) {
               return (
                 <div class="table-column">
-                  <span style="margin-left: 20px;" >{scope.title?.length > 200 ? scope.title.substring(0, 200) : scope.title}</span>
+                  <span style="margin-left: 20px;" >{scope.title}</span>
                 </div>
               )
             } else {
@@ -168,7 +168,7 @@ export default {
             if (scope?.maker_title === $t('$stat_all')) {
               return (
                 <div>
-                  <span style="margin-left: 20px;" >{scope.title?.length > 200 ? scope.title.substring(0, 200) : scope.title}</span>
+                  <span style="margin-left: 20px;" >{scope.title}</span>
                 </div>
               )
             } else {
@@ -176,7 +176,7 @@ export default {
                 <div style="display:flex;flex-flow: column; alige-item: flex-start;justify-content:flex-start;">
                   <div style="display:flex;flex-flow: row nowarp; alige-item: flex-start;justify-content:flex-start;">
                     <img src={scope.item_image} width="60" height="60"/>
-                    <a style="margin-left: 20px;flex:1;width:0;" target='_blank' href={scope.item_url} title={scope?.title?.length > 100 ? scope.title : ''}> {scope?.title?.length > 100 ? scope?.title?.substring(0, 100) + '...' : scope.title}</a>
+                    <a style="margin-left: 20px;flex:1;width:0;" target='_blank' href={scope.item_url} > {scope.title}</a>
                   </div>
                   <span class="add-btn">{$t('$stat_add_item_analysis')}</span>
                 </div>
@@ -198,7 +198,7 @@ export default {
             } else {
               return (
                 <div class="maker-table">
-                  <a target='_blank' href={scope.shop_url} title={scope?.shop_title?.length > 100 ? scope.shop_title : ''}> {scope?.shop_title?.length > 100 ? scope?.shop_title?.substring(0, 100) + '...' : scope.shop_title}</a>
+                  <a target='_blank' href={scope.shop_url} > {scope.shop_title}</a>
                   <span class="add-btn" onClick={() => goToInfo(scope) } ><i class="far fa-chart-bar" style="margin-right: 10px"></i>{$t('$stat_info')}</span>
                   <span class="add-btn">{$t('$hotShop_table5')}</span>
                 </div>
@@ -336,7 +336,7 @@ export default {
           unique_shop_code: item.info.unique_shop_code,
           item_url: item.info.item_url,
           maker_title: item.info.maker_title,
-          jan: item.info.jan,
+          jan: item.info.jan || '--',
           asin: item.info.asin,
           brand_name: item.info.brand_name,
           first_date: item.info.first_date
@@ -356,7 +356,7 @@ export default {
           title: item.title,
           brand_name: '',
           maker_title: $t('$stat_all'),
-          jan: '',
+          jan: '--',
           asin: '',
           first_date: ''
         }
@@ -588,10 +588,6 @@ export default {
   }
 }
 
-.janTable{
-  max-height: 870px;
-  overflow-y: auto;
-}
 .category{
   display: flex;
   flex-flow: row nowrap;

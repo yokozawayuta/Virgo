@@ -11,7 +11,7 @@
       <div class="stat-breadCrumb ">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0"> > </span>
-          <span :class="index > 1 && index < breadCrumb.length - 1 ? 'blue' : ''" @click="index > 1 && index < breadCrumb.length - 1 ? changeCid(item.cid_path) : ''">{{ item.title }}</span>
+          <span :class="index > 1 && index < breadCrumb.length - 1 ? 'blue' : ''" @click="index > 1 && index < breadCrumb.length - 1 ? changeCid(item) : ''">{{ item.title }}</span>
         </template>
       </div>
       <div class="b-flex stat-tab-content">
@@ -190,6 +190,7 @@ export default {
     })
 
     function changeCid(param) {
+      console.log(param)
       state.condition.cid_path = param.cid_path
       state.conditionRef.setCurrentKey(param.unique_key)
       if (param.unique_key) {
