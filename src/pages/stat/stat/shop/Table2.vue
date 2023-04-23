@@ -39,7 +39,8 @@ export default {
   props: {
     data: {},
     isSimple: {},
-    isTag: {}
+    isTag: {},
+    market: {}
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -150,7 +151,7 @@ export default {
         }
       ]
 
-      if (!props.isTag) {
+      if (!props.isTag && props.market !== 'amazontree') {
         state.tableName.splice(8, 0, {
           label: $t('$hotShop_table18'),
           width: 150,

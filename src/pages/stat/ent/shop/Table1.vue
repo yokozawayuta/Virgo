@@ -23,6 +23,7 @@ import { QIcon } from 'quasar'
 import { cloneDeep } from 'lodash'
 import NButton from 'src/components/NButton'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 export default {
   name: 'Table1',
   components: {
@@ -163,10 +164,14 @@ export default {
           width: 150,
           fitColumn: true,
           render(h, row) {
+            let shareRow = ''
+            if (getAllAuthEnt('Version20150605') || getAllAuthEnt('CategorySearch')) {
+              shareRow = <div style="border-top:1px solid #eee; min-width: 150px"> {row[date + '_' + props.showType + '_share']}</div>
+            }
             return (
               <div>
                 <div> {row[date + '_' + props.showType]}</div>
-                <div style="border-top:1px solid #eee; min-width: 150px"> {row[date + '_' + props.showType + '_share']}</div>
+                {shareRow}
               </div>
             )
           }
@@ -182,7 +187,7 @@ export default {
           return (
             <div>
               <div> {row['total_' + props.showType]}</div>
-              <div style="border-top:1px solid #eee; min-width: 150px"> {row['total_' + props.showType + '_share']}</div>
+              <div style="border-top:1px solid #eee; min-width: 150px" v-if=""> {row['total_' + props.showType + '_share']}</div>
             </div>
           )
         }
@@ -205,6 +210,9 @@ export default {
       emit('switchTab', shop)
     }
 
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
     return {
       ...toRefs(state),
       emitDownload
