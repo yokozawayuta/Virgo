@@ -243,7 +243,8 @@ export default {
   /*
   * itemAnalysis
   */
-  $item: '商品分析',
+  $item: '商品',
+  $itemAnalysis: '商品分析',
   // $condition: '詳細表示条件',
   $itemListTrackAll: '商品全閲覧',
   $itemListTrackPrice: '価格追跡中リスト',
