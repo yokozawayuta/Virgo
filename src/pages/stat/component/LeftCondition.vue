@@ -283,7 +283,8 @@ export default {
     })
     const defaultProps = {
       children: 'children',
-      label: 'label'
+      label: 'label',
+      isLeaf: 'isLeaf'
     }
 
     function expandFunc() {
@@ -436,7 +437,7 @@ export default {
         const data = res.data.data.children
         data.forEach((item) => {
           item.label = geneTreeLabel(item.title, item.status)
-          item.isLeaf = !item.is_parent
+          item.isLeaf = !(item.is_parent * 1)
         })
         state.treeOption = data
 
@@ -699,10 +700,10 @@ export default {
             data.forEach((item) => {
               state.expandKeysArr.push(item.unique_key)
               item.label = geneTreeLabel(item.title, item.status)
-              item.isLeaf = !item.is_parent
+              item.isLeaf = !(item.is_parent * 1)
               item.children.forEach((item2) => {
                 item2.label = geneTreeLabel(item2.title, item2.status)
-                item.isLeaf = !item.is_parent
+                item.isLeaf = !(item.is_parent * 1)
               })
             })
             state.treeOption = data
@@ -744,7 +745,7 @@ export default {
         const data = node.data.children
         data.forEach((item) => {
           item.label = geneTreeLabel(item.title, item.status)
-          item.isLeaf = !item.is_parent
+          item.isLeaf = !(item.is_parent * 1)
         })
         data.forEach((item) => {
           state.treeRef.append(item, node)
@@ -818,7 +819,7 @@ export default {
               const data = res.data.data.children
               data.forEach((item) => {
                 item.label = geneTreeLabel(item.title, item.status)
-                item.isLeaf = !item.is_parent
+                item.isLeaf = !(item.is_parent * 1)
               })
               data.forEach((item) => {
                 state.treeRef.append(item, node)
@@ -843,7 +844,7 @@ export default {
         const data = res.data.data.children
         data.forEach((item) => {
           item.label = geneTreeLabel(item.title, item.status)
-          item.isLeaf = !item.is_parent
+          item.isLeaf = !(item.is_parent * 1)
         })
         if (type === 'ent') {
           state.entTreeOption = data
@@ -1243,6 +1244,9 @@ export default {
     font-style: normal;
     font-weight: bold;
     color: #0d54ac;
+  }
+  :deep(.is-leaf){
+    visibility: hidden;
   }
 
   :deep(.el-tree-node__expand-icon.expanded) {
