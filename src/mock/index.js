@@ -80,16 +80,6 @@ Mock.mock('/api/personal/information', 'post', function (options) {
   }
 })
 
-Mock.mock('/api/personal/password', 'post', function (options) {
-  console.log(options)
-  return {
-    code: 20000,
-    message: 'ok',
-    success: true,
-    data: {}
-  }
-})
-
 Mock.mock('/api/notification/set-channel', 'post', function (options) {
   return {
     code: 20000,

@@ -96,9 +96,9 @@ export default {
         }
         const trend = item.trend
         trend.forEach((trendData, date) => {
-          trendObj[trendData.date + '_' + props.showType] = props.showType === 'sales'
-            ? numFormat(item[props.showType] / 1000)
-            : numFormat(item[props.showType])
+          trendObj[trendData.date + '_' + props.showType] = (props.showType === 'sales'
+            ? numFormat(trendData[props.showType] / 1000)
+            : numFormat(trendData[props.showType]))
           trendObj[trendData.date + '_' + props.showType + '_o'] = trendData[props.showType] * 1
           trendObj[trendData.date + '_' + props.showType + '_share_o'] = trendData[props.showType + '_' + 'share']
           trendObj[trendData.date + '_' + props.showType + '_dod_o'] = trendData[props.showType + '_' + 'dod']
@@ -118,6 +118,7 @@ export default {
         trendObj['total' + '_' + props.showType + '_share'] = getShare(total[props.showType + '_' + 'share'])
         state.result.push(trendObj)
       })
+      console.log(state.result)
     }
 
     function geneHeader() {

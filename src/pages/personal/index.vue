@@ -10,17 +10,9 @@
         <i class="fa fa-fw fa-cubes"></i>
         {{ $t('$personalInformation') }}
       </div>
-      <div
-        :class="[tab === 'password' ? 'active' : '', 'tab' , 'noborder']"
-        @click="switchTab('password')"
-      >
-      <i class="fa fa-fw fa-line-chart"></i>
-        {{ $t('$personalPassword') }}
-      </div>
     </div>
     <div class="content" v-if="personalVisiable">
       <PersonalInformation v-if="tab==='information'"></PersonalInformation>
-      <PersonalPassword v-if="tab==='password'"></PersonalPassword>
     </div>
 </template>
 <script>
@@ -28,11 +20,10 @@ import { defineComponent, reactive, toRefs, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import router from 'src/router/index.js'
 import PersonalInformation from './PersonalInformation.vue'
-import PersonalPassword from './PersonalPassword.vue'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 export default defineComponent({
-  components: { PersonalInformation, PersonalPassword },
+  components: { PersonalInformation },
   setup() {
     const route = useRouter()
     const personalVisiable = computed(() => store.getters['example/getAuth']('personalVisiable'))
@@ -59,9 +50,6 @@ export default defineComponent({
     function switchTab(newTab) {
       if (newTab === 'information') {
         router.push({ name: 'personalInformation', query: { Cpage: state.market } })
-      }
-      if (newTab === 'password') {
-        router.push({ name: 'personalPassword', query: { Cpage: state.market } })
       }
     }
 
