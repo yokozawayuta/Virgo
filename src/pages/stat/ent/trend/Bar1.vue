@@ -1,6 +1,6 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload" :collapse="true">
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-bar"></q-icon>
@@ -12,9 +12,9 @@
          {{ $t('$trend_bar2', {value:numFormat(data.summary.condition_total)}) }}
         </div>
         <div class="total" v-else>
-        {{ $t('$trend_bar2', {value:numFormat(data.summary.condition_total)}) }}
+        {{ $t('$trend_bar3', {value:numFormat(data.summary.condition_total /1000)}) }}
         </div>
-        <div :id="chartId + 'bar'" style="height: 400px" v-if="!showNoData"></div>
+        <div :id="chartId + 'bar'" :style="{height: height + 'px', minHeight: '400px'}"  v-if="!showNoData"></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
         <div class="b-flex b-justify-center">
           <NLegend :legend="legend" :legendToggleSelect="legendToggleSelect"> </NLegend>
@@ -46,7 +46,8 @@ export default {
     const state = reactive({
       showNoData: false,
       chartId: 'trend',
-      legend: []
+      legend: [],
+      height: 400
     })
 
     const { mergeOption, init, legendToggleSelect, resize } = useChart({
@@ -99,6 +100,7 @@ export default {
         data: trendArr
       })
 
+      state.height = trend.length * 25
       return {
         legend,
         seriesData,
@@ -136,5 +138,6 @@ export default {
   padding-top: 20px;
   text-align: center;
   font-weight: 600;
+  font-size: 16px
 }
 </style>

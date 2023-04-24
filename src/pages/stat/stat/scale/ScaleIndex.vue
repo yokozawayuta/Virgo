@@ -24,10 +24,10 @@
       <span @click="getData">{{ $t('$search') }}</span>
     </div>
   </ConditionFrame>
-  <ResultFrame :loading="loading">
-    <Bar1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" @research="handleResearch" class="q-mt-md"></Bar1>
-    <Pie1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" class="q-mt-md"></Pie1>
-    <Table1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" :title="title" :market="condition.market" class="q-mt-md"></Table1>
+  <ResultFrame >
+    <Bar1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" @research="handleResearch" class="q-mt-md"  :showDlall="!!condition.cid_path"></Bar1>
+    <Pie1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" class="q-mt-md " :showDlall="!!condition.cid_path"></Pie1>
+    <Table1 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" :title="title" :market="condition.market" class="q-mt-md" :showDlall="!!condition.cid_path"></Table1>
   </ResultFrame>
 </template>
 <script>
@@ -39,13 +39,12 @@ import Bar1 from './Bar1'
 import Pie1 from './Pie1'
 import Table1 from './Table1'
 import { getMonthsInRange } from 'src/util/date.js'
-import { getScaleData, getDateRange as getDateRangeApi, dlScaleDataByHref, dlScaleData } from 'src/api/stat.js'
+import { getScaleData, getDateRange as getDateRangeApi, STAT_URL } from 'src/api/stat.js'
 import { reactive, toRefs, computed } from 'vue'
-import { isSupported } from 'src/api/makerGrowth'
-import { CODE } from 'src/api/code.js'
+
+import { NDownLoad } from 'src/util/download'
 import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-const download = require('downloadjs')
+
 export default {
   name: 'TrendIndex',
   components: {
@@ -148,43 +147,7 @@ export default {
         params.price_segment_num = conditionState.price_segment_num
       }
 
-      if (!isSupported('ArrayBuffer') || !isSupported('Blob')) {
-        dlScaleDataByHref(params)
-      } else {
-        dlScaleData(params).then((resp) => {
-          try {
-            let data = {}
-            const res = resp.data
-            const enc = new TextDecoder('utf-8')
-            data = JSON.parse(enc.decode(new Uint8Array(res))) || {}
-            if (data?.code) {
-              if (
-                data.code === CODE.DATE_NO_AUTH ||
-                data.code === CODE.CID_NO_AUTH ||
-                data.code === CODE.PARAMSERROR
-              ) {
-                store.commit('example/setError', $t('$paramsInValid'))
-              } else if (data.code === CODE.DL_NO_AUTH) {
-                store.commit('example/setError', data.message)
-              }
-              return
-            }
-          } catch {
-            const arrayBufferView = new Uint8Array(resp.data)
-            if (type === 'csv') {
-              download(
-                new Blob([resp.data], { type: 'text/csv;charset=utf-8' }),
-                new Date().getTime() + '.csv'
-              )
-            } else if (type === 'xls') {
-              const result = new Blob([arrayBufferView], {
-                type: 'application/vnd.ms-excel;charset=utf-8'
-              })
-              download(result, new Date().getTime() + '.xlsx')
-            }
-          }
-        })
-      }
+      NDownLoad(params, STAT_URL.GETSCALEDATA, type)
     }
 
     function handleResearch(params) {

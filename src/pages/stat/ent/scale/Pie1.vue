@@ -1,6 +1,6 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload" :collapse="true">
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-pie"></q-icon>
@@ -10,6 +10,27 @@
       <template #content>
         <div :id="chartId + 'pie' + (containOther ? '1' : '0')" style="height: 400px; padding: 20px" v-if="!showNoData"></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
+      </template>
+       <template #btns v-if="$store.getters['example/getAllAuthPro']('CsvDownload') && showDlall">
+
+          <NormalBtn
+            class="btn"
+            label="XLS DL"
+            iconLeft="fas fa-download"
+            @click.stop="emitDownload('xls')"
+          ></NormalBtn>
+          <NormalBtn
+            class="btn"
+            label="CSV DL"
+            iconLeft="fas fa-download"
+            @click.stop="emitDownload('csv')"
+          ></NormalBtn>
+            <NormalBtn
+            class="btn"
+            label="XLS ALL"
+            iconLeft="fas fa-download"
+            @click.stop="emitDownload('xls_all')"
+          ></NormalBtn>
       </template>
     </ChartFrame>
   </div>
@@ -21,10 +42,12 @@ import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
 import { cloneDeep } from 'lodash'
 import { $t } from 'src/boot/i18n'
+import NormalBtn from 'src/components/NormalBtn'
 export default {
   name: 'Pie1',
   components: {
-    ChartFrame
+    ChartFrame,
+    NormalBtn
   },
   props: {
     data: {
@@ -37,6 +60,9 @@ export default {
     },
     title: {
       default() { return $t('$scale_pie1') }
+    },
+    showDlall: {
+      default: false
     }
   },
   emits: ['download'],
@@ -128,5 +154,8 @@ export default {
   padding-top: 20px;
   text-align: center;
   font-weight: 600;
+}
+.btn{
+  margin-right: 8px
 }
 </style>

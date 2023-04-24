@@ -24,25 +24,25 @@
       <span @click="getData">{{ $t('$search') }}</span>
     </div>
   </ConditionFrame>
-  <ResultFrame :loading="loading">
+  <ResultFrame >
     <el-row  v-if="finish && !loading">
       <el-col :span="6" v-if="!isSimple">
         <Total
-          :title="$t('$hotShop_index8')"
-          :value="data.summary.category_total"
+          :title="dataShowType === 'sales' ? $t('$hotShop_index8') : $t('$hotShop_index16')"
+          :value="dataShowType === 'sales' ? numFormat(data.summary.category_total/1000) : numFormat(data.summary.category_total)"
         ></Total>
       </el-col>
 
       <el-col :span="6">
-        <Total :title="dataShowType === 'sales' ? $t('$hotShop_index9') : $t('$hotShop_index12')" :value="data.summary.top_total"></Total>
+        <Total :title="dataShowType === 'sales' ? $t('$hotShop_index9') : $t('$hotShop_index12')" :value="dataShowType === 'sales' ? numFormat(data.summary.top_total/1000) :  numFormat(data.summary.top_total)"></Total>
       </el-col>
 
       <el-col :span="6" v-if="!isSimple">
-        <Total :title="$t('$hotShop_index4')" :value="data.summary.top_share"></Total>
+        <Total :title="$t('$hotShop_index4')" :value="getShare(data.summary.top_share)"></Total>
       </el-col>
 
       <el-col :span="6">
-        <Total :title="isSimple ? $t('$hotShop_index10'):$t('$hotShop_index11')" :value="data.summary.avg_price"></Total>
+        <Total :title="isSimple ? $t('$hotShop_index10'):$t('$hotShop_index11')" :value="numFormat(data.summary.avg_price)"></Total>
       </el-col>
 
     </el-row>
@@ -54,6 +54,7 @@
       @download="handleDownload"
       :isTag="isTag"
       :isSimple="isSimple"
+      :market ="condition.market"
     ></Table2>
   </ResultFrame>
 </template>
@@ -64,14 +65,12 @@ import NStatSelect from 'src/components/NStatSelect'
 import DateRange from 'src/components/DateRange'
 import Table2 from './Table2'
 import { getMonthsInRange } from 'src/util/date.js'
-import { getTrendData, getDateRange as getDateRangeApi, dlTrendDataByHref, dlTrendData } from 'src/api/stat.js'
+import { getTrendData, getDateRange as getDateRangeApi, STAT_URL } from 'src/api/stat.js'
 import { reactive, toRefs } from 'vue'
-import { isSupported } from 'src/api/makerGrowth'
-import { CODE } from 'src/api/code.js'
 import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
 import Total from '../../component/Total'
-const download = require('downloadjs')
+import { NDownLoad } from 'src/util/download'
+import { numFormat, getShare } from 'src/util/numFormat.js'
 export default {
   name: 'TrendIndex',
   components: {
@@ -159,57 +158,23 @@ export default {
     function handleDownload(type) {
       const params = {
         ...props.condition,
+        date_start: conditionState.date_start,
+        date_end: conditionState.date_end,
         show_type: conditionState.show_type,
-        sort_type: conditionState.sort_type,
         segment_type: 'shop',
         dl_type: type
       }
-      if (!isSupported('ArrayBuffer') || !isSupported('Blob')) {
-        dlTrendDataByHref(params)
-      } else {
-        dlTrendData(params).then((resp) => {
-          try {
-            let data = {}
-            const res = resp.data
-            const enc = new TextDecoder('utf-8')
-            data = JSON.parse(enc.decode(new Uint8Array(res))) || {}
-            if (data?.code) {
-              if (
-                data.code === CODE.DATE_NO_AUTH ||
-                data.code === CODE.CID_NO_AUTH ||
-                data.code === CODE.PARAMSERROR
-              ) {
-                store.commit('example/setError', $t('$paramsInValid'))
-              } else if (data.code === CODE.DL_NO_AUTH) {
-                store.commit('example/setError', data.message)
-              }
-              return
-            }
-          } catch {
-            const arrayBufferView = new Uint8Array(resp.data)
-            if (type === 'csv') {
-              download(
-                new Blob([resp.data], { type: 'text/csv;charset=utf-8' }),
-                new Date().getTime() + '.csv'
-              )
-            } else if (type === 'xls') {
-              const result = new Blob([arrayBufferView], {
-                type: 'application/vnd.ms-excel;charset=utf-8'
-              })
-              download(result, new Date().getTime() + '.xlsx')
-            }
-          }
-        })
-      }
+      NDownLoad(params, STAT_URL.GETTRENDDATA, type)
     }
-
     return {
       showType,
       ...toRefs(state),
       ...toRefs(conditionState),
       getData,
       handleDownload,
-      getDateRange
+      getDateRange,
+      getShare,
+      numFormat
     }
   }
 }

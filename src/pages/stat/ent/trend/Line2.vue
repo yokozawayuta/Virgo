@@ -1,6 +1,6 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload" :collapse="true">
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
@@ -77,7 +77,7 @@ export default {
                         <tr>
                           <td style="color:${params.color}">${params.seriesName}</td>
                           <td style="margin-left:30px">${$t('$trend_line5')}:
-                          <span class="${params.data.yoySign}">
+                          <span class="${params.data.valueSign}">
                             ${params.data.yoy}
                           </span>
                           </td>
@@ -213,7 +213,9 @@ export default {
       }
 
       mergedOption.yAxis.axisLabel.formatter = function (item) {
-        return numFormat(item) + '%'
+        let data = numFormat(item, 2)
+        data = data.replace('.00', '')
+        return data + '%'
       }
 
       setOption(mergedOption)

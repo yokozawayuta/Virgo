@@ -1,6 +1,6 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload" :collapse="true">
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
@@ -31,6 +31,7 @@ import { reactive, toRefs, onMounted } from 'vue'
 import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
 import { $t } from 'src/boot/i18n'
+import { cloneDeep } from 'lodash'
 export default {
   name: 'Line1',
   components: {
@@ -89,7 +90,10 @@ export default {
       const seriesData = []
       const xAxisData = []
       let xAxisHasGened = false
-      const list = props.data.list
+      const list = cloneDeep(props.data.list)
+      if (props.segmentType === 'maker') {
+        list.push(props.data.total_data.other_sum)
+      }
       list.forEach((item, index) => {
         legend.push({
           title: item.title,

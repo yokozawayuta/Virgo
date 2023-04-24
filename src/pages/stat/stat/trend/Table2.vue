@@ -4,7 +4,13 @@
       <template #title> <q-icon name="fas fa-list"></q-icon>{{$t('$trend_table6')}}</template>
 
       <template #content>
-        <NTable :tableName="tableName" :tableData="result" @changeSort="handleSort" :defaultSort="defaultSort" v-if="finish"></NTable>
+        <NTable :tableName="tableName" :tableData="result" @changeSort="handleSort" :defaultSort="defaultSort" v-if="finish">
+         <template #empty>
+            <div style="color: #000">
+              {{$t('$scale_table9')}}
+            </div>
+          </template>
+        </NTable>
       </template>
     </ChartFrame>
   </div>
@@ -45,7 +51,9 @@ export default {
       {
         label: $t('$trend_table7'),
         width: 'auto',
+        minWidth: 300,
         prop: 'title',
+        fixed: true,
         render(h, row) {
           return <div style="font-weight:700">{row.title}</div>
         }
@@ -79,21 +87,24 @@ export default {
     function geneData() {
       state.result = []
       let xAxisHasGened = false
+      if (state.dataTmp.length === 0) {
+        return
+      }
       state.dataTmp.forEach((item, index) => {
         const trendObj = {
           title: item.title
         }
         const trend = item.trend
         trend.forEach((trendData, date) => {
-          trendObj[trendData.date + '_' + props.showType] = numFormat(
-            trendData[props.showType]
-          )
+          trendObj[trendData.date + '_' + props.showType] = props.showType === 'sales'
+            ? numFormat(item[props.showType] / 1000)
+            : numFormat(item[props.showType])
           trendObj[trendData.date + '_' + props.showType + '_o'] = trendData[props.showType] * 1
           trendObj[trendData.date + '_' + props.showType + '_share_o'] = trendData[props.showType + '_' + 'share']
           trendObj[trendData.date + '_' + props.showType + '_dod_o'] = trendData[props.showType + '_' + 'dod']
           trendObj[trendData.date + '_' + props.showType + '_share'] = getShare(trendData[props.showType + '_' + 'share'], '-')
           trendObj[trendData.date + '_' + props.showType + '_dod'] =
-            addPercent(numFormat(getXox(trendData[props.showType + '_' + 'dod'], '-'), 2))
+            addPercent(numFormat(getXox(trendData[props.showType + '_' + 'dod'], '-'), 2), false)
           trendObj[trendData.date + '_' + props.showType + '_dod_sign'] = getUpOrDown(trendData[props.showType + '_' + 'dod'])
           if (!xAxisHasGened) {
             geneDate.push(trendData.date)
@@ -103,7 +114,7 @@ export default {
         xAxisHasGened = true
 
         const total = item.total
-        trendObj['total' + '_' + props.showType] = numFormat(total[props.showType])
+        trendObj['total' + '_' + props.showType] = props.showType === 'sales' ? numFormat(total[props.showType] / 1000) : numFormat(total[props.showType])
         trendObj['total' + '_' + props.showType + '_share'] = getShare(total[props.showType + '_' + 'share'])
         state.result.push(trendObj)
       })

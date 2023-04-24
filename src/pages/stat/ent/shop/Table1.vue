@@ -1,9 +1,15 @@
 <template>
   <div>
-    <ChartFrame @download="emitDownload">
+    <ChartFrame @download="emitDownload" :collapse="true">
       <template #title> <q-icon name="fas fa-list"></q-icon> {{$t('$hotShop_table1')}} </template>
       <template #content>
-        <NTable :tableName="tableName" :tableData="result"></NTable>
+        <NTable :tableName="tableName" :tableData="result">
+           <template #empty>
+            <div style="color: #000">
+              {{$t('$scale_table9')}}
+            </div>
+          </template>
+        </NTable>
       </template>
     </ChartFrame>
   </div>
@@ -17,6 +23,7 @@ import { QIcon } from 'quasar'
 import { cloneDeep } from 'lodash'
 import NButton from 'src/components/NButton'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 export default {
   name: 'Table1',
   components: {
@@ -29,7 +36,7 @@ export default {
       default: 'sales'
     }
   },
-  emits: ['download'],
+  emits: ['download', 'switchTab'],
   setup(props, { emit }) {
     const state = reactive({
       result: [],
@@ -41,22 +48,36 @@ export default {
       {
         label: $t('$hotShop_table2'),
         width: 100,
+        fixed: true,
         prop: 'index'
       },
       {
         label: $t('$hotShop_table3'),
         width: 'auto',
+        minWidth: 300,
+        fixed: true,
         prop: 'shop_title',
         render(h, row) {
           if (row.shop_title) {
+            let noticeIcon = ''
+            let noticeBtn = ''
+            if (row.shop_noticeable && !row.shop_noticed) {
+              noticeBtn = <NButton colorType="white">{$t('$hotShop_table5')}</NButton>
+            }
+
+            if (row.shop_noticed) {
+              noticeIcon = <div style="text-align: right;"> <div class='icon-collect outline-icon  star-icon animation collected td-right-icon' style="display: inline-block; height: 23px;width: 23px;"><span class='icon-tip-span'>ショップ分析登録済</span></div></div>
+            }
+
             return (
             <div>
+              {noticeIcon}
               <div><a href={row.shop_url}> {row.shop_title} </a></div>
               <div style="display: flex;justify-content: center;">
-              <NButton colorType="white" style="margin-right:3px">
+              <NButton colorType="white" style="margin-right:3px" onClick={() => jumpToScale(row)}>
                 <QIcon name="fas fa-chart-bar"></QIcon>{$t('$hotShop_table4')}
               </NButton>
-              <NButton colorType="white">{$t('$hotShop_table5')}</NButton>
+              {noticeBtn}
                </div>
             </div>)
           } else {
@@ -68,8 +89,9 @@ export default {
         label: $t('$hotShop_table6'),
         width: 150,
         prop: 'region',
+        fixed: true,
         render(h, row) {
-          if (row.region) {
+          if (Object.prototype.hasOwnProperty.call(row, 'region')) {
             return <div> {row.region}</div>
           } else {
             return (
@@ -86,6 +108,9 @@ export default {
 
     function geneData() {
       const dataTmp = cloneDeep(props.data.list)
+      if (dataTmp.length === 0) {
+        return
+      }
       dataTmp.push(props.data.total_data.top_sum)
       dataTmp.push(props.data.total_data.condition_sum)
       dataTmp.push(props.data.total_data.category_sum)
@@ -98,9 +123,12 @@ export default {
         }
 
         if (item.info) {
+          trendObj.unique_shop_code = item.info.unique_shop_code
           trendObj.shop_title = item.info.shop_title
           trendObj.shop_url = item.info.shop_url
           trendObj.region = item.info.region
+          trendObj.shop_noticed = item.info.shop_noticed
+          trendObj.shop_noticeable = item.info.shop_noticeable
         }
         const trend = item.trend
         trend.forEach((trendData, date) => {
@@ -128,18 +156,29 @@ export default {
     }
 
     function geneHeader() {
-      const label =
+      let label
+      if (getAllAuthEnt('RateVisible')) {
+        label =
         props.showType === 'sales' ? $t('$hotShop_table9') : $t('$hotShop_table10')
+      } else {
+        label =
+        props.showType === 'sales' ? $t('$hotShop_table23') : $t('$hotShop_table24')
+      }
+
       geneDate.forEach((date) => {
         const header = {
           label: date,
           width: 150,
           fitColumn: true,
           render(h, row) {
+            let shareRow = ''
+            if (getAllAuthEnt('RateVisible')) {
+              shareRow = <div style="border-top:1px solid #eee; min-width: 150px"> {row[date + '_' + props.showType + '_share']}</div>
+            }
             return (
               <div>
                 <div> {row[date + '_' + props.showType]}</div>
-                <div style="border-top:1px solid #eee;"> {row[date + '_' + props.showType + '_share']}</div>
+                {shareRow}
               </div>
             )
           }
@@ -152,15 +191,19 @@ export default {
         width: 150,
         fitColumn: true,
         render(h, row) {
+          let shareRow = ''
+          if (getAllAuthEnt('RateVisible')) {
+            shareRow = <div style="border-top:1px solid #eee; min-width: 150px">{row['total_' + props.showType + '_share']}</div>
+          }
           return (
             <div>
               <div> {row['total_' + props.showType]}</div>
-              <div style="border-top:1px solid #eee;"> {row['total_' + props.showType + '_share']}</div>
+              {shareRow}
             </div>
           )
         }
       })
-      const tableName2Tmp = [{ label, children: tableName2 }]
+      const tableName2Tmp = [{ label, children: tableName2, align: 'left' }]
 
       state.tableName = [...tableName1, ...tableName2Tmp]
     }
@@ -174,6 +217,13 @@ export default {
       emit('download', type)
     }
 
+    function jumpToScale(shop) {
+      emit('switchTab', shop)
+    }
+
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
     return {
       ...toRefs(state),
       emitDownload
@@ -181,3 +231,7 @@ export default {
   }
 }
 </script>
+
+<style scoped lang="scss">
+@import url(./collectIcon.scss);
+</style>

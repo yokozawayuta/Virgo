@@ -42,7 +42,7 @@
       <span @click="getData">{{ $t('$search') }}</span>
     </div>
   </ConditionFrame>
-  <ResultFrame :loading="loading">
+  <ResultFrame>
     <Line1
       v-if="finish && !loading"
       :data="data"
@@ -85,13 +85,11 @@ import Bar1 from './Bar1'
 import Line1 from './Line1'
 import Line2 from './Line2'
 import Table1 from './Table1'
-import { getTrendData, dlTrendDataByHref, dlTrendData } from 'src/api/stat.js'
-import { reactive, toRefs } from 'vue'
-import { isSupported } from 'src/api/makerGrowth'
-import { CODE } from 'src/api/code.js'
+import { getTrendData, STAT_URL } from 'src/api/stat.js'
+import { reactive, toRefs, ref, watch, computed } from 'vue'
+import { NDownLoad } from 'src/util/download'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-const download = require('downloadjs')
 export default {
   name: 'TrendIndex',
   components: {
@@ -105,7 +103,30 @@ export default {
   },
   props: { condition: {} },
   setup(props) {
-    const segment = [
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
+    const ageDisabled = ref(false)
+    watch([() => props.condition.date_start, () => props.condition.date_end], () => {
+      if (![undefined, ''].includes(props.condition.date_start)) {
+        const date1 = new Date(props.condition.date_start)
+        const date2 = new Date('2021-02')
+        if (date1 > date2) {
+          ageDisabled.value = true
+          return
+        }
+      }
+      if (![undefined, ''].includes(props.condition.date_end)) {
+        const date1 = new Date(props.condition.date_end)
+        const date2 = new Date('2021-02')
+        if (date1 > date2) {
+          ageDisabled.value = true
+          return
+        }
+      }
+      ageDisabled.value = false
+    }, { immediate: true })
+    const segment = ref([
       {
         value: 'category',
         label: $t('$trend_index5')
@@ -113,22 +134,28 @@ export default {
       {
         value: 'maker',
         label: $t('$trend_index6')
-      },
-      {
-        value: 'price_segment',
-        label: $t('$trend_index9')
       }
-    ]
-    if (props.condition.market === 'rakuten') {
-      segment.splice(2, 0, {
+    ])
+    if (props.condition.market === 'rakuten' && getAllAuthEnt('AttributeAge')) {
+      segment.value.push({
         value: 'age',
-        label: $t('$trend_index7')
+        label: $t('$trend_index7'),
+        disabled: computed(() => ageDisabled.value)
       })
-      segment.splice(3, 0, {
+    }
+    if (props.condition.market === 'rakuten' && getAllAuthEnt('AttributeGender')) {
+      segment.value.push({
         value: 'gender',
         label: $t('$trend_index8')
       })
     }
+    if (getAllAuthEnt('AttributePrice')) {
+      segment.value.push({
+        value: 'price_segment',
+        label: $t('$trend_index9')
+      })
+    }
+
     const showType = [
       {
         value: 'sales',
@@ -196,9 +223,9 @@ export default {
 
     const conditionState = reactive({
       segment_type: 'category',
-      price_segment_num: 2,
+      price_segment_num: 10,
       show_type: 'sales',
-      sort_type: 'first_month'
+      sort_type: 'total'
     })
 
     const state = reactive({
@@ -254,43 +281,7 @@ export default {
         params.price_segment_num = conditionState.price_segment_num
       }
 
-      if (!isSupported('ArrayBuffer') || !isSupported('Blob')) {
-        dlTrendDataByHref(params)
-      } else {
-        dlTrendData(params).then((resp) => {
-          try {
-            let data = {}
-            const res = resp.data
-            const enc = new TextDecoder('utf-8')
-            data = JSON.parse(enc.decode(new Uint8Array(res))) || {}
-            if (data?.code) {
-              if (
-                data.code === CODE.DATE_NO_AUTH ||
-                data.code === CODE.CID_NO_AUTH ||
-                data.code === CODE.PARAMSERROR
-              ) {
-                store.commit('example/setError', $t('$paramsInValid'))
-              } else if (data.code === CODE.DL_NO_AUTH) {
-                store.commit('example/setError', data.message)
-              }
-              return
-            }
-          } catch {
-            const arrayBufferView = new Uint8Array(resp.data)
-            if (type === 'csv') {
-              download(
-                new Blob([resp.data], { type: 'text/csv;charset=utf-8' }),
-                new Date().getTime() + '.csv'
-              )
-            } else if (type === 'xls') {
-              const result = new Blob([arrayBufferView], {
-                type: 'application/vnd.ms-excel;charset=utf-8'
-              })
-              download(result, new Date().getTime() + '.xlsx')
-            }
-          }
-        })
-      }
+      NDownLoad(params, STAT_URL.GETTRENDDATA, type)
     }
 
     return {

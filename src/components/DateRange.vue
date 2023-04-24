@@ -9,7 +9,7 @@
         @click="validate"
       />
     </el-select>
-    <span class="margin_10"> ~ </span>
+    <span class="margin_6"> ~ </span>
     <el-select :modelValue="endMonth" @update:modelValue="updateEndMonth">
       <el-option
         v-for="item in monthArr"
@@ -98,7 +98,7 @@ export default {
 }
 
 .margin_10 {
-  margin: 10px;
+  margin: 6px;
 }
 .errorMsg {
   color: red;

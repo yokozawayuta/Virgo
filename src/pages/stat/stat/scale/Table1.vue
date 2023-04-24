@@ -6,7 +6,35 @@
       </template>
 
       <template #content>
-        <NTable :tableName="tableName" :tableData="result"></NTable>
+        <NTable :tableName="tableName" :tableData="result">
+         <template #empty>
+            <div style="color: #000">
+              {{$t('$scale_table9')}}
+            </div>
+          </template>
+        </NTable>
+      </template>
+
+       <template #btns v-if="$store.getters['example/getAllAuthPro']('CsvDownload') && showDlall">
+
+          <NormalBtn
+            class="btn"
+            label="XLS DL"
+            iconLeft="fas fa-download"
+            @click.stop="emitDownload('xls')"
+          ></NormalBtn>
+          <NormalBtn
+            class="btn"
+            label="CSV DL"
+            iconLeft="fas fa-download"
+            @click.stop="emitDownload('csv')"
+          ></NormalBtn>
+           <NormalBtn
+            class="btn"
+            label="XLS ALL"
+            iconLeft="fas fa-download"
+            @click.stop="emitDownload('xls_all')"
+          ></NormalBtn>
       </template>
     </ChartFrame>
   </div>
@@ -19,18 +47,21 @@ import { numFormat, getShare } from 'src/util/numFormat.js'
 import Tooltip from 'src/components/Tooltip'
 import { cloneDeep } from 'lodash'
 import { $t } from 'src/boot/i18n'
+import NormalBtn from 'src/components/NormalBtn'
 export default {
   name: 'Table1',
   components: {
     ChartFrame,
-    NTable
+    NTable,
+    NormalBtn
   },
   props: {
     data: {},
     showType: {},
     isTg: {},
     title: {},
-    market: {}
+    market: {},
+    showDlall: { default: false }
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -41,12 +72,15 @@ export default {
 
     function geneData() {
       const dataTmp = cloneDeep(props.data.list)
+      if (dataTmp.length === 0) {
+        return
+      }
       dataTmp.forEach((item, index) => {
         const dataObj = {
           title: item.title,
           [props.showType]:
             props.showType === 'sales'
-              ? numFormat(item[props.showType] / 1000, 2)
+              ? numFormat(item[props.showType] / 1000)
               : numFormat(item[props.showType]),
           [props.showType + '_share']: getShare(item[props.showType + '_share'], '-')
         }
@@ -69,6 +103,7 @@ export default {
             {
               label: $t('$trend_table7'),
               width: 'auto',
+              minWidth: 300,
               prop: 'title',
               render(h, row) {
                 return <div style="font-weight:700">{row.title}</div>
@@ -142,3 +177,8 @@ export default {
   }
 }
 </script>
+<style scoped lang="scss">
+.btn{
+  margin-right: 8px
+}
+</style>

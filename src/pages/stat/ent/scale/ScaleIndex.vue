@@ -28,21 +28,12 @@
           Id="show_type"
         ></NStatSelect
       ></el-col>
-      <el-col :span="3" :offset="1" v-if="segment_type === 'maker'">
-        <NStatSelect
-          v-model="sort_type"
-          :dataList="sortType"
-          :size="3"
-          :title="$t('$trend_index4')"
-          Id="sort_type"
-        ></NStatSelect
-      ></el-col>
     </el-row>
     <div class="search-btn">
       <span @click="getData">{{ $t('$search') }}</span>
     </div>
   </ConditionFrame>
-  <ResultFrame :loading="loading">
+  <ResultFrame>
     <Bar1
       v-if="finish && !loading"
       :data="data"
@@ -50,6 +41,7 @@
       :showType="dataShowType"
       @download="handleDownload"
       @research ="handleResearch"
+      :showDlall="!!condition.cid_path"
       class="q-mt-md"
     ></Bar1>
     <Pie1
@@ -60,6 +52,7 @@
       :segmentType="dataSegmentType"
       :showType="dataShowType"
       @download="handleDownload"
+      :showDlall="!!condition.cid_path"
       class="q-mt-md"
     ></Pie1>
     <Pie1
@@ -69,6 +62,7 @@
       :segmentType="dataSegmentType"
       :showType="dataShowType"
       @download="handleDownload"
+      :showDlall="!!condition.cid_path"
       class="q-mt-md"
     ></Pie1>
     <Table1
@@ -77,6 +71,7 @@
       :segmentType="dataSegmentType"
       :showType="dataShowType"
       @download="handleDownload"
+      :showDlall="!!condition.cid_path"
       class="q-mt-md"
     ></Table1>
   </ResultFrame>
@@ -88,13 +83,11 @@ import NStatSelect from 'src/components/NStatSelect'
 import Bar1 from './Bar1.vue'
 import Pie1 from './Pie1.vue'
 import Table1 from './Table1.vue'
-import { getScaleData, dlTrendDataByHref, dlTrendData } from 'src/api/stat.js'
-import { reactive, toRefs } from 'vue'
-import { isSupported } from 'src/api/makerGrowth'
-import { CODE } from 'src/api/code.js'
+import { getScaleData, STAT_URL } from 'src/api/stat.js'
+import { reactive, toRefs, ref, watch, computed } from 'vue'
+import { NDownLoad } from 'src/util/download'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-const download = require('downloadjs')
 export default {
   name: 'TrendIndex',
   components: {
@@ -108,7 +101,30 @@ export default {
   emits: ['research'],
   props: { condition: {} },
   setup(props, { emit }) {
-    const segment = [
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
+    const ageDisabled = ref(false)
+    watch([() => props.condition.date_start, () => props.condition.date_end], () => {
+      if (![undefined, ''].includes(props.condition.date_start)) {
+        const date1 = new Date(props.condition.date_start)
+        const date2 = new Date('2021-02')
+        if (date1 > date2) {
+          ageDisabled.value = true
+          return
+        }
+      }
+      if (![undefined, ''].includes(props.condition.date_end)) {
+        const date1 = new Date(props.condition.date_end)
+        const date2 = new Date('2021-02')
+        if (date1 > date2) {
+          ageDisabled.value = true
+          return
+        }
+      }
+      ageDisabled.value = false
+    }, { immediate: true })
+    const segment = ref([
       {
         value: 'category',
         label: $t('$trend_index5')
@@ -116,22 +132,28 @@ export default {
       {
         value: 'maker',
         label: $t('$trend_index6')
-      },
-      {
-        value: 'price_segment',
-        label: $t('$trend_index9')
       }
-    ]
-    if (props.condition.market === 'rakuten') {
-      segment.splice(2, 0, {
+    ])
+    if (props.condition.market === 'rakuten' && getAllAuthEnt('AttributeAge')) {
+      segment.value.push({
         value: 'age',
-        label: $t('$trend_index7')
+        label: $t('$trend_index7'),
+        disabled: computed(() => ageDisabled.value)
       })
-      segment.splice(3, 0, {
+    }
+    if (props.condition.market === 'rakuten' && getAllAuthEnt('AttributeGender')) {
+      segment.value.push({
         value: 'gender',
         label: $t('$trend_index8')
       })
     }
+    if (getAllAuthEnt('AttributePrice')) {
+      segment.value.push({
+        value: 'price_segment',
+        label: $t('$trend_index9')
+      })
+    }
+
     const showType = [
       {
         value: 'sales',
@@ -140,21 +162,6 @@ export default {
       {
         value: 'num',
         label: $t('$trend_index11')
-      }
-    ]
-
-    const sortType = [
-      {
-        value: 'first_month',
-        label: $t('$trend_index12')
-      },
-      {
-        value: 'last_month',
-        label: $t('$trend_index13')
-      },
-      {
-        value: 'total',
-        label: $t('$trend_index14')
       }
     ]
 
@@ -199,9 +206,8 @@ export default {
 
     const conditionState = reactive({
       segment_type: 'category',
-      price_segment_num: 2,
-      show_type: 'sales',
-      sort_type: 'first_month'
+      price_segment_num: 10,
+      show_type: 'sales'
     })
 
     const state = reactive({
@@ -218,9 +224,6 @@ export default {
 
         segment_type: conditionState.segment_type,
         show_type: conditionState.show_type
-      }
-      if (conditionState.segment_type === 'maker') {
-        params.sort_type = conditionState.sort_type
       }
       if (conditionState.segment_type === 'price_segment') {
         params.price_segment_num = conditionState.price_segment_num
@@ -250,50 +253,12 @@ export default {
         show_type: conditionState.show_type,
         dl_type: type
       }
-      if (conditionState.segment_type === 'maker') {
-        params.sort_type = conditionState.sort_type
-      }
+
       if (conditionState.segment_type === 'price_segment') {
         params.price_segment_num = conditionState.price_segment_num
       }
 
-      if (!isSupported('ArrayBuffer') || !isSupported('Blob')) {
-        dlTrendDataByHref(params)
-      } else {
-        dlTrendData(params).then((resp) => {
-          try {
-            let data = {}
-            const res = resp.data
-            const enc = new TextDecoder('utf-8')
-            data = JSON.parse(enc.decode(new Uint8Array(res))) || {}
-            if (data?.code) {
-              if (
-                data.code === CODE.DATE_NO_AUTH ||
-                data.code === CODE.CID_NO_AUTH ||
-                data.code === CODE.PARAMSERROR
-              ) {
-                store.commit('example/setError', $t('$paramsInValid'))
-              } else if (data.code === CODE.DL_NO_AUTH) {
-                store.commit('example/setError', data.message)
-              }
-              return
-            }
-          } catch {
-            const arrayBufferView = new Uint8Array(resp.data)
-            if (type === 'csv') {
-              download(
-                new Blob([resp.data], { type: 'text/csv;charset=utf-8' }),
-                new Date().getTime() + '.csv'
-              )
-            } else if (type === 'xls') {
-              const result = new Blob([arrayBufferView], {
-                type: 'application/vnd.ms-excel;charset=utf-8'
-              })
-              download(result, new Date().getTime() + '.xlsx')
-            }
-          }
-        })
-      }
+      NDownLoad(params, STAT_URL.GETSCALEDATA, type)
     }
 
     function handleResearch(params) {
@@ -302,7 +267,6 @@ export default {
 
     return {
       segment,
-      sortType,
       showType,
       priceSegment,
       ...toRefs(state),

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload" :collapse="true">
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-bar"></q-icon>
@@ -22,6 +22,27 @@
           <NLegend :legend="legend" :legendToggleSelect="legendToggleSelect"> </NLegend>
         </div>
       </template>
+       <template #btns v-if="$store.getters['example/getAllAuthPro']('CsvDownload') && showDlall">
+
+          <NormalBtn
+            class="btn"
+            label="XLS DL"
+            iconLeft="fas fa-download"
+            @click.stop="emitDownload('xls')"
+          ></NormalBtn>
+          <NormalBtn
+            class="btn"
+            label="CSV DL"
+            iconLeft="fas fa-download"
+            @click.stop="emitDownload('csv')"
+          ></NormalBtn>
+            <NormalBtn
+            class="btn"
+            label="XLS ALL"
+            iconLeft="fas fa-download"
+            @click.stop="emitDownload('xls_all')"
+          ></NormalBtn>
+      </template>
     </ChartFrame>
   </div>
 </template>
@@ -33,18 +54,23 @@ import { reactive, toRefs, onMounted } from 'vue'
 import { useChart } from 'src/util/chart.js'
 import { formatNumUnit, formatSalesUnit } from 'src/util/numFormat.js'
 import { $t } from 'src/boot/i18n'
+import NormalBtn from 'src/components/NormalBtn'
 export default {
   name: 'Bar1',
   components: {
     ChartFrame,
     NLegend,
-    Tooltip
+    Tooltip,
+    NormalBtn
   },
   props: {
     data: {
     },
     segmentType: {},
     showType: {
+    },
+    showDlall: {
+      default: false
     }
   },
   emits: ['download', 'research'],
@@ -160,5 +186,8 @@ export default {
   text-align: center;
   font-weight: 600;
   font-size:16px
+}
+.btn{
+  margin-right: 8px
 }
 </style>

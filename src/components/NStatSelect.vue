@@ -2,7 +2,7 @@
   <div class="select-content">
    <span class="title">{{title}}</span>
    <select  class="select" name="makerAmount"  v-bind="$attrs" :value="modelValue" :disabled="disabled"  @change="changeSelect" :id="Id">
-     <option v-for="item in dataList" :value="item.value" :key="item.value" @update:modelValue="changeSelect">{{ item.label }}</option>
+     <option v-for="item in dataList" :value="item.value" :key="item.value" @update:modelValue="changeSelect" :disabled="item.disabled">{{ item.label }}</option>
    </select>
  </div>
 </template>

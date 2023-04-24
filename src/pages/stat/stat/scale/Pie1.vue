@@ -12,14 +12,14 @@
           <div class="total" v-if="showType === 'sales'">
             {{
               $t('$scale_bar6', {
-                value: formatSalesUnit(data.summary.top_total)
+                value: formatSalesUnit(data.summary.condition_total)
               })
             }}
           </div>
           <div class="total" v-else>
             {{
               $t('$scale_bar5', {
-                value: formatNumUnit(data.summary.top_total)
+                value: formatNumUnit(data.summary.condition_total)
               })
             }}
           </div>
@@ -29,13 +29,34 @@
             {{
               $t('$maker1', {
                 value1: formatSalesUnit(data.summary.top_total),
-                value2: formatSalesUnit(data.summary.category_total)
+                value2: formatSalesUnit(data.summary.condition_total)
               })
             }}
           </div>
         </template>
         <div :id="chartId + 'pie'" style="height: 400px;padding:20px" v-if="!showNoData"></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
+      </template>
+       <template #btns v-if="$store.getters['example/getAllAuthPro']('CsvDownload') && showDlall">
+
+          <NormalBtn
+            class="btn"
+            label="XLS DL"
+            iconLeft="fas fa-download"
+            @click.stop="emitDownload('xls')"
+          ></NormalBtn>
+          <NormalBtn
+            class="btn"
+            label="CSV DL"
+            iconLeft="fas fa-download"
+            @click.stop="emitDownload('csv')"
+          ></NormalBtn>
+            <NormalBtn
+            class="btn"
+            label="XLS ALL"
+            iconLeft="fas fa-download"
+            @click.stop="emitDownload('xls_all')"
+          ></NormalBtn>
       </template>
     </ChartFrame>
   </div>
@@ -47,10 +68,12 @@ import { useChart } from 'src/util/chart.js'
 import { getShare, formatSalesUnit, formatNumUnit } from 'src/util/numFormat.js'
 import { cloneDeep } from 'lodash'
 import { $t } from 'src/boot/i18n'
+import NormalBtn from 'src/components/NormalBtn'
 export default {
   name: 'Pie1',
   components: {
-    ChartFrame
+    ChartFrame,
+    NormalBtn
   },
   props: {
     data: {
@@ -59,7 +82,8 @@ export default {
     showType: {
     },
     isTg: {},
-    isSimple: {}
+    isSimple: {},
+    showDlall: { default: false }
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -150,6 +174,10 @@ export default {
 .total {
   padding-top: 20px;
   text-align: center;
+  font-size: 16px;
   font-weight: 600;
+}
+.btn{
+  margin-right: 8px
 }
 </style>
