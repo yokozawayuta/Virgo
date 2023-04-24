@@ -1,6 +1,5 @@
 <template>
-  <div v-loading="loading" style="width:100%; height: 500px;text-align:center;" v-show="loading"></div>
-  <div class="mainBox" v-show="!loading">
+  <div class="mainBox">
     <div  class="frame-title">
       <ConditionFrame icon="fas fa-sliders-h">
         <el-row>
@@ -33,13 +32,14 @@
           </el-col>
         </el-row>
       </div>
-      <ChartFrame :chartId="chartId" @resize="resize" @download="getData">
+      <ChartFrame :chartId="chartId" @resize="resize" @download="getData" :collapse="true">
         <template #title>
           <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
-          {{ $t('$stat_category_price_table') }}
+          {{tableTitle }}
         </template>
         <template #content>
-          <NTable ref="tableRef" border :tableName="tableName" :tableData="tableData" class="janTable" @checkSelect="checkSelect"></NTable>
+          <NTable v-if="tableData.length > 0" ref="tableRef" border :tableName="tableName" :tableData="tableData" @checkSelect="checkSelect"></NTable>
+          <div v-else style="padding:10px 0px 10px 10px; text-align:center">{{ $t('$stat_no_data') }}</div>
         </template>
       </ChartFrame>
     </ResultFrame>
@@ -55,18 +55,18 @@ import NStatSelect from 'src/components/NStatSelect.vue'
 import NTable from 'src/components/NTable.vue'
 import Tooltip from 'src/components/Tooltip.vue'
 import { reactive, ref, toRefs } from 'vue'
-import { getDateRange } from 'src/api/stat'
+import { getDateRange, getScaleData } from 'src/api/stat'
 import { ElMessage } from 'element-plus'
 import { useRouter } from 'vue-router'
 import { getMonthsInRange } from 'src/util/date.js'
 import { $t } from 'src/boot/i18n'
-import { getScaleData } from 'src/api/stat/CategortPrice'
 import { numFormat } from 'src/util/numFormat'
 import { cloneDeep } from 'lodash'
 import Total from './component/Total.vue'
 import ResultFrame from 'src/components/ResultFrame'
 import store from 'src/store/index.js'
 import { NDownLoad } from 'src/util/download'
+import { open, close } from 'src/util/loading'
 export default {
   name: 'SimpleHotItem',
   components: { DateRange, ConditionFrame, NTable, ChartFrame, NStatSelect, Total, ResultFrame },
@@ -75,7 +75,7 @@ export default {
     const route = useRouter()
     const state = reactive({
       dateStart: '',
-      loading: true,
+      tableTitle: '',
       dateEnd: '',
       showType: 'sales',
       showList: [{ value: 'sales', label: $t('$stat_sale') }, { value: 'num', label: $t('$stat_sale_num') }],
@@ -85,7 +85,7 @@ export default {
       tableData: [],
       market: route.currentRoute.value.query?.Cpage || 'rakuten'
     })
-    state.tableName = [ // 顺位 商品名 店铺名 价格 销售额 销售量 销售额占比 销售量占比 评价数 评分 选择
+    state.tableName = [ // 顺位 asin 商品名 店铺名 价格 销售额 销售量 销售额占比 销售量占比 评价数 评分 选择
       {
         label: $t('$stat_rank'),
         width: 60,
@@ -201,7 +201,7 @@ export default {
             )
           } else {
             return (
-              <div style="display:flex; flex-flow: row nowrap;align-item:center;">
+              <div style="display:flex; flex-flow: row nowrap;align-item:center;overflow:hidden;">
                 <input type='checkbox' disabled={true} ></input>
                 <span>{$t('$stat_shopAnalysis')}</span>
                 <Tooltip msg={$t('$stat_shopAnalysis_tootip')}></Tooltip>
@@ -211,20 +211,23 @@ export default {
         }
       }
     ]
+    if (state.market === 'amazon' && !(getAllAuthPro('Version20150605') || getAllAuthPro('AmazonCategorySearch'))) {
+      state.tableName.splice(7, 2)
+    }
     if (state.market !== 'amazon') {
       state.tableName.splice(1, 1)
+      if (state.market === 'rakuten' && !(getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch'))) {
+        state.tableName.splice(6, 2)
+      }
+      if (state.market === 'yahoo' && !(getAllAuthPro('Version20150605') || getAllAuthPro('YahooCategorySearch'))) {
+        state.tableName.splice(6, 2)
+      }
     }
     function getDate() {
-      getDateRange({ market: state.market }).then(res => {
+      open()
+      getDateRange({ market: state.market === 'amazon' ? 'amazontree' : state.market }).then(res => {
         if (res.data.code === 20000) {
-          // if (new Date(res.data.data.endMonth).getMonth() < 9) { 一年
-          //   state.dateStart = new Date(res.data.data.endMonth).getFullYear() - 1 + '-0' + (new Date(res.data.data.endMonth).getMonth())
-          //   state.dateEnd = new Date(res.data.data.endMonth).getFullYear() + '-0' + new Date(res.data.data.endMonth).getMonth()
-          // } else {
-          //   state.dateStart = new Date(res.data.data.endMonth).getFullYear() - 1 + '-' + (new Date(res.data.data.endMonth).getMonth())
-          //   state.dateEnd = new Date(res.data.data.endMonth).getFullYear() + '-' + new Date(res.data.data.endMonth).getMonth()
-          // }
-          state.dateStart = new Date(res.data.data.endMonth).getFullYear() + ((new Date(res.data.data.endMonth).getMonth() - 1) > 10 ? '-' + (new Date(res.data.data.endMonth).getMonth() - 1) : '-0' + (new Date(res.data.data.endMonth).getMonth() - 1))
+          state.dateStart = new Date(res.data.data.endMonth).getFullYear() + ((new Date(res.data.data.endMonth).getMonth() - 1) >= 10 ? '-' + (new Date(res.data.data.endMonth).getMonth() - 1) : '-0' + (new Date(res.data.data.endMonth).getMonth() - 1))
           state.dateEnd = new Date(res.data.data.endMonth).getFullYear() +
           (new Date(res.data.data.endMonth).getMonth() > 9 ? '-' + new Date(res.data.data.endMonth).getMonth() : '-0' + new Date(res.data.data.endMonth).getMonth())
           state.monthOption = getMonthsInRange(res.data.data.startMonth, res.data.data.endMonth)
@@ -236,10 +239,9 @@ export default {
     }
     function getData(downloadType) {
       if (downloadType) {
-        NDownLoad(formatter(downloadType), '/stat/get-trend-data', downloadType)
+        NDownLoad(formatter(downloadType), '/stat/get-scale-data', downloadType)
         return
       }
-      state.loading = true
       state.tableData = []
       getScaleData(formatter(downloadType)).then(res => {
         if (res.data.code === 20000) {
@@ -251,8 +253,9 @@ export default {
               { title: state.showType === 'sales' ? $t('$stat_item_top100_sales') : $t('$stat_item_top100_num'), value: 0 },
               { title: $t('$stat_top100_price'), value: 0 }
             ]
-            state.resultList[0].value = res.data.data.summary.top_total
-            state.resultList[1].value = res.data.data.summary.avg_price
+            state.tableTitle = $t('$stat_item_table_simple')
+            state.resultList[0].value = res.data.data.summary.top_total ? numFormat(res.data.data.summary.top_total / 1000) : 0
+            state.resultList[1].value = res.data.data.summary.avg_price ? numFormat(res.data.data.summary.avg_price) : 0
           } else {
             state.resultList = [
               { title: state.showType === 'sales' ? $t('$stat_category_total_sales') : $t('$stat_category_total_num'), value: 0 },
@@ -260,17 +263,17 @@ export default {
               { title: $t('$stat_share'), value: 0 },
               { title: $t('$stat_average_price'), value: 0 }
             ]
-            state.resultList[0].value = res.data.data.summary.condition_total
-            state.resultList[1].value = res.data.data.summary.top_total
-            state.resultList[2].value = res.data.data.summary.top_share
-            state.resultList[3].value = res.data.data.summary.avg_price
+            state.tableTitle = $t('$stat_item_table_stat')
+            state.resultList[0].value = res.data.data.summary.condition_total ? numFormat(res.data.data.summary.condition_total / 1000) : 0
+            state.resultList[1].value = res.data.data.summary.top_total ? numFormat(res.data.data.summary.top_total / 1000) : 0
+            state.resultList[2].value = res.data.data.summary.top_share ? numFormat(res.data.data.summary.top_share, 2) + '%' : '0%'
+            state.resultList[3].value = res.data.data.summary.avg_price ? numFormat(res.data.data.summary.avg_price) : 0
           }
         } else {
           ElMessage.error(res.data.message)
         }
-        state.loading = false
-      }).catch(() => {
-        state.loading = false
+      }).finally(() => {
+        close()
       })
     }
     function getAllAuthPro(auth) {
@@ -278,7 +281,7 @@ export default {
     }
     function formatter(download) {
       return {
-        market: state.market, // 市场
+        market: state.market === 'amazon' ? 'amazontree' : state.market, // 市场
         product_type: 'pro',
         cid_path: prop.condition?.cid_path, // 类目id
         date_start: state.dateStart, // 开始日期
@@ -300,6 +303,7 @@ export default {
         }
         const obj = {
           index: item.index,
+          asin: item.info.asin,
           item_image: item.info.item_image,
           title: item.info.item_title,
           shop_title: item.info.shop_title,
@@ -310,7 +314,7 @@ export default {
           shop_noticeable: item.info.shop_noticeable,
           shop_noticed: item.info.shop_noticed,
           price: numFormat(item.info.price),
-          sales: numFormat(item.sales),
+          sales: numFormat(item.sales / 1000),
           num: numFormat(item.num),
           sales_share: item.sales_share ? numFormat(item.sales_share * 100, 2) + '%' : item.sales_share,
           num_share: item.num_share ? numFormat(item.num_share * 100, 2) + '%' : item.num_share,

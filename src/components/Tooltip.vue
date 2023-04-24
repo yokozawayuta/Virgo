@@ -1,6 +1,6 @@
 <template>
   <span class="toolTip">
-    <q-icon name="help" class="tolltipIcon" />
+    <span class="question-mark"></span>
     <q-tooltip class="bg-pink text-black" max-width="300px">{{ msg }} </q-tooltip>
   </span>
 </template>
@@ -28,4 +28,13 @@ export default {
 :deep(.mbg-pink) {
   background-color: #fee5d5;
 }
+ .question-mark{
+    display: inline-block;
+    width: 19px;
+    height: 22px;
+    margin: 0 2px;
+    background: url(src/assets/img/question-mark.png) no-repeat;
+    cursor: pointer;
+    vertical-align: middle;
+  }
 </style>

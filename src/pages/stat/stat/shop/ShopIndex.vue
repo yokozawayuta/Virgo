@@ -24,25 +24,25 @@
       <span @click="getData">{{ $t('$search') }}</span>
     </div>
   </ConditionFrame>
-  <ResultFrame :loading="loading">
+  <ResultFrame >
     <el-row  v-if="finish && !loading">
       <el-col :span="6" v-if="!isSimple">
         <Total
-          :title="$t('$hotShop_index8')"
-          :value="data.summary.category_total"
+          :title="dataShowType === 'sales' ? $t('$hotShop_index8') : $t('$hotShop_index16')"
+          :value="dataShowType === 'sales' ? numFormat(data.summary.category_total/1000) : numFormat(data.summary.category_total)"
         ></Total>
       </el-col>
 
       <el-col :span="6">
-        <Total :title="dataShowType === 'sales' ? $t('$hotShop_index9') : $t('$hotShop_index12')" :value="data.summary.top_total"></Total>
+        <Total :title="dataShowType === 'sales' ? $t('$hotShop_index9') : $t('$hotShop_index12')" :value="dataShowType === 'sales' ? numFormat(data.summary.top_total/1000) :  numFormat(data.summary.top_total)"></Total>
       </el-col>
 
       <el-col :span="6" v-if="!isSimple">
-        <Total :title="$t('$hotShop_index4')" :value="data.summary.top_share"></Total>
+        <Total :title="$t('$hotShop_index4')" :value="getShare(data.summary.top_share)"></Total>
       </el-col>
 
       <el-col :span="6">
-        <Total :title="isSimple ? $t('$hotShop_index10'):$t('$hotShop_index11')" :value="data.summary.avg_price"></Total>
+        <Total :title="isSimple ? $t('$hotShop_index10'):$t('$hotShop_index11')" :value="numFormat(data.summary.avg_price)"></Total>
       </el-col>
 
     </el-row>
@@ -54,6 +54,7 @@
       @download="handleDownload"
       :isTag="isTag"
       :isSimple="isSimple"
+      :market ="condition.market"
     ></Table2>
   </ResultFrame>
 </template>
@@ -69,6 +70,7 @@ import { reactive, toRefs } from 'vue'
 import { $t } from 'src/boot/i18n'
 import Total from '../../component/Total'
 import { NDownLoad } from 'src/util/download'
+import { numFormat, getShare } from 'src/util/numFormat.js'
 export default {
   name: 'TrendIndex',
   components: {
@@ -164,14 +166,15 @@ export default {
       }
       NDownLoad(params, STAT_URL.GETTRENDDATA, type)
     }
-
     return {
       showType,
       ...toRefs(state),
       ...toRefs(conditionState),
       getData,
       handleDownload,
-      getDateRange
+      getDateRange,
+      getShare,
+      numFormat
     }
   }
 }

@@ -1,12 +1,19 @@
 <template>
   <div>
-    <ChartFrame @download="emitDownload">
+    <ChartFrame @download="emitDownload" :collapse="true">
       <template #title>
         <q-icon name="fas fa-list"></q-icon>{{$t('$trend_table1')}}
       </template>
 
       <template #content>
-        <NTable :tableName="tableName" :tableData="result"></NTable>
+        <NTable :tableName="tableName" :tableData="result">
+           <template #empty>
+            <div style="color: #000">
+              {{$t('$scale_table9')}}
+            </div>
+          </template>
+        </NTable>
+
       </template>
     </ChartFrame>
   </div>
@@ -29,7 +36,8 @@ export default {
     data: {},
     showType: {
       default: 'sales'
-    }
+    },
+    segmentType: {}
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -43,6 +51,8 @@ export default {
       {
         label: '',
         width: 'auto',
+        minWidth: 300,
+        fixed: true,
         prop: 'title',
         render(h, row) {
           return <div style="font-weight:700">{row.title}</div>
@@ -75,9 +85,19 @@ export default {
 
     function geneData() {
       const dataTmp = cloneDeep(props.data.list)
-      dataTmp.push(props.data.total_data.condition_sum)
-      dataTmp.push(props.data.total_data.category_sum)
-      dataTmp.push(props.data.total_data.category_sum_cut)
+      if (dataTmp.length === 0) {
+        return
+      }
+      if (props.segmentType !== 'maker') {
+        dataTmp.push(props.data.total_data.condition_sum)
+        dataTmp.push(props.data.total_data.category_sum)
+        dataTmp.push(props.data.total_data.category_sum_cut)
+      } else {
+        dataTmp.push(props.data.total_data.other_sum)
+        dataTmp.push(props.data.total_data.category_sum)
+        dataTmp.push(props.data.total_data.category_sum_cut)
+      }
+
       let xAxisHasGened = false
       dataTmp.forEach((item, index) => {
         const trendObj = {
@@ -92,7 +112,7 @@ export default {
           )
           trendObj[trendData.date + '_' + props.showType + '_share'] = getShare(trendData[props.showType + '_' + 'share'])
           trendObj[trendData.date + '_' + props.showType + '_dod'] =
-           addPercent(numFormat(getXox(trendData[props.showType + '_' + 'dod']), 2))
+           addPercent(numFormat(getXox(trendData[props.showType + '_' + 'dod'], '-'), 2), false)
 
           trendObj[trendData.date + '_' + props.showType + '_dod_sign'] = getUpOrDown(trendData[props.showType + '_' + 'dod'])
           if (!xAxisHasGened) {
@@ -113,7 +133,7 @@ export default {
 
     function geneHeader() {
       const label = props.showType === 'sales' ? $t('$trend_table4') : $t('$trend_table5')
-      geneDate.forEach((date) => {
+      geneDate.forEach((date, index) => {
         const header = {
           label: date,
           children: [
@@ -121,7 +141,6 @@ export default {
               label,
               width: 130,
               prop: date + '_' + props.showType,
-              align: 'right',
               fitColumn: true
             },
             {
@@ -129,7 +148,8 @@ export default {
               width: 100,
               fitColumn: true,
               render(h, row) {
-                return (
+                if (index > 0) {
+                  return (
                   <div style="display:flex; justify-content: flex-end">
                     {row[date + '_' + props.showType + '_share']}
                     <span class={row[date + '_' + props.showType + '_dod_sign']} style="margin-left: 10px; white-space: nowrap;">
@@ -137,9 +157,15 @@ export default {
                       {row[date + '_' + props.showType + '_dod']}
                     </span>
                   </div>
-                )
-              },
-              align: 'right'
+                  )
+                } else {
+                  return (
+                  <div style="display:flex; justify-content: flex-end">
+                    {row[date + '_' + props.showType + '_share']}
+                  </div>
+                  )
+                }
+              }
             }
           ]
         }

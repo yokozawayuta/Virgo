@@ -1,5 +1,5 @@
 <template>
-  <ChartFrame :chartId="chartId" @resize="resize">
+  <ChartFrame :chartId="chartId" @resize="resize" :collapse="true">
     <template #title >
       <div class="category">
         <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th"></q-icon>

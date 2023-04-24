@@ -1,7 +1,7 @@
 <template>
   <div :id="chartId + 'Frame'">
     <div class="Frameborder">
-      <div class="header">
+      <div :class="['header', collapse && isCollapse ? 'slide-down' : '', collapse && !isCollapse ? 'slide-up' : '']" @click="handleClick">
         <h4>
           <slot name="title"></slot>
         </h4>
@@ -12,18 +12,21 @@
             class="btn"
             label="XLS DL"
             iconLeft="fas fa-download"
-            @click="emitDownload('xls')"
+            @click.stop="emitDownload('xls')"
           ></NormalBtn>
           <NormalBtn
             class="btn"
             label="CSV DL"
             iconLeft="fas fa-download"
-            @click="emitDownload('csv')"
+            @click.stop="emitDownload('csv')"
           ></NormalBtn>
         </slot>
       </div>
-      <div class="main">
+      <div class="main" v-show="!isCollapse">
         <slot name="content"></slot>
+      </div>
+      <div class="b-flex b-justify-center main" v-if="collapse && isCollapse" >
+        <q-icon name="fas fa-chevron-down" style="color:#ccc"></q-icon>
       </div>
     </div>
   </div>
@@ -38,6 +41,9 @@ export default {
   props: {
     chartId: {
       type: String
+    },
+    collapse: {
+      default: false
     }
   },
   components: {
@@ -67,16 +73,25 @@ export default {
       }
     })
     function getAllAuthEnt(auth) {
-      console.log(route.currentRoute.value.fullPath, 321213)
       if (route.currentRoute.value.fullPath.indexOf('ent') > -1 || route.currentRoute.value.fullPath.indexOf('growth') > -1) {
         return store.getters['example/getAllAuthEnt'](auth)
       } else {
         return store.getters['example/getAllAuthPro'](auth)
       }
     }
+
+    const isCollapse = ref(false)
+    function handleClick() {
+      if (props.collapse) {
+        isCollapse.value = !isCollapse.value
+        emit('resize')
+      }
+    }
     return {
       getAllAuthEnt,
-      emitDownload
+      emitDownload,
+      handleClick,
+      isCollapse
     }
   }
 }
@@ -117,8 +132,14 @@ h4 {
 
 .main {
   margin: 1px;
-  border: 1px solid #cccccc;
   border-top: unset;
   border-radius: 0px 0px 8px 8px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+.slide-up {
+  cursor: url(src/assets/img/cursor-slideup-gray.ico),auto;
+}
+.slide-down {
+  cursor: url(src/assets/img/cursor-slidedown-gray.ico),auto;
 }
 </style>

@@ -24,33 +24,41 @@
       <span @click="getData">{{ $t('$search') }}</span>
     </div>
   </ConditionFrame>
-  <ResultFrame :loading="loading">
+  <ResultFrame >
     <el-row  v-if="finish && !loading">
       <el-col :span="4">
         <Total
-          :title="$t('$hotShop_index1')"
-          :value="data.summary.condition_total"
+          :title="dataShowType === 'sales' ? $t('$hotShop_index1') : $t('$hotShop_index13')"
+          :value="dataShowType === 'sales' ? numFormat(data.summary.condition_total / 1000) :  numFormat(data.summary.condition_total)"
           :msg="$t('$hotShop_index2')"
         ></Total>
       </el-col>
 
       <el-col :span="4">
-        <Total :title="$t('$hotShop_index3')" :value="data.summary.top_total"></Total>
+      <template v-if="dataShowType === 'sales'">
+        <Total :title="$t('$hotShop_index3')" :value="numFormat(data.summary.top_total/1000)" v-if="getAllAuthEnt('HotShopDouble')"></Total>
+         <Total :title="$t('$hotShop_index9')" :value="numFormat(data.summary.top_total/1000)" v-else></Total>
+      </template>
+      <template v-else>
+        <Total :title="$t('$hotShop_index14')" :value="numFormat(data.summary.top_total)" v-if="getAllAuthEnt('HotShopDouble')"></Total>
+         <Total :title="$t('$hotShop_index15')" :value="numFormat(data.summary.top_total)" v-else></Total>
+      </template>
+
       </el-col>
 
       <el-col :span="4">
-        <Total :title="$t('$hotShop_index4')" :value="data.summary.top_share"></Total>
+        <Total :title="$t('$hotShop_index4')" :value="getShare(data.summary.top_share)"></Total>
       </el-col>
 
       <el-col :span="4">
-        <Total :title="$t('$hotShop_index5')" :value="data.summary.shop_num"></Total>
+        <Total :title="$t('$hotShop_index5')" :value="numFormat(data.summary.shop_num)"></Total>
       </el-col>
 
       <el-col :span="4">
-        <Total :title="$t('$hotShop_index6')" :value="data.summary.item_num"></Total>
+        <Total :title="$t('$hotShop_index6')" :value="numFormat(data.summary.item_num)"></Total>
       </el-col>
       <el-col :span="4">
-        <Total :title="$t('$hotShop_index7')" :value="data.summary.avg_price"></Total>
+        <Total :title="$t('$hotShop_index7')" :value="numFormat(data.summary.avg_price)"></Total>
       </el-col>
     </el-row>
 
@@ -59,6 +67,7 @@
       :data="data"
       :showType="dataShowType"
       @download="handleDownload"
+      @switchTab="jumpToScale"
     ></Table1>
   </ResultFrame>
 </template>
@@ -69,10 +78,11 @@ import NStatSelect from 'src/components/NStatSelect'
 import Table1 from './Table1'
 import { getTrendData, STAT_URL } from 'src/api/stat.js'
 import { reactive, toRefs } from 'vue'
-
+import store from 'src/store/index.js'
 import { $t } from 'src/boot/i18n'
 import { NDownLoad } from 'src/util/download'
 import Total from '../../component/Total'
+import { numFormat, getShare } from 'src/util/numFormat.js'
 export default {
   name: 'TrendIndex',
   components: {
@@ -83,7 +93,7 @@ export default {
     Total
   },
   props: { condition: {} },
-  setup(props) {
+  setup(props, { emit }) {
     const showType = [
       {
         value: 'sales',
@@ -112,7 +122,7 @@ export default {
 
     const conditionState = reactive({
       show_type: 'sales',
-      sort_type: 'first_month'
+      sort_type: 'total'
     })
 
     const state = reactive({
@@ -160,13 +170,24 @@ export default {
       NDownLoad(params, STAT_URL.GETTRENDDATA, type)
     }
 
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
+    function jumpToScale(shop) {
+      emit('switchTab', shop)
+    }
+
     return {
       sortType,
       showType,
       ...toRefs(state),
       ...toRefs(conditionState),
       getData,
-      handleDownload
+      handleDownload,
+      numFormat,
+      getShare,
+      getAllAuthEnt,
+      jumpToScale
     }
   }
 }

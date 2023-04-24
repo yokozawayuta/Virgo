@@ -71,19 +71,6 @@ body{
 .layoutMinWidth {
   min-width: 160px !important;
 }
-.breadCrumb {
-  padding-top: 26px;
-  padding-bottom: 26px;
-  span{
-    color:#333;
-    font-size:14px;
-  }
-  .split{
-    margin: 0 5px;
-    color:#ccc
-  }
-}
-
 a {
   text-decoration: none;
   color: #337ab7;
@@ -101,8 +88,39 @@ a {
   background-color: #1473cb;
   color: #ffffff;
 }
+.color-blue {
+  color: #208ee3;
+}
+.color-orange {
+  color: #ff9000;
+}
 
-// tab相关
+.color-red {
+  color: #ff0000;
+}
+.up{
+  color:#3c763d
+}
+.down{
+  color: #a94442;
+}
+.none{
+  display: none!important;
+}
+/*面包屑样式*/
+.breadCrumb {
+  padding-top: 26px;
+  padding-bottom: 26px;
+  span{
+    color:#333;
+    font-size:14px;
+  }
+  .split{
+    margin: 0 5px;
+    color:#ccc
+  }
+}
+/*tab导航栏样式*/
 .tab {
   padding: 10px;
   border: 1px solid #cccccc;
@@ -130,7 +148,14 @@ a {
   }
   opacity:0.7
 }
-
+.tab-active {
+  border-top: 2px solid #0f55ad;
+  color: #0f55ad;
+  border-bottom: 0;
+  i{
+    color:#0f55ad
+  }
+}
 
 // tab2相关
 .tab2 {
@@ -175,14 +200,6 @@ a {
   border-left: none;
 }
 
-.active {
-  border-top: 2px solid #0f55ad;
-  color: #0f55ad;
-  border-bottom: 0;
-  i{
-    color:#0f55ad
-  }
-}
 .active2 {
   border-top: 2px solid #0f55ad;
   border-left:1px solid #ddd;
@@ -196,34 +213,16 @@ a {
     color:#0f55ad
   }
 }
-
-.color-blue {
-  color: #208ee3;
-}
-.color-orange {
-  color: #ff9000;
-}
-
-.color-red {
-  color: #ff0000;
-}
+/*表单验证错误信息样式*/
 .errorMsg {
   color: red;
   font-size: 14px;
   margin-bottom: -21px;
 }
-.up{
-  color:#3c763d
-}
-.down{
-  color: #a94442;
-}
-.none{
-  display: none;
-}
+/**/
 .warning-dialog.el-message-box{
   border-radius: 10px 10px 0 0;
-  width: 298px;
+  width: auto;
   .el-message-box__header{
     height: 30px;
     padding: 0;
@@ -300,6 +299,10 @@ a {
   -ms-user-select: none;
   user-select: none;
 }
+.btn-maker:hover{
+  background-color: rgba(13, 84, 172, 0.8);
+  color: #fff;
+}
 .maker-table{
   display: flex;
   flex-flow: column;
@@ -361,6 +364,11 @@ a {
   margin: 5px;
   text-align: center;
   border-radius: 5px;
+  cursor: pointer;
+}
+.add-btn:hover{
+  background-color: rgba(13, 84, 172, 0.8);
+  color: #fff;
 }
 .flex-column{
   display: flex;

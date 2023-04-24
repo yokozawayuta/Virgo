@@ -1,27 +1,26 @@
 <template>
-  <div v-loading="loading" style="width:100%; height: 500px;text-align:center;" v-show="loading"></div>
-  <div class="mainBox" v-show="!loading">
+  <div class="mainBox">
     <div  class="frame-title">
       <ConditionFrame icon="fas fa-sliders-h">
-        <ItemCondition @callback="callback"></ItemCondition>
+        <ItemCondition @callback="callback" :placeholder="$t('$stat_placholder_jan')"></ItemCondition>
       </ConditionFrame>
     </div>
     <ResultFrame>
       <div>
         <el-row>
           <el-col :span="item.span" v-for="(item, index) in resultList" :key="index">
-            <Total  :title="item.title" :value="item.value"></Total>
+            <Total  :title="item.title" :value="item.value" :msg="item.msg"></Total>
           </el-col>
         </el-row>
       </div>
-      <Scatter v-if='showcharts' :lineCompareOption="lineCompareOption" class="stat-chartFrame" :title="$t('$stat_price_category_chart')" @getData="getData"></Scatter>
-      <ChartFrame :chartId="chartId" @resize="resize" @download="getData">
+      <Scatter :showcharts='showcharts' :lineCompareOption="lineCompareOption" class="n-margin-bottom20" :title="$t('$stat_price_category_chart')" @getData="getData"></Scatter>
+      <ChartFrame :chartId="chartId" @resize="resize" @download="getData" class="n-margin-bottom20" :collapse="true">
         <template #title>
           <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
-          {{ $t('$stat_category_price_table') }}
+          {{ $t('$stat_sale_top_item') }}
         </template>
         <template #content>
-          <NTable border :tableName="tableName" :tableData="tableData" class="janTable" :arraySpanMethod="arraySpanMethod"></NTable>
+          <NTable border  :tableName="tableName" :tableData="tableData" :arraySpanMethod="arraySpanMethod"></NTable>
         </template>
       </ChartFrame>
     </ResultFrame>
@@ -36,7 +35,7 @@ import ConditionFrame from 'src/components/ConditionFrame'
 import NTable from 'src/components/NTable'
 import { reactive, ref, toRefs } from 'vue'
 import { $t } from 'src/boot/i18n'
-import { getTrendData } from 'src/api/stat/CategortPrice'
+import { getTrendData } from 'src/api/stat'
 import { ElMessage } from 'element-plus'
 import { useRouter } from 'vue-router'
 import JanDialog from 'src/components/JanDialog.vue'
@@ -47,6 +46,7 @@ import ItemCondition from './component/ItemCondition.vue'
 import Scatter from './component/Scatter.vue'
 import Total from './component/Total.vue'
 import { NDownLoad } from 'src/util/download'
+import store from 'src/store/index.js'
 export default {
   name: 'JanHotItem',
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, JanDialog, ItemCondition, MakerDialog, Total, Scatter },
@@ -63,8 +63,7 @@ export default {
       keyword: '',
       tableData: [],
       tableName: [],
-      resultList: [],
-      loading: true
+      resultList: []
     })
     function getData(downloadType) {
       if (downloadType) {
@@ -72,7 +71,9 @@ export default {
         return
       }
       state.tableData = []
-      state.loading = true
+      state.showcharts = false
+      state.lineCompareOption = null
+
       getTrendData(formatter(downloadType)).then(res => {
         if (res.data.code === 20000) {
           if (res.data.data.list?.length > 0) {
@@ -80,20 +81,24 @@ export default {
             formatterData(res.data.data)
           }
           formatterTableName(res.data.data.dates)
+          let isDouble = false
+          if (getAllAuthEnt('HotProductDouble')) {
+            isDouble = true
+          }
           state.resultList = [
-            { title: $t('$stat_specified_condition') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 5 },
-            { title: $t('$stat_item_top300') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 6 },
-            { title: $t('$stat_share'), value: 0, span: 3 },
-            { title: $t('$stat_shop_num'), value: 0, span: 3 },
-            { title: $t('$stat_item_number'), value: 0, span: 3 },
+            { title: $t('$stat_specified_condition') + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 4, msg: $t('$hotShop_index2') },
+            { title: $t('$stat_jan_top300', { value: isDouble ? 300 : 150 }) + (state.showType === 'sales' ? $t('$stat_k_money_unit') : $t('$stat_k_mum_unit')), value: 0, span: 4 },
+            { title: $t('$stat_share'), value: 0, span: 4 },
+            { title: $t('$stat_shop_num'), value: 0, span: 4 },
+            { title: $t('$stat_item_num'), value: 0, span: 4 },
             { title: $t('$stat_avg_price'), value: 0, span: 4 }
           ]
-          state.resultList[0].value = res.data.data.summary.condition_total
-          state.resultList[1].value = res.data.data.summary.top_total
-          state.resultList[2].value = res.data.data.summary.top_share ? (res.data.data.summary.top_share + '%') : ''
-          state.resultList[3].value = res.data.data.summary.shop_num
-          state.resultList[4].value = res.data.data.summary.item_num
-          state.resultList[5].value = res.data.data.summary.avg_price
+          state.resultList[0].value = state.showType === 'sales' ? numFormat(res.data.data.summary.condition_total / 1000) : res.data.data.summary.condition_total
+          state.resultList[1].value = state.showType === 'sales' ? numFormat(res.data.data.summary.top_total / 1000) : res.data.data.summary.top_total
+          state.resultList[2].value = res.data.data.summary.top_share ? (res.data.data.summary.top_share + '%') : '0%'
+          state.resultList[3].value = res.data.data.summary.shop_num ? numFormat(res.data.data.summary.shop_num) : 0
+          state.resultList[4].value = res.data.data.summary.item_num ? numFormat(res.data.data.summary.item_num) : 0
+          state.resultList[5].value = res.data.data.summary.avg_price ? numFormat(res.data.data.summary.avg_price) : 0
           if (state.keyword.key !== '') {
             const keywordList = JSON.parse(localStorage.getItem('keyWordList')) || []
             if (keywordList.length < 1) {
@@ -114,7 +119,6 @@ export default {
         } else {
           ElMessage.error(res.data.message)
         }
-        state.loading = false
       })
     }
     const janRef = ref(null)
@@ -124,24 +128,26 @@ export default {
         {
           label: $t('$stat_rank'),
           width: 60,
-          prop: 'index'
+          prop: 'index',
+          fixed: true
         },
         {
           label: $t('$stat_item_title'),
           width: 'auto',
           minWidth: 250,
+          fixed: true,
           render(h, scope) {
             if (scope?.maker_title === $t('$stat_all')) {
               return (
                 <div>
-                  <span style="margin-left: 20px;" title={scope.title}>{scope.title?.length > 200 ? scope.title.substring(0, 200) : scope.title}</span>
+                  <span style="margin-left: 20px;">{scope.title}</span>
                 </div>
               )
             } else {
               return (
                 <div style="display:flex;flex-flow: row nowarp; alige-item: flex-start;justify-content:flex-start;">
-                  <img src={scope.item_img} width="60" height="60"/>
-                  <span style="margin-left: 20px;" title={scope.title}>{scope.title?.length > 200 ? scope.title.substring(0, 200) : scope.title}</span>
+                  <img src={scope.item_image} width="60" height="60"/>
+                  <span style="margin-left: 20px;">{scope.title}</span>
                 </div>
               )
             }
@@ -150,6 +156,7 @@ export default {
         {
           label: $t('$stat_maker'),
           width: 180,
+          fixed: true,
           render(h, scope) {
             if (scope?.maker_title === $t('$stat_all')) {
               return (
@@ -171,13 +178,14 @@ export default {
           label: $t('$stat_JAN'),
           width: 170,
           prop: 'jan',
+          fixed: true,
           render(h, scope) {
             if (scope?.maker_title === $t('$stat_all')) {
               return (
                 <div class="table-column">
                   <span>{state.showType === 'sales' ? $t('$stat_sales_price') : $t('$stat_sales_num_price')}</span>
                   <span>{$t('$stat_avg_price')}</span>
-                  <span>{$t('$stat_sale_share')}</span>
+                  <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>{$t('$stat_sale_share')}</span>
                 </div>
               )
             } else {
@@ -190,11 +198,13 @@ export default {
         {
           label: $t('$stat_sale_first_month'),
           width: 120,
+          fixed: true,
           prop: 'first_log_month'
         },
         {
-          label: state.showType === 'sales' ? $t('$stat_jan_sales_table') : $t('$stat_jan_salesNum_table'),
+          label: state.showType === 'sales' ? (getAllAuthEnt('RateVisible') ? $t('$stat_jan_sales_table') : $t('$stat_jan_sales_table1')) : (getAllAuthEnt('RateVisible') ? $t('$stat_jan_salesNum_table') : $t('$stat_jan_salesNum_table1')),
           width: 320,
+          align: 'left',
           children: getChildren(dates)
         }
       ]
@@ -213,10 +223,10 @@ export default {
       arr.forEach(item => {
         const obj = {
           index: item.index,
-          item_img: item.info.item_img,
+          item_image: item.info.item_image,
           title: item.title ? item.title.substring(0, 200) : '',
           maker_title: item.info.maker_title,
-          jan: item.info.jan,
+          jan: item.info.jan || '--',
           first_log_month: item.info.first_date
         }
         item.trend.push(item.total)
@@ -230,10 +240,10 @@ export default {
       TotalArr.forEach(item => {
         const obj = {
           index: item.index,
-          item_img: '',
+          item_image: '',
           title: item.title,
           maker_title: $t('$stat_all'),
-          jan: '',
+          jan: '--',
           first_log_month: ''
         }
         item.trend.push(item.total)
@@ -254,9 +264,9 @@ export default {
           render(h, scope) {
             return (
               <div class="table-column">
-                <span>{state.showType === 'sales' ? numFormat(scope['date' + index]?.sales) : numFormat(scope['date' + index]?.num)}</span>
+                <span>{state.showType === 'sales' ? numFormat(scope['date' + index]?.sales / 1000) : numFormat(scope['date' + index]?.num)}</span>
                 <span>{numFormat(scope['date' + index]?.price)}</span>
-                <span>{state.showType === 'sales' ? numFormat((scope['date' + index]?.sales_share * 100), 2) + '%' : numFormat((scope['date' + index]?.num_share * 100), 2) + '%'}</span>
+                <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>{state.showType === 'sales' ? numFormat((scope['date' + index]?.sales_share * 100), 2) + '%' : numFormat((scope['date' + index]?.num_share * 100), 2) + '%'}</span>
               </div>
             )
           }
@@ -269,9 +279,9 @@ export default {
         render(h, scope) {
           return (
               <div class="table-column">
-                <span>{state.showType === 'sales' ? numFormat(scope['date' + dates.length]?.sales) : numFormat(scope['date' + dates.length]?.num)}</span>
+                <span>{state.showType === 'sales' ? numFormat(scope['date' + dates.length]?.sales / 1000) : numFormat(scope['date' + dates.length]?.num)}</span>
                 <span>{numFormat(scope['date' + dates.length]?.price)}</span>
-                <span>{state.showType === 'sales' ? numFormat((scope['date' + dates.length]?.sales_share || 0) * 100, 2) + '%' : (numFormat(scope['date' + dates.length]?.num_share || 0) * 100, 2) + '%'}</span>
+                <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>{state.showType === 'sales' ? numFormat((scope['date' + dates.length]?.sales_share || 0) * 100, 2) + '%' : (numFormat(scope['date' + dates.length]?.num_share || 0) * 100, 2) + '%'}</span>
               </div>
           )
         }
@@ -280,14 +290,14 @@ export default {
     }
     function formatter(download) {
       return {
-        market: state.market, // 市场
+        market: state.market === 'amazon' ? 'amazontree' : state.market, // 市场
         product_type: 'ent',
         cid_path: prop.condition?.cid_path, // 类目id
         date_start: prop.condition?.date_start, // 开始日期
         date_end: prop.condition?.date_end, // 结束日期
         unique_shop_code: prop.condition?.unique_shop_code, // 店铺code
         shop_title: prop.condition?.shop_title, // 店铺code
-        maker_title: prop.condition?.maker, // maker名称
+        maker_title: prop.condition?.maker_title, // maker名称
         price_start: prop.condition?.price_start,
         price_end: prop.condition?.price_end,
         age: prop.condition?.age, // 年龄
@@ -328,6 +338,9 @@ export default {
       state.makerObj = marketObj
       makerRef.value.openDialog()
     }
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
     return {
       ...toRefs(state),
       janRef,
@@ -353,10 +366,6 @@ export default {
     width: calc(100% - 30px);
     margin: 0 15px!important;
   }
-}
-.el-col {
-  padding:0 15px;
-  font-size:12px;
 }
 .search-condition{
   height: 150px;
@@ -422,11 +431,6 @@ export default {
     outline: none;
     border-color: #66afe9;
   }
-}
-
-.janTable{
-  max-height: 870px;
-  overflow-y: auto;
 }
 
 </style>

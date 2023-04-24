@@ -1,6 +1,6 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload" :collapse="true">
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-pie"></q-icon>
@@ -12,23 +12,24 @@
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
       </template>
        <template #btns v-if="$store.getters['example/getAllAuthPro']('CsvDownload') && showDlall">
-          <NormalBtn
-            class="btn"
-            label="XLS ALL"
-            iconLeft="fas fa-download"
-            @click="emitDownload('xls_all')"
-          ></NormalBtn>
+
           <NormalBtn
             class="btn"
             label="XLS DL"
             iconLeft="fas fa-download"
-            @click="emitDownload('xls')"
+            @click.stop="emitDownload('xls')"
           ></NormalBtn>
           <NormalBtn
             class="btn"
             label="CSV DL"
             iconLeft="fas fa-download"
-            @click="emitDownload('csv')"
+            @click.stop="emitDownload('csv')"
+          ></NormalBtn>
+            <NormalBtn
+            class="btn"
+            label="XLS ALL"
+            iconLeft="fas fa-download"
+            @click.stop="emitDownload('xls_all')"
           ></NormalBtn>
       </template>
     </ChartFrame>

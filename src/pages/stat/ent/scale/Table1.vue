@@ -1,31 +1,37 @@
 <template>
   <div>
-    <ChartFrame @download="emitDownload">
+    <ChartFrame @download="emitDownload" :collapse="true">
       <template #title>
         <q-icon name="fas fa-list"></q-icon>{{$t('$scale_table1')}}
       </template>
 
       <template #content>
-        <NTable :tableName="tableName" :tableData="result" border  :header-cell-style="{ background: '#f5f7fa' }"></NTable>
+        <NTable :tableName="tableName" :tableData="result" border  :header-cell-style="{ background: '#f5f7fa' }">
+          <template #empty>
+            <div style="color: #000">
+              {{$t('$scale_table9')}}
+            </div>
+          </template>
+        </NTable>
       </template>
         <template #btns v-if="$store.getters['example/getAllAuthPro']('CsvDownload') && showDlall">
         <NormalBtn
           class="btn"
-          label="XLS ALL"
-          iconLeft="fas fa-download"
-          @click="emitDownload('xls_all')"
-        ></NormalBtn>
-        <NormalBtn
-          class="btn"
           label="XLS DL"
           iconLeft="fas fa-download"
-          @click="emitDownload('xls')"
+          @click.stop="emitDownload('xls')"
         ></NormalBtn>
         <NormalBtn
           class="btn"
           label="CSV DL"
           iconLeft="fas fa-download"
-          @click="emitDownload('csv')"
+          @click.stop="emitDownload('csv')"
+        ></NormalBtn>
+          <NormalBtn
+          class="btn"
+          label="XLS ALL"
+          iconLeft="fas fa-download"
+          @click.stop="emitDownload('xls_all')"
         ></NormalBtn>
       </template>
     </ChartFrame>
@@ -65,6 +71,9 @@ export default {
 
     function geneData() {
       const dataTmp = cloneDeep(props.data.list)
+      if (dataTmp.length === 0) {
+        return
+      }
       if (props.segmentType === 'maker') {
         dataTmp.push(props.data.total_data.top_sum)
         dataTmp.push(props.data.total_data.other_sum)
@@ -78,7 +87,7 @@ export default {
       dataTmp.forEach((item, index) => {
         const dataObj = {
           title: item.title,
-          [props.showType]: props.showType === 'sales' ? numFormat(item[props.showType] / 1000, 2) : numFormat(item[props.showType], 2),
+          [props.showType]: props.showType === 'sales' ? numFormat(item[props.showType] / 1000) : numFormat(item[props.showType]),
           [props.showType + '_o']: item[props.showType],
           [props.showType + '_share']: getShare(item[props.showType + '_share'], '-'),
           [props.showType + '_share_o']: item[props.showType + '_share']
@@ -91,6 +100,7 @@ export default {
         label: '',
         width: 'auto',
         prop: 'title',
+        minWidth: 400,
         render(h, row) {
           return <div style="font-weight:700">{row.title}</div>
         }

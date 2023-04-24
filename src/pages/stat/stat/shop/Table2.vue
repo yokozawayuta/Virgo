@@ -10,7 +10,13 @@
           :tableData="result"
           :header-cell-style="{ background: '#f5f7fa' }"
           border
-        ></NTable>
+        >
+         <template #empty>
+            <div style="color: #000">
+              {{$t('$scale_table9')}}
+            </div>
+          </template>
+        </NTable>
       </template>
     </ChartFrame>
   </div>
@@ -33,7 +39,8 @@ export default {
   props: {
     data: {},
     isSimple: {},
-    isTag: {}
+    isTag: {},
+    market: {}
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -45,6 +52,9 @@ export default {
 
     function geneData() {
       const dataTmp = cloneDeep(props.data.list)
+      if (dataTmp.length === 0) {
+        return
+      }
       dataTmp.forEach((item, index) => {
         const trendObj = {
           title: item.title,
@@ -78,6 +88,7 @@ export default {
         {
           label: $t('$hotShop_table3'),
           width: 'auto',
+          minWidth: 300,
           prop: 'shop',
           render(h, row) {
             return <a href={row.shop_url}>{row.shop_title}</a>
@@ -140,7 +151,7 @@ export default {
         }
       ]
 
-      if (!props.isTag) {
+      if (!props.isTag && props.market !== 'amazontree') {
         state.tableName.splice(8, 0, {
           label: $t('$hotShop_table18'),
           width: 150,
