@@ -27,6 +27,25 @@ const routes = [
         ]
       },
       {
+        path: '/personal',
+        meta: {
+          title: 'アカウント'
+        },
+        redirect: { name: 'information' },
+        children: [
+          {
+            path: 'information',
+            name: 'personalInformation',
+            component: () => import('pages/personal/index.vue')
+          },
+          {
+            path: 'password',
+            name: 'personalPassword',
+            component: () => import('pages/personal/index.vue')
+          }
+        ]
+      },
+      {
         path: '/notification',
         meta: {
           title: '通知設定'

@@ -1,5 +1,5 @@
 <template>
-  <div class="mainBox" v-loading="loading">
+  <div class="mainBox">
     <div  class="frame-title">
       <ConditionFrame icon="fas fa-sliders-h">
         <el-row>
@@ -66,6 +66,7 @@ import Total from './component/Total.vue'
 import ResultFrame from 'src/components/ResultFrame'
 import store from 'src/store/index.js'
 import { NDownLoad } from 'src/util/download'
+import { open, close } from 'src/util/loading'
 export default {
   name: 'SimpleHotItem',
   components: { DateRange, ConditionFrame, NTable, ChartFrame, NStatSelect, Total, ResultFrame },
@@ -75,7 +76,6 @@ export default {
     const state = reactive({
       dateStart: '',
       tableTitle: '',
-      loading: true,
       dateEnd: '',
       showType: 'sales',
       showList: [{ value: 'sales', label: $t('$stat_sale') }, { value: 'num', label: $t('$stat_sale_num') }],
@@ -214,24 +214,19 @@ export default {
     if (state.market === 'amazon' && !(getAllAuthPro('Version20150605') || getAllAuthPro('AmazonCategorySearch'))) {
       state.tableName.splice(7, 2)
     }
-    if (state.market === 'rakuten' && !(getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch'))) {
+    if (state.market !== 'amazon') {
       state.tableName.splice(1, 1)
-      state.tableName.splice(6, 2)
-    }
-    if (state.market === 'yahoo' && !(getAllAuthPro('Version20150605') || getAllAuthPro('YahooCategorySearch'))) {
-      state.tableName.splice(1, 1)
-      state.tableName.splice(6, 2)
+      if (state.market === 'rakuten' && !(getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch'))) {
+        state.tableName.splice(6, 2)
+      }
+      if (state.market === 'yahoo' && !(getAllAuthPro('Version20150605') || getAllAuthPro('YahooCategorySearch'))) {
+        state.tableName.splice(6, 2)
+      }
     }
     function getDate() {
+      open()
       getDateRange({ market: state.market === 'amazon' ? 'amazontree' : state.market }).then(res => {
         if (res.data.code === 20000) {
-          // if (new Date(res.data.data.endMonth).getMonth() < 9) { 一年
-          //   state.dateStart = new Date(res.data.data.endMonth).getFullYear() - 1 + '-0' + (new Date(res.data.data.endMonth).getMonth())
-          //   state.dateEnd = new Date(res.data.data.endMonth).getFullYear() + '-0' + new Date(res.data.data.endMonth).getMonth()
-          // } else {
-          //   state.dateStart = new Date(res.data.data.endMonth).getFullYear() - 1 + '-' + (new Date(res.data.data.endMonth).getMonth())
-          //   state.dateEnd = new Date(res.data.data.endMonth).getFullYear() + '-' + new Date(res.data.data.endMonth).getMonth()
-          // }
           state.dateStart = new Date(res.data.data.endMonth).getFullYear() + ((new Date(res.data.data.endMonth).getMonth() - 1) >= 10 ? '-' + (new Date(res.data.data.endMonth).getMonth() - 1) : '-0' + (new Date(res.data.data.endMonth).getMonth() - 1))
           state.dateEnd = new Date(res.data.data.endMonth).getFullYear() +
           (new Date(res.data.data.endMonth).getMonth() > 9 ? '-' + new Date(res.data.data.endMonth).getMonth() : '-0' + new Date(res.data.data.endMonth).getMonth())
@@ -247,7 +242,6 @@ export default {
         NDownLoad(formatter(downloadType), '/stat/get-scale-data', downloadType)
         return
       }
-      state.loading = true
       state.tableData = []
       getScaleData(formatter(downloadType)).then(res => {
         if (res.data.code === 20000) {
@@ -279,7 +273,7 @@ export default {
           ElMessage.error(res.data.message)
         }
       }).finally(() => {
-        state.loading = false
+        close()
       })
     }
     function getAllAuthPro(auth) {
@@ -320,7 +314,7 @@ export default {
           shop_noticeable: item.info.shop_noticeable,
           shop_noticed: item.info.shop_noticed,
           price: numFormat(item.info.price),
-          sales: numFormat(item.sales),
+          sales: numFormat(item.sales / 1000),
           num: numFormat(item.num),
           sales_share: item.sales_share ? numFormat(item.sales_share * 100, 2) + '%' : item.sales_share,
           num_share: item.num_share ? numFormat(item.num_share * 100, 2) + '%' : item.num_share,

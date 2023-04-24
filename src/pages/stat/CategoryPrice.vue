@@ -1,5 +1,5 @@
 <template>
-  <div class="mainBox" v-loading="loading">
+  <div class="mainBox">
     <div  class="frame-title">
       <ConditionFrame icon="fas fa-sliders-h">
         <div class="conditon-header">
@@ -112,7 +112,6 @@ export default {
       makerName: '',
       showDialog: false,
       tableData: [],
-      loading: true,
       priceStart: 0,
       priceEnd: null,
       defaultPrice: '',
@@ -151,42 +150,31 @@ export default {
           state.differPrice = Math.floor(state.priceEnd ? (state.priceEnd / 1000) : 0) * 100 > 100 ? Math.floor(state.priceEnd ? (state.priceEnd / 1000) : 0) * 100 : 100
           getData()
         } else {
-          state.loading = false
           ElMessage.error(res.data.message)
         }
-      }).catch(() => {
-        state.loading = false
       })
     }
     function getData(downloadType) {
       if (state.priceEnd * 1 > 1000000000) {
-        state.loading = false
         return warnMessageBox($t('$stat_priceEnd_max'), $t('$stat_warn_title'))
       }
       if (state.differPrice <= 0) {
-        state.loading = false
         return warnMessageBox($t('$stat_messageError1'), $t('$stat_warn_title'))
       } else if (state.differPrice % 100 > 0) {
-        state.loading = false
         return warnMessageBox($t('$stat_messageError'), $t('$stat_warn_title'))
       }
       if (state.priceStart * 1 > state.priceEnd * 1) {
-        state.loading = false
         return warnMessageBox($t('$stat_priceEnd_placeholder1'), $t('$stat_warn_title'))
       }
       if (state.differPrice * 1 >= state.priceEnd * 1 - state.priceStart * 1) {
-        state.loading = false
         return warnMessageBox($t('$stat_differPrice_error'), $t('$stat_warn_title'))
       }
       if (downloadType) {
-        state.loading = false
         NDownLoad(formatter(downloadType), '/stat/get-price-differ-data', downloadType)
       } else {
-        state.loading = true
         getPriceDifferData(formatter()).then(res => {
           state.tableData = []
           if (res.data.code === 20000) {
-            state.loading = false
             if (res.data.data.list?.length > 0) {
               res.data.data.list.forEach(item => {
                 const obj = {
@@ -207,8 +195,6 @@ export default {
           } else {
             ElMessage.error(res.data.message)
           }
-        }).finally(() => {
-          state.loading = false
         })
       }
     }

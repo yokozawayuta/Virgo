@@ -1,5 +1,5 @@
 <template>
-  <div class="mainBox" v-loading="loading">
+  <div class="mainBox">
     <div  class="frame-title">
       <ConditionFrame icon="fas fa-sliders-h">
         <ItemCondition @callback="callback" :placeholder="$t('$stat_key_placholder')"></ItemCondition>
@@ -68,8 +68,7 @@ export default {
       tableData: [],
       tableName: [],
       categoryNum: [],
-      resultList: [],
-      loading: true
+      resultList: []
     })
     function getData(downloadType) {
       if (downloadType) {
@@ -80,7 +79,6 @@ export default {
       state.showcharts = false
       state.lineCompareOption = null
       state.categoryNum = []
-      state.loading = true
       getTrendData(formatter(downloadType)).then(res => {
         if (res.data.code === 20000) {
           state.categoryNum = res.data.data.summary?.category_num || []
@@ -127,8 +125,6 @@ export default {
         } else {
           ElMessage.error(res.data.message)
         }
-      }).finally(() => {
-        state.loading = false
       })
     }
     function callback(params) {
