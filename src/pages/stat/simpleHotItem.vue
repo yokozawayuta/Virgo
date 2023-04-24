@@ -85,7 +85,7 @@ export default {
       tableData: [],
       market: route.currentRoute.value.query?.Cpage || 'rakuten'
     })
-    state.tableName = [ // 顺位 商品名 店铺名 价格 销售额 销售量 销售额占比 销售量占比 评价数 评分 选择
+    state.tableName = [ // 顺位 asin 商品名 店铺名 价格 销售额 销售量 销售额占比 销售量占比 评价数 评分 选择
       {
         label: $t('$stat_rank'),
         width: 60,
@@ -211,8 +211,16 @@ export default {
         }
       }
     ]
-    if (state.market !== 'amazon') {
+    if (state.market === 'amazon' && !(getAllAuthPro('Version20150605') || getAllAuthPro('AmazonCategorySearch'))) {
+      state.tableName.splice(7, 2)
+    }
+    if (state.market === 'rakuten' && !(getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch'))) {
       state.tableName.splice(1, 1)
+      state.tableName.splice(6, 2)
+    }
+    if (state.market === 'yahoo' && !(getAllAuthPro('Version20150605') || getAllAuthPro('YahooCategorySearch'))) {
+      state.tableName.splice(1, 1)
+      state.tableName.splice(6, 2)
     }
     function getDate() {
       getDateRange({ market: state.market === 'amazon' ? 'amazontree' : state.market }).then(res => {

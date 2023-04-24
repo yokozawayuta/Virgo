@@ -2,7 +2,7 @@
   <div class="mainBox" v-loading="loading">
     <div  class="frame-title">
       <ConditionFrame icon="fas fa-sliders-h">
-        <ItemCondition @callback="callback"></ItemCondition>
+        <ItemCondition @callback="callback" :placeholder="$t('$stat_key_placholder')"></ItemCondition>
       </ConditionFrame>
     </div>
     <ResultFrame>
@@ -18,7 +18,7 @@
       <ChartFrame :chartId="chartId" @resize="resize" @download="getData" class="n-margin-bottom20" :collapse="true">
         <template #title>
           <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
-          {{ $t('$stat_category_price_table') }}
+          {{ $t('$stat_sale_top_item') }}
         </template>
         <template #content>
           <NTable border :tableName="tableName" :tableData="tableData" :arraySpanMethod="arraySpanMethod"></NTable>
@@ -215,7 +215,7 @@ export default {
                 <div class="table-column">
                   <span>{state.showType === 'sales' ? $t('$stat_sales_price') : $t('$stat_sales_num_price')}</span>
                   <span>{$t('$stat_avg_price')}</span>
-                  <span>{$t('$stat_sale_share')}</span>
+                  <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>{$t('$stat_sale_share')}</span>
                 </div>
               )
             } else {
@@ -237,7 +237,7 @@ export default {
                 <div class="table-column">
                   <span>{state.showType === 'sales' ? $t('$stat_sales_price') : $t('$stat_sales_num_price')}</span>
                   <span>{$t('$stat_avg_price')}</span>
-                  <span>{$t('$stat_sale_share')}</span>
+                  <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>{$t('$stat_sale_share')}</span>
                 </div>
               )
             } else {
@@ -254,12 +254,15 @@ export default {
           prop: 'first_date'
         },
         {
-          label: state.showType === 'sales' ? $t('$stat_jan_sales_table') : $t('$stat_jan_salesNum_table'),
+          label: state.showType === 'sales' ? (getAllAuthEnt('RateVisible') ? $t('$stat_jan_sales_table') : $t('$stat_jan_sales_table1')) : (getAllAuthEnt('RateVisible') ? $t('$stat_jan_salesNum_table') : $t('$stat_jan_salesNum_table1')),
           width: 320,
           align: 'left',
           children: getChildren(dates)
         }
       ]
+      if (!getAllAuthEnt('AsinVisble')) {
+        state.tableName.splice(4, 1)
+      }
     }
     function formatterData(data) {
       let arr = []
@@ -316,7 +319,7 @@ export default {
               <div class="table-column">
                 <span>{state.showType === 'sales' ? numFormat(scope['date' + index]?.sales / 1000) : numFormat(scope['date' + index]?.num)}</span>
                 <span>{numFormat(scope['date' + index]?.price)}</span>
-                <span>{state.showType === 'sales' ? numFormat(scope['date' + index]?.sales_share * 100, 2) + '%' : numFormat(scope['date' + index]?.num_share * 100, 2) + '%'}</span>
+                <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>{state.showType === 'sales' ? numFormat(scope['date' + index]?.sales_share * 100, 2) + '%' : numFormat(scope['date' + index]?.num_share * 100, 2) + '%'}</span>
               </div>
             )
           }
@@ -331,7 +334,7 @@ export default {
               <div class="table-column">
                 <span>{state.showType === 'sales' ? numFormat(scope['date' + dates.length]?.sales / 1000) : numFormat(scope['date' + dates.length]?.num)}</span>
                 <span>{numFormat(scope['date' + dates.length]?.price)}</span>
-                <span>{state.showType === 'sales' ? numFormat(scope['date' + dates.length]?.sales_share * 100, 2) + '%' : numFormat(scope['date' + dates.length]?.num_share * 100, 2) + '%'}</span>
+                <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>{state.showType === 'sales' ? numFormat(scope['date' + dates.length]?.sales_share * 100, 2) + '%' : numFormat(scope['date' + dates.length]?.num_share * 100, 2) + '%'}</span>
               </div>
           )
         }
@@ -364,14 +367,27 @@ export default {
       }
     }
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
-      if (columnIndex === 4) {
-        if (rowIndex >= state.tableData.length - 4) {
-          return [1, 3]
+      if (getAllAuthEnt('AsinVisble')) {
+        if (columnIndex === 4) {
+          if (rowIndex >= state.tableData.length - 4) {
+            return [1, 3]
+          }
         }
-      }
-      if (columnIndex === 6 || columnIndex === 5) {
-        if (rowIndex >= state.tableData.length - 4) {
-          return [0, 0]
+        if (columnIndex === 6 || columnIndex === 5) {
+          if (rowIndex >= state.tableData.length - 4) {
+            return [0, 0]
+          }
+        }
+      } else {
+        if (columnIndex === 4) {
+          if (rowIndex >= state.tableData.length - 4) {
+            return [1, 2]
+          }
+        }
+        if (columnIndex === 5) {
+          if (rowIndex >= state.tableData.length - 4) {
+            return [0, 0]
+          }
         }
       }
     }
