@@ -11,7 +11,7 @@
         <div class="search-condition">
           <span class="title">{{$t('$stat_search_key')}}</span>
           <div class="keyWord">
-            <el-input v-model="keyword.key" :placeholder="$t('$stat_key_placholder')" @input="changeValue"></el-input>
+            <el-input v-model="keyword.key" :placeholder="placeholder" @input="changeValue"></el-input>
             <span class="search-key" @click="openDialog">{{ $t('$stat_search_btn') }}</span>
           </div>
         </div>
@@ -59,6 +59,7 @@ import { $t } from 'src/boot/i18n'
 export default {
   components: { NStatSelect, NDialog },
   name: 'ItemCondition',
+  props: ['placeholder'],
   setup(prop, { emit }) {
     const state = reactive({
       showType: 'sales',

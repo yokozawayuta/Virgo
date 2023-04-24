@@ -2,7 +2,7 @@
   <div class="mainBox" v-loading="loading">
     <div  class="frame-title">
       <ConditionFrame icon="fas fa-sliders-h">
-        <ItemCondition @callback="callback"></ItemCondition>
+        <ItemCondition @callback="callback" :placeholder="market === 'amazon' ? $t('$stat_key_placholder1') : $t('$stat_placholder_item')"></ItemCondition>
       </ConditionFrame>
     </div>
     <ResultFrame>
@@ -218,7 +218,7 @@ export default {
                 <div class="table-column">
                   <span>{state.showType === 'sales' ? $t('$stat_sales_price') : $t('$stat_sales_num_price')}</span>
                   <span>{$t('$stat_avg_price')}</span>
-                  <span>{$t('$stat_sale_share')}</span>
+                  <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>{$t('$stat_sale_share')}</span>
                 </div>
               )
             } else {
@@ -260,7 +260,7 @@ export default {
                 <div class="table-column">
                   <span>{state.showType === 'sales' ? $t('$stat_sales_price') : $t('$stat_sales_num_price')}</span>
                   <span>{$t('$stat_avg_price')}</span>
-                  <span>{$t('$stat_sale_share')}</span>
+                  <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>{$t('$stat_sale_share')}</span>
                 </div>
               )
             } else {
@@ -281,7 +281,7 @@ export default {
                 <div class="table-column">
                   <span>{state.showType === 'sales' ? $t('$stat_sales_price') : $t('$stat_sales_num_price')}</span>
                   <span>{$t('$stat_avg_price')}</span>
-                  <span>{$t('$stat_sale_share')}</span>
+                  <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>{$t('$stat_sale_share')}</span>
                 </div>
               )
             } else {
@@ -292,7 +292,7 @@ export default {
           }
         },
         {
-          label: state.showType === 'sales' ? $t('$stat_jan_sales_table') : $t('$stat_jan_salesNum_table'),
+          label: state.showType === 'sales' ? (getAllAuthEnt('RateVisible') ? $t('$stat_jan_sales_table') : $t('$stat_jan_sales_table1')) : (getAllAuthEnt('RateVisible') ? $t('$stat_jan_salesNum_table') : $t('$stat_jan_salesNum_table1')),
           width: 320,
           fixed: true,
           align: 'left',
@@ -380,7 +380,7 @@ export default {
               <div class="table-column">
                 <span>{state.showType === 'sales' ? numFormat(scope['date' + index]?.sales / 1000) : numFormat(scope['date' + index]?.num)}</span>
                 <span>{numFormat(scope['date' + index]?.price)}</span>
-                <span>{state.showType === 'sales' ? numFormat(scope['date' + index]?.sales_share * 100, 2) + '%' : numFormat(scope['date' + index]?.num_share * 100, 2) + '%'}</span>
+                <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>{state.showType === 'sales' ? numFormat(scope['date' + index]?.sales_share * 100, 2) + '%' : numFormat(scope['date' + index]?.num_share * 100, 2) + '%'}</span>
               </div>
             )
           }
@@ -395,7 +395,7 @@ export default {
               <div class="table-column">
                 <span>{state.showType === 'sales' ? numFormat(scope['date' + dates.length]?.sales / 1000) : numFormat(scope['date' + dates.length]?.num)}</span>
                 <span>{numFormat(scope['date' + dates.length]?.price)}</span>
-                <span>{state.showType === 'sales' ? numFormat(scope['date' + dates.length]?.sales_share * 100, 2) + '%' : numFormat(scope['date' + dates.length]?.num_share * 100, 2) + '%'}</span>
+                <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>{state.showType === 'sales' ? numFormat(scope['date' + dates.length]?.sales_share * 100, 2) + '%' : numFormat(scope['date' + dates.length]?.num_share * 100, 2) + '%'}</span>
               </div>
           )
         }

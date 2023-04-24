@@ -159,6 +159,10 @@ export default {
       })
     }
     function getData(downloadType) {
+      if (state.priceEnd * 1 > 1000000000) {
+        state.loading = false
+        return warnMessageBox($t('$stat_priceEnd_max'), $t('$stat_warn_title'))
+      }
       if (state.differPrice <= 0) {
         state.loading = false
         return warnMessageBox($t('$stat_messageError1'), $t('$stat_warn_title'))

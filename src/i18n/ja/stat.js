@@ -219,10 +219,13 @@ export default {
   $stat_search_key: '検索キーワード',
   $stat_placholder_jan:
     '特定製品を表示したい場合、キーワード・JANを入力ください',
+  $stat_placholder_item:
+    '特定商品を表示したい場合、キーワードを入力ください',
   $stat_search_btn: '検索オプション',
   $stat_search: '検索',
   $stat_key_like: '全部キーワードを含む',
   $stat_key_placholder: '製品名、ブランド名、JAN、ASIN',
+  $stat_key_placholder1: '商品名、ブランド名、JAN、ASIN',
   $stat_key_like_placholder: 'スペース分割｜例:A B CはAとBとC全部含む',
   $stat_key_all: '語順も含め完全一致',
   $stat_key_all_placholder: 'スペース分割しない｜例:A B Cはこの文章と完全一致',
@@ -253,7 +256,9 @@ export default {
   $stat_sale_first_month: '初回売上計上月',
   $stat_sale_share: 'シェア',
   $stat_jan_sales_table: '売上指数(千円)/平均価格(円)/シェア',
+  $stat_jan_sales_table1: '売上指数(千円)/平均価格(円)',
   $stat_jan_salesNum_table: '販売指数(個)/平均価格(円)/シェア',
+  $stat_jan_salesNum_table1: '販売指数(個)/平均価格(円)',
   $stat_avg_price: '平均価格(円)',
   $stat_sales_price: '売上(千円)',
   $stat_sales_num_price: '販売量(個)',
@@ -291,6 +296,7 @@ export default {
   $stat_priceStart_placeholder: '最小値を入力して下さい',
   $stat_priceEnd_placeholder: '最大値を入力して下さい',
   $stat_priceEnd_placeholder1: '金額の最小値は最大値より大きくできません。再入力してください',
+  $stat_priceEnd_max: '最大値が範囲外です。再入力してください',
   $stat_item_history: '商品名履歴',
   $stat_all: '全体',
 

@@ -50,7 +50,7 @@ export const statScatterOption = function (data) {
       itemWidth: 10,
       itemGap: 7,
       left: 60,
-      top: 360,
+      top: 360 + 16 * (setSeries.length > 13 ? 0 : 13 - setSeries.length),
       bottom: 40,
       formatter: function (name) {
         return (name.length > 100 ? (name.slice(0, 100) + '...') : name)
@@ -60,13 +60,14 @@ export const statScatterOption = function (data) {
         trigger: 'item',
         padding: [10, 10],
         formatter: function (param) {
-          console.log(param.name)
-          let str = ''
-          const n = Math.ceil(param.name.length / 50)
-          for (let i = 0; i < n; i++) {
-            str = str + param.name.substring((i - 1) * 50, i * 50) + '</br>'
+          if (param.name.length > 100) {
+            let str = ''
+            const n = parseInt(param.name.length / 50)
+            for (let i = 0; i <= n; i++) {
+              str = str + param.name.substring(i * 50, (i + 1) * 50) + '</br>'
+            }
+            return str
           }
-          return str
         }
       }
     },
@@ -74,7 +75,7 @@ export const statScatterOption = function (data) {
       left: 100,
       right: 30,
       top: 20,
-      bottom: 340
+      bottom: 360 - 16 * (setSeries.length > 13 ? 0 : 13 - setSeries.length)
     },
     tooltip: {
       position: 'top',
