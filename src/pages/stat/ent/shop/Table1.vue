@@ -3,7 +3,7 @@
     <ChartFrame @download="emitDownload" :collapse="true">
       <template #title> <q-icon name="fas fa-list"></q-icon> {{$t('$hotShop_table1')}} </template>
       <template #content>
-        <NTable :tableName="tableName" :tableData="result" class="mtable">
+        <NTable :tableName="tableName" :tableData="result">
            <template #empty>
             <div style="color: #000">
               {{$t('$scale_table9')}}
@@ -91,7 +91,7 @@ export default {
         prop: 'region',
         fixed: true,
         render(h, row) {
-          if (row.region) {
+          if (Object.prototype.hasOwnProperty.call(row, 'region')) {
             return <div> {row.region}</div>
           } else {
             return (
@@ -234,8 +234,4 @@ export default {
 
 <style scoped lang="scss">
 @import url(./collectIcon.scss);
-.mtable{
-  max-height: 870px;
-  overflow-y: auto;
-}
 </style>

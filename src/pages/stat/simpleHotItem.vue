@@ -38,7 +38,7 @@
           {{tableTitle }}
         </template>
         <template #content>
-          <NTable v-if="tableData.length > 0" ref="tableRef" border :tableName="tableName" :tableData="tableData" class="janTable" @checkSelect="checkSelect"></NTable>
+          <NTable v-if="tableData.length > 0" ref="tableRef" border :tableName="tableName" :tableData="tableData" @checkSelect="checkSelect"></NTable>
           <div v-else style="padding:10px 0px 10px 10px; text-align:center">{{ $t('$stat_no_data') }}</div>
         </template>
       </ChartFrame>

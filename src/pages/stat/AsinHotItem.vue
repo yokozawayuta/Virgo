@@ -21,7 +21,7 @@
           {{ $t('$stat_category_price_table') }}
         </template>
         <template #content>
-          <NTable border :tableName="tableName" :tableData="tableData" class="janTable" :arraySpanMethod="arraySpanMethod"></NTable>
+          <NTable border :tableName="tableName" :tableData="tableData" :arraySpanMethod="arraySpanMethod"></NTable>
         </template>
       </ChartFrame>
     </ResultFrame>

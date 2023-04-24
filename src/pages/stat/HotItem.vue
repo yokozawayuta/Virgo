@@ -21,7 +21,7 @@
           {{ $t('$stat_sale_top') }}
         </template>
         <template #content>
-          <NTable  border :tableName="tableName" :tableData="tableData" class="janTable" :arraySpanMethod="arraySpanMethod" style="height:100%"></NTable>
+          <NTable  border :tableName="tableName" :tableData="tableData" :arraySpanMethod="arraySpanMethod" style="height:100%"></NTable>
         </template>
       </ChartFrame>
     </ResultFrame>
