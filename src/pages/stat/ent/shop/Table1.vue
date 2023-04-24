@@ -3,7 +3,7 @@
     <ChartFrame @download="emitDownload" :collapse="true">
       <template #title> <q-icon name="fas fa-list"></q-icon> {{$t('$hotShop_table1')}} </template>
       <template #content>
-        <NTable :tableName="tableName" :tableData="result" class="mtable">
+        <NTable :tableName="tableName" :tableData="result">
            <template #empty>
             <div style="color: #000">
               {{$t('$scale_table9')}}
@@ -23,6 +23,7 @@ import { QIcon } from 'quasar'
 import { cloneDeep } from 'lodash'
 import NButton from 'src/components/NButton'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 export default {
   name: 'Table1',
   components: {
@@ -90,7 +91,7 @@ export default {
         prop: 'region',
         fixed: true,
         render(h, row) {
-          if (row.region) {
+          if (Object.prototype.hasOwnProperty.call(row, 'region')) {
             return <div> {row.region}</div>
           } else {
             return (
@@ -155,18 +156,29 @@ export default {
     }
 
     function geneHeader() {
-      const label =
+      let label
+      if (getAllAuthEnt('RateVisible')) {
+        label =
         props.showType === 'sales' ? $t('$hotShop_table9') : $t('$hotShop_table10')
+      } else {
+        label =
+        props.showType === 'sales' ? $t('$hotShop_table23') : $t('$hotShop_table24')
+      }
+
       geneDate.forEach((date) => {
         const header = {
           label: date,
           width: 150,
           fitColumn: true,
           render(h, row) {
+            let shareRow = ''
+            if (getAllAuthEnt('RateVisible')) {
+              shareRow = <div style="border-top:1px solid #eee; min-width: 150px"> {row[date + '_' + props.showType + '_share']}</div>
+            }
             return (
               <div>
                 <div> {row[date + '_' + props.showType]}</div>
-                <div style="border-top:1px solid #eee; min-width: 150px"> {row[date + '_' + props.showType + '_share']}</div>
+                {shareRow}
               </div>
             )
           }
@@ -179,10 +191,14 @@ export default {
         width: 150,
         fitColumn: true,
         render(h, row) {
+          let shareRow = ''
+          if (getAllAuthEnt('RateVisible')) {
+            shareRow = <div style="border-top:1px solid #eee; min-width: 150px">{row['total_' + props.showType + '_share']}</div>
+          }
           return (
             <div>
               <div> {row['total_' + props.showType]}</div>
-              <div style="border-top:1px solid #eee; min-width: 150px"> {row['total_' + props.showType + '_share']}</div>
+              {shareRow}
             </div>
           )
         }
@@ -205,6 +221,9 @@ export default {
       emit('switchTab', shop)
     }
 
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
     return {
       ...toRefs(state),
       emitDownload
@@ -215,8 +234,4 @@ export default {
 
 <style scoped lang="scss">
 @import url(./collectIcon.scss);
-.mtable{
-  max-height: 870px;
-  overflow-y: auto;
-}
 </style>

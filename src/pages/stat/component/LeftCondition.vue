@@ -104,6 +104,7 @@
           clearable
           @clear="clearShopValue"
           placeholder=" "
+          :disabled="shopDisabled"
         >
           <el-option
             v-for="item in shopOptions"
@@ -205,7 +206,7 @@ import Tooltip from 'src/components/Tooltip'
 import NInputWithBtn from 'src/components/NInputWithBtn'
 import DateRange from 'src/components/DateRange'
 import Tag from './Tag'
-import { toRefs, reactive, computed, onMounted, watch, nextTick } from 'vue'
+import { toRefs, reactive, computed, onMounted, watch, nextTick, ref } from 'vue'
 import { searchShop, searchMaker, getTags } from 'src/api/stat.js'
 import { getMonthsInRange } from 'src/util/date.js'
 import {
@@ -1130,6 +1131,23 @@ export default {
 
       return false
     })
+
+    const shopDisabled = ref(false)
+    watch(() => condition.value, () => {
+      if (condition.value.market === 'amazontree' && props.type === 'ent') {
+        if (condition.value.calculation === 'v1') {
+          shopDisabled.value = true
+        } else {
+          shopDisabled.value = false
+        }
+      } else {
+        shopDisabled.value = false
+      }
+    }, {
+      immediate: true,
+      deep: true
+    })
+
     return {
       ...toRefs(state),
       defaultProps,
@@ -1157,7 +1175,8 @@ export default {
       clearPrice,
       setTreeHeightAuto,
       passValidate,
-      ageDisabled
+      ageDisabled,
+      shopDisabled
     }
   }
 }

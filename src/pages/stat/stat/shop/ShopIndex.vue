@@ -54,6 +54,7 @@
       @download="handleDownload"
       :isTag="isTag"
       :isSimple="isSimple"
+      :market ="condition.market"
     ></Table2>
   </ResultFrame>
 </template>

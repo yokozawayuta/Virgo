@@ -76,6 +76,8 @@ const hotShop = {
   $hotShop_table8: 'シェア',
   $hotShop_table9: '売上指数(千円)/シェア',
   $hotShop_table10: '販売指数(個)/シェア',
+  $hotShop_table23: '売上指数(千円)',
+  $hotShop_table24: '販売指数(個)',
   $hotShop_table11: '総計',
   $hotShop_index8: 'ジャンル累計(千円)',
   $hotShop_index16: 'ジャンル累計(個)',
