@@ -31,7 +31,7 @@ const routes = [
         meta: {
           title: 'アカウント'
         },
-        redirect: { name: 'information' },
+        redirect: { name: 'personalInformation' },
         children: [
           {
             path: 'information',
@@ -41,6 +41,21 @@ const routes = [
           {
             path: 'password',
             name: 'personalPassword',
+            component: () => import('pages/personal/index.vue')
+          },
+          {
+            path: 'orderList',
+            name: 'personalOrderlist',
+            component: () => import('pages/personal/index.vue')
+          },
+          {
+            path: 'requestList',
+            name: 'personalRequestlist',
+            component: () => import('pages/personal/index.vue')
+          },
+          {
+            path: 'letter',
+            name: 'personalLetter',
             component: () => import('pages/personal/index.vue')
           }
         ]
