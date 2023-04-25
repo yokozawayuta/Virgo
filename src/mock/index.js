@@ -1450,3 +1450,118 @@ Mock.mock('/api/stat/save-ec-report-item', 'post', function () {
     data: {}
   }
 })
+Mock.mock('/api/item/list-folder', 'post', function () {
+  return {
+    success: true,
+    code: 20000,
+    data: [
+      {
+        id: 10001,
+        name: 'Folder1',
+        item_num: 1
+      },
+      {
+        id: 10002,
+        name: 'Folder2',
+        item_num: 2
+      },
+      {
+        id: 10003,
+        name: 'Folder3',
+        item_num: 3
+      },
+      {
+        id: 10004,
+        name: 'Folder4',
+        item_num: 4
+      },
+      {
+        id: 10005,
+        name: 'Folder5',
+        item_num: 5
+      },
+      {
+        id: 10006,
+        name: 'Folder6',
+        item_num: 6
+      },
+      {
+        id: 10007,
+        name: 'Folder7',
+        item_num: 7
+      },
+      {
+        id: 10008,
+        name: 'Folder8',
+        item_num: 8
+      },
+      {
+        id: 10009,
+        name: 'Folder9',
+        item_num: 9
+      },
+      {
+        id: 10010,
+        name: 'Folder10',
+        item_num: 10
+      },
+      {
+        id: 10011,
+        name: 'Folder11',
+        item_num: 11
+      },
+      {
+        id: 10012,
+        name: 'Folder12',
+        item_num: 12
+      },
+      {
+        id: 10013,
+        name: 'Folder13',
+        item_num: 13
+      },
+      {
+        id: 10014,
+        name: 'Folder14',
+        item_num: 14
+      },
+      {
+        id: 10015,
+        name: 'Folder15',
+        item_num: 15
+      },
+      {
+        id: 10016,
+        name: 'Folder16',
+        item_num: 16
+      },
+      {
+        id: 10017,
+        name: 'Folder17',
+        item_num: 17
+      },
+      {
+        id: 10018,
+        name: 'Folder18',
+        item_num: 18
+      },
+      {
+        id: 10019,
+        name: 'Folder19',
+        item_num: 19
+      },
+      {
+        id: 10020,
+        name: 'Folder20',
+        item_num: 20
+      },
+      {
+        id: 10021,
+        name: 'Folder21',
+        item_num: 21
+      }
+    ],
+    message: '',
+    sql: []
+  }
+})
