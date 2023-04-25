@@ -29,9 +29,9 @@ const routes = [
       {
         path: '/personal',
         meta: {
-          title: 'アカウント'
+          title: $t('$personal')
         },
-        redirect: { name: 'information' },
+        redirect: { name: 'personalInformation' },
         children: [
           {
             path: 'information',
@@ -42,6 +42,50 @@ const routes = [
             path: 'password',
             name: 'personalPassword',
             component: () => import('pages/personal/index.vue')
+          },
+          {
+            path: 'orderList',
+            name: 'personalOrderlist',
+            component: () => import('pages/personal/index.vue')
+          },
+          {
+            path: 'requestList',
+            name: 'personalRequestlist',
+            component: () => import('pages/personal/index.vue')
+          },
+          {
+            path: 'letter',
+            name: 'personalLetter',
+            component: () => import('pages/personal/index.vue')
+          }
+        ]
+      },
+      {
+        path: '/item',
+        meta: {
+          title: $t('$itemAnalysis')
+        },
+        redirect: { name: 'catalogList' },
+        children: [
+          {
+            path: 'catalogList',
+            name: 'catalogList',
+            component: () => import('pages/item/CatalogList.vue')
+          },
+          {
+            path: 'search',
+            name: 'searchItem',
+            component: () => import('pages/item/SearchItem.vue')
+          },
+          {
+            path: 'itemList',
+            name: 'itemListItem',
+            component: () => import('pages/item/ItemList.vue')
+          },
+          {
+            path: 'itemListTrack',
+            name: 'itemListTrack',
+            component: () => import('pages/item/ItemListTrack.vue')
           }
         ]
       },

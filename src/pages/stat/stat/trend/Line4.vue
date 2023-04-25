@@ -64,7 +64,7 @@ export default {
             if (state.legend[index].isActive) {
               data =
                 data +
-                `<tr><td style="color:${item.color}">${item.seriesName}</td><td>:${
+                `<tr><td style="color:${item.color}">${item.seriesName}</td><td><span style="margin-right:20px">:</span>${
                   props.showType === 'sales'
                     ? numFormat(item.data.value / 1000) + $t('$trend_bar4')
                     : numFormat(item.data.value) + $t('$trend_bar5')
