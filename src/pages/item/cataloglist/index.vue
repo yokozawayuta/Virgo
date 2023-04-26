@@ -1,4 +1,5 @@
 <template>
+  <Breadcrumb />
   <FolderCondition />
   <FolderList />
   <SampleLink />
@@ -9,13 +10,15 @@ import { defineComponent } from 'vue'
 import SampleLink from '../component/SampleLink'
 import FolderCondition from './FolderCondition'
 import FolderList from './FolderList'
+import Breadcrumb from '../component/Breadcrumb'
 
 export default defineComponent({
-  name: 'CatalogList',
+  name: 'CatalogListIndex',
   components: {
     SampleLink,
     FolderCondition,
-    FolderList
+    FolderList,
+    Breadcrumb
   },
   props: {
     result: {

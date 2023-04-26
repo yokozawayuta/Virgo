@@ -70,17 +70,17 @@ const routes = [
           {
             path: 'catalogList',
             name: 'catalogList',
-            component: () => import('pages/item/cataloglist/CatalogList.vue')
+            component: () => import('pages/item/catalogList/index.vue')
           },
           {
             path: 'search',
             name: 'searchItem',
-            component: () => import('pages/item/SearchItem.vue')
+            component: () => import('pages/item/searchItem/index.vue')
           },
           {
             path: 'itemList',
             name: 'itemListItem',
-            component: () => import('pages/item/ItemList.vue')
+            component: () => import('pages/item/itemList/index.vue')
           },
           {
             path: 'itemListTrack',
@@ -115,7 +115,7 @@ const routes = [
       },
       {
         path: '/shop',
-        // name: 'index',
+        name: 'index',
         meta: {
           title: $t('$shopAnalysis')
         },

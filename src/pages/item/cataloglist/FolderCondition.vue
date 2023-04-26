@@ -5,7 +5,7 @@
         <div class="grid-content">
           <span class="label">{{ $t('$addFolder') }}</span>
           <NInputWithBtn
-            v-model="folderName"
+            v-model="folderNameRef"
             :buttonLabel="$t('$add')"
             @click="addFolder"
             style="width: 267px"
@@ -13,18 +13,7 @@
           ></NInputWithBtn>
         </div>
       </el-col>
-      <el-col :span="8">
-        <div class="grid-content">
-          <span class="label">{{ $t('$searchFolder') }}</span>
-          <NInputWithBtn
-            v-model="folderName"
-            :buttonLabel="$t('$search')"
-            @click="handleFilterFolder"
-            style="width: 267px"
-            placeholder=""
-          ></NInputWithBtn>
-        </div>
-      </el-col>
+      <FilterForm />
       <el-col :span="8">
         <div class="grid-content">
           <NButton
@@ -47,6 +36,7 @@
             type="default"
             class="compare-item-btn"
             colorType="blue"
+            @click="linkTo('itemListItem', { catalogId: 0 })"
           >
             {{ $t('$itemListTrackAll') }}
           </NButton>
@@ -56,42 +46,36 @@
   </ConditionFrame>
 </template>
 <script>
-import { defineComponent } from 'vue'
+import { defineComponent, ref } from 'vue'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NInputWithBtn from 'src/components/NInputWithBtn'
 import NButton from 'src/components/NButton'
 import { useRouter } from 'vue-router'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { noticeList } from 'src/api/shopIndex.js'
+import FilterForm from './FilterForm'
 
 export default defineComponent({
   name: 'FolderCondition',
   components: {
     ConditionFrame,
     NInputWithBtn,
-    NButton
+    NButton,
+    FilterForm
   },
   setup() {
     const route = useRouter()
+    const folderNameRef = ref()
     const linkTo = (name, state) => {
       route.push({ name, state })
     }
-    const { queryData } = useMixPagination({
-      step: 10,
-      apiFunc: noticeList,
-      params: {}
-      // resultFunc
-    })
     function addFolder() {
+      // /item/add-folder
+      // see https://km.nint.jp/web/#/5/300031
       console.log('addFolder')
-    }
-    function handleFilterFolder() {
-      queryData(1, true)
     }
     return {
       linkTo,
       addFolder,
-      handleFilterFolder
+      folderNameRef
     }
   }
 })
