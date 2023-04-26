@@ -273,6 +273,12 @@ a {
     line-height: 40px;
     border-bottom: 1px solid #eee;
   }
+  .none{
+    height: 0px;
+  }
+  .no-bottom{
+    border-bottom: none;
+  }
   span:last-child{
     border-bottom: none;
   }
