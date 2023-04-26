@@ -301,7 +301,7 @@ export default {
           arr1.splice(4, 2)
         }
         state.tableName = arr1
-      } else if (state.market === 'rakuten') {
+      } else {
         const arr1 = cloneDeep(arr)
         arr1.splice(1, 1)
         arr1.splice(5, 1)
@@ -472,9 +472,9 @@ export default {
     }
     function getCharts(data) {
       const arr = []
-      data.forEach(item => {
+      data.forEach((item, index) => {
         const data = {
-          name: item.info.item_title,
+          name: item.info.item_title + index,
           value: [item.total.price, item.total.num]
         }
         arr.push(data)

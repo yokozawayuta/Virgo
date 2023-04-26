@@ -324,9 +324,9 @@ export default {
     }
     function getCharts(data) {
       const arr = []
-      data.forEach(item => {
+      data.forEach((item, index) => {
         const data = {
-          name: item.info.item_title,
+          name: item.info.item_title + index,
           value: [item.total.price, item.total.num]
         }
         arr.push(data)
