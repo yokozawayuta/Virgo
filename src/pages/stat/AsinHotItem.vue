@@ -338,7 +338,7 @@ export default {
       return arr
     }
     function getAllAuthEnt(auth) {
-      return !store.getters['example/getAllAuthEnt'](auth)
+      return store.getters['example/getAllAuthEnt'](auth)
     }
     function formatter(download) {
       return {
