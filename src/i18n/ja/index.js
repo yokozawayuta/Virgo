@@ -1,6 +1,8 @@
 import stat from './stat.js'
+import shop from './shop'
 export default {
   ...stat,
+  ...shop,
   // 报错msg
   $permissionDenied: '権限がありません',
   //

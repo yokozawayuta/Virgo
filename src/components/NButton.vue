@@ -12,7 +12,7 @@ export default {
   name: 'NButton',
   props: {
     colorType: {
-      default: 'blue' // blue green white orange
+      default: 'blue' // blue green white orange, grey
     },
     disabled: {}
   }

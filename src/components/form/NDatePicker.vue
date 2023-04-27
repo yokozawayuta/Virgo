@@ -5,6 +5,8 @@
       :type="type"
       :modelValue="modelValue"
       @update:modelValue="changeSelect"
+      value-format="YYYY-MM-DD"
+      :clearable="false"
     >
     </el-date-picker>
   </div>

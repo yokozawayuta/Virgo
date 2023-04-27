@@ -1407,3 +1407,154 @@ Mock.mock('/api/stat/save-ec-report-item', 'post', function () {
     data: {}
   }
 })
+
+Mock.mock('/api/marketing/notice-shop-list', 'post', function () {
+  const list = []
+  for (let i = 0; i < 100; i++) {
+    list.push({
+      shop_noticed: i % 2 === 1 ? 1 : 0,
+      shop_name: 'aaaa',
+      platform_shop_code: '1#aaaa',
+      shop_title: '店铺aaa',
+      shop_url: 'aaa.bb.cv',
+      explosive_index: 4.1,
+      last_30_sales: 100000, // 单位元 前端处理成千元
+      hot_item_num: 1000,
+      web_ad: {
+        shop: 100,
+        item: 100000,
+        click: 100 // Y
+      },
+      search_ad: {
+        shop: 100000,
+        item: 100
+      },
+      mail_ad: {
+        shop: 1000,
+        item: 100000
+      },
+      title_change_count: 100,
+      price_change_count: 1000,
+      point_change_count: 10000,
+      notice_date: '2021-01-01'
+    })
+  }
+  return {
+    success: true,
+    code: 20000,
+    message: '',
+    data: {
+      notice_shop_count: 10,
+      notice_shop_limit: 100,
+      total_num: 500,
+      list
+    }
+  }
+})
+Mock.mock('/api/shop/get-notice-shop-list', 'post', function (option) {
+  console.log(option)
+  const list = []
+  for (let i = 0; i < 100; i++) {
+    list.push({
+      ispaypay: 1,
+      shop_deletable: 1,
+      shop_name: 'aaaa',
+      platform_shop_code: '1#aaaa' + i,
+      shop_title: '店铺aaa' + i,
+      shop_url: 'aaa.bb.cv',
+      item_num: 1012410,
+      hot_item_num: 10412414,
+      last_7_sales: 11241240, // 单位元 前端处理成千元
+      last_14_sales: 1124124100, // 单位元 前端处理成千元
+      last_30_sales: 100213141210, // 单位元 前端处理成千元s
+      notice_date: '2021-01-01',
+      trend: [
+        {
+          date: '2021-01-01',
+          sales: i * 100000 // 单位元 前端处理成千元
+        },
+        {
+          date: '2021-01-02',
+          sales: 40000 // 单位元 前端处理成千元
+        },
+        {
+          date: '2021-01-03',
+          sales: 30000 // 单位元 前端处理成千元
+        },
+        {
+          date: '2021-01-04',
+          sales: 20000 // 单位元 前端处理成千元
+        }
+
+      ], // 后端会补充日期
+      main_category_title: '类目AAAA', // Y R
+      explosive_index: 61.1, // Y R
+      explosive_date: '2021-01-01'// R
+    })
+  }
+  return {
+    success: true,
+    code: 20000,
+    message: '',
+    data: {
+      total_num: 110, /// /
+      notice_shop_limit: 120,
+      cur_page: 10,
+      list
+    }
+  }
+}
+)
+
+Mock.mock('/api/shop/get-shop-trend-sales', 'post', function (option) {
+  return {
+    code: 20000,
+    message: '',
+    success: true,
+    data: {
+      dates: [
+        '2022-01-31', // day
+        '202206' // month
+      ],
+      list: [
+        {
+          platform_shop_code: '1#aaa',
+          shop_title: '店铺aaa',
+          shop_url: 'aaa.bb.cvc',
+          trend: [
+            {
+              date: '2022-01-01',
+              sales: 2000000,
+              num: 1000,
+              hot_item_num: 10
+            },
+            {
+              date: '2022-01-01',
+              sales: 100000,
+              num: 1000,
+              hot_item_num: 10
+            },
+            {
+              date: '2022-01-01',
+              sales: 200000,
+              num: 1000,
+              hot_item_num: 10
+            },
+            {
+              date: '2022-01-01',
+              sales: 28000,
+              num: 1000,
+              hot_item_num: 10
+            },
+            {
+              date: '2022-01-01',
+              sales: 80000,
+              num: 1000,
+              hot_item_num: 10
+            }
+          ]
+        }
+      ]
+    }
+  }
+})
