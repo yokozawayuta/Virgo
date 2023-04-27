@@ -9,6 +9,7 @@
       v-stickyHeader
       @sort-change='changeSort'
       :span-method='arraySpanMethod'
+      :header-cell-style="handerMethod"
       @select="selectHandle"
       :default-sort="defaultSort"
       @select-all="selectAllHandle">
@@ -48,6 +49,9 @@ export default defineComponent({
       type: Function
     },
     arraySpanMethod: {
+      type: Function
+    },
+    handerMethod: {
       type: Function
     }
   },
