@@ -1,5 +1,5 @@
 import stat from './stat.js'
-import shop from './shop'
+import shop from './shop.js'
 export default {
   ...stat,
   ...shop,

@@ -119,13 +119,17 @@ const routes = [
         meta: {
           title: $t('$shopAnalysis')
         },
-        component: () => import('pages/shop/index.vue'),
         redirect: { name: '' },
         children: [
           {
             path: '',
             name: '',
             component: () => import('pages/shop/list/Index.vue')
+          },
+          {
+            path: 'itemChangeNameOrPrice',
+            name: 'itemChangeNameOrPrice',
+            component: () => import('pages/shop/shopItem/ItemChangeNameOrPrice.vue')
           },
           {
             path: 'itemList/:id',

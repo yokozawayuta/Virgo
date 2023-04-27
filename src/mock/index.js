@@ -1444,12 +1444,57 @@ Mock.mock('/api/personal/information', 'post', function (options) {
 // // 修正依赖
 // Mock.mock('/api/stat/save-ec-report-item', 'post', function () {
 //   return {
-//     code: 20000,
+//     code: 20000,R
 //     message: '',
 //     success: true,
 //     data: {}
 //   }
 // })
+Mock.mock('/api/shop/get-item-list-track', 'post', function () {
+  return {
+    code: 20000,
+    message: '',
+    success: true,
+    data: {
+      count: 100,
+      item_infos: [
+        {
+          item_title: 'xxxxx',
+          item_image: 'xxxxx',
+          item_url: 'xxxxx',
+          unique_item_code: 'xxxxx',
+          asin: 'xxxxx',
+          category: [
+            { cid_path: 'cid_name' },
+            { cid_path: 'cid_name' },
+            { cid_path: 'cid_name' }
+          ],
+          shop_title: 'xxxx',
+          shop_url: 'xxxx',
+          price: 12345,
+          point: 1,
+          lv0rank: 12,
+          lv1rank: 1,
+          lv2rank: 2,
+          lv3rank: 3,
+          sales_total: 123456, // (元单位)
+          num_total: 111,
+          free_postage: 0,
+          sold_out: 0 / 1,
+          is_ads: 0 / 1,
+          last_7_sales: 1234, // (元单位)
+          last_7_num: 123,
+          review_num: 123,
+          review_rate: 4.31,
+          fba_count: 'xxx',
+          shop_fba_count: 'xxx',
+          has_notice_price: 0 / 1,
+          has_notice_title: 0 / 1
+        }
+      ]
+    }
+  }
+})
 
 Mock.mock('/api/marketing/notice-shop-list', 'post', function () {
   const list = []

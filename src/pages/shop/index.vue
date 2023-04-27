@@ -42,9 +42,6 @@
         </div>
       </div>
     </div>
-    <div class="mainBox">
-      <router-view :key="$route.fullPath"/>
-    </div>
   </div>
 </template>
 <script>

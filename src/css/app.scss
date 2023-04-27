@@ -1,4 +1,5 @@
 // app global css in SCSS form
+@import url('../pages/shop/shop.scss');
 * {
   font-family: 'Noto Sans', sans-serif;
 }
@@ -271,6 +272,12 @@ a {
     height: 40px;
     line-height: 40px;
     border-bottom: 1px solid #eee;
+  }
+  .none{
+    height: 0px;
+  }
+  .no-bottom{
+    border-bottom: none;
   }
   span:last-child{
     border-bottom: none;

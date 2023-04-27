@@ -184,7 +184,7 @@ export default {
               return (
                 <div class="table-column">
                   <span>{state.showType === 'sales' ? $t('$stat_sales_price') : $t('$stat_sales_num_price')}</span>
-                  <span>{$t('$stat_avg_price')}</span>
+                  <span class={getAllAuthEnt('RateVisible') ? '' : 'no-bottom'}>{$t('$stat_avg_price')}</span>
                   <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>{$t('$stat_sale_share')}</span>
                 </div>
               )
@@ -265,7 +265,7 @@ export default {
             return (
               <div class="table-column">
                 <span>{state.showType === 'sales' ? numFormat(scope['date' + index]?.sales / 1000) : numFormat(scope['date' + index]?.num)}</span>
-                <span>{numFormat(scope['date' + index]?.price)}</span>
+                <span class={getAllAuthEnt('RateVisible') ? '' : 'no-bottom'}>{numFormat(scope['date' + index]?.price)}</span>
                 <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>{state.showType === 'sales' ? numFormat((scope['date' + index]?.sales_share * 100), 2) + '%' : numFormat((scope['date' + index]?.num_share * 100), 2) + '%'}</span>
               </div>
             )
@@ -280,7 +280,7 @@ export default {
           return (
               <div class="table-column">
                 <span>{state.showType === 'sales' ? numFormat(scope['date' + dates.length]?.sales / 1000) : numFormat(scope['date' + dates.length]?.num)}</span>
-                <span>{numFormat(scope['date' + dates.length]?.price)}</span>
+                <span class={getAllAuthEnt('RateVisible') ? '' : 'no-bottom'}>{numFormat(scope['date' + dates.length]?.price)}</span>
                 <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>{state.showType === 'sales' ? numFormat((scope['date' + dates.length]?.sales_share || 0) * 100, 2) + '%' : (numFormat(scope['date' + dates.length]?.num_share || 0) * 100, 2) + '%'}</span>
               </div>
           )
@@ -324,9 +324,9 @@ export default {
     }
     function getCharts(data) {
       const arr = []
-      data.forEach(item => {
+      data.forEach((item, index) => {
         const data = {
-          name: item.info.item_title,
+          name: item.info.item_title + index,
           value: [item.total.price, item.total.num]
         }
         arr.push(data)

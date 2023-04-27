@@ -37,9 +37,9 @@ export const statScatterOption = function (data) {
         color: 'black' // 翻页数字颜色
       }, // 翻页数字设置
       pageIconSize: 12,
-      data: data.map(item => {
-        return item.name
-      }),
+      // data: data.map(item => {
+      //   return item.name
+      // }),
       pageButtonPosition: 'end',
       textStyle: { // 图例文字的样式
         color: '#333333',
@@ -53,6 +53,7 @@ export const statScatterOption = function (data) {
       top: 360 + 16 * (setSeries.length > 13 ? 0 : 13 - setSeries.length),
       bottom: 40,
       formatter: function (name) {
+        name = name.substr(0, name.length - 1)
         return (name.length > 100 ? (name.slice(0, 100) + '...') : name)
       },
       tooltip: {
