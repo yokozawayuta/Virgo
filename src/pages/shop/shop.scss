@@ -1,0 +1,58 @@
+.shop-hover-underline{
+  color: #337ab7;
+}
+.shop-hover-underline:hover{
+  text-decoration: underline;
+}
+.shop-content{
+  margin:20px 0 0 0 ;
+}
+.shop-breadCrumb{
+  padding: 8px 0px;
+  margin: 0 0 0px 0;
+  margin-bottom: 20px;
+}
+.shop-condition-content{
+  background-color: #ffffff;
+  padding: 20px 10px 60px;
+  .title{
+    margin:  20px 0!important;
+  }
+  .margin-collapse{ // 解决margin 塌陷
+    height: 20px;
+  }
+}
+.shop-form{
+  .el-form-item{
+    margin-bottom: 10px;
+    .shop-input{
+      width: 194px;
+    }
+  }
+  .el-form-item__label{
+    padding: 0 40px;
+    width: 180px;
+    color: black;
+    font-weight: bold;
+  }
+}
+.select-Width{
+  .el-select .el-input__wrapper{
+    width: 76px;
+  }
+}
+.shop-search{
+  display: inline-block;
+  margin-left: 40px;
+  color: #fff;
+  background-color: #337ab7;
+  border-color: #2e6da4;
+  border-radius: 4px;
+  padding: 6px 12px 7px 12px;
+  cursor: pointer;
+}
+.shop-search:hover {
+  color: #fff;
+  background-color: #286090;
+  border-color: #204d74;
+}

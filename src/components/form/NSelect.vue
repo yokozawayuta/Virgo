@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-select :modelValue="modelValue" v-bind="$attrs" @update:modelValue="changeSelect">
-      <el-option v-for="item in dataList" :key="item.value" :label="item.label" :value="item.value" ></el-option>
+      <el-option v-for="item in dataList" :key="item.value" :label="item.label" :value="item.value"></el-option>
     </el-select>
     <div class="errorMsg" v-if="isShow">{{ errorMsg }}</div>
   </div>
