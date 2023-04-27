@@ -8,8 +8,9 @@ import tinycolor from 'tinycolor2'
 /*
     options = {
        type:  'line'||'bar'||"pie",
-       id: 'xxx',
-       unitType: 'sales||num'
+       id: 'xxx',   //id or dom
+       dom: dom,
+       unitType: 'sales||num'   //not necessary
     }
  */
 const img = new Image()
@@ -242,6 +243,7 @@ const colorArr = createColors(colorBases_ec, COLOR_STEP1)
 
 function useChart(options) {
   const domId = options.id
+  let dom = options.dom
   let myChart = null
   let baseOption
   if (options.type === 'line') {
@@ -374,7 +376,11 @@ function useChart(options) {
   }
 
   function init() {
-    const dom = document.getElementById(domId)
+    if (!dom) {
+      dom = document.getElementById(domId)
+    } else {
+      dom = dom.value
+    }
     drawChart(dom)
   }
 

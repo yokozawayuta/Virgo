@@ -153,7 +153,7 @@ const routes = [
       {
         path: 'test',
         // component: () => import('pages/stat/component/index.vue')
-        component: () => import('pages/stat/stat/trend/TrendIndex.vue')
+        component: () => import('pages/shop/temp/DayTrend.vue')
       },
       {
         path: 'error',
