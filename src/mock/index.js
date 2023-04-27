@@ -1619,3 +1619,358 @@ Mock.mock('/api/item/list-folder', 'post', function () {
     sql: []
   }
 })
+Mock.mock('/api/item-folder/list-folder', 'post', function () {
+  // see https://km.nint.jp/web/#/5/240047
+  // param{ need_info: true }
+  // (add) average: 1234 (平均価格)
+  // (add) last7days: 2500（最近7天）
+  // (add) last14days: 5000（最近14天）
+  // (add) last30days: 9999（最近30天）
+  // (add) total_num: 21（合計）
+  return {
+    code: 20000,
+    is_success: true,
+    total_num: 21,
+    data: {
+      folder: [
+        {
+          id: 123,
+          name: 'Folder1',
+          info: {
+            img: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+            item_num: 12,
+            shop_num: 12,
+            during: '2019/01/01~2020/12/31',
+            sales: 350000,
+            num: 35,
+            average: 1234,
+            last7days: 2500,
+            last14days: 5000,
+            last30days: 9999
+          }
+        },
+        {
+          id: 123,
+          name: 'Folder2',
+          info: {
+            img: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+            item_num: 12,
+            shop_num: 12,
+            during: '2019/01/01~2020/12/31',
+            sales: 350000,
+            num: 35,
+            average: 1234,
+            last7days: 2500,
+            last14days: 5000,
+            last30days: 9999
+          }
+        },
+        {
+          id: 123,
+          name: 'Folder3',
+          info: {
+            img: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+            item_num: 12,
+            shop_num: 12,
+            during: '2019/01/01~2020/12/31',
+            sales: 350000,
+            num: 35,
+            average: 1234,
+            last7days: 2500,
+            last14days: 5000,
+            last30days: 9999
+          }
+        },
+        {
+          id: 123,
+          name: 'Folder4',
+          info: {
+            img: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+            item_num: 12,
+            shop_num: 12,
+            during: '2019/01/01~2020/12/31',
+            sales: 350000,
+            num: 35,
+            average: 1234,
+            last7days: 2500,
+            last14days: 5000,
+            last30days: 9999
+          }
+        },
+        {
+          id: 123,
+          name: 'Folder5',
+          info: {
+            img: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+            item_num: 12,
+            shop_num: 12,
+            during: '2019/01/01~2020/12/31',
+            sales: 350000,
+            num: 35,
+            average: 1234,
+            last7days: 2500,
+            last14days: 5000,
+            last30days: 9999
+          }
+        },
+        {
+          id: 123,
+          name: 'Folder6',
+          info: {
+            img: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+            item_num: 12,
+            shop_num: 12,
+            during: '2019/01/01~2020/12/31',
+            sales: 350000,
+            num: 35,
+            average: 1234,
+            last7days: 2500,
+            last14days: 5000,
+            last30days: 9999
+          }
+        },
+        {
+          id: 123,
+          name: 'Folder7',
+          info: {
+            img: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+            item_num: 12,
+            shop_num: 12,
+            during: '2019/01/01~2020/12/31',
+            sales: 350000,
+            num: 35,
+            average: 1234,
+            last7days: 2500,
+            last14days: 5000,
+            last30days: 9999
+          }
+        },
+        {
+          id: 123,
+          name: 'Folder8',
+          info: {
+            img: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+            item_num: 12,
+            shop_num: 12,
+            during: '2019/01/01~2020/12/31',
+            sales: 350000,
+            num: 35,
+            average: 1234,
+            last7days: 2500,
+            last14days: 5000,
+            last30days: 9999
+          }
+        },
+        {
+          id: 123,
+          name: 'Folder9',
+          info: {
+            img: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+            item_num: 12,
+            shop_num: 12,
+            during: '2019/01/01~2020/12/31',
+            sales: 350000,
+            num: 35,
+            average: 1234,
+            last7days: 2500,
+            last14days: 5000,
+            last30days: 9999
+          }
+        },
+        {
+          id: 123,
+          name: 'Folder10',
+          info: {
+            img: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+            item_num: 12,
+            shop_num: 12,
+            during: '2019/01/01~2020/12/31',
+            sales: 350000,
+            num: 35,
+            average: 1234,
+            last7days: 2500,
+            last14days: 5000,
+            last30days: 9999
+          }
+        },
+        {
+          id: 123,
+          name: 'Folder11',
+          info: {
+            img: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+            item_num: 12,
+            shop_num: 12,
+            during: '2019/01/01~2020/12/31',
+            sales: 350000,
+            num: 35,
+            average: 1234,
+            last7days: 2500,
+            last14days: 5000,
+            last30days: 9999
+          }
+        },
+        {
+          id: 123,
+          name: 'Folder12',
+          info: {
+            img: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+            item_num: 12,
+            shop_num: 12,
+            during: '2019/01/01~2020/12/31',
+            sales: 350000,
+            num: 35,
+            average: 1234,
+            last7days: 2500,
+            last14days: 5000,
+            last30days: 9999
+          }
+        },
+        {
+          id: 123,
+          name: 'Folder13',
+          info: {
+            img: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+            item_num: 12,
+            shop_num: 12,
+            during: '2019/01/01~2020/12/31',
+            sales: 350000,
+            num: 35,
+            average: 1234,
+            last7days: 2500,
+            last14days: 5000,
+            last30days: 9999
+          }
+        },
+        {
+          id: 123,
+          name: 'Folder14',
+          info: {
+            img: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+            item_num: 12,
+            shop_num: 12,
+            during: '2019/01/01~2020/12/31',
+            sales: 350000,
+            num: 35,
+            average: 1234,
+            last7days: 2500,
+            last14days: 5000,
+            last30days: 9999
+          }
+        },
+        {
+          id: 123,
+          name: 'Folder15',
+          info: {
+            img: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+            item_num: 12,
+            shop_num: 12,
+            during: '2019/01/01~2020/12/31',
+            sales: 350000,
+            num: 35,
+            average: 1234,
+            last7days: 2500,
+            last14days: 5000,
+            last30days: 9999
+          }
+        },
+        {
+          id: 123,
+          name: 'Folder16',
+          info: {
+            img: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+            item_num: 12,
+            shop_num: 12,
+            during: '2019/01/01~2020/12/31',
+            sales: 350000,
+            num: 35,
+            average: 1234,
+            last7days: 2500,
+            last14days: 5000,
+            last30days: 9999
+          }
+        },
+        {
+          id: 123,
+          name: 'Folder17',
+          info: {
+            img: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+            item_num: 12,
+            shop_num: 12,
+            during: '2019/01/01~2020/12/31',
+            sales: 350000,
+            num: 35,
+            average: 1234,
+            last7days: 2500,
+            last14days: 5000,
+            last30days: 9999
+          }
+        },
+        {
+          id: 123,
+          name: 'Folder18',
+          info: {
+            img: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+            item_num: 12,
+            shop_num: 12,
+            during: '2019/01/01~2020/12/31',
+            sales: 350000,
+            num: 35,
+            average: 1234,
+            last7days: 2500,
+            last14days: 5000,
+            last30days: 9999
+          }
+        },
+        {
+          id: 123,
+          name: 'Folder19',
+          info: {
+            img: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+            item_num: 12,
+            shop_num: 12,
+            during: '2019/01/01~2020/12/31',
+            sales: 350000,
+            num: 35,
+            average: 1234,
+            last7days: 2500,
+            last14days: 5000,
+            last30days: 9999
+          }
+        },
+        {
+          id: 123,
+          name: 'Folder20',
+          info: {
+            img: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+            item_num: 12,
+            shop_num: 12,
+            during: '2019/01/01~2020/12/31',
+            sales: 350000,
+            num: 35,
+            average: 1234,
+            last7days: 2500,
+            last14days: 5000,
+            last30days: 9999
+          }
+        },
+        {
+          id: 123,
+          name: 'Folder21',
+          info: {
+            img: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+            item_num: 12,
+            shop_num: 12,
+            during: '2019/01/01~2020/12/31',
+            sales: 350000,
+            num: 35,
+            average: 1234,
+            last7days: 2500,
+            last14days: 5000,
+            last30days: 9999
+          }
+        }
+      ]
+    },
+    msg: ''
+  }
+})
