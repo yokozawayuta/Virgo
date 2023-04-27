@@ -1450,24 +1450,25 @@ Mock.mock('/api/personal/information', 'post', function (options) {
 //     data: {}
 //   }
 // })
+// 改名价格追击
 Mock.mock('/api/shop/get-item-list-track', 'post', function () {
   return {
     code: 20000,
     message: '',
     success: true,
     data: {
-      count: 100,
-      item_infos: [
+      total_num: 100,
+      list: [
         {
           item_title: 'xxxxx',
-          item_image: 'xxxxx',
+          item_image: '',
           item_url: 'xxxxx',
           unique_item_code: 'xxxxx',
           asin: 'xxxxx',
           category: [
-            { cid_path: 'cid_name' },
-            { cid_path: 'cid_name' },
-            { cid_path: 'cid_name' }
+            { cid_path: '1#131', cid_name: '类目1' },
+            { cid_path: '1#131', cid_name: '类目2' },
+            { cid_path: '1#131', cid_name: '类目3' }
           ],
           shop_title: 'xxxx',
           shop_url: 'xxxx',
@@ -1479,17 +1480,148 @@ Mock.mock('/api/shop/get-item-list-track', 'post', function () {
           lv3rank: 3,
           sales_total: 123456, // (元单位)
           num_total: 111,
-          free_postage: 0,
-          sold_out: 0 / 1,
-          is_ads: 0 / 1,
+          free_postage: 1,
+          sold_out: 1,
+          is_ads: 1,
           last_7_sales: 1234, // (元单位)
           last_7_num: 123,
           review_num: 123,
           review_rate: 4.31,
           fba_count: 'xxx',
           shop_fba_count: 'xxx',
-          has_notice_price: 0 / 1,
-          has_notice_title: 0 / 1
+          has_notice_price: 1,
+          has_notice_title: 1
+        }
+      ]
+    }
+  }
+})
+// 获取类目
+Mock.mock('/api/genre/get-children-list', 'post', function (options) {
+  return {
+    code: 20000,
+    success: 'tre',
+    data: {
+      children: [
+        {
+          cid_path: '1#0@',
+          title: '食品',
+          is_parent: true,
+          status: {
+            type: 0,
+            time: '2021-02'
+          },
+          date_start: '2019-01',
+          date_end: '2023-01',
+          children: []
+        },
+        {
+          cid_path: '1#1@',
+          title: '食品1',
+          is_parent: false,
+          status: {
+            type: 0,
+            time: '2021-02'
+          },
+          date_start: '2019-01',
+          date_end: '2023-01',
+          children: []
+        }
+      ],
+      date_start: '2019-01',
+      date_end: '2023-01'
+    }
+  }
+})
+// 获取店铺商品一栏
+Mock.mock('/api/shop/get-item-list', 'post', function (options) {
+  return {
+    code: 20000,
+    message: '',
+    success: true,
+    data: {
+      total_num: 100,
+      cur_page: 1,
+      list: [
+        {
+          item_title: 'xxxxx',
+          item_image: 'xxxxx',
+          item_url: 'xxxxx',
+          unique_item_code: 'xxxxx',
+          asin: 'xxxxx',
+          category: [
+            { cid_path: '1#131', cid_name: '类目1' },
+            { cid_path: '1#131', cid_name: '类目2' },
+            { cid_path: '1#131', cid_name: '类目3' }
+          ],
+          shop_title: 'xxxx',
+          shop_url: 'xxxx',
+          price: 12345,
+          point: 1,
+          lv0rank: 12,
+          lv1rank: 1,
+          lv2rank: 2,
+          lv3rank: 3,
+          sales_total: 123456, // (元单位)
+          num_total: 111,
+          free_postage: 1,
+          sold_out: 1, // gai
+          has_ads: 1,
+          last_7_sales: 1234, // (元单位)
+          last_7_num: 123,
+          review_num: 123,
+          review_rate: 4.31,
+          shop_count: 'xxx',
+          shop_fba_count: 'xxx',
+          has_notice_price: 1,
+          has_notice_title: 1
+        }
+      ]
+    }
+  }
+})
+// 获取比较店铺商品一栏
+Mock.mock('/api/shop/get-compare-shop-items', 'post', function (options) {
+  return {
+    code: 20000,
+    message: '',
+    success: true,
+    data: {
+      total_num: 1000,
+      cur_page: 1,
+      list: [
+        {
+          item_title: 'xxxxx',
+          item_image: 'xxxxx',
+          item_url: 'xxxxx',
+          unique_item_code: 'xxxxx',
+          asin: 'xxxxx',
+          category: [
+            { cid_path: '1#131', cid_name: '类目1' },
+            { cid_path: '1#131', cid_name: '类目2' },
+            { cid_path: '1#131', cid_name: '类目3' }
+          ],
+          shop_title: 'xxxx',
+          shop_url: 'xxxx',
+          price: 12345,
+          point: 1,
+          lv0rank: 12,
+          lv1rank: 1,
+          lv2rank: 2,
+          lv3rank: 3,
+          sales_total: 123456, // (元单位)
+          num_total: 111,
+          free_postage: 1,
+          sold_out: 1,
+          is_ads: 1,
+          last_7_sales: 1234, // (元单位)//7,14,30
+          last_7_num: 123, // 7,14,30
+          review_num: 123,
+          review_rate: 4.31,
+          shop_count: 'xxx',
+          shop_fba_count: 'xxx',
+          has_notice_price: 1,
+          has_notice_title: 1
         }
       ]
     }
