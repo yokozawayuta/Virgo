@@ -460,14 +460,12 @@ export default {
       emit('delete', shopIds)
     }
     function jumpToShopTopItemList(e, row) {
-      e.stopPropagation()
       // todo
       console.log('跳转')
       console.log(row)
     }
 
     function emitNoticeShop(e, row) {
-      e.stopPropagation()
       emit('notice', row.platform_shop_codes)
     }
 

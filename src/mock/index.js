@@ -1614,7 +1614,8 @@ Mock.mock('/api/shop/get-shop-trend-sales', 'post', function (option) {
               date: '2022-01-01',
               sales: 2000000,
               num: 1000,
-              hot_item_num: 10
+              hot_item_num: 10,
+              rakuten_event: '乐天企划111'
             },
             {
               date: '2022-01-01',
@@ -1623,19 +1624,20 @@ Mock.mock('/api/shop/get-shop-trend-sales', 'post', function (option) {
               hot_item_num: 10
             },
             {
-              date: '2022-01-01',
+              date: '2023-04-28',
               sales: 200000,
               num: 1000,
-              hot_item_num: 10
+              hot_item_num: 10,
+              rakuten_event: '乐天企划111'
             },
             {
-              date: '2022-01-01',
+              date: '2023-04-29',
               sales: 28000,
               num: 1000,
               hot_item_num: 10
             },
             {
-              date: '2022-01-01',
+              date: '2023-04-30',
               sales: 80000,
               num: 1000,
               hot_item_num: 10

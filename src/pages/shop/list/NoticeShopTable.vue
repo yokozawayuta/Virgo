@@ -449,14 +449,12 @@ export default {
     }
 
     function jumpToShopItemList(e, row) {
-      e.stopPropagation()
       // todo
       console.log('跳转')
       console.log(row)
     }
 
     function addToCompare(e, row) {
-      e.stopPropagation()
       emit('addToCompare', row)
       console.log('比较')
       console.log(row)
