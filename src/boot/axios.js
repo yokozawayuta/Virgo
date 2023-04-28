@@ -96,7 +96,6 @@ api.interceptors.response.use(
     return Promise.resolve(response)
   },
   (err) => {
-    console.log(err.response.data.code)
     if (err.response?.data) {
       const code = err.response.data.code
       if (

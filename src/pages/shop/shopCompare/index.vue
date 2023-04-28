@@ -1,0 +1,86 @@
+<template>
+  <div class="shop-content">
+    <div>
+      <div class="shop-breadCrumb ">
+        <template v-for="(item, index) in breadCrumb" :key="index">
+          <span class="split" v-if="index !== 0"> > </span>
+          <span :class="index > 1 && index < breadCrumb.length - 1 ? 'shop-hover-underline' : ''" @click="index === 2 ? goToPath('index') : ''">{{ item.title }}</span>
+        </template>
+      </div>
+      <div class="b-flex stat-tab-content">
+        <div v-for="item in tabList" :key="item.type" :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']" @click="switchTab(item.type)">
+          <i :class="item.icon"></i>
+          {{ item.name }}
+          <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
+        </div>
+      </div>
+      <div  class="shop-condition-content">
+        <ShopItems v-if="tab === '4'"></ShopItems>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+import { useRouter } from 'vue-router'
+import { reactive, toRefs, watch } from 'vue'
+import { $t } from 'boot/i18n.js'
+import ShopItems from './shopItems.vue'
+export default {
+  components: { ShopItems },
+  name: 'shopCompare',
+  setup() {
+    const route = useRouter()
+    const state = reactive({
+      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      shopName: '',
+      tab: route.currentRoute.value.name || 'shopItems',
+      shopId: '',
+      breadCrumb: [],
+      type: '1',
+      tabList: [
+        { type: '1', name: $t('$shop_shop_compare') },
+        { type: '2', name: $t('$shop_category_compare') },
+        { type: '3', name: $t('$shop_strategy_compare') },
+        { type: '4', name: $t('$itemAll') }
+      ]
+    })
+
+    watch(
+      () => route.currentRoute.value.path,
+      (newVal, oldval) => {
+        state.breadCrumb = []
+        state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all') })
+        if (route.currentRoute.value.path.indexOf('/shopItems') > -1) {
+          state.tab = '4'
+          state.breadCrumb.push({ title: $t('$itemAll') })
+        } else {
+          state.tab = '2'
+          state.breadCrumb.push({ title: $t('$ShopSituation') })
+        }
+      },
+      {
+        deep: true,
+        immediate: true
+      }
+    )
+    return {
+      ...toRefs(state)
+    }
+  }
+}
+</script>
+<style lang="scss" scoped>
+.content {
+  min-height: 500px;
+  background: #ffffff;
+  border: 1px solid #cccccc;
+  padding:20px;
+}
+
+.mainBox {
+  border: 1px solid transparent;
+  padding: 20px 10px 60px;
+  background: white;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+}
+</style>

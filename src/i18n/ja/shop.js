@@ -1,6 +1,42 @@
+const shopCompare = {
+  $compare_close: '閉じる',
+  $compare_move: 'ドラッグしてツールバーを移動する',
+  $compare_btn: '比較',
+  $compare_info1: '注意:このショップも追加済みです',
+  $compare_info2: '注意:ショップは最大{value}社まで追加できます'
+}
 export default {
+  ...shopCompare,
   $shop_all: 'ショップ一覧',
   $shop_change_name: '改名',
   $shop_url: 'ショップURL',
-  $shop_table_title: '{value}個の結果を1から{value}まで表示します'
+  $shop_table_title: '{value}個の結果を1から{value}まで表示します',
+  $shop_operate: '詳',
+  $shop_compare_item1: '1. 商品一覧中の商品画像をクリックして比較バーに追加',
+  $shop_compare_item2: '2. 「比較」ボタンをクリック',
+  $shop_compare_item3: '3. 商品売上の過去データが出ます',
+  $shop_compare_item4: '* ショップ分析と商品分析の商品を一緒に比較もできます',
+  $shop_point_tooltip: '赤く表示されるものは「楽天スーパーDEAL」によるポイントバック、それ以外は通常購入のポイント倍率になります。',
+  $shop_price_tooltip: '商品ページに記載されている価格です。※数値はデータ更新日の情報です',
+  $shop_strategy_compare: '施策比較',
+  $shop_category_compare: 'ジャンル比較',
+  $shop_shop_compare: 'ショップ比較',
+  $shop_item_codes: '商品番号',
+  $shop_plachehodle_asin: 'ASIN or 商品名を入力',
+  $shop_1v0_rank_best: '総合最高順位',
+  $shop_1v0_rank: '総合順位',
+  $shop_1v0_rank_tooltip: '該当商品が総合ランキングでランク入りした際の最高順位を確認することができます。',
+  $shop_1v1_rank_best: '第一階層最高順位',
+  $shop_1v1_rank: '第一階層順位',
+  $shop_1v1_rank_tooltip: '該当商品がジャンル第一階層でランク入りした際の最高順位を確認することができます。',
+  $shop_1v2_rank_best: '第二階層最高順位',
+  $shop_1v2_rank: '第二階層順位',
+  $shop_1v2_rank_tooltip: '該当商品がジャンル第二階層でランク入りした際の最高順位を確認することができます。',
+  $shop_1v3_rank_best: '第三階層最高順位',
+  $shop_1v3_rank: '第三階層順位',
+  $shop_1v3_rank_tooltip: '該当商品がジャンル第三階層でランク入りした際の最高順位を確認することができます。',
+  $shop_month_sales_num: '月販売量（個）',
+  $shop_month_sales_num_tooltip: '商品一覧フォルダに入れられた商品の数です。',
+  $shop_month_tooltip_yahoo: 'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です'
+
 }

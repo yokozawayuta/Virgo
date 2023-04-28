@@ -85,6 +85,10 @@ a {
   background-color: #bf0000;
   color: #ffffff;
 }
+.postage-orange {
+  background-color: #F0AD4E;
+  color: #ffffff;
+}
 .postage-blue {
   background-color: #1473cb;
   color: #ffffff;
@@ -391,4 +395,19 @@ a {
 }
 .stat-chartFrame{
   margin-bottom: 20px;
+}
+
+.badge{
+  display: inline-block;
+    min-width: 10px;
+    padding: 3px 7px;
+    font-size: 12px;
+    font-weight: bold;
+    color: #fff;
+    line-height: 1;
+    vertical-align: middle;
+    white-space: nowrap;
+    text-align: center;
+    background-color: #777;
+    border-radius: 10px;
 }

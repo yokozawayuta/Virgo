@@ -119,22 +119,41 @@ const routes = [
         meta: {
           title: $t('$shopAnalysis')
         },
-        redirect: { name: '' },
+        redirect: { name: 'shopList' },
         children: [
           {
-            path: '',
-            name: '',
+            path: 'shopList',
+            name: 'shopList',
             component: () => import('pages/shop/list/Index.vue')
           },
           {
-            path: 'itemChangeNameOrPrice',
-            name: 'itemChangeNameOrPrice',
-            component: () => import('pages/shop/shopItem/ItemChangeNameOrPrice.vue')
+            path: 'itemListTrack',
+            name: 'itemListTrack',
+            component: () => import('src/pages/shop/ItemChangeNameOrPrice.vue')
           },
           {
-            path: 'itemList/:id',
-            name: 'itemList',
-            component: () => import('src/pages/shop/shopItem/ItemList.vue')
+            path: 'detail',
+            name: 'detail',
+            redirect: { name: 'error' },
+            children: [
+              {
+                path: 'itemList/:id',
+                name: 'itemList',
+                component: () => import('pages/shop/detail/index.vue')
+              }
+            ]
+          },
+          {
+            path: 'compare',
+            name: 'compare',
+            redirect: { name: 'shopItems' },
+            children: [
+              {
+                path: 'shopItems',
+                name: 'shopItems',
+                component: () => import('pages/shop/shopCompare/index.vue')
+              }
+            ]
           }
         ]
       },
@@ -154,11 +173,11 @@ const routes = [
         },
         component: () => import('pages/stat/ent/Index.vue')
       },
-      {
-        path: 'test',
-        // component: () => import('pages/stat/component/index.vue')
-        component: () => import('pages/stat/stat/trend/TrendIndex.vue')
-      },
+      // {
+      //   path: 'test',
+      //   // component: () => import('pages/stat/component/index.vue')
+      //   component: () => import('pages/shop/temp/DayTrend.vue')
+      // },
       {
         path: 'error',
         beforeEnter: (to, from, next) => {
@@ -179,6 +198,7 @@ const routes = [
   },
   {
     path: '/:catchAll(.*)*',
+    name: 'error',
     component: () => import('pages/ErrorNotFound.vue')
   }
 ]

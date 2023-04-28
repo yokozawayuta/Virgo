@@ -124,6 +124,27 @@
   background-color: #286090;
   border-color: #204d74;
 }
+.grey .el-button {
+  color: #fd8500;
+  background: #e8e8e9;
+  border: 1px solid #ccc;
+}
+.grey .el-button:hover {
+  color: #fff;
+  background-color: #286090;
+  border-color: #204d74;
+}
+
+.grey .el-button:focus {
+  color: #fff;
+  background-color: #286090;
+  border-color: #122b40;
+}
+.grey .el-button:active {
+  color: #fff;
+  background-color: #286090;
+  border-color: #204d74;
+}
 
 .green .el-button {
   color: #fff;
