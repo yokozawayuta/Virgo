@@ -213,6 +213,3 @@ export default {
   }
 }
 </script>
-<style scoped lang="scss">
-@import url(../commom.scss);
-</style>

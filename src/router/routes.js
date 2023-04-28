@@ -157,7 +157,7 @@ const routes = [
       {
         path: 'test',
         // component: () => import('pages/stat/component/index.vue')
-        component: () => import('pages/shop/temp/Index.vue')
+        component: () => import('pages/shop/temp2/ShopAds.vue')
       },
       {
         path: 'error',

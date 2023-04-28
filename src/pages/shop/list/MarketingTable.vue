@@ -32,6 +32,7 @@
             @checkSelect="handleChecked"
             :header-cell-style="headerStyle"
             v-loading="loading"
+            border
           ></NTable>
           <el-pagination
             background
@@ -53,7 +54,7 @@ import { noticeShopList, MARKETING_URL } from 'src/api/marketing.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { numFormat } from 'src/util/numFormat.js'
 import NButton from 'src/components/NButton'
-import { colorExplosive } from './list.js'
+import { colorExplosive } from '../commonJs/colorExplosive.js'
 import { useRoute } from 'vue-router'
 import { reactive, toRefs } from 'vue'
 import { cloneDeep } from 'lodash'

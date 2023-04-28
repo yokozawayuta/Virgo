@@ -34,6 +34,7 @@
           @changeSort="handleSort"
           :header-cell-style="headerStyle"
           v-loading="loading"
+          border
         ></NTable>
         <el-pagination
           background
@@ -55,7 +56,7 @@ import { noticeShopList, SHOP_URL } from 'src/api/shop.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { numFormat } from 'src/util/numFormat.js'
 import NButton from 'src/components/NButton'
-import { colorExplosive } from './list.js'
+import { colorExplosive } from '../commonJs/colorExplosive.js'
 import { NDownLoad } from 'src/util/download'
 import { reactive, toRefs, watch } from 'vue'
 import Chart from './Chart'

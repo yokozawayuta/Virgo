@@ -8,7 +8,7 @@
         </div>
       </template>
       <template #content>
-        <NTable :tableName="tableName" :tableData="result">
+        <NTable :tableName="tableName" :tableData="result" border>
           <template #empty>
             <div style="color: #000">
               {{ $t('$scale_table9') }}

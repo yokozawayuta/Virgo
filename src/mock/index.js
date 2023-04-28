@@ -1648,3 +1648,39 @@ Mock.mock('/api/shop/get-shop-trend-sales', 'post', function (option) {
     }
   }
 })
+
+Mock.mock('/api/marketing/notice-shop-ad-analysis', 'post', function (option) {
+  const list = []
+  for (let i = 0; i < 100; i++) {
+    list.push(
+      {
+        date: '2021-01-01',
+        sales: 212000, // yen
+        explosive_index: 10,
+        rakuten_event_title: 'aaaaa',
+        rakuten_event_type: 'marathon', // UI用 Y或无企划则给 空字符串,
+        shop_ad: {
+          cpc: 20
+        },
+        item_ad: {
+          cpc: 20
+        },
+        title_change_count: 1000,
+        price_change_count: 10333,
+        point_change_count: 1033,
+        new_item_count: 103300,
+        super_deal: 1033, // R
+        shop_point: 13 // R
+      }
+    )
+  }
+  return {
+    success: true,
+    code: 20000,
+    message: '',
+    data: {
+      list
+
+    }
+  }
+})

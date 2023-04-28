@@ -33,7 +33,8 @@ import Chart from './Chart'
 import TrendTable from './Table'
 import NButton from 'src/components/NButton'
 import { NDownLoad } from 'src/util/download'
-import dayjs from 'dayjs'
+
+import { disabledDate, initDate } from '../commonJs/date.js'
 export default {
   name: 'Index',
   components: {
@@ -47,8 +48,7 @@ export default {
   setup() {
     const route = useRouter()
     const state = reactive({
-      dateStart: new Date(),
-      dateEnd: new Date().setMonth((new Date()).getMonth - 1),
+      ...initDate(),
       showType: 'chart',
       result: null,
       loading: false,
@@ -113,23 +113,6 @@ export default {
       console.log(params)
     }
 
-    function disabledDate(date) {
-      const last14Month = new Date()
-      last14Month.setMonth(last14Month.getMonth() - 14)
-      if (date <= last14Month) {
-        return true
-      } else {
-        return false
-      }
-    }
-
-    function initDate() {
-      const now = new Date()
-      const lastMonth = new Date()
-      lastMonth.setMonth(lastMonth.getMonth() - 1)
-      state.dateStart = dayjs(lastMonth).format('YYYY-MM-DD')
-      state.dateEnd = dayjs(now).format('YYYY-MM-DD')
-    }
     initDate()
     return {
       ...toRefs(state),
