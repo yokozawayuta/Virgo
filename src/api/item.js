@@ -2,7 +2,7 @@ import { _post } from 'boot/axios'
 
 const ITEM_URL = {
   FOLDERLIST: 'item/list-folder',
-  ITEMFOLDERLISTFOLDER: 'item-folder/list-folder'
+  ITEMFOLDERLISTFOLDER: 'item/get-catalog-list'
 }
 export async function getFolderList(params) {
   const res = await _post(ITEM_URL.FOLDERLIST, params)

@@ -37,9 +37,9 @@ import {
   defineComponent,
   nextTick,
   reactive,
-  toRefs,
+  toRefs
   // isProxy,
-  toRaw
+  // toRaw
 } from 'vue'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
@@ -49,8 +49,8 @@ import { numFormat } from 'src/util/numFormat.js'
 import { $t } from 'src/boot/i18n'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { getItemFolderListFolder } from 'src/api/item.js'
-// import { useMixPagination } from 'src/util/mixPagination.js'
-import { useMixPagination } from 'src/util/mixPaginationForLearning.js'
+import { useMixPagination } from 'src/util/mixPagination.js'
+// import { useMixPagination } from 'src/util/mixPaginationForLearning.js'
 import store from 'src/store/index.js'
 
 export default defineComponent({
@@ -86,74 +86,57 @@ export default defineComponent({
           label: $t('$itemImg'),
           width: 104,
           render(h, scope) {
-            const rawScopeInfo = { ...toRaw(scope.info) }
-            return h(<img src={getSmallImg('Rakuten', rawScopeInfo.img)} />)
+            return h(<img src={getSmallImg('Rakuten', scope.item_image)} />)
           }
         },
         {
           label: $t('$folderName'),
           width: 'auto',
           minWidth: 120,
-          prop: 'name'
+          prop: 'catelog_title'
         },
         {
           label: $t('$amountItem'),
           width: 'auto',
-          // prop: 'item_num',
-          render(h, scope) {
-            const rawScopeInfo = { ...toRaw(scope.info) }
-            return h(<span>{rawScopeInfo.item_num}</span>)
-          },
+          prop: 'item_count',
           fitColumn: true
         },
         {
           label: $t('$amountShop'),
           width: 'auto',
           minWidth: 98,
-          // prop: 'shop'
-          render(h, scope) {
-            const rawScopeInfo = { ...toRaw(scope.info) }
-            return h(<span>{rawScopeInfo.shop_num}</span>)
-          }
+          prop: 'shop_count'
         },
         {
           label: $t('$price3'),
           width: 'auto',
           minWidth: 98,
-          // prop: 'price'
           render(h, scope) {
-            const rawScopeInfo = { ...toRaw(scope.info) }
-            return h(<span>{numFormat(rawScopeInfo.average)}</span>)
+            return h(<span>{numFormat(scope.avg_price)}</span>)
           }
         },
         {
           label: $t('$7days'),
           width: 100,
           minWidth: 77,
-          // prop: 'day7'
           render(h, scope) {
-            const rawScopeInfo = { ...toRaw(scope.info) }
-            return h(<span>{numFormat(rawScopeInfo.last7days)}</span>)
+            return h(<span>{numFormat(scope.last_7_sales)}</span>)
           }
         },
         {
           label: $t('$14days'),
           width: 100,
           minWidth: 77,
-          // prop: 'day14'
           render(h, scope) {
-            const rawScopeInfo = { ...toRaw(scope.info) }
-            return h(<span>{numFormat(rawScopeInfo.last14days)}</span>)
+            return h(<span>{numFormat(scope.last_14_sales)}</span>)
           }
         },
         {
           label: $t('$30days'),
           width: 100,
           minWidth: 77,
-          // prop: 'day30'
           render(h, scope) {
-            const rawScopeInfo = { ...toRaw(scope.info) }
-            return h(<span>{numFormat(rawScopeInfo.last30days)}</span>)
+            return h(<span>{numFormat(scope.last_30_sales)}</span>)
           }
         },
         {
