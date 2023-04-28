@@ -3,7 +3,9 @@
     <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$amountItem') }}({{ allItemSum }}/{{ trackCapacity }})
+        {{ $t('$amountItem') }}({{ resData.notice_item_count }}/{{
+          resData.notice_item_limit
+        }})
       </template>
       <template #content>
         <div class="table-content" v-loading="loading">
@@ -37,9 +39,13 @@ import {
   defineComponent,
   nextTick,
   reactive,
-  toRefs
-  // isProxy,
-  // toRaw
+  toRefs,
+  // eslint-disable-next-line
+  ref,
+  // eslint-disable-next-line
+  isProxy,
+  // eslint-disable-next-line
+  toRaw
 } from 'vue'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
@@ -50,8 +56,9 @@ import { $t } from 'src/boot/i18n'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { getItemFolderListFolder } from 'src/api/item.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
-// import { useMixPagination } from 'src/util/mixPaginationForLearning.js'
-import store from 'src/store/index.js'
+// eslint-disable-next-line
+import { Tooltip } from 'highcharts'
+// import store from 'src/store/index.js'
 
 export default defineComponent({
   name: 'FolderList',
@@ -81,6 +88,7 @@ export default defineComponent({
     }
     const state = reactive({
       chartId: '',
+      market: 'Rakuten',
       tableName: [
         {
           label: $t('$itemImg'),
@@ -115,29 +123,38 @@ export default defineComponent({
             return h(<span>{numFormat(scope.avg_price)}</span>)
           }
         },
+        // 直近の売上
         {
-          label: $t('$7days'),
-          width: 100,
-          minWidth: 77,
-          render(h, scope) {
-            return h(<span>{numFormat(scope.last_7_sales)}</span>)
-          }
-        },
-        {
-          label: $t('$14days'),
-          width: 100,
-          minWidth: 77,
-          render(h, scope) {
-            return h(<span>{numFormat(scope.last_14_sales)}</span>)
-          }
-        },
-        {
-          label: $t('$30days'),
-          width: 100,
-          minWidth: 77,
-          render(h, scope) {
-            return h(<span>{numFormat(scope.last_30_sales)}</span>)
-          }
+          headerRender(h, scope) {
+            // prettier-ignore
+            const msg = (state.market === 'amazon' ? $t('$amazon') : state.market === 'yahoo' ? $t('$yahoo') : $t('$rakuten')) + $t('$salesTootip')
+            return h('div', [
+              <span>{$t('$lastSaleAll')}</span>,
+              h(ToolTip, { msg: msg })
+            ])
+          },
+          children: [
+            {
+              label: $t('$sales7'),
+              prop: 'last_7_sales',
+              width: 100,
+              fitColumn: true
+            },
+            {
+              label: $t('$sales14'),
+              prop: 'last_14_sales',
+              children: [],
+              fixed: false,
+              width: 100,
+              fitColumn: true
+            },
+            {
+              label: $t('$sales30'),
+              prop: 'last_30_sales',
+              width: 100,
+              fitColumn: true
+            }
+          ]
         },
         {
           label: $t('$operation'),
@@ -241,21 +258,27 @@ export default defineComponent({
     // const tableData = computed(() => {
     //   return store.state.item.tableData
     // })
-    const allItemSum = store.state.item.allItemSum
-    const trackCapacity = 999
+    // const data = resData.data
+    // const Raw = toRaw(resData)
+    // console.log(isProxy(resData.value))
+    // const resDataRaw = ref({ ...toRaw(resData.value) })
+    // const resDataRaw = ref({ id: 1 })
+    // console.log(resDataRaw.value.id)
+    // const trackCapacity = 999
     return {
       loading,
       curPage,
       pageSize,
       tableData,
+      // ToolTip,
       // clonedData,
       totalNum,
       resData,
       queryData,
       resize,
       emitDownload,
-      allItemSum,
-      trackCapacity,
+      // allItemSum,
+      // trackCapacity,
       ...toRefs(state)
     }
   }
