@@ -5,6 +5,9 @@
       <span :class="index > 1 && index < breadCrumb.length - 1 ? 'blue' : ''" @click="index > 1 && index < breadCrumb.length - 1 ? changeFolder() : ''">{{ item }}</span>
     </template>
   </div>
+  <div>
+    <span @click=openSetDialog()>{{ $t('$wayOfCompareItems') }}</span>
+  </div>
   <div class="content">
     <ResultFrame >
       <ChartFrame :chartId="chartId" @resize="resize" @download="getItemData" class="n-margin-bottom20" :collapse="true">
@@ -17,12 +20,42 @@
       </ChartFrame>
     </ResultFrame>
   </div>
+  <div class="pagination-content">
+    <el-pagination
+      background
+      layout="prev, pager, next"
+      :total="totalNum"
+      v-model:current-page="curPage"
+      :pageSize="pageSize"
+      class="b-justify-end q-mt-md"
+    />
+  </div>
+  <n-dialog v-model="dialogShow" width="35%" :show-close="true" align-center id="notice">
+    <template #header>
+      <div>{{ $t('$wayOfCompareItems') }}</div>
+    </template>
+    <div>
+      asdfgh
+    </div>
+    <template #footer>
+      <div class="dialog-footer b-justify-center">
+        <NormalBtn
+          :label="$t('$confirm2')"
+          no-caps
+          class="orangeBtn q-mr-md blueBtn"
+          @click="() => (dialogShow = false)"
+        ></NormalBtn>
+      </div>
+    </template>
+  </n-dialog>
 </template>
 
 <script>
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
+import NDialog from 'src/components/NDialog.vue'
+import NormalBtn from 'src/components/NormalBtn.vue'
 import { reactive, toRefs, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { numFormat } from 'src/util/numFormat'
@@ -30,14 +63,16 @@ import dayjs from 'dayjs'
 import { $t } from 'src/boot/i18n'
 import { getItemList } from 'src/api/item'
 import { useMixPagination } from 'src/util/mixPagination.js'
+import Tooltip from 'src/components/Tooltip.vue'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 
 export default ({
-  components: { ResultFrame, ChartFrame, NTable },
+  components: { ResultFrame, ChartFrame, NormalBtn, NTable, NDialog },
   setup() {
     const route = useRouter()
     const state = reactive({
       breadCrumb: [],
+      dialogShow: false,
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       catalog: route.currentRoute.value.query?.catalog || 'track_price' // track_price, track_title
     })
@@ -69,7 +104,14 @@ export default ({
           label: $t('$itemName'),
           width: 240,
           prop: 'item_title',
-          fixed: true
+          fixed: true,
+          render(h, scope, $index) {
+            return h(
+                <div>
+                  <a target='_blank' href={scope.item_url} title={scope?.item_title?.length > 100 ? scope.item_title : ''}> {scope?.item_title?.length > 100 ? scope?.item_title?.substring(0, 100) + '...' : scope.item_title}</a>
+                </div>
+            )
+          }
         },
         {
           label: $t('$category'),
@@ -81,7 +123,14 @@ export default ({
           label: $t('$shopName'),
           width: 240,
           prop: 'shop_title',
-          fixed: true
+          fixed: true,
+          render(h, scope) {
+            return h(
+              <div>
+                <a href={scope.shop_url} target='_blank'>{scope.shop_title}</a>
+              </div>
+            )
+          }
         },
         {
           label: $t('$price2'),
@@ -122,6 +171,7 @@ export default ({
             return (
                 <div>
                   <span>{$t('$lastSaleAll')}</span>
+                  <Tooltip msg={(state.market === 'amazon' ? $t('$amazon') : state.market === 'yahoo' ? $t('$yahoo') : $t('$rakuten')) + $t('$salesTootip')}></Tooltip>
                 </div>
             )
           },
@@ -199,6 +249,10 @@ export default ({
       return data
     }
 
+    function openSetDialog() {
+      state.dialogShow = true
+    }
+
     function changeFolder() {
       route.push({ name: 'catalogList', query: { Cpage: state.market } })
     }
@@ -214,6 +268,7 @@ export default ({
       resData,
       getItemData,
       getNameList,
+      openSetDialog,
       changeFolder
     }
   }
@@ -233,5 +288,12 @@ export default ({
 }
 .blue:hover{
   text-decoration: underline;
+}
+.pagination-content{
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 5px;
 }
 </style>
