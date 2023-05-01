@@ -83,8 +83,8 @@ const routes = [
             component: () => import('pages/item/ItemList.vue')
           },
           {
-            path: 'itemListTrack',
-            name: 'itemListTrack',
+            path: 'itemListTracks',
+            name: 'itemListTracks',
             component: () => import('pages/item/ItemListTrack.vue')
           }
         ]
