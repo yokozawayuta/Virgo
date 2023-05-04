@@ -218,7 +218,7 @@
         >
         <a
           :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
-          href="https://cs-support.nint.jp/knowledge"
+          href="https://www.nint.jp/cs-support/"
           target="_blank"
           >ヘルプセンター</a
         >
@@ -277,7 +277,7 @@
         >
         <a
           :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
-          href="https://cs-support.nint.jp/knowledge"
+          href="https://www.nint.jp/cs-support/"
           target="_blank"
           >ヘルプセンター</a
         >
@@ -336,7 +336,7 @@
         >
         <a
           :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
-          href="https://cs-support.nint.jp/knowledge"
+          href="https://www.nint.jp/cs-support/"
           target="_blank"
           >ヘルプセンター</a
         >
