@@ -87,11 +87,12 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       showDialog: false
     })
+    console.log(route.currentRoute.value.params)
     const params = reactive({
       cid_path: '',
       item_keyword_like: '',
       item_code: '',
-      platfrom_shop_codes: [route.currentRoute.value.params.id],
+      platform_shop_codes: [route.currentRoute.value.params.id],
       market: state.market,
       sort_type: '',
       order_type: ''
@@ -180,11 +181,11 @@ export default {
       },
       {
         label: $t('$inventory'),
-        prop: 'sold_out',
+        prop: 'inventory',
         width: 40,
         render(h, scope) {
           return h(
-            <div> <span class={scope.sold_out > 0 ? 'postage-green' : 'postage-red'}>{scope.sold_out > 0 ? $t('$isInventory') : $t('$notInventory')}</span></div>
+            <div> <span class={scope.inventory > 0 ? 'postage-green' : 'postage-red'}>{scope.inventory > 0 ? $t('$isInventory') : $t('$notInventory')}</span></div>
           )
         }
       },
@@ -235,7 +236,7 @@ export default {
                   return (
                       <span>
                         <span>{$t('$sales')}</span>
-                        <Tooltip msg={(state.market === 'amazon' ? $t('$salesDescription7daysRakuten') : state.market === 'yahoo' ? $t('$salesDescription7daysYahoo') : $t('$salesDescription7daysAmazon'))}></Tooltip>
+                        <Tooltip msg={(state.market === 'amrakutenazon' ? $t('$salesDescription7daysRakuten') : state.market === 'yahoo' ? $t('$salesDescription7daysYahoo') : $t('$salesDescription7daysAmazon'))}></Tooltip>
                       </span>
                   )
                 }
@@ -258,7 +259,7 @@ export default {
                   return (
                         <span>
                           <span>{$t('$sales')}</span>
-                          <Tooltip msg={(state.market === 'amazon' ? $t('$salesDescription14daysRakuten') : state.market === 'yahoo' ? $t('$salesDescription14daysYahoo') : $t('$salesDescription14daysAmazon'))}></Tooltip>
+                          <Tooltip msg={(state.market === 'rakuten' ? $t('$salesDescription14daysRakuten') : state.market === 'yahoo' ? $t('$salesDescription14daysYahoo') : $t('$salesDescription14daysAmazon'))}></Tooltip>
                         </span>
                   )
                 }
@@ -281,7 +282,7 @@ export default {
                   return (
                     <span>
                       <span>{$t('$sales')}</span>
-                      <Tooltip msg={(state.market === 'amazon' ? $t('$salesDescription30daysRakuten') : state.market === 'yahoo' ? $t('$salesDescription30daysYahoo') : $t('$salesDescription30daysAmazon'))}></Tooltip>
+                      <Tooltip msg={(state.market === 'rakuten' ? $t('$salesDescription30daysRakuten') : state.market === 'yahoo' ? $t('$salesDescription30daysYahoo') : $t('$salesDescription30daysAmazon'))}></Tooltip>
                     </span>
                   )
                 }

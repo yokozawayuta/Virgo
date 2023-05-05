@@ -16,6 +16,9 @@
       </div>
       <div  class="shop-condition-content">
         <ItemList v-if="tab === '1'"></ItemList>
+        <TrackVue v-if="tab === '3'"></TrackVue>
+        <SalesTotal v-if="tab === '5'"></SalesTotal>
+        <TopItemList v-if="tab === '7'"></TopItemList>
       </div>
     </div>
   </div>
@@ -25,8 +28,12 @@ import { useRouter } from 'vue-router'
 import { reactive, toRefs, watch } from 'vue'
 import { $t } from 'boot/i18n.js'
 import ItemList from './ItemList.vue'
+import router from 'src/router/index.js'
+import TrackVue from './Track.vue'
+import SalesTotal from './SalesTotal.vue'
+import TopItemList from './TopItemList.vue'
 export default {
-  components: { ItemList },
+  components: { ItemList, TrackVue, SalesTotal, TopItemList },
   setup() {
     const route = useRouter()
     const state = reactive({
@@ -56,6 +63,15 @@ export default {
         if (route.currentRoute.value.path.indexOf('/itemList/') > -1) {
           state.tab = '1'
           state.breadCrumb.push({ title: $t('$itemAll') })
+        } else if (route.currentRoute.value.path.indexOf('/track/') > -1) {
+          state.tab = '3'
+          state.breadCrumb.push({ title: $t('$shopAdd') })
+        } else if (route.currentRoute.value.path.indexOf('/salesTotal/') > -1) {
+          state.tab = '5'
+          state.breadCrumb.push({ title: $t('$structuralAnalysis') })
+        } else if (route.currentRoute.value.path.indexOf('/topItemList/') > -1) {
+          state.tab = '7'
+          state.breadCrumb.push({ title: $t('$itemAdvertisement') })
         } else {
           state.tab = '2'
           state.breadCrumb.push({ title: $t('$ShopSituation') })
@@ -66,8 +82,16 @@ export default {
         immediate: true
       }
     )
+    function goToPath(type, code) {
+      if (type === 'index') {
+        router.push({ name: 'shopList', query: { market: state.market } })
+      } else {
+        router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
+      }
+    }
     return {
-      ...toRefs(state)
+      ...toRefs(state),
+      goToPath
     }
   }
 }

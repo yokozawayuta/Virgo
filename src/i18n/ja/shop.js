@@ -10,7 +10,7 @@ export default {
   $shop_all: 'ショップ一覧',
   $shop_change_name: '改名',
   $shop_url: 'ショップURL',
-  $shop_table_title: '{value}個の結果を1から{value}まで表示します',
+  $shop_table_title: '{value}個の結果を{value1}から{value2}まで表示します',
   $shop_operate: '詳',
   $shop_compare_item1: '1. 商品一覧中の商品画像をクリックして比較バーに追加',
   $shop_compare_item2: '2. 「比較」ボタンをクリック',
@@ -37,6 +37,23 @@ export default {
   $shop_1v3_rank_tooltip: '該当商品がジャンル第三階層でランク入りした際の最高順位を確認することができます。',
   $shop_month_sales_num: '月販売量（個）',
   $shop_month_sales_num_tooltip: '商品一覧フォルダに入れられた商品の数です。',
-  $shop_month_tooltip_yahoo: 'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です'
+  $shop_month_tooltip_yahoo: 'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
+  $shop_rank: 'ランク',
+  $shop_new_item: '新商品',
+  $shop_old_item_name: '旧商品名',
+  $shop_now_item_price: '現在価格',
+  $shop_last_new_price: '最新価格',
+  $shop_last_point: '最新ポイント',
+  $shop_last_month: '直近',
+  $shop_ads_type: '広告種類',
+  $shop_ads_not_limit: '制限がない',
+  $shop_ads_web: 'WEB広告',
+  $shop_ads_email: 'メール広告',
+  $shop_ads_search: 'サーチ広告',
+  $shop_top_item_table: '{value}個の結果を1から20まで表示します',
+  $shop_last_sales_thound: '直近売上指数（千円）',
+  $shop_last_ads: '商品広告直近',
+  $shop_ads: '広',
+  $shop_add: '追'
 
 }

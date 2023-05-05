@@ -140,6 +140,26 @@ const routes = [
                 path: 'itemList/:id',
                 name: 'itemList',
                 component: () => import('pages/shop/detail/index.vue')
+              },
+              {
+                path: 'track/:id',
+                name: 'track',
+                component: () => import('pages/shop/detail/index.vue')
+              },
+              {
+                path: 'salesTotal/:id',
+                name: 'salesTotal',
+                component: () => import('pages/shop/detail/index.vue')
+              },
+              {
+                path: 'topItemList/:id',
+                name: 'topItemList',
+                component: () => import('pages/shop/detail/index.vue')
+              },
+              {
+                path: 'trendDetail/:id',
+                name: 'trendDetail',
+                component: () => import('pages/shop/detail/trendDetail.vue')
               }
             ]
           },

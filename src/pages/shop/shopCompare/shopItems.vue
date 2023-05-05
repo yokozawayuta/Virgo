@@ -5,7 +5,7 @@
         <CategoryCascade :cidPath="cid_path" type="shop" @callback="getCategory"></CategoryCascade>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$condition11')">
-        <el-checkbox-group v-model="platfrom_shop_codes">
+        <el-checkbox-group v-model="platform_shop_codes">
           <el-checkbox v-for="item in shopList" :key="item.shop_code" :label="item.shop_code" >{{ item.title }}</el-checkbox>
         </el-checkbox-group>
       </el-form-item>
@@ -17,7 +17,7 @@
   </ConditionFrame>
   <div class="margin-collapse"></div>
   <ResultFrame>
-    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download', 'csv')"  :collapse="true">
+    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download')"  :collapse="true">
       <template #title>
         <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
         {{ $t('$trend_table6')}}
@@ -59,7 +59,9 @@ import { getCompareShopItems } from 'src/api/shop/shop.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { numFormat } from 'src/util/numFormat'
 import { useMixPagination } from 'src/util/mixPagination.js'
+import { getCompareShop } from '../list/compare/compare'
 import { useRouter } from 'vue-router'
+import { NDownLoad } from 'src/util/download'
 import CategoryCascade from 'src/components/CategoryCascade.vue'
 import { $t } from 'src/boot/i18n'
 import { getDateArray } from 'src/util/date'
@@ -72,15 +74,16 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       showDialog: false,
       monthList: [],
-      shopList: [{ title: '店铺1', shop_code: '1#2' }, { title: '店铺2', shop_code: '1#3' }, { title: '店铺3', shop_code: '1#4' }, { title: '店铺4', shop_code: '1#5' }]
+      shopList: []
     })
     const arr = getDateArray(14, 'month', 2)
+    state.shopList = getCompareShop(state.market + 'ShopIds')
     arr.forEach(item => {
       state.monthList.push({ value: item, label: item })
     })
     const params = reactive({
       cid_path: '',
-      platfrom_shop_codes: ['1#2', '1#3'],
+      platform_shop_codes: ['1#2', '1#3'],
       market: state.market,
       date: state.monthList[0],
       sort_type: '',
@@ -251,6 +254,18 @@ export default {
       params,
       resultFunc: formatter
     })
+    function getData(type, info) {
+      if (type === 'order') {
+        params.sort_type = info.prop
+        params.order_type = info.order === 'descending' ? 'desc' : 'asc'
+        defaultSort.value.prop = info.prop
+        defaultSort.value.order = info.order
+      } else if (type === 'download') {
+        NDownLoad(params, '/shop/get-compare-shop-items', info)
+        return
+      }
+      queryData(1, true)
+    }
     function formatter(data) {
       data.forEach((item, index) => {
         item.item_image = getSmallImg(state.market, item.item_image)
@@ -291,7 +306,7 @@ export default {
       totalNum,
       resData,
       defaultSort,
-      queryData,
+      getData,
       getCategory,
       handerMethod
     }

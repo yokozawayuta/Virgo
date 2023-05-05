@@ -1481,7 +1481,7 @@ Mock.mock('/api/shop/get-item-list-track', 'post', function () {
           sales_total: 123456, // (元单位)
           num_total: 111,
           free_postage: 1,
-          sold_out: 1,
+          inventory: 1,
           is_ads: 1,
           last_7_sales: 1234, // (元单位)
           last_7_num: 123,
@@ -1565,7 +1565,7 @@ Mock.mock('/api/shop/get-item-list', 'post', function (options) {
           sales_total: 123456, // (元单位)
           num_total: 111,
           free_postage: 1,
-          sold_out: 1, // gai
+          inventory: 1, // gai
           has_ads: 1,
           last_7_sales: 1234, // (元单位)
           last_7_num: 123,
@@ -1612,7 +1612,7 @@ Mock.mock('/api/shop/get-compare-shop-items', 'post', function (options) {
           sales_total: 123456, // (元单位)
           num_total: 111,
           free_postage: 1,
-          sold_out: 1,
+          inventory: 1,
           is_ads: 1,
           last_7_sales: 1234, // (元单位)//7,14,30
           last_7_num: 123, // 7,14,30
@@ -1773,6 +1773,128 @@ Mock.mock('/api/shop/get-shop-trend-sales', 'post', function (option) {
               hot_item_num: 10
             }
           ]
+        }
+      ]
+    }
+  }
+})
+// 获取店铺详细下店铺追击
+Mock.mock('/api/marketing/track', 'post', function (option) {
+  return {
+    code: 20000,
+    message: '',
+    success: true,
+    data: {
+      total_num: 100,
+      cur_page: 1,
+      list: [
+        {
+          item_title: 'xxxx',
+          unique_item_code: 'xxxx',
+          item_image: 'xxxx',
+          item_url: 'xxxx',
+          category: [
+            { cid_path: '1#131', cid_name: '类目1' },
+            { cid_path: '1#131', cid_name: '类目2' },
+            { cid_path: '1#131', cid_name: '类目3' }
+          ],
+          pre_title: 'xxxxx',
+          afer_title: 'xxxxx',
+          pre_price: 1000,
+          after_price: 9999,
+          pre_point: 12,
+          after_point: 35,
+          price: 'xxx',
+          update_date: '2023-01-01'
+        }
+      ]
+    }
+  }
+})
+// 获取商品别广告解析
+Mock.mock('/api/marketing/get-top-item-list', 'post', function (option) {
+  return {
+    code: 20000,
+    message: '',
+    success: true,
+    data: {
+      total_num: 100,
+      cur_page: 1,
+      list: [
+        {
+          ads: [
+            {
+              ads_type: 'web',
+              ads_num: 20
+            },
+            {
+              ads_type: 'top',
+              ads_num: 20
+            }
+          ],
+          item_title: 'xxxxx',
+          item_image: 'xxxxx',
+          item_url: 'xxxxx',
+          unique_item_code: 'xxxxx',
+          asin: 'xxxxx',
+          category: [
+            { cid_path: '1#131', cid_name: '类目1' },
+            { cid_path: '1#131', cid_name: '类目2' },
+            { cid_path: '1#131', cid_name: '类目3' }
+          ],
+          shop_title: 'xxxx',
+          shop_url: 'xxxx',
+          price: 12345,
+          point: 1,
+          lv0rank: 12,
+          lv1rank: 1,
+          lv2rank: 2,
+          lv3rank: 3,
+          sales_total: 123456, // (元单位)
+          num_total: 111,
+          free_postage: 1,
+          inventory: 1, // 库存
+          is_ads: 1,
+          last_7_sales: 1234, // (元单位)
+          last_7_num: 123,
+          review_num: 123,
+          review_rate: 4.31,
+          fba_count: 'xxx',
+          shop_fba_count: 'xxx',
+          has_notice_price: 1,
+          has_notice_title: 1
+        }
+      ]
+    }
+  }
+})
+// 获取店铺详细下构造分析
+Mock.mock('/api/shop/get-sales-total', 'post', function (option) {
+  return {
+    code: 20000,
+    message: '',
+    success: true,
+    data: {
+      total_num: 100,
+      total_sales: 4613115, // 单位元
+      list: [
+        {
+          item_title: 'item_name',
+          unique_item_code: 'xxxxx',
+          sales: 13246, // 单位元
+          price: 1200
+        },
+        {
+          item_title: 'item_name1',
+          unique_item_code: 'xxxxx',
+          sales: 25456, // 单位元
+          price: 1800
+        },
+        {
+          item_title: 'item_name2',
+          unique_item_code: 'xxxxx',
+          sales: 33456, // 单位元
+          price: 1600
         }
       ]
     }

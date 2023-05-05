@@ -25,6 +25,7 @@ import { useRouter } from 'vue-router'
 import { reactive, toRefs, watch } from 'vue'
 import { $t } from 'boot/i18n.js'
 import ShopItems from './shopItems.vue'
+import router from 'src/router/index.js'
 export default {
   components: { ShopItems },
   name: 'shopCompare',
@@ -63,8 +64,16 @@ export default {
         immediate: true
       }
     )
+    function goToPath(type, code) {
+      if (type === 'index') {
+        router.push({ name: 'shopList', query: { market: state.market } })
+      } else {
+        router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
+      }
+    }
     return {
-      ...toRefs(state)
+      ...toRefs(state),
+      goToPath
     }
   }
 }
