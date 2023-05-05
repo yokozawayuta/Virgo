@@ -12,6 +12,12 @@
     </ConditionFrame>
     <ResultFrame>
       <ChartFrame @download="download">
+      <template #title>
+        <div class="title">
+          <q-icon name="fas fa-list"></q-icon>
+           リスト
+        </div>
+      </template>
         <template #content>
           <NTable :tableName="tableName" :tableData="tableData" border>
             <template #empty>
@@ -44,7 +50,7 @@ import NDatePicker from 'src/components/form/NDatePicker'
 import NButton from 'src/components/NButton'
 import { disabledDate, initDate } from '../commonJs/date.js'
 export default {
-  name: 'Index',
+  name: 'ShopAds',
   components: {
     ConditionFrame,
     ResultFrame,

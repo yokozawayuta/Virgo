@@ -1684,3 +1684,50 @@ Mock.mock('/api/marketing/notice-shop-ad-analysis', 'post', function (option) {
     }
   }
 })
+
+Mock.mock('/api/shop/search-shop', 'post', function (option) {
+  const list = []
+  for (let i = 0; i < 100; i++) {
+    list.push(
+      {
+        platform_shop_code: '1#aaa',
+        shop_title: '店铺aaa',
+        shop_url: 'aaa.aa.cc',
+        region: 'AA市', // R Y
+        hot_items: [
+          {
+            item_image: 'img.aa.cc',
+            item_title: '商品a1',
+            item_url: 'aaa.aa.cc/a1',
+            cid_path_name: ['a1', 'a2', 'a3'],
+            price: 12345,
+            last_30_sales: 1000000// 元 前端处理成千元
+          },
+          {
+            item_image: 'img.aa.cc',
+            item_title: '商品a12',
+            item_url: 'aaa.aa.cc/a1',
+            cid_path_name: ['a1', 'a2', 'a3'],
+            price: 12345,
+            last_30_sales: 1000000// 元 前端处理成千元
+          }
+
+        ],
+        hot_item_sales: 100000, // 元 前端处理成千元
+        shop_noticed: 0,
+        shop_noticeable: 1
+      }
+    )
+  }
+  return {
+    success: true,
+    code: 20000,
+    message: '',
+    data: {
+      notice_shop_count: 10,
+      notice_shop_limit: 100,
+      total_num: 500,
+      list
+    }
+  }
+})

@@ -98,6 +98,10 @@ export default defineComponent({
       }
       context.emit('checkSelect', codeList.value)
     }
+
+    function getSelectionRows() {
+      return TableRef.value.getSelectionRows()
+    }
     function clearSelection() {
       TableRef.value.clearSelection()
     }
@@ -207,7 +211,8 @@ export default defineComponent({
       selectAllHandle,
       changeSort,
       clearSelection,
-      toggleAllSelection
+      toggleAllSelection,
+      getSelectionRows
     }
   }
 })
