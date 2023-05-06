@@ -122,7 +122,7 @@ const routes = [
         redirect: { name: 'shopList' },
         children: [
           {
-            path: 'shopList',
+            path: 'list',
             name: 'shopList',
             component: () => import('pages/shop/list/Index.vue')
           },
@@ -223,6 +223,21 @@ const routes = [
                 component: () => import('pages/shop/marketing/index.vue')
               }
             ]
+          }
+        ]
+      },
+      {
+        path: '/marketing',
+        name: 'marketingIndex',
+        meta: {
+          title: $t('$shopAnalysis')
+        },
+        redirect: { name: 'marketingList' },
+        children: [
+          {
+            path: 'list',
+            name: 'marketingList',
+            component: () => import('pages/shop/list/Index.vue')
           }
         ]
       },

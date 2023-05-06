@@ -1,155 +1,192 @@
 <template>
-  <ConditionFrame icon="fas fa-sliders-h">
-    <el-form label-width="300px" label-position="left" :rules="rules">
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="ショップ名">
-            <el-input v-model="condition.shop_title"></el-input>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row>
-        <el-form-item label="ジャンル">
-          <Category
-            v-model="condition.category"
-            :market="condition.market"
-            ref="categoryRef"
-          ></Category>
-        </el-form-item>
-      </el-row>
-      <el-row>
-        <el-col :span="12"
-          ><el-form-item label="商品名(キーワード含む)">
-            <el-input v-model="condition.item_keyword_like"></el-input> </el-form-item
-        ></el-col>
-        <el-col :span="12">
-          <el-form-item label="商品名(キーワードを除く)">
-            <el-input v-model="condition.item_keyword_cut"></el-input> </el-form-item
-        ></el-col>
-      </el-row>
-      <el-row>
-        <el-col :span="12">
-          <el-form-item label="最近30日売上指数（千円）" prop="last_30_sales">
-            <el-input v-model="condition.last_30_sales_start"></el-input>
-            &nbsp;~&nbsp;
-            <el-input v-model="condition.last_30_sales_end"></el-input>
-          </el-form-item>
-        </el-col>
-      </el-row>
-
-      <el-form-item label="価格帯" prop="price">
-        <el-input v-model="condition.price_start"></el-input>
-        &nbsp;~&nbsp;
-        <el-input v-model="condition.price_end"></el-input>
-      </el-form-item>
-
-      <div class="b-flex b-justify-center">
-        <NButton colorType="green" @click="getData"
-          ><q-icon name="fas fa-search"></q-icon>ショップ検索</NButton
-        >
+  <div class="shop-content">
+    <div>
+      <div class="shop-breadCrumb">
+        <template v-for="(item, index) in breadCrumb" :key="index">
+          <span class="split" v-if="index !== 0"> > </span>
+          <span
+            :class="
+              index > 1 && index < breadCrumb.length - 1 ? 'shop-hover-underline' : ''
+            "
+            @click="index === 2 ? goToPath() : ''"
+            >{{ item.title }}</span
+          >
+        </template>
       </div>
-      <div style="font-style: italic">
-        検索では、検索条件からショップ単位で５商品合計の売上高順で表示しています。
-      </div>
-    </el-form>
-  </ConditionFrame>
-  <ResultFrame>
-    <ChartFrame @download="download">
-      <template #title>
-        <div class="title">
-          <q-icon name="fas fa-list"></q-icon>
-          追加済みショップ({{ resData?.notice_shop_count }}/{{
-            resData?.notice_shop_limit
-          }})
-        </div>
-      </template>
-      <template #btns>
-        <NButton colorType="white" class="btn-margin-left" @click="hanldeDownload('xls')">
-          <q-icon name="fas fa-download"></q-icon>XLS DL
-        </NButton>
-        <NButton colorType="white" class="btn-margin-left" @click="hanldeDownload('csv')">
-          <q-icon name="fas fa-download"></q-icon>CSV DL
-        </NButton>
-        <NButton
-          colorType="white"
-          class="btn-margin-left btn-margin-left2"
-          @click="handleNotice"
-          >追迹
-        </NButton>
-      </template>
-      <template #content>
-        <NTable
-          :tableName="tableName"
-          :tableData="result"
-          :header-cell-style="headerStyle"
-          :arraySpanMethod="spanMethod"
-          v-loading="loading"
-          border
-          ref="tableRef"
+      <div class="shop-condition-content">
+        <ConditionFrame icon="fas fa-sliders-h">
+          <el-form label-width="300px" label-position="left" :rules="rules">
+            <el-row>
+              <el-col :span="12">
+                <el-form-item label="ショップ名">
+                  <el-input v-model="condition.shop_title"></el-input>
+                </el-form-item>
+              </el-col>
+            </el-row>
+            <el-row>
+              <el-form-item label="ジャンル">
+                <Category
+                  v-model="condition.category"
+                  :market="condition.market"
+                  ref="categoryRef"
+                ></Category>
+              </el-form-item>
+            </el-row>
+            <el-row>
+              <el-col :span="12"
+                ><el-form-item label="商品名(キーワード含む)">
+                  <el-input
+                    v-model="condition.item_keyword_like"
+                  ></el-input> </el-form-item
+              ></el-col>
+              <el-col :span="12">
+                <el-form-item label="商品名(キーワードを除く)">
+                  <el-input
+                    v-model="condition.item_keyword_cut"
+                  ></el-input> </el-form-item
+              ></el-col>
+            </el-row>
+            <el-row>
+              <el-col :span="12">
+                <el-form-item label="最近30日売上指数（千円）" prop="last_30_sales">
+                  <el-input v-model="condition.last_30_sales_start"></el-input>
+                  &nbsp;~&nbsp;
+                  <el-input v-model="condition.last_30_sales_end"></el-input>
+                </el-form-item>
+              </el-col>
+            </el-row>
+
+            <el-form-item label="価格帯" prop="price">
+              <el-input v-model="condition.price_start"></el-input>
+              &nbsp;~&nbsp;
+              <el-input v-model="condition.price_end"></el-input>
+            </el-form-item>
+
+            <div class="b-flex b-justify-center">
+              <NButton colorType="green" @click="getData"
+                ><q-icon name="fas fa-search"></q-icon>ショップ検索</NButton
+              >
+            </div>
+            <div style="font-style: italic">
+              検索では、検索条件からショップ単位で５商品合計の売上高順で表示しています。
+            </div>
+          </el-form>
+        </ConditionFrame>
+        <ResultFrame>
+          <ChartFrame @download="download">
+            <template #title>
+              <div class="title">
+                <q-icon name="fas fa-list"></q-icon>
+                追加済みショップ({{ resData?.notice_shop_count }}/{{
+                  resData?.notice_shop_limit
+                }})
+              </div>
+            </template>
+            <template #btns>
+              <NButton
+                colorType="white"
+                class="btn-margin-left"
+                @click="hanldeDownload('xls')"
+              >
+                <q-icon name="fas fa-download"></q-icon>XLS DL
+              </NButton>
+              <NButton
+                colorType="white"
+                class="btn-margin-left"
+                @click="hanldeDownload('csv')"
+              >
+                <q-icon name="fas fa-download"></q-icon>CSV DL
+              </NButton>
+              <NButton
+                colorType="white"
+                class="btn-margin-left btn-margin-left2"
+                @click="handleNotice"
+                >追迹
+              </NButton>
+            </template>
+            <template #content>
+              <NTable
+                :tableName="tableName"
+                :tableData="result"
+                :headerMethod="headerStyle"
+                :arraySpanMethod="spanMethod"
+                v-loading="loading"
+                border
+                ref="tableRef"
+              >
+              </NTable>
+              <div class="shop-pagination-content">
+                <el-pagination
+                  background
+                  layout="prev, pager, next"
+                  :total="totalNum"
+                  v-model:current-page="curPage"
+                  :pageSize="pageSize"
+                />
+              </div>
+              <div class="margin-collapse"></div>
+            </template>
+          </ChartFrame>
+        </ResultFrame>
+        <NDialog v-model="dialogShow" style="width: 360px" :show-close="false" top="30vh">
+          <template #header>
+            <div class="dialog-title">要注意!</div>
+          </template>
+          <div class="dialog-text">
+            <p>既に{{ resData?.notice_shop_count }}店舗が登録されており、</p>
+            <p>
+              残り{{
+                resData?.notice_shop_limit - resData?.notice_shop_count
+              }}店舗を追加することができます。
+            </p>
+            <p style="marign-bottom: none">
+              ショップ分析に追加登録しますか？<br />
+              (追加後30日間は一覧から削除できません。)
+            </p>
+            <div class="dialog-footer" style="margin-bottom: 1.75em">
+              <NButton
+                colorType="orange"
+                style="width: 120px; color: black"
+                @click="cancelDialog('dialogShow')"
+              >
+                Cancel
+              </NButton>
+              <NButton
+                colorType="orange"
+                style="width: 120px; color: black"
+                @click="addNoticeShop"
+                class="q-ml-md"
+              >
+                OK
+              </NButton>
+            </div>
+          </div>
+        </NDialog>
+        <NDialog
+          v-model="apiDialogShow"
+          style="width: 360px"
+          :show-close="false"
+          top="30vh"
         >
-        </NTable>
-        <el-pagination
-          background
-          layout="prev, pager, next"
-          :total="totalNum"
-          v-model:current-page="curPage"
-          :pageSize="pageSize"
-          class="b-justify-end q-mt-md"
-        />
-      </template>
-    </ChartFrame>
-  </ResultFrame>
-  <NDialog v-model="dialogShow" style="width: 360px" :show-close="false" top="30vh">
-    <template #header>
-      <div class="dialog-title">要注意!</div>
-    </template>
-    <div class="dialog-text">
-      <p>既に{{ resData?.notice_shop_count }}店舗が登録されており、</p>
-      <p>
-        残り{{
-          resData?.notice_shop_limit - resData?.notice_shop_count
-        }}店舗を追加することができます。
-      </p>
-      <p style="marign-bottom: none">
-        ショップ分析に追加登録しますか？<br />
-        (追加後30日間は一覧から削除できません。)
-      </p>
-      <div class="dialog-footer" style="margin-bottom: 1.75em">
-        <NButton
-          colorType="orange"
-          style="width: 120px; color: black"
-          @click="cancelDialog('dialogShow')"
-        >
-          Cancel
-        </NButton>
-        <NButton
-          colorType="orange"
-          style="width: 120px; color: black"
-          @click="addNoticeShop"
-          class="q-ml-md"
-        >
-          OK
-        </NButton>
+          <template #header>
+            <div class="dialog-title">{{ apiDialogHeader }}</div>
+          </template>
+          <div class="dialog-text">{{ apiDialogMsg }}</div>
+          <template #footer>
+            <div class="dialog-footer">
+              <NButton
+                colorType="orange"
+                style="width: 120px; color: black"
+                @click="apiDialogBtnFunc"
+              >
+                OK
+              </NButton>
+            </div>
+          </template>
+        </NDialog>
       </div>
     </div>
-  </NDialog>
-  <NDialog v-model="apiDialogShow" style="width: 360px" :show-close="false" top="30vh">
-    <template #header>
-      <div class="dialog-title">{{ apiDialogHeader }}</div>
-    </template>
-    <div class="dialog-text">{{ apiDialogMsg }}</div>
-    <template #footer>
-      <div class="dialog-footer">
-        <NButton
-          colorType="orange"
-          style="width: 120px; color: black"
-          @click="apiDialogBtnFunc"
-        >
-          OK
-        </NButton>
-      </div>
-    </template>
-  </NDialog>
+  </div>
 </template>
 
 <script>
@@ -170,6 +207,7 @@ import { useRoute } from 'vue-router'
 import NDialog from 'src/components/NDialog'
 import { open, close } from 'src/util/loading.js'
 import { NDownLoad } from 'src/util/download'
+import router from 'src/router/index.js'
 export default {
   name: 'shopSearch',
   components: {
@@ -202,7 +240,13 @@ export default {
       pageTotal: 0,
       dialogShow: false,
       categoryRef: null,
-      resultShow: false
+      resultShow: false,
+      breadCrumb: [
+        { title: route.query?.Cpage?.replace(route.query?.Cpage?.[0], route.query?.Cpage?.[0].toUpperCase()) || 'Rakuten' },
+        { title: 'ショップ分析' },
+        { title: 'ショップ一覧' },
+        { title: 'ショップ検索' }
+      ]
     })
 
     const geneValidatePass = (type) => {
@@ -427,7 +471,15 @@ export default {
       return param
     })
 
-    const { loading, result, queryData, curPage, pageSize, totalNum, resData } = useMixPagination({
+    const {
+      loading,
+      result,
+      queryData,
+      curPage,
+      pageSize,
+      totalNum,
+      resData
+    } = useMixPagination({
       step: 10,
       apiFunc: searchShop,
       params: params.value,
@@ -485,6 +537,7 @@ export default {
         diff = -1
       }
       if (rowIndex === 0) {
+        console.log(row)
         row[2 + diff].colSpan = 2
         row[3 + diff].colSpan = 0
         if (columnIndex === 3 + diff) {
@@ -547,13 +600,20 @@ export default {
       NDownLoad(param, SHOP_URL.SEARCHSHOP, type)
     }
 
+    function goToPath() {
+      router.push({ name: 'shopList' })
+    }
+
     onMounted(() => {
       open()
-      state.categoryRef.init().then(() => {
-        queryData(1, true)
-      }).finally(() => {
-        close()
-      })
+      state.categoryRef
+        .init()
+        .then(() => {
+          queryData(1, true)
+        })
+        .finally(() => {
+          close()
+        })
     })
 
     return {
@@ -573,7 +633,8 @@ export default {
       addNoticeShop,
       rules,
       params,
-      hanldeDownload
+      hanldeDownload,
+      goToPath
     }
   }
 }

@@ -24,7 +24,7 @@
       </template>
       <template #content>
         <div class="table-content"  v-loading="loading">
-          <NTable border :tableName="tableName" :defaultSort="defaultSort" :tableData="tableData"  @changeSort="getData('order', $event)" :handerMethod="handerMethod" >
+          <NTable border :tableName="tableName" :defaultSort="defaultSort" :tableData="tableData"  @changeSort="getData('order', $event)" :headerMethod="headerMethod" >
             <template v-slot:empty>
               <div class="noData">{{$t('$noNoticeData')}}<el-button @click="goToItemAnalyse">{{ $t('$itemMove') }}</el-button></div>
             </template>
@@ -286,7 +286,7 @@ export default {
       const length = tableData.value.length || 0
       return $t('$shop_table_title', { value: length })
     })
-    function handerMethod({ row, column, rowIndex, columnIndex }) {
+    function headerMethod({ row, column, rowIndex, columnIndex }) {
       if (row[0].level === 1) {
         row[0].colSpan = 0
         row[1].colSpan = 2
@@ -308,7 +308,7 @@ export default {
       defaultSort,
       getData,
       getCategory,
-      handerMethod
+      headerMethod
     }
   }
 }

@@ -196,6 +196,7 @@ export default {
   },
   setup() {
     const route = useRoute()
+    console.log(route)
     const state = reactive({
       shopUrl: '',
       condition: {
@@ -205,7 +206,7 @@ export default {
       shopTableRef: null,
       compareRef: null,
       MarketingTableRef: null,
-      activeTab: 'shop'
+      activeTab: route.path.indexOf('shop') > -1 ? 'shop' : 'marketing'
     })
 
     const dialogState = reactive({
@@ -221,7 +222,7 @@ export default {
     })
 
     const breadCrumb = [
-      route.currentRoute.value.query?.Cpage || 'rakuten',
+      route.query?.Cpage || 'rakuten',
       'ショップ分析 ',
       ' ショップ一覧'
     ]
