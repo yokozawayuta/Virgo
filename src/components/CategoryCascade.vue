@@ -19,7 +19,7 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       categoryList: []
     })
-    const arr = cloneDeep(prop.cidPath).split('@')
+    const arr = prop.cidPath?.length > 0 ? cloneDeep(prop.cidPath).split('@') : []
     async function init() {
       if (prop.cidPath === '') { // 取一级类目
         const obj = {
@@ -35,6 +35,7 @@ export default {
         obj.list = await getData(params)
         obj.list.unshift({ cid_path: '', title: 'All' })
         state.categoryList.push(obj)
+        console.log(state.categoryList)
       } else {
         state.categoryList = []
         arr.forEach(async (item, index) => {

@@ -317,7 +317,7 @@ export default {
     function deleteNoticeShop(params) {
       const queryParams = {
         market: state.condition.market,
-        platform_shop_codess: params
+        platform_shop_codes: params
       }
 
       let deleteNoticeShopAPI = null
