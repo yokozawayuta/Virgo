@@ -1,0 +1,315 @@
+<template>
+  <ConditionFrame icon="fas fa-sliders-h">
+    <el-form class="shop-form" label-position="left" label-width="70px">
+      <el-form-item prop="Col.prop" :label="$t('$category')">
+        <CategoryCascade :cidPath="cid_path" type="shop" @callback="getCategory"></CategoryCascade>
+      </el-form-item>
+      <el-form-item prop="Col.prop" :label="$t('$condition11')">
+        <el-checkbox-group v-model="platform_shop_codes">
+          <el-checkbox v-for="item in shopList" :key="item.shop_code" :label="item.shop_code" >{{ item.title }}</el-checkbox>
+        </el-checkbox-group>
+      </el-form-item>
+      <el-form-item prop="Col.prop" :label="$t('$condition9')">
+        <NSelect v-model="date" :dataList="monthList" class="select-Width1"></NSelect>
+      </el-form-item>
+      <span @click="getData('search','')" class="shop-search">{{$t('$search')}}</span>
+    </el-form>
+  </ConditionFrame>
+  <div class="margin-collapse"></div>
+  <ResultFrame>
+    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download')"  :collapse="true">
+      <template #title>
+        <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+        {{ $t('$trend_table6')}}
+      </template>
+      <template #content>
+        <div class="table-content"  v-loading="loading">
+          <NTable border :tableName="tableName" :defaultSort="defaultSort" :tableData="tableData"  @changeSort="getData('order', $event)" :handerMethod="handerMethod" >
+            <template v-slot:empty>
+              <div class="noData">{{$t('$noNoticeData')}}<el-button @click="goToItemAnalyse">{{ $t('$itemMove') }}</el-button></div>
+            </template>
+          </NTable>
+        </div>
+        <div class=".shop-pagination-contentt">
+          <el-pagination
+            background
+            layout="prev, pager, next"
+            :total="totalNum"
+            v-model:current-page="curPage"
+            :pageSize="pageSize"
+            class="b-justify-end q-mt-md"
+          />
+        </div>
+        <div class="margin-collapse"></div>
+      </template>
+    </ChartFrame>
+  </ResultFrame>
+  <ItemCompareDialog v-model="showDialog" @callback="showDialog = false"></ItemCompareDialog>
+</template>
+<script>
+import { computed, reactive, toRefs, ref } from 'vue'
+import Tooltip from 'src/components/Tooltip.vue'
+import ConditionFrame from 'src/components/ConditionFrame'
+import ResultFrame from 'src/components/ResultFrame'
+import ChartFrame from 'src/components/ChartFrame'
+import NTable from 'src/components/NTable'
+import NSelect from 'src/components/form/NSelect.vue'
+import ItemCompareDialog from '../compare/ItemCompareDialog.vue'
+import { getCompareShopItems } from 'src/api/shop/shop.js'
+import { getSmallImg } from 'src/util/getSmallImg.js'
+import { numFormat } from 'src/util/numFormat'
+import { useMixPagination } from 'src/util/mixPagination.js'
+import { getCompareShop } from '../list/compare/compare'
+import { useRouter } from 'vue-router'
+import { NDownLoad } from 'src/util/download'
+import CategoryCascade from 'src/components/CategoryCascade.vue'
+import { $t } from 'src/boot/i18n'
+import { getDateArray } from 'src/util/date'
+export default {
+  name: 'shopItems',
+  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, ItemCompareDialog, CategoryCascade, NSelect },
+  setup() {
+    const route = useRouter()
+    const state = reactive({
+      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      showDialog: false,
+      monthList: [],
+      shopList: []
+    })
+    const arr = getDateArray(14, 'month', 2)
+    state.shopList = getCompareShop(state.market + 'ShopIds')
+    arr.forEach(item => {
+      state.monthList.push({ value: item, label: item })
+    })
+    const params = reactive({
+      cid_path: '',
+      platform_shop_codes: ['1#2', '1#3'],
+      market: state.market,
+      date: state.monthList[0],
+      sort_type: '',
+      order_type: ''
+    })
+    const defaultSort = ref({
+      prop: 'last_30_sales',
+      order: 'descending'
+    })
+    state.tableName = [ // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
+      {
+        label: $t('$itemName'),
+        minWidth: 70,
+        render(h, scope) {
+          return (
+            <img src={scope.item_image} width="60" height="60"/>
+          )
+        }
+      },
+      {
+        label: $t('$itemName'),
+        width: 'auto',
+        minWidth: 300,
+        render(h, scope) {
+          return (
+            <div class="table-title">
+              <a target='_blank' href={scope.item_url} > {scope.item_title}</a>
+            </div>
+          )
+        }
+      },
+      {
+        label: $t('$category'),
+        width: 180,
+        render(h, scope) {
+          return h(
+            <div class="table-category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title">{item.cid_name}</span></span>) : '' }</div>
+          )
+        }
+      },
+      {
+        label: $t('$shopName'),
+        width: 180,
+        prop: 'shop_title'
+      },
+      {
+        label: $t('$price2'),
+        prop: 'price',
+        width: 80,
+        sortable: 'custom',
+        fitColumn: true
+      },
+      {
+        label: $t('$point'),
+        prop: 'point',
+        width: 40,
+        sortable: 'custom',
+        headerRender(h, scope) {
+          if (state.market === 'amazon') {
+            return (
+              <span class="table-header">
+                <span>{$t('$point')}</span>
+                <Tooltip msg={$t('$shop_point_tooltip')}></Tooltip>
+              </span>
+            )
+          } else {
+            return (
+              <span class="table-header">
+                <span>{$t('$point')}</span>
+              </span>
+            )
+          }
+        },
+        render(h, scope) {
+          return h(
+            <div> <span>{scope.point !== '' ? scope.point + $t('$pointUnit') : ''}</span></div>
+          )
+        }
+      },
+      {
+        prop: 'lv0rank',
+        width: 80,
+        sortable: 'custom',
+        fitColumn: true,
+        headerRender(h, scope) {
+          return (
+            <span>
+            <span>{$t('$shop_1v0_rank_best')}</span>
+            <Tooltip msg={$t('shop_1v0_rank_tooltip')}></Tooltip>
+            </span>
+          )
+        }
+      },
+      {
+        prop: 'lv1rank',
+        width: 80,
+        sortable: 'custom',
+        fitColumn: true,
+        headerRender(h, scope) {
+          return (
+            <span>
+            <span>{$t('$shop_1v1_rank_best')}</span>
+            <Tooltip msg={$t('shop_1v1_rank_tooltip')}></Tooltip>
+            </span>
+          )
+        }
+      },
+      {
+        prop: 'lv2rank',
+        width: 80,
+        sortable: 'custom',
+        fitColumn: true,
+        headerRender(h, scope) {
+          return (
+            <span>
+            <span>{$t('$shop_1v2_rank_best')}</span>
+            <Tooltip msg={$t('shop_1v2_rank_tooltip')}></Tooltip>
+            </span>
+          )
+        }
+      },
+      {
+        prop: 'lv3rank',
+        width: 80,
+        sortable: 'custom',
+        fitColumn: true,
+        headerRender(h, scope) {
+          return (
+            <span>
+            <span>{$t('$shop_1v3_rank_best')}</span>
+            <Tooltip msg={$t('shop_1v3_rank_tooltip')}></Tooltip>
+            </span>
+          )
+        }
+      },
+      {
+        prop: 'sales_total',
+        width: 80,
+        sortable: 'custom',
+        fitColumn: true,
+        headerRender(h, scope) {
+          return (
+            <span>
+            <span>{$t('$hotShop_table14')}</span>
+            <Tooltip msg={state.market === 'rakuten' ? $t('scale_table4') : $t('shop_month_tooltip_yahoo')}></Tooltip>
+            </span>
+          )
+        }
+      },
+      {
+        prop: 'num_total',
+        width: 80,
+        sortable: 'custom',
+        fitColumn: true,
+        headerRender(h, scope) {
+          return (
+            <span>
+            <span>{$t('$shop_month_sales_num')}</span>
+            <Tooltip msg={$t('shop_month_sales_num_tooltip')}></Tooltip>
+            </span>
+          )
+        }
+      }
+    ]
+    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
+      step: 10,
+      apiFunc: getCompareShopItems,
+      params,
+      resultFunc: formatter
+    })
+    function getData(type, info) {
+      if (type === 'order') {
+        params.sort_type = info.prop
+        params.order_type = info.order === 'descending' ? 'desc' : 'asc'
+        defaultSort.value.prop = info.prop
+        defaultSort.value.order = info.order
+      } else if (type === 'download') {
+        NDownLoad(params, '/shop/get-compare-shop-items', info)
+        return
+      }
+      queryData(1, true)
+    }
+    function formatter(data) {
+      data.forEach((item, index) => {
+        item.item_image = getSmallImg(state.market, item.item_image)
+        item.lv0rank = numFormat(item.lv0rank)
+        item.lv1rank = numFormat(item.lv1rank)
+        item.lv2rank = numFormat(item.lv2rank)
+        item.lv3rank = numFormat(item.lv3rank)
+        item.sales_total = numFormat(item.sales_total / 1000)
+        item.num_total = numFormat(item.num_total)
+        item.price = numFormat(item.price)
+      })
+      return data
+    }
+    function getCategory(category) {
+      params.cid_path = category
+    }
+    const tableTitle = computed(() => {
+      const length = tableData.value.length || 0
+      return $t('$shop_table_title', { value: length })
+    })
+    function handerMethod({ row, column, rowIndex, columnIndex }) {
+      if (row[0].level === 1) {
+        row[0].colSpan = 0
+        row[1].colSpan = 2
+        if (columnIndex === 0) {
+          return { display: 'none' }
+        }
+      }
+    }
+    return {
+      ...toRefs(state),
+      ...toRefs(params),
+      loading,
+      curPage,
+      pageSize,
+      tableData,
+      tableTitle,
+      totalNum,
+      resData,
+      defaultSort,
+      getData,
+      getCategory,
+      handerMethod
+    }
+  }
+}
+</script>

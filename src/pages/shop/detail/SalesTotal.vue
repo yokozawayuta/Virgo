@@ -1,0 +1,162 @@
+<template>
+  <ConditionFrame icon="fas fa-sliders-h">
+    <el-form class="shop-form" label-position="left" label-width="70px">
+      <el-form-item  :label="$t('$condition9')">
+        <NSelect v-model="date" :dataList="monthList" class="select-Width1"></NSelect>
+      </el-form-item>
+      <span @click="getData" class="shop-search">{{$t('$search')}}</span>
+    </el-form>
+  </ConditionFrame>
+  <div class="margin-collapse"></div>
+  <ResultFrame>
+    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download')"  :collapse="true">
+      <template #title>
+        <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+        {{ $t('$scale_bar4') }}
+      </template>
+      <template #content>
+        <div class="table-content">
+          <div id="barId"  style="height: 400px; padding: 20px"></div>
+        </div>
+        <div class="margin-collapse"></div>
+      </template>
+    </ChartFrame>
+    <ChartFrame :chartId="chartId" @resize="resize1" class="n-margin-bottom20" @download="getData('download')"  :collapse="true">
+      <template #title>
+        <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+        {{ $t('$scale_pie4') }}
+      </template>
+      <template #content>
+        <div class="table-content">
+          <div id="pieId" style="height: 400px; padding: 20px"></div>
+        </div>
+        <div class="margin-collapse"></div>
+      </template>
+    </ChartFrame>
+  </ResultFrame>
+</template>
+<script>
+import { reactive, toRefs } from 'vue'
+import ConditionFrame from 'src/components/ConditionFrame'
+import ResultFrame from 'src/components/ResultFrame'
+import ChartFrame from 'src/components/ChartFrame'
+import NSelect from 'src/components/form/NSelect.vue'
+import { useRouter } from 'vue-router'
+import { getDateArray } from 'src/util/date'
+import { getSalesTotal } from 'src/api/shop/shop'
+import { ElMessage } from 'element-plus'
+import { useChart } from 'src/util/chart.js'
+import { numFormat } from 'src/util/numFormat'
+import { $t } from 'src/boot/i18n'
+export default {
+  components: { ConditionFrame, ResultFrame, ChartFrame, NSelect },
+  setup() {
+    const route = useRouter()
+    const state = reactive({
+      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      lineCompareOption: null,
+      showcharts: false,
+      monthList: [],
+      date: '',
+      platform_shop_codes: [route.currentRoute.value.params.id]
+    })
+    const arr = getDateArray(14, 'month', 2)
+    state.date = arr[0]
+    arr.forEach(item => {
+      state.monthList.unshift({ value: item, label: item })
+    })
+    const { mergeOption, init, resize } = useChart({
+      type: 'pie',
+      id: 'pieId'
+    })
+    const { getMyChart, mergeOption: mergeOption1, getOption, setOption, init: init1, resize: resize1 } = useChart({
+      type: 'bar',
+      id: 'barId'
+    })
+    const option = {
+      tooltip: {
+        formatter: function (params) {
+          const data = `<div>
+                           <div>${params.name}:</div>
+                        </div>
+                        <div style="display:flex">
+                          <div>${$t('$scale_pie2')} </div>
+                         <div style="margin-left:30px">${
+                           numFormat(params.data.value / 1000) + $t('$trend_bar4')
+                         }</div>
+                        </div>
+                        `
+          const html =
+            '<div style="font-size:10px; font-weight: 700; color:#000">' + data + '</div>'
+          return html
+        }
+      },
+      series: []
+    }
+    function geneData(dataList) {
+      const seriesData = []
+      const list = dataList
+      const data = []
+      list.forEach((item) => {
+        data.push({ value: item.sales, name: item.item_title, unique_item_code: item.unique_item_code })
+      })
+      seriesData.push({
+        name: 'NoSense',
+        data,
+        label: {
+          normal: {
+            formatter: '{b}:{d}%'
+          }
+        }
+      })
+
+      return {
+        seriesData
+      }
+    }
+    function getData() {
+      getSalesTotal().then(res => {
+        if (res.data.code === 20000) {
+          state.showcharts = true
+          const { seriesData } = geneData(res.data.data.list)
+          option.series = seriesData
+          mergeOption(option)
+          mergeOption1(option)
+          const oriOption = getOption()
+          const xAxis = oriOption.xAxis
+          const yAxis = oriOption.yAxis
+          oriOption.xAxis = yAxis
+          oriOption.yAxis = xAxis
+          oriOption.xAxis.data = res.data.data.list.map(item => {
+            if (item.item_title.length > 11) {
+              return item.item_title.slice(0, 11) + '...'
+            } else {
+              return item.item_title
+            }
+          })
+          oriOption.series[0].barMinWidth = 20
+          oriOption.series[0].barWidth = 20
+          oriOption.series[0].barMinHeight = 0
+          delete oriOption.yAxis.splitNumber
+          setOption(oriOption)
+          init()
+          init1()
+          const myChart = getMyChart()
+          myChart.on('click', function (params) {
+            window.location.href = `http://localhost:8081/shop/detail/itemList/${route.currentRoute.value.params.id}?item_code=${params.data.unique_item_code}`
+          })
+        } else {
+          ElMessage.error(res.data.message)
+        }
+      })
+    }
+    getData()
+    return {
+      ...toRefs(state),
+      getData,
+      resize,
+      resize1
+    }
+  }
+}
+</script>
