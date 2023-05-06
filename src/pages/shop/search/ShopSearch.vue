@@ -240,7 +240,6 @@ export default {
       pageTotal: 0,
       dialogShow: false,
       categoryRef: null,
-      resultShow: false,
       breadCrumb: [
         { title: route.query?.Cpage?.replace(route.query?.Cpage?.[0], route.query?.Cpage?.[0].toUpperCase()) || 'Rakuten' },
         { title: 'ショップ分析' },
@@ -491,17 +490,26 @@ export default {
       queryData(1, true)
     }
     function handleNotice() {
+      if (state.checked.length === 0) {
+        apiDialogState.apiDialogHeader = '警告'
+        apiDialogState.apiDialogMsg = '追跡しているショップが1つもありません!'
+        apiDialogState.apiDialogBtnFunc = () => {
+          cancelDialog('apiDialogShow')
+        }
+        apiDialogState.apiDialogShow = true
+        return
+      }
       state.dialogShow = true
     }
 
     function toggleRowSelection(row, value) {
       if (value) {
-        if (!state.checked.includes(row)) {
+        if (!state.checked.some(e => e.platform_shop_code === row.platform_shop_code)) {
           state.checked.push(row)
         }
       } else {
-        if (state.checked.includes(row)) {
-          const index = state.checked.indexOf(row)
+        if (state.checked.some(e => e.platform_shop_code === row.platform_shop_code)) {
+          const index = state.checked.findIndex(e => e.platform_shop_code === row.platform_shop_code)
           state.checked.splice(index, 1)
         }
       }
@@ -517,7 +525,7 @@ export default {
       if (value) {
         result.value.forEach((item) => {
           item.is_checked = true
-          if (
+          if (item.shop_noticeable &&
             !state.checked.some((e) => e.platform_shop_code === item.platform_shop_code)
           ) {
             state.checked.push(item)
@@ -567,7 +575,11 @@ export default {
     }
 
     function cancelDialog(dialog) {
-      state[dialog] = false
+      if (state[dialog]) {
+        state[dialog] = false
+      } else {
+        apiDialogState[dialog] = false
+      }
     }
 
     function addNoticeShop() {
@@ -618,6 +630,7 @@ export default {
 
     return {
       ...toRefs(state),
+      ...toRefs(apiDialogState),
       getData,
       handleNotice,
       loading,

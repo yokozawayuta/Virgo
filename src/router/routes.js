@@ -127,6 +127,11 @@ const routes = [
             component: () => import('pages/shop/list/Index.vue')
           },
           {
+            path: 'search',
+            name: 'shopSearch',
+            component: () => import('pages/shop/search/ShopSearch.vue')
+          },
+          {
             path: 'itemListTrack',
             name: 'itemListTrack',
             component: () => import('src/pages/shop/ItemChangeNameOrPrice.vue')
@@ -238,6 +243,10 @@ const routes = [
             path: 'list',
             name: 'marketingList',
             component: () => import('pages/shop/list/Index.vue')
+          }, {
+            path: 'search',
+            name: 'marketingSearch',
+            component: () => import('pages/shop/search/MarketingSearch.vue')
           }
         ]
       },
@@ -265,7 +274,7 @@ const routes = [
       {
         path: 'test',
         // component: () => import('pages/stat/component/index.vue')
-        component: () => import('pages/shop/search/ShopSearch.vue')
+        component: () => import('pages/shop/search/MarketingSearch.vue')
       },
       {
         path: 'error',

@@ -1,213 +1,261 @@
 <template>
-  <ConditionFrame icon="fas fa-sliders-h">
-    <el-form label-width="200px">
-      <el-row>
-        <el-form-item label="期間">
-          <el-select v-model="condition.notice_month">
-            <el-option
-              v-for="item in dateOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-      </el-row>
-
-      <el-row>
-        <el-form-item label="広告種類">
-          <el-select v-model="condition.mainType">
-            <el-option
-              v-for="item in adTypeOptions[condition.market].adTypeOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-          <el-select v-model="condition.subType" v-if="adTypeOptions[condition.market].adTypeOptions[condition.mainType]">
-            <el-option
-              v-for="item in subAdTypeOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-      </el-row>
-
-      <el-row>
-        <el-form-item label="楽天企画">
-          <el-select v-model="condition.rakuten_event">
-            <el-option
-              v-for="item in eventOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-      </el-row>
-
-      <el-row>
-        <el-form-item label="ジャンル">
-          <el-select v-model="condition.cid_path">
-            <el-option
-              v-for="item in categoryOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-      </el-row>
-      <el-row>
-        <el-form-item label="ショップ名">
-          <el-input v-model="condition.shop_title"></el-input>
-        </el-form-item>
-      </el-row>
-      <el-row>
-        <el-form-item label="ショップURL">
-          <el-input v-model="condition.shop_url"></el-input>
-        </el-form-item>
-      </el-row>
-      <el-row>
-        <el-form-item label="当月売上指数(千円)">
-          <el-input v-model="condition.cur_month_sales_start"></el-input>
-        </el-form-item>
-      </el-row>
-      <el-row>
-        <el-form-item label="上昇指数">
-          <el-input v-model="condition.explosive_index_start"></el-input>
-          -
-          <el-input v-model="condition.explosive_index_end"></el-input>
-        </el-form-item>
-      </el-row>
-
-      <div class="b-flex b-justify-center">
-        <NButton colorType="green" @click="getData">
-          <q-icon name="fas fa-search"></q-icon>上昇ショップ検索
-        </NButton>
+  <div class="shop-content">
+    <div>
+      <div class="shop-breadCrumb">
+        <template v-for="(item, index) in breadCrumb" :key="index">
+          <span class="split" v-if="index !== 0"> > </span>
+          <span
+            :class="
+              index > 1 && index < breadCrumb.length - 1 ? 'shop-hover-underline' : ''
+            "
+            @click="index === 2 ? goToPath() : ''"
+            >{{ item.title }}</span
+          >
+        </template>
       </div>
-    </el-form>
-  </ConditionFrame>
+      <div class="shop-condition-content">
+        <ConditionFrame icon="fas fa-sliders-h">
+          <el-form label-width="200px" label-position="left" :rules="rules">
+            <el-row>
+              <el-form-item label="期間">
+                <el-select v-model="condition.notice_month">
+                  <el-option
+                    v-for="item in dateOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-row>
 
-  <ResultFrame>
-    <ChartFrame @download="download">
-      <template #title>
-        <div class="title">
-         リスト
-        </div>
-      </template>
-      <template #btns>
-        <NButton colorType="white" class="btn-margin-left" @click="hanldeDownload('xls')">
-          <q-icon name="fas fa-download"></q-icon>XLS DL
-        </NButton>
-        <NButton colorType="white" class="btn-margin-left" @click="hanldeDownload('csv')">
-          <q-icon name="fas fa-download"></q-icon>CSV DL
-        </NButton>
-        <NButton
-          colorType="white"
-          class="btn-margin-left btn-margin-left2"
-          @click="handleNotice"
-          >追迹
-        </NButton>
-      </template>
-      <template #content>
-        <NTable
-          :tableName="tableName"
-          :tableData="result"
-          :arraySpanMethod="spanMethod"
-          v-loading="loading"
-          border
-          ref="tableRef"
+            <el-row>
+              <el-form-item label="広告種類">
+                <el-select v-model="condition.mainType">
+                  <el-option
+                    v-for="item in adTypeOptions[condition.market].adTypeOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  />
+                </el-select>
+                <el-select
+                  v-model="condition.subType"
+                  v-if="
+                    adTypeOptions[condition.market]?.subAdTypeOptions?.[
+                      condition.mainType
+                    ]
+                  "
+                >
+                  <el-option
+                    v-for="item in adTypeOptions[condition.market]?.subAdTypeOptions?.[
+                      condition.mainType
+                    ]"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-row>
+
+            <el-row v-if="condition.market === 'rakuten'">
+              <el-form-item label="楽天企画">
+                <el-select v-model="condition.rakuten_event">
+                  <el-option
+                    v-for="item in eventOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-row>
+
+            <el-row>
+              <el-form-item label="ジャンル">
+                <el-select v-model="condition.cid_path">
+                  <el-option
+                    v-for="item in categoryOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-row>
+            <el-row>
+              <el-form-item label="ショップ名">
+                <el-input v-model="condition.shop_title"></el-input>
+              </el-form-item>
+            </el-row>
+            <el-row>
+              <el-form-item label="ショップURL">
+                <el-input v-model="condition.shop_url"></el-input>
+              </el-form-item>
+            </el-row>
+            <el-row>
+              <el-form-item label="当月売上指数(千円)">
+                <el-input v-model="condition.cur_month_sales_start"></el-input
+                ><span class="itemLabel">以上</span>
+              </el-form-item>
+            </el-row>
+            <el-row>
+              <el-form-item label="上昇指数" prop="explosive_index">
+                <el-input v-model="condition.explosive_index_start"></el-input>
+                &nbsp;~&nbsp;
+                <el-input v-model="condition.explosive_index_end"></el-input>
+              </el-form-item>
+            </el-row>
+
+            <div class="q-ml-md">
+              <NButton colorType="green" @click="getData">
+                <q-icon name="fas fa-search"></q-icon>上昇ショップ検索
+              </NButton>
+            </div>
+          </el-form>
+        </ConditionFrame>
+
+        <ResultFrame>
+          <ChartFrame @download="download">
+            <template #title>
+              <div class="title">リスト</div>
+            </template>
+            <template #btns>
+              <NButton
+                colorType="white"
+                class="btn-margin-left"
+                @click="hanldeDownload('xls')"
+              >
+                <q-icon name="fas fa-download"></q-icon>XLS DL
+              </NButton>
+              <NButton
+                colorType="white"
+                class="btn-margin-left"
+                @click="hanldeDownload('csv')"
+              >
+                <q-icon name="fas fa-download"></q-icon>CSV DL
+              </NButton>
+              <NButton
+                colorType="white"
+                class="btn-margin-left btn-margin-left2"
+                @click="handleNotice"
+                >追迹
+              </NButton>
+            </template>
+            <template #content>
+              <NTable
+                :tableName="tableName"
+                :tableData="result"
+                :arraySpanMethod="spanMethod"
+                v-loading="loading"
+                border
+                ref="tableRef"
+              >
+              </NTable>
+              <div class="shop-pagination-content">
+                <el-pagination
+                  background
+                  layout="prev, pager, next"
+                  :total="totalNum"
+                  v-model:current-page="curPage"
+                  :pageSize="pageSize"
+                />
+              </div>
+              <div class="margin-collapse"></div>
+            </template>
+          </ChartFrame>
+        </ResultFrame>
+        <NDialog v-model="dialogShow" style="width: 360px" :show-close="false" top="30vh">
+          <template #header>
+            <div class="dialog-title">要注意!</div>
+          </template>
+          <div class="dialog-text">
+            <p>既に{{ resData.notice_shop_count }}店舗が登録されており、</p>
+            <p>
+              残り{{
+                resData.notice_shop_limit - resData.notice_shop_count
+              }}店舗を追加することができます。
+            </p>
+            <p style="marign-bottom: none">
+              ショップ分析に追加登録しますか？<br />
+              (追加後30日間は一覧から削除できません。)
+            </p>
+            <div class="dialog-footer" style="margin-bottom: 1.75em">
+              <NButton
+                colorType="orange"
+                style="width: 120px; color: black"
+                @click="cancelDialog('dialogShow')"
+              >
+                Cancel
+              </NButton>
+              <NButton
+                colorType="orange"
+                style="width: 120px; color: black"
+                @click="addNoticeShop"
+                class="q-ml-md"
+              >
+                OK
+              </NButton>
+            </div>
+          </div>
+        </NDialog>
+        <NDialog
+          v-model="apiDialogShow"
+          style="width: 360px"
+          :show-close="false"
+          top="30vh"
         >
-        </NTable>
-        <el-pagination
-          background
-          layout="prev, pager, next"
-          :total="totalNum"
-          v-model:current-page="curPage"
-          :pageSize="pageSize"
-          class="b-justify-end q-mt-md"
-        />
-      </template>
-    </ChartFrame>
-  </ResultFrame>
-  <NDialog v-model="dialogShow" style="width: 360px" :show-close="false" top="30vh">
-    <template #header>
-      <div class="dialog-title">要注意!</div>
-    </template>
-    <div class="dialog-text">
-      <p>既に{{ resData.notice_shop_count }}店舗が登録されており、</p>
-      <p>
-        残り{{
-          resData.notice_shop_limit - resData.notice_shop_count
-        }}店舗を追加することができます。
-      </p>
-      <p style="marign-bottom: none">
-        ショップ分析に追加登録しますか？<br />
-        (追加後30日間は一覧から削除できません。)
-      </p>
-      <div class="dialog-footer" style="margin-bottom: 1.75em">
-        <NButton
-          colorType="orange"
-          style="width: 120px; color: black"
-          @click="cancelDialog('dialogShow')"
-        >
-          Cancel
-        </NButton>
-        <NButton
-          colorType="orange"
-          style="width: 120px; color: black"
-          @click="addNoticeShop"
-          class="q-ml-md"
-        >
-          OK
-        </NButton>
+          <template #header>
+            <div class="dialog-title">{{ apiDialogHeader }}</div>
+          </template>
+          <div class="dialog-text">{{ apiDialogMsg }}</div>
+          <template #footer>
+            <div class="dialog-footer">
+              <NButton
+                colorType="orange"
+                style="width: 120px; color: black"
+                @click="apiDialogBtnFunc"
+              >
+                OK
+              </NButton>
+            </div>
+          </template>
+        </NDialog>
       </div>
     </div>
-  </NDialog>
-  <NDialog v-model="apiDialogShow" style="width: 360px" :show-close="false" top="30vh">
-    <template #header>
-      <div class="dialog-title">{{ apiDialogHeader }}</div>
-    </template>
-    <div class="dialog-text">{{ apiDialogMsg }}</div>
-    <template #footer>
-      <div class="dialog-footer">
-        <NButton
-          colorType="orange"
-          style="width: 120px; color: black"
-          @click="apiDialogBtnFunc"
-        >
-          OK
-        </NButton>
-      </div>
-    </template>
-  </NDialog>
+  </div>
 </template>
 
 <script>
 import ConditionFrame from 'src/components/ConditionFrame'
-import { reactive, toRefs, onMounted, computed } from 'vue'
+import { reactive, toRefs, onMounted, computed, watch } from 'vue'
 import NButton from 'src/components/NButton'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
-import { searchShop, addNoticeShopApi, getRakutenEvent } from 'src/api/marketing.js'
+import {
+  searchShop,
+  addNoticeShop as addNoticeShopApi,
+  getRakutenEvent
+} from 'src/api/marketing.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { numFormat } from 'src/util/numFormat.js'
 import { cloneDeep } from 'lodash'
 import { $t } from 'src/boot/i18n'
 import NTable from 'src/components/NTable'
-import Tooltip from 'src/components/ToolTip'
+import Tooltip from 'src/components/Tooltip'
 import { useRoute } from 'vue-router'
 import NDialog from 'src/components/NDialog'
 
 import { getChildrenList as getCategoryApi } from 'src/api/genre.js'
 import { getMonthsInRange } from 'src/util/date.js'
-
+import RakutenPlanIcon from '../component/rakutenPlanIcon/RakutenPlanIcon'
+import AdIcon from '../component/adIcon/AdIcon.vue'
 import { colorExplosive } from '../commonJs/colorExplosive.js'
+import { open, close } from 'src/util/loading.js'
+import router from 'src/router/index.js'
 export default {
-  name: 'shopSearch',
+  name: 'MarketingSearch',
   components: {
     ConditionFrame,
     NButton,
@@ -240,7 +288,59 @@ export default {
 
       checkedAll: false,
       pageTotal: 0,
-      dialogShow: false
+      dialogShow: false,
+      breadCrumb: [
+        {
+          title:
+            route.query?.Cpage?.replace(
+              route.query?.Cpage?.[0],
+              route.query?.Cpage?.[0].toUpperCase()
+            ) || 'Rakuten'
+        },
+        { title: 'ショップ分析' },
+        { title: 'ショップ一覧' },
+        { title: 'ショップ検索' }
+      ]
+    })
+
+    const geneValidatePass = (type) => {
+      const start = type + '_start'
+      const end = type + '_end'
+      const validatePass = (rule, value, callback) => {
+        if (
+          ![undefined, ''].includes(state.condition[start]) &&
+          !(state.condition[start] + '').match(/^[0-9]*$/g)
+        ) {
+          callback(new Error('フォーマットエラー'))
+          return
+        }
+        if (
+          ![undefined, ''].includes(state.condition[end]) &&
+          !(state.condition[end] + '').match(/^[0-9]*$/g)
+        ) {
+          callback(new Error('フォーマットエラー'))
+          return
+        }
+
+        if (
+          ![undefined, ''].includes(state.condition[start]) &&
+          ![undefined, ''].includes(state.condition[end])
+        ) {
+          if (state.condition[start] * 1 > state.condition[end] * 1) {
+            callback(new Error('フォーマットエラー'))
+          } else {
+            callback()
+          }
+        } else {
+          callback()
+        }
+      }
+      return validatePass
+    }
+    const rules = reactive({
+      explosive_index: [
+        { validator: geneValidatePass('explosive_index'), trigger: 'blur' }
+      ]
     })
 
     const apiDialogState = reactive({
@@ -491,7 +591,7 @@ export default {
     }
 
     function geneOption(option) {
-      option.forEach(item => {
+      option.forEach((item) => {
         optionsState.categoryOptions.push({
           label: geneTreeLabel(item.title, item.status),
           value: item.cid_path
@@ -500,36 +600,43 @@ export default {
     }
     function initOptions() {
       const promiseArr = []
-      const promise1 = new Promise(resolve => {
-        getCategoryApi({ market: state.condition.market, product_type: 'pro' }).then((res) => {
-          if (res.data?.code === 20000) {
-            res.data.data.children.unshift({
-              cid_path: all0(),
-              title: 'All',
-              is_parent: false,
-              status: {
-                type: 0,
-                time: ''
-              },
-              children: []
-            })
-            geneOption(res.data.data.children)
-            resolve()
+      const promise1 = new Promise((resolve) => {
+        getCategoryApi({ market: state.condition.market, product_type: 'pro' }).then(
+          (res) => {
+            if (res.data?.code === 20000) {
+              res.data.data.children.unshift({
+                cid_path: all0(),
+                title: 'All',
+                is_parent: false,
+                status: {
+                  type: 0,
+                  time: ''
+                },
+                children: []
+              })
+              geneOption(res.data.data.children)
+              resolve()
+            }
           }
-        })
+        )
       })
       promiseArr.push(promise1)
 
       const startDate = new Date()
       startDate.setMonth(startDate.getMonth() - 13)
       const endDate = new Date()
-      optionsState.dateOptions = getMonthsInRange(startDate, endDate)
+      getMonthsInRange(startDate, endDate).forEach((item) => {
+        optionsState.dateOptions.push({
+          label: item,
+          value: item
+        })
+      })
 
-      if (state.condtion.market === 'rakuten') {
-        const promise2 = new Promise(resolve => {
-          getRakutenEvent().then(res => {
+      if (state.condition.market === 'rakuten') {
+        const promise2 = new Promise((resolve) => {
+          getRakutenEvent().then((res) => {
             if (res.data.code === 20000) {
-              res.data.data.list.forEach(item => {
+              res.data.data.list.forEach((item) => {
                 optionsState.eventOptions.push({
                   label: item.title,
                   value: item.id
@@ -546,10 +653,14 @@ export default {
     }
 
     function initCondition() {
-      state.condition.mainType = 'all'
-      state.condtion.subType = 'all'
+      state.condition.mainType = null
+      state.condition.subType = 'all'
       state.condition.cid_path = all0()
-      state.condition.notice_month = optionsState.dateOptions[optionsState.dateOptions.length - 2]
+      state.condition.notice_month =
+        optionsState.dateOptions[optionsState.dateOptions.length - 2].value
+      if (state.condition.market === 'rakuten') {
+        state.condition.rakuten_event = optionsState.eventOptions[0].value
+      }
       state.condition.cur_month_sales_start = 5000
       state.condition.explosive_index_start = 2
     }
@@ -581,7 +692,8 @@ export default {
         label: '日時',
         width: 150,
         prop: 'date'
-      }, {
+      },
+      {
         label: '上昇指数',
         width: 150,
         render(h, row) {
@@ -589,7 +701,8 @@ export default {
             <div class={colorExplosive(row.explosive_index)}>{row.explosive_index}</div>
           )
         }
-      }, {
+      },
+      {
         label: '楽天企画',
         width: 150,
         render(h, row) {
@@ -629,7 +742,6 @@ export default {
         label: '商品名変更数',
         width: 150,
         prop: 'title_change_count'
-
       },
       {
         label: '価格変更数',
@@ -642,10 +754,17 @@ export default {
         label: 'ポイント変更数'
       },
       {
-        width: 60,
+        width: 100,
         headerRender() {
           return (
-            <div>追跡<input type="checkbox" checked={state.checkedAll} onChange={(e) => toggleRowAllSelection(e.currentTarget.checked)}></input></div>
+            <div>
+              追跡
+              <input
+                type="checkbox"
+                checked={state.checkedAll}
+                onChange={(e) => toggleRowAllSelection(e.currentTarget.checked)}
+              ></input>
+            </div>
           )
         },
         render(h, row) {
@@ -699,9 +818,9 @@ export default {
           is_checked: false
         }
         item.ad_list.forEach((item2) => {
-          item.title_change_count = numFormat(item.title_change_count)
-          item.price_change_count = numFormat(item.price_change_count)
-          item.point_change_count = numFormat(item.point_change_count)
+          item2.title_change_count = numFormat(item2.title_change_count)
+          item2.price_change_count = numFormat(item2.price_change_count)
+          item2.point_change_count = numFormat(item2.point_change_count)
           resultTmp.push({ ...resultObj, ...item2, rowSpan: flag ? rowSpan : null })
           flag = false
         })
@@ -710,7 +829,9 @@ export default {
     }
 
     function resultFunc(result) {
-      state.pageTotal = result.filter(item => item.shop_noticeable && !item.shop_noticed).length
+      state.pageTotal = result.filter(
+        (item) => item.shop_noticeable && !item.shop_noticed
+      ).length
       result = format(result)
       return result
     }
@@ -718,35 +839,57 @@ export default {
     const params = computed(() => {
       const param = { ...state.condition }
       param.ad_type = param.mainType + '_' + param.subType
+      if (param.mainType === null) {
+        delete param.ad_type
+      }
       delete param.mainType
       delete param.subType
       return param
     })
 
-    let loading,
+    const {
+      loading,
       result,
       queryData,
       curPage,
       pageSize,
       totalNum,
       resData
+    } = useMixPagination({
+      step: 10,
+      apiFunc: searchShop,
+      params: params.value,
+      resultFunc,
+      cancelMountedQuery: true
+    })
 
     function getData() {
       queryData(1, true)
     }
 
     function handleNotice() {
+      if (state.checked.length === 0) {
+        apiDialogState.apiDialogHeader = '警告'
+        apiDialogState.apiDialogMsg = '追跡しているショップが1つもありません!'
+        apiDialogState.apiDialogBtnFunc = () => {
+          cancelDialog('apiDialogShow')
+        }
+        apiDialogState.apiDialogShow = true
+        return
+      }
       state.dialogShow = true
     }
 
     function toggleRowSelection(row, value) {
       if (value) {
-        if (!state.checked.includes(row)) {
+        if (!state.checked.some((e) => e.platform_shop_code === row.platform_shop_code)) {
           state.checked.push(row)
         }
       } else {
-        if (state.checked.includes(row)) {
-          const index = state.checked.indexOf(row)
+        if (state.checked.some((e) => e.platform_shop_code === row.platform_shop_code)) {
+          const index = state.checked.findIndex(
+            (e) => e.platform_shop_code === row.platform_shop_code
+          )
           state.checked.splice(index, 1)
         }
       }
@@ -760,14 +903,19 @@ export default {
 
     function toggleRowAllSelection(value) {
       if (value) {
-        result.value.forEach(item => {
+        result.value.forEach((item) => {
           item.is_checked = true
-          if (!state.checked.some(e => e.platform_shop_code === item.platform_shop_code)) {
+          if (
+            item.shop_noticeable &&
+            !state.checked.some((e) => e.platform_shop_code === item.platform_shop_code)
+          ) {
             state.checked.push(item)
           }
         })
       } else {
-        result.value.forEach(item => { item.is_checked = false })
+        result.value.forEach((item) => {
+          item.is_checked = false
+        })
         state.checked = []
       }
     }
@@ -786,13 +934,17 @@ export default {
     }
 
     function cancelDialog(dialog) {
-      state[dialog] = false
+      if (state[dialog]) {
+        state[dialog] = false
+      } else {
+        apiDialogState[dialog] = false
+      }
     }
 
     function addNoticeShop() {
       const queryParams = {
         market: state.condition.market,
-        platform_shop_codes: state.checked.map(item => item.platform_shop_code)
+        platform_shop_codes: state.checked.map((item) => item.platform_shop_code)
       }
 
       const addNoticeShopAPI = addNoticeShopApi
@@ -810,27 +962,34 @@ export default {
       })
       cancelDialog('dialogShow')
     }
+
+    watch(
+      () => state.condition.mainType,
+      () => {
+        state.condition.subType = 'all'
+      }
+    )
+
+    function goToPath() {
+      router.push({ name: 'MarketingList' })
+    }
+
     onMounted(() => {
-      initOptions().then(() => {
-        initCondition()
-        const obj = useMixPagination({
-          step: 10,
-          apiFunc: searchShop,
-          params,
-          resultFunc
+      open()
+      initOptions()
+        .then(() => {
+          initCondition()
+          queryData(1, true)
         })
-        loading = obj.loading
-        result = obj.result
-        queryData = obj.queryData
-        curPage = obj.curPage
-        pageSize = obj.pageSize
-        totalNum = obj.totalNum
-        resData = obj.resData
-      })
+        .finally(() => {
+          close()
+        })
     })
 
     return {
       ...toRefs(state),
+      ...toRefs(optionsState),
+      ...toRefs(apiDialogState),
       getData,
       handleNotice,
       loading,
@@ -842,7 +1001,9 @@ export default {
       resData,
       spanMethod,
       cancelDialog,
-      addNoticeShop
+      addNoticeShop,
+      rules,
+      goToPath
     }
   }
 }
@@ -851,5 +1012,14 @@ export default {
 @import url(./search.scss);
 :deep(.el-input) {
   width: 200px;
+}
+
+:deep(.el-form-item) {
+  margin-bottom: 15px;
+}
+:deep(.el-form-item .el-form-item__label),
+.itemLabel {
+  font-weight: 900;
+  color: #333;
 }
 </style>

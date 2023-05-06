@@ -6,7 +6,7 @@ export const MARKETING_URL = {
   ADDNOTICESHOP: '/marketing/notice-shop',
   SHOPADANALYSIS: '/marketing/notice-shop-ad-analysis',
   RAKUTENEVENT: '/marketing/rakuten-event',
-  SEARCHSHOP: '/shop/search-shop'
+  SEARCHSHOP: '/marketing/search-shop'
 
 }
 export function noticeShopList(params) {

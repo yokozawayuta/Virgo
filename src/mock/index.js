@@ -1497,42 +1497,42 @@ Mock.mock('/api/shop/get-item-list-track', 'post', function () {
   }
 })
 // 获取类目
-Mock.mock('/api/genre/get-children-list', 'post', function (options) {
-  return {
-    code: 20000,
-    success: 'tre',
-    data: {
-      children: [
-        {
-          cid_path: '1#0@',
-          title: '食品',
-          is_parent: true,
-          status: {
-            type: 0,
-            time: '2021-02'
-          },
-          date_start: '2019-01',
-          date_end: '2023-01',
-          children: []
-        },
-        {
-          cid_path: '1#1@',
-          title: '食品1',
-          is_parent: false,
-          status: {
-            type: 0,
-            time: '2021-02'
-          },
-          date_start: '2019-01',
-          date_end: '2023-01',
-          children: []
-        }
-      ],
-      date_start: '2019-01',
-      date_end: '2023-01'
-    }
-  }
-})
+// Mock.mock('/api/genre/get-children-list', 'post', function (options) {
+//   return {
+//     code: 20000,
+//     success: 'tre',
+//     data: {
+//       children: [
+//         {
+//           cid_path: '1#0@',
+//           title: '食品',
+//           is_parent: true,
+//           status: {
+//             type: 0,
+//             time: '2021-02'
+//           },
+//           date_start: '2019-01',
+//           date_end: '2023-01',
+//           children: []
+//         },
+//         {
+//           cid_path: '1#1@',
+//           title: '食品1',
+//           is_parent: false,
+//           status: {
+//             type: 0,
+//             time: '2021-02'
+//           },
+//           date_start: '2019-01',
+//           date_end: '2023-01',
+//           children: []
+//         }
+//       ],
+//       date_start: '2019-01',
+//       date_end: '2023-01'
+//     }
+//   }
+// })
 // 获取店铺商品一栏
 Mock.mock('/api/shop/get-item-list', 'post', function (options) {
   return {
@@ -2821,6 +2821,88 @@ Mock.mock('/api/shop/search-shop', 'post', function (option) {
       notice_shop_count: 10,
       notice_shop_limit: 100,
       total_num: 500,
+      list
+    }
+  }
+})
+
+Mock.mock('/api/marketing/rakuten-event', 'post', function (option) {
+  return {
+    success: true,
+    code: 20000,
+    message: '',
+    data: {
+      list: [
+        {
+          id: 0,
+          title: '不限'
+        },
+        {
+          id: 100,
+          title: '企划1(2021-01-01~2021-02-01)'
+        }
+      ]
+    }
+  }
+})
+
+Mock.mock('/api/marketing/search-shop', 'post', function (option) {
+  const list = []
+  for (let i = 0; i < 100; i++) {
+    list.push(
+      {
+        platform_shop_code: '1#aaa',
+        shop_title: '店铺aaa' + i,
+        shop_url: 'aaa.aa.cc',
+        main_category_title: '类目A',
+        region: 'AA市', // R Y
+        shop_noticed: 0,
+        shop_noticeable: 1,
+        ad_list: [
+          {
+            date: '2021-01-01',
+            explosive_index: 4.3,
+            rakuten_event_title: 'aaaaa',
+            rakuten_event_type: 'marathon', // UI用 Y或无企划则给 空字符串
+            shop_ad: {
+              cpc: 20
+            },
+            item_ad: {
+              cpc: 100
+            },
+            title_change_count: 10213141,
+            price_change_count: 11210,
+            point_change_count: 1011
+          },
+          {
+            date: '2021-01-02',
+            explosive_index: 11,
+            rakuten_event_title: 'aaaaa',
+            rakuten_event_type: 'marathon', // UI用 Y或无企划则给 空字符串
+            shop_ad: {
+              cpc: 20
+            },
+            item_ad: {
+              cpc: 100
+            },
+            title_change_count: 10213141,
+            price_change_count: 11210,
+            point_change_count: 1011
+          }
+        ]
+      }
+    )
+  }
+
+  return {
+    success: true,
+    code: 20000,
+    message: '',
+    data: {
+      notice_shop_count: 10,
+      notice_shop_limit: 100,
+      total_num: 100000, // 前端自己算 max_page
+      cur_page: 1,
       list
     }
   }
