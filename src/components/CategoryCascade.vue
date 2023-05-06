@@ -19,7 +19,6 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       categoryList: []
     })
-    console.log(prop.cidPath, 466)
     const arr = prop.cidPath?.length > 0 ? cloneDeep(prop.cidPath).split('@') : []
     async function init() {
       if (prop.cidPath === '') { // 取一级类目

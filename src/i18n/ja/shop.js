@@ -53,7 +53,25 @@ export default {
   $shop_top_item_table: '{value}個の結果を1から20まで表示します',
   $shop_last_sales_thound: '直近売上指数（千円）',
   $shop_last_ads: '商品広告直近',
+  $shop_item_ads: '商品広告',
   $shop_ads: '広',
-  $shop_add: '追'
+  $shop_add: '追',
+  $shop_total: '総合',
+  $shop_tableName1: 'タイプ',
+  $shop_tableName2: 'タイトル',
+  $shop_tableName3: '広告ページ',
+  $shop_tableName4: '内容',
+  $shop_tableName5: '価格調整追跡',
+  $shop_tableName6: 'ポイント追跡',
+  $shop_tableName7: '旧ポイント',
+  $shop_tableName8: '新ポイント',
+  $shop_tableName9: 'ショップ広告',
+  $shop_tableName10: 'ランク入り追跡',
+  $shop_tableName11: '新商品追跡',
+  $shop_tableName12: 'ランキング情報',
+  $shop_tableName13: '商品名変更数',
+  $shop_tableName14: '価格変更数',
+  $shop_tableName15: 'ポイント変更数',
+  $shop_tableName16: '新商品名'
 
 }

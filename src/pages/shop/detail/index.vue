@@ -16,7 +16,7 @@
       </div>
       <div  class="shop-condition-content">
         <ItemList v-if="tab === '1'"></ItemList>
-        <TrackVue v-if="tab === '3'"></TrackVue>
+        <shopTrack v-if="tab === '3'"></shopTrack>
         <SalesTotal v-if="tab === '5'"></SalesTotal>
         <TopItemList v-if="tab === '7'"></TopItemList>
       </div>
@@ -29,11 +29,11 @@ import { reactive, toRefs, watch } from 'vue'
 import { $t } from 'boot/i18n.js'
 import ItemList from './ItemList.vue'
 import router from 'src/router/index.js'
-import TrackVue from './Track.vue'
+import shopTrack from './shopTrack.vue'
 import SalesTotal from './SalesTotal.vue'
 import TopItemList from './TopItemList.vue'
 export default {
-  components: { ItemList, TrackVue, SalesTotal, TopItemList },
+  components: { ItemList, shopTrack, SalesTotal, TopItemList },
   setup() {
     const route = useRouter()
     const state = reactive({

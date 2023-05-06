@@ -6,7 +6,10 @@ export const SHOP_URL = {
   GETCOMPARESHOPITEMS: '/shop/get-compare-shop-items',
   MARKETINGTRACK: '/marketing/track',
   GETSALESTOTAL: '/shop/get-sales-total',
-  GETTOPITEMLIST: '/marketing/get-top-item-list'
+  GETTOPITEMLIST: '/marketing/get-top-item-list',
+  GETANALYSISITEMAD: '/marketing/get-analysis-item-ad',
+  GETANALYSISITEMDETAIL: '/marketing/get-analysis-item-detail',
+  GETANALYSISITEMList: '/marketing/get-analysis-item-list'
 }
 //  改名追击， 价格追击列表
 export function getItemListTrack(params) {
@@ -31,4 +34,16 @@ export function getSalesTotal(params) {
 // 获取商品别广告解析
 export function getTopItemList(params) {
   return _post(SHOP_URL.GETTOPITEMLIST, params)
+}
+// 获取店铺详细下商品别下钻 商品广告
+export function getAnalysisItemAd(params) {
+  return _post(SHOP_URL.GETANALYSISITEMAD, params)
+}
+// 获取店铺详细下商品别下钻 广告解析
+export function getAnalysisItemDetail(params) {
+  return _post(SHOP_URL.GETANALYSISITEMDETAIL, params)
+}
+// 获取店铺详细下广告解析下 商品别广告解析
+export function getAnalysisItemList(params) {
+  return _post(SHOP_URL.GETANALYSISITEMList, params)
 }

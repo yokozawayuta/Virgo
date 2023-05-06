@@ -1900,3 +1900,129 @@ Mock.mock('/api/shop/get-sales-total', 'post', function (option) {
     }
   }
 })
+// 获取店铺详细下商品别下钻 商品广告
+Mock.mock('/api/marketing/get-analysis-item-ad', 'post', function (option) {
+  return {
+    code: 20000,
+    message: '',
+    success: true,
+    data: {
+      total_num: 100,
+      cur_page: 1,
+      list: [
+        {
+          date: '2023-03-01',
+          category_rank: [
+            {
+              lv1name: 'xxxx1',
+              rank: 1000
+            },
+            {
+              lv2name: 'xxxx2',
+              rank: 5050
+            },
+            {
+              lv3name: 'xxxx3',
+              rank: 300
+            }
+          ],
+          ads_type: '特集',
+          ads_title: 'xxxxxx',
+          ads_url: 'xxxxxxxxx',
+          ads_content: 'xxxxxxxx'
+        }
+      ]
+    }
+  }
+})
+// 获取店铺详细下商品别下钻 商品广告
+Mock.mock('/api/marketing/get-analysis-item-detail', 'post', function (option) {
+  return {
+    code: 20000,
+    message: '',
+    success: true,
+    data: {
+      total_num: 100,
+      cur_page: 1,
+      list: [
+        {
+          ads: [
+            {
+              ads_type: 'web',
+              ads_num: 20
+            },
+            {
+              ads_type: 'top',
+              ads_num: 20
+            }
+          ],
+          date: '2023-03-01',
+          pre_title: 'xxxxx',
+          after_title: 'xxxxx',
+          pre_price: 1000,
+          after_price: 9999,
+          pre_point: 12,
+          after_point: 35,
+          price: 'xxxx',
+          total_rank: 10,
+          category_rank: [
+            {
+              lv1name: 'xxxx',
+              rank: 100
+            },
+            {
+              lv2name: 'xxxx',
+              rank: 100
+            },
+            {
+              lv3name: 'xxxx',
+              rank: 100
+            }
+          ]
+        }
+      ]
+    }
+  }
+})
+// 获取店铺详细下广告解析下 商品别广告解析
+Mock.mock('/api/marketing/get-analysis-item-list', 'post', function (option) {
+  return {
+    code: 20000,
+    message: '',
+    success: true,
+    data: {
+      total_num: 100,
+      cur_page: 1,
+      list: [
+        {
+          ads: [
+            {
+              ads_type: 'web',
+              ads_num: 20
+            },
+            {
+              ads_type: 'top',
+              ads_num: 20
+            }
+          ],
+          item_title: 'xxxxx',
+          item_image: 'xxxxx',
+          item_url: 'xxxxx',
+          category: [
+            { cid_path: '1#131', cid_name: '类目1' },
+            { cid_path: '1#131', cid_name: '类目2' },
+            { cid_path: '1#131', cid_name: '类目3' }
+          ],
+          price: 12345,
+          point: 1,
+          category_title: 'xxxx',
+          pre_rank: 100,
+          after_rank: 1000,
+          title_change_count: 123,
+          price_change_count: 456,
+          point_change_count: 789
+        }
+      ]
+    }
+  }
+})
