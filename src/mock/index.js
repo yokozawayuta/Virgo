@@ -1691,7 +1691,7 @@ Mock.mock('/api/shop/search-shop', 'post', function (option) {
     list.push(
       {
         platform_shop_code: '1#aaa',
-        shop_title: '店铺aaa',
+        shop_title: '店铺aa1111111111111111111111111a' + i,
         shop_url: 'aaa.aa.cc',
         region: 'AA市', // R Y
         hot_items: [

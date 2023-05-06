@@ -199,7 +199,7 @@ import { cloneDeep } from 'lodash'
 import { $t } from 'src/boot/i18n'
 import NTable from 'src/components/NTable'
 import Tooltip from 'src/components/ToolTip'
-import { useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import NDialog from 'src/components/NDialog'
 
 import { getChildrenList as getCategoryApi } from 'src/api/genre.js'
@@ -217,7 +217,7 @@ export default {
     NDialog
   },
   setup() {
-    const route = useRouter()
+    const route = useRoute()
 
     const state = reactive({
       condition: {

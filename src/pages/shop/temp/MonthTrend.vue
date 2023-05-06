@@ -33,7 +33,7 @@
 <script>
 import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
-import { useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { reactive, toRefs, onMounted } from 'vue'
 import DateRange from 'src/components/DateRange'
 import { getShopTrendSales, SHOP_URL } from 'src/api/shop.js'
@@ -56,7 +56,7 @@ export default {
     dataShowType: {}
   },
   setup() {
-    const route = useRouter()
+    const route = useRoute()
     const state = reactive({
       dateStart: '',
       dateEnd: '',

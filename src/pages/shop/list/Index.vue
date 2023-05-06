@@ -180,7 +180,7 @@ import {
   deleteNoticeShop as marketingDeleteNoticeShopApi,
   addNoticeShop as marketingAddNoticeShopApi
 } from 'src/api/marketing.js'
-import { useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { reactive, toRefs, computed } from 'vue'
 export default {
   name: 'Index',
@@ -195,7 +195,7 @@ export default {
     MarkeingTable
   },
   setup() {
-    const route = useRouter()
+    const route = useRoute()
     const state = reactive({
       shopUrl: '',
       condition: {

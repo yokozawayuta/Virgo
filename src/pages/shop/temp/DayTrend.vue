@@ -25,7 +25,7 @@
 <script>
 import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
-import { useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { reactive, toRefs, onMounted } from 'vue'
 import NDatePicker from 'src/components/form/NDatePicker'
 import { getShopTrendSales, SHOP_URL } from 'src/api/shop.js'
@@ -46,7 +46,7 @@ export default {
     TrendTable
   },
   setup() {
-    const route = useRouter()
+    const route = useRoute()
     const state = reactive({
       ...initDate(),
       showType: 'chart',

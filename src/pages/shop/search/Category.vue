@@ -1,7 +1,7 @@
 <template>
   <div>
-    <el-row v-for="(option, index) in categoryOptions" :key="index" :style="{display: vertical ? '' : 'inline-block'}">
-      <el-select :style="{ width: '100%' }" v-model="category[index]" value-key="value">
+    <el-row v-for="(option, index) in categoryOptions" :key="index" style="display:inline-block">
+      <el-select  v-model="category[index]" value-key="value">
         <el-option
           v-for="item in option"
           :key="index + '' + item.value"
@@ -12,7 +12,7 @@
         />
       </el-select>
       <div
-        class="b-flex b-align-center"
+        class="b-flex b-align-center" style="display:inline-block"
         v-if="loading && index === categoryOptions.length - 1"
       >
         <img src="~assets/img/loading.gif" style="height: 15px; width: 15px" />
@@ -21,16 +21,13 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs } from 'vue'
 import { getChildrenList as getCategoryApi } from 'src/api/genre.js'
 import { $t } from 'src/boot/i18n'
 export default {
   name: 'NCategory',
   props: {
-    market: {},
-    vertical: {
-      default: true
-    }
+    market: {}
   },
   setup(props, { emit }) {
     const state = reactive({
@@ -211,7 +208,6 @@ export default {
       }
     }
 
-    onMounted(() => { init() })
     return {
       state,
       ...toRefs(state),
@@ -226,24 +222,5 @@ export default {
 <style>
 </style>
 <style scoped lang="scss">
-.splitLine {
-  margin: 0 auto;
-  border-bottom: 1px dashed black;
-  height: 2px;
-  width: 100%;
-}
 
-.bold {
-  color: #000000;
-  font-size: 12px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-}
-
-.orange {
-  color: #f47459;
-  font-size: 12px;
-  font-weight: 700;
-}
 </style>
