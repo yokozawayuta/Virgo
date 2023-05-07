@@ -1,0 +1,372 @@
+  <!-- 改名追跡中リスト，価格追跡中リスト 仅限乐天 雅虎，路由参数可以传入 type: price/title 类型 shop_title 店铺名 shop_url 店铺url  -->
+<template>
+   <div class="shop-content">
+    <div class="shop-breadCrumb ">
+      <template v-for="(item, index) in breadCrumb" :key="index">
+        <span class="split" v-if="index !== 0"> > </span>
+        <span :class="index > 1 && index < breadCrumb.length - 1 ? 'shop-hover-underline' : ''" @click="index === 2 ? goToPath('index') : ''">{{ item.title }}</span>
+      </template>
+    </div>
+    <div  class="shop-condition-content">
+      <ConditionFrame icon="fas fa-sliders-h">
+        <el-form class="shop-form" label-position="left" label-width="110px">
+          <el-form-item prop="Col.prop" :label="$t('$trackType')">
+            <NSelect v-model="track_type" :dataList="typeList" class="select-Width"></NSelect>
+          </el-form-item>
+          <el-form-item prop="Col.prop" :label="$t('$shopName')">
+            <el-input v-model="shop_title" class="shop-input"></el-input>
+          </el-form-item>
+          <el-form-item prop="Col.prop" :label="$t('$shop_url')">
+            <el-input v-model="shop_url" class="shop-input"></el-input>
+          </el-form-item>
+          <span @click="getData('search','')" class="shop-search">{{$t('$search')}}</span>
+        </el-form>
+      </ConditionFrame>
+      <div class="margin-collapse"></div>
+      <ResultFrame>
+        <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20"  :collapse="true">
+          <template #title>
+            <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+            {{tableTitle}}
+          </template>
+          <template #btns>
+            <div v-if="getAllAuthPro('CsvDownload')" class="margin-right20">
+              <span @click.stop="showDialog = true" class="compare-item">{{ $t('$wayOfCompareItems') }}</span>
+              <NormalBtn
+                class="btn margin-right20"
+                label="XLS DL"
+                iconLeft="fas fa-download"
+                @click.stop="getData('download', 'xls')"
+              ></NormalBtn>
+              <NormalBtn
+                class="btn"
+                label="CSV DL"
+                iconLeft="fas fa-download"
+                @click.stop="getData('download', 'csv')"
+              ></NormalBtn>
+            </div>
+          </template>
+          <template #content>
+            <div class="table-content"  v-loading="loading">
+              <NTable border :tableName="tableName" :defaultSort="defaultSort" :tableData="tableData"  @changeSort="getData('order', $event)" :headerMethod="headerMethod" >
+                <template v-slot:empty>
+                  <div class="noData">{{$t('$noNoticeData')}}<el-button @click="goToItemAnalyse">{{ $t('$itemMove') }}</el-button></div>
+                </template>
+              </NTable>
+            </div>
+            <div class="shop-pagination-content">
+              <el-pagination
+                background
+                layout="prev, pager, next"
+                :total="totalNum"
+                v-model:current-page="curPage"
+                :pageSize="pageSize"
+                class="b-justify-end q-mt-md"
+              />
+            </div>
+            <div class="margin-collapse"></div>
+          </template>
+        </ChartFrame>
+      </ResultFrame>
+      <ItemCompareDialog v-model="showDialog" @callback="showDialog = false"></ItemCompareDialog>
+    </div>
+  </div>
+</template>
+<script>
+import NormalBtn from 'src/components/NormalBtn'
+import ResultFrame from 'src/components/ResultFrame'
+import ChartFrame from 'src/components/ChartFrame'
+import ConditionFrame from 'src/components/ConditionFrame'
+import NTable from 'src/components/NTable'
+import NSelect from 'src/components/form/NSelect.vue'
+import { useRouter } from 'vue-router'
+import { reactive, toRefs, ref, computed } from 'vue'
+import { $t } from 'src/boot/i18n'
+import { getItemListTrack } from 'src/api/shop/shop.js'
+import { useMixPagination } from 'src/util/mixPagination.js'
+import { NDownLoad } from 'src/util/download'
+import Tooltip from 'src/components/Tooltip.vue'
+import { getSmallImg } from 'src/util/getSmallImg.js'
+import { numFormat } from 'src/util/numFormat'
+import router from 'src/router/index.js'
+import store from 'src/store/index.js'
+import ItemCompareDialog from './compare/ItemCompareDialog.vue'
+export default {
+  name: 'ItemChangeNameOrPrice',
+  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NormalBtn, ItemCompareDialog },
+  setup() {
+    const route = useRouter()
+    const state = reactive({
+      breadCrumb: [],
+      showDialog: false,
+      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      typeList: [{ value: 'price', label: $t('$trend_index9') }, { value: 'title', label: $t('$shop_change_name') }],
+      tableName: []
+    })
+    const tableTitle = computed(() => $t('$shop_table_title', tableData.length, tableData.length))
+    const params = reactive({
+      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      shop_url: route.currentRoute.value.query?.shop_url || '',
+      shop_title: route.currentRoute.value.query?.shop_title || '',
+      track_type: route.currentRoute.value.query?.track_type || 'price',
+      sort_type: '',
+      order_type: ''
+    })
+    const defaultSort = ref({
+      prop: 'last_30_sales',
+      order: 'descending'
+    })
+    state.tableName = [
+      {
+        label: $t('$shopName'),
+        width: 100,
+        prop: 'shop_title'
+      },
+      {
+        label: $t('$itemName'),
+        minWidth: 70,
+        render(h, scope) {
+          return (
+            <img src={scope.item_image} width="60" height="60"/>
+          )
+        }
+      },
+      {
+        label: $t('$itemName'),
+        width: 'auto',
+        minWidth: 330,
+        render(h, scope) {
+          return (
+            <div class="table-title">
+              <a target='_blank' href={scope.item_url} > {scope.item_title}</a>
+            </div>
+          )
+        }
+      },
+      {
+        label: $t('$category'),
+        width: 180,
+        render(h, scope) {
+          return h(
+            <div class="table-category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title">{item.cid_name}</span></span>) : '' }</div>
+          )
+        }
+      },
+      { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', width: 100, sortable: 'custom', fitColumn: true },
+      {
+        label: $t('$freePostage'),
+        prop: 'free_postage',
+        width: 40,
+        render(h, scope) {
+          return h(
+            <div> <span class={scope.free_postage > 0 ? 'postage-red' : 'postage-blue'}>{scope.free_postage > 0 ? $t('$isFreePostage') : $t('$notFreePostage')}</span></div>
+          )
+        }
+      },
+      {
+        label: $t('$inventory'),
+        prop: 'inventory',
+        width: 40,
+        render(h, scope) {
+          return h(
+            <div> <span class={scope.inventory > 0 ? 'postage-green' : 'postage-red'}>{scope.inventory > 0 ? $t('$isInventory') : $t('$notInventory')}</span></div>
+          )
+        }
+      },
+      {
+        label: $t('$point'),
+        prop: 'point',
+        width: 100,
+        sortable: 'custom',
+        render(h, scope) {
+          return h(
+            <div> <span>{scope.point !== '' ? scope.point + $t('$pointUnit') : ''}</span></div>
+          )
+        }
+      },
+      {
+        label: $t('$lastSaleAll'),
+        prop: 'last_total',
+        sortable: 'custom',
+        children: [
+          {
+            label: $t('$7days'),
+            width: 100,
+            sortable: 'custom',
+            children: [
+              {
+                label: $t('$sales'),
+                prop: 'last_7_sales',
+                sortable: 'custom',
+                width: 100,
+                fitColumn: true,
+                headerRender(h, scope) {
+                  return (
+                      <span>
+                        <span>{$t('$sales')}</span>
+                        <Tooltip msg={(state.market === 'rakuten' ? $t('$salesDescription7daysRakuten') : state.market === 'yahoo' ? $t('$salesDescription7daysYahoo') : $t('$salesDescription7daysAmazon'))}></Tooltip>
+                      </span>
+                  )
+                }
+              },
+              { label: $t('$quantity'), prop: 'last_7_num', sortable: 'custom', width: 80, fitColumn: true }
+            ]
+          },
+          {
+            label: $t('$14days'),
+            width: 60,
+            sortable: 'custom',
+            children: [
+              {
+                label: $t('$sales'),
+                prop: 'last_7_sales',
+                width: 100,
+                sortable: 'custom',
+                fitColumn: true,
+                headerRender(h, scope) {
+                  return (
+                        <span>
+                          <span>{$t('$sales')}</span>
+                          <Tooltip msg={(state.market === 'rakuten' ? $t('$salesDescription14daysRakuten') : state.market === 'yahoo' ? $t('$salesDescription14daysYahoo') : $t('$salesDescription14daysAmazon'))}></Tooltip>
+                        </span>
+                  )
+                }
+              },
+              { label: $t('$quantity'), prop: 'last_7_num', width: 80, sortable: 'custom', fitColumn: true }
+            ]
+          },
+          {
+            label: $t('$30days'),
+            width: 100,
+            sortable: 'custom',
+            children: [
+              {
+                label: $t('$sales'),
+                prop: 'last_7_sales',
+                width: 100,
+                sortable: 'custom',
+                fitColumn: true,
+                headerRender(h, scope) {
+                  return (
+                    <span>
+                      <span>{$t('$sales')}</span>
+                      <Tooltip msg={(state.market === 'rakuten' ? $t('$salesDescription30daysRakuten') : state.market === 'yahoo' ? $t('$salesDescription30daysYahoo') : $t('$salesDescription30daysAmazon'))}></Tooltip>
+                    </span>
+                  )
+                }
+              },
+              { label: $t('$quantity'), prop: 'last_7_num', width: 80, sortable: 'custom', fitColumn: true }
+            ]
+          }
+        ],
+        width: 540
+      },
+      { label: $t('$reviewNum2'), prop: 'review_num', width: 120, sortable: 'custom', fitColumn: true },
+      { label: $t('$evaluation'), prop: 'review_rate', width: 100, sortable: 'custom', fitColumn: true },
+      {
+        label: $t('$track'),
+        width: 100,
+        render(h, scope) {
+          return h(
+
+          )
+        }
+      },
+      {
+        label: $t('$operate'),
+        width: 100,
+        render(h, scope) {
+          return h(
+            <span
+              class="shop-operate"
+              onClick={() => { goToPath('detail', scope.unique_item_code) }}>
+              {$t('$shop_operate')}
+            </span>
+          )
+        }
+      }
+    ]
+    if (state.market === 'yahoo') {
+      state.tableName.splice(5, 2)
+    }
+    state.breadCrumb.push(
+      { title: params.market.replace(params.market[0], params.market[0].toUpperCase()) },
+      { title: $t('$stat_shopAnalysis') },
+      { title: $t('$shop_all') },
+      { title: params.track_type === 'price' ? $t('$trend_index9') : $t('$shop_change_name') }
+    )
+    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
+      step: 10,
+      apiFunc: getItemListTrack,
+      params,
+      resultFunc: formatter
+    })
+    function formatter(data) {
+      data.forEach((item, index) => {
+        item.item_image = getSmallImg(state.market, item.item_image)
+        item.price = numFormat(item.price)
+        item.last_30_sales = item.last_30_sales ? numFormat(item.last_30_sales * 1 / 1000) : item.last_30_sales
+        item.last_30_num = numFormat(item.last_30_num)
+        item.last_14_sales = item.last_14_sales ? numFormat(item.last_14_sales * 1 / 1000) : item.last_14_sales
+        item.last_14_num = numFormat(item.last_14_num)
+        item.last_7_sales = item.last_7_sales ? numFormat(item.last_7_sales * 1 / 1000) : item.last_7_sales
+        item.last_7_num = numFormat(item.last_7_num)
+        item.review_num = numFormat(item.review_num)
+        item.review_rate = item.review_rate ? numFormat(item.review_rate, 2) : item.review_rate
+        item.shop_count = numFormat(item.shop_count)
+        item.shop_fba_count = numFormat(item.shop_fba_count)
+      })
+      return data
+    }
+    function getData(type, info) {
+      if (type === 'order') {
+        params.sort_type = info.prop
+        params.order_type = info.order === 'descending' ? 'desc' : 'asc'
+        defaultSort.value.prop = info.prop
+        defaultSort.value.order = info.order
+      } else if (type === 'download') {
+        NDownLoad(params, '/shop/get-item-list-track', info)
+        return
+      } else {
+        router.push({ name: 'itemChangeNameOrPrice', query: { shop_url: params.shop_url, shop_title: params.shop_title, track_type: params.track_type, market: state.market } })
+      }
+      queryData(1, true)
+    }
+    function headerMethod({ row, column, rowIndex, columnIndex }) {
+      if (row[0].level === 1) {
+        row[1].colSpan = 0
+        row[2].colSpan = 2
+        if (columnIndex === 1) {
+          return { display: 'none' }
+        }
+      }
+    }
+    function goToPath(type, code) {
+      if (type === 'index') {
+        router.push({ name: 'shopList', query: { market: state.market } })
+      } else {
+        router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
+      }
+    }
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+    return {
+      ...toRefs(state),
+      ...toRefs(params),
+      loading,
+      curPage,
+      pageSize,
+      tableData,
+      totalNum,
+      resData,
+      tableTitle,
+      defaultSort,
+      getData,
+      goToPath,
+      headerMethod,
+      getAllAuthPro
+    }
+  }
+}
+</script>

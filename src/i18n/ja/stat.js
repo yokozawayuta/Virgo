@@ -88,6 +88,7 @@ const hotShop = {
   $hotShop_table13: 'ランキング',
   $hotShop_table14: '売上指数（千円）',
   $hotShop_table15: '販売量（個）',
+  $hotShop_table25: '月販売量(個)',
   $hotShop_table16: '売上シェア率',
   $hotShop_table17: '販売量シェア率',
   $hotShop_table18: '商品ランク入り数',

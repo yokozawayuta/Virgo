@@ -13,7 +13,7 @@ function init() {
   } else {
     storage = {
       bottom: Math.min(Math.max(0, parseInt(storage.bottom)), window.innerHeight - 100),
-      right: Math.min(Math.max(0, parseInt(storage.right)), window.innerWidth - 100)
+      right: Math.min(Math.max(0, parseInt(storage.right)), window.innerWidth - 500)
     }
   }
   $('#selectShop').css({

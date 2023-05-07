@@ -1,0 +1,14 @@
+.chart-title {
+  padding-top: 12px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.click-span{
+  color: #337ab7;
+  cursor: pointer;
+  &:hover{
+    text-decoration: underline;
+  }
+}

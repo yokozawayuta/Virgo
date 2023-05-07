@@ -9,6 +9,7 @@
       v-stickyHeader
       @sort-change='changeSort'
       :span-method='arraySpanMethod'
+      :header-cell-style="headerMethod"
       @select="selectHandle"
       :default-sort="defaultSort"
       @select-all="selectAllHandle">
@@ -48,6 +49,9 @@ export default defineComponent({
       type: Function
     },
     arraySpanMethod: {
+      type: Function
+    },
+    headerMethod: {
       type: Function
     }
   },
@@ -97,6 +101,10 @@ export default defineComponent({
         })
       }
       context.emit('checkSelect', codeList.value)
+    }
+
+    function getSelectionRows() {
+      return TableRef.value.getSelectionRows()
     }
     function clearSelection() {
       TableRef.value.clearSelection()
@@ -207,7 +215,8 @@ export default defineComponent({
       selectAllHandle,
       changeSort,
       clearSelection,
-      toggleAllSelection
+      toggleAllSelection,
+      getSelectionRows
     }
   }
 })
