@@ -1,4 +1,5 @@
 <template>
+  params.catalogId:{{ catalogId }}
   <Breadcrumb />
   <FolderCondition />
   <FolderList />
@@ -6,7 +7,7 @@
 </template>
 
 <script>
-import { defineComponent } from 'vue'
+import { defineComponent, ref } from 'vue'
 import SampleLink from '../component/SampleLink'
 import FolderCondition from './FolderCondition'
 import FolderList from './FolderList'
@@ -30,7 +31,10 @@ export default defineComponent({
   },
   emits: ['download', 'chartSearch'],
   setup(props, { emit }) {
-    return {}
+    const catalogId = ref(history.state.catalogId)
+    return {
+      catalogId
+    }
   }
 })
 </script>

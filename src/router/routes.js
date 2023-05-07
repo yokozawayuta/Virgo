@@ -78,6 +78,16 @@ const routes = [
             component: () => import('pages/item/searchItem/index.vue')
           },
           {
+            path: 'trend',
+            name: 'itemTrend',
+            component: () => import('pages/item/trend/index.vue')
+          },
+          {
+            path: 'track',
+            name: 'itemTrack',
+            component: () => import('pages/item/track/index.vue')
+          },
+          {
             path: 'itemList',
             name: 'itemListItem',
             component: () => import('pages/item/itemList/index.vue')

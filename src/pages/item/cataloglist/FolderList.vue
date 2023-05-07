@@ -130,7 +130,7 @@ export default defineComponent({
             const msg = (state.market === 'amazon' ? $t('$amazon') : state.market === 'yahoo' ? $t('$yahoo') : $t('$rakuten')) + $t('$salesTootip')
             return h('div', [
               <span>{$t('$lastSaleAll')}</span>,
-              h(ToolTip, { msg: msg })
+              h(ToolTip, { msg })
             ])
           },
           children: [
