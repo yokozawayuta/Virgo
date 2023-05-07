@@ -17,6 +17,7 @@ export async function getItemFolderListFolder(params) {
   if (res.data.code === 20000) {
     // console.log(res.data)
   }
+  return res
 }
 export async function getItemList(params) {
   const res = await _post(ITEM_URL.GETITEMLIST, params)

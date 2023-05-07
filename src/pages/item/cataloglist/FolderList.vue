@@ -30,43 +30,27 @@
       </template>
     </ChartFrame>
   </ResultFrame>
-  {{ tableData }}
-  <ToolTip :msg="sampleFlag === true ? 'テキスト1' : 'テキスト2'"></ToolTip>
 </template>
 
 <script>
-import {
-  defineComponent,
-  nextTick,
-  reactive,
-  toRefs,
-  // eslint-disable-next-line
-  ref,
-  // eslint-disable-next-line
-  isProxy,
-  // eslint-disable-next-line
-  toRaw
-} from 'vue'
+import { defineComponent, nextTick, reactive, toRefs } from 'vue'
 import ResultFrame from 'src/components/ResultFrame'
-import ChartFrame from 'src/components/ChartFrame'
+// import ChartFrame from 'src/components/ChartFrame'
+import ChartFrame from 'src/pages/item/component/ChartFrame'
 import NTable from 'src/components/NTable.vue'
-import ToolTip from 'src/components/Tooltip'
 import { numFormat } from 'src/util/numFormat.js'
 import { $t } from 'src/boot/i18n'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { getItemFolderListFolder } from 'src/api/item.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
-// eslint-disable-next-line
-import { Tooltip } from 'highcharts'
-// import store from 'src/store/index.js'
+import { useRouter } from 'vue-router'
 
 export default defineComponent({
   name: 'FolderList',
   components: {
     ResultFrame,
     ChartFrame,
-    NTable,
-    ToolTip
+    NTable
   },
   props: {
     result: {
@@ -125,34 +109,48 @@ export default defineComponent({
         },
         // 直近の売上
         {
-          headerRender(h, scope) {
-            // prettier-ignore
-            const msg = (state.market === 'amazon' ? $t('$amazon') : state.market === 'yahoo' ? $t('$yahoo') : $t('$rakuten')) + $t('$salesTootip')
-            return h('div', [
-              <span>{$t('$lastSaleAll')}</span>,
-              h(ToolTip, { msg })
-            ])
-          },
+          label: $t('$lastSaleAll2'),
           children: [
             {
-              label: $t('$sales7'),
-              prop: 'last_7_sales',
-              width: 100,
-              fitColumn: true
+              label: $t('$7days'),
+              fitColumn: true,
+              children: [
+                {
+                  label: $t('$sales'),
+                  prop: 'last_7_sales',
+                  width: 100,
+                  fitColumn: true
+                }
+              ],
+              width: 100
             },
             {
-              label: $t('$sales14'),
-              prop: 'last_14_sales',
-              children: [],
-              fixed: false,
-              width: 100,
-              fitColumn: true
+              label: $t('$14days'),
+              children: [
+                {
+                  label: $t('$sales'),
+                  prop: 'last_14_sales',
+                  children: [],
+                  fixed: false,
+                  width: 100,
+                  fitColumn: true
+                }
+              ],
+              fitColumn: true,
+              width: 100
             },
             {
-              label: $t('$sales30'),
-              prop: 'last_30_sales',
-              width: 100,
-              fitColumn: true
+              label: $t('$30days'),
+              children: [
+                {
+                  label: $t('$sales'),
+                  prop: 'last_30_sales',
+                  width: 100,
+                  fitColumn: true
+                }
+              ],
+              fitColumn: true,
+              width: 100
             }
           ]
         },
@@ -210,12 +208,21 @@ export default defineComponent({
       sampleFlag: true
     })
     const params = {
-      need_info: true
+      // need_info: true
       // market: condition.value.market
       // product_type: props.type,
       // cid_path: cidPath
     }
-    /* eslint-disable */
+    const route = useRouter()
+    const word = route.currentRoute.value.query.catalogName
+    const filterCatalogList = (data) => {
+      if (word) {
+        const result = data.filter((data) => data.catelog_title.includes(word))
+        return result
+      } else {
+        return data
+      }
+    }
     const {
       loading,
       curPage,
@@ -227,58 +234,19 @@ export default defineComponent({
     } = useMixPagination({
       step: 10,
       apiFunc: getItemFolderListFolder,
+      resultFunc: filterCatalogList,
       params: params.value
     })
-    // tableData is computed...
-    //
-    // const getData = async () => {
-    //   const res = await getFolderList(params)
-    //   if (res && res.length > 0) {
-    //     res.forEach((item, index) => {
-    //       state.tmpData[index] = {
-    //         img: getSmallImg(
-    //           'rakuten',
-    //           'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60'
-    //         ),
-    //         folder: item.name,
-    //         jan: 654132364,
-    //         quantity: 1,
-    //         shop: 1,
-    //         price: numFormat(1000),
-    //         day7: numFormat(2500),
-    //         day14: numFormat(5000),
-    //         day30: numFormat(9999)
-    //       }
-    //     })
-    //   }
-    //   store.commit('item/setTableData', state.tmpData)
-    //   store.commit('item/setAllTableData', state.tmpData)
-    // }
-    // getData()
-    // const tableData = computed(() => {
-    //   return store.state.item.tableData
-    // })
-    // const data = resData.data
-    // const Raw = toRaw(resData)
-    // console.log(isProxy(resData.value))
-    // const resDataRaw = ref({ ...toRaw(resData.value) })
-    // const resDataRaw = ref({ id: 1 })
-    // console.log(resDataRaw.value.id)
-    // const trackCapacity = 999
     return {
       loading,
       curPage,
       pageSize,
       tableData,
-      // ToolTip,
-      // clonedData,
       totalNum,
       resData,
       queryData,
       resize,
       emitDownload,
-      // allItemSum,
-      // trackCapacity,
       ...toRefs(state)
     }
   }

@@ -17,9 +17,7 @@
       <el-col :span="8">
         <div class="grid-content">
           <NButton
-            id=""
             type="default"
-            class=""
             colorType="green"
             @click="linkTo('searchItem', { catalogId: 0 })"
           >
@@ -28,19 +26,37 @@
         </div>
       </el-col>
     </el-row>
-    <el-row :gutter="20">
-      <el-col :span="8">
-        <div class="grid-content">
-          <NButton
-            id="compare-shop-btn"
-            type="default"
-            class="compare-item-btn"
-            colorType="blue"
-            @click="linkTo('itemListItem', { catalogId: 0 })"
-          >
-            {{ $t('$itemListTrackAll') }}
-          </NButton>
-        </div>
+    <el-row :gutter="20" class="btn-wrapper">
+      <el-col :span="24">
+        <NButton
+          id="all-item-btn"
+          type="default"
+          class="link-btn"
+          colorType="blue"
+          @click="linkTo('itemListItem', { catalogId: 0 })"
+        >
+          {{ $t('$itemListTrackAll') }}
+        </NButton>
+
+        <NButton
+          id="price-track-btn"
+          type="default"
+          class="link-btn"
+          colorType="blue"
+          @click="linkTo('itemListTracks', { catalogId: 0, type: 'price' })"
+        >
+          {{ $t('$itemListTrackPrice') }}
+        </NButton>
+
+        <NButton
+          id="title-track-btn"
+          type="default"
+          class="link-btn"
+          colorType="blue"
+          @click="linkTo('itemListTracks', { catalogId: 0, type: 'title' })"
+        >
+          {{ $t('$itemListTrackTitle') }}
+        </NButton>
       </el-col>
     </el-row>
   </ConditionFrame>
@@ -89,5 +105,12 @@ export default defineComponent({
   font-size: 16px;
   padding: 11px;
   height: 42px;
+}
+.btn-wrapper {
+  margin-top: 15px;
+}
+.link-btn {
+  display: inline-block;
+  margin-right: 3px;
 }
 </style>

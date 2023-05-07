@@ -1,5 +1,4 @@
 <template>
-  params.catalogId:{{ catalogId }}
   <Breadcrumb />
   <FolderCondition />
   <FolderList />

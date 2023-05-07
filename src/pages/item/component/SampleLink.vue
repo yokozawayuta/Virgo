@@ -14,9 +14,13 @@
     |
     <a @click="link('itemTrack', { catalogId: 34635 })">track</a>
     |
-    <a @click="link('itemListTrack', { catalogId: 0, type: 'price' })">Price</a>
+    <a @click="link('itemListTracks', { catalogId: 0, type: 'price' })">
+      Price
+    </a>
     |
-    <a @click="link('itemListTrack', { catalogId: 0, type: 'title' })">Title</a>
+    <a @click="link('itemListTracks', { catalogId: 0, type: 'title' })">
+      Title
+    </a>
   </div>
 </template>
 
