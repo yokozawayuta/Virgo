@@ -13,5 +13,10 @@ function getCookie(name) {
 
 // key : rakutenShopIds
 export function getCompareShop(key) {
-  return JSON.parse(getCookie(key))
+  const reuslt = getCookie(key)
+  if (reuslt) {
+    return JSON.parse(reuslt)
+  } else {
+    return []
+  }
 }
