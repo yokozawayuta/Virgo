@@ -45,7 +45,7 @@
             </template>
           </NTable>
         </div>
-        <div class=".shop-pagination-contentt">
+        <div class=".shop-pagination-contentt" v-if="tableData.length > 0">
           <el-pagination
             background
             layout="prev, pager, next"
@@ -63,6 +63,7 @@
 </template>
 <script>
 import NormalBtn from 'src/components/NormalBtn'
+import { NDownLoad } from 'src/util/download'
 import { computed, reactive, toRefs, ref } from 'vue'
 import Tooltip from 'src/components/Tooltip.vue'
 import ConditionFrame from 'src/components/ConditionFrame'
@@ -85,17 +86,18 @@ export default {
     const route = useRouter()
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      showDialog: false
+      showDialog: false,
+      platform_shop_codes: route.currentRoute.value.query.platform_shop_codes ? decodeURIComponent(route.currentRoute.value.query.platform_shop_codes) : '',
+      cid_path: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : ''
     })
-    console.log(route.currentRoute.value.params)
     const params = reactive({
-      cid_path: '',
+      cid_path: state.cid_path,
       item_keyword_like: '',
       item_code: '',
-      platform_shop_codes: [route.currentRoute.value.params.id],
+      platform_shop_codes: [state.platform_shop_codes],
       market: state.market,
-      sort_type: '',
-      order_type: ''
+      sort_type: 'last_30_sales',
+      order_type: 'desc'
     })
     const defaultSort = ref({
       prop: 'last_30_sales',
@@ -133,7 +135,7 @@ export default {
         width: 180,
         render(h, scope) {
           return h(
-            <div class="table-category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title">{item.cid_name}</span></span>) : '' }</div>
+            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
           )
         }
       },
@@ -161,11 +163,11 @@ export default {
       },
       {
         label: $t('$advertise'),
-        prop: 'has_ads',
+        prop: 'is_ads',
         width: 40,
         render(h, scope) {
           return h(
-            <div> <span class={scope.has_ads > 0 ? 'postage-orange' : ''}>{scope.has_ads > 0 ? $t('$isInventory') : ''}</span></div>
+            <div> <span class={scope.is_ads > 0 ? 'postage-orange' : ''}>{scope.is_ads > 0 ? $t('$isInventory') : ''}</span></div>
           )
         }
       },
@@ -218,7 +220,7 @@ export default {
       },
       {
         label: $t('$lastSaleAll'),
-        prop: 'last_total',
+        prop: 'last_7_sales',
         sortable: 'custom',
         children: [
           {
@@ -247,6 +249,7 @@ export default {
           {
             label: $t('$14days'),
             width: 60,
+            prop: 'last_14_sales',
             sortable: 'custom',
             children: [
               {
@@ -270,6 +273,7 @@ export default {
           {
             label: $t('$30days'),
             width: 100,
+            prop: 'last_30_sales',
             sortable: 'custom',
             children: [
               {
@@ -362,7 +366,7 @@ export default {
         item.last_7_sales = item.last_7_sales ? numFormat(item.last_7_sales * 1 / 1000) : item.last_7_sales
         item.last_7_num = numFormat(item.last_7_num)
         item.review_num = numFormat(item.review_num)
-        item.review_rate = item.review_rate ? numFormat(item.review_rate, 2) : item.review_rate
+        item.review_rate = numFormat(item.review_rate / 100, 2)
         item.shop_count = numFormat(item.shop_count)
         item.shop_fba_count = numFormat(item.shop_fba_count)
       })
@@ -372,12 +376,14 @@ export default {
       params.cid_path = category
     }
     const tableTitle = computed(() => {
-      const length = tableData.value.length || 0
-      return $t('$shop_table_title', { value: length })
+      const length = totalNum.value
+      return $t('$shop_table_title', { value: length, value1: (curPage.value - 1) * pageSize.value + 1, value2: curPage.value * pageSize.value > length ? length : curPage.value * pageSize.value })
     })
     function goToPath(type, code) {
       if (type === 'index') {
         router.push({ name: 'shopList', query: { market: state.market } })
+      } else if (type === 'goBack') {
+        router.push({ name: 'itemList', query: { market: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_codes), cid_path: encodeURIComponent(code) } })
       } else {
         router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
       }
@@ -391,6 +397,18 @@ export default {
         }
       }
     }
+    function getData(type, info) {
+      if (type === 'order') {
+        params.sort_type = info.prop
+        params.order_type = info.order === 'descending' ? 'desc' : 'asc'
+        defaultSort.value.prop = info.prop
+        defaultSort.value.order = info.order
+      } else if (type === 'download') {
+        NDownLoad(params, '/shop/get-item-list', info)
+        return
+      }
+      queryData(1, true)
+    }
     return {
       ...toRefs(state),
       ...toRefs(params),
@@ -403,7 +421,7 @@ export default {
       totalNum,
       resData,
       defaultSort,
-      queryData,
+      getData,
       getCategory,
       handerMethod
     }

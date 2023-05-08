@@ -9,13 +9,14 @@ export const SHOP_URL = {
   GETTOPITEMLIST: '/marketing/get-top-item-list',
   GETANALYSISITEMAD: '/marketing/get-analysis-item-ad',
   GETANALYSISITEMDETAIL: '/marketing/get-analysis-item-detail',
-  GETANALYSISITEMList: '/marketing/get-analysis-item-list'
+  GETANALYSISITEMList: '/marketing/get-analysis-item-list',
+  GETTRENDDETAIL: '/shop/get-trend-detail'
 }
 //  改名追击， 价格追击列表
 export function getItemListTrack(params) {
   return _post(SHOP_URL.GETITEMLISTTRACK, params)
 }
-//  改名追击， 价格追击列表
+//  店铺相信
 export function getItemList(params) {
   return _post(SHOP_URL.GETITEMLIST, params)
 }
@@ -46,4 +47,8 @@ export function getAnalysisItemDetail(params) {
 // 获取店铺详细下广告解析下 商品别广告解析
 export function getAnalysisItemList(params) {
   return _post(SHOP_URL.GETANALYSISITEMList, params)
+}
+// 获取店铺情势详细日，月接口
+export function getTrendDetail(params) {
+  return _post(SHOP_URL.GETTRENDDETAIL, params)
 }

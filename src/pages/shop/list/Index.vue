@@ -35,10 +35,10 @@
               <a :href="url.url3"> <q-icon name="fas fa-search"></q-icon>ショップ検索 </a>
             </NButton>
             <NButton class="btn-margin-left"
-              ><a :href="url.url4">改名追跡中リスト</a></NButton
+              ><a @click="goToTrack('title')">改名追跡中リスト</a></NButton
             >
             <NButton class="btn-margin-left"
-              ><a :href="url.url5">価格追跡中リスト</a></NButton
+              ><a @click="goToTrack('price')">価格追跡中リスト</a></NButton
             >
           </el-col>
         </el-row>
@@ -170,6 +170,7 @@ import Compare from './compare/Compare.vue'
 import NDialog from 'src/components/NDialog'
 import NoticeShopTable from './NoticeShopTable'
 import MarkeingTable from './MarketingTable'
+import router from 'src/router/index.js'
 import {
   orderShop,
   deleteNoticeShop as deleteNoticeShopApi,
@@ -371,7 +372,9 @@ export default {
         state.activeTab = 'shop'
       }
     }
-
+    function goToTrack(type) {
+      router.push({ name: 'itemListTrack', query: { type } })
+    }
     return {
       breadCrumb,
       url,
@@ -388,7 +391,8 @@ export default {
       handleAddToCompare,
       noticeLimit,
       noticeNum,
-      switchTab
+      switchTab,
+      goToTrack
     }
   }
 }

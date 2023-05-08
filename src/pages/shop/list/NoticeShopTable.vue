@@ -62,6 +62,7 @@ import Chart from './Chart'
 import { useRoute } from 'vue-router'
 import { cloneDeep } from 'lodash'
 import { QTooltip } from 'quasar'
+import router from 'src/router/index.js'
 export default {
   name: 'NoticeShopTable',
   components: {
@@ -449,6 +450,7 @@ export default {
     }
 
     function jumpToShopItemList(e, row) {
+      router.push({ name: 'itemList', query: { platform_shop_codes: encodeURIComponent('1#:@rakuten24') } })
       e.stopPropagation()
       // todo
       console.log('跳转')

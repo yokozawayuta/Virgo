@@ -1451,51 +1451,51 @@ Mock.mock('/api/personal/information', 'post', function (options) {
 //   }
 // })
 // 改名价格追击
-Mock.mock('/api/shop/get-item-list-track', 'post', function () {
-  return {
-    code: 20000,
-    message: '',
-    success: true,
-    data: {
-      total_num: 100,
-      list: [
-        {
-          item_title: 'xxxxx',
-          item_image: '',
-          item_url: 'xxxxx',
-          unique_item_code: 'xxxxx',
-          asin: 'xxxxx',
-          category: [
-            { cid_path: '1#131', cid_name: '类目1' },
-            { cid_path: '1#131', cid_name: '类目2' },
-            { cid_path: '1#131', cid_name: '类目3' }
-          ],
-          shop_title: 'xxxx',
-          shop_url: 'xxxx',
-          price: 12345,
-          point: 1,
-          lv0rank: 12,
-          lv1rank: 1,
-          lv2rank: 2,
-          lv3rank: 3,
-          sales_total: 123456, // (元单位)
-          num_total: 111,
-          free_postage: 1,
-          inventory: 1,
-          is_ads: 1,
-          last_7_sales: 1234, // (元单位)
-          last_7_num: 123,
-          review_num: 123,
-          review_rate: 4.31,
-          fba_count: 'xxx',
-          shop_fba_count: 'xxx',
-          has_notice_price: 1,
-          has_notice_title: 1
-        }
-      ]
-    }
-  }
-})
+// mock.mock('/api/shop/get-item-list-track', 'post', function () {
+//   return {
+//     code: 20000,
+//     message: '',
+//     success: true,
+//     data: {
+//       total_num: 100,
+//       list: [
+//         {
+//           item_title: 'xxxxx',
+//           item_image: '',
+//           item_url: 'xxxxx',
+//           unique_item_code: 'xxxxx',
+//           asin: 'xxxxx',
+//           category: [
+//             { cid_path: '1#131', cid_name: '类目1' },
+//             { cid_path: '1#131', cid_name: '类目2' },
+//             { cid_path: '1#131', cid_name: '类目3' }
+//           ],
+//           shop_title: 'xxxx',
+//           shop_url: 'xxxx',
+//           price: 12345,
+//           point: 1,
+//           lv0rank: 12,
+//           lv1rank: 1,
+//           lv2rank: 2,
+//           lv3rank: 3,
+//           sales_total: 123456, // (元单位)
+//           num_total: 111,
+//           free_postage: 1,
+//           inventory: 1,
+//           is_ads: 1,
+//           last_7_sales: 1234, // (元单位)
+//           last_7_num: 123,
+//           review_num: 123,
+//           review_rate: 4.31,
+//           fba_count: 'xxx',
+//           shop_fba_count: 'xxx',
+//           has_notice_price: 1,
+//           has_notice_title: 1
+//         }
+//       ]
+//     }
+//   }
+// })
 // 获取类目
 Mock.mock('/api/genre/get-children-list', 'post', function (options) {
   return {
@@ -1533,53 +1533,53 @@ Mock.mock('/api/genre/get-children-list', 'post', function (options) {
     }
   }
 })
-// 获取店铺商品一栏
-Mock.mock('/api/shop/get-item-list', 'post', function (options) {
-  return {
-    code: 20000,
-    message: '',
-    success: true,
-    data: {
-      total_num: 100,
-      cur_page: 1,
-      list: [
-        {
-          item_title: 'xxxxx',
-          item_image: 'xxxxx',
-          item_url: 'xxxxx',
-          unique_item_code: 'xxxxx',
-          asin: 'xxxxx',
-          category: [
-            { cid_path: '1#131', cid_name: '类目1' },
-            { cid_path: '1#131', cid_name: '类目2' },
-            { cid_path: '1#131', cid_name: '类目3' }
-          ],
-          shop_title: 'xxxx',
-          shop_url: 'xxxx',
-          price: 12345,
-          point: 1,
-          lv0rank: 12,
-          lv1rank: 1,
-          lv2rank: 2,
-          lv3rank: 3,
-          sales_total: 123456, // (元单位)
-          num_total: 111,
-          free_postage: 1,
-          inventory: 1, // gai
-          has_ads: 1,
-          last_7_sales: 1234, // (元单位)
-          last_7_num: 123,
-          review_num: 123,
-          review_rate: 4.31,
-          shop_count: 'xxx',
-          shop_fba_count: 'xxx',
-          has_notice_price: 1,
-          has_notice_title: 1
-        }
-      ]
-    }
-  }
-})
+// // 获取店铺商品一栏
+// Mock.mock('/api/shop/get-item-list', 'post', function (options) {
+//   return {
+//     code: 20000,
+//     message: '',
+//     success: true,
+//     data: {
+//       total_num: 100,
+//       cur_page: 1,
+//       list: [
+//         {
+//           item_title: 'xxxxx',
+//           item_image: 'xxxxx',
+//           item_url: 'xxxxx',
+//           unique_item_code: 'xxxxx',
+//           asin: 'xxxxx',
+//           category: [
+//             { cid_path: '1#131', cid_name: '类目1' },
+//             { cid_path: '1#131', cid_name: '类目2' },
+//             { cid_path: '1#131', cid_name: '类目3' }
+//           ],
+//           shop_title: 'xxxx',
+//           shop_url: 'xxxx',
+//           price: 12345,
+//           point: 1,
+//           lv0rank: 12,
+//           lv1rank: 1,
+//           lv2rank: 2,
+//           lv3rank: 3,
+//           sales_total: 123456, // (元单位)
+//           num_total: 111,
+//           free_postage: 1,
+//           inventory: 1, // gai
+//           has_ads: 1,
+//           last_7_sales: 1234, // (元单位)
+//           last_7_num: 123,
+//           review_num: 123,
+//           review_rate: 4.31,
+//           shop_count: 'xxx',
+//           shop_fba_count: 'xxx',
+//           has_notice_price: 1,
+//           has_notice_title: 1
+//         }
+//       ]
+//     }
+//   }
+// })
 // 获取比较店铺商品一栏
 Mock.mock('/api/shop/get-compare-shop-items', 'post', function (options) {
   return {
@@ -2735,6 +2735,42 @@ Mock.mock('/api/marketing/get-analysis-item-list', 'post', function (option) {
           title_change_count: 123,
           price_change_count: 456,
           point_change_count: 789
+        }
+      ]
+    }
+  }
+})
+// 获取店铺情势详细日，月接口
+Mock.mock('/api/shop/get-trend-detail', 'post', function (option) {
+  return {
+    code: 20000,
+    message: '',
+    success: true,
+    data: {
+      total_num: 100,
+      cur_page: 1,
+      list: [
+        {
+          item_title: 'xxxxx',
+          item_image: 'xxxxx',
+          item_url: 'xxxxx',
+          unique_item_code: 'xxxxx',
+          asin: 'xxxxx',
+          category: {
+            '1#222': 'cid_name',
+            '1#2221': 'cid_name1',
+            '1#2222': 'cid_name2'
+          },
+          shop_title: 'xxxx',
+          shop_url: 'xxxx',
+          price: 12345,
+          point: 1,
+          lv0rank: 12,
+          lv1rank: 1,
+          lv2rank: 2,
+          lv3rank: 3,
+          sales_total: 123456, // (元单位)
+          num_total: 111
         }
       ]
     }
