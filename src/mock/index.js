@@ -1628,7 +1628,7 @@ Mock.mock('/api/shop/get-compare-shop-items', 'post', function (options) {
   }
 })
 
-Mock.mock('/api/marketing/notice-shop-list', 'post', function () {
+Mock.mock('/api/marketing/get-notice-shop-list', 'post', function () {
   const list = []
   for (let i = 0; i < 100; i++) {
     list.push({
