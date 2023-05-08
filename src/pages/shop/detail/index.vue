@@ -16,9 +16,11 @@
       </div>
       <div  class="shop-condition-content">
         <ItemList v-if="tab === '1'"></ItemList>
+        <ShopTrend v-if="tab === '2'"></ShopTrend>
         <shopTrack v-if="tab === '3'"></shopTrack>
         <SalesTotal v-if="tab === '5'"></SalesTotal>
         <TopItemList v-if="tab === '7'"></TopItemList>
+        <ShopAds v-if="tab === '8'"></ShopAds>
       </div>
     </div>
   </div>
@@ -32,8 +34,10 @@ import router from 'src/router/index.js'
 import shopTrack from './shopTrack.vue'
 import SalesTotal from './SalesTotal.vue'
 import TopItemList from './TopItemList.vue'
+import ShopTrend from './ShopTrend.vue/Index'
+import ShopAds from './ShopAds'
 export default {
-  components: { ItemList, shopTrack, SalesTotal, TopItemList },
+  components: { ItemList, shopTrack, SalesTotal, TopItemList, ShopTrend, ShopAds },
   setup() {
     const route = useRouter()
     const state = reactive({
@@ -73,6 +77,9 @@ export default {
         } else if (route.currentRoute.value.path.indexOf('/topItemList') > -1) {
           state.tab = '7'
           state.breadCrumb.push({ title: $t('$itemAdvertisement') })
+        } else if (route.currentRoute.value.path.indexOf('/analysis') > -1) {
+          state.tab = '8'
+          state.breadCrumb.push({ title: $t('$advertisementAnalysis') })
         } else {
           state.tab = '2'
           state.breadCrumb.push({ title: $t('$ShopSituation') })

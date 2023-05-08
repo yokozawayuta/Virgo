@@ -31,15 +31,23 @@
             ></NInputWithBtn>
           </el-col>
           <el-col :span="8" class="b-flex">
-            <NButton colorType="green" class="btn-margin-right" style="width: 149px">
-              <a :href="url.url3"> <q-icon name="fas fa-search"></q-icon>ショップ検索 </a>
-            </NButton>
-            <NButton class="btn-margin-left"
-              ><a @click="goToTrack('title')">改名追跡中リスト</a></NButton
-            >
-            <NButton class="btn-margin-left"
-              ><a @click="goToTrack('price')">価格追跡中リスト</a></NButton
-            >
+            <template v-if="activeTab === 'shop'">
+              <NButton colorType="green" class="btn-margin-right" style="width: 149px">
+                <a @click="gotoShopSeach('shop')"> <q-icon name="fas fa-search"></q-icon>ショップ検索 </a>
+              </NButton>
+              <NButton class="btn-margin-left"
+                ><a @click="goToTrack('title')">改名追跡中リスト</a></NButton
+              >
+              <NButton class="btn-margin-left"
+                ><a @click="goToTrack('price')">価格追跡中リスト</a></NButton
+              >
+            </template>
+
+            <template v-else>
+              <NButton colorType="green" class="btn-margin-right" style="width: 149px">
+                <a @click="gotoShopSeach('marketing')"> <q-icon name="fas fa-search"></q-icon>上昇ショップ検索 </a>
+              </NButton>
+            </template>
           </el-col>
         </el-row>
       </ConditionFrame>
@@ -223,7 +231,7 @@ export default {
     })
 
     const breadCrumb = [
-      route.query?.Cpage || 'rakuten',
+      route.query?.Cpage?.replace(route.query?.Cpage?.[0], route.query?.Cpage?.[0].toUpperCase()) || 'Rakuten',
       'ショップ分析 ',
       ' ショップ一覧'
     ]
@@ -376,6 +384,10 @@ export default {
     function goToTrack(type) {
       router.push({ name: 'itemListTrack', query: { type } })
     }
+
+    function gotoShopSeach(type) {
+      router.push({ name: type + 'Search' })
+    }
     return {
       breadCrumb,
       url,
@@ -393,7 +405,8 @@ export default {
       noticeLimit,
       noticeNum,
       switchTab,
-      goToTrack
+      goToTrack,
+      gotoShopSeach
     }
   }
 }

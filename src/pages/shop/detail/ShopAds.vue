@@ -1,7 +1,7 @@
 <template>
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
-      <el-form label-width="120px">
+      <el-form label-width="120px" label-position="left" class="shop-form">
         <el-form-item label="日時">
           <NDatePicker v-model="dateStart" :disabled-date="disabledDate"></NDatePicker>
           ~
@@ -63,13 +63,13 @@ export default {
   setup() {
     const route = useRoute()
     // 如过没有shopcode 转调至error
-    if (route.query.platform_shop_code) {
+    if (route.query.platform_shop_codes) {
       router.push({ name: '404' })
     }
     const state = reactive({
       ...initDate(),
       market: route.query?.Cpage || 'rakuten',
-      platform_shop_code: route.query.platform_shop_code,
+      platform_shop_code: route.query.platform_shop_codes,
       tableData: [],
       tableName: []
     })

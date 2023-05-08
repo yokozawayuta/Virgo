@@ -971,7 +971,7 @@ export default {
     )
 
     function goToPath() {
-      router.push({ name: 'MarketingList' })
+      router.push({ name: 'marketingList' })
     }
 
     onMounted(() => {

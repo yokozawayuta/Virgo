@@ -184,7 +184,7 @@ const routes = [
               {
                 path: 'trendDetail',
                 name: 'trendDetail',
-                component: () => import('pages/shop/detail/trendDetail.vue')
+                component: () => import('pages/shop/detail/TrendDetail.vue')
               }
             ]
           },
