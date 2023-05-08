@@ -19,7 +19,7 @@
             <el-row>
               <el-col :span="12">
                 <el-form-item label="ショップ名">
-                  <el-input v-model="condition.shop_title"></el-input>
+                  <el-input v-model="condition.shop_keyword_like"></el-input>
                 </el-form-item>
               </el-col>
             </el-row>
@@ -223,7 +223,7 @@ export default {
     const route = useRoute()
     const state = reactive({
       condition: {
-        shop_title: '',
+        shop_keyword_like: '',
         category: {},
         item_keyword_like: '',
         item_keyword_cut: '',

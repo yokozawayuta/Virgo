@@ -31,15 +31,23 @@
             ></NInputWithBtn>
           </el-col>
           <el-col :span="8" class="b-flex">
-            <NButton colorType="green" class="btn-margin-right" style="width: 149px">
-              <a :href="url.url3"> <q-icon name="fas fa-search"></q-icon>ショップ検索 </a>
-            </NButton>
-            <NButton class="btn-margin-left"
-              ><a :href="url.url4">改名追跡中リスト</a></NButton
-            >
-            <NButton class="btn-margin-left"
-              ><a :href="url.url5">価格追跡中リスト</a></NButton
-            >
+            <template v-if="activeTab === 'shop'">
+              <NButton colorType="green" class="btn-margin-right" style="width: 149px">
+                <a @click="gotoShopSeach('shop')"> <q-icon name="fas fa-search"></q-icon>ショップ検索 </a>
+              </NButton>
+              <NButton class="btn-margin-left"
+                ><a @click="goToTrack('title')">改名追跡中リスト</a></NButton
+              >
+              <NButton class="btn-margin-left"
+                ><a @click="goToTrack('price')">価格追跡中リスト</a></NButton
+              >
+            </template>
+
+            <template v-else>
+              <NButton colorType="green" class="btn-margin-right" style="width: 149px">
+                <a @click="gotoShopSeach('marketing')"> <q-icon name="fas fa-search"></q-icon>上昇ショップ検索 </a>
+              </NButton>
+            </template>
           </el-col>
         </el-row>
       </ConditionFrame>
@@ -170,6 +178,7 @@ import Compare from './compare/Compare.vue'
 import NDialog from 'src/components/NDialog'
 import NoticeShopTable from './NoticeShopTable'
 import MarkeingTable from './MarketingTable'
+import router from 'src/router/index.js'
 import {
   orderShop,
   deleteNoticeShop as deleteNoticeShopApi,
@@ -222,7 +231,7 @@ export default {
     })
 
     const breadCrumb = [
-      route.query?.Cpage || 'rakuten',
+      route.query?.Cpage?.replace(route.query?.Cpage?.[0], route.query?.Cpage?.[0].toUpperCase()) || 'Rakuten',
       'ショップ分析 ',
       ' ショップ一覧'
     ]
@@ -330,7 +339,17 @@ export default {
       deleteNoticeShopAPI(queryParams).then((res) => {
         if (res.data.code === 20000) {
           apiDialogState.apiDialogHeader = ''
-          apiDialogState.apiDialogMsg = res.data.data.result + '件成功しました'
+          let msg = ''
+          if (res.data.data.result > 0) {
+            msg += res.data.data.result + '件成功しました'
+          }
+          if (res.data.data.fail > 0) {
+            if (msg) {
+              msg += ','
+            }
+            msg += res.data.data.fail + '失敗しました(一覧追加後30日間は削除ができません)'
+          }
+          apiDialogState.apiDialogMsg = msg
           apiDialogState.apiDialogBtnFunc = () => {
             state.shopTableRef.queryData(1, true)
             cancelDialog('apiDialogShow')
@@ -344,7 +363,7 @@ export default {
 
     function handleAddToCompare(params) {
       state.compareRef.addShop({
-        platform_shop_codes: params.platform_shop_codes,
+        platform_shop_code: params.platform_shop_code,
         shop_title: params.shop_title
       })
     }
@@ -372,7 +391,13 @@ export default {
         state.activeTab = 'shop'
       }
     }
+    function goToTrack(type) {
+      router.push({ name: 'itemListTrack', query: { type } })
+    }
 
+    function gotoShopSeach(type) {
+      router.push({ name: type + 'Search' })
+    }
     return {
       breadCrumb,
       url,
@@ -389,7 +414,9 @@ export default {
       handleAddToCompare,
       noticeLimit,
       noticeNum,
-      switchTab
+      switchTab,
+      goToTrack,
+      gotoShopSeach
     }
   }
 }

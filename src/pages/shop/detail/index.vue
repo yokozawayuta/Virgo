@@ -8,7 +8,7 @@
         </template>
       </div>
       <div class="b-flex stat-tab-content">
-        <div v-for="item in tabList" :key="item.type" :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']" @click="switchTab(item.type)">
+        <div v-for="item in tabList" :key="item.type" :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']" @click="switchTab(item.path)">
           <i :class="item.icon"></i>
           {{ item.name }}
           <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
@@ -16,9 +16,11 @@
       </div>
       <div  class="shop-condition-content">
         <ItemList v-if="tab === '1'"></ItemList>
+        <ShopTrend v-if="tab === '2'"></ShopTrend>
         <shopTrack v-if="tab === '3'"></shopTrack>
         <SalesTotal v-if="tab === '5'"></SalesTotal>
         <TopItemList v-if="tab === '7'"></TopItemList>
+        <ShopAds v-if="tab === '8'"></ShopAds>
       </div>
     </div>
   </div>
@@ -32,26 +34,29 @@ import router from 'src/router/index.js'
 import shopTrack from './shopTrack.vue'
 import SalesTotal from './SalesTotal.vue'
 import TopItemList from './TopItemList.vue'
+import ShopTrend from './shopTrend/Index'
+import ShopAds from './ShopAds'
 export default {
-  components: { ItemList, shopTrack, SalesTotal, TopItemList },
+  components: { ItemList, shopTrack, SalesTotal, TopItemList, ShopTrend, ShopAds },
   setup() {
     const route = useRouter()
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       shopName: '',
       tab: route.currentRoute.value.name || 'itemList',
+      platform_shop_codes: route.currentRoute.value.query.platform_shop_codes ? decodeURIComponent(route.currentRoute.value.query.platform_shop_codes) : '',
       shopId: '',
       breadCrumb: [],
       type: '1',
       tabList: [
-        { type: '1', name: $t('$itemAll'), icon: 'fa fa-fw fa-cubes' },
-        { type: '2', name: $t('$ShopSituation'), icon: 'fas fa-chart-line' },
-        { type: '3', name: $t('$shopAdd'), icon: 'fa fa-fw fa-eye' },
-        { type: '4', name: $t('$shopDetail'), icon: 'fa fa-fw fa-info-circle' },
-        { type: '5', name: $t('$structuralAnalysis'), icon: 'fa fa-fw fa-sitemap' },
-        { type: '6', name: $t('$categoryAnalysis'), icon: 'fa fa-fw fa-th' },
-        { type: '7', name: $t('$itemAdvertisement'), icon: 'fa fa-fw' },
-        { type: '8', name: $t('$advertisementAnalysis'), icon: 'fa fa-fw' }
+        { type: '1', name: $t('$itemAll'), icon: 'fa fa-fw fa-cubes', path: 'itemList' },
+        { type: '2', name: $t('$ShopSituation'), icon: 'fas fa-chart-line', path: 'trend' },
+        { type: '3', name: $t('$shopAdd'), icon: 'fa fa-fw fa-eye', path: 'shopTrack' },
+        { type: '4', name: $t('$shopDetail'), icon: 'fa fa-fw fa-info-circle', path: 'shopDetail' },
+        { type: '5', name: $t('$structuralAnalysis'), icon: 'fa fa-fw fa-sitemap', path: 'salesTotal' },
+        { type: '6', name: $t('$categoryAnalysis'), icon: 'fa fa-fw fa-th', path: 'category' },
+        { type: '7', name: $t('$itemAdvertisement'), icon: 'fa fa-fw', path: 'topItemList' },
+        { type: '8', name: $t('$advertisementAnalysis'), icon: 'fa fa-fw', path: 'analysis' }
       ]
     })
 
@@ -60,18 +65,21 @@ export default {
       (newVal, oldval) => {
         state.breadCrumb = []
         state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all') })
-        if (route.currentRoute.value.path.indexOf('/itemList/') > -1) {
+        if (route.currentRoute.value.path.indexOf('/itemList') > -1) {
           state.tab = '1'
           state.breadCrumb.push({ title: $t('$itemAll') })
-        } else if (route.currentRoute.value.path.indexOf('/track/') > -1) {
+        } else if (route.currentRoute.value.path.indexOf('/shopTrack') > -1) {
           state.tab = '3'
           state.breadCrumb.push({ title: $t('$shopAdd') })
-        } else if (route.currentRoute.value.path.indexOf('/salesTotal/') > -1) {
+        } else if (route.currentRoute.value.path.indexOf('/salesTotal') > -1) {
           state.tab = '5'
           state.breadCrumb.push({ title: $t('$structuralAnalysis') })
-        } else if (route.currentRoute.value.path.indexOf('/topItemList/') > -1) {
+        } else if (route.currentRoute.value.path.indexOf('/topItemList') > -1) {
           state.tab = '7'
           state.breadCrumb.push({ title: $t('$itemAdvertisement') })
+        } else if (route.currentRoute.value.path.indexOf('/analysis') > -1) {
+          state.tab = '8'
+          state.breadCrumb.push({ title: $t('$advertisementAnalysis') })
         } else {
           state.tab = '2'
           state.breadCrumb.push({ title: $t('$ShopSituation') })
@@ -89,9 +97,13 @@ export default {
         router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
       }
     }
+    function switchTab(path) {
+      router.push({ name: path, query: { market: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_codes) } })
+    }
     return {
       ...toRefs(state),
-      goToPath
+      goToPath,
+      switchTab
     }
   }
 }

@@ -1,8 +1,8 @@
 <template>
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
-      <el-form label-width="120px">
-        <el-form-item label="日時">
+      <el-form label-width="120px" label-position="left">
+        <el-form-item label="期間選択" class="shop-form">
           <DateRange
             v-model:startMonth="dateStart"
             v-model:endMonth="dateEnd"
@@ -13,20 +13,17 @@
       </el-form>
     </ConditionFrame>
     <ResultFrame>
-      <Chart
-        v-if="dataShowType === 'chart'"
-        :data="result"
-        type="month"
-        :key="chartKey"
-        @download="handleDownload"
-      ></Chart>
-      <TrendTable
-        v-else
-        :data="result"
-        type="month"
-        @download="handleDownload"
-        @jump="handleJump"
-      ></TrendTable>
+      <div v-loading="loading">
+        <div class="q-mb-md">
+        <Chart
+          :data="result"
+          type="month"
+          :key="chartKey"
+          @download="handleDownload"
+        ></Chart>
+        </div>
+        <MonthTable :data="result" @download="handleDownload"></MonthTable>
+      </div>
     </ResultFrame>
   </div>
 </template>
@@ -38,10 +35,10 @@ import { reactive, toRefs, onMounted } from 'vue'
 import DateRange from 'src/components/DateRange'
 import { getShopTrendSales, SHOP_URL } from 'src/api/shop.js'
 import Chart from './Chart'
-import TrendTable from './Table'
 import NButton from 'src/components/NButton'
 import { NDownLoad } from 'src/util/download'
 import { getMonthsInRange } from 'src/util/date.js'
+import MonthTable from './MonthTable'
 export default {
   name: 'Index',
   components: {
@@ -50,11 +47,9 @@ export default {
     DateRange,
     Chart,
     NButton,
-    TrendTable
+    MonthTable
   },
-  props: {
-    dataShowType: {}
-  },
+  props: {},
   setup() {
     const route = useRoute()
     const state = reactive({
@@ -73,7 +68,7 @@ export default {
         date_start: state.dateStart,
         date_end: state.dateEnd,
         date_type: 'month',
-        fields: ['salse', 'hot_item_num']
+        fields: ['salse']
       }
       state.loading = true
       if (state.result) {
@@ -102,18 +97,9 @@ export default {
         date_start: state.dateStart,
         date_end: state.dateEnd,
         date_type: 'month',
-        fields: ['salse', 'hot_item_num']
+        fields: ['salse']
       }
       NDownLoad(params, SHOP_URL.GETSHOPTRENDSALES, type)
-    }
-
-    function handleJump(date) {
-      const params = {
-        date,
-        platform_shop_code: route.query?.platform_shop_codes,
-        type: 'month'
-      }
-      console.log(params)
     }
 
     function geneMonthOption() {
@@ -128,8 +114,7 @@ export default {
     return {
       ...toRefs(state),
       getData,
-      handleDownload,
-      handleJump
+      handleDownload
     }
   }
 }

@@ -1,33 +1,39 @@
 <template>
+   <div class="shop-breadCrumb ">
+    <template v-for="(item, index) in breadCrumb" :key="index">
+      <span class="split" v-if="index !== 0"> > </span>
+      <span :class="index > 1 && index < breadCrumb.length - 1 ? 'shop-hover-underline' : ''" @click="index === 2 ? goToPath('index') : ''">{{ item.title }}</span>
+    </template>
+  </div>
   <ConditionFrame icon="fas fa-sliders-h">
-    <div v-if="date_type === 'day'">
+    <div >
       <el-form class="shop-form" label-position="left" label-width="180px">
         <el-form-item prop="Col.prop" :label="$t('$category')">
           <CategoryCascade :cidPath="cid_path" type="shop" @callback="getCategory"></CategoryCascade>
         </el-form-item>
         <el-row>
           <el-col :span="8">
-            <el-form-item prop="Col.prop" :label="$t('$itemIncludeKeyword')" v-if="market === 'rakuten'">
+            <el-form-item prop="Col.prop" :label="$t('$itemIncludeKeyword')">
               <el-input v-model="item_keyword_like" class="shop-input"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item prop="Col.prop" :label="$t('$itemExcludeKeyword')" v-if="market === 'rakuten'">
+            <el-form-item prop="Col.prop" :label="$t('$itemExcludeKeyword')" >
               <el-input v-model="item_keyword_cut" class="shop-input"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
-        <el-form-item prop="Col.prop" :label="$t('$shop_item_codes')" v-if="market === 'rakuten'">
+        <el-form-item prop="Col.prop" :label="$t('$shop_item_codes')">
           <el-input v-model="item_code" class="shop-input"></el-input>
         </el-form-item>
-        <el-form-item  :label="$t('$logDate')">
+        <el-form-item  :label="$t('$logDate')" v-if="date_type === 'day'">
           <NDatePicker v-model="date" :type="date" :clearable="false"></NDatePicker>
+        </el-form-item>
+        <el-form-item  :label="$t('$condition9')" v-else>
+          <NSelect v-model="date" :dataList="monthList" class="select-Width1"></NSelect>
         </el-form-item>
         <span @click="getData('search','')" class="shop-search">{{$t('$search')}}</span>
       </el-form>
-    </div>
-    <div v-else>
-
     </div>
   </ConditionFrame>
   <div class="margin-collapse"></div>
@@ -69,39 +75,53 @@ import ChartFrame from 'src/components/ChartFrame'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 import NTable from 'src/components/NTable'
 import Tooltip from 'src/components/Tooltip.vue'
+import NSelect from 'src/components/form/NSelect.vue'
 import store from 'src/store/index.js'
-import { getTrack } from 'src/api/shop/shop.js'
+import { getTrendDetail } from 'src/api/shop/shop.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { numFormat } from 'src/util/numFormat'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import { NDownLoad } from 'src/util/download'
+import { getDateArray } from 'src/util/date'
+import router from 'src/router/index.js'
 export default {
-  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NDatePicker, CategoryCascade },
+  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NDatePicker, CategoryCascade, NSelect },
   setup() {
     const route = useRouter()
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      platform_shop_codes: route.currentRoute.value.query.platform_shop_codes ? decodeURIComponent(route.currentRoute.value.query.platform_shop_codes) : '',
+      cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
       tableName: [],
-      tableData: []
+      monthList: [],
+      tableData: [],
+      breadCrumb: []
     })
+    state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all') })
+    state.breadCrumb.push({ title: $t('$itemAll') })
     const params = reactive({
+      market: state.market,
+      cid_path: state.cidPath,
       date: route.currentRoute.value.query?.date || '',
-      dateEnd: '',
-      cid_path: '',
+      date_type: route.currentRoute.value.query?.type || 'day',
+      // platform_shop_codes: state.platform_shop_codes ? [state.platform_shop_codes] : [],
+      platform_shop_codes: ['1#:@rakuten24'],
       item_keyword_like: '',
       item_keyword_cut: '',
       item_code: '',
-      sort_type: '',
-      order_type: '',
-      date_type: route.currentRoute.value.query?.type || 'day',
-      platform_shop_codes: [route.currentRoute.value.params.id],
-      market: route.currentRoute.value.query?.Cpage || 'rakuten'
+      sort_type: 'price',
+      order_type: 'desc'
     })
     const defaultSort = ref({
-      prop: 'last_30_sales',
+      prop: 'price',
       order: 'descending'
+    })
+    const arr = getDateArray(14, 'month', 2)
+    state.date = arr[0]
+    arr.forEach(item => {
+      state.monthList.unshift({ value: item, label: item })
     })
     getTableName()
     function getTableName() {
@@ -137,10 +157,10 @@ export default {
             },
             {
               label: $t('$category'),
-              width: 280,
+              width: 180,
               render(h, scope) {
                 return h(
-                  <div class="table-category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title">{item.cid_name}</span></span>) : '' }</div>
+                  <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
                 )
               }
             },
@@ -155,10 +175,10 @@ export default {
           state.tableName = [
             {
               label: $t('$itemName'),
-              minWidth: 70,
+              width: 70,
               render(h, scope) {
                 return (
-            <img src={scope.item_image} width="60" height="60"/>
+                 <img src={scope.item_image} width="60" height="60"/>
                 )
               }
             },
@@ -168,18 +188,18 @@ export default {
               minWidth: 300,
               render(h, scope) {
                 return (
-            <div class="table-title">
-              <a target='_blank' href={scope.item_url} > {scope.item_title}</a>
-            </div>
+                  <div class="table-title">
+                    <a target='_blank' href={scope.item_url} > {scope.item_title}</a>
+                  </div>
                 )
               }
             },
             {
               label: $t('$category'),
-              width: 280,
+              width: 180,
               render(h, scope) {
                 return h(
-                <div class="table-category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title">{item.cid_name}</span></span>) : '' }</div>
+            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
                 )
               }
             },
@@ -187,12 +207,14 @@ export default {
               label: $t('$price2'),
               width: 150,
               prop: 'price',
+              sortable: 'custom',
               fitColumn: true
             },
             {
               label: $t('$point'),
               width: 150,
               prop: 'point',
+              sortable: 'custom',
               fitColumn: true
             },
             {
@@ -285,10 +307,10 @@ export default {
             },
             {
               label: $t('$category'),
-              width: 280,
+              width: 180,
               render(h, scope) {
                 return h(
-                  <div class="table-category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title">{item.cid_name}</span></span>) : '' }</div>
+            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
                 )
               }
             },
@@ -301,13 +323,13 @@ export default {
             {
               label: $t('$hotShop_table14'),
               width: 120,
-              prop: 'price',
+              prop: 'sales_total',
               fitColumn: true
             },
             {
               label: $t('$hotShop_table25'),
               width: 120,
-              prop: 'price',
+              prop: 'num_total',
               fitColumn: true
             }
           ]
@@ -336,10 +358,10 @@ export default {
             },
             {
               label: $t('$category'),
-              width: 280,
+              width: 180,
               render(h, scope) {
                 return h(
-                  <div class="table-category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title">{item.cid_name}</span></span>) : '' }</div>
+            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
                 )
               }
             },
@@ -363,8 +385,8 @@ export default {
               headerRender(h, scope) {
                 return (
                   <span>
-                  <span>{$t('$shop_1v0_rank')}</span>
-                  <Tooltip msg={$t('shop_1v0_rank_tooltip')}></Tooltip>
+                  <span>{$t('$shop_1v0_rank_best')}</span>
+                  <Tooltip msg={$t('$shop_1v0_rank_tooltip')}></Tooltip>
                   </span>
                 )
               }
@@ -377,8 +399,8 @@ export default {
               headerRender(h, scope) {
                 return (
                   <span>
-                  <span>{$t('$shop_1v1_rank')}</span>
-                  <Tooltip msg={$t('shop_1v1_rank_tooltip')}></Tooltip>
+                  <span>{$t('$shop_1v1_rank_best')}</span>
+                  <Tooltip msg={$t('$shop_1v1_rank_tooltip')}></Tooltip>
                   </span>
                 )
               }
@@ -391,8 +413,8 @@ export default {
               headerRender(h, scope) {
                 return (
                   <span>
-                  <span>{$t('$shop_1v2_rank')}</span>
-                  <Tooltip msg={$t('shop_1v2_rank_tooltip')}></Tooltip>
+                  <span>{$t('$shop_1v2_rank_best')}</span>
+                  <Tooltip msg={$t('$shop_1v2_rank_tooltip')}></Tooltip>
                   </span>
                 )
               }
@@ -405,8 +427,8 @@ export default {
               headerRender(h, scope) {
                 return (
                 <span>
-                <span>{$t('$shop_1v3_rank')}</span>
-                <Tooltip msg={$t('shop_1v3_rank_tooltip')}></Tooltip>
+                <span>{$t('$shop_1v3_rank_best')}</span>
+                <Tooltip msg={$t('$shop_1v3_rank_tooltip')}></Tooltip>
                 </span>
                 )
               }
@@ -414,13 +436,13 @@ export default {
             {
               label: $t('$hotShop_table14'),
               width: 120,
-              prop: 'price',
+              prop: 'sales_total',
               fitColumn: true
             },
             {
               label: $t('$hotShop_table25'),
               width: 120,
-              prop: 'price',
+              prop: 'num_total',
               fitColumn: true
             }
           ]
@@ -432,7 +454,7 @@ export default {
     }
     const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
       step: 10,
-      apiFunc: getTrack,
+      apiFunc: getTrendDetail,
       params,
       resultFunc: formatter
     })
@@ -442,6 +464,8 @@ export default {
         item.price = numFormat(item.price)
         item.pre_price = numFormat(item.pre_price)
         item.after_price = numFormat(item.after_price)
+        item.sales_total = numFormat(item.sales_total / 1000)
+        item.num_total = numFormat(item.num_total)
       })
       return data
     }
@@ -464,12 +488,31 @@ export default {
       return $t('$shop_table_title', { value: length })
     })
     function headerMethod({ row, column, rowIndex, columnIndex }) {
-      if (row[0].level === 1) {
-        row[0].colSpan = 0
-        row[1].colSpan = 2
-        if (columnIndex === 0) {
-          return { display: 'none' }
+      if (state.market === 'amazon') {
+        if (row[0].level === 1) {
+          row[1].colSpan = 0
+          row[2].colSpan = 2
+          if (columnIndex === 1) {
+            return { display: 'none' }
+          }
         }
+      } else {
+        if (row[0].level === 1) {
+          row[0].colSpan = 0
+          row[1].colSpan = 2
+          if (columnIndex === 0) {
+            return { display: 'none' }
+          }
+        }
+      }
+    }
+    function goToPath(type, code) {
+      if (type === 'index') {
+        router.push({ name: 'shopList', query: { market: state.market } })
+      } else if (type === 'goBack') {
+        router.push({ name: 'trendDetail', query: { market: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_codes), cid_path: encodeURIComponent(code), date: params.date, type: params.date_type } })
+      } else {
+        router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
       }
     }
     return {

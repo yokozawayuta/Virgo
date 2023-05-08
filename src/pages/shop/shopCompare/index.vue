@@ -8,7 +8,7 @@
         </template>
       </div>
       <div class="b-flex stat-tab-content">
-        <div v-for="item in tabList" :key="item.type" :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']" @click="switchTab(item.type)">
+        <div v-for="item in tabList" :key="item.type" :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']" @click="switchTab(item.path)">
           <i :class="item.icon"></i>
           {{ item.name }}
           <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
@@ -16,6 +16,7 @@
       </div>
       <div  class="shop-condition-content">
         <ShopItems v-if="tab === '4'"></ShopItems>
+        <ShopTrend v-if="tab === '1'"></ShopTrend>
       </div>
     </div>
   </div>
@@ -25,9 +26,10 @@ import { useRouter } from 'vue-router'
 import { reactive, toRefs, watch } from 'vue'
 import { $t } from 'boot/i18n.js'
 import ShopItems from './shopItems.vue'
+import ShopTrend from './shopTrend/Index'
 import router from 'src/router/index.js'
 export default {
-  components: { ShopItems },
+  components: { ShopItems, ShopTrend },
   name: 'shopCompare',
   setup() {
     const route = useRouter()
@@ -39,10 +41,10 @@ export default {
       breadCrumb: [],
       type: '1',
       tabList: [
-        { type: '1', name: $t('$shop_shop_compare') },
+        { type: '1', name: $t('$shop_shop_compare'), path: 'shopTrend' },
         { type: '2', name: $t('$shop_category_compare') },
         { type: '3', name: $t('$shop_strategy_compare') },
-        { type: '4', name: $t('$itemAll') }
+        { type: '4', name: $t('$itemAll'), path: 'shopItems' }
       ]
     })
 
@@ -54,8 +56,11 @@ export default {
         if (route.currentRoute.value.path.indexOf('/shopItems') > -1) {
           state.tab = '4'
           state.breadCrumb.push({ title: $t('$itemAll') })
+        } else if (route.currentRoute.value.path.indexOf('/compareShop') > -1) {
+          state.tab = '1'
+          state.breadCrumb.push({ title: $t('$shop_shop_compare') })
         } else {
-          state.tab = '2'
+          state.tab = '1'
           state.breadCrumb.push({ title: $t('$ShopSituation') })
         }
       },
@@ -71,8 +76,12 @@ export default {
         router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
       }
     }
+    function switchTab(path) {
+      router.push({ name: path, query: { market: state.market } })
+    }
     return {
       ...toRefs(state),
+      switchTab,
       goToPath
     }
   }
