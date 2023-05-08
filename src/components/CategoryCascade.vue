@@ -58,12 +58,7 @@ export default {
       }
     }
     init()
-    function getData(cid) {
-      const params = {
-        product_type: prop.type,
-        cid_path: cid,
-        market: state.market
-      }
+    function getData(params) {
       return getChildrenList(params).then(res => {
         if (res.data.code === 20000) {
           return res.data.data.children

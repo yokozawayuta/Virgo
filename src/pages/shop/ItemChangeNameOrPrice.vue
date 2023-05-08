@@ -331,8 +331,9 @@ export default {
       } else if (type === 'download') {
         NDownLoad(params, '/shop/get-item-list-track', info)
         return
-      } else {
+      } else if (type === 'search') {
         router.push({ name: 'itemListTrack', query: { shop_url: params.shop_url, shop_title: params.shop_title, type: params.track_type, market: state.market } })
+        return
       }
       queryData(1, true)
     }
