@@ -28,7 +28,7 @@ export default {
           level: 1
         }
         const params = {
-          product_type: prop.type,
+          product_type: prop.type || 'pro',
           cid_path: '',
           market: state.market
         }
@@ -46,7 +46,7 @@ export default {
               level: index + 1
             }
             const params = {
-              product_type: prop.type,
+              product_type: prop.type || 'pro',
               cid_path: obj.cidPath,
               market: state.market
             }
@@ -83,7 +83,7 @@ export default {
             level: level + 1
           }
           const params = {
-            product_type: prop.type,
+            product_type: prop.type || 'pro',
             cid_path: '',
             market: state.market
           }

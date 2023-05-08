@@ -8,7 +8,7 @@
         </template>
       </div>
       <div class="b-flex stat-tab-content">
-        <div v-for="item in tabList" :key="item.type" :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']" @click="switchTab(item.type)">
+        <div v-for="item in tabList" :key="item.type" :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']" @click="switchTab(item.path)">
           <i :class="item.icon"></i>
           {{ item.name }}
           <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
@@ -41,10 +41,10 @@ export default {
       breadCrumb: [],
       type: '1',
       tabList: [
-        { type: '1', name: $t('$shop_shop_compare') },
+        { type: '1', name: $t('$shop_shop_compare'), path: 'shopTrend' },
         { type: '2', name: $t('$shop_category_compare') },
         { type: '3', name: $t('$shop_strategy_compare') },
-        { type: '4', name: $t('$itemAll') }
+        { type: '4', name: $t('$itemAll'), path: 'shopItems' }
       ]
     })
 
@@ -76,8 +76,12 @@ export default {
         router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
       }
     }
+    function switchTab(path) {
+      router.push({ name: path, query: { market: state.market } })
+    }
     return {
       ...toRefs(state),
+      switchTab,
       goToPath
     }
   }
