@@ -1,24 +1,21 @@
 <template>
   <Breadcrumb />
   <FolderCondition />
-  <FolderList />
-  <SampleLink />
+  <FolderList ref="listRef" />
 </template>
 
 <script>
-import { defineComponent, ref } from 'vue'
-import SampleLink from '../component/SampleLink'
+import { defineComponent } from 'vue'
+import Breadcrumb from '../component/Breadcrumb'
 import FolderCondition from './FolderCondition'
 import FolderList from './FolderList'
-import Breadcrumb from '../component/Breadcrumb'
 
 export default defineComponent({
   name: 'CatalogListIndex',
   components: {
-    SampleLink,
+    Breadcrumb,
     FolderCondition,
-    FolderList,
-    Breadcrumb
+    FolderList
   },
   props: {
     result: {
@@ -28,12 +25,9 @@ export default defineComponent({
     },
     categoryColumns: {}
   },
-  emits: ['download', 'chartSearch'],
+  emits: [],
   setup(props, { emit }) {
-    const catalogId = ref(history.state.catalogId)
-    return {
-      catalogId
-    }
+    return {}
   }
 })
 </script>

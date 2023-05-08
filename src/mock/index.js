@@ -3423,6 +3423,14 @@ Mock.mock('/api/shop/get-sales-total', 'post', function (option) {
     }
   }
 })
+Mock.mock('/api/item/add-catalog', 'post', function () {
+  return {
+    code: 20000,
+    data: {
+      catalog_id: 123
+    }
+  }
+})
 // 获取店铺详细下商品别下钻 商品广告
 Mock.mock('/api/marketing/get-analysis-item-ad', 'post', function (option) {
   return {

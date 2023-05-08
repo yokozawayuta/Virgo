@@ -3,7 +3,8 @@ import { _post } from 'boot/axios'
 const ITEM_URL = {
   FOLDERLIST: 'item/list-folder',
   ITEMFOLDERLISTFOLDER: 'item/get-catalog-list',
-  GETITEMLIST: 'item/get-item-list'
+  GETITEMLIST: 'item/get-item-list',
+  ADDCATALOG: 'item/add-catalog'
 }
 export async function getFolderList(params) {
   const res = await _post(ITEM_URL.FOLDERLIST, params)
@@ -13,6 +14,7 @@ export async function getFolderList(params) {
   return res.data.data
 }
 export async function getItemFolderListFolder(params) {
+  console.log(params)
   const res = await _post(ITEM_URL.ITEMFOLDERLISTFOLDER, params)
   if (res.data.code === 20000) {
     // console.log(res.data)
@@ -23,6 +25,14 @@ export async function getItemList(params) {
   const res = await _post(ITEM_URL.GETITEMLIST, params)
   if (res.data.code === 20000) {
     // console.log(res.data.data)
+  }
+  return res
+}
+// eslint-disable-next-line
+export async function addCatalog(params) {
+  const res = await _post(ITEM_URL.ADDCATALOG, params)
+  if (res.data.code === 20000) {
+    // console.log(res.data .data)
   }
   return res
 }

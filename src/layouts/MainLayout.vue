@@ -180,7 +180,7 @@
           >ショップ分析</a
         >
         <a
-          :class="['navItem', tab === 'E' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
           :href="url.url6"
           v-if="checkAccess('itemVisiable')"
           >商品分析</a
@@ -262,7 +262,7 @@
           >ショップ分析</a
         >
         <a
-          :class="['navItem', tab === 'E' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
           :href="url.url16"
           v-if="checkAccess('yahooItemVisiable')"
           >商品分析</a
@@ -320,7 +320,7 @@
           >ショップ分析</a
         >
         <a
-          :class="['navItem', tab === 'E' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
           :href="url.url22"
           v-if="checkAccess('amazonItemVisiable')"
           >ASIN分析</a
@@ -441,6 +441,8 @@ export default {
       tab.value = 'notification'
     } else if (route.path.indexOf('stat') > -1 || route.path.indexOf('ent') > -1) {
       tab.value = 'stat'
+    } else if (route.path.indexOf('item') > -1) {
+      tab.value = 'item'
     }
     const alert = ref(false)
     const form = ref(null)

@@ -62,6 +62,7 @@ export default defineComponent({
   },
   emits: ['download', 'chartSearch'],
   setup(props, { emit }) {
+    const route = useRouter()
     function resize() {
       nextTick(() => {
         // console.log('screen is resized')
@@ -72,13 +73,18 @@ export default defineComponent({
     }
     const state = reactive({
       chartId: '',
-      market: 'Rakuten',
+      market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tableName: [
         {
           label: $t('$itemImg'),
           width: 104,
           render(h, scope) {
-            return h(<img src={getSmallImg('Rakuten', scope.item_image)} />)
+            return h(
+              <img
+                src={getSmallImg(state.market, scope.item_image)}
+                style="width:60px; height:auto;"
+              />
+            )
           }
         },
         {
@@ -190,16 +196,9 @@ export default defineComponent({
           label: $t('$choose'),
           width: 111,
           minWidth: 111,
-          render(h, scope, $index) {
-            return h(
-              <input
-                class="chk-one"
-                value="45331"
-                title="誤ってフォルダを削除しないように、フォルダの削除には先にフォルダ内の商品を削除する必要があります。"
-                type="checkbox"
-                name="noticeCatalogs[]"
-              />
-            )
+          render(h, scope) {
+            const vnode = <input type="checkbox" value={scope.catalog_id} />
+            return h(vnode)
           }
         }
       ],
@@ -208,12 +207,10 @@ export default defineComponent({
       sampleFlag: true
     })
     const params = {
-      // need_info: true
-      // market: condition.value.market
-      // product_type: props.type,
-      // cid_path: cidPath
+      market: 'rakuten',
+      catalog_id: 0
     }
-    const route = useRouter()
+
     const word = route.currentRoute.value.query.catalogName
     const filterCatalogList = (data) => {
       if (word) {
@@ -235,7 +232,7 @@ export default defineComponent({
       step: 10,
       apiFunc: getItemFolderListFolder,
       resultFunc: filterCatalogList,
-      params: params.value
+      params
     })
     return {
       loading,
@@ -244,6 +241,7 @@ export default defineComponent({
       tableData,
       totalNum,
       resData,
+      // CheckBox,
       queryData,
       resize,
       emitDownload,
