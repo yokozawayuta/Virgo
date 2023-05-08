@@ -1628,7 +1628,7 @@ Mock.mock('/api/genre/get-children-list', 'post', function (options) {
 //   }
 // })
 
-Mock.mock('/api/marketing/notice-shop-list', 'post', function () {
+Mock.mock('/api/marketing/get-notice-shop-list', 'post', function () {
   const list = []
   for (let i = 0; i < 100; i++) {
     list.push({
@@ -1733,8 +1733,13 @@ Mock.mock('/api/shop/get-shop-trend-sales', 'post', function (option) {
     success: true,
     data: {
       dates: [
-        '2022-01-31', // day
-        '202206' // month
+        // '2022-01-31', // day
+        // '202206' // month,
+        '202211',
+        '202212',
+        '202301',
+        '202302',
+        '202303'
       ],
       list: [
         {
@@ -1743,33 +1748,72 @@ Mock.mock('/api/shop/get-shop-trend-sales', 'post', function (option) {
           shop_url: 'aaa.bb.cvc',
           trend: [
             {
-              date: '2022-01-01',
+              date: '202211',
               sales: 2000000,
               num: 1000,
               hot_item_num: 10,
               rakuten_event: '乐天企划111'
             },
             {
-              date: '2022-01-01',
+              date: '202212',
               sales: 100000,
               num: 1000,
               hot_item_num: 10
             },
             {
-              date: '2023-04-28',
+              date: '202301',
               sales: 200000,
               num: 1000,
               hot_item_num: 10,
               rakuten_event: '乐天企划111'
             },
             {
-              date: '2023-04-29',
+              date: '202302',
               sales: 28000,
               num: 1000,
               hot_item_num: 10
             },
             {
-              date: '2023-04-30',
+              date: '202303',
+              sales: 80000,
+              num: 1000,
+              hot_item_num: 10
+            }
+          ]
+        },
+        {
+          platform_shop_code: '1#aaa',
+          shop_title: '店铺aaa2222',
+          shop_url: 'aaa.bb.cvc',
+          trend: [
+            {
+              date: '202211',
+              sales: 2000,
+              num: 1000,
+              hot_item_num: 10,
+              rakuten_event: '乐天企划111'
+            },
+            {
+              date: '202212',
+              sales: 100000,
+              num: 1000,
+              hot_item_num: 10
+            },
+            {
+              date: '202301',
+              sales: 200000,
+              num: 1000,
+              hot_item_num: 10,
+              rakuten_event: '乐天企划111'
+            },
+            {
+              date: '202302',
+              sales: 28000,
+              num: 1000,
+              hot_item_num: 10
+            },
+            {
+              date: '202303',
               sales: 80000,
               num: 1000,
               hot_item_num: 10

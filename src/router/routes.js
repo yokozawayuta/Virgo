@@ -197,6 +197,10 @@ const routes = [
                 path: 'shopItems',
                 name: 'shopItems',
                 component: () => import('pages/shop/shopCompare/index.vue')
+              }, {
+                path: 'compareShop',
+                name: 'shopTrend',
+                component: () => import('pages/shop/shopCompare/index.vue')
               }
             ]
           },
@@ -286,15 +290,10 @@ const routes = [
         },
         component: () => import('pages/stat/ent/Index.vue')
       },
-      // {
-      //   path: 'test',
-      //   // component: () => import('pages/stat/component/index.vue')
-      //   component: () => import('pages/shop/temp/DayTrend.vue')
-      // },
       {
         path: 'test',
         // component: () => import('pages/stat/component/index.vue')
-        component: () => import('pages/shop/search/MarketingSearch.vue')
+        component: () => import('pages/shop/shopCompare/shopTrend/Index.vue')
       },
       {
         path: 'error',
