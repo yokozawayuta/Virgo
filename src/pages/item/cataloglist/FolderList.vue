@@ -1,6 +1,6 @@
 <template>
   <ResultFrame>
-    <TableFrame @openDialog="openDialog">
+    <TableFrame @openDialog="openDialog" @showOrder="showOrder">
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
         {{ $t('$amountItem') }}({{ resData.notice_item_count }}/{{
@@ -56,7 +56,11 @@ import { numFormat } from 'src/util/numFormat.js'
 import { $t } from 'src/boot/i18n'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 // eslint-disable-next-line
-import { getItemFolderListFolder, deleteCatalog } from 'src/api/item.js'
+import {
+  getItemFolderListFolder,
+  deleteCatalog,
+  orderCatalog
+} from 'src/api/item.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { useRouter } from 'vue-router'
 
@@ -84,7 +88,9 @@ export default defineComponent({
       checked: [],
       checkedName: [],
       showDialog: false,
+      isOrderStatus: false,
       tableName: [
+        // image
         {
           label: $t('$itemImg'),
           width: 104,
@@ -244,6 +250,61 @@ export default defineComponent({
         }
       ]
     })
+    const showOrder = () => {
+      state.isOrderStatus = !state.isOrderStatus
+      // console.log(state.isOrderStatus)
+      if (state.isOrderStatus) {
+        state.tableName.unshift({
+          label: '',
+          width: 50,
+          render(h, scope) {
+            return h(
+              <div>
+                <div
+                  class="move move-top-button"
+                  catalog_id={scope.catalog_id}
+                  title="先頭へ"
+                  href="#"
+                  style="background-image:url(button-group2.png)"
+                  onClick={() => handleOrder()}
+                ></div>
+                <div
+                  class="move move-up-button"
+                  catalog_id={scope.catalog_id}
+                  title="1つ上へ"
+                  href="#"
+                  style="background-image:url(button-group2.png)"
+                  onClick={() => handleOrder()}
+                ></div>
+                <div
+                  class="move move-bottom-button"
+                  catalog_id={scope.catalog_id}
+                  title="末尾へ"
+                  href="#"
+                  style="background-image:url(button-group2.png)"
+                  onClick={() => handleOrder()}
+                ></div>
+                <div
+                  class="move move-down-button"
+                  catalog_id={scope.catalog_id}
+                  title="1つ下へ"
+                  href="#"
+                  style="background-image:url(button-group2.png)"
+                  onClick={() => handleOrder()}
+                ></div>
+              </div>
+            )
+          }
+        })
+      } else {
+        state.tableName.shift()
+      }
+    }
+    const handleOrder = () => {
+      console.log('test')
+      const params = {}
+      orderCatalog(params)
+    }
     const selectAllCheckBox = (checked) => {
       if (checked) {
         addAll()
@@ -341,6 +402,7 @@ export default defineComponent({
       queryData,
       openDialog,
       delCatalog,
+      showOrder,
       ...toRefs(state)
     }
   }

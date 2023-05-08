@@ -47,13 +47,12 @@ export default defineComponent({
   components: {
     NormalBtn
   },
-  emits: ['openDialog', 'download', 'resize'],
+  emits: ['openDialog', 'showOrder', 'resize'],
   setup(props, { emit }) {
     const sort = () => {
-      console.log('sort')
+      emit('showOrder')
     }
     const del = () => {
-      // console.log('del')
       emit('openDialog')
     }
     const route = useRouter()
