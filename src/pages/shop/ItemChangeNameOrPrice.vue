@@ -54,7 +54,7 @@
                 </template>
               </NTable>
             </div>
-            <div class="shop-pagination-content">
+            <div class="shop-pagination-content" v-if="tableData.length > 0">
               <el-pagination
                 background
                 layout="prev, pager, next"
@@ -103,14 +103,18 @@ export default {
       typeList: [{ value: 'price', label: $t('$trend_index9') }, { value: 'title', label: $t('$shop_change_name') }],
       tableName: []
     })
-    const tableTitle = computed(() => $t('$shop_table_title', tableData.length, tableData.length))
+    const tableTitle = computed(() => {
+      const length = tableData.value.length || 0
+      return $t('$shop_table_title', { value: length, value1: (curPage.value - 1) * pageSize.value + 1, value2: curPage.value * pageSize.value > length ? length : curPage.value * pageSize.value })
+    })
     const params = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      platform_shop_codes: [],
       shop_url: route.currentRoute.value.query?.shop_url || '',
       shop_title: route.currentRoute.value.query?.shop_title || '',
-      track_type: route.currentRoute.value.query?.track_type || 'price',
-      sort_type: '',
-      order_type: ''
+      track_type: route.currentRoute.value.query?.type || 'price',
+      sort_type: 'last_30_sales',
+      order_type: 'desc'
     })
     const defaultSort = ref({
       prop: 'last_30_sales',
@@ -148,7 +152,7 @@ export default {
         width: 180,
         render(h, scope) {
           return h(
-            <div class="table-category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title">{item.cid_name}</span></span>) : '' }</div>
+            <div class="table-category">{scope.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
           )
         }
       },
@@ -328,7 +332,7 @@ export default {
         NDownLoad(params, '/shop/get-item-list-track', info)
         return
       } else {
-        router.push({ name: 'itemChangeNameOrPrice', query: { shop_url: params.shop_url, shop_title: params.shop_title, track_type: params.track_type, market: state.market } })
+        router.push({ name: 'itemListTrack', query: { shop_url: params.shop_url, shop_title: params.shop_title, type: params.track_type, market: state.market } })
       }
       queryData(1, true)
     }
@@ -343,6 +347,8 @@ export default {
     }
     function goToPath(type, code) {
       if (type === 'index') {
+        router.push({ name: 'shopList', query: { market: state.market } })
+      } else if (type === 'goBack') {
         router.push({ name: 'shopList', query: { market: state.market } })
       } else {
         router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })

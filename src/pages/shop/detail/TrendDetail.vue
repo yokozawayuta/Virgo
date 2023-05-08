@@ -83,24 +83,25 @@ export default {
     const route = useRouter()
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      platform_shop_codes: route.currentRoute.value.query.platform_shop_codes ? decodeURIComponent(route.currentRoute.value.query.platform_shop_codes) : '',
+      cid_path: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
       tableName: [],
       tableData: []
     })
     const params = reactive({
+      market: state.market,
+      cid_path: state.cid_path,
       date: route.currentRoute.value.query?.date || '',
-      dateEnd: '',
-      cid_path: '',
+      date_type: route.currentRoute.value.query?.type || 'day',
+      platform_shop_codes: state.platform_shop_codes ? [state.platform_shop_codes] : [],
       item_keyword_like: '',
       item_keyword_cut: '',
       item_code: '',
       sort_type: '',
-      order_type: '',
-      date_type: route.currentRoute.value.query?.type || 'day',
-      platform_shop_codes: [route.currentRoute.value.params.id],
-      market: route.currentRoute.value.query?.Cpage || 'rakuten'
+      order_type: ''
     })
     const defaultSort = ref({
-      prop: 'last_30_sales',
+      prop: 'price',
       order: 'descending'
     })
     getTableName()
@@ -158,7 +159,7 @@ export default {
               minWidth: 70,
               render(h, scope) {
                 return (
-            <img src={scope.item_image} width="60" height="60"/>
+                 <img src={scope.item_image} width="60" height="60"/>
                 )
               }
             },
@@ -187,12 +188,14 @@ export default {
               label: $t('$price2'),
               width: 150,
               prop: 'price',
+              sortable: 'custom',
               fitColumn: true
             },
             {
               label: $t('$point'),
               width: 150,
               prop: 'point',
+              sortable: 'custom',
               fitColumn: true
             },
             {

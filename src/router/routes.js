@@ -142,27 +142,47 @@ const routes = [
             redirect: { name: 'error' },
             children: [
               {
-                path: 'itemList/:id',
+                path: 'itemList',
                 name: 'itemList',
                 component: () => import('pages/shop/detail/index.vue')
               },
               {
-                path: 'track/:id',
-                name: 'track',
+                path: 'trend',
+                name: 'trend',
                 component: () => import('pages/shop/detail/index.vue')
               },
               {
-                path: 'salesTotal/:id',
+                path: 'shopTrack',
+                name: 'shopTrack',
+                component: () => import('pages/shop/detail/index.vue')
+              },
+              {
+                path: 'shopDetail',
+                name: 'shopDetail',
+                component: () => import('pages/shop/detail/index.vue')
+              },
+              {
+                path: 'salesTotal',
                 name: 'salesTotal',
                 component: () => import('pages/shop/detail/index.vue')
               },
               {
-                path: 'topItemList/:id',
+                path: 'category',
+                name: 'category',
+                component: () => import('pages/shop/detail/index.vue')
+              },
+              {
+                path: 'topItemList',
                 name: 'topItemList',
                 component: () => import('pages/shop/detail/index.vue')
               },
               {
-                path: 'trendDetail/:id',
+                path: 'analysis',
+                name: 'analysis',
+                component: () => import('pages/shop/detail/index.vue')
+              },
+              {
+                path: 'trendDetail',
                 name: 'trendDetail',
                 component: () => import('pages/shop/detail/trendDetail.vue')
               }
