@@ -1,6 +1,6 @@
 <template>
   <ResultFrame>
-    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+    <TableFrame @openDialog="openDialog">
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
         {{ $t('$amountItem') }}({{ resData.notice_item_count }}/{{
@@ -28,20 +28,35 @@
           />
         </div>
       </template>
-    </ChartFrame>
+    </TableFrame>
   </ResultFrame>
+  <el-dialog v-model="showDialog" title="要注意！" width="600px">
+    <span>【</span>
+    <span v-for="(item, index) in checkedName" :key="index">
+      {{ item }}
+      <span v-if="index != Object.keys(checked).length - 1">・</span>
+    </span>
+    <span>】</span>
+    <span>フォルダを削除しますか？</span>
+    <template #footer>
+      <span class="dialog-footer">
+        <el-button @click="showDialog = false">Cancel</el-button>
+        <el-button type="primary" @click="delCatalog">OK</el-button>
+      </span>
+    </template>
+  </el-dialog>
 </template>
 
 <script>
-import { defineComponent, nextTick, reactive, toRefs } from 'vue'
+import { defineComponent, reactive, toRefs } from 'vue'
 import ResultFrame from 'src/components/ResultFrame'
-// import ChartFrame from 'src/components/ChartFrame'
-import ChartFrame from 'src/pages/item/component/ChartFrame'
+import TableFrame from 'src/pages/item/component/TableFrame'
 import NTable from 'src/components/NTable.vue'
 import { numFormat } from 'src/util/numFormat.js'
 import { $t } from 'src/boot/i18n'
 import { getSmallImg } from 'src/util/getSmallImg.js'
-import { getItemFolderListFolder } from 'src/api/item.js'
+// eslint-disable-next-line
+import { getItemFolderListFolder, deleteCatalog } from 'src/api/item.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { useRouter } from 'vue-router'
 
@@ -49,7 +64,7 @@ export default defineComponent({
   name: 'FolderList',
   components: {
     ResultFrame,
-    ChartFrame,
+    TableFrame,
     NTable
   },
   props: {
@@ -60,20 +75,15 @@ export default defineComponent({
     },
     categoryColumns: {}
   },
-  emits: ['download', 'chartSearch'],
+  emits: [],
   setup(props, { emit }) {
     const route = useRouter()
-    function resize() {
-      nextTick(() => {
-        // console.log('screen is resized')
-      })
-    }
-    function emitDownload(type) {
-      emit('download', type)
-    }
+
     const state = reactive({
-      chartId: '',
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      checked: [],
+      checkedName: [],
+      showDialog: false,
       tableName: [
         {
           label: $t('$itemImg'),
@@ -113,7 +123,7 @@ export default defineComponent({
             return h(<span>{numFormat(scope.avg_price)}</span>)
           }
         },
-        // 直近の売上
+        // sales
         {
           label: $t('$lastSaleAll2'),
           children: [
@@ -123,9 +133,11 @@ export default defineComponent({
               children: [
                 {
                   label: $t('$sales'),
-                  prop: 'last_7_sales',
                   width: 100,
-                  fitColumn: true
+                  fitColumn: true,
+                  render(h, scope) {
+                    return h(<span>{numFormat(scope.last_7_sales)}</span>)
+                  }
                 }
               ],
               width: 100
@@ -135,11 +147,13 @@ export default defineComponent({
               children: [
                 {
                   label: $t('$sales'),
-                  prop: 'last_14_sales',
                   children: [],
                   fixed: false,
                   width: 100,
-                  fitColumn: true
+                  fitColumn: true,
+                  render(h, scope) {
+                    return h(<span>{numFormat(scope.last_14_sales)}</span>)
+                  }
                 }
               ],
               fitColumn: true,
@@ -150,9 +164,11 @@ export default defineComponent({
               children: [
                 {
                   label: $t('$sales'),
-                  prop: 'last_30_sales',
                   width: 100,
-                  fitColumn: true
+                  fitColumn: true,
+                  render(h, scope) {
+                    return h(<span>{numFormat(scope.last_30_sales)}</span>)
+                  }
                 }
               ],
               fitColumn: true,
@@ -160,6 +176,7 @@ export default defineComponent({
             }
           ]
         },
+        // operation
         {
           label: $t('$operation'),
           width: 205,
@@ -192,25 +209,101 @@ export default defineComponent({
             )
           }
         },
+        // select
         {
+          headerRender(h) {
+            const vnode = h('div', [
+              h('input', {
+                type: 'checkbox',
+                onChange(event) {
+                  selectAllCheckBox(event.srcElement.checked)
+                }
+              }),
+              h('span', $t('$choose'))
+            ])
+            return vnode
+          },
           label: $t('$choose'),
           width: 111,
           minWidth: 111,
           render(h, scope) {
-            const vnode = <input type="checkbox" value={scope.catalog_id} />
-            return h(vnode)
+            const vnode = h('input', {
+              type: 'checkbox',
+              onChange(event) {
+                selectEachCheckBox(
+                  scope.catalog_id,
+                  scope.catelog_title,
+                  event.srcElement.checked
+                )
+              },
+              value: scope.catalog_id,
+              class: 'each-check'
+            })
+            return vnode
           }
         }
-      ],
-      tmpData: [],
-      validate: true,
-      sampleFlag: true
+      ]
     })
-    const params = {
-      market: 'rakuten',
-      catalog_id: 0
+    const selectAllCheckBox = (checked) => {
+      if (checked) {
+        addAll()
+      } else {
+        delAll()
+      }
     }
-
+    const selectEachCheckBox = (id, name, checked) => {
+      if (checked) {
+        addChecked(id, name)
+      } else {
+        delChecked(id, name)
+      }
+    }
+    const addAll = () => {
+      state.checked = []
+      state.checkedName = []
+      for (const element of tableData.value) {
+        state.checked.push(element?.catalog_id)
+        state.checkedName.push(element?.catelog_title)
+      }
+      const el = document.getElementsByClassName('each-check')
+      for (const element of el) {
+        element.checked = true
+      }
+    }
+    const delAll = () => {
+      state.checked = []
+      state.checkedName = []
+      const el = document.getElementsByClassName('each-check')
+      for (const element of el) {
+        element.checked = false
+      }
+    }
+    const addChecked = (id, name) => {
+      state.checked.push(id)
+      state.checkedName.push(name)
+    }
+    const delChecked = (id, name) => {
+      const index = state.checked.indexOf(id)
+      state.checked.splice(index, 1)
+      const index2 = state.checkedName.indexOf(name)
+      state.checkedName.splice(index2, 1)
+    }
+    const openDialog = () => {
+      state.showDialog = true
+    }
+    const delCatalog = () => {
+      const checkedArray = []
+      for (const item of state.checked) {
+        checkedArray.push(item)
+      }
+      const delParams = {
+        market: state.market,
+        catalog_ids: checkedArray,
+        is_force: 1
+      }
+      deleteCatalog(delParams)
+      state.showDialog = false
+    }
     const word = route.currentRoute.value.query.catalogName
     const filterCatalogList = (data) => {
       if (word) {
@@ -219,6 +312,10 @@ export default defineComponent({
       } else {
         return data
       }
+    }
+    const params = {
+      market: 'rakuten',
+      catalog_id: 0
     }
     const {
       loading,
@@ -241,10 +338,9 @@ export default defineComponent({
       tableData,
       totalNum,
       resData,
-      // CheckBox,
       queryData,
-      resize,
-      emitDownload,
+      openDialog,
+      delCatalog,
       ...toRefs(state)
     }
   }

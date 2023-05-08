@@ -35,7 +35,7 @@ import { defineComponent, ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 
 export default defineComponent({
-  name: 'chartFrame',
+  name: 'TableFrame',
   props: {
     chartId: {
       type: String
@@ -47,13 +47,14 @@ export default defineComponent({
   components: {
     NormalBtn
   },
-  emits: ['download', 'resize'],
+  emits: ['openDialog', 'download', 'resize'],
   setup(props, { emit }) {
     const sort = () => {
       console.log('sort')
     }
     const del = () => {
-      console.log('del')
+      // console.log('del')
+      emit('openDialog')
     }
     const route = useRouter()
     const observer = ref(null)
