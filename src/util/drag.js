@@ -9,7 +9,13 @@ const myDirective = {
   // 在绑定元素的父组件
   // 及他自己的所有子节点都挂载完成后调用
   mounted(el, binding, vnode, prevVnode) {
-    let storage = JSON.parse(window.localStorage.getItem('selectShopPosition'))
+    const result = window.localStorage.getItem('selectShopPosition')
+    let storage
+    if (result) {
+      storage = JSON.parse(result)
+    } else {
+      storage = null
+    }
     if (storage == null) {
       storage = {
         bottom: '10px',
