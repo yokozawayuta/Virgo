@@ -1,0 +1,667 @@
+<template>
+  <div class="shop-content">
+    <div>
+      <div class="shop-breadCrumb">
+        <template v-for="(item, index) in breadCrumb" :key="index">
+          <span class="split" v-if="index !== 0"> > </span>
+          <span
+            :class="
+              index > 1 && index < breadCrumb.length - 1 ? 'shop-hover-underline' : ''
+            "
+            @click="index === 2 ? goToPath() : ''"
+            >{{ item.title }}</span
+          >
+        </template>
+      </div>
+      <div class="shop-condition-content">
+        <ConditionFrame icon="fas fa-sliders-h">
+          <el-form label-width="300px" label-position="left" :rules="rules">
+            <el-row>
+              <el-col :span="12">
+                <el-form-item label="ショップ名">
+                  <el-input v-model="condition.shop_title"></el-input>
+                </el-form-item>
+              </el-col>
+            </el-row>
+            <el-row>
+              <el-form-item label="ジャンル">
+                <Category
+                  v-model="condition.category"
+                  :market="condition.market"
+                  ref="categoryRef"
+                ></Category>
+              </el-form-item>
+            </el-row>
+            <el-row>
+              <el-col :span="12"
+                ><el-form-item label="商品名(キーワード含む)">
+                  <el-input
+                    v-model="condition.item_keyword_like"
+                  ></el-input> </el-form-item
+              ></el-col>
+              <el-col :span="12">
+                <el-form-item label="商品名(キーワードを除く)">
+                  <el-input
+                    v-model="condition.item_keyword_cut"
+                  ></el-input> </el-form-item
+              ></el-col>
+            </el-row>
+            <el-row>
+              <el-col :span="12">
+                <el-form-item label="最近30日売上指数（千円）" prop="last_30_sales">
+                  <el-input v-model="condition.last_30_sales_start"></el-input>
+                  &nbsp;~&nbsp;
+                  <el-input v-model="condition.last_30_sales_end"></el-input>
+                </el-form-item>
+              </el-col>
+            </el-row>
+
+            <el-form-item label="価格帯" prop="price">
+              <el-input v-model="condition.price_start"></el-input>
+              &nbsp;~&nbsp;
+              <el-input v-model="condition.price_end"></el-input>
+            </el-form-item>
+
+            <div class="b-flex b-justify-center">
+              <NButton colorType="green" @click="getData"
+                ><q-icon name="fas fa-search"></q-icon>ショップ検索</NButton
+              >
+            </div>
+            <div style="font-style: italic">
+              検索では、検索条件からショップ単位で５商品合計の売上高順で表示しています。
+            </div>
+          </el-form>
+        </ConditionFrame>
+        <ResultFrame>
+          <ChartFrame @download="download">
+            <template #title>
+              <div class="title">
+                <q-icon name="fas fa-list"></q-icon>
+                追加済みショップ({{ resData?.notice_shop_count }}/{{
+                  resData?.notice_shop_limit
+                }})
+              </div>
+            </template>
+            <template #btns>
+              <NButton
+                colorType="white"
+                class="btn-margin-left"
+                @click="hanldeDownload('xls')"
+              >
+                <q-icon name="fas fa-download"></q-icon>XLS DL
+              </NButton>
+              <NButton
+                colorType="white"
+                class="btn-margin-left"
+                @click="hanldeDownload('csv')"
+              >
+                <q-icon name="fas fa-download"></q-icon>CSV DL
+              </NButton>
+              <NButton
+                colorType="white"
+                class="btn-margin-left btn-margin-left2"
+                @click="handleNotice"
+                >追迹
+              </NButton>
+            </template>
+            <template #content>
+              <NTable
+                :tableName="tableName"
+                :tableData="result"
+                :headerMethod="headerStyle"
+                :arraySpanMethod="spanMethod"
+                v-loading="loading"
+                border
+                ref="tableRef"
+              >
+              </NTable>
+              <div class="shop-pagination-content">
+                <el-pagination
+                  background
+                  layout="prev, pager, next"
+                  :total="totalNum"
+                  v-model:current-page="curPage"
+                  :pageSize="pageSize"
+                />
+              </div>
+              <div class="margin-collapse"></div>
+            </template>
+          </ChartFrame>
+        </ResultFrame>
+        <NDialog v-model="dialogShow" style="width: 360px" :show-close="false" top="30vh">
+          <template #header>
+            <div class="dialog-title">要注意!</div>
+          </template>
+          <div class="dialog-text">
+            <p>既に{{ resData?.notice_shop_count }}店舗が登録されており、</p>
+            <p>
+              残り{{
+                resData?.notice_shop_limit - resData?.notice_shop_count
+              }}店舗を追加することができます。
+            </p>
+            <p style="marign-bottom: none">
+              ショップ分析に追加登録しますか？<br />
+              (追加後30日間は一覧から削除できません。)
+            </p>
+            <div class="dialog-footer" style="margin-bottom: 1.75em">
+              <NButton
+                colorType="orange"
+                style="width: 120px; color: black"
+                @click="cancelDialog('dialogShow')"
+              >
+                Cancel
+              </NButton>
+              <NButton
+                colorType="orange"
+                style="width: 120px; color: black"
+                @click="addNoticeShop"
+                class="q-ml-md"
+              >
+                OK
+              </NButton>
+            </div>
+          </div>
+        </NDialog>
+        <NDialog
+          v-model="apiDialogShow"
+          style="width: 360px"
+          :show-close="false"
+          top="30vh"
+        >
+          <template #header>
+            <div class="dialog-title">{{ apiDialogHeader }}</div>
+          </template>
+          <div class="dialog-text">{{ apiDialogMsg }}</div>
+          <template #footer>
+            <div class="dialog-footer">
+              <NButton
+                colorType="orange"
+                style="width: 120px; color: black"
+                @click="apiDialogBtnFunc"
+              >
+                OK
+              </NButton>
+            </div>
+          </template>
+        </NDialog>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import ConditionFrame from 'src/components/ConditionFrame'
+import Category from './Category'
+import { reactive, toRefs, onMounted, computed } from 'vue'
+import NButton from 'src/components/NButton'
+import ResultFrame from 'src/components/ResultFrame'
+import ChartFrame from 'src/components/ChartFrame'
+import { searchShop, addNoticeShop as addNoticeShopApi, SHOP_URL } from 'src/api/shop.js'
+import { useMixPagination } from 'src/util/mixPagination.js'
+import { numFormat } from 'src/util/numFormat.js'
+import { cloneDeep } from 'lodash'
+import { $t } from 'src/boot/i18n'
+import NTable from 'src/components/NTable'
+import Tooltip from 'src/components/Tooltip'
+import { useRoute } from 'vue-router'
+import NDialog from 'src/components/NDialog'
+import { open, close } from 'src/util/loading.js'
+import { NDownLoad } from 'src/util/download'
+import router from 'src/router/index.js'
+export default {
+  name: 'shopSearch',
+  components: {
+    ConditionFrame,
+    Category,
+    NButton,
+    ResultFrame,
+    ChartFrame,
+    NTable,
+    NDialog
+  },
+  setup() {
+    const route = useRoute()
+    const state = reactive({
+      condition: {
+        shop_title: '',
+        category: {},
+        item_keyword_like: '',
+        item_keyword_cut: '',
+        last_30_sales_start: '',
+        last_30_sales_end: '',
+        price_start: '',
+        price_end: '',
+        market: route.query?.Cpage || 'rakuten'
+      },
+      tableName: [],
+      tableRef: null,
+      checked: [],
+      checkedAll: false,
+      pageTotal: 0,
+      dialogShow: false,
+      categoryRef: null,
+      breadCrumb: [
+        { title: route.query?.Cpage?.replace(route.query?.Cpage?.[0], route.query?.Cpage?.[0].toUpperCase()) || 'Rakuten' },
+        { title: 'ショップ分析' },
+        { title: 'ショップ一覧' },
+        { title: 'ショップ検索' }
+      ]
+    })
+
+    const geneValidatePass = (type) => {
+      const start = type + '_start'
+      const end = type + '_end'
+      const validatePass = (rule, value, callback) => {
+        if (
+          ![undefined, ''].includes(state.condition[start]) &&
+          !(state.condition[start] + '').match(/^[0-9]*$/g)
+        ) {
+          callback(new Error('フォーマットエラー'))
+          return
+        }
+        if (
+          ![undefined, ''].includes(state.condition[end]) &&
+          !(state.condition[end] + '').match(/^[0-9]*$/g)
+        ) {
+          callback(new Error('フォーマットエラー'))
+          return
+        }
+
+        if (
+          ![undefined, ''].includes(state.condition[start]) &&
+          ![undefined, ''].includes(state.condition[end])
+        ) {
+          if (state.condition[start] * 1 > state.condition[end] * 1) {
+            callback(new Error('フォーマットエラー'))
+          } else {
+            callback()
+          }
+        } else {
+          callback()
+        }
+      }
+      return validatePass
+    }
+    const rules = reactive({
+      last_30_sales: [{ validator: geneValidatePass('last_30_sales'), trigger: 'blur' }],
+      price: [{ validator: geneValidatePass('price'), trigger: 'blur' }]
+    })
+
+    const apiDialogState = reactive({
+      apiDialogShow: false,
+      apiDialogHeader: '',
+      apiDialogMsg: '',
+      apiDialogBtnFunc: null
+    })
+
+    const tableNameList = [
+      {
+        label: 'ショップ名',
+        width: 160,
+        render(h, row) {
+          return h(
+            <div>
+              <a href={row.shop_url}>{row.shop_title}</a>
+            </div>
+          )
+        }
+      },
+      {
+        label: '地域',
+        width: 150,
+        prop: 'region'
+      },
+      {
+        headerRender() {
+          return (
+            <div>
+              人気商品
+              <Tooltip msg="検索結果をもとに、一番ふさわしいショップが表示されます。そのショップの中で、検索結果に合い、一番売上指数の高い商品が最大5つまで表示されます。"></Tooltip>
+            </div>
+          )
+        },
+        width: '80',
+        render(h, row) {
+          return h(
+            <div>
+              <img src={row.item_image}></img>
+            </div>
+          )
+        }
+      },
+      {
+        label: '',
+        width: 'auto',
+
+        render(h, row) {
+          return h(
+            <div>
+              <a href={row.item_url}>{row.item_title}</a>
+            </div>
+          )
+        }
+      },
+      {
+        label: 'ジャンル',
+        width: 280,
+        render(h, row) {
+          const arr = []
+          row.cid_path_name?.forEach((item, index) => {
+            if (index > 0) {
+              arr.push(<span style="color: #FF8000;">»</span>)
+            }
+            arr.push(<span>{item}</span>)
+          })
+          return h(<div>{arr}</div>)
+        }
+      },
+      {
+        label: '価格',
+        width: 100,
+        prop: 'price',
+        fitColumn: true
+      },
+      {
+        width: 100,
+        prop: 'last_30_sales',
+        headerRender() {
+          return (
+            <div>
+              <span>人気商品最近30日売上指数（千円）</span>
+              <Tooltip msg="検索結果をもとに、一番ふさわしい商品が1つのショップから最大5つまで選ばれます。ここではその商品の最近30日間の売上指数の合計が表示されます。"></Tooltip>
+            </div>
+          )
+        },
+        fitColumn: true
+      },
+      {
+        width: 150,
+        prop: 'hot_item_sales',
+        fitColumn: true
+      },
+      {
+        width: 100,
+        headerRender() {
+          return (
+            <div>
+              追跡
+              <input
+                type="checkbox"
+                checked={state.checkedAll}
+                onChange={(e) => toggleRowAllSelection(e.currentTarget.checked)}
+              ></input>
+            </div>
+          )
+        },
+        render(h, row) {
+          if (row.shop_noticeable > 0) {
+            if (row.shop_noticed) {
+              return <span>追跡済み</span>
+            }
+            return (
+              <div style="display:flex; flex-flow: row nowrap;align-item:center; justify-content: center;">
+                <input
+                  type="checkbox"
+                  checked={row.is_checked}
+                  onChange={(e) => toggleRowSelection(row, e.currentTarget.checked)}
+                ></input>
+              </div>
+            )
+          } else {
+            return (
+              <div style="display:flex; flex-flow: row nowrap;align-item:center;overflow:hidden;">
+                <input type="checkbox" disabled={true}></input>
+                <Tooltip msg={$t('$stat_shopAnalysis_tootip')}></Tooltip>
+              </div>
+            )
+          }
+        }
+      }
+    ]
+
+    function getTableName() {
+      state.tableName = cloneDeep(tableNameList)
+      if (state.condition.market === 'amazon') {
+        state.tableName.splice(1, 1)
+      }
+    }
+    getTableName()
+
+    function format(result) {
+      const resultTmp = []
+      let flag = false
+      result.forEach((item) => {
+        flag = true
+        const rowSpan = item.hot_items.length
+        const resultObj = {
+          platform_shop_code: item.platform_shop_code,
+          shop_title: item.shop_title,
+          shop_url: item.shop_url,
+          region: item.region,
+          hot_item_sales: numFormat(item.hot_item_sales / 1000),
+          shop_noticeable: item.shop_noticeable,
+          shop_noticed: item.shop_noticed,
+          is_checked: false
+        }
+        item.hot_items.forEach((item2) => {
+          item2.price = numFormat(item2.price)
+          item2.last_30_sales = numFormat(item2.last_30_sales / 1000)
+          resultTmp.push({ ...resultObj, ...item2, rowSpan: flag ? rowSpan : null })
+          flag = false
+        })
+      })
+      return resultTmp
+    }
+
+    function resultFunc(result) {
+      state.pageTotal = result.filter(
+        (item) => item.shop_noticeable && !item.shop_noticed
+      ).length
+      result = format(result)
+      return result
+    }
+
+    const params = computed(() => {
+      const param = {
+        ...state.condition
+      }
+      param.cid_path = param.category.value
+      delete param.category
+      return param
+    })
+
+    const {
+      loading,
+      result,
+      queryData,
+      curPage,
+      pageSize,
+      totalNum,
+      resData
+    } = useMixPagination({
+      step: 10,
+      apiFunc: searchShop,
+      params: params.value,
+      resultFunc,
+      cancelMountedQuery: true
+    })
+
+    function getData() {
+      queryData(1, true)
+    }
+    function handleNotice() {
+      if (state.checked.length === 0) {
+        apiDialogState.apiDialogHeader = '警告'
+        apiDialogState.apiDialogMsg = '追跡しているショップが1つもありません!'
+        apiDialogState.apiDialogBtnFunc = () => {
+          cancelDialog('apiDialogShow')
+        }
+        apiDialogState.apiDialogShow = true
+        return
+      }
+      state.dialogShow = true
+    }
+
+    function toggleRowSelection(row, value) {
+      if (value) {
+        if (!state.checked.some(e => e.platform_shop_code === row.platform_shop_code)) {
+          state.checked.push(row)
+        }
+      } else {
+        if (state.checked.some(e => e.platform_shop_code === row.platform_shop_code)) {
+          const index = state.checked.findIndex(e => e.platform_shop_code === row.platform_shop_code)
+          state.checked.splice(index, 1)
+        }
+      }
+
+      if (state.checked.length === state.pageTotal) {
+        state.checkedAll = true
+      } else {
+        state.checkedAll = false
+      }
+    }
+
+    function toggleRowAllSelection(value) {
+      if (value) {
+        result.value.forEach((item) => {
+          item.is_checked = true
+          if (item.shop_noticeable &&
+            !state.checked.some((e) => e.platform_shop_code === item.platform_shop_code)
+          ) {
+            state.checked.push(item)
+          }
+        })
+      } else {
+        result.value.forEach((item) => {
+          item.is_checked = false
+        })
+        state.checked = []
+      }
+    }
+
+    function headerStyle({ row, rowIndex, columnIndex }) {
+      let diff = 0
+      if (state.condition.market === 'amazon') {
+        diff = -1
+      }
+      if (rowIndex === 0) {
+        console.log(row)
+        row[2 + diff].colSpan = 2
+        row[3 + diff].colSpan = 0
+        if (columnIndex === 3 + diff) {
+          return { display: 'none' }
+        }
+
+        row[6 + diff].colSpan = 2
+        row[7 + diff].colSpan = 0
+        if (columnIndex === 7 + diff) {
+          return { display: 'none' }
+        }
+      }
+    }
+
+    function spanMethod({ row, column, rowIndex, columnIndex }) {
+      const colmap = [0, 1, 7, 8]
+      if (state.condition.market === 'amazon') {
+        colmap.splice(1, 1)
+      }
+      if (colmap.includes(columnIndex)) {
+        if (row.rowSpan) {
+          return [row.rowSpan, 1]
+        } else {
+          return [0, 0]
+        }
+      }
+    }
+
+    function cancelDialog(dialog) {
+      if (state[dialog]) {
+        state[dialog] = false
+      } else {
+        apiDialogState[dialog] = false
+      }
+    }
+
+    function addNoticeShop() {
+      const queryParams = {
+        market: state.condition.market,
+        platform_shop_codes: state.checked.map((item) => item.platform_shop_code)
+      }
+
+      const addNoticeShopAPI = addNoticeShopApi
+
+      addNoticeShopAPI(queryParams).then((res) => {
+        if (res.data.code === 20000) {
+          apiDialogState.apiDialogHeader = ''
+          apiDialogState.apiDialogMsg = '追跡に成功しました！'
+          apiDialogState.apiDialogBtnFunc = () => {
+            queryData(1, true)
+            cancelDialog('apiDialogShow')
+          }
+          apiDialogState.apiDialogShow = true
+        }
+      })
+      cancelDialog('dialogShow')
+    }
+
+    function hanldeDownload(type) {
+      const param = {
+        ...params.value,
+        dl_type: type
+      }
+      NDownLoad(param, SHOP_URL.SEARCHSHOP, type)
+    }
+
+    function goToPath() {
+      router.push({ name: 'shopList' })
+    }
+
+    onMounted(() => {
+      open()
+      state.categoryRef
+        .init()
+        .then(() => {
+          queryData(1, true)
+        })
+        .finally(() => {
+          close()
+        })
+    })
+
+    return {
+      ...toRefs(state),
+      ...toRefs(apiDialogState),
+      getData,
+      handleNotice,
+      loading,
+      result,
+      queryData,
+      curPage,
+      pageSize,
+      totalNum,
+      resData,
+      spanMethod,
+      headerStyle,
+      cancelDialog,
+      addNoticeShop,
+      rules,
+      params,
+      hanldeDownload,
+      goToPath
+    }
+  }
+}
+</script>
+<style scoped lang="scss">
+@import url(./search.scss);
+:deep(.el-input) {
+  width: 200px;
+}
+:deep(.el-form-item) {
+  margin-bottom: 15px;
+}
+:deep(.el-form-item .el-form-item__label) {
+  font-weight: 900;
+  color: #333;
+}
+</style>

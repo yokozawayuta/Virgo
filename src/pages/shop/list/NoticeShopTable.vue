@@ -34,6 +34,7 @@
           @changeSort="handleSort"
           :header-cell-style="headerStyle"
           v-loading="loading"
+          border
         ></NTable>
         <el-pagination
           background
@@ -55,13 +56,14 @@ import { noticeShopList, SHOP_URL } from 'src/api/shop.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { numFormat } from 'src/util/numFormat.js'
 import NButton from 'src/components/NButton'
-import { colorExplosive } from './list.js'
+import { colorExplosive } from '../commonJs/colorExplosive.js'
 import { NDownLoad } from 'src/util/download'
 import { reactive, toRefs, watch } from 'vue'
 import Chart from './Chart'
 import { useRoute } from 'vue-router'
 import { cloneDeep } from 'lodash'
 import { QTooltip } from 'quasar'
+import router from 'src/router/index.js'
 export default {
   name: 'NoticeShopTable',
   components: {
@@ -317,7 +319,7 @@ export default {
         render(h, row) {
           return (
             <div>
-              <NButton colorType="white" onClick={(e) => jumpToShopItemList(e, row)}>
+              <NButton colorType="white" onClick={(e) => jumpToDetail(e, row)}>
                 详细
               </NButton>
             </div>
@@ -392,20 +394,20 @@ export default {
             return (
               <div>
                 <div
-                  onClick={() => emitOrder(row.platform_shop_codes, 'top')}
+                  onClick={() => emitOrder(row.platform_shop_code, 'top')}
                   style="background-image:url(button-group2.png); background-position: -178px -149px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
                 ></div>
                 <div
-                  onClick={() => emitOrder(row.platform_shop_codes, 'up')}
+                  onClick={() => emitOrder(row.platform_shop_code, 'up')}
                   style="background-image:url(button-group2.png); background-position: -200px -149px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
                 ></div>
                 <br />
                 <div
-                  onClick={() => emitOrder(row.platform_shop_codes, 'bottom')}
+                  onClick={() => emitOrder(row.platform_shop_code, 'bottom')}
                   style="background-image:url(button-group2.png); background-position: -178px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
                 ></div>
                 <div
-                  onClick={() => emitOrder(row.platform_shop_codes, 'down')}
+                  onClick={() => emitOrder(row.platform_shop_code, 'down')}
                   style="background-image:url(button-group2.png); background-position: -200px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
                 ></div>
               </div>
@@ -428,11 +430,11 @@ export default {
     }
 
     function emitOrder(shopCode, actionType) {
-      emit('order', { platform_shop_codes: shopCode, action_type: actionType, curPage })
+      emit('order', { platform_shop_code: shopCode, action_type: actionType, curPage })
     }
 
     function emitDelete() {
-      const shopIds = state.checked.map((i) => i.platform_shop_codes)
+      const shopIds = state.checked.map((i) => i.platform_shop_code)
       emit('delete', shopIds)
     }
 
@@ -448,7 +450,8 @@ export default {
       queryData(1, true)
     }
 
-    function jumpToShopItemList(e, row) {
+    function jumpToDetail(e, row) {
+      router.push({ name: 'itemList', query: { platform_shop_codes: encodeURIComponent(row.platform_shop_code) } })
       e.stopPropagation()
       // todo
       console.log('跳转')
@@ -456,7 +459,6 @@ export default {
     }
 
     function addToCompare(e, row) {
-      e.stopPropagation()
       emit('addToCompare', row)
       console.log('比较')
       console.log(row)

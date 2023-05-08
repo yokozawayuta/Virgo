@@ -122,9 +122,14 @@ const routes = [
         redirect: { name: 'shopList' },
         children: [
           {
-            path: 'shopList',
+            path: 'list',
             name: 'shopList',
             component: () => import('pages/shop/list/Index.vue')
+          },
+          {
+            path: 'search',
+            name: 'shopSearch',
+            component: () => import('pages/shop/search/ShopSearch.vue')
           },
           {
             path: 'itemListTrack',
@@ -137,9 +142,49 @@ const routes = [
             redirect: { name: 'error' },
             children: [
               {
-                path: 'itemList/:id',
+                path: 'itemList',
                 name: 'itemList',
                 component: () => import('pages/shop/detail/index.vue')
+              },
+              {
+                path: 'trend',
+                name: 'trend',
+                component: () => import('pages/shop/detail/index.vue')
+              },
+              {
+                path: 'shopTrack',
+                name: 'shopTrack',
+                component: () => import('pages/shop/detail/index.vue')
+              },
+              {
+                path: 'shopDetail',
+                name: 'shopDetail',
+                component: () => import('pages/shop/detail/index.vue')
+              },
+              {
+                path: 'salesTotal',
+                name: 'salesTotal',
+                component: () => import('pages/shop/detail/index.vue')
+              },
+              {
+                path: 'category',
+                name: 'category',
+                component: () => import('pages/shop/detail/index.vue')
+              },
+              {
+                path: 'topItemList',
+                name: 'topItemList',
+                component: () => import('pages/shop/detail/index.vue')
+              },
+              {
+                path: 'analysis',
+                name: 'analysis',
+                component: () => import('pages/shop/detail/index.vue')
+              },
+              {
+                path: 'trendDetail',
+                name: 'trendDetail',
+                component: () => import('pages/shop/detail/TrendDetail.vue')
               }
             ]
           },
@@ -154,6 +199,74 @@ const routes = [
                 component: () => import('pages/shop/shopCompare/index.vue')
               }
             ]
+          },
+          {
+            path: 'ads',
+            name: 'ads',
+            redirect: { name: 'shopItems' },
+            children: [
+              {
+                path: 'itemAds/:id',
+                name: 'itemAds',
+                component: () => import('pages/shop/ads/index.vue')
+              },
+              {
+                path: 'adsAnalysis/:id',
+                name: 'adsAnalysis',
+                component: () => import('pages/shop/ads/index.vue')
+              },
+              {
+                path: 'itemAdd/:id',
+                name: 'itemAdd',
+                component: () => import('pages/shop/ads/index.vue')
+              }
+            ]
+          },
+          {
+            path: 'marketing',
+            name: 'marketing',
+            redirect: { name: 'shopItems' },
+            children: [
+              {
+                path: 'AnalysisItemList/:id',
+                name: 'AnalysisItemList',
+                component: () => import('pages/shop/marketing/index.vue')
+              },
+              {
+                path: 'AnalysisShopAd/:id',
+                name: 'AnalysisShopAd',
+                component: () => import('pages/shop/marketing/index.vue')
+              },
+              {
+                path: 'AnalysisItemAd/:id',
+                name: 'AnalysisItemAd',
+                component: () => import('pages/shop/marketing/index.vue')
+              },
+              {
+                path: 'track/:id',
+                name: 'track',
+                component: () => import('pages/shop/marketing/index.vue')
+              }
+            ]
+          }
+        ]
+      },
+      {
+        path: '/marketing',
+        name: 'marketingIndex',
+        meta: {
+          title: $t('$shopAnalysis')
+        },
+        redirect: { name: 'marketingList' },
+        children: [
+          {
+            path: 'list',
+            name: 'marketingList',
+            component: () => import('pages/shop/list/Index.vue')
+          }, {
+            path: 'search',
+            name: 'marketingSearch',
+            component: () => import('pages/shop/search/MarketingSearch.vue')
           }
         ]
       },
@@ -178,6 +291,11 @@ const routes = [
       //   // component: () => import('pages/stat/component/index.vue')
       //   component: () => import('pages/shop/temp/DayTrend.vue')
       // },
+      {
+        path: 'test',
+        // component: () => import('pages/stat/component/index.vue')
+        component: () => import('pages/shop/search/MarketingSearch.vue')
+      },
       {
         path: 'error',
         beforeEnter: (to, from, next) => {

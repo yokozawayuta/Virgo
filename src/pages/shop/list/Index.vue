@@ -31,15 +31,23 @@
             ></NInputWithBtn>
           </el-col>
           <el-col :span="8" class="b-flex">
-            <NButton colorType="green" class="btn-margin-right" style="width: 149px">
-              <a :href="url.url3"> <q-icon name="fas fa-search"></q-icon>ショップ検索 </a>
-            </NButton>
-            <NButton class="btn-margin-left"
-              ><a :href="url.url4">改名追跡中リスト</a></NButton
-            >
-            <NButton class="btn-margin-left"
-              ><a :href="url.url5">価格追跡中リスト</a></NButton
-            >
+            <template v-if="activeTab === 'shop'">
+              <NButton colorType="green" class="btn-margin-right" style="width: 149px">
+                <a @click="gotoShopSeach('shop')"> <q-icon name="fas fa-search"></q-icon>ショップ検索 </a>
+              </NButton>
+              <NButton class="btn-margin-left"
+                ><a @click="goToTrack('title')">改名追跡中リスト</a></NButton
+              >
+              <NButton class="btn-margin-left"
+                ><a @click="goToTrack('price')">価格追跡中リスト</a></NButton
+              >
+            </template>
+
+            <template v-else>
+              <NButton colorType="green" class="btn-margin-right" style="width: 149px">
+                <a @click="gotoShopSeach('marketing')"> <q-icon name="fas fa-search"></q-icon>上昇ショップ検索 </a>
+              </NButton>
+            </template>
           </el-col>
         </el-row>
       </ConditionFrame>
@@ -170,6 +178,7 @@ import Compare from './compare/Compare.vue'
 import NDialog from 'src/components/NDialog'
 import NoticeShopTable from './NoticeShopTable'
 import MarkeingTable from './MarketingTable'
+import router from 'src/router/index.js'
 import {
   orderShop,
   deleteNoticeShop as deleteNoticeShopApi,
@@ -180,7 +189,7 @@ import {
   deleteNoticeShop as marketingDeleteNoticeShopApi,
   addNoticeShop as marketingAddNoticeShopApi
 } from 'src/api/marketing.js'
-import { useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { reactive, toRefs, computed } from 'vue'
 export default {
   name: 'Index',
@@ -195,7 +204,8 @@ export default {
     MarkeingTable
   },
   setup() {
-    const route = useRouter()
+    const route = useRoute()
+    console.log(route)
     const state = reactive({
       shopUrl: '',
       condition: {
@@ -205,7 +215,7 @@ export default {
       shopTableRef: null,
       compareRef: null,
       MarketingTableRef: null,
-      activeTab: 'shop'
+      activeTab: route.path.indexOf('shop') > -1 ? 'shop' : 'marketing'
     })
 
     const dialogState = reactive({
@@ -221,7 +231,7 @@ export default {
     })
 
     const breadCrumb = [
-      route.currentRoute.value.query?.Cpage || 'rakuten',
+      route.query?.Cpage?.replace(route.query?.Cpage?.[0], route.query?.Cpage?.[0].toUpperCase()) || 'Rakuten',
       'ショップ分析 ',
       ' ショップ一覧'
     ]
@@ -317,7 +327,7 @@ export default {
     function deleteNoticeShop(params) {
       const queryParams = {
         market: state.condition.market,
-        platform_shop_codess: params
+        platform_shop_codes: params
       }
 
       let deleteNoticeShopAPI = null
@@ -371,7 +381,13 @@ export default {
         state.activeTab = 'shop'
       }
     }
+    function goToTrack(type) {
+      router.push({ name: 'itemListTrack', query: { type } })
+    }
 
+    function gotoShopSeach(type) {
+      router.push({ name: type + 'Search' })
+    }
     return {
       breadCrumb,
       url,
@@ -388,7 +404,9 @@ export default {
       handleAddToCompare,
       noticeLimit,
       noticeNum,
-      switchTab
+      switchTab,
+      goToTrack,
+      gotoShopSeach
     }
   }
 }

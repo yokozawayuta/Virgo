@@ -7,7 +7,8 @@ import { reactive, onMounted, watch, toRefs, ref, toRaw } from 'vue'
         params: {}, // 除page pageSize之外的参数，
         initPageSize: 20,
         initPage: 1,
-        resultFunc: func  一般传format
+        resultFunc: func  一般传format,
+        cancelMountedQuery: true // 是否在这里的onMounted执行，否则手动执行queryData(1,true)
     }
  */
 function useMixPagination(options) {
@@ -100,7 +101,9 @@ function useMixPagination(options) {
   }
 
   onMounted(() => {
-    queryData(1)
+    if (!options.cancelMountedQuery) {
+      queryData(1)
+    }
   })
 
   watch(

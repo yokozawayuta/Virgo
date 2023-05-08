@@ -1,0 +1,137 @@
+<template>
+  <div class="main-box">
+    <ConditionFrame icon="fas fa-sliders-h">
+      <el-form label-width="120px">
+        <el-form-item label="日時" label-position="left" class="shop-form">
+          <DateRange
+            v-model:startMonth="dateStart"
+            v-model:endMonth="dateEnd"
+            :monthArr="monthOption"
+          />
+        </el-form-item>
+        <NButton colorType="blue" @click="getData">検索</NButton>
+      </el-form>
+    </ConditionFrame>
+    <ResultFrame>
+      <Chart
+        v-if="dataShowType === 'chart'"
+        :data="result"
+        type="month"
+        :key="chartKey"
+        @download="handleDownload"
+      ></Chart>
+      <TrendTable
+        v-else
+        :data="result"
+        type="month"
+        @download="handleDownload"
+        @jump="handleJump"
+      ></TrendTable>
+    </ResultFrame>
+  </div>
+</template>
+<script>
+import ConditionFrame from 'src/components/ConditionFrame'
+import ResultFrame from 'src/components/ResultFrame'
+import { useRoute } from 'vue-router'
+import { reactive, toRefs, onMounted } from 'vue'
+import DateRange from 'src/components/DateRange'
+import { getShopTrendSales, SHOP_URL } from 'src/api/shop.js'
+import Chart from './Chart'
+import TrendTable from './Table'
+import NButton from 'src/components/NButton'
+import { NDownLoad } from 'src/util/download'
+import { getMonthsInRange } from 'src/util/date.js'
+export default {
+  name: 'Index',
+  components: {
+    ConditionFrame,
+    ResultFrame,
+    DateRange,
+    Chart,
+    NButton,
+    TrendTable
+  },
+  props: {
+    dataShowType: {}
+  },
+  setup() {
+    const route = useRoute()
+    const state = reactive({
+      dateStart: '',
+      dateEnd: '',
+      result: null,
+      loading: false,
+      chartKey: 0,
+      monthOption: []
+    })
+
+    function getData() {
+      const params = {
+        market: route.query?.Cpage || 'rakuten',
+        platform_shop_codes: [route.query?.platform_shop_codes],
+        date_start: state.dateStart,
+        date_end: state.dateEnd,
+        date_type: 'month',
+        fields: ['salse', 'hot_item_num']
+      }
+      state.loading = true
+      if (state.result) {
+        state.result = null
+      }
+      getShopTrendSales(params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            state.chartKey++
+            state.result = res.data.data
+          }
+        })
+        .finally(() => {
+          state.loading = false
+        })
+    }
+
+    onMounted(() => {
+      getData()
+    })
+
+    function handleDownload(type) {
+      const params = {
+        market: route.query?.Cpage || 'rakuten',
+        platform_shop_codes: [route.query?.platform_shop_codes],
+        date_start: state.dateStart,
+        date_end: state.dateEnd,
+        date_type: 'month',
+        fields: ['salse', 'hot_item_num']
+      }
+      NDownLoad(params, SHOP_URL.GETSHOPTRENDSALES, type)
+    }
+
+    function handleJump(date) {
+      const params = {
+        date,
+        platform_shop_code: route.query?.platform_shop_codes,
+        type: 'month'
+      }
+      console.log(params)
+    }
+
+    function geneMonthOption() {
+      const now = new Date()
+      const last14Month = new Date()
+      last14Month.setMonth(last14Month.getMonth() - 14)
+      state.monthOption = getMonthsInRange(last14Month, now)
+      state.dateStart = state.monthOption[state.monthOption.length - 2]
+      state.dateEnd = state.monthOption[state.monthOption.length - 1]
+    }
+    geneMonthOption()
+    return {
+      ...toRefs(state),
+      getData,
+      handleDownload,
+      handleJump
+    }
+  }
+}
+</script>
+<style lang="scss" scoped></style>
