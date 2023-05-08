@@ -339,7 +339,17 @@ export default {
       deleteNoticeShopAPI(queryParams).then((res) => {
         if (res.data.code === 20000) {
           apiDialogState.apiDialogHeader = ''
-          apiDialogState.apiDialogMsg = res.data.data.result + '件成功しました'
+          let msg = ''
+          if (res.data.data.result > 0) {
+            msg += res.data.data.result + '件成功しました'
+          }
+          if (res.data.data.fail > 0) {
+            if (msg) {
+              msg += ','
+            }
+            msg += res.data.data.fail + '失敗しました(一覧追加後30日間は削除ができません)'
+          }
+          apiDialogState.apiDialogMsg = msg
           apiDialogState.apiDialogBtnFunc = () => {
             state.shopTableRef.queryData(1, true)
             cancelDialog('apiDialogShow')
@@ -353,7 +363,7 @@ export default {
 
     function handleAddToCompare(params) {
       state.compareRef.addShop({
-        platform_shop_codes: params.platform_shop_codes,
+        platform_shop_code: params.platform_shop_code,
         shop_title: params.shop_title
       })
     }

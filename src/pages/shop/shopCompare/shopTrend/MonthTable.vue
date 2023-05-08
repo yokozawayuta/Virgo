@@ -1,0 +1,150 @@
+<template>
+  <div>
+    <ChartFrame @download="emitDownload">
+      <template #title>
+        <div class="title">
+          <q-icon name="fas fa-chart-list"></q-icon>
+          詳細
+        </div>
+      </template>
+      <template #content>
+        <NTable :tableName="tableName" :tableData="result" border>
+          <template #empty>
+            <div style="color: #000">
+              {{ $t('$scale_table9') }}
+            </div>
+          </template>
+        </NTable>
+      </template>
+    </ChartFrame>
+  </div>
+</template>
+<script>
+import ChartFrame from 'src/components/ChartFrame'
+import NTable from 'src/components/NTable'
+import { reactive, toRefs, watch } from 'vue'
+import { numFormat } from 'src/util/numFormat.js'
+import { cloneDeep } from 'lodash'
+// import { $t } from 'src/boot/i18n'
+import NButton from 'src/components/NButton'
+import { useRoute } from 'vue-router'
+import router from 'src/router/index.js'
+export default {
+  name: 'TrendTable',
+  components: {
+    ChartFrame,
+    NTable
+  },
+  props: {
+    data: {}
+  },
+  emits: ['download', 'jump'],
+  setup(props, { emit }) {
+    const route = useRoute()
+    const state = reactive({
+      result: [],
+      tableName: [],
+      market: route.query?.Cpage || 'rakuten'
+    })
+
+    function geneData() {
+      const list = props.data?.list || []
+      if (list.length === 0) {
+        return
+      }
+      list.forEach(shop => {
+        const shopDetail = {
+          platform_shop_code: shop.platform_shop_code,
+          shop_url: shop.shop_url,
+          shop_title: shop.shop_title
+        }
+        shop.trend.forEach(trend => {
+          shopDetail[trend.date] = numFormat(trend.sales / 1000)
+        })
+        state.result.push(shopDetail)
+      })
+    }
+
+    const tableNameList = [
+      {
+        label: '操作',
+        fixed: true,
+        render(h, row) {
+          return (
+            <div>
+                <NButton colorType="white" onClick={() => jump(row.platform_shop_code)}>詳細</NButton>
+            </div>
+          )
+        },
+        width: 100
+      },
+      {
+        label: 'ショップ名',
+        width: 'auto',
+        minWidth: 300,
+        fixed: true,
+        render(h, row) {
+          return h(
+            <div>
+              <a href={row.shop_url}>{row.shop_title}</a>
+            </div>
+          )
+        }
+      }
+    ]
+
+    function geneHeader() {
+      const arrObj = {}
+      props.data?.dates?.forEach(item => {
+        const year = item.substring(0, 4)
+        const month = item.substring(4, 6)
+        if (arrObj[year]) {
+          arrObj[year].push(month)
+        } else {
+          arrObj[year] = [month]
+        }
+      })
+      state.tableName = cloneDeep(tableNameList)
+      Object.keys(arrObj).forEach(year => {
+        const obj = {
+          label: year,
+          children: []
+        }
+        arrObj[year].forEach(month => {
+          obj.children.push({
+            label: month + '月',
+            width: 100,
+            prop: year + month
+          })
+        })
+        state.tableName.push(obj)
+      })
+    }
+
+    watch(
+      () => props.data,
+      () => {
+        geneData()
+        geneHeader()
+      },
+      {
+        immediate: true,
+        deep: true
+      }
+    )
+
+    function emitDownload(type) {
+      emit('download', type)
+    }
+
+    function jump(platformShopCode) {
+      router.push({ name: 'itemList', query: { platform_shop_codes: encodeURIComponent(platformShopCode) } })
+    }
+    return {
+      ...toRefs(state),
+      emitDownload
+    }
+  }
+}
+</script>
+<style scoped lang="scss"></style>

@@ -1,32 +1,24 @@
 <template>
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
-      <el-form label-width="120px">
-        <el-form-item label="日時" label-position="left" class="shop-form">
-          <DateRange
-            v-model:startMonth="dateStart"
-            v-model:endMonth="dateEnd"
-            :monthArr="monthOption"
-          />
+      <el-form label-width="120px" label-position="left" class="shop-form">
+        <el-form-item label="日時">
+          <NDatePicker v-model="dateStart"  :disabled-date="disabledDate"></NDatePicker>
+           &nbsp;~&nbsp;
+          <NDatePicker v-model="dateEnd"  :disabled-date="disabledDate"></NDatePicker>
+        </el-form-item>
+        <el-form-item label="表示方法">
+          <el-radio-group v-model="showType">
+            <el-radio label="chart" size="">グラフ</el-radio>
+            <el-radio label="table" size="">リスト</el-radio>
+          </el-radio-group>
         </el-form-item>
         <NButton colorType="blue" @click="getData">検索</NButton>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
-      <Chart
-        v-if="dataShowType === 'chart'"
-        :data="result"
-        type="month"
-        :key="chartKey"
-        @download="handleDownload"
-      ></Chart>
-      <TrendTable
-        v-else
-        :data="result"
-        type="month"
-        @download="handleDownload"
-        @jump="handleJump"
-      ></TrendTable>
+      <Chart v-if="dataShowType === 'chart'"  :data="result" type="day" :key="chartKey" @download="handleDownload"></Chart>
+      <TrendTable v-else  :data="result" type="day" @download="handleDownload" @jump="handleJump"></TrendTable>
     </ResultFrame>
   </div>
 </template>
@@ -35,35 +27,33 @@ import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
 import { useRoute } from 'vue-router'
 import { reactive, toRefs, onMounted } from 'vue'
-import DateRange from 'src/components/DateRange'
+import NDatePicker from 'src/components/form/NDatePicker'
 import { getShopTrendSales, SHOP_URL } from 'src/api/shop.js'
 import Chart from './Chart'
 import TrendTable from './Table'
 import NButton from 'src/components/NButton'
 import { NDownLoad } from 'src/util/download'
-import { getMonthsInRange } from 'src/util/date.js'
+
+import { disabledDate, initDate } from '../../commonJs/date.js'
 export default {
   name: 'Index',
   components: {
     ConditionFrame,
     ResultFrame,
-    DateRange,
+    NDatePicker,
     Chart,
     NButton,
     TrendTable
   },
-  props: {
-    dataShowType: {}
-  },
   setup() {
     const route = useRoute()
     const state = reactive({
-      dateStart: '',
-      dateEnd: '',
+      ...initDate(),
+      showType: 'chart',
       result: null,
       loading: false,
       chartKey: 0,
-      monthOption: []
+      dataShowType: 'chart'
     })
 
     function getData() {
@@ -72,13 +62,17 @@ export default {
         platform_shop_codes: [route.query?.platform_shop_codes],
         date_start: state.dateStart,
         date_end: state.dateEnd,
-        date_type: 'month',
+        date_type: 'day',
         fields: ['salse', 'hot_item_num']
+      }
+      if (params.market === 'rakuten') {
+        params.fields.push('rakuten_event')
       }
       state.loading = true
       if (state.result) {
         state.result = null
       }
+      state.dataShowType = state.showType
       getShopTrendSales(params)
         .then((res) => {
           if (res.data.code === 20000) {
@@ -101,8 +95,11 @@ export default {
         platform_shop_codes: [route.query?.platform_shop_codes],
         date_start: state.dateStart,
         date_end: state.dateEnd,
-        date_type: 'month',
+        date_type: 'day',
         fields: ['salse', 'hot_item_num']
+      }
+      if (params.market === 'rakuten') {
+        params.fields.push('rakuten_event')
       }
       NDownLoad(params, SHOP_URL.GETSHOPTRENDSALES, type)
     }
@@ -111,25 +108,18 @@ export default {
       const params = {
         date,
         platform_shop_code: route.query?.platform_shop_codes,
-        type: 'month'
+        type: 'daily'
       }
       console.log(params)
     }
 
-    function geneMonthOption() {
-      const now = new Date()
-      const last14Month = new Date()
-      last14Month.setMonth(last14Month.getMonth() - 14)
-      state.monthOption = getMonthsInRange(last14Month, now)
-      state.dateStart = state.monthOption[state.monthOption.length - 2]
-      state.dateEnd = state.monthOption[state.monthOption.length - 1]
-    }
-    geneMonthOption()
+    initDate()
     return {
       ...toRefs(state),
       getData,
       handleDownload,
-      handleJump
+      handleJump,
+      disabledDate
     }
   }
 }

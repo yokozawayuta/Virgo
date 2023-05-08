@@ -34,7 +34,7 @@ import router from 'src/router/index.js'
 import shopTrack from './shopTrack.vue'
 import SalesTotal from './SalesTotal.vue'
 import TopItemList from './TopItemList.vue'
-import ShopTrend from './ShopTrend.vue/Index'
+import ShopTrend from './shopTrend/Index'
 import ShopAds from './ShopAds'
 export default {
   components: { ItemList, shopTrack, SalesTotal, TopItemList, ShopTrend, ShopAds },
