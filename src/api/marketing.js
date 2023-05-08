@@ -1,6 +1,6 @@
 import { _post } from 'boot/axios'
 export const MARKETING_URL = {
-  NOTICESHOPLIST: '/marketing/notice-shop-list',
+  NOTICESHOPLIST: '/marketing/get-notice-shop-list',
   ODERSHOP: '/marketing/order-shop',
   DELETESHOP: '/marketing/del-notice-shop',
   ADDNOTICESHOP: '/marketing/notice-shop',

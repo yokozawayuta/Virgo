@@ -16,6 +16,7 @@
       </div>
       <div  class="shop-condition-content">
         <ShopItems v-if="tab === '4'"></ShopItems>
+        <ShopTrend v-if="tab === '1'"></ShopTrend>
       </div>
     </div>
   </div>
@@ -25,9 +26,10 @@ import { useRouter } from 'vue-router'
 import { reactive, toRefs, watch } from 'vue'
 import { $t } from 'boot/i18n.js'
 import ShopItems from './shopItems.vue'
+import ShopTrend from './shopTrend/Index'
 import router from 'src/router/index.js'
 export default {
-  components: { ShopItems },
+  components: { ShopItems, ShopTrend },
   name: 'shopCompare',
   setup() {
     const route = useRouter()
@@ -54,8 +56,11 @@ export default {
         if (route.currentRoute.value.path.indexOf('/shopItems') > -1) {
           state.tab = '4'
           state.breadCrumb.push({ title: $t('$itemAll') })
+        } else if (route.currentRoute.value.path.indexOf('/compareShop') > -1) {
+          state.tab = '1'
+          state.breadCrumb.push({ title: $t('$shop_shop_compare') })
         } else {
-          state.tab = '2'
+          state.tab = '1'
           state.breadCrumb.push({ title: $t('$ShopSituation') })
         }
       },

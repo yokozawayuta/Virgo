@@ -108,7 +108,7 @@ export default {
         },
         render(h, row) {
           let noNoticeBtn = ''
-          if (!row.shop_noticed) {
+          if (!row.marketing_flag) {
             noNoticeBtn = (
               <NButton
                 colorType="grey"
@@ -322,7 +322,7 @@ export default {
         label: '操作',
         width: 150,
         render(h, row) {
-          if (!row.shop_noticed) {
+          if (!row.marketing_flag) {
             return (
               <div class="b-flex b-align-center b-flex-direction-column">
                 <NButton

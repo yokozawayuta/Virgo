@@ -4,7 +4,7 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-bar"></q-icon>
-          {{ type === 'month' ? '日次' : '月次' }}
+          {{ type === 'day' ? '日次' : '月次' }}
         </div>
       </template>
       <template #content>

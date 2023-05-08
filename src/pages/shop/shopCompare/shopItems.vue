@@ -6,7 +6,7 @@
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$condition11')">
         <el-checkbox-group v-model="platform_shop_codes">
-          <el-checkbox v-for="item in shopList" :key="item.shop_code" :label="item.shop_code" >{{ item.title }}</el-checkbox>
+          <el-checkbox v-for="item in shopList" :key="item.platform_shop_code" :label="item.platform_shop_code" >{{ item.shop_title }}</el-checkbox>
         </el-checkbox-group>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$condition9')">
@@ -65,6 +65,7 @@ import { NDownLoad } from 'src/util/download'
 import CategoryCascade from 'src/components/CategoryCascade.vue'
 import { $t } from 'src/boot/i18n'
 import { getDateArray } from 'src/util/date'
+import router from 'src/router/index.js'
 export default {
   name: 'shopItems',
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, ItemCompareDialog, CategoryCascade, NSelect },
@@ -74,24 +75,29 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       showDialog: false,
       monthList: [],
-      shopList: []
-    })
-    const arr = getDateArray(14, 'month', 2)
-    state.shopList = getCompareShop(state.market + 'ShopIds')
-    arr.forEach(item => {
-      state.monthList.push({ value: item, label: item })
+      shopList: [],
+      cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : ''
     })
     const params = reactive({
-      cid_path: '',
-      platform_shop_codes: ['1#2', '1#3'],
+      cid_path: state.cidPath,
+      platform_shop_codes: [],
       market: state.market,
-      date: state.monthList[0],
-      sort_type: '',
-      order_type: ''
+      date: '',
+      sort_type: 'price',
+      order_type: 'desc'
     })
     const defaultSort = ref({
-      prop: 'last_30_sales',
+      prop: 'price',
       order: 'descending'
+    })
+    const arr = getDateArray(14, 'month', 2)
+    params.date = arr[0]
+    state.shopList = getCompareShop(state.market + 'ShopIds')
+    state.shopList.forEach(item => {
+      params.platform_shop_codes.push('1#:@rakuten24')
+    })
+    arr.forEach(item => {
+      state.monthList.unshift({ value: item, label: item })
     })
     state.tableName = [ // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
       {
@@ -120,7 +126,7 @@ export default {
         width: 180,
         render(h, scope) {
           return h(
-            <div class="table-category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title">{item.cid_name}</span></span>) : '' }</div>
+            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
           )
         }
       },
@@ -278,6 +284,13 @@ export default {
         item.price = numFormat(item.price)
       })
       return data
+    }
+    function goToPath(type, code) {
+      if (type === 'index') {
+        router.push({ name: 'shopList', query: { market: state.market } })
+      } else if (type === 'goBack') {
+        router.push({ name: 'shopItems', query: { market: state.market, cid_path: encodeURIComponent(code) } })
+      }
     }
     function getCategory(category) {
       params.cid_path = category
