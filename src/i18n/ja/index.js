@@ -331,5 +331,6 @@ export default {
   $toTop: '先頭へ',
   $upOne: '1つ上へ',
   $toTheEnd: '末尾へ',
-  $downOne: '1つ下へ'
+  $downOne: '1つ下へ',
+  $removeFilter: 'キーワードでの絞り込みを解除します'
 }
