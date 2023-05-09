@@ -1,21 +1,21 @@
 <template>
   <Breadcrumb />
-  <FolderCondition />
-  <FolderList ref="listRef" />
+  <Condition />
+  <ResultTable ref="listRef" />
 </template>
 
 <script>
 import { defineComponent } from 'vue'
 import Breadcrumb from '../component/Breadcrumb'
-import FolderCondition from './FolderCondition'
-import FolderList from './FolderList'
+import Condition from './Condition'
+import ResultTable from './Table'
 
 export default defineComponent({
-  name: 'CatalogListIndex',
+  name: 'ItemCatalogListIndex',
   components: {
     Breadcrumb,
-    FolderCondition,
-    FolderList
+    Condition,
+    ResultTable
   },
   props: {
     result: {

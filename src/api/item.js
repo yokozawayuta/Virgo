@@ -8,12 +8,7 @@ const ITEM_URL = {
   ORDERCATALOG: 'item/order-catalog'
 }
 export async function getItemFolderListFolder(params) {
-  console.log(params)
-
   const res = await _post(ITEM_URL.ITEMFOLDERLISTFOLDER, params)
-  if (res.data.code === 20000) {
-    console.log(res.data)
-  }
   return res
 }
 export async function getItemList(params) {
@@ -25,26 +20,15 @@ export async function getItemList(params) {
 }
 export async function addCatalog(params) {
   const res = await _post(ITEM_URL.ADDCATALOG, params)
-  if (res.data.code === 20000) {
-    // console.log(res.data .data)
-  }
   return res
 }
 
 export async function deleteCatalog(params) {
-  // console.log(params)
   const res = await _post(ITEM_URL.DELETECATALOG, params)
-  if (res.data.code === 20000) {
-    console.log(res.data.data)
-  }
   return res
 }
 
 export async function orderCatalog(params) {
-  // console.log(params)
   const res = await _post(ITEM_URL.ORDERCATALOG, params)
-  if (res.data.code === 20000) {
-    console.log(res.data.data)
-  }
   return res
 }

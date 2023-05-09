@@ -14,7 +14,7 @@
         </h4>
         <q-space />
 
-        <slot name="btns" v-if="getAllAuthEnt('CsvDownload')">
+        <slot name="btns">
           <NormalBtn class="btn" label="並替" @click.stop="sort()"></NormalBtn>
           <NormalBtn class="btn" label="削除" @click.stop="del()"></NormalBtn>
         </slot>
@@ -30,9 +30,7 @@
 </template>
 <script>
 import NormalBtn from 'src/components/NormalBtn'
-import store from 'src/store/index.js'
-import { defineComponent, ref, onMounted, onBeforeUnmount } from 'vue'
-import { useRouter } from 'vue-router'
+import { defineComponent, ref } from 'vue'
 
 export default defineComponent({
   name: 'TableFrame',
@@ -47,41 +45,13 @@ export default defineComponent({
   components: {
     NormalBtn
   },
-  emits: ['openDialog', 'showOrder', 'resize'],
+  emits: ['openDialog', 'showOrder'],
   setup(props, { emit }) {
     const sort = () => {
       emit('showOrder')
     }
     const del = () => {
       emit('openDialog')
-    }
-    const route = useRouter()
-    const observer = ref(null)
-    onMounted(() => {
-      const dom = document.querySelector('.Frameborder')
-      observer.value = new ResizeObserver(function (entries) {
-        emit('resize')
-      })
-      // 观察文本域元素
-      if (dom) {
-        observer.value.observe(dom)
-      }
-    })
-    onBeforeUnmount(() => {
-      if (observer.value) {
-        observer.value.disconnect()
-        observer.value = null
-      }
-    })
-    function getAllAuthEnt(auth) {
-      if (
-        route.currentRoute.value.fullPath.indexOf('ent') > -1 ||
-        route.currentRoute.value.fullPath.indexOf('growth') > -1
-      ) {
-        return store.getters['example/getAllAuthEnt'](auth)
-      } else {
-        return store.getters['example/getAllAuthPro'](auth)
-      }
     }
 
     const isCollapse = ref(false)
@@ -92,7 +62,6 @@ export default defineComponent({
       }
     }
     return {
-      getAllAuthEnt,
       handleClick,
       isCollapse,
       sort,

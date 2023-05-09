@@ -1,8 +1,8 @@
 <template>
   <ConditionFrame>
-    <el-row :gutter="20">
-      <AddFolderForm />
-      <FilterForm />
+    <el-row :gutter="10">
+      <Add />
+      <Trim />
       <el-col :span="8">
         <div class="grid-content">
           <NButton
@@ -49,30 +49,33 @@
   </ConditionFrame>
 </template>
 <script>
-import { defineComponent, ref } from 'vue'
+import { defineComponent, reactive, toRefs } from 'vue'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
 import { useRouter } from 'vue-router'
-import FilterForm from './FilterForm'
-import AddFolderForm from './AddFolderForm'
+import Trim from './Trim'
+import Add from './Add'
 
 export default defineComponent({
   name: 'FolderCondition',
   components: {
     ConditionFrame,
     NButton,
-    FilterForm,
-    AddFolderForm
+    Trim,
+    Add
   },
   setup() {
     const route = useRouter()
-    const folderNameRef = ref()
-    const linkTo = (name, state) => {
-      route.push({ name, state })
+    const state = reactive({
+      market: route.currentRoute.value.query?.Cpage || 'rakuten'
+    })
+    const linkTo = (name, param) => {
+      const mall = state.market !== 'rakuten' ? { Cpage: state.market } : {}
+      route.push({ name, state: param, query: mall })
     }
     return {
       linkTo,
-      folderNameRef
+      ...toRefs(state)
     }
   }
 })
@@ -83,6 +86,6 @@ export default defineComponent({
 }
 .link-btn {
   display: inline-block;
-  margin-right: 3px;
+  margin-right: 5px;
 }
 </style>

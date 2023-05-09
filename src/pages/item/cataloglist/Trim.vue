@@ -6,15 +6,15 @@
         v-model="filterWordRef"
         :buttonLabel="$t('$search')"
         @click="handleFilterFolder('catalogList')"
-        style="width: 267px"
         placeholder=""
         :initValue="queryParam"
+        class="calc-width"
       ></NInputWithBtn>
     </div>
   </el-col>
 </template>
 <script>
-import { defineComponent, ref } from 'vue'
+import { defineComponent, reactive, toRefs, computed } from 'vue'
 import NInputWithBtn from 'src/components/NInputWithBtn'
 import { useRouter } from 'vue-router'
 
@@ -25,15 +25,22 @@ export default defineComponent({
   },
   setup() {
     const route = useRouter()
-    const queryParam = route.currentRoute.value.query.catalogName
-    const filterWordRef = ref()
+    const state = reactive({
+      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      queryParam: route.currentRoute.value.query.catalogName,
+      filterWordRef: ''
+    })
+    const urlParams = computed(() => {
+      return state.market === 'rakuten'
+        ? { catalogName: state.filterWordRef }
+        : { Cpage: state.market, catalogName: state.filterWordRef }
+    })
     const handleFilterFolder = (name) => {
-      route.push({ name, query: { catalogName: filterWordRef.value } })
+      route.push({ name, query: urlParams.value })
     }
     return {
-      filterWordRef,
       handleFilterFolder,
-      queryParam
+      ...toRefs(state)
     }
   }
 })
@@ -42,5 +49,8 @@ export default defineComponent({
 .label {
   font-weight: bold;
   margin-right: 5px;
+}
+.calc-width {
+  width: calc(100% - 110px);
 }
 </style>

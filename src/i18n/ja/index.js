@@ -323,5 +323,13 @@ export default {
   $confirmItem: '単品確認',
   $oldPrice: '旧価格',
   $newPrice: '新価格',
-  $AdjustDate: '調整日時'
+  $caution: '要注意！',
+  $warning: '警告',
+  $deleteCatalog: 'フォルダを削除しますか？',
+  $checkboxIsEmpty: '最低一件以上フォルダを選択して下さい。',
+  $AdjustDate: '調整日時',
+  $toTop: '先頭へ',
+  $upOne: '1つ上へ',
+  $toTheEnd: '末尾へ',
+  $downOne: '1つ下へ'
 }

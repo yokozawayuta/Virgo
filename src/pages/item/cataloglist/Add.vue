@@ -6,18 +6,20 @@
         v-model="folderNameRef"
         :buttonLabel="$t('$add')"
         @click="addCatalogAndRefresh"
-        style="width: 267px"
         placeholder=""
         ref="btnRef"
+        class="calc-width"
+        :initValue="init"
       ></NInputWithBtn>
     </div>
   </el-col>
 </template>
 <script>
-import { defineComponent, ref, computed } from 'vue'
+import { defineComponent, reactive, computed, toRefs } from 'vue'
 import NInputWithBtn from 'src/components/NInputWithBtn'
 import { addCatalog } from 'src/api/item.js'
 import { useRouter } from 'vue-router'
+import store from 'src/store/index.js'
 
 export default defineComponent({
   name: 'AddFolderForm',
@@ -26,28 +28,29 @@ export default defineComponent({
   },
   setup() {
     const route = useRouter()
-    const query = route.currentRoute.value.query
-    const folderNameRef = ref()
+    const q = route.currentRoute.value.query
+    const state = reactive({
+      folderNameRef: '',
+      init: '',
+      btnRef: null
+    })
     const market = computed(() => {
-      return query.Cpage ? query.Cpage : 'rakuten'
+      return q.Cpage ? q.Cpage : 'rakuten'
     })
     const addCatalogAndRefresh = () => {
       const params = {
         market: market.value,
-        catalog_title: folderNameRef.value
+        catalog_title: state.folderNameRef
       }
       addCatalog(params).then((res) => {
-        console.log(res.data.code)
+        state.btnRef.clear()
         if (res.data.code === 20000) {
-          route.push({
-            name: 'catalogList',
-            query: { addFolder: folderNameRef.value }
-          })
+          store.commit('item/refreshStart')
         }
       })
     }
     return {
-      folderNameRef,
+      ...toRefs(state),
       addCatalogAndRefresh
     }
   }
@@ -57,5 +60,8 @@ export default defineComponent({
 .label {
   font-weight: bold;
   margin-right: 5px;
+}
+.calc-width {
+  width: calc(100% - 110px);
 }
 </style>

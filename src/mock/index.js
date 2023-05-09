@@ -3120,7 +3120,7 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
         {
           idx: 1,
           catalog_id: 1,
-          catelog_title: 'Folder1',
+          catalog_title: 'Folder1',
           item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 1,
           shop_count: 1,
@@ -3135,7 +3135,7 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
         {
           idx: 2,
           catalog_id: 2,
-          catelog_title: 'Folder2',
+          catalog_title: 'Folder2',
           item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 2,
           shop_count: 2,
@@ -3150,7 +3150,7 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
         {
           idx: 3,
           catalog_id: 3,
-          catelog_title: 'Folder3',
+          catalog_title: 'Folder3',
           item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 3,
           shop_count: 3,
@@ -3165,7 +3165,7 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
         {
           idx: 4,
           catalog_id: 4,
-          catelog_title: 'Folder4',
+          catalog_title: 'Folder4',
           item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 4,
           shop_count: 4,
@@ -3180,7 +3180,7 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
         {
           idx: 5,
           catalog_id: 5,
-          catelog_title: 'Folder5',
+          catalog_title: 'Folder5',
           item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 5,
           shop_count: 5,
@@ -3195,7 +3195,7 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
         {
           idx: 6,
           catalog_id: 6,
-          catelog_title: 'Folder6',
+          catalog_title: 'Folder6',
           item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 6,
           shop_count: 6,
@@ -3210,7 +3210,7 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
         {
           idx: 7,
           catalog_id: 7,
-          catelog_title: 'Folder7',
+          catalog_title: 'Folder7',
           item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 7,
           shop_count: 7,
@@ -3225,7 +3225,7 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
         {
           idx: 8,
           catalog_id: 8,
-          catelog_title: 'Folder8',
+          catalog_title: 'Folder8',
           item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 8,
           shop_count: 8,
@@ -3240,7 +3240,7 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
         {
           idx: 9,
           catalog_id: 9,
-          catelog_title: 'Folder9',
+          catalog_title: 'Folder9',
           item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 9,
           shop_count: 9,
@@ -3255,7 +3255,7 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
         {
           idx: 10,
           catalog_id: 10,
-          catelog_title: 'Folder10',
+          catalog_title: 'Folder10',
           item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 10,
           shop_count: 10,
@@ -3270,7 +3270,7 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
         {
           idx: 11,
           catalog_id: 11,
-          catelog_title: 'Folder11',
+          catalog_title: 'Folder11',
           item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 11,
           shop_count: 11,
@@ -3285,7 +3285,7 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
         {
           idx: 12,
           catalog_id: 12,
-          catelog_title: 'Folder12',
+          catalog_title: 'Folder12',
           item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 12,
           shop_count: 12,
@@ -3300,7 +3300,7 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
         {
           idx: 13,
           catalog_id: 13,
-          catelog_title: 'Folder13',
+          catalog_title: 'Folder13',
           item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 13,
           shop_count: 13,
@@ -3315,7 +3315,7 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
         {
           idx: 1,
           catalog_id: 14,
-          catelog_title: 'Folder14',
+          catalog_title: 'Folder14',
           item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 14,
           shop_count: 14,
@@ -3330,7 +3330,7 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
         {
           idx: 15,
           catalog_id: 15,
-          catelog_title: 'Folder15',
+          catalog_title: 'Folder15',
           item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 15,
           shop_count: 15,
@@ -3345,7 +3345,7 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
         {
           idx: 16,
           catalog_id: 16,
-          catelog_title: 'Folder16',
+          catalog_title: 'Folder16',
           item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 16,
           shop_count: 16,
@@ -3360,7 +3360,7 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
         {
           idx: 17,
           catalog_id: 17,
-          catelog_title: 'Folder17',
+          catalog_title: 'Folder17',
           item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 17,
           shop_count: 17,
@@ -3375,7 +3375,7 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
         {
           idx: 18,
           catalog_id: 18,
-          catelog_title: 'Folder18',
+          catalog_title: 'Folder18',
           item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 18,
           shop_count: 18,
@@ -3390,7 +3390,7 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
         {
           idx: 19,
           catalog_id: 19,
-          catelog_title: 'Folder19',
+          catalog_title: 'Folder19',
           item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 19,
           shop_count: 19,
@@ -3405,7 +3405,7 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
         {
           idx: 20,
           catalog_id: 20,
-          catelog_title: 'Folder20',
+          catalog_title: 'Folder20',
           item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 20,
           shop_count: 20,
@@ -3420,7 +3420,7 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
         {
           idx: 21,
           catalog_id: 21,
-          catelog_title: 'Folder21',
+          catalog_title: 'Folder21',
           item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 21,
           shop_count: 21,
