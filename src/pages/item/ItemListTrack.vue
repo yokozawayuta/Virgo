@@ -65,6 +65,7 @@ import Tooltip from 'src/components/Tooltip.vue'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
+import AddBtnVue from './component/addBtn.vue'
 
 export default ({
   components: { ResultFrame, ChartFrame, NormalBtn, NTable, ItemCompareDialog },
@@ -74,13 +75,12 @@ export default ({
       breadCrumb: [],
       showDialog: false,
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      catalog: route.currentRoute.value.query?.catalog || 'track_price' // track_price, track_title
+      catalog: route.currentRoute.value.query?.catalog || 'price' // price, title
     })
     const params = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       catalog_id: 0,
-      track_type: 'price',
-      title: 'title',
+      track_type: route.currentRoute.value.query?.catalog || 'price',
       sort_type: 'last_30_sales',
       order_type: 'desc',
       page: 1,
@@ -176,7 +176,12 @@ export default ({
           width: 45,
           prop: 'point',
           sortable: 'custom',
-          fixed: true
+          fixed: true,
+          render(h, scope) {
+            return h(
+              <div> <span>{scope.point !== '' ? scope.point + $t('$pointUnit') : ''}</span></div>
+            )
+          }
         },
         {
           label: $t('$lastSaleAll'),
@@ -270,12 +275,21 @@ export default ({
         {
           label: $t('$addTime'),
           width: 90,
-          prop: 'add_date'
+          prop: 'notice_date',
+          sortable: 'custom'
         },
         {
           label: $t('$track'),
           width: 90,
-          prop: 'index'
+          prop: 'index',
+          render(h, scope) {
+            return h(
+              <div>
+                <AddBtnVue value={scope.status?.price_track} unique_item_code={scope.unique_item_code} type={$t('$priceOmit')}></AddBtnVue>
+                <AddBtnVue value={scope.status?.title_track} unique_item_code={scope.unique_item_code} type={$t('$nameOmit')}></AddBtnVue>
+              </div>
+            )
+          }
         },
         {
           label: $t('$operate'),
@@ -295,7 +309,7 @@ export default ({
     getNameList()
 
     state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$itemAnalysis'), $t('$allFolders'))
-    if (state.catalog === 'track_price') {
+    if (state.catalog === 'price') {
       state.breadCrumb.push($t('$itemListTrackPrice'))
     } else {
       state.breadCrumb.push($t('$itemListTrackTitle'))
@@ -308,6 +322,7 @@ export default ({
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
       } else if (type === 'download') {
+        params.dl_type = info
         NDownLoad(params, '/item/get-item-list', info)
         return
       }
@@ -316,10 +331,10 @@ export default ({
     const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
       step: 10,
       apiFunc: getItemList,
-      params: params.value,
+      params,
       resultFunc: formatter
     })
-    console.log(params)
+
     function formatter(data) {
       data.forEach((item, index) => {
         item.item_image = getSmallImg(state.market, item.item_image)
@@ -332,7 +347,7 @@ export default ({
         item.last_7_num = numFormat(item.last_7_num)
         item.review_num = numFormat(item.review_num)
         item.review_rate = item.review_rate ? numFormat(item.review_rate, 2) : item.review_rate
-        item.add_date = item.add_date ? dayjs(item.add_date).format('YYYY-MM-DD') : ''
+        item.notice_date = item.notice_date ? dayjs(item.notice_date).format('YYYY-MM-DD') : ''
         item.status.price_track = item.status.price_track ? $t('$open') : $t('$close')
         item.status.title_track = item.status.title_track ? $t('$open') : $t('$close')
       })
@@ -348,12 +363,10 @@ export default ({
     }
 
     function goToPath(type, code) {
-      if (type === 'index') {
-        router.push({ name: 'shopList', query: { market: state.market } })
-      } else if (type === 'goBack') {
-        router.push({ name: 'shopList', query: { market: state.market } })
-      } else {
-        router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
+      if (type === 'item') {
+        router.push({ name: 'shopList', query: { market: state.market } }) // genre
+      } else if (type === 'detail') {
+        router.push({ name: 'shopList', query: { market: state.market } }) // detail button
       }
     }
 
