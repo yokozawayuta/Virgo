@@ -9,7 +9,7 @@
         <NSelect v-model="ads_type1" :dataList="adsList1" class="select-Width3" v-if="ads_type"></NSelect>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$category')">
-        <CategoryCascade :cidPath="cid_path" type="shop" @callback="getCategory"></CategoryCascade>
+        <CategoryCascade :cidPath="cid_path" @callback="getCategory"></CategoryCascade>
       </el-form-item>
       <span @click="getData('search','')" class="shop-search">{{$t('$search')}}</span>
     </el-form>

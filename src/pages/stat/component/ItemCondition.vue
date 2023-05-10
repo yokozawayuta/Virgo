@@ -1,10 +1,10 @@
 <template>
   <div class="conditon-header">
     <el-row>
-      <el-col :span="4" style="min-width: 150px">
+      <el-col :span="3" style="min-width: 150px">
         <NStatSelect :title="$t('$stat_show_unit')" size="2" v-model="showType" :dataList="showList" Id="showListId"></NStatSelect>
       </el-col>
-      <el-col :span="4" class="stat-rank" style="min-width: 150px">
+      <el-col :span="3" class="stat-rank" style="min-width: 150px">
         <NStatSelect :title="$t('$stat_rank')" size="4"  v-model="sortType" :dataList="sortList" Id="showSortId"></NStatSelect>
       </el-col>
       <el-col :span="10">

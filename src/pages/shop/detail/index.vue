@@ -4,7 +4,7 @@
       <div class="shop-breadCrumb ">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0"> > </span>
-          <span :class="index > 1 && index < breadCrumb.length - 1 ? 'shop-hover-underline' : ''" @click="index === 2 ? goToPath('index') : ''">{{ item.title }}</span>
+          <span :class="item.path ? 'shop-hover-underline' : ''" @click="index === 2 ? goToPath(path) : ''">{{ item.title }}</span>
         </template>
       </div>
       <div class="b-flex stat-tab-content">
@@ -44,7 +44,7 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       shopName: '',
       tab: route.currentRoute.value.name || 'itemList',
-      platform_shop_codes: route.currentRoute.value.query.platform_shop_codes ? decodeURIComponent(route.currentRoute.value.query.platform_shop_codes) : '',
+      platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       shopId: '',
       breadCrumb: [],
       type: '1',
@@ -64,13 +64,22 @@ export default {
       () => route.currentRoute.value.path,
       (newVal, oldval) => {
         state.breadCrumb = []
-        state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all') })
+        state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all'), path: 'shopList' })
         if (route.currentRoute.value.path.indexOf('/itemList') > -1) {
           state.tab = '1'
           state.breadCrumb.push({ title: $t('$itemAll') })
         } else if (route.currentRoute.value.path.indexOf('/shopTrack') > -1) {
-          state.tab = '3'
           state.breadCrumb.push({ title: $t('$shopAdd') })
+          state.tab = '3'
+          if (route.currentRoute.value.query?.type === 'title') {
+            state.breadCrumb.push({ title: $t('$shop_change_name') })
+          } else if (route.currentRoute.value.query?.type === 'rank') {
+            state.breadCrumb.push({ title: $t('$shop_rank') })
+          } else if (route.currentRoute.value.query?.type === 'new_item') {
+            state.breadCrumb.push({ title: $t('$shop_new_item') })
+          } else {
+            state.breadCrumb.push({ title: $t('$price2') })
+          }
         } else if (route.currentRoute.value.path.indexOf('/salesTotal') > -1) {
           state.tab = '5'
           state.breadCrumb.push({ title: $t('$structuralAnalysis') })
@@ -98,7 +107,7 @@ export default {
       }
     }
     function switchTab(path) {
-      router.push({ name: path, query: { market: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_codes) } })
+      router.push({ name: path, query: { market: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
     }
     return {
       ...toRefs(state),

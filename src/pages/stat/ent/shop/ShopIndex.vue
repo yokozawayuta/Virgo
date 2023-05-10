@@ -1,7 +1,7 @@
 <template>
   <ConditionFrame>
     <el-row>
-      <el-col :span="3">
+      <el-col :span="3" style="min-width: 160px">
         <NStatSelect
           v-model="show_type"
           :dataList="showType"
@@ -10,7 +10,7 @@
           Id="show_type"
         ></NStatSelect
       ></el-col>
-      <el-col :span="3" :offset="1">
+      <el-col :span="3" style="min-width: 150px">
         <NStatSelect
           v-model="sort_type"
           :dataList="sortType"
@@ -193,4 +193,8 @@ export default {
 }
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.el-col{
+  padding: 0 15px;
+}
+</style>

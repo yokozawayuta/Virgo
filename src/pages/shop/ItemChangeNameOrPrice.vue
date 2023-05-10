@@ -91,6 +91,7 @@ import { numFormat } from 'src/util/numFormat'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 import ItemCompareDialog from './compare/ItemCompareDialog.vue'
+import AddBtnVue from './component/addBtn.vue'
 export default {
   name: 'ItemChangeNameOrPrice',
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NormalBtn, ItemCompareDialog },
@@ -272,7 +273,10 @@ export default {
         width: 100,
         render(h, scope) {
           return h(
-
+            <div>
+              <AddBtnVue value={scope.has_notice_price} unique_item_code={scope.unique_item_code} type={$t('$priceOmit')}></AddBtnVue>
+              <AddBtnVue value={scope.has_notice_title} unique_item_code={scope.unique_item_code} type={$t('$nameOmit')}></AddBtnVue>
+            </div>
           )
         }
       },

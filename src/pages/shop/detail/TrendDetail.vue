@@ -9,7 +9,7 @@
     <div >
       <el-form class="shop-form" label-position="left" label-width="180px">
         <el-form-item prop="Col.prop" :label="$t('$category')">
-          <CategoryCascade :cidPath="cid_path" type="shop" @callback="getCategory"></CategoryCascade>
+          <CategoryCascade :cidPath="cid_path"  @callback="getCategory"></CategoryCascade>
         </el-form-item>
         <el-row>
           <el-col :span="8">
@@ -92,7 +92,7 @@ export default {
     const route = useRouter()
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      platform_shop_codes: route.currentRoute.value.query.platform_shop_codes ? decodeURIComponent(route.currentRoute.value.query.platform_shop_codes) : '',
+      platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
       tableName: [],
       monthList: [],
@@ -106,7 +106,7 @@ export default {
       cid_path: state.cidPath,
       date: route.currentRoute.value.query?.date || '',
       date_type: route.currentRoute.value.query?.type || 'day',
-      // platform_shop_codes: state.platform_shop_codes ? [state.platform_shop_codes] : [],
+      // platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       platform_shop_codes: ['1#:@rakuten24'],
       item_keyword_like: '',
       item_keyword_cut: '',
@@ -510,7 +510,7 @@ export default {
       if (type === 'index') {
         router.push({ name: 'shopList', query: { market: state.market } })
       } else if (type === 'goBack') {
-        router.push({ name: 'trendDetail', query: { market: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_codes), cid_path: encodeURIComponent(code), date: params.date, type: params.date_type } })
+        router.push({ name: 'trendDetail', query: { market: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code), date: params.date, type: params.date_type } })
       } else {
         router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
       }
@@ -527,7 +527,8 @@ export default {
       totalNum,
       resData,
       getData,
-      headerMethod
+      headerMethod,
+      goToPath
     }
   }
 }

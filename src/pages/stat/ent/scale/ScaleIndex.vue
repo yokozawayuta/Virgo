@@ -1,7 +1,7 @@
 <template>
   <ConditionFrame>
     <el-row>
-      <el-col :span="3">
+      <el-col :span="4" style="min-width: 160px">
         <NStatSelect
           v-model="segment_type"
           :dataList="segment"
@@ -10,7 +10,7 @@
           Id="segment_type"
         ></NStatSelect
       ></el-col>
-      <el-col :span="3" :offset="1" v-if="segment_type === 'price_segment'">
+      <el-col :span="3" v-if="segment_type === 'price_segment'" style="min-width: 150px">
         <NStatSelect
           v-model="price_segment_num"
           :dataList="priceSegment"
@@ -19,7 +19,7 @@
           Id="price_segment_num"
         ></NStatSelect
       ></el-col>
-      <el-col :span="3" :offset="1">
+      <el-col :span="3" style="min-width: 150px">
         <NStatSelect
           v-model="show_type"
           :dataList="showType"
@@ -279,4 +279,8 @@ export default {
 }
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+  .el-col{
+    padding: 0 15px;
+  }
+</style>

@@ -58,6 +58,7 @@ import { useMixPagination } from 'src/util/mixPagination.js'
 import { useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import dayjs from 'dayjs'
+import router from 'src/router/index.js'
 import { NDownLoad } from 'src/util/download'
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NDatePicker },
@@ -70,13 +71,14 @@ export default {
         { label: $t('$shop_change_name'), value: 'title' },
         { label: $t('$shop_rank'), value: 'rank' },
         { label: $t('$shop_new_item'), value: 'new_item' }
-      ]
+      ],
+      platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : ''
     })
     const params = reactive({
       dateStart: '',
       dateEnd: '',
       track_type: route.currentRoute.value.query?.type || 'price',
-      platform_shop_codes: [route.currentRoute.value.params.id],
+      platform_shop_codes: [state.platform_shop_code],
       market: state.market
     })
     const now = new Date()
@@ -274,7 +276,8 @@ export default {
         NDownLoad(params, '/marketing/track', info)
         return
       } else if (type === 'search') {
-        getTableName()
+        router.push({ name: 'shopTrack', query: { type: params.track_type, market: state.market, platform_shop_code: state.platform_shop_code } })
+        return
       }
       queryData(1, true)
     }
