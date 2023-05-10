@@ -1,63 +1,215 @@
 <template>
   <div class="breadCrumb">
-    <template v-for="(item, index) in breadCrumb" :key="index">
+    <template v-for="(item, index) in data" :key="index">
       <span class="split" v-if="index !== 0">></span>
-      <span>{{ item }}</span>
+      <Render
+        :render="
+          (h, scope, $index) => {
+            return h(
+              'span',
+              {
+                id: 'contentLevel' + ($index + 1),
+                style: scope.style,
+                onClick: () => {
+                  linkTo(scope.name, scope.param)
+                }
+              },
+              scope.title
+            )
+          }
+        "
+        :params="{
+          cursor: item.cursor,
+          style: item.style,
+          name: item.linkName,
+          param: item.linkParam,
+          title: item.title
+        }"
+        :index="index"
+      />
     </template>
   </div>
 </template>
 <script>
-import { defineComponent, reactive, toRefs } from 'vue'
+import { defineComponent, reactive, toRefs, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
+import Render from './Render'
 
 export default defineComponent({
   name: 'itemBreadcrumb',
-  setup() {
+  components: { Render },
+  props: {
+    folder: {
+      default: $t('$folderName')
+    }
+  },
+  setup(props) {
     const route = useRouter()
-    const state = reactive({
-      breadCrumb: [],
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      here: ''
+    const market = computed(() => {
+      return (
+        route.query?.Cpage?.replace(
+          route.query?.Cpage?.[0],
+          route.query?.Cpage?.[0].toUpperCase()
+        ) || 'Rakuten'
+      )
     })
-    // console.log(history.state)
+    const linkTo = (name, param) => {
+      const mall = state.market !== 'rakuten' ? { Cpage: state.market } : {}
+      route.push({ name, state: param, query: mall })
+    }
+    const state = reactive({
+      data: [
+        {
+          style: { cursor: 'unset', color: '#333' },
+          linkName: '',
+          linkParam: { catalogId: 0 },
+          title: market
+        },
+        {
+          style: { cursor: 'pointer', color: '#337ab7' },
+          linkName: 'catalogList',
+          linkParam: { catalogId: 0 },
+          title: $t('$itemAnalysis')
+        }
+      ]
+    })
     const path = route.currentRoute.value.path
     const query = route.currentRoute.value.query
     switch (path) {
       case '/item/catalogList':
-        state.here = $t('$allFolders')
+        state.data.pop()
+        state.data.push(
+          {
+            style: { cursor: 'unset', color: '#333' },
+            linkName: 'catalogList',
+            linkParam: { catalogId: 0 },
+            title: $t('$itemAnalysis')
+          },
+          {
+            style: { cursor: 'unset', color: '#333' },
+            linkName: '',
+            linkParam: { catalogId: 0 },
+            title: $t('$allFolders')
+          }
+        )
         break
 
       case '/item/search':
-        state.here = $t('$searchItem')
+        state.data.push({
+          style: { cursor: 'unset', color: '#333' },
+          linkName: 'searchItem',
+          linkParam: { catalogId: 0 },
+          title: $t('$searchItem')
+        })
         break
 
       case '/item/itemList':
-        if (query.catalogId === 0 || history.state.catalogId === 0) {
-          state.here = $t('$itemAll')
+        if (
+          query.catalogId === 0 ||
+          history.state.catalogId === 0 ||
+          typeof query.catalogId === 'undefined'
+        ) {
+          state.data.pop()
+          state.data.push(
+            {
+              style: { cursor: 'unset', color: '#333' },
+              linkName: 'catalogList',
+              linkParam: { catalogId: 0 },
+              title: $t('$itemAnalysis')
+            },
+            {
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: { catalogId: 0 },
+              title: $t('$allFolders')
+            },
+            {
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: { catalogId: 0 },
+              title: 'ALL'
+            },
+            {
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: { catalogId: 0 },
+              title: $t('$itemAll')
+            }
+          )
         } else {
-          state.here = 'フォルダの名前'
+          state.data.push(
+            {
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: { catalogId: 0 },
+              title: props.folder
+            },
+            {
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: { catalogId: 0 },
+              title: $t('$itemAll')
+            }
+          )
         }
+        break
+
+      case '/item/trend':
+        state.data.push({
+          style: { cursor: 'unset', color: '#333' },
+          linkName: 'searchItem',
+          linkParam: { catalogId: 0 },
+          title: $t('$trendItem')
+        })
+        break
+      case '/item/track':
+        state.data.push({
+          style: { cursor: 'unset', color: '#333' },
+          linkName: 'searchItem',
+          linkParam: { catalogId: 0 },
+          title: $t('$trackItem')
+        })
         break
 
       case '/item/itemListTrack':
         if (query.type === 'price' || history.state.type === 'price') {
-          state.here = $t('$itemListTrackPrice')
+          state.data.push(
+            {
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: { catalogId: 0 },
+              title: $t('$itemAll')
+            },
+            {
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: { catalogId: 0 },
+              title: $t('$itemListTrackPrice')
+            }
+          )
         } else if (query.type === 'title') {
-          state.here = $t('$itemListTrackTitle')
+          state.data.push(
+            {
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: { catalogId: 0 },
+              title: $t('$itemAll')
+            },
+            {
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: { catalogId: 0 },
+              title: $t('$itemListTrackTitle')
+            }
+          )
         }
         break
-
-      default:
-        state.here = 'unknown'
     }
 
-    state.breadCrumb.push(
-      state.market.replace(state.market[0], state.market[0].toUpperCase()),
-      $t('$itemAnalysis'),
-      state.here
-    )
     return {
+      market,
+      linkTo,
       ...toRefs(state)
     }
   }

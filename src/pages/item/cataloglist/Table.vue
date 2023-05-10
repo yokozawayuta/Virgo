@@ -235,7 +235,7 @@ export default defineComponent({
                     )
                   }
                 },
-                () => $t('$detailOmit')
+                () => $t('$trendOmit')
               ),
               h(
                 NButton,
