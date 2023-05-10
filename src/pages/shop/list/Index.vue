@@ -215,7 +215,8 @@ export default {
       shopTableRef: null,
       compareRef: null,
       MarketingTableRef: null,
-      activeTab: route.path.indexOf('shop') > -1 ? 'shop' : 'marketing'
+      activeTab: route.path.indexOf('shop') > -1 ? 'shop' : 'marketing',
+      deletePlatformShopCodes: []
     })
 
     const dialogState = reactive({
@@ -294,7 +295,7 @@ export default {
     function handleOrder(params) {
       const queryParams = {
         market: state.condition.market,
-        platform_shop_codes: params.platform_shop_codes,
+        platform_shop_code: params.platform_shop_code,
         action_type: params.action_type
       }
 
@@ -306,7 +307,7 @@ export default {
       }
       orderShopAPI(queryParams).then((res) => {
         if (res.data.code === 20000) {
-          state.shopTableRef.query(params.curPage, true)
+          state.shopTableRef.queryData(params.curPage, true)
         }
       })
     }
@@ -320,14 +321,15 @@ export default {
         }
         dialogState.apiDialogShow = true
       } else {
+        state.deletePlatformShopCodes = params
         dialogState.deleteDialogShow = true
       }
     }
 
-    function deleteNoticeShop(params) {
+    function deleteNoticeShop() {
       const queryParams = {
         market: state.condition.market,
-        platform_shop_codes: params
+        platform_shop_codes: state.deletePlatformShopCodes
       }
 
       let deleteNoticeShopAPI = null
@@ -355,7 +357,6 @@ export default {
             cancelDialog('apiDialogShow')
           }
           dialogState.apiDialogShow = true
-          state.shopTableRef.query(1, true)
         }
       })
       cancelDialog('deleteDialogShow')

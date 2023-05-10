@@ -31,7 +31,7 @@
 
             <el-row>
               <el-form-item label="広告種類">
-                <el-select v-model="condition.mainType">
+                <el-select v-model="mainType">
                   <el-option
                     v-for="item in adTypeOptions[condition.market].adTypeOptions"
                     :key="item.value"
@@ -40,16 +40,16 @@
                   />
                 </el-select>
                 <el-select
-                  v-model="condition.subType"
+                  v-model="subType"
                   v-if="
                     adTypeOptions[condition.market]?.subAdTypeOptions?.[
-                      condition.mainType
+                      mainType
                     ]
                   "
                 >
                   <el-option
                     v-for="item in adTypeOptions[condition.market]?.subAdTypeOptions?.[
-                      condition.mainType
+                      mainType
                     ]"
                     :key="item.value"
                     :label="item.label"
@@ -229,7 +229,7 @@
 
 <script>
 import ConditionFrame from 'src/components/ConditionFrame'
-import { reactive, toRefs, onMounted, computed, watch } from 'vue'
+import { reactive, toRefs, onMounted, watch } from 'vue'
 import NButton from 'src/components/NButton'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
@@ -277,11 +277,11 @@ export default {
         explosive_index_start: '',
         explosive_index_end: '',
         ad_type: '',
-        mainType: '',
-        subType: '',
         notice_month: '',
         rakuten_event: ''
       },
+      mainType: '',
+      subType: '',
       tableName: [],
       tableRef: null,
       checked: [],
@@ -601,7 +601,7 @@ export default {
     function initOptions() {
       const promiseArr = []
       const promise1 = new Promise((resolve) => {
-        getCategoryApi({ market: state.condition.market, product_type: 'pro' }).then(
+        getCategoryApi({ market: state.condition.market === 'amazon' ? 'amazontree' : state.condition.market, product_type: 'all' }).then(
           (res) => {
             if (res.data?.code === 20000) {
               res.data.data.children.unshift({
@@ -653,8 +653,8 @@ export default {
     }
 
     function initCondition() {
-      state.condition.mainType = null
-      state.condition.subType = 'all'
+      state.mainType = null
+      state.subType = 'all'
       state.condition.cid_path = all0()
       state.condition.notice_month =
         optionsState.dateOptions[optionsState.dateOptions.length - 2].value
@@ -836,17 +836,6 @@ export default {
       return result
     }
 
-    const params = computed(() => {
-      const param = { ...state.condition }
-      param.ad_type = param.mainType + '_' + param.subType
-      if (param.mainType === null) {
-        delete param.ad_type
-      }
-      delete param.mainType
-      delete param.subType
-      return param
-    })
-
     const {
       loading,
       result,
@@ -858,7 +847,7 @@ export default {
     } = useMixPagination({
       step: 10,
       apiFunc: searchShop,
-      params: params.value,
+      params: state.condition,
       resultFunc,
       cancelMountedQuery: true
     })
@@ -964,9 +953,22 @@ export default {
     }
 
     watch(
-      () => state.condition.mainType,
+      () => state.mainType,
       () => {
-        state.condition.subType = 'all'
+        state.subType = 'all'
+        state.condition.ad_type = state.mainType + '_' + state.subType
+        if (state.mainType === null || '') {
+          delete state.condition.ad_type
+        }
+      }
+    )
+    watch(
+      () => state.subType,
+      () => {
+        state.condition.ad_type = state.mainType + '_' + state.subType
+        if (state.mainType === null || state.mainType === undefined) {
+          delete state.condition.ad_type
+        }
       }
     )
 

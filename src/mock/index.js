@@ -1671,60 +1671,60 @@ Mock.mock('/api/marketing/get-notice-shop-list', 'post', function () {
     }
   }
 })
-Mock.mock('/api/shop/get-notice-shop-list', 'post', function (option) {
-  console.log(option)
-  const list = []
-  for (let i = 0; i < 100; i++) {
-    list.push({
-      ispaypay: 1,
-      shop_deletable: 1,
-      shop_name: 'aaaa',
-      platform_shop_code: '1#aaaa' + i,
-      shop_title: '店铺aaa' + i,
-      shop_url: 'aaa.bb.cv',
-      item_num: 1012410,
-      hot_item_num: 10412414,
-      last_7_sales: 11241240, // 单位元 前端处理成千元
-      last_14_sales: 1124124100, // 单位元 前端处理成千元
-      last_30_sales: 100213141210, // 单位元 前端处理成千元s
-      notice_date: '2021-01-01',
-      trend: [
-        {
-          date: '2021-01-01',
-          sales: i * 100000 // 单位元 前端处理成千元
-        },
-        {
-          date: '2021-01-02',
-          sales: 40000 // 单位元 前端处理成千元
-        },
-        {
-          date: '2021-01-03',
-          sales: 30000 // 单位元 前端处理成千元
-        },
-        {
-          date: '2021-01-04',
-          sales: 20000 // 单位元 前端处理成千元
-        }
+// Mock.mock('/api/shop/get-notice-shop-list', 'post', function (option) {
+//   console.log(option)
+//   const list = []
+//   for (let i = 0; i < 100; i++) {
+//     list.push({
+//       ispaypay: 1,
+//       shop_deletable: 1,
+//       shop_name: 'aaaa',
+//       platform_shop_code: '1#aaaa' + i,
+//       shop_title: '店铺aaa' + i,
+//       shop_url: 'aaa.bb.cv',
+//       item_num: 1012410,
+//       hot_item_num: 10412414,
+//       last_7_sales: 11241240, // 单位元 前端处理成千元
+//       last_14_sales: 1124124100, // 单位元 前端处理成千元
+//       last_30_sales: 100213141210, // 单位元 前端处理成千元s
+//       notice_date: '2021-01-01',
+//       trend: [
+//         {
+//           date: '2021-01-01',
+//           sales: i * 100000 // 单位元 前端处理成千元
+//         },
+//         {
+//           date: '2021-01-02',
+//           sales: 40000 // 单位元 前端处理成千元
+//         },
+//         {
+//           date: '2021-01-03',
+//           sales: 30000 // 单位元 前端处理成千元
+//         },
+//         {
+//           date: '2021-01-04',
+//           sales: 20000 // 单位元 前端处理成千元
+//         }
 
-      ], // 后端会补充日期
-      main_category_title: '类目AAAA', // Y R
-      explosive_index: 61.1, // Y R
-      explosive_date: '2021-01-01'// R
-    })
-  }
-  return {
-    success: true,
-    code: 20000,
-    message: '',
-    data: {
-      total_num: 110, /// /
-      notice_shop_limit: 120,
-      cur_page: 10,
-      list
-    }
-  }
-}
-)
+//       ], // 后端会补充日期
+//       main_category_title: '类目AAAA', // Y R
+//       explosive_index: 61.1, // Y R
+//       explosive_date: '2021-01-01'// R
+//     })
+//   }
+//   return {
+//     success: true,
+//     code: 20000,
+//     message: '',
+//     data: {
+//       total_num: 110, /// /
+//       notice_shop_limit: 120,
+//       cur_page: 10,
+//       list
+//     }
+//   }
+// }
+// )
 
 Mock.mock('/api/shop/get-shop-trend-sales', 'post', function (option) {
   return {
@@ -2844,167 +2844,314 @@ Mock.mock('/api/marketing/notice-shop-ad-analysis', 'post', function (option) {
   }
 })
 
-Mock.mock('/api/shop/search-shop', 'post', function (option) {
-  const list = []
-  for (let i = 0; i < 100; i++) {
-    list.push(
-      {
-        platform_shop_code: '1#aaa',
-        shop_title: '店铺aa1111111111111111111111111a' + i,
-        shop_url: 'aaa.aa.cc',
-        region: 'AA市', // R Y
-        hot_items: [
-          {
-            item_image: 'img.aa.cc',
-            item_title: '商品a1',
-            item_url: 'aaa.aa.cc/a1',
-            cid_path_name: ['a1', 'a2', 'a3'],
-            price: 12345,
-            last_30_sales: 1000000// 元 前端处理成千元
-          },
-          {
-            item_image: 'img.aa.cc',
-            item_title: '商品a12',
-            item_url: 'aaa.aa.cc/a1',
-            cid_path_name: ['a1', 'a2', 'a3'],
-            price: 12345,
-            last_30_sales: 1000000// 元 前端处理成千元
-          }
+// Mock.mock('/api/shop/search-shop', 'post', function (option) {
+//   const list = []
+//   for (let i = 0; i < 100; i++) {
+//     list.push(
+//       {
+//         platform_shop_code: '1#aaa',
+//         shop_title: '店铺aa1111111111111111111111111a' + i,
+//         shop_url: 'aaa.aa.cc',
+//         region: 'AA市', // R Y
+//         hot_items: [
+//           {
+//             item_image: 'img.aa.cc',
+//             item_title: '商品a1',
+//             item_url: 'aaa.aa.cc/a1',
+//             cid_path_name: ['a1', 'a2', 'a3'],
+//             price: 12345,
+//             last_30_sales: 1000000// 元 前端处理成千元
+//           },
+//           {
+//             item_image: 'img.aa.cc',
+//             item_title: '商品a12',
+//             item_url: 'aaa.aa.cc/a1',
+//             cid_path_name: ['a1', 'a2', 'a3'],
+//             price: 12345,
+//             last_30_sales: 1000000// 元 前端处理成千元
+//           }
 
-        ],
-        hot_item_sales: 100000, // 元 前端处理成千元
-        shop_noticed: 0,
-        shop_noticeable: 1
-      }
-    )
-  }
+//         ],
+//         hot_item_sales: 100000, // 元 前端处理成千元
+//         shop_noticed: 0,
+//         shop_noticeable: 1
+//       }
+//     )
+//   }
+//   return {
+//     success: true,
+//     code: 20000,
+//     message: '',
+//     data: {
+//       notice_shop_count: 10,
+//       notice_shop_limit: 100,
+//       total_num: 500,
+//       list
+//     }
+//   }
+// })
+
+// Mock.mock('/api/marketing/rakuten-event', 'post', function (option) {
+//   return {
+//     success: true,
+//     code: 20000,
+//     message: '',
+//     data: {
+//       list: [
+//         {
+//           id: 0,
+//           title: '不限'
+//         },
+//         {
+//           id: 100,
+//           title: '企划1(2021-01-01~2021-02-01)'
+//         }
+//       ]
+//     }
+//   }
+// })
+
+// Mock.mock('/api/marketing/search-shop', 'post', function (option) {
+//   const list = []
+//   for (let i = 0; i < 100; i++) {
+//     list.push(
+//       {
+//         platform_shop_code: '1#aaa',
+//         shop_title: '店铺aaa' + i,
+//         shop_url: 'aaa.aa.cc',
+//         main_category_title: '类目A',
+//         region: 'AA市', // R Y
+//         shop_noticed: 0,
+//         shop_noticeable: 1,
+//         ad_list: [
+//           {
+//             date: '2021-01-01',
+//             explosive_index: 4.3,
+//             rakuten_event_title: 'aaaaa',
+//             rakuten_event_type: 'marathon', // UI用 Y或无企划则给 空字符串
+//             shop_ad: {
+//               cpc: 20
+//             },
+//             item_ad: {
+//               cpc: 100
+//             },
+//             title_change_count: 10213141,
+//             price_change_count: 11210,
+//             point_change_count: 1011
+//           },
+//           {
+//             date: '2021-01-02',
+//             explosive_index: 11,
+//             rakuten_event_title: 'aaaaa',
+//             rakuten_event_type: 'marathon', // UI用 Y或无企划则给 空字符串
+//             shop_ad: {
+//               cpc: 20
+//             },
+//             item_ad: {
+//               cpc: 100
+//             },
+//             title_change_count: 10213141,
+//             price_change_count: 11210,
+//             point_change_count: 1011
+//           }
+//         ]
+//       }
+//     )
+//   }
+
+//   return {
+//     success: true,
+//     code: 20000,
+//     message: '',
+//     data: {
+//       notice_shop_count: 10,
+//       notice_shop_limit: 100,
+//       total_num: 100000, // 前端自己算 max_page
+//       cur_page: 1,
+//       list
+//     }
+//   }
+// })
+// 获取店铺情势详细日，月接口
+Mock.mock('/api/shop/get-trend-detail', 'post', function (option) {
   return {
-    success: true,
     code: 20000,
     message: '',
-    data: {
-      notice_shop_count: 10,
-      notice_shop_limit: 100,
-      total_num: 500,
-      list
-    }
-  }
-})
-
-Mock.mock('/api/marketing/rakuten-event', 'post', function (option) {
-  return {
     success: true,
-    code: 20000,
-    message: '',
     data: {
+      total_num: 100,
+      cur_page: 1,
       list: [
         {
-          id: 0,
-          title: '不限'
-        },
-        {
-          id: 100,
-          title: '企划1(2021-01-01~2021-02-01)'
+          item_title: 'xxxxx',
+          item_image: 'xxxxx',
+          item_url: 'xxxxx',
+          unique_item_code: 'xxxxx',
+          asin: 'xxxxx',
+          category: {
+            '1#222': 'cid_name',
+            '1#2221': 'cid_name1',
+            '1#2222': 'cid_name2'
+          },
+          shop_title: 'xxxx',
+          shop_url: 'xxxx',
+          price: 12345,
+          point: 1,
+          lv0rank: 12,
+          lv1rank: 1,
+          lv2rank: 2,
+          lv3rank: 3,
+          sales_total: 123456, // (元单位)
+          num_total: 111
         }
       ]
     }
   }
 })
 
-Mock.mock('/api/marketing/search-shop', 'post', function (option) {
+Mock.mock('/api/shop/strategy-compare', 'post', function (option) {
   const list = []
-  for (let i = 0; i < 100; i++) {
-    list.push(
-      {
-        platform_shop_code: '1#aaa',
-        shop_title: '店铺aaa' + i,
-        shop_url: 'aaa.aa.cc',
-        main_category_title: '类目A',
-        region: 'AA市', // R Y
-        shop_noticed: 0,
-        shop_noticeable: 1,
-        ad_list: [
-          {
-            date: '2021-01-01',
-            explosive_index: 4.3,
-            rakuten_event_title: 'aaaaa',
-            rakuten_event_type: 'marathon', // UI用 Y或无企划则给 空字符串
-            shop_ad: {
-              cpc: 20
-            },
-            item_ad: {
-              cpc: 100
-            },
-            title_change_count: 10213141,
-            price_change_count: 11210,
-            point_change_count: 1011
+  for (let i = 0; i < 4; i++) {
+    list.push({
+      shop_name: 'aaa',
+      platform_shop_code: '1#aaa',
+      shop_title: '店aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa铺aaa' + i,
+      shop_url: 'aaa.bb.cvc',
+      trend: [
+        {
+          date: '202211',
+          sales: 2000000 - i * 100000,
+          num: 1000,
+          hot_item_num: 10,
+          rakuten_event: '乐天企划111',
+          sales_diff: -900,
+          sales_growth: 80,
+          item_ad: {
+            web: 10,
+            mail: 10,
+            search: 10
           },
-          {
-            date: '2021-01-02',
-            explosive_index: 11,
-            rakuten_event_title: 'aaaaa',
-            rakuten_event_type: 'marathon', // UI用 Y或无企划则给 空字符串
-            shop_ad: {
-              cpc: 20
-            },
-            item_ad: {
-              cpc: 100
-            },
-            title_change_count: 10213141,
-            price_change_count: 11210,
-            point_change_count: 1011
-          }
-        ]
-      }
+          shop_ad: {
+            web: 10,
+            mail: 10
+          },
+          title_change_count: 10,
+          price_change_count: 10,
+          point_change_count: 10
+        },
+        {
+          date: '202212',
+          sales: 100000,
+          num: 1000,
+          hot_item_num: 10,
+          rakuten_event: '乐天企划111',
+          sales_diff: 100,
+          sales_growth: 100,
+          item_ad: {
+            web: 10,
+            mail: 10,
+            search: 10
+          },
+          shop_ad: {
+            web: 10,
+            mail: 10
+          },
+          title_change_count: 10,
+          price_change_count: 10,
+          point_change_count: 10
+        },
+        {
+          date: '202301',
+          sales: 200000,
+          num: 1000,
+          hot_item_num: 10,
+          rakuten_event: '乐天企划111',
+          sales_diff: 100,
+          sales_growth: 100,
+          item_ad: {
+            web: 10,
+            mail: 10,
+            search: 10
+          },
+          shop_ad: {
+            web: 10,
+            mail: 10
+          },
+          title_change_count: 10,
+          price_change_count: 10,
+          point_change_count: 10
+        },
+        {
+          date: '202302',
+          sales: 28000,
+          num: 1000,
+          hot_item_num: 10,
+          rakuten_event: '乐天企划111',
+          sales_diff: 100,
+          sales_growth: 100,
+          item_ad: {
+            web: 10,
+            mail: 10,
+            search: 10
+          },
+          shop_ad: {
+            web: 10,
+            mail: 10
+          },
+          title_change_count: 10,
+          price_change_count: 10,
+          point_change_count: 10
+        },
+        {
+          date: '202303',
+          sales: 80000,
+          num: 1000,
+          hot_item_num: 10,
+          rakuten_event: '乐天企划111',
+          sales_diff: 100,
+          sales_growth: 100,
+          item_ad: {
+            web: 10,
+            mail: 10,
+            search: 10
+          },
+          shop_ad: {
+            web: 10,
+            mail: 10
+          },
+          title_change_count: 10,
+          price_change_count: 10,
+          point_change_count: 10
+        }
+      ]
+    }
     )
   }
-
   return {
-    success: true,
     code: 20000,
     message: '',
+    success: true,
     data: {
-      notice_shop_count: 10,
-      notice_shop_limit: 100,
-      total_num: 100000, // 前端自己算 max_page
-      cur_page: 1,
+      dates: [
+        // '2022-01-31', // day
+        // '202206' // month,
+        '202211',
+        '202212',
+        '202301',
+        '202302',
+        '202303'
+      ],
+      rakuten_event_days: [
+        {
+          date: '202101',
+          count: 10
+        },
+        {
+          date: '202102',
+          count: 17
+        }
+      ],
       list
     }
   }
 })
-// 获取店铺情势详细日，月接口
-// Mock.mock('/api/shop/get-trend-detail', 'post', function (option) {
-//   return {
-//     code: 20000,
-//     message: '',
-//     success: true,
-//     data: {
-//       total_num: 100,
-//       cur_page: 1,
-//       list: [
-//         {
-//           item_title: 'xxxxx',
-//           item_image: 'xxxxx',
-//           item_url: 'xxxxx',
-//           unique_item_code: 'xxxxx',
-//           asin: 'xxxxx',
-//           category: {
-//             '1#222': 'cid_name',
-//             '1#2221': 'cid_name1',
-//             '1#2222': 'cid_name2'
-//           },
-//           shop_title: 'xxxx',
-//           shop_url: 'xxxx',
-//           price: 12345,
-//           point: 1,
-//           lv0rank: 12,
-//           lv1rank: 1,
-//           lv2rank: 2,
-//           lv3rank: 3,
-//           sales_total: 123456, // (元单位)
-//           num_total: 111
-//         }
-//       ]
-//     }
-//   }
-// })

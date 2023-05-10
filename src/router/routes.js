@@ -293,7 +293,7 @@ const routes = [
       {
         path: 'test',
         // component: () => import('pages/stat/component/index.vue')
-        component: () => import('pages/shop/shopCompare/shopTrend/Index.vue')
+        component: () => import('pages/shop/shopCompare/strategyCompare/Index.vue')
       },
       {
         path: 'error',

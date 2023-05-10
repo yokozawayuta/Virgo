@@ -76,7 +76,11 @@ const barBaseOption = {
         height: 40
       }
     }
-  ]
+  ],
+  tooltip: {
+    backgroundColor: 'rgba(235,235,235,0.8)',
+    borderColor: 'rgba(235,235,235,0.8)'
+  }
 }
 const lineBaseOption = {
   xAxis: {
@@ -130,7 +134,11 @@ const lineBaseOption = {
         height: 40
       }
     }
-  ]
+  ],
+  tooltip: {
+    backgroundColor: 'rgba(235,235,235,0.8)',
+    borderColor: 'rgba(235,235,235,0.8)'
+  }
 }
 
 const PieBaseOption = {
@@ -160,7 +168,11 @@ const PieBaseOption = {
         height: 40
       }
     }
-  ]
+  ],
+  tooltip: {
+    backgroundColor: 'rgba(235,235,235,0.8)',
+    borderColor: 'rgba(235,235,235,0.8)'
+  }
 }
 
 const createColors = function (pre_colorBases, pre_color_step) {

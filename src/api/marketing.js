@@ -3,7 +3,7 @@ export const MARKETING_URL = {
   NOTICESHOPLIST: '/marketing/get-notice-shop-list',
   ODERSHOP: '/marketing/order-shop',
   DELETESHOP: '/marketing/del-notice-shop',
-  ADDNOTICESHOP: '/marketing/notice-shop',
+  ADDNOTICESHOP: '/marketing/add-notice',
   SHOPADANALYSIS: '/marketing/notice-shop-ad-analysis',
   RAKUTENEVENT: '/marketing/rakuten-event',
   SEARCHSHOP: '/marketing/search-shop'
