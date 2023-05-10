@@ -462,7 +462,7 @@ export default {
       emit('delete', shopIds)
     }
     function jumpToDetail(e, row) {
-      router.push({ name: 'topItemList', query: { platform_shop_codes: encodeURIComponent(row.platform_shop_code) } })
+      router.push({ name: 'topItemList', query: { platform_shop_code: encodeURIComponent(row.platform_shop_code) } })
       // todo
       console.log('跳转')
       console.log(row)

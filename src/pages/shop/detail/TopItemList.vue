@@ -2,7 +2,7 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$category')">
-        <CategoryCascade :cidPath="cid_path" type="shop" @callback="getCategory"></CategoryCascade>
+        <CategoryCascade :cidPath="cid_path"  @callback="getCategory"></CategoryCascade>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$itemName')">
         <el-input v-model="item_keyword_like" class="shop-input" :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"></el-input>
@@ -64,6 +64,8 @@ import { getDateArray } from 'src/util/date'
 import { $t } from 'src/boot/i18n'
 import NSelect from 'src/components/form/NSelect.vue'
 import { NDownLoad } from 'src/util/download'
+import AdIconVue from '../component/adIcon/AdIcon.vue'
+// import RakutenPlanIconVue from '../component/rakutenPlanIcon/RakutenPlanIcon.vue'
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, CategoryCascade, NSelect },
   setup() {
@@ -77,7 +79,9 @@ export default {
         { label: $t('$shop_ads_email'), value: 'email' },
         { label: $t('$shop_ads_search'), value: 'search' }
       ],
-      monthList: []
+      monthList: [],
+      platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
+      cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : ''
     })
     const arr = getDateArray(14, 'month', 2)
     arr.forEach(item => {
@@ -86,17 +90,17 @@ export default {
     state.monthList.unshift({ value: $t('$shop_last_month'), label: $t('$shop_last_month') })
     state.date = $t('$shop_last_month')
     const params = reactive({
-      cid_path: '',
+      cid_path: state.cidPath,
       date: '',
       item_keyword_like: '',
-      platform_shop_codes: [route.currentRoute.value.params.id],
+      platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       market: state.market,
       ads_type: '',
-      sort_type: '',
-      order_type: ''
+      sort_type: 'price',
+      order_type: 'desc'
     })
     const defaultSort = ref({
-      prop: 'last_30_sales',
+      prop: 'price',
       order: 'descending'
     })
     state.tableName = [ // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
@@ -126,7 +130,7 @@ export default {
         width: 180,
         render(h, scope) {
           return h(
-            <div class="table-category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title">{item.cid_name}</span></span>) : '' }</div>
+            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
           )
         }
       },
@@ -250,7 +254,7 @@ export default {
         fitColumn: true,
         render(h, scope) {
           return h(
-            <div class="table-category">{scope?.ads?.length > 0 ? scope?.ads?.map((item, index) => <span><span class="table-ads"><span class="ads_content">特</span><span class="ads_unit">{item.ads_num}</span></span></span>) : '' }</div>
+            <div>{scope?.ads?.length > 0 ? scope?.ads?.map((item, index) => <AdIconVue type={item.ads_type} value={item.ads_num}></AdIconVue>) : '' }</div>
           )
         }
       },
@@ -293,8 +297,6 @@ export default {
         item.last_7_num = numFormat(item.last_7_num)
         item.review_num = numFormat(item.review_num)
         item.review_rate = item.review_rate ? numFormat(item.review_rate, 2) : item.review_rate
-        item.shop_count = numFormat(item.shop_count)
-        item.shop_fba_count = numFormat(item.shop_fba_count)
       })
       return data
     }
@@ -315,6 +317,8 @@ export default {
     function goToPath(type, code) {
       if (type === 'index') {
         router.push({ name: 'shopList', query: { market: state.market } })
+      } else if (type === 'goBack') {
+        router.push({ name: 'topItemList', query: { market: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) } })
       } else {
         router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
       }

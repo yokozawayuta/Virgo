@@ -54,6 +54,8 @@ export default {
   $shop_last_sales_thound: '直近売上指数（千円）',
   $shop_last_ads: '商品広告直近',
   $shop_item_ads: '商品広告',
+  $shop_off: 'OFF',
+  $shop_on: 'ON',
   $shop_ads: '広',
   $shop_add: '追',
   $shop_total: '総合',
@@ -72,6 +74,8 @@ export default {
   $shop_tableName13: '商品名変更数',
   $shop_tableName14: '価格変更数',
   $shop_tableName15: 'ポイント変更数',
-  $shop_tableName16: '新商品名'
+  $shop_tableName16: '新商品名',
+  $shop_tableName17: 'ランク入り商品数({value})',
+  $shop_tableName18: '百万円（売上指数）'
 
 }

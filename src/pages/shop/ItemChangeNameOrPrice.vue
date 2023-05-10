@@ -11,7 +11,7 @@
       <ConditionFrame icon="fas fa-sliders-h">
         <el-form class="shop-form" label-position="left" label-width="110px">
           <el-form-item prop="Col.prop" :label="$t('$trackType')">
-            <NSelect v-model="track_type" :dataList="typeList" class="select-Width"></NSelect>
+            <NSelect v-model="type" :dataList="typeList" class="select-Width"></NSelect>
           </el-form-item>
           <el-form-item prop="Col.prop" :label="$t('$shopName')">
             <el-input v-model="shop_title" class="shop-input"></el-input>
@@ -91,6 +91,7 @@ import { numFormat } from 'src/util/numFormat'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 import ItemCompareDialog from './compare/ItemCompareDialog.vue'
+import AddBtnVue from './component/addBtn.vue'
 export default {
   name: 'ItemChangeNameOrPrice',
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NormalBtn, ItemCompareDialog },
@@ -98,6 +99,7 @@ export default {
     const route = useRouter()
     const state = reactive({
       breadCrumb: [],
+      type: route.currentRoute.value.query?.type || 'price',
       showDialog: false,
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       typeList: [{ value: 'price', label: $t('$trend_index9') }, { value: 'title', label: $t('$shop_change_name') }],
@@ -112,7 +114,7 @@ export default {
       platform_shop_codes: [],
       shop_url: route.currentRoute.value.query?.shop_url || '',
       shop_title: route.currentRoute.value.query?.shop_title || '',
-      track_type: route.currentRoute.value.query?.type || 'price',
+      track_type: state.type,
       sort_type: 'last_30_sales',
       order_type: 'desc'
     })
@@ -272,7 +274,10 @@ export default {
         width: 100,
         render(h, scope) {
           return h(
-
+            <div>
+              <AddBtnVue value={scope.has_notice_price} unique_item_code={scope.unique_item_code} type={$t('$priceOmit')}></AddBtnVue>
+              <AddBtnVue value={scope.has_notice_title} unique_item_code={scope.unique_item_code} type={$t('$nameOmit')}></AddBtnVue>
+            </div>
           )
         }
       },
@@ -332,8 +337,11 @@ export default {
         NDownLoad(params, '/shop/get-item-list-track', info)
         return
       } else if (type === 'search') {
-        router.push({ name: 'itemListTrack', query: { shop_url: params.shop_url, shop_title: params.shop_title, type: params.track_type, market: state.market } })
-        return
+        if (params.track_type !== state.type) {
+          params.track_type = state.type
+          router.push({ name: 'itemListTrack', query: { shop_url: params?.shop_url, shop_title: params?.shop_title, type: params?.track_type, market: state?.market } })
+          return
+        }
       }
       queryData(1, true)
     }
