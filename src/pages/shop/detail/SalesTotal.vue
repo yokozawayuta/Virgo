@@ -172,8 +172,7 @@ export default {
           init1()
           const myChart = getMyChart()
           myChart.on('click', function (params) {
-            console.log(params)
-            window.open(`http://localhost:8081/shop/detail/itemList?platform_shop_code=${state.platform_shop_code}?item_code=${params.data.unique_item_code}`)
+            window.open(`${process.env.BASEURL}/shop/detail/itemList?platform_shop_code=${state.platform_shop_code}?item_code=${params.data.unique_item_code}`)
           })
         } else {
           ElMessage.error(res.data.message)
