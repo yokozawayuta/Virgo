@@ -40,7 +40,7 @@ export default {
       emit('update:modelValue', {})
       state.category = []
       state.categoryOptions = []
-      return getCategoryApi({ market: props.market, product_type: 'all' })
+      return getCategoryApi({ market: props.market === 'amazon' ? 'amazontree' : props.market, product_type: 'all' })
         .then((res) => {
           if (res.data?.code === 20000) {
             res.data.data.children.unshift({
@@ -101,9 +101,9 @@ export default {
         }
         state.loading = true
         return getCategoryApi({
-          market: props.market,
+          market: props.market === 'amazon' ? 'amazontree' : props.market,
           cid_path: pid,
-          product_type: 'pro'
+          product_type: 'all'
         })
           .then((res) => {
             if (res.data?.code === 20000) {

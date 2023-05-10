@@ -3,7 +3,7 @@ export const SHOP_URL = {
   NOTICESHOPLIST: '/shop/get-notice-shop-list',
   ODERSHOP: '/shop/order-shop',
   DELETESHOP: '/shop/del-notice-shop',
-  ADDNOTICESHOP: '/shop/notice-shop',
+  ADDNOTICESHOP: '/shop/add-notice',
   GETSHOPTRENDSALES: '/shop/get-shop-trend-sales',
   SEARCHSHOP: '/shop/search-shop',
   STRATEGYCOMPARE: '/shop/strategy-compare'

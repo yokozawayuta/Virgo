@@ -6,13 +6,13 @@
         :max="shopNumberMax"
         id="compare-shop-ul"
       >
-        <li class="show" v-for="item in shopData" :key="item.platform_shop_codes">
+        <li class="show" v-for="item in shopData" :key="item.platform_shop_code">
           <label
             class="label"
-            :value="item.platform_shop_codes"
+            :value="item.platform_shop_code"
             :id="item.name"
             >{{ item.shop_title }}</label
-          ><i class="ic-close icon-delete-img" @click="deleteShop(item.platform_shop_codes)"></i>
+          ><i class="ic-close icon-delete-img" @click="deleteShop(item.platform_shop_code)"></i>
         </li>
       </ul>
     </div>
@@ -72,7 +72,7 @@ export default {
     }
 
     function deleteShop(shopId) {
-      state.shopData = state.shopData.filter(shop => shop.platform_shop_codes !== shopId)
+      state.shopData = state.shopData.filter(shop => shop.platform_shop_code !== shopId)
       if (state.shopData.length === 0) {
         close()
       }
@@ -86,7 +86,7 @@ export default {
         return
       }
 
-      if (state.shopData.some(shop1 => shop1.platform_shop_codes === shop.platform_shop_codes)) {
+      if (state.shopData.some(shop1 => shop1.platform_shop_code === shop.platform_shop_code)) {
         ElMessage({ message: $t('$compare_info1'), type: 'warning' })
         return
       }
