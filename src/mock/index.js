@@ -2987,3 +2987,150 @@ Mock.mock('/api/shop/get-trend-detail', 'post', function (option) {
     }
   }
 })
+
+Mock.mock('/api/shop/strategy-compare', 'post', function (option) {
+  const list = []
+  for (let i = 0; i < 4; i++) {
+    list.push({
+      shop_name: 'aaa',
+      platform_shop_code: '1#aaa',
+      shop_title: '店aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa铺aaa' + i,
+      shop_url: 'aaa.bb.cvc',
+      trend: [
+        {
+          date: '202211',
+          sales: 2000000 - i * 100000,
+          num: 1000,
+          hot_item_num: 10,
+          rakuten_event: '乐天企划111',
+          sales_diff: -900,
+          sales_growth: 80,
+          item_ad: {
+            web: 10,
+            mail: 10,
+            search: 10
+          },
+          shop_ad: {
+            web: 10,
+            mail: 10
+          },
+          title_change_count: 10,
+          price_change_count: 10,
+          point_change_count: 10
+        },
+        {
+          date: '202212',
+          sales: 100000,
+          num: 1000,
+          hot_item_num: 10,
+          rakuten_event: '乐天企划111',
+          sales_diff: 100,
+          sales_growth: 100,
+          item_ad: {
+            web: 10,
+            mail: 10,
+            search: 10
+          },
+          shop_ad: {
+            web: 10,
+            mail: 10
+          },
+          title_change_count: 10,
+          price_change_count: 10,
+          point_change_count: 10
+        },
+        {
+          date: '202301',
+          sales: 200000,
+          num: 1000,
+          hot_item_num: 10,
+          rakuten_event: '乐天企划111',
+          sales_diff: 100,
+          sales_growth: 100,
+          item_ad: {
+            web: 10,
+            mail: 10,
+            search: 10
+          },
+          shop_ad: {
+            web: 10,
+            mail: 10
+          },
+          title_change_count: 10,
+          price_change_count: 10,
+          point_change_count: 10
+        },
+        {
+          date: '202302',
+          sales: 28000,
+          num: 1000,
+          hot_item_num: 10,
+          rakuten_event: '乐天企划111',
+          sales_diff: 100,
+          sales_growth: 100,
+          item_ad: {
+            web: 10,
+            mail: 10,
+            search: 10
+          },
+          shop_ad: {
+            web: 10,
+            mail: 10
+          },
+          title_change_count: 10,
+          price_change_count: 10,
+          point_change_count: 10
+        },
+        {
+          date: '202303',
+          sales: 80000,
+          num: 1000,
+          hot_item_num: 10,
+          rakuten_event: '乐天企划111',
+          sales_diff: 100,
+          sales_growth: 100,
+          item_ad: {
+            web: 10,
+            mail: 10,
+            search: 10
+          },
+          shop_ad: {
+            web: 10,
+            mail: 10
+          },
+          title_change_count: 10,
+          price_change_count: 10,
+          point_change_count: 10
+        }
+      ]
+    }
+    )
+  }
+  return {
+    code: 20000,
+    message: '',
+    success: true,
+    data: {
+      dates: [
+        // '2022-01-31', // day
+        // '202206' // month,
+        '202211',
+        '202212',
+        '202301',
+        '202302',
+        '202303'
+      ],
+      rakuten_event_days: [
+        {
+          date: '202101',
+          count: 10
+        },
+        {
+          date: '202102',
+          count: 17
+        }
+      ],
+      list
+    }
+  }
+})

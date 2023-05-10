@@ -40,7 +40,7 @@ export default {
       emit('update:modelValue', {})
       state.category = []
       state.categoryOptions = []
-      return getCategoryApi({ market: props.market, product_type: 'pro' })
+      return getCategoryApi({ market: props.market, product_type: 'all' })
         .then((res) => {
           if (res.data?.code === 20000) {
             res.data.data.children.unshift({

@@ -601,7 +601,7 @@ export default {
     function initOptions() {
       const promiseArr = []
       const promise1 = new Promise((resolve) => {
-        getCategoryApi({ market: state.condition.market, product_type: 'pro' }).then(
+        getCategoryApi({ market: state.condition.market, product_type: 'all' }).then(
           (res) => {
             if (res.data?.code === 20000) {
               res.data.data.children.unshift({
