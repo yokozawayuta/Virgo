@@ -8,7 +8,7 @@
         </template>
       </div>
       <div class="b-flex stat-tab-content">
-        <div v-for="item in tabList" :key="item.type" :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']" @click="switchTab(item.type)">
+        <div v-for="item in tabList" :key="item.type" :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']" @click="switchTab(item.path)">
           <i :class="item.icon"></i>
           {{ item.name }}
           <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
@@ -42,9 +42,9 @@ export default {
       breadCrumb: [],
       type: '1',
       tabList: [
-        { type: '1', name: $t('$shop_item_ads'), icon: 'fa fa-fw fa-cubes' },
-        { type: '2', name: $t('$advertisementAnalysis'), icon: 'fas fa-chart-line' },
-        { type: '3', name: $t('$trackItem'), icon: 'fa fa-fw fa-eye' }
+        { type: '1', name: $t('$shop_item_ads'), icon: 'fa fa-fw fa-cubes', path: 'itemAds' },
+        { type: '2', name: $t('$advertisementAnalysis'), icon: 'fas fa-chart-line', path: 'adsAnalysis' },
+        { type: '3', name: $t('$trackItem'), icon: 'fa fa-fw fa-eye', path: 'itemAdd' }
       ]
     })
 
@@ -53,13 +53,13 @@ export default {
       (newVal, oldval) => {
         state.breadCrumb = []
         state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all') })
-        if (route.currentRoute.value.path.indexOf('/itemAds/') > -1) {
+        if (route.currentRoute.value.path.indexOf('/itemAds') > -1) {
           state.tab = '1'
           state.breadCrumb.push({ title: $t('$shop_item_ads') })
-        } else if (route.currentRoute.value.path.indexOf('/adsAnalysis/') > -1) {
+        } else if (route.currentRoute.value.path.indexOf('/adsAnalysis') > -1) {
           state.tab = '2'
           state.breadCrumb.push({ title: $t('$advertisementAnalysis') })
-        } else if (route.currentRoute.value.path.indexOf('/itemAdd/') > -1) {
+        } else if (route.currentRoute.value.path.indexOf('/itemAdd') > -1) {
           state.tab = '3'
           state.breadCrumb.push({ title: $t('$trackItem') })
         }
@@ -76,9 +76,13 @@ export default {
         router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
       }
     }
+    function switchTab(path) {
+      router.push({ name: path, query: { market: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+    }
     return {
       ...toRefs(state),
-      goToPath
+      goToPath,
+      switchTab
     }
   }
 }

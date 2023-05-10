@@ -96,8 +96,8 @@ export default {
       cid_path: state.cid_path,
       item_keyword_like: '',
       item_code: route.currentRoute.value.query?.item_code || '',
-      // platform_shop_codes: [state.platform_shop_code],
-      platform_shop_codes: ['1#:@rakuten24'],
+      // platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
+      platform_shop_codes: ['1#:@oimoya'],
       market: state.market,
       sort_type: 'last_30_sales',
       order_type: 'desc'

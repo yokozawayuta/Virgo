@@ -1451,51 +1451,51 @@ Mock.mock('/api/personal/information', 'post', function (options) {
 //   }
 // })
 // 改名价格追击
-Mock.mock('/api/shop/get-item-list-track', 'post', function () {
-  return {
-    code: 20000,
-    message: '',
-    success: true,
-    data: {
-      total_num: 100,
-      list: [
-        {
-          item_title: 'xxxxx',
-          item_image: '',
-          item_url: 'xxxxx',
-          unique_item_code: 'xxxxx',
-          asin: 'xxxxx',
-          category: {
-            '1#131': '类目1',
-            '1#13111': '类目2',
-            '1#1311': '类目3'
-          },
-          shop_title: 'xxxx',
-          shop_url: 'xxxx',
-          price: 12345,
-          point: 1,
-          lv0rank: 12,
-          lv1rank: 1,
-          lv2rank: 2,
-          lv3rank: 3,
-          sales_total: 123456, // (元单位)
-          num_total: 111,
-          free_postage: 1,
-          inventory: 1,
-          is_ads: 1,
-          last_7_sales: 1234, // (元单位)
-          last_7_num: 123,
-          review_num: 123,
-          review_rate: 4.31,
-          fba_count: 'xxx',
-          shop_fba_count: 'xxx',
-          has_notice_price: 1,
-          has_notice_title: 1
-        }
-      ]
-    }
-  }
-})
+// Mock.mock('/api/shop/get-item-list-track', 'post', function () {
+//   return {
+//     code: 20000,
+//     message: '',
+//     success: true,
+//     data: {
+//       total_num: 100,
+//       list: [
+//         {
+//           item_title: 'xxxxx',
+//           item_image: '',
+//           item_url: 'xxxxx',
+//           unique_item_code: 'xxxxx',
+//           asin: 'xxxxx',
+//           category: {
+//             '1#131': '类目1',
+//             '1#13111': '类目2',
+//             '1#1311': '类目3'
+//           },
+//           shop_title: 'xxxx',
+//           shop_url: 'xxxx',
+//           price: 12345,
+//           point: 1,
+//           lv0rank: 12,
+//           lv1rank: 1,
+//           lv2rank: 2,
+//           lv3rank: 3,
+//           sales_total: 123456, // (元单位)
+//           num_total: 111,
+//           free_postage: 1,
+//           inventory: 1,
+//           is_ads: 1,
+//           last_7_sales: 1234, // (元单位)
+//           last_7_num: 123,
+//           review_num: 123,
+//           review_rate: 4.31,
+//           fba_count: 'xxx',
+//           shop_fba_count: 'xxx',
+//           has_notice_price: 1,
+//           has_notice_title: 1
+//         }
+//       ]
+//     }
+//   }
+// })
 // 获取类目
 // Mock.mock('/api/genre/get-children-list', 'post', function (options) {
 //   return {
@@ -1549,11 +1549,11 @@ Mock.mock('/api/shop/get-item-list-track', 'post', function () {
 //           item_url: 'xxxxx',
 //           unique_item_code: 'xxxxx',
 //           asin: 'xxxxx',
-//           category: [
-//             { cid_path: '1#131', cid_name: '类目1' },
-//             { cid_path: '1#131', cid_name: '类目2' },
-//             { cid_path: '1#131', cid_name: '类目3' }
-//           ],
+//           category: {
+//             '1#1311': '类目1',
+//             '1#131': '类目2',
+//             '1#1321': '类目3'
+//           },
 //           shop_title: 'xxxx',
 //           shop_url: 'xxxx',
 //           price: 12345,
@@ -2538,149 +2538,149 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
     }
   }
 })
-// 获取店铺详细下店铺追击
-Mock.mock('/api/marketing/track', 'post', function (option) {
-  return {
-    code: 20000,
-    message: '',
-    success: true,
-    data: {
-      total_num: 100,
-      cur_page: 1,
-      list: [
-        {
-          item_title: 'xxxx',
-          unique_item_code: 'xxxx',
-          item_image: 'xxxx',
-          item_url: 'xxxx',
-          category: [
-            { cid_path: '1#131', cid_name: '类目1' },
-            { cid_path: '1#131', cid_name: '类目2' },
-            { cid_path: '1#131', cid_name: '类目3' }
-          ],
-          pre_title: 'xxxxx',
-          afer_title: 'xxxxx',
-          pre_price: 1000,
-          after_price: 9999,
-          pre_point: 12,
-          after_point: 35,
-          price: 'xxx',
-          update_date: '2023-01-01'
-        }
-      ]
-    }
-  }
-})
+// // 获取店铺详细下店铺追击
+// Mock.mock('/api/shop/get-track-data', 'post', function (option) {
+//   return {
+//     code: 20000,
+//     message: '',
+//     success: true,
+//     data: {
+//       total_num: 100,
+//       cur_page: 1,
+//       list: [
+//         {
+//           item_title: 'xxxx',
+//           unique_item_code: 'xxxx',
+//           item_image: 'xxxx',
+//           item_url: 'xxxx',
+//           category: {
+//             '1#1311': '类目1',
+//             '1#131': '类目2',
+//             '1#1321': '类目3'
+//           },
+//           pre_title: 'xxxxx',
+//           afer_title: 'xxxxx',
+//           pre_price: 1000,
+//           after_price: 9999,
+//           pre_point: 12,
+//           after_point: 35,
+//           price: 'xxx',
+//           update_date: '2023-01-01'
+//         }
+//       ]
+//     }
+//   }
+// })
 // 获取商品别广告解析
-Mock.mock('/api/marketing/get-top-item-list', 'post', function (option) {
-  return {
-    code: 20000,
-    message: '',
-    success: true,
-    data: {
-      total_num: 100,
-      cur_page: 1,
-      list: [
-        {
-          ads: [
+// Mock.mock('/api/marketing/get-top-item-list', 'post', function (option) {
+//   return {
+//     code: 20000,
+//     message: '',
+//     success: true,
+//     data: {
+//       total_num: 100,
+//       cur_page: 1,
+//       list: [
+//         {
+//           ads: [
 
-            {
-              ads_type: 'top',
-              ads_num: 20
-            }
-          ],
-          item_title: 'xxxxx',
-          item_image: 'xxxxx',
-          item_url: 'xxxxx',
-          unique_item_code: 'xxxxx',
-          asin: 'xxxxx',
-          category: {
-            '1#1311': '类目1',
-            '1#131': '类目2',
-            '1#1321': '类目3'
-          },
-          shop_title: 'xxxx',
-          shop_url: 'xxxx',
-          price: 12345,
-          point: 1,
-          lv0rank: 12,
-          lv1rank: 1,
-          lv2rank: 2,
-          lv3rank: 3,
-          sales_total: 123456, // (元单位)
-          num_total: 111,
-          free_postage: 1,
-          inventory: 1, // 库存
-          is_ads: 1,
-          last_7_sales: 1234, // (元单位)
-          last_7_num: 123,
-          review_num: 123,
-          review_rate: 4.31,
-          fba_count: 'xxx',
-          shop_fba_count: 'xxx',
-          has_notice_price: 1,
-          has_notice_title: 1
-        }
-      ]
-    }
-  }
-})
+//             {
+//               ads_type: 'top',
+//               ads_num: 20
+//             }
+//           ],
+//           item_title: 'xxxxx',
+//           item_image: 'xxxxx',
+//           item_url: 'xxxxx',
+//           unique_item_code: 'xxxxx',
+//           asin: 'xxxxx',
+//           category: {
+//             '1#1311': '类目1',
+//             '1#131': '类目2',
+//             '1#1321': '类目3'
+//           },
+//           shop_title: 'xxxx',
+//           shop_url: 'xxxx',
+//           price: 12345,
+//           point: 1,
+//           lv0rank: 12,
+//           lv1rank: 1,
+//           lv2rank: 2,
+//           lv3rank: 3,
+//           sales_total: 123456, // (元单位)
+//           num_total: 111,
+//           free_postage: 1,
+//           inventory: 1, // 库存
+//           is_ads: 1,
+//           last_7_sales: 1234, // (元单位)
+//           last_7_num: 123,
+//           review_num: 123,
+//           review_rate: 4.31,
+//           fba_count: 'xxx',
+//           shop_fba_count: 'xxx',
+//           has_notice_price: 1,
+//           has_notice_title: 1
+//         }
+//       ]
+//     }
+//   }
+// })
 // 获取店铺详细下构造分析
-Mock.mock('/api/shop/get-sales-total', 'post', function (option) {
-  return {
-    code: 20000,
-    message: '',
-    success: true,
-    data: {
-      rank_item_num: 100,
-      total_sales: 46131155, // 单位元
-      list: [
-        {
-          item_title: 'xxxxx1',
-          unique_item_code: 'xxxxx',
-          sales_total: 1324556, // 单位元
-          price: 20000,
-          rate: '11.43%'
-        },
-        {
-          item_title: 'xxxxx2',
-          unique_item_code: 'xxxxx',
-          price: 30000,
-          sales_total: 132456, // 单位元
-          rate: '11.43%'
-        },
-        {
-          item_title: 'xxxxx3',
-          unique_item_code: 'xxxxx',
-          price: 35000,
-          sales_total: 824556, // 单位元
-          rate: '11.43%'
-        },
-        {
-          item_title: 'xxxxx4',
-          unique_item_code: 'xxxxx',
-          price: 4000,
-          sales_total: 724556, // 单位元
-          rate: '11.43%'
-        },
-        {
-          item_title: 'xxxxx5',
-          unique_item_code: 'xxxxx',
-          price: 200000,
-          sales_total: 625456, // 单位元
-          rate: '11.43%'
-        },
-        {
-          item_title: 'xxxxx6',
-          unique_item_code: 'xxxxx',
-          price: 6000,
-          sales_total: 1321456, // 单位元
-          rate: '11.43%'
-        }
-      ]
-    }
-  }
-})
+// Mock.mock('/api/shop/get-sales-total', 'post', function (option) {
+//   return {
+//     code: 20000,
+//     message: '',
+//     success: true,
+//     data: {
+//       rank_item_num: 100,
+//       total_sales: 46131155, // 单位元
+//       list: [
+//         {
+//           item_title: 'xxxxx1',
+//           unique_item_code: 'xxxxx',
+//           sales_total: 1324556, // 单位元
+//           price: 20000,
+//           rate: '11.43%'
+//         },
+//         {
+//           item_title: 'xxxxx2',
+//           unique_item_code: 'xxxxx',
+//           price: 30000,
+//           sales_total: 132456, // 单位元
+//           rate: '11.43%'
+//         },
+//         {
+//           item_title: 'xxxxx3',
+//           unique_item_code: 'xxxxx',
+//           price: 35000,
+//           sales_total: 824556, // 单位元
+//           rate: '11.43%'
+//         },
+//         {
+//           item_title: 'xxxxx4',
+//           unique_item_code: 'xxxxx',
+//           price: 4000,
+//           sales_total: 724556, // 单位元
+//           rate: '11.43%'
+//         },
+//         {
+//           item_title: 'xxxxx5',
+//           unique_item_code: 'xxxxx',
+//           price: 200000,
+//           sales_total: 625456, // 单位元
+//           rate: '11.43%'
+//         },
+//         {
+//           item_title: 'xxxxx6',
+//           unique_item_code: 'xxxxx',
+//           price: 6000,
+//           sales_total: 1321456, // 单位元
+//           rate: '11.43%'
+//         }
+//       ]
+//     }
+//   }
+// })
 // 获取店铺详细下商品别下钻 商品广告
 Mock.mock('/api/marketing/get-analysis-item-ad', 'post', function (option) {
   return {
@@ -2716,7 +2716,7 @@ Mock.mock('/api/marketing/get-analysis-item-ad', 'post', function (option) {
     }
   }
 })
-// 获取店铺详细下商品别下钻 商品广告
+// 获取店铺详细下商品别下钻 广告解析
 Mock.mock('/api/marketing/get-analysis-item-detail', 'post', function (option) {
   return {
     code: 20000,
@@ -2789,11 +2789,11 @@ Mock.mock('/api/marketing/get-analysis-item-list', 'post', function (option) {
           item_title: 'xxxxx',
           item_image: 'xxxxx',
           item_url: 'xxxxx',
-          category: [
-            { cid_path: '1#131', cid_name: '类目1' },
-            { cid_path: '1#131', cid_name: '类目2' },
-            { cid_path: '1#131', cid_name: '类目3' }
-          ],
+          category: {
+            '1#1311': '类目1',
+            '1#131': '类目2',
+            '1#1321': '类目3'
+          },
           price: 12345,
           point: 1,
           category_title: 'xxxx',

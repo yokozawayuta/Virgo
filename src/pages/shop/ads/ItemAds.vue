@@ -38,7 +38,7 @@ import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
-import { computed, reactive, toRefs } from 'vue'
+import { computed, reactive, toRefs, watch } from 'vue'
 import NSelect from 'src/components/form/NSelect.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 import { useRouter } from 'vue-router'
@@ -61,10 +61,10 @@ export default {
       adsList: [],
       adsList1: [],
       ads_type: 1,
-      ads_type1: '',
+      ads_type1: 'all',
       date_start: '',
       date_end: '',
-      platform_shop_codes: [route.currentRoute.value.params.id]
+      platform_shop_codes: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : ''
     })
     state.adsList = [
       { label: 'WEB広告', value: 1 },
@@ -75,7 +75,7 @@ export default {
       if (state.market === 'rakuten') {
         if (state.ads_type === 1) {
           return [
-            { label: '全て', value: '' },
+            { label: '全て', value: 'all' },
             { label: 'トップ', value: 'top' },
             { label: 'トップ(スマホ)', value: 'm_top' },
             { label: 'トップ特集', value: 'topevent' },
@@ -138,6 +138,12 @@ export default {
         }
       }
     })
+    watch(
+      () => state.ads_type,
+      (newVal, oldVal) => {
+        state.ads_type1 = 'all'
+      }
+    )
     const now = new Date()
     state.date_end = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format('YYYY-MM-DD')
     state.date_start = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
@@ -155,12 +161,13 @@ export default {
     function getData(type, info) {
       const params = {
         market: state.market,
-        ads_type: state.ads_type,
-        ads_type1: state.ads_type1,
+        ads_type: '',
         date_start: state.date_start,
         date_end: state.date_end,
-        platform_shop_codes: [route.currentRoute.value.params.id]
+        // platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : []
+        platform_shop_codes: ['1#:@oimoya']
       }
+      params.ads_type = state.ads_type + '-' + state.ads_type1
       if (type === 'download') {
         NDownLoad(params, '/marketing/get-analysis-item-ad', info)
       } else {

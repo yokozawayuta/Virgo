@@ -8,7 +8,7 @@
         </template>
       </div>
       <div class="b-flex stat-tab-content">
-        <div v-for="item in tabList" :key="item.type" :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']" @click="switchTab(item.type)">
+        <div v-for="item in tabList" :key="item.type" :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']" @click="switchTab(item)">
           <i :class="item.icon"></i>
           {{ item.name }}
           <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
@@ -40,14 +40,14 @@ export default {
       breadCrumb: [],
       type: '1',
       tabList: [
-        { type: '1', name: $t('$itemAdvertisement'), icon: 'fa fa-fw fa-cubes' },
-        { type: '2', name: $t('$shop_tableName9'), icon: 'fas fa-chart-line' },
-        { type: '3', name: $t('$shop_item_ads'), icon: 'fa fa-fw fa-eye' },
-        { type: '4', name: $t('$addChangeName'), icon: 'fa fa-fw fa-info-circle' },
-        { type: '5', name: $t('$shop_tableName5'), icon: 'fa fa-fw fa-sitemap' },
-        { type: '6', name: $t('$shop_tableName6'), icon: 'fa fa-fw fa-th' },
-        { type: '7', name: $t('$shop_tableName10'), icon: 'fa fa-fw' },
-        { type: '8', name: $t('$shop_tableName11'), icon: 'fa fa-fw' }
+        { type: '1', name: $t('$itemAdvertisement'), icon: 'fa fa-fw fa-cubes', path: 'AnalysisItemList' },
+        { type: '2', name: $t('$shop_tableName9'), icon: 'fas fa-chart-line', path: 'AnalysisShopAd' },
+        { type: '3', name: $t('$shop_item_ads'), icon: 'fa fa-fw fa-eye', path: 'AnalysisItemAd' },
+        { type: '4', name: $t('$addChangeName'), icon: 'fa fa-fw fa-info-circle', path: 'track' },
+        { type: '5', name: $t('$shop_tableName5'), icon: 'fa fa-fw fa-sitemap', path: 'track' },
+        { type: '6', name: $t('$shop_tableName6'), icon: 'fa fa-fw fa-th', path: 'track' },
+        { type: '7', name: $t('$shop_tableName10'), icon: 'fa fa-fw', path: 'track' },
+        { type: '8', name: $t('$shop_tableName11'), icon: 'fa fa-fw', path: 'track' }
       ]
     })
 
@@ -56,16 +56,16 @@ export default {
       (newVal, oldval) => {
         state.breadCrumb = []
         state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all') })
-        if (route.currentRoute.value.path.indexOf('/AnalysisItemList/') > -1) {
+        if (route.currentRoute.value.path.indexOf('/AnalysisItemList') > -1) {
           state.tab = '1'
           state.breadCrumb.push({ title: $t('$itemAdvertisement') })
-        } else if (route.currentRoute.value.path.indexOf('/AnalysisShopAd/') > -1) {
+        } else if (route.currentRoute.value.path.indexOf('/AnalysisShopAd') > -1) {
           state.tab = '2'
           state.breadCrumb.push({ title: $t('$shop_tableName9') })
-        } else if (route.currentRoute.value.path.indexOf('/AnalysisItemAd/') > -1) {
+        } else if (route.currentRoute.value.path.indexOf('/AnalysisItemAd') > -1) {
           state.tab = '3'
           state.breadCrumb.push({ title: $t('$shop_item_ads') })
-        } else if (route.currentRoute.value.path.indexOf('/track/') > -1) {
+        } else if (route.currentRoute.value.path.indexOf('/track') > -1) {
           let str = ''
           if (route.currentRoute.value.query.type === 'title') {
             state.tab = '4'
@@ -98,9 +98,24 @@ export default {
         router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
       }
     }
+    function switchTab(item) {
+      if (item.path === 'track') {
+        router.push({
+          name: 'track',
+          query: {
+            market: state.market,
+            platform_shop_code: encodeURIComponent(state.platform_shop_code),
+            type: item.type === '4' ? 'title' : item.type === '5' ? 'price' : item.type === '6' ? 'point' : item.type === '7' ? 'rank' : 'new_item'
+          }
+        })
+      } else {
+        router.push({ name: item.path, query: { market: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+      }
+    }
     return {
       ...toRefs(state),
-      goToPath
+      goToPath,
+      switchTab
     }
   }
 }

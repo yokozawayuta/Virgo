@@ -111,7 +111,7 @@ export default {
     })
     const params = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      platform_shop_codes: [],
+      // platform_shop_codes: [''],
       shop_url: route.currentRoute.value.query?.shop_url || '',
       shop_title: route.currentRoute.value.query?.shop_title || '',
       track_type: state.type,
@@ -198,6 +198,7 @@ export default {
           {
             label: $t('$7days'),
             width: 100,
+            prop: 'last_7',
             sortable: 'custom',
             children: [
               {
@@ -221,11 +222,12 @@ export default {
           {
             label: $t('$14days'),
             width: 60,
+            prop: 'last_14',
             sortable: 'custom',
             children: [
               {
                 label: $t('$sales'),
-                prop: 'last_7_sales',
+                prop: 'last_14_sales',
                 width: 100,
                 sortable: 'custom',
                 fitColumn: true,
@@ -238,17 +240,18 @@ export default {
                   )
                 }
               },
-              { label: $t('$quantity'), prop: 'last_7_num', width: 80, sortable: 'custom', fitColumn: true }
+              { label: $t('$quantity'), prop: 'last_14_num', width: 80, sortable: 'custom', fitColumn: true }
             ]
           },
           {
             label: $t('$30days'),
             width: 100,
+            prop: 'last_30',
             sortable: 'custom',
             children: [
               {
                 label: $t('$sales'),
-                prop: 'last_7_sales',
+                prop: 'last_30_sales',
                 width: 100,
                 sortable: 'custom',
                 fitColumn: true,
@@ -261,7 +264,7 @@ export default {
                   )
                 }
               },
-              { label: $t('$quantity'), prop: 'last_7_num', width: 80, sortable: 'custom', fitColumn: true }
+              { label: $t('$quantity'), prop: 'last_30_num', width: 80, sortable: 'custom', fitColumn: true }
             ]
           }
         ],
@@ -299,7 +302,7 @@ export default {
       state.tableName.splice(5, 2)
     }
     state.breadCrumb.push(
-      { title: params.market.replace(params.market[0], params.market[0].toUpperCase()) },
+      { title: state.market.replace(state.market[0], state.market[0].toUpperCase()) },
       { title: $t('$stat_shopAnalysis') },
       { title: $t('$shop_all') },
       { title: params.track_type === 'price' ? $t('$trend_index9') : $t('$shop_change_name') }
