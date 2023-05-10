@@ -5,6 +5,7 @@ export const SHOP_URL = {
   GETITEMLIST: '/shop/get-item-list',
   GETCOMPARESHOPITEMS: '/shop/get-compare-shop-items',
   MARKETINGTRACK: '/marketing/track',
+  GETTRACKDATA: '/shop/get-track-data',
   GETSALESTOTAL: '/shop/get-sales-total',
   GETTOPITEMLIST: '/marketing/get-top-item-list',
   GETANALYSISITEMAD: '/marketing/get-analysis-item-ad',
@@ -23,6 +24,10 @@ export function getItemList(params) {
 // 获取店铺比较商品数据
 export function getCompareShopItems(params) {
   return _post(SHOP_URL.GETCOMPARESHOPITEMS, params)
+}
+// 获取店铺追击数据
+export function getTrackData(params) {
+  return _post(SHOP_URL.GETTRACKDATA, params)
 }
 // 获取店铺追击数据
 export function getTrack(params) {

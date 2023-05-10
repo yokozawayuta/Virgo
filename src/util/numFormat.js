@@ -67,7 +67,7 @@ function addPercent(num, needSign = true) {
   if (num === '-') {
     return '-'
   }
-  if (num > 0 && needSign) {
+  if (needSign && num[0] !== '-') {
     return '+' + num + '%'
   } else {
     return num + '%'

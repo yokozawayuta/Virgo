@@ -2,10 +2,10 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$category')">
-        <CategoryCascade :cidPath="cid_path" type="shop" @callback="getCategory"></CategoryCascade>
+        <CategoryCascade :cidPath="cidPath"  @callback="getCategory"></CategoryCascade>
       </el-form-item>
       <el-form-item  :label="$t('$trackType')">
-        <NSelect v-model="track_type" :dataList="typeList" class="select-Width1"></NSelect>
+        <NSelect v-model="type" :dataList="typeList" class="select-Width1"></NSelect>
       </el-form-item>
       <el-form-item  :label="$t('$logDate')">
         <NDatePicker v-model="dateStart" :type="date" :clearable="false"></NDatePicker>
@@ -61,6 +61,7 @@ import { numFormat } from 'src/util/numFormat'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
+import router from 'src/router/index.js'
 import dayjs from 'dayjs'
 import { NDownLoad } from 'src/util/download'
 export default {
@@ -75,14 +76,17 @@ export default {
         { label: $t('$shop_rank'), value: 'rank' },
         { label: $t('$shop_new_item'), value: 'new_item' },
         { label: $t('$point'), value: 'point' }
-      ]
+      ],
+      platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
+      cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
+      type: route.currentRoute.value.query?.type || 'price'
     })
     const params = reactive({
       dateStart: '',
       dateEnd: '',
-      cid_path: '',
-      track_type: route.currentRoute.value.query?.type || 'price',
-      platform_shop_codes: [route.currentRoute.value.params.id],
+      cid_path: state.cidPath,
+      track_type: state.type,
+      platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       market: state.market
     })
     const now = new Date()
@@ -125,10 +129,10 @@ export default {
           },
           {
             label: $t('$category'),
-            width: 280,
+            width: 180,
             render(h, scope) {
               return h(
-                <div class="table-category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title">{item.cid_name}</span></span>) : '' }</div>
+                <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
               )
             }
           },
@@ -185,10 +189,10 @@ export default {
           },
           {
             label: $t('$category'),
-            width: 280,
+            width: 180,
             render(h, scope) {
               return h(
-                <div class="table-category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title">{item.cid_name}</span></span>) : '' }</div>
+                <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
               )
             }
           },
@@ -245,10 +249,10 @@ export default {
           },
           {
             label: $t('$category'),
-            width: 280,
+            width: 180,
             render(h, scope) {
               return h(
-            <div class="table-category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title">{item.cid_name}</span></span>) : '' }</div>
+            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
               )
             }
           },
@@ -296,10 +300,10 @@ export default {
           },
           {
             label: $t('$category'),
-            width: 280,
+            width: 180,
             render(h, scope) {
               return h(
-            <div class="table-category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title">{item.cid_name}</span></span>) : '' }</div>
+            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
               )
             }
           },
@@ -341,7 +345,10 @@ export default {
         NDownLoad(params, '/marketing/track', info)
         return
       } else if (type === 'search') {
-        getTableName()
+        if (state.type !== params.track_type) {
+          router.push({ name: 'track', query: { market: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), type: state.type } })
+          return
+        }
       }
       queryData(1, true)
     }
@@ -359,6 +366,15 @@ export default {
         if (columnIndex === 0) {
           return { display: 'none' }
         }
+      }
+    }
+    function goToPath(type, code) {
+      if (type === 'index') {
+        router.push({ name: 'shopList', query: { market: state.market } })
+      } else if (type === 'goBack') {
+        router.push({ name: 'AnalysisItemList', query: { market: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) } })
+      } else {
+        router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
       }
     }
     return {

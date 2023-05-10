@@ -56,7 +56,7 @@ export default {
       tableData: [],
       date_start: '',
       date_end: '',
-      platform_shop_codes: [route.currentRoute.value.params.id]
+      platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : ''
     })
     const now = new Date()
     state.date_end = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format('YYYY-MM-DD')
@@ -75,11 +75,9 @@ export default {
     function getData(type, info) {
       const params = {
         market: state.market,
-        ads_type: state.ads_type,
-        ads_type1: state.ads_type1,
         date_start: state.date_start,
         date_end: state.date_end,
-        platform_shop_codes: [route.currentRoute.value.params.id]
+        platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : []
       }
       if (type === 'download') {
         NDownLoad(params, '/marketing/get-analysis-item-detail', info)

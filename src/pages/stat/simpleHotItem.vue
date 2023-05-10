@@ -14,7 +14,7 @@
                 />
               </div>
           </el-col>
-          <el-col :span="3" style="min-width: 200px">
+          <el-col :span="3" style="min-width: 150px">
             <NStatSelect :title="$t('$stat_show_unit')" size="2" v-model="showType" :dataList="showList" Id="showListId" ></NStatSelect>
           </el-col>
         </el-row>
@@ -56,7 +56,7 @@ import NTable from 'src/components/NTable.vue'
 import Tooltip from 'src/components/Tooltip.vue'
 import { reactive, ref, toRefs } from 'vue'
 import { getDateRange, getScaleData } from 'src/api/stat'
-import { ElMessage } from 'element-plus'
+import { dayjs, ElMessage } from 'element-plus'
 import { useRouter } from 'vue-router'
 import { getMonthsInRange } from 'src/util/date.js'
 import { $t } from 'src/boot/i18n'
@@ -227,9 +227,8 @@ export default {
       open()
       getDateRange({ market: state.market === 'amazon' ? 'amazontree' : state.market }).then(res => {
         if (res.data.code === 20000) {
-          state.dateStart = new Date(res.data.data.endMonth).getFullYear() + ((new Date(res.data.data.endMonth).getMonth() - 1) >= 10 ? '-' + (new Date(res.data.data.endMonth).getMonth() - 1) : '-0' + (new Date(res.data.data.endMonth).getMonth() - 1))
-          state.dateEnd = new Date(res.data.data.endMonth).getFullYear() +
-          (new Date(res.data.data.endMonth).getMonth() > 9 ? '-' + new Date(res.data.data.endMonth).getMonth() : '-0' + new Date(res.data.data.endMonth).getMonth())
+          state.dateStart = new Date(res.data.data.endMonth).getFullYear() + ((new Date(res.data.data.endMonth).getMonth() - 1) >= 10 ? '-' + (new Date(res.data.data.endMonth).getMonth()) : '-0' + (new Date(res.data.data.endMonth).getMonth()))
+          state.dateEnd = dayjs(res.data.data.endMonth).format('YYYY-MM')
           state.monthOption = getMonthsInRange(res.data.data.startMonth, res.data.data.endMonth)
           getData()
         } else {

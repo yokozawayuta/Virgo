@@ -1,7 +1,7 @@
 <template>
   <ConditionFrame>
     <el-row>
-       <el-col :span="3">
+       <el-col :span="3" style="min-width: 150px">
         <p class="dateRange">{{$t('$trend_index16')}}</p>
         <DateRange
           :vertical="true"
@@ -10,7 +10,7 @@
           :monthArr="monthOption"
       /></el-col>
 
-      <el-col :span="3" :offset="1">
+      <el-col :span="3" style="min-width: 150px">
         <NStatSelect
           v-model="show_type"
           :dataList="showType"
@@ -188,5 +188,8 @@ export default {
 
   margin-bottom: 0px;
   color: rgba(0, 0, 0, 0.4);
+}
+.el-col{
+  padding: 0 15px;
 }
 </style>

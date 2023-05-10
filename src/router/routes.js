@@ -220,17 +220,17 @@ const routes = [
             redirect: { name: 'shopItems' },
             children: [
               {
-                path: 'itemAds/:id',
+                path: 'itemAds',
                 name: 'itemAds',
                 component: () => import('pages/shop/ads/index.vue')
               },
               {
-                path: 'adsAnalysis/:id',
+                path: 'adsAnalysis',
                 name: 'adsAnalysis',
                 component: () => import('pages/shop/ads/index.vue')
               },
               {
-                path: 'itemAdd/:id',
+                path: 'itemAdd',
                 name: 'itemAdd',
                 component: () => import('pages/shop/ads/index.vue')
               }
@@ -239,25 +239,25 @@ const routes = [
           {
             path: 'marketing',
             name: 'marketing',
-            redirect: { name: 'shopItems' },
+            redirect: { name: 'AnalysisItemList' },
             children: [
               {
-                path: 'AnalysisItemList/:id',
+                path: 'AnalysisItemList',
                 name: 'AnalysisItemList',
                 component: () => import('pages/shop/marketing/index.vue')
               },
               {
-                path: 'AnalysisShopAd/:id',
+                path: 'AnalysisShopAd',
                 name: 'AnalysisShopAd',
                 component: () => import('pages/shop/marketing/index.vue')
               },
               {
-                path: 'AnalysisItemAd/:id',
+                path: 'AnalysisItemAd',
                 name: 'AnalysisItemAd',
                 component: () => import('pages/shop/marketing/index.vue')
               },
               {
-                path: 'track/:id',
+                path: 'track',
                 name: 'track',
                 component: () => import('pages/shop/marketing/index.vue')
               }
@@ -303,7 +303,7 @@ const routes = [
       {
         path: 'test',
         // component: () => import('pages/stat/component/index.vue')
-        component: () => import('pages/shop/shopCompare/shopTrend/Index.vue')
+        component: () => import('pages/shop/shopCompare/strategyCompare/Index.vue')
       },
       {
         path: 'error',

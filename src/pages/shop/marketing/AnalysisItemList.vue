@@ -5,11 +5,11 @@
         <el-input v-model="item_keyword_like" class="shop-input" :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"></el-input>
       </el-form-item>
       <el-form-item  :label="$t('$trackType')">
-        <NSelect v-model="ads_type" :dataList="adsList" class="select-Width2"></NSelect>
-        <NSelect v-model="ads_type1" :dataList="adsList1" class="select-Width3" v-if="ads_type"></NSelect>
+        <NSelect v-model="adsType" :dataList="adsList" class="select-Width2"></NSelect>
+        <NSelect v-model="adsType1" :dataList="adsList1" class="select-Width3" v-if="adsType"></NSelect>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$category')">
-        <CategoryCascade :cidPath="cid_path" type="shop" @callback="getCategory"></CategoryCascade>
+        <CategoryCascade :cidPath="cidPath" @callback="getCategory"></CategoryCascade>
       </el-form-item>
       <span @click="getData('search','')" class="shop-search">{{$t('$search')}}</span>
     </el-form>
@@ -45,7 +45,7 @@
   </ResultFrame>
 </template>
 <script>
-import { computed, reactive, toRefs } from 'vue'
+import { computed, reactive, toRefs, watch } from 'vue'
 import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
@@ -73,11 +73,23 @@ export default {
         { label: $t('$shop_ads_email'), value: 2 },
         { label: $t('$shop_ads_search'), value: 3 }
       ],
-      adsList1: []
+      adsList1: [],
+      platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
+      cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
+      adsType: '',
+      adsType1: ''
+    })
+    const params = reactive({
+      cid_path: state.cidPath,
+      date: '',
+      item_keyword_like: '',
+      platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
+      market: state.market,
+      ads_Type: ''
     })
     state.adsList1 = computed(() => {
       if (state.market === 'rakuten') {
-        if (params.ads_type === 1) {
+        if (state.adsType === 1) {
           return [
             { label: '全て', value: '' },
             { label: 'トップ', value: 'top' },
@@ -94,7 +106,7 @@ export default {
             { label: 'プロダクト', value: 'product' },
             { label: 'ランキング', value: 'ranking' }
           ]
-        } else if (params.ads_type === 3) {
+        } else if (state.adsType === 3) {
           return [
             { label: '全て', value: '' },
             { label: '楽天メルマガ', value: 'email_0' },
@@ -108,7 +120,7 @@ export default {
           ]
         }
       } else {
-        if (state.ads_type === 1) {
+        if (state.adsType === 1) {
           return [
             { label: '全て', value: '' },
             { label: 'トップ', value: 'top' },
@@ -128,7 +140,7 @@ export default {
             { label: 'クリック', value: 'clk' },
             { label: 'クリック(スマホ)', value: 'm_clk' }
           ]
-        } else if (state.ads_type === 3) {
+        } else if (state.adsType === 3) {
           return [
             { label: '全て', value: '' },
             { label: 'Yhaooメルマガ', value: 'email_0' },
@@ -142,15 +154,12 @@ export default {
         }
       }
     })
-    const params = reactive({
-      cid_path: '',
-      date: '',
-      item_keyword_like: '',
-      platform_shop_codes: [route.currentRoute.value.params.id],
-      market: state.market,
-      ads_type: '',
-      ads_type1: ''
-    })
+    watch(
+      () => state.adsType,
+      (newVal, oldVal) => {
+        state.adsType1 = 'all'
+      }
+    )
     state.tableName = [ // img 商品名 category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
       {
         label: $t('$itemName'),
@@ -178,7 +187,7 @@ export default {
         width: 180,
         render(h, scope) {
           return h(
-            <div class="table-category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title">{item.cid_name}</span></span>) : '' }</div>
+            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
           )
         }
       },
@@ -260,6 +269,11 @@ export default {
       return data
     }
     function getData(type, info) {
+      if (state.adsType === '') {
+        params.ads_Type = ''
+      } else {
+        params.ads_Type = state.adsType + '-' + state.adsType1
+      }
       if (type === 'download') {
         NDownLoad(params, '/marketing/get-analysis-item-list', info)
         return
@@ -276,6 +290,8 @@ export default {
     function goToPath(type, code) {
       if (type === 'index') {
         router.push({ name: 'shopList', query: { market: state.market } })
+      } else if (type === 'goBack') {
+        router.push({ name: 'AnalysisItemList', query: { market: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) } })
       } else {
         router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
       }

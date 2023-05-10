@@ -2,14 +2,14 @@
    <div class="shop-breadCrumb ">
     <template v-for="(item, index) in breadCrumb" :key="index">
       <span class="split" v-if="index !== 0"> > </span>
-      <span :class="index > 1 && index < breadCrumb.length - 1 ? 'shop-hover-underline' : ''" @click="index === 2 ? goToPath('index') : ''">{{ item.title }}</span>
+      <span :class="item.path ? 'shop-hover-underline' : ''" @click="item.path ? goToPath(item.path) : ''">{{ item.title }}</span>
     </template>
   </div>
   <ConditionFrame icon="fas fa-sliders-h">
     <div >
       <el-form class="shop-form" label-position="left" label-width="180px">
         <el-form-item prop="Col.prop" :label="$t('$category')">
-          <CategoryCascade :cidPath="cid_path" type="shop" @callback="getCategory"></CategoryCascade>
+          <CategoryCascade :cidPath="cidPath"  @callback="getCategory"></CategoryCascade>
         </el-form-item>
         <el-row>
           <el-col :span="8">
@@ -92,28 +92,32 @@ export default {
     const route = useRouter()
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      platform_shop_codes: route.currentRoute.value.query.platform_shop_codes ? decodeURIComponent(route.currentRoute.value.query.platform_shop_codes) : '',
+      platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
       tableName: [],
       monthList: [],
       tableData: [],
       breadCrumb: []
     })
-    state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all') })
-    state.breadCrumb.push({ title: $t('$itemAll') })
     const params = reactive({
       market: state.market,
       cid_path: state.cidPath,
       date: route.currentRoute.value.query?.date || '',
       date_type: route.currentRoute.value.query?.type || 'day',
-      // platform_shop_codes: state.platform_shop_codes ? [state.platform_shop_codes] : [],
-      platform_shop_codes: ['1#:@rakuten24'],
+      // platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
+      platform_shop_codes: ['1#:@oimoya'],
       item_keyword_like: '',
       item_keyword_cut: '',
       item_code: '',
       sort_type: 'price',
       order_type: 'desc'
     })
+    state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all'), path: 'shopList' }, { title: $t('$ShopSituation'), path: 'shopDetail' })
+    if (params.date_type === 'day') {
+      state.breadCrumb.push({ title: $t('$shop_tableName19') })
+    } else {
+      state.breadCrumb.push({ title: $t('$shop_tableName20') })
+    }
     const defaultSort = ref({
       prop: 'price',
       order: 'descending'
@@ -506,13 +510,11 @@ export default {
         }
       }
     }
-    function goToPath(type, code) {
-      if (type === 'index') {
-        router.push({ name: 'shopList', query: { market: state.market } })
-      } else if (type === 'goBack') {
-        router.push({ name: 'trendDetail', query: { market: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_codes), cid_path: encodeURIComponent(code), date: params.date, type: params.date_type } })
+    function goToPath(path, code) {
+      if (path === 'goBack') {
+        router.push({ name: 'trendDetail', query: { market: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code), date: params.date, type: params.date_type } })
       } else {
-        router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
+        router.push({ name: path, query: { market: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
       }
     }
     return {
@@ -527,7 +529,8 @@ export default {
       totalNum,
       resData,
       getData,
-      headerMethod
+      headerMethod,
+      goToPath
     }
   }
 }

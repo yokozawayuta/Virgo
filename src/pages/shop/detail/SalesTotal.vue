@@ -16,7 +16,7 @@
       </template>
       <template #content>
         <div class="table-content">
-          <div id="barId"  style="height: 400px; padding: 20px"></div>
+          <div id="barId"  style="height: 500px; padding: 20px"></div>
         </div>
         <div class="margin-collapse"></div>
       </template>
@@ -28,7 +28,7 @@
       </template>
       <template #content>
         <div class="table-content">
-          <div id="pieId" style="height: 400px; padding: 20px"></div>
+          <div id="pieId" style="height: 500px; padding: 20px"></div>
         </div>
         <div class="margin-collapse"></div>
       </template>
@@ -52,13 +52,14 @@ export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NSelect },
   setup() {
     const route = useRouter()
+    console.log(route.currentRoute.value.query.platform_shop_codes)
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       lineCompareOption: null,
       showcharts: false,
       monthList: [],
       date: '',
-      platform_shop_codes: [route.currentRoute.value.params.id]
+      platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : ''
     })
     const arr = getDateArray(14, 'month', 2)
     state.date = arr[0]
@@ -74,16 +75,43 @@ export default {
       id: 'barId'
     })
     const option = {
+      title: {
+        text: '',
+        left: 'center'
+      },
+      grid: {
+        top: 40
+      },
       tooltip: {
+        confine: true,
         formatter: function (params) {
           const data = `<div>
                            <div>${params.name}:</div>
+                           <div>${numFormat(params.data.value / 1000000, 2) + $t('$shop_tableName18') + ' '} ${numFormat(params.data.price) + $t('$price2')} </div>
                         </div>
-                        <div style="display:flex">
-                          <div>${$t('$scale_pie2')} </div>
-                         <div style="margin-left:30px">${
-                           numFormat(params.data.value / 1000) + $t('$trend_bar4')
-                         }</div>
+                        `
+          const html =
+            '<div style="font-size:10px; font-weight: 700; color:#000">' + data + '</div>'
+          return html
+        }
+      },
+      series: []
+    }
+    const option1 = {
+      title: {
+        text: '',
+        left: 'center'
+      },
+      grid: {
+        top: 40
+      },
+      tooltip: {
+        confine: true,
+        formatter: function (params) {
+          const data = `<div>
+                           <div>${params.name}:</div>
+                           <div>${numFormat(params.data.value / 1000000, 2) + $t('$shop_tableName18')} </div>
+                           <div>${$t('$stat_sale_share') + ':' + params.data.rate} </div>
                         </div>
                         `
           const html =
@@ -98,7 +126,7 @@ export default {
       const list = dataList
       const data = []
       list.forEach((item) => {
-        data.push({ value: item.sales, name: item.item_title, unique_item_code: item.unique_item_code })
+        data.push({ value: item.sales_total, name: item.item_title, unique_item_code: item.unique_item_code, rate: item.rate, price: item.price })
       })
       seriesData.push({
         name: 'NoSense',
@@ -115,12 +143,21 @@ export default {
       }
     }
     function getData() {
-      getSalesTotal().then(res => {
+      const params = {
+        market: state.market,
+        date: state.date,
+        platform_shop_codes: ['1#:@oimoya']
+        // platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : []
+      }
+      getSalesTotal(params).then(res => {
         if (res.data.code === 20000) {
           state.showcharts = true
           const { seriesData } = geneData(res.data.data.list)
           option.series = seriesData
-          mergeOption(option)
+          option1.series = seriesData
+          option.title.text = $t('$shop_tableName17', { value: res.data.data.rank_item_num }) + ' ' + $t('$stat_item_million_total', { value: numFormat(res.data.data.total_sales / 1000000, 2) })
+          option1.title.text = $t('$shop_tableName17', { value: res.data.data.rank_item_num }) + ' ' + $t('$stat_item_million_total', { value: numFormat(res.data.data.total_sales / 1000000, 2) })
+          mergeOption(option1)
           mergeOption1(option)
           const oriOption = getOption()
           const xAxis = oriOption.xAxis
@@ -143,7 +180,7 @@ export default {
           init1()
           const myChart = getMyChart()
           myChart.on('click', function (params) {
-            window.location.href = `http://localhost:8081/shop/detail/itemList/${route.currentRoute.value.params.id}?item_code=${params.data.unique_item_code}`
+            window.open(`${process.env.BASEURL}/shop/detail/itemList?platform_shop_code=${state.platform_shop_code}?item_code=${params.data.unique_item_code}`)
           })
         } else {
           ElMessage.error(res.data.message)

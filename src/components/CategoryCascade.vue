@@ -6,10 +6,10 @@
   </div>
 </template>
 <script>
-import { getChildrenList } from 'src/api/genre.js'
+import { getChildrenList, getAllList } from 'src/api/genre.js'
 import { reactive, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
-import { cloneDeep } from 'lodash'
+// import { cloneDeep } from 'lodash'
 export default {
   name: 'CategoryCascade',
   props: ['cidPath', 'type'],
@@ -19,7 +19,7 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       categoryList: []
     })
-    const arr = prop.cidPath?.length > 0 ? cloneDeep(prop.cidPath).split('@') : []
+    // const arr = prop.cidPath?.length > 0 ? cloneDeep(prop.cidPath).split('@') : []
     async function init() {
       if (prop.cidPath === '') { // 取一级类目
         const obj = {
@@ -35,26 +35,39 @@ export default {
         obj.list = await getData(params)
         obj.list.unshift({ cid_path: '', title: 'All' })
         state.categoryList.push(obj)
-        console.log(state.categoryList)
       } else {
         state.categoryList = []
-        arr.forEach(async (item, index) => {
-          if (item !== '') {
-            const obj = {
-              cidPath: item + '@',
-              list: [],
-              level: index + 1
-            }
-            const params = {
-              product_type: prop.type || 'pro',
-              cid_path: obj.cidPath,
-              market: state.market
-            }
-            obj.list = await getData(params)
-            obj.list.unshift({ cid_path: '', title: 'All' })
-            state.categoryList.push(obj)
+        const params = {
+          product_type: prop.type || 'pro',
+          cid_path: prop.cidPath,
+          market: state.market,
+          is_buy: 0
+        }
+        const list = await getAllData(params)
+        getAllChildren(list, 1)
+      }
+    }
+    function getAllChildren(arr, level) {
+      const obj = {
+        cidPath: '',
+        list: [],
+        level
+      }
+      obj.list = arr
+      obj.list.unshift({ cid_path: '', title: 'All' })
+      let flag = false
+      arr.forEach(item => {
+        if (item.is_checked) {
+          flag = true
+          obj.cidPath = item.cid_path
+          state.categoryList.push(obj)
+          if (item.children.length > 0) {
+            getAllChildren(item.children, level + 1)
           }
-        })
+        }
+      })
+      if (!flag) {
+        state.categoryList.push(obj)
       }
     }
     init()
@@ -62,6 +75,15 @@ export default {
       return getChildrenList(params).then(res => {
         if (res.data.code === 20000) {
           return res.data.data.children
+        } else {
+          return []
+        }
+      })
+    }
+    function getAllData(params) {
+      return getAllList(params).then(res => {
+        if (res.data.code === 20000) {
+          return res.data.data.list
         } else {
           return []
         }
@@ -75,7 +97,8 @@ export default {
           isParent = item.is_parent
         }
       })
-      if (isParent) {
+      console.log(isParent)
+      if (isParent > 0) {
         if (cidPath !== '') {
           const obj = {
             cidPath: '',
@@ -84,7 +107,7 @@ export default {
           }
           const params = {
             product_type: prop.type || 'pro',
-            cid_path: '',
+            cid_path: cidPath,
             market: state.market
           }
           obj.list = await getData(params)

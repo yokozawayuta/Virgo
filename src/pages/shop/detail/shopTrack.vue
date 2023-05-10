@@ -2,12 +2,12 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item  :label="$t('$trackType')">
-        <NSelect v-model="track_type" :dataList="typeList" class="select-Width1"></NSelect>
+        <NSelect v-model="type" :dataList="typeList" class="select-Width1"></NSelect>
       </el-form-item>
       <el-form-item  :label="$t('$logDate')">
-        <NDatePicker v-model="dateStart" :type="date" :clearable="false"></NDatePicker>
+        <NDatePicker v-model="date_start" :type="date" :clearable="false"></NDatePicker>
         <span class="b-margin10">〜</span>
-        <NDatePicker v-model="dateEnd" :type="date" :clearable="false"></NDatePicker>
+        <NDatePicker v-model="date_end" :type="date" :clearable="false"></NDatePicker>
       </el-form-item>
       <span @click="getData('search','')" class="shop-search">{{$t('$search')}}</span>
     </el-form>
@@ -51,13 +51,14 @@ import NSelect from 'src/components/form/NSelect.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 import NTable from 'src/components/NTable'
 import store from 'src/store/index.js'
-import { getTrack } from 'src/api/shop/shop.js'
+import { getTrackData } from 'src/api/shop/shop.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { numFormat } from 'src/util/numFormat'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import dayjs from 'dayjs'
+import router from 'src/router/index.js'
 import { NDownLoad } from 'src/util/download'
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NDatePicker },
@@ -70,18 +71,21 @@ export default {
         { label: $t('$shop_change_name'), value: 'title' },
         { label: $t('$shop_rank'), value: 'rank' },
         { label: $t('$shop_new_item'), value: 'new_item' }
-      ]
+      ],
+      type: route.currentRoute.value.query?.type || 'price',
+      platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : ''
     })
     const params = reactive({
-      dateStart: '',
-      dateEnd: '',
-      track_type: route.currentRoute.value.query?.type || 'price',
-      platform_shop_codes: [route.currentRoute.value.params.id],
+      date_start: '',
+      date_end: '',
+      track_type: state.type,
+      platform_shop_codes: ['1#:@oimoya'],
+      // platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       market: state.market
     })
     const now = new Date()
-    params.dateEnd = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format('YYYY-MM-DD')
-    params.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
+    params.date_end = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format('YYYY-MM-DD')
+    params.date_start = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
     getTableName()
     function getTableName() {
       if (params.track_type === 'price') {
@@ -256,7 +260,7 @@ export default {
     }
     const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
       step: 10,
-      apiFunc: getTrack,
+      apiFunc: getTrackData,
       params,
       resultFunc: formatter
     })
@@ -274,7 +278,11 @@ export default {
         NDownLoad(params, '/marketing/track', info)
         return
       } else if (type === 'search') {
-        getTableName()
+        if (state.type !== params.track_type) {
+          params.track_type = state.type
+          router.push({ name: 'shopTrack', query: { type: params.track_type, market: state.market, platform_shop_code: state.platform_shop_code } })
+          return
+        }
       }
       queryData(1, true)
     }

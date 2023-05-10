@@ -93,7 +93,6 @@ import { useRouter } from 'vue-router'
 import { numFormat } from 'src/util/numFormat'
 import { warnMessageBox } from 'src/util/messagebox'
 import { NDownLoad } from 'src/util/download'
-import { replace } from 'lodash'
 import { colorArr } from 'src/util/chart'
 import store from 'src/store/index.js'
 Xrange(Highcharts)
@@ -440,11 +439,11 @@ export default {
         })
       })
       if (total > 100000000) {
-        texts = replace(state.showType === 'sales' ? $t('$stat_item_million_total') : $t('$stat_item_million_num'), 'value', numFormat(total / 1000000, 2))
+        texts = state.showType === 'sales' ? $t('$stat_item_million_total', { value: numFormat(total / 1000000, 2) }) : $t('$stat_item_thousand_total', { value: numFormat(total / 1000000, 2) })
       } else if (total > 100000) {
-        texts = replace(state.showType === 'sales' ? $t('$stat_item_thousand_total') : $t('$stat_item_thousand_num'), 'value', numFormat(total / 1000, 2))
+        texts = state.showType === 'sales' ? $t('$stat_item_thousand_total', { value: numFormat(total / 1000000, 2) }) : $t('$stat_item_thousand_num', { value: numFormat(total / 1000000, 2) })
       } else {
-        texts = replace(state.showType === 'sales' ? $t('$stat_item_total') : $t('$stat_item_num_total'), 'value', numFormat(total))
+        texts = state.showType === 'sales' ? $t('$stat_item_total', { value: numFormat(total) }) : $t('$stat_item_num_total', { value: numFormat(total) })
       }
 
       data.forEach((item, index1) => {

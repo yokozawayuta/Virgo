@@ -2,7 +2,7 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$category')">
-        <CategoryCascade :cidPath="cid_path" type="shop" @callback="getCategory"></CategoryCascade>
+        <CategoryCascade :cidPath="cid_path" @callback="getCategory"></CategoryCascade>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$shop_item_codes')" v-if="market === 'rakuten'">
         <el-input v-model="item_code" class="shop-input"></el-input>
@@ -80,6 +80,7 @@ import { useRouter } from 'vue-router'
 import CategoryCascade from 'src/components/CategoryCascade.vue'
 import router from 'src/router/index.js'
 import { $t } from 'src/boot/i18n'
+import AddBtnVue from '../component/addBtn.vue'
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, ItemCompareDialog, NormalBtn, CategoryCascade },
   setup() {
@@ -87,14 +88,16 @@ export default {
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       showDialog: false,
-      platform_shop_codes: route.currentRoute.value.query.platform_shop_codes ? decodeURIComponent(route.currentRoute.value.query.platform_shop_codes) : '',
+      platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       cid_path: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : ''
     })
+    console.log(route.currentRoute.value.query)
     const params = reactive({
       cid_path: state.cid_path,
       item_keyword_like: '',
-      item_code: '',
-      platform_shop_codes: [state.platform_shop_codes],
+      item_code: route.currentRoute.value.query?.item_code || '',
+      // platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
+      platform_shop_codes: ['1#:@oimoya'],
       market: state.market,
       sort_type: 'last_30_sales',
       order_type: 'desc'
@@ -317,7 +320,15 @@ export default {
       },
       {
         label: $t('$track'),
-        width: 100
+        width: 100,
+        render(h, scope) {
+          return (
+            <div>
+              <AddBtnVue value={scope.has_notice_price} unique_item_code={scope.unique_item_code} type={$t('$priceOmit')}></AddBtnVue>
+              <AddBtnVue value={scope.has_notice_title} unique_item_code={scope.unique_item_code} type={$t('$nameOmit')}></AddBtnVue>
+            </div>
+          )
+        }
       },
       {
         label: $t('$operate'),
@@ -383,7 +394,7 @@ export default {
       if (type === 'index') {
         router.push({ name: 'shopList', query: { market: state.market } })
       } else if (type === 'goBack') {
-        router.push({ name: 'itemList', query: { market: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_codes), cid_path: encodeURIComponent(code) } })
+        router.push({ name: 'itemList', query: { market: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) } })
       } else {
         router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
       }
