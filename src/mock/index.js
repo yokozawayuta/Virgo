@@ -1465,11 +1465,11 @@ Mock.mock('/api/shop/get-item-list-track', 'post', function () {
           item_url: 'xxxxx',
           unique_item_code: 'xxxxx',
           asin: 'xxxxx',
-          category: [
-            { cid_path: '1#131', cid_name: '类目1' },
-            { cid_path: '1#131', cid_name: '类目2' },
-            { cid_path: '1#131', cid_name: '类目3' }
-          ],
+          category: {
+            '1#131': '类目1',
+            '1#13111': '类目2',
+            '1#1311': '类目3'
+          },
           shop_title: 'xxxx',
           shop_url: 'xxxx',
           price: 12345,
