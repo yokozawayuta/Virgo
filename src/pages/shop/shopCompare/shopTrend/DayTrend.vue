@@ -4,7 +4,7 @@
       <el-form label-width="120px" label-position="left" class="shop-form">
         <el-form-item label="日時">
           <NDatePicker v-model="dateStart" :disabled-date="disabledDate"></NDatePicker>
-          ~
+          &nbsp;~&nbsp;
           <NDatePicker v-model="dateEnd" :disabled-date="disabledDate"></NDatePicker>
         </el-form-item>
         <NButton colorType="blue" @click="getData">検索</NButton>

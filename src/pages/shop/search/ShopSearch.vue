@@ -26,7 +26,7 @@
             <el-row>
               <el-form-item label="ジャンル">
                 <Category
-                  v-model="condition.category"
+                  v-model="category"
                   :market="condition.market"
                   ref="categoryRef"
                 ></Category>
@@ -192,7 +192,7 @@
 <script>
 import ConditionFrame from 'src/components/ConditionFrame'
 import Category from './Category'
-import { reactive, toRefs, onMounted, computed } from 'vue'
+import { reactive, toRefs, onMounted, watch } from 'vue'
 import NButton from 'src/components/NButton'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
@@ -208,6 +208,7 @@ import NDialog from 'src/components/NDialog'
 import { open, close } from 'src/util/loading.js'
 import { NDownLoad } from 'src/util/download'
 import router from 'src/router/index.js'
+import { getSmallImg } from 'src/util/getSmallImg.js'
 export default {
   name: 'shopSearch',
   components: {
@@ -224,7 +225,7 @@ export default {
     const state = reactive({
       condition: {
         shop_keyword_like: '',
-        category: {},
+        cid_path: '',
         item_keyword_like: '',
         item_keyword_cut: '',
         last_30_sales_start: '',
@@ -233,6 +234,7 @@ export default {
         price_end: '',
         market: route.query?.Cpage || 'rakuten'
       },
+      category: {},
       tableName: [],
       tableRef: null,
       checked: [],
@@ -246,6 +248,12 @@ export default {
         { title: 'ショップ一覧' },
         { title: 'ショップ検索' }
       ]
+    })
+
+    watch(() => state.category, (newValue) => {
+      state.condition.cid_path = newValue.value
+    }, {
+      deep: true
     })
 
     const geneValidatePass = (type) => {
@@ -308,7 +316,7 @@ export default {
       },
       {
         label: '地域',
-        width: 150,
+        width: 60,
         prop: 'region'
       },
       {
@@ -324,7 +332,7 @@ export default {
         render(h, row) {
           return h(
             <div>
-              <img src={row.item_image}></img>
+              <img src={ row.item_image} style="width:60px"></img>
             </div>
           )
         }
@@ -445,6 +453,7 @@ export default {
         }
         item.hot_items.forEach((item2) => {
           item2.price = numFormat(item2.price)
+          item2.item_image = getSmallImg(state.condition.market, item2.item_image)
           item2.last_30_sales = numFormat(item2.last_30_sales / 1000)
           resultTmp.push({ ...resultObj, ...item2, rowSpan: flag ? rowSpan : null })
           flag = false
@@ -461,15 +470,6 @@ export default {
       return result
     }
 
-    const params = computed(() => {
-      const param = {
-        ...state.condition
-      }
-      param.cid_path = param.category.value
-      delete param.category
-      return param
-    })
-
     const {
       loading,
       result,
@@ -481,7 +481,7 @@ export default {
     } = useMixPagination({
       step: 10,
       apiFunc: searchShop,
-      params: params.value,
+      params: state.condition,
       resultFunc,
       cancelMountedQuery: true
     })
@@ -606,14 +606,14 @@ export default {
 
     function hanldeDownload(type) {
       const param = {
-        ...params.value,
+        ...state.condition.value,
         dl_type: type
       }
       NDownLoad(param, SHOP_URL.SEARCHSHOP, type)
     }
 
     function goToPath() {
-      router.push({ name: 'shopList' })
+      router.push({ name: 'shopList', query: { Cpage: state.condition.market } })
     }
 
     onMounted(() => {
@@ -645,7 +645,6 @@ export default {
       cancelDialog,
       addNoticeShop,
       rules,
-      params,
       hanldeDownload,
       goToPath
     }
