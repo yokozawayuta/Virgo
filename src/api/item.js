@@ -5,7 +5,8 @@ const ITEM_URL = {
   GETITEMLIST: 'item/get-item-list',
   ADDCATALOG: 'item/add-catalog',
   DELETECATALOG: 'item/delete-catalogs',
-  ORDERCATALOG: 'item/order-catalog'
+  ORDERCATALOG: 'item/order-catalog',
+  RENAMECATALOG: 'item/rename-catalog'
 }
 export async function getItemFolderListFolder(params) {
   const res = await _post(ITEM_URL.ITEMFOLDERLISTFOLDER, params)
@@ -30,5 +31,10 @@ export async function deleteCatalog(params) {
 
 export async function orderCatalog(params) {
   const res = await _post(ITEM_URL.ORDERCATALOG, params)
+  return res
+}
+
+export async function renameCatalog(params) {
+  const res = await _post(ITEM_URL.RENAMECATALOG, params)
   return res
 }

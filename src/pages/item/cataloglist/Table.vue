@@ -50,14 +50,6 @@
       </span>
     </template>
   </el-dialog>
-  <el-dialog v-model="showAlert" :title="$t('$warning')" width="600px">
-    <span>{{ $t('$checkboxIsEmpty') }}</span>
-    <template #footer>
-      <span class="dialog-footer">
-        <el-button type="primary" @click="showAlert = false">OK</el-button>
-      </span>
-    </template>
-  </el-dialog>
 </template>
 
 <script>
@@ -77,6 +69,8 @@ import { useMixPagination } from 'src/util/mixPagination.js'
 import { useRouter } from 'vue-router'
 import NButton from 'src/components/NButton'
 import store from 'src/store/index.js'
+import { ElMessage } from 'element-plus'
+import Rename from './Rename'
 
 export default defineComponent({
   name: 'CatalogListTable',
@@ -92,13 +86,12 @@ export default defineComponent({
       checked: [],
       checkedName: [],
       showDialog: false,
-      showAlert: false,
       isOrderStatus: false,
       tableName: [
         // image
         {
           label: $t('$itemImg'),
-          minWidth: 80,
+          width: 80,
           render(h, scope) {
             const img = scope.item_image ? scope.item_image : ''
             return h(
@@ -113,25 +106,34 @@ export default defineComponent({
         {
           label: $t('$folderName'),
           width: 'auto',
-          minWidth: 120,
-          prop: 'catalog_title'
+          minWidth: 160,
+          prop: 'catalog_title',
+          render(h, scope) {
+            const props = `${scope.catalog_id} ${scope.catalog_title}`
+            return h('div', [
+              h('span', { id: scope.catalog_id }, scope.catalog_title + ' '),
+              h(Rename, {
+                name: props
+              })
+            ])
+          }
         },
         // countItem
         {
           label: $t('$amountItem'),
-          minWidth: 70,
-          prop: 'item_count',
-          fitColumn: true
+          width: 70,
+          prop: 'item_count'
         },
         // countShop
         {
           label: $t('$amountShop'),
-          minWidth: 90,
+          width: 90,
           prop: 'shop_count'
         },
         // averagePrice
         {
           label: $t('$price3'),
+          width: 'auto',
           minWidth: 80,
           render(h, scope) {
             return h(<span>{numFormat(scope.avg_price)}</span>)
@@ -140,6 +142,7 @@ export default defineComponent({
         // sales
         {
           label: $t('$lastSaleAll2'),
+          minWidth: 210,
           children: [
             {
               label: $t('$7days'),
@@ -147,14 +150,14 @@ export default defineComponent({
               children: [
                 {
                   label: $t('$sales'),
-                  minWidth: 70,
+                  width: 'auto',
                   fitColumn: true,
                   render(h, scope) {
                     return h(<span>{numFormat(scope.last_7_sales)}</span>)
                   }
                 }
               ],
-              minWidth: 70
+              width: 'auto'
             },
             {
               label: $t('$14days'),
@@ -162,7 +165,7 @@ export default defineComponent({
                 {
                   label: $t('$sales'),
                   fixed: false,
-                  minWidth: 70,
+                  width: 'auto',
                   fitColumn: true,
                   render(h, scope) {
                     return h(<span>{numFormat(scope.last_14_sales)}</span>)
@@ -170,14 +173,14 @@ export default defineComponent({
                 }
               ],
               fitColumn: true,
-              minWidth: 70
+              width: 'auto'
             },
             {
               label: $t('$30days'),
               children: [
                 {
                   label: $t('$sales'),
-                  minWidth: 70,
+                  width: 'auto',
                   fitColumn: true,
                   render(h, scope) {
                     return h(<span>{numFormat(scope.last_30_sales)}</span>)
@@ -185,14 +188,14 @@ export default defineComponent({
                 }
               ],
               fitColumn: true,
-              minWidth: 70
+              width: 'auto'
             }
           ]
         },
         // operation
         {
           label: $t('$operation'),
-          minWidth: 150,
+          width: 180,
           render(h, scope) {
             return h('div', { class: 'text-center aj_addBorderLeft' }, [
               h(
@@ -272,7 +275,8 @@ export default defineComponent({
             return vnode
           },
           label: $t('$choose'),
-          minWidth: 70,
+
+          width: 90,
           render(h, scope) {
             const vnode = h('input', {
               type: 'checkbox',
@@ -304,7 +308,6 @@ export default defineComponent({
                   class="move move-top-button"
                   catalog_id={scope.catalog_id}
                   title={$t('$toTop')}
-                  href="#"
                   style="background-image:url(button-group2.png)"
                   onClick={() => handleOrder(scope.catalog_id, 'top')}
                 ></div>
@@ -312,7 +315,6 @@ export default defineComponent({
                   class="move move-up-button"
                   catalog_id={scope.catalog_id}
                   title={$t('$upOne')}
-                  href="#"
                   style="background-image:url(button-group2.png)"
                   onClick={() => handleOrder(scope.catalog_id, 'up')}
                 ></div>
@@ -320,7 +322,6 @@ export default defineComponent({
                   class="move move-bottom-button"
                   catalog_id={scope.catalog_id}
                   title={$t('$toTheEnd')}
-                  href="#"
                   style="background-image:url(button-group2.png)"
                   onClick={() => handleOrder(scope.catalog_id, 'bottom')}
                 ></div>
@@ -328,7 +329,6 @@ export default defineComponent({
                   class="move move-down-button"
                   catalog_id={scope.catalog_id}
                   title={$t('$downOne')}
-                  href="#"
                   style="background-image:url(button-group2.png)"
                   onClick={() => handleOrder(scope.catalog_id, 'down')}
                 ></div>
@@ -349,6 +349,8 @@ export default defineComponent({
       orderCatalog(params).then((res) => {
         if (res.data.code === 20000) {
           queryData(curPage.value, true)
+        } else {
+          ElMessage.error($t('$operationIncomplete'))
         }
       })
     }
@@ -404,7 +406,7 @@ export default defineComponent({
       if (state.checked.length > 0) {
         state.showDialog = true
       } else {
-        state.showAlert = true
+        ElMessage.error($t('$checkboxIsEmpty'))
       }
     }
     const hideDialog = () => {
@@ -423,6 +425,9 @@ export default defineComponent({
       deleteCatalog(delParams).then((res) => {
         if (res.data.code === 20000) {
           queryData(curPage.value, true)
+          ElMessage.success($t('$deleteCatalogComplete'))
+        } else {
+          ElMessage.error($t('$deleteCatalogFailed'))
         }
       })
       hideDialog()
@@ -463,7 +468,6 @@ export default defineComponent({
     const params = {
       market: state.market,
       catalog_id: 0
-      // calculation: 'v2'
     }
     const {
       loading,
@@ -493,9 +497,14 @@ export default defineComponent({
       showOrder,
       linkTo,
       NButton,
+      Rename,
       ...toRefs(state)
     }
   }
 })
 </script>
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+:deep(.el-table th.el-table__cell) {
+  padding: 4px 0;
+}
+</style>

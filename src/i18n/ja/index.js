@@ -332,5 +332,8 @@ export default {
   $upOne: '1つ上へ',
   $toTheEnd: '末尾へ',
   $downOne: '1つ下へ',
-  $removeFilter: 'キーワードでの絞り込みを解除します'
+  $removeFilter: 'キーワードでの絞り込みを解除します。',
+  $deleteCatalogComplete: 'フォルダを削除しました。',
+  $deleteCatalogFailed: 'フォルダの削除に失敗しました。',
+  $operationIncomplete: '操作を完了できませんでした。'
 }
