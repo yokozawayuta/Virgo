@@ -1,7 +1,17 @@
 <template>
   <Breadcrumb :catalogTitle="catalogTitle" :filterKeyword="filterKeyword" />
-  <Condition />
-  <ResultTable />
+  <div class="b-flex">
+    <div class="tab2 active2">
+      <span @click="switchTab">
+        <q-icon name="fas fa-cubes"></q-icon>
+        商品一覧
+      </span>
+    </div>
+  </div>
+  <div class="main-box">
+    <Condition />
+    <ResultTable />
+  </div>
 </template>
 
 <script>
@@ -29,4 +39,11 @@ export default defineComponent({
 })
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.main-box {
+  border: 1px solid transparent;
+  padding: 0 20px 20px;
+  background: white;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+}
+</style>

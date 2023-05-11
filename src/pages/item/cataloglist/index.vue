@@ -1,7 +1,9 @@
 <template>
   <Breadcrumb :filterKeyword="filterKeyword" />
-  <Condition />
-  <ResultTable ref="listRef" />
+  <div class="main-box">
+    <Condition icon="fas fa-sliders-h" />
+    <ResultTable ref="listRef" />
+  </div>
 </template>
 
 <script>
@@ -26,4 +28,11 @@ export default defineComponent({
 })
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.main-box {
+  border: 1px solid transparent;
+  padding: 0 20px 20px;
+  background: white;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+}
+</style>

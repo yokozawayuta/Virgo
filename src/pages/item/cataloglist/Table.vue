@@ -94,12 +94,11 @@ export default defineComponent({
           width: 80,
           render(h, scope) {
             const img = scope.item_image ? scope.item_image : ''
-            return h(
-              <img
-                src={getSmallImg(state.market, img)}
-                style="width:60px; height:auto;vertical-align:middle;"
-              />
-            )
+            const url = getSmallImg(state.market, img)
+            return h('img', {
+              src: url,
+              style: 'width:60px; height:auto;vertical-align:middle;'
+            })
           }
         },
         // catalogTitle
@@ -305,38 +304,36 @@ export default defineComponent({
           label: '',
           width: 50,
           render(h, scope) {
-            return h(
-              <div>
-                <div
-                  class="move move-top-button"
-                  catalog_id={scope.catalog_id}
-                  title={$t('$toTop')}
-                  style="background-image:url(button-group2.png)"
-                  onClick={() => handleOrder(scope.catalog_id, 'top')}
-                ></div>
-                <div
-                  class="move move-up-button"
-                  catalog_id={scope.catalog_id}
-                  title={$t('$upOne')}
-                  style="background-image:url(button-group2.png)"
-                  onClick={() => handleOrder(scope.catalog_id, 'up')}
-                ></div>
-                <div
-                  class="move move-bottom-button"
-                  catalog_id={scope.catalog_id}
-                  title={$t('$toTheEnd')}
-                  style="background-image:url(button-group2.png)"
-                  onClick={() => handleOrder(scope.catalog_id, 'bottom')}
-                ></div>
-                <div
-                  class="move move-down-button"
-                  catalog_id={scope.catalog_id}
-                  title={$t('$downOne')}
-                  style="background-image:url(button-group2.png)"
-                  onClick={() => handleOrder(scope.catalog_id, 'down')}
-                ></div>
-              </div>
-            )
+            return h('div', {}, [
+              h('div', {
+                class: 'move move-top-button',
+                catalog_id: scope.catalog_id,
+                title: $t('$toTop'),
+                style: 'background-image:url(button-group2.png)',
+                onClick: () => handleOrder(scope.catalog_id, 'top')
+              }),
+              h('div', {
+                class: 'move move-up-button',
+                catalog_id: scope.catalog_id,
+                title: $t('$upOne'),
+                style: 'background-image:url(button-group2.png)',
+                onClick: () => handleOrder(scope.catalog_id, 'up')
+              }),
+              h('div', {
+                class: 'move move-bottom-button',
+                catalog_id: scope.catalog_id,
+                title: $t('$toTheEnd'),
+                style: 'background-image:url(button-group2.png)',
+                onClick: () => handleOrder(scope.catalog_id, 'bottom')
+              }),
+              h('div', {
+                class: 'move move-down-button',
+                catalog_id: scope.catalog_id,
+                title: $t('$downOne'),
+                style: 'background-image:url(button-group2.png)',
+                onClick: () => handleOrder(scope.catalog_id, 'down')
+              })
+            ])
           }
         })
       } else {

@@ -5,7 +5,7 @@
       v-model="filterWordRef"
       :buttonLabel="$t('$search')"
       @click="handleFilterFolder('itemListItem')"
-      placeholder=""
+      :placeholder="$t('$itemNameOrUrl')"
       :initValue="queryParam"
       class="calc-width"
     ></NInputWithBtn>
