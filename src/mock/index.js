@@ -44,18 +44,10 @@ Mock.mock('/api/personal/information', 'post', function (options) {
     message: 'ok',
     success: true,
     data: {
-      shopId: [
-        'lv.zemin'
-      ],
-      shopName: [
-        ''
-      ],
-      companyName: [
-        '株式会社Nint'
-      ],
-      email: [
-        'lv.zemin@nint.jp'
-      ],
+      shopId: ['lv.zemin'],
+      shopName: [''],
+      companyName: ['株式会社Nint'],
+      email: ['lv.zemin@nint.jp'],
       item: [
         {
           name: '楽天業種分析(Professional版)',
@@ -70,12 +62,8 @@ Mock.mock('/api/personal/information', 'post', function (options) {
           limit: '50アイテム'
         }
       ],
-      startDate: [
-        '2022-11-14 12:19:48'
-      ],
-      endDate: [
-        '2023-12-31 23:59:59'
-      ]
+      startDate: ['2022-11-14 12:19:48'],
+      endDate: ['2023-12-31 23:59:59']
     }
   }
 })
@@ -3057,7 +3045,8 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
           idx: 1,
           catalog_id: 1,
           catalog_title: 'Folder1',
-          item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+          item_image:
+            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 1,
           shop_count: 1,
           avg_price: 1000,
@@ -3072,7 +3061,8 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
           idx: 2,
           catalog_id: 2,
           catalog_title: 'Folder2',
-          item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+          item_image:
+            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 2,
           shop_count: 2,
           avg_price: 1000,
@@ -3087,7 +3077,8 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
           idx: 3,
           catalog_id: 3,
           catalog_title: 'Folder3',
-          item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+          item_image:
+            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 3,
           shop_count: 3,
           avg_price: 1000,
@@ -3102,7 +3093,8 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
           idx: 4,
           catalog_id: 4,
           catalog_title: 'Folder4',
-          item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+          item_image:
+            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 4,
           shop_count: 4,
           avg_price: 1000,
@@ -3117,7 +3109,8 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
           idx: 5,
           catalog_id: 5,
           catalog_title: 'Folder5',
-          item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+          item_image:
+            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 5,
           shop_count: 5,
           avg_price: 1000,
@@ -3132,7 +3125,8 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
           idx: 6,
           catalog_id: 6,
           catalog_title: 'Folder6',
-          item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+          item_image:
+            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 6,
           shop_count: 6,
           avg_price: 1000,
@@ -3147,7 +3141,8 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
           idx: 7,
           catalog_id: 7,
           catalog_title: 'Folder7',
-          item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+          item_image:
+            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 7,
           shop_count: 7,
           avg_price: 1000,
@@ -3162,7 +3157,8 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
           idx: 8,
           catalog_id: 8,
           catalog_title: 'Folder8',
-          item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+          item_image:
+            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 8,
           shop_count: 8,
           avg_price: 1000,
@@ -3177,7 +3173,8 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
           idx: 9,
           catalog_id: 9,
           catalog_title: 'Folder9',
-          item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+          item_image:
+            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 9,
           shop_count: 9,
           avg_price: 1000,
@@ -3192,7 +3189,8 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
           idx: 10,
           catalog_id: 10,
           catalog_title: 'Folder10',
-          item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+          item_image:
+            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 10,
           shop_count: 10,
           avg_price: 1000,
@@ -3207,7 +3205,8 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
           idx: 11,
           catalog_id: 11,
           catalog_title: 'Folder11',
-          item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+          item_image:
+            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 11,
           shop_count: 11,
           avg_price: 1000,
@@ -3222,7 +3221,8 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
           idx: 12,
           catalog_id: 12,
           catalog_title: 'Folder12',
-          item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+          item_image:
+            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 12,
           shop_count: 12,
           avg_price: 1000,
@@ -3237,7 +3237,8 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
           idx: 13,
           catalog_id: 13,
           catalog_title: 'Folder13',
-          item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+          item_image:
+            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 13,
           shop_count: 13,
           avg_price: 1000,
@@ -3252,7 +3253,8 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
           idx: 1,
           catalog_id: 14,
           catalog_title: 'Folder14',
-          item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+          item_image:
+            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 14,
           shop_count: 14,
           avg_price: 1000,
@@ -3267,7 +3269,8 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
           idx: 15,
           catalog_id: 15,
           catalog_title: 'Folder15',
-          item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+          item_image:
+            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 15,
           shop_count: 15,
           avg_price: 1000,
@@ -3282,7 +3285,8 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
           idx: 16,
           catalog_id: 16,
           catalog_title: 'Folder16',
-          item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+          item_image:
+            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 16,
           shop_count: 16,
           avg_price: 1000,
@@ -3297,7 +3301,8 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
           idx: 17,
           catalog_id: 17,
           catalog_title: 'Folder17',
-          item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+          item_image:
+            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 17,
           shop_count: 17,
           avg_price: 1000,
@@ -3312,7 +3317,8 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
           idx: 18,
           catalog_id: 18,
           catalog_title: 'Folder18',
-          item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+          item_image:
+            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 18,
           shop_count: 18,
           avg_price: 1000,
@@ -3327,7 +3333,8 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
           idx: 19,
           catalog_id: 19,
           catalog_title: 'Folder19',
-          item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+          item_image:
+            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 19,
           shop_count: 19,
           avg_price: 1000,
@@ -3342,7 +3349,8 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
           idx: 20,
           catalog_id: 20,
           catalog_title: 'Folder20',
-          item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+          item_image:
+            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 20,
           shop_count: 20,
           avg_price: 1000,
@@ -3357,7 +3365,8 @@ Mock.mock('/api/item/get-catalog-list', 'post', function () {
           idx: 21,
           catalog_id: 21,
           catalog_title: 'Folder21',
-          item_image: 'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+          item_image:
+            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
           item_count: 21,
           shop_count: 21,
           avg_price: 1000,
@@ -3511,27 +3520,25 @@ Mock.mock('/api/marketing/get-analysis-item-list', 'post', function (option) {
 Mock.mock('/api/marketing/notice-shop-ad-analysis', 'post', function (option) {
   const list = []
   for (let i = 0; i < 100; i++) {
-    list.push(
-      {
-        date: '2021-01-01',
-        sales: 212000, // yen
-        explosive_index: 10,
-        rakuten_event_title: 'aaaaa',
-        rakuten_event_type: 'marathon', // UI用 Y或无企划则给 空字符串,
-        shop_ad: {
-          cpc: 20
-        },
-        item_ad: {
-          cpc: 20
-        },
-        title_change_count: 1000,
-        price_change_count: 10333,
-        point_change_count: 1033,
-        new_item_count: 103300,
-        super_deal: 1033, // R
-        shop_point: 13 // R
-      }
-    )
+    list.push({
+      date: '2021-01-01',
+      sales: 212000, // yen
+      explosive_index: 10,
+      rakuten_event_title: 'aaaaa',
+      rakuten_event_type: 'marathon', // UI用 Y或无企划则给 空字符串,
+      shop_ad: {
+        cpc: 20
+      },
+      item_ad: {
+        cpc: 20
+      },
+      title_change_count: 1000,
+      price_change_count: 10333,
+      point_change_count: 1033,
+      new_item_count: 103300,
+      super_deal: 1033, // R
+      shop_point: 13 // R
+    })
   }
   return {
     success: true,
@@ -3539,7 +3546,6 @@ Mock.mock('/api/marketing/notice-shop-ad-analysis', 'post', function (option) {
     message: '',
     data: {
       list
-
     }
   }
 })
@@ -3824,8 +3830,7 @@ Mock.mock('/api/shop/strategy-compare', 'post', function (option) {
           point_change_count: 10
         }
       ]
-    }
-    )
+    })
   }
   return {
     code: 20000,
@@ -3872,6 +3877,32 @@ Mock.mock('/api/shop/notice-shop-detail', 'post', function (option) {
       review_num: 10022220,
       main_category_title: '类目a', // Y R
       item_num: 122220 // R
+    }
+  }
+})
+
+Mock.mock('/api/shop/notice-shop-category-sales', 'post', function (option) {
+  const list = []
+  for (let i = 0; i < 24; i++) {
+    list.push({
+      cid_path: '1#0@1#100227@' + i,
+      category: {
+        ['1#0@1#100227@' + i]: '类目' + i
+      },
+      sales: 10000 + i * 1000, // 元
+      hot_item_num: 10 + i * 1000
+    })
+  }
+  return {
+    success: true,
+    code: 20000,
+    message: '',
+    data: {
+      summary: {
+        sales: 1000000, // 元
+        hot_item_num: 1000
+      },
+      list
     }
   }
 })

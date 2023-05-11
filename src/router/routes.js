@@ -303,7 +303,7 @@ const routes = [
       {
         path: 'test',
         // component: () => import('pages/stat/component/index.vue')
-        component: () => import('pages/shop/detail/ShopDetail.vue')
+        component: () => import('pages/shop/detail/categoryAnalysis/Index.vue')
       },
       {
         path: 'error',
