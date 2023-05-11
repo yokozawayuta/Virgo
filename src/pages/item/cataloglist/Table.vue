@@ -102,7 +102,7 @@ export default defineComponent({
             )
           }
         },
-        // catalogName
+        // catalogTitle
         {
           label: $t('$folderName'),
           width: 'auto',
@@ -230,7 +230,8 @@ export default defineComponent({
                     linkTo(
                       'itemTrend',
                       {
-                        catalogId: scope.catalog_id
+                        catalogId: scope.catalog_id,
+                        catalogTitle: scope.catalog_title
                       },
                       { Cpage: state.market, catalogId: scope.catalog_id }
                     )
@@ -248,7 +249,8 @@ export default defineComponent({
                     linkTo(
                       'itemTrack',
                       {
-                        catalogId: scope.catalog_id
+                        catalogId: scope.catalog_id,
+                        catalogTitle: scope.catalog_title
                       },
                       { Cpage: state.market, catalogId: scope.catalog_id }
                     )

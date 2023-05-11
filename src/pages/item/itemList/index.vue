@@ -1,5 +1,5 @@
 <template>
-  <Breadcrumb :catalogTitle="catalogTitle" :catalogName="catalogName" />
+  <Breadcrumb :catalogTitle="catalogTitle" :filterKeyword="filterKeyword" />
   <Condition />
   <ResultTable />
 </template>
@@ -19,11 +19,11 @@ export default defineComponent({
   setup() {
     const catalogId = ref(history.state.catalogId)
     const catalogTitle = ref(history.state?.catalogTitle)
-    const catalogName = ref(history.state?.catalogName)
+    const filterKeyword = ref(history.state?.catalogName)
     return {
       catalogId,
       catalogTitle,
-      catalogName
+      filterKeyword
     }
   }
 })

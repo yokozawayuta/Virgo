@@ -28,6 +28,9 @@ export default defineComponent({
       queryParam: route.currentRoute.value.query.catalogName,
       filterWordRef: ''
     })
+    if (state.queryParam) {
+      state.filterWordRef = state.queryParam
+    }
     const urlParams = computed(() => {
       return state.market === 'rakuten'
         ? { catalogName: state.filterWordRef }

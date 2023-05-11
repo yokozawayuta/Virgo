@@ -40,9 +40,11 @@ export default defineComponent({
   name: 'itemBreadcrumb',
   components: { Render },
   props: {
-    catalogName: {
+    // Filter by Keyword
+    filterKeyword: {
       default: ''
     },
+    // All or FolderName
     catalogTitle: {
       default: $t('$folderName')
     }
@@ -96,12 +98,13 @@ export default defineComponent({
             title: $t('$allFolders')
           }
         )
-        if (props.catalogName !== '') {
+        // filter by Keyword
+        if (props.filterKeyword !== '') {
           state.data.push({
             style: { cursor: 'unset', color: '#333' },
             linkName: '',
             linkParam: { catalogId: 0 },
-            title: `「${props.catalogName}」で検索`
+            title: `「${props.filterKeyword}」で検索`
           })
         }
         break
@@ -140,12 +143,6 @@ export default defineComponent({
               linkName: 'catalogList',
               linkParam: { catalogId: 0 },
               title: 'ALL'
-            },
-            {
-              style: { cursor: 'unset', color: '#333' },
-              linkName: '',
-              linkParam: { catalogId: 0 },
-              title: $t('$itemAll')
             }
           )
         } else {
@@ -161,27 +158,52 @@ export default defineComponent({
               linkName: '',
               linkParam: { catalogId: 0 },
               title: props.catalogTitle
-            },
-            {
-              style: { cursor: 'unset', color: '#333' },
-              linkName: '',
-              linkParam: { catalogId: 0 },
-              title: $t('$itemAll')
             }
           )
         }
+        state.data.push({
+          style: { cursor: 'unset', color: '#333' },
+          linkName: '',
+          linkParam: { catalogId: 0 },
+          title: $t('$itemAll')
+        })
         // filter by Keyword
-        if (props.catalogName !== '') {
+        if (props.filterKeyword !== '') {
           state.data.push({
             style: { cursor: 'unset', color: '#333' },
             linkName: '',
             linkParam: { catalogId: 0 },
-            title: `「${props.catalogName}」で検索`
+            title: `「${props.filterKeyword}」で検索`
           })
         }
         break
 
       case '/item/trend':
+        state.data.push({
+          style: { cursor: 'pointer', color: '#337ab7' },
+          linkName: 'catalogList',
+          linkParam: { catalogId: 0 },
+          title: $t('$allFolders')
+        })
+        if (
+          query.catalogId === 0 ||
+          history.state.catalogId === 0 ||
+          typeof query.catalogId === 'undefined'
+        ) {
+          state.data.push({
+            style: { cursor: 'unset', color: '#333' },
+            linkName: '',
+            linkParam: { catalogId: 0 },
+            title: 'ALL'
+          })
+        } else {
+          state.data.push({
+            style: { cursor: 'unset', color: '#333' },
+            linkName: '',
+            linkParam: { catalogId: 0 },
+            title: props.catalogTitle
+          })
+        }
         state.data.push({
           style: { cursor: 'unset', color: '#333' },
           linkName: 'searchItem',
@@ -190,6 +212,31 @@ export default defineComponent({
         })
         break
       case '/item/track':
+        state.data.push({
+          style: { cursor: 'pointer', color: '#337ab7' },
+          linkName: 'catalogList',
+          linkParam: { catalogId: 0 },
+          title: $t('$allFolders')
+        })
+        if (
+          query.catalogId === 0 ||
+          history.state.catalogId === 0 ||
+          typeof query.catalogId === 'undefined'
+        ) {
+          state.data.push({
+            style: { cursor: 'unset', color: '#333' },
+            linkName: '',
+            linkParam: { catalogId: 0 },
+            title: 'ALL'
+          })
+        } else {
+          state.data.push({
+            style: { cursor: 'unset', color: '#333' },
+            linkName: '',
+            linkParam: { catalogId: 0 },
+            title: props.catalogTitle
+          })
+        }
         state.data.push({
           style: { cursor: 'unset', color: '#333' },
           linkName: 'searchItem',
