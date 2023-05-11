@@ -3855,3 +3855,23 @@ Mock.mock('/api/shop/strategy-compare', 'post', function (option) {
     }
   }
 })
+
+Mock.mock('/api/shop/notice-shop-detail', 'post', function (option) {
+  return {
+    success: true,
+    code: 20000,
+    message: '',
+    data: {
+      platform_shop_code: '1#aaa',
+      shop_title: '店铺aaa',
+      shop_url: 'aaa.bb.cc',
+      region: 'aaa市',
+      hot_item_num: 1022222,
+      last_30_sales: 1000222200, // 元
+      review_rate: 4.51,
+      review_num: 10022220,
+      main_category_title: '类目a', // Y R
+      item_num: 122220 // R
+    }
+  }
+})
