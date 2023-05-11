@@ -40,7 +40,10 @@ export default defineComponent({
   name: 'itemBreadcrumb',
   components: { Render },
   props: {
-    folder: {
+    catalogName: {
+      default: ''
+    },
+    catalogTitle: {
       default: $t('$folderName')
     }
   },
@@ -93,6 +96,14 @@ export default defineComponent({
             title: $t('$allFolders')
           }
         )
+        if (props.catalogName !== '') {
+          state.data.push({
+            style: { cursor: 'unset', color: '#333' },
+            linkName: '',
+            linkParam: { catalogId: 0 },
+            title: `「${props.catalogName}」で検索`
+          })
+        }
         break
 
       case '/item/search':
@@ -140,10 +151,16 @@ export default defineComponent({
         } else {
           state.data.push(
             {
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: { catalogId: 0 },
+              title: $t('$allFolders')
+            },
+            {
               style: { cursor: 'unset', color: '#333' },
               linkName: '',
               linkParam: { catalogId: 0 },
-              title: props.folder
+              title: props.catalogTitle
             },
             {
               style: { cursor: 'unset', color: '#333' },
@@ -152,6 +169,15 @@ export default defineComponent({
               title: $t('$itemAll')
             }
           )
+        }
+        // filter by Keyword
+        if (props.catalogName !== '') {
+          state.data.push({
+            style: { cursor: 'unset', color: '#333' },
+            linkName: '',
+            linkParam: { catalogId: 0 },
+            title: `「${props.catalogName}」で検索`
+          })
         }
         break
 

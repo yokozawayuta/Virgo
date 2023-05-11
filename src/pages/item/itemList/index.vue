@@ -1,32 +1,29 @@
 <template>
-  <!-- ItemList params.catalogId:{{ catalogId }} -->
-  <Breadcrumb />
+  <Breadcrumb :catalogTitle="catalogTitle" :catalogName="catalogName" />
   <Condition />
-  <ItemList />
-  <SampleLink />
-  <WordList />
+  <ResultTable />
 </template>
 
 <script>
 import { defineComponent, ref } from 'vue'
 import Breadcrumb from '../component/Breadcrumb'
-import SampleLink from '../component/SampleLink'
-import WordList from '../component/WordList'
 import Condition from './Condition'
-import ItemList from './ItemList'
+import ResultTable from './Table'
 
 export default defineComponent({
   components: {
     Breadcrumb,
-    SampleLink,
-    WordList,
     Condition,
-    ItemList
+    ResultTable
   },
   setup() {
     const catalogId = ref(history.state.catalogId)
+    const catalogTitle = ref(history.state?.catalogTitle)
+    const catalogName = ref(history.state?.catalogName)
     return {
-      catalogId
+      catalogId,
+      catalogTitle,
+      catalogName
     }
   }
 })

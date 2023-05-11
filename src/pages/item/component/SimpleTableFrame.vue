@@ -15,7 +15,8 @@
         <q-space />
 
         <slot name="btns">
-          <NormalBtn class="btn" label="並替" @click.stop="sort()"></NormalBtn>
+          <!-- prettier-ignore -->
+          <NormalBtn class="btn" label="並替" @click.stop="sort()" :class="{ 'active': isActive }"></NormalBtn>
           <NormalBtn class="btn" label="削除" @click.stop="del()"></NormalBtn>
         </slot>
       </div>
@@ -30,7 +31,7 @@
 </template>
 <script>
 import NormalBtn from 'src/components/NormalBtn'
-import { defineComponent, ref } from 'vue'
+import { defineComponent, reactive, toRefs, ref } from 'vue'
 
 export default defineComponent({
   name: 'TableFrame',
@@ -47,8 +48,12 @@ export default defineComponent({
   },
   emits: ['openDialog', 'showOrder'],
   setup(props, { emit }) {
+    const state = reactive({
+      isActive: false
+    })
     const sort = () => {
       emit('showOrder')
+      state.isActive = !state.isActive
     }
     const del = () => {
       emit('openDialog')
@@ -65,7 +70,8 @@ export default defineComponent({
       handleClick,
       isCollapse,
       sort,
-      del
+      del,
+      ...toRefs(state)
     }
   }
 })
@@ -103,7 +109,10 @@ h4 {
 .btn:last-of-type {
   margin-right: 15px;
 }
-
+.btn.active {
+  background-color: #337ab7;
+  color: #fff;
+}
 .main {
   margin: 1px;
   border-top: unset;

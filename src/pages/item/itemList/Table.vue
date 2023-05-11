@@ -1,6 +1,7 @@
 <template>
-  <ChartFrame>
-    <template #title>
+  <ResultFrame>
+    <ChartFrame>
+      <template #title>
         <q-icon name="fas fa-list"></q-icon>
         {{ $t('$amountItem') }}( n / n )
       </template>
@@ -25,17 +26,20 @@
           />
         </div>
       </template>
-  </ChartFrame>
+    </ChartFrame>
+  </ResultFrame>
   <ToolTip :msg="sampleFlag === true ? 'テキスト1' : 'テキスト2'"></ToolTip>
 </template>
 <script>
 import { defineComponent } from 'vue'
+import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable.vue'
 import ToolTip from 'src/components/Tooltip'
 export default defineComponent({
   name: 'trackItemList',
   components: {
+    ResultFrame,
     ChartFrame,
     NTable,
     ToolTip
@@ -43,5 +47,4 @@ export default defineComponent({
   setup() {}
 })
 </script>
-<style lang="scss" scoped>
-</style>
+<style lang="scss" scoped></style>

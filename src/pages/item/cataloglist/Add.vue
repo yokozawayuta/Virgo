@@ -1,19 +1,17 @@
 <template>
-  <el-col :span="8">
-    <div class="grid-content">
-      <span class="label">{{ $t('$addFolder') }}</span>
-      <NInputWithBtn
-        v-model="folderNameRef"
-        :buttonLabel="$t('$add')"
-        @click="addCatalogAndRefresh"
-        placeholder=""
-        ref="btnRef"
-        id="addCatalogInput"
-        class="calc-width"
-        :initValue="init"
-      ></NInputWithBtn>
-    </div>
-  </el-col>
+  <div class="grid-content">
+    <span class="label">{{ $t('$addFolder') }}</span>
+    <NInputWithBtn
+      v-model="folderNameRef"
+      :buttonLabel="$t('$add')"
+      @click="addCatalogAndRefresh"
+      placeholder=""
+      ref="btnRef"
+      id="addCatalogInput"
+      class="calc-width"
+      :initValue="init"
+    ></NInputWithBtn>
+  </div>
 </template>
 <script>
 import {

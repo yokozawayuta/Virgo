@@ -208,7 +208,8 @@ export default defineComponent({
                     linkTo(
                       'itemListItem',
                       {
-                        catalogId: scope.catalog_id
+                        catalogId: scope.catalog_id,
+                        catalogTitle: scope.catalog_title
                       },
                       {
                         Cpage: state.market,
@@ -506,5 +507,10 @@ export default defineComponent({
 <style lang="scss" scoped>
 :deep(.el-table th.el-table__cell) {
   padding: 4px 0;
+}
+:deep(.el-pagination) {
+  margin-top: 0px;
+  padding-top: 8px;
+  padding-bottom: 8px;
 }
 </style>
