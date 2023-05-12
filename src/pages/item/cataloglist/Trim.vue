@@ -1,0 +1,56 @@
+<template>
+  <el-col :span="8">
+    <div class="grid-content">
+      <span class="label">{{ $t('$searchFolder') }}</span>
+      <NInputWithBtn
+        v-model="filterWordRef"
+        :buttonLabel="$t('$search')"
+        @click="handleFilterFolder('catalogList')"
+        placeholder=""
+        :initValue="queryParam"
+        class="calc-width"
+      ></NInputWithBtn>
+    </div>
+  </el-col>
+</template>
+<script>
+import { defineComponent, reactive, toRefs, computed } from 'vue'
+import NInputWithBtn from 'src/components/NInputWithBtn'
+import { useRouter } from 'vue-router'
+
+export default defineComponent({
+  name: 'FilterForm',
+  components: {
+    NInputWithBtn
+  },
+  setup() {
+    const route = useRouter()
+    const state = reactive({
+      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      queryParam: route.currentRoute.value.query.catalogName,
+      filterWordRef: ''
+    })
+    const urlParams = computed(() => {
+      return state.market === 'rakuten'
+        ? { catalogName: state.filterWordRef }
+        : { Cpage: state.market, catalogName: state.filterWordRef }
+    })
+    const handleFilterFolder = (name) => {
+      route.push({ name, query: urlParams.value })
+    }
+    return {
+      handleFilterFolder,
+      ...toRefs(state)
+    }
+  }
+})
+</script>
+<style scoped lang="scss">
+.label {
+  font-weight: bold;
+  margin-right: 5px;
+}
+.calc-width {
+  width: calc(100% - 110px);
+}
+</style>

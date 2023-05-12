@@ -8,7 +8,8 @@
         <el-input v-model="item_keyword_like" class="shop-input" :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"></el-input>
       </el-form-item>
       <el-form-item  :label="$t('$trackType')">
-        <NSelect v-model="ads_type" :dataList="typeList" class="select-Width1"></NSelect>
+        <NSelect v-model="adsType" :dataList="typeList" class="select-Width1"></NSelect>
+        <NSelect v-model="adsType1" :dataList="adsList1" class="select-Width3" v-if="adsType"></NSelect>
       </el-form-item>
       <el-form-item  :label="$t('$condition9')">
         <NSelect v-model="date" :dataList="monthList" class="select-Width1"></NSelect>
@@ -47,7 +48,7 @@
   </ResultFrame>
 </template>
 <script>
-import { computed, reactive, toRefs, ref } from 'vue'
+import { computed, reactive, toRefs, ref, watch } from 'vue'
 import Tooltip from 'src/components/Tooltip.vue'
 import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
@@ -75,11 +76,14 @@ export default {
       showDialog: false,
       typeList: [
         { label: $t('$shop_ads_not_limit'), value: '' },
-        { label: $t('$shop_ads_web'), value: 'web' },
-        { label: $t('$shop_ads_email'), value: 'email' },
-        { label: $t('$shop_ads_search'), value: 'search' }
+        { label: $t('$shop_ads_web'), value: 1 },
+        { label: $t('$shop_ads_email'), value: 2 },
+        { label: $t('$shop_ads_search'), value: 3 }
       ],
+      typeList1: [],
       monthList: [],
+      adsType: '',
+      adsType1: '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : ''
     })
@@ -91,14 +95,88 @@ export default {
     state.date = $t('$shop_last_month')
     const params = reactive({
       cid_path: state.cidPath,
-      date: '',
+      date: $t('$shop_last_month'),
       item_keyword_like: '',
-      platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
+      // platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
+      platform_shop_codes: ['1#:@oimoya'],
       market: state.market,
       ads_type: '',
       sort_type: 'price',
       order_type: 'desc'
     })
+    state.adsList1 = computed(() => {
+      if (state.market === 'rakuten') {
+        if (state.adsType === 1) {
+          return [
+            { label: '全て', value: 'all' },
+            { label: 'トップ', value: 'top' },
+            { label: 'トップ(スマホ)', value: 'm_top' },
+            { label: 'トップ特集', value: 'topevent' },
+            { label: '特集', value: 'event' },
+            { label: '特集(スマホ)', value: 'm_event' },
+            { label: 'ジャンル', value: 'category' },
+            { label: 'ジャンル(スマホ)', value: 'm_category' },
+            { label: 'クーポン', value: 'coupon' },
+            { label: 'あす楽', value: 'asuraku' },
+            { label: '送料無料', value: 'freeshipping' },
+            { label: '定期購入', value: 'regular' },
+            { label: 'プロダクト', value: 'product' },
+            { label: 'ランキング', value: 'ranking' }
+          ]
+        } else if (state.adsType === 3) {
+          return [
+            { label: '全て', value: '' },
+            { label: '楽天メルマガ', value: 'email_0' },
+            { label: 'ショップメルマガ', value: 'email_1' }
+          ]
+        } else {
+          return [
+            { label: '全て', value: '' },
+            { label: 'サーチ広告', value: 'cpc' },
+            { label: 'サーチ広告(スマホ)', value: 'm_cpc' }
+          ]
+        }
+      } else {
+        if (state.adsType === 1) {
+          return [
+            { label: '全て', value: '' },
+            { label: 'トップ', value: 'top' },
+            { label: 'トップ(スマホ)', value: 'm_top' },
+            { label: '検索結果', value: 'search' },
+            { label: '検索結果(スマホ)', value: 'm_search' },
+            { label: '特集', value: 'event' },
+            { label: '特集(スマホ)', value: 'm_event' },
+            { label: 'ジャンル', value: 'category' },
+            { label: 'ジャンル(スマホ)', value: 'm_category' },
+            { label: 'クーポン', value: 'coupon' },
+            { label: 'クーポン(スマホ)', value: 'm_coupon' },
+            { label: 'レビュー', value: 'review' },
+            { label: 'レビュー(スマホ)(スマホ)', value: 'm_review' },
+            { label: 'ランキング', value: 'ranking' },
+            { label: 'ランキング(スマホ)', value: 'm_ranking' },
+            { label: 'クリック', value: 'clk' },
+            { label: 'クリック(スマホ)', value: 'm_clk' }
+          ]
+        } else if (state.adsType === 3) {
+          return [
+            { label: '全て', value: '' },
+            { label: 'Yhaooメルマガ', value: 'email_0' },
+            { label: 'ショップメルマガ', value: 'email_1' }
+          ]
+        } else {
+          return [
+            { label: '全て', value: '' },
+            { label: 'サーチ広告', value: 'cpc' }
+          ]
+        }
+      }
+    })
+    watch(
+      () => state.adsType,
+      (newVal, oldVal) => {
+        state.adsType1 = 'all'
+      }
+    )
     const defaultSort = ref({
       prop: 'price',
       order: 'descending'
@@ -301,6 +379,11 @@ export default {
       return data
     }
     function getData(type, info) {
+      if (state.adsType === '') {
+        params.ads_type = ''
+      } else {
+        params.ads_type = state.adsType + '-' + state.adsType1
+      }
       if (type === 'download') {
         NDownLoad(params, '/marketing/get-top-item-list', info)
         return

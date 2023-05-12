@@ -16,7 +16,7 @@
       </template>
       <template #content>
         <div class="table-content">
-          <div id="barId"  style="height: 400px; padding: 20px"></div>
+          <div id="barId"  style="height: 500px; padding: 20px"></div>
         </div>
         <div class="margin-collapse"></div>
       </template>
@@ -28,7 +28,7 @@
       </template>
       <template #content>
         <div class="table-content">
-          <div id="pieId" style="height: 400px; padding: 20px"></div>
+          <div id="pieId" style="height: 500px; padding: 20px"></div>
         </div>
         <div class="margin-collapse"></div>
       </template>
@@ -83,6 +83,7 @@ export default {
         top: 40
       },
       tooltip: {
+        confine: true,
         formatter: function (params) {
           const data = `<div>
                            <div>${params.name}:</div>
@@ -105,6 +106,7 @@ export default {
         top: 40
       },
       tooltip: {
+        confine: true,
         formatter: function (params) {
           const data = `<div>
                            <div>${params.name}:</div>
@@ -141,7 +143,13 @@ export default {
       }
     }
     function getData() {
-      getSalesTotal().then(res => {
+      const params = {
+        market: state.market,
+        date: state.date,
+        platform_shop_codes: ['1#:@oimoya']
+        // platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : []
+      }
+      getSalesTotal(params).then(res => {
         if (res.data.code === 20000) {
           state.showcharts = true
           const { seriesData } = geneData(res.data.data.list)

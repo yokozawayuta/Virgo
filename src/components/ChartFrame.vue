@@ -1,7 +1,14 @@
 <template>
   <div :id="chartId + 'Frame'">
     <div class="Frameborder">
-      <div :class="['header', collapse && isCollapse ? 'slide-down' : '', collapse && !isCollapse ? 'slide-up' : '']" @click="handleClick">
+      <div
+        :class="[
+          'header',
+          collapse && isCollapse ? 'slide-down' : '',
+          collapse && !isCollapse ? 'slide-up' : ''
+        ]"
+        @click="handleClick"
+      >
         <h4>
           <slot name="title"></slot>
         </h4>
@@ -25,8 +32,8 @@
       <div class="main" v-show="!isCollapse">
         <slot name="content"></slot>
       </div>
-      <div class="b-flex b-justify-center main" v-if="collapse && isCollapse" >
-        <q-icon name="fas fa-chevron-down" style="color:#ccc"></q-icon>
+      <div class="b-flex b-justify-center main" v-if="collapse && isCollapse">
+        <q-icon name="fas fa-chevron-down" style="color: #ccc"></q-icon>
       </div>
     </div>
   </div>
@@ -73,7 +80,10 @@ export default {
       }
     })
     function getAllAuthEnt(auth) {
-      if (route.currentRoute.value.fullPath.indexOf('ent') > -1 || route.currentRoute.value.fullPath.indexOf('growth') > -1) {
+      if (
+        route.currentRoute.value.fullPath.indexOf('ent') > -1 ||
+        route.currentRoute.value.fullPath.indexOf('growth') > -1
+      ) {
         return store.getters['example/getAllAuthEnt'](auth)
       } else {
         return store.getters['example/getAllAuthPro'](auth)
@@ -134,12 +144,12 @@ h4 {
   margin: 1px;
   border-top: unset;
   border-radius: 0px 0px 8px 8px;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 .slide-up {
-  cursor: url(src/assets/img/cursor-slideup-gray.ico),auto;
+  cursor: url(src/assets/img/cursor-slideup-gray.ico), auto;
 }
 .slide-down {
-  cursor: url(src/assets/img/cursor-slidedown-gray.ico),auto;
+  cursor: url(src/assets/img/cursor-slidedown-gray.ico), auto;
 }
 </style>

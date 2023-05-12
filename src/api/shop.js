@@ -3,9 +3,10 @@ export const SHOP_URL = {
   NOTICESHOPLIST: '/shop/get-notice-shop-list',
   ODERSHOP: '/shop/order-shop',
   DELETESHOP: '/shop/del-notice-shop',
-  ADDNOTICESHOP: '/shop/notice-shop',
+  ADDNOTICESHOP: '/shop/add-notice',
   GETSHOPTRENDSALES: '/shop/get-shop-trend-sales',
-  SEARCHSHOP: '/shop/search-shop'
+  SEARCHSHOP: '/shop/search-shop',
+  STRATEGYCOMPARE: '/shop/strategy-compare'
 }
 export function noticeShopList(params) {
   return _post(SHOP_URL.NOTICESHOPLIST, params)
@@ -27,4 +28,8 @@ export function getShopTrendSales(params) {
 }
 export function searchShop(params) {
   return _post(SHOP_URL.SEARCHSHOP, params)
+}
+
+export function getStrategyCompare(params) {
+  return _post(SHOP_URL.STRATEGYCOMPARE, params)
 }

@@ -69,13 +69,14 @@ export default {
         { label: $t('$price2'), value: 'price' },
         { label: $t('$shop_change_name'), value: 'title' },
         { label: $t('$point'), value: 'point' }
-      ]
+      ],
+      platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : ''
     })
     const params = reactive({
       dateStart: '',
       dateEnd: '',
       track_type: route.currentRoute.value.query?.type || 'price',
-      platform_shop_codes: [route.currentRoute.value.params.id],
+      platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       market: state.market
     })
     const now = new Date()
