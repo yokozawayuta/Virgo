@@ -19,9 +19,8 @@
   </span>
 </template>
 <script>
-import { defineComponent, reactive, toRefs } from 'vue'
+import { defineComponent, reactive, toRefs, inject } from 'vue'
 import { useRouter } from 'vue-router'
-import store from 'src/store/index.js'
 import { renameCatalog } from 'src/api/item.js'
 
 export default defineComponent({
@@ -32,7 +31,8 @@ export default defineComponent({
       props: null,
       isToggle: true,
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      modelValue: ''
+      modelValue: '',
+      refresh: inject('refresh')
     })
 
     const openForm = () => {
@@ -55,7 +55,8 @@ export default defineComponent({
       }
       renameCatalog(params).then((res) => {
         if (res.data.code === 20000) {
-          store.commit('item/refreshStart')
+          // store.commit('item/refreshStart')
+          state.refresh = true
         }
       })
     }

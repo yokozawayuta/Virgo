@@ -51,16 +51,14 @@
     </ChartFrame>
   </ResultFrame>
   <DeleteDialog
-    :showDialog="showDialog"
     :checked="checked"
     :checkedName="checkedName"
-    @hideDialog="hideDialog"
     @delCatalog="delCatalog"
   />
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, watch } from 'vue'
+import { defineComponent, reactive, toRefs, watch, inject } from 'vue'
 import { numFormat } from 'src/util/numFormat.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
@@ -72,7 +70,6 @@ import {
   deleteCatalog,
   orderCatalog
 } from 'src/api/item.js'
-import store from 'src/store/index.js'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable.vue'
@@ -89,13 +86,9 @@ export default defineComponent({
     NButton,
     DeleteDialog
   },
-  props: {
-    id: {
-      default: 'catalog'
-    }
-  },
+  props: {},
   emits: ['emitDownload'],
-  setup(props, { emit }) {
+  setup(_, { emit }) {
     const route = useRouter()
     const emitDownload = (type) => {
       emit('download', type)
@@ -104,13 +97,14 @@ export default defineComponent({
       //
     }
     const state = reactive({
-      chartId: props.id,
+      chartId: 'catalog',
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       checked: [],
       checkedName: [],
-      showDialog: false,
       isOrderStatus: false,
       isActive: false,
+      showDialog: inject('showDialog'),
+      refresh: inject('refresh'),
       tableName: [
         // image
         {
@@ -435,13 +429,9 @@ export default defineComponent({
     const openDialog = () => {
       if (state.checked.length > 0) {
         state.showDialog = true
-        // console.log(state.showDialog)
       } else {
         ElMessage.error($t('$checkboxIsEmpty'))
       }
-    }
-    const hideDialog = () => {
-      state.showDialog = false
     }
     const delCatalog = () => {
       const checkedArray = []
@@ -461,11 +451,11 @@ export default defineComponent({
           ElMessage.error($t('$deleteCatalogFailed'))
         }
       })
-      hideDialog()
+      state.showDialog = !state.showDialog
     }
     const filterCatalogList = (data) => {
       delAll()
-      store.commit('item/refreshEnd')
+      state.refresh = false
       moveToTop()
       if (route.currentRoute.value.query.catalogName) {
         const result = data.filter((data) =>
@@ -489,7 +479,7 @@ export default defineComponent({
       })
     }
     watch(
-      () => store.state.item.refresh,
+      () => state.refresh,
       (newVal) => {
         if (newVal) {
           queryData(1, true)
@@ -526,7 +516,6 @@ export default defineComponent({
       queryData,
       openDialog,
       delCatalog,
-      hideDialog,
       showOrder,
       linkTo,
       NButton,

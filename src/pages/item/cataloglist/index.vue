@@ -7,7 +7,7 @@
 </template>
 
 <script>
-import { defineComponent, ref } from 'vue'
+import { defineComponent, ref, provide, watch } from 'vue'
 import Breadcrumb from '../component/Breadcrumb'
 import Condition from './Condition'
 import ResultTable from './Table'
@@ -20,7 +20,17 @@ export default defineComponent({
     ResultTable
   },
   setup() {
+    const showDialogRef = ref(false)
+    provide('showDialog', showDialogRef)
+    const refreshRef = ref(false)
+    provide('refresh', refreshRef)
     const filterKeyword = ref(history.state?.catalogName)
+    watch(
+      () => showDialogRef,
+      () => {
+        console.log(showDialogRef)
+      }
+    )
     return {
       filterKeyword
     }

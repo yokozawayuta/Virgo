@@ -22,14 +22,11 @@
   </el-dialog>
 </template>
 <script>
-import { defineComponent, ref, watch } from 'vue'
+import { defineComponent, inject } from 'vue'
 
 export default defineComponent({
   name: 'DeleteDialog',
   props: {
-    showDialog: {
-      default: false
-    },
     checked: {
       default: []
     },
@@ -37,20 +34,14 @@ export default defineComponent({
       default: []
     }
   },
-  setup(props, { emit }) {
-    const isShow = ref(props.showDialog)
+  setup(_, { emit }) {
+    const isShow = inject('showDialog')
     const delCatalog = () => {
       emit('delCatalog')
     }
     const hideDialog = () => {
-      emit('hideDialog')
+      isShow.value = !isShow.value
     }
-    watch(
-      () => props.showDialog,
-      () => {
-        isShow.value = !isShow.value
-      }
-    )
     return {
       isShow,
       delCatalog,
