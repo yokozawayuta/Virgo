@@ -52,14 +52,12 @@ export default defineComponent({
     const catalogId = ref(history.state.catalogId)
     const params = {
       market: 'rakuten',
-      unique_item_code: ['4589796414322-41-46573-n'],
-      track_type: 'title',
-      track_value: 1,
-      //
-      page: 1,
-      page_size: 20
+      unique_item_code: ['4589796411192-41-46573-n'],
+      track_type: 'price',
+      track_value: 0
     }
     const click = () => {
+      console.log('/api/item/set-track-item')
       console.log(params)
       setTrackItem(params).then((res) => {
         console.log(res)

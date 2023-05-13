@@ -1,4 +1,5 @@
 <template>
+  {{ checked }}{{ checkedName }}
   <ResultFrame>
     <ChartFrame>
       <template #title>
@@ -6,23 +7,31 @@
         {{ $t('$amountItem') }}( n / n )
       </template>
       <template #btns>
-        <div v-if="getAllAuthPro('CsvDownload')" class="margin-right20">
-          <span @click.stop="showDialog = true" class="compare-item">
-            {{ $t('$wayOfCompareItems') }}
-          </span>
-          <NormalBtn
-            class="btn margin-right20"
-            label="XLS DL"
-            iconLeft="fas fa-download"
-            @click.stop="getData('download', 'xls')"
-          ></NormalBtn>
-          <NormalBtn
+        <span @click.stop="showDialog2 = true" class="compare-item">
+          {{ $t('$wayOfCompareItems') }}
+        </span>
+        <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+          <NButton
+            colorType="white"
             class="btn"
-            label="CSV DL"
-            iconLeft="fas fa-download"
+            @click.stop="getData('download', 'xls')"
+          >
+            <q-icon class="fas fa-download"></q-icon>
+            &nbsp; XLS DL
+          </NButton>
+        </div>
+        <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+          <NButton
+            colorType="white"
+            class="btn"
             @click.stop="getData('download', 'csv')"
-          ></NormalBtn>
-          <span>削除</span>
+          >
+            <q-icon class="fas fa-download"></q-icon>
+            &nbsp; CSV DL
+          </NButton>
+        </div>
+        <div class="q-mr-md">
+          <NButton colorType="white" @click.stop="openDialog()">削除</NButton>
         </div>
       </template>
       <template #content>
@@ -55,32 +64,60 @@
             :dataList="typeList"
             class="select-Width1"
           ></NSelect>
-          <NButton colorType="white" @click="test">
+          <NButton colorType="white" @click="itemMoveToFolder">
             {{ $t('$change') }}
           </NButton>
         </el-form-item>
       </el-form>
     </div>
   </ResultFrame>
+  <DeleteDialog
+    :showDialog="showDialog"
+    :checked="checked"
+    :checkedName="checkedName"
+    @hideDialog="hideDialog"
+    @delItem="delItem"
+  />
+  <el-dialog
+    v-model="showDialog2"
+    title="商品比較方法"
+    width="600px"
+    :before-close="hideDialog2"
+  >
+    <span>1. 商品一覧中の商品画像をクリックして比較バーに追加</span>
+    <br />
+    <span>2. 「比較」ボタンをクリック</span>
+    <br />
+    <span>3. 商品売上の過去データが出ます</span>
+    <br />
+    <span class="red">
+      * ショップ分析と商品分析の商品を一緒に比較もできます
+    </span>
+    <template #footer>
+      <span class="dialog-footer">
+        <el-button type="primary" @click="hideDialog2">OK</el-button>
+      </span>
+    </template>
+  </el-dialog>
 </template>
 <script>
 import { defineComponent, reactive, toRefs, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { getItemList } from 'src/api/item'
 import { useMixPagination } from 'src/util/mixPagination.js'
+import { getSmallImg } from 'src/util/getSmallImg.js'
+import { numFormat } from 'src/util/numFormat'
+import { ElMessage } from 'element-plus'
+import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable.vue'
 import ToolTip from 'src/components/Tooltip'
 import NSelect from 'src/components/form/NSelect.vue'
 import NButton from 'src/components/NButton'
-import NormalBtn from 'src/components/NormalBtn'
-import store from 'src/store/index.js'
-import { $t } from 'src/boot/i18n'
-import Tooltip from 'src/components/Tooltip.vue'
 import AddBtnVue from '../component/addBtn.vue'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { numFormat } from 'src/util/numFormat'
+import DeleteDialog from './DeleteDialog'
 
 export default defineComponent({
   name: 'trackItemList',
@@ -90,7 +127,7 @@ export default defineComponent({
     NTable,
     NSelect,
     NButton,
-    NormalBtn
+    DeleteDialog
   },
   setup() {
     const route = useRouter()
@@ -98,6 +135,10 @@ export default defineComponent({
       track_type: route.currentRoute.value.query?.type || 'しょきち',
       typeList: [{ label: 'あいうえお', value: '1' }],
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      checked: [],
+      checkedName: [],
+      showDialog: false,
+      showDialog2: false,
       tableName: [
         // image
         {
@@ -148,7 +189,33 @@ export default defineComponent({
                       'span',
                       {
                         class: 'table-title',
-                        onClick: () => goToPath('', item)
+                        onClick: () => {
+                          const params = () => {
+                            if (index === 0) {
+                              return {
+                                Cpage: state.market,
+                                lv1cid: item.replace('@', '').split('#')[2],
+                                page: 1,
+                                catalogId: 0
+                              }
+                            } else if (index === 1) {
+                              return {
+                                Cpage: state.market,
+                                lv2cid: item.replace('@', '').split('#')[3],
+                                page: 1,
+                                catalogId: 0
+                              }
+                            } else if (index === 2) {
+                              return {
+                                Cpage: state.market,
+                                lv3cid: item.replace('@', '').split('#')[4],
+                                page: 1,
+                                catalogId: 0
+                              }
+                            }
+                          }
+                          linkTo('itemListItem', params(), params())
+                        }
                       },
                       scope?.category[item]
                     )
@@ -181,7 +248,7 @@ export default defineComponent({
             route.currentRoute.value.query?.Cpage === 'amazon'
               ? $t('$price3')
               : $t('$price2'),
-          width: 60,
+          width: 70,
           sortable: 'custom',
           render(h, scope) {
             return numFormat(scope.price)
@@ -246,14 +313,12 @@ export default defineComponent({
         {
           label: $t('$lastSaleAll'),
           prop: 'last_total',
-          sortable: 'custom',
           minWidth: 400,
           children: [
             // 1week
             {
               label: $t('$7days'),
               width: 80,
-              sortable: 'custom',
               children: [
                 {
                   headerRender(h, scope) {
@@ -272,7 +337,7 @@ export default defineComponent({
                       {},
                       [
                         h('span', {}, $t('$sales')),
-                        h(Tooltip, {
+                        h(ToolTip, {
                           msg: m7()
                         })
                       ]
@@ -299,7 +364,6 @@ export default defineComponent({
             {
               label: $t('$14days'),
               width: 80,
-              sortable: 'custom',
               children: [
                 {
                   headerRender(h, scope) {
@@ -345,7 +409,6 @@ export default defineComponent({
             {
               label: $t('$30days'),
               width: 80,
-              sortable: 'custom',
               children: [
                 {
                   headerRender(h, scope) {
@@ -440,14 +503,135 @@ export default defineComponent({
                 class: 'shop-operate',
                 onClick: () => {
                   goToPath('detail', scope.unique_item_code)
+                  // /item/itemRankTrend/306273?catalogId=0&itemCode=9000009984074
                 }
               },
               $t('$shop_operate')
             )
           }
+        },
+        // select
+        {
+          headerRender(h) {
+            const vnode = h('div', [
+              h('span', $t('$choose')),
+              h('input', {
+                type: 'checkbox',
+                onChange(event) {
+                  selectAllCheckBox(event.srcElement.checked)
+                },
+                class: 'all-check',
+                style: 'margin-right: 0px; vertical-align: -0.06em;'
+              })
+            ])
+            return vnode
+          },
+          label: $t('$choose'),
+          width: 50,
+          fixed: 'right',
+          render(h, scope) {
+            console.log(scope)
+            const vnode = h('input', {
+              type: 'checkbox',
+              onChange(event) {
+                selectEachCheckBox(
+                  scope.item_code,
+                  scope.item_title,
+                  event.srcElement.checked
+                )
+              },
+              value: scope.item_code,
+              class: 'each-check'
+            })
+            return vnode
+          }
         }
       ]
     })
+    // end of state
+
+    const selectAllCheckBox = (checked) => {
+      if (checked) {
+        addAll()
+      } else {
+        delAll()
+      }
+    }
+    const selectEachCheckBox = (id, name, checked) => {
+      if (checked) {
+        addChecked(id, name)
+      } else {
+        delChecked(id, name)
+      }
+    }
+    const addAll = () => {
+      state.checked = []
+      state.checkedName = []
+      for (const element of tableData.value) {
+        state.checked.push(element?.item_code)
+        state.checkedName.push(element?.item_title)
+      }
+      const el = document.getElementsByClassName('each-check')
+      for (const element of el) {
+        element.checked = true
+      }
+    }
+    const delAll = () => {
+      state.checked = []
+      state.checkedName = []
+      const el = document.getElementsByClassName('each-check')
+      for (const element of el) {
+        element.checked = false
+      }
+      const el2 = document.getElementsByClassName('all-check')
+      for (const element2 of el2) {
+        element2.checked = false
+      }
+    }
+    const addChecked = (id, name) => {
+      state.checked.push(id)
+      state.checkedName.push(name)
+    }
+    const delChecked = (id, name) => {
+      const index = state.checked.indexOf(id)
+      state.checked.splice(index, 1)
+      const index2 = state.checkedName.indexOf(name)
+      state.checkedName.splice(index2, 1)
+    }
+    const openDialog = () => {
+      if (state.checked.length > 0) {
+        state.showDialog = true
+      } else {
+        ElMessage.error($t('$itemCheckboxIsEmpty'))
+      }
+    }
+    const hideDialog = () => {
+      state.showDialog = false
+    }
+    const hideDialog2 = () => {
+      state.showDialog2 = false
+    }
+    const delItem = () => {
+      const checkedArray = []
+      for (const item of state.checked) {
+        checkedArray.push(item)
+      }
+      const delParams = {
+        market: state.market,
+        catalog_ids: checkedArray,
+        is_force: 1
+      }
+      console.log(delParams)
+      // deleteCatalog(delParams).then((res) => {
+      //   if (res.data.code === 20000) {
+      queryData(curPage.value, true)
+      //     ElMessage.success($t('$deleteCatalogComplete'))
+      //   } else {
+      //     ElMessage.error($t('$deleteCatalogFailed'))
+      //   }
+      // })
+      hideDialog()
+    }
     const params = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       catalog_id: 0,
@@ -457,7 +641,7 @@ export default defineComponent({
       page: 1,
       page_size: 20
     })
-    const test = () => {
+    const itemMoveToFolder = () => {
       console.log('test')
     }
     // 未完成
@@ -494,6 +678,9 @@ export default defineComponent({
     const goToPath = (type, code) => {
       route.push({ name: 'shopList', query: { market: state.market } }) // detail button
     }
+    const linkTo = (name, state, query) => {
+      route.push({ name, state, query })
+    }
     const totalNum2 = computed(() => {
       return totalNum * 1
     })
@@ -506,9 +693,14 @@ export default defineComponent({
       totalNum2,
       resData,
       queryData,
-      test,
+      openDialog,
+      hideDialog,
+      hideDialog2,
+      delItem,
+      itemMoveToFolder,
       getData,
       getAllAuthPro,
+      linkTo,
       ToolTip,
       ...toRefs(params),
       ...toRefs(state)
@@ -517,8 +709,12 @@ export default defineComponent({
 })
 </script>
 <style lang="scss" scoped>
+.compare-item {
+  height: auto;
+}
 :deep(.el-form-item__label) {
   font-weight: bold;
+  line-height: 250%;
 }
 :deep(.el-table th.el-table__cell) {
   padding: 4px 0;

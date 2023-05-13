@@ -1,15 +1,31 @@
 <template>
   <ResultFrame>
-    <SimpleTableFrame
-      @openDialog="openDialog"
-      @showOrder="showOrder"
-      :collapse="true"
+    <ChartFrame
+      :chartId="chartId"
+      @resize="resize"
+      @download="emitDownload"
+      :collapse="false"
     >
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
         {{ $t('$amountItem') }}({{ resData.notice_item_count }}/{{
           resData.notice_item_limit
         }})
+      </template>
+      <template #btns>
+        <span class="q-mr-xs">
+          <NButton
+            colorType="white"
+            @click.stop="showOrder()"
+            class="btn"
+            :class="{ active: isActive }"
+          >
+            並替
+          </NButton>
+        </span>
+        <span class="q-mr-md">
+          <NButton colorType="white" @click.stop="openDialog()">削除</NButton>
+        </span>
       </template>
       <template #content>
         <div class="table-content" v-loading="loading">
@@ -32,61 +48,69 @@
           />
         </div>
       </template>
-    </SimpleTableFrame>
+    </ChartFrame>
   </ResultFrame>
-  <el-dialog v-model="showDialog" :title="$t('$caution')" width="600px">
-    <span>【</span>
-    <span v-for="(item, index) in checkedName" :key="index">
-      {{ item }}
-      <!---->
-      <span v-if="index != Object.keys(checked).length - 1">・</span>
-    </span>
-    <span>】</span>
-    <span>{{ $t('$deleteCatalog') }}</span>
-    <template #footer>
-      <span class="dialog-footer">
-        <el-button @click="hideDialog">Cancel</el-button>
-        <el-button type="primary" @click="delCatalog">OK</el-button>
-      </span>
-    </template>
-  </el-dialog>
+  <DeleteDialog
+    :showDialog="showDialog"
+    :checked="checked"
+    :checkedName="checkedName"
+    @hideDialog="hideDialog"
+    @delCatalog="delCatalog"
+  />
 </template>
 
 <script>
 import { defineComponent, reactive, toRefs, watch } from 'vue'
-import ResultFrame from 'src/components/ResultFrame'
-import SimpleTableFrame from 'src/pages/item/component/SimpleTableFrame'
-import NTable from 'src/components/NTable.vue'
 import { numFormat } from 'src/util/numFormat.js'
-import { $t } from 'src/boot/i18n'
 import { getSmallImg } from 'src/util/getSmallImg.js'
+import { useMixPagination } from 'src/util/mixPagination.js'
+import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { $t } from 'src/boot/i18n'
 import {
   getItemFolderListFolder,
   deleteCatalog,
   orderCatalog
 } from 'src/api/item.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { useRouter } from 'vue-router'
-import NButton from 'src/components/NButton'
 import store from 'src/store/index.js'
-import { ElMessage } from 'element-plus'
+import ResultFrame from 'src/components/ResultFrame'
+import ChartFrame from 'src/components/ChartFrame'
+import NTable from 'src/components/NTable.vue'
+import NButton from 'src/components/NButton'
 import Rename from './Rename'
+import DeleteDialog from './DeleteDialog'
 
 export default defineComponent({
   name: 'CatalogListTable',
   components: {
     ResultFrame,
-    SimpleTableFrame,
-    NTable
+    ChartFrame,
+    NTable,
+    NButton,
+    DeleteDialog
   },
-  setup() {
+  props: {
+    id: {
+      default: 'catalog'
+    }
+  },
+  emits: ['emitDownload'],
+  setup(props, { emit }) {
     const route = useRouter()
+    const emitDownload = (type) => {
+      emit('download', type)
+    }
+    const resize = () => {
+      //
+    }
     const state = reactive({
+      chartId: props.id,
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       checked: [],
       checkedName: [],
       showDialog: false,
       isOrderStatus: false,
+      isActive: false,
       tableName: [
         // image
         {
@@ -297,8 +321,14 @@ export default defineComponent({
         }
       ]
     })
+    // end of state
+
     const showOrder = () => {
       state.isOrderStatus = !state.isOrderStatus
+      state.isActive = !state.isActive
+      if (!state.isActive) {
+        document.activeElement.blur()
+      }
       if (state.isOrderStatus) {
         state.tableName.unshift({
           label: '',
@@ -405,6 +435,7 @@ export default defineComponent({
     const openDialog = () => {
       if (state.checked.length > 0) {
         state.showDialog = true
+        // console.log(state.showDialog)
       } else {
         ElMessage.error($t('$checkboxIsEmpty'))
       }
@@ -484,6 +515,8 @@ export default defineComponent({
       params
     })
     return {
+      resize,
+      emitDownload,
       loading,
       curPage,
       pageSize,
@@ -511,5 +544,10 @@ export default defineComponent({
   margin-top: 0px;
   padding-top: 8px;
   padding-bottom: 8px;
+}
+
+.btn.active {
+  background-color: #337ab7;
+  color: #fff;
 }
 </style>
