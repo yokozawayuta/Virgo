@@ -8,9 +8,7 @@
     >
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$amountItem') }}({{ resData.notice_item_count }}/{{
-          resData.notice_item_limit
-        }})
+        {{ $t('$amountItem') }}({{ count }}/{{ limit }})
       </template>
       <template #btns>
         <span class="q-mr-xs">
@@ -58,7 +56,17 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, watch, inject } from 'vue'
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  watch,
+  inject,
+  computed
+  // onMounted
+  // isProxy,
+  // toRaw
+} from 'vue'
 import { numFormat } from 'src/util/numFormat.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
@@ -70,6 +78,7 @@ import {
   deleteCatalog,
   orderCatalog
 } from 'src/api/item.js'
+import store from 'src/store/index.js'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable.vue'
@@ -88,7 +97,7 @@ export default defineComponent({
   },
   props: {},
   emits: ['emitDownload'],
-  setup(_, { emit }) {
+  setup(props, { emit }) {
     const route = useRouter()
     const emitDownload = (type) => {
       emit('download', type)
@@ -380,19 +389,19 @@ export default defineComponent({
     }
     const selectAllCheckBox = (checked) => {
       if (checked) {
-        addAll()
+        checkAllCheckbox()
       } else {
-        delAll()
+        clearAllCheckbox()
       }
     }
     const selectEachCheckBox = (id, name, checked) => {
       if (checked) {
-        addChecked(id, name)
+        checkCheckbox(id, name)
       } else {
-        delChecked(id, name)
+        clearCheckbox(id, name)
       }
     }
-    const addAll = () => {
+    const checkAllCheckbox = () => {
       state.checked = []
       state.checkedName = []
       for (const element of tableData.value) {
@@ -404,7 +413,7 @@ export default defineComponent({
         element.checked = true
       }
     }
-    const delAll = () => {
+    const clearAllCheckbox = () => {
       state.checked = []
       state.checkedName = []
       const el = document.getElementsByClassName('each-check')
@@ -416,11 +425,11 @@ export default defineComponent({
         element2.checked = false
       }
     }
-    const addChecked = (id, name) => {
+    const checkCheckbox = (id, name) => {
       state.checked.push(id)
       state.checkedName.push(name)
     }
-    const delChecked = (id, name) => {
+    const clearCheckbox = (id, name) => {
       const index = state.checked.indexOf(id)
       state.checked.splice(index, 1)
       const index2 = state.checkedName.indexOf(name)
@@ -453,10 +462,13 @@ export default defineComponent({
       })
       state.showDialog = !state.showDialog
     }
-    const filterCatalogList = (data) => {
-      delAll()
+    const resultFunction = (data) => {
+      clearAllCheckbox()
       state.refresh = false
       moveToTop()
+      store.commit('item/setNoticeItemCount', resData.value.notice_item_count)
+      store.commit('item/setNoticeItemLimit', resData.value.notice_item_limit)
+      //
       if (route.currentRoute.value.query.catalogName) {
         const result = data.filter((data) =>
           data.catalog_title.includes(
@@ -468,6 +480,12 @@ export default defineComponent({
         return data
       }
     }
+    const count = computed(() => {
+      return store.state.item.count
+    })
+    const limit = computed(() => {
+      return store.state.item.limit
+    })
     const linkTo = (name, state, query) => {
       route.push({ name, state, query })
     }
@@ -501,7 +519,7 @@ export default defineComponent({
     } = useMixPagination({
       step: 10,
       apiFunc: getItemFolderListFolder,
-      resultFunc: filterCatalogList,
+      resultFunc: resultFunction,
       params
     })
     return {
@@ -513,6 +531,8 @@ export default defineComponent({
       tableData,
       totalNum,
       resData,
+      count,
+      limit,
       queryData,
       openDialog,
       delCatalog,

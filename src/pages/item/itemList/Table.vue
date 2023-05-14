@@ -4,7 +4,7 @@
     <ChartFrame>
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$amountItem') }}( n / n )
+        {{ $t('$amountItem') }}({{ totalNum }}/{{ itemLimit }})
       </template>
       <template #btns>
         <span @click.stop="showDialog2 = true" class="compare-item">
@@ -72,38 +72,17 @@
     </div>
   </ResultFrame>
   <DeleteDialog
-    :showDialog="showDialog"
     :checked="checked"
     :checkedName="checkedName"
-    @hideDialog="hideDialog"
     @delItem="delItem"
   />
-  <el-dialog
-    v-model="showDialog2"
-    title="商品比較方法"
-    width="600px"
-    :before-close="hideDialog2"
-  >
-    <span>1. 商品一覧中の商品画像をクリックして比較バーに追加</span>
-    <br />
-    <span>2. 「比較」ボタンをクリック</span>
-    <br />
-    <span>3. 商品売上の過去データが出ます</span>
-    <br />
-    <span class="red">
-      * ショップ分析と商品分析の商品を一緒に比較もできます
-    </span>
-    <template #footer>
-      <span class="dialog-footer">
-        <el-button type="primary" @click="hideDialog2">OK</el-button>
-      </span>
-    </template>
-  </el-dialog>
+  <DescriptionDialog />
 </template>
 <script>
-import { defineComponent, reactive, toRefs, computed } from 'vue'
+import { defineComponent, reactive, toRefs, computed, inject } from 'vue'
 import { useRouter } from 'vue-router'
 import { getItemList } from 'src/api/item'
+// import { getItemList, getItemFolderListFolder } from 'src/api/item'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { numFormat } from 'src/util/numFormat'
@@ -118,18 +97,25 @@ import NSelect from 'src/components/form/NSelect.vue'
 import NButton from 'src/components/NButton'
 import AddBtnVue from '../component/addBtn.vue'
 import DeleteDialog from './DeleteDialog'
+import DescriptionDialog from './DescriptionDialog'
 
 export default defineComponent({
-  name: 'trackItemList',
+  name: 'ItemList',
   components: {
     ResultFrame,
     ChartFrame,
     NTable,
     NSelect,
     NButton,
-    DeleteDialog
+    DeleteDialog,
+    DescriptionDialog
   },
-  setup() {
+  props: {
+    filterKeywordRef: {
+      default: ''
+    }
+  },
+  setup(props) {
     const route = useRouter()
     const state = reactive({
       track_type: route.currentRoute.value.query?.type || 'しょきち',
@@ -137,8 +123,9 @@ export default defineComponent({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       checked: [],
       checkedName: [],
-      showDialog: false,
-      showDialog2: false,
+      showDialog: inject('showDialog'),
+      showDialog2: inject('showDialog2'),
+      hoge2: '',
       tableName: [
         // image
         {
@@ -502,8 +489,20 @@ export default defineComponent({
               {
                 class: 'shop-operate',
                 onClick: () => {
-                  goToPath('detail', scope.unique_item_code)
-                  // /item/itemRankTrend/306273?catalogId=0&itemCode=9000009984074
+                  console.log(scope)
+                  const params = {
+                    id: '206032' // what is this?
+                  }
+                  const state = {
+                    catalogId: 0
+                  }
+                  const query = {
+                    catalogId: 0,
+                    itemCode: scope.item_code,
+                    access_type: '',
+                    date: 0
+                  }
+                  linkTo('itemRankTrend', params, state, query)
                 }
               },
               $t('$shop_operate')
@@ -530,7 +529,6 @@ export default defineComponent({
           width: 50,
           fixed: 'right',
           render(h, scope) {
-            console.log(scope)
             const vnode = h('input', {
               type: 'checkbox',
               onChange(event) {
@@ -552,19 +550,19 @@ export default defineComponent({
 
     const selectAllCheckBox = (checked) => {
       if (checked) {
-        addAll()
+        checkAllCheckbox()
       } else {
-        delAll()
+        clearAllCheckbox()
       }
     }
     const selectEachCheckBox = (id, name, checked) => {
       if (checked) {
-        addChecked(id, name)
+        checkCheckbox(id, name)
       } else {
-        delChecked(id, name)
+        clearCheckbox(id, name)
       }
     }
-    const addAll = () => {
+    const checkAllCheckbox = () => {
       state.checked = []
       state.checkedName = []
       for (const element of tableData.value) {
@@ -576,7 +574,7 @@ export default defineComponent({
         element.checked = true
       }
     }
-    const delAll = () => {
+    const clearAllCheckbox = () => {
       state.checked = []
       state.checkedName = []
       const el = document.getElementsByClassName('each-check')
@@ -588,11 +586,11 @@ export default defineComponent({
         element2.checked = false
       }
     }
-    const addChecked = (id, name) => {
+    const checkCheckbox = (id, name) => {
       state.checked.push(id)
       state.checkedName.push(name)
     }
-    const delChecked = (id, name) => {
+    const clearCheckbox = (id, name) => {
       const index = state.checked.indexOf(id)
       state.checked.splice(index, 1)
       const index2 = state.checkedName.indexOf(name)
@@ -604,12 +602,6 @@ export default defineComponent({
       } else {
         ElMessage.error($t('$itemCheckboxIsEmpty'))
       }
-    }
-    const hideDialog = () => {
-      state.showDialog = false
-    }
-    const hideDialog2 = () => {
-      state.showDialog2 = false
     }
     const delItem = () => {
       const checkedArray = []
@@ -630,7 +622,7 @@ export default defineComponent({
       //     ElMessage.error($t('$deleteCatalogFailed'))
       //   }
       // })
-      hideDialog()
+      state.showDialog = false
     }
     const params = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
@@ -646,16 +638,31 @@ export default defineComponent({
     }
     // 未完成
     const getData = (type, info) => {}
-    const formatter = (data) => {
-      data.forEach((item, index) => {
-        item.status.price_track = item.status.price_track
-          ? $t('$open')
-          : $t('$close')
-        item.status.title_track = item.status.title_track
-          ? $t('$open')
-          : $t('$close')
-      })
-      return data
+    const resultFunction = (data) => {
+      if (props.filterKeywordRef !== '') {
+        const filtered = data.filter((data) =>
+          data.item_title.includes(props.filterKeywordRef)
+        )
+        filtered.forEach((item, index) => {
+          item.status.price_track = item.status.price_track
+            ? $t('$open')
+            : $t('$close')
+          item.status.title_track = item.status.title_track
+            ? $t('$open')
+            : $t('$close')
+        })
+        return filtered
+      } else {
+        data.forEach((item, index) => {
+          item.status.price_track = item.status.price_track
+            ? $t('$open')
+            : $t('$close')
+          item.status.title_track = item.status.title_track
+            ? $t('$open')
+            : $t('$close')
+        })
+        return data
+      }
     }
     const {
       loading,
@@ -669,21 +676,40 @@ export default defineComponent({
       step: 10,
       apiFunc: getItemList,
       params,
-      resultFunc: formatter
+      resultFunc: resultFunction
     })
-
+    // console.log(resData)
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
-    const goToPath = (type, code) => {
-      route.push({ name: 'shopList', query: { market: state.market } }) // detail button
-    }
-    const linkTo = (name, state, query) => {
-      route.push({ name, state, query })
+    const linkTo = (name, params, state, query) => {
+      route.push({ name, params, state, query })
     }
     const totalNum2 = computed(() => {
       return totalNum * 1
     })
+    const itemLimit = store.state.item.limit
+
+    // const getLimitFromCatalog = () => {
+    //   return getItemFolderListFolder({
+    //     market: state.market,
+    //     catalog_id: 0,
+    //     initPageSize: 20,
+    //     initPage: 1
+    //   }).then((res) => {
+    //     if (res.data.code === 20000) {
+    //       alert('success')
+    //       return res.data.data
+    //     } else {
+    //       return 'aa'
+    //     }
+    //   })
+    // }
+
+    // state.hoge2 = () ={getLimitFromCatalog().then((res) => {
+    //   return res
+    // })}
+
     return {
       loading,
       curPage,
@@ -691,11 +717,12 @@ export default defineComponent({
       tableData,
       totalNum,
       totalNum2,
+      itemLimit,
+      // hoge,
+      // hoge2,
       resData,
       queryData,
       openDialog,
-      hideDialog,
-      hideDialog2,
       delItem,
       itemMoveToFolder,
       getData,

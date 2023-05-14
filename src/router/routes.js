@@ -96,6 +96,11 @@ const routes = [
             path: 'itemListTracks',
             name: 'itemListTracks',
             component: () => import('pages/item/ItemListTrack.vue')
+          },
+          {
+            path: 'itemRankTrend/:id',
+            name: 'itemRankTrend',
+            component: () => import('pages/item/itemRankTrend/index.vue')
           }
         ]
       },

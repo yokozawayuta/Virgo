@@ -1,10 +1,10 @@
 <template>
   <div class="grid-content">
-    <span class="label">追跡中から検索</span>
+    <span class="label">{{ $t('$searchInTrack') }}</span>
     <NInputWithBtn
       v-model="filterWordRef"
       :buttonLabel="$t('$search')"
-      @click="handleFilterFolder('itemListItem')"
+      @click="handleFilterItem('itemListItem')"
       :placeholder="$t('$itemNameOrUrl')"
       :initValue="queryParam"
       class="calc-width"
@@ -33,19 +33,25 @@ export default defineComponent({
     }
     const urlParams = computed(() => {
       return state.market === 'rakuten'
-        ? { catalogName: state.filterWordRef }
-        : { Cpage: state.market, catalogName: state.filterWordRef }
+        ? {
+            catalogName: state.filterWordRef
+          }
+        : {
+            Cpage: state.market,
+            catalogName: state.filterWordRef
+          }
     })
-    const handleFilterFolder = (name) => {
-      const filterKeyWord = state.filterWordRef ? state.filterWordRef : ''
+    const handleFilterItem = (name) => {
+      const catalogName = state.filterWordRef ? state.filterWordRef : ''
+      console.log(catalogName)
       route.push({
         name,
-        state: { catalogName: filterKeyWord },
+        state: { catalogName },
         query: urlParams.value
       })
     }
     return {
-      handleFilterFolder,
+      handleFilterItem,
       ...toRefs(state)
     }
   }

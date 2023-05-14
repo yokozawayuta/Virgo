@@ -1,5 +1,5 @@
 <template>
-  <Breadcrumb :catalogTitle="catalogTitle" :filterKeyword="filterKeyword" />
+  <Breadcrumb :catalogTitle="catalogTitle" :filterKeyword="filterKeywordRef" />
   <div class="b-flex">
     <div class="tab2 active2">
       <span @click="switchTab">
@@ -10,12 +10,12 @@
   </div>
   <div class="main-box">
     <Condition />
-    <ResultTable />
+    <ResultTable :filterKeywordRef="filterKeywordRef" />
   </div>
 </template>
 
 <script>
-import { defineComponent, ref } from 'vue'
+import { defineComponent, ref, provide } from 'vue'
 import Breadcrumb from '../component/Breadcrumb'
 import Condition from './Condition'
 import ResultTable from './Table'
@@ -27,13 +27,17 @@ export default defineComponent({
     ResultTable
   },
   setup() {
+    const showDialogRef = ref(false)
+    provide('showDialog', showDialogRef)
+    const showDialog2Ref = ref(false)
+    provide('showDialog2', showDialog2Ref)
     const catalogId = ref(history.state.catalogId)
     const catalogTitle = ref(history.state?.catalogTitle)
-    const filterKeyword = ref(history.state?.catalogName)
+    const filterKeywordRef = ref(history.state?.catalogName)
     return {
       catalogId,
       catalogTitle,
-      filterKeyword
+      filterKeywordRef
     }
   }
 })

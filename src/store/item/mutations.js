@@ -7,3 +7,9 @@ export const increment = state => {
 // export const refreshEnd = state => {
 //   state.refresh = false
 // }
+export const setNoticeItemLimit = (state, payload) => {
+  state.limit = payload
+}
+export const setNoticeItemCount = (state, payload) => {
+  state.count = payload
+}

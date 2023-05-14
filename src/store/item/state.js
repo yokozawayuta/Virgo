@@ -1,6 +1,6 @@
 export default () => {
   return {
-    // refresh: false,
-    count: 0
+    count: 0,
+    limit: 0
   }
 }
