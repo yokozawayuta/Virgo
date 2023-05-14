@@ -97,6 +97,7 @@ export default defineComponent({
   },
   props: {},
   emits: ['emitDownload'],
+  injects: ['showDialog', 'refresh'],
   setup(props, { emit }) {
     const route = useRouter()
     const emitDownload = (type) => {

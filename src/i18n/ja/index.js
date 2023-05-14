@@ -339,5 +339,7 @@ export default {
   $removeFilter: 'キーワードでの絞り込みを解除します。',
   $deleteCatalogComplete: 'フォルダを削除しました。',
   $deleteCatalogFailed: 'フォルダの削除に失敗しました。',
-  $operationIncomplete: '操作を完了できませんでした。'
+  $operationIncomplete: '操作を完了できませんでした。',
+  $item_on: 'ON',
+  $item_off: 'OFF'
 }

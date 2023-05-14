@@ -31,6 +31,8 @@ export default defineComponent({
     provide('showDialog', showDialogRef)
     const showDialog2Ref = ref(false)
     provide('showDialog2', showDialog2Ref)
+    const showDialog3Ref = ref(false)
+    provide('showDialog3', showDialog3Ref)
     const catalogId = ref(history.state.catalogId)
     const catalogTitle = ref(history.state?.catalogTitle)
     const filterKeywordRef = ref(history.state?.catalogName)

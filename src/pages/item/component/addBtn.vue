@@ -1,82 +1,110 @@
 <template>
-  <div class="title_button close1" v-if="!isOpen">
-    <div class="btn_bg bg_left">{{$t('$shop_off')}}</div>
-    <div class="btn_switch switch_right" @click="changeSelect(true)">{{type}}</div>
+  <div class="switch-wrapper open" v-if="isOpen" @click="toggle(value)">
+    <div class="switch left">
+      {{ type }}
+    </div>
+    <div class="background right">{{ $t('$item_on') }}</div>
   </div>
-  <div class="title_button open1" v-if="isOpen">
-    <div class="btn_bg bg_right">{{$t('$shop_on')}}</div>
-    <div class="btn_switch switch_left" @click="changeSelect(false)">{{type}}</div>
+  <div class="switch-wrapper close" v-else @click="toggle(value)">
+    <div class="switch right">
+      {{ type }}
+    </div>
+    <div class="background left">{{ $t('$item_off') }}</div>
   </div>
 </template>
 <script>
+import { defineComponent, ref } from 'vue'
 import { cloneDeep } from 'lodash'
-import { ref } from 'vue'
-export default {
+import { setTrackItem } from 'src/api/item'
+import { ElMessage } from 'element-plus'
+
+export default defineComponent({
   props: ['value', 'unique_item_code', 'type'],
-  setup(prop, { emit }) {
+  setup(prop) {
     const isOpen = ref(false)
     isOpen.value = cloneDeep(prop.value)
-    function changeSelect(value) {
-      isOpen.value = value
+    const toggle = (value) => {
+      isOpen.value = !isOpen.value
+      const params = {
+        market: prop.market,
+        unique_item_code: prop.unique_item_code,
+        track_type: prop.track_type,
+        track_value: value
+      }
+      set(params)
     }
+    const set = (params) => {
+      setTrackItem(params).then((res) => {
+        if (res.data.code === 20000) {
+          ElMessage.success(res.data.data.result)
+        }
+      })
+    }
+
     return {
       isOpen,
-      changeSelect
+      toggle
     }
   }
-}
+})
 </script>
 <style lang="scss" scoped>
-.title_button {
-    width: 60px;
-    height: 30px;
-    border-radius: 5px;
-    position: relative;
-    box-shadow: 0px 2px 2px rgba(0,0,0,0.4);
-    margin: 7px auto;
-    color: white;
-}
-.open1{
-  background: #46a3ff;
-}
-.close1 {
-    background: #adadad;
-}
-.btn_bg {
+/* color */
+$orange: #ffa042;
+$blue: #46a3ff;
+$grey: #adadad;
+/* border */
+$border: 0.5px solid rgba(0, 0, 0, 0.1);
+$borderRadius: 5px;
+/* shadow */
+$shadow: 0px 2px 2px rgba(0, 0, 0, 0.4);
+$textShadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+.switch-wrapper {
+  width: 60px;
+  height: 30px;
+  border-radius: $borderRadius;
+  position: relative;
+  box-shadow: $shadow;
+  margin: 7px auto;
+  color: white;
+  &.open {
+    background: $blue;
+  }
+  &.close {
+    background: $grey;
+  }
+  .background {
     font-size: 14px;
-}
-.bg_right {
-    float: right;
-    margin-right: 6px;
     margin-top: 4px;
-}
-.bg_left {
-    float: left;
-    margin-left: 1px;
-    margin-top: 4px;
-}
-.switch_right {
-    right: 0px;
-    bottom: 0px;
-    border: 0.5px solid rgba(0,0,0,0.1);
-}
-.switch_left {
-    left: 0px;
-    bottom: 0px;
-    border: 0.5px solid rgba(0,0,0,0.1);
-}
-.btn_switch {
+    &.right {
+      float: right;
+      margin-right: 6px;
+    }
+    &.left {
+      float: left;
+      margin-left: 1px;
+    }
+  }
+  .switch {
     line-height: 30px;
     cursor: pointer;
-    background: #ffa042;
+    background: $orange;
     width: 29.6px;
     height: 29.6px;
-    border-radius: 5px;
-    position: absolute;
+    border-radius: $borderRadius;
     font-size: 16px;
     text-align: center;
-    box-shadow: 0px 2px 2px rgba(0,0,0,0.4);
-    color: white;
-    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+    box-shadow: $shadow;
+    text-shadow: $textShadow;
+    position: absolute;
+    bottom: 0;
+    border: $border;
+    &.right {
+      right: 0;
+    }
+    &.left {
+      left: 0;
+    }
+  }
 }
 </style>

@@ -8,6 +8,7 @@
       :placeholder="$t('$itemNameOrUrl')"
       :initValue="queryParam"
       class="calc-width"
+      clearable
     ></NInputWithBtn>
   </div>
 </template>
@@ -43,7 +44,6 @@ export default defineComponent({
     })
     const handleFilterItem = (name) => {
       const catalogName = state.filterWordRef ? state.filterWordRef : ''
-      console.log(catalogName)
       route.push({
         name,
         state: { catalogName },

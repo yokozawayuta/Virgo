@@ -10,6 +10,7 @@
       id="addCatalogInput"
       class="calc-width"
       :initValue="init"
+      clearable
     ></NInputWithBtn>
   </div>
 </template>

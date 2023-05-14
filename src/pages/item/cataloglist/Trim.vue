@@ -8,6 +8,7 @@
       placeholder=""
       :initValue="queryParam"
       class="calc-width"
+      clearable
     ></NInputWithBtn>
   </div>
 </template>

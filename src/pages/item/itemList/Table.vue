@@ -1,5 +1,4 @@
 <template>
-  {{ checked }}{{ checkedName }}
   <ResultFrame>
     <ChartFrame>
       <template #title>
@@ -60,8 +59,8 @@
       <el-form class="form" label-position="right" label-width="120px">
         <el-form-item :label="$t('$destinationFolder')">
           <NSelect
-            v-model="track_type"
-            :dataList="typeList"
+            v-model="catalog"
+            :dataList="catalogList"
             class="select-Width1"
           ></NSelect>
           <NButton colorType="white" @click="itemMoveToFolder">
@@ -77,12 +76,12 @@
     @delItem="delItem"
   />
   <DescriptionDialog />
+  <ConfirmDialog @moveItem="moveItem" />
 </template>
 <script>
-import { defineComponent, reactive, toRefs, computed, inject } from 'vue'
+import { defineComponent, reactive, toRefs, computed, inject, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { getItemList } from 'src/api/item'
-// import { getItemList, getItemFolderListFolder } from 'src/api/item'
+import { getItemList, getCatalogs, getItemFolderListFolder } from 'src/api/item'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { numFormat } from 'src/util/numFormat'
@@ -98,6 +97,7 @@ import NButton from 'src/components/NButton'
 import AddBtnVue from '../component/addBtn.vue'
 import DeleteDialog from './DeleteDialog'
 import DescriptionDialog from './DescriptionDialog'
+import ConfirmDialog from './ConfirmDialog'
 
 export default defineComponent({
   name: 'ItemList',
@@ -108,23 +108,27 @@ export default defineComponent({
     NSelect,
     NButton,
     DeleteDialog,
-    DescriptionDialog
+    DescriptionDialog,
+    ConfirmDialog
   },
   props: {
     filterKeywordRef: {
       default: ''
     }
   },
+  injects: ['showDialog', 'showDialog2', 'showDialog3'],
   setup(props) {
     const route = useRouter()
+
     const state = reactive({
-      track_type: route.currentRoute.value.query?.type || 'しょきち',
-      typeList: [{ label: 'あいうえお', value: '1' }],
+      catalog: '',
+      catalogList: [],
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       checked: [],
       checkedName: [],
       showDialog: inject('showDialog'),
       showDialog2: inject('showDialog2'),
+      showDialog3: inject('showDialog3'),
       hoge2: '',
       tableName: [
         // image
@@ -177,7 +181,7 @@ export default defineComponent({
                       {
                         class: 'table-title',
                         onClick: () => {
-                          const params = () => {
+                          const query = () => {
                             if (index === 0) {
                               return {
                                 Cpage: state.market,
@@ -201,7 +205,7 @@ export default defineComponent({
                               }
                             }
                           }
-                          linkTo('itemListItem', params(), params())
+                          linkTo('itemListItem', {}, params(), query())
                         }
                       },
                       scope?.category[item]
@@ -464,15 +468,20 @@ export default defineComponent({
           prop: 'index',
           fixed: 'right',
           render(h, scope) {
+            // console.log(scope.unique_item_code)
             return h('div', {}, [
               h(AddBtnVue, {
-                value: scope.status?.price_track,
+                market: state.market,
                 unique_item_code: scope.unique_item_code,
+                track_type: 'price',
+                value: scope.status?.price_track,
                 type: $t('$priceOmit')
               }),
               h(AddBtnVue, {
-                value: scope.status?.title_track,
+                market: state.market,
                 unique_item_code: scope.unique_item_code,
+                track_type: 'title',
+                value: scope.status?.title_track,
                 type: $t('$nameOmit')
               })
             ])
@@ -509,7 +518,7 @@ export default defineComponent({
             )
           }
         },
-        // select
+        // checkbox
         {
           headerRender(h) {
             const vnode = h('div', [
@@ -547,6 +556,61 @@ export default defineComponent({
       ]
     })
     // end of state
+
+    // init: item Limit
+    const itemLimit = ref(store.state.item.limit)
+    if (itemLimit.value === 0) {
+      getItemFolderListFolder({
+        market: state.market,
+        catalog_id: 0,
+        initPageSize: 20,
+        initPage: 1
+      }).then((res) => {
+        if (res.data.code === 20000) {
+          store.commit(
+            'item/setNoticeItemLimit',
+            res.data.data.notice_item_limit
+          )
+          itemLimit.value = store.state.item.limit
+        }
+      })
+    }
+    // init: create Destination Folder List
+    if (state.catalogList.length === 0) {
+      getCatalogs(state.market).then((res) => {
+        if (res.data.code === 20000) {
+          const resData = res.data.data
+          state.catalogList = []
+          for (const item of resData.list) {
+            state.catalogList.push({
+              value: item.catalog_id,
+              label: item.catalog_title
+            })
+          }
+          state.catalog = state.catalogList[0]
+        }
+      })
+    }
+    const itemMoveToFolder = () => {
+      if (state.checked.length > 0) {
+        state.showDialog3 = true
+      } else {
+        ElMessage.error($t('$itemCheckboxIsEmpty'))
+      }
+    }
+    // 未完成
+    const moveItem = () => {
+      state.showDialog3 = false
+      console.log('Move to Folder')
+      const params = {
+        market: state.market,
+        unique_item_codes: [], //
+        from_catalog_id: 0,
+        to_catalog_id: [state.catalog] //
+      }
+      // /api/item/move-item
+      console.log(params)
+    }
 
     const selectAllCheckBox = (checked) => {
       if (checked) {
@@ -603,6 +667,7 @@ export default defineComponent({
         ElMessage.error($t('$itemCheckboxIsEmpty'))
       }
     }
+    // 未完成
     const delItem = () => {
       const checkedArray = []
       for (const item of state.checked) {
@@ -624,6 +689,7 @@ export default defineComponent({
       // })
       state.showDialog = false
     }
+    // 未完成
     const params = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       catalog_id: 0,
@@ -633,37 +699,28 @@ export default defineComponent({
       page: 1,
       page_size: 20
     })
-    const itemMoveToFolder = () => {
-      console.log('test')
-    }
     // 未完成
     const getData = (type, info) => {}
     const resultFunction = (data) => {
+      // filter word
       if (props.filterKeywordRef !== '') {
         const filtered = data.filter((data) =>
           data.item_title.includes(props.filterKeywordRef)
         )
-        filtered.forEach((item, index) => {
-          item.status.price_track = item.status.price_track
-            ? $t('$open')
-            : $t('$close')
-          item.status.title_track = item.status.title_track
-            ? $t('$open')
-            : $t('$close')
-        })
+        return filtered
+        // 未完成
+        // genre
+      } else if (props.genre !== '') {
+        const filtered = data.filter(
+          (data) => true
+          // data.category.includes(props.genre)
+        )
         return filtered
       } else {
-        data.forEach((item, index) => {
-          item.status.price_track = item.status.price_track
-            ? $t('$open')
-            : $t('$close')
-          item.status.title_track = item.status.title_track
-            ? $t('$open')
-            : $t('$close')
-        })
         return data
       }
     }
+
     const {
       loading,
       curPage,
@@ -688,28 +745,6 @@ export default defineComponent({
     const totalNum2 = computed(() => {
       return totalNum * 1
     })
-    const itemLimit = store.state.item.limit
-
-    // const getLimitFromCatalog = () => {
-    //   return getItemFolderListFolder({
-    //     market: state.market,
-    //     catalog_id: 0,
-    //     initPageSize: 20,
-    //     initPage: 1
-    //   }).then((res) => {
-    //     if (res.data.code === 20000) {
-    //       alert('success')
-    //       return res.data.data
-    //     } else {
-    //       return 'aa'
-    //     }
-    //   })
-    // }
-
-    // state.hoge2 = () ={getLimitFromCatalog().then((res) => {
-    //   return res
-    // })}
-
     return {
       loading,
       curPage,
@@ -718,13 +753,12 @@ export default defineComponent({
       totalNum,
       totalNum2,
       itemLimit,
-      // hoge,
-      // hoge2,
       resData,
       queryData,
       openDialog,
       delItem,
       itemMoveToFolder,
+      moveItem,
       getData,
       getAllAuthPro,
       linkTo,
@@ -753,5 +787,9 @@ export default defineComponent({
 }
 :deep(.el-form-item) {
   margin-bottom: 0;
+}
+:deep(.select-Width1 .el-select .el-input__wrapper) {
+  width: 240px;
+  margin-right: 4px;
 }
 </style>
