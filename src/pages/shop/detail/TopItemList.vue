@@ -101,7 +101,7 @@ export default {
       platform_shop_codes: ['1#:@oimoya'],
       market: state.market,
       ads_type: '',
-      sort_type: 'price',
+      sort_type: 'last_30_sales',
       order_type: 'desc'
     })
     state.adsList1 = computed(() => {
@@ -178,7 +178,7 @@ export default {
       }
     )
     const defaultSort = ref({
-      prop: 'price',
+      prop: 'last_30_sales',
       order: 'descending'
     })
     state.tableName = [ // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
@@ -257,7 +257,6 @@ export default {
           {
             label: $t('$7days'),
             width: 100,
-            sortable: 'custom',
             children: [
               {
                 label: $t('$sales'),
@@ -279,11 +278,10 @@ export default {
           {
             label: $t('$14days'),
             width: 60,
-            sortable: 'custom',
             children: [
               {
                 label: $t('$sales'),
-                prop: 'last_7_sales',
+                prop: 'last_14_sales',
                 width: 100,
                 sortable: 'custom',
                 fitColumn: true,
@@ -301,11 +299,10 @@ export default {
           {
             label: $t('$30days'),
             width: 100,
-            sortable: 'custom',
             children: [
               {
                 label: $t('$sales'),
-                prop: 'last_7_sales',
+                prop: 'last_30_sales',
                 width: 100,
                 sortable: 'custom',
                 fitColumn: true,

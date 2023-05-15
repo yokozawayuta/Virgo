@@ -2,7 +2,7 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$category')">
-        <CategoryCascade :cidPath="cid_path"  @callback="getCategory"></CategoryCascade>
+        <CategoryCascadeSales :cidPath="cid_path" :platform_shop_codes="platform_shop_codes" date_start="2023-03-01" date_end="2023-03-01" @callback="getCategory"></CategoryCascadeSales>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$condition11')">
         <el-checkbox-group v-model="platform_shop_codes">
@@ -62,13 +62,13 @@ import { useMixPagination } from 'src/util/mixPagination.js'
 import { getCompareShop } from '../list/compare/compare'
 import { useRouter } from 'vue-router'
 import { NDownLoad } from 'src/util/download'
-import CategoryCascade from 'src/components/CategoryCascade.vue'
+import CategoryCascadeSales from 'src/components/categoryCascadeSales.vue'
 import { $t } from 'src/boot/i18n'
 import { getDateArray } from 'src/util/date'
 import router from 'src/router/index.js'
 export default {
   name: 'shopItems',
-  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, ItemCompareDialog, CategoryCascade, NSelect },
+  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, ItemCompareDialog, CategoryCascadeSales, NSelect },
   setup() {
     const route = useRouter()
     const state = reactive({
@@ -83,11 +83,11 @@ export default {
       platform_shop_codes: [],
       market: state.market,
       date: '',
-      sort_type: 'price',
+      sort_type: 'sales_total',
       order_type: 'desc'
     })
     const defaultSort = ref({
-      prop: 'price',
+      prop: 'sales_total',
       order: 'descending'
     })
     const arr = getDateArray(14, 'month', 2)
@@ -178,7 +178,7 @@ export default {
           return (
             <span>
             <span>{$t('$shop_1v0_rank_best')}</span>
-            <Tooltip msg={$t('shop_1v0_rank_tooltip')}></Tooltip>
+            <Tooltip msg={$t('$shop_1v0_rank_tooltip')}></Tooltip>
             </span>
           )
         }
@@ -192,7 +192,7 @@ export default {
           return (
             <span>
             <span>{$t('$shop_1v1_rank_best')}</span>
-            <Tooltip msg={$t('shop_1v1_rank_tooltip')}></Tooltip>
+            <Tooltip msg={$t('$shop_1v1_rank_tooltip')}></Tooltip>
             </span>
           )
         }
@@ -206,7 +206,7 @@ export default {
           return (
             <span>
             <span>{$t('$shop_1v2_rank_best')}</span>
-            <Tooltip msg={$t('shop_1v2_rank_tooltip')}></Tooltip>
+            <Tooltip msg={$t('$shop_1v2_rank_tooltip')}></Tooltip>
             </span>
           )
         }
@@ -220,7 +220,7 @@ export default {
           return (
             <span>
             <span>{$t('$shop_1v3_rank_best')}</span>
-            <Tooltip msg={$t('shop_1v3_rank_tooltip')}></Tooltip>
+            <Tooltip msg={$t('$shop_1v3_rank_tooltip')}></Tooltip>
             </span>
           )
         }
@@ -234,7 +234,7 @@ export default {
           return (
             <span>
             <span>{$t('$hotShop_table14')}</span>
-            <Tooltip msg={state.market === 'rakuten' ? $t('scale_table4') : $t('shop_month_tooltip_yahoo')}></Tooltip>
+            <Tooltip msg={state.market === 'rakuten' ? $t('$scale_table4') : $t('$shop_month_tooltip_yahoo')}></Tooltip>
             </span>
           )
         }
@@ -248,7 +248,7 @@ export default {
           return (
             <span>
             <span>{$t('$shop_month_sales_num')}</span>
-            <Tooltip msg={$t('shop_month_sales_num_tooltip')}></Tooltip>
+            <Tooltip msg={$t('$shop_month_sales_num_tooltip')}></Tooltip>
             </span>
           )
         }

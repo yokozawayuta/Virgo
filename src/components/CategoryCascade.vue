@@ -97,7 +97,6 @@ export default {
           isParent = item.is_parent
         }
       })
-      console.log(isParent)
       if (isParent > 0) {
         if (cidPath !== '') {
           const obj = {
