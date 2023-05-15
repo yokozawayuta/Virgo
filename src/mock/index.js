@@ -3008,6 +3008,47 @@ Mock.mock('/api/shop/get-trend-detail', 'post', function (option) {
     }
   }
 })
+// 获取店铺情势详细日，月接口
+Mock.mock('/api/shop/get-shop-scale-sales', 'post', function (option) {
+  return {
+    code: 20000,
+    message: '',
+    success: true,
+    data: {
+      dates: [
+        '2022-01-31', // day
+        '202206' // month
+      ],
+      cid_Paths: [''],
+      summary: {
+        sales: 10000
+      },
+      shop: [
+        {
+          shop_name: 'aaa',
+          platform_shop_code: '1#:@rakuten24',
+          shop_title: 'aaaaa'
+        }
+      ],
+      list: [
+        {
+          cid_path: '1#:@rakuten24',
+          cid_path_title: '类目1',
+          is_parent: 1,
+          sales: [
+            {
+              shop_name: 'aaa',
+              platform_shop_code: '1#:@rakuten24',
+              sales: 100000, // 元
+              sales_max_diff: 100
+            }
+          ],
+          avg: 100000
+        }
+      ]
+    }
+  }
+})
 
 Mock.mock('/api/shop/strategy-compare', 'post', function (option) {
   const list = []
