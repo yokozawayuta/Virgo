@@ -22,7 +22,11 @@
   </el-dialog>
 </template>
 <script>
-import { defineComponent, inject } from 'vue'
+import { defineComponent, inject, reactive, toRefs } from 'vue'
+import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { $t } from 'src/boot/i18n'
+import { deleteCatalog } from 'src/api/item.js'
 
 export default defineComponent({
   name: 'DeleteDialog',
@@ -34,18 +38,41 @@ export default defineComponent({
       default: []
     }
   },
-  setup(_, { emit }) {
-    const isShow = inject('showDialog')
+  injects: ['showDialog', 'refresh'],
+  setup(props) {
+    const route = useRouter()
+    const state = reactive({
+      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      refresh: inject('refresh'),
+      isShow: inject('showDialog')
+    })
     const delCatalog = () => {
-      emit('delCatalog')
+      const checkedArray = []
+      for (const item of props.checked) {
+        checkedArray.push(item)
+      }
+      const delParams = {
+        market: state.market,
+        catalog_ids: checkedArray,
+        is_force: 1
+      }
+      deleteCatalog(delParams).then((res) => {
+        if (res.data.code === 20000) {
+          state.refresh = true
+          ElMessage.success($t('$deleteCatalogComplete'))
+        } else {
+          ElMessage.error($t('$deleteCatalogFailed'))
+        }
+      })
+      hideDialog()
     }
     const hideDialog = () => {
-      isShow.value = !isShow.value
+      state.isShow = !state.isShow
     }
     return {
-      isShow,
       delCatalog,
-      hideDialog
+      hideDialog,
+      ...toRefs(state)
     }
   }
 })

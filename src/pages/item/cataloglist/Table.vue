@@ -48,11 +48,7 @@
       </template>
     </ChartFrame>
   </ResultFrame>
-  <DeleteDialog
-    :checked="checked"
-    :checkedName="checkedName"
-    @delCatalog="delCatalog"
-  />
+  <DeleteDialog :checked="checked" :checkedName="checkedName" />
 </template>
 
 <script>
@@ -73,11 +69,7 @@ import { useMixPagination } from 'src/util/mixPagination.js'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { $t } from 'src/boot/i18n'
-import {
-  getItemFolderListFolder,
-  deleteCatalog,
-  orderCatalog
-} from 'src/api/item.js'
+import { getItemFolderListFolder, orderCatalog } from 'src/api/item.js'
 import store from 'src/store/index.js'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
@@ -98,7 +90,7 @@ export default defineComponent({
   props: {},
   emits: ['emitDownload'],
   injects: ['showDialog', 'refresh'],
-  setup(props, { emit }) {
+  setup(_, { emit }) {
     const route = useRouter()
     const emitDownload = (type) => {
       emit('download', type)
@@ -382,7 +374,7 @@ export default defineComponent({
       }
       orderCatalog(params).then((res) => {
         if (res.data.code === 20000) {
-          queryData(curPage.value, true)
+          state.refresh = true
         } else {
           ElMessage.error($t('$operationIncomplete'))
         }
@@ -443,26 +435,6 @@ export default defineComponent({
         ElMessage.error($t('$checkboxIsEmpty'))
       }
     }
-    const delCatalog = () => {
-      const checkedArray = []
-      for (const item of state.checked) {
-        checkedArray.push(item)
-      }
-      const delParams = {
-        market: state.market,
-        catalog_ids: checkedArray,
-        is_force: 1
-      }
-      deleteCatalog(delParams).then((res) => {
-        if (res.data.code === 20000) {
-          queryData(curPage.value, true)
-          ElMessage.success($t('$deleteCatalogComplete'))
-        } else {
-          ElMessage.error($t('$deleteCatalogFailed'))
-        }
-      })
-      state.showDialog = !state.showDialog
-    }
     const resultFunction = (data) => {
       clearAllCheckbox()
       state.refresh = false
@@ -501,7 +473,7 @@ export default defineComponent({
       () => state.refresh,
       (newVal) => {
         if (newVal) {
-          queryData(1, true)
+          queryData(curPage.value, true)
         }
       }
     )
@@ -536,7 +508,6 @@ export default defineComponent({
       limit,
       queryData,
       openDialog,
-      delCatalog,
       showOrder,
       linkTo,
       NButton,
