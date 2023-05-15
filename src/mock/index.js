@@ -2603,6 +2603,17 @@ Mock.mock('/api/item/set-track-item', 'post', function () {
     message: ''
   }
 })
+Mock.mock('/api/item/delete-items', 'post', function () {
+  return {
+    success: true,
+    code: 20000,
+    data: {
+      success: 'success',
+      failure: 'failed'
+    },
+    message: ''
+  }
+})
 Mock.mock('/api/item/list-folder', 'post', function () {
   return {
     success: true,

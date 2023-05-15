@@ -1,4 +1,7 @@
 <template>
+  <!-- {{ checked }} -->
+  {{ checkedName }}
+  {{ unique_item_codes }}
   <ResultFrame>
     <ChartFrame>
       <template #title>
@@ -15,8 +18,8 @@
             class="btn"
             @click.stop="getData('download', 'xls')"
           >
-            <q-icon class="fas fa-download"></q-icon>
-            &nbsp; XLS DL
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            XLS DL
           </NButton>
         </div>
         <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
@@ -25,8 +28,8 @@
             class="btn"
             @click.stop="getData('download', 'csv')"
           >
-            <q-icon class="fas fa-download"></q-icon>
-            &nbsp; CSV DL
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            CSV DL
           </NButton>
         </div>
         <div class="q-mr-md">
@@ -71,8 +74,8 @@
     </div>
   </ResultFrame>
   <DeleteDialog
-    :checked="checked"
     :checkedName="checkedName"
+    :unique_item_codes="unique_item_codes"
     @delItem="delItem"
   />
   <DescriptionDialog />
@@ -81,12 +84,18 @@
 <script>
 import { defineComponent, reactive, toRefs, computed, inject, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { getItemList, getCatalogs, getItemFolderListFolder } from 'src/api/item'
+import {
+  getItemList,
+  getCatalogs,
+  getItemFolderListFolder,
+  deleteItems
+} from 'src/api/item'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { numFormat } from 'src/util/numFormat'
 import { ElMessage } from 'element-plus'
 import { $t } from 'src/boot/i18n'
+import { NDownLoad } from 'src/util/download'
 import store from 'src/store/index.js'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
@@ -124,12 +133,11 @@ export default defineComponent({
       catalog: '',
       catalogList: [],
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      checked: [],
       checkedName: [],
+      unique_item_codes: [],
       showDialog: inject('showDialog'),
       showDialog2: inject('showDialog2'),
       showDialog3: inject('showDialog3'),
-      hoge2: '',
       tableName: [
         // image
         {
@@ -542,8 +550,8 @@ export default defineComponent({
               type: 'checkbox',
               onChange(event) {
                 selectEachCheckBox(
-                  scope.item_code,
                   scope.item_title,
+                  scope.unique_item_code,
                   event.srcElement.checked
                 )
               },
@@ -592,7 +600,7 @@ export default defineComponent({
       })
     }
     const itemMoveToFolder = () => {
-      if (state.checked.length > 0) {
+      if (state.checkedName.length > 0) {
         state.showDialog3 = true
       } else {
         ElMessage.error($t('$itemCheckboxIsEmpty'))
@@ -619,19 +627,19 @@ export default defineComponent({
         clearAllCheckbox()
       }
     }
-    const selectEachCheckBox = (id, name, checked) => {
+    const selectEachCheckBox = (name, uniqueItemCode, checked) => {
       if (checked) {
-        checkCheckbox(id, name)
+        checkCheckbox(name, uniqueItemCode)
       } else {
-        clearCheckbox(id, name)
+        clearCheckbox(name, uniqueItemCode)
       }
     }
     const checkAllCheckbox = () => {
-      state.checked = []
       state.checkedName = []
+      state.unique_item_codes = []
       for (const element of tableData.value) {
-        state.checked.push(element?.item_code)
         state.checkedName.push(element?.item_title)
+        state.unique_item_codes.push(element?.unique_item_code)
       }
       const el = document.getElementsByClassName('each-check')
       for (const element of el) {
@@ -639,8 +647,8 @@ export default defineComponent({
       }
     }
     const clearAllCheckbox = () => {
-      state.checked = []
       state.checkedName = []
+      state.unique_item_codes = []
       const el = document.getElementsByClassName('each-check')
       for (const element of el) {
         element.checked = false
@@ -650,18 +658,18 @@ export default defineComponent({
         element2.checked = false
       }
     }
-    const checkCheckbox = (id, name) => {
-      state.checked.push(id)
+    const checkCheckbox = (name, uniqueItemCode) => {
       state.checkedName.push(name)
+      state.unique_item_codes.push(uniqueItemCode)
     }
-    const clearCheckbox = (id, name) => {
-      const index = state.checked.indexOf(id)
-      state.checked.splice(index, 1)
+    const clearCheckbox = (name, uniqueItemCode) => {
       const index2 = state.checkedName.indexOf(name)
       state.checkedName.splice(index2, 1)
+      const index3 = state.unique_item_codes.indexOf(uniqueItemCode)
+      state.unique_item_codes.splice(index3, 1)
     }
     const openDialog = () => {
-      if (state.checked.length > 0) {
+      if (state.unique_item_codes.length > 0) {
         state.showDialog = true
       } else {
         ElMessage.error($t('$itemCheckboxIsEmpty'))
@@ -669,24 +677,23 @@ export default defineComponent({
     }
     // 未完成
     const delItem = () => {
-      const checkedArray = []
-      for (const item of state.checked) {
-        checkedArray.push(item)
+      const uic = []
+      for (const item of state.unique_item_codes) {
+        uic.push(item)
       }
       const delParams = {
         market: state.market,
-        catalog_ids: checkedArray,
-        is_force: 1
+        unique_item_codes: uic,
+        catalog_id: 0
       }
-      console.log(delParams)
-      // deleteCatalog(delParams).then((res) => {
-      //   if (res.data.code === 20000) {
-      queryData(curPage.value, true)
-      //     ElMessage.success($t('$deleteCatalogComplete'))
-      //   } else {
-      //     ElMessage.error($t('$deleteCatalogFailed'))
-      //   }
-      // })
+      deleteItems(delParams).then((res) => {
+        if (res.data.code === 20000) {
+          queryData(curPage.value, true)
+          ElMessage.success($t('$deleteItemComplete'))
+        } else {
+          ElMessage.error($t('$deleteItemFailed'))
+        }
+      })
       state.showDialog = false
     }
     // 未完成
@@ -699,8 +706,15 @@ export default defineComponent({
       page: 1,
       page_size: 20
     })
-    // 未完成
-    const getData = (type, info) => {}
+    // 未完成（NDownloadが反応していない）
+    const getData = (type, info) => {
+      if (type === 'download') {
+        console.log(params)
+        console.log('type = ' + type)
+        console.log('info = ' + info)
+        NDownLoad(params, '/item/get-item-list', info)
+      }
+    }
     const resultFunction = (data) => {
       // filter word
       if (props.filterKeywordRef !== '') {
@@ -735,7 +749,6 @@ export default defineComponent({
       params,
       resultFunc: resultFunction
     })
-    // console.log(resData)
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
@@ -745,6 +758,7 @@ export default defineComponent({
     const totalNum2 = computed(() => {
       return totalNum * 1
     })
+
     return {
       loading,
       curPage,

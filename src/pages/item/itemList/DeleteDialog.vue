@@ -9,7 +9,7 @@
     <span v-for="(item, index) in checkedName" :key="index">
       {{ item }}
       <!---->
-      <span v-if="index != Object.keys(checked).length - 1">・</span>
+      <span v-if="index != Object.keys(checkedName).length - 1">・</span>
     </span>
     <span>】</span>
     <span>{{ $t('$deleteItem') }}</span>
@@ -27,14 +27,17 @@ import { defineComponent, ref, inject } from 'vue'
 export default defineComponent({
   name: 'DeleteDialog',
   props: {
-    checked: {
+    // checked: {
+    //   default: []
+    // },
+    checkedName: {
       default: []
     },
-    checkedName: {
+    unique_item_codes: {
       default: []
     }
   },
-  setup(_, { emit }) {
+  setup(props, { emit }) {
     const isShow = ref(inject('showDialog'))
     const delItem = () => {
       emit('delItem')
