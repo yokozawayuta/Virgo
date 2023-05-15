@@ -7,7 +7,7 @@
       v-if="isToggle"
     ></q-icon>
     <div class="n-input-wrapper" v-if="!isToggle">
-      <el-input v-model="modelValue" ref="elInput" class="input">
+      <el-input v-model="modelValue" ref="elInput" class="input" clearable>
         <template v-for="(index, name) in $slots" v-slot:[name]>
           <slot :name="name"></slot>
         </template>
@@ -19,7 +19,7 @@
   </span>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, inject } from 'vue'
+import { defineComponent, reactive, toRefs, inject, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { renameCatalog } from 'src/api/item.js'
 
@@ -60,6 +60,17 @@ export default defineComponent({
         }
       })
     }
+    watch(
+      () => state.modelValue,
+      (newVal) => {
+        if (newVal === '') {
+          state.isToggle = true
+          const id = state.props.getAttribute('name').split(' ')[0]
+          const element = document.getElementById(id)
+          element.style.display = 'inline'
+        }
+      }
+    )
     return {
       openForm,
       handleClick,

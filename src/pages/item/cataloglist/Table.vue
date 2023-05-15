@@ -280,7 +280,7 @@ export default defineComponent({
             ])
           }
         },
-        // select
+        // selector Checkbox
         {
           headerRender(h) {
             const vnode = h('div', [
@@ -290,7 +290,8 @@ export default defineComponent({
                   selectAllCheckBox(event.srcElement.checked)
                 },
                 class: 'all-check',
-                style: 'margin-right: 4px; vertical-align: -0.06em;'
+                style:
+                  'margin-right: 4px; vertical-align: -0.06em; transform: scale(1.4);'
               }),
               h('span', $t('$choose'))
             ])
@@ -310,7 +311,8 @@ export default defineComponent({
                 )
               },
               value: scope.catalog_id,
-              class: 'each-check'
+              class: 'each-check',
+              style: 'transform: scale(1.4);'
             })
             return vnode
           }

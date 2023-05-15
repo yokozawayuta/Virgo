@@ -205,7 +205,7 @@ export default defineComponent({
                               }
                             }
                           }
-                          linkTo('itemListItem', {}, params(), query())
+                          linkTo('itemListItem', {}, {}, query())
                         }
                       },
                       scope?.category[item]
