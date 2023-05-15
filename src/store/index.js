@@ -1,6 +1,7 @@
 
 import { createStore } from 'vuex'
 import example from './module-example'
+import item from './item'
 // import example from './module-example'
 
 /*
@@ -14,7 +15,8 @@ import example from './module-example'
 
 const Store = createStore({
   modules: {
-    example
+    example,
+    item
   },
 
   // enable strict mode (adds overhead!)

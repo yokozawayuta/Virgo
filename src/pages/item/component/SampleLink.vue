@@ -10,9 +10,17 @@
     |
     <a @click="link('itemListItem', { catalogId: 34635 })">Folder</a>
     |
-    <a @click="link('itemListTrack', { catalogId: 0, type: 'price' })">Price</a>
+    <a @click="link('itemTrend', { catalogId: 34635 })">trend</a>
     |
-    <a @click="link('itemListTrack', { catalogId: 0, type: 'title' })">Title</a>
+    <a @click="link('itemTrack', { catalogId: 34635 })">track</a>
+    |
+    <a @click="link('itemListTracks', { catalogId: 0, type: 'price' })">
+      Price
+    </a>
+    |
+    <a @click="link('itemListTracks', { catalogId: 0, type: 'title' })">
+      Title
+    </a>
   </div>
 </template>
 
