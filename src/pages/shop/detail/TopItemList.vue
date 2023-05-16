@@ -91,14 +91,13 @@ export default {
     arr.forEach(item => {
       state.monthList.unshift({ value: item, label: item })
     })
-    state.monthList.unshift({ value: $t('$shop_last_month'), label: $t('$shop_last_month') })
+    state.monthList.unshift({ value: '', label: $t('$shop_last_month') })
     state.date = $t('$shop_last_month')
     const params = reactive({
       cid_path: state.cidPath,
-      date: $t('$shop_last_month'),
+      date: '',
       item_keyword_like: '',
-      // platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
-      platform_shop_codes: ['1#:@oimoya'],
+      platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       market: state.market,
       ads_type: '',
       sort_type: 'last_30_sales',
@@ -341,12 +340,12 @@ export default {
             <div>
               <span
                 class="shop-operate"
-                onClick={() => { goToPath('detail', scope.unique_item_code) }}>
+                onClick={() => { goToPath('itemAds', scope.unique_item_code) }}>
                 {$t('$shop_ads')}
               </span>
               <span
                 class="shop-operate b-marginLeft5"
-                onClick={() => { goToPath('detail', scope.unique_item_code) }}>
+                onClick={() => { goToPath('itemAdd', scope.unique_item_code) }}>
                 {$t('$shop_add')}
               </span>
             </div>
@@ -399,8 +398,8 @@ export default {
         router.push({ name: 'shopList', query: { market: state.market } })
       } else if (type === 'goBack') {
         router.push({ name: 'topItemList', query: { market: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) } })
-      } else {
-        router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
+      } else if (type === 'itemAds' || type === 'itemAdd') {
+        router.push({ name: type, query: { market: state.market, unique_item_code: code } })
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {

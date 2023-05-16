@@ -5,9 +5,9 @@
         <NSelect v-model="type" :dataList="typeList" class="select-Width1"></NSelect>
       </el-form-item>
       <el-form-item  :label="$t('$logDate')">
-        <NDatePicker v-model="date_start" :type="date" :clearable="false"></NDatePicker>
+        <NDatePicker v-model="date_start" :clearable="false"></NDatePicker>
         <span class="b-margin10">〜</span>
-        <NDatePicker v-model="date_end" :type="date" :clearable="false"></NDatePicker>
+        <NDatePicker v-model="date_end" :clearable="false"></NDatePicker>
       </el-form-item>
       <span @click="getData('search','')" class="shop-search">{{$t('$search')}}</span>
     </el-form>
@@ -60,6 +60,8 @@ import { $t } from 'src/boot/i18n'
 import dayjs from 'dayjs'
 import router from 'src/router/index.js'
 import { NDownLoad } from 'src/util/download'
+import { getHtml } from 'src/util/diff'
+import HtmlText from '../component/htmlText.vue'
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NDatePicker },
   setup() {
@@ -73,14 +75,15 @@ export default {
         { label: $t('$shop_new_item'), value: 'new_item' }
       ],
       type: route.currentRoute.value.query?.type || 'price',
-      platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : ''
+      platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
+      cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : ''
     })
     const params = reactive({
+      cid_path: state.cidPath,
       date_start: '',
       date_end: '',
       track_type: state.type,
-      platform_shop_codes: ['1#:@oimoya'],
-      // platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
+      platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       market: state.market
     })
     const now = new Date()
@@ -126,7 +129,7 @@ export default {
             width: 280,
             render(h, scope) {
               return h(
-                <div class="table-category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title">{item.cid_name}</span></span>) : '' }</div>
+                <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath(item) }}>{scope?.category[item]}</span></span>) : '' }</div>
               )
             }
           },
@@ -165,9 +168,9 @@ export default {
             minWidth: 300,
             render(h, scope) {
               return (
-            <div class="table-title">
-              <a target='_blank' href={scope.item_url} > {scope.item_title}</a>
-            </div>
+                <div class="table-title">
+                  <a target='_blank' href={scope.item_url} > <HtmlText text={getHtml(scope.pre_title, scope.item_title, 'new')}></HtmlText></a>
+                </div>
               )
             }
           },
@@ -186,21 +189,24 @@ export default {
             width: 280,
             render(h, scope) {
               return h(
-                <div class="table-category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title">{item.cid_name}</span></span>) : '' }</div>
+                <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath(item) }}>{scope?.category[item]}</span></span>) : '' }</div>
               )
             }
           },
           {
             label: $t('$shop_old_item_name'),
-            width: 150,
+            width: 300,
             prop: 'pre_title',
-            fitColumn: true
+            render(h, scope) {
+              return h(
+                <HtmlText text={getHtml(scope.pre_title, scope.item_title, 'pre')}></HtmlText>
+              )
+            }
           },
           {
             label: $t('$shop_now_item_price'),
             width: 150,
-            prop: 'price',
-            fitColumn: true
+            prop: 'price'
           },
           {
             label: $t('$AdjustDate'),
@@ -236,7 +242,7 @@ export default {
             width: 280,
             render(h, scope) {
               return h(
-            <div class="table-category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title">{item.cid_name}</span></span>) : '' }</div>
+                <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath(item) }}>{scope?.category[item]}</span></span>) : '' }</div>
               )
             }
           },
@@ -298,6 +304,9 @@ export default {
           return { display: 'none' }
         }
       }
+    }
+    function goToPath(code) {
+      router.push({ name: 'shopTrack', query: { market: state.market, cid_path: encodeURIComponent(code), platform_shop_code: state.platform_shop_code, type: params.track_type } })
     }
     return {
       ...toRefs(state),

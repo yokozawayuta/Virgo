@@ -5,9 +5,9 @@
         <NSelect v-model="track_type" :dataList="typeList" class="select-Width1"></NSelect>
       </el-form-item>
       <el-form-item  :label="$t('$logDate')">
-        <NDatePicker v-model="dateStart" :type="date" :clearable="false"></NDatePicker>
+        <NDatePicker v-model="dateStart"  :clearable="false"></NDatePicker>
         <span class="b-margin10">〜</span>
-        <NDatePicker v-model="dateEnd" :type="date" :clearable="false"></NDatePicker>
+        <NDatePicker v-model="dateEnd"  :clearable="false"></NDatePicker>
       </el-form-item>
       <span @click="getData('search','')" class="shop-search">{{$t('$search')}}</span>
     </el-form>

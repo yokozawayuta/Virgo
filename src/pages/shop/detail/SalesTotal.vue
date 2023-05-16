@@ -52,7 +52,6 @@ export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NSelect },
   setup() {
     const route = useRouter()
-    console.log(route.currentRoute.value.query.platform_shop_codes)
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       lineCompareOption: null,
@@ -66,11 +65,11 @@ export default {
     arr.forEach(item => {
       state.monthList.unshift({ value: item, label: item })
     })
-    const { mergeOption, init, resize } = useChart({
+    const { mergeOption: mergeOption1, getOption: getOption1, setOption: setOption1, init, resize } = useChart({
       type: 'pie',
       id: 'pieId'
     })
-    const { getMyChart, mergeOption: mergeOption1, getOption, setOption, init: init1, resize: resize1 } = useChart({
+    const { getMyChart, mergeOption, getOption, setOption, init: init1, resize: resize1 } = useChart({
       type: 'bar',
       id: 'barId'
     })
@@ -87,7 +86,7 @@ export default {
         formatter: function (params) {
           const data = `<div>
                            <div>${params.name}:</div>
-                           <div>${numFormat(params.data.value / 1000000, 2) + $t('$shop_tableName18') + ' '} ${numFormat(params.data.price) + $t('$price2')} </div>
+                           <div>${numFormat(params.data.value / 1000000, 2) + $t('$shop_tableName18') + ' '} ${params.data.price > 0 ? numFormat(params.data.price) + $t('$price2') : ''} </div>
                         </div>
                         `
           const html =
@@ -110,7 +109,7 @@ export default {
         formatter: function (params) {
           const data = `<div>
                            <div>${params.name}:</div>
-                           <div>${numFormat(params.data.value / 1000000, 2) + $t('$shop_tableName18')} </div>
+                           <div>${numFormat(params.data.value / 1000000, 2) + $t('$shop_tableName18')} ${params.data.price > 0 ? numFormat(params.data.price) + $t('$price2') : ''}</div>
                            <div>${$t('$stat_sale_share') + ':' + params.data.rate} </div>
                         </div>
                         `
@@ -157,9 +156,10 @@ export default {
           option1.series = seriesData
           option.title.text = $t('$shop_tableName17', { value: res.data.data.rank_item_num }) + ' ' + $t('$stat_item_million_total', { value: numFormat(res.data.data.total_sales / 1000000, 2) })
           option1.title.text = $t('$shop_tableName17', { value: res.data.data.rank_item_num }) + ' ' + $t('$stat_item_million_total', { value: numFormat(res.data.data.total_sales / 1000000, 2) })
-          mergeOption(option1)
-          mergeOption1(option)
+          mergeOption1(option1)
+          mergeOption(option)
           const oriOption = getOption()
+          const oriOption1 = getOption1()
           const xAxis = oriOption.xAxis
           const yAxis = oriOption.yAxis
           oriOption.xAxis = yAxis
@@ -171,11 +171,20 @@ export default {
               return item.item_title
             }
           })
+          oriOption1.series[0].label.formatter = function (params) {
+            console.log(params)
+            if (params.name.length > 11) {
+              return params.name.slice(0, 11) + '...' + params.rate
+            } else {
+              return params.name + params.rate
+            }
+          }
           oriOption.series[0].barMinWidth = 20
           oriOption.series[0].barWidth = 20
           oriOption.series[0].barMinHeight = 0
           delete oriOption.yAxis.splitNumber
           setOption(oriOption)
+          setOption1(oriOption1)
           init()
           init1()
           const myChart = getMyChart()

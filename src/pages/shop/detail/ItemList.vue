@@ -96,8 +96,8 @@ export default {
       cid_path: state.cid_path,
       item_keyword_like: '',
       item_code: route.currentRoute.value.query?.item_code || '',
-      // platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
-      platform_shop_codes: ['1#:@oimoya'],
+      platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
+      // platform_shop_codes: ['1#:@oimoya'],
       market: state.market,
       sort_type: 'last_30_sales',
       order_type: 'desc'
@@ -223,13 +223,10 @@ export default {
       },
       {
         label: $t('$lastSaleAll'),
-        prop: 'last_7_sales',
-        sortable: 'custom',
         children: [
           {
             label: $t('$7days'),
             width: 100,
-            sortable: 'custom',
             children: [
               {
                 label: $t('$sales'),
@@ -252,12 +249,10 @@ export default {
           {
             label: $t('$14days'),
             width: 60,
-            prop: 'last_14_sales',
-            sortable: 'custom',
             children: [
               {
                 label: $t('$sales'),
-                prop: 'last_7_sales',
+                prop: 'last_14_sales',
                 width: 100,
                 sortable: 'custom',
                 fitColumn: true,
@@ -270,18 +265,16 @@ export default {
                   )
                 }
               },
-              { label: $t('$quantity'), prop: 'last_7_num', width: 80, sortable: 'custom', fitColumn: true }
+              { label: $t('$quantity'), prop: 'last_14_num', width: 80, sortable: 'custom', fitColumn: true }
             ]
           },
           {
             label: $t('$30days'),
             width: 100,
-            prop: 'last_30_sales',
-            sortable: 'custom',
             children: [
               {
                 label: $t('$sales'),
-                prop: 'last_7_sales',
+                prop: 'last_30_sales',
                 width: 100,
                 sortable: 'custom',
                 fitColumn: true,
@@ -294,7 +287,7 @@ export default {
                   )
                 }
               },
-              { label: $t('$quantity'), prop: 'last_7_num', width: 80, sortable: 'custom', fitColumn: true }
+              { label: $t('$quantity'), prop: 'last_30_num', width: 80, sortable: 'custom', fitColumn: true }
             ]
           }
         ],
