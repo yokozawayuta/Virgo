@@ -141,7 +141,7 @@ export default {
           {
             label: $t('$AdjustDate'),
             prop: 'update_date',
-            minWidth: 200
+            minWidth: 120
           }
         ]
       } else if (params.track_type === 'title') {
@@ -201,7 +201,7 @@ export default {
           {
             label: $t('$AdjustDate'),
             prop: 'update_date',
-            minWidth: 200
+            minWidth: 120
           }
         ]
       } else {
@@ -273,8 +273,7 @@ export default {
           {
             label: $t('$AdjustDate'),
             prop: 'update_date',
-            minWidth: 200,
-            width: 'auto'
+            minWidth: 120
           }
         ]
       }

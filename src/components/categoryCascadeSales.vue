@@ -7,7 +7,7 @@
 </template>
 <script>
 import { getShopScaleSales } from 'src/api/shop/shop.js'
-import { reactive, toRefs } from 'vue'
+import { computed, reactive, toRefs, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { cloneDeep } from 'lodash'
 // import { cloneDeep } from 'lodash'
@@ -61,19 +61,23 @@ export default {
       list.forEach(item => {
         const obj = {
           cid_path: item.cid_path,
-          shopNum: item.sales.length,
+          shopNum: 0,
           is_parent: item.is_parent,
           title: item.cid_path_title + '('
         }
         let str = ''
         item.sales.forEach((items, index) => {
-          if (index === 0) {
-            str = prop.platform_shop_codes.indexOf(items.platform_shop_code) + 1
-          } else {
-            str = str + ',' + (prop.platform_shop_codes.indexOf(items.platform_shop_code) + 1)
+          if (items.sales > 0) {
+            obj.shopNum++
+            if (index === 0) {
+              str = prop.platform_shop_codes.indexOf(items.platform_shop_code) + 1
+            } else {
+              str = str + ',' + (prop.platform_shop_codes.indexOf(items.platform_shop_code) + 1)
+            }
           }
         })
         obj.title = obj.title + str + ')'
+        arr.push(obj)
       })
       arr.unshift({ cid_path: '', title: 'All' })
       return arr
@@ -113,6 +117,22 @@ export default {
       }
       emit('callback', cidPath)
     }
+    const flag = computed(() => {
+      return {
+        startDate: prop.start_date,
+        endDate: prop.date_end
+      }
+    })
+    watch(
+      () => flag,
+      (newVal, oldVal) => {
+        alert(1)
+        init()
+      },
+      {
+        deep: true
+      }
+    )
     return {
       ...toRefs(state),
       changeCategoey

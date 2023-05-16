@@ -78,6 +78,7 @@ export default {
   $shop_tableName17: 'ランク入り商品数({value})',
   $shop_tableName18: '百万円（売上指数）',
   $shop_tableName19: '詳細データ(日)',
-  $shop_tableName20: '詳細データ(月)'
+  $shop_tableName20: '詳細データ(月)',
+  $shop_tableName21: '掲載ページへ'
 
 }

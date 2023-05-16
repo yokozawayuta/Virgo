@@ -2526,41 +2526,72 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
     }
   }
 })
+// // 获取商品別広告解析下 商品追击
+Mock.mock('/api/marketing/get-track-data', 'post', function (option) {
+  return {
+    code: 20000,
+    message: '',
+    success: true,
+    data: {
+      total_num: 100,
+      cur_page: 1,
+      list: [
+        {
+          item_title: 'xxxx',
+          item_image: 'xxxx',
+          item_url: 'xxxx',
+          category: {
+            '1#131': '类目1',
+            '1#13111': '类目2',
+            '1#1311': '类目3'
+          },
+          pre_title: 'xxxxx',
+          afer_title: 'xxxxx',
+          pre_price: 1000,
+          after_price: 9999,
+          pre_point: 12,
+          after_point: 35,
+          price: 'xxx',
+          update_date: '2023-01-01'
+        }
+      ]
+    }
+  }
+})
 // // 获取店铺详细下店铺追击
-// Mock.mock('/api/shop/get-track-data', 'post', function (option) {
-//   return {
-//     code: 20000,
-//     message: '',
-//     success: true,
-//     data: {
-//       total_num: 100,
-//       cur_page: 1,
-//       list: [
-//         {
-//           item_title: 'xxxx',
-//           unique_item_code: 'xxxx',
-//           item_image: 'xxxx',
-//           item_url: 'xxxx',
-//           category: {
-//             '1#1311': '类目1',
-//             '1#131': '类目2',
-//             '1#1321': '类目3'
-//           },
-//           pre_title: 'xxxxx',
-//           afer_title: 'xxxxx',
-//           pre_price: 1000,
-//           after_price: 9999,
-//           pre_point: 12,
-//           after_point: 35,
-//           price: 'xxx',
-//           update_date: '2023-01-01'
-//         }
-//       ]
-//     }
-//   }
-// })
+Mock.mock('/api/shop/get-track-data', 'post', function (option) {
+  return {
+    code: 20000,
+    message: '',
+    success: true,
+    data: {
+      total_num: 100,
+      cur_page: 1,
+      list: [
+        {
+          item_title: 'xxxx',
+          unique_item_code: 'xxxx',
+          item_image: 'xxxx',
+          item_url: 'xxxx',
+          category: {
+            '1#1311': '类目1',
+            '1#131': '类目2',
+            '1#1321': '类目3'
+          },
+          pre_title: 'xxxxx',
+          afer_title: 'xxxxx',
+          pre_price: 1000,
+          after_price: 9999,
+          pre_point: 12,
+          after_point: 35,
+          price: 'xxx',
+          update_date: '2023-01-01'
+        }
+      ]
+    }
+  }
+})
 // 获取商品别广告解析
-
 Mock.mock('/api/item/list-folder', 'post', function () {
   return {
     success: true,
@@ -3391,40 +3422,44 @@ Mock.mock('/api/item/add-catalog', 'post', function () {
 })
 
 // 获取店铺详细下商品别下钻 商品广告
-Mock.mock('/api/marketing/get-analysis-item-ad', 'post', function (option) {
-  return {
-    code: 20000,
-    message: '',
-    success: true,
-    data: {
-      total_num: 100,
-      cur_page: 1,
-      list: [
-        {
-          date: '2023-03-01',
-          category_rank: [
-            {
-              lv1name: 'xxxx1',
-              rank: 1000
-            },
-            {
-              lv2name: 'xxxx2',
-              rank: 5050
-            },
-            {
-              lv3name: 'xxxx3',
-              rank: 300
-            }
-          ],
-          ads_type: '特集',
-          ads_title: 'xxxxxx',
-          ads_url: 'xxxxxxxxx',
-          ads_content: 'xxxxxxxx'
-        }
-      ]
-    }
-  }
-})
+// Mock.mock('/api/marketing/get-analysis-item-ad', 'post', function (option) {
+//   return {
+//     code: 20000,
+//     message: '',
+//     success: true,
+//     data: {
+//       total_num: 100,
+//       cur_page: 1,
+//       list: [
+//         {
+//           date: '2023-03-01',
+//           category_rank: [
+//             {
+//               rank_name: 'xxxx',
+//               rank: 100
+//             },
+//             {
+//               rank_name: 'xxxx',
+//               rank: 100
+//             },
+//             {
+//               rank_name: 'xxxx',
+//               rank: 100
+//             }
+//           ],
+//           ads_infos: [
+//             {
+//               ads_type: '特集',
+//               ads_title: 'xxxxxx',
+//               ads_url: 'xxxxxxxxx',
+//               ads_content: 'xxxxxxxx'
+//             }
+//           ]
+//         }
+//       ]
+//     }
+//   }
+// })
 // 获取店铺详细下商品别下钻 广告解析
 Mock.mock('/api/marketing/get-analysis-item-detail', 'post', function (option) {
   return {
