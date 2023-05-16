@@ -60,7 +60,7 @@ import { $t } from 'src/boot/i18n'
 import dayjs from 'dayjs'
 import router from 'src/router/index.js'
 import { NDownLoad } from 'src/util/download'
-import diff from 'src/util/diff'
+import { getHtml } from 'src/util/diff'
 import HtmlText from '../component/htmlText.vue'
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NDatePicker },
@@ -83,8 +83,7 @@ export default {
       date_start: '',
       date_end: '',
       track_type: state.type,
-      platform_shop_codes: ['1#:@oimoya'],
-      // platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
+      platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       market: state.market
     })
     const now = new Date()
@@ -308,34 +307,6 @@ export default {
     }
     function goToPath(code) {
       router.push({ name: 'shopTrack', query: { market: state.market, cid_path: encodeURIComponent(code), platform_shop_code: state.platform_shop_code, type: params.track_type } })
-    }
-    // text1 旧数据 text 新数据
-    function getHtml(text1, text, type) {
-      if (text1 && text) {
-        const diffResults = diff.diffText(text1, text)
-        console.log(diffResults)
-        let str = '<span>'
-        if (type === 'pre') { // 旧名
-          diffResults.forEach(item => {
-            if (item[0] === -1) {
-              str += `<span class="delete-text">${item[1]}</span>`
-            } else if (item[0] === 0) {
-              str += `<span>${item[1]}</span>`
-            }
-          })
-        } else { // 新名
-          diffResults.forEach(item => {
-            if (item[0] === 1) {
-              str += `<span class="add-text">${item[1]}</span>`
-            } else if (item[0] === 0) {
-              str += `<span>${item[1]}</span>`
-            }
-          })
-        }
-        str = str + '</span>'
-        console.log(str)
-        return str
-      }
     }
     return {
       ...toRefs(state),
