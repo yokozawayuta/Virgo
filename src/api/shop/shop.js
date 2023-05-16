@@ -4,7 +4,7 @@ export const SHOP_URL = {
   GETITEMLISTTRACK: '/shop/get-item-list-track',
   GETITEMLIST: '/shop/get-item-list',
   GETCOMPARESHOPITEMS: '/shop/get-compare-shop-items',
-  MARKETINGTRACK: '/marketing/track',
+  MARKETINGTRACK: '/marketing/get-track-data',
   GETTRACKDATA: '/shop/get-track-data',
   GETSALESTOTAL: '/shop/get-sales-total',
   GETTOPITEMLIST: '/marketing/get-top-item-list',
