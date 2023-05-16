@@ -36,24 +36,25 @@ export default {
       const obj = {
         cidPath: '',
         list: [],
-        level: state.lastData?.cid_Paths?.length
+        level: state.lastData?.cid_paths?.length
       }
       if (prop.cidPath === '') {
         const list = cloneDeep(state.lastData.list)
         obj.list = formatter(list)
         state.categoryList.push(obj)
       } else {
-        state.lastData.cid_Paths.forEach(async (item, index) => {
-          params.cid_path = item
+        for (let i = 0; i < state.lastData.cid_paths.length; i++) {
+          params.cid_path = state.lastData.cid_paths[i]
           const data = await getData(params)
           const obj = {
-            cidPath: state.lastData.cid_Paths[index + 1] || '',
+            cidPath: (i === (state.lastData.cid_paths.length - 1)) ? '' : state.lastData.cid_paths[i + 1],
             list: [],
-            level: index + 1
+            level: i + 1
           }
           obj.list = formatter(data.list)
           state.categoryList.push(obj)
-        })
+        }
+        console.log(state.categoryList)
       }
     }
     function formatter(list) {
@@ -63,20 +64,16 @@ export default {
           cid_path: item.cid_path,
           shopNum: 0,
           is_parent: item.is_parent,
-          title: item.cid_path_title + '('
+          title: item.cid_path_title
         }
-        let str = ''
+        const str = []
         item.sales.forEach((items, index) => {
           if (items.sales > 0) {
             obj.shopNum++
-            if (index === 0) {
-              str = prop.platform_shop_codes.indexOf(items.platform_shop_code) + 1
-            } else {
-              str = str + ',' + (prop.platform_shop_codes.indexOf(items.platform_shop_code) + 1)
-            }
+            str.push(prop.platform_shop_codes.indexOf(items.platform_shop_code) + 1)
           }
         })
-        obj.title = obj.title + str + ')'
+        obj.title = obj.title + '(' + str.join(',') + ')'
         arr.push(obj)
       })
       arr.unshift({ cid_path: '', title: 'All' })
@@ -126,7 +123,6 @@ export default {
     watch(
       () => flag,
       (newVal, oldVal) => {
-        alert(1)
         init()
       },
       {

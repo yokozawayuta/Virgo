@@ -27,7 +27,7 @@
           <el-input v-model="item_code" class="shop-input"></el-input>
         </el-form-item>
         <el-form-item  :label="$t('$logDate')" v-if="date_type === 'day'">
-          <NDatePicker v-model="date" :type="date" :clearable="false"></NDatePicker>
+          <NDatePicker v-model="date" :clearable="false"></NDatePicker>
         </el-form-item>
         <el-form-item  :label="$t('$condition9')" v-else>
           <NSelect v-model="date" :dataList="monthList" class="select-Width1"></NSelect>
@@ -45,7 +45,7 @@
       </template>
       <template #content>
         <div class="table-content"  v-loading="loading">
-          <NTable border :tableName="tableName" :tableData="tableData" :headerMethod="headerMethod" @changeSort="getData('order', $event)">
+          <NTable border :tableName="tableName" :tableData="tableData" :headerMethod="headerMethod" @changeSort="getData('order', $event)" :defaultSort="defaultSort">
             <template v-slot:empty>
               <div class="noData">{{$t('$noNoticeData')}}<el-button @click="goToItemAnalyse">{{ $t('$itemMove') }}</el-button></div>
             </template>
@@ -104,12 +104,11 @@ export default {
       cid_path: state.cidPath,
       date: route.currentRoute.value.query?.date || '',
       date_type: route.currentRoute.value.query?.type || 'day',
-      // platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
-      platform_shop_codes: ['1#:@oimoya'],
+      platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       item_keyword_like: '',
       item_keyword_cut: '',
       item_code: '',
-      sort_type: 'price',
+      sort_type: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : 'price',
       order_type: 'desc'
     })
     state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all'), path: 'shopList' }, { title: $t('$ShopSituation'), path: 'shopDetail' })
@@ -119,7 +118,7 @@ export default {
       state.breadCrumb.push({ title: $t('$shop_tableName20') })
     }
     const defaultSort = ref({
-      prop: 'price',
+      prop: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : 'price',
       order: 'descending'
     })
     const arr = getDateArray(14, 'month', 2)
@@ -322,6 +321,7 @@ export default {
               label: $t('$hotShop_index7'),
               width: 120,
               prop: 'price',
+              sortable: 'custom',
               fitColumn: true
             },
             {
@@ -373,12 +373,14 @@ export default {
               label: $t('$price2'),
               width: 150,
               prop: 'price',
+              sortable: 'custom',
               fitColumn: true
             },
             {
               label: $t('$point'),
               width: 150,
               prop: 'point',
+              sortable: 'custom',
               fitColumn: true
             },
             {
@@ -441,12 +443,14 @@ export default {
               label: $t('$hotShop_table14'),
               width: 120,
               prop: 'sales_total',
+              sortable: 'custom',
               fitColumn: true
             },
             {
               label: $t('$hotShop_table25'),
               width: 120,
               prop: 'num_total',
+              sortable: 'custom',
               fitColumn: true
             }
           ]
@@ -521,6 +525,7 @@ export default {
       ...toRefs(state),
       ...toRefs(params),
       getAllAuthPro,
+      defaultSort,
       loading,
       curPage,
       pageSize,

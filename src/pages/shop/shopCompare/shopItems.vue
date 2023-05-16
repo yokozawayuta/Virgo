@@ -126,7 +126,7 @@ export default {
         width: 180,
         render(h, scope) {
           return h(
-            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
+            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath(item) }}>{scope?.category[item]}</span></span>) : '' }</div>
           )
         }
       },
@@ -285,12 +285,8 @@ export default {
       })
       return data
     }
-    function goToPath(type, code) {
-      if (type === 'index') {
-        router.push({ name: 'shopList', query: { market: state.market } })
-      } else if (type === 'goBack') {
-        router.push({ name: 'shopItems', query: { market: state.market, cid_path: encodeURIComponent(code) } })
-      }
+    function goToPath(code) {
+      router.push({ name: 'shopItems', query: { market: state.market, cid_path: encodeURIComponent(code) } })
     }
     function getCategory(category) {
       params.cid_path = category
