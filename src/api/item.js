@@ -11,7 +11,9 @@ const ITEM_URL = {
   SEARCHITEM: 'item/search',
   GETCATALOGS: 'item/get-catalogs',
   MOVEITEM: 'item/move-item',
-  DELETEITEMS: 'item/delete-items'
+  DELETEITEMS: 'item/delete-items',
+  NOTICEITEMBYURL: 'item/notice-item-by-url',
+  NOTICEITEMS: 'item/notice-items'
 }
 export async function getItemFolderListFolder(params) {
   const res = await _post(ITEM_URL.ITEMFOLDERLISTFOLDER, params)
@@ -67,5 +69,15 @@ export async function moveItem(params) {
 
 export async function deleteItems(params) {
   const res = await _post(ITEM_URL.DELETEITEMS, params)
+  return res
+}
+
+export async function noticeItemByUrl(params) {
+  const res = await _post(ITEM_URL.NOTICEITEMBYURL, params)
+  return res
+}
+
+export async function noticeItems(params) {
+  const res = await _post(ITEM_URL.NOTICEITEMS, params)
   return res
 }

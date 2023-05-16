@@ -70,27 +70,27 @@ const routes = [
           {
             path: 'catalogList',
             name: 'catalogList',
-            component: () => import('pages/item/catalogList/index.vue')
+            component: () => import('pages/item/catalogList/Index.vue')
           },
           {
             path: 'search',
             name: 'searchItem',
-            component: () => import('pages/item/searchItem/index.vue')
+            component: () => import('pages/item/searchItem/Index.vue')
           },
           {
             path: 'trend',
             name: 'itemTrend',
-            component: () => import('pages/item/trend/index.vue')
+            component: () => import('pages/item/trend/Index.vue')
           },
           {
             path: 'track',
             name: 'itemTrack',
-            component: () => import('pages/item/track/index.vue')
+            component: () => import('pages/item/track/Index.vue')
           },
           {
             path: 'itemList',
             name: 'itemListItem',
-            component: () => import('pages/item/itemList/index.vue')
+            component: () => import('pages/item/itemList/Index.vue')
           },
           {
             path: 'itemListTracks',
@@ -100,7 +100,12 @@ const routes = [
           {
             path: 'itemRankTrend/:id',
             name: 'itemRankTrend',
-            component: () => import('pages/item/itemRankTrend/index.vue')
+            component: () => import('pages/item/itemRankTrend/Index.vue')
+          },
+          {
+            path: 'compareItem',
+            name: 'itemCompareItem',
+            component: () => import('pages/item/compare/Index.vue')
           }
         ]
       },

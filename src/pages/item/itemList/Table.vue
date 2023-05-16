@@ -1,7 +1,4 @@
 <template>
-  <!-- {{ checked }} -->
-  {{ checkedName }}
-  {{ unique_item_codes }}
   <ResultFrame>
     <ChartFrame>
       <template #title>
@@ -50,7 +47,7 @@
           <el-pagination
             background
             layout="prev, pager, next"
-            :total="totalNum2"
+            :total="totalNum"
             v-model:current-page="curPage"
             :pageSize="pageSize"
             class="b-justify-end q-mt-md"
@@ -82,7 +79,7 @@
   <ConfirmDialog @moveItem="moveItem" />
 </template>
 <script>
-import { defineComponent, reactive, toRefs, computed, inject, ref } from 'vue'
+import { defineComponent, reactive, toRefs, inject, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   getItemList,
@@ -755,9 +752,9 @@ export default defineComponent({
     const linkTo = (name, params, state, query) => {
       route.push({ name, params, state, query })
     }
-    const totalNum2 = computed(() => {
-      return totalNum * 1
-    })
+    // const totalNum2 = computed(() => {
+    //   return totalNum * 1
+    // })
 
     return {
       loading,
@@ -765,7 +762,7 @@ export default defineComponent({
       pageSize,
       tableData,
       totalNum,
-      totalNum2,
+      // totalNum2,
       itemLimit,
       resData,
       queryData,

@@ -343,5 +343,6 @@ export default {
   $deleteItemFailed: '追跡商品の削除に失敗しました。',
   $operationIncomplete: '操作を完了できませんでした。',
   $item_on: 'ON',
-  $item_off: 'OFF'
+  $item_off: 'OFF',
+  $pastData: '過去データ'
 }
