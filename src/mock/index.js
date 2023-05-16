@@ -3734,11 +3734,15 @@ Mock.mock('/api/shop/get-shop-scale-sales', 'post', function (option) {
           shop_name: 'aaa',
           platform_shop_code: '1#:@rakuten24',
           shop_title: 'aaaaa'
+        }, {
+          shop_name: 'bbbbb',
+          platform_shop_code: '1#:@rakuten24bbb',
+          shop_title: 'bbbbb'
         }
       ],
       list: [
         {
-          cid_path: '1#:@rakuten24',
+          cid_path: '1111111',
           cid_path_title: '类目1',
           is_parent: 1,
           sales: [
@@ -3746,11 +3750,40 @@ Mock.mock('/api/shop/get-shop-scale-sales', 'post', function (option) {
               shop_name: 'aaa',
               platform_shop_code: '1#:@rakuten24',
               sales: 100000, // 元
-              sales_max_diff: 100
+              sales_max_diff: 0
+            },
+            {
+              shop_name: 'bbbbb',
+              platform_shop_code: '1#:@rakuten24bbb',
+              sales: 700000, // 元
+              sales_max_diff: 700
+
+            }
+          ],
+          avg: 500000
+        },
+        {
+          cid_path: '22222',
+          cid_path_title: '类目222222222222222222222',
+          is_parent: 1,
+          sales: [
+            {
+              shop_name: 'aaa',
+              platform_shop_code: '1#:@rakuten24',
+              sales: 100000, // 元
+              sales_max_diff: 0
+            },
+            {
+              shop_name: 'bbbbb',
+              platform_shop_code: '1#:@rakuten24bbb',
+              sales: 700000, // 元
+              sales_max_diff: 9999900
+
             }
           ],
           avg: 100000
         }
+
       ]
     }
   }
