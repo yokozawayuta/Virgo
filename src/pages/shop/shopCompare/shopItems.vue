@@ -2,7 +2,7 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$category')">
-        <CategoryCascadeSales :cidPath="cid_path" :platform_shop_codes="platform_shop_codes" date_start="2023-03-01" date_end="2023-03-01" @callback="getCategory"></CategoryCascadeSales>
+        <CategoryCascadeSales :cidPath="cid_path" :platform_shop_codes="platform_shop_codes" :date_start="date" :date_end="date" @callback="getCategory"></CategoryCascadeSales>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$condition11')">
         <el-checkbox-group v-model="platform_shop_codes">
@@ -92,9 +92,9 @@ export default {
     })
     const arr = getDateArray(14, 'month', 2)
     params.date = arr[0]
-    state.shopList = getCompareShop(state.market + 'ShopIds')
+    state.shopList = getCompareShop(state.market + 'NewShopIds')
     state.shopList.forEach(item => {
-      params.platform_shop_codes.push('1#:@rakuten24')
+      params.platform_shop_codes.push(item.platform_shop_code)
     })
     arr.forEach(item => {
       state.monthList.unshift({ value: item, label: item })
