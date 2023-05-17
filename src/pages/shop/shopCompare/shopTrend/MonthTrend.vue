@@ -39,6 +39,7 @@ import NButton from 'src/components/NButton'
 import { NDownLoad } from 'src/util/download'
 import { getMonthsInRange } from 'src/util/date.js'
 import MonthTable from './MonthTable'
+import { getCompareShop } from '../../list/compare/compare'
 export default {
   name: 'Index',
   components: {
@@ -58,17 +59,22 @@ export default {
       result: null,
       loading: false,
       chartKey: 0,
-      monthOption: []
+      monthOption: [],
+      platform_shop_codes: []
     })
 
+    const result = getCompareShop((route.query?.Cpage || 'rakuten') + 'NewShopIds')
+    result.forEach(item => {
+      state.platform_shop_codes.push(item.platform_shop_code)
+    })
     function getData() {
       const params = {
         market: route.query?.Cpage || 'rakuten',
-        platform_shop_codes: [route.query?.platform_shop_codes],
+        platform_shop_codes: state.platform_shop_codes,
         date_start: state.dateStart,
         date_end: state.dateEnd,
         date_type: 'month',
-        fields: ['salse']
+        request_page: 'compare'
       }
       state.loading = true
       if (state.result) {
@@ -93,11 +99,11 @@ export default {
     function handleDownload(type) {
       const params = {
         market: route.query?.Cpage || 'rakuten',
-        platform_shop_codes: [route.query?.platform_shop_codes],
+        platform_shop_codes: state.platform_shop_codes,
         date_start: state.dateStart,
         date_end: state.dateEnd,
         date_type: 'month',
-        fields: ['salse']
+        request_page: 'compare'
       }
       NDownLoad(params, SHOP_URL.GETSHOPTRENDSALES, type)
     }

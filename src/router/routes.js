@@ -201,7 +201,7 @@ const routes = [
           {
             path: 'compare',
             name: 'compare',
-            redirect: { name: 'shopItems' },
+            redirect: { name: 'shopTrend' },
             children: [
               {
                 path: 'shopItems',
