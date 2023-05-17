@@ -973,7 +973,7 @@ export default {
     )
 
     function goToPath() {
-      router.push({ name: 'marketingList' })
+      router.push({ name: 'marketingList', query: { Cpage: state.condition.market } })
     }
 
     onMounted(() => {
