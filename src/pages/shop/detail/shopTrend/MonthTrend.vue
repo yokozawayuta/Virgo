@@ -19,6 +19,7 @@
         type="month"
         :key="chartKey"
         @download="handleDownload"
+        @jump="handleJump"
       ></Chart>
       <TrendTable
         v-else
@@ -42,6 +43,7 @@ import TrendTable from './Table'
 import NButton from 'src/components/NButton'
 import { NDownLoad } from 'src/util/download'
 import { getMonthsInRange } from 'src/util/date.js'
+import router from 'src/router/index.js'
 export default {
   name: 'Index',
   components: {
@@ -69,11 +71,11 @@ export default {
     function getData() {
       const params = {
         market: route.query?.Cpage || 'rakuten',
-        platform_shop_codes: [route.query?.platform_shop_codes],
+        platform_shop_codes: [decodeURIComponent(route.query?.platform_shop_code)],
         date_start: state.dateStart,
         date_end: state.dateEnd,
         date_type: 'month',
-        fields: ['salse', 'hot_item_num']
+        request_page: 'trend'
       }
       state.loading = true
       if (state.result) {
@@ -98,11 +100,11 @@ export default {
     function handleDownload(type) {
       const params = {
         market: route.query?.Cpage || 'rakuten',
-        platform_shop_codes: [route.query?.platform_shop_codes],
+        platform_shop_codes: [decodeURIComponent(route.query?.platform_shop_code)],
         date_start: state.dateStart,
         date_end: state.dateEnd,
         date_type: 'month',
-        fields: ['salse', 'hot_item_num']
+        request_page: 'trend'
       }
       NDownLoad(params, SHOP_URL.GETSHOPTRENDSALES, type)
     }
@@ -110,10 +112,11 @@ export default {
     function handleJump(date) {
       const params = {
         date,
-        platform_shop_code: route.query?.platform_shop_codes,
-        type: 'month'
+        platform_shop_code: encodeURIComponent(route.query?.platform_shop_code),
+        type: 'month',
+        Cpage: route.query?.Cpage || 'rakuten'
       }
-      console.log(params)
+      router.push({ name: 'trendDetail', query: { ...params } })
     }
 
     function geneMonthOption() {

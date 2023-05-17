@@ -35,10 +35,10 @@
               <NButton colorType="green" class="btn-margin-right" style="width: 149px">
                 <a @click="gotoShopSeach('shop')"> <q-icon name="fas fa-search"></q-icon>ショップ検索 </a>
               </NButton>
-              <NButton class="btn-margin-left"
+              <NButton class="btn-margin-left" v-if="condition.market !== 'amazon'"
                 ><a @click="goToTrack('title')">改名追跡中リスト</a></NButton
               >
-              <NButton class="btn-margin-left"
+              <NButton class="btn-margin-left" v-if="condition.market !== 'amazon'"
                 ><a @click="goToTrack('price')">価格追跡中リスト</a></NButton
               >
             </template>
@@ -79,7 +79,7 @@
         />
         <MarkeingTable
           v-else-if="activeTab === 'marketing'"
-          ref="MarketingTableRef"
+          ref="marketingTableRef"
           :condition="condition"
           @order="handleOrder"
           @delete="showDeleteShopDialog"
@@ -87,7 +87,7 @@
         ></MarkeingTable>
       </ResultFrame>
     </div>
-    <Compare ref="compareRef"></Compare>
+    <Compare ref="compareRef" @compare="goToCompare" v-if="activeTab === 'shop'"></Compare>
 
     <NDialog v-model="dialogShow" style="width: 360px" :show-close="false" top="30vh">
       <template #header>
@@ -214,7 +214,7 @@ export default {
       },
       shopTableRef: null,
       compareRef: null,
-      MarketingTableRef: null,
+      marketingTableRef: null,
       activeTab: route.path.indexOf('shop') > -1 ? 'shop' : 'marketing',
       deletePlatformShopCodes: []
     })
@@ -238,8 +238,13 @@ export default {
     ]
 
     function handlefilterNoticeShop() {
-      console.log(state.condition)
-      state.shopTableRef.queryData(1, true)
+      let ref = state.shopTableRef
+      if (state.activeTab === 'shop') {
+        ref = state.shopTableRef
+      } else {
+        ref = state.marketingTableRef
+      }
+      ref.queryData(1, true)
     }
 
     function showAddNoticeShopDialog() {
@@ -270,8 +275,14 @@ export default {
         if (res.data.code === 20000) {
           apiDialogState.apiDialogHeader = ''
           apiDialogState.apiDialogMsg = '追跡に成功しました！'
+          let ref = state.shopTableRef
+          if (state.activeTab === 'shop') {
+            ref = state.shopTableRef
+          } else {
+            ref = state.marketingTableRef
+          }
           apiDialogState.apiDialogBtnFunc = () => {
-            state.shopTableRef.queryData(1, true)
+            ref.queryData(1, true)
             cancelDialog('apiDialogShow')
           }
           dialogState.apiDialogShow = true
@@ -307,7 +318,13 @@ export default {
       }
       orderShopAPI(queryParams).then((res) => {
         if (res.data.code === 20000) {
-          state.shopTableRef.queryData(params.curPage, true)
+          let ref = state.shopTableRef
+          if (state.activeTab === 'shop') {
+            ref = state.shopTableRef
+          } else {
+            ref = state.marketingTableRef
+          }
+          ref.queryData(1, true)
         }
       })
     }
@@ -352,8 +369,14 @@ export default {
             msg += res.data.data.fail + '失敗しました(一覧追加後30日間は削除ができません)'
           }
           apiDialogState.apiDialogMsg = msg
+          let ref = state.shopTableRef
+          if (state.activeTab === 'shop') {
+            ref = state.shopTableRef
+          } else {
+            ref = state.marketingTableRef
+          }
           apiDialogState.apiDialogBtnFunc = () => {
-            state.shopTableRef.queryData(1, true)
+            ref.queryData(1, true)
             cancelDialog('apiDialogShow')
           }
           dialogState.apiDialogShow = true
@@ -373,7 +396,7 @@ export default {
       if (state.activeTab === 'shop') {
         return state.shopTableRef?.resData?.notice_shop_limit || 0
       } else {
-        return state.MarketingTableRef?.resData?.notice_shop_limit || 0
+        return state.marketingTableRef?.resData?.notice_shop_limit || 0
       }
     })
 
@@ -381,23 +404,27 @@ export default {
       if (state.activeTab === 'shop') {
         return state.shopTableRef?.resData?.total_num || 0
       } else {
-        return state.MarketingTableRef?.resData?.notice_shop_count || 0
+        return state.marketingTableRef?.resData?.notice_shop_count || 0
       }
     })
 
     function switchTab() {
       if (state.activeTab === 'shop') {
-        state.activeTab = 'marketing'
+        router.push({ name: 'marketingList', query: { Cpage: state.condition.market } })
       } else {
-        state.activeTab = 'shop'
+        router.push({ name: 'shopList', query: { Cpage: state.condition.market } })
       }
     }
     function goToTrack(type) {
-      router.push({ name: 'itemListTrack', query: { type } })
+      router.push({ name: 'itemListTrack', query: { type, Cpage: state.condition.market } })
     }
 
     function gotoShopSeach(type) {
-      router.push({ name: type + 'Search' })
+      router.push({ name: type + 'Search', query: { Cpage: state.condition.market } })
+    }
+
+    function goToCompare() {
+      router.push({ name: 'compare', query: { Cpage: state.condition.market } })
     }
     return {
       breadCrumb,
@@ -417,7 +444,8 @@ export default {
       noticeNum,
       switchTab,
       goToTrack,
-      gotoShopSeach
+      gotoShopSeach,
+      goToCompare
     }
   }
 }
@@ -433,7 +461,7 @@ export default {
 
 .main-box {
   border: 1px solid transparent;
-  padding: 0 20px 20px 20px;
+  padding: 20px 20px 20px 20px;
   background: white;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
 }

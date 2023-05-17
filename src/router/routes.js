@@ -201,7 +201,7 @@ const routes = [
           {
             path: 'compare',
             name: 'compare',
-            redirect: { name: 'shopItems' },
+            redirect: { name: 'shopTrend' },
             children: [
               {
                 path: 'shopItems',
@@ -303,7 +303,7 @@ const routes = [
       {
         path: 'test',
         // component: () => import('pages/stat/component/index.vue')
-        component: () => import('pages/shop/shopCompare/strategyCompare/Index.vue')
+        component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
       },
       {
         path: 'error',

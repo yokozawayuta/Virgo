@@ -1,6 +1,6 @@
 <template>
 
-    <i class="ads_icon">
+    <i class="ads_icon" v-if="!excludesType.includes(type)">
        <img :src="require(`../../../../assets/img/adType_icon/${type}.png`)"/>
         <b :class="color">{{finalValue}}
         </b>
@@ -29,9 +29,12 @@ export default {
         return ('color-common-' + finalValue.value)
       }
     })
+
+    const excludesType = ['affiliate']
     return {
       finalValue,
-      color
+      color,
+      excludesType
     }
   }
 }
