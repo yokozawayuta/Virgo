@@ -399,7 +399,7 @@ export default {
       } else if (type === 'goBack') {
         router.push({ name: 'topItemList', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) } })
       } else if (type === 'itemAds' || type === 'itemAdd') {
-        router.push({ name: type, query: { Cpage: state.market, unique_item_code: code } })
+        router.push({ name: type, query: { Cpage: state.market, unique_item_code: code, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {

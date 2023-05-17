@@ -296,7 +296,7 @@ export default {
       } else if (type === 'search') {
         if (state.type !== params.track_type) {
           params.track_type = state.type
-          router.push({ name: 'shopTrack', query: { type: params.track_type, market: state.market, platform_shop_code: state.platform_shop_code } })
+          router.push({ name: 'shopTrack', query: { type: params.track_type, market: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
           return
         }
       }
@@ -317,9 +317,9 @@ export default {
     }
     function goToPath(type, code) {
       if (type === 'track') {
-        router.push({ name: 'shopTrack', query: { Cpage: state.market, cid_path: encodeURIComponent(code), platform_shop_code: state.platform_shop_code, type: params.track_type } })
+        router.push({ name: 'shopTrack', query: { Cpage: state.market, cid_path: encodeURIComponent(code), platform_shop_code: encodeURIComponent(state.platform_shop_code), type: params.track_type } })
       } else if (type === 'item') {
-        router.push({ name: 'shopTrack', query: { Cpage: state.market, platform_shop_code: state.platform_shop_code, type: params.track_type, unique_item_code: code } })
+        router.push({ name: 'shopTrack', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), type: params.track_type, unique_item_code: encodeURIComponent(code) } })
       }
     }
     return {
