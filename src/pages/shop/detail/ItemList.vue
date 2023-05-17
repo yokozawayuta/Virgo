@@ -89,13 +89,14 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       showDialog: false,
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
-      cid_path: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : ''
+      cid_path: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
+      itemCode: route.currentRoute.value.query.item_code ? route.currentRoute.value.query.item_code : ''
     })
     console.log(route.currentRoute.value.query)
     const params = reactive({
       cid_path: state.cid_path,
       item_keyword_like: '',
-      item_code: route.currentRoute.value.query?.item_code || '',
+      item_code: state.itemCode,
       platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       // platform_shop_codes: ['1#:@oimoya'],
       market: state.market,
@@ -385,11 +386,11 @@ export default {
     })
     function goToPath(type, code) {
       if (type === 'index') {
-        router.push({ name: 'shopList', query: { market: state.market } })
+        router.push({ name: 'shopList', query: { Cpage: state.market } })
       } else if (type === 'goBack') {
-        router.push({ name: 'itemList', query: { market: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) } })
+        router.push({ name: 'itemList', query: { Cpage: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) } })
       } else {
-        router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
+        router.push({ name: 'index', query: { Cpage: state.market, unique_item_code: code } })
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {

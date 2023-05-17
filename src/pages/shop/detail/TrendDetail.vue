@@ -516,9 +516,9 @@ export default {
     }
     function goToPath(path, code) {
       if (path === 'goBack') {
-        router.push({ name: 'trendDetail', query: { market: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code), date: params.date, type: params.date_type } })
+        router.push({ name: 'trendDetail', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code), date: params.date, type: params.date_type } })
       } else {
-        router.push({ name: path, query: { market: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+        router.push({ name: path, query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
       }
     }
     return {

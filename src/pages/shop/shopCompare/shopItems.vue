@@ -102,7 +102,7 @@ export default {
     state.tableName = [ // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
       {
         label: $t('$itemName'),
-        minWidth: 70,
+        wdth: 70,
         render(h, scope) {
           return (
             <img src={scope.item_image} width="60" height="60"/>
@@ -133,7 +133,14 @@ export default {
       {
         label: $t('$shopName'),
         width: 180,
-        prop: 'shop_title'
+        prop: 'shop_title',
+        render(h, scope) {
+          return (
+            <div class="table-title">
+              <a target='_blank' href={scope.shop_url} > {scope.shop_title}</a>
+            </div>
+          )
+        }
       },
       {
         label: $t('$price2'),
@@ -286,7 +293,7 @@ export default {
       return data
     }
     function goToPath(code) {
-      router.push({ name: 'shopItems', query: { market: state.market, cid_path: encodeURIComponent(code) } })
+      router.push({ name: 'shopItems', query: { Cpage: state.market, cid_path: encodeURIComponent(code) } })
     }
     function getCategory(category) {
       params.cid_path = category

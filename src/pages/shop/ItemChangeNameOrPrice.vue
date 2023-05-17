@@ -342,7 +342,7 @@ export default {
       } else if (type === 'search') {
         if (params.track_type !== state.type) {
           params.track_type = state.type
-          router.push({ name: 'itemListTrack', query: { shop_url: params?.shop_url, shop_title: params?.shop_title, type: params?.track_type, market: state?.market } })
+          router.push({ name: 'itemListTrack', query: { shop_url: params?.shop_url, shop_title: params?.shop_title, type: params?.track_type, Cpage: state?.market } })
           return
         }
       }
@@ -359,11 +359,11 @@ export default {
     }
     function goToPath(type, code) {
       if (type === 'index') {
-        router.push({ name: 'shopList', query: { market: state.market } })
+        router.push({ name: 'shopList', query: { Cpage: state.market } })
       } else if (type === 'goBack') {
-        router.push({ name: 'shopList', query: { market: state.market } })
+        router.push({ name: 'shopList', query: { Cpage: state.market } })
       } else {
-        router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
+        router.push({ name: 'index', query: { Cpage: state.market, unique_item_code: code } })
       }
     }
     function getAllAuthPro(auth) {

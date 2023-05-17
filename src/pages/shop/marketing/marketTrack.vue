@@ -346,7 +346,7 @@ export default {
         return
       } else if (type === 'search') {
         if (state.type !== params.track_type) {
-          router.push({ name: 'track', query: { market: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), type: state.type } })
+          router.push({ name: 'track', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), type: state.type } })
           return
         }
       }
@@ -370,11 +370,11 @@ export default {
     }
     function goToPath(type, code) {
       if (type === 'index') {
-        router.push({ name: 'shopList', query: { market: state.market } })
+        router.push({ name: 'shopList', query: { Cpage: state.market } })
       } else if (type === 'goBack') {
-        router.push({ name: 'AnalysisItemList', query: { market: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) } })
+        router.push({ name: 'AnalysisItemList', query: { Cpage: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) } })
       } else {
-        router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
+        router.push({ name: 'index', query: { Cpage: state.market, unique_item_code: code } })
       }
     }
     return {

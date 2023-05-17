@@ -149,8 +149,8 @@ export default {
     function formatter(data) {
       data.forEach(item => {
         item.date = dayjs(item.date).format('YYYY-MM-DD')
-        item.category_rank.forEach((item, index) => {
-          item['rank' + index] = item.rank
+        item.category_rank.forEach((items, index) => {
+          item['rank' + index] = items.rank
         })
         if (item.ads_infos.length > 0) {
           item.ads_infos.forEach((items, index) => {
@@ -171,6 +171,7 @@ export default {
           state.tableData.push(item)
         }
       })
+      console.log(state.tableData)
     }
     function getData(type, info) {
       const params = {
@@ -242,7 +243,7 @@ export default {
         },
         {
           label: $t('$shop_tableName4'),
-          width: 250,
+          width: 100,
           prop: 'ads_content'
         }
       )

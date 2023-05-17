@@ -93,9 +93,9 @@ export default {
     )
     function goToPath(type, code) {
       if (type === 'index') {
-        router.push({ name: 'shopList', query: { market: state.market } })
+        router.push({ name: 'shopList', query: { Cpage: state.market } })
       } else {
-        router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
+        router.push({ name: 'index', query: { Cpage: state.market, unique_item_code: code } })
       }
     }
     function switchTab(item) {
