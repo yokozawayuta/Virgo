@@ -9,8 +9,8 @@
       </template>
       <template #content>
         <template v-if="Object.keys(data).length > 0">
-          <PieChart :data="data" showType="sales" ref="salesRef" @search="emitSearch"></PieChart>
-          <PieChart :data="data" showType="hot_item_num" ref="hotItemNumRef" @search="emitSearch" v-if="market !== 'amazon'"></PieChart>
+          <PieChart :data="data" showType="sales" ref="salesRef" @search="emitSearch" :key="chartKey"></PieChart>
+          <PieChart :data="data" showType="hot_item_num" ref="hotItemNumRef" @search="emitSearch" v-if="market !== 'amazon'" :key="chartKey"></PieChart>
         </template>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
       </template>
@@ -19,7 +19,7 @@
 </template>
 <script>
 import ChartFrame from 'src/components/ChartFrame'
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, watch } from 'vue'
 import PieChart from './PieChart'
 import { useRoute } from 'vue-router'
 export default {
@@ -39,7 +39,8 @@ export default {
       chartId: 'pie',
       salesRef: null,
       hotItemNumRef: null,
-      market: route.query?.Cpage || 'rakuten'
+      market: route.query?.Cpage || 'rakuten',
+      chartKey: 0
     })
 
     function emitDownload(type) {
@@ -55,6 +56,9 @@ export default {
       emit('search', params)
     }
 
+    watch(() => props.data, () => {
+      state.chartKey++
+    }, { deep: true })
     return {
       ...toRefs(state),
       resize,

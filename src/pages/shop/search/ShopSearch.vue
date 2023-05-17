@@ -354,7 +354,7 @@ export default {
         width: 280,
         render(h, row) {
           const arr = []
-          row.cid_path_name?.forEach((item, index) => {
+          row.cid_path_title?.forEach((item, index) => {
             if (index > 0) {
               arr.push(<span style="color: #FF8000;">»</span>)
             }
