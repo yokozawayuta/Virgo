@@ -102,7 +102,7 @@ export default {
       state.cidPath = ''
       const params = {
         market: state.market,
-        platform_shop_code: route.query?.platform_shop_code,
+        platform_shop_code: decodeURIComponent(route.query?.platform_shop_code),
         date_start: state.dateStart,
         date_end: state.dateEnd,
         cid_level: state.level
@@ -118,7 +118,7 @@ export default {
       state.cidPath = cidPath
       const params = {
         market: state.market,
-        platform_shop_code: route.query?.platform_shop_code,
+        platform_shop_code: decodeURIComponent(route.query?.platform_shop_code),
         date_start: state.dateStart,
         date_end: state.dateEnd,
         cid_level: state.level,
@@ -144,7 +144,7 @@ export default {
     function handleDownload(type) {
       const params = {
         market: state.market,
-        platform_shop_code: route.query?.platform_shop_code,
+        platform_shop_code: decodeURIComponent(route.query?.platform_shop_code),
         date_start: state.dateStart,
         date_end: state.dateEnd,
         cid_level: state.level,
@@ -162,3 +162,9 @@ export default {
   }
 }
 </script>
+
+<style scoped lang="scss">
+  :deep(.el-radio ){
+    margin-right:2px
+  }
+</style>

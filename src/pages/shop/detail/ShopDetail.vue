@@ -6,36 +6,39 @@
         <a :href="result.shop_url">{{ result.shop_url }}</a>
       </div>
     </div>
-    <div class="border">
-      <div v-if="['rakuten', 'amazon'].includes(market)">
-        <span class="title">ジャンル: &nbsp;</span>{{ result.main_category_title }}
-      </div>
-      <div><span class="title">地域: &nbsp;</span>{{ result.region }}</div>
-      <div v-if="['rakuten'].includes(market)">
-        <span class="title">商品数: &nbsp;</span>{{ numFormat(result.item_num) }}
-      </div>
+    <div class="border b-flex b-space-between ">
       <div>
-        <span class="title">ランク入り商品数: &nbsp;</span
-        >{{ numFormat(result.hot_item_num) }}
+        <div v-if="['rakuten', 'yahoo'].includes(market)">
+          <span class="title">ジャンル: &nbsp;</span>{{ result.main_category_title }}
+        </div>
+        <div><span class="title">地域: &nbsp;</span>{{ result.region }}</div>
+        <div v-if="['rakuten'].includes(market)">
+          <span class="title">商品数: &nbsp;</span>{{ numFormat(result.item_num) }}
+        </div>
+        <div>
+          <span class="title">ランク入り商品数: &nbsp;</span
+          >{{ numFormat(result.hot_item_num) }}
+        </div>
+        <div>
+          <span class="title">最近30日売上指数（千円） : &nbsp; &nbsp;</span
+          >{{ numFormat(result.last_30_sales / 1000) }}
+        </div>
       </div>
-      <div>
-        <span class="title">最近30日売上指数（千円） : &nbsp; &nbsp;</span
-        >{{ numFormat(result.last_30_sales / 1000) }}
+
+      <div class="rate_div">
+        <h4>総合評価</h4>
+        <div class="star">
+          <div class="star-value" :style="{width: result.review_rate / 5 * 100 + '%'}"></div>
+        </div>
+        <div class="rate">{{ result.review_rate }}</div>
+        <div>
+          <span class="title"
+            >レビュー総数: &nbsp; {{ numFormat(result.review_num) }}件</span
+          >
+        </div>
       </div>
     </div>
 
-    <div class="border">
-      <h4>総合評価</h4>
-      <div class="star">
-        <div class="star-value" :style="{width: result.review_rate / 5 * 100 + '%'}"></div>
-      </div>
-      <div class="rate">{{ result.review_rate }}</div>
-      <div>
-        <span class="title"
-          >レビュー総数: &nbsp; {{ numFormat(result.review_num) }}件</span
-        >
-      </div>
-    </div>
   </div>
 </template>
 <script>
@@ -54,7 +57,7 @@ export default {
     onMounted(() => {
       getShopDetail({
         market: state.market,
-        platform_shop_code: route.query?.platform_shop_code
+        platform_shop_code: decodeURIComponent(route.query?.platform_shop_code)
       }).then((res) => {
         if (res.data.code === 20000) {
           state.result = res.data.data
@@ -96,7 +99,7 @@ export default {
     &:nth-child(2) {
       padding: 10px 40px;
     }
-    &:nth-child(3) {
+    .rate_div {
       height: 240px;
       padding: 10px 40px;
       width: fit-content;
