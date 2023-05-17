@@ -190,6 +190,7 @@ export default {
   $freePostage: '送料',
   $inventory: '在庫',
   $point: 'ポイント',
+  $lastSaleAll30: '直近30日売上指数(千円)',
   $lastSaleAll: '直近売上指数(千円)・販売量',
   $sales7: '7日売上',
   $sales14: '14日売上',
@@ -202,6 +203,7 @@ export default {
   $status: 'ステータス',
   $operate: '操作',
   $asin: 'ASIN',
+  $jancode: 'JANコード',
   $visitors: '出品者数',
   $visitors1: '出品',
   $visitors2: '者数',
@@ -321,7 +323,7 @@ export default {
   $tag: 'タグ',
   $tagDescription: 'タグ情報は毎月10日～15日に反映されます',
   $itemExcludeKeyword: '商品名(キーワードを除く)',
-  $shopNameExcludeKeyword: 'ショップ名（キーワードを除く）',
+  $shopNameExcludeKeyword: 'ショップ名(キーワードを除く)',
   $confirmItem: '単品確認',
   $oldPrice: '旧価格',
   $newPrice: '新価格',
@@ -344,5 +346,8 @@ export default {
   $operationIncomplete: '操作を完了できませんでした。',
   $item_on: 'ON',
   $item_off: 'OFF',
-  $pastData: '過去データ'
+  $pastData: '過去データ',
+  $itemTooltipRakuten1: 'タグ情報は毎月10日～15日に反映されます',
+  $itemTooltipRakuten2: '在庫検索は弊社で情報を収集した時点における在庫有無を表示します。',
+  $itemTooltipYahoo: '在庫検索は弊社で情報を収集した時点における在庫有無を表示します。'
 }

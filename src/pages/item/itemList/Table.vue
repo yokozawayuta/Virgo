@@ -582,7 +582,7 @@ export default defineComponent({
     }
     // init: create Destination Folder List
     if (state.catalogList.length === 0) {
-      getCatalogs(state.market).then((res) => {
+      getCatalogs({ market: state.market }).then((res) => {
         if (res.data.code === 20000) {
           const resData = res.data.data
           state.catalogList = []
@@ -699,9 +699,9 @@ export default defineComponent({
       catalog_id: 0,
       track_type: route.currentRoute.value.query?.catalog || 'price',
       sort_type: 'last_30_sales',
-      order_type: 'desc',
-      page: 1,
-      page_size: 20
+      order_type: 'desc'
+      // page: 1
+      // page_size: 20
     })
     // 未完成（NDownloadが反応していない）
     const getData = (type, info) => {
@@ -731,7 +731,7 @@ export default defineComponent({
         return data
       }
     }
-
+    console.log(params)
     const {
       loading,
       curPage,
@@ -741,7 +741,7 @@ export default defineComponent({
       resData,
       queryData
     } = useMixPagination({
-      step: 10,
+      step: 3,
       apiFunc: getItemList,
       params,
       resultFunc: resultFunction
@@ -752,9 +752,6 @@ export default defineComponent({
     const linkTo = (name, params, state, query) => {
       route.push({ name, params, state, query })
     }
-    // const totalNum2 = computed(() => {
-    //   return totalNum * 1
-    // })
 
     return {
       loading,

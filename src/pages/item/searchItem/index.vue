@@ -1,9 +1,9 @@
 <template>
-  <span>
+  <!-- <span>
     SearchItem params.catalogId:{{ catalogId }}
     <br />
     SearchItem params.catalogName:{{ catalogName }}
-  </span>
+  </span> -->
   <Breadcrumb :catalogId="catalogId" :catalogName="catalogName" />
   <Condition />
   <ResultTable />

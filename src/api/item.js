@@ -8,7 +8,7 @@ const ITEM_URL = {
   ORDERCATALOG: 'item/order-catalog',
   RENAMECATALOG: 'item/rename-catalog',
   SETTRACKITEM: 'item/set-track-item',
-  SEARCHITEM: 'item/search',
+  SEARCHITEM: 'item/search-item',
   GETCATALOGS: 'item/get-catalogs',
   MOVEITEM: 'item/move-item',
   DELETEITEMS: 'item/delete-items',
