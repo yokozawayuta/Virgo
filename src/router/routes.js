@@ -70,7 +70,7 @@ const routes = [
           {
             path: 'catalogList',
             name: 'catalogList',
-            component: () => import('pages/item/cataloglist/index.vue')
+            component: () => import('pages/item/catalogList/index.vue')
           },
           {
             path: 'search',
