@@ -1,0 +1,273 @@
+<template>
+  <div>
+    <ChartFrame @download="emitDownload">
+      <template #title>
+        <div class="title">
+          <q-icon name="fas fa-chart-list"></q-icon>
+        </div>
+      </template>
+      <template #content>
+        <NTable :tableName="tableName" :tableData="result" border :arraySpanMethod="spanMethod"  :headerMethod="headerStyle">
+          <template #empty>
+            <div style="color: #000">
+              {{ $t('$scale_table9') }}
+            </div>
+          </template>
+        </NTable>
+      </template>
+    </ChartFrame>
+  </div>
+</template>
+<script>
+import ChartFrame from 'src/components/ChartFrame'
+import NTable from 'src/components/NTable'
+import { reactive, toRefs, watch } from 'vue'
+import { numFormat } from 'src/util/numFormat.js'
+// import { $t } from 'src/boot/i18n'
+export default {
+  name: 'AdTable',
+  components: {
+    ChartFrame,
+    NTable
+  },
+  props: {
+    data: {},
+    searchType: {}
+  },
+  emits: ['download'],
+  setup(props, { emit }) {
+    const state = reactive({
+      result: [],
+      tableName: []
+    })
+
+    function geneData() {
+      const dataTmp = []
+      props.data?.list.forEach(item => {
+        item.sales = numFormat(item.sales / 1000)
+        item.hot_item_num = numFormat(item.hot_item_num)
+        let flag = false
+        item.ads.forEach(ad => {
+          dataTmp.push({ ...item, ...ad, rowSpan: !flag ? item.ads.length : '' })
+          flag = true
+        })
+      })
+      state.result = dataTmp
+    }
+
+    const tableNameListWeb = [
+      {
+        label: '商品名',
+        render(h, row) {
+          return <img src={row.img}></img>
+        }
+      },
+      {
+        label: '商品名',
+        render(h, row) {
+          return <a src={row.item_url}>{row.item.title}</a>
+        }
+      },
+      {
+        label: 'ランキング情報',
+        prop: 'rank_cid_path_name'
+      },
+      {
+        label: 'ランキング情報',
+        prop: 'rank'
+      },
+      {
+        label: 'ランキング情報',
+        render(h, row) {
+          let icon = ''
+          if (row.rank_rise_flag) {
+            icon = <span style="color:#FF0000"><QIcon name="fas fa-arrow-up"></QIcon></span>
+          } else {
+            icon = <span style="color:#0000FF"><QIcon name="fas fa-arrow-down"></QIcon></span>
+          }
+
+          return (<div>
+                    <span>{row.rank_diff}</span>
+                    {icon}
+                </div>)
+        }
+      },
+      {
+        label: 'タイプ',
+        prop: 'type'
+      },
+      {
+        label: 'タイトル',
+        prop: 'title'
+      },
+      {
+        label: '広告ページ',
+        prop: 'adLink',
+        render(h, row) {
+          return (<a href={row.ad_url}>掲載ページへ</a>)
+        }
+      },
+      {
+        label: '内容',
+        prop: 'content'
+      }
+    ]
+
+    const tableNameListMail = [
+      {
+        label: '商品名',
+        render(h, row) {
+          return <img src={row.img}></img>
+        }
+      },
+      {
+        label: '商品名',
+        render(h, row) {
+          return <a src={row.item_url}>{row.item.title}</a>
+        }
+      },
+      {
+        label: 'ランキング情報',
+        prop: 'rank_cid_path_name'
+      },
+      {
+        label: 'ランキング情報',
+        prop: 'rank'
+      },
+      {
+        label: 'ランキング情報',
+        render(h, row) {
+          let icon = ''
+          if (row.rank_rise_flag) {
+            icon = <span style="color:#FF0000"><QIcon name="fas fa-arrow-up"></QIcon></span>
+          } else {
+            icon = <span style="color:#0000FF"><QIcon name="fas fa-arrow-down"></QIcon></span>
+          }
+
+          return (<div>
+                    <span>{row.rank_diff}</span>
+                    {icon}
+                </div>)
+        }
+      },
+      {
+        label: 'タイプ',
+        prop: 'type'
+      },
+      {
+        label: 'タイトル',
+        prop: 'title'
+      }
+    ]
+
+    const tableNameListSearch = [
+      {
+        label: '商品名',
+        render(h, row) {
+          return <img src={row.img}></img>
+        }
+      },
+      {
+        label: '商品名',
+        render(h, row) {
+          return <a src={row.item_url}>{row.item.title}</a>
+        }
+      },
+      {
+        label: 'ランキング情報',
+        prop: 'rank_cid_path_name'
+      },
+      {
+        label: 'ランキング情報',
+        prop: 'rank'
+      },
+      {
+        label: 'ランキング情報',
+        render(h, row) {
+          let icon = ''
+          if (row.rank_rise_flag) {
+            icon = <span style="color:#FF0000"><QIcon name="fas fa-arrow-up"></QIcon></span>
+          } else {
+            icon = <span style="color:#0000FF"><QIcon name="fas fa-arrow-down"></QIcon></span>
+          }
+
+          return (<div>
+                    <span>{row.rank_diff}</span>
+                    {icon}
+                </div>)
+        }
+      },
+      {
+        label: 'サーチワード',
+        children: [{
+          label: 'クリック課金型',
+          prop: 'clickAd'
+        }, {
+          label: 'RPP型',
+          prop: 'rppAd'
+        }]
+      }
+    ]
+    function geneHeader() {
+      if (props.searchType === 'web') {
+        state.tableName = tableNameListWeb
+      } else if (props.searchType === 'mail') {
+        state.tableName = tableNameListMail
+      } else {
+        state.tableName = tableNameListSearch
+      }
+    }
+
+    watch(
+      () => props.data,
+      () => {
+        geneData()
+        geneHeader()
+      },
+      {
+        immediate: true
+      }
+    )
+
+    function headerStyle({ row, rowIndex, columnIndex }) {
+      if (rowIndex === 0) {
+        row[0].colSpan = 2
+        if (columnIndex === 1) {
+          return { display: 'none' }
+        }
+
+        row[2].colSpan = 3
+        row[3].colSpan = 0
+        row[4].colSpan = 0
+        if (columnIndex === 3) {
+          return { display: 'none' }
+        } else if (columnIndex === 4) {
+          return { display: 'none' }
+        }
+      }
+    }
+
+    function spanMethod({ row, column, rowIndex, columnIndex }) {
+      const colmap = [0, 1, 2]
+      if (colmap.includes(columnIndex)) {
+        if (row.rowSpan) {
+          return [row.rowSpan, 1]
+        } else {
+          return [0, 0]
+        }
+      }
+    }
+    function emitDownload(type) {
+      emit('download', type)
+    }
+
+    return {
+      ...toRefs(state),
+      emitDownload,
+      spanMethod,
+      headerStyle
+    }
+  }
+}
+</script>
+<style scoped lang="scss"></style>

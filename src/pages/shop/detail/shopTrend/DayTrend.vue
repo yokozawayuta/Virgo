@@ -17,7 +17,7 @@
       </el-form>
     </ConditionFrame>
     <ResultFrame>
-      <Chart v-if="dataShowType === 'chart'"  :data="result" type="day" :key="chartKey" @download="handleDownload"></Chart>
+      <Chart v-if="dataShowType === 'chart'"  :data="result" type="day" :key="chartKey" @download="handleDownload" @jump="handleJump"></Chart>
       <TrendTable v-else  :data="result" type="day" @download="handleDownload" @jump="handleJump"></TrendTable>
     </ResultFrame>
   </div>
@@ -35,6 +35,7 @@ import NButton from 'src/components/NButton'
 import { NDownLoad } from 'src/util/download'
 
 import { disabledDate, initDate } from '../../commonJs/date.js'
+import router from 'src/router/index.js'
 export default {
   name: 'Index',
   components: {
@@ -59,14 +60,11 @@ export default {
     function getData() {
       const params = {
         market: route.query?.Cpage || 'rakuten',
-        platform_shop_codes: [route.query?.platform_shop_codes],
+        platform_shop_codes: [decodeURIComponent(route.query?.platform_shop_code)],
         date_start: state.dateStart,
         date_end: state.dateEnd,
         date_type: 'day',
-        fields: ['salse', 'hot_item_num']
-      }
-      if (params.market === 'rakuten') {
-        params.fields.push('rakuten_event')
+        request_page: 'trend'
       }
       state.loading = true
       if (state.result) {
@@ -92,25 +90,24 @@ export default {
     function handleDownload(type) {
       const params = {
         market: route.query?.Cpage || 'rakuten',
-        platform_shop_codes: [route.query?.platform_shop_codes],
+        platform_shop_codes: [decodeURIComponent(route.query?.platform_shop_code)],
         date_start: state.dateStart,
         date_end: state.dateEnd,
         date_type: 'day',
-        fields: ['salse', 'hot_item_num']
+        request_page: 'trend'
       }
-      if (params.market === 'rakuten') {
-        params.fields.push('rakuten_event')
-      }
+
       NDownLoad(params, SHOP_URL.GETSHOPTRENDSALES, type)
     }
 
     function handleJump(date) {
       const params = {
         date,
-        platform_shop_code: route.query?.platform_shop_codes,
-        type: 'daily'
+        platform_shop_code: encodeURIComponent(route.query?.platform_shop_code),
+        type: 'day',
+        Cpage: route.query?.Cpage || 'rakuten'
       }
-      console.log(params)
+      router.push({ name: 'trendDetail', query: { ...params } })
     }
 
     initDate()

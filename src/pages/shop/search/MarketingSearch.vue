@@ -706,12 +706,16 @@ export default {
         label: '楽天企画',
         width: 150,
         render(h, row) {
-          if (row.rakuten_event_type) {
-            return (
-              <RakutenPlanIcon
-                type={row.rakuten_event_type}
-                title={row.rakuten_event_title}
+          if (row.rakuten_event_type && row.rakuten_event_type.length > 0) {
+            let result = ''
+            row.rakuten_event_type.forEach(item => {
+              result += <RakutenPlanIcon
+                type={item.rakuten_event_type}
+                title={item.rakuten_event_title}
               ></RakutenPlanIcon>
+            })
+            return (
+              result
             )
           }
         }
@@ -973,7 +977,7 @@ export default {
     )
 
     function goToPath() {
-      router.push({ name: 'marketingList' })
+      router.push({ name: 'marketingList', query: { Cpage: state.condition.market } })
     }
 
     onMounted(() => {

@@ -17,8 +17,10 @@
       <div  class="shop-condition-content">
         <ItemList v-if="tab === '1'"></ItemList>
         <ShopTrend v-if="tab === '2'"></ShopTrend>
-        <shopTrack v-if="tab === '3'"></shopTrack>
+        <ShopTrack v-if="tab === '3'"></ShopTrack>
+        <ShopDetail v-if="tab === '4'"></ShopDetail>
         <SalesTotal v-if="tab === '5'"></SalesTotal>
+        <CategoryAnalysis v-if="tab === '6'"></CategoryAnalysis>
         <TopItemList v-if="tab === '7'"></TopItemList>
         <ShopAds v-if="tab === '8'"></ShopAds>
       </div>
@@ -31,13 +33,15 @@ import { reactive, toRefs, watch } from 'vue'
 import { $t } from 'boot/i18n.js'
 import ItemList from './ItemList.vue'
 import router from 'src/router/index.js'
-import shopTrack from './shopTrack.vue'
+import ShopTrack from './shopTrack.vue'
 import SalesTotal from './SalesTotal.vue'
 import TopItemList from './TopItemList.vue'
 import ShopTrend from './shopTrend/Index'
 import ShopAds from './ShopAds'
+import ShopDetail from './ShopDetail'
+import CategoryAnalysis from './categoryAnalysis/Index'
 export default {
-  components: { ItemList, shopTrack, SalesTotal, TopItemList, ShopTrend, ShopAds },
+  components: { ItemList, ShopTrack, SalesTotal, TopItemList, ShopTrend, ShopAds, ShopDetail, CategoryAnalysis },
   setup() {
     const route = useRouter()
     const state = reactive({
@@ -68,6 +72,9 @@ export default {
         if (route.currentRoute.value.path.indexOf('/itemList') > -1) {
           state.tab = '1'
           state.breadCrumb.push({ title: $t('$itemAll') })
+        } else if (route.currentRoute.value.path.indexOf('/trend') > -1) {
+          state.tab = '2'
+          state.breadCrumb.push({ title: $t('$ShopSituation') })
         } else if (route.currentRoute.value.path.indexOf('/shopTrack') > -1) {
           state.breadCrumb.push({ title: $t('$shopAdd') })
           state.tab = '3'
@@ -80,9 +87,15 @@ export default {
           } else {
             state.breadCrumb.push({ title: $t('$price2') })
           }
+        } else if (route.currentRoute.value.path.indexOf('/shopDetail') > -1) {
+          state.tab = '4'
+          state.breadCrumb.push({ title: $t('$shopDetail') })
         } else if (route.currentRoute.value.path.indexOf('/salesTotal') > -1) {
           state.tab = '5'
           state.breadCrumb.push({ title: $t('$structuralAnalysis') })
+        } else if (route.currentRoute.value.path.indexOf('/category') > -1) {
+          state.tab = '6'
+          state.breadCrumb.push({ title: $t('$categoryAnalysis') })
         } else if (route.currentRoute.value.path.indexOf('/topItemList') > -1) {
           state.tab = '7'
           state.breadCrumb.push({ title: $t('$itemAdvertisement') })
