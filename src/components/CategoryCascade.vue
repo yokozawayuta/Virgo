@@ -97,7 +97,6 @@ export default {
           isParent = item.is_parent
         }
       })
-      console.log(isParent)
       if (isParent > 0) {
         if (cidPath !== '') {
           const obj = {
@@ -115,7 +114,14 @@ export default {
           state.categoryList.push(obj)
         }
       }
-      emit('callback', cidPath)
+      let cid = ''
+      if (cidPath === '') {
+        cid = state.categoryList[level - 1].cidPath
+      } else {
+        cid = cidPath
+      }
+      console.log(cid, 456)
+      emit('callback', cid)
     }
     return {
       ...toRefs(state),

@@ -6,9 +6,9 @@
         <NSelect v-model="ads_type1" :dataList="adsList1" class="select-Width3"></NSelect>
       </el-form-item>
       <el-form-item  :label="$t('$logDate')">
-        <NDatePicker v-model="date_start" :type="date" :clearable="false"></NDatePicker>
+        <NDatePicker v-model="date_start"  :clearable="false"></NDatePicker>
         <span class="b-margin10">〜</span>
-        <NDatePicker v-model="date_end" :type="date" :clearable="false"></NDatePicker>
+        <NDatePicker v-model="date_end"  :clearable="false"></NDatePicker>
       </el-form-item>
       <span @click="getData('search','')" class="shop-search">{{$t('$search')}}</span>
     </el-form>
@@ -22,7 +22,7 @@
       </template>
       <template #content>
         <div class="table-content"  v-loading="loading">
-          <NTable border :tableName="tableName" :tableData="tableData" >
+          <NTable border :tableName="tableName" :tableData="tableData" height="800px" :arraySpanMethod="spanMethod" >
             <template v-slot:empty>
               <div class="noData">{{$t('$noNoticeData')}}<el-button @click="goToItemAnalyse">{{ $t('$itemMove') }}</el-button></div>
             </template>
@@ -44,99 +44,35 @@ import NDatePicker from 'src/components/form/NDatePicker.vue'
 import { useRouter } from 'vue-router'
 import { getAnalysisItemAd } from 'src/api/shop/shop.js'
 import { NDownLoad } from 'src/util/download'
-import { numFormat } from 'src/util/numFormat'
-import { getSmallImg } from 'src/util/getSmallImg.js'
 import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 import { $t } from 'src/boot/i18n'
+import { cloneDeep } from 'lodash'
+import { getAdTypeList } from '../commonJs/shopAdType'
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NDatePicker },
   setup() {
     const route = useRouter()
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      showDialog: false,
       tableName: [],
       tableData: [],
-      adsList: [],
+      adsList: [
+        { label: 'WEB広告', value: 1 },
+        { label: 'メール広告', value: 3 },
+        { label: 'サーチ広告', value: 2 }
+      ],
       adsList1: [],
       ads_type: 1,
       ads_type1: 'all',
       date_start: '',
       date_end: '',
-      platform_shop_codes: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : ''
+      unique_item_code: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : '',
+      platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : ''
     })
-    state.adsList = [
-      { label: 'WEB広告', value: 1 },
-      { label: 'メール広告', value: 3 },
-      { label: 'サーチ広告', value: 2 }
-    ]
     state.adsList1 = computed(() => {
-      if (state.market === 'rakuten') {
-        if (state.ads_type === 1) {
-          return [
-            { label: '全て', value: 'all' },
-            { label: 'トップ', value: 'top' },
-            { label: 'トップ(スマホ)', value: 'm_top' },
-            { label: 'トップ特集', value: 'topevent' },
-            { label: '特集', value: 'event' },
-            { label: '特集(スマホ)', value: 'm_event' },
-            { label: 'ジャンル', value: 'category' },
-            { label: 'ジャンル(スマホ)', value: 'm_category' },
-            { label: 'クーポン', value: 'coupon' },
-            { label: 'あす楽', value: 'asuraku' },
-            { label: '送料無料', value: 'freeshipping' },
-            { label: '定期購入', value: 'regular' },
-            { label: 'プロダクト', value: 'product' },
-            { label: 'ランキング', value: 'ranking' }
-          ]
-        } else if (state.ads_type === 3) {
-          return [
-            { label: '全て', value: '' },
-            { label: '楽天メルマガ', value: 'email_0' },
-            { label: 'ショップメルマガ', value: 'email_1' }
-          ]
-        } else {
-          return [
-            { label: '全て', value: '' },
-            { label: 'サーチ広告', value: 'cpc' },
-            { label: 'サーチ広告(スマホ)', value: 'm_cpc' }
-          ]
-        }
-      } else {
-        if (state.ads_type === 1) {
-          return [
-            { label: '全て', value: '' },
-            { label: 'トップ', value: 'top' },
-            { label: 'トップ(スマホ)', value: 'm_top' },
-            { label: '検索結果', value: 'search' },
-            { label: '検索結果(スマホ)', value: 'm_search' },
-            { label: '特集', value: 'event' },
-            { label: '特集(スマホ)', value: 'm_event' },
-            { label: 'ジャンル', value: 'category' },
-            { label: 'ジャンル(スマホ)', value: 'm_category' },
-            { label: 'クーポン', value: 'coupon' },
-            { label: 'クーポン(スマホ)', value: 'm_coupon' },
-            { label: 'レビュー', value: 'review' },
-            { label: 'レビュー(スマホ)(スマホ)', value: 'm_review' },
-            { label: 'ランキング', value: 'ranking' },
-            { label: 'ランキング(スマホ)', value: 'm_ranking' },
-            { label: 'クリック', value: 'clk' },
-            { label: 'クリック(スマホ)', value: 'm_clk' }
-          ]
-        } else if (state.ads_type === 3) {
-          return [
-            { label: '全て', value: '' },
-            { label: 'Yhaooメルマガ', value: 'email_0' },
-            { label: 'ショップメルマガ', value: 'email_1' }
-          ]
-        } else {
-          return [
-            { label: '全て', value: '' },
-            { label: 'サーチ広告', value: 'cpc' }
-          ]
-        }
-      }
+      const arr = getAdTypeList(state.market, state.ads_type)
+      return arr
     })
     watch(
       () => state.ads_type,
@@ -149,14 +85,30 @@ export default {
     state.date_start = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
     function formatter(data) {
       data.forEach(item => {
-        item.item_image = getSmallImg(state.market, item.item_image)
         item.date = dayjs(item.date).format('YYYY-MM-DD')
-        item.total_rank = numFormat(item.pre_price)
-        item.rank1 = item.category_rank[0].rank
-        item.rank2 = item.category_rank[1].rank
-        item.rank3 = item.category_rank[2].rank
-        state.tableData.push(item)
+        item.category_rank.forEach((items, index) => {
+          item['rank' + index] = items.rank
+        })
+        if (item.ads_infos.length > 0) {
+          item.ads_infos.forEach((items, index) => {
+            const obj = cloneDeep(item)
+            obj.needSpan = index === 0 ? item.ads_infos.length : 0
+            obj.ads_type = items.ads_type
+            obj.ads_title = items.ads_title
+            obj.ads_url = items.ads_url
+            obj.ads_content = items.ads_content
+            state.tableData.push(obj)
+          })
+        } else {
+          item.ads_type = ''
+          item.ads_title = ''
+          item.ads_url = ''
+          item.ads_content = ''
+          item.needSpan = 1
+          state.tableData.push(item)
+        }
       })
+      console.log(state.tableData)
     }
     function getData(type, info) {
       const params = {
@@ -164,17 +116,17 @@ export default {
         ads_type: '',
         date_start: state.date_start,
         date_end: state.date_end,
-        // platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : []
-        platform_shop_codes: ['1#:@oimoya']
+        unique_item_codes: [state.unique_item_codes]
       }
       params.ads_type = state.ads_type + '-' + state.ads_type1
       if (type === 'download') {
         NDownLoad(params, '/marketing/get-analysis-item-ad', info)
       } else {
+        state.tableData = []
         getAnalysisItemAd(params).then(res => {
           if (res.data.code === 20000) {
-            formatterTableName(res.data.data.list)
-            formatter(res.data.data.list)
+            formatterTableName(res.data.data)
+            formatter(res.data.data)
           } else {
             ElMessage.error(res.data.message)
           }
@@ -188,63 +140,67 @@ export default {
           width: 120,
           prop: 'date',
           fitCloumn: true
-        },
-        {
-          label: $t('$shop_total'),
-          width: 100,
-          prop: 'total_rank',
-          fitCloumn: true
-        },
-        {
-          label: data[0].category_rank[0].lv1name,
-          width: 120,
-          prop: 'rank1',
-          fitCloumn: true
-        },
-        {
-          label: data[0].category_rank[1].lv2name,
-          width: 120,
-          prop: 'rank2',
-          fitCloumn: true
-        },
-        {
-          label: data[0].category_rank[2].lv3name,
-          width: 120,
-          prop: 'rank3',
-          fitCloumn: true
-        },
+        }
+      ]
+      if (data[0].category_rank.length > 0) {
+        data[0].category_rank.forEach((item, index) => {
+          const obj = {
+            label: item.rank_name,
+            width: 100,
+            prop: 'rank' + index,
+            fitCloumn: true
+          }
+          state.tableName.push(obj)
+        })
+      }
+      state.tableName.push(
         {
           label: $t('$shop_tableName1'),
-          width: 120,
-          prop: 'ads',
-          fitCloumn: true
+          width: 100,
+          prop: 'ads_type'
         },
         {
           label: $t('$shop_tableName2'),
-          width: 120,
-          prop: 'ads_title',
-          fitCloumn: true
+          width: 'auto',
+          minWidth: 200,
+          prop: 'ads_title'
         },
         {
           label: $t('$shop_tableName3'),
-          width: 'auto',
-          minWidth: 300,
+          width: 100,
           prop: 'ads_url',
-          fitCloumn: true
+          render(h, scope) {
+            return (
+              <a href={scope.ads_url} target='_blank'>{scope.ads_url === '' ? '' : $t('$shop_tableName21')}</a>
+            )
+          }
         },
         {
           label: $t('$shop_tableName4'),
-          width: 'auto',
-          minWidth: 200,
-          prop: 'ads_content',
-          fitCloumn: true
+          width: 100,
+          prop: 'ads_content'
         }
-      ]
+      )
     }
     getData()
-
+    function spanMethod({ row, column, rowIndex, columnIndex }) {
+      if (columnIndex < (state.tableName.length - 4)) {
+        if (row.needSpan > 1) {
+          return {
+            rowspan: row.needSpan,
+            colspan: 1
+          }
+        } else if (row.needSpan < 1) {
+          return {
+            rowspan: 0,
+            colspan: 0
+          }
+        }
+      }
+    }
     return {
       ...toRefs(state),
+      spanMethod,
       getData
     }
   }

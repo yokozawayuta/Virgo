@@ -4,13 +4,14 @@ export const SHOP_URL = {
   GETITEMLISTTRACK: '/shop/get-item-list-track',
   GETITEMLIST: '/shop/get-item-list',
   GETCOMPARESHOPITEMS: '/shop/get-compare-shop-items',
-  MARKETINGTRACK: '/marketing/track',
+  MARKETINGTRACK: '/marketing/get-track-data',
   GETTRACKDATA: '/shop/get-track-data',
   GETSALESTOTAL: '/shop/get-sales-total',
   GETTOPITEMLIST: '/marketing/get-top-item-list',
   GETANALYSISITEMAD: '/marketing/get-analysis-item-ad',
   GETANALYSISITEMDETAIL: '/marketing/get-analysis-item-detail',
   GETANALYSISITEMList: '/marketing/get-analysis-item-list',
+  GETSHOPSCALESALES: '/shop/get-shop-scale-sales',
   GETTRENDDETAIL: '/shop/get-trend-detail'
 }
 //  改名追击， 价格追击列表
@@ -56,4 +57,8 @@ export function getAnalysisItemList(params) {
 // 获取店铺情势详细日，月接口
 export function getTrendDetail(params) {
   return _post(SHOP_URL.GETTRENDDETAIL, params)
+}
+// 获取比较店铺类目
+export function getShopScaleSales(params) {
+  return _post(SHOP_URL.GETSHOPSCALESALES, params)
 }

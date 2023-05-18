@@ -6,9 +6,9 @@
           <NInput ref="inpurtRef" v-if="Col.type === 'Input'" v-model="state[Col.prop]" :disabled="Col.disabled" placeholder="清输入名字" @focus="(handleValidate(state[Col.prop]))"></NInput>
           <NSelect ref="selectRef" v-if="Col.type === 'Select'" v-model="state[Col.prop]" :dataList="Col.dataList" :disabled="Col.disabled" ></NSelect>
           <NRadio ref="radioRef " v-if="Col.type === 'Radio'" v-model="state[Col.prop]" :dataList="Col.dataList"></NRadio>
-          <NDatePicker v-if="Col.type === 'DatePickRange'" v-model="state[Col.prop][0]" :type="Col.dateType" :clearable="false"></NDatePicker>
+          <NDatePicker v-if="Col.type === 'DatePickRange'" v-model="state[Col.prop][0]"  :clearable="false"></NDatePicker>
           <span  v-if="Col.type === 'DatePickRange'" class="b-margin10">〜</span>
-          <NDatePicker v-if="Col.type === 'DatePickRange'" v-model="state[Col.prop][1]" :type="Col.dateType" :clearable="false"></NDatePicker>
+          <NDatePicker v-if="Col.type === 'DatePickRange'" v-model="state[Col.prop][1]"  :clearable="false"></NDatePicker>
         </el-form-item>
       </el-col>
     </el-row>

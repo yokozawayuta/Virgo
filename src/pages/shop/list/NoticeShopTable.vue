@@ -32,7 +32,7 @@
           @checkSelect="handleChecked"
           :defaultSort="defaultSort"
           @changeSort="handleSort"
-          :header-cell-style="headerStyle"
+          :headerMethod="headerStyle"
           v-loading="loading"
           border
         ></NTable>
@@ -99,7 +99,7 @@ export default {
         width: 'auto',
         render(h, row) {
           let paypay = ''
-          if (row.ispaypay) {
+          if (row.is_paypay * 1) {
             paypay = (
               <span>
                 <span class="badge" style="background-color:#F0AD4E">
@@ -430,6 +430,7 @@ export default {
     }
 
     function emitOrder(shopCode, actionType) {
+      console.log(curPage)
       emit('order', { platform_shop_code: shopCode, action_type: actionType, curPage })
     }
 
@@ -451,7 +452,7 @@ export default {
     }
 
     function jumpToDetail(e, row) {
-      router.push({ name: 'itemList', query: { platform_shop_code: encodeURIComponent(row.platform_shop_code) } })
+      router.push({ name: 'itemList', query: { platform_shop_code: encodeURIComponent(row.platform_shop_code), Cpage: state.market } })
       e.stopPropagation()
       // todo
       console.log('跳转')

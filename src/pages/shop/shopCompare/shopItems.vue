@@ -2,7 +2,7 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$category')">
-        <CategoryCascade :cidPath="cid_path"  @callback="getCategory"></CategoryCascade>
+        <CategoryCascadeSales :cidPath="cid_path" :platform_shop_codes="platform_shop_codes" :date_start="date" :date_end="date" @callback="getCategory"></CategoryCascadeSales>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$condition11')">
         <el-checkbox-group v-model="platform_shop_codes">
@@ -62,13 +62,13 @@ import { useMixPagination } from 'src/util/mixPagination.js'
 import { getCompareShop } from '../list/compare/compare'
 import { useRouter } from 'vue-router'
 import { NDownLoad } from 'src/util/download'
-import CategoryCascade from 'src/components/CategoryCascade.vue'
+import CategoryCascadeSales from 'src/components/categoryCascadeSales.vue'
 import { $t } from 'src/boot/i18n'
 import { getDateArray } from 'src/util/date'
 import router from 'src/router/index.js'
 export default {
   name: 'shopItems',
-  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, ItemCompareDialog, CategoryCascade, NSelect },
+  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, ItemCompareDialog, CategoryCascadeSales, NSelect },
   setup() {
     const route = useRouter()
     const state = reactive({
@@ -83,18 +83,18 @@ export default {
       platform_shop_codes: [],
       market: state.market,
       date: '',
-      sort_type: 'price',
+      sort_type: 'sales_total',
       order_type: 'desc'
     })
     const defaultSort = ref({
-      prop: 'price',
+      prop: 'sales_total',
       order: 'descending'
     })
     const arr = getDateArray(14, 'month', 2)
     params.date = arr[0]
-    state.shopList = getCompareShop(state.market + 'ShopIds')
+    state.shopList = getCompareShop(state.market + 'NewShopIds')
     state.shopList.forEach(item => {
-      params.platform_shop_codes.push('1#:@rakuten24')
+      params.platform_shop_codes.push(item.platform_shop_code)
     })
     arr.forEach(item => {
       state.monthList.unshift({ value: item, label: item })
@@ -102,7 +102,7 @@ export default {
     state.tableName = [ // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
       {
         label: $t('$itemName'),
-        minWidth: 70,
+        wdth: 70,
         render(h, scope) {
           return (
             <img src={scope.item_image} width="60" height="60"/>
@@ -126,14 +126,21 @@ export default {
         width: 180,
         render(h, scope) {
           return h(
-            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
+            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath(item) }}>{scope?.category[item]}</span></span>) : '' }</div>
           )
         }
       },
       {
         label: $t('$shopName'),
         width: 180,
-        prop: 'shop_title'
+        prop: 'shop_title',
+        render(h, scope) {
+          return (
+            <div class="table-title">
+              <a target='_blank' href={scope.shop_url} > {scope.shop_title}</a>
+            </div>
+          )
+        }
       },
       {
         label: $t('$price2'),
@@ -178,7 +185,7 @@ export default {
           return (
             <span>
             <span>{$t('$shop_1v0_rank_best')}</span>
-            <Tooltip msg={$t('shop_1v0_rank_tooltip')}></Tooltip>
+            <Tooltip msg={$t('$shop_1v0_rank_tooltip')}></Tooltip>
             </span>
           )
         }
@@ -192,7 +199,7 @@ export default {
           return (
             <span>
             <span>{$t('$shop_1v1_rank_best')}</span>
-            <Tooltip msg={$t('shop_1v1_rank_tooltip')}></Tooltip>
+            <Tooltip msg={$t('$shop_1v1_rank_tooltip')}></Tooltip>
             </span>
           )
         }
@@ -206,7 +213,7 @@ export default {
           return (
             <span>
             <span>{$t('$shop_1v2_rank_best')}</span>
-            <Tooltip msg={$t('shop_1v2_rank_tooltip')}></Tooltip>
+            <Tooltip msg={$t('$shop_1v2_rank_tooltip')}></Tooltip>
             </span>
           )
         }
@@ -220,7 +227,7 @@ export default {
           return (
             <span>
             <span>{$t('$shop_1v3_rank_best')}</span>
-            <Tooltip msg={$t('shop_1v3_rank_tooltip')}></Tooltip>
+            <Tooltip msg={$t('$shop_1v3_rank_tooltip')}></Tooltip>
             </span>
           )
         }
@@ -234,7 +241,7 @@ export default {
           return (
             <span>
             <span>{$t('$hotShop_table14')}</span>
-            <Tooltip msg={state.market === 'rakuten' ? $t('scale_table4') : $t('shop_month_tooltip_yahoo')}></Tooltip>
+            <Tooltip msg={state.market === 'rakuten' ? $t('$scale_table4') : $t('$shop_month_tooltip_yahoo')}></Tooltip>
             </span>
           )
         }
@@ -248,7 +255,7 @@ export default {
           return (
             <span>
             <span>{$t('$shop_month_sales_num')}</span>
-            <Tooltip msg={$t('shop_month_sales_num_tooltip')}></Tooltip>
+            <Tooltip msg={$t('$shop_month_sales_num_tooltip')}></Tooltip>
             </span>
           )
         }
@@ -285,12 +292,8 @@ export default {
       })
       return data
     }
-    function goToPath(type, code) {
-      if (type === 'index') {
-        router.push({ name: 'shopList', query: { market: state.market } })
-      } else if (type === 'goBack') {
-        router.push({ name: 'shopItems', query: { market: state.market, cid_path: encodeURIComponent(code) } })
-      }
+    function goToPath(code) {
+      router.push({ name: 'shopItems', query: { Cpage: state.market, cid_path: encodeURIComponent(code) } })
     }
     function getCategory(category) {
       params.cid_path = category

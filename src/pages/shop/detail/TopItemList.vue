@@ -91,17 +91,16 @@ export default {
     arr.forEach(item => {
       state.monthList.unshift({ value: item, label: item })
     })
-    state.monthList.unshift({ value: $t('$shop_last_month'), label: $t('$shop_last_month') })
+    state.monthList.unshift({ value: '', label: $t('$shop_last_month') })
     state.date = $t('$shop_last_month')
     const params = reactive({
       cid_path: state.cidPath,
-      date: $t('$shop_last_month'),
+      date: '',
       item_keyword_like: '',
-      // platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
-      platform_shop_codes: ['1#:@oimoya'],
+      platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       market: state.market,
       ads_type: '',
-      sort_type: 'price',
+      sort_type: 'last_30_sales',
       order_type: 'desc'
     })
     state.adsList1 = computed(() => {
@@ -178,7 +177,7 @@ export default {
       }
     )
     const defaultSort = ref({
-      prop: 'price',
+      prop: 'last_30_sales',
       order: 'descending'
     })
     state.tableName = [ // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
@@ -257,7 +256,6 @@ export default {
           {
             label: $t('$7days'),
             width: 100,
-            sortable: 'custom',
             children: [
               {
                 label: $t('$sales'),
@@ -279,11 +277,10 @@ export default {
           {
             label: $t('$14days'),
             width: 60,
-            sortable: 'custom',
             children: [
               {
                 label: $t('$sales'),
-                prop: 'last_7_sales',
+                prop: 'last_14_sales',
                 width: 100,
                 sortable: 'custom',
                 fitColumn: true,
@@ -301,11 +298,10 @@ export default {
           {
             label: $t('$30days'),
             width: 100,
-            sortable: 'custom',
             children: [
               {
                 label: $t('$sales'),
-                prop: 'last_7_sales',
+                prop: 'last_30_sales',
                 width: 100,
                 sortable: 'custom',
                 fitColumn: true,
@@ -344,12 +340,12 @@ export default {
             <div>
               <span
                 class="shop-operate"
-                onClick={() => { goToPath('detail', scope.unique_item_code) }}>
+                onClick={() => { goToPath('itemAds', scope.unique_item_code) }}>
                 {$t('$shop_ads')}
               </span>
               <span
                 class="shop-operate b-marginLeft5"
-                onClick={() => { goToPath('detail', scope.unique_item_code) }}>
+                onClick={() => { goToPath('itemAdd', scope.unique_item_code) }}>
                 {$t('$shop_add')}
               </span>
             </div>
@@ -399,11 +395,11 @@ export default {
     })
     function goToPath(type, code) {
       if (type === 'index') {
-        router.push({ name: 'shopList', query: { market: state.market } })
+        router.push({ name: 'shopList', query: { Cpage: state.market } })
       } else if (type === 'goBack') {
-        router.push({ name: 'topItemList', query: { market: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) } })
-      } else {
-        router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
+        router.push({ name: 'topItemList', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) } })
+      } else if (type === 'itemAds' || type === 'itemAdd') {
+        router.push({ name: type, query: { Cpage: state.market, unique_item_code: code, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {

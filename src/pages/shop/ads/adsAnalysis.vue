@@ -2,9 +2,9 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item  :label="$t('$logDate')">
-        <NDatePicker v-model="date_start" :type="date" :clearable="false"></NDatePicker>
+        <NDatePicker v-model="date_start" :clearable="false"></NDatePicker>
         <span class="b-margin10">〜</span>
-        <NDatePicker v-model="date_end" :type="date" :clearable="false"></NDatePicker>
+        <NDatePicker v-model="date_end" :clearable="false"></NDatePicker>
       </el-form-item>
       <span @click="getData('search','')" class="shop-search">{{$t('$search')}}</span>
     </el-form>
