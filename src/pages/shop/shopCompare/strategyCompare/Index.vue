@@ -9,8 +9,8 @@
             :monthArr="monthOption"
           />
         </el-form-item>
-         <el-form-item label="ジャンル">
-          <CategoryCascade :cidPath="cid_path" @callback="getCategory"></CategoryCascade>
+        <el-form-item label="ジャンル">
+          <CategoryCascadeSales :cidPath="cid_path" @callback="getCategory" :date_start="dateStart" :date_end='dateEnd' :platform_shop_codes="platform_shop_codes"></CategoryCascadeSales>
         </el-form-item>
         <NButton colorType="blue" @click="getData">検索</NButton>
       </el-form>
@@ -19,7 +19,6 @@
       <div v-loading="loading">
         <ChartTable
           :data="result"
-          type="day"
           :key="chartKey"
           @download="handleDownload"
         ></ChartTable>
@@ -43,7 +42,8 @@ import NButton from 'src/components/NButton'
 import { NDownLoad } from 'src/util/download'
 import MonthTable from '../shopTrend/MonthTable'
 import { getMonthsInRange } from 'src/util/date.js'
-import CategoryCascade from 'src/components/CategoryCascade'
+import CategoryCascadeSales from 'src/components/categoryCascadeSales'
+import { getCompareShop } from '../../list/compare/compare'
 export default {
   name: 'Index',
   components: {
@@ -53,7 +53,7 @@ export default {
     NButton,
     DateRange,
     MonthTable,
-    CategoryCascade
+    CategoryCascadeSales
   },
   setup() {
     const route = useRoute()
@@ -63,7 +63,13 @@ export default {
       result: null,
       loading: false,
       chartKey: 0,
-      cid_path: route.query?.cid_path
+      cid_path: route.query?.cid_path || '',
+      platform_shop_codes: []
+    })
+
+    const result = getCompareShop((route.query?.Cpage || 'rakuten') + 'NewShopIds')
+    result.forEach(item => {
+      state.platform_shop_codes.push(item.platform_shop_code)
     })
 
     function getCategory(category) {
@@ -72,11 +78,10 @@ export default {
     function getData() {
       const params = {
         market: route.query?.Cpage || 'rakuten',
-        platform_shop_codes: [route.query?.platform_shop_codes],
+        platform_shop_codes: state.platform_shop_codes,
         date_start: state.dateStart,
         date_end: state.dateEnd,
-        date_type: 'day',
-        fields: ['salse']
+        cid_path: state.cid_path
       }
       state.loading = true
       if (state.result) {
@@ -101,11 +106,10 @@ export default {
     function handleDownload(type) {
       const params = {
         market: route.query?.Cpage || 'rakuten',
-        platform_shop_codes: [route.query?.platform_shop_codes],
+        platform_shop_codes: state.platform_shop_codes,
         date_start: state.dateStart,
         date_end: state.dateEnd,
-        date_type: 'day',
-        fields: ['salse']
+        cid_path: state.cid_path
       }
       NDownLoad(params, SHOP_URL.GETSHOPTRENDSALES, type)
     }

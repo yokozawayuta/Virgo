@@ -17,6 +17,7 @@
       <div  class="shop-condition-content">
         <ShopItems v-if="tab === '4'"></ShopItems>
         <ShopTrend v-if="tab === '1'"></ShopTrend>
+         <StrategyCompare v-if="tab === '3'"></StrategyCompare>
       </div>
     </div>
   </div>
@@ -27,9 +28,10 @@ import { reactive, toRefs, watch } from 'vue'
 import { $t } from 'boot/i18n.js'
 import ShopItems from './shopItems.vue'
 import ShopTrend from './shopTrend/Index'
+import StrategyCompare from './strategyCompare/Index'
 import router from 'src/router/index.js'
 export default {
-  components: { ShopItems, ShopTrend },
+  components: { ShopItems, ShopTrend, StrategyCompare },
   name: 'shopCompare',
   setup() {
     const route = useRouter()
@@ -42,8 +44,8 @@ export default {
       type: '1',
       tabList: [
         { type: '1', name: $t('$shop_shop_compare'), path: 'shopTrend' },
-        { type: '2', name: $t('$shop_category_compare') },
-        { type: '3', name: $t('$shop_strategy_compare') },
+        { type: '2', name: $t('$shop_category_compare'), path: 'categoryCompare' },
+        { type: '3', name: $t('$shop_strategy_compare'), path: 'strategyCompare' },
         { type: '4', name: $t('$itemAll'), path: 'shopItems' }
       ]
     })
@@ -56,9 +58,15 @@ export default {
         if (route.currentRoute.value.path.indexOf('/shopItems') > -1) {
           state.tab = '4'
           state.breadCrumb.push({ title: $t('$itemAll') })
-        } else if (route.currentRoute.value.path.indexOf('/compareShop') > -1) {
+        } else if (route.currentRoute.value.path.indexOf('/shopTrend') > -1) {
           state.tab = '1'
           state.breadCrumb.push({ title: $t('$shop_shop_compare') })
+        } else if (route.currentRoute.value.path.indexOf('/categoryCompare') > -1) {
+          state.tab = '2'
+          state.breadCrumb.push({ title: $t('$shop_category_compare') })
+        } else if (route.currentRoute.value.path.indexOf('/strategyCompare') > -1) {
+          state.tab = '3'
+          state.breadCrumb.push({ title: $t('$shop_strategy_compare') })
         } else {
           state.tab = '1'
           state.breadCrumb.push({ title: $t('$ShopSituation') })

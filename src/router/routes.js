@@ -208,8 +208,12 @@ const routes = [
                 name: 'shopItems',
                 component: () => import('pages/shop/shopCompare/index.vue')
               }, {
-                path: 'compareShop',
+                path: 'shopTrend',
                 name: 'shopTrend',
+                component: () => import('pages/shop/shopCompare/index.vue')
+              }, {
+                path: 'strategyCompare',
+                name: 'strategyCompare',
                 component: () => import('pages/shop/shopCompare/index.vue')
               }
             ]

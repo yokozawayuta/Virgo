@@ -156,7 +156,7 @@ export default {
         render(h, row) {
           const result = []
           Object.keys(row.item_ad || {}).forEach((key) => {
-            result.push(<AdIcon type={key} value={row.item_ad[key]} onClick={jumpToAds} style="cursor:pointer"></AdIcon>)
+            result.push(<AdIcon type={key} value={row.item_ad[key]} onClick={() => jumpToAds(row.date, 'item', key)} style="cursor:pointer"></AdIcon>)
           })
           return result
         }
@@ -300,6 +300,8 @@ export default {
       }
       if (type === 'shop') {
         router.push({ name: 'AnalysisShopAd', query: { ...params } })
+      } else {
+        router.push({ name: 'AnalysisItemAd', query: { ...params } })
       }
     }
 
