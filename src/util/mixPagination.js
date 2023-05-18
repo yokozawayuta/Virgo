@@ -12,6 +12,7 @@ import { reactive, onMounted, watch, toRefs, ref, toRaw } from 'vue'
     }
  */
 function useMixPagination(options) {
+  console.log('useMIXPagination Start')
   const state = reactive({
     loading: false,
     result: [],
@@ -26,6 +27,7 @@ function useMixPagination(options) {
   let isTotalLessFlag = false
 
   const queryData = (curPage, isFocus) => {
+    console.log('start')
     state.loading = true
     const step = options.step
     let sliceFrom =
@@ -63,8 +65,10 @@ function useMixPagination(options) {
           ...toRaw(options.params)
         })
         .then((res) => {
+          console.log(res)
           if (res.data.code === 20000) {
             const resData = res.data.data
+            console.log(resData)
             totalData.value = resData.list
             state.resData = res.data.data
 
@@ -102,6 +106,7 @@ function useMixPagination(options) {
 
   onMounted(() => {
     if (!options.cancelMountedQuery) {
+      console.log('OnMounted 1 start')
       queryData(1)
     }
   })

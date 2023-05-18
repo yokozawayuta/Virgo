@@ -21,25 +21,25 @@
         </span> -->
       </template>
       <template #content>
-        <!-- <div class="table-content" v-loading="loading">
-        <NTable
-          :tableName="tableName"
-          :tableData="tableData"
-          :multipleSelect="true"
-          border
-          stripe
-        ></NTable>
-      </div>
-      <div class="pagination-content">
-        <el-pagination
-          background
-          layout="prev, pager, next"
-          :total="totalNum"
-          v-model:current-page="curPage"
-          :pageSize="pageSize"
-          class="b-justify-end q-mt-md"
-        />
-      </div> -->
+        <div class="table-content" v-loading="loading">
+          <NTable
+            :tableName="tableName"
+            :tableData="tableData"
+            :multipleSelect="true"
+            border
+            stripe
+          ></NTable>
+        </div>
+        <div class="pagination-content">
+          <el-pagination
+            background
+            layout="prev, pager, next"
+            :total="totalNum"
+            v-model:current-page="curPage"
+            :pageSize="pageSize"
+            class="b-justify-end q-mt-md"
+          />
+        </div>
       </template>
     </ChartFrame>
   </ResultFrame>
@@ -47,41 +47,51 @@
   <!-- SearchItem params.catalogId:{{ catalogId }} SearchItem params.catalogName:{{
     catalogName
   }} -->
-  <!-- <NButton id="" type="default" class="" colorType="green" @click="add">
-    add
+  <NButton
+    id=""
+    type="default"
+    class=""
+    colorType="green"
+    @click="addByUniqueItemCode"
+  >
+    addByUniqueItemCode
   </NButton>
-  <NButton id="" type="default" class="" colorType="green" @click="add2">
-    addByURL
+  <NButton
+    id=""
+    type="default"
+    class=""
+    colorType="green"
+    @click="addItemByURL"
+  >
+    addItemByURL
   </NButton>
-  <NButton id="" type="default" class="" colorType="green" @click="compare">
+  <!--<NButton id="" type="default" class="" colorType="green" @click="compare">
     compare
   </NButton> -->
 </template>
 <script>
-import { defineComponent, reactive, toRefs } from 'vue'
+import { defineComponent, inject, reactive, toRefs, watch } from 'vue'
 import { useRouter } from 'vue-router'
-// import { useMixPagination } from 'src/util/mixPagination.js'
+import { useMixPagination } from 'src/util/mixPagination.js'
+import { getSmallImg } from 'src/util/getSmallImg.js'
+import { searchItem, noticeItems, noticeItemByUrl } from 'src/api/item.js'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
+import store from 'src/store/index.js'
 // import NTable from 'src/components/NTable.vue'
 // import ToolTip from 'src/components/Tooltip'
 // import { setTrackItem } from 'src/api/item.js'
 // import { noticeItems } from 'src/api/item.js'
-import { noticeItems, noticeItemByUrl } from 'src/api/item.js'
 // import { noticeItems, searchItem, noticeItemByUrl } from 'src/api/item.js'
-import store from 'src/store/index.js'
-// import NButton from 'src/components/NButton'
-
+import NButton from 'src/components/NButton'
 // import { searchShop } from 'src/api/marketing.js'
 
 export default defineComponent({
   name: 'searchItemTable',
   components: {
     ResultFrame,
-    ChartFrame
-    // NTable,
-    // NButton
-    // ToolTip
+    ChartFrame,
+    NButton
   },
   setup() {
     const route = useRouter()
@@ -90,36 +100,26 @@ export default defineComponent({
       catalogName: history.state.catalogName
         ? history.state.catalogName
         : 'ALL',
-      condition: {
-        // market: route.currentRoute.value.query?.Cpage || 'rakuten'
-        market: 'rakuten'
-        // cid_path: '',
-        // shop_title: '',
-        // shop_url: '',
-        // cur_month_sales_start: '',
-        // explosive_index_start: '',
-        // explosive_index_end: '',
-        // ad_type: '',
-        // notice_month: '',
-        // rakuten_event: ''
-      }
+      params: inject('searchParams'),
+      market: 'rakuten',
+      tableName: [
+        // image
+        {
+          width: 80,
+          fixed: true,
+          render(h, scope) {
+            console.log(scope)
+            const img = scope.item_image ? scope.item_image : ''
+            const url = getSmallImg(state.market, img)
+            return h('img', {
+              src: url,
+              style: 'width:60px; height:auto;vertical-align:middle;'
+            })
+          }
+        }
+      ]
     })
-    // const params = {
-    // market: 'rakuten',
-    // unique_item_code: ['7dbe85f1-87f7-4ba3-ac6c-e0f12ea63e96'],
-    // 4589796411192-41-46573-n
-    // 7dbe85f1-87f7-4ba3-ac6c-e0f12ea63e96
-    // catalog_id: 0
-    // track_type: 'price',
-    // track_value: 0
-    // }
-    // https://item.rakuten.co.jp/kadenrand/560082
-    const add = () => {
-      // console.log('/api/item/set-track-item')
-      // console.log(params)
-      // setTrackItem(params).then((res) => {
-      //   console.log(res)
-      // })
+    const addItemByUniqueItemCode = () => {
       noticeItems({
         market: 'rakuten',
         unique_item_codes: ['1#:@candymagic#:@rv-100'],
@@ -128,19 +128,10 @@ export default defineComponent({
         console.log(res)
       })
     }
-    const add2 = () => {
+    const addItemByURL = () => {
       noticeItemByUrl({
         market: 'rakuten',
-        // item_url:
-        // item_url:
         item_url: 'https://item.rakuten.co.jp/alice-zk/ny263',
-        // 'https://item.rakuten.co.jp/jism/4589796414322-41-46573-n/',
-        // 'https://item.rakuten.co.jp/suzuyaebisudo/r-schick-hydr5-16pa/',
-        // 'https://item.rakuten.co.jp/low-ya/fl01-g1001-100/?s-id=event_genre_outdoor_goods_tent_pc_con02_ranking',
-        // 'https://item.rakuten.co.jp/w520/blindtb0042/',
-        // 'https://item.rakuten.co.jp/justrich/10000978/?variantId=r-sku00000041',
-        // 'https://item.rakuten.co.jp/t-interior/tmb02/',
-        // 'https://item.rakuten.co.jp/rakuten24/c021279458047/',
         catalog_id: 42119
       }).then((res) => {
         console.log(res)
@@ -156,39 +147,44 @@ export default defineComponent({
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
-    // searchItem(params)
-    // const params = reactive({
-    //   market: route.currentRoute.value.query?.Cpage || 'rakuten'
-    // })
-    // const resultFunction = (data) => {
-    //   console.log('resultFunction')
-    // }
-    // const {
-    //   loading,
-    //   result: tableData,
-    //   queryData,
-    //   curPage,
-    //   pageSize,
-    //   totalNum,
-    //   resData
-    // } = useMixPagination({
-    //   step: 10,
-    //   apiFunc: searchItem,
-    //   // apiFunc: searchShop,
-    //   params: state.condition,
-    //   resultFunc: resultFunction
-    // })
 
+    const {
+      loading,
+      curPage,
+      pageSize,
+      result: tableData,
+      totalNum,
+      resData,
+      queryData
+    } = useMixPagination({
+      cancelMountedQuery: true,
+      step: 1,
+      params: state.params,
+      apiFunc: searchItem
+    })
+
+    watch(
+      () => state.params,
+      (newVal) => {
+        if (newVal) {
+          console.log(state.params)
+          queryData(1)
+        }
+      }
+    )
     return {
-      // loading,
-      // curPage,
-      // pageSize,
-      // tableData,
-      // totalNum,
-      // resData,
-      // queryData,
-      add,
-      add2,
+      // ...toRefs(func),
+      // ...toRefs(data),
+      // ...toRefs(setting),
+      loading,
+      curPage,
+      pageSize,
+      tableData,
+      totalNum,
+      resData,
+      queryData,
+      addItemByUniqueItemCode,
+      addItemByURL,
       compare,
       getAllAuthPro,
       ...toRefs(state)

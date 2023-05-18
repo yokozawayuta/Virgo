@@ -140,9 +140,9 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs } from 'vue'
-import { useRouter } from 'vue-router'
-import { searchItem } from 'src/api/item.js'
+import { defineComponent, inject, reactive, toRefs } from 'vue'
+// import { useRouter } from 'vue-router'
+// import { searchItem } from 'src/api/item.js'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
 import NInput from 'src/components/NInput'
@@ -162,7 +162,7 @@ export default defineComponent({
     //
   },
   setup(_) {
-    const route = useRouter()
+    // const route = useRouter()
     const state = reactive({
       category: 'aaa',
       categoryList: [
@@ -190,7 +190,8 @@ export default defineComponent({
       advertiseList: [
         { label: 'aaa', value: 'a' },
         { label: 'abc', value: '1' }
-      ]
+      ],
+      injectSearchParams: inject('searchParams')
     })
 
     // const AmazonParams = {
@@ -237,42 +238,44 @@ export default defineComponent({
       jan: '',
       sort_type: 'last_30_sales',
       order_type: 'desc', // asc
-      page: 1,
-      page_size: 20,
+      // page: 1,
+      // page_size: 20,
       dl_type: '' // ["xls", "csv"]
     }
     const search = () => {
-      searchItem(params).then((res) => {
-        console.log(res.data.data)
-      })
+      state.injectSearchParams = params
+      // console.log(state.injectSearchParams)
+      // searchItem(params).then((res) => {
+      //   console.log(res.data.data)
+      // })
 
-      route.push(
-        { name: 'searchItem' },
-        {},
-        {
-          query: {
-            catalogId: 0,
-            order: '',
-            sortby: '',
-            RSearcherForm_cid_: '',
-            RSearcherForm_jancode_: '',
-            RSearcherForm_shop_title_: '',
-            RSearcherForm_shopcut_: '',
-            RSearcherForm_title_: '',
-            RSearcherForm_non_title_: '',
-            RSearcherForm_min_price_: '',
-            RSearcherForm_max_price_: '',
-            RSearcherForm_sold_out_: 0,
-            RSearcherForm_min_index_: '',
-            RSearcherForm_max_index_: '',
-            RSearcherForm_last_30_ads_: 0,
-            RSearcherForm_min_review_num_: '',
-            RSearcherForm_max_review_num_: '',
-            is_csv: 0,
-            is_xls: 0
-          }
-        }
-      )
+      // route.push(
+      //   { name: 'searchItem' },
+      //   {},
+      //   {
+      //     query: {
+      //       catalogId: 0,
+      //       order: '',
+      //       sortby: '',
+      //       RSearcherForm_cid_: '',
+      //       RSearcherForm_jancode_: '',
+      //       RSearcherForm_shop_title_: '',
+      //       RSearcherForm_shopcut_: '',
+      //       RSearcherForm_title_: '',
+      //       RSearcherForm_non_title_: '',
+      //       RSearcherForm_min_price_: '',
+      //       RSearcherForm_max_price_: '',
+      //       RSearcherForm_sold_out_: 0,
+      //       RSearcherForm_min_index_: '',
+      //       RSearcherForm_max_index_: '',
+      //       RSearcherForm_last_30_ads_: 0,
+      //       RSearcherForm_min_review_num_: '',
+      //       RSearcherForm_max_review_num_: '',
+      //       is_csv: 0,
+      //       is_xls: 0
+      //     }
+      //   }
+      // )
     }
     return {
       search,
