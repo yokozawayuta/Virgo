@@ -55,8 +55,8 @@ export default {
       dataTmp.forEach((item, index) => {
         item.sales = numFormat(item.sales / 1000)
         item.hot_item_num = numFormat(item.hot_item_num)
-        Object.keys(item.category).forEach((key, index) => {
-          item['categoryLv' + index] = item.category[key]
+        item.category.forEach((item2, index) => {
+          item['categoryLv' + index] = item2.cid_path_title
         })
       })
 
@@ -78,7 +78,13 @@ export default {
     function geneHeader() {
       state.tableName = cloneDeep(tableNameList)
       const label = ['第一階層', '第二階層', '第三階層', '第四階層', '第五階層']
-      for (let i = props.searchLevel - 1; i >= 0; i--) {
+      let level = ''
+      if (props.searchLevel === 'leaf') {
+        level = 5
+      } else {
+        level = props.searchLevel
+      }
+      for (let i = level - 1; i >= 0; i--) {
         state.tableName.unshift({
           label: label[i],
           prop: 'categoryLv' + i

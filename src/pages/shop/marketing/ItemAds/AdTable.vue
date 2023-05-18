@@ -23,6 +23,8 @@ import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
 import { reactive, toRefs, watch } from 'vue'
 import { numFormat } from 'src/util/numFormat.js'
+import { getSmallImg } from 'src/util/getSmallImg.js'
+import { useRoute } from 'vue-router'
 // import { $t } from 'src/boot/i18n'
 export default {
   name: 'AdTable',
@@ -36,9 +38,11 @@ export default {
   },
   emits: ['download'],
   setup(props, { emit }) {
+    const route = useRoute()
     const state = reactive({
       result: [],
-      tableName: []
+      tableName: [],
+      market: route.query?.Cpage || 'rakuten'
     })
 
     function geneData() {
@@ -59,13 +63,13 @@ export default {
       {
         label: '商品名',
         render(h, row) {
-          return <img src={row.img}></img>
+          return <img src={getSmallImg(state.market, row.item_image)} style="width:60px"></img>
         }
       },
       {
         label: '商品名',
         render(h, row) {
-          return <a src={row.item_url}>{row.item.title}</a>
+          return <a src={row.item_url}>{row.item_title}</a>
         }
       },
       {
@@ -80,9 +84,9 @@ export default {
         label: 'ランキング情報',
         render(h, row) {
           let icon = ''
-          if (row.rank_rise_flag) {
+          if (row.rank_rise_flag * 1 === 1) {
             icon = <span style="color:#FF0000"><QIcon name="fas fa-arrow-up"></QIcon></span>
-          } else {
+          } else if (row.rank_rise_flag * 1 === -1) {
             icon = <span style="color:#0000FF"><QIcon name="fas fa-arrow-down"></QIcon></span>
           }
 
@@ -102,9 +106,9 @@ export default {
       },
       {
         label: '広告ページ',
-        prop: 'adLink',
+
         render(h, row) {
-          return (<a href={row.ad_url}>掲載ページへ</a>)
+          return (<a href={row.url}>掲載ページへ</a>)
         }
       },
       {
@@ -117,13 +121,13 @@ export default {
       {
         label: '商品名',
         render(h, row) {
-          return <img src={row.img}></img>
+          return <img src={getSmallImg(state.market, row.item_image)}></img>
         }
       },
       {
         label: '商品名',
         render(h, row) {
-          return <a src={row.item_url}>{row.item.title}</a>
+          return <a src={row.item_url}>{row.item_title}</a>
         }
       },
       {
@@ -138,9 +142,9 @@ export default {
         label: 'ランキング情報',
         render(h, row) {
           let icon = ''
-          if (row.rank_rise_flag) {
+          if (row.rank_rise_flag * 1 === 1) {
             icon = <span style="color:#FF0000"><QIcon name="fas fa-arrow-up"></QIcon></span>
-          } else {
+          } else if (row.rank_rise_flag * 1 === -1) {
             icon = <span style="color:#0000FF"><QIcon name="fas fa-arrow-down"></QIcon></span>
           }
 
@@ -164,13 +168,13 @@ export default {
       {
         label: '商品名',
         render(h, row) {
-          return <img src={row.img}></img>
+          return <img src={getSmallImg(state.market, row.item_image)}></img>
         }
       },
       {
         label: '商品名',
         render(h, row) {
-          return <a src={row.item_url}>{row.item.title}</a>
+          return <a src={row.item_url}>{row.item_title}</a>
         }
       },
       {
@@ -185,9 +189,9 @@ export default {
         label: 'ランキング情報',
         render(h, row) {
           let icon = ''
-          if (row.rank_rise_flag) {
+          if (row.rank_rise_flag * 1 === 1) {
             icon = <span style="color:#FF0000"><QIcon name="fas fa-arrow-up"></QIcon></span>
-          } else {
+          } else if (row.rank_rise_flag * 1 === -1) {
             icon = <span style="color:#0000FF"><QIcon name="fas fa-arrow-down"></QIcon></span>
           }
 
@@ -201,17 +205,30 @@ export default {
         label: 'サーチワード',
         children: [{
           label: 'クリック課金型',
-          prop: 'clickAd'
+          render(h, row) {
+            const result = []
+            row.click.forEach(item => {
+              result.push(<div>{item}</div>)
+            })
+            return result
+          }
         }, {
           label: 'RPP型',
-          prop: 'rppAd'
+          render(h, row) {
+            const result = []
+            row.rpp_word.forEach(item => {
+              result.push(<div>{item}</div>)
+            })
+            return result
+          }
+
         }]
       }
     ]
     function geneHeader() {
-      if (props.searchType === 'web') {
+      if (props.searchType === 1) {
         state.tableName = tableNameListWeb
-      } else if (props.searchType === 'mail') {
+      } else if (props.searchType === 3) {
         state.tableName = tableNameListMail
       } else {
         state.tableName = tableNameListSearch

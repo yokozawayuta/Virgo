@@ -59,7 +59,7 @@ export default {
       const data = []
       list.forEach((item, index) => {
         if (index < 20) {
-          data.push({ value: item[props.showType], name: item.category[item.cid_path], cid: item.cid_path })
+          data.push({ value: item[props.showType], name: item.category[item.category.length - 1].cid_path_title, cid: item.cid_path })
         } else if (index === 20) {
           data.push({ value: item[props.showType], name: 'other', cid: '' })
         } else {

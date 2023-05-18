@@ -55,7 +55,6 @@ export default {
     })
 
     const result = getCompareShop((route.query?.Cpage || 'rakuten') + 'NewShopIds')
-    console.log(result)
     result.forEach(item => {
       state.platform_shop_codes.push(item.platform_shop_code)
     })

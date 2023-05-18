@@ -8,7 +8,7 @@ export const MARKETING_URL = {
   RAKUTENEVENT: '/marketing/rakuten-event',
   SEARCHSHOP: '/marketing/search-shop',
   SHOPADDETAIL: '/marketing/notice-shop-ad-detail',
-  SHOPITEMADDETAIL: '/marketing/notice-shop-ad-detail'
+  SHOPITEMADDETAIL: '/marketing/notice-shop-item-ad-detail'
 
 }
 export function noticeShopList(params) {
