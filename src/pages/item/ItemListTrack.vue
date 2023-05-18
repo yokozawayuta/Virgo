@@ -283,12 +283,22 @@ export default ({
           minWidth: 90,
           prop: 'index',
           render(h, scope) {
-            return h(
-              <div>
-                <AddBtnVue value={scope.status?.price_track} unique_item_code={scope.unique_item_code} type={$t('$priceOmit')}></AddBtnVue>
-                <AddBtnVue value={scope.status?.title_track} unique_item_code={scope.unique_item_code} type={$t('$nameOmit')}></AddBtnVue>
-              </div>
-            )
+            return h('div', {}, [
+              h(AddBtnVue, {
+                market: state.market,
+                unique_item_code: scope.unique_item_code,
+                track_type: 'price',
+                value: scope.status?.price_track,
+                type: $t('$priceOmit')
+              }),
+              h(AddBtnVue, {
+                market: state.market,
+                unique_item_code: scope.unique_item_code,
+                track_type: 'title',
+                value: scope.status?.title_track,
+                type: $t('$nameOmit')
+              })
+            ])
           }
         },
         {
@@ -322,7 +332,6 @@ export default ({
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
       } else if (type === 'category') {
-        console.log(info)
         params.cid_path = info
       } else if (type === 'download') {
         params.dl_type = info
@@ -367,7 +376,7 @@ export default ({
 
     function goToPath(type, code) {
       if (type === 'detail') {
-        router.push({ name: 'shopList', query: { market: state.market } }) // detail button
+        router.push({ name: 'itemRankTrend', query: { market: state.market, code } }) // detail button
       }
     }
 
