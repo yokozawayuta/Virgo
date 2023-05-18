@@ -246,7 +246,7 @@ export default {
           }
         }
       },
-
+      date: route.query?.date,
       market: route.query?.Cpage || 'rakuten',
       searchType: 1,
       platform_shop_code: decodeURIComponent(route.query.platform_shop_code)
@@ -258,7 +258,8 @@ export default {
         market: state.market,
         platform_shop_code: state.platform_shop_code,
         item_title: state.itemTitle,
-        ad_type: state.mainType ? state.mainType + '-' + state.subType : ''
+        ad_type: state.mainType ? state.mainType + '-' + state.subType : '',
+        date: state.date
       }
       noticeShopItemAdDetail(params).then((res) => {
         if (res.data.code === 20000) {
@@ -298,9 +299,9 @@ export default {
       const params = {
         market: state.market,
         platform_shop_code: state.platform_shop_code,
-        date_start: state.dateStart,
-        date_end: state.dateEnd,
-        ad_type: state.mainType ? state.mainType + '-' + state.subType : ''
+        item_title: state.itemTitle,
+        ad_type: state.mainType ? state.mainType + '-' + state.subType : '',
+        date: state.date
       }
       NDownLoad(params, MARKETING_URL.SHOPITEMADDETAIL, type)
     }

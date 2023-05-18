@@ -277,7 +277,7 @@ export default {
         platform_shop_code: encodeURIComponent(state.platform_shop_code)
       }
       if (superDeal) {
-        params.super_deal = 1
+        params.is_superdeal = 1
       }
       router.push({ name: 'track', query: { ...params } })
     }
