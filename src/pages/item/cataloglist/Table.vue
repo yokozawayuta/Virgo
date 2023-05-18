@@ -52,17 +52,7 @@
 </template>
 
 <script>
-import {
-  defineComponent,
-  reactive,
-  toRefs,
-  watch,
-  inject,
-  computed
-  // onMounted
-  // isProxy,
-  // toRaw
-} from 'vue'
+import { defineComponent, reactive, toRefs, watch, inject, computed } from 'vue'
 import { numFormat } from 'src/util/numFormat.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
@@ -443,7 +433,7 @@ export default defineComponent({
       moveToTop()
       store.commit('item/setNoticeItemCount', resData.value.notice_item_count)
       store.commit('item/setNoticeItemLimit', resData.value.notice_item_limit)
-      //
+
       if (route.currentRoute.value.query.catalogName) {
         const result = data.filter((data) =>
           data.catalog_title.includes(

@@ -16,7 +16,11 @@
           </span>
         </el-col>
         <el-col :span="5">
-          <NInput v-model="jancode" class="userInput"></NInput>
+          <NInput
+            v-model="jancode"
+            class="userInput"
+            @focus="handleValidate(jancode)"
+          ></NInput>
         </el-col>
       </el-row>
 
@@ -27,7 +31,11 @@
           </span>
         </el-col>
         <el-col :span="9">
-          <NInput v-model="shopName" class="userInput"></NInput>
+          <NInput
+            v-model="shopName"
+            class="userInput"
+            @focus="handleValidate(shopName)"
+          ></NInput>
         </el-col>
         <el-col :span="5" class="text-right">
           <span class="text-weight-bold q-mr-md">
@@ -35,7 +43,11 @@
           </span>
         </el-col>
         <el-col :span="5">
-          <NInput v-model="shopNameExcludeKeyword" class="userInput"></NInput>
+          <NInput
+            v-model="shopNameExcludeKeyword"
+            class="userInput"
+            @focus="handleValidate(shopNameExcludeKeyword)"
+          ></NInput>
         </el-col>
       </el-row>
 
@@ -46,7 +58,11 @@
           </span>
         </el-col>
         <el-col :span="9">
-          <NInput v-model="itemIncludeKeyword" class="userInput"></NInput>
+          <NInput
+            v-model="itemIncludeKeyword"
+            class="userInput"
+            @focus="handleValidate(itemIncludeKeyword)"
+          ></NInput>
         </el-col>
         <el-col :span="5" class="text-right">
           <span class="text-weight-bold q-mr-md">
@@ -54,7 +70,11 @@
           </span>
         </el-col>
         <el-col :span="5">
-          <NInput v-model="itemExcludeKeyword" class="userInput"></NInput>
+          <NInput
+            v-model="itemExcludeKeyword"
+            class="userInput"
+            @focus="handleValidate(itemExcludeKeyword)"
+          ></NInput>
         </el-col>
       </el-row>
 
@@ -65,9 +85,17 @@
           </span>
         </el-col>
         <el-col :span="9" class="row items-center">
-          <NInput v-model="price1" class="userInput"></NInput>
+          <NInput
+            v-model="price1"
+            class="userInput"
+            @focus="handleValidate(price1)"
+          ></NInput>
           <span class="q-ml-xs q-mr-xs">~</span>
-          <NInput v-model="price2" class="userInput"></NInput>
+          <NInput
+            v-model="price2"
+            class="userInput"
+            @focus="handleValidate(price2)"
+          ></NInput>
         </el-col>
         <el-col :span="5" class="text-right">
           <span class="text-weight-bold q-mr-md">
@@ -76,7 +104,11 @@
           </span>
         </el-col>
         <el-col :span="4">
-          <NInput v-model="tag" class="userInput"></NInput>
+          <NInput
+            v-model="tag"
+            class="userInput"
+            @focus="handleValidate(tag)"
+          ></NInput>
         </el-col>
       </el-row>
 
@@ -87,9 +119,17 @@
           </span>
         </el-col>
         <el-col :span="9" class="row items-center">
-          <NInput v-model="sale1" class="userInput"></NInput>
+          <NInput
+            v-model="sale1"
+            class="userInput"
+            @focus="handleValidate(sale1)"
+          ></NInput>
           <span class="q-ml-xs q-mr-xs">~</span>
-          <NInput v-model="sale2" class="userInput"></NInput>
+          <NInput
+            v-model="sale2"
+            class="userInput"
+            @focus="handleValidate(sale2)"
+          ></NInput>
         </el-col>
         <el-col :span="5" class="text-right">
           <span class="text-weight-bold q-mr-md">
@@ -109,9 +149,17 @@
           </span>
         </el-col>
         <el-col :span="9" class="row items-center">
-          <NInput v-model="review1" class="userInput"></NInput>
+          <NInput
+            v-model="review1"
+            class="userInput"
+            @focus="handleValidate(review1)"
+          ></NInput>
           <span class="q-ml-xs q-mr-xs">~</span>
-          <NInput v-model="review2" class="userInput"></NInput>
+          <NInput
+            v-model="review2"
+            class="userInput"
+            @focus="handleValidate(review2)"
+          ></NInput>
         </el-col>
         <el-col :span="5" class="text-right">
           <span class="text-weight-bold q-mr-md">
@@ -129,6 +177,15 @@
             type="default"
             class="row justify-center"
             colorType="green"
+            @click="update"
+          >
+            データ更新
+          </NButton>
+          <NButton
+            id=""
+            type="default"
+            class="row justify-center"
+            colorType="green"
             @click="search"
           >
             {{ $t('$searchItem') }}
@@ -140,9 +197,7 @@
 </template>
 
 <script>
-import { defineComponent, inject, reactive, toRefs } from 'vue'
-// import { useRouter } from 'vue-router'
-// import { searchItem } from 'src/api/item.js'
+import { defineComponent, inject, reactive, toRefs, computed } from 'vue'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
 import NInput from 'src/components/NInput'
@@ -161,10 +216,12 @@ export default defineComponent({
   props: {
     //
   },
-  setup(_) {
+  // emits: ['setParams'],
+  injects: ['refresh'],
+  setup(_, { emit }) {
     // const route = useRouter()
     const state = reactive({
-      category: 'aaa',
+      category: '',
       categoryList: [
         { label: 'aaa', value: 'a' },
         { label: 'abc', value: '1' }
@@ -179,106 +236,61 @@ export default defineComponent({
       tag: '',
       sale1: '',
       sale2: '',
-      inventory: 'baa',
+      inventory: '',
       inventoryList: [
         { label: 'aaa', value: 'a' },
         { label: 'abc', value: '1' }
       ],
       review1: '',
       review2: '',
-      advertise: 'caa',
+      advertise: '',
       advertiseList: [
         { label: 'aaa', value: 'a' },
         { label: 'abc', value: '1' }
       ],
-      injectSearchParams: inject('searchParams')
+      injectSearchParams: inject('searchParams'),
+      refresh: inject('refresh')
     })
 
-    // const AmazonParams = {
-    //   market: 'rakuten',
-    //   cid_path: '',
-    //   item_keyword_like: '',
-    //   item_keyword_cut: '',
-    //   price_start: '',
-    // price_end: '',
-    //   last_30_sales_start: '',
-    // last_30_sales_end: '',
-    //   review_num_start: '',
-    // review_num_end: '',
-    //   review_rate_start: '',
-    //   tag_keyword_like: '',
-    //   jan: '',
-    //   asin: '',
-    //   shop_count_start: '',
-    //   shop_fba_count_start: '',
-    //   no_amazon_self: '', // 1
-    //   sort_type: 'last_30_sales',
-    //   // ["last_7_sales", "last_14_sales", "last_30_sales", "last_7_num", "last_14_num", "last_30_num", "review_num", "review_rate", "shop_count", "shop_fba_count"], "last_30_sales"]
-    //   order_type: 'desc', // asc
-    //   page: 1,
-    //   page_size: 20,
-    //   dl_type: 'xls' // ["xls", "csv"]
-    // }
-    const params = {
-      market: 'rakuten',
-      cid_path: '',
-      shop_keyword_like: '',
-      shop_keyword_cut: '',
-      item_keyword_like: '',
-      item_keyword_cut: '',
-      price_start: '',
-      price_end: '',
-      last_30_sales_start: '',
-      last_30_sales_end: '',
-      review_num_start: '',
-      review_num_end: '',
-      tag_keyword_like: '',
-      has_inventory: '', // [0,1]
-      has_ads: '', // [0,1]
-      jan: '',
-      sort_type: 'last_30_sales',
-      order_type: 'desc', // asc
-      // page: 1,
-      // page_size: 20,
-      dl_type: '' // ["xls", "csv"]
-    }
+    const params = computed(() => {
+      return {
+        market: 'rakuten',
+        cid_path: state.category,
+        shop_keyword_like: state.shopName,
+        shop_keyword_cut: state.shopNameExcludeKeyword,
+        item_keyword_like: state.itemIncludeKeyword,
+        item_keyword_cut: state.itemExcludeKeyword,
+        price_start: state.price1,
+        price_end: state.price2,
+        last_30_sales_start: state.sale1,
+        last_30_sales_end: state.sale2,
+        review_num_start: state.review1,
+        review_num_end: state.review2,
+        tag_keyword_like: state.tag,
+        has_inventory: state.inventory, // [0,1]
+        has_ads: state.advertise, // [0,1]
+        jan: state.jancode,
+        sort_type: 'last_30_sales',
+        order_type: 'desc', // asc
+        // page: 1,
+        // page_size: 20,
+        dl_type: '' // ["xls", "csv"]
+      }
+    })
     const search = () => {
-      state.injectSearchParams = params
-      // console.log(state.injectSearchParams)
-      // searchItem(params).then((res) => {
-      //   console.log(res.data.data)
-      // })
-
-      // route.push(
-      //   { name: 'searchItem' },
-      //   {},
-      //   {
-      //     query: {
-      //       catalogId: 0,
-      //       order: '',
-      //       sortby: '',
-      //       RSearcherForm_cid_: '',
-      //       RSearcherForm_jancode_: '',
-      //       RSearcherForm_shop_title_: '',
-      //       RSearcherForm_shopcut_: '',
-      //       RSearcherForm_title_: '',
-      //       RSearcherForm_non_title_: '',
-      //       RSearcherForm_min_price_: '',
-      //       RSearcherForm_max_price_: '',
-      //       RSearcherForm_sold_out_: 0,
-      //       RSearcherForm_min_index_: '',
-      //       RSearcherForm_max_index_: '',
-      //       RSearcherForm_last_30_ads_: 0,
-      //       RSearcherForm_min_review_num_: '',
-      //       RSearcherForm_max_review_num_: '',
-      //       is_csv: 0,
-      //       is_xls: 0
-      //     }
-      //   }
-      // )
+      state.refresh = true
+    }
+    const update = () => {
+      console.log('UPDATE')
+      state.injectSearchParams = params.value
+    }
+    function handleValidate($event) {
+      // console.log($event)
     }
     return {
       search,
+      update,
+      handleValidate,
       ...toRefs(state)
     }
   }
@@ -293,3 +305,14 @@ export default defineComponent({
   width: 180px;
 }
 </style>
+
+// const AmazonParams = { // market: 'rakuten', // cid_path: '', //
+item_keyword_like: '', // item_keyword_cut: '', // price_start: '', //
+price_end: '', // last_30_sales_start: '', // last_30_sales_end: '', //
+review_num_start: '', // review_num_end: '', // review_rate_start: '', //
+tag_keyword_like: '', // jan: '', // asin: '', // shop_count_start: '', //
+shop_fba_count_start: '', // no_amazon_self: '', // 1 // sort_type:
+'last_30_sales', // // ["last_7_sales", "last_14_sales", "last_30_sales",
+"last_7_num", "last_14_num", "last_30_num", "review_num", "review_rate",
+"shop_count", "shop_fba_count"], "last_30_sales"] // order_type: 'desc', // asc
+// page: 1, // page_size: 20, // dl_type: 'xls' // ["xls", "csv"] // }

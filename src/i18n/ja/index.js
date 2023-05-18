@@ -317,6 +317,7 @@ export default {
   $nameOmit: '名',
   $priceOmit: '価',
   $trackItem: '商品追跡',
+  $trackCount: '追加済み数',
   $trendItem: '商品情勢',
   $itemIncludeKeyword: '商品名(キーワード含む)',
   $priceRange: '価格帯',

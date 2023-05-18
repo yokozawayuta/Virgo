@@ -1,18 +1,11 @@
 <template>
-  <!-- <span>
-    SearchItem params.catalogId:{{ catalogId }}
-    <br />
-    SearchItem params.catalogName:{{ catalogName }}
-  </span> -->
   <Breadcrumb :catalogId="catalogId" :catalogName="catalogName" />
   <Condition />
-  <ResultTable />
-  <!-- <SampleLink /> -->
-  <!-- <WordList /> -->
+  <ResultTable :params="params" :mixParams="mixParams" />
 </template>
 
 <script>
-import { defineComponent, ref, provide, reactive, toRefs, watch } from 'vue'
+import { defineComponent, reactive, toRefs, ref, provide } from 'vue'
 import Breadcrumb from '../component/Breadcrumb'
 import Condition from './Condition'
 import ResultTable from './Table'
@@ -20,28 +13,47 @@ import ResultTable from './Table'
 export default defineComponent({
   name: 'SearchItem',
   components: {
-    // SampleLink,
-    // WordList,
     Breadcrumb,
     Condition,
     ResultTable
   },
   setup() {
-    const paramRef = ref({})
+    const refreshRef = ref(false)
+    provide('refresh', refreshRef)
+    const paramRef = ref({
+      market: 'rakuten',
+      cid_path: '',
+      shop_keyword_like: '',
+      shop_keyword_cut: '',
+      item_keyword_like: '',
+      item_keyword_cut: '',
+      price_start: '',
+      price_end: '',
+      last_30_sales_start: '',
+      last_30_sales_end: '',
+      review_num_start: '',
+      review_num_end: '',
+      tag_keyword_like: '',
+      has_inventory: '', // [0,1]
+      has_ads: '', // [0,1]
+      jan: '',
+      sort_type: 'last_30_sales',
+      order_type: 'desc', // asc
+      // page: 1,
+      // page_size: 20,
+      dl_type: '' // ["xls", "csv"]
+    })
     provide('searchParams', paramRef)
     const state = reactive({
       catalogId: history.state.catalogId ? history.state.catalogId : 0,
-      catalogName: history.state.catalogName ? history.state.catalogName : 'ALL'
+      catalogName: history.state.catalogName
+        ? history.state.catalogName
+        : 'ALL',
+      params: {},
+      mixParams: {}
     })
-    watch(
-      () => paramRef.value,
-      (newVal) => {
-        if (newVal) {
-          console.log('testIndexProvideWatch')
-        }
-      }
-    )
     return {
+      paramRef,
       ...toRefs(state)
     }
   }
