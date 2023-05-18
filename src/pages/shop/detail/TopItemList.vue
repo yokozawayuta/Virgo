@@ -395,11 +395,11 @@ export default {
     })
     function goToPath(type, code) {
       if (type === 'index') {
-        router.push({ name: 'shopList', query: { market: state.market } })
+        router.push({ name: 'shopList', query: { Cpage: state.market } })
       } else if (type === 'goBack') {
-        router.push({ name: 'topItemList', query: { market: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) } })
+        router.push({ name: 'topItemList', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) } })
       } else if (type === 'itemAds' || type === 'itemAdd') {
-        router.push({ name: type, query: { market: state.market, unique_item_code: code } })
+        router.push({ name: type, query: { Cpage: state.market, unique_item_code: code, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {

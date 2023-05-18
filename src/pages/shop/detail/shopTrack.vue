@@ -76,15 +76,20 @@ export default {
       ],
       type: route.currentRoute.value.query?.type || 'price',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
-      cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : ''
+      cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
+      uniqueItemCode: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : ''
     })
+    if (state.uniqueItemCode) {
+      state.typeList.splice(2, 2)
+    }
     const params = reactive({
       cid_path: state.cidPath,
       date_start: '',
       date_end: '',
       track_type: state.type,
       platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
-      market: state.market
+      market: state.market,
+      unique_item_codes: state.uniqueItemCode ? [state.uniqueItemCode] : []
     })
     const now = new Date()
     params.date_end = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format('YYYY-MM-DD')
@@ -120,7 +125,7 @@ export default {
             fitColumn: true,
             render(h, scope) {
               return (
-                <span>{$t('$confirmItem')}</span>
+                <span class='shop-hover-underline' onClick={() => { goToPath('item', scope.unique_item_code) }}>{$t('$confirmItem')}</span>
               )
             }
           },
@@ -129,7 +134,7 @@ export default {
             width: 280,
             render(h, scope) {
               return h(
-                <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath(item) }}>{scope?.category[item]}</span></span>) : '' }</div>
+                <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('track', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
               )
             }
           },
@@ -143,7 +148,12 @@ export default {
             label: $t('$newPrice'),
             width: 150,
             prop: 'after_price',
-            fitColumn: true
+            fitColumn: true,
+            render(h, scope) {
+              return (
+                <span class='table-price'>{scope.after_price}<i class={scope.after_price > scope.pre_price ? 'fa fa-2x fa-arrow-up up-icon' : 'fa fa-2x fa-arrow-down down-icon'}></i></span>
+              )
+            }
           },
           {
             label: $t('$AdjustDate'),
@@ -180,7 +190,7 @@ export default {
             fitColumn: true,
             render(h, scope) {
               return (
-                <span>{$t('$confirmItem')}</span>
+                <span class='shop-hover-underline' onClick={() => { goToPath('item', scope.unique_item_code) }}>{$t('$confirmItem')}</span>
               )
             }
           },
@@ -189,7 +199,7 @@ export default {
             width: 280,
             render(h, scope) {
               return h(
-                <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath(item) }}>{scope?.category[item]}</span></span>) : '' }</div>
+                <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('track', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
               )
             }
           },
@@ -242,7 +252,7 @@ export default {
             width: 280,
             render(h, scope) {
               return h(
-                <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath(item) }}>{scope?.category[item]}</span></span>) : '' }</div>
+                <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('track', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
               )
             }
           },
@@ -286,7 +296,7 @@ export default {
       } else if (type === 'search') {
         if (state.type !== params.track_type) {
           params.track_type = state.type
-          router.push({ name: 'shopTrack', query: { type: params.track_type, market: state.market, platform_shop_code: state.platform_shop_code } })
+          router.push({ name: 'shopTrack', query: { type: params.track_type, market: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
           return
         }
       }
@@ -305,8 +315,12 @@ export default {
         }
       }
     }
-    function goToPath(code) {
-      router.push({ name: 'shopTrack', query: { market: state.market, cid_path: encodeURIComponent(code), platform_shop_code: state.platform_shop_code, type: params.track_type } })
+    function goToPath(type, code) {
+      if (type === 'track') {
+        router.push({ name: 'shopTrack', query: { Cpage: state.market, cid_path: encodeURIComponent(code), platform_shop_code: encodeURIComponent(state.platform_shop_code), type: params.track_type } })
+      } else if (type === 'item') {
+        router.push({ name: 'shopTrack', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), type: params.track_type, unique_item_code: encodeURIComponent(code) } })
+      }
     }
     return {
       ...toRefs(state),

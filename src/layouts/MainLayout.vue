@@ -180,6 +180,11 @@
           >ショップ分析</a
         >
         <a
+          :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
+          :href="url.url35"
+          >ショップ分析(新)</a
+        >
+        <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
           :href="url.url6"
           v-if="checkAccess('itemVisiable')"
@@ -262,6 +267,11 @@
           >ショップ分析</a
         >
         <a
+          :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
+          :href="url.url35"
+          >ショップ分析(新)</a
+        >
+        <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
           :href="url.url16"
           v-if="checkAccess('yahooItemVisiable')"
@@ -318,6 +328,11 @@
           :href="url.url21"
           v-if="checkAccess('amazonShopVisiable')"
           >ショップ分析</a
+        >
+        <a
+          :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
+          :href="url.url35"
+          >ショップ分析(新)</a
         >
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
@@ -512,7 +527,8 @@ export default {
       url32: `${process.env.BASEURL}/v?Cpage=${market.value}`,
       url33: `${process.env.BASEURL}/v/notification?Cpage=${market.value}`,
 
-      url100: `${process.env.BASEURL}/v/stat?Cpage=${market.value}`
+      url100: `${process.env.BASEURL}/v/stat?Cpage=${market.value}`,
+      url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`
     }
 
     function logout() {

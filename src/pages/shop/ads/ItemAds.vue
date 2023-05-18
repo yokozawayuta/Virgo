@@ -48,94 +48,31 @@ import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 import { $t } from 'src/boot/i18n'
 import { cloneDeep } from 'lodash'
+import { getAdTypeList } from '../commonJs/shopAdType'
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NDatePicker },
   setup() {
     const route = useRouter()
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      showDialog: false,
       tableName: [],
       tableData: [],
-      adsList: [],
+      adsList: [
+        { label: 'WEB広告', value: 1 },
+        { label: 'メール広告', value: 3 },
+        { label: 'サーチ広告', value: 2 }
+      ],
       adsList1: [],
       ads_type: 1,
       ads_type1: 'all',
       date_start: '',
       date_end: '',
-      unique_item_codes: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : ''
+      unique_item_code: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : '',
+      platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : ''
     })
-    state.adsList = [
-      { label: 'WEB広告', value: 1 },
-      { label: 'メール広告', value: 3 },
-      { label: 'サーチ広告', value: 2 }
-    ]
     state.adsList1 = computed(() => {
-      if (state.market === 'rakuten') {
-        if (state.ads_type === 1) {
-          return [
-            { label: '全て', value: 'all' },
-            { label: 'トップ', value: 'top' },
-            { label: 'トップ(スマホ)', value: 'm_top' },
-            { label: 'トップ特集', value: 'topevent' },
-            { label: '特集', value: 'event' },
-            { label: '特集(スマホ)', value: 'm_event' },
-            { label: 'ジャンル', value: 'category' },
-            { label: 'ジャンル(スマホ)', value: 'm_category' },
-            { label: 'クーポン', value: 'coupon' },
-            { label: 'あす楽', value: 'asuraku' },
-            { label: '送料無料', value: 'freeshipping' },
-            { label: '定期購入', value: 'regular' },
-            { label: 'プロダクト', value: 'product' },
-            { label: 'ランキング', value: 'ranking' }
-          ]
-        } else if (state.ads_type === 3) {
-          return [
-            { label: '全て', value: '' },
-            { label: '楽天メルマガ', value: 'email_0' },
-            { label: 'ショップメルマガ', value: 'email_1' }
-          ]
-        } else {
-          return [
-            { label: '全て', value: '' },
-            { label: 'サーチ広告', value: 'cpc' },
-            { label: 'サーチ広告(スマホ)', value: 'm_cpc' }
-          ]
-        }
-      } else {
-        if (state.ads_type === 1) {
-          return [
-            { label: '全て', value: '' },
-            { label: 'トップ', value: 'top' },
-            { label: 'トップ(スマホ)', value: 'm_top' },
-            { label: '検索結果', value: 'search' },
-            { label: '検索結果(スマホ)', value: 'm_search' },
-            { label: '特集', value: 'event' },
-            { label: '特集(スマホ)', value: 'm_event' },
-            { label: 'ジャンル', value: 'category' },
-            { label: 'ジャンル(スマホ)', value: 'm_category' },
-            { label: 'クーポン', value: 'coupon' },
-            { label: 'クーポン(スマホ)', value: 'm_coupon' },
-            { label: 'レビュー', value: 'review' },
-            { label: 'レビュー(スマホ)(スマホ)', value: 'm_review' },
-            { label: 'ランキング', value: 'ranking' },
-            { label: 'ランキング(スマホ)', value: 'm_ranking' },
-            { label: 'クリック', value: 'clk' },
-            { label: 'クリック(スマホ)', value: 'm_clk' }
-          ]
-        } else if (state.ads_type === 3) {
-          return [
-            { label: '全て', value: '' },
-            { label: 'Yhaooメルマガ', value: 'email_0' },
-            { label: 'ショップメルマガ', value: 'email_1' }
-          ]
-        } else {
-          return [
-            { label: '全て', value: '' },
-            { label: 'サーチ広告', value: 'cpc' }
-          ]
-        }
-      }
+      const arr = getAdTypeList(state.market, state.ads_type)
+      return arr
     })
     watch(
       () => state.ads_type,
@@ -149,8 +86,8 @@ export default {
     function formatter(data) {
       data.forEach(item => {
         item.date = dayjs(item.date).format('YYYY-MM-DD')
-        item.category_rank.forEach((item, index) => {
-          item['rank' + index] = item.rank
+        item.category_rank.forEach((items, index) => {
+          item['rank' + index] = items.rank
         })
         if (item.ads_infos.length > 0) {
           item.ads_infos.forEach((items, index) => {
@@ -171,17 +108,15 @@ export default {
           state.tableData.push(item)
         }
       })
+      console.log(state.tableData)
     }
     function getData(type, info) {
       const params = {
         market: state.market,
         ads_type: '',
-        // date_start: state.date_start,
-        // date_end: state.date_end,
-        date_start: '2022-01-01',
-        date_end: '2022-01-30',
-        unique_item_codes: ['1#:@rakuten24#:@94251']
-        // unique_item_codes: [state.unique_item_codes]
+        date_start: state.date_start,
+        date_end: state.date_end,
+        unique_item_codes: [state.unique_item_codes]
       }
       params.ads_type = state.ads_type + '-' + state.ads_type1
       if (type === 'download') {
@@ -242,7 +177,7 @@ export default {
         },
         {
           label: $t('$shop_tableName4'),
-          width: 250,
+          width: 100,
           prop: 'ads_content'
         }
       )
