@@ -5,9 +5,9 @@
         <NSelect v-model="type" :dataList="typeList" class="select-Width1"></NSelect>
       </el-form-item>
       <el-form-item  :label="$t('$logDate')">
-        <NDatePicker v-model="date_start"  :clearable="false"></NDatePicker>
+        <NDatePicker v-model="dateStart"  :clearable="false"></NDatePicker>
         <span class="b-margin10">〜</span>
-        <NDatePicker v-model="date_end"  :clearable="false"></NDatePicker>
+        <NDatePicker v-model="dateEnd"  :clearable="false"></NDatePicker>
       </el-form-item>
       <span @click="getData('search','')" class="shop-search">{{$t('$search')}}</span>
     </el-form>
@@ -50,7 +50,6 @@ import ChartFrame from 'src/components/ChartFrame'
 import NSelect from 'src/components/form/NSelect.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 import NTable from 'src/components/NTable'
-import store from 'src/store/index.js'
 import { getTrack } from 'src/api/shop/shop.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { numFormat } from 'src/util/numFormat'
@@ -61,7 +60,10 @@ import { $t } from 'src/boot/i18n'
 import dayjs from 'dayjs'
 import router from 'src/router/index.js'
 import { NDownLoad } from 'src/util/download'
+import { getHtml } from 'src/util/diff'
+import HtmlText from '../component/htmlText.vue'
 export default {
+  //   路由接收参数 platform_shop_code, type, date_start, date_end,unique_item_code
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NDatePicker },
   setup() {
     const route = useRouter()
@@ -72,26 +74,32 @@ export default {
         { label: $t('$shop_change_name'), value: 'title' },
         { label: $t('$point'), value: 'point' }
       ],
+      dateStart: route.currentRoute.value.query?.date_start || '',
+      dateEnd: route.currentRoute.value.query?.date_end || '',
+      isSuperdeal: route.currentRoute.value.query?.is_superdeal || '',
       type: route.currentRoute.value.query?.type || 'price',
       unique_item_code: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : ''
     })
+    const now = new Date()
+    if (!state.dateStart) {
+      state.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
+    }
+    if (!state.dateEnd) {
+      state.dateEnd = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format('YYYY-MM-DD')
+    }
     const params = reactive({
-      date_start: route.currentRoute.value.query?.date_start || '',
-      date_end: route.currentRoute.value.query?.date_end || '',
+      date_start: state.dateStart,
+      date_end: state.dateEnd || '',
       track_type: state.type,
+      is_superdeal: state.isSuperdeal || '',
       unique_item_codes: state.unique_item_code ? [state.unique_item_code] : [],
+      platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       cid_path: state.cidPath,
       market: state.market
     })
-    const now = new Date()
-    if (!params.date_end) {
-      params.date_start = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
-    }
-    if (!params.date_end) {
-      params.date_end = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format('YYYY-MM-DD')
-    }
+
     getTableName()
     function getTableName() {
       if (params.track_type === 'price') {
@@ -117,15 +125,15 @@ export default {
               )
             }
           },
-          {
-            label: $t('$confirmItem'),
-            width: 100,
-            render(h, scope) {
-              return (
-                <span>{$t('$confirmItem')}</span>
-              )
-            }
-          },
+          // {
+          //   label: $t('$confirmItem'),
+          //   width: 100,
+          //   render(h, scope) {
+          //     return (
+          //       <span>{$t('$confirmItem')}</span>
+          //     )
+          //   }
+          // },
           {
             label: $t('$category'),
             minWidth: 250,
@@ -170,21 +178,21 @@ export default {
             minWidth: 300,
             render(h, scope) {
               return (
-            <div class="table-title">
-              <a target='_blank' href={scope.item_url} > {scope.item_title}</a>
-            </div>
+                <div class="table-title">
+                  <a target='_blank' href={scope.item_url} > <HtmlText text={getHtml(scope.pre_title, scope.item_title, 'new')}></HtmlText></a>
+                </div>
               )
             }
           },
-          {
-            label: $t('$confirmItem'),
-            width: 100,
-            render(h, scope) {
-              return (
-                <span>{$t('$confirmItem')}</span>
-              )
-            }
-          },
+          // {
+          //   label: $t('$confirmItem'),
+          //   width: 100,
+          //   render(h, scope) {
+          //     return (
+          //       <span>{$t('$confirmItem')}</span>
+          //     )
+          //   }
+          // },
           {
             label: $t('$category'),
             minWidth: 280,
@@ -197,7 +205,12 @@ export default {
           {
             label: $t('$shop_old_item_name'),
             minWidth: 250,
-            prop: 'pre_title'
+            prop: 'pre_title',
+            rehder(h, scope) {
+              return h(
+                <HtmlText text={getHtml(scope.pre_title, scope.item_title, 'pre')}></HtmlText>
+              )
+            }
           },
           {
             label: $t('$shop_now_item_price'),
@@ -218,7 +231,7 @@ export default {
             width: 70,
             render(h, scope) {
               return (
-            <img src={scope.item_image} width="60" height="60"/>
+               <img src={scope.item_image} width="60" height="60"/>
               )
             }
           },
@@ -228,21 +241,21 @@ export default {
             minWidth: 300,
             render(h, scope) {
               return (
-            <div class="table-title">
-              <a target='_blank' href={scope.item_url} > {scope.item_title}</a>
-            </div>
+                <div class="table-title">
+                  <a target='_blank' href={scope.item_url} > {scope.item_title}</a>
+                </div>
               )
             }
           },
-          {
-            label: $t('$confirmItem'),
-            width: '100',
-            render(h, scope) {
-              return (
-                <span>{$t('$confirmItem')}</span>
-              )
-            }
-          },
+          // {
+          //   label: $t('$confirmItem'),
+          //   width: '100',
+          //   render(h, scope) {
+          //     return (
+          //       <span>{$t('$confirmItem')}</span>
+          //     )
+          //   }
+          // },
           {
             label: $t('$category'),
             minWidth: 280,
@@ -255,7 +268,7 @@ export default {
           {
             label: $t('$shop_tableName7'),
             width: 200,
-            prop: 'price',
+            prop: 'after_point',
             fitColumn: true
           },
           {
@@ -279,9 +292,6 @@ export default {
         ]
       }
     }
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
-    }
     const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
       step: 10,
       apiFunc: getTrack,
@@ -302,12 +312,22 @@ export default {
         NDownLoad(params, '/marketing/track', info)
         return
       } else if (type === 'search') {
-        if (state.type !== params.track_type) {
-          params.track_type = state.type
-          router.push({ name: 'itemAdd', query: { type: params.track_type, Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), date_end: params.date_end, date_start: params.date_start, unique_item_code: encodeURIComponent(state.unique_item_code) } })
-          return
-        }
-        getTableName()
+        params.date_start = state.dateStart
+        params.date_end = state.dateEnd
+        params.track_type = state.type
+        params.is_superdeal = state.isSuperdeal
+        router.push({
+          name: 'itemAdd',
+          query: {
+            type: params.track_type,
+            Cpage: state.market,
+            platform_shop_code: encodeURIComponent(state.platform_shop_code),
+            date_end: params.date_end,
+            date_start: params.date_start,
+            unique_item_code: encodeURIComponent(state.unique_item_code)
+          }
+        })
+        return
       }
       queryData(1, true)
     }
@@ -330,7 +350,6 @@ export default {
     return {
       ...toRefs(state),
       ...toRefs(params),
-      getAllAuthPro,
       loading,
       curPage,
       pageSize,

@@ -5,10 +5,10 @@
         <CategoryCascade :cidPath="cid_path" @callback="getCategory"></CategoryCascade>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$shop_item_codes')" v-if="market === 'rakuten'">
-        <el-input v-model="item_code" class="shop-input"></el-input>
+        <el-input v-model="itemCode" class="shop-input"></el-input>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$itemName')">
-        <el-input v-model="item_keyword_like" class="shop-input" :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"></el-input>
+        <el-input v-model="itemTitle" class="shop-input" :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"></el-input>
       </el-form-item>
       <span @click="getData('search','')" class="shop-search">{{$t('$search')}}</span>
     </el-form>
@@ -81,6 +81,7 @@ import CategoryCascade from 'src/components/CategoryCascade.vue'
 import router from 'src/router/index.js'
 import { $t } from 'src/boot/i18n'
 import AddBtnVue from '../component/addBtn.vue'
+//  路由接收参数 platform_shop_code ： 店铺code cid_path：类目cid ，itemCode：商品番号也就是商品的code，商品名：item_title, sort_type,order_type
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, ItemCompareDialog, NormalBtn, CategoryCascade },
   setup() {
@@ -90,22 +91,22 @@ export default {
       showDialog: false,
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       cid_path: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
-      itemCode: route.currentRoute.value.query.item_code ? route.currentRoute.value.query.item_code : ''
+      itemCode: route.currentRoute.value.query.item_code ? route.currentRoute.value.query.item_code : '',
+      itemTitle: route.currentRoute.value.query.item_title ? route.currentRoute.value.query.item_title : ''
     })
     console.log(route.currentRoute.value.query)
     const params = reactive({
       cid_path: state.cid_path,
-      item_keyword_like: '',
+      item_keyword_like: state.itemTitle,
       item_code: state.itemCode,
       platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
-      // platform_shop_codes: ['1#:@oimoya'],
       market: state.market,
-      sort_type: 'last_30_sales',
-      order_type: 'desc'
+      sort_type: route.currentRoute.value.query?.item_title || 'last_30_sales',
+      order_type: route.currentRoute.value.query?.order_type || 'desc'
     })
     const defaultSort = ref({
-      prop: 'last_30_sales',
-      order: 'descending'
+      prop: params.sort_type,
+      order: params.sort_type === 'desc' ? 'descending' : 'ascending'
     })
     state.tableName = [ // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
       {
@@ -139,7 +140,7 @@ export default {
         width: 180,
         render(h, scope) {
           return h(
-            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
+            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('category', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
           )
         }
       },
@@ -331,7 +332,7 @@ export default {
           return h(
             <span
               class="shop-operate"
-              onClick={() => { goToPath('detail', scope.unique_item_code) }}>
+              onClick={() => { goToPath('itemDetail', scope.unique_item_code) }}>
               {$t('$shop_operate')}
             </span>
           )
@@ -378,19 +379,26 @@ export default {
       return data
     }
     function getCategory(category) {
-      params.cid_path = category
+      state.cidPath = category
     }
     const tableTitle = computed(() => {
       const length = totalNum.value
       return $t('$shop_table_title', { value: length, value1: (curPage.value - 1) * pageSize.value + 1, value2: curPage.value * pageSize.value > length ? length : curPage.value * pageSize.value })
     })
     function goToPath(type, code) {
-      if (type === 'index') {
-        router.push({ name: 'shopList', query: { Cpage: state.market } })
-      } else if (type === 'goBack') {
-        router.push({ name: 'itemList', query: { Cpage: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) } })
-      } else {
-        router.push({ name: 'index', query: { Cpage: state.market, unique_item_code: code } })
+      if (type === 'category') {
+        router.push({
+          name: 'itemList',
+          query: {
+            Cpage: state.market,
+            platform_shop_code: encodeURIComponent(state.platform_shop_code),
+            cid_path: encodeURIComponent(code),
+            item_title: encodeURIComponent(params.item_keyword_like),
+            item_code: params.item_code
+          }
+        })
+      } else if (type === 'itemDetail') {
+        router.push({ name: 'itemDetail', query: { Cpage: state.market, unique_item_code: code } })
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {
@@ -410,6 +418,23 @@ export default {
         defaultSort.value.order = info.order
       } else if (type === 'download') {
         NDownLoad(params, '/shop/get-item-list', info)
+        return
+      } else if (type === 'search') {
+        params.cid_path = state.cidPath
+        params.item_keyword_like = state.itemTitle
+        params.item_code = state.itemCode
+        router.push({
+          name: 'itemList',
+          query: {
+            Cpage: state.market,
+            platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+            cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
+            item_title: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
+            item_code: params.item_code ? encodeURIComponent(params.item_code) : '',
+            sort_type: params.sort_type,
+            order_type: params.order_type
+          }
+        })
         return
       }
       queryData(1, true)
