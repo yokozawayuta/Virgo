@@ -40,6 +40,7 @@ import ShopTrend from './shopTrend/Index'
 import ShopAds from './ShopAds'
 import ShopDetail from './ShopDetail'
 import CategoryAnalysis from './categoryAnalysis/Index'
+import { getShopDetail } from 'src/api/shop'
 export default {
   components: { ItemList, ShopTrack, SalesTotal, TopItemList, ShopTrend, ShopAds, ShopDetail, CategoryAnalysis },
   setup() {
@@ -112,11 +113,31 @@ export default {
         immediate: true
       }
     )
+    function getShopInfo() {
+      const params = {
+        market: state.market,
+        platform_shop_code: state.platform_shop_code
+      }
+      getShopDetail(params).then(res => {
+        if (res.data.code === 20000) {
+          state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'list' })
+        }
+      })
+    }
+    getShopInfo()
     function goToPath(type, code) {
-      if (type === 'index') {
-        router.push({ name: 'shopList', query: { Cpage: state.market } })
+      if (state.tab * 1 > 6) {
+        if (type === 'list') {
+          router.push({ name: 'marketingList', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+        } else {
+          router.push({ name: 'marketingList', query: { Cpage: state.market } })
+        }
       } else {
-        router.push({ name: 'index', query: { Cpage: state.market, unique_item_code: code } })
+        if (type === 'list') {
+          router.push({ name: 'shopList', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+        } else {
+          router.push({ name: 'shopList', query: { Cpage: state.market } })
+        }
       }
     }
     function switchTab(path) {
