@@ -66,7 +66,7 @@ export default {
       },
       {
         label: '売上指数（千円）',
-        prop: 'hot_item_num'
+        prop: 'sales'
       },
       {
         label: 'タイプ',
@@ -78,16 +78,16 @@ export default {
       },
       {
         label: '広告ページ',
-        prop: 'adLink',
+        prop: 'ad_page',
         render(h, row) {
-          return (<a href={row.ad_url}>掲載ページへ</a>)
+          return (<a href={row.ad_page}>掲載ページへ</a>)
         }
       },
       {
         label: 'ショップページ',
-        prop: 'shopLink',
+        prop: 'shop_page',
         render(h, row) {
-          return (<a href={row.shop_url}>掲載ページへ</a>)
+          return (<a href={row.shop_page}>掲載ページへ</a>)
         }
       },
       {
@@ -107,7 +107,7 @@ export default {
       },
       {
         label: '売上指数（千円）',
-        prop: 'hot_item_num'
+        prop: 'sales'
       },
       {
         label: 'タイプ',
@@ -130,27 +130,27 @@ export default {
       },
       {
         label: '売上指数（千円）',
-        prop: 'hot_item_num'
+        prop: 'sales'
       },
       {
         label: '広告ページ',
-        prop: 'adLink',
+        prop: 'ad_page',
         render(h, row) {
-          return (<a href={row.ad_url}>掲載ページへ</a>)
+          return (<a href={row.ad_page}>掲載ページへ</a>)
         }
       },
       {
         label: 'CPCテキスト',
-        prop: 'cpcText'
+        prop: 'cpc_text'
       }, {
         label: 'CPC画像',
-        prop: 'cpcImg'
+        prop: 'cpc_img'
       }
     ]
     function geneHeader() {
-      if (props.searchType === 'web') {
+      if (props.searchType === 1) {
         state.tableName = tableNameListWeb
-      } else if (props.searchType === 'mail') {
+      } else if (props.searchType === 3) {
         state.tableName = tableNameListMail
       } else {
         state.tableName = tableNameListSearch

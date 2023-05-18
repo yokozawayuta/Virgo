@@ -16,6 +16,8 @@
       </div>
       <div  class="shop-condition-content">
        <AnalysisItemList v-if="tab === '1'"></AnalysisItemList>
+       <ShopAds v-if="tab === '2'"></ShopAds>
+       <ItemAds v-if="tab === '3'"></ItemAds>
        <MarketTrack v-if="['4','5','7','6','8'].indexOf(tab) > -1 "></MarketTrack>
       </div>
     </div>
@@ -28,8 +30,10 @@ import { $t } from 'boot/i18n.js'
 import router from 'src/router/index.js'
 import AnalysisItemList from './AnalysisItemList.vue'
 import MarketTrack from './marketTrack.vue'
+import ShopAds from './shopAds/Index'
+import ItemAds from './ItemAds/Index'
 export default {
-  components: { AnalysisItemList, MarketTrack },
+  components: { AnalysisItemList, MarketTrack, ShopAds, ItemAds },
   setup() {
     const route = useRouter()
     const state = reactive({

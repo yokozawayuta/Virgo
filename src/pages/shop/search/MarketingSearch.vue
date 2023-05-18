@@ -707,12 +707,12 @@ export default {
         width: 150,
         render(h, row) {
           if (row.rakuten_event_type && row.rakuten_event_type.length > 0) {
-            let result = ''
+            const result = []
             row.rakuten_event_type.forEach(item => {
-              result += <RakutenPlanIcon
+              result.push(<RakutenPlanIcon
                 type={item.rakuten_event_type}
                 title={item.rakuten_event_title}
-              ></RakutenPlanIcon>
+              ></RakutenPlanIcon>)
             })
             return (
               result
