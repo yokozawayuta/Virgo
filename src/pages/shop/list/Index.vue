@@ -210,7 +210,8 @@ export default {
       shopUrl: '',
       condition: {
         market: route.query?.Cpage || 'rakuten',
-        shop_title: ''
+        shop_title: '',
+        platform_shop_code: decodeURIComponent(route.query?.platform_shop_code)
       },
       shopTableRef: null,
       compareRef: null,

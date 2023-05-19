@@ -3,7 +3,7 @@
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" class="shop-form">
         <el-form-item label="広告種類">
-          <el-select v-model="mainType">
+          <el-select v-model="mainType" @change="setSubType">
             <el-option
               v-for="item in adTypeOptions[market].adTypeOptions"
               :key="item.value"
@@ -25,18 +25,18 @@
         </el-form-item>
 
         <el-form-item label="商品検索">
-          <el-input v-model="itemTitle"></el-input>
+          <el-input v-model="itemTitle" style="width: 300px"></el-input>
         </el-form-item>
         <NButton colorType="blue" @click="clickSearch">検索</NButton>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
-      <AdTable :data="data" :searchType="searchType"></AdTable>
+      <AdTable :data="data" :searchType="searchType" v-if="Object.keys(data).length>0"></AdTable>
     </ResultFrame>
   </div>
 </template>
 <script>
-import { reactive, toRefs, onMounted, watch } from 'vue'
+import { reactive, toRefs, onMounted } from 'vue'
 import { noticeShopItemAdDetail, MARKETING_URL } from 'src/api/marketing'
 import NButton from 'src/components/NButton'
 import ConditionFrame from 'src/components/ConditionFrame'
@@ -246,18 +246,20 @@ export default {
           }
         }
       },
-
+      date: route.query?.date,
       market: route.query?.Cpage || 'rakuten',
-      searchType: 'web'
+      searchType: 1,
+      platform_shop_code: decodeURIComponent(route.query.platform_shop_code)
     })
 
     function search() {
       state.searchType = state.mainType
       const params = {
         market: state.market,
-        platform_shop_code: route.query.platform_shop_code,
+        platform_shop_code: state.platform_shop_code,
         item_title: state.itemTitle,
-        ad_type: state.mainType ? state.mainType + '_' + state.subType : ''
+        ad_type: state.mainType ? state.mainType + '-' + state.subType : '',
+        date: state.date
       }
       noticeShopItemAdDetail(params).then((res) => {
         if (res.data.code === 20000) {
@@ -265,24 +267,41 @@ export default {
         }
       })
     }
+    function initCondition() {
+      if (route.query.date) {
+        state.dateStart = route.query.date
+        state.dateEnd = route.query.date
+      }
+
+      if (route.query.type) {
+        const subAdTypeOptions = state.adTypeOptions[state.market].subAdTypeOptions
+        Object.keys(subAdTypeOptions).forEach(key => {
+          subAdTypeOptions[key].forEach(item => {
+            if (route.query.type === item.value) {
+              state.mainType = key * 1
+              state.subType = item.value
+            }
+          })
+        })
+      }
+    }
 
     onMounted(() => {
+      initCondition()
       search()
     })
 
-    watch(
-      () => state.mainType,
-      () => {
-        state.subType = 'all'
-      }
-    )
+    function setSubType() {
+      state.subType = 'all'
+    }
+
     function handleDownload(type) {
       const params = {
         market: state.market,
-        platform_shop_code: route.query.platform_shop_code,
-        date_start: state.dateStart,
-        date_end: state.dateEnd,
-        ad_type: state.mainType ? state.mainType + '_' + state.subType : ''
+        platform_shop_code: state.platform_shop_code,
+        item_title: state.itemTitle,
+        ad_type: state.mainType ? state.mainType + '-' + state.subType : '',
+        date: state.date
       }
       NDownLoad(params, MARKETING_URL.SHOPITEMADDETAIL, type)
     }
@@ -290,7 +309,8 @@ export default {
     return {
       ...toRefs(state),
       search,
-      handleDownload
+      handleDownload,
+      setSubType
     }
   }
 }

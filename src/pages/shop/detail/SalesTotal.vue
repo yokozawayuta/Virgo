@@ -49,6 +49,8 @@ import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat'
 import { $t } from 'src/boot/i18n'
 import { cloneDeep } from 'lodash'
+import router from 'src/router/index.js'
+//  路由接收参数 platform_shop_code, date
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NSelect },
   setup() {
@@ -58,14 +60,22 @@ export default {
       lineCompareOption: null,
       showcharts: false,
       monthList: [],
-      date: '',
+      date: route.currentRoute.value.query.date || '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : ''
     })
     const arr = getDateArray(14, 'month', 2)
-    state.date = arr[0]
     arr.forEach(item => {
       state.monthList.unshift({ value: item, label: item })
     })
+    if (!state.date) {
+      state.date = arr[0]
+    }
+    const params = reactive({
+      market: state.market,
+      platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
+      date: state.date
+    })
+
     const { mergeOption: mergeOption1, getOption: getOption1, setOption: setOption1, init, resize } = useChart({
       type: 'pie',
       id: 'pieId'
@@ -143,11 +153,19 @@ export default {
       }
     }
     function getData() {
-      const params = {
-        market: state.market,
-        date: state.date,
-        platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : []
-      }
+      params.market = state.market
+      params.date = state.date
+      params.platform_shop_codes = state.platform_shop_codes
+      router.push({
+        name: 'salesTotal',
+        query: {
+          Cpage: state.market,
+          platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+          date: params.date
+        }
+      })
+    }
+    function getTableData() {
       getSalesTotal(params).then(res => {
         if (res.data.code === 20000) {
           state.showcharts = true
@@ -200,7 +218,7 @@ export default {
         }
       })
     }
-    getData()
+    getTableData()
     return {
       ...toRefs(state),
       getData,

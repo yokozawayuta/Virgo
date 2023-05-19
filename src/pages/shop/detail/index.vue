@@ -41,6 +41,7 @@ import ShopAds from './ShopAds'
 import ShopDetail from './ShopDetail'
 import CategoryAnalysis from './categoryAnalysis/Index'
 import { getShopDetail } from 'src/api/shop'
+import { getItemInfo } from 'src/api/item'
 export default {
   components: { ItemList, ShopTrack, SalesTotal, TopItemList, ShopTrend, ShopAds, ShopDetail, CategoryAnalysis },
   setup() {
@@ -50,6 +51,7 @@ export default {
       shopName: '',
       tab: route.currentRoute.value.name || 'itemList',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
+      unique_item_code: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : '',
       shopId: '',
       breadCrumb: [],
       type: '1',
@@ -121,12 +123,32 @@ export default {
       getShopDetail(params).then(res => {
         if (res.data.code === 20000) {
           state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'list' })
+          if (state.unique_item_code) {
+            getItemDetail()
+          }
+        }
+      })
+    }
+    function getItemDetail() {
+      const params = {
+        market: state.market,
+        unique_item_codes: [state.unique_item_code]
+      }
+      getItemInfo(params).then(res => {
+        if (res.data.code === 20000) {
+          state.breadCrumb[4] = {
+            title: $t('$shopAdd'),
+            path: 'shopTrack'
+          }
+          state.breadCrumb.splice(5, 0, { title: res.data.data.list[0].item_title })
         }
       })
     }
     getShopInfo()
     function goToPath(type, code) {
-      if (state.tab * 1 > 6) {
+      if (type === 'shopTrack') {
+        router.push({ name: 'shopTrack', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+      } else if (state.tab * 1 > 6) {
         if (type === 'list') {
           router.push({ name: 'marketingList', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
         } else {

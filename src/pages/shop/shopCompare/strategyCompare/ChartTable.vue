@@ -79,9 +79,9 @@ export default {
           const date = params[0]?.axisValue
           let returnStr = '<div class="bold">'
           returnStr += `<small> ${
-            date.slice(0, 4) + '/' + date.slice(4, 6)
+            date.slice(0, 4) + '/' + date.slice(5, 7)
           } </small>  <span class="mbutton" onClick="jumpAllShopItems('${
-            date.slice(0, 4) + '-' + date.slice(4, 6)
+            date.slice(0, 4) + '-' + date.slice(5, 7)
           }')">商品一覧へ</span></br>`
           returnStr += '<small>' + 'ジャンル: ' + props.category + '</small>'
           returnStr += '<table>'
@@ -97,7 +97,7 @@ export default {
               '<td style="color:' + params[i].color + '">',
               `<span class="mlink" onClick="jumpShopItems([${
                 params[i].data.platform_shop_code
-              }], '${date.slice(0, 4) + '-' + date.slice(4, 6)}' )">${
+              }], '${date.slice(0, 4) + '-' + date.slice(5, 7)}' )">${
                 params[i].data.shop_title
               }</span>`,
               '</td>',
@@ -111,10 +111,10 @@ export default {
                   ? 'color-green'
                   : ''
               }>`,
-              addPercent(numFormat(params[i].data.sales_growth, 2)),
+              addPercent(numFormat(params[i].data.sales_growth * 100, 2)),
               '</td>',
-              `<td class=${params[i].data.sales_diff < 0 ? 'color-red' : ''}>`,
-              numFormat(params[i].data.sales_diff) + ' 千円',
+              `<td class=${params[i].data.sales_max_diff < 0 ? 'color-red' : ''}>`,
+              numFormat(params[i].data.sales_max_diff) + ' 千円',
               '</td>'
             ].join('')
             returnStr += '</tr>'
@@ -143,7 +143,7 @@ export default {
             value: item2.sales,
             platform_shop_code: item.platform_shop_code,
             shop_title: item.shop_title,
-            sales_diff: item2.sales_diff,
+            sales_max_diff: item2.sales_max_diff,
             sales_growth: item2.sales_growth
           })
           if (!xAxisHasGened) {
@@ -223,7 +223,7 @@ export default {
       const dateRow2 = []
       dateArr.forEach((date) => {
         const YYYY = date.slice(0, 4)
-        const MM = date.slice(4, 6)
+        const MM = date.slice(5, 7)
         if (dateRow[YYYY]) {
           dateRow[YYYY] = dateRow[YYYY] + 1
         } else {
@@ -288,7 +288,7 @@ export default {
         { label: '価格変更数', key: 'price_change_count', value: 'price' },
         { label: '商品名変更数', key: 'title_change_count', value: 'title' },
         { label: 'ポイント変更数', key: 'point_change_count', value: 'point' },
-        { label: '新ランク入り商品数', key: 'hot_item_num', value: 'rank' }
+        { label: '新ランク入り商品数', key: 'new_item_count', value: 'rank' }
       ]
 
       const instance = getMyChart()
