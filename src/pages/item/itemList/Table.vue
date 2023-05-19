@@ -145,7 +145,8 @@ export default defineComponent({
             const url = getSmallImg(state.market, img)
             return h('img', {
               src: url,
-              style: 'width:60px; height:auto;vertical-align:middle;'
+              style:
+                'width:auto; height:auto; max-width:60px; max-height:60px; vertical-align:middle;'
             })
           }
         },
@@ -741,7 +742,7 @@ export default defineComponent({
       resData,
       queryData
     } = useMixPagination({
-      step: 3,
+      step: 2,
       apiFunc: getItemList,
       params,
       resultFunc: resultFunction

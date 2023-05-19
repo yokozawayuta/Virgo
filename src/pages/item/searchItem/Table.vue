@@ -1,4 +1,5 @@
 <template>
+  {{ params }}
   <ResultFrame>
     <ChartFrame>
       <template #title>
@@ -114,7 +115,8 @@ export default defineComponent({
             const url = getSmallImg(state.market, img)
             return h('img', {
               src: url,
-              style: 'width:60px; height:auto;vertical-align:middle;'
+              style:
+                'width:auto; height:auto; max-width:60px; max-height:60px; vertical-align:middle;'
             })
           }
         },
@@ -512,6 +514,8 @@ export default defineComponent({
         }
       ]
     })
+    // end of state
+
     const addItemByUniqueItemCode = () => {
       noticeItems({
         market: 'rakuten',

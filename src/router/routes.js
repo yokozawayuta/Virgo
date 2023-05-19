@@ -99,7 +99,11 @@ const routes = [
           },
           {
             path: 'itemRankTrend/:id',
-            name: 'itemRankTrend',
+            redirect: { name: 'itemRankTrendNoShopId' }
+          },
+          {
+            path: 'itemRankTrend',
+            name: 'itemRankTrendNoShopId',
             component: () => import('pages/item/itemRankTrend/Index.vue')
           },
           {

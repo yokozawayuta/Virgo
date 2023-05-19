@@ -7,8 +7,24 @@
             {{ $t('$category') }}
           </span>
         </el-col>
-        <el-col :span="9">
-          <NSelect v-model="category" :dataList="categoryList"></NSelect>
+        <el-col :span="9" class="row justify-start">
+          <NSelect
+            v-model="categoryLv1"
+            :dataList="categoryListLv1"
+            @change="onChangeLv1Selector"
+          ></NSelect>
+          <NSelect
+            v-if="isShowLv2"
+            v-model="categoryLv2"
+            :dataList="categoryListLv2"
+            @change="onChangeLv2Selector"
+          ></NSelect>
+          <NSelect
+            v-if="isShowLv3"
+            v-model="categoryLv3"
+            :dataList="categoryListLv3"
+            @change="onChangeLv3Selector"
+          ></NSelect>
         </el-col>
         <el-col :span="5" class="text-right">
           <span class="text-weight-bold q-mr-md">
@@ -198,6 +214,7 @@
 
 <script>
 import { defineComponent, inject, reactive, toRefs, computed } from 'vue'
+import { getChildrenList } from 'src/api/genre.js'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
 import NInput from 'src/components/NInput'
@@ -221,8 +238,17 @@ export default defineComponent({
   setup(_, { emit }) {
     // const route = useRouter()
     const state = reactive({
-      category: '',
-      categoryList: [
+      categoryLv1: { label: 'ALL', value: '' },
+      categoryListLv1: [
+        { label: 'ALL', value: '' },
+        { label: 'aaa', value: 'a' },
+        { label: 'abc', value: '1' }
+      ],
+      categoryLv2: '',
+      categoryListLv2: [{ label: 'ALL', value: '' }],
+      categoryLv3: '',
+      categoryListLv3: [
+        { label: 'ALL', value: '' },
         { label: 'aaa', value: 'a' },
         { label: 'abc', value: '1' }
       ],
@@ -248,14 +274,19 @@ export default defineComponent({
         { label: 'aaa', value: 'a' },
         { label: 'abc', value: '1' }
       ],
+      //
+      market: 'rakuten',
       injectSearchParams: inject('searchParams'),
-      refresh: inject('refresh')
+      refresh: inject('refresh'),
+      isShowLv2: false,
+      isShowLv3: false,
+      defaultSelectorValue: { label: 'ALL', value: '' }
     })
 
     const params = computed(() => {
       return {
         market: 'rakuten',
-        cid_path: state.category,
+        cid_path: state.categoryLv1,
         shop_keyword_like: state.shopName,
         shop_keyword_cut: state.shopNameExcludeKeyword,
         item_keyword_like: state.itemIncludeKeyword,
@@ -287,9 +318,80 @@ export default defineComponent({
     function handleValidate($event) {
       // console.log($event)
     }
+    const getGenre = (market, cid, level) => {
+      // const map = {
+      //   rakuten: '1#0@',
+      //   yahoo: '2#0@',
+      //   amazon: '3#0@'
+      // }
+      const genreParams = {
+        market: 'rakuten',
+        product_type: 'pro',
+        cid: ''
+      }
+      genreParams.market = market
+      genreParams.cid = cid
+      console.log(genreParams)
+      // { market: 'rakuten', product_type: 'ent', cid_path: '1#0@1#100000@' }
+      // prettier-ignore
+      getChildrenList({ market: 'rakuten', product_type: 'ent', cid_path: '1#0@1#100026@' }).then((res) => {
+        console.log(res.data.data.children)
+
+        const children = res.data.data.children
+        const selectorArray = [{ label: 'ALL', value: '' }]
+        Object.keys(children).forEach((key) => {
+          selectorArray.push({
+            label: children[key].title,
+            value: children[key].cid_path
+          })
+        })
+        if (level === 'lv1') {
+          // console.log('update LV1')
+          state.categoryListLv1 = selectorArray
+        } else if (level === 'lv2') {
+          // console.log('update LV2')
+          state.categoryListLv2 = selectorArray
+        } else {
+          // console.log('update LV3')
+          state.categoryListLv3 = selectorArray
+        }
+      })
+    }
+    // init
+    getGenre(state.market, '1#0@1#100026@', 'lv1')
+    // getGenre(state.market, '1#0@1#100000@', 'lv2')
+
+    const onChangeLv1Selector = () => {
+      // console.log(state.categoryLv1)
+      if (state.categoryLv1 === '') {
+        state.isShowLv2 = false
+        state.isShowLv3 = false
+        state.categoryLv2 = state.defaultSelectorValue
+        state.categoryLv3 = state.defaultSelectorValue
+      } else {
+        state.isShowLv2 = true
+        console.log(state.categoryLv1)
+        getGenre(state.market, state.categoryLv1, 'lv2')
+      }
+    }
+    const onChangeLv2Selector = () => {
+      if (state.categoryLv2 === '') {
+        state.isShowLv3 = false
+        state.categoryLv3 = state.defaultSelectorValue
+      } else {
+        state.isShowLv3 = true
+      }
+    }
+    const onChangeLv3Selector = () => {
+      // console.log(state.isShowLv3)
+    }
+
     return {
       search,
       update,
+      onChangeLv1Selector,
+      onChangeLv2Selector,
+      onChangeLv3Selector,
       handleValidate,
       ...toRefs(state)
     }
