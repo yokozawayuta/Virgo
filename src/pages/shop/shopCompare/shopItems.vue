@@ -5,6 +5,7 @@
         <CategoryCascadeSales :cidPath="cidPath" :platform_shop_codes="shops"  @callback="getCategory"></CategoryCascadeSales>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$condition11')">
+        <el-checkbox v-model="checkAll" @change="handleCheckAllChange" class="b-margin-right20">ALL</el-checkbox>
         <el-checkbox-group v-model="shops">
           <el-checkbox v-for="item in shopList" :key="item.platform_shop_code" :label="item.platform_shop_code" >{{ item.shop_title }}</el-checkbox>
         </el-checkbox-group>
@@ -66,6 +67,7 @@ import CategoryCascadeSales from 'src/components/categoryCascadeSales.vue'
 import { $t } from 'src/boot/i18n'
 import { getDateArray } from 'src/util/date'
 import router from 'src/router/index.js'
+import { filterParams } from 'src/util/diff'
 export default {
   // 接受路由参数 cid_path， shop， date
   name: 'shopItems',
@@ -75,6 +77,7 @@ export default {
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       showDialog: false,
+      checkAll: true,
       monthList: [],
       shopList: [],
       cidPath: route.currentRoute.value.query?.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
@@ -89,12 +92,12 @@ export default {
       state.date = arr[0]
     }
     state.shopList = getCompareShop(state.market + 'NewShopIds')
-    console.log(state.shops, 446546)
     if (state.shops.length < 1) {
       state.shopList.forEach(item => {
         state.shops.push(item.platform_shop_code)
       })
     }
+    state.checkAll = ((state.shops.length < 1 || state.shops.length === state.shopList.length))
     const params = reactive({
       cid_path: state.cidPath,
       platform_shop_codes: state.shops,
@@ -290,14 +293,14 @@ export default {
         params.date = state.date
         router.push({
           name: 'shopItems',
-          query: {
+          query: filterParams({
             Cpage: state.market,
             shops: state.shops ? encodeURIComponent(JSON.stringify(state.shops)) : '',
             cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
             date: params.date,
             sort_type: params.sort_type,
             order_type: params.order_type
-          }
+          })
         })
         return
       }
@@ -335,6 +338,14 @@ export default {
         }
       }
     }
+    function handleCheckAllChange(val) {
+      state.shops = []
+      if (val) {
+        state.shopList.forEach(item => {
+          state.shops.push(item.platform_shop_code)
+        })
+      }
+    }
     return {
       ...toRefs(state),
       loading,
@@ -347,6 +358,7 @@ export default {
       defaultSort,
       getData,
       getCategory,
+      handleCheckAllChange,
       headerMethod
     }
   }

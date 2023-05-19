@@ -305,9 +305,9 @@ const routes = [
         component: () => import('pages/stat/ent/Index.vue')
       },
       {
-        path: 'test',
+        path: 'test'
         // component: () => import('pages/stat/component/index.vue')
-        component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
+        // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
       },
       {
         path: 'error',
