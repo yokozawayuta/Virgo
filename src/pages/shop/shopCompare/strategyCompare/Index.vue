@@ -16,7 +16,7 @@
       </el-form>
     </ConditionFrame>
     <ResultFrame>
-      <div v-loading="loading"  v-if="conditionFinish">
+      <div v-loading="loading">
         <ChartTable
           :data="result"
           :key="chartKey"
@@ -69,8 +69,7 @@ export default {
       chartKey: 0,
       cid_path: '',
       platform_shop_codes: [],
-      searchedCid: '',
-      conditionFinish: false
+      searchedCid: ''
     })
 
     const result = getCompareShop((route.query?.Cpage || 'rakuten') + 'NewShopIds')
@@ -78,9 +77,12 @@ export default {
       state.platform_shop_codes.push(item.platform_shop_code)
     })
 
-    function getCategory(category) {
-      //   state.cid_path = category
-    //   state.categoryTitle = category.category_title
+    function getCategory(category, title, isInit) {
+      state.cid_path = category
+      state.categoryTitle = title
+      if (isInit) {
+        getData()
+      }
     }
     function getData() {
       state.searchedCid = state.cid_path
@@ -121,11 +123,6 @@ export default {
     }
 
     initCondition()
-
-    // function initData(category) {
-    //   state.categoryTitle = category.category_title
-    //   getData()
-    // }
 
     function handleDownload(type) {
       const params = {

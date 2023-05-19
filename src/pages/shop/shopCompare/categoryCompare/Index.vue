@@ -16,8 +16,8 @@
       </el-form>
     </ConditionFrame>
     <ResultFrame>
-      <div v-loading="loading" v-if="Object.keys(result).length>0">
-        <Chart :data="result" :searchCategory="searchCategory" @jumpToStrategy="jumpToStrategy" @next="searchNext"></Chart>
+      <div v-loading="loading">
+        <Chart :data="result" :searchCategory="searchCategory" @jumpToStrategy="jumpToStrategy" @next="searchNext" :key="chartKey"></Chart>
       </div>
     </ResultFrame>
   </div>
@@ -26,7 +26,7 @@
 import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
 import { useRoute } from 'vue-router'
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs } from 'vue'
 import { SHOP_URL, getShopScaleSales } from 'src/api/shop/shop.js'
 import DateRange from 'src/components/DateRange'
 import Chart from './Chart'
@@ -51,13 +51,12 @@ export default {
     const state = reactive({
       dateStart: '',
       dateEnd: '',
-      result: {},
+      result: null,
       searchCategory: '',
       loading: false,
       chartKey: 0,
       cid_path: '',
       categoryRef: null,
-      conditionFinish: false,
       platform_shop_codes: []
     })
     const result = getCompareShop((route.query?.Cpage || 'rakuten') + 'NewShopIds')
@@ -65,9 +64,12 @@ export default {
       state.platform_shop_codes.push(item.platform_shop_code)
     })
 
-    function getCategory(category) {
-    //   state.cid_path = category
-    //   state.categoryTitle = category.category_title
+    function getCategory(category, title, isInit) {
+      state.cid_path = category
+      state.categoryTitle = title
+      if (isInit) {
+        getData()
+      }
     }
     function getData() {
       state.loading = true
@@ -79,7 +81,9 @@ export default {
         date_end: state.dateEnd,
         cid_path: state.cid_path
       }
-
+      if (state.result) {
+        state.result = null
+      }
       getShopScaleSales(params)
         .then((res) => {
           if (res.data.code === 20000) {
@@ -106,12 +110,6 @@ export default {
     }
 
     initCondition()
-
-    onMounted(() => { setTimeout(() => { getData() }, 2000) })
-
-    // function initData(category) {
-    //   getData()
-    // }
 
     function handleDownload(type) {
       const params = {
