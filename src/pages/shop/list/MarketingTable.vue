@@ -336,9 +336,9 @@ export default {
             )
           } else {
             return (
-              <div>
+              <div style="display: flex;justify-content: center;">
                 <NButton colorType="white" onClick={(e) => jumpToDetail(e, row)}>
-                  详细
+                  詳細
                 </NButton>
               </div>
             )

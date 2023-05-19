@@ -7,7 +7,7 @@
           ~
           <NDatePicker v-model="dateEnd" :disabled-date="disabledDate"></NDatePicker>
         </el-form-item>
-        <NButton colorType="blue" @click="getData">検索</NButton>
+        <div class="b-flex"><NButton colorType="blue" @click="getData">検索</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
@@ -294,7 +294,8 @@ export default {
     function jumpToAds(date, type, adType) {
       const params = {
         Cpage: state.market,
-        date,
+        date_start: date,
+        date_end: date,
         type: adType,
         platform_shop_code: encodeURIComponent(state.platform_shop_code)
       }

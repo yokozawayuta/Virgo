@@ -82,9 +82,9 @@ export default ({
       catalog_id: 0,
       track_type: route.currentRoute.value.query?.catalog || 'price',
       sort_type: 'last_30_sales',
-      order_type: 'desc',
-      page: 1,
-      page_size: 20
+      order_type: 'desc'
+      // page: 1,
+      // page_size: 20
     })
     const defaultSort = ref({
       prop: 'last_30_sales',
@@ -341,7 +341,7 @@ export default ({
       queryData(1, true)
     }
     const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
-      step: 10,
+      step: 2,
       apiFunc: getItemList,
       params,
       resultFunc: formatter

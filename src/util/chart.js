@@ -407,7 +407,7 @@ function useChart(options) {
 
   function resize() {
     nextTick(() => {
-      myChart.resize()
+      myChart?.resize()
     })
   }
 

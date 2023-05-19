@@ -236,7 +236,8 @@ import ChartFrame from 'src/components/ChartFrame'
 import {
   searchShop,
   addNoticeShop as addNoticeShopApi,
-  getRakutenEvent
+  getRakutenEvent,
+  MARKETING_URL
 } from 'src/api/marketing.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { numFormat } from 'src/util/numFormat.js'
@@ -246,7 +247,7 @@ import NTable from 'src/components/NTable'
 import Tooltip from 'src/components/Tooltip'
 import { useRoute } from 'vue-router'
 import NDialog from 'src/components/NDialog'
-
+import { NDownLoad } from 'src/util/download'
 import { getChildrenList as getCategoryApi } from 'src/api/genre.js'
 import { getMonthsInRange } from 'src/util/date.js'
 import RakutenPlanIcon from '../component/rakutenPlanIcon/RakutenPlanIcon'
@@ -992,6 +993,14 @@ export default {
         })
     })
 
+    function hanldeDownload(type) {
+      const param = {
+        ...state.condition.value,
+        dl_type: type
+      }
+      NDownLoad(param, MARKETING_URL.SEARCHSHOP, type)
+    }
+
     return {
       ...toRefs(state),
       ...toRefs(optionsState),
@@ -1009,7 +1018,8 @@ export default {
       cancelDialog,
       addNoticeShop,
       rules,
-      goToPath
+      goToPath,
+      hanldeDownload
     }
   }
 }

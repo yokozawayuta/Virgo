@@ -16,15 +16,17 @@
         </li>
       </ul>
     </div>
+    <div class="compare-item-btn">
     <NButton
       id="compare-shop-btn"
       type="submit"
-      class="compare-item-btn"
+
       colorType="green"
       @click="emitCompare"
     >
       {{ $t('$compare_btn') }}
     </NButton>
+    </div>
     <div id="shopNum" class="item-num">
       <span>{{ shopData.length }}</span>
     </div>

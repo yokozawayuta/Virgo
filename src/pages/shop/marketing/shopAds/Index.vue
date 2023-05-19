@@ -29,7 +29,7 @@
           &nbsp;~&nbsp;
           <NDatePicker v-model="dateEnd" :disabled-date="disabledDate"></NDatePicker>
         </el-form-item>
-        <NButton colorType="blue" @click="search">検索</NButton>
+        <div class="b-flex"><NButton colorType="blue" @click="search">検索</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
@@ -274,8 +274,8 @@ export default {
 
     function initCondition() {
       if (route.query.date) {
-        state.dateStart = route.query.date
-        state.dateEnd = route.query.date
+        state.dateStart = route.query.date_start
+        state.dateEnd = route.query.date_end
       }
 
       if (route.query.type) {

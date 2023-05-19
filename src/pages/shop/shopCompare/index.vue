@@ -18,6 +18,7 @@
         <ShopItems v-if="tab === '4'"></ShopItems>
         <ShopTrend v-if="tab === '1'"></ShopTrend>
          <StrategyCompare v-if="tab === '3'"></StrategyCompare>
+         <CategoryCompare v-if="tab === '2'"></CategoryCompare>
       </div>
     </div>
   </div>
@@ -29,10 +30,11 @@ import { $t } from 'boot/i18n.js'
 import ShopItems from './shopItems.vue'
 import ShopTrend from './shopTrend/Index'
 import StrategyCompare from './strategyCompare/Index'
+import CategoryCompare from './categoryCompare/Index'
 import router from 'src/router/index.js'
 import { filterParams } from 'src/util/diff'
 export default {
-  components: { ShopItems, ShopTrend, StrategyCompare },
+  components: { ShopItems, ShopTrend, StrategyCompare, CategoryCompare },
   name: 'shopCompare',
   setup() {
     const route = useRouter()

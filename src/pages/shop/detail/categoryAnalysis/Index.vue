@@ -19,7 +19,7 @@
             >
           </el-radio-group>
         </el-form-item>
-        <NButton colorType="blue" @click="clickSearch">検索</NButton>
+        <div class="b-flex"><NButton colorType="blue" @click="clickSearch">検索</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>

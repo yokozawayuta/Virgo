@@ -27,7 +27,7 @@
         <el-form-item label="商品検索">
           <el-input v-model="itemTitle" style="width: 300px"></el-input>
         </el-form-item>
-        <NButton colorType="blue" @click="clickSearch">検索</NButton>
+         <div class="b-flex"><NButton colorType="blue" @click="search">検索</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
