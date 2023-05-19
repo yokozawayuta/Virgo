@@ -7,7 +7,7 @@
           &nbsp;~&nbsp;
           <NDatePicker v-model="dateEnd" :disabled-date="disabledDate"></NDatePicker>
         </el-form-item>
-        <NButton colorType="blue" @click="getData">検索</NButton>
+        <div class="b-flex"><NButton colorType="blue" @click="getData">検索</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>

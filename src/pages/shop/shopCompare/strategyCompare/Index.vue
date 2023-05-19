@@ -12,7 +12,7 @@
         <el-form-item label="ジャンル">
           <CategoryCascadeSales :cidPath="cid_path" @callback="getCategory" :date_start="dateStart" :date_end='dateEnd' :platform_shop_codes="platform_shop_codes"></CategoryCascadeSales>
         </el-form-item>
-        <NButton colorType="blue" @click="getData">検索</NButton>
+        <div class="b-flex"><NButton colorType="blue" @click="getData">検索</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>

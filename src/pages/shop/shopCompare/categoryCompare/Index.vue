@@ -12,7 +12,7 @@
          <el-form-item label="ジャンル">
           <CategoryCascade :cidPath="cid_path" @callback="getCategory" ref="categoryRef"></CategoryCascade>
         </el-form-item>
-        <NButton colorType="blue" @click="getData">検索</NButton>
+        <div class="b-flex"><NButton colorType="blue" @click="getData">検索</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>

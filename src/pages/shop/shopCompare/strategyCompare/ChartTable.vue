@@ -358,7 +358,7 @@ export default {
             })
             if (exist) {
               row =
-                `<tr><td class="mylabel borderRight">${keyMap.label}</td>` + row + '</tr>'
+                `<tr><td class="mylabel borderRight label2">${keyMap.label}</td>` + row + '</tr>'
             } else {
               row = ''
             }
