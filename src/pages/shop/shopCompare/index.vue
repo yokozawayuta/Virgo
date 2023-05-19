@@ -32,6 +32,7 @@ import ShopTrend from './shopTrend/Index'
 import StrategyCompare from './strategyCompare/Index'
 import CategoryCompare from './categoryCompare/Index'
 import router from 'src/router/index.js'
+import { filterParams } from 'src/util/diff'
 export default {
   components: { ShopItems, ShopTrend, StrategyCompare, CategoryCompare },
   name: 'shopCompare',
@@ -89,9 +90,9 @@ export default {
       if (path === 'shopTrend') {
         router.push({ name: path, query: { Cpage: state.market } })
       } else if (path === 'categoryCompare' || path === 'strategyCompare') {
-        router.push({ name: path, query: { Cpage: state.market, date_start: state.date_start, date_end: state.date_end, cid_path: encodeURIComponent(state.cid_path) } })
+        router.push({ name: path, query: filterParams({ Cpage: state.market, date_start: state.date_start, date_end: state.date_end, cid_path: encodeURIComponent(state.cid_path) }) })
       } else {
-        router.push({ name: path, query: { Cpage: state.market, cid_path: encodeURIComponent(state.cid_path) } })
+        router.push({ name: path, query: filterParams({ Cpage: state.market, cid_path: encodeURIComponent(state.cid_path) }) })
       }
     }
     return {

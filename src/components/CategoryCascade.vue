@@ -11,7 +11,7 @@ import { reactive, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
 // import { cloneDeep } from 'lodash'
 export default {
-  name: 'CategoryCascade',
+  name: 'nssb',
   props: ['cidPath', 'type'],
   setup(prop, { emit }) {
     const route = useRouter()

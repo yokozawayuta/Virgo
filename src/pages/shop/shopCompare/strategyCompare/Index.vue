@@ -44,7 +44,7 @@ import NButton from 'src/components/NButton'
 import { NDownLoad } from 'src/util/download'
 import MonthTable from '../shopTrend/MonthTable'
 import { getMonthsInRange } from 'src/util/date.js'
-import CategoryCascadeSales from 'src/components/categoryCascadeSales'
+import CategoryCascadeSales from 'src/components/categorySales'
 import { getCompareShop } from '../../list/compare/compare'
 
 export default {
