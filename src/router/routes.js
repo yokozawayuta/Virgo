@@ -215,6 +215,10 @@ const routes = [
                 path: 'strategyCompare',
                 name: 'strategyCompare',
                 component: () => import('pages/shop/shopCompare/index.vue')
+              }, {
+                path: 'categoryCompare',
+                name: 'categoryCompare',
+                component: () => import('pages/shop/shopCompare/index.vue')
               }
             ]
           },

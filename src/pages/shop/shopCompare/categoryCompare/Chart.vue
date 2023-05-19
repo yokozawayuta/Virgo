@@ -41,7 +41,7 @@ export default {
     data: {},
     searchCategory: {}
   },
-  setup(props) {
+  setup(props, { emit }) {
     const state = reactive({
       showNoData: false,
       chartId: 'category',
@@ -61,6 +61,7 @@ export default {
         enterable: true,
         // confine: true,
         formatter: function (params) {
+          if (params.length === 1 && !params[0].data?.date) { return '' }
           let data = ''
           data += `<div>${params[0].data.date[0]} - ${params[0].data.date[1]}</div>`
           data += `<div>ジャンル: ${params[0].axisValue}</div>`
@@ -129,7 +130,7 @@ export default {
 
         category.sales.forEach(shop => {
           if (legend[map[shop.platform_shop_code]] || legend[map[shop.platform_shop_code]] === undefined) {
-            sum += shop.sales
+            sum += shop.sales * 1
             num++
           }
         })
@@ -142,9 +143,9 @@ export default {
             cid_path_title: category.cid_path_title,
             cid_path: category.cid_path,
             avg,
-            shop_name: shop.shop_name,
+            shop_name: shop.shop_title,
             platform_shop_code: shop.platform_shop_code,
-            value: shop.sales,
+            value: shop.sales * 1,
             sales_max_diff: shop.sales_max_diff
           })
         })
@@ -152,12 +153,13 @@ export default {
         seriesData.avg.data.push({ value: avg })
 
         yAxisData.push({
-          value: category.cid_path_title
+          value: category.cid_path_title,
+          cid_path: category.cid_path
         })
         state.categoryIndex.push(category.cid_path)
       })
 
-      state.height = list.length * 25 * list.length
+      state.height = list.length * 5 * list.length
       return {
         seriesData,
         yAxisData
@@ -186,6 +188,11 @@ export default {
       init()
 
       const myChart = getMyChart()
+
+      myChart.on('click', function (params) {
+        emit('next', params.data.cid_path)
+      })
+
       myChart.on('legendselectchanged', function (params) {
         const mergedOption = getOption()
         const { seriesData } = geneData()
@@ -224,7 +231,7 @@ export default {
           button.style.left = left - width - 50 + 'px'
           button.style.top = top - 10 + 'px'
           button.onclick = function () {
-            console.log('按钮被点击了，当前值为：', value)
+            emit('jumpToStrategy', value.cid_path)
           }
           buttonContainer.appendChild(button)
         })

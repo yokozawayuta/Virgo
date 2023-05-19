@@ -294,7 +294,8 @@ export default {
     function jumpToAds(date, type, adType) {
       const params = {
         Cpage: state.market,
-        date,
+        date_start: date,
+        date_end: date,
         type: adType,
         platform_shop_code: encodeURIComponent(state.platform_shop_code)
       }

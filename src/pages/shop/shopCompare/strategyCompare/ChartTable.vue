@@ -19,6 +19,32 @@
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
       </template>
     </ChartFrame>
+
+     <NDialog
+      v-model="dialogShow"
+      style="width: 360px"
+      :show-close="false"
+      top="30vh"
+    >
+      <template #header>
+        <div class="dialog-title">アクセス権限がありません!</div>
+      </template>
+      <div class="dialog-text">
+        <p>このショップに広告分析の権限がありません</p>
+        <p>ショップ分析の<span class="colorRed">「広告・施策状況」</span>タブページにて<span class="colorRed">「アクセス権限」</span>をクリックし権限の開放をしてください。</p>
+        <p>権限の開放が出来ない場合は担当営業にご連絡ください。</p>
+        <div class="dialog-footer" style="margin-bottom: 1.75em">
+          <NButton
+            colorType="orange"
+            style="width: 120px; color: black"
+            @click="dialogShow=false"
+            class="q-ml-md"
+          >
+            OK
+          </NButton>
+        </div>
+      </div>
+    </NDialog>
   </div>
 </template>
 <script>
@@ -30,16 +56,23 @@ import { useRoute } from 'vue-router'
 import store from 'src/store/index.js'
 import $j from 'jquery'
 import { init as initQuestionMark } from './question-mark.js'
+import dayjs from 'dayjs'
+import router from 'src/router/index.js'
+import NDialog from 'src/components/NDialog'
+import NButton from 'src/components/NButton'
 export default {
   name: 'ChartTable',
   components: {
-    ChartFrame
+    ChartFrame,
+    NDialog,
+    NButton
   },
   props: {
     data: {},
     category: {
       default: 'all'
-    }
+    },
+    searchedCid: {}
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -48,7 +81,8 @@ export default {
       showNoData: false,
       chartId: 'chartTable',
       height: 400,
-      market: route.query.Cpage || 'rakuten'
+      market: route.query.Cpage || 'rakuten',
+      dialogShow: false
     })
     const isSimple = computed(() =>
       store.getters['example/getAuth']('StatSimpleController')
@@ -95,9 +129,9 @@ export default {
             returnStr += [
               '<tr class="tooltipTr">',
               '<td style="color:' + params[i].color + '">',
-              `<span class="mlink" onClick="jumpShopItems([${
+              `<span class="mlink" onClick="jumpShopItems('${
                 params[i].data.platform_shop_code
-              }], '${date.slice(0, 4) + '-' + date.slice(5, 7)}' )">${
+              }', '${date.slice(0, 4) + '-' + date.slice(5, 7)}' )">${
                 params[i].data.shop_title
               }</span>`,
               '</td>',
@@ -346,7 +380,7 @@ export default {
               }
               row += `<td class="myTd ${
                 item.marketing_noticed * 1 ? '' : 'noAds'
-              }"><span onclick="adsJump('${trendData[key][keyMap.key]}','${key}','${
+              }"><span onclick="adsJump('${item.marketing_noticed}', '${trendData[key][keyMap.key]}','${key}','${
                 trendData.platform_shop_code
               }','${keyMap.value}','${trendData.date}')" class="${
                 trendData[key][keyMap.key] * 1 > 0 ? 'numHighlight' : ''
@@ -375,7 +409,7 @@ export default {
             }
             row += `<td class="myTd ${
               item.marketing_noticed * 1 ? '' : 'noAds'
-            }"><span onclick="trackJump('${trendData[keyMap.key]}','${
+            }"><span onclick="trackJump('${item.marketing_noticed}','${trendData[keyMap.key]}','${
               trendData.platform_shop_code
             }','${keyMap.value}','${trendData.date}')" class="${
               trendData[keyMap.key] * 1 > 0 ? 'numHighlight' : ''
@@ -497,6 +531,82 @@ export default {
         }, 100)
       }
     }
+
+    function jumpAllShopItems(date) {
+      const params = {
+        Cpage: state.market,
+        cid_path: props.searchedCid,
+        date
+      }
+      router.push({ name: 'shopItems', query: { ...params } })
+    }
+    window.jumpAllShopItems = jumpAllShopItems
+
+    function jumpShopItems(shopId, date) {
+      const params = {
+        Cpage: state.market,
+        cid_path: props.searchedCid,
+        date,
+        shops: JSON.stringify([shopId])
+      }
+      router.push({ name: 'shopItems', query: { ...params } })
+    }
+    window.jumpShopItems = jumpShopItems
+
+    function adsJump(noticed, data, type, shopId, adType, month) {
+      if (!(noticed * 1)) {
+        state.dialogShow = true
+        return
+      }
+      if (data * 1 === 0) {
+        return
+      }
+      month = month.slice(0, 4) + '-' + month.slice(4, 6)
+      if (type === 'item') {
+        const params = {
+          platform_shop_code: shopId,
+          Cpage: state.market,
+          date: month,
+          type: adType
+        }
+
+        router.push({ name: 'topItemList', query: { ...params } })
+      }
+      if (type === 'shop') {
+        const params = {
+          platform_shop_code: shopId,
+          Cpage: state.market,
+          date_start: month + '-01',
+          date_end: dayjs(new Date(month.slice(0, 4), month.slice(5, 7), 0)).format('YYYY-MM-DD'),
+          type: adType
+        }
+
+        router.push({ name: 'AnalysisShopAd', query: { ...params } })
+      }
+    }
+    window.adsJump = adsJump
+
+    function trackJump(noticed, data, shopId, type, month) {
+      if (!(noticed * 1)) {
+        state.dialogShow = true
+        return
+      }
+      if (data * 1 === 0) {
+        return
+      }
+
+      const params = {
+        platform_shop_code: shopId,
+        Cpage: state.market,
+        cid_path: props.searchedCid,
+        date_start: month + '-01',
+        date_end: dayjs(new Date(month.slice(0, 4), month.slice(5, 7), 0)).format('YYYY-MM-DD'),
+        type
+      }
+      router.push({ name: 'track', query: { ...params } })
+    }
+    window.trackJump = trackJump
+
     return {
       ...toRefs(state),
       mResize,
