@@ -13,7 +13,7 @@ import { cloneDeep } from 'lodash'
 import { getDateArray } from 'src/util/date'
 // import { cloneDeep } from 'lodash'
 export default {
-  name: 'CategoryCascade',
+  name: 'CategoryCascadeSales',
   props: ['cidPath', 'platform_shop_codes'],
   setup(prop, { emit }) {
     const route = useRouter()
