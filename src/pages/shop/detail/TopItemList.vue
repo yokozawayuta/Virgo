@@ -351,7 +351,7 @@ export default {
       queryData(1, true)
     }
     function getCategory(category) {
-      state.cid_path = category
+      state.cidPath = category
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0

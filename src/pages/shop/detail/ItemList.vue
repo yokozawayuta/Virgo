@@ -106,7 +106,7 @@ export default {
     })
     const defaultSort = ref({
       prop: params.sort_type,
-      order: params.sort_type === 'desc' ? 'descending' : 'ascending'
+      order: params.order_type === 'desc' ? 'descending' : 'ascending'
     })
     state.tableName = [ // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
       {

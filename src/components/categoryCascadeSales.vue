@@ -7,13 +7,14 @@
 </template>
 <script>
 import { getShopScaleSales } from 'src/api/shop/shop.js'
-import { computed, reactive, toRefs, watch } from 'vue'
+import { reactive, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
 import { cloneDeep } from 'lodash'
+import { getDateArray } from 'src/util/date'
 // import { cloneDeep } from 'lodash'
 export default {
   name: 'CategoryCascade',
-  props: ['cidPath', 'platform_shop_codes', 'date_start', 'date_end'],
+  props: ['cidPath', 'platform_shop_codes'],
   setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({
@@ -24,15 +25,19 @@ export default {
     const params = {
       market: state.market,
       platform_shop_codes: prop.platform_shop_codes,
-      date_start: prop.date_start,
-      date_end: prop.date_end,
+      date_start: '',
+      date_end: '',
       cid_path: ''
     }
-    // const arr = prop.cidPath?.length > 0 ? cloneDeep(prop.cidPath).split('@') : []
+    const arr = getDateArray(14, 'month', 2)
+    params.date_start = arr[13]
+    params.date_end = arr[0]
     async function init() {
+      let title = ''
       state.categoryList = []
       params.cid_path = prop.cidPath
       state.lastData = await getData(params)
+      title = state.lastData.cid_path_title
       const obj = {
         cidPath: '',
         list: [],
@@ -42,10 +47,12 @@ export default {
         const list = cloneDeep(state.lastData.list)
         obj.list = formatter(list)
         state.categoryList.push(obj)
+        emit('callback', '', title)
       } else {
         for (let i = 0; i < state.lastData.cid_paths.length; i++) {
           params.cid_path = state.lastData.cid_paths[i]
           const data = await getData(params)
+          title = data.cid_path_title
           const obj = {
             cidPath: (i === (state.lastData.cid_paths.length - 1)) ? '' : state.lastData.cid_paths[i + 1],
             list: [],
@@ -54,7 +61,7 @@ export default {
           obj.list = formatter(data.list)
           state.categoryList.push(obj)
         }
-        console.log(state.categoryList)
+        emit('callback', '', title)
       }
     }
     function formatter(list) {
@@ -93,9 +100,11 @@ export default {
     async function changeCategoey(cidPath, list, level) {
       state.categoryList.splice(level, state.categoryList.length)
       let isParent = true
+      let title = ''
       list.forEach(item => {
         if (item.cid_path === cidPath) {
           isParent = item.is_parent
+          title = item.cid_path_title
         }
       })
       if (isParent > 0) {
@@ -111,24 +120,24 @@ export default {
           obj.list = formatter(list)
           state.categoryList.push(obj)
         }
+        emit('callback', cidPath, title)
       }
-      emit('callback', cidPath)
     }
-    const flag = computed(() => {
-      return {
-        startDate: prop.start_date,
-        endDate: prop.date_end
-      }
-    })
-    watch(
-      () => flag,
-      (newVal, oldVal) => {
-        init()
-      },
-      {
-        deep: true
-      }
-    )
+    // const flag = computed(() => {
+    //   return {
+    //     startDate: prop.date_start,
+    //     endDate: prop.date_end
+    //   }
+    // })
+    // watch(
+    //   () => flag,
+    //   (newVal, oldVal) => {
+    //     init()
+    //   },
+    //   {
+    //     deep: true
+    //   }
+    // )
     return {
       ...toRefs(state),
       changeCategoey
