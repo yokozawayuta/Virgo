@@ -47,7 +47,7 @@ export default {
         const list = cloneDeep(state.lastData.list)
         obj.list = formatter(list)
         state.categoryList.push(obj)
-        emit('callback', '', title)
+        emit('callback', '', 'ALL')
       } else {
         for (let i = 0; i < state.lastData.cid_paths.length; i++) {
           params.cid_path = state.lastData.cid_paths[i]
