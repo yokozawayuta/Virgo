@@ -33,7 +33,7 @@ import Chart from './Chart'
 import NButton from 'src/components/NButton'
 import { NDownLoad } from 'src/util/download'
 import { getMonthsInRange } from 'src/util/date.js'
-import CategoryCascadeSales from 'src/components/CategoryCascadeSales'
+import CategoryCascadeSales from 'src/components/categoryCascadeSales'
 import { getCompareShop } from '../../list/compare/compare'
 import router from 'src/router/index.js'
 export default {
