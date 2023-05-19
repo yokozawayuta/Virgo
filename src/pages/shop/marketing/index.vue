@@ -4,7 +4,7 @@
       <div class="shop-breadCrumb ">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0"> > </span>
-          <span :class="index > 1 && index < breadCrumb.length - 1 ? 'shop-hover-underline' : ''" @click="index === 2 ? goToPath('index') : ''">{{ item.title }}</span>
+          <span :class="item.path ? 'shop-hover-underline' : ''" @click="item.path ? goToPath(item.path) : ''">{{ item.title }}</span>
         </template>
       </div>
       <div class="b-flex stat-tab-content">
@@ -32,6 +32,7 @@ import AnalysisItemList from './AnalysisItemList.vue'
 import MarketTrack from './marketTrack.vue'
 import ShopAds from './shopAds/Index'
 import ItemAds from './ItemAds/Index'
+import { getShopDetail } from 'src/api/shop'
 export default {
   components: { AnalysisItemList, MarketTrack, ShopAds, ItemAds },
   setup() {
@@ -40,6 +41,8 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       shopName: '',
       tab: route.currentRoute.value.name || 'itemList',
+      date: route.currentRoute.value.query.date || '',
+      platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       shopId: '',
       breadCrumb: [],
       type: '1',
@@ -59,16 +62,16 @@ export default {
       () => route.currentRoute.value.path,
       (newVal, oldval) => {
         state.breadCrumb = []
-        state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all') })
+        state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all'), path: 'shopList' })
         if (route.currentRoute.value.path.indexOf('/AnalysisItemList') > -1) {
           state.tab = '1'
-          state.breadCrumb.push({ title: $t('$itemAdvertisement') })
+          state.breadCrumb.push({ title: state.date + '  ' + $t('$itemAdvertisement') })
         } else if (route.currentRoute.value.path.indexOf('/AnalysisShopAd') > -1) {
           state.tab = '2'
-          state.breadCrumb.push({ title: $t('$shop_tableName9') })
+          state.breadCrumb.push({ title: state.date + '  ' + $t('$shop_tableName9') })
         } else if (route.currentRoute.value.path.indexOf('/AnalysisItemAd') > -1) {
           state.tab = '3'
-          state.breadCrumb.push({ title: $t('$shop_item_ads') })
+          state.breadCrumb.push({ title: state.date + '  ' + $t('$shop_item_ads') })
         } else if (route.currentRoute.value.path.indexOf('/track') > -1) {
           let str = ''
           if (route.currentRoute.value.query.type === 'title') {
@@ -87,7 +90,7 @@ export default {
             state.tab = '8'
             str = $t('$shop_tableName11')
           }
-          state.breadCrumb.push({ title: str })
+          state.breadCrumb.push({ title: state.date + '  ' + str })
         }
       },
       {
@@ -95,11 +98,26 @@ export default {
         immediate: true
       }
     )
-    function goToPath(type, code) {
-      if (type === 'index') {
+    function getShopInfo() {
+      const params = {
+        market: state.market,
+        platform_shop_code: state.platform_shop_code
+      }
+      getShopDetail(params).then(res => {
+        if (res.data.code === 20000) {
+          state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'list' })
+          state.breadCrumb.splice(4, 0, { title: $t('$advertisementAnalysis'), path: 'AnalysisItemList' })
+        }
+      })
+    }
+    getShopInfo()
+    function goToPath(path, code) {
+      if (path === 'list') {
+        router.push({ name: 'marketingList', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+      } else if (path === 'AnalysisItemList') {
+        router.push({ name: 'analysis', query: { Cpage: state.market, date: state.date, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+      } else if (path === 'shopList') {
         router.push({ name: 'shopList', query: { Cpage: state.market } })
-      } else {
-        router.push({ name: 'index', query: { Cpage: state.market, unique_item_code: code } })
       }
     }
     function switchTab(item) {
@@ -107,13 +125,14 @@ export default {
         router.push({
           name: 'track',
           query: {
-            market: state.market,
+            Cpage: state.market,
             platform_shop_code: encodeURIComponent(state.platform_shop_code),
+            date: state.date,
             type: item.type === '4' ? 'title' : item.type === '5' ? 'price' : item.type === '6' ? 'point' : item.type === '7' ? 'rank' : 'new_item'
           }
         })
       } else {
-        router.push({ name: item.path, query: { market: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+        router.push({ name: item.path, query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), date: state.date } })
       }
     }
     return {

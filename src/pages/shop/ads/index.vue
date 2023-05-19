@@ -30,6 +30,8 @@ import router from 'src/router/index.js'
 import ItemAds from './ItemAds.vue'
 import AdsAnalysis from './adsAnalysis.vue'
 import ItemAdd from './itemAdd.vue'
+import { getShopDetail } from 'src/api/shop'
+import { getItemInfo } from 'src/api/item'
 export default {
   components: { ItemAds, AdsAnalysis, ItemAdd },
   setup() {
@@ -54,7 +56,7 @@ export default {
       () => route.currentRoute.value.path,
       (newVal, oldval) => {
         state.breadCrumb = []
-        state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all'), path: 'shopList' }, { title: $t('$itemAdvertisement'), path: 'topItemList' })
+        state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all'), path: 'marketingList' }, { title: $t('$itemAdvertisement'), path: 'topItemList' })
         if (route.currentRoute.value.path.indexOf('/itemAds') > -1) {
           state.tab = '1'
           state.breadCrumb.push({ title: $t('$shop_item_ads') })
@@ -71,11 +73,43 @@ export default {
         immediate: true
       }
     )
+    function getShopInfo() {
+      const params = {
+        market: state.market,
+        platform_shop_code: state.platform_shop_code
+      }
+      getShopDetail(params).then(res => {
+        if (res.data.code === 20000) {
+          state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'list' })
+          if (state.unique_item_code) {
+            getItemDetail()
+          }
+        }
+      })
+    }
+    function getItemDetail() {
+      const params = {
+        market: state.market,
+        unique_item_codes: [state.unique_item_code]
+      }
+      getItemInfo(params).then(res => {
+        if (res.data.code === 20000) {
+          state.breadCrumb[4] = {
+            title: $t('$itemAdvertisement'),
+            path: 'topItemList'
+          }
+          state.breadCrumb.splice(5, 0, { title: res.data.data.list[0].item_title })
+        }
+      })
+    }
+    getShopInfo()
     function goToPath(path) {
-      if (path === 'shopList') {
-        router.push({ name: 'shopList', query: { market: state.market } })
+      if (path === 'topItemList') {
+        router.push({ name: 'topItemList', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+      } else if (path === 'list') {
+        router.push({ name: 'marketingList', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
       } else {
-        router.push({ name: path, query: { market: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+        router.push({ name: 'shopList', query: { Cpage: state.market } })
       }
     }
     function switchTab(path) {

@@ -2,13 +2,13 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$shop_ads_type')">
-        <NSelect v-model="ads_type" :dataList="adsList" class="select-Width2"></NSelect>
-        <NSelect v-model="ads_type1" :dataList="adsList1" class="select-Width3"></NSelect>
+        <NSelect v-model="adsType" :dataList="adsList" class="select-Width2"></NSelect>
+        <NSelect v-model="adsType1" :dataList="adsList1" class="select-Width3"></NSelect>
       </el-form-item>
       <el-form-item  :label="$t('$logDate')">
-        <NDatePicker v-model="date_start"  :clearable="false"></NDatePicker>
+        <NDatePicker v-model="dateStart"  :clearable="false"></NDatePicker>
         <span class="b-margin10">〜</span>
-        <NDatePicker v-model="date_end"  :clearable="false"></NDatePicker>
+        <NDatePicker v-model="dateEnd"  :clearable="false"></NDatePicker>
       </el-form-item>
       <span @click="getData('search','')" class="shop-search">{{$t('$search')}}</span>
     </el-form>
@@ -49,7 +49,9 @@ import { ElMessage } from 'element-plus'
 import { $t } from 'src/boot/i18n'
 import { cloneDeep } from 'lodash'
 import { getAdTypeList } from '../commonJs/shopAdType'
+import router from 'src/router/index.js'
 export default {
+  //   路由接收参数 platform_shop_code, adsType, date_start, date_end,unique_item_code
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NDatePicker },
   setup() {
     const route = useRouter()
@@ -63,12 +65,32 @@ export default {
         { label: 'サーチ広告', value: 2 }
       ],
       adsList1: [],
-      ads_type: 1,
-      ads_type1: 'all',
-      date_start: '',
-      date_end: '',
-      unique_item_code: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : '',
-      platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : ''
+      adsType: '',
+      adsType1: 'all',
+      dateStart: route.currentRoute.value.query?.date_start || '',
+      dateEnd: route.currentRoute.value.query?.date_end || '',
+      unique_item_code: route.currentRoute.value.query?.unique_item_code ? decodeURIComponent(route.currentRoute.value.query?.unique_item_code) : '',
+      platform_shop_code: route.currentRoute.value.query?.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query?.platform_shop_code) : ''
+    })
+    if (route.currentRoute.value.query.ads_type) {
+      state.adsType = route.currentRoute.value.query.ads_type.split('-')[0] * 1
+      state.adsType1 = route.currentRoute.value.query.ads_type.split('-')[1]
+    } else {
+      state.adsType = 1
+    }
+    const now = new Date()
+    if (!state.dateStart) {
+      state.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
+    }
+    if (!state.dateEnd) {
+      state.dateEnd = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format('YYYY-MM-DD')
+    }
+    const params = reactive({
+      ads_type: state.adsType === '' ? '' : state.adsType + '-' + state.adsType1,
+      date_start: state.dateStart,
+      date_end: state.dateEnd,
+      market: state.market,
+      unique_item_codes: state.unique_item_code ? [state.unique_item_code] : []
     })
     state.adsList1 = computed(() => {
       const arr = getAdTypeList(state.market, state.ads_type)
@@ -80,9 +102,6 @@ export default {
         state.ads_type1 = 'all'
       }
     )
-    const now = new Date()
-    state.date_end = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format('YYYY-MM-DD')
-    state.date_start = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
     function formatter(data) {
       data.forEach(item => {
         item.date = dayjs(item.date).format('YYYY-MM-DD')
@@ -111,27 +130,36 @@ export default {
       console.log(state.tableData)
     }
     function getData(type, info) {
-      const params = {
-        market: state.market,
-        ads_type: '',
-        date_start: state.date_start,
-        date_end: state.date_end,
-        unique_item_codes: [state.unique_item_codes]
-      }
-      params.ads_type = state.ads_type + '-' + state.ads_type1
       if (type === 'download') {
         NDownLoad(params, '/marketing/get-analysis-item-ad', info)
       } else {
-        state.tableData = []
-        getAnalysisItemAd(params).then(res => {
-          if (res.data.code === 20000) {
-            formatterTableName(res.data.data)
-            formatter(res.data.data)
-          } else {
-            ElMessage.error(res.data.message)
+        params.ads_type = state.adsType + '-' + state.adsType1
+        params.date_start = state.dateStart
+        params.date_end = state.dateEnd
+        params.unique_item_codes = state.unique_item_code ? [state.unique_item_code] : []
+        router.push({
+          name: 'itemAds',
+          query: {
+            Cpage: state.market,
+            platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+            unique_item_code: state.unique_item_code ? encodeURIComponent(state.unique_item_code) : '',
+            date_start: params.date_start || '',
+            date_end: params.date_end || '',
+            ads_type: params.ads_type || ''
           }
         })
       }
+    }
+    function getTableData() {
+      state.tableData = []
+      getAnalysisItemAd(params).then(res => {
+        if (res.data.code === 20000) {
+          formatterTableName(res.data.data)
+          formatter(res.data.data)
+        } else {
+          ElMessage.error(res.data.message)
+        }
+      })
     }
     function formatterTableName(data) {
       state.tableName = [
@@ -182,7 +210,7 @@ export default {
         }
       )
     }
-    getData()
+    getTableData()
     function spanMethod({ row, column, rowIndex, columnIndex }) {
       if (columnIndex < (state.tableName.length - 4)) {
         if (row.needSpan > 1) {

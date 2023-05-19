@@ -7,6 +7,7 @@ const ITEM_URL = {
   DELETECATALOG: 'item/delete-catalogs',
   ORDERCATALOG: 'item/order-catalog',
   RENAMECATALOG: 'item/rename-catalog',
+  GETITEMINFO: 'item/get-item-info',
   SETTRACKITEM: 'item/set-track-item',
   SEARCHITEM: 'item/search-item',
   GETCATALOGS: 'item/get-catalogs',
@@ -26,7 +27,6 @@ export async function getItemList(params) {
   }
   return res
 }
-
 export async function addCatalog(params) {
   const res = await _post(ITEM_URL.ADDCATALOG, params)
   return res
@@ -45,6 +45,9 @@ export async function orderCatalog(params) {
 export async function renameCatalog(params) {
   const res = await _post(ITEM_URL.RENAMECATALOG, params)
   return res
+}
+export function getItemInfo(params) {
+  return _post(ITEM_URL.GETITEMINFO, params)
 }
 
 export async function setTrackItem(params) {
