@@ -36,10 +36,10 @@
                 <a @click="gotoShopSeach('shop')"> <q-icon name="fas fa-search"></q-icon>ショップ検索 </a>
               </NButton>
               <NButton class="btn-margin-left" v-if="condition.market !== 'amazon'"
-                ><a @click="goToTrack('title')">改名追跡中リスト</a></NButton
+                ><a @click="goToTrack('price')">価格追跡中リスト</a></NButton
               >
               <NButton class="btn-margin-left" v-if="condition.market !== 'amazon'"
-                ><a @click="goToTrack('price')">価格追跡中リスト</a></NButton
+                ><a @click="goToTrack('title')">改名追跡中リスト</a></NButton
               >
             </template>
 

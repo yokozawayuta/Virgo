@@ -8,8 +8,8 @@
         <el-input v-model="item_title" class="shop-input" :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"></el-input>
       </el-form-item>
       <el-form-item  :label="$t('$trackType')">
-        <NSelect v-model="adsType" :dataList="typeList" class="select-Width1"></NSelect>
-        <NSelect v-model="adsType1" :dataList="adsList1" class="select-Width3" v-if="adsType"></NSelect>
+        <NSelect v-model="adType" :dataList="typeList" class="select-Width1"></NSelect>
+        <NSelect v-model="adType1" :dataList="adsList1" class="select-Width3" v-if="adType"></NSelect>
       </el-form-item>
       <el-form-item  :label="$t('$condition9')">
         <NSelect v-model="date" :dataList="monthList" class="select-Width1"></NSelect>
@@ -70,7 +70,7 @@ import { getAdTypeList } from '../commonJs/shopAdType'
 import { filterParams } from 'src/util/diff'
 
 // import RakutenPlanIconVue from '../component/rakutenPlanIcon/RakutenPlanIcon.vue'
-//  路由接收参数 platform_shop_code, cid_path：类目cid ，item_title, adsType, date, sort_type,order_type
+//  路由接收参数 platform_shop_code, cid_path：类目cid ，item_title, ad_type, date, sort_type,order_type
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, CategoryCascade, NSelect },
   setup() {
@@ -85,18 +85,18 @@ export default {
       ],
       typeList1: [],
       monthList: [],
-      adsType: '',
-      adsType1: '',
+      adType: '',
+      adType1: '',
       date: route.currentRoute.value.query.date ? decodeURIComponent(route.currentRoute.value.query.date) : '',
       item_title: route.currentRoute.value.query.item_title ? decodeURIComponent(route.currentRoute.value.query.item_title) : '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : ''
     })
-    if (route.currentRoute.value.query.ads_type) {
-      state.adsType = route.currentRoute.value.query.ads_type.split('-')[0] * 1
-      state.adsType1 = route.currentRoute.value.query.ads_type.split('-')[1]
+    if (route.currentRoute.value.query.ad_type) {
+      state.adType = route.currentRoute.value.query.ad_type.split('-')[0] * 1
+      state.adType1 = route.currentRoute.value.query.ad_type.split('-')[1]
     } else {
-      state.adsType = ''
+      state.adType = ''
     }
     const arr = getDateArray(14, 'month', 2)
     arr.forEach(item => {
@@ -109,18 +109,18 @@ export default {
       item_keyword_like: state.item_title,
       platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       market: state.market,
-      ads_type: state.adsType === '' ? '' : state.adsType + '-' + state.adsType1,
+      ad_type: state.adType === '' ? '' : state.adType + '-' + state.adType1,
       sort_type: route.currentRoute.value.query?.item_title || 'last_30_sales',
       order_type: route.currentRoute.value.query?.order_type || 'desc'
     })
     state.adsList1 = computed(() => {
-      const arr = getAdTypeList(state.market, state.adsType)
+      const arr = getAdTypeList(state.market, state.adType)
       return arr
     })
     watch(
-      () => state.adsType,
+      () => state.adType,
       (newVal, oldVal) => {
-        state.adsType1 = 'all'
+        state.adType1 = 'all'
       }
     )
     const defaultSort = ref({
@@ -334,7 +334,7 @@ export default {
         params.cid_path = state.cidPath
         params.date = state.date
         params.item_keyword_like = state.item_title
-        params.ads_type = state.adsType === '' ? '' : state.adsType + '-' + state.adsType1
+        params.ad_type = state.adType === '' ? '' : state.adType + '-' + state.adType1
         router.push({
           name: 'topItemList',
           query: filterParams({
@@ -343,7 +343,7 @@ export default {
             cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
             date: params.date || '',
             item_title: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
-            ads_type: params.ads_type || '',
+            ad_type: params.ad_type || '',
             sort_type: params.sort_type,
             order_type: params.order_type
           })
@@ -363,7 +363,19 @@ export default {
       if (type === 'index') {
         router.push({ name: 'shopList', query: { Cpage: state.market } })
       } else if (type === 'goBack') {
-        router.push({ name: 'topItemList', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) }) })
+        router.push({
+          name: 'topItemList',
+          query: filterParams({
+            Cpage: state.market,
+            platform_shop_code: encodeURIComponent(state.platform_shop_code),
+            cid_path: encodeURIComponent(code),
+            date: params.date || '',
+            item_title: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
+            ad_type: params.ad_type || '',
+            sort_type: params.sort_type,
+            order_type: params.order_type
+          })
+        })
       } else if (type === 'itemAds' || type === 'itemAdd') {
         router.push({ name: type, query: filterParams({ Cpage: state.market, unique_item_code: code, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
       }
