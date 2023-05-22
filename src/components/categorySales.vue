@@ -13,7 +13,7 @@ import { cloneDeep } from 'lodash'
 import { getDateArray } from 'src/util/date'
 // import { cloneDeep } from 'lodash'
 export default {
-  name: 'CategoryCascade',
+  name: 'CategoryCascadeSales',
   props: ['cidPath', 'platform_shop_codes'],
   setup(prop, { emit }) {
     const route = useRouter()
@@ -44,24 +44,29 @@ export default {
         level: state.lastData?.cid_paths?.length
       }
       if (prop.cidPath === '') {
-        const list = cloneDeep(state.lastData.list)
-        obj.list = formatter(list)
-        state.categoryList.push(obj)
-        emit('callback', '', 'ALL')
+        if (state.lastData.list.length > 0) {
+          const list = cloneDeep(state.lastData.list)
+          obj.list = formatter(list)
+          state.categoryList.push(obj)
+        }
+        emit('callback', '', 'ALL', true)
       } else {
         for (let i = 0; i < state.lastData.cid_paths.length; i++) {
           params.cid_path = state.lastData.cid_paths[i]
           const data = await getData(params)
-          title = data.cid_path_title
-          const obj = {
-            cidPath: (i === (state.lastData.cid_paths.length - 1)) ? '' : state.lastData.cid_paths[i + 1],
-            list: [],
-            level: i + 1
+          console.log(data.list)
+          if (data.list.length > 0) {
+            title = data.cid_path_title
+            const obj = {
+              cidPath: (i === (state.lastData.cid_paths.length - 1)) ? '' : state.lastData.cid_paths[i + 1],
+              list: [],
+              level: i + 1
+            }
+            obj.list = formatter(data.list)
+            state.categoryList.push(obj)
           }
-          obj.list = formatter(data.list)
-          state.categoryList.push(obj)
         }
-        emit('callback', '', title)
+        emit('callback', params.cid_path, title, true)
       }
     }
     function formatter(list) {
@@ -91,6 +96,9 @@ export default {
     function getData(params) {
       return getShopScaleSales(params).then(res => {
         if (res.data.code === 20000) {
+          if (res.data.data.list.length === 1 && res.data.data.list[0].cid_path === params.cid_path) {
+            res.data.data.list = []
+          }
           return res.data.data
         } else {
           return []
@@ -104,7 +112,7 @@ export default {
       list.forEach(item => {
         if (item.cid_path === cidPath) {
           isParent = item.is_parent
-          title = item.cid_path_title
+          title = item.title
         }
       })
       if (isParent > 0) {
@@ -116,28 +124,18 @@ export default {
           }
           params.cid_path = cidPath
           state.lastData = await getData(params)
-          const list = cloneDeep(state.lastData.list)
-          obj.list = formatter(list)
-          state.categoryList.push(obj)
+          if (state.lastData.list.length > 0) {
+            const list = cloneDeep(state.lastData.list)
+            obj.list = formatter(list)
+            state.categoryList.push(obj)
+          }
         }
-        emit('callback', cidPath, title)
       }
+      if (cidPath === '' && state.categoryList.length > 1) {
+        cidPath = state.categoryList[state.categoryList.length - 2].cidPath
+      }
+      emit('callback', cidPath, title)
     }
-    // const flag = computed(() => {
-    //   return {
-    //     startDate: prop.date_start,
-    //     endDate: prop.date_end
-    //   }
-    // })
-    // watch(
-    //   () => flag,
-    //   (newVal, oldVal) => {
-    //     init()
-    //   },
-    //   {
-    //     deep: true
-    //   }
-    // )
     return {
       ...toRefs(state),
       changeCategoey

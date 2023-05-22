@@ -12,7 +12,8 @@ export const SHOP_URL = {
   GETANALYSISITEMDETAIL: '/marketing/get-analysis-item-detail',
   GETANALYSISITEMList: '/marketing/get-analysis-item-list',
   GETSHOPSCALESALES: '/shop/get-shop-scale-sales',
-  GETTRENDDETAIL: '/shop/get-trend-detail'
+  GETTRENDDETAIL: '/shop/get-trend-detail',
+  NOTICESHOPITEM: '/shop/notice-shop-item'
 }
 //  改名追击， 价格追击列表
 export function getItemListTrack(params) {
@@ -61,4 +62,8 @@ export function getTrendDetail(params) {
 // 获取比较店铺类目
 export function getShopScaleSales(params) {
   return _post(SHOP_URL.GETSHOPSCALESALES, params)
+}
+// 关注\取消关注商品接口
+export function noticeShopItem(params) {
+  return _post(SHOP_URL.NOTICESHOPITEM, params)
 }

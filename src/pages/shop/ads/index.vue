@@ -32,6 +32,7 @@ import AdsAnalysis from './adsAnalysis.vue'
 import ItemAdd from './itemAdd.vue'
 import { getShopDetail } from 'src/api/shop'
 import { getItemInfo } from 'src/api/item'
+import { filterParams } from 'src/util/diff'
 export default {
   components: { ItemAds, AdsAnalysis, ItemAdd },
   setup() {
@@ -105,15 +106,15 @@ export default {
     getShopInfo()
     function goToPath(path) {
       if (path === 'topItemList') {
-        router.push({ name: 'topItemList', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+        router.push({ name: 'topItemList', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
       } else if (path === 'list') {
-        router.push({ name: 'marketingList', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+        router.push({ name: 'marketingList', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
       } else {
         router.push({ name: 'shopList', query: { Cpage: state.market } })
       }
     }
     function switchTab(path) {
-      router.push({ name: path, query: { market: state.market, unique_item_code: encodeURIComponent(state.unique_item_code), platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+      router.push({ name: path, query: filterParams({ market: state.market, unique_item_code: encodeURIComponent(state.unique_item_code), platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
     }
     return {
       ...toRefs(state),

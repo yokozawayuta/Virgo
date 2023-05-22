@@ -80,6 +80,7 @@ import { useRouter } from 'vue-router'
 import CategoryCascade from 'src/components/CategoryCascade.vue'
 import router from 'src/router/index.js'
 import { $t } from 'src/boot/i18n'
+import { filterParams } from 'src/util/diff.js'
 import AddBtnVue from '../component/addBtn.vue'
 //  路由接收参数 platform_shop_code ： 店铺code cid_path：类目cid ，itemCode：商品番号也就是商品的code，商品名：item_title, sort_type,order_type
 export default {
@@ -319,8 +320,8 @@ export default {
         render(h, scope) {
           return (
             <div>
-              <AddBtnVue value={scope.has_notice_price} unique_item_code={scope.unique_item_code} type={$t('$priceOmit')}></AddBtnVue>
-              <AddBtnVue value={scope.has_notice_title} unique_item_code={scope.unique_item_code} type={$t('$nameOmit')}></AddBtnVue>
+              <AddBtnVue value={scope.has_notice_price} unique_item_code={scope.unique_item_code} type='price' market={state.market} platform_shop_code={state.platform_shop_code}></AddBtnVue>
+              <AddBtnVue value={scope.has_notice_title} unique_item_code={scope.unique_item_code} type='title' market={state.market} platform_shop_code={state.platform_shop_code}></AddBtnVue>
             </div>
           )
         }
@@ -389,13 +390,13 @@ export default {
       if (type === 'category') {
         router.push({
           name: 'itemList',
-          query: {
+          query: filterParams({
             Cpage: state.market,
             platform_shop_code: encodeURIComponent(state.platform_shop_code),
             cid_path: encodeURIComponent(code),
             item_title: encodeURIComponent(params.item_keyword_like),
             item_code: params.item_code
-          }
+          })
         })
       } else if (type === 'itemDetail') {
         router.push({ name: 'itemDetail', query: { Cpage: state.market, unique_item_code: code } })
@@ -425,7 +426,7 @@ export default {
         params.item_code = state.itemCode
         router.push({
           name: 'itemList',
-          query: {
+          query: filterParams({
             Cpage: state.market,
             platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
             cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
@@ -433,7 +434,7 @@ export default {
             item_code: params.item_code ? encodeURIComponent(params.item_code) : '',
             sort_type: params.sort_type,
             order_type: params.order_type
-          }
+          })
         })
         return
       }

@@ -1,26 +1,5 @@
 import { diff_match_patch as DiffMatchPatch } from 'diff_match_patch'
 
-// const createDiffMatchPatch = () => {
-//   const diffMatchPatch = new DiffMatchPatch()
-//   const DIFF_IDENTIFIER = {
-//     INSERTION: 1, // 新增的
-//     DELETION: -1, // 删除的
-//     EQUALITY: 0 // 公共的
-//   }
-//   return {
-//     DIFF_IDENTIFIER,
-//     /**
-//          * diff字符串的变更
-//          * @param {String} prevText 上一次的内容
-//          * @param {String} currentText 这次要diff的内容
-//          * @return {{Array.<Array.<number|string>>}} diff后的结果 为一个二维数组
-//          */
-//     diffText(prevText, currentText) {
-//       const diffResults = diffMatchPatch.diff_main(prevText, currentText)
-//       return diffResults
-//     }
-//   }
-// }
 const diffText = function (prevText, currentText) {
   const diffMatchPatch = new DiffMatchPatch()
   const diffResults = diffMatchPatch.diff_main(prevText, currentText)
@@ -50,4 +29,15 @@ export const getHtml = function (text1, text, type) {
     str = str + '</span>'
     return str
   }
+}
+// 过滤对象中的空属性
+export function filterParams(obj) {
+  const _newPar = {}
+  for (const key in obj) {
+    // 如果对象属性的值不为空，就保存该属性（这里我做了限制，如果属性的值为0，保存该属性。如果属性的值全部是空格，属于为空。
+    if ((obj[key] === 0 || obj[key] === false || obj[key]) && obj[key].toString().replace(/(^\s*)|(\s*$)/g, '') !== '') {
+      _newPar[key] = obj[key]
+    }
+  }
+  return _newPar
 }

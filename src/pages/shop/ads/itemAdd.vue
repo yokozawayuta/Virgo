@@ -60,7 +60,7 @@ import { $t } from 'src/boot/i18n'
 import dayjs from 'dayjs'
 import router from 'src/router/index.js'
 import { NDownLoad } from 'src/util/download'
-import { getHtml } from 'src/util/diff'
+import { getHtml, filterParams } from 'src/util/diff'
 import HtmlText from '../component/htmlText.vue'
 export default {
   //   路由接收参数 platform_shop_code, type, date_start, date_end,unique_item_code
@@ -318,14 +318,14 @@ export default {
         params.is_superdeal = state.isSuperdeal
         router.push({
           name: 'itemAdd',
-          query: {
+          query: filterParams({
             type: params.track_type,
             Cpage: state.market,
             platform_shop_code: encodeURIComponent(state.platform_shop_code),
             date_end: params.date_end,
             date_start: params.date_start,
             unique_item_code: encodeURIComponent(state.unique_item_code)
-          }
+          })
         })
         return
       }
@@ -345,7 +345,18 @@ export default {
       }
     }
     function goToPath(code) {
-      router.push({ name: 'itemAdd', cid_path: encodeURIComponent(code), query: { type: params.track_type, Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), date_end: params.date_end, date_start: params.date_start, unique_item_code: encodeURIComponent(state.unique_item_code) } })
+      router.push({
+        name: 'itemAdd',
+        query: filterParams({
+          type: params.track_type,
+          cid_path: encodeURIComponent(code),
+          Cpage: state.market,
+          platform_shop_code: encodeURIComponent(state.platform_shop_code),
+          date_end: params.date_end,
+          date_start: params.date_start,
+          unique_item_code: encodeURIComponent(state.unique_item_code)
+        })
+      })
     }
     return {
       ...toRefs(state),

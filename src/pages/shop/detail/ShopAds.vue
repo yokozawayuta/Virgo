@@ -7,7 +7,7 @@
           ~
           <NDatePicker v-model="dateEnd" :disabled-date="disabledDate"></NDatePicker>
         </el-form-item>
-        <NButton colorType="blue" @click="getData">検索</NButton>
+        <div class="b-flex"><NButton colorType="blue" @click="getData">検索</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
@@ -49,6 +49,7 @@ import ChartFrame from 'src/components/ChartFrame'
 import NDatePicker from 'src/components/form/NDatePicker'
 import NButton from 'src/components/NButton'
 import { disabledDate, initDate } from '../commonJs/date.js'
+import { filterParams } from 'src/util/diff.js'
 export default {
   name: 'ShopAds',
   components: {
@@ -279,7 +280,7 @@ export default {
       if (superDeal) {
         params.is_superdeal = 1
       }
-      router.push({ name: 'track', query: { ...params } })
+      router.push({ name: 'track', query: filterParams({ ...params }) })
     }
 
     function jumpToShopItemList(date) {
@@ -288,20 +289,21 @@ export default {
         date,
         platform_shop_code: encodeURIComponent(state.platform_shop_code)
       }
-      router.push({ name: 'AnalysisItemList', query: { ...params } })
+      router.push({ name: 'AnalysisItemList', query: filterParams({ ...params }) })
     }
 
     function jumpToAds(date, type, adType) {
       const params = {
         Cpage: state.market,
-        date,
+        date_start: date,
+        date_end: date,
         type: adType,
         platform_shop_code: encodeURIComponent(state.platform_shop_code)
       }
       if (type === 'shop') {
-        router.push({ name: 'AnalysisShopAd', query: { ...params } })
+        router.push({ name: 'AnalysisShopAd', query: filterParams({ ...params }) })
       } else {
-        router.push({ name: 'AnalysisItemAd', query: { ...params } })
+        router.push({ name: 'AnalysisItemAd', query: filterParams({ ...params }) })
       }
     }
 

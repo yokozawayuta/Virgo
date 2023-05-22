@@ -29,7 +29,7 @@
 </template>
 
 <script>
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs, onMounted, nextTick } from 'vue'
 import { useChart } from 'src/util/chart.js'
 import ChartFrame from 'src/components/ChartFrame'
 import { numFormat } from 'src/util/numFormat.js'
@@ -41,9 +41,9 @@ export default {
     data: {},
     searchCategory: {}
   },
-  setup(props) {
+  setup(props, { emit }) {
     const state = reactive({
-      showNoData: false,
+      showNoData: true,
       chartId: 'category',
       height: 400,
       categoryIndex: []
@@ -61,6 +61,7 @@ export default {
         enterable: true,
         // confine: true,
         formatter: function (params) {
+          if (params.length === 1 && !params[0].data?.date) { return '' }
           let data = ''
           data += `<div>${params[0].data.date[0]} - ${params[0].data.date[1]}</div>`
           data += `<div>ジャンル: ${params[0].axisValue}</div>`
@@ -129,7 +130,7 @@ export default {
 
         category.sales.forEach(shop => {
           if (legend[map[shop.platform_shop_code]] || legend[map[shop.platform_shop_code]] === undefined) {
-            sum += shop.sales
+            sum += shop.sales * 1
             num++
           }
         })
@@ -142,9 +143,9 @@ export default {
             cid_path_title: category.cid_path_title,
             cid_path: category.cid_path,
             avg,
-            shop_name: shop.shop_name,
+            shop_name: shop.shop_title,
             platform_shop_code: shop.platform_shop_code,
-            value: shop.sales,
+            value: shop.sales * 1,
             sales_max_diff: shop.sales_max_diff
           })
         })
@@ -152,12 +153,13 @@ export default {
         seriesData.avg.data.push({ value: avg })
 
         yAxisData.push({
-          value: category.cid_path_title
+          value: category.cid_path_title,
+          cid_path: category.cid_path
         })
         state.categoryIndex.push(category.cid_path)
       })
 
-      state.height = list.length * 25 * list.length
+      state.height = list.length * 5 * list.length
       return {
         seriesData,
         yAxisData
@@ -165,70 +167,82 @@ export default {
     }
 
     onMounted(() => {
-      const { seriesData, yAxisData } = geneData()
-      option.series = Object.values(seriesData)
-      option.yAxis.data = yAxisData
+      if (!props.data) {
+        state.showNoData = true
+      } else {
+        state.showNoData = false
+        nextTick(() => {
+          const { seriesData, yAxisData } = geneData()
+          option.series = Object.values(seriesData)
+          option.yAxis.data = yAxisData
 
-      mergeOption(option)
+          mergeOption(option)
 
-      const mergedOption = getOption()
-      mergedOption.series[option.series.length - 1].itemStyle = {
-        normal: { color: '#7e84a3e6' }
-      }
-      mergedOption.legend = {
-        show: true,
-        y: 'bottom'
-      }
-      mergedOption.grid.bottom = '50px'
-      mergedOption.grid.right = '10px'
-      mergedOption.grid.left = '5%'
-      setOption(mergedOption)
-      init()
+          const mergedOption = getOption()
+          mergedOption.series[option.series.length - 1].itemStyle = {
+            normal: { color: '#7e84a3e6' }
+          }
+          mergedOption.legend = {
+            show: true,
+            y: 'bottom'
+          }
+          mergedOption.grid.bottom = '50px'
+          mergedOption.grid.right = '10px'
+          mergedOption.grid.left = '5%'
+          setOption(mergedOption)
+          init()
 
-      const myChart = getMyChart()
-      myChart.on('legendselectchanged', function (params) {
-        const mergedOption = getOption()
-        const { seriesData } = geneData()
-        mergedOption.series.forEach(series => {
-          Object.values(seriesData).forEach(newSeries => {
-            if (series.name === newSeries.name) {
-              series.data = newSeries.data
-            }
+          const myChart = getMyChart()
+
+          myChart.on('click', function (params) {
+            emit('next', params.data.cid_path)
+          })
+
+          myChart.on('legendselectchanged', function (params) {
+            const mergedOption = getOption()
+            const { seriesData } = geneData()
+            mergedOption.series.forEach(series => {
+              Object.values(seriesData).forEach(newSeries => {
+                if (series.name === newSeries.name) {
+                  series.data = newSeries.data
+                }
+              })
+            })
+            myChart.setOption(mergedOption)
+          })
+
+          // 添加一个和 ECharts 图表大小位置相同的透明层
+          const buttonContainer = document.createElement('div')
+          buttonContainer.classList.add('button-container')
+          document.getElementById('categorybar').appendChild(buttonContainer)
+
+          myChart.on('finished', function () {
+            // 清除已有按钮，避免重复添加
+            buttonContainer.innerHTML = ''
+
+            // 在每个 x 轴标签上添加按钮
+            option.yAxis.data.forEach(function (value, index) {
+              const textDom = myChart._dom.children[0].children[0].children[1].getElementsByTagName(
+                'text'
+              )[index] // 计算按钮位置
+              const width = textDom.getBoundingClientRect().width
+              const left = textDom.transform.baseVal[0].matrix.e
+              const top = textDom.transform.baseVal[0].matrix.f
+
+              const button = document.createElement('button')
+              button.classList.add('strategy_btn')
+              button.classList.add('strategy_btn_position')
+              button.textContent = '施策'
+              button.style.left = left - width - 50 + 'px'
+              button.style.top = top - 10 + 'px'
+              button.onclick = function () {
+                emit('jumpToStrategy', value.cid_path)
+              }
+              buttonContainer.appendChild(button)
+            })
           })
         })
-        myChart.setOption(mergedOption)
-      })
-
-      // 添加一个和 ECharts 图表大小位置相同的透明层
-      const buttonContainer = document.createElement('div')
-      buttonContainer.classList.add('button-container')
-      document.getElementById('categorybar').appendChild(buttonContainer)
-
-      myChart.on('finished', function () {
-        // 清除已有按钮，避免重复添加
-        buttonContainer.innerHTML = ''
-
-        // 在每个 x 轴标签上添加按钮
-        option.yAxis.data.forEach(function (value, index) {
-          const textDom = myChart._dom.children[0].children[0].children[1].getElementsByTagName(
-            'text'
-          )[index] // 计算按钮位置
-          const width = textDom.getBoundingClientRect().width
-          const left = textDom.transform.baseVal[0].matrix.e
-          const top = textDom.transform.baseVal[0].matrix.f
-
-          const button = document.createElement('button')
-          button.classList.add('strategy_btn')
-          button.classList.add('strategy_btn_position')
-          button.textContent = '施策'
-          button.style.left = left - width - 50 + 'px'
-          button.style.top = top - 10 + 'px'
-          button.onclick = function () {
-            console.log('按钮被点击了，当前值为：', value)
-          }
-          buttonContainer.appendChild(button)
-        })
-      })
+      }
     })
 
     return {

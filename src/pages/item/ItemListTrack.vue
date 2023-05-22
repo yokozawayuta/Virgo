@@ -287,16 +287,14 @@ export default ({
               h(AddBtnVue, {
                 market: state.market,
                 unique_item_code: scope.unique_item_code,
-                track_type: 'price',
-                value: scope.status?.price_track,
-                type: $t('$priceOmit')
+                type: 'price',
+                value: scope.status?.price_track
               }),
               h(AddBtnVue, {
                 market: state.market,
                 unique_item_code: scope.unique_item_code,
-                track_type: 'title',
-                value: scope.status?.title_track,
-                type: $t('$nameOmit')
+                type: 'title',
+                value: scope.status?.title_track
               })
             ])
           }

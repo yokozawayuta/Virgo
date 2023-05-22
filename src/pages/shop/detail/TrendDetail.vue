@@ -86,6 +86,7 @@ import { $t } from 'src/boot/i18n'
 import { NDownLoad } from 'src/util/download'
 import { getDateArray } from 'src/util/date'
 import router from 'src/router/index.js'
+import { filterParams } from 'src/util/diff'
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NDatePicker, CategoryCascade, NSelect },
   setup() {
@@ -516,9 +517,9 @@ export default {
     }
     function goToPath(path, code) {
       if (path === 'goBack') {
-        router.push({ name: 'trendDetail', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code), date: params.date, type: params.date_type } })
+        router.push({ name: 'trendDetail', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code), date: params.date, type: params.date_type }) })
       } else {
-        router.push({ name: path, query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+        router.push({ name: path, query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
       }
     }
     return {
