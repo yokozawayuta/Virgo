@@ -5,8 +5,8 @@
         <el-input v-model="item_title" class="shop-input" :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"></el-input>
       </el-form-item>
       <el-form-item  :label="$t('$trackType')">
-        <NSelect v-model="adsType" :dataList="adsList" class="select-Width2"></NSelect>
-        <NSelect v-model="adsType1" :dataList="adsList1" class="select-Width3" v-if="adsType"></NSelect>
+        <NSelect v-model="adType" :dataList="adsList" class="select-Width2"></NSelect>
+        <NSelect v-model="adType1" :dataList="adsList1" class="select-Width3" v-if="adType"></NSelect>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$category')">
         <CategoryCascade :cidPath="cidPath" @callback="getCategory"></CategoryCascade>
@@ -81,19 +81,19 @@ export default {
       item_title: route.currentRoute.value.query?.item_title || '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
-      adsType: '',
-      adsType1: ''
+      adType: '',
+      adType1: ''
     })
     state.adsList1 = computed(() => {
-      const arr = getAdTypeList(state.market, state.adsType)
+      const arr = getAdTypeList(state.market, state.adType)
       return arr
     })
-    if (route.currentRoute.value.query.ads_type) {
-      state.adsType = route.currentRoute.value.query.ads_type.split('-')[0] * 1
-      state.adsType1 = route.currentRoute.value.query.ads_type.split('-')[1]
+    if (route.currentRoute.value.query.ad_type) {
+      state.adType = route.currentRoute.value.query.ad_type.split('-')[0] * 1
+      state.adType1 = route.currentRoute.value.query.ad_type.split('-')[1]
     } else {
-      state.adsType = 1
-      state.adsType1 = 'all'
+      state.adType = 1
+      state.adType1 = 'all'
     }
     const params = reactive({
       cid_path: state.cidPath,
@@ -101,12 +101,12 @@ export default {
       item_keyword_like: state.item_title,
       platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       market: state.market,
-      ads_Type: state.adsType + '-' + state.adsType1
+      ad_type: state.adType + '-' + state.adType1
     })
     watch(
-      () => state.adsType,
+      () => state.adType,
       (newVal, oldVal) => {
-        state.adsType1 = 'all'
+        state.adType1 = 'all'
       }
     )
     state.tableName = [ // img 商品名 category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
@@ -233,7 +233,7 @@ export default {
         params.date = state.date
         params.cid_path = state.cidPath
         params.item_keyword_like = state.item_title
-        params.ads_Type = state.adsType === '' ? '' : state.adsType + '-' + state.adsType1
+        params.ad_Type = state.adType === '' ? '' : state.adType + '-' + state.adType1
         router.push({
           name: 'AnalysisItemList',
           query: filterParams({
@@ -242,7 +242,7 @@ export default {
             cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
             date: params.date || '',
             item_title: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
-            ads_type: params.ads_type || ''
+            ad_type: params.ad_type || ''
           })
         })
       }

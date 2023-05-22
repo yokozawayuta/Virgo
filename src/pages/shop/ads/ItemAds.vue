@@ -2,8 +2,8 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$shop_ads_type')">
-        <NSelect v-model="adsType" :dataList="adsList" class="select-Width2"></NSelect>
-        <NSelect v-model="adsType1" :dataList="adsList1" class="select-Width3"></NSelect>
+        <NSelect v-model="adType" :dataList="adsList" class="select-Width2"></NSelect>
+        <NSelect v-model="adType1" :dataList="adsList1" class="select-Width3"></NSelect>
       </el-form-item>
       <el-form-item  :label="$t('$logDate')">
         <NDatePicker v-model="dateStart"  :clearable="false"></NDatePicker>
@@ -52,7 +52,7 @@ import { getAdTypeList } from '../commonJs/shopAdType'
 import { filterParams } from 'src/util/diff'
 import router from 'src/router/index.js'
 export default {
-  //   路由接收参数 platform_shop_code, adsType, date_start, date_end,unique_item_code
+  //   路由接收参数 platform_shop_code, ad_type, date_start, date_end,unique_item_code
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NDatePicker },
   setup() {
     const route = useRouter()
@@ -66,18 +66,18 @@ export default {
         { label: 'サーチ広告', value: 2 }
       ],
       adsList1: [],
-      adsType: '',
-      adsType1: 'all',
+      adType: '',
+      adType1: 'all',
       dateStart: route.currentRoute.value.query?.date_start || '',
       dateEnd: route.currentRoute.value.query?.date_end || '',
       unique_item_code: route.currentRoute.value.query?.unique_item_code ? decodeURIComponent(route.currentRoute.value.query?.unique_item_code) : '',
       platform_shop_code: route.currentRoute.value.query?.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query?.platform_shop_code) : ''
     })
-    if (route.currentRoute.value.query.ads_type) {
-      state.adsType = route.currentRoute.value.query.ads_type.split('-')[0] * 1
-      state.adsType1 = route.currentRoute.value.query.ads_type.split('-')[1]
+    if (route.currentRoute.value.query.ad_type) {
+      state.adType = route.currentRoute.value.query.ad_type.split('-')[0] * 1
+      state.adType1 = route.currentRoute.value.query.ad_type.split('-')[1]
     } else {
-      state.adsType = 1
+      state.adType = 1
     }
     const now = new Date()
     if (!state.dateStart) {
@@ -87,20 +87,20 @@ export default {
       state.dateEnd = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format('YYYY-MM-DD')
     }
     const params = reactive({
-      ads_type: state.adsType === '' ? '' : state.adsType + '-' + state.adsType1,
+      ad_type: state.adType === '' ? '' : state.adType + '-' + state.adType1,
       date_start: state.dateStart,
       date_end: state.dateEnd,
       market: state.market,
       unique_item_codes: state.unique_item_code ? [state.unique_item_code] : []
     })
     state.adsList1 = computed(() => {
-      const arr = getAdTypeList(state.market, state.ads_type)
+      const arr = getAdTypeList(state.market, state.ad_type)
       return arr
     })
     watch(
-      () => state.ads_type,
+      () => state.ad_type,
       (newVal, oldVal) => {
-        state.ads_type1 = 'all'
+        state.ad_type1 = 'all'
       }
     )
     function formatter(data) {
@@ -113,14 +113,14 @@ export default {
           item.ads_infos.forEach((items, index) => {
             const obj = cloneDeep(item)
             obj.needSpan = index === 0 ? item.ads_infos.length : 0
-            obj.ads_type = items.ads_type
+            obj.ad_type = items.ad_type
             obj.ads_title = items.ads_title
             obj.ads_url = items.ads_url
             obj.ads_content = items.ads_content
             state.tableData.push(obj)
           })
         } else {
-          item.ads_type = ''
+          item.ad_type = ''
           item.ads_title = ''
           item.ads_url = ''
           item.ads_content = ''
@@ -134,7 +134,7 @@ export default {
       if (type === 'download') {
         NDownLoad(params, '/marketing/get-analysis-item-ad', info)
       } else {
-        params.ads_type = state.adsType + '-' + state.adsType1
+        params.ad_type = state.adType + '-' + state.adType1
         params.date_start = state.dateStart
         params.date_end = state.dateEnd
         params.unique_item_codes = state.unique_item_code ? [state.unique_item_code] : []
@@ -146,7 +146,7 @@ export default {
             unique_item_code: state.unique_item_code ? encodeURIComponent(state.unique_item_code) : '',
             date_start: params.date_start || '',
             date_end: params.date_end || '',
-            ads_type: params.ads_type || ''
+            ad_type: params.ad_type || ''
           })
         })
       }

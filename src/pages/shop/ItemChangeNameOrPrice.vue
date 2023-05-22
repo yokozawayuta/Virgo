@@ -163,7 +163,7 @@ export default {
           )
         }
       },
-      { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', width: 100, sortable: 'custom', fitColumn: true },
+      { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', width: 70, sortable: 'custom', fitColumn: true },
       {
         label: $t('$freePostage'),
         prop: 'free_postage',
@@ -187,7 +187,7 @@ export default {
       {
         label: $t('$point'),
         prop: 'point',
-        width: 100,
+        width: 40,
         sortable: 'custom',
         render(h, scope) {
           return h(
@@ -204,7 +204,6 @@ export default {
             label: $t('$7days'),
             width: 100,
             prop: 'last_7',
-            sortable: 'custom',
             children: [
               {
                 label: $t('$sales'),
@@ -221,14 +220,13 @@ export default {
                   )
                 }
               },
-              { label: $t('$quantity'), prop: 'last_7_num', sortable: 'custom', width: 80, fitColumn: true }
+              { label: $t('$quantity'), prop: 'last_7_num', sortable: 'custom', width: 70, fitColumn: true }
             ]
           },
           {
             label: $t('$14days'),
             width: 60,
             prop: 'last_14',
-            sortable: 'custom',
             children: [
               {
                 label: $t('$sales'),
@@ -245,14 +243,13 @@ export default {
                   )
                 }
               },
-              { label: $t('$quantity'), prop: 'last_14_num', width: 80, sortable: 'custom', fitColumn: true }
+              { label: $t('$quantity'), prop: 'last_14_num', width: 70, sortable: 'custom', fitColumn: true }
             ]
           },
           {
             label: $t('$30days'),
             width: 100,
             prop: 'last_30',
-            sortable: 'custom',
             children: [
               {
                 label: $t('$sales'),
@@ -269,17 +266,17 @@ export default {
                   )
                 }
               },
-              { label: $t('$quantity'), prop: 'last_30_num', width: 80, sortable: 'custom', fitColumn: true }
+              { label: $t('$quantity'), prop: 'last_30_num', width: 70, sortable: 'custom', fitColumn: true }
             ]
           }
         ],
         width: 540
       },
-      { label: $t('$reviewNum2'), prop: 'review_num', width: 120, sortable: 'custom', fitColumn: true },
-      { label: $t('$evaluation'), prop: 'review_rate', width: 100, sortable: 'custom', fitColumn: true },
+      { label: $t('$reviewNum2'), prop: 'review_num', width: 65, sortable: 'custom', fitColumn: true },
+      { label: $t('$evaluation'), prop: 'review_rate', width: 50, sortable: 'custom', fitColumn: true },
       {
         label: $t('$track'),
-        width: 100,
+        width: 80,
         render(h, scope) {
           if (state.type === 'price') {
             return h(
@@ -298,7 +295,7 @@ export default {
       },
       {
         label: $t('$operate'),
-        width: 100,
+        width: 60,
         render(h, scope) {
           return h(
             <span
@@ -336,7 +333,7 @@ export default {
         item.last_7_sales = item.last_7_sales ? numFormat(item.last_7_sales * 1 / 1000) : item.last_7_sales
         item.last_7_num = numFormat(item.last_7_num)
         item.review_num = numFormat(item.review_num)
-        item.review_rate = item.review_rate ? numFormat(item.review_rate, 2) : item.review_rate
+        item.review_rate = item.review_rate ? numFormat(item.review_rate / 100, 2) : item.review_rate
         item.shop_count = numFormat(item.shop_count)
         item.shop_fba_count = numFormat(item.shop_fba_count)
       })
