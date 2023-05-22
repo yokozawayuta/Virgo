@@ -1,6 +1,5 @@
 <template>
-  catalogId:{{ catalogId }}
-  <Breadcrumb />
+  <Breadcrumb :catalogTitle="catalogTitle" />
   <Condition />
   <ItemList />
   <SampleLink />
@@ -17,8 +16,10 @@ export default defineComponent({
   components: { SampleLink, WordList, Breadcrumb, Condition, ItemList },
   setup() {
     const catalogId = ref(history.state.catalogId)
+    const catalogTitle = ref(history.state?.catalogTitle)
     return {
-      catalogId
+      catalogId,
+      catalogTitle
     }
   }
 })

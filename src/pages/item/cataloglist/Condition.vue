@@ -1,8 +1,12 @@
 <template>
   <ConditionFrame>
     <el-row :gutter="10">
-      <Add />
-      <Trim />
+      <el-col :span="8">
+        <Add />
+      </el-col>
+      <el-col :span="8">
+        <Trim />
+      </el-col>
       <el-col :span="8">
         <div class="grid-content">
           <NButton
@@ -50,9 +54,9 @@
 </template>
 <script>
 import { defineComponent, reactive, toRefs } from 'vue'
+import { useRouter } from 'vue-router'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
-import { useRouter } from 'vue-router'
 import Trim from './Trim'
 import Add from './Add'
 

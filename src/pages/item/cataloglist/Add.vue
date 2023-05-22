@@ -1,19 +1,18 @@
 <template>
-  <el-col :span="8">
-    <div class="grid-content">
-      <span class="label">{{ $t('$addFolder') }}</span>
-      <NInputWithBtn
-        v-model="folderNameRef"
-        :buttonLabel="$t('$add')"
-        @click="addCatalogAndRefresh"
-        placeholder=""
-        ref="btnRef"
-        id="addCatalogInput"
-        class="calc-width"
-        :initValue="init"
-      ></NInputWithBtn>
-    </div>
-  </el-col>
+  <div class="grid-content">
+    <span class="label">{{ $t('$addFolder') }}</span>
+    <NInputWithBtn
+      v-model="folderNameRef"
+      :buttonLabel="$t('$add')"
+      @click="addCatalogAndRefresh"
+      placeholder=""
+      ref="btnRef"
+      id="addCatalogInput"
+      class="calc-width"
+      :initValue="init"
+      clearable
+    ></NInputWithBtn>
+  </div>
 </template>
 <script>
 import {
@@ -22,12 +21,12 @@ import {
   computed,
   toRefs,
   onMounted,
-  watch
+  watch,
+  inject
 } from 'vue'
 import NInputWithBtn from 'src/components/NInputWithBtn'
 import { addCatalog } from 'src/api/item.js'
 import { useRouter } from 'vue-router'
-import store from 'src/store/index.js'
 import { ElMessage } from 'element-plus'
 import { $t } from 'boot/i18n.js'
 
@@ -43,7 +42,8 @@ export default defineComponent({
       folderNameRef: '',
       init: '',
       btnRef: null,
-      isFocus: false
+      isFocus: false,
+      refresh: inject('refresh')
     })
     const market = computed(() => {
       return queryParam.Cpage ? queryParam.Cpage : 'rakuten'
@@ -56,7 +56,7 @@ export default defineComponent({
       addCatalog(params).then((res) => {
         state.btnRef.clear()
         if (res.data.code === 20000) {
-          store.commit('item/refreshStart')
+          state.refresh = true
         }
       })
     }
