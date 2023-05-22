@@ -1,6 +1,11 @@
 <template>
   <ResultFrame>
-    <ChartFrame>
+    <ChartFrame
+      :chartId="chartId"
+      @resize="resize"
+      @download="emitDownload"
+      :collapse="false"
+    >
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
         {{ $t('$amountItem') }}({{ totalNum }}/{{ itemLimit }})
@@ -123,10 +128,16 @@ export default defineComponent({
     }
   },
   injects: ['showDialog', 'showDialog2', 'showDialog3'],
-  setup(props) {
+  setup(props, { emit }) {
     const route = useRouter()
-
+    const emitDownload = (type) => {
+      emit('download', type)
+    }
+    const resize = () => {
+      //
+    }
     const state = reactive({
+      chartId: 'itemList',
       catalog: '',
       catalogList: [],
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
@@ -755,12 +766,13 @@ export default defineComponent({
     }
 
     return {
+      resize,
+      emitDownload,
       loading,
       curPage,
       pageSize,
       tableData,
       totalNum,
-      // totalNum2,
       itemLimit,
       resData,
       queryData,
