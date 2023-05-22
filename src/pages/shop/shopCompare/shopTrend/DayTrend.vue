@@ -7,7 +7,7 @@
           &nbsp;~&nbsp;
           <NDatePicker v-model="dateEnd" :disabled-date="disabledDate"></NDatePicker>
         </el-form-item>
-        <NButton colorType="blue" @click="getData">検索</NButton>
+        <div class="b-flex"><NButton colorType="blue" @click="getData">検索</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
@@ -34,6 +34,7 @@ import NButton from 'src/components/NButton'
 import { NDownLoad } from 'src/util/download'
 
 import { disabledDate, initDate } from '../../commonJs/date.js'
+import { getCompareShop } from '../../list/compare/compare'
 export default {
   name: 'Index',
   components: {
@@ -49,17 +50,23 @@ export default {
       ...initDate(),
       result: null,
       loading: false,
-      chartKey: 0
+      chartKey: 0,
+      platform_shop_codes: []
+    })
+
+    const result = getCompareShop((route.query?.Cpage || 'rakuten') + 'NewShopIds')
+    result.forEach(item => {
+      state.platform_shop_codes.push(item.platform_shop_code)
     })
 
     function getData() {
       const params = {
         market: route.query?.Cpage || 'rakuten',
-        platform_shop_codes: [route.query?.platform_shop_codes],
+        platform_shop_codes: state.platform_shop_codes,
         date_start: state.dateStart,
         date_end: state.dateEnd,
         date_type: 'day',
-        fields: ['salse']
+        request_page: 'compare'
       }
       state.loading = true
       if (state.result) {
@@ -84,7 +91,7 @@ export default {
     function handleDownload(type) {
       const params = {
         market: route.query?.Cpage || 'rakuten',
-        platform_shop_codes: [route.query?.platform_shop_codes],
+        platform_shop_codes: state.platform_shop_codes,
         date_start: state.dateStart,
         date_end: state.dateEnd,
         date_type: 'day',

@@ -4,7 +4,7 @@
       <div class="shop-breadCrumb ">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0"> > </span>
-          <span :class="index > 1 && index < breadCrumb.length - 1 ? 'shop-hover-underline' : ''" @click="index === 2 ? goToPath('index') : ''">{{ item.title }}</span>
+          <span :class="item.path ? 'shop-hover-underline' : ''" @click="item.path ? goToPath(item.path) : ''">{{ item.title }}</span>
         </template>
       </div>
       <div class="b-flex stat-tab-content">
@@ -30,6 +30,9 @@ import router from 'src/router/index.js'
 import ItemAds from './ItemAds.vue'
 import AdsAnalysis from './adsAnalysis.vue'
 import ItemAdd from './itemAdd.vue'
+import { getShopDetail } from 'src/api/shop'
+import { getItemInfo } from 'src/api/item'
+import { filterParams } from 'src/util/diff'
 export default {
   components: { ItemAds, AdsAnalysis, ItemAdd },
   setup() {
@@ -38,6 +41,8 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       shopName: '',
       tab: route.currentRoute.value.name || 'itemList',
+      unique_item_code: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : '',
+      platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       shopId: '',
       breadCrumb: [],
       type: '1',
@@ -52,7 +57,7 @@ export default {
       () => route.currentRoute.value.path,
       (newVal, oldval) => {
         state.breadCrumb = []
-        state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all') })
+        state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all'), path: 'marketingList' }, { title: $t('$itemAdvertisement'), path: 'topItemList' })
         if (route.currentRoute.value.path.indexOf('/itemAds') > -1) {
           state.tab = '1'
           state.breadCrumb.push({ title: $t('$shop_item_ads') })
@@ -69,15 +74,47 @@ export default {
         immediate: true
       }
     )
-    function goToPath(type, code) {
-      if (type === 'index') {
-        router.push({ name: 'shopList', query: { market: state.market } })
+    function getShopInfo() {
+      const params = {
+        market: state.market,
+        platform_shop_code: state.platform_shop_code
+      }
+      getShopDetail(params).then(res => {
+        if (res.data.code === 20000) {
+          state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'list' })
+          if (state.unique_item_code) {
+            getItemDetail()
+          }
+        }
+      })
+    }
+    function getItemDetail() {
+      const params = {
+        market: state.market,
+        unique_item_codes: [state.unique_item_code]
+      }
+      getItemInfo(params).then(res => {
+        if (res.data.code === 20000) {
+          state.breadCrumb[4] = {
+            title: $t('$itemAdvertisement'),
+            path: 'topItemList'
+          }
+          state.breadCrumb.splice(5, 0, { title: res.data.data.list[0].item_title })
+        }
+      })
+    }
+    getShopInfo()
+    function goToPath(path) {
+      if (path === 'topItemList') {
+        router.push({ name: 'topItemList', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
+      } else if (path === 'list') {
+        router.push({ name: 'marketingList', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
       } else {
-        router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
+        router.push({ name: 'shopList', query: { Cpage: state.market } })
       }
     }
     function switchTab(path) {
-      router.push({ name: path, query: { market: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+      router.push({ name: path, query: filterParams({ market: state.market, unique_item_code: encodeURIComponent(state.unique_item_code), platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
     }
     return {
       ...toRefs(state),

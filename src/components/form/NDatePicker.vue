@@ -2,7 +2,7 @@
   <div class="datepicker">
     <el-date-picker
       v-bind="$attrs"
-      :type="type"
+      type="date"
       :modelValue="modelValue"
       @update:modelValue="changeSelect"
       value-format="YYYY-MM-DD"
@@ -14,7 +14,7 @@
 <script>
 export default {
   name: 'NSelect',
-  props: ['modelValue', 'type'],
+  props: ['modelValue'],
   emits: ['update:modelValue'],
   setup(props, { emit }) {
     function changeSelect(value) {

@@ -48,29 +48,40 @@ import { ElMessage } from 'element-plus'
 import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat'
 import { $t } from 'src/boot/i18n'
+import { cloneDeep } from 'lodash'
+import { filterParams } from 'src/util/diff.js'
+import router from 'src/router/index.js'
+//  路由接收参数 platform_shop_code, date
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NSelect },
   setup() {
     const route = useRouter()
-    console.log(route.currentRoute.value.query.platform_shop_codes)
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       lineCompareOption: null,
       showcharts: false,
       monthList: [],
-      date: '',
+      date: route.currentRoute.value.query.date || '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : ''
     })
     const arr = getDateArray(14, 'month', 2)
-    state.date = arr[0]
     arr.forEach(item => {
       state.monthList.unshift({ value: item, label: item })
     })
-    const { mergeOption, init, resize } = useChart({
+    if (!state.date) {
+      state.date = arr[0]
+    }
+    const params = reactive({
+      market: state.market,
+      platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
+      date: state.date
+    })
+
+    const { mergeOption: mergeOption1, getOption: getOption1, setOption: setOption1, init, resize } = useChart({
       type: 'pie',
       id: 'pieId'
     })
-    const { getMyChart, mergeOption: mergeOption1, getOption, setOption, init: init1, resize: resize1 } = useChart({
+    const { getMyChart, mergeOption, getOption, setOption, init: init1, resize: resize1 } = useChart({
       type: 'bar',
       id: 'barId'
     })
@@ -87,7 +98,7 @@ export default {
         formatter: function (params) {
           const data = `<div>
                            <div>${params.name}:</div>
-                           <div>${numFormat(params.data.value / 1000000, 2) + $t('$shop_tableName18') + ' '} ${numFormat(params.data.price) + $t('$price2')} </div>
+                           <div>${numFormat(params.data.value / 1000000, 2) + $t('$shop_tableName18') + ' '} ${params.data.price > 0 ? numFormat(params.data.price) + $t('$price2') : ''} </div>
                         </div>
                         `
           const html =
@@ -110,7 +121,7 @@ export default {
         formatter: function (params) {
           const data = `<div>
                            <div>${params.name}:</div>
-                           <div>${numFormat(params.data.value / 1000000, 2) + $t('$shop_tableName18')} </div>
+                           <div>${numFormat(params.data.value / 1000000, 2) + $t('$shop_tableName18')} ${params.data.price > 0 ? numFormat(params.data.price) + $t('$price2') : ''}</div>
                            <div>${$t('$stat_sale_share') + ':' + params.data.rate} </div>
                         </div>
                         `
@@ -126,7 +137,7 @@ export default {
       const list = dataList
       const data = []
       list.forEach((item) => {
-        data.push({ value: item.sales_total, name: item.item_title, unique_item_code: item.unique_item_code, rate: item.rate, price: item.price })
+        data.unshift({ value: item.sales_total, name: item.item_title, item_code: item.item_code, rate: item.rate, price: item.price })
       })
       seriesData.push({
         name: 'NoSense',
@@ -143,51 +154,72 @@ export default {
       }
     }
     function getData() {
-      const params = {
-        market: state.market,
-        date: state.date,
-        platform_shop_codes: ['1#:@oimoya']
-        // platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : []
-      }
+      params.market = state.market
+      params.date = state.date
+      params.platform_shop_codes = state.platform_shop_codes
+      router.push({
+        name: 'salesTotal',
+        query: filterParams({
+          Cpage: state.market,
+          platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+          date: params.date
+        })
+      })
+    }
+    function getTableData() {
       getSalesTotal(params).then(res => {
         if (res.data.code === 20000) {
           state.showcharts = true
           const { seriesData } = geneData(res.data.data.list)
-          option.series = seriesData
+          option.series = cloneDeep(seriesData)
+          option.series[0].data.splice(0, 1) // 去掉other
           option1.series = seriesData
           option.title.text = $t('$shop_tableName17', { value: res.data.data.rank_item_num }) + ' ' + $t('$stat_item_million_total', { value: numFormat(res.data.data.total_sales / 1000000, 2) })
           option1.title.text = $t('$shop_tableName17', { value: res.data.data.rank_item_num }) + ' ' + $t('$stat_item_million_total', { value: numFormat(res.data.data.total_sales / 1000000, 2) })
-          mergeOption(option1)
-          mergeOption1(option)
+          mergeOption1(option1)
+          mergeOption(option)
           const oriOption = getOption()
+          const oriOption1 = getOption1()
           const xAxis = oriOption.xAxis
           const yAxis = oriOption.yAxis
           oriOption.xAxis = yAxis
           oriOption.yAxis = xAxis
-          oriOption.xAxis.data = res.data.data.list.map(item => {
+          const arr = cloneDeep(res.data.data.list)
+          arr.splice(arr.length - 1, 1)
+          oriOption.xAxis.data = arr.map(item => {
             if (item.item_title.length > 11) {
               return item.item_title.slice(0, 11) + '...'
             } else {
               return item.item_title
             }
           })
+          oriOption1.series[0].label.normal.formatter = function (params) {
+            if (params.name.length > 11) {
+              return params.name.slice(0, 11) + '...' + params.data.rate
+            } else {
+              return params.name + params.data.rate
+            }
+          }
           oriOption.series[0].barMinWidth = 20
           oriOption.series[0].barWidth = 20
           oriOption.series[0].barMinHeight = 0
           delete oriOption.yAxis.splitNumber
           setOption(oriOption)
+          setOption1(oriOption1)
           init()
           init1()
           const myChart = getMyChart()
           myChart.on('click', function (params) {
-            window.open(`${process.env.BASEURL}/shop/detail/itemList?platform_shop_code=${state.platform_shop_code}?item_code=${params.data.unique_item_code}`)
+            if (params.data.item_code) {
+              window.open(`${process.env.BASEURL}/v/shop/detail/itemList?Cpage=${state.market}&platform_shop_code=${encodeURIComponent(state.platform_shop_code)}&item_code=${params.data.item_code}`)
+            }
           })
         } else {
           ElMessage.error(res.data.message)
         }
       })
     }
-    getData()
+    getTableData()
     return {
       ...toRefs(state),
       getData,

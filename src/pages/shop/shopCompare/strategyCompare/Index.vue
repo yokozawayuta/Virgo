@@ -9,19 +9,20 @@
             :monthArr="monthOption"
           />
         </el-form-item>
-         <el-form-item label="ジャンル">
-          <CategoryCascade :cidPath="cid_path" @callback="getCategory"></CategoryCascade>
+        <el-form-item label="ジャンル">
+          <CategoryCascadeSales :cidPath="cid_path" @callback="getCategory" :platform_shop_codes="platform_shop_codes"></CategoryCascadeSales>
         </el-form-item>
-        <NButton colorType="blue" @click="getData">検索</NButton>
+        <div class="b-flex"><NButton colorType="blue" @click="getData">検索</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
       <div v-loading="loading">
         <ChartTable
           :data="result"
-          type="day"
           :key="chartKey"
           @download="handleDownload"
+          :searchedCid="searchedCid"
+          :category="categoryTitle"
         ></ChartTable>
         <div class="q-mt-md">
             <MonthTable :data="result" @download="handleDownload"></MonthTable>
@@ -35,7 +36,7 @@
 import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
 import { useRoute } from 'vue-router'
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs } from 'vue'
 import { getStrategyCompare, SHOP_URL } from 'src/api/shop.js'
 import DateRange from 'src/components/DateRange'
 import ChartTable from './ChartTable'
@@ -43,7 +44,9 @@ import NButton from 'src/components/NButton'
 import { NDownLoad } from 'src/util/download'
 import MonthTable from '../shopTrend/MonthTable'
 import { getMonthsInRange } from 'src/util/date.js'
-import CategoryCascade from 'src/components/CategoryCascade'
+import CategoryCascadeSales from 'src/components/categorySales'
+import { getCompareShop } from '../../list/compare/compare'
+
 export default {
   name: 'Index',
   components: {
@@ -53,7 +56,7 @@ export default {
     NButton,
     DateRange,
     MonthTable,
-    CategoryCascade
+    CategoryCascadeSales
   },
   setup() {
     const route = useRoute()
@@ -61,22 +64,34 @@ export default {
       dateStart: '',
       dateEnd: '',
       result: null,
+      categoryTitle: '',
       loading: false,
       chartKey: 0,
-      cid_path: route.query?.cid_path
+      cid_path: '',
+      platform_shop_codes: [],
+      searchedCid: ''
     })
 
-    function getCategory(category) {
+    const result = getCompareShop((route.query?.Cpage || 'rakuten') + 'NewShopIds')
+    result.forEach(item => {
+      state.platform_shop_codes.push(item.platform_shop_code)
+    })
+
+    function getCategory(category, title, isInit) {
       state.cid_path = category
+      state.categoryTitle = title
+      if (isInit) {
+        getData()
+      }
     }
     function getData() {
+      state.searchedCid = state.cid_path
       const params = {
         market: route.query?.Cpage || 'rakuten',
-        platform_shop_codes: [route.query?.platform_shop_codes],
+        platform_shop_codes: state.platform_shop_codes,
         date_start: state.dateStart,
         date_end: state.dateEnd,
-        date_type: 'day',
-        fields: ['salse']
+        cid_path: state.cid_path
       }
       state.loading = true
       if (state.result) {
@@ -94,20 +109,30 @@ export default {
         })
     }
 
-    onMounted(() => {
-      getData()
-    })
+    function initCondition() {
+      if (route.query.date_start) {
+        state.dateStart = route.query.date_start
+      }
+      if (route.query.date_end) {
+        state.dateEnd = route.query.date_end
+      }
+
+      if (route.query?.cid_path) {
+        state.cid_path = decodeURIComponent(route.query?.cid_path)
+      }
+    }
+
+    initCondition()
 
     function handleDownload(type) {
       const params = {
         market: route.query?.Cpage || 'rakuten',
-        platform_shop_codes: [route.query?.platform_shop_codes],
+        platform_shop_codes: state.platform_shop_codes,
         date_start: state.dateStart,
         date_end: state.dateEnd,
-        date_type: 'day',
-        fields: ['salse']
+        cid_path: state.cid_path
       }
-      NDownLoad(params, SHOP_URL.GETSHOPTRENDSALES, type)
+      NDownLoad(params, SHOP_URL.STRATEGYCOMPARE, type)
     }
 
     function geneMonthOption() {
@@ -119,11 +144,13 @@ export default {
       state.dateEnd = state.monthOption[state.monthOption.length - 1]
     }
     geneMonthOption()
+
     return {
       ...toRefs(state),
       getData,
       handleDownload,
       getCategory
+      // initData
     }
   }
 }

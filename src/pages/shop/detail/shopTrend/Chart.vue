@@ -77,11 +77,14 @@ export default {
           // confine: true,
           formatter: function (params) {
             let rakutenEventStr = ''
-            if (params.data.rakuten_event) {
+            if (params.data.rakuten_event && params.data.rakuten_event.length > 0) {
               rakutenEventStr = `
-                          <div style="display:flex"><div>楽天企画:</div>
-                            <div style="margin-left:30px">${params.data.rakuten_event}</div>  
-                          </div>`
+                          <div style="display:flex"><div>楽天企画:</div><div>`
+              params.data.rakuten_event.forEach(item => {
+                rakutenEventStr += `<div style="margin-left:30px">${params.data.rakuten_event}</div> `
+              })
+
+              rakutenEventStr += '</div></div>'
             }
             const data = `
                         <div>${params.data.date}:</div>
@@ -111,11 +114,11 @@ export default {
     function geneData(valueKey) {
       const seriesData = []
       const yAxisData = []
-      const list = props.data.list[0].trend
+      const list = props.data.list?.[0]?.trend || []
       const data = []
 
       list.forEach((item) => {
-        if (props.type === 'day' && valueKey === 'sales') {
+        if (props.type === 'day') {
           data.push({
             value: item[valueKey],
             date: item.date,
@@ -133,7 +136,7 @@ export default {
         itemStyle: {
           normal: {
             color: function (params) {
-              return isWeekend(params.data.date) ? '#ff7113' : 'rgb(13, 84, 172)'
+              return (params.data.rakuten_event && params.data.rakuten_event.length > 0) ? '#ff7113' : 'rgb(13, 84, 172)'
             }
           }
         }

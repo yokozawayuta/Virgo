@@ -4,7 +4,7 @@
       <div class="shop-breadCrumb ">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0"> > </span>
-          <span :class="item.path ? 'shop-hover-underline' : ''" @click="index === 2 ? goToPath(path) : ''">{{ item.title }}</span>
+          <span :class="item.path ? 'shop-hover-underline' : ''" @click="item.path ? goToPath(item.path) : ''">{{ item.title }}</span>
         </template>
       </div>
       <div class="b-flex stat-tab-content">
@@ -17,8 +17,10 @@
       <div  class="shop-condition-content">
         <ItemList v-if="tab === '1'"></ItemList>
         <ShopTrend v-if="tab === '2'"></ShopTrend>
-        <shopTrack v-if="tab === '3'"></shopTrack>
+        <ShopTrack v-if="tab === '3'"></ShopTrack>
+        <ShopDetail v-if="tab === '4'"></ShopDetail>
         <SalesTotal v-if="tab === '5'"></SalesTotal>
+        <CategoryAnalysis v-if="tab === '6'"></CategoryAnalysis>
         <TopItemList v-if="tab === '7'"></TopItemList>
         <ShopAds v-if="tab === '8'"></ShopAds>
       </div>
@@ -31,13 +33,18 @@ import { reactive, toRefs, watch } from 'vue'
 import { $t } from 'boot/i18n.js'
 import ItemList from './ItemList.vue'
 import router from 'src/router/index.js'
-import shopTrack from './shopTrack.vue'
+import ShopTrack from './shopTrack.vue'
 import SalesTotal from './SalesTotal.vue'
 import TopItemList from './TopItemList.vue'
 import ShopTrend from './shopTrend/Index'
 import ShopAds from './ShopAds'
+import ShopDetail from './ShopDetail'
+import CategoryAnalysis from './categoryAnalysis/Index'
+import { getShopDetail } from 'src/api/shop'
+import { getItemInfo } from 'src/api/item'
+import { filterParams } from 'src/util/diff'
 export default {
-  components: { ItemList, shopTrack, SalesTotal, TopItemList, ShopTrend, ShopAds },
+  components: { ItemList, ShopTrack, SalesTotal, TopItemList, ShopTrend, ShopAds, ShopDetail, CategoryAnalysis },
   setup() {
     const route = useRouter()
     const state = reactive({
@@ -45,6 +52,7 @@ export default {
       shopName: '',
       tab: route.currentRoute.value.name || 'itemList',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
+      unique_item_code: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : '',
       shopId: '',
       breadCrumb: [],
       type: '1',
@@ -68,6 +76,9 @@ export default {
         if (route.currentRoute.value.path.indexOf('/itemList') > -1) {
           state.tab = '1'
           state.breadCrumb.push({ title: $t('$itemAll') })
+        } else if (route.currentRoute.value.path.indexOf('/trend') > -1) {
+          state.tab = '2'
+          state.breadCrumb.push({ title: $t('$ShopSituation') })
         } else if (route.currentRoute.value.path.indexOf('/shopTrack') > -1) {
           state.breadCrumb.push({ title: $t('$shopAdd') })
           state.tab = '3'
@@ -80,9 +91,15 @@ export default {
           } else {
             state.breadCrumb.push({ title: $t('$price2') })
           }
+        } else if (route.currentRoute.value.path.indexOf('/shopDetail') > -1) {
+          state.tab = '4'
+          state.breadCrumb.push({ title: $t('$shopDetail') })
         } else if (route.currentRoute.value.path.indexOf('/salesTotal') > -1) {
           state.tab = '5'
           state.breadCrumb.push({ title: $t('$structuralAnalysis') })
+        } else if (route.currentRoute.value.path.indexOf('/category') > -1) {
+          state.tab = '6'
+          state.breadCrumb.push({ title: $t('$categoryAnalysis') })
         } else if (route.currentRoute.value.path.indexOf('/topItemList') > -1) {
           state.tab = '7'
           state.breadCrumb.push({ title: $t('$itemAdvertisement') })
@@ -99,15 +116,55 @@ export default {
         immediate: true
       }
     )
+    function getShopInfo() {
+      const params = {
+        market: state.market,
+        platform_shop_code: state.platform_shop_code
+      }
+      getShopDetail(params).then(res => {
+        if (res.data.code === 20000) {
+          state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'list' })
+          if (state.unique_item_code) {
+            getItemDetail()
+          }
+        }
+      })
+    }
+    function getItemDetail() {
+      const params = {
+        market: state.market,
+        unique_item_codes: [state.unique_item_code]
+      }
+      getItemInfo(params).then(res => {
+        if (res.data.code === 20000) {
+          state.breadCrumb[4] = {
+            title: $t('$shopAdd'),
+            path: 'shopTrack'
+          }
+          state.breadCrumb.splice(5, 0, { title: res.data.data.list[0].item_title })
+        }
+      })
+    }
+    getShopInfo()
     function goToPath(type, code) {
-      if (type === 'index') {
-        router.push({ name: 'shopList', query: { market: state.market } })
+      if (type === 'shopTrack') {
+        router.push({ name: 'shopTrack', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
+      } else if (state.tab * 1 > 6) {
+        if (type === 'list') {
+          router.push({ name: 'marketingList', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
+        } else {
+          router.push({ name: 'marketingList', query: { Cpage: state.market } })
+        }
       } else {
-        router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
+        if (type === 'list') {
+          router.push({ name: 'shopList', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
+        } else {
+          router.push({ name: 'shopList', query: { Cpage: state.market } })
+        }
       }
     }
     function switchTab(path) {
-      router.push({ name: path, query: { market: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+      router.push({ name: path, query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
     }
     return {
       ...toRefs(state),

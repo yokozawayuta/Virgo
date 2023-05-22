@@ -19,17 +19,18 @@ import { setTrackItem } from 'src/api/item'
 import { ElMessage } from 'element-plus'
 
 export default defineComponent({
-  props: ['value', 'unique_item_code', 'type'],
+  props: ['market', 'unique_item_code', 'track_type', 'value', 'type'],
   setup(prop) {
     const isOpen = ref(false)
-    isOpen.value = cloneDeep(prop.value)
+    isOpen.value = cloneDeep(prop.value === 'オン' ? 1 : 0)
     const toggle = (value) => {
       isOpen.value = !isOpen.value
+
       const params = {
         market: prop.market,
         unique_item_code: prop.unique_item_code,
         track_type: prop.track_type,
-        track_value: value
+        track_value: value === 'オン' ? 0 : 1
       }
       set(params)
     }

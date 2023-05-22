@@ -1,0 +1,145 @@
+<template>
+  <div>
+    <el-select v-for="(item, index) in categoryList" :key="index" v-model="item.cidPath" @change="changeCategoey(item.cidPath, item.list, item.level)">
+      <el-option v-for="items in item.list" :key="items.cid_path" :label="items.title" :value="items.cid_path" :class="'option' + items.shopNum"></el-option>
+    </el-select>
+  </div>
+</template>
+<script>
+import { getShopScaleSales } from 'src/api/shop/shop.js'
+import { reactive, toRefs } from 'vue'
+import { useRouter } from 'vue-router'
+import { cloneDeep } from 'lodash'
+import { getDateArray } from 'src/util/date'
+// import { cloneDeep } from 'lodash'
+export default {
+  name: 'CategoryCascadeSales',
+  props: ['cidPath', 'platform_shop_codes'],
+  setup(prop, { emit }) {
+    const route = useRouter()
+    const state = reactive({
+      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      categoryList: [],
+      lastData: {}
+    })
+    const params = {
+      market: state.market,
+      platform_shop_codes: prop.platform_shop_codes,
+      date_start: '',
+      date_end: '',
+      cid_path: ''
+    }
+    const arr = getDateArray(14, 'month', 2)
+    params.date_start = arr[13]
+    params.date_end = arr[0]
+    async function init() {
+      let title = ''
+      state.categoryList = []
+      params.cid_path = prop.cidPath
+      state.lastData = await getData(params)
+      title = state.lastData.cid_path_title
+      const obj = {
+        cidPath: '',
+        list: [],
+        level: state.lastData?.cid_paths?.length
+      }
+      if (prop.cidPath === '') {
+        if (state.lastData.list.length > 0) {
+          const list = cloneDeep(state.lastData.list)
+          obj.list = formatter(list)
+          state.categoryList.push(obj)
+        }
+        emit('callback', '', 'ALL', true)
+      } else {
+        for (let i = 0; i < state.lastData.cid_paths.length; i++) {
+          params.cid_path = state.lastData.cid_paths[i]
+          const data = await getData(params)
+          console.log(data.list)
+          if (data.list.length > 0) {
+            title = data.cid_path_title
+            const obj = {
+              cidPath: (i === (state.lastData.cid_paths.length - 1)) ? '' : state.lastData.cid_paths[i + 1],
+              list: [],
+              level: i + 1
+            }
+            obj.list = formatter(data.list)
+            state.categoryList.push(obj)
+          }
+        }
+        emit('callback', params.cid_path, title, true)
+      }
+    }
+    function formatter(list) {
+      const arr = []
+      list.forEach(item => {
+        const obj = {
+          cid_path: item.cid_path,
+          shopNum: 0,
+          is_parent: item.is_parent,
+          title: item.cid_path_title
+        }
+        const str = []
+        item.sales.forEach((items, index) => {
+          if (items.sales > 0) {
+            obj.shopNum++
+            str.push(prop.platform_shop_codes.indexOf(items.platform_shop_code) + 1)
+          }
+        })
+        obj.title = obj.title + '(' + str.join(',') + ')'
+        arr.push(obj)
+      })
+      arr.unshift({ cid_path: '', title: 'All' })
+      return arr
+    }
+    // 初始化
+    init()
+    function getData(params) {
+      return getShopScaleSales(params).then(res => {
+        if (res.data.code === 20000) {
+          if (res.data.data.list.length === 1 && res.data.data.list[0].cid_path === params.cid_path) {
+            res.data.data.list = []
+          }
+          return res.data.data
+        } else {
+          return []
+        }
+      })
+    }
+    async function changeCategoey(cidPath, list, level) {
+      state.categoryList.splice(level, state.categoryList.length)
+      let isParent = true
+      let title = ''
+      list.forEach(item => {
+        if (item.cid_path === cidPath) {
+          isParent = item.is_parent
+          title = item.title
+        }
+      })
+      if (isParent > 0) {
+        if (cidPath !== '') {
+          const obj = {
+            cidPath: '',
+            list: [],
+            level: level + 1
+          }
+          params.cid_path = cidPath
+          state.lastData = await getData(params)
+          if (state.lastData.list.length > 0) {
+            const list = cloneDeep(state.lastData.list)
+            obj.list = formatter(list)
+            state.categoryList.push(obj)
+          }
+        }
+      }
+      if (cidPath === '' && state.categoryList.length > 1) {
+        cidPath = state.categoryList[state.categoryList.length - 2].cidPath
+      }
+      emit('callback', cidPath, title)
+    }
+    return {
+      ...toRefs(state),
+      changeCategoey
+    }
+  }
+}
+</script>

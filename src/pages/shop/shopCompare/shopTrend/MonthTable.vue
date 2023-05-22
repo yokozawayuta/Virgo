@@ -48,6 +48,7 @@ export default {
     })
 
     function geneData() {
+      state.result = []
       const list = props.data?.list || []
       if (list.length === 0) {
         return
@@ -97,7 +98,7 @@ export default {
       const arrObj = {}
       props.data?.dates?.forEach(item => {
         const year = item.substring(0, 4)
-        const month = item.substring(4, 6)
+        const month = item.substring(5, 7)
         if (arrObj[year]) {
           arrObj[year].push(month)
         } else {
@@ -138,7 +139,7 @@ export default {
     }
 
     function jump(platformShopCode) {
-      router.push({ name: 'itemList', query: { platform_shop_codes: encodeURIComponent(platformShopCode) } })
+      router.push({ name: 'itemList', query: { platform_shop_code: encodeURIComponent(platformShopCode), Cpage: state.market } })
     }
     return {
       ...toRefs(state),

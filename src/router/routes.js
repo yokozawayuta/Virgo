@@ -70,7 +70,7 @@ const routes = [
           {
             path: 'catalogList',
             name: 'catalogList',
-            component: () => import('pages/item/catalogList/Index.vue')
+            component: () => import('pages/item/cataloglist/index.vue')
           },
           {
             path: 'search',
@@ -215,15 +215,23 @@ const routes = [
           {
             path: 'compare',
             name: 'compare',
-            redirect: { name: 'shopItems' },
+            redirect: { name: 'shopTrend' },
             children: [
               {
                 path: 'shopItems',
                 name: 'shopItems',
                 component: () => import('pages/shop/shopCompare/index.vue')
               }, {
-                path: 'compareShop',
+                path: 'shopTrend',
                 name: 'shopTrend',
+                component: () => import('pages/shop/shopCompare/index.vue')
+              }, {
+                path: 'strategyCompare',
+                name: 'strategyCompare',
+                component: () => import('pages/shop/shopCompare/index.vue')
+              }, {
+                path: 'categoryCompare',
+                name: 'categoryCompare',
                 component: () => import('pages/shop/shopCompare/index.vue')
               }
             ]
@@ -315,9 +323,9 @@ const routes = [
         component: () => import('pages/stat/ent/Index.vue')
       },
       {
-        path: 'test',
+        path: 'test'
         // component: () => import('pages/stat/component/index.vue')
-        component: () => import('pages/shop/shopCompare/strategyCompare/Index.vue')
+        // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
       },
       {
         path: 'error',

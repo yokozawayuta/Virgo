@@ -2,10 +2,11 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$category')">
-        <CategoryCascade :cidPath="cid_path"  @callback="getCategory"></CategoryCascade>
+        <CategoryCascadeSales :cidPath="cidPath" :platform_shop_codes="shops"  @callback="getCategory"></CategoryCascadeSales>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$condition11')">
-        <el-checkbox-group v-model="platform_shop_codes">
+        <el-checkbox v-model="checkAll" @change="handleCheckAllChange" class="b-margin-right20">ALL</el-checkbox>
+        <el-checkbox-group v-model="shops">
           <el-checkbox v-for="item in shopList" :key="item.platform_shop_code" :label="item.platform_shop_code" >{{ item.shop_title }}</el-checkbox>
         </el-checkbox-group>
       </el-form-item>
@@ -62,47 +63,57 @@ import { useMixPagination } from 'src/util/mixPagination.js'
 import { getCompareShop } from '../list/compare/compare'
 import { useRouter } from 'vue-router'
 import { NDownLoad } from 'src/util/download'
-import CategoryCascade from 'src/components/CategoryCascade.vue'
+import CategoryCascadeSales from 'src/components/categorySales.vue'
 import { $t } from 'src/boot/i18n'
 import { getDateArray } from 'src/util/date'
 import router from 'src/router/index.js'
+import { filterParams } from 'src/util/diff'
 export default {
+  // 接受路由参数 cid_path， shop， date
   name: 'shopItems',
-  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, ItemCompareDialog, CategoryCascade, NSelect },
+  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, ItemCompareDialog, CategoryCascadeSales, NSelect },
   setup() {
     const route = useRouter()
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       showDialog: false,
+      checkAll: true,
       monthList: [],
       shopList: [],
-      cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : ''
-    })
-    const params = reactive({
-      cid_path: state.cidPath,
-      platform_shop_codes: [],
-      market: state.market,
-      date: '',
-      sort_type: 'price',
-      order_type: 'desc'
-    })
-    const defaultSort = ref({
-      prop: 'price',
-      order: 'descending'
+      cidPath: route.currentRoute.value.query?.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
+      shops: route.currentRoute.value.query.shops ? JSON.parse(decodeURIComponent(route.currentRoute.value.query.shops)) : [],
+      date: route.currentRoute.value.query.date || ''
     })
     const arr = getDateArray(14, 'month', 2)
-    params.date = arr[0]
-    state.shopList = getCompareShop(state.market + 'ShopIds')
-    state.shopList.forEach(item => {
-      params.platform_shop_codes.push('1#:@rakuten24')
-    })
     arr.forEach(item => {
       state.monthList.unshift({ value: item, label: item })
+    })
+    if (!state.date) {
+      state.date = arr[0]
+    }
+    state.shopList = getCompareShop(state.market + 'NewShopIds')
+    if (state.shops.length < 1) {
+      state.shopList.forEach(item => {
+        state.shops.push(item.platform_shop_code)
+      })
+    }
+    state.checkAll = ((state.shops.length < 1 || state.shops.length === state.shopList.length))
+    const params = reactive({
+      cid_path: state.cidPath,
+      platform_shop_codes: state.shops,
+      market: state.market,
+      date: state.date,
+      sort_type: route.currentRoute.value.query?.item_title || 'sales_total',
+      order_type: route.currentRoute.value.query?.order_type || 'desc'
+    })
+    const defaultSort = ref({
+      prop: params.sort_type,
+      order: params.order_type === 'desc' ? 'descending' : 'ascending'
     })
     state.tableName = [ // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
       {
         label: $t('$itemName'),
-        minWidth: 70,
+        wdth: 70,
         render(h, scope) {
           return (
             <img src={scope.item_image} width="60" height="60"/>
@@ -126,14 +137,21 @@ export default {
         width: 180,
         render(h, scope) {
           return h(
-            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
+            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath(item) }}>{scope?.category[item]}</span></span>) : '' }</div>
           )
         }
       },
       {
         label: $t('$shopName'),
         width: 180,
-        prop: 'shop_title'
+        prop: 'shop_title',
+        render(h, scope) {
+          return (
+            <div class="table-title">
+              <a target='_blank' href={scope.shop_url} > {scope.shop_title}</a>
+            </div>
+          )
+        }
       },
       {
         label: $t('$price2'),
@@ -178,7 +196,7 @@ export default {
           return (
             <span>
             <span>{$t('$shop_1v0_rank_best')}</span>
-            <Tooltip msg={$t('shop_1v0_rank_tooltip')}></Tooltip>
+            <Tooltip msg={$t('$shop_1v0_rank_tooltip')}></Tooltip>
             </span>
           )
         }
@@ -192,7 +210,7 @@ export default {
           return (
             <span>
             <span>{$t('$shop_1v1_rank_best')}</span>
-            <Tooltip msg={$t('shop_1v1_rank_tooltip')}></Tooltip>
+            <Tooltip msg={$t('$shop_1v1_rank_tooltip')}></Tooltip>
             </span>
           )
         }
@@ -206,7 +224,7 @@ export default {
           return (
             <span>
             <span>{$t('$shop_1v2_rank_best')}</span>
-            <Tooltip msg={$t('shop_1v2_rank_tooltip')}></Tooltip>
+            <Tooltip msg={$t('$shop_1v2_rank_tooltip')}></Tooltip>
             </span>
           )
         }
@@ -220,7 +238,7 @@ export default {
           return (
             <span>
             <span>{$t('$shop_1v3_rank_best')}</span>
-            <Tooltip msg={$t('shop_1v3_rank_tooltip')}></Tooltip>
+            <Tooltip msg={$t('$shop_1v3_rank_tooltip')}></Tooltip>
             </span>
           )
         }
@@ -234,7 +252,7 @@ export default {
           return (
             <span>
             <span>{$t('$hotShop_table14')}</span>
-            <Tooltip msg={state.market === 'rakuten' ? $t('scale_table4') : $t('shop_month_tooltip_yahoo')}></Tooltip>
+            <Tooltip msg={state.market === 'rakuten' ? $t('$scale_table4') : $t('$shop_month_tooltip_yahoo')}></Tooltip>
             </span>
           )
         }
@@ -248,7 +266,7 @@ export default {
           return (
             <span>
             <span>{$t('$shop_month_sales_num')}</span>
-            <Tooltip msg={$t('shop_month_sales_num_tooltip')}></Tooltip>
+            <Tooltip msg={$t('$shop_month_sales_num_tooltip')}></Tooltip>
             </span>
           )
         }
@@ -269,6 +287,22 @@ export default {
       } else if (type === 'download') {
         NDownLoad(params, '/shop/get-compare-shop-items', info)
         return
+      } else if (type === 'search') {
+        params.cid_path = state.cidPath
+        params.platform_shop_codes = state.shops
+        params.date = state.date
+        router.push({
+          name: 'shopItems',
+          query: filterParams({
+            Cpage: state.market,
+            shops: state.shops ? encodeURIComponent(JSON.stringify(state.shops)) : '',
+            cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
+            date: params.date,
+            sort_type: params.sort_type,
+            order_type: params.order_type
+          })
+        })
+        return
       }
       queryData(1, true)
     }
@@ -285,15 +319,11 @@ export default {
       })
       return data
     }
-    function goToPath(type, code) {
-      if (type === 'index') {
-        router.push({ name: 'shopList', query: { market: state.market } })
-      } else if (type === 'goBack') {
-        router.push({ name: 'shopItems', query: { market: state.market, cid_path: encodeURIComponent(code) } })
-      }
+    function goToPath(code) {
+      router.push({ name: 'shopItems', query: { Cpage: state.market, cid_path: encodeURIComponent(code) } })
     }
-    function getCategory(category) {
-      params.cid_path = category
+    function getCategory(category, title) {
+      state.cidPath = category
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0
@@ -308,9 +338,16 @@ export default {
         }
       }
     }
+    function handleCheckAllChange(val) {
+      state.shops = []
+      if (val) {
+        state.shopList.forEach(item => {
+          state.shops.push(item.platform_shop_code)
+        })
+      }
+    }
     return {
       ...toRefs(state),
-      ...toRefs(params),
       loading,
       curPage,
       pageSize,
@@ -321,6 +358,7 @@ export default {
       defaultSort,
       getData,
       getCategory,
+      handleCheckAllChange,
       headerMethod
     }
   }

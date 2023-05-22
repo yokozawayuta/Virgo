@@ -7,7 +7,7 @@
           ~
           <NDatePicker v-model="dateEnd" :disabled-date="disabledDate"></NDatePicker>
         </el-form-item>
-        <NButton colorType="blue" @click="getData">検索</NButton>
+        <div class="b-flex"><NButton colorType="blue" @click="getData">検索</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
@@ -49,6 +49,7 @@ import ChartFrame from 'src/components/ChartFrame'
 import NDatePicker from 'src/components/form/NDatePicker'
 import NButton from 'src/components/NButton'
 import { disabledDate, initDate } from '../commonJs/date.js'
+import { filterParams } from 'src/util/diff.js'
 export default {
   name: 'ShopAds',
   components: {
@@ -69,7 +70,7 @@ export default {
     const state = reactive({
       ...initDate(),
       market: route.query?.Cpage || 'rakuten',
-      platform_shop_code: route.query.platform_shop_codes,
+      platform_shop_code: decodeURIComponent(route.query.platform_shop_code),
       tableData: [],
       tableName: []
     })
@@ -105,7 +106,7 @@ export default {
         render(h, row) {
           if (row.explosive_index >= 2) {
             return (
-              <span class="click-span" onClick={jumpToShopItemList}>
+              <span class="click-span" onClick={() => jumpToShopItemList(row.date) }>
                 上昇(
                 <span class={colorExplosive(row.explosive_index)}>
                   {row.explosive_index}
@@ -114,7 +115,7 @@ export default {
               </span>
             )
           } else {
-            return <span class="click-span" onClick={jumpToShopItemList}>詳細</span>
+            return <span class="click-span" onClick={() => jumpToShopItemList(row.date) }>詳細</span>
           }
         }
       },
@@ -123,12 +124,16 @@ export default {
         prop: 'date',
         width: 150,
         render(h, row) {
-          if (row.rakuten_event_type) {
+          if (row.rakuten_event && row.rakuten_event.length > 0) {
+            const result = []
+            row.rakuten_event.forEach(item => {
+              result.push(<RakutenPlanIcon
+                type={item.type}
+                title={item.title}
+              ></RakutenPlanIcon>)
+            })
             return (
-              <RakutenPlanIcon
-                type={row.rakuten_event_type}
-                title={row.rakuten_event_title}
-              ></RakutenPlanIcon>
+              result
             )
           }
         }
@@ -140,7 +145,7 @@ export default {
         render(h, row) {
           const result = []
           Object.keys(row.shop_ad || {}).forEach((key) => {
-            result.push(<AdIcon type={key} value={row.shop_ad[key]} onClick={jumpToAds}></AdIcon>)
+            result.push(<AdIcon type={key} value={row.shop_ad[key]} onClick={() => jumpToAds(row.date, 'shop', key)} style="cursor:pointer"></AdIcon>)
           })
           return result
         }
@@ -152,7 +157,7 @@ export default {
         render(h, row) {
           const result = []
           Object.keys(row.item_ad || {}).forEach((key) => {
-            result.push(<AdIcon type={key} value={row.item_ad[key]} onClick={jumpToAds}></AdIcon>)
+            result.push(<AdIcon type={key} value={row.item_ad[key]} onClick={() => jumpToAds(row.date, 'item', key)} style="cursor:pointer"></AdIcon>)
           })
           return result
         }
@@ -161,20 +166,20 @@ export default {
         label: '商品名変更数',
         width: 150,
         render(h, row) {
-          return <span class="click-span" onClick={jumpToTrend}>{row.title_change_count}</span>
+          return <span class="click-span" onClick={() => jumpToTrack(row.date, 'title')}>{row.title_change_count}</span>
         }
       },
       {
         label: '価格変更数',
         width: 150,
         render(h, row) {
-          return <span class="click-span" onClick={jumpToTrend}>{row.price_change_count}</span>
+          return <span class="click-span" onClick={() => jumpToTrack(row.date, 'price')}>{row.price_change_count}</span>
         }
       },
       {
         width: 150,
         render(h, row) {
-          return <span class="click-span" onClick={jumpToTrend}>{row.point_change_count}</span>
+          return <span class="click-span" onClick={() => jumpToTrack(row.date, 'point')}>{row.point_change_count}</span>
         },
         headerRender() {
           if (state.market === 'rakuten') {
@@ -192,7 +197,7 @@ export default {
       {
         width: 150,
         render(h, row) {
-          return <span class="click-span" onClick={jumpToTrend}>{row.super_deal}</span>
+          return <span class="click-span" onClick={() => jumpToTrack(row.date, 'point', 1)}>{row.super_deal}</span>
         },
         headerRender() {
           return (
@@ -206,13 +211,13 @@ export default {
       {
         label: 'ショップポイント',
         prop: 'shop_point',
-        width: 100
+        width: 150
       },
       {
         label: '新ランク入り商品数',
         width: 150,
         render(h, row) {
-          return <span class="click-span" onClick={jumpToTrend}>{row.new_item_count}</span>
+          return <span class="click-span" onClick={() => jumpToTrack(row.date, 'rank')}>{row.new_item_count}</span>
         }
       }
     ]
@@ -265,15 +270,42 @@ export default {
       NDownLoad(params, MARKETING_URL.SHOPADANALYSIS, type)
     }
 
-    function jumpToTrend(type) {
-      console.log()
+    function jumpToTrack(date, type, superDeal) {
+      const params = {
+        Cpage: state.market,
+        date,
+        type,
+        platform_shop_code: encodeURIComponent(state.platform_shop_code)
+      }
+      if (superDeal) {
+        params.is_superdeal = 1
+      }
+      router.push({ name: 'track', query: filterParams({ ...params }) })
     }
 
-    function jumpToShopItemList() {
-
+    function jumpToShopItemList(date) {
+      const params = {
+        Cpage: state.market,
+        date,
+        platform_shop_code: encodeURIComponent(state.platform_shop_code)
+      }
+      router.push({ name: 'AnalysisItemList', query: filterParams({ ...params }) })
     }
 
-    function jumpToAds() {}
+    function jumpToAds(date, type, adType) {
+      const params = {
+        Cpage: state.market,
+        date_start: date,
+        date_end: date,
+        type: adType,
+        platform_shop_code: encodeURIComponent(state.platform_shop_code)
+      }
+      if (type === 'shop') {
+        router.push({ name: 'AnalysisShopAd', query: filterParams({ ...params }) })
+      } else {
+        router.push({ name: 'AnalysisItemAd', query: filterParams({ ...params }) })
+      }
+    }
 
     return {
       ...toRefs(state),

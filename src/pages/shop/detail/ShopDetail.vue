@@ -1,0 +1,140 @@
+<template>
+  <div class="shop_detail">
+    <div class="border">
+      <div><span class="title">ショップ名: &nbsp;</span>{{ result.shop_title }}</div>
+      <div>
+        <a :href="result.shop_url">{{ result.shop_url }}</a>
+      </div>
+    </div>
+    <div class="border b-flex b-space-between ">
+      <div>
+        <div v-if="['rakuten', 'yahoo'].includes(market)">
+          <span class="title">ジャンル: &nbsp;</span>{{ result.main_category_title }}
+        </div>
+        <div><span class="title">地域: &nbsp;</span>{{ result.region }}</div>
+        <div v-if="['rakuten'].includes(market)">
+          <span class="title">商品数: &nbsp;</span>{{ numFormat(result.item_num) }}
+        </div>
+        <div>
+          <span class="title">ランク入り商品数: &nbsp;</span
+          >{{ numFormat(result.hot_item_num) }}
+        </div>
+        <div>
+          <span class="title">最近30日売上指数（千円） : &nbsp; &nbsp;</span
+          >{{ numFormat(result.last_30_sales / 1000) }}
+        </div>
+      </div>
+
+      <div class="rate_div">
+        <h4>総合評価</h4>
+        <div class="star">
+          <div class="star-value" :style="{width: result.review_rate / 5 * 100 + '%'}"></div>
+        </div>
+        <div class="rate">{{ result.review_rate }}</div>
+        <div>
+          <span class="title"
+            >レビュー総数: &nbsp; {{ numFormat(result.review_num) }}件</span
+          >
+        </div>
+      </div>
+    </div>
+
+  </div>
+</template>
+<script>
+import { reactive, toRefs, onMounted } from 'vue'
+import { getShopDetail } from 'src/api/shop.js'
+import { useRoute } from 'vue-router'
+import { numFormat } from 'src/util/numFormat.js'
+export default {
+  name: 'ShopDetail',
+  setup() {
+    const route = useRoute()
+    const state = reactive({
+      market: route.query.Cpage || 'rakuten',
+      result: {}
+    })
+    onMounted(() => {
+      getShopDetail({
+        market: state.market,
+        platform_shop_code: decodeURIComponent(route.query?.platform_shop_code)
+      }).then((res) => {
+        if (res.data.code === 20000) {
+          state.result = res.data.data
+        }
+      })
+    })
+    return {
+      ...toRefs(state),
+      numFormat
+    }
+  }
+}
+</script>
+
+<style scoped lang="scss">
+.shop_detail {
+  width: 900px;
+  margin-top: 10px;
+  margin-left: 5%;
+  .title {
+    font-weight: bold;
+  }
+  a {
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+  .border {
+    padding: 5px 30px;
+
+    border: 1px solid #ddd;
+    div {
+      margin-bottom: 4px;
+    }
+    &:first-child {
+      border-radius: 15px 15px 0 0;
+      border-bottom: 0;
+    }
+    &:nth-child(2) {
+      padding: 10px 40px;
+    }
+    .rate_div {
+      height: 240px;
+      padding: 10px 40px;
+      width: fit-content;
+      margin-top: 10px;
+      display: flex;
+      background: -webkit-linear-gradient(top, #fefefe, #ececec);
+      flex-direction: column;
+      align-items: center;
+      h4 {
+        font-weight: bold;
+        margin: 25px 0 15px;
+        font-size: 18px;
+      }
+      .rate {
+        color: #fe0000;
+        font-weight: bold;
+        font-size: 18px;
+      }
+      .star {
+        background-image: url(../../../assets/img/star.png);
+        background-repeat: no-repeat;
+        background-color: transparent;
+        height: 27px;
+        width: 145px;
+        display: block;
+        background-position: 0 -29px;
+        .star-value {
+          background-image: url(../../../assets/img/star.png);
+          background-repeat: no-repeat;
+          background-color: transparent;
+          height: 27px;
+          display: block;
+        }
+      }
+    }
+  }
+}
+</style>

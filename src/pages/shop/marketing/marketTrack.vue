@@ -8,9 +8,9 @@
         <NSelect v-model="type" :dataList="typeList" class="select-Width1"></NSelect>
       </el-form-item>
       <el-form-item  :label="$t('$logDate')">
-        <NDatePicker v-model="dateStart" :type="date" :clearable="false"></NDatePicker>
+        <NDatePicker v-model="dateStart" :clearable="false"></NDatePicker>
         <span class="b-margin10">〜</span>
-        <NDatePicker v-model="dateEnd" :type="date" :clearable="false"></NDatePicker>
+        <NDatePicker v-model="dateEnd" :clearable="false"></NDatePicker>
       </el-form-item>
       <span @click="getData('search','')" class="shop-search">{{$t('$search')}}</span>
     </el-form>
@@ -63,6 +63,8 @@ import { useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import dayjs from 'dayjs'
+import { getHtml } from 'src/util/diff'
+import HtmlText from '../component/htmlText.vue'
 import { NDownLoad } from 'src/util/download'
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NDatePicker, CategoryCascade },
@@ -77,21 +79,31 @@ export default {
         { label: $t('$shop_new_item'), value: 'new_item' },
         { label: $t('$point'), value: 'point' }
       ],
+      date: route.currentRoute.value.query?.date || '',
+      dateStart: route.currentRoute.value.query?.date_start ? route.currentRoute.value.query?.date_start : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
+      dateEnd: route.currentRoute.value.query?.date_end ? route.currentRoute.value.query?.date_end : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
+      type: route.currentRoute.value.query?.type || 'title',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
+      unique_item_code: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : '',
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
-      type: route.currentRoute.value.query?.type || 'price'
+      adsType: route.currentRoute.value.query?.type || 'price'
     })
+    const now = new Date()
+    if (!state.dateStart) {
+      state.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
+    }
+    if (!state.dateEnd) {
+      state.dateEnd = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format('YYYY-MM-DD')
+    }
     const params = reactive({
-      dateStart: '',
-      dateEnd: '',
+      date_start: state.dateStart,
+      date_end: state.dateEnd,
       cid_path: state.cidPath,
       track_type: state.type,
+      unique_item_codes: state.unique_item_code ? [state.unique_item_code] : [],
       platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       market: state.market
     })
-    const now = new Date()
-    params.dateEnd = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format('YYYY-MM-DD')
-    params.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
     getTableName()
     function getTableName() {
       if (params.track_type === 'price') {
@@ -123,7 +135,7 @@ export default {
             fitColumn: true,
             render(h, scope) {
               return (
-                <span>{$t('$confirmItem')}</span>
+                <span class='shop-hover-underline' onClick={() => { goToPath('confirm', scope.unique_item_code) }}>{$t('$confirmItem')}</span>
               )
             }
           },
@@ -171,19 +183,18 @@ export default {
             minWidth: 300,
             render(h, scope) {
               return (
-            <div class="table-title">
-              <a target='_blank' href={scope.item_url} > {scope.item_title}</a>
-            </div>
+              <div class="table-title">
+                <a target='_blank' href={scope.item_url} > <HtmlText text={getHtml(scope.pre_title, scope.item_title, 'new')}></HtmlText></a>
+              </div>
               )
             }
           },
           {
             label: $t('$confirmItem'),
-            minWidth: 100,
-            fitColumn: true,
+            width: 100,
             render(h, scope) {
               return (
-                <span>{$t('$confirmItem')}</span>
+                <span class='shop-hover-underline' onClick={() => { goToPath('confirm', scope.unique_item_code) }}>{$t('$confirmItem')}</span>
               )
             }
           },
@@ -198,9 +209,14 @@ export default {
           },
           {
             label: $t('$shop_old_item_name'),
-            width: 150,
+            width: 'auto',
+            minWidth: 300,
             prop: 'pre_title',
-            fitColumn: true
+            rehder(h, scope) {
+              return h(
+                <HtmlText text={getHtml(scope.pre_title, scope.item_title, 'pre')}></HtmlText>
+              )
+            }
           },
           {
             label: $t('$shop_now_item_price'),
@@ -243,7 +259,7 @@ export default {
             fitColumn: true,
             render(h, scope) {
               return (
-                <span>{$t('$confirmItem')}</span>
+                <span class='shop-hover-underline' onClick={() => { goToPath('confirm', scope.unique_item_code) }}>{$t('$confirmItem')}</span>
               )
             }
           },
@@ -325,7 +341,7 @@ export default {
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
     }
-    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
+    const { loading, curPage, pageSize, result: tableData, totalNum, resData } = useMixPagination({
       step: 10,
       apiFunc: getTrack,
       params,
@@ -343,17 +359,27 @@ export default {
     function getData(type, info) {
       if (type === 'download') {
         NDownLoad(params, '/marketing/track', info)
-        return
       } else if (type === 'search') {
-        if (state.type !== params.track_type) {
-          router.push({ name: 'track', query: { market: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), type: state.type } })
-          return
-        }
+        params.date_start = state.dateStart
+        params.date_end = state.dateEnd
+        params.track_type = state.type
+        params.cid_path = state.cidPath
+        router.push({
+          name: 'track',
+          query: {
+            Cpage: state.market,
+            date: state.date,
+            platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+            cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
+            type: params.track_type,
+            date_start: params.date_start || '',
+            date_end: params.date_end || ''
+          }
+        })
       }
-      queryData(1, true)
     }
-    function getCategory(category) {
-      params.cid_path = category
+    function getCategory(category, title) {
+      state.cidPath = category
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0
@@ -369,12 +395,34 @@ export default {
       }
     }
     function goToPath(type, code) {
-      if (type === 'index') {
-        router.push({ name: 'shopList', query: { market: state.market } })
+      if (type === 'confirm') {
+        router.push({
+          name: 'track',
+          query: {
+            Cpage: state.market,
+            date: state.date,
+            platform_shop_code: encodeURIComponent(state.platform_shop_code),
+            type: params.track_type,
+            unique_item_code: encodeURIComponent(code),
+            date_start: params.date_start,
+            date_end: params.date_end,
+            cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : ''
+          }
+        })
       } else if (type === 'goBack') {
-        router.push({ name: 'AnalysisItemList', query: { market: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) } })
-      } else {
-        router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
+        router.push({
+          name: 'track',
+          query: {
+            Cpage: state.market,
+            date: state.date,
+            cid_path: encodeURIComponent(code),
+            platform_shop_code: encodeURIComponent(state.platform_shop_code),
+            type: params.track_type,
+            date_start: params.date_start,
+            date_end: params.date_end,
+            unique_item_code: params.unique_item_codes ? encodeURIComponent(params.unique_item_codes) : ''
+          }
+        })
       }
     }
     return {

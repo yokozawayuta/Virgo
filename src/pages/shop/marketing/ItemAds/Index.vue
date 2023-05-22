@@ -1,0 +1,317 @@
+<template>
+  <div class="main-box">
+    <ConditionFrame icon="fas fa-sliders-h">
+      <el-form label-width="120px" label-position="left" class="shop-form">
+        <el-form-item label="広告種類">
+          <el-select v-model="mainType" @change="setSubType">
+            <el-option
+              v-for="item in adTypeOptions[market].adTypeOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+          <el-select
+            v-model="subType"
+            v-if="adTypeOptions[market]?.subAdTypeOptions?.[mainType]"
+          >
+            <el-option
+              v-for="item in adTypeOptions[market]?.subAdTypeOptions?.[mainType]"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="商品検索">
+          <el-input v-model="itemTitle" style="width: 300px"></el-input>
+        </el-form-item>
+         <div class="b-flex"><NButton colorType="blue" @click="search">検索</NButton></div>
+      </el-form>
+    </ConditionFrame>
+    <ResultFrame>
+      <AdTable :data="data" :searchType="searchType" v-if="Object.keys(data).length>0"></AdTable>
+    </ResultFrame>
+  </div>
+</template>
+<script>
+import { reactive, toRefs, onMounted } from 'vue'
+import { noticeShopItemAdDetail, MARKETING_URL } from 'src/api/marketing'
+import NButton from 'src/components/NButton'
+import ConditionFrame from 'src/components/ConditionFrame'
+import ResultFrame from 'src/components/ResultFrame'
+import { useRoute } from 'vue-router'
+import AdTable from './AdTable'
+import { NDownLoad } from 'src/util/download'
+export default {
+  name: 'Index',
+  components: {
+    NButton,
+    ConditionFrame,
+    ResultFrame,
+    AdTable
+  },
+  setup() {
+    const route = useRoute()
+    const state = reactive({
+      data: {},
+      itemTitle: '',
+      mainType: '',
+      subType: '',
+      adTypeOptions: {
+        rakuten: {
+          adTypeOptions: [
+            {
+              label: 'WEB広告',
+              value: 1
+            },
+            {
+              label: 'メール広告',
+              value: 3
+            }
+          ],
+
+          subAdTypeOptions: {
+            1: [
+              { label: '全て', value: 'all' },
+              {
+                label: 'トップ',
+                value: 'top'
+              },
+              {
+                label: 'トップ(スマホ)',
+                value: 'm_top'
+              },
+              {
+                label: 'トップ特集',
+                value: 'topevent'
+              },
+              {
+                label: '特集',
+                value: 'event'
+              },
+              {
+                label: '特集(スマホ)',
+                value: 'm_event'
+              },
+              {
+                label: 'ジャンル',
+                value: 'category'
+              },
+              {
+                label: 'ジャンル(スマホ)',
+                value: 'm_category'
+              },
+              {
+                label: 'クーポン',
+                value: 'coupon'
+              },
+              {
+                label: 'あす楽',
+                value: 'asuraku'
+              },
+              {
+                label: '送料無料',
+                value: 'freeshipping'
+              },
+              {
+                label: '定期購入',
+                value: 'regular'
+              },
+              {
+                label: 'プロダクト',
+                value: 'product'
+              },
+              {
+                label: 'ランキング',
+                value: 'ranking'
+              }
+            ],
+            3: [
+              { label: '全て', value: 'all' },
+              {
+                label: '楽天メルマガ',
+                value: 'email_0'
+              },
+              {
+                label: 'ショップメルマガ',
+                value: 'email_1'
+              }
+            ]
+          }
+        },
+        yahoo: {
+          adTypeOptions: [
+            {
+              label: 'WEB広告',
+              value: 1
+            },
+            {
+              label: 'メール広告',
+              value: 3
+            },
+            {
+              label: 'サーチ広告',
+              value: 2
+            }
+          ],
+
+          subAdTypeOptions: {
+            1: [
+              { label: '全て', value: 'all' },
+              {
+                label: 'トップ',
+                value: 'top'
+              },
+              {
+                label: 'トップ(スマホ)',
+                value: 'm_top'
+              },
+              {
+                label: '検索結果',
+                value: 'search'
+              },
+              {
+                label: '検索結果(スマホ)',
+                value: 'm_search'
+              },
+              {
+                label: '特集',
+                value: 'event'
+              },
+              {
+                label: '特集(スマホ)',
+                value: 'm_event'
+              },
+              {
+                label: 'ジャンル',
+                value: 'category'
+              },
+              {
+                label: 'ジャンル(スマホ)',
+                value: 'm_category'
+              },
+              {
+                label: 'クーポン',
+                value: 'coupon'
+              },
+              {
+                label: 'クーポン(スマホ)',
+                value: 'm_coupon'
+              },
+              {
+                label: 'レビュー',
+                value: 'review'
+              },
+              {
+                label: 'レビュー(スマホ)',
+                value: 'm_review'
+              },
+              {
+                label: 'ランキング',
+                value: 'ranking'
+              },
+              {
+                label: 'ランキング(スマホ)',
+                value: 'm_ranking'
+              },
+              {
+                label: 'クリック',
+                value: 'clk'
+              },
+              {
+                label: 'クリック(スマホ)',
+                value: 'm_clk'
+              }
+            ],
+            3: [
+              { label: '全て', value: 'all' },
+              {
+                label: 'Yhaooメルマガ',
+                value: 'email_0'
+              },
+              {
+                label: 'ショップメルマガ',
+                value: 'email_1'
+              }
+            ],
+            2: [
+              { label: '全て', value: 'all' },
+              {
+                label: 'サーチ広告',
+                value: 'cpc'
+              }
+            ]
+          }
+        }
+      },
+      date: route.query?.date,
+      market: route.query?.Cpage || 'rakuten',
+      searchType: 1,
+      platform_shop_code: decodeURIComponent(route.query.platform_shop_code)
+    })
+
+    function search() {
+      state.searchType = state.mainType
+      const params = {
+        market: state.market,
+        platform_shop_code: state.platform_shop_code,
+        item_title: state.itemTitle,
+        ad_type: state.mainType ? state.mainType + '-' + state.subType : '',
+        date: state.date
+      }
+      noticeShopItemAdDetail(params).then((res) => {
+        if (res.data.code === 20000) {
+          state.data = res.data.data
+        }
+      })
+    }
+    function initCondition() {
+      if (route.query.date) {
+        state.dateStart = route.query.date
+        state.dateEnd = route.query.date
+      }
+
+      if (route.query.type) {
+        const subAdTypeOptions = state.adTypeOptions[state.market].subAdTypeOptions
+        Object.keys(subAdTypeOptions).forEach(key => {
+          subAdTypeOptions[key].forEach(item => {
+            if (route.query.type === item.value) {
+              state.mainType = key * 1
+              state.subType = item.value
+            }
+          })
+        })
+      }
+    }
+
+    onMounted(() => {
+      initCondition()
+      search()
+    })
+
+    function setSubType() {
+      state.subType = 'all'
+    }
+
+    function handleDownload(type) {
+      const params = {
+        market: state.market,
+        platform_shop_code: state.platform_shop_code,
+        item_title: state.itemTitle,
+        ad_type: state.mainType ? state.mainType + '-' + state.subType : '',
+        date: state.date
+      }
+      NDownLoad(params, MARKETING_URL.SHOPITEMADDETAIL, type)
+    }
+
+    return {
+      ...toRefs(state),
+      search,
+      handleDownload,
+      setSubType
+    }
+  }
+}
+</script>

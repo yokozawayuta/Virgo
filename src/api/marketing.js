@@ -6,7 +6,9 @@ export const MARKETING_URL = {
   ADDNOTICESHOP: '/marketing/add-notice',
   SHOPADANALYSIS: '/marketing/notice-shop-ad-analysis',
   RAKUTENEVENT: '/marketing/rakuten-event',
-  SEARCHSHOP: '/marketing/search-shop'
+  SEARCHSHOP: '/marketing/search-shop',
+  SHOPADDETAIL: '/marketing/notice-shop-ad-detail',
+  SHOPITEMADDETAIL: '/marketing/notice-shop-item-ad-detail'
 
 }
 export function noticeShopList(params) {
@@ -34,4 +36,12 @@ export function getRakutenEvent(params) {
 
 export function searchShop(params) {
   return _post(MARKETING_URL.SEARCHSHOP, params)
+}
+
+export function noticeShopAdDetail(params) {
+  return _post(MARKETING_URL.SHOPADDETAIL, params)
+}
+
+export function noticeShopItemAdDetail(params) {
+  return _post(MARKETING_URL.SHOPITEMADDETAIL, params)
 }

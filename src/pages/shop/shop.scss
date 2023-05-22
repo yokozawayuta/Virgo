@@ -224,3 +224,49 @@
 //     color: #119200;
 //   }
 // }
+.option1{
+  background-color: #FFED97 ;
+}
+.option2{
+  background-color: #FFD1A4 ;
+}
+.option3{
+  background-color: #97CBFF ;
+}
+.option4{
+  background-color: #A6FFA6 ;
+}
+.option5{
+  background-color: #FFB5B5 ;
+}
+.delete-text{
+  text-decoration: line-through ;
+  color: green;
+}
+.add-text{
+  color: red;
+}
+.table-price{
+  i{
+    font-size: 14px;
+    margin-left: 10px;
+    font-weight: bold;
+  }
+  .up-icon {
+    color: #FF0000;
+  }
+  .down-icon {
+    color:#0000FF ;
+  }
+}
+.noPadding{
+  margin: 0;
+}
+.isSuperdeal{
+  display: inline-block;
+  background-color:#FF0000 ;
+  color: white;
+}
+.b-margin-right20{
+  margin-right: 20px!important;
+}

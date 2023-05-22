@@ -2,10 +2,10 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$category')">
-        <CategoryCascade :cidPath="cid_path"  @callback="getCategory"></CategoryCascade>
+        <CategoryCascade :cidPath="cidPath"  @callback="getCategory"></CategoryCascade>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$itemName')">
-        <el-input v-model="item_keyword_like" class="shop-input" :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"></el-input>
+        <el-input v-model="item_title" class="shop-input" :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"></el-input>
       </el-form-item>
       <el-form-item  :label="$t('$trackType')">
         <NSelect v-model="adsType" :dataList="typeList" class="select-Width1"></NSelect>
@@ -19,7 +19,7 @@
   </ConditionFrame>
   <div class="margin-collapse"></div>
   <ResultFrame>
-    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20"  :collapse="true">
+    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download')"  :collapse="true">
       <template #title>
         <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
         {{ tableTitle }}
@@ -66,14 +66,17 @@ import { $t } from 'src/boot/i18n'
 import NSelect from 'src/components/form/NSelect.vue'
 import { NDownLoad } from 'src/util/download'
 import AdIconVue from '../component/adIcon/AdIcon.vue'
+import { getAdTypeList } from '../commonJs/shopAdType'
+import { filterParams } from 'src/util/diff'
+
 // import RakutenPlanIconVue from '../component/rakutenPlanIcon/RakutenPlanIcon.vue'
+//  路由接收参数 platform_shop_code, cid_path：类目cid ，item_title, adsType, date, sort_type,order_type
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, CategoryCascade, NSelect },
   setup() {
     const route = useRouter()
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      showDialog: false,
       typeList: [
         { label: $t('$shop_ads_not_limit'), value: '' },
         { label: $t('$shop_ads_web'), value: 1 },
@@ -84,92 +87,35 @@ export default {
       monthList: [],
       adsType: '',
       adsType1: '',
+      date: route.currentRoute.value.query.date ? decodeURIComponent(route.currentRoute.value.query.date) : '',
+      item_title: route.currentRoute.value.query.item_title ? decodeURIComponent(route.currentRoute.value.query.item_title) : '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : ''
     })
+    if (route.currentRoute.value.query.ads_type) {
+      state.adsType = route.currentRoute.value.query.ads_type.split('-')[0] * 1
+      state.adsType1 = route.currentRoute.value.query.ads_type.split('-')[1]
+    } else {
+      state.adsType = ''
+    }
     const arr = getDateArray(14, 'month', 2)
     arr.forEach(item => {
       state.monthList.unshift({ value: item, label: item })
     })
-    state.monthList.unshift({ value: $t('$shop_last_month'), label: $t('$shop_last_month') })
-    state.date = $t('$shop_last_month')
+    state.monthList.unshift({ value: '', label: $t('$shop_last_month') })
     const params = reactive({
       cid_path: state.cidPath,
-      date: $t('$shop_last_month'),
-      item_keyword_like: '',
-      // platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
-      platform_shop_codes: ['1#:@oimoya'],
+      date: state.date,
+      item_keyword_like: state.item_title,
+      platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       market: state.market,
-      ads_type: '',
-      sort_type: 'price',
-      order_type: 'desc'
+      ads_type: state.adsType === '' ? '' : state.adsType + '-' + state.adsType1,
+      sort_type: route.currentRoute.value.query?.item_title || 'last_30_sales',
+      order_type: route.currentRoute.value.query?.order_type || 'desc'
     })
     state.adsList1 = computed(() => {
-      if (state.market === 'rakuten') {
-        if (state.adsType === 1) {
-          return [
-            { label: '全て', value: 'all' },
-            { label: 'トップ', value: 'top' },
-            { label: 'トップ(スマホ)', value: 'm_top' },
-            { label: 'トップ特集', value: 'topevent' },
-            { label: '特集', value: 'event' },
-            { label: '特集(スマホ)', value: 'm_event' },
-            { label: 'ジャンル', value: 'category' },
-            { label: 'ジャンル(スマホ)', value: 'm_category' },
-            { label: 'クーポン', value: 'coupon' },
-            { label: 'あす楽', value: 'asuraku' },
-            { label: '送料無料', value: 'freeshipping' },
-            { label: '定期購入', value: 'regular' },
-            { label: 'プロダクト', value: 'product' },
-            { label: 'ランキング', value: 'ranking' }
-          ]
-        } else if (state.adsType === 3) {
-          return [
-            { label: '全て', value: '' },
-            { label: '楽天メルマガ', value: 'email_0' },
-            { label: 'ショップメルマガ', value: 'email_1' }
-          ]
-        } else {
-          return [
-            { label: '全て', value: '' },
-            { label: 'サーチ広告', value: 'cpc' },
-            { label: 'サーチ広告(スマホ)', value: 'm_cpc' }
-          ]
-        }
-      } else {
-        if (state.adsType === 1) {
-          return [
-            { label: '全て', value: '' },
-            { label: 'トップ', value: 'top' },
-            { label: 'トップ(スマホ)', value: 'm_top' },
-            { label: '検索結果', value: 'search' },
-            { label: '検索結果(スマホ)', value: 'm_search' },
-            { label: '特集', value: 'event' },
-            { label: '特集(スマホ)', value: 'm_event' },
-            { label: 'ジャンル', value: 'category' },
-            { label: 'ジャンル(スマホ)', value: 'm_category' },
-            { label: 'クーポン', value: 'coupon' },
-            { label: 'クーポン(スマホ)', value: 'm_coupon' },
-            { label: 'レビュー', value: 'review' },
-            { label: 'レビュー(スマホ)(スマホ)', value: 'm_review' },
-            { label: 'ランキング', value: 'ranking' },
-            { label: 'ランキング(スマホ)', value: 'm_ranking' },
-            { label: 'クリック', value: 'clk' },
-            { label: 'クリック(スマホ)', value: 'm_clk' }
-          ]
-        } else if (state.adsType === 3) {
-          return [
-            { label: '全て', value: '' },
-            { label: 'Yhaooメルマガ', value: 'email_0' },
-            { label: 'ショップメルマガ', value: 'email_1' }
-          ]
-        } else {
-          return [
-            { label: '全て', value: '' },
-            { label: 'サーチ広告', value: 'cpc' }
-          ]
-        }
-      }
+      const arr = getAdTypeList(state.market, state.adsType)
+      return arr
     })
     watch(
       () => state.adsType,
@@ -178,8 +124,8 @@ export default {
       }
     )
     const defaultSort = ref({
-      prop: 'price',
-      order: 'descending'
+      prop: params.sort_type,
+      order: params.sort_type === 'desc' ? 'descending' : 'ascending'
     })
     state.tableName = [ // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
       {
@@ -257,7 +203,6 @@ export default {
           {
             label: $t('$7days'),
             width: 100,
-            sortable: 'custom',
             children: [
               {
                 label: $t('$sales'),
@@ -279,11 +224,10 @@ export default {
           {
             label: $t('$14days'),
             width: 60,
-            sortable: 'custom',
             children: [
               {
                 label: $t('$sales'),
-                prop: 'last_7_sales',
+                prop: 'last_14_sales',
                 width: 100,
                 sortable: 'custom',
                 fitColumn: true,
@@ -301,11 +245,10 @@ export default {
           {
             label: $t('$30days'),
             width: 100,
-            sortable: 'custom',
             children: [
               {
                 label: $t('$sales'),
-                prop: 'last_7_sales',
+                prop: 'last_30_sales',
                 width: 100,
                 sortable: 'custom',
                 fitColumn: true,
@@ -344,12 +287,12 @@ export default {
             <div>
               <span
                 class="shop-operate"
-                onClick={() => { goToPath('detail', scope.unique_item_code) }}>
+                onClick={() => { goToPath('itemAds', scope.unique_item_code) }}>
                 {$t('$shop_ads')}
               </span>
               <span
                 class="shop-operate b-marginLeft5"
-                onClick={() => { goToPath('detail', scope.unique_item_code) }}>
+                onClick={() => { goToPath('itemAdd', scope.unique_item_code) }}>
                 {$t('$shop_add')}
               </span>
             </div>
@@ -379,19 +322,38 @@ export default {
       return data
     }
     function getData(type, info) {
-      if (state.adsType === '') {
-        params.ads_type = ''
-      } else {
-        params.ads_type = state.adsType + '-' + state.adsType1
-      }
-      if (type === 'download') {
+      if (type === 'order') {
+        params.sort_type = info.prop
+        params.order_type = info.order === 'descending' ? 'desc' : 'asc'
+        defaultSort.value.prop = info.prop
+        defaultSort.value.order = info.order
+      } else if (type === 'download') {
         NDownLoad(params, '/marketing/get-top-item-list', info)
+        return
+      } else if (type === 'search') {
+        params.cid_path = state.cidPath
+        params.date = state.date
+        params.item_keyword_like = state.item_title
+        params.ads_type = state.adsType === '' ? '' : state.adsType + '-' + state.adsType1
+        router.push({
+          name: 'topItemList',
+          query: filterParams({
+            Cpage: state.market,
+            platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+            cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
+            date: params.date || '',
+            item_title: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
+            ads_type: params.ads_type || '',
+            sort_type: params.sort_type,
+            order_type: params.order_type
+          })
+        })
         return
       }
       queryData(1, true)
     }
     function getCategory(category) {
-      params.cid_path = category
+      state.cidPath = category
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0
@@ -399,11 +361,11 @@ export default {
     })
     function goToPath(type, code) {
       if (type === 'index') {
-        router.push({ name: 'shopList', query: { market: state.market } })
+        router.push({ name: 'shopList', query: { Cpage: state.market } })
       } else if (type === 'goBack') {
-        router.push({ name: 'topItemList', query: { market: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) } })
-      } else {
-        router.push({ name: 'index', query: { market: state.market, unique_item_code: code } })
+        router.push({ name: 'topItemList', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) }) })
+      } else if (type === 'itemAds' || type === 'itemAdd') {
+        router.push({ name: type, query: filterParams({ Cpage: state.market, unique_item_code: code, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {
@@ -417,7 +379,6 @@ export default {
     }
     return {
       ...toRefs(state),
-      ...toRefs(params),
       loading,
       curPage,
       pageSize,

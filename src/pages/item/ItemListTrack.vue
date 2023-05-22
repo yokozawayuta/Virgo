@@ -82,19 +82,24 @@ export default ({
       catalog_id: 0,
       track_type: route.currentRoute.value.query?.catalog || 'price',
       sort_type: 'last_30_sales',
-      order_type: 'desc',
-      page: 1,
-      page_size: 20
+      order_type: 'desc'
+      // page: 1,
+      // page_size: 20
     })
     const defaultSort = ref({
       prop: 'last_30_sales',
       order: 'descending'
     })
 
+    // amazon has no price track or title track
+    if (state.market === 'amazon') {
+      route.push({ name: 'mainlayout', query: { Cpage: 'amazon' } })
+    }
+
     function getNameList() {
       state.tableName = [
         {
-          width: 75,
+          minWidth: 75,
           prop: 'item_image',
           fixed: true,
           render(h, scope, $index) {
@@ -107,7 +112,7 @@ export default ({
         },
         {
           label: $t('$itemName'),
-          width: 240,
+          minWidth: 240,
           prop: 'item_title',
           fixed: true,
           render(h, scope, $index) {
@@ -120,18 +125,18 @@ export default ({
         },
         {
           label: $t('$category'),
-          width: 90,
+          minWidth: 90,
           prop: 'index',
           fixed: true,
           render(h, scope) {
             return h(
-              <div class="table-category">{scope.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
+              <div class="table-category">{scope.category ? Object.keys(scope?.category)?.map((key, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { getItemData('category', key) }}>{scope?.category[key]}</span></span>) : '' }</div>
             )
           }
         },
         {
           label: $t('$shopName'),
-          width: 240,
+          minWidth: 240,
           prop: 'shop_title',
           fixed: true,
           render(h, scope) {
@@ -144,14 +149,14 @@ export default ({
         },
         {
           label: state.market === 'amazon' ? $t('$price3') : $t('$price2'),
-          width: 60,
+          minWidth: 60,
           prop: 'price',
           sortable: 'custom',
           fixed: true
         },
         {
           label: $t('$freePostage'),
-          width: 45,
+          minWidth: 45,
           prop: 'free_postage',
           fixed: true,
           render(h, scope) {
@@ -162,7 +167,7 @@ export default ({
         },
         {
           label: $t('$inventory'),
-          width: 45,
+          minWidth: 45,
           prop: 'has_inventory',
           fixed: true,
           render(h, scope) {
@@ -173,7 +178,7 @@ export default ({
         },
         {
           label: $t('$point'),
-          width: 45,
+          minWidth: 45,
           prop: 'point',
           sortable: 'custom',
           fixed: true,
@@ -190,14 +195,14 @@ export default ({
           children: [
             {
               label: $t('$7days'),
-              width: 80,
+              minWidth: 80,
               sortable: 'custom',
               children: [
                 {
                   label: $t('$sales'),
                   prop: 'last_7_sales',
                   sortable: 'custom',
-                  width: 80,
+                  minWidth: 80,
                   fitColumn: true,
                   headerRender(h, scope) {
                     return (
@@ -213,13 +218,13 @@ export default ({
             },
             {
               label: $t('$14days'),
-              width: 80,
+              minWidth: 80,
               sortable: 'custom',
               children: [
                 {
                   label: $t('$sales'),
                   prop: 'last_14_sales',
-                  width: 80,
+                  minWidth: 80,
                   sortable: 'custom',
                   fitColumn: true,
                   headerRender(h, scope) {
@@ -236,13 +241,13 @@ export default ({
             },
             {
               label: $t('$30days'),
-              width: 80,
+              minWidth: 80,
               sortable: 'custom',
               children: [
                 {
                   label: $t('$sales'),
                   prop: 'last_30_sales',
-                  width: 80,
+                  minWidth: 80,
                   sortable: 'custom',
                   fitColumn: true,
                   headerRender(h, scope) {
@@ -258,42 +263,50 @@ export default ({
               ]
             }
           ],
-          width: 360
+          minWidth: 360
         }, // <Tooltip msg={(state.market === 'amazon' ? $t('$amazon') : state.market === 'yahoo' ? $t('$yahoo') : $t('$rakuten')) + $t('$salesTootip')}></Tooltip>
         {
           label: $t('$reviewNum2'),
-          width: 60,
+          minWidth: 60,
           prop: 'review_num',
           sortable: 'custom'
         },
         {
           label: $t('$evaluation'),
-          width: 45,
+          minWidth: 45,
           prop: 'review_rate',
           sortable: 'custom'
         },
         {
           label: $t('$addTime'),
-          width: 90,
+          minWidth: 90,
           prop: 'notice_date',
           sortable: 'custom'
         },
         {
           label: $t('$track'),
-          width: 90,
+          minWidth: 90,
           prop: 'index',
           render(h, scope) {
-            return h(
-              <div>
-                <AddBtnVue value={scope.status?.price_track} unique_item_code={scope.unique_item_code} type={$t('$priceOmit')}></AddBtnVue>
-                <AddBtnVue value={scope.status?.title_track} unique_item_code={scope.unique_item_code} type={$t('$nameOmit')}></AddBtnVue>
-              </div>
-            )
+            return h('div', {}, [
+              h(AddBtnVue, {
+                market: state.market,
+                unique_item_code: scope.unique_item_code,
+                type: 'price',
+                value: scope.status?.price_track
+              }),
+              h(AddBtnVue, {
+                market: state.market,
+                unique_item_code: scope.unique_item_code,
+                type: 'title',
+                value: scope.status?.title_track
+              })
+            ])
           }
         },
         {
           label: $t('$operate'),
-          width: 120,
+          minWidth: 60,
           render(h, scope) {
             return h(
               <span
@@ -321,6 +334,8 @@ export default ({
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
+      } else if (type === 'category') {
+        params.cid_path = info
       } else if (type === 'download') {
         params.dl_type = info
         NDownLoad(params, '/item/get-item-list', info)
@@ -329,7 +344,7 @@ export default ({
       queryData(1, true)
     }
     const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
-      step: 10,
+      step: 2,
       apiFunc: getItemList,
       params,
       resultFunc: formatter
@@ -363,10 +378,8 @@ export default ({
     }
 
     function goToPath(type, code) {
-      if (type === 'item') {
-        router.push({ name: 'shopList', query: { market: state.market } }) // genre
-      } else if (type === 'detail') {
-        router.push({ name: 'shopList', query: { market: state.market } }) // detail button
+      if (type === 'detail') {
+        router.push({ name: 'itemRankTrend', query: { market: state.market, code } }) // detail button
       }
     }
 

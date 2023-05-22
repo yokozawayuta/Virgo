@@ -236,7 +236,8 @@ import ChartFrame from 'src/components/ChartFrame'
 import {
   searchShop,
   addNoticeShop as addNoticeShopApi,
-  getRakutenEvent
+  getRakutenEvent,
+  MARKETING_URL
 } from 'src/api/marketing.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { numFormat } from 'src/util/numFormat.js'
@@ -246,7 +247,7 @@ import NTable from 'src/components/NTable'
 import Tooltip from 'src/components/Tooltip'
 import { useRoute } from 'vue-router'
 import NDialog from 'src/components/NDialog'
-
+import { NDownLoad } from 'src/util/download'
 import { getChildrenList as getCategoryApi } from 'src/api/genre.js'
 import { getMonthsInRange } from 'src/util/date.js'
 import RakutenPlanIcon from '../component/rakutenPlanIcon/RakutenPlanIcon'
@@ -706,12 +707,16 @@ export default {
         label: '楽天企画',
         width: 150,
         render(h, row) {
-          if (row.rakuten_event_type) {
+          if (row.rakuten_event_type && row.rakuten_event_type.length > 0) {
+            const result = []
+            row.rakuten_event_type.forEach(item => {
+              result.push(<RakutenPlanIcon
+                type={item.rakuten_event_type}
+                title={item.rakuten_event_title}
+              ></RakutenPlanIcon>)
+            })
             return (
-              <RakutenPlanIcon
-                type={row.rakuten_event_type}
-                title={row.rakuten_event_title}
-              ></RakutenPlanIcon>
+              result
             )
           }
         }
@@ -973,7 +978,7 @@ export default {
     )
 
     function goToPath() {
-      router.push({ name: 'marketingList' })
+      router.push({ name: 'marketingList', query: { Cpage: state.condition.market } })
     }
 
     onMounted(() => {
@@ -987,6 +992,14 @@ export default {
           close()
         })
     })
+
+    function hanldeDownload(type) {
+      const param = {
+        ...state.condition.value,
+        dl_type: type
+      }
+      NDownLoad(param, MARKETING_URL.SEARCHSHOP, type)
+    }
 
     return {
       ...toRefs(state),
@@ -1005,7 +1018,8 @@ export default {
       cancelDialog,
       addNoticeShop,
       rules,
-      goToPath
+      goToPath,
+      hanldeDownload
     }
   }
 }

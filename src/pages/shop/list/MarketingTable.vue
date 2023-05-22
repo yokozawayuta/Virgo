@@ -30,7 +30,7 @@
             :tableData="result"
             :multipleSelect="false"
             @checkSelect="handleChecked"
-            :header-cell-style="headerStyle"
+            :headerMethod="headerStyle"
             v-loading="loading"
             border
           ></NTable>
@@ -336,9 +336,9 @@ export default {
             )
           } else {
             return (
-              <div>
+              <div style="display: flex;justify-content: center;">
                 <NButton colorType="white" onClick={(e) => jumpToDetail(e, row)}>
-                  详细
+                  詳細
                 </NButton>
               </div>
             )
@@ -462,7 +462,7 @@ export default {
       emit('delete', shopIds)
     }
     function jumpToDetail(e, row) {
-      router.push({ name: 'topItemList', query: { platform_shop_code: encodeURIComponent(row.platform_shop_code) } })
+      router.push({ name: 'topItemList', query: { platform_shop_code: encodeURIComponent(row.platform_shop_code), Cpage: state.market } })
       // todo
       console.log('跳转')
       console.log(row)
@@ -473,7 +473,7 @@ export default {
     }
 
     function selectable(row) {
-      if (row.shop_deletable) {
+      if (row.marketing_deletable) {
         return true
       } else {
         return false
