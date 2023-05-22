@@ -367,13 +367,15 @@ export default defineComponent({
         state.isShowLv3 = false
         state.categoryLv2 = state.defaultSelectorValue
         state.categoryLv3 = state.defaultSelectorValue
-      } else if (state.categoryLv2 === '') {
+        // state.selectedCategory = ''
+      } else {
         // 新しいジャンルを選んだ場合
         state.isShowLv2 = true
+        state.isShowLv3 = false
         getGenre(state.market, state.categoryLv1, 'lv2')
+        state.categoryLv2 = state.defaultSelectorValue
+        state.categoryLv3 = state.defaultSelectorValue
         // console.log('LV2 getGenre')
-      } else {
-        // 別のジャンルを選んだ場合
       }
       state.selectedCategory = state.categoryLv1
     }
@@ -381,15 +383,22 @@ export default defineComponent({
       if (state.categoryLv2 === '') {
         state.isShowLv3 = false
         state.categoryLv3 = state.defaultSelectorValue
+        //
+        state.selectedCategory = state.categoryLv1
       } else {
         state.isShowLv3 = true
         getGenre(state.market, state.categoryLv2, 'lv3')
+        //
+        state.selectedCategory = state.categoryLv2
       }
-      state.selectedCategory = state.categoryLv2
     }
     const onChangeLv3Selector = () => {
       // console.log(state.isShowLv3)
-      state.selectedCategory = state.categoryLv3
+      if (state.categoryLv3 === '') {
+        state.selectedCategory = state.categoryLv2
+      } else {
+        state.selectedCategory = state.categoryLv3
+      }
     }
 
     return {
