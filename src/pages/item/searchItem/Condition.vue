@@ -7,7 +7,7 @@
             {{ $t('$category') }}
           </span>
         </el-col>
-        <el-col :span="9" class="row justify-start">
+        <el-col :span="10" class="row justify-start">
           <NSelect
             v-model="categoryLv1"
             :dataList="categoryListLv1"
@@ -26,7 +26,7 @@
             @change="onChangeLv3Selector"
           ></NSelect>
         </el-col>
-        <el-col :span="5" class="text-right">
+        <el-col :span="4" class="text-right">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$jancode') }}
           </span>
@@ -46,14 +46,14 @@
             {{ $t('$shopName') }}
           </span>
         </el-col>
-        <el-col :span="9">
+        <el-col :span="8">
           <NInput
             v-model="shopName"
             class="userInput"
             @focus="handleValidate(shopName)"
           ></NInput>
         </el-col>
-        <el-col :span="5" class="text-right">
+        <el-col :span="6" class="text-right">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$shopNameExcludeKeyword') }}
           </span>
@@ -73,14 +73,14 @@
             {{ $t('$itemIncludeKeyword') }}
           </span>
         </el-col>
-        <el-col :span="9">
+        <el-col :span="8">
           <NInput
             v-model="itemIncludeKeyword"
             class="userInput"
             @focus="handleValidate(itemIncludeKeyword)"
           ></NInput>
         </el-col>
-        <el-col :span="5" class="text-right">
+        <el-col :span="6" class="text-right">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$itemExcludeKeyword') }}
           </span>
@@ -100,7 +100,7 @@
             {{ $t('$priceRange') }}
           </span>
         </el-col>
-        <el-col :span="9" class="row items-center">
+        <el-col :span="10" class="row items-center">
           <NInput
             v-model="price1"
             class="userInput"
@@ -113,13 +113,13 @@
             @focus="handleValidate(price2)"
           ></NInput>
         </el-col>
-        <el-col :span="5" class="text-right">
+        <el-col :span="4" class="text-right">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$tag') }}
             <ToolTip :msg="$t('$itemTooltipRakuten1')"></ToolTip>
           </span>
         </el-col>
-        <el-col :span="4">
+        <el-col :span="5">
           <NInput
             v-model="tag"
             class="userInput"
@@ -134,7 +134,7 @@
             {{ $t('$lastSaleAll30') }}
           </span>
         </el-col>
-        <el-col :span="9" class="row items-center">
+        <el-col :span="10" class="row items-center">
           <NInput
             v-model="sale1"
             class="userInput"
@@ -147,7 +147,7 @@
             @focus="handleValidate(sale2)"
           ></NInput>
         </el-col>
-        <el-col :span="5" class="text-right">
+        <el-col :span="4" class="text-right">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$inventory') }}
             <ToolTip :msg="$t('$itemTooltipRakuten2')"></ToolTip>
@@ -164,7 +164,7 @@
             {{ $t('$reviewNum2') }}
           </span>
         </el-col>
-        <el-col :span="9" class="row items-center">
+        <el-col :span="10" class="row items-center">
           <NInput
             v-model="review1"
             class="userInput"
@@ -177,7 +177,7 @@
             @focus="handleValidate(review2)"
           ></NInput>
         </el-col>
-        <el-col :span="5" class="text-right">
+        <el-col :span="4" class="text-right">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$advertise') }}
           </span>
@@ -252,6 +252,7 @@ export default defineComponent({
         { label: 'aaa', value: 'a' },
         { label: 'abc', value: '1' }
       ],
+      selectedCategory: '',
       jancode: '',
       shopName: '',
       shopNameExcludeKeyword: '',
@@ -286,7 +287,7 @@ export default defineComponent({
     const params = computed(() => {
       return {
         market: 'rakuten',
-        cid_path: state.categoryLv1,
+        cid_path: state.selectedCategory,
         shop_keyword_like: state.shopName,
         shop_keyword_cut: state.shopNameExcludeKeyword,
         item_keyword_like: state.itemIncludeKeyword,
@@ -308,35 +309,34 @@ export default defineComponent({
         dl_type: '' // ["xls", "csv"]
       }
     })
+
     const search = () => {
       state.refresh = true
     }
+
     const update = () => {
       console.log('UPDATE')
       state.injectSearchParams = params.value
     }
+
     function handleValidate($event) {
       // console.log($event)
     }
+
     const getGenre = (market, cid, level) => {
-      // const map = {
-      //   rakuten: '1#0@',
-      //   yahoo: '2#0@',
-      //   amazon: '3#0@'
-      // }
+      console.log('getGenre is started....')
       const genreParams = {
         market: 'rakuten',
         product_type: 'pro',
-        cid: ''
+        cid_path: ''
       }
       genreParams.market = market
-      genreParams.cid = cid
+      genreParams.cid_path = cid
+      console.log('genreParams is ......' + cid + market)
       console.log(genreParams)
-      // { market: 'rakuten', product_type: 'ent', cid_path: '1#0@1#100000@' }
-      // prettier-ignore
-      getChildrenList({ market: 'rakuten', product_type: 'ent', cid_path: '1#0@1#100026@' }).then((res) => {
-        console.log(res.data.data.children)
-
+      console.log('getChildrenList is started....')
+      getChildrenList(genreParams).then((res) => {
+        console.log(res)
         const children = res.data.data.children
         const selectorArray = [{ label: 'ALL', value: '' }]
         Object.keys(children).forEach((key) => {
@@ -346,33 +346,36 @@ export default defineComponent({
           })
         })
         if (level === 'lv1') {
-          // console.log('update LV1')
           state.categoryListLv1 = selectorArray
         } else if (level === 'lv2') {
-          // console.log('update LV2')
           state.categoryListLv2 = selectorArray
+          console.log('LV2 is changed.')
         } else {
-          // console.log('update LV3')
           state.categoryListLv3 = selectorArray
         }
       })
     }
     // init
-    getGenre(state.market, '1#0@1#100026@', 'lv1')
+    getGenre(state.market, '', 'lv1')
     // getGenre(state.market, '1#0@1#100000@', 'lv2')
 
     const onChangeLv1Selector = () => {
       // console.log(state.categoryLv1)
       if (state.categoryLv1 === '') {
+        // ALL に戻した場合
         state.isShowLv2 = false
         state.isShowLv3 = false
         state.categoryLv2 = state.defaultSelectorValue
         state.categoryLv3 = state.defaultSelectorValue
-      } else {
+      } else if (state.categoryLv2 === '') {
+        // 新しいジャンルを選んだ場合
         state.isShowLv2 = true
-        console.log(state.categoryLv1)
         getGenre(state.market, state.categoryLv1, 'lv2')
+        // console.log('LV2 getGenre')
+      } else {
+        // 別のジャンルを選んだ場合
       }
+      state.selectedCategory = state.categoryLv1
     }
     const onChangeLv2Selector = () => {
       if (state.categoryLv2 === '') {
@@ -380,10 +383,13 @@ export default defineComponent({
         state.categoryLv3 = state.defaultSelectorValue
       } else {
         state.isShowLv3 = true
+        getGenre(state.market, state.categoryLv2, 'lv3')
       }
+      state.selectedCategory = state.categoryLv2
     }
     const onChangeLv3Selector = () => {
       // console.log(state.isShowLv3)
+      state.selectedCategory = state.categoryLv3
     }
 
     return {
