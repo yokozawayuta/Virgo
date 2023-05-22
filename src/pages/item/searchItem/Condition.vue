@@ -324,7 +324,6 @@ export default defineComponent({
     }
 
     const getGenre = (market, cid, level) => {
-      console.log('getGenre is started....')
       const genreParams = {
         market: 'rakuten',
         product_type: 'pro',
@@ -332,11 +331,7 @@ export default defineComponent({
       }
       genreParams.market = market
       genreParams.cid_path = cid
-      console.log('genreParams is ......' + cid + market)
-      console.log(genreParams)
-      console.log('getChildrenList is started....')
       getChildrenList(genreParams).then((res) => {
-        console.log(res)
         const children = res.data.data.children
         const selectorArray = [{ label: 'ALL', value: '' }]
         Object.keys(children).forEach((key) => {
@@ -349,7 +344,6 @@ export default defineComponent({
           state.categoryListLv1 = selectorArray
         } else if (level === 'lv2') {
           state.categoryListLv2 = selectorArray
-          console.log('LV2 is changed.')
         } else {
           state.categoryListLv3 = selectorArray
         }
@@ -357,43 +351,31 @@ export default defineComponent({
     }
     // init
     getGenre(state.market, '', 'lv1')
-    // getGenre(state.market, '1#0@1#100000@', 'lv2')
 
     const onChangeLv1Selector = () => {
-      // console.log(state.categoryLv1)
       if (state.categoryLv1 === '') {
-        // ALL に戻した場合
         state.isShowLv2 = false
-        state.isShowLv3 = false
-        state.categoryLv2 = state.defaultSelectorValue
-        state.categoryLv3 = state.defaultSelectorValue
-        // state.selectedCategory = ''
       } else {
-        // 新しいジャンルを選んだ場合
         state.isShowLv2 = true
-        state.isShowLv3 = false
         getGenre(state.market, state.categoryLv1, 'lv2')
-        state.categoryLv2 = state.defaultSelectorValue
-        state.categoryLv3 = state.defaultSelectorValue
-        // console.log('LV2 getGenre')
       }
+      state.isShowLv3 = false
+      state.categoryLv2 = state.defaultSelectorValue
+      state.categoryLv3 = state.defaultSelectorValue
       state.selectedCategory = state.categoryLv1
     }
     const onChangeLv2Selector = () => {
       if (state.categoryLv2 === '') {
         state.isShowLv3 = false
-        state.categoryLv3 = state.defaultSelectorValue
-        //
         state.selectedCategory = state.categoryLv1
       } else {
         state.isShowLv3 = true
         getGenre(state.market, state.categoryLv2, 'lv3')
-        //
         state.selectedCategory = state.categoryLv2
       }
+      state.categoryLv3 = state.defaultSelectorValue
     }
     const onChangeLv3Selector = () => {
-      // console.log(state.isShowLv3)
       if (state.categoryLv3 === '') {
         state.selectedCategory = state.categoryLv2
       } else {
