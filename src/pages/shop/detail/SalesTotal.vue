@@ -49,6 +49,7 @@ import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat'
 import { $t } from 'src/boot/i18n'
 import { cloneDeep } from 'lodash'
+import { filterParams } from 'src/util/diff.js'
 import router from 'src/router/index.js'
 //  路由接收参数 platform_shop_code, date
 export default {
@@ -158,11 +159,11 @@ export default {
       params.platform_shop_codes = state.platform_shop_codes
       router.push({
         name: 'salesTotal',
-        query: {
+        query: filterParams({
           Cpage: state.market,
           platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
           date: params.date
-        }
+        })
       })
     }
     function getTableData() {

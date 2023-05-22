@@ -14,10 +14,10 @@
             <NSelect v-model="type" :dataList="typeList" class="select-Width"></NSelect>
           </el-form-item>
           <el-form-item prop="Col.prop" :label="$t('$shopName')">
-            <el-input v-model="shop_title" class="shop-input"></el-input>
+            <el-input v-model="shopTitle" class="shop-input"></el-input>
           </el-form-item>
           <el-form-item prop="Col.prop" :label="$t('$shop_url')">
-            <el-input v-model="shop_url" class="shop-input"></el-input>
+            <el-input v-model="shopUrl" class="shop-input"></el-input>
           </el-form-item>
           <span @click="getData('search','')" class="shop-search">{{$t('$search')}}</span>
         </el-form>
@@ -92,6 +92,8 @@ import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 import ItemCompareDialog from './compare/ItemCompareDialog.vue'
 import AddBtnVue from './component/addBtn.vue'
+import { filterParams } from 'src/util/diff'
+
 export default {
   name: 'ItemChangeNameOrPrice',
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NormalBtn, ItemCompareDialog },
@@ -103,17 +105,20 @@ export default {
       showDialog: false,
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       typeList: [{ value: 'price', label: $t('$trend_index9') }, { value: 'title', label: $t('$shop_change_name') }],
-      tableName: []
+      tableName: [],
+      shopUrl: route.currentRoute.value.query?.shop_url || '',
+      shopTitle: route.currentRoute.value.query?.shopTitle || '',
+      cidPath: route.currentRoute.value.query?.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : ''
     })
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0
       return $t('$shop_table_title', { value: length, value1: (curPage.value - 1) * pageSize.value + 1, value2: curPage.value * pageSize.value > length ? length : curPage.value * pageSize.value })
     })
     const params = reactive({
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      // platform_shop_codes: [''],
-      shop_url: route.currentRoute.value.query?.shop_url || '',
-      shop_title: route.currentRoute.value.query?.shop_title || '',
+      cid_path: state.cidPath,
+      market: state.market,
+      shop_url: state.shopUrl,
+      shop_title: state.shopTitle,
       track_type: state.type,
       sort_type: 'last_30_sales',
       order_type: 'desc'
@@ -347,11 +352,22 @@ export default {
         NDownLoad(params, '/shop/get-item-list-track', info)
         return
       } else if (type === 'search') {
-        if (params.track_type !== state.type) {
-          params.track_type = state.type
-          router.push({ name: 'itemListTrack', query: { shop_url: params?.shop_url, shop_title: params?.shop_title, type: params?.track_type, Cpage: state?.market } })
-          return
-        }
+        params.cid_path = state.cidPath
+        params.platform_shop_codes = state.shops
+        params.date = state.date
+        router.push({
+          name: 'itemListTrack',
+          query: filterParams({
+            Cpage: state.market,
+            type: params?.track_type,
+            shop_title: params?.shop_title,
+            shop_url: params?.shop_url,
+            cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
+            sort_type: params.sort_type,
+            order_type: params.order_type
+          })
+        })
+        return
       }
       queryData(1, true)
     }
@@ -368,7 +384,18 @@ export default {
       if (type === 'index') {
         router.push({ name: 'shopList', query: { Cpage: state.market } })
       } else if (type === 'goBack') {
-        router.push({ name: 'shopList', query: { Cpage: state.market } })
+        router.push({
+          name: 'itemListTrack',
+          query: filterParams({
+            Cpage: state.market,
+            type: params?.track_type,
+            shop_title: params?.shop_title,
+            shop_url: params?.shop_url,
+            cid_path: encodeURIComponent(code),
+            sort_type: params.sort_type,
+            order_type: params.order_type
+          })
+        })
       } else {
         router.push({ name: 'index', query: { Cpage: state.market, unique_item_code: code } })
       }

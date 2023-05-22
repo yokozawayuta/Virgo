@@ -45,7 +45,7 @@ import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
-import { getHtml } from 'src/util/diff'
+import { getHtml, filterParams } from 'src/util/diff'
 import HtmlText from '../component/htmlText.vue'
 import AdIconVue from '../component/adIcon/AdIcon.vue'
 export default {
@@ -94,13 +94,13 @@ export default {
         params.date_end = state.dateEnd
         router.push({
           name: 'adsAnalysis',
-          query: {
+          query: filterParams({
             Cpage: state.market,
             platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
             unique_item_code: state.unique_item_code ? encodeURIComponent(state.unique_item_code) : '',
             date_start: params.date_start || '',
             date_end: params.date_end || ''
-          }
+          })
         })
       }
     }

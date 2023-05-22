@@ -59,7 +59,7 @@ import { $t } from 'src/boot/i18n'
 import dayjs from 'dayjs'
 import router from 'src/router/index.js'
 import { NDownLoad } from 'src/util/download'
-import { getHtml } from 'src/util/diff'
+import { getHtml, filterParams } from 'src/util/diff'
 import HtmlText from '../component/htmlText.vue'
 //  路由接收参数 platform_shop_code, cid_path：类目cid ，unique_item_code，type: [title, price],date_start, date_end
 export default {
@@ -302,7 +302,7 @@ export default {
         params.track_type = state.type
         router.push({
           name: 'shopTrack',
-          query: {
+          query: filterParams({
             Cpage: state.market,
             cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
             platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
@@ -310,7 +310,7 @@ export default {
             date_start: params.date_start,
             date_end: params.date_end,
             unique_item_code: params.unique_item_codes ? encodeURIComponent(params.unique_item_codes) : ''
-          }
+          })
         })
       }
     }
@@ -331,7 +331,7 @@ export default {
       if (type === 'category') {
         router.push({
           name: 'shopTrack',
-          query: {
+          query: filterParams({
             Cpage: state.market,
             cid_path: encodeURIComponent(code),
             platform_shop_code: encodeURIComponent(state.platform_shop_code),
@@ -339,12 +339,12 @@ export default {
             date_start: params.date_start,
             date_end: params.date_end,
             unique_item_code: params.unique_item_codes ? encodeURIComponent(params.unique_item_codes) : ''
-          }
+          })
         })
       } else if (type === 'confirm') {
         router.push({
           name: 'shopTrack',
-          query: {
+          query: filterParams({
             Cpage: state.market,
             platform_shop_code: encodeURIComponent(state.platform_shop_code),
             type: params.track_type,
@@ -352,7 +352,7 @@ export default {
             date_start: params.date_start,
             date_end: params.date_end,
             cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : ''
-          }
+          })
         })
       }
     }

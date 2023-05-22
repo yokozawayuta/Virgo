@@ -62,6 +62,8 @@ import NSelect from 'src/components/form/NSelect.vue'
 import { NDownLoad } from 'src/util/download'
 import { getAdTypeList } from '../commonJs/shopAdType'
 import AdIconVue from '../component/adIcon/AdIcon.vue'
+import { filterParams } from 'src/util/diff'
+
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, CategoryCascade, NSelect },
   setup() {
@@ -234,14 +236,14 @@ export default {
         params.ads_Type = state.adsType === '' ? '' : state.adsType + '-' + state.adsType1
         router.push({
           name: 'AnalysisItemList',
-          query: {
+          query: filterParams({
             Cpage: state.market,
             platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
             cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
             date: params.date || '',
             item_title: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
             ads_type: params.ads_type || ''
-          }
+          })
         })
       }
     }
@@ -254,7 +256,7 @@ export default {
     })
     function goToPath(type, code) {
       if (type === 'goBack') {
-        router.push({ name: 'AnalysisItemList', query: { Cpage: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) } })
+        router.push({ name: 'AnalysisItemList', query: filterParams({ Cpage: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) }) })
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {

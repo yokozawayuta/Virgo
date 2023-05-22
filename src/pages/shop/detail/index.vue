@@ -42,6 +42,7 @@ import ShopDetail from './ShopDetail'
 import CategoryAnalysis from './categoryAnalysis/Index'
 import { getShopDetail } from 'src/api/shop'
 import { getItemInfo } from 'src/api/item'
+import { filterParams } from 'src/util/diff'
 export default {
   components: { ItemList, ShopTrack, SalesTotal, TopItemList, ShopTrend, ShopAds, ShopDetail, CategoryAnalysis },
   setup() {
@@ -147,23 +148,23 @@ export default {
     getShopInfo()
     function goToPath(type, code) {
       if (type === 'shopTrack') {
-        router.push({ name: 'shopTrack', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+        router.push({ name: 'shopTrack', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
       } else if (state.tab * 1 > 6) {
         if (type === 'list') {
-          router.push({ name: 'marketingList', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+          router.push({ name: 'marketingList', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
         } else {
           router.push({ name: 'marketingList', query: { Cpage: state.market } })
         }
       } else {
         if (type === 'list') {
-          router.push({ name: 'shopList', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+          router.push({ name: 'shopList', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
         } else {
           router.push({ name: 'shopList', query: { Cpage: state.market } })
         }
       }
     }
     function switchTab(path) {
-      router.push({ name: path, query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+      router.push({ name: path, query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
     }
     return {
       ...toRefs(state),
