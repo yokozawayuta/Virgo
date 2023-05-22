@@ -91,6 +91,11 @@ export default ({
       order: 'descending'
     })
 
+    // amazon has no price track or title track
+    if (state.market === 'amazon') {
+      route.push({ name: 'mainlayout', query: { Cpage: 'amazon' } })
+    }
+
     function getNameList() {
       state.tableName = [
         {
