@@ -276,12 +276,19 @@ export default {
         label: $t('$track'),
         width: 100,
         render(h, scope) {
-          return h(
-            <div>
-              <AddBtnVue value={scope.has_notice_price} unique_item_code={scope.unique_item_code} type={$t('$priceOmit')}></AddBtnVue>
-              <AddBtnVue value={scope.has_notice_title} unique_item_code={scope.unique_item_code} type={$t('$nameOmit')}></AddBtnVue>
-            </div>
-          )
+          if (state.type === 'price') {
+            return h(
+              <div>
+                <AddBtnVue value={scope.has_notice_price} unique_item_code={scope.unique_item_code} type='price' market={state.market} platform_shop_code={scope.platform_shop_code}></AddBtnVue>
+              </div>
+            )
+          } else {
+            return h(
+              <div>
+                <AddBtnVue value={scope.has_notice_title} unique_item_code={scope.unique_item_code} type='title' market={state.market} platform_shop_code={scope.platform_shop_code}></AddBtnVue>
+              </div>
+            )
+          }
         }
       },
       {

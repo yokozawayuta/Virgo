@@ -10,7 +10,7 @@
           />
         </el-form-item>
          <el-form-item label="ジャンル">
-          <CategoryCascadeSales :cidPath="cid_path" @callback="getCategory" :platform_shop_codes="platform_shop_codes" date_start="2022-01" date_end="2022-10"></CategoryCascadeSales>
+          <CategorySales :cidPath="cid_path" @callback="getCategory" :platform_shop_codes="platform_shop_codes" date_start="2022-01" date_end="2022-10"></CategorySales>
         </el-form-item>
         <div class="b-flex"><NButton colorType="blue" @click="getData">検索</NButton></div>
       </el-form>
@@ -33,7 +33,7 @@ import Chart from './Chart'
 import NButton from 'src/components/NButton'
 import { NDownLoad } from 'src/util/download'
 import { getMonthsInRange } from 'src/util/date.js'
-import CategoryCascadeSales from 'src/components/CategoryCascadeSales'
+import CategorySales from 'src/components/categorySales'
 import { getCompareShop } from '../../list/compare/compare'
 import router from 'src/router/index.js'
 export default {
@@ -44,7 +44,7 @@ export default {
     Chart,
     NButton,
     DateRange,
-    CategoryCascadeSales
+    CategorySales
   },
   setup() {
     const route = useRoute()

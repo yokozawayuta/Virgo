@@ -1,23 +1,41 @@
 <template>
   <div class="title_button close1" v-if="!isOpen">
     <div class="btn_bg bg_left">{{$t('$shop_off')}}</div>
-    <div class="btn_switch switch_right" @click="changeSelect(true)">{{type}}</div>
+    <div class="btn_switch switch_right" @click="changeSelect(1)">{{type === 'price' ? $t('$priceOmit') : $t('$nameOmit')}}</div>
   </div>
   <div class="title_button open1" v-if="isOpen">
     <div class="btn_bg bg_right">{{$t('$shop_on')}}</div>
-    <div class="btn_switch switch_left" @click="changeSelect(false)">{{type}}</div>
+    <div class="btn_switch switch_left" @click="changeSelect(0)">{{type === 'price' ? $t('$priceOmit') : $t('$nameOmit')}}</div>
   </div>
 </template>
 <script>
 import { cloneDeep } from 'lodash'
+import { noticeShopItem } from 'src/api/shop/shop'
 import { ref } from 'vue'
+import { ElMessage } from 'element-plus'
 export default {
-  props: ['value', 'unique_item_code', 'type'],
+  props: ['value', 'unique_item_code', 'type', 'market', 'platform_shop_code'],
   setup(prop, { emit }) {
-    const isOpen = ref(false)
+    const isOpen = ref(1)
+    console.log(prop.value)
     isOpen.value = cloneDeep(prop.value)
     function changeSelect(value) {
       isOpen.value = value
+      const params = {
+        market: prop.market,
+        unique_item_code: prop.unique_item_code,
+        platform_shop_code: prop.platform_shop_code,
+        type: prop.type,
+        flag: isOpen.value
+      }
+      noticeShopItem(params).then(res => {
+        if (!res.data.code === 20000) {
+          ElMessage({
+            message: res.data.message,
+            type: 'error'
+          })
+        }
+      })
     }
     return {
       isOpen,
