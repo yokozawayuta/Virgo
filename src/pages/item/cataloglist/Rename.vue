@@ -7,7 +7,7 @@
       v-if="isToggle"
     ></q-icon>
     <div class="n-input-wrapper" v-if="!isToggle">
-      <el-input v-model="modelValue" ref="elInput" class="input">
+      <el-input v-model="modelValue" ref="elInput" class="input" clearable>
         <template v-for="(index, name) in $slots" v-slot:[name]>
           <slot :name="name"></slot>
         </template>
@@ -19,9 +19,8 @@
   </span>
 </template>
 <script>
-import { defineComponent, reactive, toRefs } from 'vue'
+import { defineComponent, reactive, toRefs, inject, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import store from 'src/store/index.js'
 import { renameCatalog } from 'src/api/item.js'
 
 export default defineComponent({
@@ -32,7 +31,8 @@ export default defineComponent({
       props: null,
       isToggle: true,
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      modelValue: ''
+      modelValue: '',
+      refresh: inject('refresh')
     })
 
     const openForm = () => {
@@ -55,10 +55,22 @@ export default defineComponent({
       }
       renameCatalog(params).then((res) => {
         if (res.data.code === 20000) {
-          store.commit('item/refreshStart')
+          // store.commit('item/refreshStart')
+          state.refresh = true
         }
       })
     }
+    watch(
+      () => state.modelValue,
+      (newVal) => {
+        if (newVal === '') {
+          state.isToggle = true
+          const id = state.props.getAttribute('name').split(' ')[0]
+          const element = document.getElementById(id)
+          element.style.display = 'inline'
+        }
+      }
+    )
     return {
       openForm,
       handleClick,

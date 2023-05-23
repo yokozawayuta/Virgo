@@ -1,29 +1,55 @@
 <template>
-  ItemList params.catalogId:{{ catalogId }}
-  <Breadcrumb />
-  <Condition />
-  <ItemList />
-  <SampleLink />
-  <WordList />
+  <Breadcrumb :catalogTitle="catalogTitle" :filterKeyword="filterKeywordRef" />
+  <div class="b-flex">
+    <div class="tab2 active2">
+      <span @click="switchTab">
+        <q-icon name="fas fa-cubes"></q-icon>
+        商品一覧
+      </span>
+    </div>
+  </div>
+  <div class="main-box">
+    <Condition />
+    <ResultTable :filterKeywordRef="filterKeywordRef" />
+  </div>
 </template>
 
 <script>
-import { defineComponent, ref } from 'vue'
-import SampleLink from '../component/SampleLink'
-import WordList from '../component/WordList'
+import { defineComponent, ref, provide } from 'vue'
 import Breadcrumb from '../component/Breadcrumb'
 import Condition from './Condition'
-import ItemList from './ItemList'
+import ResultTable from './Table'
 
 export default defineComponent({
-  components: { SampleLink, WordList, Breadcrumb, Condition, ItemList },
+  components: {
+    Breadcrumb,
+    Condition,
+    ResultTable
+  },
   setup() {
+    const showDialogRef = ref(false)
+    provide('showDialog', showDialogRef)
+    const showDialog2Ref = ref(false)
+    provide('showDialog2', showDialog2Ref)
+    const showDialog3Ref = ref(false)
+    provide('showDialog3', showDialog3Ref)
     const catalogId = ref(history.state.catalogId)
+    const catalogTitle = ref(history.state?.catalogTitle)
+    const filterKeywordRef = ref(history.state?.catalogName)
     return {
-      catalogId
+      catalogId,
+      catalogTitle,
+      filterKeywordRef
     }
   }
 })
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.main-box {
+  border: 1px solid transparent;
+  padding: 0 20px 20px;
+  background: white;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+}
+</style>

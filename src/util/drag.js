@@ -37,7 +37,8 @@ const myDirective = {
     // 鼠标按下事件
     el.onmousedown = function (e) {
       // 获取x坐标和y坐标
-      offset = { bottom: parseInt(el.style.bottom.replace('px', '')), right: parseInt(el.style.right.replace('px', '')) }
+      const pos = window.getComputedStyle(el, null)
+      offset = { bottom: parseInt(pos.bottom.replace('px', '')), right: parseInt(pos.right.replace('px', '')) }
 
       mousedownIndex = { x: e.pageX, y: e.pageY }
 

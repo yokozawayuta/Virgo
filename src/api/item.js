@@ -27,6 +27,7 @@ export async function getItemList(params) {
   }
   return res
 }
+
 export async function addCatalog(params) {
   const res = await _post(ITEM_URL.ADDCATALOG, params)
   return res
