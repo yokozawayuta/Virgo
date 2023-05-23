@@ -203,7 +203,12 @@ const routes = [
               {
                 path: 'analysis',
                 name: 'analysis',
-                component: () => import('pages/shop/detail/index.vue')
+                component: () => import('pages/shop/detail/index.vue'),
+                beforeRouteEnter(to, from, next) {
+                  if (to.query?.Cpage === 'amazon') {
+                    next({ name: 'error' })
+                  }
+                }
               },
               {
                 path: 'trendDetail',
@@ -304,7 +309,13 @@ const routes = [
             name: 'marketingSearch',
             component: () => import('pages/shop/search/MarketingSearch.vue')
           }
-        ]
+        ],
+        beforeRouteEnter(to, from, next) {
+          if (to.query?.Cpage === 'amazon') {
+            next({ name: 'error' })
+          }
+        }
+
       },
       {
         path: '/stat',

@@ -23,7 +23,7 @@ import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
 import { reactive, toRefs, watch } from 'vue'
 import { numFormat } from 'src/util/numFormat.js'
-import { getSmallImg } from 'src/util/getSmallImg.js'
+import { getSmallImg as getSmallImgUtil } from 'src/util/getSmallImg.js'
 import { useRoute } from 'vue-router'
 // import { $t } from 'src/boot/i18n'
 export default {
@@ -46,6 +46,10 @@ export default {
     })
 
     function geneData() {
+      if (!props.data?.list) {
+        state.result = []
+        return
+      }
       const dataTmp = []
       props.data?.list.forEach(item => {
         item.sales = numFormat(item.sales / 1000)
@@ -276,6 +280,13 @@ export default {
     }
     function emitDownload(type) {
       emit('download', type)
+    }
+
+    function getSmallImg(market, imgUrl) {
+      if (!imgUrl) {
+        imgUrl = ''
+      }
+      return getSmallImgUtil(market, imgUrl)
     }
 
     return {

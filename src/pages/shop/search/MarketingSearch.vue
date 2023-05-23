@@ -673,7 +673,7 @@ export default {
         render(h, row) {
           return h(
             <div>
-              <a href={row.shop_url}>{row.shop_title}</a>
+              <a href={row.shop_url} target="_blank">{row.shop_title}</a>
             </div>
           )
         }
@@ -914,9 +914,11 @@ export default {
       }
     }
     function spanMethod({ row, column, rowIndex, columnIndex }) {
-      const colmap = [0, 1, 2, 10, 11]
+      let colmap = []
       if (state.condition.market === 'yahoo') {
-        colmap.splice(4, 1)
+        colmap = [0, 1, 2, 10]
+      } else {
+        colmap = [0, 1, 2, 11]
       }
       if (colmap.includes(columnIndex)) {
         if (row.rowSpan) {

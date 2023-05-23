@@ -16,8 +16,8 @@
       </div>
       <div  class="shop-condition-content">
        <AnalysisItemList v-if="tab === '1'"></AnalysisItemList>
-       <ShopAds v-if="tab === '2'"></ShopAds>
-       <ItemAds v-if="tab === '3'"></ItemAds>
+       <ShopAds v-if="tab === '2'" @addBreadCrumb="addBreadCrumb"></ShopAds>
+       <ItemAds v-if="tab === '3'" @addBreadCrumb="addBreadCrumb"></ItemAds>
        <MarketTrack v-if="['4','5','7','6','8'].indexOf(tab) > -1 "></MarketTrack>
       </div>
     </div>
@@ -137,10 +137,16 @@ export default {
         router.push({ name: item.path, query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), date: state.date }) })
       }
     }
+
+    function addBreadCrumb(label) {
+      state.breadCrumb.pop()
+      state.breadCrumb.push({ title: label })
+    }
     return {
       ...toRefs(state),
       goToPath,
-      switchTab
+      switchTab,
+      addBreadCrumb
     }
   }
 }
