@@ -87,10 +87,11 @@ export default {
       {
         label: 'ショップ名',
         width: 'auto',
+        minWidth: 300,
         render(h, row) {
           return h(
             <div>
-              <a href={row.shop_url}>{row.shop_title}</a>
+              <a href={row.shop_url} target="_blank">{row.shop_title}</a>
             </div>
           )
         }
