@@ -101,8 +101,8 @@ api.interceptors.response.use(
       if (
         (code + '').match(/^3[0-9]*/g)
       ) {
-        // const url = encodeURI(window.location.href.replace(process.env.BASEURL, ''))
-        // window.location.href = `${process.env.BASEURL}?redirect_url=${url}`
+        const url = encodeURI(window.location.href.replace(process.env.BASEURL, ''))
+        window.location.href = `${process.env.BASEURL}?redirect_url=${url}`
       } else if (
         (code + '').match(/^4[0-9]*/g)
       ) {
