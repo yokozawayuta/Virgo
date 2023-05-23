@@ -6,6 +6,8 @@ import {
 } from 'vue-router'
 import routes from './routes'
 import store from 'src/store/index.js'
+import { getAllAuth } from 'src/api/base.js'
+import { open, close } from 'src/util/loading.js'
 /*
  * If not building with SSR mode, you can
  * directly export the Router instantiation;
@@ -33,17 +35,35 @@ const Router = createRouter({
   )
 })
 // 路由守卫
-Router.beforeEach(async (to, from, next) => {
+Router.beforeEach((to, from, next) => {
+  open()
   if (to.meta.title) {
     document.title = 'Nint-' + to.meta.title
   }
   store.commit('example/resetError')
-
   const market = ['rakuten', 'yahoo', 'amazon']
   if (to.query.Cpage && !market.includes(to.query.Cpage)) {
+    close()
     next({ name: '404' })
   }
-  next()
+  getAllAuth({ market: to.query.Cpage || 'rakuten' }).then(res => {
+    if (res.data.code === 20000) {
+      store.commit('example/setAllAuth', res.data.data)
+      if (to.path.indexOf('/shop') > -1 && store.getters['example/getAllAuthPro']('ShopController')) {
+        close()
+        next()
+      } else if (to.path.indexOf('/marketing') > -1 && store.getters['example/getAllAuthPro']('MarketingController')) {
+        close()
+        next()
+      } else {
+        close()
+        next()
+      }
+    } else {
+      close()
+      next({ name: '404' })
+    }
+  })
 })
 
 Router.onError((error) => {
@@ -54,5 +74,4 @@ Router.onError((error) => {
     Router.replace(targetPath)
   }
 })
-
 export default Router

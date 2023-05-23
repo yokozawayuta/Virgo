@@ -29,7 +29,6 @@ const myDirective = {
     }
     el.style.bottom = storage.bottom
     el.style.right = storage.right
-    console.log(el)
     // 获取元素
     let offset = {}
     let mousedownIndex = {}

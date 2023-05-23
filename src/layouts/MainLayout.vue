@@ -570,7 +570,6 @@ export default {
     }
 
     const error = computed(() => store.getters['example/getError'])
-
     watch(
       [() => route, () => auth.value],
       () => {

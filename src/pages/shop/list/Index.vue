@@ -209,7 +209,6 @@ export default {
       router.push({ name: 'error' })
     }
     const route = useRoute()
-    console.log(route)
     const state = reactive({
       shopUrl: '',
       condition: {

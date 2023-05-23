@@ -34,7 +34,7 @@ import ShopAds from './shopAds/Index'
 import ItemAds from './ItemAds/Index'
 import { getShopDetail } from 'src/api/shop'
 import { filterParams } from 'src/util/diff'
-
+import store from 'src/store/index.js'
 export default {
   components: { AnalysisItemList, MarketTrack, ShopAds, ItemAds },
   setup() {
@@ -59,7 +59,9 @@ export default {
         { type: '8', name: $t('$shop_tableName11'), icon: 'fa fa-fw', path: 'track' }
       ]
     })
-
+    if (getAllAuthPro('MarketingInvisible')) {
+      router.push({ name: '404' })
+    }
     watch(
       () => route.currentRoute.value.path,
       (newVal, oldval) => {
@@ -136,6 +138,9 @@ export default {
       } else {
         router.push({ name: item.path, query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), date: state.date }) })
       }
+    }
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
     }
 
     function addBreadCrumb(label) {
