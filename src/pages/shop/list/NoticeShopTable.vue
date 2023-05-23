@@ -97,6 +97,7 @@ export default {
       {
         label: 'ショップ名',
         width: 'auto',
+        minWidth: 300,
         render(h, row) {
           let paypay = ''
           if (row.is_paypay * 1) {
@@ -115,7 +116,7 @@ export default {
             <div style="width: 100%; display: flex; align-items: center; white-space: break-spaces;">
               <div style="display: block;width: 80%;">
                 {paypay}
-                <a href={row.shop_url}>{row.shop_title}</a>
+                <a href={row.shop_url} target="_blank">{row.shop_title}</a>
               </div>
               <NButton
                 colorType="orange"

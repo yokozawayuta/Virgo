@@ -205,13 +205,12 @@ export default {
   },
   setup() {
     const route = useRoute()
-    console.log(route)
     const state = reactive({
       shopUrl: '',
       condition: {
         market: route.query?.Cpage || 'rakuten',
         shop_title: '',
-        platform_shop_code: decodeURIComponent(route.query?.platform_shop_code)
+        platform_shop_code: (route.query?.platform_shop_code) ? decodeURIComponent(route.query?.platform_shop_code) : ''
       },
       shopTableRef: null,
       compareRef: null,
