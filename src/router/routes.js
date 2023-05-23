@@ -75,22 +75,22 @@ const routes = [
           {
             path: 'search',
             name: 'searchItem',
-            component: () => import('pages/item/searchItem/Index.vue')
+            component: () => import('pages/item/searchItem/index.vue')
           },
           {
             path: 'trend',
             name: 'itemTrend',
-            component: () => import('pages/item/trend/Index.vue')
+            component: () => import('pages/item/trend/index.vue')
           },
           {
             path: 'track',
             name: 'itemTrack',
-            component: () => import('pages/item/track/Index.vue')
+            component: () => import('pages/item/track/index.vue')
           },
           {
             path: 'itemList',
             name: 'itemListItem',
-            component: () => import('pages/item/itemList/Index.vue')
+            component: () => import('pages/item/itemList/index.vue')
           },
           {
             path: 'itemListTracks',
@@ -104,7 +104,7 @@ const routes = [
           {
             path: 'itemRankTrend',
             name: 'itemRankTrendNoShopId',
-            component: () => import('pages/item/itemRankTrend/Index.vue')
+            component: () => import('pages/item/itemRankTrend/index.vue')
           },
           {
             path: 'compareItem',
