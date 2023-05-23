@@ -46,7 +46,7 @@
                   ></el-input> </el-form-item
               ></el-col>
             </el-row>
-            <el-row>
+            <el-row v-if="getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch') ">
               <el-col :span="12">
                 <el-form-item label="最近30日売上指数（千円）" prop="last_30_sales">
                   <el-input v-model="condition.last_30_sales_start"></el-input>
@@ -87,6 +87,7 @@
                 colorType="white"
                 class="btn-margin-left"
                 @click="hanldeDownload('xls')"
+                v-if="getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch') "
               >
                 <q-icon name="fas fa-download"></q-icon>XLS DL
               </NButton>
@@ -94,6 +95,7 @@
                 colorType="white"
                 class="btn-margin-left"
                 @click="hanldeDownload('csv')"
+                 v-if="getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch') "
               >
                 <q-icon name="fas fa-download"></q-icon>CSV DL
               </NButton>
@@ -209,6 +211,7 @@ import { open, close } from 'src/util/loading.js'
 import { NDownLoad } from 'src/util/download'
 import router from 'src/router/index.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
+import store from 'src/store/index.js'
 export default {
   name: 'shopSearch',
   components: {
@@ -221,6 +224,9 @@ export default {
     NDialog
   },
   setup() {
+    if (getAllAuthPro('NoShopSearch')) {
+      router.push({ name: 'error' })
+    }
     const route = useRoute()
     const state = reactive({
       condition: {
@@ -429,6 +435,9 @@ export default {
 
     function getTableName() {
       state.tableName = cloneDeep(tableNameList)
+      if (!getAllAuthPro('Version20150605') && !getAllAuthPro('CategorySearch')) {
+        state.tableName.splice(7, 1)
+      }
       if (state.condition.market === 'amazon') {
         state.tableName.splice(1, 1)
       }
@@ -446,7 +455,7 @@ export default {
           shop_title: item.shop_title,
           shop_url: item.shop_url,
           region: item.region,
-          hot_item_sales: numFormat(item.hot_item_sales / 1000),
+          hot_item_sales: (getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch')) ? numFormat(item.hot_item_sales / 1000) : '',
           shop_noticeable: item.shop_noticeable,
           shop_noticed: item.shop_noticed,
           is_checked: false
@@ -454,7 +463,12 @@ export default {
         item.hot_items.forEach((item2) => {
           item2.price = numFormat(item2.price)
           item2.item_image = getSmallImg(state.condition.market, item2.item_image)
-          item2.last_30_sales = numFormat(item2.last_30_sales / 1000)
+          if (!getAllAuthPro('Version20150605') && !getAllAuthPro('CategorySearch')) {
+            item2.last_30_sales = '***'
+          } else {
+            item2.last_30_sales = numFormat(item2.last_30_sales / 1000)
+          }
+
           resultTmp.push({ ...resultObj, ...item2, rowSpan: flag ? rowSpan : null })
           flag = false
         })
@@ -552,16 +566,21 @@ export default {
           return { display: 'none' }
         }
 
-        row[6 + diff].colSpan = 2
-        row[7 + diff].colSpan = 0
-        if (columnIndex === 7 + diff) {
-          return { display: 'none' }
+        if (getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch')) {
+          row[6 + diff].colSpan = 2
+          row[7 + diff].colSpan = 0
+          if (columnIndex === 7 + diff) {
+            return { display: 'none' }
+          }
         }
       }
     }
 
     function spanMethod({ row, column, rowIndex, columnIndex }) {
       const colmap = [0, 1, 7, 8]
+      if (!getAllAuthPro('Version20150605') && !getAllAuthPro('CategorySearch')) {
+        colmap.splice(2, 1)
+      }
       if (state.condition.market === 'amazon') {
         colmap.splice(1, 1)
       }
@@ -628,6 +647,9 @@ export default {
         })
     })
 
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
     return {
       ...toRefs(state),
       ...toRefs(apiDialogState),
@@ -646,7 +668,8 @@ export default {
       addNoticeShop,
       rules,
       hanldeDownload,
-      goToPath
+      goToPath,
+      getAllAuthPro
     }
   }
 }
