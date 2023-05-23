@@ -33,6 +33,7 @@ import ItemAdd from './itemAdd.vue'
 import { getShopDetail } from 'src/api/shop'
 import { getItemInfo } from 'src/api/item'
 import { filterParams } from 'src/util/diff'
+import store from 'src/store/index.js'
 export default {
   components: { ItemAds, AdsAnalysis, ItemAdd },
   setup() {
@@ -52,7 +53,9 @@ export default {
         { type: '3', name: $t('$trackItem'), icon: 'fa fa-fw fa-eye', path: 'itemAdd' }
       ]
     })
-
+    if (getAllAuthPro('MarketingInvisible')) {
+      router.push({ name: '404' })
+    }
     watch(
       () => route.currentRoute.value.path,
       (newVal, oldval) => {
@@ -107,14 +110,17 @@ export default {
     function goToPath(path) {
       if (path === 'topItemList') {
         router.push({ name: 'topItemList', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
-      } else if (path === 'list') {
-        router.push({ name: 'marketingList', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
+      } else if (path === 'marketingList') {
+        router.push({ name: 'marketingList', query: filterParams({ Cpage: state.market }) })
       } else {
-        router.push({ name: 'shopList', query: { Cpage: state.market } })
+        router.push({ name: 'marketingList', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
       }
     }
     function switchTab(path) {
       router.push({ name: path, query: filterParams({ market: state.market, unique_item_code: encodeURIComponent(state.unique_item_code), platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
+    }
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
     }
     return {
       ...toRefs(state),

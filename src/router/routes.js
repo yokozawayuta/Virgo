@@ -223,28 +223,6 @@ const routes = [
             ]
           },
           {
-            path: 'ads',
-            name: 'ads',
-            redirect: { name: 'shopItems' },
-            children: [
-              {
-                path: 'itemAds',
-                name: 'itemAds',
-                component: () => import('pages/shop/ads/index.vue')
-              },
-              {
-                path: 'adsAnalysis',
-                name: 'adsAnalysis',
-                component: () => import('pages/shop/ads/index.vue')
-              },
-              {
-                path: 'itemAdd',
-                name: 'itemAdd',
-                component: () => import('pages/shop/ads/index.vue')
-              }
-            ]
-          },
-          {
             path: 'marketing',
             name: 'marketing',
             redirect: { name: 'AnalysisItemList' },
@@ -289,6 +267,28 @@ const routes = [
             path: 'search',
             name: 'marketingSearch',
             component: () => import('pages/shop/search/MarketingSearch.vue')
+          },
+          {
+            path: 'ads',
+            name: 'ads',
+            redirect: { name: 'shopItems' },
+            children: [
+              {
+                path: 'itemAds',
+                name: 'itemAds',
+                component: () => import('pages/shop/ads/index.vue')
+              },
+              {
+                path: 'adsAnalysis',
+                name: 'adsAnalysis',
+                component: () => import('pages/shop/ads/index.vue')
+              },
+              {
+                path: 'itemAdd',
+                name: 'itemAdd',
+                component: () => import('pages/shop/ads/index.vue')
+              }
+            ]
           }
         ]
       },
@@ -330,6 +330,11 @@ const routes = [
     path: '/error/404',
     name: '404',
     component: () => import('pages/ErrorNotFoundWithoutBack.vue')
+  },
+  {
+    path: '/error/noAuth',
+    name: 'noAuth',
+    component: () => import('pages/ErrorNoAuth.vue')
   },
   {
     path: '/:catchAll(.*)*',

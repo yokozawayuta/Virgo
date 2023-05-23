@@ -43,6 +43,7 @@ import CategoryAnalysis from './categoryAnalysis/Index'
 import { getShopDetail } from 'src/api/shop'
 import { getItemInfo } from 'src/api/item'
 import { filterParams } from 'src/util/diff'
+import store from 'src/store/index.js'
 export default {
   components: { ItemList, ShopTrack, SalesTotal, TopItemList, ShopTrend, ShopAds, ShopDetail, CategoryAnalysis },
   setup() {
@@ -67,7 +68,9 @@ export default {
         { type: '8', name: $t('$advertisementAnalysis'), icon: 'fa fa-fw', path: 'analysis' }
       ]
     })
-
+    if (getAllAuthPro('MarketingInvisible')) {
+      state.tabList.splice(6, 2)
+    }
     watch(
       () => route.currentRoute.value.path,
       (newVal, oldval) => {
@@ -101,9 +104,15 @@ export default {
           state.tab = '6'
           state.breadCrumb.push({ title: $t('$categoryAnalysis') })
         } else if (route.currentRoute.value.path.indexOf('/topItemList') > -1) {
+          if (getAllAuthPro('MarketingInvisible')) {
+            router.push({ name: 'noAuth' })
+          }
           state.tab = '7'
           state.breadCrumb.push({ title: $t('$itemAdvertisement') })
         } else if (route.currentRoute.value.path.indexOf('/analysis') > -1) {
+          if (getAllAuthPro('MarketingInvisible')) {
+            router.push({ name: 'noAuth' })
+          }
           state.tab = '8'
           state.breadCrumb.push({ title: $t('$advertisementAnalysis') })
         } else {
@@ -165,6 +174,9 @@ export default {
     }
     function switchTab(path) {
       router.push({ name: path, query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
+    }
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
     }
     return {
       ...toRefs(state),
