@@ -25,7 +25,7 @@
 </template>
 <script>
 import { useRouter } from 'vue-router'
-import { reactive, toRefs, watch } from 'vue'
+import { reactive, toRefs, watch, provide, ref } from 'vue'
 import { $t } from 'boot/i18n.js'
 import router from 'src/router/index.js'
 import AnalysisItemList from './AnalysisItemList.vue'
@@ -41,7 +41,6 @@ export default {
     const route = useRouter()
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      shopName: '',
       tab: route.currentRoute.value.name || 'itemList',
       date: route.currentRoute.value.query.date || '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
@@ -59,6 +58,8 @@ export default {
         { type: '8', name: $t('$shop_tableName11'), icon: 'fa fa-fw', path: 'track' }
       ]
     })
+    const shopTitle = ref('')
+    provide('shopTitle', shopTitle)
     if (getAllAuthPro('MarketingInvisible')) {
       router.push({ name: '404' })
     }
@@ -109,6 +110,7 @@ export default {
       }
       getShopDetail(params).then(res => {
         if (res.data.code === 20000) {
+          shopTitle.value = res.data.data.shop_title
           state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'list' })
           state.breadCrumb.splice(4, 0, { title: $t('$advertisementAnalysis'), path: 'AnalysisItemList' })
         }

@@ -21,7 +21,7 @@
 <script>
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
-import { reactive, toRefs, watch } from 'vue'
+import { reactive, toRefs, watch, inject } from 'vue'
 import { numFormat } from 'src/util/numFormat.js'
 import { getSmallImg as getSmallImgUtil } from 'src/util/getSmallImg.js'
 import { useRoute } from 'vue-router'
@@ -44,6 +44,8 @@ export default {
       tableName: [],
       market: route.query?.Cpage || 'rakuten'
     })
+
+    const shopTitle = inject('shopTitle')
 
     function geneData() {
       if (!props.data?.list) {
@@ -73,7 +75,16 @@ export default {
       {
         label: '商品名',
         render(h, row) {
-          return <a src={row.item_url}>{row.item_title}</a>
+          if (row.on_record) {
+            return <a src={row.item_url}>{row.item_title}</a>
+          } else {
+            return (
+              <div>
+              <div><a src={row.item_url}>{row.item_title}</a></div>
+              <div><img src={require('../../../../assets/img/flat_icn_shop.gif')}></img>{shopTitle.value} </div>
+             </div>
+            )
+          }
         }
       },
       {
@@ -131,7 +142,16 @@ export default {
       {
         label: '商品名',
         render(h, row) {
-          return <a src={row.item_url}>{row.item_title}</a>
+          if (row.on_record) {
+            return <a src={row.item_url}>{row.item_title}</a>
+          } else {
+            return (
+              <div>
+              <div><a src={row.item_url}>{row.item_title}</a></div>
+              <div><img src={require('../../../../assets/img/flat_icn_shop.gif')}></img>{shopTitle.value} </div>
+             </div>
+            )
+          }
         }
       },
       {
@@ -178,7 +198,16 @@ export default {
       {
         label: '商品名',
         render(h, row) {
-          return <a src={row.item_url}>{row.item_title}</a>
+          if (row.on_record) {
+            return <a src={row.item_url}>{row.item_title}</a>
+          } else {
+            return (
+              <div>
+              <div><a src={row.item_url}>{row.item_title}</a></div>
+              <div><img src={require('../../../../assets/img/flat_icn_shop.gif')}></img>{shopTitle.value} </div>
+             </div>
+            )
+          }
         }
       },
       {
@@ -293,7 +322,8 @@ export default {
       ...toRefs(state),
       emitDownload,
       spanMethod,
-      headerStyle
+      headerStyle,
+      shopTitle
     }
   }
 }
