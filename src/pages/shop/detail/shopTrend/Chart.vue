@@ -14,7 +14,7 @@
             :id="chartId + 'bar1'"
             :style="{ height: height + 'px', minHeight: '400px' }"
           ></div>
-          <div class="chart-title" v-if="market !== 'amazon'">ランク入り商品数</div>
+          <div class="chart-title" v-if="market !== 'amazon' && (getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch'))">ランク入り商品数</div>
           <div
             :id="chartId + 'bar2'"
             :style="{ height: height + 'px', minHeight: '400px' }"

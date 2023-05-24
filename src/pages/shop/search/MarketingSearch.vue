@@ -61,7 +61,10 @@
 
             <el-row v-if="condition.market === 'rakuten' && getAllAuthPro('SearchPlan')">
               <el-form-item label="楽天企画">
-                <el-select v-model="condition.rakuten_event">
+                <el-select v-model="condition.rakuten_event" class="autoWidth-select">
+                 <template #prefix>
+                  {{(eventOptions.find(s => s.value === condition.rakuten_event) || {}).label}}
+                </template>
                   <el-option
                     v-for="item in eventOptions"
                     :key="item.value"
@@ -74,7 +77,10 @@
 
             <el-row>
               <el-form-item label="ジャンル">
-                <el-select v-model="condition.cid_path">
+                <el-select v-model="condition.cid_path" class="autoWidth-select">
+                 <template #prefix>
+                  {{(categoryOptions.find(s => s.value === condition.cid_path) || {}).label}}
+                </template>
                   <el-option
                     v-for="item in categoryOptions"
                     :key="item.value"
@@ -86,7 +92,7 @@
             </el-row>
             <el-row>
               <el-form-item label="ショップ名">
-                <el-input v-model="condition.shop_title"></el-input>
+                <el-input v-model="condition.shop_keyword_like"></el-input>
               </el-form-item>
             </el-row>
             <el-row>
@@ -157,7 +163,7 @@
                 <el-pagination
                   background
                   layout="prev, pager, next"
-                  :total="totalNum"
+                  :total="totalNum *1"
                   v-model:current-page="curPage"
                   :pageSize="pageSize"
                 />
@@ -171,15 +177,15 @@
             <div class="dialog-title">要注意!</div>
           </template>
           <div class="dialog-text">
-            <p>既に{{ resData.notice_shop_count }}店舗が登録されており、</p>
+            <p>既に<span class="add-text">{{ resData.notice_shop_count }}</span>店舗が登録されており、</p>
             <p>
-              残り{{
+              残り<span class="add-text">{{
                 resData.notice_shop_limit - resData.notice_shop_count
-              }}店舗を追加することができます。
+              }}</span>店舗を追加することができます。
             </p>
             <p style="marign-bottom: none">
-              ショップ分析に追加登録しますか？<br />
-              (追加後30日間は一覧から削除できません。)
+              広告分析に追加登録しますか？<br />
+              (追加後<span class="add-text">30</span>日間は一覧から削除できません。)
             </p>
             <div class="dialog-footer" style="margin-bottom: 1.75em">
               <NButton
@@ -253,7 +259,7 @@ import { getMonthsInRange } from 'src/util/date.js'
 import RakutenPlanIcon from '../component/rakutenPlanIcon/RakutenPlanIcon'
 import AdIcon from '../component/adIcon/AdIcon.vue'
 import { colorExplosive } from '../commonJs/colorExplosive.js'
-import { open, close } from 'src/util/loading.js'
+// import { open, close } from 'src/util/loading.js'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 export default {
@@ -276,7 +282,7 @@ export default {
       condition: {
         market: route.query?.Cpage || 'rakuten',
         cid_path: '',
-        shop_title: '',
+        shop_keyword_like: '',
         shop_url: '',
         cur_month_sales_start: '',
         explosive_index_start: '',
@@ -714,12 +720,12 @@ export default {
         label: '楽天企画',
         width: 150,
         render(h, row) {
-          if (row.rakuten_event_type && row.rakuten_event_type.length > 0) {
+          if (row.rakuten_event && row.rakuten_event.length > 0) {
             const result = []
-            row.rakuten_event_type.forEach(item => {
+            row.rakuten_event.forEach(item => {
               result.push(<RakutenPlanIcon
-                type={item.rakuten_event_type}
-                title={item.rakuten_event_title}
+                type={item.type}
+                title={item.title}
               ></RakutenPlanIcon>)
             })
             return (
@@ -828,8 +834,10 @@ export default {
           shop_noticeable: item.shop_noticeable,
           shop_noticed: item.shop_noticed,
           is_checked: false
+
         }
         item.ad_list.forEach((item2) => {
+          item2.explosive_index = numFormat(item2.explosive_index, 2)
           item2.title_change_count = numFormat(item2.title_change_count)
           item2.price_change_count = numFormat(item2.price_change_count)
           item2.point_change_count = numFormat(item2.point_change_count)
@@ -970,7 +978,7 @@ export default {
       () => state.mainType,
       () => {
         state.subType = 'all'
-        state.condition.ad_type = state.mainType + '_' + state.subType
+        state.condition.ad_type = state.mainType + '-' + state.subType
         if (state.mainType === null || '') {
           delete state.condition.ad_type
         }
@@ -979,7 +987,7 @@ export default {
     watch(
       () => state.subType,
       () => {
-        state.condition.ad_type = state.mainType + '_' + state.subType
+        state.condition.ad_type = state.mainType + '-' + state.subType
         if (state.mainType === null || state.mainType === undefined) {
           delete state.condition.ad_type
         }
@@ -991,20 +999,20 @@ export default {
     }
 
     onMounted(() => {
-      open()
+      // open()
       initOptions()
         .then(() => {
           initCondition()
           queryData(1, true)
         })
         .finally(() => {
-          close()
+          // close()
         })
     })
 
     function hanldeDownload(type) {
       const param = {
-        ...state.condition.value,
+        ...state.condition,
         dl_type: type
       }
       NDownLoad(param, MARKETING_URL.SEARCHSHOP, type)
@@ -1051,5 +1059,26 @@ export default {
 .itemLabel {
   font-weight: 900;
   color: #333;
+}
+
+.autoWidth-select {
+  min-width: 200px;
+}
+:deep(.autoWidth-select .el-input__prefix){
+    position: relative;
+    left: 0px;
+    box-sizing: border-box;
+    border: 1px solid #ffffff00;
+    height: 40px;
+    line-height: 40px;
+    visibility: hidden;
+    min-width:142px
+}
+:deep(.autoWidth-select input){
+  position: absolute;
+  left:20px
+}
+:deep(.autoWidth-select .el-input){
+  width: unset !important
 }
 </style>

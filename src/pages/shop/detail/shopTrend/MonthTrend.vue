@@ -2,7 +2,7 @@
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" >
-        <el-form-item label="日時" class="shop-form">
+        <el-form-item label="期間選択" class="shop-form">
           <DateRange
             v-model:startMonth="dateStart"
             v-model:endMonth="dateEnd"
@@ -122,9 +122,9 @@ export default {
     function geneMonthOption() {
       const now = new Date()
       const last14Month = new Date()
-      last14Month.setMonth(last14Month.getMonth() - 14)
+      last14Month.setMonth(last14Month.getMonth() - 13)
       state.monthOption = getMonthsInRange(last14Month, now)
-      state.dateStart = state.monthOption[state.monthOption.length - 2]
+      state.dateStart = state.monthOption[state.monthOption.length - 14]
       state.dateEnd = state.monthOption[state.monthOption.length - 1]
     }
     geneMonthOption()

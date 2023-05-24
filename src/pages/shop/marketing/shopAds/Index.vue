@@ -50,7 +50,6 @@ import AdTable from './AdTable'
 import { NDownLoad } from 'src/util/download'
 import { disabledDate, initDate } from '../../commonJs/date.js'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
-import dayjs from 'dayjs'
 export default {
   name: 'Index',
   components: {
@@ -281,32 +280,6 @@ export default {
     }
 
     function initCondition() {
-      function getLastMonth() {
-        const date = new Date()
-        let year = date.getFullYear() // 当前年：四位数字
-        let month = date.getMonth() // 当前月：0-11
-
-        if (month === 0) { // 如果是0，则说明是1月份，上一个月就是去年的12月
-          year -= 1
-          month = 12
-        }
-
-        month = month < 10 ? ('0' + month) : month // 月份格式化：月份小于10则追加个0
-
-        const lastMonth = year + '-' + month + '-01'
-        console.log(lastMonth)
-        return lastMonth
-      }
-
-      function getTwoDayBefore() {
-        const date = new Date()
-        date.setDate(date.getDate() - 2)
-        return dayjs(date).format('YYYY-MM-DD')
-      }
-
-      state.dateStart = getLastMonth()
-      state.dateEnd = getTwoDayBefore()
-
       if (route.query.type) {
         const subAdTypeOptions = state.adTypeOptions[state.market].subAdTypeOptions
         Object.keys(subAdTypeOptions).forEach(key => {

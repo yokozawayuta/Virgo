@@ -135,15 +135,15 @@
             <div class="dialog-title">要注意!</div>
           </template>
           <div class="dialog-text">
-            <p>既に{{ resData?.notice_shop_count }}店舗が登録されており、</p>
+            <p>既に<span class="add-text">{{ resData?.notice_shop_count }}</span>店舗が登録されており、</p>
             <p>
-              残り{{
+              残り<span class="add-text">{{
                 resData?.notice_shop_limit - resData?.notice_shop_count
-              }}店舗を追加することができます。
+              }}</span>店舗を追加することができます。
             </p>
             <p style="marign-bottom: none">
               ショップ分析に追加登録しますか？<br />
-              (追加後30日間は一覧から削除できません。)
+              (追加後<span class="add-text">30</span>日間は一覧から削除できません。)
             </p>
             <div class="dialog-footer" style="margin-bottom: 1.75em">
               <NButton
@@ -207,7 +207,7 @@ import NTable from 'src/components/NTable'
 import Tooltip from 'src/components/Tooltip'
 import { useRoute } from 'vue-router'
 import NDialog from 'src/components/NDialog'
-import { open, close } from 'src/util/loading.js'
+// import { open, close } from 'src/util/loading.js'
 import { NDownLoad } from 'src/util/download'
 import router from 'src/router/index.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
@@ -350,10 +350,11 @@ export default {
         render(h, row) {
           return h(
             <div>
-              <a href={row.item_url}>{row.item_title}</a>
+              <a href={row.item_url} target="_blank">{row.item_title}</a>
             </div>
           )
-        }
+        },
+        align: 'left'
       },
       {
         label: 'ジャンル',
@@ -625,7 +626,7 @@ export default {
 
     function hanldeDownload(type) {
       const param = {
-        ...state.condition.value,
+        ...state.condition,
         dl_type: type
       }
       NDownLoad(param, SHOP_URL.SEARCHSHOP, type)
@@ -636,14 +637,14 @@ export default {
     }
 
     onMounted(() => {
-      open()
+      // open()
       state.categoryRef
         .init()
         .then(() => {
           queryData(1, true)
         })
         .finally(() => {
-          close()
+          // close()
         })
     })
 
