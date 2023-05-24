@@ -132,7 +132,7 @@ export default {
     }
     function getData(type, info) {
       if (type === 'download') {
-        NDownLoad(params, '/marketing/get-analysis-item-ad', info)
+        NDownLoad({ ...params, dl_type: info }, '/marketing/get-analysis-item-ad', info)
       } else {
         params.ad_type = state.adType + '-' + state.adType1
         params.date_start = state.dateStart

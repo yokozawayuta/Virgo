@@ -92,7 +92,7 @@ export default {
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : ''
     })
-    if (route.currentRoute.value.query.ad_type) {
+    if (route.currentRoute.value.query.ads_type) {
       state.adType = route.currentRoute.value.query.ad_type.split('-')[0] * 1
       state.adType1 = route.currentRoute.value.query.ad_type.split('-')[1]
     } else {
@@ -357,7 +357,7 @@ export default {
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0
-      return $t('$shop_table_title', { value: length, value1: (curPage.value - 1) * pageSize.value + 1, value2: curPage.value * pageSize.value > length ? length : curPage.value * pageSize.value })
+      return $t('$shop_table_title', { value: length, value1: (curPage.value - 1) * pageSize.value + 1, value2: curPage.value * pageSize.value > totalNum.value ? totalNum.value : curPage.value * pageSize.value })
     })
     function goToPath(type, code) {
       if (type === 'index') {

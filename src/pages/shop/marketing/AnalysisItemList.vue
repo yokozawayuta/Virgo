@@ -228,7 +228,7 @@ export default {
     }
     function getData(type, info) {
       if (type === 'download') {
-        NDownLoad(params, '/marketing/get-analysis-item-list', info)
+        NDownLoad({ ...params, dl_type: info }, '/marketing/get-analysis-item-list', info)
       } else if (type === 'search') {
         params.date = state.date
         params.cid_path = state.cidPath
@@ -252,7 +252,7 @@ export default {
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0
-      return $t('$shop_table_title', { value: length, value1: (curPage.value - 1) * pageSize.value + 1, value2: curPage.value * pageSize.value > length ? length : curPage.value * pageSize.value })
+      return $t('$shop_table_title', { value: length, value1: (curPage.value - 1) * pageSize.value + 1, value2: curPage.value * pageSize.value > totalNum.value ? totalNum.value : curPage.value * pageSize.value })
     })
     function goToPath(type, code) {
       if (type === 'goBack') {

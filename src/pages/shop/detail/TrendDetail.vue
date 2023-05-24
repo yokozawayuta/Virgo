@@ -480,7 +480,7 @@ export default {
     }
     function getData(type, info) {
       if (type === 'download') {
-        NDownLoad(params, '/marketing/track', info)
+        NDownLoad({ ...params, dl_type: info }, '/marketing/track', info)
         return
       } else if (type === 'order') {
         params.sort_type = info.prop
@@ -494,7 +494,7 @@ export default {
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0
-      return $t('$shop_table_title', { value: length })
+      return $t('$shop_table_title', { value: length, value1: (curPage.value - 1) * pageSize.value + 1, value2: curPage.value * pageSize.value > totalNum.value ? totalNum.value : curPage.value * pageSize.value })
     })
     function headerMethod({ row, column, rowIndex, columnIndex }) {
       if (state.market === 'amazon') {

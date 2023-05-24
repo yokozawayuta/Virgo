@@ -174,13 +174,13 @@
           >成長機会分析</a
         >
         <a
-          :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url5"
           v-if="checkAccess('shopVisiable')"
           >ショップ分析</a
         >
         <a
-          :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url35"
           >ショップ分析(新)</a
         >
@@ -261,13 +261,13 @@
           >成長機会分析</a
         >
         <a
-          :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url15"
           v-if="checkAccess('yahooShopVisiable')"
           >ショップ分析</a
         >
         <a
-          :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url35"
           >ショップ分析(新)</a
         >
@@ -324,13 +324,13 @@
           >成長機会分析</a
         >
         <a
-          :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url21"
           v-if="checkAccess('amazonShopVisiable')"
           >ショップ分析</a
         >
         <a
-          :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url35"
           >ショップ分析(新)</a
         >
@@ -458,6 +458,10 @@ export default {
       tab.value = 'stat'
     } else if (route.path.indexOf('item') > -1) {
       tab.value = 'item'
+    } else if (route.path.indexOf('/shop') > -1) {
+      tab.value = 'shop'
+    } else if (route.path.indexOf('/marketing') > -1) {
+      tab.value = 'shop'
     }
     const alert = ref(false)
     const form = ref(null)

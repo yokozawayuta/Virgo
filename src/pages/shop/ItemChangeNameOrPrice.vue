@@ -107,7 +107,7 @@ export default {
       typeList: [{ value: 'price', label: $t('$trend_index9') }, { value: 'title', label: $t('$shop_change_name') }],
       tableName: [],
       shopUrl: route.currentRoute.value.query?.shop_url || '',
-      shopTitle: route.currentRoute.value.query?.shopTitle || '',
+      shopTitle: route.currentRoute.value.query?.shop_title || '',
       cidPath: route.currentRoute.value.query?.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : ''
     })
     if (state.market !== 'rakuten' && state.market !== 'yahoo') { // 权限判断
@@ -115,7 +115,7 @@ export default {
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0
-      return $t('$shop_table_title', { value: length, value1: (curPage.value - 1) * pageSize.value + 1, value2: curPage.value * pageSize.value > length ? length : curPage.value * pageSize.value })
+      return $t('$shop_table_title', { value: length, value1: (curPage.value - 1) * pageSize.value + 1, value2: curPage.value * pageSize.value > totalNum.value ? totalNum.value : curPage.value * pageSize.value })
     })
     const params = reactive({
       cid_path: state.cidPath,
@@ -343,7 +343,7 @@ export default {
         item.last_7_sales = item.last_7_sales ? numFormat(item.last_7_sales * 1 / 1000) : item.last_7_sales
         item.last_7_num = numFormat(item.last_7_num)
         item.review_num = numFormat(item.review_num)
-        item.review_rate = item.review_rate ? numFormat(item.review_rate) : item.review_rate
+        item.review_rate = item.review_rate ? numFormat(item.review_rate, 2) : item.review_rate
         item.shop_count = numFormat(item.shop_count)
         item.shop_fba_count = numFormat(item.shop_fba_count)
       })
@@ -356,12 +356,15 @@ export default {
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
       } else if (type === 'download') {
-        NDownLoad(params, '/shop/get-item-list-track', info)
+        NDownLoad({ ...params, dl_type: info }, '/shop/get-item-list-track', info)
         return
       } else if (type === 'search') {
-        params.cid_path = state.cidPath
+        state.cidPath = ''
+        params.cid_path = ''
         params.platform_shop_codes = state.shops
-        params.date = state.date
+        params.track_type = state.type
+        params.shop_title = state.shopTitle
+        params.shop_url = state.shopUrl
         router.push({
           name: 'itemListTrack',
           query: filterParams({
@@ -374,7 +377,6 @@ export default {
             order_type: params.order_type
           })
         })
-        return
       }
       queryData(1, true)
     }

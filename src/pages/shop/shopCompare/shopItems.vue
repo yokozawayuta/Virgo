@@ -285,7 +285,7 @@ export default {
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
       } else if (type === 'download') {
-        NDownLoad(params, '/shop/get-compare-shop-items', info)
+        NDownLoad({ ...params, dl_type: info }, '/shop/get-compare-shop-items', info)
         return
       } else if (type === 'search') {
         params.cid_path = state.cidPath
@@ -327,7 +327,7 @@ export default {
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0
-      return $t('$shop_table_title', { value: length })
+      return $t('$shop_table_title', { value: length, value1: (curPage.value - 1) * pageSize.value + 1, value2: curPage.value * pageSize.value > totalNum.value ? totalNum.value : curPage.value * pageSize.value })
     })
     function headerMethod({ row, column, rowIndex, columnIndex }) {
       if (row[0].level === 1) {
