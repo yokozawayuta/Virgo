@@ -207,7 +207,6 @@ import NTable from 'src/components/NTable'
 import Tooltip from 'src/components/Tooltip'
 import { useRoute } from 'vue-router'
 import NDialog from 'src/components/NDialog'
-import { open, close } from 'src/util/loading.js'
 import { NDownLoad } from 'src/util/download'
 import router from 'src/router/index.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
@@ -636,14 +635,10 @@ export default {
     }
 
     onMounted(() => {
-      open()
       state.categoryRef
         .init()
         .then(() => {
           queryData(1, true)
-        })
-        .finally(() => {
-          close()
         })
     })
 

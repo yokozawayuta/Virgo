@@ -359,9 +359,12 @@ export default {
         NDownLoad(params, '/shop/get-item-list-track', info)
         return
       } else if (type === 'search') {
-        params.cid_path = state.cidPath
+        state.cidPath = ''
+        params.cid_path = ''
         params.platform_shop_codes = state.shops
-        params.date = state.date
+        params.track_type = state.type
+        params.shop_title = state.shopTitle
+        params.shop_url = state.shopUrl
         router.push({
           name: 'itemListTrack',
           query: filterParams({

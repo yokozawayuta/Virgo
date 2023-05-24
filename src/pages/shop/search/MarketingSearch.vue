@@ -253,7 +253,6 @@ import { getMonthsInRange } from 'src/util/date.js'
 import RakutenPlanIcon from '../component/rakutenPlanIcon/RakutenPlanIcon'
 import AdIcon from '../component/adIcon/AdIcon.vue'
 import { colorExplosive } from '../commonJs/colorExplosive.js'
-import { open, close } from 'src/util/loading.js'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 export default {
@@ -991,14 +990,10 @@ export default {
     }
 
     onMounted(() => {
-      open()
       initOptions()
         .then(() => {
           initCondition()
           queryData(1, true)
-        })
-        .finally(() => {
-          close()
         })
     })
 
