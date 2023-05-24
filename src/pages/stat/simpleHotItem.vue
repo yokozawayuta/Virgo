@@ -66,7 +66,6 @@ import Total from './component/Total.vue'
 import ResultFrame from 'src/components/ResultFrame'
 import store from 'src/store/index.js'
 import { NDownLoad } from 'src/util/download'
-import { open, close } from 'src/util/loading'
 export default {
   name: 'SimpleHotItem',
   components: { DateRange, ConditionFrame, NTable, ChartFrame, NStatSelect, Total, ResultFrame },
@@ -224,7 +223,6 @@ export default {
       }
     }
     function getDate() {
-      open()
       getDateRange({ market: state.market === 'amazon' ? 'amazontree' : state.market }).then(res => {
         if (res.data.code === 20000) {
           state.dateStart = new Date(res.data.data.endMonth).getFullYear() + ((new Date(res.data.data.endMonth).getMonth() - 1) >= 10 ? '-' + (new Date(res.data.data.endMonth).getMonth()) : '-0' + (new Date(res.data.data.endMonth).getMonth()))
@@ -271,8 +269,6 @@ export default {
         } else {
           ElMessage.error(res.data.message)
         }
-      }).finally(() => {
-        close()
       })
     }
     function getAllAuthPro(auth) {

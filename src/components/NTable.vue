@@ -1,10 +1,10 @@
 <template>
   <div>
     <el-table
-      v-show="tableData.length > 0"
       v-bind="$attrs"
       class="r-table"
       ref = 'TableRef'
+      :empty-text=" $t('$stat_no_data')"
       :data="tableData"
       v-stickyHeader
       @sort-change='changeSort'
@@ -18,7 +18,6 @@
           <slot :name="name"></slot>
         </template>
     </el-table>
-    <div v-show="tableData.length <= 0" style="padding:10px 0px 10px 10px; text-align:center">{{ $t('$stat_no_data') }}</div>
   </div>
 </template>
 <script>
@@ -56,6 +55,7 @@ export default defineComponent({
     }
   },
   setup(prop, context) {
+    console.log(prop.tableName)
     const columnList = ref([])
     columnList.value = cloneDeep(prop.tableName)
     const TableRef = ref(null)

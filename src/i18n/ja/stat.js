@@ -326,7 +326,7 @@ export default {
   $stat_item_num_total: '販売指数(合計{value}個)',
   $stat_route_change: '画面遷移',
   $stat_warn_title: '警告',
-  $stat_no_data: 'データが見つかりません',
+  $stat_no_data: '結果が得られませんでした。',
   $stat_network_error: 'リクエストが失敗しました。再試行してください。',
   $stat_params_error: 'パラメータエラー、条件をチェックしてください。',
   $stat_item_table_simple: '商品売上ランキング',
