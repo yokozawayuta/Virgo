@@ -42,6 +42,10 @@ export default {
     })
 
     function geneData() {
+      if (!props.data?.list) {
+        state.result = []
+        return
+      }
       const dataTmp = []
       props.data?.list.forEach(item => {
         item.sales = numFormat(item.sales / 1000)

@@ -49,12 +49,12 @@ Router.beforeEach((to, from, next) => {
   getAllAuth({ market: to.query.Cpage || 'rakuten' }).then(res => {
     if (res.data.code === 20000) {
       store.commit('example/setAllAuth', res.data.data)
-      if (to.path.indexOf('/shop') > -1 && !store.getters['example/getAllAuthPro']('ShopController')) {
+      if (to.path.indexOf('/shop') > -1 && store.getters['example/getAllAuthPro']('ShopController')) {
         close()
-        next({ name: '404' })
-      } else if (to.path.indexOf('/marketing') > -1 && (!store.getters['example/getAllAuthPro']('MarketingController') || store.getters['example/getAllAuthPro']('MarketingInvisible'))) {
+        next()
+      } else if (to.path.indexOf('/marketing') > -1 && store.getters['example/getAllAuthPro']('MarketingController') && !store.getters['example/getAllAuthPro']('MarketingInvisible')) {
         close()
-        next({ name: '404' })
+        next()
       } else {
         close()
         next()

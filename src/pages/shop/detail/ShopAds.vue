@@ -50,6 +50,7 @@ import NDatePicker from 'src/components/form/NDatePicker'
 import NButton from 'src/components/NButton'
 import { disabledDate, initDate } from '../commonJs/date.js'
 import { filterParams } from 'src/util/diff.js'
+import Tooltip from 'src/components/Tooltip'
 export default {
   name: 'ShopAds',
   components: {
@@ -295,8 +296,7 @@ export default {
     function jumpToAds(date, type, adType) {
       const params = {
         Cpage: state.market,
-        date_start: date,
-        date_end: date,
+        date,
         type: adType,
         platform_shop_code: encodeURIComponent(state.platform_shop_code)
       }

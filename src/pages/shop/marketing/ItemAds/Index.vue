@@ -9,17 +9,20 @@
               :key="item.value"
               :label="item.label"
               :value="item.value"
+               @click="setCheckedTypeStr(item.label)"
             />
           </el-select>
           <el-select
             v-model="subType"
             v-if="adTypeOptions[market]?.subAdTypeOptions?.[mainType]"
+
           >
             <el-option
               v-for="item in adTypeOptions[market]?.subAdTypeOptions?.[mainType]"
               :key="item.value"
               :label="item.label"
               :value="item.value"
+              @click="setCheckedTypeStr(item.label)"
             />
           </el-select>
         </el-form-item>
@@ -31,7 +34,7 @@
       </el-form>
     </ConditionFrame>
     <ResultFrame>
-      <AdTable :data="data" :searchType="searchType" v-if="Object.keys(data).length>0"></AdTable>
+      <AdTable :data="data" :searchType="searchType" v-loading="loading"></AdTable>
     </ResultFrame>
   </div>
 </template>
@@ -52,10 +55,11 @@ export default {
     ResultFrame,
     AdTable
   },
-  setup() {
+  setup(props, { emit }) {
     const route = useRoute()
     const state = reactive({
       data: {},
+      loading: false,
       itemTitle: '',
       mainType: '',
       subType: '',
@@ -254,6 +258,7 @@ export default {
 
     function search() {
       state.searchType = state.mainType
+      state.loading = true
       const params = {
         market: state.market,
         platform_shop_code: state.platform_shop_code,
@@ -265,14 +270,11 @@ export default {
         if (res.data.code === 20000) {
           state.data = res.data.data
         }
+      }).finally(() => {
+        state.loading = false
       })
     }
     function initCondition() {
-      if (route.query.date) {
-        state.dateStart = route.query.date
-        state.dateEnd = route.query.date
-      }
-
       if (route.query.type) {
         const subAdTypeOptions = state.adTypeOptions[state.market].subAdTypeOptions
         Object.keys(subAdTypeOptions).forEach(key => {
@@ -280,9 +282,14 @@ export default {
             if (route.query.type === item.value) {
               state.mainType = key * 1
               state.subType = item.value
+              emit('addBreadCrumb', item.label)
             }
           })
         })
+      } else {
+        state.mainType = state.adTypeOptions[state.market].adTypeOptions[0].value
+        state.subType = 'all'
+        emit('addBreadCrumb', state.adTypeOptions[state.market].adTypeOptions[0].label)
       }
     }
 
@@ -293,6 +300,10 @@ export default {
 
     function setSubType() {
       state.subType = 'all'
+    }
+
+    function setCheckedTypeStr(label) {
+      emit('addBreadCrumb', label)
     }
 
     function handleDownload(type) {
@@ -310,7 +321,8 @@ export default {
       ...toRefs(state),
       search,
       handleDownload,
-      setSubType
+      setSubType,
+      setCheckedTypeStr
     }
   }
 }

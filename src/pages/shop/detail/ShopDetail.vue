@@ -3,7 +3,7 @@
     <div class="border">
       <div><span class="title">ショップ名: &nbsp;</span>{{ result.shop_title }}</div>
       <div>
-        <a :href="result.shop_url">{{ result.shop_url }}</a>
+        <a :href="result.shop_url" target="_blank">{{ result.shop_url }}</a>
       </div>
     </div>
     <div class="border b-flex b-space-between ">
@@ -25,7 +25,7 @@
         </div>
       </div>
 
-      <div class="rate_div">
+      <div class="rate_div2">
         <h4>総合評価</h4>
         <div class="star">
           <div class="star-value" :style="{width: result.review_rate / 5 * 100 + '%'}"></div>
@@ -111,6 +111,41 @@ export default {
       h4 {
         font-weight: bold;
         margin: 25px 0 15px;
+        font-size: 18px;
+      }
+      .rate {
+        color: #fe0000;
+        font-weight: bold;
+        font-size: 18px;
+      }
+      .star {
+        background-image: url(../../../assets/img/star.png);
+        background-repeat: no-repeat;
+        background-color: transparent;
+        height: 27px;
+        width: 145px;
+        display: block;
+        background-position: 0 -29px;
+        .star-value {
+          background-image: url(../../../assets/img/star.png);
+          background-repeat: no-repeat;
+          background-color: transparent;
+          height: 27px;
+          display: block;
+        }
+      }
+    }
+    .rate_div2{
+
+      padding: 0px 40px;
+      width: fit-content;
+      display: flex;
+
+      flex-direction: column;
+      align-items: center;
+      h4 {
+        font-weight: bold;
+        margin: 0;
         font-size: 18px;
       }
       .rate {

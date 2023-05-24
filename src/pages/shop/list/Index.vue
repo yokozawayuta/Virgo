@@ -10,7 +10,7 @@
     <div class="main-box" v-loading="loading">
       <ConditionFrame icon="fas fa-sliders-h">
         <el-row>
-          <el-col :span="8" class="min-width">
+          <el-col :span="8" class="min-width" v-if="getAllAuthPro('ServicePackAdmin') || getAllAuthPro('ServicePackSuperAdmin')">
             <span class="label">追跡中から検索</span>
             <NInputWithBtn
               v-model="condition.shop_title"
@@ -32,7 +32,7 @@
           </el-col>
           <el-col :span="8" class="b-flex">
             <template v-if="activeTab === 'shop'">
-              <NButton colorType="green" class="btn-margin-right" style="width: 149px">
+              <NButton colorType="green" class="btn-margin-right" style="width: 149px" v-if="!getAllAuthPro('NoShopSearch')">
                 <a @click="gotoShopSeach('shop')"> <q-icon name="fas fa-search"></q-icon>ショップ検索 </a>
               </NButton>
               <NButton class="btn-margin-left" v-if="condition.market !== 'amazon'"
@@ -44,7 +44,7 @@
             </template>
 
             <template v-else>
-              <NButton colorType="green" class="btn-margin-right" style="width: 149px">
+              <NButton colorType="green" class="btn-margin-right" style="width: 149px" v-if="!getAllAuthPro('NoMarketingSearch')">
                 <a @click="gotoShopSeach('marketing')"> <q-icon name="fas fa-search"></q-icon>上昇ショップ検索 </a>
               </NButton>
             </template>
@@ -61,7 +61,7 @@
           </div>
           <div
             :class="['tab2', 'noborderLeft', activeTab === 'marketing' ? 'active2' : '']"
-            v-if="condition.market !== 'amazon'"
+            v-if="condition.market !== 'amazon' && !getAllAuthPro('MarketingInvisible')"
           >
             <span @click="switchTab">
               <q-icon name="fas fa-chart-line"></q-icon>
@@ -191,6 +191,7 @@ import {
 } from 'src/api/marketing.js'
 import { useRoute } from 'vue-router'
 import { reactive, toRefs, computed } from 'vue'
+import store from 'src/store/index.js'
 export default {
   name: 'Index',
   components: {
@@ -204,6 +205,9 @@ export default {
     MarkeingTable
   },
   setup() {
+    if (getAllAuthPro('MarketingInvisible')) {
+      router.push({ name: 'error' })
+    }
     const route = useRoute()
     const state = reactive({
       shopUrl: '',
@@ -426,6 +430,10 @@ export default {
     function goToCompare() {
       router.push({ name: 'compare', query: { Cpage: state.condition.market } })
     }
+
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
     return {
       breadCrumb,
       url,
@@ -445,7 +453,8 @@ export default {
       switchTab,
       goToTrack,
       gotoShopSeach,
-      goToCompare
+      goToCompare,
+      getAllAuthPro
     }
   }
 }

@@ -29,7 +29,7 @@
               </el-form-item>
             </el-row>
 
-            <el-row>
+            <el-row v-if="getAllAuthPro('SearchPlan')">
               <el-form-item label="広告種類">
                 <el-select v-model="mainType">
                   <el-option
@@ -59,7 +59,7 @@
               </el-form-item>
             </el-row>
 
-            <el-row v-if="condition.market === 'rakuten'">
+            <el-row v-if="condition.market === 'rakuten' && getAllAuthPro('SearchPlan')">
               <el-form-item label="楽天企画">
                 <el-select v-model="condition.rakuten_event">
                   <el-option
@@ -255,6 +255,7 @@ import AdIcon from '../component/adIcon/AdIcon.vue'
 import { colorExplosive } from '../commonJs/colorExplosive.js'
 import { open, close } from 'src/util/loading.js'
 import router from 'src/router/index.js'
+import store from 'src/store/index.js'
 export default {
   name: 'MarketingSearch',
   components: {
@@ -266,6 +267,9 @@ export default {
     NDialog
   },
   setup() {
+    if (getAllAuthPro('NoMarketingSearch')) {
+      router.push({ name: 'error' })
+    }
     const route = useRoute()
 
     const state = reactive({
@@ -624,7 +628,10 @@ export default {
       promiseArr.push(promise1)
 
       const startDate = new Date()
-      startDate.setMonth(startDate.getMonth() - 13)
+      startDate.setMonth(startDate.getMonth() - 14)
+      if (getAllAuthPro('Check2YearsData')) {
+        startDate.setMonth(startDate.getMonth() - 24)
+      }
       const endDate = new Date()
       getMonthsInRange(startDate, endDate).forEach((item) => {
         optionsState.dateOptions.push({
@@ -673,7 +680,7 @@ export default {
         render(h, row) {
           return h(
             <div>
-              <a href={row.shop_url}>{row.shop_title}</a>
+              <a href={row.shop_url} target="_blank">{row.shop_title}</a>
             </div>
           )
         }
@@ -914,9 +921,11 @@ export default {
       }
     }
     function spanMethod({ row, column, rowIndex, columnIndex }) {
-      const colmap = [0, 1, 2, 10, 11]
+      let colmap = []
       if (state.condition.market === 'yahoo') {
-        colmap.splice(4, 1)
+        colmap = [0, 1, 2, 10]
+      } else {
+        colmap = [0, 1, 2, 11]
       }
       if (colmap.includes(columnIndex)) {
         if (row.rowSpan) {
@@ -1001,6 +1010,10 @@ export default {
       NDownLoad(param, MARKETING_URL.SEARCHSHOP, type)
     }
 
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+
     return {
       ...toRefs(state),
       ...toRefs(optionsState),
@@ -1019,7 +1032,8 @@ export default {
       addNoticeShop,
       rules,
       goToPath,
-      hanldeDownload
+      hanldeDownload,
+      getAllAuthPro
     }
   }
 }
