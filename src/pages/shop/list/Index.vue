@@ -94,11 +94,11 @@
         <div class="dialog-title">要注意!</div>
       </template>
       <div class="dialog-text">
-        <p>既に{{ noticeNum }}店舗が登録されており、</p>
-        <p>残り{{ noticeLimit - noticeNum }}店舗を追加することができます。</p>
+        <p>既に<span class="add-text">{{ noticeNum }}</span>店舗が登録されており、</p>
+        <p>残り<span class="add-text">{{ noticeLimit - noticeNum }}</span>店舗を追加することができます。</p>
         <p style="marign-bottom: none">
           ショップ分析に追加登録しますか？<br />
-          (追加後30日間は一覧から削除できません。)
+          (追加後<span class="add-text">30</span>日間は一覧から削除できません。)
         </p>
         <div class="dialog-footer" style="margin-bottom: 1.75em">
           <NButton

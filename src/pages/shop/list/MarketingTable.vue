@@ -359,7 +359,7 @@ export default {
 
     function format(result) {
       result.forEach((item) => {
-        item.last_30_sales = numFormat(item.last_30_sales)
+        item.last_30_sales = numFormat(item.last_30_sales / 1000)
         item.hot_item_num = numFormat(item.hot_item_num)
         item.title_change_count = numFormat(item.title_change_count)
         item.price_change_count = numFormat(item.price_change_count)
