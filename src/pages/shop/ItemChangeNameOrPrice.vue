@@ -49,9 +49,6 @@
           <template #content>
             <div class="table-content"  v-loading="loading">
               <NTable border :tableName="tableName" :defaultSort="defaultSort" :tableData="tableData"  @changeSort="getData('order', $event)" :headerMethod="headerMethod" >
-                <template v-slot:empty>
-                  <div class="noData">{{$t('$noNoticeData')}}<el-button @click="goToItemAnalyse">{{ $t('$itemMove') }}</el-button></div>
-                </template>
               </NTable>
             </div>
             <div class="shop-pagination-content" v-if="tableData.length > 0">
