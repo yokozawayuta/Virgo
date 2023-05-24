@@ -70,7 +70,7 @@ const routes = [
           {
             path: 'catalogList',
             name: 'catalogList',
-            component: () => import('pages/item/cataloglist/index.vue')
+            component: () => import('pages/item/catalogList/index.vue')
           },
           {
             path: 'search',
@@ -99,11 +99,11 @@ const routes = [
           },
           {
             path: 'itemRankTrend/:id',
-            redirect: { name: 'itemRankTrendNoShopId' }
+            redirect: { name: 'itemRankTrend' }
           },
           {
             path: 'itemRankTrend',
-            name: 'itemRankTrendNoShopId',
+            name: 'itemRankTrend',
             component: () => import('pages/item/itemRankTrend/index.vue')
           },
           {

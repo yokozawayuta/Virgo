@@ -27,15 +27,15 @@ export default defineComponent({
       shop_keyword_cut: '',
       item_keyword_like: '',
       item_keyword_cut: '',
-      price_start: '',
-      price_end: '',
-      last_30_sales_start: '',
-      last_30_sales_end: '',
-      review_num_start: '',
-      review_num_end: '',
+      price_start: null,
+      price_end: null,
+      last_30_sales_start: null,
+      last_30_sales_end: null,
+      review_num_start: null,
+      review_num_end: null,
       tag_keyword_like: '',
-      has_inventory: '', // [0,1]
-      has_ads: '', // [0,1]
+      has_inventory: null, // [0,1]
+      has_ads: null, // [0,1]
       jan: '',
       sort_type: 'last_30_sales',
       order_type: 'desc', // asc

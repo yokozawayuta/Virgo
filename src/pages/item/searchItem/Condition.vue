@@ -36,6 +36,7 @@
             v-model="jancode"
             class="userInput"
             @focus="handleValidate(jancode)"
+            @keyup="update"
           ></NInput>
         </el-col>
       </el-row>
@@ -51,6 +52,7 @@
             v-model="shopName"
             class="userInput"
             @focus="handleValidate(shopName)"
+            @keyup="update"
           ></NInput>
         </el-col>
         <el-col :span="6" class="text-right">
@@ -63,6 +65,7 @@
             v-model="shopNameExcludeKeyword"
             class="userInput"
             @focus="handleValidate(shopNameExcludeKeyword)"
+            @keyup="update"
           ></NInput>
         </el-col>
       </el-row>
@@ -78,6 +81,7 @@
             v-model="itemIncludeKeyword"
             class="userInput"
             @focus="handleValidate(itemIncludeKeyword)"
+            @keyup="update"
           ></NInput>
         </el-col>
         <el-col :span="6" class="text-right">
@@ -90,6 +94,7 @@
             v-model="itemExcludeKeyword"
             class="userInput"
             @focus="handleValidate(itemExcludeKeyword)"
+            @keyup="update"
           ></NInput>
         </el-col>
       </el-row>
@@ -105,12 +110,14 @@
             v-model="price1"
             class="userInput"
             @focus="handleValidate(price1)"
+            @keyup="update"
           ></NInput>
           <span class="q-ml-xs q-mr-xs">~</span>
           <NInput
             v-model="price2"
             class="userInput"
             @focus="handleValidate(price2)"
+            @keyup="update"
           ></NInput>
         </el-col>
         <el-col :span="4" class="text-right">
@@ -124,6 +131,7 @@
             v-model="tag"
             class="userInput"
             @focus="handleValidate(tag)"
+            @keyup="update"
           ></NInput>
         </el-col>
       </el-row>
@@ -139,12 +147,14 @@
             v-model="sale1"
             class="userInput"
             @focus="handleValidate(sale1)"
+            @keyup="update"
           ></NInput>
           <span class="q-ml-xs q-mr-xs">~</span>
           <NInput
             v-model="sale2"
             class="userInput"
             @focus="handleValidate(sale2)"
+            @keyup="update"
           ></NInput>
         </el-col>
         <el-col :span="4" class="text-right">
@@ -154,10 +164,14 @@
           </span>
         </el-col>
         <el-col :span="5">
-          <NSelect v-model="inventory" :dataList="inventoryList"></NSelect>
+          <NSelect
+            v-model="inventory"
+            :dataList="inventoryList"
+            class="small"
+            @change="update"
+          ></NSelect>
         </el-col>
       </el-row>
-
       <el-row :gutter="0" class="q-mb-md items-center">
         <el-col :span="5" class="text-right">
           <span class="text-weight-bold q-mr-md">
@@ -169,12 +183,14 @@
             v-model="review1"
             class="userInput"
             @focus="handleValidate(review1)"
+            @keyup="update"
           ></NInput>
           <span class="q-ml-xs q-mr-xs">~</span>
           <NInput
             v-model="review2"
             class="userInput"
             @focus="handleValidate(review2)"
+            @keyup="update(review2)"
           ></NInput>
         </el-col>
         <el-col :span="4" class="text-right">
@@ -183,20 +199,17 @@
           </span>
         </el-col>
         <el-col :span="5">
-          <NSelect v-model="advertise" :dataList="advertiseList"></NSelect>
+          <div class="small">
+            <NSelect
+              v-model="advertise"
+              :dataList="advertiseList"
+              @change="update"
+            ></NSelect>
+          </div>
         </el-col>
       </el-row>
       <el-row :gutter="10" class="q-mb-sm items-center">
         <el-col :span="24" class="">
-          <NButton
-            id=""
-            type="default"
-            class="row justify-center"
-            colorType="green"
-            @click="update"
-          >
-            データ更新
-          </NButton>
           <NButton
             id=""
             type="default"
@@ -215,6 +228,7 @@
 <script>
 import { defineComponent, inject, reactive, toRefs, computed } from 'vue'
 import { getChildrenList } from 'src/api/genre.js'
+// import { numFormat } from 'src/util/numFormat'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
 import NInput from 'src/components/NInput'
@@ -238,42 +252,36 @@ export default defineComponent({
   setup(_, { emit }) {
     // const route = useRouter()
     const state = reactive({
-      categoryLv1: { label: 'ALL', value: '' },
-      categoryListLv1: [
-        { label: 'ALL', value: '' },
-        { label: 'aaa', value: 'a' },
-        { label: 'abc', value: '1' }
-      ],
+      categoryLv1: '',
+      categoryListLv1: [{ label: 'ALL', value: '' }],
       categoryLv2: '',
       categoryListLv2: [{ label: 'ALL', value: '' }],
       categoryLv3: '',
-      categoryListLv3: [
-        { label: 'ALL', value: '' },
-        { label: 'aaa', value: 'a' },
-        { label: 'abc', value: '1' }
-      ],
+      categoryListLv3: [{ label: 'ALL', value: '' }],
       selectedCategory: '',
       jancode: '',
       shopName: '',
       shopNameExcludeKeyword: '',
       itemIncludeKeyword: '',
       itemExcludeKeyword: '',
-      price1: '',
-      price2: '',
+      price1: null,
+      price2: null,
       tag: '',
-      sale1: '',
-      sale2: '',
+      sale1: null,
+      sale2: null,
       inventory: '',
       inventoryList: [
-        { label: 'aaa', value: 'a' },
-        { label: 'abc', value: '1' }
+        { label: '指定なし', value: '' },
+        { label: '有り', value: 0 },
+        { label: '無し', value: 1 }
       ],
-      review1: '',
-      review2: '',
+      review1: null,
+      review2: null,
       advertise: '',
       advertiseList: [
-        { label: 'aaa', value: 'a' },
-        { label: 'abc', value: '1' }
+        { label: '指定なし', value: '' },
+        { label: '有り', value: 1 },
+        { label: '無し', value: 0 }
       ],
       //
       market: 'rakuten',
@@ -292,15 +300,19 @@ export default defineComponent({
         shop_keyword_cut: state.shopNameExcludeKeyword,
         item_keyword_like: state.itemIncludeKeyword,
         item_keyword_cut: state.itemExcludeKeyword,
-        price_start: state.price1,
-        price_end: state.price2,
-        last_30_sales_start: state.sale1,
-        last_30_sales_end: state.sale2,
-        review_num_start: state.review1,
-        review_num_end: state.review2,
+        price_start: minNumber(state.price1),
+        price_end: maxNumber(state.price2),
+        // FIXME: Filter is not work
+        last_30_sales_start: minNumber(state.sale1),
+        last_30_sales_end: maxNumber(state.sale2),
+        // FIXME: Filter is not work
+        review_num_start: minNumber(state.review1),
+        review_num_end: maxNumber(state.review2),
         tag_keyword_like: state.tag,
-        has_inventory: state.inventory, // [0,1]
-        has_ads: state.advertise, // [0,1]
+        // FIXME: Filter "0" is not work
+        has_inventory: state.inventory !== '' ? Number(state.inventory) : null, // [0,1] or null
+        // FIXME: Filter "0" is not work
+        has_ads: state.advertise !== '' ? Number(state.advertise) : null, // [0,1] or null
         jan: state.jancode,
         sort_type: 'last_30_sales',
         order_type: 'desc', // asc
@@ -309,14 +321,33 @@ export default defineComponent({
         dl_type: '' // ["xls", "csv"]
       }
     })
-
+    // FIXME: request failed then stop
     const search = () => {
       state.refresh = true
     }
 
     const update = () => {
-      console.log('UPDATE')
       state.injectSearchParams = params.value
+    }
+
+    const minNumber = (val) => {
+      if (val === null) {
+        return null
+      } else if (val !== '') {
+        return Number(val)
+      } else {
+        return Number(0)
+      }
+    }
+
+    const maxNumber = (val) => {
+      if (val === null) {
+        return null
+      } else if (val !== '') {
+        return Number(val)
+      } else {
+        return Number(999999999)
+      }
     }
 
     function handleValidate($event) {
@@ -363,6 +394,7 @@ export default defineComponent({
       state.categoryLv2 = state.defaultSelectorValue
       state.categoryLv3 = state.defaultSelectorValue
       state.selectedCategory = state.categoryLv1
+      update()
     }
     const onChangeLv2Selector = () => {
       if (state.categoryLv2 === '') {
@@ -374,6 +406,7 @@ export default defineComponent({
         state.selectedCategory = state.categoryLv2
       }
       state.categoryLv3 = state.defaultSelectorValue
+      update()
     }
     const onChangeLv3Selector = () => {
       if (state.categoryLv3 === '') {
@@ -381,6 +414,7 @@ export default defineComponent({
       } else {
         state.selectedCategory = state.categoryLv3
       }
+      update()
     }
 
     return {
@@ -398,10 +432,13 @@ export default defineComponent({
 <style scoped lang="scss">
 :deep(.el-select .el-input) {
   width: auto;
-  min-width: 180px;
+  // min-width: 180px;
 }
 :deep(.el-input) {
   width: 180px;
+}
+.small {
+  width: 100px;
 }
 </style>
 
