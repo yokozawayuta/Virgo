@@ -89,7 +89,7 @@ export default {
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : ''
     })
-    if (route.currentRoute.value.query.ads_type) {
+    if (route.currentRoute.value.query.ad_type) {
       state.adType = route.currentRoute.value.query.ad_type.split('-')[0] * 1
       state.adType1 = route.currentRoute.value.query.ad_type.split('-')[1]
     } else {
@@ -377,7 +377,7 @@ export default {
           })
         })
       } else if (type === 'itemAds' || type === 'itemAdd' || type === 'adsAnalysis') {
-        router.push({ name: type, query: filterParams({ Cpage: state.market, unique_item_code: code, platform_shop_code: encodeURIComponent(state.platform_shop_code), ad_type: adType || '' }) })
+        router.push({ name: type, query: filterParams({ Cpage: state.market, unique_item_code: encodeURIComponent(code), platform_shop_code: encodeURIComponent(state.platform_shop_code), ad_type: adType || '' }) })
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {

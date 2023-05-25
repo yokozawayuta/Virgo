@@ -70,12 +70,12 @@ export default {
       adsList: [
         { label: $t('$shop_ads_not_limit'), value: '' },
         { label: $t('$shop_ads_web'), value: 1 },
-        { label: $t('$shop_ads_email'), value: 2 },
-        { label: $t('$shop_ads_search'), value: 3 }
+        { label: $t('$shop_ads_email'), value: 3 },
+        { label: $t('$shop_ads_search'), value: 2 }
       ],
       adsList1: [],
       date: route.currentRoute.value.query?.date || '',
-      item_title: route.currentRoute.value.query?.item_title || '',
+      item_title: route.currentRoute.value.query?.item_title ? decodeURIComponent(route.currentRoute.value.query?.item_title) : '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
       adType: '',
@@ -171,7 +171,7 @@ export default {
         fitColumn: true,
         render(h, scope) {
           return h(
-            <span class='shop-hover-underline' onClick={() => goToPath('itemAdd', 'title')}>{scope.title_change_count}</span>
+            <span class='shop-hover-underline' onClick={() => goToPath('itemAdd', scope.unique_item_code, 'title')}>{scope.title_change_count}</span>
           )
         }
       },
@@ -182,7 +182,7 @@ export default {
         fitColumn: true,
         render(h, scope) {
           return h(
-            <span class='shop-hover-underline' onClick={() => goToPath('itemAdd', 'price')}>{scope.price_change_count}</span>
+            <span class='shop-hover-underline' onClick={() => goToPath('itemAdd', scope.unique_item_code, 'price')}>{scope.price_change_count}</span>
           )
         }
       },
@@ -193,7 +193,7 @@ export default {
         fitColumn: true,
         render(h, scope) {
           return h(
-            <span class='shop-hover-underline' onClick={() => goToPath('itemAdd', 'point')}>{scope.point_change_count}</span>
+            <span class='shop-hover-underline' onClick={() => goToPath('itemAdd', scope.unique_item_code, 'point')}>{scope.point_change_count}</span>
           )
         }
       },
@@ -204,7 +204,8 @@ export default {
         fitColumn: true,
         render(h, scope) {
           return h(
-            <div>{scope?.ads?.length > 0 ? scope?.ads?.map((item, index) => <AdIconVue type={item.ads_type} value={item.ads_num}></AdIconVue>) : '' }</div>
+            <div>{scope?.ads?.length > 0 ? scope?.ads?.map((item, index) => <AdIconVue type={item.ads_type} value={item.ads_num} onClick={() => goToPath('itemAds', scope.unique_item_code, item.main_type + '-' + item.ads_type)}></AdIconVue>) : '' }</div>
+
           )
         }
       },
@@ -216,12 +217,12 @@ export default {
             <div>
               <span
                 class="shop-operate"
-                onClick={() => { goToPath('detail', scope.unique_item_code) }}>
+                onClick={() => { goToPath('adsAnalysis', scope.unique_item_code) }}>
                 {$t('$shop_ads')}
               </span>
               <span
                 class="shop-operate b-marginLeft5"
-                onClick={() => { goToPath('detail', scope.unique_item_code) }}>
+                onClick={() => { goToPath('itemAdd', scope.unique_item_code) }}>
                 {$t('$shop_add')}
               </span>
             </div>
@@ -229,7 +230,7 @@ export default {
         }
       }
     ]
-    const { loading, curPage, pageSize, result: tableData, totalNum, resData } = useMixPagination({
+    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
       step: 10,
       apiFunc: getAnalysisItemList,
       params,
@@ -255,6 +256,7 @@ export default {
     function getData(type, info) {
       if (type === 'download') {
         NDownLoad({ ...params, dl_type: info }, '/marketing/get-analysis-item-list', info)
+        return
       } else if (type === 'search') {
         params.date = state.date
         params.cid_path = state.cidPath
@@ -272,6 +274,7 @@ export default {
           })
         })
       }
+      queryData(1, true)
     }
     function getCategory(category) {
       state.cidPath = category
@@ -284,12 +287,11 @@ export default {
         return ''
       }
     })
-    function goToPath(type, code) {
+    function goToPath(type, code, adType) {
       if (type === 'goBack') {
         router.push({ name: 'AnalysisItemList', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) }) })
-      }
-      if (type === 'itemAdd') {
-        router.push({ name: 'itemAdd', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code), date: state.date, type: code }) })
+      } else if (type === 'itemAds' || type === 'adsAnalysis' || type === 'itemAdd') {
+        router.push({ name: type, query: filterParams({ Cpage: state.market, unique_item_code: encodeURIComponent(code), platform_shop_code: encodeURIComponent(state.platform_shop_code), ad_type: type === 'itemAds' ? adType : '', date: state.date, type: type === 'itemAdd' ? adType : '' }) })
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {
