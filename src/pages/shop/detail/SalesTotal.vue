@@ -9,7 +9,10 @@
   </ConditionFrame>
   <div class="margin-collapse"></div>
   <ResultFrame>
-    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download')"  :collapse="true">
+    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20"   :collapse="true">
+      <template #btns>
+        <span></span>
+      </template>
       <template #title>
         <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
         {{ $t('$scale_bar4') }}
@@ -21,7 +24,10 @@
         <div class="margin-collapse"></div>
       </template>
     </ChartFrame>
-    <ChartFrame :chartId="chartId" @resize="resize1" class="n-margin-bottom20" @download="getData('download')"  :collapse="true">
+    <ChartFrame :chartId="chartId" @resize="resize1" class="n-margin-bottom20"  :collapse="true">
+      <template #btns>
+        <span></span>
+      </template>
       <template #title>
         <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
         {{ $t('$scale_pie4') }}

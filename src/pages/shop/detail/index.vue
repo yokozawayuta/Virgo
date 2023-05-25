@@ -40,7 +40,7 @@ import ShopTrend from './shopTrend/Index'
 import ShopAds from './ShopAds'
 import ShopDetail from './ShopDetail'
 import CategoryAnalysis from './categoryAnalysis/Index'
-import { getShopDetail } from 'src/api/shop'
+import { getShopDetail, getShopTitle } from 'src/api/shop'
 import { getItemInfo } from 'src/api/item'
 import { filterParams } from 'src/util/diff'
 import store from 'src/store/index.js'
@@ -130,14 +130,25 @@ export default {
         market: state.market,
         platform_shop_code: state.platform_shop_code
       }
-      getShopDetail(params).then(res => {
-        if (res.data.code === 20000) {
-          state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'list' })
-          if (state.unique_item_code) {
-            getItemDetail()
+      if (state.tab > 6) {
+        getShopTitle(params).then(res => {
+          if (res.data.code === 20000) {
+            state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'list' })
+            if (state.unique_item_code) {
+              getItemDetail()
+            }
           }
-        }
-      })
+        })
+      } else {
+        getShopDetail(params).then(res => {
+          if (res.data.code === 20000) {
+            state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'list' })
+            if (state.unique_item_code) {
+              getItemDetail()
+            }
+          }
+        })
+      }
     }
     function getItemDetail() {
       const params = {

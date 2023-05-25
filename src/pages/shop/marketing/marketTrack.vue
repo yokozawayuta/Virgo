@@ -338,7 +338,7 @@ export default {
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
     }
-    const { loading, curPage, pageSize, result: tableData, totalNum, resData } = useMixPagination({
+    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
       step: 10,
       apiFunc: getTrack,
       params,
@@ -356,6 +356,7 @@ export default {
     function getData(type, info) {
       if (type === 'download') {
         NDownLoad({ ...params, dl_type: info }, '/marketing/track', info)
+        return
       } else if (type === 'search') {
         params.date_start = state.dateStart
         params.date_end = state.dateEnd
@@ -374,6 +375,7 @@ export default {
           }
         })
       }
+      queryData(1, true)
     }
     function getCategory(category, title) {
       state.cidPath = category

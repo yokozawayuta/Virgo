@@ -14,7 +14,7 @@
   </ConditionFrame>
   <div class="margin-collapse"></div>
   <ResultFrame>
-    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download')"  :collapse="true">
+    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download',$event)"  :collapse="true">
       <template #title>
         <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
         {{ tableTitle }}
@@ -71,8 +71,9 @@ export default {
         { label: $t('$shop_change_name'), value: 'title' },
         { label: $t('$point'), value: 'point' }
       ],
-      dateStart: route.currentRoute.value.query?.date_start || '',
-      dateEnd: route.currentRoute.value.query?.date_end || '',
+      date: route.currentRoute.value.query?.date || '',
+      dateStart: route.currentRoute.value.query?.date_start ? route.currentRoute.value.query?.date_start : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
+      dateEnd: route.currentRoute.value.query?.date_end ? route.currentRoute.value.query?.date_end : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
       isSuperdeal: route.currentRoute.value.query?.is_superdeal || '',
       type: route.currentRoute.value.query?.type || 'price',
       unique_item_code: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : '',
@@ -319,12 +320,12 @@ export default {
             type: params.track_type,
             Cpage: state.market,
             platform_shop_code: encodeURIComponent(state.platform_shop_code),
+            date: state.date,
             date_end: params.date_end,
             date_start: params.date_start,
             unique_item_code: encodeURIComponent(state.unique_item_code)
           })
         })
-        return
       }
       queryData(1, true)
     }

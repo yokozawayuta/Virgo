@@ -2,9 +2,11 @@ import { isSupported } from 'src/api/makerGrowth'
 import { CODE } from 'src/api/code.js'
 import store from 'src/store/index.js'
 import { $t } from 'src/boot/i18n'
+import { open, close } from './loading'
 const download = require('downloadjs')
 import { _post } from 'boot/axios'
 function NDownLoad(params, url, type) {
+  open()
   if (!isSupported('ArrayBuffer') || !isSupported('Blob')) {
     let query = ''
     Object.keys(params).forEach((key) => {
@@ -35,6 +37,7 @@ function NDownLoad(params, url, type) {
           }
           return
         }
+        close()
       } catch {
         const arrayBufferView = new Uint8Array(resp.data)
         if (type === 'csv') {
@@ -53,6 +56,7 @@ function NDownLoad(params, url, type) {
           })
           download(result, new Date().getTime() + '.xlsx')
         }
+        close()
       }
     })
   }

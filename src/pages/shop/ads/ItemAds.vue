@@ -15,7 +15,7 @@
   </ConditionFrame>
   <div class="margin-collapse"></div>
   <ResultFrame>
-    <ChartFrame :chartId="chartId" @download="getData('download')" @resize="resize" class="n-margin-bottom20"  :collapse="true">
+    <ChartFrame :chartId="chartId" @download="getData('download', $event)" @resize="resize" class="n-margin-bottom20"  :collapse="true">
       <template #title>
         <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
         {{ tableTitle }}
@@ -65,8 +65,9 @@ export default {
       adsList1: [],
       adType: '',
       adType1: 'all',
-      dateStart: route.currentRoute.value.query?.date_start || '',
-      dateEnd: route.currentRoute.value.query?.date_end || '',
+      date: route.currentRoute.value.query?.date || '',
+      dateStart: route.currentRoute.value.query?.date_start ? route.currentRoute.value.query?.date_start : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
+      dateEnd: route.currentRoute.value.query?.date_end ? route.currentRoute.value.query?.date_end : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
       unique_item_code: route.currentRoute.value.query?.unique_item_code ? decodeURIComponent(route.currentRoute.value.query?.unique_item_code) : '',
       platform_shop_code: route.currentRoute.value.query?.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query?.platform_shop_code) : ''
     })
@@ -141,11 +142,13 @@ export default {
             Cpage: state.market,
             platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
             unique_item_code: state.unique_item_code ? encodeURIComponent(state.unique_item_code) : '',
+            date: state.date,
             date_start: params.date_start || '',
             date_end: params.date_end || '',
             ad_type: params.ad_type || ''
           })
         })
+        getTableData()
       }
     }
     function getTableData() {

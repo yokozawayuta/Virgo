@@ -38,11 +38,9 @@ export default {
     .el-input__wrapper{
       padding: 0 0px 0 12px
     }
-    .el-input__suffix::before{
-      content: '';
+    .el-input__inner {
       background: url('src/assets/img/datepicker-icon.png') no-repeat;
-      background-size: 32px 31px;
-      padding-right: 33px;
+      background-position-x:right;
     }
   }
 }

@@ -4,7 +4,7 @@
       <el-form-item prop="Col.prop" :label="$t('$itemName')">
         <el-input v-model="item_title" class="shop-input" :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"></el-input>
       </el-form-item>
-      <el-form-item  :label="$t('$trackType')">
+      <el-form-item  :label="$t('$shop_ads_type')">
         <NSelect v-model="adType" :dataList="adsList" class="select-Width2"></NSelect>
         <NSelect v-model="adType1" :dataList="adsList1" class="select-Width3" v-if="adType"></NSelect>
       </el-form-item>
@@ -16,7 +16,7 @@
   </ConditionFrame>
   <div class="margin-collapse"></div>
   <ResultFrame>
-    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20"  :collapse="true">
+    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download',$event)"  :collapse="true">
       <template #title>
         <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
         {{ tableTitle }}
@@ -89,8 +89,7 @@ export default {
       state.adType = route.currentRoute.value.query.ad_type.split('-')[0] * 1
       state.adType1 = route.currentRoute.value.query.ad_type.split('-')[1]
     } else {
-      state.adType = 1
-      state.adType1 = 'all'
+      state.adType = ''
     }
     const params = reactive({
       cid_path: state.cidPath,
@@ -98,7 +97,7 @@ export default {
       item_keyword_like: state.item_title,
       platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       market: state.market,
-      ad_type: state.adType + '-' + state.adType1
+      ad_type: state.adType === '' ? '' : state.adType + '-' + state.adType1
     })
     watch(
       () => state.adType,
@@ -161,13 +160,43 @@ export default {
         width: 100,
         render(h, scope) {
           return h(
-            <span class='table-price'>{scope.change_rank}<i class={scope.rank_flag * 1 > 0 ? 'fa fa-2x fa-arrow-up up-icon' : 'fa fa-2x fa-arrow-down down-icon'}></i></span>
+            <span class='table-price'>{scope.change_rank}<i class={scope.rank_flag * 1 === 1 ? 'fa fa-2x fa-arrow-up up-icon' : scope.rank_flag * 1 === 2 ? 'fa fa-2x fa-arrow-down down-icon' : ''}></i></span>
           )
         }
       },
-      { label: $t('$shop_tableName13'), prop: 'title_change_count', width: 120, fitColumn: true },
-      { label: $t('$shop_tableName14'), prop: 'price_change_count', width: 120, fitColumn: true },
-      { label: $t('$shop_tableName15'), prop: 'point_change_count', width: 120, fitColumn: true },
+      {
+        label: $t('$shop_tableName13'),
+        prop: 'title_change_count',
+        width: 120,
+        fitColumn: true,
+        render(h, scope) {
+          return h(
+            <span class='shop-hover-underline' onClick={() => goToPath('itemAdd', 'title')}>{scope.title_change_count}</span>
+          )
+        }
+      },
+      {
+        label: $t('$shop_tableName14'),
+        prop: 'price_change_count',
+        width: 120,
+        fitColumn: true,
+        render(h, scope) {
+          return h(
+            <span class='shop-hover-underline' onClick={() => goToPath('itemAdd', 'price')}>{scope.price_change_count}</span>
+          )
+        }
+      },
+      {
+        label: $t('$shop_tableName15'),
+        prop: 'point_change_count',
+        width: 120,
+        fitColumn: true,
+        render(h, scope) {
+          return h(
+            <span class='shop-hover-underline' onClick={() => goToPath('itemAdd', 'point')}>{scope.point_change_count}</span>
+          )
+        }
+      },
       {
         prop: 'shop_count',
         width: 180,
@@ -230,7 +259,7 @@ export default {
         params.date = state.date
         params.cid_path = state.cidPath
         params.item_keyword_like = state.item_title
-        params.ad_Type = state.adType === '' ? '' : state.adType + '-' + state.adType1
+        params.ad_type = state.adType === '' ? '' : state.adType + '-' + state.adType1
         router.push({
           name: 'AnalysisItemList',
           query: filterParams({
@@ -257,7 +286,10 @@ export default {
     })
     function goToPath(type, code) {
       if (type === 'goBack') {
-        router.push({ name: 'AnalysisItemList', query: filterParams({ Cpage: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) }) })
+        router.push({ name: 'AnalysisItemList', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) }) })
+      }
+      if (type === 'itemAdd') {
+        router.push({ name: 'itemAdd', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code), date: state.date, type: code }) })
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {

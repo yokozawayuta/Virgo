@@ -32,7 +32,7 @@ import AnalysisItemList from './AnalysisItemList.vue'
 import MarketTrack from './marketTrack.vue'
 import ShopAds from './shopAds/Index'
 import ItemAds from './ItemAds/Index'
-import { getShopDetail } from 'src/api/shop'
+import { getShopTitle } from 'src/api/shop'
 import { filterParams } from 'src/util/diff'
 export default {
   components: { AnalysisItemList, MarketTrack, ShopAds, ItemAds },
@@ -105,7 +105,7 @@ export default {
         market: state.market,
         platform_shop_code: state.platform_shop_code
       }
-      getShopDetail(params).then(res => {
+      getShopTitle(params).then(res => {
         if (res.data.code === 20000) {
           shopTitle.value = res.data.data.shop_title
           state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'list' })
