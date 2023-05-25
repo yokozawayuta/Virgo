@@ -53,18 +53,18 @@ export default defineComponent({
     }
   },
   setup(props) {
-    const route = useRouter()
+    const router = useRouter()
     const market = computed(() => {
       return (
-        route.query?.Cpage?.replace(
-          route.query?.Cpage?.[0],
-          route.query?.Cpage?.[0].toUpperCase()
+        router.query?.Cpage?.replace(
+          router.query?.Cpage?.[0],
+          router.query?.Cpage?.[0].toUpperCase()
         ) || 'Rakuten'
       )
     })
     const linkTo = (name, param) => {
       const mall = state.market !== 'rakuten' ? { Cpage: state.market } : {}
-      route.push({ name, state: param, query: mall })
+      router.push({ name, state: param, query: mall })
     }
     const state = reactive({
       data: [
@@ -82,8 +82,8 @@ export default defineComponent({
         }
       ]
     })
-    const path = route.currentRoute.value.path
-    const query = route.currentRoute.value.query
+    const path = router.currentRoute.value.path
+    const query = router.currentRoute.value.query
     switch (path) {
       case '/item/catalogList':
         state.data.push({

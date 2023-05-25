@@ -6,6 +6,7 @@
 
 <script>
 import { defineComponent, reactive, toRefs, ref, provide } from 'vue'
+import { useRouter } from 'vue-router'
 import Breadcrumb from '../component/Breadcrumb'
 import Condition from './Condition'
 import ResultTable from './Table'
@@ -19,9 +20,10 @@ export default defineComponent({
   },
   setup() {
     const refreshRef = ref(false)
+    const router = useRouter()
     provide('refresh', refreshRef)
     const paramRef = ref({
-      market: 'rakuten',
+      market: router.currentRoute.value.query?.Cpage || 'rakuten',
       cid_path: '',
       shop_keyword_like: '',
       shop_keyword_cut: '',

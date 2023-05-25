@@ -228,7 +228,7 @@
 <script>
 import { defineComponent, inject, reactive, toRefs, computed } from 'vue'
 import { getChildrenList } from 'src/api/genre.js'
-// import { numFormat } from 'src/util/numFormat'
+import { useRouter } from 'vue-router'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
 import NInput from 'src/components/NInput'
@@ -247,10 +247,9 @@ export default defineComponent({
   props: {
     //
   },
-  // emits: ['setParams'],
   injects: ['refresh'],
   setup(_, { emit }) {
-    // const route = useRouter()
+    const router = useRouter()
     const state = reactive({
       categoryLv1: '',
       categoryListLv1: [{ label: 'ALL', value: '' }],
@@ -272,8 +271,8 @@ export default defineComponent({
       inventory: '',
       inventoryList: [
         { label: '指定なし', value: '' },
-        { label: '有り', value: 0 },
-        { label: '無し', value: 1 }
+        { label: '有り', value: 1 },
+        { label: '無し', value: 0 }
       ],
       review1: null,
       review2: null,
@@ -284,7 +283,7 @@ export default defineComponent({
         { label: '無し', value: 0 }
       ],
       //
-      market: 'rakuten',
+      market: router.currentRoute.value.query?.Cpage || 'rakuten',
       injectSearchParams: inject('searchParams'),
       refresh: inject('refresh'),
       isShowLv2: false,
@@ -294,7 +293,7 @@ export default defineComponent({
 
     const params = computed(() => {
       return {
-        market: 'rakuten',
+        market: state.market,
         cid_path: state.selectedCategory,
         shop_keyword_like: state.shopName,
         shop_keyword_cut: state.shopNameExcludeKeyword,
@@ -302,16 +301,12 @@ export default defineComponent({
         item_keyword_cut: state.itemExcludeKeyword,
         price_start: minNumber(state.price1),
         price_end: maxNumber(state.price2),
-        // FIXME: Filter is not work
         last_30_sales_start: minNumber(state.sale1),
         last_30_sales_end: maxNumber(state.sale2),
-        // FIXME: Filter is not work
         review_num_start: minNumber(state.review1),
         review_num_end: maxNumber(state.review2),
         tag_keyword_like: state.tag,
-        // FIXME: Filter "0" is not work
         has_inventory: state.inventory !== '' ? Number(state.inventory) : null, // [0,1] or null
-        // FIXME: Filter "0" is not work
         has_ads: state.advertise !== '' ? Number(state.advertise) : null, // [0,1] or null
         jan: state.jancode,
         sort_type: 'last_30_sales',
@@ -356,7 +351,7 @@ export default defineComponent({
 
     const getGenre = (market, cid, level) => {
       const genreParams = {
-        market: 'rakuten',
+        market: state.market,
         product_type: 'pro',
         cid_path: ''
       }
@@ -432,7 +427,6 @@ export default defineComponent({
 <style scoped lang="scss">
 :deep(.el-select .el-input) {
   width: auto;
-  // min-width: 180px;
 }
 :deep(.el-input) {
   width: 180px;
@@ -441,14 +435,3 @@ export default defineComponent({
   width: 100px;
 }
 </style>
-
-// const AmazonParams = { // market: 'rakuten', // cid_path: '', //
-item_keyword_like: '', // item_keyword_cut: '', // price_start: '', //
-price_end: '', // last_30_sales_start: '', // last_30_sales_end: '', //
-review_num_start: '', // review_num_end: '', // review_rate_start: '', //
-tag_keyword_like: '', // jan: '', // asin: '', // shop_count_start: '', //
-shop_fba_count_start: '', // no_amazon_self: '', // 1 // sort_type:
-'last_30_sales', // // ["last_7_sales", "last_14_sales", "last_30_sales",
-"last_7_num", "last_14_num", "last_30_num", "review_num", "review_rate",
-"shop_count", "shop_fba_count"], "last_30_sales"] // order_type: 'desc', // asc
-// page: 1, // page_size: 20, // dl_type: 'xls' // ["xls", "csv"] // }

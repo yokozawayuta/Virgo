@@ -34,13 +34,13 @@ export default defineComponent({
     NButton
   },
   setup() {
-    const route = useRouter()
+    const router = useRouter()
     const state = reactive({
-      market: route.currentRoute.value.query?.Cpage || 'rakuten'
+      market: router.currentRoute.value.query?.Cpage || 'rakuten'
     })
     const linkTo = (name, param) => {
       const mall = state.market !== 'rakuten' ? { Cpage: state.market } : {}
-      route.push({ name, state: param, query: mall })
+      router.push({ name, state: param, query: mall })
     }
     return {
       linkTo,

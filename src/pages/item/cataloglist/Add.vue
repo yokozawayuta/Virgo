@@ -36,8 +36,7 @@ export default defineComponent({
     NInputWithBtn
   },
   setup() {
-    const route = useRouter()
-    const queryParam = route.currentRoute.value.query
+    const router = useRouter()
     const state = reactive({
       folderNameRef: '',
       init: '',
@@ -46,7 +45,9 @@ export default defineComponent({
       refresh: inject('refresh')
     })
     const market = computed(() => {
-      return queryParam.Cpage ? queryParam.Cpage : 'rakuten'
+      return router.currentRoute.value.query.Cpage
+        ? router.currentRoute.value.query.Cpage
+        : 'rakuten'
     })
     const addCatalogAndRefresh = () => {
       const params = {
@@ -77,8 +78,8 @@ export default defineComponent({
     watch(
       () => state.isFocus,
       (newVal) => {
-        if (newVal && queryParam.catalogName) {
-          route.push('catalogList', { Cpage: state.market })
+        if (newVal && router.currentRoute.value.query.catalogName) {
+          router.push('catalogList', { Cpage: state.market })
           ElMessage.success($t('$removeFilter'))
         }
       }

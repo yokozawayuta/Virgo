@@ -129,7 +129,7 @@ export default defineComponent({
   },
   injects: ['showDialog', 'showDialog2', 'showDialog3'],
   setup(props, { emit }) {
-    const route = useRouter()
+    const router = useRouter()
     const emitDownload = (type) => {
       emit('download', type)
     }
@@ -140,7 +140,7 @@ export default defineComponent({
       chartId: 'itemList',
       catalog: '',
       catalogList: [],
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      market: router.currentRoute.value.query?.Cpage || 'rakuten',
       checkedName: [],
       unique_item_codes: [],
       showDialog: inject('showDialog'),
@@ -253,7 +253,7 @@ export default defineComponent({
         // price
         {
           label:
-            route.currentRoute.value.query?.Cpage === 'amazon'
+            router.currentRoute.value.query?.Cpage === 'amazon'
               ? $t('$price3')
               : $t('$price2'),
           width: 70,
@@ -615,7 +615,7 @@ export default defineComponent({
         ElMessage.error($t('$itemCheckboxIsEmpty'))
       }
     }
-    // 未完成
+    // FIXME: under construction
     const moveItem = () => {
       state.showDialog3 = false
       console.log('Move to Folder')
@@ -684,7 +684,7 @@ export default defineComponent({
         ElMessage.error($t('$itemCheckboxIsEmpty'))
       }
     }
-    // 未完成
+    // FIXME: under contrruction
     const delItem = () => {
       const uic = []
       for (const item of state.unique_item_codes) {
@@ -705,17 +705,17 @@ export default defineComponent({
       })
       state.showDialog = false
     }
-    // 未完成
+    // FIXME: not check
     const params = reactive({
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      market: router.currentRoute.value.query?.Cpage || 'rakuten',
       catalog_id: 0,
-      track_type: route.currentRoute.value.query?.catalog || 'price',
+      track_type: router.currentRoute.value.query?.catalog || 'price',
       sort_type: 'last_30_sales',
       order_type: 'desc'
       // page: 1
       // page_size: 20
     })
-    // 未完成（NDownloadが反応していない）
+    // FIXME: I don't know usage of NDownload.
     const getData = (type, info) => {
       if (type === 'download') {
         console.log(params)
@@ -731,7 +731,7 @@ export default defineComponent({
           data.item_title.includes(props.filterKeywordRef)
         )
         return filtered
-        // 未完成
+        // FIXME: genre is under construction
         // genre
       } else if (props.genre !== '') {
         const filtered = data.filter(
@@ -762,7 +762,7 @@ export default defineComponent({
       return store.getters['example/getAllAuthPro'](auth)
     }
     const linkTo = (name, params, state, query) => {
-      route.push({ name, params, state, query })
+      router.push({ name, params, state, query })
     }
 
     return {

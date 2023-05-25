@@ -1,5 +1,4 @@
 <template>
-  {{ params }}
   <ResultFrame>
     <ChartFrame>
       <template #title>
@@ -96,7 +95,7 @@ export default defineComponent({
   },
   injects: ['refresh'],
   setup(props) {
-    const route = useRouter()
+    const router = useRouter()
     const state = reactive({
       catalogId: history.state.catalogId ? history.state.catalogId : 0,
       catalogName: history.state.catalogName
@@ -104,7 +103,7 @@ export default defineComponent({
         : 'ALL',
       refresh: inject('refresh'),
       params: inject('searchParams'),
-      market: 'rakuten',
+      market: router.currentRoute.value.query?.Cpage || 'rakuten',
       tableName: [
         // image
         {
@@ -213,7 +212,7 @@ export default defineComponent({
         // price
         {
           label:
-            route.currentRoute.value.query?.Cpage === 'amazon'
+            router.currentRoute.value.query?.Cpage === 'amazon'
               ? $t('$price3')
               : $t('$price2'),
           width: 70,
@@ -458,8 +457,9 @@ export default defineComponent({
                 class: 'shop-operate',
                 onClick: () => {
                   console.log(scope)
+                  // FIXME: shopID is obsolete.
                   const params = {
-                    id: '206032' // what is this?
+                    id: '206032'
                   }
                   const state = {
                     catalogId: 0
@@ -518,7 +518,7 @@ export default defineComponent({
 
     const addItemByUniqueItemCode = () => {
       noticeItems({
-        market: 'rakuten',
+        market: state.market,
         unique_item_codes: ['1#:@candymagic#:@rv-100'],
         catalog_id: 0
       }).then((res) => {
@@ -527,7 +527,7 @@ export default defineComponent({
     }
     const addItemByURL = () => {
       noticeItemByUrl({
-        market: 'rakuten',
+        market: state.market,
         item_url: 'https://item.rakuten.co.jp/alice-zk/ny263',
         catalog_id: 42119
       }).then((res) => {
@@ -536,7 +536,7 @@ export default defineComponent({
     }
     const compare = (items) => {
       const compareItems = items
-      route.push({
+      router.push({
         name: 'itemCompareItem',
         state: { catalogId: state.catalogId, compare: compareItems }
       })
@@ -546,7 +546,7 @@ export default defineComponent({
     }
 
     const linkTo = (name, params, state, query) => {
-      route.push({ name, params, state, query })
+      router.push({ name, params, state, query })
     }
 
     /**

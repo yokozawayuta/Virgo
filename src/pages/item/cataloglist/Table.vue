@@ -81,7 +81,7 @@ export default defineComponent({
   emits: ['emitDownload'],
   injects: ['showDialog', 'refresh'],
   setup(_, { emit }) {
-    const route = useRouter()
+    const router = useRouter()
     const emitDownload = (type) => {
       emit('download', type)
     }
@@ -90,7 +90,7 @@ export default defineComponent({
     }
     const state = reactive({
       chartId: 'catalog',
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      market: router.currentRoute.value.query?.Cpage || 'rakuten',
       checked: [],
       checkedName: [],
       isOrderStatus: false,
@@ -435,10 +435,10 @@ export default defineComponent({
       store.commit('item/setNoticeItemCount', resData.value.notice_item_count)
       store.commit('item/setNoticeItemLimit', resData.value.notice_item_limit)
 
-      if (route.currentRoute.value.query.catalogName) {
+      if (router.currentRoute.value.query.catalogName) {
         const result = data.filter((data) =>
           data.catalog_title.includes(
-            route.currentRoute.value.query.catalogName
+            router.currentRoute.value.query.catalogName
           )
         )
         return result
@@ -453,7 +453,7 @@ export default defineComponent({
       return store.state.item.limit
     })
     const linkTo = (name, state, query) => {
-      route.push({ name, state, query })
+      router.push({ name, state, query })
     }
     const moveToTop = () => {
       const scrollHeight = curPage.value > 1 ? 340 : 0

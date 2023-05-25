@@ -23,10 +23,10 @@ export default defineComponent({
     NInputWithBtn
   },
   setup() {
-    const route = useRouter()
+    const router = useRouter()
     const state = reactive({
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      queryParam: route.currentRoute.value.query.catalogName,
+      market: router.currentRoute.value.query?.Cpage || 'rakuten',
+      queryParam: router.currentRoute.value.query.catalogName,
       filterWordRef: ''
     })
     if (state.queryParam) {
@@ -44,7 +44,7 @@ export default defineComponent({
     })
     const handleFilterItem = (name) => {
       const catalogName = state.filterWordRef ? state.filterWordRef : ''
-      route.push({
+      router.push({
         name,
         state: { catalogName },
         query: urlParams.value
