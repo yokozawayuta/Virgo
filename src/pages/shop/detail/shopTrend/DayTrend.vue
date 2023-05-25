@@ -104,7 +104,7 @@ export default {
     function handleJump(date) {
       const params = {
         date,
-        platform_shop_code: encodeURIComponent(route.query?.platform_shop_code),
+        platform_shop_code: route.query?.platform_shop_code,
         type: 'day',
         Cpage: route.query?.Cpage || 'rakuten'
       }

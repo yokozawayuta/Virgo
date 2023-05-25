@@ -123,7 +123,11 @@ export default {
         label: '広告ページ',
 
         render(h, row) {
-          return (<a href={row.url}>掲載ページへ</a>)
+          if (row.url) {
+            return (<a href={row.url}>掲載ページへ</a>)
+          } else {
+            return ''
+          }
         }
       },
       {

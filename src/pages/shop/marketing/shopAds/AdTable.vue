@@ -84,14 +84,22 @@ export default {
         label: '広告ページ',
         prop: 'ad_page',
         render(h, row) {
-          return (<a href={row.ad_page}>掲載ページへ</a>)
+          if (row.ad_page) {
+            return (<a href={row.ad_page}>掲載ページへ</a>)
+          } else {
+            return ''
+          }
         }
       },
       {
         label: 'ショップページ',
         prop: 'shop_page',
         render(h, row) {
-          return (<a href={row.shop_page}>掲載ページへ</a>)
+          if (row.shop_page) {
+            return (<a href={row.shop_page}>掲載ページへ</a>)
+          } else {
+            return ''
+          }
         }
       },
       {
@@ -140,7 +148,11 @@ export default {
         label: '広告ページ',
         prop: 'ad_page',
         render(h, row) {
-          return (<a href={row.ad_page}>掲載ページへ</a>)
+          if (row.ad_page) {
+            return (<a href={row.ad_page}>掲載ページへ</a>)
+          } else {
+            return ''
+          }
         }
       },
       {

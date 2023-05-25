@@ -34,7 +34,7 @@
       </el-form>
     </ConditionFrame>
     <ResultFrame>
-      <AdTable :data="data" :searchType="searchType" v-loading="loading"></AdTable>
+      <AdTable :data="data" :searchType="searchType" v-loading="loading" @download="handleDownload"></AdTable>
     </ResultFrame>
   </div>
 </template>
