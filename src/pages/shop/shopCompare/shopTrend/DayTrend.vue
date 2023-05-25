@@ -95,7 +95,8 @@ export default {
         date_start: state.dateStart,
         date_end: state.dateEnd,
         date_type: 'day',
-        fields: ['salse']
+        request_page: 'compare',
+        dl_type: type
       }
       NDownLoad(params, SHOP_URL.GETSHOPTRENDSALES, type)
     }

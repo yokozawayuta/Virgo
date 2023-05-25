@@ -148,7 +148,8 @@ export default {
         date_start: state.dateStart,
         date_end: state.dateEnd,
         cid_level: state.level,
-        cid_path: state.cidPath
+        cid_path: state.cidPath,
+        dl_type: type
       }
       NDownLoad(params, SHOP_URL.CATEGORYSALES, type)
     }

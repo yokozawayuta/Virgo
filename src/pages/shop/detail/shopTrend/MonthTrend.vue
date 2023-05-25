@@ -104,7 +104,8 @@ export default {
         date_start: state.dateStart,
         date_end: state.dateEnd,
         date_type: 'month',
-        request_page: 'trend'
+        request_page: 'trend',
+        dl_type: type
       }
       NDownLoad(params, SHOP_URL.GETSHOPTRENDSALES, type)
     }

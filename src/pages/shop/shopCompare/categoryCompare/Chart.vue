@@ -1,6 +1,6 @@
 <template>
   <div>
-    <ChartFrame @resize="resize">
+    <ChartFrame @resize="resize" @download="emitDownload">
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
@@ -10,7 +10,7 @@
       <template #content>
         <template v-if="!showNoData">
           <div class="chart-title">
-            {{ searchCategory }}売上指数（{{ numFormat(data.summary.sales / 1000) }}千円）
+            {{ searchCategory }}売上指数（{{ numFormat(data.summary?.sales / 1000) }}千円）
           </div>
           <div
             :id="chartId + 'bar'"
@@ -79,10 +79,10 @@ export default {
             if (index !== params.length - 1) {
               data += `<tr>
                         <td style="color:${shop.color}">${shop.data.shop_name}</td>
-                        <td>${numFormat(shop.data.value / 1000)}</td>
+                        <td>${numFormat(shop.data.value / 1000)}千円</td>
                         <td style="${
                           shop.data.sales_max_diff * 1 ? 'color: #F47459' : ''
-                        }">${numFormat(shop.data.sales_max_diff / 1000)}</td>
+                        }">${numFormat(shop.data.sales_max_diff / 1000)}千円</td>
                     </tr>`
             }
           })
@@ -159,7 +159,7 @@ export default {
         state.categoryIndex.push(category.cid_path)
       })
 
-      state.height = list.length * 5 * list.length
+      state.height = list.length * 30 * (props.data.shop.length + 1) + 80
       return {
         seriesData,
         yAxisData
@@ -182,6 +182,10 @@ export default {
           mergedOption.series[option.series.length - 1].itemStyle = {
             normal: { color: '#7e84a3e6' }
           }
+          mergedOption.series.forEach(item => {
+            item.barMinWidth = 17
+            item.barWidth = 17
+          })
           mergedOption.legend = {
             show: true,
             y: 'bottom'
@@ -245,10 +249,14 @@ export default {
       }
     })
 
+    function emitDownload(type) {
+      emit('download', type)
+    }
     return {
       ...toRefs(state),
       resize,
-      numFormat
+      numFormat,
+      emitDownload
     }
   }
 }

@@ -48,6 +48,7 @@ export default {
     })
 
     function geneData() {
+      state.result = []
       const dataTmp = cloneDeep(props.data?.list?.[0]?.trend || [])
       if (dataTmp.length === 0) {
         return
