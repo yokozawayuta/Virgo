@@ -915,7 +915,7 @@ export default {
         result.value.forEach((item) => {
           item.is_checked = true
           if (
-            item.shop_noticeable &&
+            item.shop_noticeable && !item.shop_noticed &&
             !state.checked.some((e) => e.platform_shop_code === item.platform_shop_code)
           ) {
             state.checked.push(item)
@@ -1069,8 +1069,8 @@ export default {
     left: 0px;
     box-sizing: border-box;
     border: 1px solid #ffffff00;
-    height: 40px;
-    line-height: 40px;
+    height: 32px;
+    line-height: 32px;
     visibility: hidden;
     min-width:142px
 }
