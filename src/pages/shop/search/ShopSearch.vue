@@ -540,7 +540,7 @@ export default {
       if (value) {
         result.value.forEach((item) => {
           item.is_checked = true
-          if (item.shop_noticeable &&
+          if (item.shop_noticeable && !item.shop_noticed &&
             !state.checked.some((e) => e.platform_shop_code === item.platform_shop_code)
           ) {
             state.checked.push(item)

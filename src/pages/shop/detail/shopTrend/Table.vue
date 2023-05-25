@@ -4,7 +4,7 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-bar"></q-icon>
-          {{ type === 'month' ? '日次' : '月次' }}
+          {{ type === 'month' ? '月次' : '日次' }}
         </div>
       </template>
       <template #content>
@@ -48,6 +48,7 @@ export default {
     })
 
     function geneData() {
+      state.result = []
       const dataTmp = cloneDeep(props.data?.list?.[0]?.trend || [])
       if (dataTmp.length === 0) {
         return

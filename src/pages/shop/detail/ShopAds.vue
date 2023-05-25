@@ -266,7 +266,8 @@ export default {
         market: state.market,
         date_start: state.dateStart,
         date_end: state.dateEnd,
-        platform_shop_code: state.platform_shop_code
+        platform_shop_code: state.platform_shop_code,
+        dl_type: type
       }
       NDownLoad(params, MARKETING_URL.SHOPADANALYSIS, type)
     }

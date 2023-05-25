@@ -103,7 +103,8 @@ export default {
         date_start: state.dateStart,
         date_end: state.dateEnd,
         date_type: 'month',
-        request_page: 'compare'
+        request_page: 'compare',
+        dl_type: type
       }
       NDownLoad(params, SHOP_URL.GETSHOPTRENDSALES, type)
     }

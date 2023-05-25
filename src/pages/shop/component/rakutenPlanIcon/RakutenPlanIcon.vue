@@ -10,9 +10,9 @@ export default {
   },
   setup(props) {
     const typeMap = {
-      0: 'marathon',
+      2: 'marathon',
       1: 'point',
-      2: 'superSales'
+      3: 'superSales'
     }
     return {
       typeMap

@@ -34,7 +34,7 @@
       </el-form>
     </ConditionFrame>
     <ResultFrame>
-      <AdTable :data="data" :searchType="searchType" v-loading="loading"></AdTable>
+      <AdTable :data="data" :searchType="searchType" v-loading="loading" @download="handleDownload"></AdTable>
     </ResultFrame>
   </div>
 </template>
@@ -312,7 +312,8 @@ export default {
         platform_shop_code: state.platform_shop_code,
         item_title: state.itemTitle,
         ad_type: state.mainType ? state.mainType + '-' + state.subType : '',
-        date: state.date
+        date: state.date,
+        dl_type: type
       }
       NDownLoad(params, MARKETING_URL.SHOPITEMADDETAIL, type)
     }

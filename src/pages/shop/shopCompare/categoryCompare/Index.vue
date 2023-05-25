@@ -17,7 +17,7 @@
     </ConditionFrame>
     <ResultFrame>
       <div v-loading="loading">
-        <Chart :data="result" :searchCategory="searchCategory" @jumpToStrategy="jumpToStrategy" @next="searchNext" :key="chartKey"></Chart>
+        <Chart :data="result" :searchCategory="searchCategory" @jumpToStrategy="jumpToStrategy" @next="searchNext" :key="chartKey" @download="handleDownload"></Chart>
       </div>
     </ResultFrame>
   </div>
@@ -53,6 +53,7 @@ export default {
       dateEnd: '',
       result: null,
       searchCategory: '',
+      searchCategoryTmp: '',
       loading: false,
       chartKey: 0,
       cid_path: '',
@@ -66,7 +67,7 @@ export default {
 
     function getCategory(category, title, isInit) {
       state.cid_path = category
-      state.categoryTitle = title
+      state.searchCategoryTmp = title
       if (isInit) {
         getData()
       }
@@ -81,14 +82,13 @@ export default {
         date_end: state.dateEnd,
         cid_path: state.cid_path
       }
-      if (state.result) {
-        state.result = null
-      }
+
       getShopScaleSales(params)
         .then((res) => {
           if (res.data.code === 20000) {
             state.chartKey++
             state.result = res.data.data
+            state.searchCategory = state.searchCategoryTmp
           }
         })
         .finally(() => {
@@ -117,7 +117,8 @@ export default {
         platform_shop_codes: state.platform_shop_codes,
         date_start: state.dateStart,
         date_end: state.dateEnd,
-        cid_path: state.cid_path
+        cid_path: state.cid_path,
+        dl_type: type
       }
       NDownLoad(params, SHOP_URL.GETSHOPSCALESALES, type)
     }
@@ -125,9 +126,9 @@ export default {
     function geneMonthOption() {
       const now = new Date()
       const last14Month = new Date()
-      last14Month.setMonth(last14Month.getMonth() - 14)
+      last14Month.setMonth(last14Month.getMonth() - 13)
       state.monthOption = getMonthsInRange(last14Month, now)
-      state.dateStart = state.monthOption[state.monthOption.length - 2]
+      state.dateStart = state.monthOption[0]
       state.dateEnd = state.monthOption[state.monthOption.length - 1]
     }
     geneMonthOption()
