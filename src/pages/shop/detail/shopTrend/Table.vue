@@ -28,6 +28,7 @@ import Tooltip from 'src/components/Tooltip'
 import { cloneDeep } from 'lodash'
 // import { $t } from 'src/boot/i18n'
 import { useRoute } from 'vue-router'
+import store from 'src/store/index.js'
 export default {
   name: 'TrendTable',
   components: {
@@ -120,7 +121,7 @@ export default {
 
     function geneHeader() {
       state.tableName = cloneDeep(tableNameList)
-      if (state.market === 'amazon') {
+      if (state.market === 'amazon' || (!getAllAuthPro('Version20150605') && !getAllAuthPro('CategorySearch'))) {
         state.tableName.splice(2, 2)
       }
     }
@@ -138,6 +139,10 @@ export default {
 
     function emitJump(date) {
       emit('jump', date)
+    }
+
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
     }
     return {
       ...toRefs(state),

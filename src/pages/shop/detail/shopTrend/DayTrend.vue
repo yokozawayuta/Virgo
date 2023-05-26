@@ -16,9 +16,11 @@
         <div class="b-flex"><NButton colorType="blue" @click="getData">検索</NButton></div>
       </el-form>
     </ConditionFrame>
-    <ResultFrame>
+    <ResultFrame >
+      <div v-loading="loading">
       <Chart v-if="dataShowType === 'chart'"  :data="result" type="day" :key="chartKey" @download="handleDownload" @jump="handleJump"></Chart>
       <TrendTable v-else  :data="result" type="day" @download="handleDownload" @jump="handleJump"></TrendTable>
+      </div>
     </ResultFrame>
   </div>
 </template>

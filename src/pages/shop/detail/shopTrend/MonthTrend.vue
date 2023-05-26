@@ -13,8 +13,10 @@
       </el-form>
     </ConditionFrame>
     <ResultFrame>
+      <div v-loading="loading">
       <Chart
         v-if="dataShowType === 'chart'"
+
         :data="result"
         type="month"
         :key="chartKey"
@@ -28,6 +30,7 @@
         @download="handleDownload"
         @jump="handleJump"
       ></TrendTable>
+      </div>
     </ResultFrame>
   </div>
 </template>
