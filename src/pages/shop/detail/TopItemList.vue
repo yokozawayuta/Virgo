@@ -19,7 +19,7 @@
   </ConditionFrame>
   <div class="margin-collapse"></div>
   <ResultFrame>
-    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download')"  :collapse="true">
+    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download',$event)"  :collapse="true">
       <template #title>
         <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
         {{ tableTitle }}
@@ -89,7 +89,7 @@ export default {
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : ''
     })
-    if (route.currentRoute.value.query.ads_type) {
+    if (route.currentRoute.value.query.ad_type) {
       state.adType = route.currentRoute.value.query.ad_type.split('-')[0] * 1
       state.adType1 = route.currentRoute.value.query.ad_type.split('-')[1]
     } else {
@@ -107,7 +107,7 @@ export default {
       platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       market: state.market,
       ad_type: state.adType === '' ? '' : state.adType + '-' + state.adType1,
-      sort_type: route.currentRoute.value.query?.item_title || 'last_30_sales',
+      sort_type: route.currentRoute.value.query?.sort_type || 'last_30_sales',
       order_type: route.currentRoute.value.query?.order_type || 'desc'
     })
     state.adsList1 = computed(() => {
@@ -188,7 +188,7 @@ export default {
         },
         render(h, scope) {
           return h(
-            <div> <span>{scope.point !== '' ? scope.point + $t('$pointUnit') : ''}</span></div>
+            <div> <span class={scope.superdeal_point > 0 ? 'shop-superDeal' : ''}>{scope.superdeal_point > 0 ? scope.superdeal_point + $t('$pointUnit') : scope.point !== '' ? scope.point + $t('$pointUnit') : ''}</span></div>
           )
         }
       },
@@ -272,7 +272,7 @@ export default {
         fitColumn: true,
         render(h, scope) {
           return h(
-            <div>{scope?.ads?.length > 0 ? scope?.ads?.map((item, index) => <AdIconVue type={item.ads_type} value={item.ads_num}></AdIconVue>) : '' }</div>
+            <div>{scope?.ads?.length > 0 ? scope?.ads?.map((item, index) => <AdIconVue type={item.ads_type} value={item.ads_num} onClick={() => goToPath('itemAds', scope.unique_item_code, item.main_type + '-' + item.ads_type)}></AdIconVue>) : '' }</div>
           )
         }
       },
@@ -284,7 +284,7 @@ export default {
             <div>
               <span
                 class="shop-operate"
-                onClick={() => { goToPath('itemAds', scope.unique_item_code) }}>
+                onClick={() => { goToPath('adsAnalysis', scope.unique_item_code) }}>
                 {$t('$shop_ads')}
               </span>
               <span
@@ -325,7 +325,7 @@ export default {
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
       } else if (type === 'download') {
-        NDownLoad(params, '/marketing/get-top-item-list', info)
+        NDownLoad({ ...params, dl_type: info }, '/marketing/get-top-item-list', info)
         return
       } else if (type === 'search') {
         params.cid_path = state.cidPath
@@ -345,7 +345,6 @@ export default {
             order_type: params.order_type
           })
         })
-        return
       }
       queryData(1, true)
     }
@@ -360,7 +359,7 @@ export default {
         return ''
       }
     })
-    function goToPath(type, code) {
+    function goToPath(type, code, adType) {
       if (type === 'index') {
         router.push({ name: 'shopList', query: { Cpage: state.market } })
       } else if (type === 'goBack') {
@@ -377,8 +376,8 @@ export default {
             order_type: params.order_type
           })
         })
-      } else if (type === 'itemAds' || type === 'itemAdd') {
-        router.push({ name: type, query: filterParams({ Cpage: state.market, unique_item_code: code, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
+      } else if (type === 'itemAds' || type === 'itemAdd' || type === 'adsAnalysis') {
+        router.push({ name: type, query: filterParams({ Cpage: state.market, unique_item_code: encodeURIComponent(code), platform_shop_code: encodeURIComponent(state.platform_shop_code), ad_type: adType || '' }) })
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {

@@ -8,6 +8,7 @@ export const SHOP_URL = {
   SEARCHSHOP: '/shop/search-shop',
   STRATEGYCOMPARE: '/shop/strategy-compare',
   NOTICESHOPDETAIL: '/shop/notice-shop-detail',
+  GETSHOPTITLE: '/shop/get-shop-title',
   CATEGORYSALES: '/shop/notice-shop-category-sales'
 }
 export function noticeShopList(params) {
@@ -37,6 +38,9 @@ export function getStrategyCompare(params) {
 }
 export function getShopDetail(params) {
   return _post(SHOP_URL.NOTICESHOPDETAIL, params)
+}
+export function getShopTitle(params) {
+  return _post(SHOP_URL.GETSHOPTITLE, params)
 }
 
 export function getCategorySales(params) {

@@ -57,6 +57,7 @@
     </ChartFrame>
   </ResultFrame>
   <ItemCompareDialog v-model="showDialog" @callback="showDialog = false"></ItemCompareDialog>
+  <ItemCompare ref="compareRef" @compare="goToCompare"></ItemCompare>
 </template>
 <script>
 import NormalBtn from 'src/components/NormalBtn'
@@ -79,27 +80,28 @@ import router from 'src/router/index.js'
 import { $t } from 'src/boot/i18n'
 import { filterParams } from 'src/util/diff.js'
 import AddBtnVue from '../component/addBtn.vue'
+import ItemCompare from '../list/compare/itemCompare.vue'
 //  路由接收参数 platform_shop_code ： 店铺code cid_path：类目cid ，itemCode：商品番号也就是商品的code，商品名：item_title, sort_type,order_type
 export default {
-  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, ItemCompareDialog, NormalBtn, CategoryCascade },
+  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, ItemCompareDialog, NormalBtn, CategoryCascade, ItemCompare },
   setup() {
     const route = useRouter()
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       showDialog: false,
+      compareRef: null,
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       cid_path: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
-      itemCode: route.currentRoute.value.query.item_code ? route.currentRoute.value.query.item_code : '',
-      itemTitle: route.currentRoute.value.query.item_title ? route.currentRoute.value.query.item_title : ''
+      itemCode: route.currentRoute.value.query.item_code ? decodeURIComponent(route.currentRoute.value.query.item_code) : '',
+      itemTitle: route.currentRoute.value.query.item_title ? decodeURIComponent(route.currentRoute.value.query.item_title) : ''
     })
-    console.log(route.currentRoute.value.query)
     const params = reactive({
       cid_path: state.cid_path,
       item_keyword_like: state.itemTitle,
       item_code: state.itemCode,
       platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       market: state.market,
-      sort_type: route.currentRoute.value.query?.item_title || 'last_30_sales',
+      sort_type: route.currentRoute.value.query?.sort_type || 'last_30_sales',
       order_type: route.currentRoute.value.query?.order_type || 'desc'
     })
     const defaultSort = ref({
@@ -112,7 +114,7 @@ export default {
         minWidth: 70,
         render(h, scope) {
           return (
-            <img src={scope.item_image} width="60" height="60"/>
+            <img src={scope.item_image} width="60" height="60" onClick={() => addItem(scope)}/>
           )
         }
       },
@@ -422,7 +424,8 @@ export default {
         NDownLoad({ ...params, dl_type: info }, '/shop/get-item-list', info)
         return
       } else if (type === 'search') {
-        params.cid_path = state.cidPath
+        params.cid_path = ''
+        params.cidPath = ''
         params.item_keyword_like = state.itemTitle
         params.item_code = state.itemCode
         router.push({
@@ -432,14 +435,14 @@ export default {
             platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
             cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
             item_title: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
-            item_code: params.item_code ? encodeURIComponent(params.item_code) : '',
-            sort_type: params.sort_type,
-            order_type: params.order_type
+            item_code: params.item_code ? encodeURIComponent(params.item_code) : ''
           })
         })
-        return
       }
       queryData(1, true)
+    }
+    function addItem(row) {
+      state.compareRef.addItem(row)
     }
     return {
       ...toRefs(state),

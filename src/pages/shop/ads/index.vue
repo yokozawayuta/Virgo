@@ -30,7 +30,7 @@ import router from 'src/router/index.js'
 import ItemAds from './ItemAds.vue'
 import AdsAnalysis from './adsAnalysis.vue'
 import ItemAdd from './itemAdd.vue'
-import { getShopDetail } from 'src/api/shop'
+import { getShopTitle } from 'src/api/shop'
 import { getItemInfo } from 'src/api/item'
 import { filterParams } from 'src/util/diff'
 export default {
@@ -78,7 +78,7 @@ export default {
         market: state.market,
         platform_shop_code: state.platform_shop_code
       }
-      getShopDetail(params).then(res => {
+      getShopTitle(params).then(res => {
         if (res.data.code === 20000) {
           state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'list' })
           if (state.unique_item_code) {

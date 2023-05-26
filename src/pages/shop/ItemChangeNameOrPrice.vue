@@ -66,6 +66,7 @@
         </ChartFrame>
       </ResultFrame>
       <ItemCompareDialog v-model="showDialog" @callback="showDialog = false"></ItemCompareDialog>
+      <ItemCompare ref="compareRef" @compare="goToCompare"></ItemCompare>
     </div>
   </div>
 </template>
@@ -88,12 +89,13 @@ import { numFormat } from 'src/util/numFormat'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 import ItemCompareDialog from './compare/ItemCompareDialog.vue'
+import ItemCompare from './list/compare/itemCompare.vue'
 import AddBtnVue from './component/addBtn.vue'
 import { filterParams } from 'src/util/diff'
 
 export default {
   name: 'ItemChangeNameOrPrice',
-  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NormalBtn, ItemCompareDialog },
+  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NormalBtn, ItemCompareDialog, ItemCompare },
   setup() {
     const route = useRouter()
     const state = reactive({
@@ -103,6 +105,7 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       typeList: [{ value: 'price', label: $t('$trend_index9') }, { value: 'title', label: $t('$shop_change_name') }],
       tableName: [],
+      compareRef: null,
       shopUrl: route.currentRoute.value.query?.shop_url || '',
       shopTitle: route.currentRoute.value.query?.shop_title || '',
       cidPath: route.currentRoute.value.query?.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : ''
@@ -149,7 +152,7 @@ export default {
         minWidth: 70,
         render(h, scope) {
           return (
-            <img src={scope.item_image} width="60" height="60"/>
+            <img src={scope.item_image} width="60" height="60" onClick={() => addItem(scope)}/>
           )
         }
       },
@@ -412,6 +415,9 @@ export default {
     }
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
+    }
+    function addItem(row) {
+      state.compareRef.addItem(row)
     }
     return {
       ...toRefs(state),

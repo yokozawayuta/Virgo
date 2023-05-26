@@ -19,13 +19,13 @@ export const getAdTypeList = function (market, type) {
       ]
     } else if (type === 3) {
       return [
-        { label: '全て', value: '' },
+        { label: '全て', value: 'all' },
         { label: '楽天メルマガ', value: 'email_0' },
         { label: 'ショップメルマガ', value: 'email_1' }
       ]
     } else {
       return [
-        { label: '全て', value: '' },
+        { label: '全て', value: 'all' },
         { label: 'サーチ広告', value: 'cpc' },
         { label: 'サーチ広告(スマホ)', value: 'm_cpc' }
       ]
@@ -33,7 +33,7 @@ export const getAdTypeList = function (market, type) {
   } else if (market === 'yahoo') {
     if (type === 1) {
       return [
-        { label: '全て', value: '' },
+        { label: '全て', value: 'all' },
         { label: 'トップ', value: 'top' },
         { label: 'トップ(スマホ)', value: 'm_top' },
         { label: '検索結果', value: 'search' },
@@ -53,13 +53,13 @@ export const getAdTypeList = function (market, type) {
       ]
     } else if (type === 3) {
       return [
-        { label: '全て', value: '' },
+        { label: '全て', value: 'all' },
         { label: 'Yhaooメルマガ', value: 'email_0' },
         { label: 'ショップメルマガ', value: 'email_1' }
       ]
     } else {
       return [
-        { label: '全て', value: '' },
+        { label: '全て', value: 'all' },
         { label: 'サーチ広告', value: 'cpc' }
       ]
     }

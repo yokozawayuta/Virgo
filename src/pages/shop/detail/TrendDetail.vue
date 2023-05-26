@@ -14,17 +14,17 @@
         <el-row>
           <el-col :span="8">
             <el-form-item prop="Col.prop" :label="$t('$itemIncludeKeyword')">
-              <el-input v-model="item_keyword_like" class="shop-input"></el-input>
+              <el-input v-model="itemKeywordLike" class="shop-input"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item prop="Col.prop" :label="$t('$itemExcludeKeyword')" >
-              <el-input v-model="item_keyword_cut" class="shop-input"></el-input>
+              <el-input v-model="itemKeywordCut" class="shop-input"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-form-item prop="Col.prop" :label="$t('$shop_item_codes')">
-          <el-input v-model="item_code" class="shop-input"></el-input>
+          <el-input v-model="itemCode" class="shop-input"></el-input>
         </el-form-item>
         <el-form-item  :label="$t('$logDate')" v-if="date_type === 'day'">
           <NDatePicker v-model="date" :clearable="false"></NDatePicker>
@@ -92,20 +92,26 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
+      date: route.currentRoute.value.query?.date || '',
+      dateType: route.currentRoute.value.query?.type || 'day',
+      itemKeywordLike: route.currentRoute.value.item_keyword_like,
+      itemKeywordCut: route.currentRoute.value.item_keyword_cut,
+      itemCode: route.currentRoute.value.item_code,
       tableName: [],
       monthList: [],
       tableData: [],
       breadCrumb: []
     })
+    console.log(state.platform_shop_code)
     const params = reactive({
       market: state.market,
       cid_path: state.cidPath,
-      date: route.currentRoute.value.query?.date || '',
-      date_type: route.currentRoute.value.query?.type || 'day',
+      date: state.date,
+      date_type: state.dateType,
       platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
-      item_keyword_like: '',
-      item_keyword_cut: '',
-      item_code: '',
+      item_keyword_like: state.itemKeywordLike,
+      item_keyword_cut: state.itemKeywordCut,
+      item_code: state.itemCode,
       sort_type: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : 'price',
       order_type: 'desc'
     })
@@ -485,7 +491,22 @@ export default {
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
       } else if (type === 'search') {
-        getTableName()
+        params.cid_path = state.cidPath
+        params.date = state.date
+        params.date_type = state.dateType
+        router.push({
+          name: 'trendDetail',
+          query: filterParams({
+            Cpage: state.market,
+            platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+            cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
+            item_keyword_like: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
+            item_keyword_cut: params.item_keyword_cut ? encodeURIComponent(params.item_keyword_cut) : '',
+            item_code: params.item_code ? encodeURIComponent(params.item_code) : '',
+            sort_type: params.sort_type,
+            order_type: params.order_type
+          })
+        })
       }
       queryData(1, true)
     }

@@ -4,7 +4,7 @@
       <el-form-item prop="Col.prop" :label="$t('$itemName')">
         <el-input v-model="item_title" class="shop-input" :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"></el-input>
       </el-form-item>
-      <el-form-item  :label="$t('$trackType')">
+      <el-form-item  :label="$t('$shop_ads_type')">
         <NSelect v-model="adType" :dataList="adsList" class="select-Width2"></NSelect>
         <NSelect v-model="adType1" :dataList="adsList1" class="select-Width3" v-if="adType"></NSelect>
       </el-form-item>
@@ -16,7 +16,7 @@
   </ConditionFrame>
   <div class="margin-collapse"></div>
   <ResultFrame>
-    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20"  :collapse="true">
+    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download',$event)"  :collapse="true">
       <template #title>
         <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
         {{ tableTitle }}
@@ -70,12 +70,12 @@ export default {
       adsList: [
         { label: $t('$shop_ads_not_limit'), value: '' },
         { label: $t('$shop_ads_web'), value: 1 },
-        { label: $t('$shop_ads_email'), value: 2 },
-        { label: $t('$shop_ads_search'), value: 3 }
+        { label: $t('$shop_ads_email'), value: 3 },
+        { label: $t('$shop_ads_search'), value: 2 }
       ],
       adsList1: [],
       date: route.currentRoute.value.query?.date || '',
-      item_title: route.currentRoute.value.query?.item_title || '',
+      item_title: route.currentRoute.value.query?.item_title ? decodeURIComponent(route.currentRoute.value.query?.item_title) : '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
       adType: '',
@@ -89,8 +89,7 @@ export default {
       state.adType = route.currentRoute.value.query.ad_type.split('-')[0] * 1
       state.adType1 = route.currentRoute.value.query.ad_type.split('-')[1]
     } else {
-      state.adType = 1
-      state.adType1 = 'all'
+      state.adType = ''
     }
     const params = reactive({
       cid_path: state.cidPath,
@@ -98,7 +97,7 @@ export default {
       item_keyword_like: state.item_title,
       platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       market: state.market,
-      ad_type: state.adType + '-' + state.adType1
+      ad_type: state.adType === '' ? '' : state.adType + '-' + state.adType1
     })
     watch(
       () => state.adType,
@@ -161,13 +160,43 @@ export default {
         width: 100,
         render(h, scope) {
           return h(
-            <span class='table-price'>{scope.change_rank}<i class={scope.rank_flag * 1 > 0 ? 'fa fa-2x fa-arrow-up up-icon' : 'fa fa-2x fa-arrow-down down-icon'}></i></span>
+            <span class='table-price'>{scope.change_rank}<i class={scope.rank_flag * 1 === 1 ? 'fa fa-2x fa-arrow-up up-icon' : scope.rank_flag * 1 === 2 ? 'fa fa-2x fa-arrow-down down-icon' : ''}></i></span>
           )
         }
       },
-      { label: $t('$shop_tableName13'), prop: 'title_change_count', width: 120, fitColumn: true },
-      { label: $t('$shop_tableName14'), prop: 'price_change_count', width: 120, fitColumn: true },
-      { label: $t('$shop_tableName15'), prop: 'point_change_count', width: 120, fitColumn: true },
+      {
+        label: $t('$shop_tableName13'),
+        prop: 'title_change_count',
+        width: 120,
+        fitColumn: true,
+        render(h, scope) {
+          return h(
+            <span class='shop-hover-underline' onClick={() => goToPath('itemAdd', scope.unique_item_code, 'title')}>{scope.title_change_count}</span>
+          )
+        }
+      },
+      {
+        label: $t('$shop_tableName14'),
+        prop: 'price_change_count',
+        width: 120,
+        fitColumn: true,
+        render(h, scope) {
+          return h(
+            <span class='shop-hover-underline' onClick={() => goToPath('itemAdd', scope.unique_item_code, 'price')}>{scope.price_change_count}</span>
+          )
+        }
+      },
+      {
+        label: $t('$shop_tableName15'),
+        prop: 'point_change_count',
+        width: 120,
+        fitColumn: true,
+        render(h, scope) {
+          return h(
+            <span class='shop-hover-underline' onClick={() => goToPath('itemAdd', scope.unique_item_code, 'point')}>{scope.point_change_count}</span>
+          )
+        }
+      },
       {
         prop: 'shop_count',
         width: 180,
@@ -175,7 +204,8 @@ export default {
         fitColumn: true,
         render(h, scope) {
           return h(
-            <div>{scope?.ads?.length > 0 ? scope?.ads?.map((item, index) => <AdIconVue type={item.ads_type} value={item.ads_num}></AdIconVue>) : '' }</div>
+            <div>{scope?.ads?.length > 0 ? scope?.ads?.map((item, index) => <AdIconVue type={item.ads_type} value={item.ads_num} onClick={() => goToPath('itemAds', scope.unique_item_code, item.main_type + '-' + item.ads_type)}></AdIconVue>) : '' }</div>
+
           )
         }
       },
@@ -187,12 +217,12 @@ export default {
             <div>
               <span
                 class="shop-operate"
-                onClick={() => { goToPath('detail', scope.unique_item_code) }}>
+                onClick={() => { goToPath('adsAnalysis', scope.unique_item_code) }}>
                 {$t('$shop_ads')}
               </span>
               <span
                 class="shop-operate b-marginLeft5"
-                onClick={() => { goToPath('detail', scope.unique_item_code) }}>
+                onClick={() => { goToPath('itemAdd', scope.unique_item_code) }}>
                 {$t('$shop_add')}
               </span>
             </div>
@@ -200,7 +230,7 @@ export default {
         }
       }
     ]
-    const { loading, curPage, pageSize, result: tableData, totalNum, resData } = useMixPagination({
+    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
       step: 10,
       apiFunc: getAnalysisItemList,
       params,
@@ -226,11 +256,12 @@ export default {
     function getData(type, info) {
       if (type === 'download') {
         NDownLoad({ ...params, dl_type: info }, '/marketing/get-analysis-item-list', info)
+        return
       } else if (type === 'search') {
         params.date = state.date
         params.cid_path = state.cidPath
         params.item_keyword_like = state.item_title
-        params.ad_Type = state.adType === '' ? '' : state.adType + '-' + state.adType1
+        params.ad_type = state.adType === '' ? '' : state.adType + '-' + state.adType1
         router.push({
           name: 'AnalysisItemList',
           query: filterParams({
@@ -243,6 +274,7 @@ export default {
           })
         })
       }
+      queryData(1, true)
     }
     function getCategory(category) {
       state.cidPath = category
@@ -255,9 +287,11 @@ export default {
         return ''
       }
     })
-    function goToPath(type, code) {
+    function goToPath(type, code, adType) {
       if (type === 'goBack') {
-        router.push({ name: 'AnalysisItemList', query: filterParams({ Cpage: state.market, platform_shop_codes: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) }) })
+        router.push({ name: 'AnalysisItemList', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) }) })
+      } else if (type === 'itemAds' || type === 'adsAnalysis' || type === 'itemAdd') {
+        router.push({ name: type, query: filterParams({ Cpage: state.market, unique_item_code: encodeURIComponent(code), platform_shop_code: encodeURIComponent(state.platform_shop_code), ad_type: type === 'itemAds' ? adType : '', date: state.date, type: type === 'itemAdd' ? adType : '' }) })
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {

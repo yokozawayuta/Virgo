@@ -14,7 +14,7 @@
   </ConditionFrame>
   <div class="margin-collapse"></div>
   <ResultFrame>
-    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download')"  :collapse="true">
+    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download',$event)"  :collapse="true">
       <template #title>
         <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
         {{ tableTitle }}
@@ -75,8 +75,9 @@ export default {
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
       uniqueItemCode: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : '',
-      dateStart: route.currentRoute.value.query?.date_start || '',
-      dateEnd: route.currentRoute.value.query?.date_end || ''
+      date: route.currentRoute.value.query?.date || '',
+      dateStart: route.currentRoute.value.query?.date_start ? route.currentRoute.value.query?.date_start : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
+      dateEnd: route.currentRoute.value.query?.date_end ? route.currentRoute.value.query?.date_end : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : ''
     })
     if (state.uniqueItemCode) {
       state.typeList.splice(2, 2)
@@ -274,7 +275,7 @@ export default {
         ]
       }
     }
-    const { loading, curPage, pageSize, result: tableData, totalNum, resData } = useMixPagination({
+    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
       step: 10,
       apiFunc: getTrackData,
       params,
@@ -291,9 +292,11 @@ export default {
     }
     function getData(type, info) {
       if (type === 'download') {
-        NDownLoad({ ...params, dl_type: info }, '/marketing/track', info)
+        NDownLoad({ ...params, dl_type: info }, '/shop/get-track-data', info)
+        return
       } else if (type === 'search') {
-        params.cid_path = state.cidPath
+        params.cid_path = ''
+        params.cidPath = ''
         params.date_start = state.dateStart
         params.date_end = state.dateEnd
         params.track_type = state.type
@@ -304,12 +307,14 @@ export default {
             cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
             platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
             type: params.track_type,
+            date: state.date,
             date_start: params.date_start,
             date_end: params.date_end,
             unique_item_code: params.unique_item_codes ? encodeURIComponent(params.unique_item_codes) : ''
           })
         })
       }
+      queryData(1, true)
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0
