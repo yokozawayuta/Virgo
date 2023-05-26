@@ -613,6 +613,7 @@ export default defineComponent({
         to_catalog_id: [state.catalog] //
       }
       // /api/item/move-item
+      console.log(params)
     }
 
     const selectAllCheckBox = (checked) => {
@@ -704,6 +705,8 @@ export default defineComponent({
     // 未完成（NDownloadが反応していない）
     const getData = (type, info) => {
       if (type === 'download') {
+        console.log('type = ' + type)
+        console.log('info = ' + info)
         NDownLoad(params, '/item/get-item-list', info)
       }
     }
@@ -726,6 +729,7 @@ export default defineComponent({
         return data
       }
     }
+    console.log(params)
     const {
       loading,
       curPage,
