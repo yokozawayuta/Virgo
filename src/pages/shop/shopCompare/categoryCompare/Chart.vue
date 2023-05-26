@@ -15,7 +15,9 @@
           <div
             :id="chartId + 'bar'"
             :style="{ height: height + 'px', minHeight: '400px' }"
-          ></div>
+          >
+
+          </div>
           <div class="tip">
             <button class="strategy_btn" style="cursor:unset">施策</button>をクリックするとジャンル別のトレンド・施策へ遷移します
           </div>
@@ -197,6 +199,8 @@ export default {
           init()
 
           const myChart = getMyChart()
+          const buttonContainer = document.createElement('div')
+          buttonContainer.classList.add('button-container')
 
           myChart.on('click', function (params) {
             emit('next', params.data.cid_path)
@@ -212,12 +216,21 @@ export default {
                 }
               })
             })
+
+            const num = Object.values(myChart.getModel().getComponent('legend').option.selected).filter(item => item === false).length
+            if (mergedOption.series.length === num) {
+              mergedOption.yAxis.show = false
+              const self = document.getElementsByClassName('button-container')[0]
+              const parent = self.parentElement
+              parent.removeChild(self)
+            } else {
+              mergedOption.yAxis.show = true
+              document.getElementById('categorybar').appendChild(buttonContainer)
+            }
             myChart.setOption(mergedOption)
           })
 
           // 添加一个和 ECharts 图表大小位置相同的透明层
-          const buttonContainer = document.createElement('div')
-          buttonContainer.classList.add('button-container')
           document.getElementById('categorybar').appendChild(buttonContainer)
 
           myChart.on('finished', function () {

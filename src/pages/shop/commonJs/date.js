@@ -23,7 +23,6 @@ function getLastMonth() {
   month = month < 10 ? ('0' + month) : month // 月份格式化：月份小于10则追加个0
 
   const lastMonth = year + '-' + month + '-01'
-  console.log(lastMonth)
   return lastMonth
 }
 

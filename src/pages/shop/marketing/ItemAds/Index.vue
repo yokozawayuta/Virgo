@@ -73,6 +73,9 @@ export default {
             {
               label: 'メール広告',
               value: 3
+            }, {
+              label: 'サーチ広告',
+              value: 2
             }
           ],
 
@@ -141,6 +144,16 @@ export default {
               {
                 label: 'ショップメルマガ',
                 value: 'email_1'
+              }
+            ],
+            2: [
+              { label: '全て', value: 'all' },
+              {
+                label: 'サーチ広告',
+                value: 'cpc'
+              }, {
+                label: 'サーチ広告(スマホ)',
+                value: 'm_cpc'
               }
             ]
           }
@@ -262,7 +275,7 @@ export default {
       const params = {
         market: state.market,
         platform_shop_code: state.platform_shop_code,
-        item_title: state.itemTitle,
+        item_keyword_like: state.itemTitle,
         ad_type: state.mainType ? state.mainType + '-' + state.subType : '',
         date: state.date
       }
@@ -310,7 +323,7 @@ export default {
       const params = {
         market: state.market,
         platform_shop_code: state.platform_shop_code,
-        item_title: state.itemTitle,
+        item_keyword_like: state.itemTitle,
         ad_type: state.mainType ? state.mainType + '-' + state.subType : '',
         date: state.date,
         dl_type: type

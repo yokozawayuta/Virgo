@@ -140,7 +140,9 @@ export default {
     }
 
     function addBreadCrumb(label) {
-      state.breadCrumb.pop()
+      if (state.breadCrumb.length === 7) {
+        state.breadCrumb.pop()
+      }
       state.breadCrumb.push({ title: label })
     }
     return {

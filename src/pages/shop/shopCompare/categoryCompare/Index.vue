@@ -88,7 +88,7 @@ export default {
           if (res.data.code === 20000) {
             state.chartKey++
             state.result = res.data.data
-            state.searchCategory = state.searchCategoryTmp
+            state.searchCategory = state.searchCategoryTmp.replace(/\((.+)\)/, '')
           }
         })
         .finally(() => {

@@ -115,7 +115,7 @@ export default {
           obj.children.push({
             label: month + '月',
             width: 100,
-            prop: year + month
+            prop: year + '-' + month
           })
         })
         state.tableName.push(obj)
