@@ -85,7 +85,7 @@ export default {
         prop: 'ad_page',
         render(h, row) {
           if (row.ad_page) {
-            return (<a href={row.ad_page}>掲載ページへ</a>)
+            return (<a href={row.ad_page} target="_blank">掲載ページへ</a>)
           } else {
             return ''
           }
@@ -96,7 +96,7 @@ export default {
         prop: 'shop_page',
         render(h, row) {
           if (row.shop_page) {
-            return (<a href={row.shop_page}>掲載ページへ</a>)
+            return (<a href={row.shop_page} target="_blank">掲載ページへ</a>)
           } else {
             return ''
           }
@@ -149,7 +149,7 @@ export default {
         prop: 'ad_page',
         render(h, row) {
           if (row.ad_page) {
-            return (<a href={row.ad_page}>掲載ページへ</a>)
+            return (<a href={row.ad_page} target="_blank">掲載ページへ</a>)
           } else {
             return ''
           }

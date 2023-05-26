@@ -25,6 +25,7 @@ import { reactive, toRefs, watch, inject } from 'vue'
 import { numFormat } from 'src/util/numFormat.js'
 import { getSmallImg as getSmallImgUtil } from 'src/util/getSmallImg.js'
 import { useRoute } from 'vue-router'
+import { QIcon } from 'quasar'
 // import { $t } from 'src/boot/i18n'
 export default {
   name: 'AdTable',
@@ -57,10 +58,14 @@ export default {
         item.sales = numFormat(item.sales / 1000)
         item.hot_item_num = numFormat(item.hot_item_num)
         let flag = false
-        item.ads.forEach(ad => {
-          dataTmp.push({ ...item, ...ad, rowSpan: !flag ? item.ads.length : '' })
-          flag = true
-        })
+        if (props.searchType === 2) {
+          dataTmp.push({ ...item })
+        } else {
+          item.ads?.forEach(ad => {
+            dataTmp.push({ ...item, ...ad, rowSpan: !flag ? item.ads.length : '' })
+            flag = true
+          })
+        }
       })
       state.result = dataTmp
     }
@@ -76,11 +81,11 @@ export default {
         label: '商品名',
         render(h, row) {
           if (row.on_record) {
-            return <a src={row.item_url}>{row.item_title}</a>
+            return <a href={row.item_url} target="_blank">{row.item_title}</a>
           } else {
             return (
               <div>
-              <div><a src={row.item_url}>{row.item_title}</a></div>
+              <div><a href={row.item_url} target="_blank">{row.item_title}</a></div>
               <div><img src={require('../../../../assets/img/flat_icn_shop.gif')}></img>{shopTitle.value} </div>
              </div>
             )
@@ -105,10 +110,14 @@ export default {
             icon = <span style="color:#0000FF"><QIcon name="fas fa-arrow-down"></QIcon></span>
           }
 
-          return (<div>
+          if (row.rank_diff !== '') {
+            return (<div>(
                     <span>{row.rank_diff}</span>
-                    {icon}
+                    {icon})
                 </div>)
+          } else {
+            return ''
+          }
         }
       },
       {
@@ -124,7 +133,7 @@ export default {
 
         render(h, row) {
           if (row.url) {
-            return (<a href={row.url}>掲載ページへ</a>)
+            return (<a href={row.url} target="_blank">掲載ページへ</a>)
           } else {
             return ''
           }
@@ -140,18 +149,18 @@ export default {
       {
         label: '商品名',
         render(h, row) {
-          return <img src={getSmallImg(state.market, row.item_image)}></img>
+          return <img src={getSmallImg(state.market, row.item_image)} style="width: 60px"></img>
         }
       },
       {
         label: '商品名',
         render(h, row) {
           if (row.on_record) {
-            return <a src={row.item_url}>{row.item_title}</a>
+            return <a href={row.item_url} target="_blank">{row.item_title}</a>
           } else {
             return (
               <div>
-              <div><a src={row.item_url}>{row.item_title}</a></div>
+              <div><a href={row.item_url} target="_blank">{row.item_title}</a></div>
               <div><img src={require('../../../../assets/img/flat_icn_shop.gif')}></img>{shopTitle.value} </div>
              </div>
             )
@@ -176,10 +185,14 @@ export default {
             icon = <span style="color:#0000FF"><QIcon name="fas fa-arrow-down"></QIcon></span>
           }
 
-          return (<div>
+          if (row.rank_diff !== '') {
+            return (<div>(
                     <span>{row.rank_diff}</span>
-                    {icon}
+                    {icon})
                 </div>)
+          } else {
+            return ''
+          }
         }
       },
       {
@@ -196,18 +209,18 @@ export default {
       {
         label: '商品名',
         render(h, row) {
-          return <img src={getSmallImg(state.market, row.item_image)}></img>
+          return <img src={getSmallImg(state.market, row.item_image)} style="width: 60px"></img>
         }
       },
       {
         label: '商品名',
         render(h, row) {
           if (row.on_record) {
-            return <a src={row.item_url}>{row.item_title}</a>
+            return <a href={row.item_url} target="_blank">{row.item_title}</a>
           } else {
             return (
               <div>
-              <div><a src={row.item_url}>{row.item_title}</a></div>
+              <div><a href={row.item_url} target="_blank">{row.item_title}</a></div>
               <div><img src={require('../../../../assets/img/flat_icn_shop.gif')}></img>{shopTitle.value} </div>
              </div>
             )
@@ -231,11 +244,14 @@ export default {
           } else if (row.rank_rise_flag * 1 === -1) {
             icon = <span style="color:#0000FF"><QIcon name="fas fa-arrow-down"></QIcon></span>
           }
-
-          return (<div>
+          if (row.rank_diff !== '') {
+            return (<div>(
                     <span>{row.rank_diff}</span>
-                    {icon}
+                    {icon})
                 </div>)
+          } else {
+            return ''
+          }
         }
       },
       {
@@ -244,7 +260,7 @@ export default {
           label: 'クリック課金型',
           render(h, row) {
             const result = []
-            row.click.forEach(item => {
+            row.click_word?.forEach(item => {
               result.push(<div>{item}</div>)
             })
             return result
@@ -253,7 +269,7 @@ export default {
           label: 'RPP型',
           render(h, row) {
             const result = []
-            row.rpp_word.forEach(item => {
+            row.rpp_word?.forEach(item => {
               result.push(<div>{item}</div>)
             })
             return result
@@ -269,6 +285,9 @@ export default {
         state.tableName = tableNameListMail
       } else {
         state.tableName = tableNameListSearch
+        if (state.market === 'yahoo') {
+          state.tableName.pop()
+        }
       }
     }
 
@@ -302,7 +321,10 @@ export default {
     }
 
     function spanMethod({ row, column, rowIndex, columnIndex }) {
-      const colmap = [0, 1, 2]
+      let colmap = []
+      if (props.searchType === 1) {
+        colmap = [0, 1, 2, 3, 4]
+      }
       if (colmap.includes(columnIndex)) {
         if (row.rowSpan) {
           return [row.rowSpan, 1]
