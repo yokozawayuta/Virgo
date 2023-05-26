@@ -504,7 +504,6 @@ export default defineComponent({
               {
                 class: 'shop-operate',
                 onClick: () => {
-                  console.log(scope)
                   const params = {
                     id: '206032' // what is this?
                   }
@@ -607,7 +606,6 @@ export default defineComponent({
     // 未完成
     const moveItem = () => {
       state.showDialog3 = false
-      console.log('Move to Folder')
       const params = {
         market: state.market,
         unique_item_codes: [], //
@@ -615,7 +613,6 @@ export default defineComponent({
         to_catalog_id: [state.catalog] //
       }
       // /api/item/move-item
-      console.log(params)
     }
 
     const selectAllCheckBox = (checked) => {
@@ -707,9 +704,6 @@ export default defineComponent({
     // 未完成（NDownloadが反応していない）
     const getData = (type, info) => {
       if (type === 'download') {
-        console.log(params)
-        console.log('type = ' + type)
-        console.log('info = ' + info)
         NDownLoad(params, '/item/get-item-list', info)
       }
     }
@@ -732,7 +726,6 @@ export default defineComponent({
         return data
       }
     }
-    console.log(params)
     const {
       loading,
       curPage,

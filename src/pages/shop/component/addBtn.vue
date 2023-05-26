@@ -17,7 +17,6 @@ export default {
   props: ['value', 'unique_item_code', 'type', 'market', 'platform_shop_code'],
   setup(prop, { emit }) {
     const isOpen = ref(1)
-    console.log(prop.value)
     isOpen.value = cloneDeep(prop.value)
     function changeSelect(value) {
       isOpen.value = value

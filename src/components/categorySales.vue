@@ -57,7 +57,6 @@ export default {
         for (let i = 0; i < state.lastData.cid_paths.length; i++) {
           params.cid_path = state.lastData.cid_paths[i]
           const data = await getData(params)
-          console.log(data.list)
           if (data.list.length > 0) {
             title = data.cid_path_title
             const obj = {

@@ -120,7 +120,6 @@ export default {
       } else {
         cid = cidPath
       }
-      console.log(cid, 456)
       emit('callback', cid)
     }
     return {

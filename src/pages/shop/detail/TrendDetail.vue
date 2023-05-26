@@ -129,6 +129,9 @@ export default {
       order: 'descending'
     })
     getTableName()
+    function getCategory(category) {
+      state.cidPath = category
+    }
     function getTableName() {
       if (params.date_type === 'day') {
         if (state.market === 'amazon') { // asin img 商品名  category
@@ -278,7 +281,7 @@ export default {
                 return (
                 <span>
                 <span>{$t('$shop_1v3_rank')}</span>
-                <Tooltip msg={$t('shop_1v3_rank_tooltip')}></Tooltip>
+                <Tooltip msg={$t('$shop_1v3_rank_tooltip')}></Tooltip>
                 </span>
                 )
               }
@@ -580,7 +583,8 @@ export default {
       resData,
       getData,
       headerMethod,
-      goToPath
+      goToPath,
+      getCategory
     }
   }
 }
