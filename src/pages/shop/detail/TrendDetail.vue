@@ -112,17 +112,17 @@ export default {
       item_keyword_like: state.itemKeywordLike,
       item_keyword_cut: state.itemKeywordCut,
       item_code: state.itemCode,
-      sort_type: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : 'price',
+      sort_type: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : 'lv0rank',
       order_type: 'desc'
     })
-    state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all'), path: 'shopList' }, { title: $t('$ShopSituation'), path: 'shopDetail' })
+    state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all'), path: 'shopList' }, { title: $t('$ShopSituation'), path: 'trend' })
     if (params.date_type === 'day') {
       state.breadCrumb.push({ title: $t('$shop_tableName19') })
     } else {
       state.breadCrumb.push({ title: $t('$shop_tableName20') })
     }
     const defaultSort = ref({
-      prop: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : 'price',
+      prop: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : 'lv0rank',
       order: 'descending'
     })
     const arr = getDateArray(14, 'month', 2)
@@ -164,7 +164,7 @@ export default {
             },
             {
               label: $t('$category'),
-              width: 180,
+              width: 280,
               render(h, scope) {
                 return h(
                   <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
@@ -203,26 +203,31 @@ export default {
             },
             {
               label: $t('$category'),
-              width: 180,
+              width: 280,
               render(h, scope) {
                 return h(
-            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
+                  <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
                 )
               }
             },
             {
               label: $t('$price2'),
-              width: 150,
+              width: 100,
               prop: 'price',
               sortable: 'custom',
               fitColumn: true
             },
             {
               label: $t('$point'),
-              width: 150,
+              width: 40,
               prop: 'point',
               sortable: 'custom',
-              fitColumn: true
+              fitColumn: true,
+              render(h, scope) {
+                return h(
+                  <div> <span>{scope.point !== '' ? scope.point + $t('$pointUnit') : ''}</span></div>
+                )
+              }
             },
             {
               prop: 'lv0rank',
@@ -233,7 +238,7 @@ export default {
                 return (
                   <span>
                   <span>{$t('$shop_1v0_rank')}</span>
-                  <Tooltip msg={$t('shop_1v0_rank_tooltip')}></Tooltip>
+                  <Tooltip msg={$t('$shop_1v0_rank_tooltip')}></Tooltip>
                   </span>
                 )
               }
@@ -247,7 +252,7 @@ export default {
                 return (
                   <span>
                   <span>{$t('$shop_1v1_rank')}</span>
-                  <Tooltip msg={$t('shop_1v1_rank_tooltip')}></Tooltip>
+                  <Tooltip msg={$t('$shop_1v1_rank_tooltip')}></Tooltip>
                   </span>
                 )
               }
@@ -261,7 +266,7 @@ export default {
                 return (
                   <span>
                   <span>{$t('$shop_1v2_rank')}</span>
-                  <Tooltip msg={$t('shop_1v2_rank_tooltip')}></Tooltip>
+                  <Tooltip msg={$t('$shop_1v2_rank_tooltip')}></Tooltip>
                   </span>
                 )
               }
@@ -314,10 +319,10 @@ export default {
             },
             {
               label: $t('$category'),
-              width: 180,
+              width: 280,
               render(h, scope) {
                 return h(
-            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
+                  <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
                 )
               }
             },
@@ -366,16 +371,16 @@ export default {
             },
             {
               label: $t('$category'),
-              width: 180,
+              width: 280,
               render(h, scope) {
                 return h(
-            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
+                  <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
                 )
               }
             },
             {
               label: $t('$price2'),
-              width: 150,
+              width: 100,
               prop: 'price',
               sortable: 'custom',
               fitColumn: true
@@ -385,7 +390,12 @@ export default {
               width: 150,
               prop: 'point',
               sortable: 'custom',
-              fitColumn: true
+              fitColumn: true,
+              render(h, scope) {
+                return h(
+                  <div> <span>{scope.point !== '' ? scope.point + $t('$pointUnit') : ''}</span></div>
+                )
+              }
             },
             {
               prop: 'lv0rank',
@@ -478,6 +488,10 @@ export default {
         item.after_price = numFormat(item.after_price)
         item.sales_total = numFormat(item.sales_total / 1000)
         item.num_total = numFormat(item.num_total)
+        item.lv0rank = item.lv0rank > 1 ? item.lv0rank : '--'
+        item.lv1rank = item.lv1rank > 1 ? item.lv1rank : '--'
+        item.lv2rank = item.lv2rank > 1 ? item.lv2rank : '--'
+        item.lv3rank = item.lv3rank > 1 ? item.lv3rank : '--'
       })
       return data
     }
