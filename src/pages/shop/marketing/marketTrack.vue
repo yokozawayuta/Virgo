@@ -17,17 +17,14 @@
   </ConditionFrame>
   <div class="margin-collapse"></div>
   <ResultFrame>
-    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download')"  :collapse="true">
+    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download',$event)"  :collapse="true">
       <template #title>
         <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
         {{ tableTitle }}
       </template>
       <template #content>
         <div class="table-content"  v-loading="loading">
-          <NTable border :tableName="tableName" :tableData="tableData" :headerMethod="headerMethod" >
-            <template v-slot:empty>
-              <div class="noData">{{$t('$noNoticeData')}}<el-button @click="goToItemAnalyse">{{ $t('$itemMove') }}</el-button></div>
-            </template>
+          <NTable border :tableName="tableName" :tableData="tableData"  :defaultSort="defaultSort" :headerMethod="headerMethod" @changeSort="getData('order', $event)" >
           </NTable>
         </div>
         <div class=".shop-pagination-contentt">
@@ -46,7 +43,7 @@
   </ResultFrame>
 </template>
 <script>
-import { computed, reactive, toRefs } from 'vue'
+import { computed, reactive, ref, toRefs } from 'vue'
 import CategoryCascade from 'src/components/CategoryCascade.vue'
 import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
@@ -88,6 +85,10 @@ export default {
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
       adsType: route.currentRoute.value.query?.type || 'price'
     })
+    const defaultSort = ref({
+      prop: 'update_date',
+      order: 'descending'
+    })
     const now = new Date()
     if (!state.dateStart) {
       state.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
@@ -102,7 +103,9 @@ export default {
       track_type: state.type,
       unique_item_codes: state.unique_item_code ? [state.unique_item_code] : [],
       platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
-      market: state.market
+      market: state.market,
+      sort_type: 'update_date',
+      order_type: 'desc'
     })
     getTableName()
     function getTableName() {
@@ -158,12 +161,18 @@ export default {
             label: $t('$newPrice'),
             width: 150,
             prop: 'after_price',
-            fitColumn: true
+            fitColumn: true,
+            render(h, scope) {
+              return (
+                <span class='table-price'>{scope.after_price}<i class={scope.after_price > scope.pre_price ? 'fa fa-2x fa-arrow-up up-icon' : 'fa fa-2x fa-arrow-down down-icon'}></i></span>
+              )
+            }
           },
           {
             label: $t('$AdjustDate'),
             prop: 'update_date',
-            width: 200
+            width: 200,
+            sortable: 'custom'
           }
         ]
       } else if (params.track_type === 'title') {
@@ -227,7 +236,8 @@ export default {
           {
             label: $t('$AdjustDate'),
             prop: 'update_date',
-            width: 200
+            width: 200,
+            sortable: 'custom'
           }
         ]
       } else if (params.track_type === 'point') {
@@ -288,7 +298,8 @@ export default {
             label: $t('$logDate'),
             width: 200,
             prop: 'update_date',
-            fitColumn: true
+            fitColumn: true,
+            sortable: 'custom'
           }
         ]
       } else {
@@ -333,7 +344,8 @@ export default {
             label: $t('$logDate'),
             width: 200,
             prop: 'update_date',
-            fitColumn: true
+            fitColumn: true,
+            sortable: 'custom'
           }
         ]
       }
@@ -341,7 +353,7 @@ export default {
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
     }
-    const { loading, curPage, pageSize, result: tableData, totalNum, resData } = useMixPagination({
+    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
       step: 10,
       apiFunc: getTrack,
       params,
@@ -357,8 +369,14 @@ export default {
       return data
     }
     function getData(type, info) {
-      if (type === 'download') {
-        NDownLoad(params, '/marketing/track', info)
+      if (type === 'order') {
+        params.sort_type = info.prop
+        params.order_type = info.order === 'descending' ? 'desc' : 'asc'
+        defaultSort.value.prop = info.prop
+        defaultSort.value.order = info.order
+      } else if (type === 'download') {
+        NDownLoad({ ...params, dl_type: info }, '/marketing/get-track-data', info)
+        return
       } else if (type === 'search') {
         params.date_start = state.dateStart
         params.date_end = state.dateEnd
@@ -377,13 +395,18 @@ export default {
           }
         })
       }
+      queryData(1, true)
     }
     function getCategory(category, title) {
       state.cidPath = category
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0
-      return $t('$shop_table_title', { value: length })
+      if (length > 0) {
+        return $t('$shop_table_title', { value: totalNum.value, value1: (curPage.value - 1) * pageSize.value + 1, value2: curPage.value * pageSize.value > totalNum.value ? totalNum.value : curPage.value * pageSize.value })
+      } else {
+        return ''
+      }
     })
     function headerMethod({ row, column, rowIndex, columnIndex }) {
       if (row[0].level === 1) {
@@ -438,7 +461,8 @@ export default {
       totalNum,
       resData,
       getData,
-      headerMethod
+      headerMethod,
+      defaultSort
     }
   }
 }

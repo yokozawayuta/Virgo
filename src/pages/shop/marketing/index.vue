@@ -16,8 +16,8 @@
       </div>
       <div  class="shop-condition-content">
        <AnalysisItemList v-if="tab === '1'"></AnalysisItemList>
-       <ShopAds v-if="tab === '2'"></ShopAds>
-       <ItemAds v-if="tab === '3'"></ItemAds>
+       <ShopAds v-if="tab === '2'" @addBreadCrumb="addBreadCrumb"></ShopAds>
+       <ItemAds v-if="tab === '3'" @addBreadCrumb="addBreadCrumb"></ItemAds>
        <MarketTrack v-if="['4','5','7','6','8'].indexOf(tab) > -1 "></MarketTrack>
       </div>
     </div>
@@ -25,26 +25,26 @@
 </template>
 <script>
 import { useRouter } from 'vue-router'
-import { reactive, toRefs, watch } from 'vue'
+import { reactive, toRefs, watch, provide, ref } from 'vue'
 import { $t } from 'boot/i18n.js'
 import router from 'src/router/index.js'
 import AnalysisItemList from './AnalysisItemList.vue'
 import MarketTrack from './marketTrack.vue'
 import ShopAds from './shopAds/Index'
 import ItemAds from './ItemAds/Index'
-import { getShopDetail } from 'src/api/shop'
+import { getShopTitle } from 'src/api/shop'
+import { getItemInfo } from 'src/api/item'
 import { filterParams } from 'src/util/diff'
-import store from 'src/store/index.js'
 export default {
   components: { AnalysisItemList, MarketTrack, ShopAds, ItemAds },
   setup() {
     const route = useRouter()
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      shopName: '',
       tab: route.currentRoute.value.name || 'itemList',
       date: route.currentRoute.value.query.date || '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
+      unique_item_code: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : '',
       shopId: '',
       breadCrumb: [],
       type: '1',
@@ -59,9 +59,9 @@ export default {
         { type: '8', name: $t('$shop_tableName11'), icon: 'fa fa-fw', path: 'track' }
       ]
     })
-    if (getAllAuthPro('MarketingInvisible')) {
-      router.push({ name: '404' })
-    }
+
+    const shopTitle = ref('')
+    provide('shopTitle', shopTitle)
     watch(
       () => route.currentRoute.value.path,
       (newVal, oldval) => {
@@ -107,10 +107,25 @@ export default {
         market: state.market,
         platform_shop_code: state.platform_shop_code
       }
-      getShopDetail(params).then(res => {
+      getShopTitle(params).then(res => {
         if (res.data.code === 20000) {
+          shopTitle.value = res.data.data.shop_title
           state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'list' })
           state.breadCrumb.splice(4, 0, { title: $t('$advertisementAnalysis'), path: 'AnalysisItemList' })
+          if (state.unique_item_code) {
+            getItemDetail()
+          }
+        }
+      })
+    }
+    function getItemDetail() {
+      const params = {
+        market: state.market,
+        unique_item_codes: [state.unique_item_code]
+      }
+      getItemInfo(params).then(res => {
+        if (res.data.code === 20000) {
+          state.breadCrumb.splice(5, 0, { title: res.data.data.list[0].item_title })
         }
       })
     }
@@ -139,13 +154,18 @@ export default {
         router.push({ name: item.path, query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), date: state.date }) })
       }
     }
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
+
+    function addBreadCrumb(label) {
+      if (state.breadCrumb.length === 7) {
+        state.breadCrumb.pop()
+      }
+      state.breadCrumb.push({ title: label })
     }
     return {
       ...toRefs(state),
       goToPath,
-      switchTab
+      switchTab,
+      addBreadCrumb
     }
   }
 }

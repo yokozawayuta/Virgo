@@ -1,5 +1,5 @@
 <template>
-       <img :src="require(`../../../../assets/img/adPlanType_icon/${typeMap[type*1]}.png`)" :title="title"/>
+       <img :src="require(`../../../../assets/img/adPlanType_icon/${typeMap[type*1]}.png`)" :title="title"  style="margin-right:5px"/>
 </template>
 <script>
 export default {
@@ -10,9 +10,9 @@ export default {
   },
   setup(props) {
     const typeMap = {
-      0: 'marathon',
+      2: 'marathon',
       1: 'point',
-      2: 'superSales'
+      3: 'superSales'
     }
     return {
       typeMap

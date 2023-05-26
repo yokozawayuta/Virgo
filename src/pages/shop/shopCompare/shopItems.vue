@@ -26,9 +26,6 @@
       <template #content>
         <div class="table-content"  v-loading="loading">
           <NTable border :tableName="tableName" :defaultSort="defaultSort" :tableData="tableData"  @changeSort="getData('order', $event)" :headerMethod="headerMethod" >
-            <template v-slot:empty>
-              <div class="noData">{{$t('$noNoticeData')}}<el-button @click="goToItemAnalyse">{{ $t('$itemMove') }}</el-button></div>
-            </template>
           </NTable>
         </div>
         <div class=".shop-pagination-contentt">
@@ -285,7 +282,7 @@ export default {
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
       } else if (type === 'download') {
-        NDownLoad(params, '/shop/get-compare-shop-items', info)
+        NDownLoad({ ...params, dl_type: info }, '/shop/get-compare-shop-items', info)
         return
       } else if (type === 'search') {
         params.cid_path = state.cidPath
@@ -295,14 +292,13 @@ export default {
           name: 'shopItems',
           query: filterParams({
             Cpage: state.market,
-            shops: state.shops ? encodeURIComponent(JSON.stringify(state.shops)) : '',
+            shops: state.shops.length === state.shopList.length ? '' : state.shops ? encodeURIComponent(JSON.stringify(state.shops)) : '',
             cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
             date: params.date,
             sort_type: params.sort_type,
             order_type: params.order_type
           })
         })
-        return
       }
       queryData(1, true)
     }
@@ -327,7 +323,11 @@ export default {
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0
-      return $t('$shop_table_title', { value: length })
+      if (length > 0) {
+        return $t('$shop_table_title', { value: totalNum.value, value1: (curPage.value - 1) * pageSize.value + 1, value2: curPage.value * pageSize.value > totalNum.value ? totalNum.value : curPage.value * pageSize.value })
+      } else {
+        return ''
+      }
     })
     function headerMethod({ row, column, rowIndex, columnIndex }) {
       if (row[0].level === 1) {
@@ -346,6 +346,13 @@ export default {
         })
       }
     }
+    state.checkAll = computed(() => {
+      if (state.shops.length === state.shopList.length) {
+        return true
+      } else {
+        return false
+      }
+    })
     return {
       ...toRefs(state),
       loading,

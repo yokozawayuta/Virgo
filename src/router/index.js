@@ -52,7 +52,7 @@ Router.beforeEach((to, from, next) => {
       if (to.path.indexOf('/shop') > -1 && store.getters['example/getAllAuthPro']('ShopController')) {
         close()
         next()
-      } else if (to.path.indexOf('/marketing') > -1 && store.getters['example/getAllAuthPro']('MarketingController')) {
+      } else if (to.path.indexOf('/marketing') > -1 && store.getters['example/getAllAuthPro']('MarketingController') && !store.getters['example/getAllAuthPro']('MarketingInvisible')) {
         close()
         next()
       } else {

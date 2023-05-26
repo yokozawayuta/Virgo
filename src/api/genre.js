@@ -3,7 +3,8 @@ import { _post } from 'boot/axios'
 const GENRE_URL = {
   GETCHILDRENLIST: 'genre/get-children-list',
   SEARCHCATEGORY: '/genre/search-category',
-  GETALLLIST: '/genre/get-all-list'
+  GETALLLIST: '/genre/get-all-list',
+  GETALLPARENTTITLE: '/genre/get-all-parent-title'
 }
 export function getChildrenList(params, uniqueKey = '0_') {
   const level = uniqueKey.split('_')[0] * 1 + 1
@@ -41,6 +42,9 @@ export function getAllList(params) {
     }
     return res
   })
+}
+export function getAllParentTitle(params) {
+  return _post(GENRE_URL.GETALLPARENTTITLE, params)
 }
 
 function traverseTree(node, level = 1) {

@@ -15,7 +15,7 @@
   </ConditionFrame>
   <div class="margin-collapse"></div>
   <ResultFrame>
-    <ChartFrame :chartId="chartId" @download="getData('download')" @resize="resize" class="n-margin-bottom20"  :collapse="true">
+    <ChartFrame :chartId="chartId" @download="getData('download', $event)" @resize="resize" class="n-margin-bottom20"  :collapse="true">
       <template #title>
         <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
         {{ tableTitle }}
@@ -23,9 +23,6 @@
       <template #content>
         <div class="table-content"  v-loading="loading">
           <NTable border :tableName="tableName" :tableData="tableData" height="800px" :arraySpanMethod="spanMethod" >
-            <template v-slot:empty>
-              <div class="noData">{{$t('$noNoticeData')}}<el-button @click="goToItemAnalyse">{{ $t('$itemMove') }}</el-button></div>
-            </template>
           </NTable>
         </div>
         <div class="margin-collapse"></div>
@@ -68,8 +65,9 @@ export default {
       adsList1: [],
       adType: '',
       adType1: 'all',
-      dateStart: route.currentRoute.value.query?.date_start || '',
-      dateEnd: route.currentRoute.value.query?.date_end || '',
+      date: route.currentRoute.value.query?.date || '',
+      dateStart: route.currentRoute.value.query?.date_start ? route.currentRoute.value.query?.date_start : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
+      dateEnd: route.currentRoute.value.query?.date_end ? route.currentRoute.value.query?.date_end : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
       unique_item_code: route.currentRoute.value.query?.unique_item_code ? decodeURIComponent(route.currentRoute.value.query?.unique_item_code) : '',
       platform_shop_code: route.currentRoute.value.query?.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query?.platform_shop_code) : ''
     })
@@ -94,13 +92,13 @@ export default {
       unique_item_codes: state.unique_item_code ? [state.unique_item_code] : []
     })
     state.adsList1 = computed(() => {
-      const arr = getAdTypeList(state.market, state.ad_type)
+      const arr = getAdTypeList(state.market, state.adType)
       return arr
     })
     watch(
-      () => state.ad_type,
+      () => state.adType,
       (newVal, oldVal) => {
-        state.ad_type1 = 'all'
+        state.adType1 = 'all'
       }
     )
     function formatter(data) {
@@ -117,6 +115,8 @@ export default {
             obj.ads_title = items.ads_title
             obj.ads_url = items.ads_url
             obj.ads_content = items.ads_content
+            obj.charge_word = item.charge_word
+            obj.rpp_word = item.rpp_word?.length > 20 ? item.rpp_word.splice(0, 20).join(',') + '...' : item.rpp_word.join(',')
             state.tableData.push(obj)
           })
         } else {
@@ -128,11 +128,10 @@ export default {
           state.tableData.push(item)
         }
       })
-      console.log(state.tableData)
     }
     function getData(type, info) {
       if (type === 'download') {
-        NDownLoad(params, '/marketing/get-analysis-item-ad', info)
+        NDownLoad({ ...params, dl_type: info }, '/marketing/get-analysis-item-ad', info)
       } else {
         params.ad_type = state.adType + '-' + state.adType1
         params.date_start = state.dateStart
@@ -144,11 +143,13 @@ export default {
             Cpage: state.market,
             platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
             unique_item_code: state.unique_item_code ? encodeURIComponent(state.unique_item_code) : '',
+            date: state.date,
             date_start: params.date_start || '',
             date_end: params.date_end || '',
             ad_type: params.ad_type || ''
           })
         })
+        getTableData()
       }
     }
     function getTableData() {
@@ -175,41 +176,93 @@ export default {
         data[0].category_rank.forEach((item, index) => {
           const obj = {
             label: item.rank_name,
-            width: 100,
+            width: 120,
             prop: 'rank' + index,
             fitCloumn: true
           }
           state.tableName.push(obj)
         })
       }
-      state.tableName.push(
-        {
-          label: $t('$shop_tableName1'),
-          width: 100,
-          prop: 'ads_type'
-        },
-        {
-          label: $t('$shop_tableName2'),
-          width: 'auto',
-          minWidth: 200,
-          prop: 'ads_title'
-        },
-        {
-          label: $t('$shop_tableName3'),
-          width: 100,
-          prop: 'ads_url',
-          render(h, scope) {
-            return (
-              <a href={scope.ads_url} target='_blank'>{scope.ads_url === '' ? '' : $t('$shop_tableName21')}</a>
-            )
+      if (state.adType === 1) {
+        state.tableName.push(
+          {
+            label: $t('$shop_tableName1'),
+            width: 150,
+            prop: 'ads_type'
+          },
+          {
+            label: $t('$shop_tableName2'),
+            width: 'auto',
+            minWidth: 200,
+            prop: 'ads_title'
+          },
+          {
+            label: $t('$shop_tableName3'),
+            width: 140,
+            prop: 'ads_url',
+            render(h, scope) {
+              return (
+                <a href={scope.ads_url} target='_blank'>{scope.ads_url === '' ? '' : $t('$shop_tableName21')}</a>
+              )
+            }
+          },
+          {
+            label: $t('$shop_tableName4'),
+            width: 200,
+            prop: 'ads_content'
           }
-        },
-        {
-          label: $t('$shop_tableName4'),
-          width: 100,
-          prop: 'ads_content'
-        }
-      )
+        )
+      } else if (state.adType === 3) {
+        state.tableName.push(
+          {
+            label: $t('$shop_tableName1'),
+            width: 100,
+            prop: 'ads_type'
+          },
+          {
+            label: $t('$shop_tableName2'),
+            width: 'auto',
+            minWidth: 200,
+            prop: 'ads_title'
+          }
+        )
+      } else {
+        state.tableName.push(
+          {
+            label: $t('$itemName'),
+            minWidth: 150,
+            prop: 'item_title'
+          },
+          {
+            label: $t('$shop_tableName23'),
+            width: 70,
+            prop: 'ads_title',
+            render(h, scope) {
+              return (
+                <img src={scope.item_image} width="60" height="60"/>
+              )
+            }
+          },
+          {
+            label: $t('$shop_tableName24'),
+            minWidth: 70,
+            prop: 'ads_title',
+            children: [
+              { label: $t('$shop_tableName25'), minWidth: 200, prop: 'charge_word' },
+              {
+                label: $t('$shop_tableName26'),
+                minWidth: 200,
+                prop: 'rpp_word',
+                render(h, scope) {
+                  return h(
+                    <span>{scope.rpp_word}</span>
+                  )
+                }
+              }
+            ]
+          }
+        )
+      }
     }
     getTableData()
     function spanMethod({ row, column, rowIndex, columnIndex }) {

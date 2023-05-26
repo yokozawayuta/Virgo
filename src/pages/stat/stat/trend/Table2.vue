@@ -118,7 +118,6 @@ export default {
         trendObj['total' + '_' + props.showType + '_share'] = getShare(total[props.showType + '_' + 'share'])
         state.result.push(trendObj)
       })
-      console.log(state.result)
     }
 
     function geneHeader() {

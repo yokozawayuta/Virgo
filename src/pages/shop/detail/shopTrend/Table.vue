@@ -4,7 +4,7 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-bar"></q-icon>
-          {{ type === 'month' ? '日次' : '月次' }}
+          {{ type === 'month' ? '月次' : '日次' }}
         </div>
       </template>
       <template #content>
@@ -28,6 +28,7 @@ import Tooltip from 'src/components/Tooltip'
 import { cloneDeep } from 'lodash'
 // import { $t } from 'src/boot/i18n'
 import { useRoute } from 'vue-router'
+import store from 'src/store/index.js'
 export default {
   name: 'TrendTable',
   components: {
@@ -48,6 +49,7 @@ export default {
     })
 
     function geneData() {
+      state.result = []
       const dataTmp = cloneDeep(props.data?.list?.[0]?.trend || [])
       if (dataTmp.length === 0) {
         return
@@ -119,7 +121,7 @@ export default {
 
     function geneHeader() {
       state.tableName = cloneDeep(tableNameList)
-      if (state.market === 'amazon') {
+      if (state.market === 'amazon' || (!getAllAuthPro('Version20150605') && !getAllAuthPro('CategorySearch'))) {
         state.tableName.splice(2, 2)
       }
     }
@@ -137,6 +139,10 @@ export default {
 
     function emitJump(date) {
       emit('jump', date)
+    }
+
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
     }
     return {
       ...toRefs(state),

@@ -606,7 +606,6 @@ export default defineComponent({
 
     const resultFunction = (data) => {
       state.refresh = false
-      console.log(state.refresh)
       return data
     }
     const mixParams = {

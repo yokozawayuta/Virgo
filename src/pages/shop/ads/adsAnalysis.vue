@@ -11,7 +11,7 @@
   </ConditionFrame>
   <div class="margin-collapse"></div>
   <ResultFrame>
-    <ChartFrame :chartId="chartId" @download="getData('download')" @resize="resize" class="n-margin-bottom20"  :collapse="true">
+    <ChartFrame :chartId="chartId" @download="getData('download', $event)" @resize="resize" class="n-margin-bottom20"  :collapse="true">
       <template #title>
         <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
         {{ tableTitle }}
@@ -19,9 +19,6 @@
       <template #content>
         <div class="table-content"  v-loading="loading">
           <NTable border :tableName="tableName" :tableData="tableData" >
-            <template v-slot:empty>
-              <div class="noData">{{$t('$noNoticeData')}}<el-button @click="goToItemAnalyse">{{ $t('$itemMove') }}</el-button></div>
-            </template>
           </NTable>
         </div>
         <div class="margin-collapse"></div>
@@ -58,8 +55,9 @@ export default {
       tableName: [],
       tableData: [],
       loading: true,
-      dateStart: route.currentRoute.value.query?.date_start || '',
-      dateEnd: route.currentRoute.value.query?.date_end || '',
+      date: route.currentRoute.value.query?.date || '',
+      dateStart: route.currentRoute.value.query?.date_start ? route.currentRoute.value.query?.date_start : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
+      dateEnd: route.currentRoute.value.query?.date_end ? route.currentRoute.value.query?.date_end : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       unique_item_code: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : ''
     })
@@ -88,7 +86,8 @@ export default {
     }
     function getData(type, info) {
       if (type === 'download') {
-        NDownLoad(params, '/marketing/get-analysis-item-detail', info)
+        NDownLoad({ ...params, dl_type: info }, '/marketing/get-analysis-item-detail', info)
+        return
       } else {
         params.date_start = state.dateStart
         params.date_end = state.dateEnd
@@ -98,11 +97,13 @@ export default {
             Cpage: state.market,
             platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
             unique_item_code: state.unique_item_code ? encodeURIComponent(state.unique_item_code) : '',
+            date: state.date,
             date_start: params.date_start || '',
             date_end: params.date_end || ''
           })
         })
       }
+      getTableData()
     }
     function getTableData() {
       state.loading = true
@@ -131,7 +132,15 @@ export default {
             label: item.rank_name,
             width: 100,
             prop: 'rank' + index,
-            fitCloumn: true
+            fitCloumn: true,
+            headerRender(h, scope) {
+              return h(
+                <span>
+                  <span>{item.rank_name}</span>
+                  <Tooltip msg={index === 0 ? $t('$shop_1v0_rank_tooltip') : $t('$shop_tableName22', { value: ['一', '二', '三', '四', '五', '六', '七', '八', '九'][index - 1] })}></Tooltip>
+                </span>
+              )
+            }
           }
           state.tableName.push(obj)
         })
@@ -144,7 +153,7 @@ export default {
           fitColumn: true,
           render(h, scope) {
             return h(
-              <div>{scope?.ads?.length > 0 ? scope?.ads?.map((item, index) => <AdIconVue type={item.ads_type} value={item.ads_num}></AdIconVue>) : '' }</div>
+              <div>{scope?.ads?.length > 0 ? scope?.ads?.map((item, index) => <AdIconVue type={item.ads_type} value={item.ads_num} onClick={() => goToPath(item.main_type + '-' + item.ads_type)}></AdIconVue>) : '' }</div>
             )
           }
         },
@@ -204,7 +213,18 @@ export default {
       )
     }
     getTableData()
-
+    function goToPath(adType) {
+      router.push({
+        name: 'itemAds',
+        query:
+        filterParams({
+          Cpage: state.market,
+          unique_item_code: encodeURIComponent(state.unique_item_code),
+          platform_shop_code: encodeURIComponent(state.platform_shop_code),
+          ad_type: adType || ''
+        })
+      })
+    }
     return {
       ...toRefs(state),
       getData

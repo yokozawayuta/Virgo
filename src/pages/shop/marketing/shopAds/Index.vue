@@ -9,6 +9,7 @@
               :key="item.value"
               :label="item.label"
               :value="item.value"
+               @click="setCheckedTypeStr(item.label)"
             />
           </el-select>
           <el-select
@@ -20,6 +21,7 @@
               :key="item.value"
               :label="item.label"
               :value="item.value"
+               @click="setCheckedTypeStr(item.label)"
             />
           </el-select>
         </el-form-item>
@@ -33,7 +35,7 @@
       </el-form>
     </ConditionFrame>
     <ResultFrame>
-      <AdTable :data="data" :searchType="searchType" v-if="Object.keys(data).length>0"></AdTable>
+      <AdTable :data="data" :searchType="searchType" v-loading="loading" @download="handleDownload"></AdTable>
     </ResultFrame>
   </div>
 </template>
@@ -48,6 +50,7 @@ import AdTable from './AdTable'
 import { NDownLoad } from 'src/util/download'
 import { disabledDate, initDate } from '../../commonJs/date.js'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
+import dayjs from 'dayjs'
 export default {
   name: 'Index',
   components: {
@@ -57,13 +60,14 @@ export default {
     AdTable,
     NDatePicker
   },
-  setup() {
+  setup(props, { emit }) {
     const route = useRoute()
     const state = reactive({
       data: {},
       ...initDate(),
       mainType: '',
       subType: '',
+      loading: false,
       adTypeOptions: {
         rakuten: {
           adTypeOptions: [
@@ -253,11 +257,13 @@ export default {
       },
       platform_shop_code: decodeURIComponent(route.query.platform_shop_code),
       market: route.query?.Cpage || 'rakuten',
-      searchType: 1
+      searchType: 1,
+      date: route.query?.date
     })
 
     function search() {
       state.searchType = state.mainType
+      state.loading = true
       const params = {
         market: state.market,
         platform_shop_code: state.platform_shop_code,
@@ -269,14 +275,29 @@ export default {
         if (res.data.code === 20000) {
           state.data = res.data.data
         }
+      }).finally(() => {
+        state.loading = false
       })
     }
 
     function initCondition() {
-      if (route.query.date) {
-        state.dateStart = route.query.date_start
-        state.dateEnd = route.query.date_end
+      const now = new Date()
+      let year = now.getFullYear()
+      let month = now.getMonth()
+      const dateEnd = new Date(year, month, 0)
+      state.dateEnd = dayjs(dateEnd).format('YYYY-MM-DD')
+      month = month - 1
+      if (month === 0) { // 如果是0，则说明是1月份，上一个月就是去年的12月
+        year -= 1
+        month = 12
+      } else if (month === -1) {
+        year -= 1
+        month = 11
       }
+
+      month = month < 10 ? ('0' + month) : month // 月份格式化：月份小于10则追加个0
+
+      state.dateStart = year + '-' + month + '-01'
 
       if (route.query.type) {
         const subAdTypeOptions = state.adTypeOptions[state.market].subAdTypeOptions
@@ -285,9 +306,14 @@ export default {
             if (route.query.type === item.value) {
               state.mainType = key * 1
               state.subType = item.value
+              emit('addBreadCrumb', item.label)
             }
           })
         })
+      } else {
+        state.mainType = state.adTypeOptions[state.market].adTypeOptions[0].value
+        state.subType = 'all'
+        emit('addBreadCrumb', state.adTypeOptions[state.market].adTypeOptions[0].label)
       }
     }
 
@@ -299,6 +325,9 @@ export default {
     function setSubType() {
       state.subType = 'all'
     }
+    function setCheckedTypeStr(label) {
+      emit('addBreadCrumb', label)
+    }
 
     function handleDownload(type) {
       const params = {
@@ -306,7 +335,8 @@ export default {
         platform_shop_code: state.platform_shop_code,
         date_start: state.dateStart,
         date_end: state.dateEnd,
-        ad_type: state.mainType ? state.mainType + '-' + state.subType : ''
+        ad_type: state.mainType ? state.mainType + '-' + state.subType : '',
+        dl_type: type
       }
       NDownLoad(params, MARKETING_URL.SHOPADDETAIL, type)
     }
@@ -316,7 +346,8 @@ export default {
       search,
       handleDownload,
       disabledDate,
-      setSubType
+      setSubType,
+      setCheckedTypeStr
     }
   }
 }

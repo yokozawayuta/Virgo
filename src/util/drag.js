@@ -13,6 +13,8 @@ const myDirective = {
     let storage
     if (result) {
       storage = JSON.parse(result)
+      storage.bottom += ''
+      storage.right += ''
     } else {
       storage = null
     }

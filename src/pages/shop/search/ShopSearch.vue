@@ -46,7 +46,7 @@
                   ></el-input> </el-form-item
               ></el-col>
             </el-row>
-            <el-row>
+            <el-row v-if="getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch') ">
               <el-col :span="12">
                 <el-form-item label="最近30日売上指数（千円）" prop="last_30_sales">
                   <el-input v-model="condition.last_30_sales_start"></el-input>
@@ -73,7 +73,7 @@
           </el-form>
         </ConditionFrame>
         <ResultFrame>
-          <ChartFrame @download="download">
+          <ChartFrame @download="download" chartId="searchTable">
             <template #title>
               <div class="title">
                 <q-icon name="fas fa-list"></q-icon>
@@ -87,6 +87,7 @@
                 colorType="white"
                 class="btn-margin-left"
                 @click="hanldeDownload('xls')"
+                v-if="getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch') "
               >
                 <q-icon name="fas fa-download"></q-icon>XLS DL
               </NButton>
@@ -94,6 +95,7 @@
                 colorType="white"
                 class="btn-margin-left"
                 @click="hanldeDownload('csv')"
+                 v-if="getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch') "
               >
                 <q-icon name="fas fa-download"></q-icon>CSV DL
               </NButton>
@@ -122,6 +124,7 @@
                   :total="totalNum"
                   v-model:current-page="curPage"
                   :pageSize="pageSize"
+                   @click="scrollIntoView"
                 />
               </div>
               <div class="margin-collapse"></div>
@@ -133,15 +136,15 @@
             <div class="dialog-title">要注意!</div>
           </template>
           <div class="dialog-text">
-            <p>既に{{ resData?.notice_shop_count }}店舗が登録されており、</p>
+            <p>既に<span class="add-text">{{ resData?.notice_shop_count }}</span>店舗が登録されており、</p>
             <p>
-              残り{{
+              残り<span class="add-text">{{
                 resData?.notice_shop_limit - resData?.notice_shop_count
-              }}店舗を追加することができます。
+              }}</span>店舗を追加することができます。
             </p>
             <p style="marign-bottom: none">
               ショップ分析に追加登録しますか？<br />
-              (追加後30日間は一覧から削除できません。)
+              (追加後<span class="add-text">30</span>日間は一覧から削除できません。)
             </p>
             <div class="dialog-footer" style="margin-bottom: 1.75em">
               <NButton
@@ -205,10 +208,11 @@ import NTable from 'src/components/NTable'
 import Tooltip from 'src/components/Tooltip'
 import { useRoute } from 'vue-router'
 import NDialog from 'src/components/NDialog'
-import { open, close } from 'src/util/loading.js'
+// import { open, close } from 'src/util/loading.js'
 import { NDownLoad } from 'src/util/download'
 import router from 'src/router/index.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
+import store from 'src/store/index.js'
 export default {
   name: 'shopSearch',
   components: {
@@ -221,6 +225,9 @@ export default {
     NDialog
   },
   setup() {
+    if (getAllAuthPro('NoShopSearch')) {
+      router.push({ name: 'error' })
+    }
     const route = useRoute()
     const state = reactive({
       condition: {
@@ -309,7 +316,7 @@ export default {
         render(h, row) {
           return h(
             <div>
-              <a href={row.shop_url}>{row.shop_title}</a>
+              <a href={row.shop_url} target="_blank">{row.shop_title}</a>
             </div>
           )
         }
@@ -344,10 +351,11 @@ export default {
         render(h, row) {
           return h(
             <div>
-              <a href={row.item_url}>{row.item_title}</a>
+              <a href={row.item_url} target="_blank">{row.item_title}</a>
             </div>
           )
-        }
+        },
+        align: 'left'
       },
       {
         label: 'ジャンル',
@@ -429,6 +437,9 @@ export default {
 
     function getTableName() {
       state.tableName = cloneDeep(tableNameList)
+      if (!getAllAuthPro('Version20150605') && !getAllAuthPro('CategorySearch')) {
+        state.tableName.splice(7, 1)
+      }
       if (state.condition.market === 'amazon') {
         state.tableName.splice(1, 1)
       }
@@ -446,7 +457,7 @@ export default {
           shop_title: item.shop_title,
           shop_url: item.shop_url,
           region: item.region,
-          hot_item_sales: numFormat(item.hot_item_sales / 1000),
+          hot_item_sales: (getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch')) ? numFormat(item.hot_item_sales / 1000) : '',
           shop_noticeable: item.shop_noticeable,
           shop_noticed: item.shop_noticed,
           is_checked: false
@@ -454,7 +465,12 @@ export default {
         item.hot_items.forEach((item2) => {
           item2.price = numFormat(item2.price)
           item2.item_image = getSmallImg(state.condition.market, item2.item_image)
-          item2.last_30_sales = numFormat(item2.last_30_sales / 1000)
+          if (!getAllAuthPro('Version20150605') && !getAllAuthPro('CategorySearch')) {
+            item2.last_30_sales = '***'
+          } else {
+            item2.last_30_sales = numFormat(item2.last_30_sales / 1000)
+          }
+
           resultTmp.push({ ...resultObj, ...item2, rowSpan: flag ? rowSpan : null })
           flag = false
         })
@@ -525,7 +541,7 @@ export default {
       if (value) {
         result.value.forEach((item) => {
           item.is_checked = true
-          if (item.shop_noticeable &&
+          if (item.shop_noticeable && !item.shop_noticed &&
             !state.checked.some((e) => e.platform_shop_code === item.platform_shop_code)
           ) {
             state.checked.push(item)
@@ -545,23 +561,27 @@ export default {
         diff = -1
       }
       if (rowIndex === 0) {
-        console.log(row)
         row[2 + diff].colSpan = 2
         row[3 + diff].colSpan = 0
         if (columnIndex === 3 + diff) {
           return { display: 'none' }
         }
 
-        row[6 + diff].colSpan = 2
-        row[7 + diff].colSpan = 0
-        if (columnIndex === 7 + diff) {
-          return { display: 'none' }
+        if (getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch')) {
+          row[6 + diff].colSpan = 2
+          row[7 + diff].colSpan = 0
+          if (columnIndex === 7 + diff) {
+            return { display: 'none' }
+          }
         }
       }
     }
 
     function spanMethod({ row, column, rowIndex, columnIndex }) {
       const colmap = [0, 1, 7, 8]
+      if (!getAllAuthPro('Version20150605') && !getAllAuthPro('CategorySearch')) {
+        colmap.splice(2, 1)
+      }
       if (state.condition.market === 'amazon') {
         colmap.splice(1, 1)
       }
@@ -606,8 +626,16 @@ export default {
 
     function hanldeDownload(type) {
       const param = {
-        ...state.condition.value,
+        ...state.condition,
         dl_type: type
+      }
+
+      if (param.last_30_sales_start !== '') {
+        param.last_30_sales_start = param.last_30_sales_start * 1000
+      }
+
+      if (param.last_30_sales_end !== '') {
+        param.last_30_sales_end = param.last_30_sales_end * 1000
       }
       NDownLoad(param, SHOP_URL.SEARCHSHOP, type)
     }
@@ -617,17 +645,25 @@ export default {
     }
 
     onMounted(() => {
-      open()
+      // open()
       state.categoryRef
         .init()
         .then(() => {
           queryData(1, true)
         })
         .finally(() => {
-          close()
+          // close()
         })
     })
 
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+
+    function scrollIntoView() {
+      const element = document.getElementById('searchTable' + 'Frame')
+      element.scrollIntoView()
+    }
     return {
       ...toRefs(state),
       ...toRefs(apiDialogState),
@@ -646,7 +682,9 @@ export default {
       addNoticeShop,
       rules,
       hanldeDownload,
-      goToPath
+      goToPath,
+      getAllAuthPro,
+      scrollIntoView
     }
   }
 }

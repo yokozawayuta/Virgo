@@ -10,7 +10,7 @@
     <div class="main-box" v-loading="loading">
       <ConditionFrame icon="fas fa-sliders-h">
         <el-row>
-          <el-col :span="8" class="min-width">
+          <el-col :span="8" class="min-width" v-if="getAllAuthPro('ServicePackAdmin') || getAllAuthPro('ServicePackSuperAdmin')">
             <span class="label">追跡中から検索</span>
             <NInputWithBtn
               v-model="condition.shop_title"
@@ -32,7 +32,7 @@
           </el-col>
           <el-col :span="8" class="b-flex">
             <template v-if="activeTab === 'shop'">
-              <NButton colorType="green" class="btn-margin-right" style="width: 149px">
+              <NButton colorType="green" class="btn-margin-right" style="width: 149px" v-if="!getAllAuthPro('NoShopSearch')">
                 <a @click="gotoShopSeach('shop')"> <q-icon name="fas fa-search"></q-icon>ショップ検索 </a>
               </NButton>
               <NButton class="btn-margin-left" v-if="condition.market !== 'amazon'"
@@ -44,7 +44,7 @@
             </template>
 
             <template v-else>
-              <NButton colorType="green" class="btn-margin-right" style="width: 149px">
+              <NButton colorType="green" class="btn-margin-right" style="width: 149px" v-if="!getAllAuthPro('NoMarketingSearch')">
                 <a @click="gotoShopSeach('marketing')"> <q-icon name="fas fa-search"></q-icon>上昇ショップ検索 </a>
               </NButton>
             </template>
@@ -61,7 +61,7 @@
           </div>
           <div
             :class="['tab2', 'noborderLeft', activeTab === 'marketing' ? 'active2' : '']"
-            v-if="condition.market !== 'amazon'"
+            v-if="condition.market !== 'amazon' && !getAllAuthPro('MarketingInvisible')"
           >
             <span @click="switchTab">
               <q-icon name="fas fa-chart-line"></q-icon>
@@ -83,7 +83,7 @@
           :condition="condition"
           @order="handleOrder"
           @delete="showDeleteShopDialog"
-          @notice="showAddNoticeShopDialog"
+          @notice="addNoticeShop"
         ></MarkeingTable>
       </ResultFrame>
     </div>
@@ -94,11 +94,11 @@
         <div class="dialog-title">要注意!</div>
       </template>
       <div class="dialog-text">
-        <p>既に{{ noticeNum }}店舗が登録されており、</p>
-        <p>残り{{ noticeLimit - noticeNum }}店舗を追加することができます。</p>
+        <p>既に<span class="add-text">{{ noticeNum }}</span>店舗が登録されており、</p>
+        <p>残り<span class="add-text">{{ noticeLimit - noticeNum }}</span>店舗を追加することができます。</p>
         <p style="marign-bottom: none">
           ショップ分析に追加登録しますか？<br />
-          (追加後30日間は一覧から削除できません。)
+          (追加後<span class="add-text">30</span>日間は一覧から削除できません。)
         </p>
         <div class="dialog-footer" style="margin-bottom: 1.75em">
           <NButton
@@ -191,6 +191,7 @@ import {
 } from 'src/api/marketing.js'
 import { useRoute } from 'vue-router'
 import { reactive, toRefs, computed } from 'vue'
+import store from 'src/store/index.js'
 export default {
   name: 'Index',
   components: {
@@ -204,6 +205,9 @@ export default {
     MarkeingTable
   },
   setup() {
+    if (getAllAuthPro('MarketingInvisible')) {
+      router.push({ name: 'error' })
+    }
     const route = useRoute()
     const state = reactive({
       shopUrl: '',
@@ -259,10 +263,14 @@ export default {
         dialogState.dialogShow = true
       }
     }
-    function addNoticeShop() {
+    function addNoticeShop(shopCode) {
       const queryParams = {
-        market: state.condition.market,
-        shop_url: state.shopUrl
+        market: state.condition.market
+      }
+      if (shopCode) {
+        queryParams.platform_shop_codes = [shopCode]
+      } else {
+        queryParams.shop_url = state.shopUrl
       }
 
       let addNoticeShopAPI = null
@@ -426,6 +434,10 @@ export default {
     function goToCompare() {
       router.push({ name: 'compare', query: { Cpage: state.condition.market } })
     }
+
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
     return {
       breadCrumb,
       url,
@@ -445,7 +457,8 @@ export default {
       switchTab,
       goToTrack,
       gotoShopSeach,
-      goToCompare
+      goToCompare,
+      getAllAuthPro
     }
   }
 }

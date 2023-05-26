@@ -50,6 +50,7 @@ import NDatePicker from 'src/components/form/NDatePicker'
 import NButton from 'src/components/NButton'
 import { disabledDate, initDate } from '../commonJs/date.js'
 import { filterParams } from 'src/util/diff.js'
+import Tooltip from 'src/components/Tooltip'
 export default {
   name: 'ShopAds',
   components: {
@@ -123,6 +124,7 @@ export default {
         label: '楽天企画',
         prop: 'date',
         width: 150,
+        fitColumn: true,
         render(h, row) {
           if (row.rakuten_event && row.rakuten_event.length > 0) {
             const result = []
@@ -133,7 +135,7 @@ export default {
               ></RakutenPlanIcon>)
             })
             return (
-              result
+              <div style="display:flex">{result}</div>
             )
           }
         }
@@ -142,24 +144,26 @@ export default {
         label: 'ショップ広告',
         prop: 'date',
         width: 150,
+        fitColumn: true,
         render(h, row) {
           const result = []
           Object.keys(row.shop_ad || {}).forEach((key) => {
             result.push(<AdIcon type={key} value={row.shop_ad[key]} onClick={() => jumpToAds(row.date, 'shop', key)} style="cursor:pointer"></AdIcon>)
           })
-          return result
+          return <div style="display:flex">{result}</div>
         }
       },
       {
         label: '商品広告',
         prop: 'date',
         width: 150,
+        fitColumn: true,
         render(h, row) {
           const result = []
           Object.keys(row.item_ad || {}).forEach((key) => {
             result.push(<AdIcon type={key} value={row.item_ad[key]} onClick={() => jumpToAds(row.date, 'item', key)} style="cursor:pointer"></AdIcon>)
           })
-          return result
+          return <div style="display:flex">{result}</div>
         }
       },
       {
@@ -265,7 +269,8 @@ export default {
         market: state.market,
         date_start: state.dateStart,
         date_end: state.dateEnd,
-        platform_shop_code: state.platform_shop_code
+        platform_shop_code: state.platform_shop_code,
+        dl_type: type
       }
       NDownLoad(params, MARKETING_URL.SHOPADANALYSIS, type)
     }
@@ -295,8 +300,7 @@ export default {
     function jumpToAds(date, type, adType) {
       const params = {
         Cpage: state.market,
-        date_start: date,
-        date_end: date,
+        date,
         type: adType,
         platform_shop_code: encodeURIComponent(state.platform_shop_code)
       }

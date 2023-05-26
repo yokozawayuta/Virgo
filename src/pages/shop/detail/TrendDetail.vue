@@ -14,17 +14,17 @@
         <el-row>
           <el-col :span="8">
             <el-form-item prop="Col.prop" :label="$t('$itemIncludeKeyword')">
-              <el-input v-model="item_keyword_like" class="shop-input"></el-input>
+              <el-input v-model="itemKeywordLike" class="shop-input"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item prop="Col.prop" :label="$t('$itemExcludeKeyword')" >
-              <el-input v-model="item_keyword_cut" class="shop-input"></el-input>
+              <el-input v-model="itemKeywordCut" class="shop-input"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-form-item prop="Col.prop" :label="$t('$shop_item_codes')">
-          <el-input v-model="item_code" class="shop-input"></el-input>
+          <el-input v-model="itemCode" class="shop-input"></el-input>
         </el-form-item>
         <el-form-item  :label="$t('$logDate')" v-if="date_type === 'day'">
           <NDatePicker v-model="date" :clearable="false"></NDatePicker>
@@ -46,9 +46,6 @@
       <template #content>
         <div class="table-content"  v-loading="loading">
           <NTable border :tableName="tableName" :tableData="tableData" :headerMethod="headerMethod" @changeSort="getData('order', $event)" :defaultSort="defaultSort">
-            <template v-slot:empty>
-              <div class="noData">{{$t('$noNoticeData')}}<el-button @click="goToItemAnalyse">{{ $t('$itemMove') }}</el-button></div>
-            </template>
           </NTable>
         </div>
         <div class=".shop-pagination-contentt">
@@ -95,39 +92,46 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
+      date: route.currentRoute.value.query?.date || '',
+      dateType: route.currentRoute.value.query?.type || 'day',
+      itemKeywordLike: route.currentRoute.value.item_keyword_like,
+      itemKeywordCut: route.currentRoute.value.item_keyword_cut,
+      itemCode: route.currentRoute.value.item_code,
       tableName: [],
       monthList: [],
       tableData: [],
       breadCrumb: []
     })
+    const arr = getDateArray(14, 'month', 2)
+    arr.forEach(item => {
+      state.monthList.unshift({ value: item, label: item })
+    })
     const params = reactive({
       market: state.market,
       cid_path: state.cidPath,
-      date: route.currentRoute.value.query?.date || '',
-      date_type: route.currentRoute.value.query?.type || 'day',
+      date: state.date,
+      date_type: state.dateType,
       platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
-      item_keyword_like: '',
-      item_keyword_cut: '',
-      item_code: '',
-      sort_type: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : 'price',
+      item_keyword_like: state.itemKeywordLike,
+      item_keyword_cut: state.itemKeywordCut,
+      item_code: state.itemCode,
+      sort_type: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : 'lv0rank',
       order_type: 'desc'
     })
-    state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all'), path: 'shopList' }, { title: $t('$ShopSituation'), path: 'shopDetail' })
+    state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all'), path: 'shopList' }, { title: $t('$ShopSituation'), path: 'trend' })
     if (params.date_type === 'day') {
       state.breadCrumb.push({ title: $t('$shop_tableName19') })
     } else {
       state.breadCrumb.push({ title: $t('$shop_tableName20') })
     }
     const defaultSort = ref({
-      prop: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : 'price',
+      prop: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : 'lv0rank',
       order: 'descending'
     })
-    const arr = getDateArray(14, 'month', 2)
-    state.date = arr[0]
-    arr.forEach(item => {
-      state.monthList.unshift({ value: item, label: item })
-    })
     getTableName()
+    function getCategory(category) {
+      state.cidPath = category
+    }
     function getTableName() {
       if (params.date_type === 'day') {
         if (state.market === 'amazon') { // asin img 商品名  category
@@ -161,7 +165,7 @@ export default {
             },
             {
               label: $t('$category'),
-              width: 180,
+              width: 280,
               render(h, scope) {
                 return h(
                   <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
@@ -200,26 +204,31 @@ export default {
             },
             {
               label: $t('$category'),
-              width: 180,
+              width: 280,
               render(h, scope) {
                 return h(
-            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
+                  <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
                 )
               }
             },
             {
               label: $t('$price2'),
-              width: 150,
+              width: 100,
               prop: 'price',
               sortable: 'custom',
               fitColumn: true
             },
             {
               label: $t('$point'),
-              width: 150,
+              width: 40,
               prop: 'point',
               sortable: 'custom',
-              fitColumn: true
+              fitColumn: true,
+              render(h, scope) {
+                return h(
+                  <div> <span>{scope.point !== '' ? scope.point + $t('$pointUnit') : ''}</span></div>
+                )
+              }
             },
             {
               prop: 'lv0rank',
@@ -230,7 +239,7 @@ export default {
                 return (
                   <span>
                   <span>{$t('$shop_1v0_rank')}</span>
-                  <Tooltip msg={$t('shop_1v0_rank_tooltip')}></Tooltip>
+                  <Tooltip msg={$t('$shop_1v0_rank_tooltip')}></Tooltip>
                   </span>
                 )
               }
@@ -244,7 +253,7 @@ export default {
                 return (
                   <span>
                   <span>{$t('$shop_1v1_rank')}</span>
-                  <Tooltip msg={$t('shop_1v1_rank_tooltip')}></Tooltip>
+                  <Tooltip msg={$t('$shop_1v1_rank_tooltip')}></Tooltip>
                   </span>
                 )
               }
@@ -258,7 +267,7 @@ export default {
                 return (
                   <span>
                   <span>{$t('$shop_1v2_rank')}</span>
-                  <Tooltip msg={$t('shop_1v2_rank_tooltip')}></Tooltip>
+                  <Tooltip msg={$t('$shop_1v2_rank_tooltip')}></Tooltip>
                   </span>
                 )
               }
@@ -272,7 +281,7 @@ export default {
                 return (
                 <span>
                 <span>{$t('$shop_1v3_rank')}</span>
-                <Tooltip msg={$t('shop_1v3_rank_tooltip')}></Tooltip>
+                <Tooltip msg={$t('$shop_1v3_rank_tooltip')}></Tooltip>
                 </span>
                 )
               }
@@ -311,10 +320,10 @@ export default {
             },
             {
               label: $t('$category'),
-              width: 180,
+              width: 280,
               render(h, scope) {
                 return h(
-            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
+                  <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
                 )
               }
             },
@@ -363,16 +372,16 @@ export default {
             },
             {
               label: $t('$category'),
-              width: 180,
+              width: 280,
               render(h, scope) {
                 return h(
-            <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
+                  <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
                 )
               }
             },
             {
               label: $t('$price2'),
-              width: 150,
+              width: 100,
               prop: 'price',
               sortable: 'custom',
               fitColumn: true
@@ -382,7 +391,12 @@ export default {
               width: 150,
               prop: 'point',
               sortable: 'custom',
-              fitColumn: true
+              fitColumn: true,
+              render(h, scope) {
+                return h(
+                  <div> <span>{scope.point !== '' ? scope.point + $t('$pointUnit') : ''}</span></div>
+                )
+              }
             },
             {
               prop: 'lv0rank',
@@ -445,7 +459,15 @@ export default {
               width: 120,
               prop: 'sales_total',
               sortable: 'custom',
-              fitColumn: true
+              fitColumn: true,
+              headerRender(h, scope) {
+                return (
+                <span>
+                <span>{$t('$hotShop_table14')}</span>
+                <Tooltip msg={$t('$stat_sales_tootip')}></Tooltip>
+                </span>
+                )
+              }
             },
             {
               label: $t('$hotShop_table25'),
@@ -475,12 +497,16 @@ export default {
         item.after_price = numFormat(item.after_price)
         item.sales_total = numFormat(item.sales_total / 1000)
         item.num_total = numFormat(item.num_total)
+        item.lv0rank = item.lv0rank > 1 ? item.lv0rank : '--'
+        item.lv1rank = item.lv1rank > 1 ? item.lv1rank : '--'
+        item.lv2rank = item.lv2rank > 1 ? item.lv2rank : '--'
+        item.lv3rank = item.lv3rank > 1 ? item.lv3rank : '--'
       })
       return data
     }
     function getData(type, info) {
       if (type === 'download') {
-        NDownLoad(params, '/marketing/track', info)
+        NDownLoad({ ...params, dl_type: info }, '/marketing/track', info)
         return
       } else if (type === 'order') {
         params.sort_type = info.prop
@@ -488,13 +514,34 @@ export default {
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
       } else if (type === 'search') {
-        getTableName()
+        params.cid_path = state.cidPath
+        params.date = state.date
+        params.date_type = state.dateType
+        router.push({
+          name: 'trendDetail',
+          query: filterParams({
+            Cpage: state.market,
+            date: params.date,
+            type: params.date_type,
+            platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+            cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
+            item_keyword_like: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
+            item_keyword_cut: params.item_keyword_cut ? encodeURIComponent(params.item_keyword_cut) : '',
+            item_code: params.item_code ? encodeURIComponent(params.item_code) : '',
+            sort_type: params.sort_type,
+            order_type: params.order_type
+          })
+        })
       }
       queryData(1, true)
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0
-      return $t('$shop_table_title', { value: length })
+      if (length > 0) {
+        return $t('$shop_table_title', { value: totalNum.value, value1: (curPage.value - 1) * pageSize.value + 1, value2: curPage.value * pageSize.value > totalNum.value ? totalNum.value : curPage.value * pageSize.value })
+      } else {
+        return ''
+      }
     })
     function headerMethod({ row, column, rowIndex, columnIndex }) {
       if (state.market === 'amazon') {
@@ -536,7 +583,8 @@ export default {
       resData,
       getData,
       headerMethod,
-      goToPath
+      goToPath,
+      getCategory
     }
   }
 }

@@ -38,7 +38,6 @@ const Mock = require('mockjs')
 // })
 
 Mock.mock('/api/personal/information', 'post', function (options) {
-  console.log(options)
   return {
     code: 20000,
     message: 'ok',
