@@ -92,13 +92,13 @@ export default {
       unique_item_codes: state.unique_item_code ? [state.unique_item_code] : []
     })
     state.adsList1 = computed(() => {
-      const arr = getAdTypeList(state.market, state.ad_type)
+      const arr = getAdTypeList(state.market, state.adType)
       return arr
     })
     watch(
-      () => state.ad_type,
+      () => state.adType,
       (newVal, oldVal) => {
-        state.ad_type1 = 'all'
+        state.adType1 = 'all'
       }
     )
     function formatter(data) {
@@ -115,6 +115,8 @@ export default {
             obj.ads_title = items.ads_title
             obj.ads_url = items.ads_url
             obj.ads_content = items.ads_content
+            obj.charge_word = item.charge_word
+            obj.rpp_word = item.rpp_word?.length > 20 ? item.rpp_word.splice(0, 20).join(',') + '...' : item.rpp_word.join(',')
             state.tableData.push(obj)
           })
         } else {
@@ -126,7 +128,6 @@ export default {
           state.tableData.push(item)
         }
       })
-      console.log(state.tableData)
     }
     function getData(type, info) {
       if (type === 'download') {
@@ -175,41 +176,93 @@ export default {
         data[0].category_rank.forEach((item, index) => {
           const obj = {
             label: item.rank_name,
-            width: 100,
+            width: 120,
             prop: 'rank' + index,
             fitCloumn: true
           }
           state.tableName.push(obj)
         })
       }
-      state.tableName.push(
-        {
-          label: $t('$shop_tableName1'),
-          width: 100,
-          prop: 'ads_type'
-        },
-        {
-          label: $t('$shop_tableName2'),
-          width: 'auto',
-          minWidth: 200,
-          prop: 'ads_title'
-        },
-        {
-          label: $t('$shop_tableName3'),
-          width: 100,
-          prop: 'ads_url',
-          render(h, scope) {
-            return (
-              <a href={scope.ads_url} target='_blank'>{scope.ads_url === '' ? '' : $t('$shop_tableName21')}</a>
-            )
+      if (state.adType === 1) {
+        state.tableName.push(
+          {
+            label: $t('$shop_tableName1'),
+            width: 150,
+            prop: 'ads_type'
+          },
+          {
+            label: $t('$shop_tableName2'),
+            width: 'auto',
+            minWidth: 200,
+            prop: 'ads_title'
+          },
+          {
+            label: $t('$shop_tableName3'),
+            width: 140,
+            prop: 'ads_url',
+            render(h, scope) {
+              return (
+                <a href={scope.ads_url} target='_blank'>{scope.ads_url === '' ? '' : $t('$shop_tableName21')}</a>
+              )
+            }
+          },
+          {
+            label: $t('$shop_tableName4'),
+            width: 200,
+            prop: 'ads_content'
           }
-        },
-        {
-          label: $t('$shop_tableName4'),
-          width: 100,
-          prop: 'ads_content'
-        }
-      )
+        )
+      } else if (state.adType === 3) {
+        state.tableName.push(
+          {
+            label: $t('$shop_tableName1'),
+            width: 100,
+            prop: 'ads_type'
+          },
+          {
+            label: $t('$shop_tableName2'),
+            width: 'auto',
+            minWidth: 200,
+            prop: 'ads_title'
+          }
+        )
+      } else {
+        state.tableName.push(
+          {
+            label: $t('$itemName'),
+            minWidth: 150,
+            prop: 'item_title'
+          },
+          {
+            label: $t('$shop_tableName23'),
+            width: 70,
+            prop: 'ads_title',
+            render(h, scope) {
+              return (
+                <img src={scope.item_image} width="60" height="60"/>
+              )
+            }
+          },
+          {
+            label: $t('$shop_tableName24'),
+            minWidth: 70,
+            prop: 'ads_title',
+            children: [
+              { label: $t('$shop_tableName25'), minWidth: 200, prop: 'charge_word' },
+              {
+                label: $t('$shop_tableName26'),
+                minWidth: 200,
+                prop: 'rpp_word',
+                render(h, scope) {
+                  return h(
+                    <span>{scope.rpp_word}</span>
+                  )
+                }
+              }
+            ]
+          }
+        )
+      }
     }
     getTableData()
     function spanMethod({ row, column, rowIndex, columnIndex }) {

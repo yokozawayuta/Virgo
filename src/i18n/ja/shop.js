@@ -80,6 +80,11 @@ export default {
   $shop_tableName18: '百万円（売上指数）',
   $shop_tableName19: '詳細データ(日)',
   $shop_tableName20: '詳細データ(月)',
-  $shop_tableName21: '掲載ページへ'
+  $shop_tableName21: '掲載ページへ',
+  $shop_tableName22: '該当商品がジャンル第{value}階層ランキングでランク入りした際の最高順位を確認することができます。',
+  $shop_tableName23: '商品画像',
+  $shop_tableName24: 'サーチワード',
+  $shop_tableName25: 'クリック課金型',
+  $shop_tableName26: 'RPP型'
 
 }

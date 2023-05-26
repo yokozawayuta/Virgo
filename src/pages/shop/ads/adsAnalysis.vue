@@ -132,7 +132,15 @@ export default {
             label: item.rank_name,
             width: 100,
             prop: 'rank' + index,
-            fitCloumn: true
+            fitCloumn: true,
+            headerRender(h, scope) {
+              return h(
+                <span>
+                  <span>{item.rank_name}</span>
+                  <Tooltip msg={index === 0 ? $t('$shop_1v0_rank_tooltip') : $t('$shop_tableName22', { value: ['一', '二', '三', '四', '五', '六', '七', '八', '九'][index - 1] })}></Tooltip>
+                </span>
+              )
+            }
           }
           state.tableName.push(obj)
         })
@@ -145,7 +153,7 @@ export default {
           fitColumn: true,
           render(h, scope) {
             return h(
-              <div>{scope?.ads?.length > 0 ? scope?.ads?.map((item, index) => <AdIconVue type={item.ads_type} value={item.ads_num}></AdIconVue>) : '' }</div>
+              <div>{scope?.ads?.length > 0 ? scope?.ads?.map((item, index) => <AdIconVue type={item.ads_type} value={item.ads_num} onClick={() => goToPath(item.main_type + '-' + item.ads_type)}></AdIconVue>) : '' }</div>
             )
           }
         },
@@ -205,7 +213,18 @@ export default {
       )
     }
     getTableData()
-
+    function goToPath(adType) {
+      router.push({
+        name: 'itemAds',
+        query:
+        filterParams({
+          Cpage: state.market,
+          unique_item_code: encodeURIComponent(state.unique_item_code),
+          platform_shop_code: encodeURIComponent(state.platform_shop_code),
+          ad_type: adType || ''
+        })
+      })
+    }
     return {
       ...toRefs(state),
       getData
