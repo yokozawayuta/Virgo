@@ -30,6 +30,14 @@ export function getShopTrendSales(params) {
   return _post(SHOP_URL.GETSHOPTRENDSALES, params)
 }
 export function searchShop(params) {
+  if (params.last_30_sales_start !== '') {
+    params.last_30_sales_start = params.last_30_sales_start * 1000
+  }
+
+  if (params.last_30_sales_end !== '') {
+    params.last_30_sales_end = params.last_30_sales_end * 1000
+  }
+
   return _post(SHOP_URL.SEARCHSHOP, params)
 }
 

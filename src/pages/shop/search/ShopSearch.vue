@@ -73,7 +73,7 @@
           </el-form>
         </ConditionFrame>
         <ResultFrame>
-          <ChartFrame @download="download">
+          <ChartFrame @download="download" chartId="searchTable">
             <template #title>
               <div class="title">
                 <q-icon name="fas fa-list"></q-icon>
@@ -124,6 +124,7 @@
                   :total="totalNum"
                   v-model:current-page="curPage"
                   :pageSize="pageSize"
+                   @click="scrollIntoView"
                 />
               </div>
               <div class="margin-collapse"></div>
@@ -629,6 +630,14 @@ export default {
         ...state.condition,
         dl_type: type
       }
+
+      if (param.last_30_sales_start !== '') {
+        param.last_30_sales_start = param.last_30_sales_start * 1000
+      }
+
+      if (param.last_30_sales_end !== '') {
+        param.last_30_sales_end = param.last_30_sales_end * 1000
+      }
       NDownLoad(param, SHOP_URL.SEARCHSHOP, type)
     }
 
@@ -651,6 +660,11 @@ export default {
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
     }
+
+    function scrollIntoView() {
+      const element = document.getElementById('searchTable' + 'Frame')
+      element.scrollIntoView()
+    }
     return {
       ...toRefs(state),
       ...toRefs(apiDialogState),
@@ -670,7 +684,8 @@ export default {
       rules,
       hanldeDownload,
       goToPath,
-      getAllAuthPro
+      getAllAuthPro,
+      scrollIntoView
     }
   }
 }

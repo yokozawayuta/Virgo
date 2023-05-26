@@ -112,9 +112,9 @@ export default {
     function geneMonthOption() {
       const now = new Date()
       const last14Month = new Date()
-      last14Month.setMonth(last14Month.getMonth() - 14)
+      last14Month.setMonth(last14Month.getMonth() - 13)
       state.monthOption = getMonthsInRange(last14Month, now)
-      state.dateStart = state.monthOption[state.monthOption.length - 2]
+      state.dateStart = state.monthOption[0]
       state.dateEnd = state.monthOption[state.monthOption.length - 1]
     }
     geneMonthOption()

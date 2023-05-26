@@ -83,7 +83,7 @@
           :condition="condition"
           @order="handleOrder"
           @delete="showDeleteShopDialog"
-          @notice="showAddNoticeShopDialog"
+          @notice="addNoticeShop"
         ></MarkeingTable>
       </ResultFrame>
     </div>
@@ -263,10 +263,14 @@ export default {
         dialogState.dialogShow = true
       }
     }
-    function addNoticeShop() {
+    function addNoticeShop(shopCode) {
       const queryParams = {
-        market: state.condition.market,
-        shop_url: state.shopUrl
+        market: state.condition.market
+      }
+      if (shopCode) {
+        queryParams.platform_shop_codes = [shopCode]
+      } else {
+        queryParams.shop_url = state.shopUrl
       }
 
       let addNoticeShopAPI = null

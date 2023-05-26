@@ -123,7 +123,7 @@
         </ConditionFrame>
 
         <ResultFrame>
-          <ChartFrame @download="download">
+          <ChartFrame @download="download" chartId="searchTable">
             <template #title>
               <div class="title">リスト</div>
             </template>
@@ -166,6 +166,7 @@
                   :total="totalNum *1"
                   v-model:current-page="curPage"
                   :pageSize="pageSize"
+                  @click="scrollIntoView"
                 />
               </div>
               <div class="margin-collapse"></div>
@@ -612,7 +613,7 @@ export default {
     function initOptions() {
       const promiseArr = []
       const promise1 = new Promise((resolve) => {
-        getCategoryApi({ market: state.condition.market === 'amazon' ? 'amazontree' : state.condition.market, product_type: 'all' }).then(
+        getCategoryApi({ market: state.condition.market === 'amazon' ? 'amazontree' : state.condition.market, product_type: 'pro' }).then(
           (res) => {
             if (res.data?.code === 20000) {
               res.data.data.children.unshift({
@@ -1015,6 +1016,10 @@ export default {
         ...state.condition,
         dl_type: type
       }
+      if (param.cur_month_sales_start !== '') {
+        param.cur_month_sales_start = param.cur_month_sales_start * 1000
+      }
+
       NDownLoad(param, MARKETING_URL.SEARCHSHOP, type)
     }
 
@@ -1022,6 +1027,10 @@ export default {
       return store.getters['example/getAllAuthPro'](auth)
     }
 
+    function scrollIntoView() {
+      const element = document.getElementById('searchTable' + 'Frame')
+      element.scrollIntoView()
+    }
     return {
       ...toRefs(state),
       ...toRefs(optionsState),
@@ -1041,7 +1050,8 @@ export default {
       rules,
       goToPath,
       hanldeDownload,
-      getAllAuthPro
+      getAllAuthPro,
+      scrollIntoView
     }
   }
 }
