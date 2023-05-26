@@ -1,8 +1,8 @@
 <template>
-  <div id="selectItem" class="flex-container select-container" v-drag v-show="visiable">
-    <div class="item-ul-container">
+  <div id="selectItem" class="flex-container select-container" v-drag v-show="visiable"  @mouseenter="stopMove" @mouseleave="move">
+    <div class="item-ul-container item-ul-container1" ref="imgRef">
       <ul
-        class="bul item-bul flex-container1 compare-item-ul"
+        class="bul item-bul flex-container1 compare-item-ul "
         :max="itemNumberMax"
         id="compare-shop-ul"
       >
@@ -14,15 +14,15 @@
       </ul>
     </div>
     <div class="compare-item-btn">
-    <NButton
-      id="compare-shop-btn"
-      type="submit"
+      <NButton
+        id="compare-shop-btn"
+        type="submit"
 
-      colorType="green"
-      @click="emitCompare"
-    >
-      {{ $t('$compare_btn') }}
-    </NButton>
+        colorType="green"
+        @click="emitCompare"
+      >
+        {{ $t('$compare_btn') }}
+      </NButton>
     </div>
     <div id="shopNum" class="item-num">
       <span>{{ itemData.length }}</span>
@@ -61,7 +61,8 @@ export default {
     const route = useRoute()
     const state = reactive({
       visiable: true,
-      itemData: []
+      itemData: [],
+      imgRef: null
     })
     function close() {
       state.visiable = false
@@ -89,7 +90,11 @@ export default {
         ElMessage({ message: $t('$compare_info3'), type: 'warning' })
         return
       }
-      state.itemData.push(item)
+      const obj = {
+        item_image: item.item_image,
+        unique_item_code: item.unique_item_code
+      }
+      state.itemData.push(obj)
       setToLocalstorage()
     }
 
@@ -98,6 +103,8 @@ export default {
       const value = JSON.stringify(state.itemData)
       const key = market + 'NewItemIds'
       document.cookie = `${key}=${value}; expires=Thu, 18 Dec 2043 12:00:00 GMT; path=/; secure: true`
+      state.imgRef.scrollLeft = 3000
+      state.imgRef.scrollLeft = 3000
     }
 
     function getFromLocalstorage() {
@@ -106,11 +113,16 @@ export default {
       const key = market + 'NewItemIds'
       state.itemData = getCompareShop(key)
     }
-
     function emitCompare() {
       emit('compare')
     }
-
+    function stopMove() {
+      emit('stopMove')
+    }
+    function move() {
+      document.getElementsByClassName('item-bul')
+      emit('startMove')
+    }
     onMounted(() => {
       getFromLocalstorage()
       if (state.itemData.length === 0) {
@@ -119,6 +131,8 @@ export default {
     })
     return {
       ...toRefs(state),
+      stopMove,
+      move,
       close,
       open,
       addItem,

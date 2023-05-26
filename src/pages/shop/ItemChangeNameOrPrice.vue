@@ -1,6 +1,6 @@
   <!-- 改名追跡中リスト，価格追跡中リスト 仅限乐天 雅虎，路由参数可以传入 type: price/title 类型 shop_title 店铺名 shop_url 店铺url  -->
 <template>
-   <div class="shop-content">
+   <div class="shop-content" @touchmove.prevent>
     <div class="shop-breadCrumb ">
       <template v-for="(item, index) in breadCrumb" :key="index">
         <span class="split" v-if="index !== 0"> > </span>
@@ -66,7 +66,7 @@
         </ChartFrame>
       </ResultFrame>
       <ItemCompareDialog v-model="showDialog" @callback="showDialog = false"></ItemCompareDialog>
-      <ItemCompare ref="compareRef" @compare="goToCompare"></ItemCompare>
+      <ItemCompare ref="compareRef" @compare="goToCompare" @stopMove="stopMove" @startMove="startMove" ></ItemCompare>
     </div>
   </div>
 </template>
@@ -149,7 +149,7 @@ export default {
       },
       {
         label: $t('$itemName'),
-        minWidth: 70,
+        width: 70,
         render(h, scope) {
           return (
             <img src={scope.item_image} width="60" height="60" onClick={() => addItem(scope)}/>
@@ -419,6 +419,12 @@ export default {
     function addItem(row) {
       state.compareRef.addItem(row)
     }
+    function stopMove() {
+      document.body.style.overflow = 'hidden'
+    }
+    function startMove() {
+      document.body.style.overflow = 'auto'
+    }
     return {
       ...toRefs(state),
       ...toRefs(params),
@@ -430,6 +436,8 @@ export default {
       resData,
       tableTitle,
       defaultSort,
+      stopMove,
+      startMove,
       getData,
       goToPath,
       headerMethod,
