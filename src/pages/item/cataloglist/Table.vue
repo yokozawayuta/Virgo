@@ -164,7 +164,7 @@ export default defineComponent({
                   fitColumn: true,
                   render(h, scope) {
                     return h(
-                      <span>{numFormat(scope.last_7_sales / 1000)}</span>
+                      <span>{numFormat((scope.last_7_sales * 1) / 1000)}</span>
                     )
                   }
                 }
@@ -181,7 +181,7 @@ export default defineComponent({
                   fitColumn: true,
                   render(h, scope) {
                     return h(
-                      <span>{numFormat(scope.last_14_sales / 1000)}</span>
+                      <span>{numFormat((scope.last_14_sales * 1) / 1000)}</span>
                     )
                   }
                 }
@@ -198,7 +198,7 @@ export default defineComponent({
                   fitColumn: true,
                   render(h, scope) {
                     return h(
-                      <span>{numFormat(scope.last_30_sales / 1000)}</span>
+                      <span>{numFormat((scope.last_30_sales * 1) / 1000)}</span>
                     )
                   }
                 }

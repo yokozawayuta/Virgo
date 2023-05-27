@@ -350,5 +350,10 @@ export default {
   $pastData: '過去データ',
   $itemTooltipRakuten1: 'タグ情報は毎月10日～15日に反映されます',
   $itemTooltipRakuten2: '在庫検索は弊社で情報を収集した時点における在庫有無を表示します。',
-  $itemTooltipYahoo: '在庫検索は弊社で情報を収集した時点における在庫有無を表示します。'
+  $itemTooltipYahoo: '在庫検索は弊社で情報を収集した時点における在庫有無を表示します。',
+  $moved: '移動しました',
+  $filteredByCategoryLv4: '第4階層ジャンルでフィルタしました。',
+  $filteredByCategoryLv3: '第3階層ジャンルでフィルタしました。',
+  $filteredByCategoryLv2: '第2階層ジャンルでフィルタしました。',
+  $filteredByCategoryLv1: '第1階層ジャンルでフィルタしました。'
 }

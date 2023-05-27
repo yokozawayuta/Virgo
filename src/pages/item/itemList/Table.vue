@@ -83,19 +83,21 @@
     @delItem="delItem"
   />
   <DescriptionDialog />
-  <ConfirmDialog @moveItem="moveItem" />
+  <ConfirmDialog @moveItem="setMoveItem" />
 </template>
 <script>
 import { defineComponent, reactive, toRefs, inject, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { $t } from 'src/boot/i18n'
+import { cloneDeep } from 'lodash'
 import dayjs from 'dayjs'
 import {
   getItemList,
   getCatalogs,
   getItemFolderListFolder,
-  deleteItems
+  deleteItems,
+  moveItem
 } from 'src/api/item.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
@@ -152,7 +154,7 @@ export default defineComponent({
       unique_item_codes: [],
       showDialog: inject('showDialog'),
       showDialog2: inject('showDialog2'),
-      showDialog3: inject('showDialog3'),
+      showMoveDialog: inject('showDialog3'),
       tableName: [
         // image
         {
@@ -226,6 +228,13 @@ export default defineComponent({
                               return {
                                 Cpage: state.market,
                                 lv3cid: item.replace('@', '').split('#')[4],
+                                page: 1,
+                                catalogId: 0
+                              }
+                            } else if (index === 3) {
+                              return {
+                                Cpage: state.market,
+                                lv4cid: item.replace('@', '').split('#')[5],
                                 page: 1,
                                 catalogId: 0
                               }
@@ -642,28 +651,36 @@ export default defineComponent({
               label: item.catalog_title
             })
           }
-          state.catalog = state.catalogList[0]
+          state.catalog = state.catalogList[0].value
         }
       })
     }
+
     const itemMoveToFolder = () => {
       if (state.checkedName.length > 0) {
-        state.showDialog3 = true
+        state.showMoveDialog = true
       } else {
         ElMessage.error($t('$itemCheckboxIsEmpty'))
       }
     }
-    // FIXME: under construction
-    const moveItem = () => {
-      state.showDialog3 = false
-      // const params = {
-      //   market: state.market,
-      //   unique_item_codes: [], //
-      //   from_catalog_id: 0,
-      //   to_catalog_id: [state.catalog] //
-      // }
-      // /api/item/move-item
-      // console.log(params)
+
+    const setMoveItem = () => {
+      state.showMoveDialog = false
+      const params = {
+        market: state.market,
+        unique_item_codes: cloneDeep(state.unique_item_codes),
+        from_catalog_id: String(router.currentRoute.value.query?.catalogId),
+        to_catalog_id: String(state.catalog)
+      }
+      moveItem(params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            ElMessage.success($t('$moved'))
+          }
+        })
+        .catch((error) => {
+          console.log(error.toJSON())
+        })
     }
 
     const selectAllCheckBox = (checked) => {
@@ -714,6 +731,7 @@ export default defineComponent({
       const index3 = state.unique_item_codes.indexOf(uniqueItemCode)
       state.unique_item_codes.splice(index3, 1)
     }
+
     const openDialog = () => {
       if (state.unique_item_codes.length > 0) {
         state.showDialog = true
@@ -721,15 +739,11 @@ export default defineComponent({
         ElMessage.error($t('$itemCheckboxIsEmpty'))
       }
     }
-    // FIXME: under contruction
+
     const delItem = () => {
-      const uic = []
-      for (const item of state.unique_item_codes) {
-        uic.push(item)
-      }
       const delParams = {
         market: state.market,
-        unique_item_codes: uic,
+        unique_item_codes: cloneDeep(state.unique_item_codes),
         catalog_id: 0
       }
       deleteItems(delParams).then((res) => {
@@ -742,6 +756,7 @@ export default defineComponent({
       })
       state.showDialog = false
     }
+
     const params = reactive({
       market: router.currentRoute.value.query?.Cpage || 'rakuten',
       catalog_id: router.currentRoute.value.query?.catalogId,
@@ -773,17 +788,43 @@ export default defineComponent({
     const resultFunction = (data) => {
       // filter word
       if (props.filterKeywordRef !== '') {
-        const filtered = data.filter((data) =>
-          data.item_title.includes(props.filterKeywordRef)
+        const filtered = data.filter(
+          (data) =>
+            data.item_title.includes(props.filterKeywordRef) ||
+            data.item_url.includes(props.filterKeywordRef)
         )
         return filtered
-        // FIXME: genre is under construction
-        // genre
-      } else if (props.genre !== '') {
-        const filtered = data.filter(
-          (data) => true
-          // data.category.includes(props.genre)
+      } else if (router.currentRoute.value.query?.lv4cid) {
+        const filtered = data.filter((data) =>
+          JSON.stringify(data.category).includes(
+            router.currentRoute.value.query?.lv4cid
+          )
         )
+        ElMessage.success($t('$filteredByCategoryLv4'))
+        return filtered
+      } else if (router.currentRoute.value.query?.lv3cid) {
+        const filtered = data.filter((data) =>
+          JSON.stringify(data.category).includes(
+            router.currentRoute.value.query?.lv3cid
+          )
+        )
+        ElMessage.success($t('$filteredByCategoryLv3'))
+        return filtered
+      } else if (router.currentRoute.value.query?.lv2cid) {
+        const filtered = data.filter((data) =>
+          JSON.stringify(data.category).includes(
+            router.currentRoute.value.query?.lv2cid
+          )
+        )
+        ElMessage.success($t('$filteredByCategoryLv2'))
+        return filtered
+      } else if (router.currentRoute.value.query?.lv1cid) {
+        const filtered = data.filter((data) =>
+          JSON.stringify(data.category).includes(
+            router.currentRoute.value.query?.lv1cid
+          )
+        )
+        ElMessage.success($t('$filteredByCategoryLv1'))
         return filtered
       } else {
         return data
@@ -824,7 +865,7 @@ export default defineComponent({
       openDialog,
       delItem,
       itemMoveToFolder,
-      moveItem,
+      setMoveItem,
       fetchItemData,
       getAllAuthPro,
       linkTo,
