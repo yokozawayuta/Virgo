@@ -56,14 +56,18 @@ export default defineComponent({
         catalog_ids: checkedArray,
         is_force: 1
       }
-      deleteCatalog(delParams).then((res) => {
-        if (res.data.code === 20000) {
-          state.refresh = true
-          ElMessage.success($t('$deleteCatalogComplete'))
-        } else {
-          ElMessage.error($t('$deleteCatalogFailed'))
-        }
-      })
+      deleteCatalog(delParams)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            state.refresh = true
+            ElMessage.success($t('$deleteCatalogComplete'))
+          } else {
+            ElMessage.error($t('$deleteCatalogFailed'))
+          }
+        })
+        .catch((error) => {
+          console.log(error.toJSON())
+        })
       hideDialog()
     }
     const hideDialog = () => {

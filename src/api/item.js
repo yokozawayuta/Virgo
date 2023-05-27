@@ -1,6 +1,6 @@
 import { _post } from 'boot/axios'
 
-const ITEM_URL = {
+export const ITEM_URL = {
   ITEMFOLDERLISTFOLDER: 'item/get-catalog-list',
   GETITEMLIST: 'item/get-item-list',
   ADDCATALOG: 'item/add-catalog',

@@ -371,13 +371,17 @@ export default defineComponent({
         catalog_id: id,
         order_type: order
       }
-      orderCatalog(params).then((res) => {
-        if (res.data.code === 20000) {
-          state.refresh = true
-        } else {
-          ElMessage.error($t('$operationIncomplete'))
-        }
-      })
+      orderCatalog(params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            state.refresh = true
+          } else {
+            ElMessage.error($t('$operationIncomplete'))
+          }
+        })
+        .catch((error) => {
+          console.log(error.toJSON())
+        })
     }
     const selectAllCheckBox = (checked) => {
       if (checked) {

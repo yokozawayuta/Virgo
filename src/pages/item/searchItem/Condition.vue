@@ -357,23 +357,27 @@ export default defineComponent({
       }
       genreParams.market = market
       genreParams.cid_path = cid
-      getChildrenList(genreParams).then((res) => {
-        const children = res.data.data.children
-        const selectorArray = [{ label: 'ALL', value: '' }]
-        Object.keys(children).forEach((key) => {
-          selectorArray.push({
-            label: children[key].title,
-            value: children[key].cid_path
+      getChildrenList(genreParams)
+        .then((res) => {
+          const children = res.data.data.children
+          const selectorArray = [{ label: 'ALL', value: '' }]
+          Object.keys(children).forEach((key) => {
+            selectorArray.push({
+              label: children[key].title,
+              value: children[key].cid_path
+            })
           })
+          if (level === 'lv1') {
+            state.categoryListLv1 = selectorArray
+          } else if (level === 'lv2') {
+            state.categoryListLv2 = selectorArray
+          } else {
+            state.categoryListLv3 = selectorArray
+          }
         })
-        if (level === 'lv1') {
-          state.categoryListLv1 = selectorArray
-        } else if (level === 'lv2') {
-          state.categoryListLv2 = selectorArray
-        } else {
-          state.categoryListLv3 = selectorArray
-        }
-      })
+        .catch((error) => {
+          console.log(error.toJSON())
+        })
     }
     // init
     getGenre(state.market, '', 'lv1')

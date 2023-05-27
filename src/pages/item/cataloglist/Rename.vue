@@ -53,12 +53,16 @@ export default defineComponent({
         catalog_id: id,
         catalog_title: state.modelValue
       }
-      renameCatalog(params).then((res) => {
-        if (res.data.code === 20000) {
-          // store.commit('item/refreshStart')
-          state.refresh = true
-        }
-      })
+      renameCatalog(params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            // store.commit('item/refreshStart')
+            state.refresh = true
+          }
+        })
+        .catch((error) => {
+          console.log(error.toJSON())
+        })
     }
     watch(
       () => state.modelValue,

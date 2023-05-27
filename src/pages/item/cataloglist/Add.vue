@@ -54,12 +54,16 @@ export default defineComponent({
         market: market.value,
         catalog_title: state.folderNameRef
       }
-      addCatalog(params).then((res) => {
-        state.btnRef.clear()
-        if (res.data.code === 20000) {
-          state.refresh = true
-        }
-      })
+      addCatalog(params)
+        .then((res) => {
+          state.btnRef.clear()
+          if (res.data.code === 20000) {
+            state.refresh = true
+          }
+        })
+        .catch((error) => {
+          console.log(error.toJSON())
+        })
     }
     onMounted(() => {
       // el-input

@@ -97,7 +97,8 @@ import {
   getCatalogs,
   getItemFolderListFolder,
   deleteItems,
-  moveItem
+  moveItem,
+  ITEM_URL
 } from 'src/api/item.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
@@ -629,31 +630,39 @@ export default defineComponent({
         catalog_id: 0,
         initPageSize: 20,
         initPage: 1
-      }).then((res) => {
-        if (res.data.code === 20000) {
-          store.commit(
-            'item/setNoticeItemLimit',
-            res.data.data.notice_item_limit
-          )
-          itemLimit.value = store.state.item.limit
-        }
       })
+        .then((res) => {
+          if (res.data.code === 20000) {
+            store.commit(
+              'item/setNoticeItemLimit',
+              res.data.data.notice_item_limit
+            )
+            itemLimit.value = store.state.item.limit
+          }
+        })
+        .catch((error) => {
+          console.log(error.toJSON())
+        })
     }
     // init: create Destination Folder List
     if (state.catalogList.length === 0) {
-      getCatalogs({ market: state.market }).then((res) => {
-        if (res.data.code === 20000) {
-          const resData = res.data.data
-          state.catalogList = []
-          for (const item of resData.list) {
-            state.catalogList.push({
-              value: item.catalog_id,
-              label: item.catalog_title
-            })
+      getCatalogs({ market: state.market })
+        .then((res) => {
+          if (res.data.code === 20000) {
+            const resData = res.data.data
+            state.catalogList = []
+            for (const item of resData.list) {
+              state.catalogList.push({
+                value: item.catalog_id,
+                label: item.catalog_title
+              })
+            }
+            state.catalog = state.catalogList[0].value
           }
-          state.catalog = state.catalogList[0].value
-        }
-      })
+        })
+        .catch((error) => {
+          console.log(error.toJSON())
+        })
     }
 
     const itemMoveToFolder = () => {
@@ -746,14 +755,18 @@ export default defineComponent({
         unique_item_codes: cloneDeep(state.unique_item_codes),
         catalog_id: 0
       }
-      deleteItems(delParams).then((res) => {
-        if (res.data.code === 20000) {
-          queryData(curPage.value, true)
-          ElMessage.success($t('$deleteItemComplete'))
-        } else {
-          ElMessage.error($t('$deleteItemFailed'))
-        }
-      })
+      deleteItems(delParams)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            queryData(curPage.value, true)
+            ElMessage.success($t('$deleteItemComplete'))
+          } else {
+            ElMessage.error($t('$deleteItemFailed'))
+          }
+        })
+        .catch((error) => {
+          console.log(error.toJSON())
+        })
       state.showDialog = false
     }
 
@@ -767,7 +780,6 @@ export default defineComponent({
       order_type: 'desc'
     })
 
-    // FIXME: I don't know usage of NDownload.
     const fetchItemData = (type, info) => {
       if (type === 'order') {
         params.sort_type = info.prop
@@ -777,11 +789,7 @@ export default defineComponent({
       } else if (type === 'category') {
         params.cid_path = info
       } else if (type === 'download') {
-        console.log('type = ' + type)
-        console.log('info = ' + info)
-
-        NDownLoad(params, 'item/get-item-list', type)
-        // NDownLoad(params, SHOP_URL.NOTICESHOPLIST, type)
+        NDownLoad({ ...params, dl_type: info }, ITEM_URL.GETITEMLIST, info)
       }
       queryData(1, true)
     }
