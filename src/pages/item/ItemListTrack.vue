@@ -90,7 +90,7 @@ import Tooltip from 'src/components/Tooltip.vue'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
-import AddBtnVue from './component/addBtn.vue'
+import AddBtnVue from './component/SetTrackItemBtn.vue'
 
 export default {
   components: { ResultFrame, ChartFrame, NormalBtn, NTable, ItemCompareDialog },
@@ -112,8 +112,6 @@ export default {
       track_type: route.currentRoute.value.query?.catalog || 'price',
       sort_type: 'last_30_sales',
       order_type: 'desc'
-      // page: 1,
-      // page_size: 20
     })
     const defaultSort = ref({
       prop: 'last_30_sales',
@@ -398,7 +396,7 @@ export default {
             }
           ],
           minWidth: 360
-        }, // <Tooltip msg={(state.market === 'amazon' ? $t('$amazon') : state.market === 'yahoo' ? $t('$yahoo') : $t('$rakuten')) + $t('$salesTootip')}></Tooltip>
+        },
         {
           label: $t('$reviewNum2'),
           minWidth: 60,
@@ -422,19 +420,27 @@ export default {
           minWidth: 90,
           prop: 'index',
           render(h, scope) {
+            const priceValue = () => {
+              return scope.status?.price_track ? $t('$open') : $t('$close')
+            }
+            const titleValue = () => {
+              return scope.status?.price_title ? $t('$open') : $t('$close')
+            }
             return h('div', {}, [
               h(AddBtnVue, {
                 market: state.market,
                 unique_item_code: scope.unique_item_code,
                 track_type: 'price',
-                value: scope.status?.price_track,
+                value: priceValue(),
+                bool: scope.status?.price_track,
                 type: $t('$priceOmit')
               }),
               h(AddBtnVue, {
                 market: state.market,
                 unique_item_code: scope.unique_item_code,
                 track_type: 'title',
-                value: scope.status?.title_track,
+                value: titleValue(),
+                bool: scope.status?.title_track,
                 type: $t('$nameOmit')
               })
             ])
@@ -524,12 +530,6 @@ export default {
         item.notice_date = item.notice_date
           ? dayjs(item.notice_date).format('YYYY-MM-DD')
           : ''
-        item.status.price_track = item.status.price_track
-          ? $t('$open')
-          : $t('$close')
-        item.status.title_track = item.status.title_track
-          ? $t('$open')
-          : $t('$close')
       })
       return data
     }

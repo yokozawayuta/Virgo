@@ -1,45 +1,57 @@
 <template>
-  <div class="switch-wrapper open" v-if="isOpen" @click="toggle(value)">
-    <div class="switch left">
+  <div
+    :class="{ open: isOpen, close: !isOpen }"
+    class="switch-wrapper"
+    @click="toggle"
+  >
+    <div :class="{ left: isOpen, right: !isOpen }" class="switch">
       {{ type }}
     </div>
-    <div class="background right">{{ $t('$item_on') }}</div>
-  </div>
-  <div class="switch-wrapper close" v-else @click="toggle(value)">
-    <div class="switch right">
-      {{ type }}
+    <div :class="{ right: isOpen, left: !isOpen }" class="background">
+      {{ isOpen ? $t('$item_on') : $t('$item_off') }}
     </div>
-    <div class="background left">{{ $t('$item_off') }}</div>
   </div>
 </template>
 <script>
 import { defineComponent, ref } from 'vue'
-import { cloneDeep } from 'lodash'
 import { setTrackItem } from 'src/api/item'
 import { ElMessage } from 'element-plus'
 
 export default defineComponent({
-  props: ['market', 'unique_item_code', 'track_type', 'value', 'type'],
+  props: {
+    market: {},
+    unique_item_code: {},
+    track_type: {},
+    value: {},
+    bool: {},
+    type: {}
+  },
   setup(prop) {
-    const isOpen = ref(false)
-    isOpen.value = cloneDeep(prop.value === 'オン' ? 1 : 0)
-    const toggle = (value) => {
-      isOpen.value = !isOpen.value
+    const isOpen = ref(!!prop.bool)
+    const type = ref(prop.track_type)
 
+    const toggle = () => {
+      isOpen.value = !isOpen.value
       const params = {
         market: prop.market,
         unique_item_code: prop.unique_item_code,
-        track_type: prop.track_type,
-        track_value: value === 'オン' ? 0 : 1
+        track_type: type.value,
+        track_value: isOpen.value ? 1 : 0
       }
-      set(params)
+      console.log(params)
+      doSetTrackItem(params)
     }
-    const set = (params) => {
-      setTrackItem(params).then((res) => {
-        if (res.data.code === 20000) {
-          ElMessage.success(res.data.data.result)
-        }
-      })
+
+    const doSetTrackItem = (params) => {
+      setTrackItem(params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            ElMessage.success(res.data.data.result)
+          }
+        })
+        .catch((error) => {
+          console.log(error.toJSON())
+        })
     }
 
     return {

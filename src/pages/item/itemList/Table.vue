@@ -108,7 +108,7 @@ import NTable from 'src/components/NTable'
 import ToolTip from 'src/components/Tooltip'
 import NSelect from 'src/components/form/NSelect'
 import NButton from 'src/components/NButton'
-import AddBtnVue from '../component/addBtn.vue'
+import AddBtnVue from '../component/SetTrackItemBtn.vue'
 import DeleteDialog from './DeleteDialog'
 import DescriptionDialog from './DescriptionDialog'
 import ConfirmDialog from './ConfirmDialog'
@@ -510,26 +510,34 @@ export default defineComponent({
             return dayjs(scope.notice_date).format('YYYY-MM-DD')
           }
         },
-        // switch
+        // tracking switch
         {
           label: $t('$track'),
           width: 90,
           prop: 'index',
           fixed: 'right',
           render(h, scope) {
+            const priceValue = () => {
+              return scope.status?.price_track ? $t('$open') : $t('$close')
+            }
+            const titleValue = () => {
+              return scope.status?.price_title ? $t('$open') : $t('$close')
+            }
             return h('div', {}, [
               h(AddBtnVue, {
                 market: state.market,
                 unique_item_code: scope.unique_item_code,
                 track_type: 'price',
-                value: scope.status?.price_track,
+                value: priceValue(),
+                bool: scope.status?.price_track,
                 type: $t('$priceOmit')
               }),
               h(AddBtnVue, {
                 market: state.market,
                 unique_item_code: scope.unique_item_code,
                 track_type: 'title',
-                value: scope.status?.title_track,
+                value: titleValue(),
+                bool: scope.status?.title_track,
                 type: $t('$nameOmit')
               })
             ])
