@@ -23,7 +23,7 @@
 </template>
 <script>
 import { defineComponent, inject, reactive, toRefs } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { $t } from 'src/boot/i18n'
 import { deleteCatalog } from 'src/api/item.js'
@@ -40,9 +40,9 @@ export default defineComponent({
   },
   injects: ['showDialog', 'refresh'],
   setup(props) {
-    const route = useRouter()
+    const route = useRoute()
     const state = reactive({
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      market: route.query?.Cpage || 'rakuten',
       refresh: inject('refresh'),
       isShow: inject('showDialog')
     })

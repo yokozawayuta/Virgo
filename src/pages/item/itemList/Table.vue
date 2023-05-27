@@ -86,17 +86,17 @@
 <script>
 import { defineComponent, reactive, toRefs, inject, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { $t } from 'src/boot/i18n'
 import {
   getItemList,
   getCatalogs,
   getItemFolderListFolder,
   deleteItems
-} from 'src/api/item'
+} from 'src/api/item.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { numFormat } from 'src/util/numFormat'
-import { ElMessage } from 'element-plus'
-import { $t } from 'src/boot/i18n'
 import { NDownLoad } from 'src/util/download'
 import store from 'src/store/index.js'
 import ResultFrame from 'src/components/ResultFrame'
@@ -356,15 +356,17 @@ export default defineComponent({
                   width: 90,
                   fitColumn: true,
                   render(h, scope) {
-                    return numFormat(scope.last_7_sales)
+                    return numFormat(scope.last_7_sales / 1000)
                   }
                 },
                 {
                   label: $t('$quantity'),
-                  prop: 'last_7_num',
                   sortable: 'custom',
                   width: 65,
-                  fitColumn: true
+                  fitColumn: true,
+                  render(h, scope) {
+                    return numFormat(scope.last_7_num)
+                  }
                 }
               ]
             },
@@ -401,15 +403,17 @@ export default defineComponent({
                   sortable: 'custom',
                   fitColumn: true,
                   render(h, scope) {
-                    return numFormat(scope.last_14_sales)
+                    return numFormat(scope.last_14_sales / 1000)
                   }
                 },
                 {
                   label: $t('$quantity'),
-                  prop: 'last_14_num',
                   width: 65,
                   sortable: 'custom',
-                  fitColumn: true
+                  fitColumn: true,
+                  render(h, scope) {
+                    return numFormat(scope.last_14_num)
+                  }
                 }
               ]
             },
@@ -442,15 +446,17 @@ export default defineComponent({
                   sortable: 'custom',
                   fitColumn: true,
                   render(h, scope) {
-                    return numFormat(scope.last_30_sales)
+                    return numFormat(scope.last_30_sales / 1000)
                   }
                 },
                 {
                   label: $t('$quantity'),
-                  prop: 'last_30_num',
                   width: 65,
                   sortable: 'custom',
-                  fitColumn: true
+                  fitColumn: true,
+                  render(h, scope) {
+                    return numFormat(scope.last_30_num)
+                  }
                 }
               ]
             }
@@ -703,22 +709,24 @@ export default defineComponent({
       })
       state.showDialog = false
     }
-    // FIXME: not check
     const params = reactive({
       market: router.currentRoute.value.query?.Cpage || 'rakuten',
-      catalog_id: 0,
-      track_type: router.currentRoute.value.query?.catalog || 'price',
+      catalog_id: router.currentRoute.value.query?.catalogId,
+      track_type: router.currentRoute.value.query?.type
+        ? router.currentRoute.value.query?.type
+        : '',
       sort_type: 'last_30_sales',
       order_type: 'desc'
-      // page: 1
-      // page_size: 20
     })
+
     // FIXME: I don't know usage of NDownload.
     const getData = (type, info) => {
       if (type === 'download') {
         console.log('type = ' + type)
         console.log('info = ' + info)
-        NDownLoad(params, '/item/get-item-list', info)
+
+        NDownLoad(params, 'item/get-item-list', type)
+        // NDownLoad(params, SHOP_URL.NOTICESHOPLIST, type)
       }
     }
     const resultFunction = (data) => {

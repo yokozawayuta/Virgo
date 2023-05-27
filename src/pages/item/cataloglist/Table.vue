@@ -163,7 +163,9 @@ export default defineComponent({
                   width: 'auto',
                   fitColumn: true,
                   render(h, scope) {
-                    return h(<span>{numFormat(scope.last_7_sales)}</span>)
+                    return h(
+                      <span>{numFormat(scope.last_7_sales / 1000)}</span>
+                    )
                   }
                 }
               ],
@@ -178,7 +180,9 @@ export default defineComponent({
                   width: 'auto',
                   fitColumn: true,
                   render(h, scope) {
-                    return h(<span>{numFormat(scope.last_14_sales)}</span>)
+                    return h(
+                      <span>{numFormat(scope.last_14_sales / 1000)}</span>
+                    )
                   }
                 }
               ],
@@ -193,7 +197,9 @@ export default defineComponent({
                   width: 'auto',
                   fitColumn: true,
                   render(h, scope) {
-                    return h(<span>{numFormat(scope.last_30_sales)}</span>)
+                    return h(
+                      <span>{numFormat(scope.last_30_sales / 1000)}</span>
+                    )
                   }
                 }
               ],
