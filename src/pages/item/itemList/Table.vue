@@ -18,7 +18,7 @@
           <NButton
             colorType="white"
             class="btn"
-            @click.stop="getData('download', 'xls')"
+            @click.stop="fetchItemData('download', 'xls')"
           >
             <q-icon class="fas fa-download q-mr-xs"></q-icon>
             XLS DL
@@ -28,7 +28,7 @@
           <NButton
             colorType="white"
             class="btn"
-            @click.stop="getData('download', 'csv')"
+            @click.stop="fetchItemData('download', 'csv')"
           >
             <q-icon class="fas fa-download q-mr-xs"></q-icon>
             CSV DL
@@ -41,11 +41,13 @@
       <template #content>
         <div class="table-content" v-loading="loading">
           <NTable
+            border
+            stripe
             :tableName="tableName"
             :tableData="tableData"
             :multipleSelect="true"
-            border
-            stripe
+            :defaultSort="defaultSort"
+            @changeSort="fetchItemData('order', $event)"
           ></NTable>
         </div>
         <div class="pagination-content">
@@ -88,6 +90,7 @@ import { defineComponent, reactive, toRefs, inject, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { $t } from 'src/boot/i18n'
+import dayjs from 'dayjs'
 import {
   getItemList,
   getCatalogs,
@@ -101,9 +104,9 @@ import { NDownLoad } from 'src/util/download'
 import store from 'src/store/index.js'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
-import NTable from 'src/components/NTable.vue'
+import NTable from 'src/components/NTable'
 import ToolTip from 'src/components/Tooltip'
-import NSelect from 'src/components/form/NSelect.vue'
+import NSelect from 'src/components/form/NSelect'
 import NButton from 'src/components/NButton'
 import AddBtnVue from '../component/addBtn.vue'
 import DeleteDialog from './DeleteDialog'
@@ -136,6 +139,10 @@ export default defineComponent({
     const resize = () => {
       //
     }
+    const defaultSort = ref({
+      prop: 'last_30_sales',
+      order: 'descending'
+    })
     const state = reactive({
       chartId: 'itemList',
       catalog: '',
@@ -150,6 +157,7 @@ export default defineComponent({
         // image
         {
           width: 80,
+          prop: 'item_image',
           fixed: true,
           render(h, scope) {
             const img = scope.item_image ? scope.item_image : ''
@@ -165,6 +173,7 @@ export default defineComponent({
         {
           label: $t('$itemName'),
           minWidth: 375,
+          prop: 'item_title',
           fixed: true,
           render(h, scope) {
             const trimmed =
@@ -240,6 +249,7 @@ export default defineComponent({
         {
           label: $t('$shopName'),
           width: 100,
+          prop: 'shop_title',
           render(h, scope) {
             return h('div', {}, [
               h(
@@ -257,6 +267,7 @@ export default defineComponent({
               ? $t('$price3')
               : $t('$price2'),
           width: 70,
+          prop: 'price',
           sortable: 'custom',
           render(h, scope) {
             return numFormat(scope.price)
@@ -266,6 +277,7 @@ export default defineComponent({
         {
           label: $t('$freePostage'),
           width: 45,
+          prop: 'free_postage',
           render(h, scope) {
             return h('div', {}, [
               h(
@@ -285,6 +297,7 @@ export default defineComponent({
         {
           label: $t('$inventory'),
           width: 45,
+          prop: 'has_inventory',
           render(h, scope) {
             return h('div', {}, [
               h(
@@ -306,6 +319,7 @@ export default defineComponent({
         {
           label: $t('$point'),
           width: 45,
+          prop: 'point',
           sortable: 'custom',
           render(h, scope) {
             return h('div', {}, [
@@ -320,17 +334,19 @@ export default defineComponent({
         // sales
         {
           label: $t('$lastSaleAll'),
-          prop: 'last_total',
           minWidth: 400,
+          prop: 'last_total',
+          sortable: 'custom',
           children: [
             // 1week
             {
               label: $t('$7days'),
               width: 80,
+              sortable: 'custom',
               children: [
                 {
                   headerRender(h, scope) {
-                    const m7 = () => {
+                    const messageFor7days = () => {
                       switch (state.market) {
                         case 'rakuten':
                           return $t('$salesDescription7daysRakuten')
@@ -346,23 +362,26 @@ export default defineComponent({
                       [
                         h('span', {}, $t('$sales')),
                         h(ToolTip, {
-                          msg: m7()
+                          msg: messageFor7days()
                         })
                       ]
                     )
                   },
                   label: $t('$sales'),
-                  sortable: 'custom',
                   width: 90,
+                  prop: 'last_7_sales',
+                  sortable: 'custom',
                   fitColumn: true,
                   render(h, scope) {
-                    return numFormat(scope.last_7_sales / 1000)
+                    return numFormat((scope.last_7_sales * 1) / 1000)
                   }
                 },
                 {
                   label: $t('$quantity'),
-                  sortable: 'custom',
                   width: 65,
+                  // FIXME: sort not work
+                  prop: 'last_7_num',
+                  sortable: 'custom',
                   fitColumn: true,
                   render(h, scope) {
                     return numFormat(scope.last_7_num)
@@ -377,7 +396,7 @@ export default defineComponent({
               children: [
                 {
                   headerRender(h, scope) {
-                    const m14 = () => {
+                    const messageFor14days = () => {
                       switch (state.market) {
                         case 'rakuten':
                           return $t('$salesDescription14daysRakuten')
@@ -393,22 +412,24 @@ export default defineComponent({
                       [
                         h('span', {}, $t('$sales')),
                         h(ToolTip, {
-                          msg: m14()
+                          msg: messageFor14days()
                         })
                       ]
                     )
                   },
                   label: $t('$sales'),
                   width: 90,
+                  prop: 'last_14_sales',
                   sortable: 'custom',
                   fitColumn: true,
                   render(h, scope) {
-                    return numFormat(scope.last_14_sales / 1000)
+                    return numFormat((scope.last_14_sales * 1) / 1000)
                   }
                 },
                 {
                   label: $t('$quantity'),
                   width: 65,
+                  prop: 'last_14_num',
                   sortable: 'custom',
                   fitColumn: true,
                   render(h, scope) {
@@ -424,7 +445,7 @@ export default defineComponent({
               children: [
                 {
                   headerRender(h, scope) {
-                    const m30 = () => {
+                    const messageFor30days = () => {
                       switch (state.market) {
                         case 'rakuten':
                           return $t('$salesDescription30daysRakuten')
@@ -437,21 +458,23 @@ export default defineComponent({
                     return h('span', {}, [
                       h('span', {}, $t('$sales')),
                       h(ToolTip, {
-                        msg: m30()
+                        msg: messageFor30days()
                       })
                     ])
                   },
                   label: $t('$sales'),
                   width: 90,
+                  prop: 'last_30_sales',
                   sortable: 'custom',
                   fitColumn: true,
                   render(h, scope) {
-                    return numFormat(scope.last_30_sales / 1000)
+                    return numFormat((scope.last_30_sales * 1) / 1000)
                   }
                 },
                 {
                   label: $t('$quantity'),
                   width: 65,
+                  prop: 'last_30_num',
                   sortable: 'custom',
                   fitColumn: true,
                   render(h, scope) {
@@ -482,7 +505,10 @@ export default defineComponent({
           label: $t('$addTime'),
           width: 90,
           prop: 'notice_date',
-          sortable: 'custom'
+          sortable: 'custom',
+          render(h, scope) {
+            return dayjs(scope.notice_date).format('YYYY-MM-DD')
+          }
         },
         // switch
         {
@@ -491,7 +517,6 @@ export default defineComponent({
           prop: 'index',
           fixed: 'right',
           render(h, scope) {
-            // console.log(scope.unique_item_code)
             return h('div', {}, [
               h(AddBtnVue, {
                 market: state.market,
@@ -623,14 +648,14 @@ export default defineComponent({
     // FIXME: under construction
     const moveItem = () => {
       state.showDialog3 = false
-      const params = {
-        market: state.market,
-        unique_item_codes: [], //
-        from_catalog_id: 0,
-        to_catalog_id: [state.catalog] //
-      }
+      // const params = {
+      //   market: state.market,
+      //   unique_item_codes: [], //
+      //   from_catalog_id: 0,
+      //   to_catalog_id: [state.catalog] //
+      // }
       // /api/item/move-item
-      console.log(params)
+      // console.log(params)
     }
 
     const selectAllCheckBox = (checked) => {
@@ -688,7 +713,7 @@ export default defineComponent({
         ElMessage.error($t('$itemCheckboxIsEmpty'))
       }
     }
-    // FIXME: under contrruction
+    // FIXME: under contruction
     const delItem = () => {
       const uic = []
       for (const item of state.unique_item_codes) {
@@ -720,14 +745,22 @@ export default defineComponent({
     })
 
     // FIXME: I don't know usage of NDownload.
-    const getData = (type, info) => {
-      if (type === 'download') {
+    const fetchItemData = (type, info) => {
+      if (type === 'order') {
+        params.sort_type = info.prop
+        params.order_type = info.order === 'descending' ? 'desc' : 'asc'
+        defaultSort.value.prop = info.prop
+        defaultSort.value.order = info.order
+      } else if (type === 'category') {
+        params.cid_path = info
+      } else if (type === 'download') {
         console.log('type = ' + type)
         console.log('info = ' + info)
 
         NDownLoad(params, 'item/get-item-list', type)
         // NDownLoad(params, SHOP_URL.NOTICESHOPLIST, type)
       }
+      queryData(1, true)
     }
     const resultFunction = (data) => {
       // filter word
@@ -748,7 +781,6 @@ export default defineComponent({
         return data
       }
     }
-    console.log(params)
     const {
       loading,
       curPage,
@@ -785,12 +817,13 @@ export default defineComponent({
       delItem,
       itemMoveToFolder,
       moveItem,
-      getData,
+      fetchItemData,
       getAllAuthPro,
       linkTo,
       ToolTip,
       ...toRefs(params),
-      ...toRefs(state)
+      ...toRefs(state),
+      defaultSort
     }
   }
 })
