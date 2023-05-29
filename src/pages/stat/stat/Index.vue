@@ -190,7 +190,6 @@ export default {
     })
 
     function changeCid(param) {
-      console.log(param)
       state.condition.cid_path = param.cid_path
       state.conditionRef.setCurrentKey(param.unique_key)
       if (param.unique_key) {

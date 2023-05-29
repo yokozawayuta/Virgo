@@ -102,7 +102,10 @@ export default {
       tableData: [],
       breadCrumb: []
     })
-    console.log(state.platform_shop_code)
+    const arr = getDateArray(14, 'month', 2)
+    arr.forEach(item => {
+      state.monthList.unshift({ value: item, label: item })
+    })
     const params = reactive({
       market: state.market,
       cid_path: state.cidPath,
@@ -125,12 +128,10 @@ export default {
       prop: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : 'lv0rank',
       order: 'descending'
     })
-    const arr = getDateArray(14, 'month', 2)
-    state.date = arr[0]
-    arr.forEach(item => {
-      state.monthList.unshift({ value: item, label: item })
-    })
     getTableName()
+    function getCategory(category) {
+      state.cidPath = category
+    }
     function getTableName() {
       if (params.date_type === 'day') {
         if (state.market === 'amazon') { // asin img 商品名  category
@@ -280,7 +281,7 @@ export default {
                 return (
                 <span>
                 <span>{$t('$shop_1v3_rank')}</span>
-                <Tooltip msg={$t('shop_1v3_rank_tooltip')}></Tooltip>
+                <Tooltip msg={$t('$shop_1v3_rank_tooltip')}></Tooltip>
                 </span>
                 )
               }
@@ -458,7 +459,15 @@ export default {
               width: 120,
               prop: 'sales_total',
               sortable: 'custom',
-              fitColumn: true
+              fitColumn: true,
+              headerRender(h, scope) {
+                return (
+                <span>
+                <span>{$t('$hotShop_table14')}</span>
+                <Tooltip msg={$t('$stat_sales_tootip')}></Tooltip>
+                </span>
+                )
+              }
             },
             {
               label: $t('$hotShop_table25'),
@@ -512,6 +521,8 @@ export default {
           name: 'trendDetail',
           query: filterParams({
             Cpage: state.market,
+            date: params.date,
+            type: params.date_type,
             platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
             cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
             item_keyword_like: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
@@ -572,7 +583,8 @@ export default {
       resData,
       getData,
       headerMethod,
-      goToPath
+      goToPath,
+      getCategory
     }
   }
 }

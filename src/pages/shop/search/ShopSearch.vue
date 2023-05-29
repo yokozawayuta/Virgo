@@ -561,7 +561,6 @@ export default {
         diff = -1
       }
       if (rowIndex === 0) {
-        console.log(row)
         row[2 + diff].colSpan = 2
         row[3 + diff].colSpan = 0
         if (columnIndex === 3 + diff) {

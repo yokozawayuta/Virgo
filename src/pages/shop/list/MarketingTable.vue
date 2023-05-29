@@ -377,7 +377,6 @@ export default {
 
     function resultFunc(result) {
       result = format(result)
-      console.log(result)
       return result
     }
 
@@ -406,7 +405,6 @@ export default {
 
     function handleChecked(result) {
       state.checked = result
-      console.log(state.checked)
     }
 
     function showOrder() {
@@ -465,8 +463,6 @@ export default {
     function jumpToDetail(e, row) {
       router.push({ name: 'topItemList', query: { platform_shop_code: encodeURIComponent(row.platform_shop_code), Cpage: state.market } })
       // todo
-      console.log('跳转')
-      console.log(row)
     }
 
     function emitNoticeShop(e, row) {

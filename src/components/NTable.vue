@@ -55,7 +55,6 @@ export default defineComponent({
     }
   },
   setup(prop, context) {
-    console.log(prop.tableName)
     const columnList = ref([])
     columnList.value = cloneDeep(prop.tableName)
     const TableRef = ref(null)

@@ -37,6 +37,7 @@
         <div class="margin-collapse"></div>
       </template>
     </ChartFrame>
+    <ItemCompare ref="compareRef" @compare="goToCompare" @stopMove="stopMove" @startMove="startMove" ></ItemCompare>
   </ResultFrame>
 </template>
 <script>
@@ -57,14 +58,16 @@ import dayjs from 'dayjs'
 import router from 'src/router/index.js'
 import { NDownLoad } from 'src/util/download'
 import { getHtml, filterParams } from 'src/util/diff'
+import ItemCompare from '../list/compare/itemCompare.vue'
 import HtmlText from '../component/htmlText.vue'
 //  路由接收参数 platform_shop_code, cid_path：类目cid ，unique_item_code，type: [title, price],date_start, date_end
 export default {
-  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NDatePicker },
+  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NDatePicker, ItemCompare },
   setup() {
     const route = useRouter()
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      compareRef: null,
       typeList: [
         { label: $t('$price2'), value: 'price' },
         { label: $t('$shop_change_name'), value: 'title' },
@@ -104,10 +107,10 @@ export default {
         state.tableName = [ // img 商品名 单品确认 category 旧价格 新价格 日期
           {
             label: $t('$itemName'),
-            minWidth: 70,
+            width: 70,
             render(h, scope) {
               return (
-            <img src={scope.item_image} width="60" height="60"/>
+                <img src={scope.item_image} width="60" height="60" onClick={() => addItem(scope)}/>
               )
             }
           },
@@ -362,10 +365,21 @@ export default {
         })
       }
     }
+    function addItem(row) {
+      state.compareRef.addItem(row)
+    }
+    function stopMove() {
+      document.body.style.overflow = 'hidden'
+    }
+    function startMove() {
+      document.body.style.overflow = 'auto'
+    }
     return {
       ...toRefs(state),
       ...toRefs(params),
       loading,
+      stopMove,
+      startMove,
       curPage,
       pageSize,
       tableData,

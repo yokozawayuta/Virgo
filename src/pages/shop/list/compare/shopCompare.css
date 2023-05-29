@@ -107,11 +107,17 @@
 #selectItem .bul > li,.select-container .bul > li{
     margin:18px 8px;
 }
-#selectItem .item-bul{
-  margin:18px 8px 0px 8px;
-  padding: 0;
+#selectItem .item-ul-container1 {
+  width: 380px;
   overflow-x: auto;
-  scrollbar-width: none;
+}
+#selectItem .item-ul-container1::-webkit-scrollbar {
+  display: none;
+}
+#selectItem .item-bul{
+  margin:18px 8px 0px 0px;
+  padding: 0;
+  margin-right: 80px;
 }
 .hidden2{
     display:none;
@@ -236,6 +242,11 @@ ul.bul > li::before{
   flex-flow: column;
   align-items:center;
   color: white;
+  padding: 10px 0 0 0;
+  .icon-delete-img{
+    top: 0px;
+    right: -10px;
+  }
 
 }
 .img-item:hover{
@@ -244,7 +255,7 @@ ul.bul > li::before{
 .item-show .icon-delete-img{
     opacity: 0;
 }
-.shitem-show:hover .icon-delete-img{
+.item-show:hover .icon-delete-img{
     opacity: 1;
     cursor: pointer;
 }

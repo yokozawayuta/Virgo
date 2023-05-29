@@ -382,7 +382,6 @@ export default {
 
     function handleChecked(result) {
       state.checked = result
-      console.log(state.checked)
     }
 
     function showOrder() {
@@ -431,7 +430,6 @@ export default {
     }
 
     function emitOrder(shopCode, actionType) {
-      console.log(curPage)
       emit('order', { platform_shop_code: shopCode, action_type: actionType, curPage })
     }
 
@@ -456,14 +454,10 @@ export default {
       router.push({ name: 'itemList', query: { platform_shop_code: encodeURIComponent(row.platform_shop_code), Cpage: state.market } })
       e.stopPropagation()
       // todo
-      console.log('跳转')
-      console.log(row)
     }
 
     function addToCompare(e, row) {
       emit('addToCompare', row)
-      console.log('比较')
-      console.log(row)
     }
 
     watch(

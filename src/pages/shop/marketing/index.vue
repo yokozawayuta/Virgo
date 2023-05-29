@@ -33,6 +33,7 @@ import MarketTrack from './marketTrack.vue'
 import ShopAds from './shopAds/Index'
 import ItemAds from './ItemAds/Index'
 import { getShopTitle } from 'src/api/shop'
+import { getItemInfo } from 'src/api/item'
 import { filterParams } from 'src/util/diff'
 export default {
   components: { AnalysisItemList, MarketTrack, ShopAds, ItemAds },
@@ -43,6 +44,7 @@ export default {
       tab: route.currentRoute.value.name || 'itemList',
       date: route.currentRoute.value.query.date || '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
+      unique_item_code: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : '',
       shopId: '',
       breadCrumb: [],
       type: '1',
@@ -110,6 +112,20 @@ export default {
           shopTitle.value = res.data.data.shop_title
           state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'list' })
           state.breadCrumb.splice(4, 0, { title: $t('$advertisementAnalysis'), path: 'AnalysisItemList' })
+          if (state.unique_item_code) {
+            getItemDetail()
+          }
+        }
+      })
+    }
+    function getItemDetail() {
+      const params = {
+        market: state.market,
+        unique_item_codes: [state.unique_item_code]
+      }
+      getItemInfo(params).then(res => {
+        if (res.data.code === 20000) {
+          state.breadCrumb.splice(5, 0, { title: res.data.data.list[0].item_title })
         }
       })
     }

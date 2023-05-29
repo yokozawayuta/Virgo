@@ -40,6 +40,7 @@
           />
         </div>
         <div class="margin-collapse"></div>
+        <ItemCompare ref="compareRef" @compare="goToCompare" @stopMove="stopMove" @startMove="startMove" ></ItemCompare>
       </template>
     </ChartFrame>
   </ResultFrame>
@@ -64,16 +65,18 @@ import NSelect from 'src/components/form/NSelect.vue'
 import { NDownLoad } from 'src/util/download'
 import AdIconVue from '../component/adIcon/AdIcon.vue'
 import { getAdTypeList } from '../commonJs/shopAdType'
+import ItemCompare from '../list/compare/itemCompare.vue'
 import { filterParams } from 'src/util/diff'
 
 // import RakutenPlanIconVue from '../component/rakutenPlanIcon/RakutenPlanIcon.vue'
 //  路由接收参数 platform_shop_code, cid_path：类目cid ，item_title, ad_type, date, sort_type,order_type
 export default {
-  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, CategoryCascade, NSelect },
+  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, CategoryCascade, NSelect, ItemCompare },
   setup() {
     const route = useRouter()
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      compareRef: null,
       typeList: [
         { label: $t('$shop_ads_not_limit'), value: '' },
         { label: $t('$shop_ads_web'), value: 1 },
@@ -130,7 +133,7 @@ export default {
         width: 70,
         render(h, scope) {
           return (
-            <img src={scope.item_image} width="60" height="60"/>
+            <img src={scope.item_image} width="60" height="60" onClick={() => addItem(scope)}/>
           )
         }
       },
@@ -389,6 +392,15 @@ export default {
         }
       }
     }
+    function addItem(row) {
+      state.compareRef.addItem(row)
+    }
+    function stopMove() {
+      document.body.style.overflow = 'hidden'
+    }
+    function startMove() {
+      document.body.style.overflow = 'auto'
+    }
     return {
       ...toRefs(state),
       loading,
@@ -401,7 +413,9 @@ export default {
       defaultSort,
       getCategory,
       headerMethod,
-      getData
+      getData,
+      stopMove,
+      startMove
     }
   }
 }

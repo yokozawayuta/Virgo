@@ -292,14 +292,13 @@ export default {
           name: 'shopItems',
           query: filterParams({
             Cpage: state.market,
-            shops: state.shops ? encodeURIComponent(JSON.stringify(state.shops)) : '',
+            shops: state.shops.length === state.shopList.length ? '' : state.shops ? encodeURIComponent(JSON.stringify(state.shops)) : '',
             cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
             date: params.date,
             sort_type: params.sort_type,
             order_type: params.order_type
           })
         })
-        return
       }
       queryData(1, true)
     }
@@ -347,6 +346,13 @@ export default {
         })
       }
     }
+    state.checkAll = computed(() => {
+      if (state.shops.length === state.shopList.length) {
+        return true
+      } else {
+        return false
+      }
+    })
     return {
       ...toRefs(state),
       loading,

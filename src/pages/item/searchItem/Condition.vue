@@ -315,7 +315,6 @@ export default defineComponent({
     }
 
     const update = () => {
-      console.log('UPDATE')
       state.injectSearchParams = params.value
     }
 

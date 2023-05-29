@@ -58,6 +58,8 @@ function NDownLoad(params, url, type) {
         }
         close()
       }
+    }).finally(() => {
+      close()
     })
   }
 }
