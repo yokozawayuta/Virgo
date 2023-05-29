@@ -50,6 +50,7 @@
           <NTable
             border
             stripe
+            scrollbar-always-on
             :tableData="tableData"
             :tableName="tableName"
             :multipleSelect="true"
@@ -70,6 +71,7 @@
       </template>
     </ChartFrame>
   </ResultFrame>
+  <NoticePanel v-if="tableData.length > 0" />
   <NoticeDialog
     :unique_item_codes="unique_item_codes"
     :showDialog="showDialog"
@@ -93,7 +95,7 @@ import { defineComponent, inject, reactive, toRefs, watch, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { cloneDeep } from 'lodash'
 import { $t } from 'src/boot/i18n'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElTooltip } from 'element-plus'
 import store from 'src/store/index.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
@@ -113,6 +115,7 @@ import ToolTip from 'src/components/Tooltip'
 import NButton from 'src/components/NButton'
 import NSelect from 'src/components/form/NSelect'
 import NoticeDialog from './NoticeDialog'
+import NoticePanel from './NoticePanel'
 
 export default defineComponent({
   inheritAttrs: false,
@@ -123,7 +126,8 @@ export default defineComponent({
     NTable,
     NButton,
     NSelect,
-    NoticeDialog
+    NoticeDialog,
+    NoticePanel
   },
   injects: ['showDialog', 'refresh', 'checkedName'],
   setup(_, { emit }) {
@@ -172,7 +176,7 @@ export default defineComponent({
         {
           label: $t('$itemName'),
           width: 'auto',
-          minWidth: 160,
+          minWidth: 375,
           prop: 'item_title',
           render(h, scope) {
             const trimmed =
@@ -219,34 +223,7 @@ export default defineComponent({
                     h(
                       'span',
                       {
-                        class: 'table-title',
-                        onClick: () => {
-                          const query = () => {
-                            if (index === 0) {
-                              return {
-                                Cpage: state.market,
-                                lv1cid: item.replace('@', '').split('#')[2],
-                                page: 1,
-                                catalogId: 0
-                              }
-                            } else if (index === 1) {
-                              return {
-                                Cpage: state.market,
-                                lv2cid: item.replace('@', '').split('#')[3],
-                                page: 1,
-                                catalogId: 0
-                              }
-                            } else if (index === 2) {
-                              return {
-                                Cpage: state.market,
-                                lv3cid: item.replace('@', '').split('#')[4],
-                                page: 1,
-                                catalogId: 0
-                              }
-                            }
-                          }
-                          linkTo('itemListItem', {}, {}, query())
-                        }
+                        class: 'genre-text'
                       },
                       scope?.category[item]
                     )
@@ -514,28 +491,37 @@ export default defineComponent({
           fixed: 'right',
           render(h, scope) {
             return h(
-              'span',
+              ElTooltip,
               {
-                class: 'shop-operate',
-                onClick: () => {
-                  console.log(scope)
-                  // FIXME: shopID is obsolete.
-                  const params = {
-                    id: '206032'
-                  }
-                  const state = {
-                    catalogId: 0
-                  }
-                  const query = {
-                    catalogId: 0,
-                    itemCode: scope.item_code,
-                    access_type: '',
-                    date: 0
-                  }
-                  linkTo('itemRankTrend', params, state, query)
-                }
+                content: $t('$gotoItemDetail'),
+                effect: 'light',
+                offset: 1
               },
-              $t('$shop_operate')
+              () => [
+                h(
+                  'span',
+                  {
+                    class: 'shop-operate',
+                    onClick: () => {
+                      // FIXME: shopID is obsolete.
+                      const params = {
+                        id: '0'
+                      }
+                      const state = {
+                        catalogId: 0
+                      }
+                      const query = {
+                        catalogId: 0,
+                        itemCode: scope.item_code,
+                        access_type: '',
+                        date: 0
+                      }
+                      linkTo('itemRankTrend', params, state, query)
+                    }
+                  },
+                  $t('$shop_operate')
+                )
+              ]
             )
           }
         },
@@ -717,16 +703,12 @@ export default defineComponent({
     }
 
     const fetchItemData = (type, info) => {
-      console.log(info)
-      // FIXME: prop shorted..
+      // FIXME: sort_type is not work.
       if (type === 'order') {
         state.params.sort_type = info.prop
         state.params.order_type = info.order === 'descending' ? 'desc' : 'asc'
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
-        queryData(1, true)
-      } else if (type === 'category') {
-        state.params.cid_path = info
         queryData(1, true)
       } else if (type === 'download') {
         NDownLoad({ ...state.params, dl_type: info }, ITEM_URL.SEARCHITEM, info)
@@ -792,6 +774,9 @@ export default defineComponent({
 :deep(.el-table th.el-table__cell) {
   padding: 4px 0;
 }
+:deep(.el-table th .cell) {
+  line-height: 110% !important;
+}
 :deep(.el-pagination) {
   margin-top: 0px;
   padding-top: 8px;
@@ -807,5 +792,11 @@ export default defineComponent({
 }
 :deep(.el-form-item) {
   margin-bottom: 8px;
+}
+:deep(.el-table .cell .genre-text) {
+  color: $grey-10 !important;
+}
+:deep(.el-table .el-table__cell .el-popper .el-popper__arrow) {
+  display: block !important;
 }
 </style>

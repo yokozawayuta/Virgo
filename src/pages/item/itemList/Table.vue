@@ -43,6 +43,7 @@
           <NTable
             border
             stripe
+            scrollbar-always-on
             :tableName="tableName"
             :tableData="tableData"
             :multipleSelect="true"
@@ -84,11 +85,12 @@
   />
   <DescriptionDialog />
   <ConfirmDialog @moveItem="setMoveItem" />
+  <NoticePanel v-if="tableData.length > 0" />
 </template>
 <script>
 import { defineComponent, reactive, toRefs, inject, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElTooltip } from 'element-plus'
 import { $t } from 'src/boot/i18n'
 import { cloneDeep } from 'lodash'
 import dayjs from 'dayjs'
@@ -115,6 +117,7 @@ import AddBtnVue from '../component/SetTrackItemBtn.vue'
 import DeleteDialog from './DeleteDialog'
 import DescriptionDialog from './DescriptionDialog'
 import ConfirmDialog from './ConfirmDialog'
+import NoticePanel from './NoticePanel'
 
 export default defineComponent({
   name: 'ItemList',
@@ -126,7 +129,8 @@ export default defineComponent({
     NButton,
     DeleteDialog,
     DescriptionDialog,
-    ConfirmDialog
+    ConfirmDialog,
+    NoticePanel
   },
   props: {
     filterKeywordRef: {
@@ -177,7 +181,7 @@ export default defineComponent({
           label: $t('$itemName'),
           minWidth: 375,
           prop: 'item_title',
-          fixed: true,
+          // fixed: true,
           render(h, scope) {
             const trimmed =
               scope?.item_title?.length > 100
@@ -286,7 +290,7 @@ export default defineComponent({
         // fee
         {
           label: $t('$freePostage'),
-          width: 45,
+          minWidth: 30,
           prop: 'free_postage',
           render(h, scope) {
             return h('div', {}, [
@@ -306,7 +310,7 @@ export default defineComponent({
         // stock
         {
           label: $t('$inventory'),
-          width: 45,
+          minWidth: 30,
           prop: 'has_inventory',
           render(h, scope) {
             return h('div', {}, [
@@ -328,7 +332,7 @@ export default defineComponent({
         // point
         {
           label: $t('$point'),
-          width: 45,
+          minWidth: 30,
           prop: 'point',
           sortable: 'custom',
           render(h, scope) {
@@ -499,6 +503,7 @@ export default defineComponent({
         {
           label: $t('$reviewNum2'),
           width: 60,
+
           prop: 'review_num',
           sortable: 'custom'
         },
@@ -559,26 +564,36 @@ export default defineComponent({
           fixed: 'right',
           render(h, scope) {
             return h(
-              'span',
+              ElTooltip,
               {
-                class: 'shop-operate',
-                onClick: () => {
-                  const params = {
-                    id: '206032' // what is this?
-                  }
-                  const state = {
-                    catalogId: 0
-                  }
-                  const query = {
-                    catalogId: 0,
-                    itemCode: scope.item_code,
-                    access_type: '',
-                    date: 0
-                  }
-                  linkTo('itemRankTrend', params, state, query)
-                }
+                content: $t('$gotoItemDetail'),
+                effect: 'light',
+                offset: 1
               },
-              $t('$shop_operate')
+              () => [
+                h(
+                  'span',
+                  {
+                    class: 'shop-operate',
+                    onClick: () => {
+                      const params = {
+                        id: '206032' // what is this?
+                      }
+                      const state = {
+                        catalogId: 0
+                      }
+                      const query = {
+                        catalogId: 0,
+                        itemCode: scope.item_code,
+                        access_type: '',
+                        date: 0
+                      }
+                      linkTo('itemRankTrend', params, state, query)
+                    }
+                  },
+                  $t('$shop_operate')
+                )
+              ]
             )
           }
         },
@@ -896,6 +911,9 @@ export default defineComponent({
 }
 :deep(.el-table th.el-table__cell) {
   padding: 4px 0;
+}
+:deep(.el-table th .cell) {
+  line-height: 110% !important;
 }
 :deep(.el-pagination) {
   margin-top: 0px;

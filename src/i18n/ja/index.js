@@ -357,5 +357,13 @@ export default {
   $filteredByCategoryLv2: '第2階層ジャンルでフィルタしました。',
   $filteredByCategoryLv1: '第1階層ジャンルでフィルタしました。',
   $confirmNoticeItem: 'を追跡しますか?',
-  $itemTrackSuccess: '件の追跡に成功しました'
+  $itemTrackSuccess: '件の追跡に成功しました',
+  $gotoItemDetail: '商品詳細を見る',
+  $gotoItemInCatalog: 'フォルダ内商品を見る',
+  $gotoItemTrend: 'フォルダ内商品の情勢',
+  $gotoItemTrack: 'フォルダ内商品の追跡情報',
+  $renameCatalog: '名称を変更する',
+  $hint: 'ヒント',
+  $hintDescription: '商品画像をクリックすることで商品比較リストに追加し、複数商品の情報が比較できます',
+  $dismissHint: 'このヒントを表示しない'
 }
