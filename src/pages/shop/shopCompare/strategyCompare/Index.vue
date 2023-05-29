@@ -65,6 +65,7 @@ export default {
       dateEnd: '',
       result: null,
       categoryTitle: '',
+      categoryTitleTmp: '',
       loading: false,
       chartKey: 0,
       cid_path: '',
@@ -79,13 +80,14 @@ export default {
 
     function getCategory(category, title, isInit) {
       state.cid_path = category
-      state.categoryTitle = title
+      state.categoryTitleTmp = title
       if (isInit) {
         getData()
       }
     }
     function getData() {
       state.searchedCid = state.cid_path
+      state.categoryTitle = state.categoryTitleTmp.replace(/\((.+)\)/, '')
       const params = {
         market: route.query?.Cpage || 'rakuten',
         platform_shop_codes: state.platform_shop_codes,
