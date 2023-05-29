@@ -120,6 +120,14 @@ a {
   span{
     color:#333;
     font-size:14px;
+
+    &.link {
+      cursor: pointer;
+      color: #337ab7;
+      &:hover {
+        text-decoration: underline;
+      }
+    }
   }
   .split{
     margin: 0 5px;
@@ -196,6 +204,13 @@ a {
     color: #0f55ad;
   }
   opacity:0.7
+}
+.tab-contents {
+  background-color: #fcfcfc;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.15);
+  padding: 20px 25px 60px;
+  margin-right: 10px;
+  border-width: 0;
 }
 
 .noborder{
