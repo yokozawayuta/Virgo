@@ -57,7 +57,7 @@
     </ChartFrame>
   </ResultFrame>
   <ItemCompareDialog v-model="showDialog" @callback="showDialog = false"></ItemCompareDialog>
-  <ItemCompare ref="compareRef" @compare="goToCompare"></ItemCompare>
+  <ItemCompare ref="compareRef" @compare="goToCompare" ></ItemCompare>
 </template>
 <script>
 import NormalBtn from 'src/components/NormalBtn'

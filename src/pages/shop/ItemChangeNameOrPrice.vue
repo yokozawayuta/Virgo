@@ -66,7 +66,7 @@
         </ChartFrame>
       </ResultFrame>
       <ItemCompareDialog v-model="showDialog" @callback="showDialog = false"></ItemCompareDialog>
-      <ItemCompare ref="compareRef" @compare="goToCompare" @stopMove="stopMove" @startMove="startMove" ></ItemCompare>
+      <ItemCompare ref="compareRef" @compare="goToCompare" ></ItemCompare>
     </div>
   </div>
 </template>
@@ -419,12 +419,6 @@ export default {
     function addItem(row) {
       state.compareRef.addItem(row)
     }
-    function stopMove() {
-      document.body.style.overflow = 'hidden'
-    }
-    function startMove() {
-      document.body.style.overflow = 'auto'
-    }
     return {
       ...toRefs(state),
       ...toRefs(params),
@@ -436,8 +430,6 @@ export default {
       resData,
       tableTitle,
       defaultSort,
-      stopMove,
-      startMove,
       getData,
       goToPath,
       headerMethod,

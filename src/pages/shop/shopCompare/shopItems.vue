@@ -62,7 +62,7 @@ import { useRouter } from 'vue-router'
 import { NDownLoad } from 'src/util/download'
 import CategoryCascadeSales from 'src/components/categorySales.vue'
 import { $t } from 'src/boot/i18n'
-import { getDateArray } from 'src/util/date'
+import { getMonthsInRange } from 'src/util/date'
 import router from 'src/router/index.js'
 import { filterParams } from 'src/util/diff'
 export default {
@@ -81,12 +81,13 @@ export default {
       shops: route.currentRoute.value.query.shops ? JSON.parse(decodeURIComponent(route.currentRoute.value.query.shops)) : [],
       date: route.currentRoute.value.query.date || ''
     })
-    const arr = getDateArray(14, 'month', 2)
+    const monthRange = getCompareShop('shop-dateRange').monthRange
+    const arr = getMonthsInRange(monthRange.start, monthRange.end)
     arr.forEach(item => {
-      state.monthList.unshift({ value: item, label: item })
+      state.monthList.push({ value: item, label: item })
     })
     if (!state.date) {
-      state.date = arr[0]
+      state.date = arr[arr.length - 1]
     }
     state.shopList = getCompareShop(state.market + 'NewShopIds')
     if (state.shops.length < 1) {

@@ -43,7 +43,7 @@
 </template>
 <script>
 import NButton from 'src/components/NButton'
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs, onMounted, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import { $t } from 'src/boot/i18n'
 import { useRoute } from 'vue-router'
@@ -58,6 +58,61 @@ export default {
   },
   emits: ['compare'],
   setup(props, { emit }) {
+    function scrollInit() {
+      // 获取要绑定事件的元素
+      const nav = document.getElementById('compare-shop-ul')
+      // document.addEventListener('DOMMouseScroll', handler, false)
+      // 添加滚轮滚动监听事件，一般是用下面的方法，上面的是火狐的写法
+      nav.addEventListener('mousewheel', handler, false)
+      // 滚动事件的出来函数
+      function handler(event) {
+        // 获取滚动方向
+        const detail = event.wheelDelta || event.detail
+        // 定义滚动方向，其实也可以在赋值的时候写
+        const moveForwardStep = 1
+        const moveBackStep = -1
+        // 定义滚动距离
+        let step = 0
+        // 判断滚动方向,这里的100可以改，代表滚动幅度，也就是说滚动幅度是自定义的
+        if (detail < 0) {
+          step = moveForwardStep * 100
+        } else {
+          step = moveBackStep * 100
+        }
+        // 对需要滚动的元素进行滚动操作
+        event.preventDefault()
+        state.imgRef.scrollLeft += step
+      }
+      // let flag // 鼠标按下
+      // let downX // 鼠标点击的x下标
+      // // let scrollLeft // 当前元素滚动条的偏移量
+      // nav.addEventListener('mousedown', function (event) {
+      //   flag = true
+      //   downX = event.clientX // 获取到点击的x下标
+      //   console.log(downX)
+      // })
+      // nav.addEventListener('mousemove', function (event) {
+      //   if (flag) { // 判断是否是鼠标按下滚动元素区域
+      //     const moveX = event.clientX // 获取移动的x轴
+      //     const scrollX = moveX - downX // 当前移动的x轴下标减去刚点击下去的x轴下标得到鼠标滑动距离
+      //     console.log(scrollX)
+      //     // nextTick(() => {
+      //     //   state.imgRef.scrollLeft = scrollX
+      //     // })
+      //   }
+      // })
+      // // 鼠标抬起停止拖动
+      // nav.addEventListener('mouseup', function () {
+      //   flag = false
+      // })
+      // // 鼠标离开元素停止拖动
+      // nav.addEventListener('mouseleave', function (event) {
+      //   flag = false
+      // })
+    }
+    onMounted(() => {
+      scrollInit()
+    })
     const route = useRoute()
     const state = reactive({
       visiable: true,
@@ -103,8 +158,9 @@ export default {
       const value = JSON.stringify(state.itemData)
       const key = market + 'NewItemIds'
       document.cookie = `${key}=${value}; expires=Thu, 18 Dec 2043 12:00:00 GMT; path=/; secure: true`
-      state.imgRef.scrollLeft = 3000
-      state.imgRef.scrollLeft = 3000
+      nextTick(() => {
+        state.imgRef.scrollLeft = document.getElementById('compare-shop-ul').scrollWidth
+      })
     }
 
     function getFromLocalstorage() {
@@ -116,13 +172,6 @@ export default {
     function emitCompare() {
       emit('compare')
     }
-    function stopMove() {
-      emit('stopMove')
-    }
-    function move() {
-      document.getElementsByClassName('item-bul')
-      emit('startMove')
-    }
     onMounted(() => {
       getFromLocalstorage()
       if (state.itemData.length === 0) {
@@ -131,8 +180,6 @@ export default {
     })
     return {
       ...toRefs(state),
-      stopMove,
-      move,
       close,
       open,
       addItem,

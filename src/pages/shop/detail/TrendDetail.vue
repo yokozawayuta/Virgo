@@ -81,9 +81,10 @@ import { useMixPagination } from 'src/util/mixPagination.js'
 import { useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import { NDownLoad } from 'src/util/download'
-import { getDateArray } from 'src/util/date'
+import { getMonthsInRange } from 'src/util/date'
 import router from 'src/router/index.js'
 import { filterParams } from 'src/util/diff'
+import { getCompareShop } from '../list/compare/compare'
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NDatePicker, CategoryCascade, NSelect },
   setup() {
@@ -102,10 +103,14 @@ export default {
       tableData: [],
       breadCrumb: []
     })
-    const arr = getDateArray(14, 'month', 2)
-    arr.forEach(item => {
-      state.monthList.unshift({ value: item, label: item })
-    })
+    if (state.dateType === 'month') {
+      const monthRange = getCompareShop('shop-dateRange').monthRange
+      const arr = getMonthsInRange(monthRange.start, monthRange.end)
+      arr.forEach(item => {
+        state.monthList.unshift({ value: item, label: item })
+      })
+    }
+
     const params = reactive({
       market: state.market,
       cid_path: state.cidPath,
