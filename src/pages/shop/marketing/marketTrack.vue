@@ -237,7 +237,7 @@ export default {
           {
             label: $t('$shop_now_item_price'),
             width: 150,
-            prop: 'price',
+            prop: 'after_title',
             fitColumn: true
           },
           {
@@ -298,7 +298,7 @@ export default {
           {
             label: $t('$shop_tableName8'),
             width: 150,
-            prop: 'point',
+            prop: 'after_point',
             fitColumn: true,
             headerRender(h, scope) {
               return h(

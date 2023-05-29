@@ -25,7 +25,7 @@ export default {
     }
     const dayRange = getCompareShop('shop-dateRange').dayRange
     const disabledDate = (time) => {
-      if (time.getTime() > new Date(dayRange.end).getTime() || time.getTime() <= new Date(dayRange.start).getTime()) {
+      if (time.getTime() > new Date(dayRange.end).getTime() || time.getTime() < new Date(dayRange.start).getTime() - 3600 * 24 * 1000) {
         return true
       }
       return false

@@ -86,6 +86,7 @@ import router from 'src/router/index.js'
 import { filterParams } from 'src/util/diff'
 import dayjs from 'dayjs'
 import { getCompareShop } from '../list/compare/compare'
+import { getShopDetail } from 'src/api/shop'
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NDatePicker, CategoryCascade, NSelect },
   setup() {
@@ -104,6 +105,18 @@ export default {
       tableData: [],
       breadCrumb: []
     })
+    function getShopInfo() {
+      const params = {
+        market: state.market,
+        platform_shop_code: state.platform_shop_code
+      }
+      getShopDetail(params).then(res => {
+        if (res.data.code === 20000) {
+          state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'shopList' })
+        }
+      })
+    }
+    getShopInfo()
     if (state.dateType === 'month') {
       const monthRange = getCompareShop('shop-dateRange').monthRange
       const arr = getMonthsInRange(monthRange.start, monthRange.end)
