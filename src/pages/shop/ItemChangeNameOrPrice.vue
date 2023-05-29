@@ -78,7 +78,7 @@ import ConditionFrame from 'src/components/ConditionFrame'
 import NTable from 'src/components/NTable'
 import NSelect from 'src/components/form/NSelect.vue'
 import { useRouter } from 'vue-router'
-import { reactive, toRefs, ref, computed } from 'vue'
+import { reactive, toRefs, ref, computed, nextTick } from 'vue'
 import { $t } from 'src/boot/i18n'
 import { getItemListTrack } from 'src/api/shop/shop.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
@@ -138,6 +138,7 @@ export default {
       {
         label: $t('$shopName'),
         width: 100,
+        fixed: true,
         prop: 'shop_title',
         render(h, scope) {
           return (
@@ -150,6 +151,7 @@ export default {
       {
         label: $t('$itemName'),
         width: 70,
+        fixed: true,
         render(h, scope) {
           return (
             <img src={scope.item_image} width="60" height="60" onClick={() => addItem(scope)}/>
@@ -158,8 +160,8 @@ export default {
       },
       {
         label: $t('$itemName'),
-        width: 'auto',
         minWidth: 330,
+        fixed: true,
         render(h, scope) {
           return (
             <div class="table-title">
@@ -291,6 +293,7 @@ export default {
       {
         label: $t('$track'),
         width: 80,
+        fixed: 'right',
         render(h, scope) {
           if (state.type === 'price') {
             return h(
@@ -310,6 +313,7 @@ export default {
       {
         label: $t('$operate'),
         width: 60,
+        fixed: 'right',
         render(h, scope) {
           return h(
             <span
@@ -385,13 +389,15 @@ export default {
       queryData(1, true)
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {
-      if (row[0].level === 1) {
-        row[1].colSpan = 0
-        row[2].colSpan = 2
-        if (columnIndex === 1) {
-          return { display: 'none' }
-        }
-      }
+      nextTick(() => {
+        const x = document.getElementsByClassName('el-table__header')[0].rows[0].cells
+        x[1].colSpan = 2
+        x[2].style.display = 'none'
+      })
+
+      // if (columnIndex === 1) {
+      //   return { display: 'none' }
+      // }
     }
     function goToPath(type, code) {
       if (type === 'index') {
