@@ -543,7 +543,6 @@ export default {
         params.cid_path = state.cidPath
         params.date = state.date
         params.date_type = state.dateType
-        console.log(params.date)
         router.push({
           name: 'trendDetail',
           query: filterParams({

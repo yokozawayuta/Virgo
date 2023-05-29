@@ -73,6 +73,9 @@ export default {
     })
     const monthRange = getCompareShop('shop-dateRange').monthRange
     const arr = getMonthsInRange(monthRange.start, monthRange.end)
+    console.log(arr)
+    console.log(monthRange.start)
+    console.log(monthRange.end)
     arr.forEach(item => {
       state.monthList.push({ value: item, label: item })
     })
