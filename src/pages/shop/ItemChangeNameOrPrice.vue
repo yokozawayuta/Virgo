@@ -421,7 +421,6 @@ export default {
     }
     return {
       ...toRefs(state),
-      ...toRefs(params),
       loading,
       curPage,
       pageSize,

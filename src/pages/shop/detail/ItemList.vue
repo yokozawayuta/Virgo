@@ -2,7 +2,7 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$category')">
-        <CategoryCascade :cidPath="cid_path" @callback="getCategory"></CategoryCascade>
+        <CategoryCascade :cidPath="cidPath" @callback="getCategory"></CategoryCascade>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$shop_item_codes')" v-if="market === 'rakuten'">
         <el-input v-model="itemCode" class="shop-input"></el-input>
@@ -91,12 +91,12 @@ export default {
       showDialog: false,
       compareRef: null,
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
-      cid_path: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
+      cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
       itemCode: route.currentRoute.value.query.item_code ? decodeURIComponent(route.currentRoute.value.query.item_code) : '',
       itemTitle: route.currentRoute.value.query.item_title ? decodeURIComponent(route.currentRoute.value.query.item_title) : ''
     })
     const params = reactive({
-      cid_path: state.cid_path,
+      cid_path: state.cidPath,
       item_keyword_like: state.itemTitle,
       item_code: state.itemCode,
       platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
@@ -446,7 +446,6 @@ export default {
     }
     return {
       ...toRefs(state),
-      ...toRefs(params),
       getAllAuthPro,
       loading,
       curPage,

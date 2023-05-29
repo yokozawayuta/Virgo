@@ -83,6 +83,10 @@ export default {
         event.preventDefault()
         state.imgRef.scrollLeft += step
       }
+      nextTick(() => {
+        state.imgRef.scrollLeft = document.getElementById('compare-shop-ul').scrollWidth
+      })
+
       // let flag // 鼠标按下
       // let downX // 鼠标点击的x下标
       // // let scrollLeft // 当前元素滚动条的偏移量

@@ -1,7 +1,7 @@
 <template>
   <div class="datepicker">
     <el-date-picker
-    :disabled-date="disabledDate"
+      :disabled-date="disabledDate"
       v-bind="$attrs"
       format="YYYY-MM-DD"
       value-format="YYYY-MM-DD"
@@ -16,7 +16,7 @@
 <script>
 import { getCompareShop } from 'src/pages/shop/list/compare/compare'
 export default {
-  name: 'NSelect',
+  name: 'NDatePicker',
   props: ['modelValue'],
   emits: ['update:modelValue'],
   setup(props, { emit }) {
@@ -24,25 +24,10 @@ export default {
       emit('update:modelValue', value)
     }
     const dayRange = getCompareShop('shop-dateRange').dayRange
-    console.log(dayRange)
     const disabledDate = (time) => {
-      // s
-      // let year = new Date().getFullYear()
-      // let month = new Date().month() * 1 + 1
-      // const day = new Date().getDate()
-      // if (month < 2) {
-      //   year = year - 2
-      //   month = month - 2 + 12
-      // } else {
-      //   year = year - 1
-      //   month = month - 2
-      // }
-
-      // 日次只能选择今天之前的时间
-      if (time.getTime() > new Date(dayRange.end).getTime() || time.getTime() < new Date(dayRange.start).getTime()) {
+      if (time.getTime() > new Date(dayRange.end).getTime() || time.getTime() <= new Date(dayRange.start).getTime()) {
         return true
       }
-
       return false
     }
     return {

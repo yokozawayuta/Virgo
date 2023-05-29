@@ -26,7 +26,7 @@
         <el-form-item prop="Col.prop" :label="$t('$shop_item_codes')">
           <el-input v-model="itemCode" class="shop-input"></el-input>
         </el-form-item>
-        <el-form-item  :label="$t('$logDate')" v-if="date_type === 'day'">
+        <el-form-item  :label="$t('$logDate')" v-if="dateType === 'day'">
           <NDatePicker v-model="date" :clearable="false"></NDatePicker>
         </el-form-item>
         <el-form-item  :label="$t('$condition9')" v-else>
@@ -84,6 +84,7 @@ import { NDownLoad } from 'src/util/download'
 import { getMonthsInRange } from 'src/util/date'
 import router from 'src/router/index.js'
 import { filterParams } from 'src/util/diff'
+import dayjs from 'dayjs'
 import { getCompareShop } from '../list/compare/compare'
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NDatePicker, CategoryCascade, NSelect },
@@ -107,8 +108,15 @@ export default {
       const monthRange = getCompareShop('shop-dateRange').monthRange
       const arr = getMonthsInRange(monthRange.start, monthRange.end)
       arr.forEach(item => {
-        state.monthList.unshift({ value: item, label: item })
+        state.monthList.push({ value: item, label: item })
       })
+      if (!state.date || new Date(state.date).getTime() < new Date(monthRange.start).getTime() || new Date(state.date).getTime() > new Date(monthRange.end).getTime()) {
+        state.date = monthRange.end
+      }
+    } else {
+      if (!state.date || new Date(state.date).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() || new Date(state.date).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()) {
+        state.date = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
+      }
     }
 
     const params = reactive({
@@ -522,6 +530,7 @@ export default {
         params.cid_path = state.cidPath
         params.date = state.date
         params.date_type = state.dateType
+        console.log(params.date)
         router.push({
           name: 'trendDetail',
           query: filterParams({
@@ -576,7 +585,6 @@ export default {
     }
     return {
       ...toRefs(state),
-      ...toRefs(params),
       getAllAuthPro,
       defaultSort,
       loading,
