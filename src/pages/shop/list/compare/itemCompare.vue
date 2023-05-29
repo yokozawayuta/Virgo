@@ -178,6 +178,7 @@ export default {
     }
     onMounted(() => {
       getFromLocalstorage()
+      console.log(JSON.stringify(state.itemData))
       if (state.itemData.length === 0) {
         close()
       }
