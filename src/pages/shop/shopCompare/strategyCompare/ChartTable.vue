@@ -148,7 +148,7 @@ export default {
               addPercent(numFormat(params[i].data.sales_growth * 100, 2)),
               '</td>',
               `<td class=${params[i].data.sales_max_diff < 0 ? 'color-red' : ''}>`,
-              numFormat(params[i].data.sales_max_diff) + ' 千円',
+              numFormat(params[i].data.sales_max_diff / 1000) + ' 千円',
               '</td>'
             ].join('')
             returnStr += '</tr>'

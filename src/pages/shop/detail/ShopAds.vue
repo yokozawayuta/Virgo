@@ -19,7 +19,7 @@
         </div>
       </template>
         <template #content>
-          <NTable :tableName="tableName" :tableData="tableData" border>
+          <NTable :tableName="tableName" :tableData="tableData" border v-loading="loading">
             <template #empty>
               <div style="color: #000">
                 {{ $t('$scale_table9') }}
@@ -73,7 +73,8 @@ export default {
       market: route.query?.Cpage || 'rakuten',
       platform_shop_code: decodeURIComponent(route.query.platform_shop_code),
       tableData: [],
-      tableName: []
+      tableName: [],
+      loading: false
     })
 
     const tableNameList = [
@@ -255,10 +256,13 @@ export default {
         date_end: state.dateEnd,
         platform_shop_code: state.platform_shop_code
       }
+      state.loading = true
       shopAdsAnalysis(params).then(res => {
         if (res.data.code === 20000) {
           state.tableData = format(res.data.data.list)
         }
+      }).finally(() => {
+        state.loading = false
       })
     }
 
