@@ -1,6 +1,4 @@
 <template>
-  {{ checkedName }}
-  {{ unique_item_codes }}
   <ResultFrame>
     <div class="b-flex b-justify-end">
       <el-form class="form" label-position="right" label-width="120px">
@@ -13,10 +11,14 @@
         </el-form-item>
       </el-form>
     </div>
-    <ChartFrame>
+    <ChartFrame
+      :chartId="chartId"
+      @resize="resize"
+      @download="emitDownload"
+      :collapse="false"
+    >
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
-        <!-- {{ $t('$amountItem') }}( n / n ) -->
       </template>
       <template #btns>
         <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
@@ -68,15 +70,11 @@
       </template>
     </ChartFrame>
   </ResultFrame>
-  <NButton
-    id=""
-    type="default"
-    class=""
-    colorType="green"
-    @click="addByUniqueItemCode"
-  >
-    addByUniqueItemCode
-  </NButton>
+  <NoticeDialog
+    :unique_item_codes="unique_item_codes"
+    :showDialog="showDialog"
+  />
+  <NoticeDialog />
   <NButton
     id=""
     type="default"
@@ -105,7 +103,6 @@ import {
   searchItem,
   getCatalogs,
   getItemFolderListFolder,
-  noticeItems,
   noticeItemByUrl,
   ITEM_URL
 } from 'src/api/item.js'
@@ -115,28 +112,32 @@ import NTable from 'src/components/NTable'
 import ToolTip from 'src/components/Tooltip'
 import NButton from 'src/components/NButton'
 import NSelect from 'src/components/form/NSelect'
+import NoticeDialog from './NoticeDialog'
 
 export default defineComponent({
+  inheritAttrs: false,
   name: 'searchItemTable',
   components: {
     ResultFrame,
     ChartFrame,
     NTable,
     NButton,
-    NSelect
+    NSelect,
+    NoticeDialog
   },
-  props: {
-    params: {
-      default: {}
-    }
-  },
-  injects: ['refresh'],
-  setup(prop) {
+  injects: ['showDialog', 'refresh', 'checkedName'],
+  setup(_, { emit }) {
     const router = useRouter()
     const defaultSort = ref({
       prop: 'last_30_sales',
       order: 'descending'
     })
+    const emitDownload = (type) => {
+      emit('download', type)
+    }
+    const resize = () => {
+      //
+    }
     const state = reactive({
       catalogId: history.state.catalogId ? history.state.catalogId : 0,
       catalogName: history.state.catalogName
@@ -145,13 +146,12 @@ export default defineComponent({
       refresh: inject('refresh'),
       params: inject('searchParams'),
       chartId: 'searchItem',
-      catalog: '',
+      catalog: inject('selectedCatalogId'),
       catalogList: [],
       market: router.currentRoute.value.query?.Cpage || 'rakuten',
-      checkedName: [],
-      unique_item_codes: [],
-      showDialog: false,
-
+      unique_item_codes: inject('uniqueItemCodes'),
+      checkedName: inject('checkedName'),
+      showDialog: inject('showDialog'),
       tableName: [
         // image
         {
@@ -563,8 +563,8 @@ export default defineComponent({
               type: 'checkbox',
               onChange(event) {
                 selectEachCheckBox(
-                  scope.item_title,
                   scope.unique_item_code,
+                  scope.item_title,
                   event.srcElement.checked
                 )
               },
@@ -622,21 +622,6 @@ export default defineComponent({
     }
 
     // FIXME: underConstruction
-    const addItemByUniqueItemCode = () => {
-      noticeItems({
-        market: state.market,
-        unique_item_codes: ['1#:@candymagic#:@rv-100'],
-        catalog_id: 0
-      })
-        .then((res) => {
-          // console.log(res)
-        })
-        .catch((error) => {
-          console.log(error.toJSON())
-        })
-    }
-
-    // FIXME: underConstruction
     const addItemByURL = () => {
       noticeItemByUrl({
         market: state.market,
@@ -677,19 +662,20 @@ export default defineComponent({
         clearAllCheckbox()
       }
     }
-    const selectEachCheckBox = (name, uniqueItemCode, checked) => {
+    const selectEachCheckBox = (uniqueItemCode, name, checked) => {
       if (checked) {
-        checkCheckbox(name, uniqueItemCode)
+        checkCheckbox(uniqueItemCode, name)
       } else {
-        clearCheckbox(name, uniqueItemCode)
+        clearCheckbox(uniqueItemCode, name)
       }
     }
     const checkAllCheckbox = () => {
-      state.checkedName = []
       state.unique_item_codes = []
+      state.checkedName = []
+
       for (const element of tableData.value) {
-        state.checkedName.push(element?.item_title)
         state.unique_item_codes.push(element?.unique_item_code)
+        state.checkedName.push(element?.item_title)
       }
       const el = document.getElementsByClassName('each-check')
       for (const element of el) {
@@ -697,8 +683,8 @@ export default defineComponent({
       }
     }
     const clearAllCheckbox = () => {
-      state.checkedName = []
       state.unique_item_codes = []
+      state.checkedName = []
       const el = document.getElementsByClassName('each-check')
       for (const element of el) {
         element.checked = false
@@ -708,21 +694,20 @@ export default defineComponent({
         element2.checked = false
       }
     }
-    const checkCheckbox = (name, uniqueItemCode) => {
-      state.checkedName.push(name)
+    const checkCheckbox = (uniqueItemCode, name) => {
       state.unique_item_codes.push(uniqueItemCode)
+      state.checkedName.push(name)
     }
-    const clearCheckbox = (name, uniqueItemCode) => {
+    const clearCheckbox = (uniqueItemCode, name) => {
+      const index = state.unique_item_codes.indexOf(uniqueItemCode)
+      state.unique_item_codes.splice(index, 1)
       const index2 = state.checkedName.indexOf(name)
       state.checkedName.splice(index2, 1)
-      const index3 = state.unique_item_codes.indexOf(uniqueItemCode)
-      state.unique_item_codes.splice(index3, 1)
     }
     /**
      * end of checkbox
      * */
 
-    // FIXME: underConstruction
     const openDialog = () => {
       if (state.unique_item_codes.length > 0) {
         state.showDialog = true
@@ -730,16 +715,6 @@ export default defineComponent({
         ElMessage.error($t('$itemCheckboxIsEmpty'))
       }
     }
-
-    // const params = reactive({
-    //   market: router.currentRoute.value.query?.Cpage || 'rakuten',
-    //   catalog_id: router.currentRoute.value.query?.catalogId,
-    //   track_type: router.currentRoute.value.query?.type
-    //     ? router.currentRoute.value.query?.type
-    //     : '',
-    //   sort_type: 'last_30_sales',
-    //   order_type: 'desc'
-    // })
 
     const fetchItemData = (type, info) => {
       console.log(info)
@@ -763,7 +738,6 @@ export default defineComponent({
       return data
     }
 
-    // FIXME: vue warn
     const mixParams = {
       cancelMountedQuery: true,
       step: 1,
@@ -794,6 +768,8 @@ export default defineComponent({
     )
 
     return {
+      resize,
+      emitDownload,
       loading,
       curPage,
       pageSize,
@@ -801,12 +777,12 @@ export default defineComponent({
       totalNum,
       resData,
       queryData,
-      addItemByUniqueItemCode,
       addItemByURL,
       compare,
       openDialog,
       fetchItemData,
       getAllAuthPro,
+      defaultSort,
       ...toRefs(state)
     }
   }

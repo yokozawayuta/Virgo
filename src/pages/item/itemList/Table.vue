@@ -389,7 +389,6 @@ export default defineComponent({
                 {
                   label: $t('$quantity'),
                   width: 65,
-                  // FIXME: sort not work
                   prop: 'last_7_num',
                   sortable: 'custom',
                   fitColumn: true,
@@ -678,7 +677,9 @@ export default defineComponent({
       const params = {
         market: state.market,
         unique_item_codes: cloneDeep(state.unique_item_codes),
-        from_catalog_id: String(router.currentRoute.value.query?.catalogId),
+        from_catalog_id: router.currentRoute.value.query?.catalogId
+          ? String(router.currentRoute.value.query?.catalogId)
+          : '0',
         to_catalog_id: String(state.catalog)
       }
       moveItem(params)

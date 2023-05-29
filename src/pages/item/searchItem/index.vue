@@ -6,7 +6,7 @@
 
 <script>
 import { defineComponent, reactive, toRefs, ref, provide } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import Breadcrumb from '../component/Breadcrumb'
 import Condition from './Condition'
 import ResultTable from './Table'
@@ -19,11 +19,20 @@ export default defineComponent({
     ResultTable
   },
   setup() {
+    const route = useRoute()
+    // provides
+    const showDialogRef = ref(false)
+    provide('showDialog', showDialogRef)
     const refreshRef = ref(false)
-    const router = useRouter()
     provide('refresh', refreshRef)
+    const checkedNameRef = ref([])
+    provide('checkedName', checkedNameRef)
+    const uniqueItemCodesRef = ref([])
+    provide('uniqueItemCodes', uniqueItemCodesRef)
+    const selectedCatalogIdRef = ref([])
+    provide('selectedCatalogId', selectedCatalogIdRef)
     const paramRef = ref({
-      market: router.currentRoute.value.query?.Cpage || 'rakuten',
+      market: route.query?.Cpage || 'rakuten',
       cid_path: '',
       shop_keyword_like: '',
       shop_keyword_cut: '',

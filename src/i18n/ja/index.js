@@ -355,5 +355,7 @@ export default {
   $filteredByCategoryLv4: '第4階層ジャンルでフィルタしました。',
   $filteredByCategoryLv3: '第3階層ジャンルでフィルタしました。',
   $filteredByCategoryLv2: '第2階層ジャンルでフィルタしました。',
-  $filteredByCategoryLv1: '第1階層ジャンルでフィルタしました。'
+  $filteredByCategoryLv1: '第1階層ジャンルでフィルタしました。',
+  $confirmNoticeItem: 'を追跡しますか?',
+  $itemTrackSuccess: '件の追跡に成功しました'
 }
