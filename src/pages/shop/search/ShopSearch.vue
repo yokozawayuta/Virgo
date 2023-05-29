@@ -620,6 +620,8 @@ export default {
           }
           apiDialogState.apiDialogShow = true
         }
+      }).finally(() => {
+        state.checked = []
       })
       cancelDialog('dialogShow')
     }

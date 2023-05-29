@@ -281,7 +281,7 @@ export default {
     }
 
     function initCondition() {
-      const now = new Date()
+      const now = new Date(state.date)
       let year = now.getFullYear()
       let month = now.getMonth()
       const dateEnd = new Date(year, month, 0)

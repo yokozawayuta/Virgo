@@ -777,7 +777,7 @@ export default {
         headerRender() {
           return (
             <div>
-              追跡
+              選択
               <input
                 type="checkbox"
                 checked={state.checkedAll}
@@ -971,6 +971,8 @@ export default {
           }
           apiDialogState.apiDialogShow = true
         }
+      }).finally(() => {
+        state.checked = []
       })
       cancelDialog('dialogShow')
     }
