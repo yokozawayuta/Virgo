@@ -15,6 +15,8 @@ function getCookie(name) {
 export function getCompareShop(key) {
   const reuslt = getCookie(key)
   if (reuslt) {
+    console.log(reuslt)
+    console.log(key)
     return JSON.parse(reuslt)
   } else {
     return []
