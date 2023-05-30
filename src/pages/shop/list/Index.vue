@@ -295,11 +295,12 @@ export default {
       }
       addNoticeShopAPI(queryParams).then((res) => {
         if (!res.data.data.success) {
+          apiDialogState.apiDialogHeader = '警告'
           apiDialogState.apiDialogMsg = res.data.data.msg
         } else {
           apiDialogState.apiDialogMsg = '追跡に成功しました！'
+          apiDialogState.apiDialogHeader = ''
         }
-        apiDialogState.apiDialogHeader = ''
 
         let ref = state.shopTableRef
         if (state.activeTab === 'shop') {

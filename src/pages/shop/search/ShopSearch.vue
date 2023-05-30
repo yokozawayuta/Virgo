@@ -614,11 +614,11 @@ export default {
       addNoticeShopAPI(queryParams).then((res) => {
         if (res.data.data.success) {
           apiDialogState.apiDialogMsg = '追跡に成功しました！'
+          apiDialogState.apiDialogHeader = ''
         } else {
           apiDialogState.apiDialogMsg = res.data.data.msg
+          apiDialogState.apiDialogHeader = '警告'
         }
-        apiDialogState.apiDialogHeader = ''
-        apiDialogState.apiDialogMsg = '追跡に成功しました！'
         apiDialogState.apiDialogBtnFunc = () => {
           queryData(1, true)
           cancelDialog('apiDialogShow')
