@@ -77,6 +77,7 @@ export default {
       date: route.currentRoute.value.query?.date || '',
       item_title: route.currentRoute.value.query?.item_title ? decodeURIComponent(route.currentRoute.value.query?.item_title) : '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
+      uniqueItemCode: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : '',
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
       adType: '',
       adType1: ''
@@ -96,6 +97,7 @@ export default {
       date: state.date,
       item_keyword_like: state.item_title,
       platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
+      unique_item_code: state.uniqueItemCode ? [state.uniqueItemCode] : [],
       market: state.market,
       ad_type: state.adType === '' ? '' : state.adType + '-' + state.adType1
     })
@@ -284,7 +286,7 @@ export default {
       if (type === 'goBack') {
         router.push({ name: 'AnalysisItemList', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code) }) })
       } else if (type === 'itemAds' || type === 'adsAnalysis' || type === 'itemAdd') {
-        router.push({ name: type, query: filterParams({ Cpage: state.market, unique_item_code: encodeURIComponent(code), platform_shop_code: encodeURIComponent(state.platform_shop_code), ad_type: type === 'itemAds' ? adType : '', date: state.date, type: type === 'itemAdd' ? adType : '' }) })
+        router.push({ name: type, query: filterParams({ Cpage: state.market, unique_item_code: encodeURIComponent(code), platform_shop_code: encodeURIComponent(state.platform_shop_code), ad_type: type === 'itemAds' ? adType : '', date: state.date, type: type === 'itemAdd' ? adType : '', from: type }) })
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {

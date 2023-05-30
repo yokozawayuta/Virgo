@@ -75,7 +75,6 @@ export default {
           }
         }
         state.loading = false
-        console.log(state.selectCategory)
         emit('callback', params.cid_path, title, true)
       }
     }
@@ -148,7 +147,6 @@ export default {
         cidPath = state.categoryList[state.categoryList.length - 2].cidPath
       }
       state.loading = false
-      console.log(state.selectCategory)
       emit('callback', cidPath, title)
     }
     return {

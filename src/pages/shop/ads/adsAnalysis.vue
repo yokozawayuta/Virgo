@@ -37,7 +37,6 @@ import NDatePicker from 'src/components/form/NDatePicker.vue'
 import { useRouter } from 'vue-router'
 import { getAnalysisItemDetail } from 'src/api/shop/shop.js'
 import { NDownLoad } from 'src/util/download'
-import { getSmallImg } from 'src/util/getSmallImg.js'
 import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 import { $t } from 'src/boot/i18n'
@@ -57,24 +56,39 @@ export default {
       tableData: [],
       loading: true,
       date: route.currentRoute.value.query?.date || '',
-      dateStart: route.currentRoute.value.query?.date_start ? route.currentRoute.value.query?.date_start : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
-      dateEnd: route.currentRoute.value.query?.date_end ? route.currentRoute.value.query?.date_end : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
+      dateStart: route.currentRoute.value.query?.date_start ? route.currentRoute.value.query?.date_start : '',
+      dateEnd: route.currentRoute.value.query?.date_end ? route.currentRoute.value.query?.date_end : '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       unique_item_code: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : ''
     })
-    const now = new Date()
-    if (!state.dateStart || new Date(state.dateStart).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() || new Date(state.dateStart).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()) {
-      state.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
-      if (new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()) {
-        state.dateEnd = state.dateStart
+    function getDisabledDate(time) {
+      const date = new Date(time)
+      const year = date.getFullYear()
+      const month = date.getMonth() //
+      const day2 = new Date(year, month + 1, 0)
+      const a = dayjs(`${year}-${month}-01`).format('YYYY-MM-DD')
+      const b = dayjs(`${day2.getFullYear()}-${day2.getMonth() + 1}-${day2.getDate()}`).format('YYYY-MM-DD')
+      return [a, b]
+    }
+    if (!state.dateStart && state.date) {
+      state.dateStart = getDisabledDate(state.date)[0]
+      state.dateEnd = getDisabledDate(state.date)[1]
+    } else {
+      if (!state.dateStart || new Date(state.dateStart).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() || new Date(state.dateStart).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()) {
+        state.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
+        if (new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()) {
+          state.dateEnd = state.dateStart
+        }
+      }
+      if (!state.dateEnd || new Date(state.dateEnd).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime() || new Date(state.dateEnd).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime()) {
+        const now = new Date()
+        state.dateEnd = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format('YYYY-MM-DD')
+        if (new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()) {
+          state.dateEnd = state.dateStart
+        }
       }
     }
-    if (!state.dateEnd || new Date(state.dateEnd).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime() || new Date(state.dateEnd).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime()) {
-      state.dateEnd = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format('YYYY-MM-DD')
-      if (new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()) {
-        state.dateEnd = state.dateStart
-      }
-    }
+
     const params = reactive({
       date_start: state.dateStart,
       date_end: state.dateEnd,
@@ -83,7 +97,6 @@ export default {
     })
     function formatter(data) {
       data.forEach(item => {
-        item.item_image = getSmallImg(state.market, item.item_image)
         item.date = dayjs(item.date).format('YYYY-MM-DD')
         item.category_rank.forEach((items, index) => {
           item['rank' + index] = items.rank

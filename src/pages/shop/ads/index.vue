@@ -4,7 +4,7 @@
       <div class="shop-breadCrumb ">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0"> > </span>
-          <span :class="item.path ? 'shop-hover-underline' : ''" @click="item.path ? goToPath(item.path) : ''">{{ item.title }}</span>
+          <span :class="item.path ? 'shop-hover-underline' : ''" @click="item.path ? goToPath(item) : ''">{{ item.title }}</span>
         </template>
       </div>
       <div class="b-flex stat-tab-content">
@@ -43,6 +43,10 @@ export default {
       tab: route.currentRoute.value.name || 'itemList',
       unique_item_code: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
+      from: route.currentRoute.value.query.from || '',
+      date: route.currentRoute.value.query.date || '',
+      dateStart: route.currentRoute.value.query.date_start || '',
+      dateEnd: route.currentRoute.value.query.date_end || '',
       shopId: '',
       breadCrumb: [],
       type: '1',
@@ -56,7 +60,22 @@ export default {
       () => route.currentRoute.value.path,
       (newVal, oldval) => {
         state.breadCrumb = []
-        state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all'), path: 'marketingList' }, { title: $t('$itemAdvertisement'), path: 'topItemList' })
+        state.breadCrumb.push(
+          { title: state.market.replace(state.market[0], state.market[0].toUpperCase()) },
+          { title: $t('$shopAnalysis') },
+          { title: $t('$shop_all'), path: 'marketingList' }
+        )
+        if (state.from !== '') {
+          state.breadCrumb.push(
+            { title: $t('$advertisementAnalysis'), path: 'analysis' },
+            { title: state.date + $t('$itemAdvertisement'), path: 'AnalysisItemList' }
+          )
+        } else {
+          state.breadCrumb.push(
+            { title: $t('$itemAdvertisement'), path: 'topItemList' }
+          )
+        }
+
         if (route.currentRoute.value.path.indexOf('/itemAds') > -1) {
           state.tab = '1'
           state.breadCrumb.push({ title: $t('$shop_item_ads') })
@@ -94,26 +113,39 @@ export default {
       }
       getItemInfo(params).then(res => {
         if (res.data.code === 20000) {
-          state.breadCrumb[4] = {
-            title: $t('$itemAdvertisement'),
-            path: 'topItemList'
+          if (state.from !== '') {
+            state.breadCrumb.splice(6, 0, { title: res.data.data.list[0].item_title, path: 'AnalysisItemList', unique_item_code: state.unique_item_code })
+          } else {
+            state.breadCrumb.splice(5, 0, { title: res.data.data.list[0].item_title })
           }
-          state.breadCrumb.splice(5, 0, { title: res.data.data.list[0].item_title })
         }
       })
     }
     getShopInfo()
-    function goToPath(path) {
-      if (path === 'topItemList') {
+    function goToPath(param) {
+      if (param.path === 'topItemList') {
         router.push({ name: 'topItemList', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
-      } else if (path === 'marketingList') {
+      } else if (param.path === 'marketingList') {
         router.push({ name: 'marketingList', query: filterParams({ Cpage: state.market }) })
+      } else if (param.path === 'AnalysisItemList') {
+        router.push({ name: 'AnalysisItemList', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), date: state.date, unique_item_code: param.unique_item_code ? encodeURIComponent(param.unique_item_code) : '', from: state.from }) })
       } else {
         router.push({ name: 'marketingList', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
       }
     }
     function switchTab(path) {
-      router.push({ name: path, query: filterParams({ market: state.market, unique_item_code: encodeURIComponent(state.unique_item_code), platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
+      router.push({
+        name: path,
+        query: filterParams({
+          Cpage: state.market,
+          unique_item_code: encodeURIComponent(state.unique_item_code),
+          platform_shop_code: encodeURIComponent(state.platform_shop_code),
+          date: state.date,
+          from: state.from,
+          date_start: state.dateStart,
+          date_end: state.dateEnd
+        })
+      })
     }
     return {
       ...toRefs(state),
