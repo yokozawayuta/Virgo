@@ -27,7 +27,8 @@
 <script>
 import { defineComponent, reactive, toRefs, inject, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElTooltip } from 'element-plus'
+import { ElTooltip, ElMessage } from 'element-plus'
+import { $t } from 'boot/i18n.js'
 import { renameCatalog } from 'src/api/item.js'
 
 export default defineComponent({
@@ -64,11 +65,17 @@ export default defineComponent({
           if (res.data.code === 20000) {
             // store.commit('item/refreshStart')
             state.refresh = true
+            ElMessage.success($t('$simpleSuccess'))
           }
         })
-        .catch((error) => {
-          console.log(error.toJSON())
+        .catch((res) => {
+          errorHandler(res)
         })
+    }
+    const errorHandler = (res) => {
+      if (!res) {
+        ElMessage.error($t('$catchError'))
+      }
     }
     watch(
       () => state.modelValue,
@@ -109,5 +116,6 @@ export default defineComponent({
 :deep(.input .el-input__wrapper) {
   border-right: 0px;
   border-radius: 5px 0 0 5px;
+  width: 180px;
 }
 </style>

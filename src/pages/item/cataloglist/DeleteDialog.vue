@@ -65,10 +65,15 @@ export default defineComponent({
             ElMessage.error($t('$deleteCatalogFailed'))
           }
         })
-        .catch((error) => {
-          console.log(error.toJSON())
+        .catch((res) => {
+          errorHandler(res)
         })
       hideDialog()
+    }
+    const errorHandler = (res) => {
+      if (!res) {
+        ElMessage.error($t('$catchError'))
+      }
     }
     const hideDialog = () => {
       state.isShow = !state.isShow

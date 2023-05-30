@@ -5,7 +5,15 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, ref, provide } from 'vue'
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  ref,
+  provide,
+  watch,
+  onMounted
+} from 'vue'
 import { useRoute } from 'vue-router'
 import Breadcrumb from '../component/Breadcrumb'
 import Condition from './Condition'
@@ -31,6 +39,10 @@ export default defineComponent({
     provide('uniqueItemCodes', uniqueItemCodesRef)
     const selectedCatalogIdRef = ref([])
     provide('selectedCatalogId', selectedCatalogIdRef)
+    const formSizeRef = ref([])
+    provide('formSize', formSizeRef)
+    const compareItemsRef = ref([])
+    provide('compareItems', compareItemsRef)
     const paramRef = ref({
       market: route.query?.Cpage || 'rakuten',
       cid_path: '',
@@ -62,6 +74,18 @@ export default defineComponent({
         : 'ALL',
       params: {},
       mixParams: {}
+    })
+    watch(
+      () => compareItemsRef.value.length,
+      (newVal) => {
+        localStorage.setItem('items', JSON.stringify(compareItemsRef.value))
+      }
+    )
+    onMounted(() => {
+      const status = JSON.parse(localStorage.getItem('items'))
+      if (status.length > 0) {
+        compareItemsRef.value = status
+      }
     })
     return {
       paramRef,

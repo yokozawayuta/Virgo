@@ -42,7 +42,9 @@
           </NButton>
         </div>
         <div class="q-mr-md">
-          <NButton colorType="white" @click.stop="openDialog()">追跡</NButton>
+          <NButton colorType="white" @click.stop="openDialog()">
+            {{ $t('$track') }}
+          </NButton>
         </div>
       </template>
       <template #content>
@@ -77,18 +79,7 @@
     :showDialog="showDialog"
   />
   <NoticeDialog />
-  <NButton
-    id=""
-    type="default"
-    class=""
-    colorType="green"
-    @click="addItemByURL"
-  >
-    addItemByURL
-  </NButton>
-  <!--<NButton id="" type="default" class="" colorType="green" @click="compare">
-    compare
-  </NButton> -->
+  <ItemCompare @compare="compare" @clearItems="clearItems"></ItemCompare>
 </template>
 <script>
 import { defineComponent, inject, reactive, toRefs, watch, ref } from 'vue'
@@ -105,7 +96,6 @@ import {
   searchItem,
   getCatalogs,
   getItemFolderListFolder,
-  noticeItemByUrl,
   ITEM_URL
 } from 'src/api/item.js'
 import ResultFrame from 'src/components/ResultFrame'
@@ -116,6 +106,7 @@ import NButton from 'src/components/NButton'
 import NSelect from 'src/components/form/NSelect'
 import NoticeDialog from './NoticeDialog'
 import NoticePanel from './NoticePanel'
+import ItemCompare from './ItemCompare'
 
 export default defineComponent({
   inheritAttrs: false,
@@ -127,9 +118,10 @@ export default defineComponent({
     NButton,
     NSelect,
     NoticeDialog,
-    NoticePanel
+    NoticePanel,
+    ItemCompare
   },
-  injects: ['showDialog', 'refresh', 'checkedName'],
+  injects: ['showDialog', 'refresh', 'checkedName', 'formSize', 'compareItems'],
   setup(_, { emit }) {
     const router = useRouter()
     const defaultSort = ref({
@@ -140,8 +132,10 @@ export default defineComponent({
       emit('download', type)
     }
     const resize = () => {
-      //
+      const size = document.documentElement.offsetWidth / 5.6
+      state.formSize = size
     }
+    const pickupItems = ref(inject('compareItems'))
     const state = reactive({
       catalogId: history.state.catalogId ? history.state.catalogId : 0,
       catalogName: history.state.catalogName
@@ -156,6 +150,7 @@ export default defineComponent({
       unique_item_codes: inject('uniqueItemCodes'),
       checkedName: inject('checkedName'),
       showDialog: inject('showDialog'),
+      formSize: inject('formSize'),
       tableName: [
         // image
         {
@@ -167,8 +162,17 @@ export default defineComponent({
             const url = getSmallImg(state.market, img)
             return h('img', {
               src: url,
-              style:
-                'width:auto; height:auto; max-width:60px; max-height:60px; vertical-align:middle;'
+              class: 'search-image',
+              onClick: () => {
+                if (checkInclude(scope.unique_item_code)) {
+                  pushItems({
+                    item_image: scope.item_image,
+                    unique_item_code: scope.unique_item_code
+                  })
+                } else {
+                  ElMessage({ message: $t('$compare_info3'), type: 'warning' })
+                }
+              }
             })
           }
         },
@@ -254,7 +258,6 @@ export default defineComponent({
           label: $t('$advertise'),
           width: 60,
           prop: 'has_ads',
-          sortable: 'custom',
           render(h, scope) {
             return h('div', {}, [
               h(
@@ -529,14 +532,18 @@ export default defineComponent({
         {
           headerRender(h) {
             const vnode = h('div', [
-              h('span', $t('$choose')),
+              h(
+                'span',
+                { style: 'display: inline-block; margin-bottom: 4px;' },
+                $t('$choose')
+              ),
               h('input', {
                 type: 'checkbox',
                 onChange(event) {
                   selectAllCheckBox(event.srcElement.checked)
                 },
                 class: 'all-check',
-                style: 'margin-right: 0px; vertical-align: -0.06em;'
+                style: 'margin-right: 0px; transform: scale(1.4);'
               })
             ])
             return vnode
@@ -555,7 +562,8 @@ export default defineComponent({
                 )
               },
               value: scope.item_code,
-              class: 'each-check'
+              class: 'each-check',
+              style: 'transform: scale(1.4);'
             })
             return vnode
           }
@@ -563,6 +571,27 @@ export default defineComponent({
       ]
     })
     // end of state
+
+    const checkInclude = (code) => {
+      const arr = pickupItems.value || []
+      return (
+        arr.filter((item) => item.unique_item_code.includes(code)).length === 0
+      )
+    }
+    const pushItems = (params) => {
+      pickupItems.value.push(params)
+    }
+    const clearItems = () => {
+      pickupItems.value = []
+    }
+    const compare = () => {
+      const uic = pickupItems.value.map((el) => el.unique_item_code)
+      router.push({
+        name: 'itemCompareItem',
+        state: { uniqueItemCodes: uic },
+        query: {}
+      })
+    }
 
     // init: item Limit
     const itemLimit = ref(store.state.item.limit)
@@ -582,8 +611,8 @@ export default defineComponent({
             itemLimit.value = store.state.item.limit
           }
         })
-        .catch((error) => {
-          console.log(error.toJSON())
+        .catch((res) => {
+          errorHandler(res)
         })
     }
     // init: create Destination Folder List
@@ -602,33 +631,14 @@ export default defineComponent({
             state.catalog = state.catalogList[0].value
           }
         })
-        .catch((error) => {
-          console.log(error.toJSON())
+        .catch((res) => {
+          errorHandler(res)
         })
     }
-
-    // FIXME: underConstruction
-    const addItemByURL = () => {
-      noticeItemByUrl({
-        market: state.market,
-        item_url: 'https://item.rakuten.co.jp/alice-zk/ny263',
-        catalog_id: 42119
-      })
-        .then((res) => {
-          // console.log(res)
-        })
-        .catch((error) => {
-          console.log(error.toJSON())
-        })
-    }
-
-    // FIXME: underConstruction
-    const compare = (items) => {
-      const compareItems = items
-      router.push({
-        name: 'itemCompareItem',
-        state: { catalogId: state.catalogId, compare: compareItems }
-      })
+    const errorHandler = (res) => {
+      if (!res) {
+        ElMessage.error($t('$catchError'))
+      }
     }
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
@@ -707,6 +717,7 @@ export default defineComponent({
       if (type === 'order') {
         state.params.sort_type = info.prop
         state.params.order_type = info.order === 'descending' ? 'desc' : 'asc'
+        // console.log(state.params)
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
         queryData(1, true)
@@ -744,6 +755,7 @@ export default defineComponent({
         if (newVal) {
           const data = cloneDeep(state.params)
           mixParams.params = data
+          // console.log(mixParams)
           queryData(1, true)
         }
       }
@@ -759,12 +771,13 @@ export default defineComponent({
       totalNum,
       resData,
       queryData,
-      addItemByURL,
-      compare,
       openDialog,
       fetchItemData,
       getAllAuthPro,
       defaultSort,
+      compare,
+      pickupItems,
+      clearItems,
       ...toRefs(state)
     }
   }
@@ -788,7 +801,6 @@ export default defineComponent({
 }
 :deep(.el-select .el-input__wrapper) {
   width: 240px;
-  // margin-right: 4px;
 }
 :deep(.el-form-item) {
   margin-bottom: 8px;
@@ -798,5 +810,12 @@ export default defineComponent({
 }
 :deep(.el-table .el-table__cell .el-popper .el-popper__arrow) {
   display: block !important;
+}
+:deep(.search-image) {
+  width: auto;
+  height: auto;
+  max-width: 60px;
+  max-height: 60px !important;
+  vertical-align: middle;
 }
 </style>

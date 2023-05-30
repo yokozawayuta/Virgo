@@ -2,12 +2,12 @@
   <ConditionFrame>
     <div>
       <el-row :gutter="0" class="q-mb-sm items-center">
-        <el-col :span="5" class="text-right">
+        <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$category') }}
           </span>
         </el-col>
-        <el-col :span="10" class="row justify-start">
+        <el-col :span="11" class="row justify-start">
           <NSelect
             v-model="categoryLv1"
             :dataList="categoryListLv1"
@@ -26,7 +26,7 @@
             @change="onChangeLv3Selector"
           ></NSelect>
         </el-col>
-        <el-col :span="4" class="text-right">
+        <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$jancode') }}
           </span>
@@ -37,25 +37,27 @@
             class="userInput"
             @focus="handleValidate(jancode)"
             @keyup="update"
+            :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
       </el-row>
 
       <el-row :gutter="0" class="q-mb-sm items-center">
-        <el-col :span="5" class="text-right">
+        <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$shopName') }}
           </span>
         </el-col>
-        <el-col :span="8">
+        <el-col :span="11">
           <NInput
             v-model="shopName"
             class="userInput"
             @focus="handleValidate(shopName)"
             @keyup="update"
+            :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
-        <el-col :span="6" class="text-right">
+        <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$shopNameExcludeKeyword') }}
           </span>
@@ -66,25 +68,27 @@
             class="userInput"
             @focus="handleValidate(shopNameExcludeKeyword)"
             @keyup="update"
+            :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
       </el-row>
 
       <el-row :gutter="0" class="q-mb-sm items-center">
-        <el-col :span="5" class="text-right">
+        <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$itemIncludeKeyword') }}
           </span>
         </el-col>
-        <el-col :span="8">
+        <el-col :span="11">
           <NInput
             v-model="itemIncludeKeyword"
             class="userInput"
             @focus="handleValidate(itemIncludeKeyword)"
             @keyup="update"
+            :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
-        <el-col :span="6" class="text-right">
+        <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$itemExcludeKeyword') }}
           </span>
@@ -95,22 +99,24 @@
             class="userInput"
             @focus="handleValidate(itemExcludeKeyword)"
             @keyup="update"
+            :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
       </el-row>
 
       <el-row :gutter="0" class="q-mb-sm items-center">
-        <el-col :span="5" class="text-right">
+        <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$priceRange') }}
           </span>
         </el-col>
-        <el-col :span="10" class="row items-center">
+        <el-col :span="11" class="row items-center">
           <NInput
             v-model="price1"
             class="userInput"
             @focus="handleValidate(price1)"
             @keyup="update"
+            :style="`width:${formSize * 1}px`"
           ></NInput>
           <span class="q-ml-xs q-mr-xs">~</span>
           <NInput
@@ -118,9 +124,10 @@
             class="userInput"
             @focus="handleValidate(price2)"
             @keyup="update"
+            :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
-        <el-col :span="4" class="text-right">
+        <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$tag') }}
             <ToolTip :msg="$t('$itemTooltipRakuten1')"></ToolTip>
@@ -132,22 +139,24 @@
             class="userInput"
             @focus="handleValidate(tag)"
             @keyup="update"
+            :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
       </el-row>
 
       <el-row :gutter="0" class="q-mb-sm items-center">
-        <el-col :span="5" class="text-right">
+        <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$lastSaleAll30') }}
           </span>
         </el-col>
-        <el-col :span="10" class="row items-center">
+        <el-col :span="11" class="row items-center">
           <NInput
             v-model="sale1"
             class="userInput"
             @focus="handleValidate(sale1)"
             @keyup="update"
+            :style="`width:${formSize * 1}px`"
           ></NInput>
           <span class="q-ml-xs q-mr-xs">~</span>
           <NInput
@@ -155,9 +164,10 @@
             class="userInput"
             @focus="handleValidate(sale2)"
             @keyup="update"
+            :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
-        <el-col :span="4" class="text-right">
+        <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$inventory') }}
             <ToolTip :msg="$t('$itemTooltipRakuten2')"></ToolTip>
@@ -173,17 +183,18 @@
         </el-col>
       </el-row>
       <el-row :gutter="0" class="q-mb-md items-center">
-        <el-col :span="5" class="text-right">
+        <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$reviewNum2') }}
           </span>
         </el-col>
-        <el-col :span="10" class="row items-center">
+        <el-col :span="11" class="row items-center">
           <NInput
             v-model="review1"
             class="userInput"
             @focus="handleValidate(review1)"
             @keyup="update"
+            :style="`width:${formSize * 1}px`"
           ></NInput>
           <span class="q-ml-xs q-mr-xs">~</span>
           <NInput
@@ -191,9 +202,10 @@
             class="userInput"
             @focus="handleValidate(review2)"
             @keyup="update(review2)"
+            :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
-        <el-col :span="4" class="text-right">
+        <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$advertise') }}
           </span>
@@ -209,7 +221,7 @@
         </el-col>
       </el-row>
       <el-row :gutter="10" class="q-mb-sm items-center">
-        <el-col :span="24" class="">
+        <el-col :span="24">
           <NButton
             id=""
             type="default"
@@ -229,6 +241,8 @@
 import { defineComponent, inject, reactive, toRefs, computed } from 'vue'
 import { getChildrenList } from 'src/api/genre.js'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { $t } from 'boot/i18n.js'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
 import NInput from 'src/components/NInput'
@@ -247,7 +261,7 @@ export default defineComponent({
   props: {
     //
   },
-  injects: ['refresh'],
+  injects: ['showDialog', 'refresh', 'checkedName', 'formSize'],
   setup(_, { emit }) {
     const router = useRouter()
     const state = reactive({
@@ -288,7 +302,8 @@ export default defineComponent({
       refresh: inject('refresh'),
       isShowLv2: false,
       isShowLv3: false,
-      defaultSelectorValue: { label: 'ALL', value: '' }
+      defaultSelectorValue: { label: 'ALL', value: '' },
+      formSize: inject('formSize')
     })
 
     const params = computed(() => {
@@ -375,9 +390,14 @@ export default defineComponent({
             state.categoryListLv3 = selectorArray
           }
         })
-        .catch((error) => {
-          console.log(error.toJSON())
+        .catch((res) => {
+          errorHandler(res)
         })
+    }
+    const errorHandler = (res) => {
+      if (!res) {
+        ElMessage.error($t('$catchError'))
+      }
     }
     // init
     getGenre(state.market, '', 'lv1')

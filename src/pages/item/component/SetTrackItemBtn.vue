@@ -1,19 +1,20 @@
 <template>
   <div
-    :class="{ open: isOpen, close: !isOpen }"
+    :class="{ open: isTracking, close: !isTracking }"
     class="switch-wrapper"
     @click="toggle"
   >
-    <div :class="{ left: isOpen, right: !isOpen }" class="switch">
+    <div class="switch">
       {{ type }}
     </div>
-    <div :class="{ right: isOpen, left: !isOpen }" class="background">
-      {{ isOpen ? $t('$item_on') : $t('$item_off') }}
+    <div class="background">
+      {{ isTracking ? $t('$item_on') : $t('$item_off') }}
     </div>
   </div>
 </template>
 <script>
-import { defineComponent, ref } from 'vue'
+import { defineComponent, ref, watch } from 'vue'
+import { $t } from 'src/boot/i18n'
 import { setTrackItem } from 'src/api/item'
 import { ElMessage } from 'element-plus'
 
@@ -27,18 +28,17 @@ export default defineComponent({
     type: {}
   },
   setup(prop) {
-    const isOpen = ref(!!prop.bool)
+    const isTracking = ref(prop.bool)
     const type = ref(prop.track_type)
 
     const toggle = () => {
-      isOpen.value = !isOpen.value
+      isTracking.value = !isTracking.value
       const params = {
         market: prop.market,
         unique_item_code: prop.unique_item_code,
         track_type: type.value,
-        track_value: isOpen.value ? 1 : 0
+        track_value: isTracking.value ? 1 : 0
       }
-      console.log(params)
       doSetTrackItem(params)
     }
 
@@ -46,16 +46,35 @@ export default defineComponent({
       setTrackItem(params)
         .then((res) => {
           if (res.data.code === 20000) {
-            ElMessage.success(res.data.data.result)
+            if (isTracking.value) {
+              const name =
+                params.track_type === 'price'
+                  ? $t('$itemListTrackPrice')
+                  : $t('$itemListTrackTitle')
+              ElMessage.success(name + $t('$added'))
+            } else {
+              ElMessage.warning($t('$deleted'))
+            }
           }
         })
-        .catch((error) => {
-          console.log(error.toJSON())
+        .catch((res) => {
+          errorHandler(res)
         })
     }
+    const errorHandler = (res) => {
+      if (!res) {
+        ElMessage.error($t('$catchError'))
+      }
+    }
+    watch(
+      () => prop.bool,
+      (newVal) => {
+        isTracking.value = newVal
+      }
+    )
 
     return {
-      isOpen,
+      isTracking,
       toggle
     }
   }
@@ -82,18 +101,24 @@ $textShadow: 0 1px 0 rgba(0, 0, 0, 0.5);
   color: white;
   &.open {
     background: $blue;
-  }
-  &.close {
-    background: $grey;
-  }
-  .background {
-    font-size: 14px;
-    margin-top: 4px;
-    &.right {
+    .switch {
+      left: 0;
+    }
+    .background {
+      font-size: 14px;
+      margin-top: 4px;
       float: right;
       margin-right: 6px;
     }
-    &.left {
+  }
+  &.close {
+    background: $grey;
+    .switch {
+      right: 0;
+    }
+    .background {
+      font-size: 14px;
+      margin-top: 4px;
       float: left;
       margin-left: 1px;
     }
@@ -112,12 +137,6 @@ $textShadow: 0 1px 0 rgba(0, 0, 0, 0.5);
     position: absolute;
     bottom: 0;
     border: $border;
-    &.right {
-      right: 0;
-    }
-    &.left {
-      left: 0;
-    }
   }
 }
 </style>

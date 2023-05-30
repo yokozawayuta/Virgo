@@ -58,12 +58,18 @@ export default defineComponent({
         .then((res) => {
           state.btnRef.clear()
           if (res.data.code === 20000) {
+            ElMessage.success($t('$added2'))
             state.refresh = true
           }
         })
-        .catch((error) => {
-          console.log(error.toJSON())
+        .catch((res) => {
+          errorHandler(res)
         })
+    }
+    const errorHandler = (res) => {
+      if (!res) {
+        ElMessage.error($t('$catchError'))
+      }
     }
     onMounted(() => {
       // el-input

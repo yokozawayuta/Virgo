@@ -8,7 +8,16 @@
     >
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$amountItem') }}({{ count }}/{{ limit }})
+        {{ $t('$amountItem') }}
+        <el-tooltip
+          class="box-item"
+          content="現在追跡中/追跡上限"
+          placement="bottom"
+          effect="light"
+          :offset="1"
+        >
+          ({{ count }}/{{ limit }})
+        </el-tooltip>
       </template>
       <template #btns>
         <span class="q-mr-xs">
@@ -219,7 +228,8 @@ export default defineComponent({
                 {
                   content: $t('$gotoItemInCatalog'),
                   effect: 'light',
-                  offset: 1
+                  offset: 1,
+                  transition: ''
                 },
                 () => [
                   h(
@@ -251,7 +261,8 @@ export default defineComponent({
                 {
                   content: $t('$gotoItemTrend'),
                   effect: 'light',
-                  offset: 1
+                  offset: 1,
+                  transition: ''
                 },
                 () => [
                   h(
@@ -280,7 +291,8 @@ export default defineComponent({
                 {
                   content: $t('$gotoItemTrack'),
                   effect: 'light',
-                  offset: 1
+                  offset: 1,
+                  transition: ''
                 },
                 () => [
                   h(
@@ -409,9 +421,14 @@ export default defineComponent({
             ElMessage.error($t('$operationIncomplete'))
           }
         })
-        .catch((error) => {
-          console.log(error.toJSON())
+        .catch((res) => {
+          errorHandler(res)
         })
+    }
+    const errorHandler = (res) => {
+      if (!res) {
+        ElMessage.error($t('$catchError'))
+      }
     }
     const selectAllCheckBox = (checked) => {
       if (checked) {

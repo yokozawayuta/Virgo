@@ -51,11 +51,16 @@ export default defineComponent({
         .then((res) => {
           ElMessage.success(res.data.data.success + $t('$itemTrackSuccess'))
         })
-        .catch((error) => {
-          console.log(error.toJSON())
+        .catch((res) => {
+          errorHandler(res)
         })
 
       hideDialog()
+    }
+    const errorHandler = (res) => {
+      if (!res) {
+        ElMessage.error($t('$catchError'))
+      }
     }
     const hideDialog = () => {
       isShow.value = false

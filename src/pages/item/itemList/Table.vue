@@ -8,7 +8,16 @@
     >
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$amountItem') }}({{ totalNum }}/{{ itemLimit }})
+        {{ $t('$amountItem') }}
+        <el-tooltip
+          class="box-item"
+          content="現在表示中/追跡上限"
+          placement="bottom"
+          effect="light"
+          :offset="1"
+        >
+          ({{ totalNum }}/{{ itemLimit }})
+        </el-tooltip>
       </template>
       <template #btns>
         <span @click.stop="showDialog2 = true" class="compare-item">
@@ -86,9 +95,10 @@
   <DescriptionDialog />
   <ConfirmDialog @moveItem="setMoveItem" />
   <NoticePanel v-if="tableData.length > 0" />
+  <ItemCompare @compare="compare" @clearItems="clearItems"></ItemCompare>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, inject, ref } from 'vue'
+import { defineComponent, reactive, toRefs, inject, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElTooltip } from 'element-plus'
 import { $t } from 'src/boot/i18n'
@@ -113,11 +123,12 @@ import NTable from 'src/components/NTable'
 import ToolTip from 'src/components/Tooltip'
 import NSelect from 'src/components/form/NSelect'
 import NButton from 'src/components/NButton'
-import AddBtnVue from '../component/SetTrackItemBtn.vue'
+import SetTrackItemBtn from '../component/SetTrackItemBtn'
 import DeleteDialog from './DeleteDialog'
 import DescriptionDialog from './DescriptionDialog'
 import ConfirmDialog from './ConfirmDialog'
 import NoticePanel from './NoticePanel'
+import ItemCompare from '../searchItem/ItemCompare'
 
 export default defineComponent({
   name: 'ItemList',
@@ -130,7 +141,8 @@ export default defineComponent({
     DeleteDialog,
     DescriptionDialog,
     ConfirmDialog,
-    NoticePanel
+    NoticePanel,
+    ItemCompare
   },
   props: {
     filterKeywordRef: {
@@ -150,6 +162,7 @@ export default defineComponent({
       prop: 'last_30_sales',
       order: 'descending'
     })
+    const pickupItems = ref(inject('compareItems'))
     const state = reactive({
       chartId: 'itemList',
       catalog: '',
@@ -160,6 +173,7 @@ export default defineComponent({
       showDialog: inject('showDialog'),
       showDialog2: inject('showDialog2'),
       showMoveDialog: inject('showDialog3'),
+      refresh: inject('refresh'),
       tableName: [
         // image
         {
@@ -171,8 +185,17 @@ export default defineComponent({
             const url = getSmallImg(state.market, img)
             return h('img', {
               src: url,
-              style:
-                'width:auto; height:auto; max-width:60px; max-height:60px; vertical-align:middle;'
+              class: 'search-image',
+              onClick: () => {
+                if (checkInclude(scope.unique_item_code)) {
+                  pushItems({
+                    item_image: scope.item_image,
+                    unique_item_code: scope.unique_item_code
+                  })
+                } else {
+                  ElMessage({ message: $t('$compare_info3'), type: 'warning' })
+                }
+              }
             })
           }
         },
@@ -350,13 +373,11 @@ export default defineComponent({
           label: $t('$lastSaleAll'),
           minWidth: 400,
           prop: 'last_total',
-          sortable: 'custom',
           children: [
             // 1week
             {
               label: $t('$7days'),
               width: 80,
-              sortable: 'custom',
               children: [
                 {
                   headerRender(h, scope) {
@@ -531,26 +552,20 @@ export default defineComponent({
           prop: 'index',
           fixed: 'right',
           render(h, scope) {
-            const priceValue = () => {
-              return scope.status?.price_track ? $t('$open') : $t('$close')
-            }
-            const titleValue = () => {
-              return scope.status?.price_title ? $t('$open') : $t('$close')
-            }
             return h('div', {}, [
-              h(AddBtnVue, {
+              h(SetTrackItemBtn, {
                 market: state.market,
                 unique_item_code: scope.unique_item_code,
                 track_type: 'price',
-                value: priceValue(),
+                value: scope.status?.price_track ? $t('$open') : $t('$close'),
                 bool: scope.status?.price_track,
                 type: $t('$priceOmit')
               }),
-              h(AddBtnVue, {
+              h(SetTrackItemBtn, {
                 market: state.market,
                 unique_item_code: scope.unique_item_code,
                 track_type: 'title',
-                value: titleValue(),
+                value: scope.status?.price_title ? $t('$open') : $t('$close'),
                 bool: scope.status?.title_track,
                 type: $t('$nameOmit')
               })
@@ -568,7 +583,9 @@ export default defineComponent({
               {
                 content: $t('$gotoItemDetail'),
                 effect: 'light',
-                offset: 1
+                offset: 1,
+                transition: '',
+                class: 'tooltip'
               },
               () => [
                 h(
@@ -601,14 +618,18 @@ export default defineComponent({
         {
           headerRender(h) {
             const vnode = h('div', [
-              h('span', $t('$choose')),
+              h(
+                'span',
+                { style: 'display: inline-block; margin-bottom: 4px;' },
+                $t('$choose')
+              ),
               h('input', {
                 type: 'checkbox',
                 onChange(event) {
                   selectAllCheckBox(event.srcElement.checked)
                 },
                 class: 'all-check',
-                style: 'margin-right: 0px; vertical-align: -0.06em;'
+                style: 'margin-right: 0px; transform: scale(1.4);'
               })
             ])
             return vnode
@@ -627,7 +648,8 @@ export default defineComponent({
                 )
               },
               value: scope.item_code,
-              class: 'each-check'
+              class: 'each-check',
+              style: 'transform: scale(1.4);'
             })
             return vnode
           }
@@ -635,6 +657,27 @@ export default defineComponent({
       ]
     })
     // end of state
+
+    const checkInclude = (code) => {
+      const arr = pickupItems.value || []
+      return (
+        arr.filter((item) => item.unique_item_code.includes(code)).length === 0
+      )
+    }
+    const pushItems = (params) => {
+      pickupItems.value.push(params)
+    }
+    const clearItems = () => {
+      pickupItems.value = []
+    }
+    const compare = () => {
+      const uic = pickupItems.value.map((el) => el.unique_item_code)
+      router.push({
+        name: 'itemCompareItem',
+        state: { uniqueItemCodes: uic },
+        query: {}
+      })
+    }
 
     // init: item Limit
     const itemLimit = ref(store.state.item.limit)
@@ -654,9 +697,14 @@ export default defineComponent({
             itemLimit.value = store.state.item.limit
           }
         })
-        .catch((error) => {
-          console.log(error.toJSON())
+        .catch((res) => {
+          errorHandler(res)
         })
+    }
+    const errorHandler = (res) => {
+      if (!res) {
+        ElMessage.error($t('$catchError'))
+      }
     }
     // init: create Destination Folder List
     if (state.catalogList.length === 0) {
@@ -674,8 +722,8 @@ export default defineComponent({
             state.catalog = state.catalogList[0].value
           }
         })
-        .catch((error) => {
-          console.log(error.toJSON())
+        .catch((res) => {
+          errorHandler(res)
         })
     }
 
@@ -703,8 +751,8 @@ export default defineComponent({
             ElMessage.success($t('$moved'))
           }
         })
-        .catch((error) => {
-          console.log(error.toJSON())
+        .catch((res) => {
+          errorHandler(res)
         })
     }
 
@@ -780,8 +828,8 @@ export default defineComponent({
             ElMessage.error($t('$deleteItemFailed'))
           }
         })
-        .catch((error) => {
-          console.log(error.toJSON())
+        .catch((res) => {
+          errorHandler(res)
         })
       state.showDialog = false
     }
@@ -854,6 +902,21 @@ export default defineComponent({
         return data
       }
     }
+    const getAllAuthPro = (auth) => {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+    const linkTo = (name, params, state, query) => {
+      router.push({ name, params, state, query })
+    }
+
+    watch(
+      () => state.refresh,
+      (newVal) => {
+        if (newVal) {
+          queryData(curPage.value, true)
+        }
+      }
+    )
     const {
       loading,
       curPage,
@@ -863,17 +926,11 @@ export default defineComponent({
       resData,
       queryData
     } = useMixPagination({
-      step: 2,
+      step: 1,
       apiFunc: getItemList,
       params,
       resultFunc: resultFunction
     })
-    const getAllAuthPro = (auth) => {
-      return store.getters['example/getAllAuthPro'](auth)
-    }
-    const linkTo = (name, params, state, query) => {
-      router.push({ name, params, state, query })
-    }
 
     return {
       resize,
@@ -894,9 +951,12 @@ export default defineComponent({
       getAllAuthPro,
       linkTo,
       ToolTip,
+      defaultSort,
+      compare,
+      pickupItems,
+      clearItems,
       ...toRefs(params),
-      ...toRefs(state),
-      defaultSort
+      ...toRefs(state)
     }
   }
 })
@@ -926,5 +986,12 @@ export default defineComponent({
 :deep(.select-Width1 .el-select .el-input__wrapper) {
   width: 240px;
   margin-right: 4px;
+}
+:deep(.search-image) {
+  width: auto;
+  height: auto;
+  max-width: 60px;
+  max-height: 60px !important;
+  vertical-align: middle;
 }
 </style>
