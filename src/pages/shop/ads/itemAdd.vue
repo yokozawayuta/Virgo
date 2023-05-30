@@ -326,7 +326,8 @@ export default {
             date: state.date,
             date_end: params.date_end,
             date_start: params.date_start,
-            unique_item_code: encodeURIComponent(state.unique_item_code)
+            unique_item_code: encodeURIComponent(state.unique_item_code),
+            form: route.currentRoute.value.query?.form
           })
         })
       }
@@ -359,7 +360,9 @@ export default {
           platform_shop_code: encodeURIComponent(state.platform_shop_code),
           date_end: params.date_end,
           date_start: params.date_start,
-          unique_item_code: encodeURIComponent(state.unique_item_code)
+          date: route.currentRoute.value.query?.date,
+          unique_item_code: encodeURIComponent(state.unique_item_code),
+          form: route.currentRoute.value.query?.form
         })
       })
     }

@@ -168,7 +168,8 @@ export default {
             date: state.date,
             date_start: params.date_start || '',
             date_end: params.date_end || '',
-            ad_type: params.ad_type || ''
+            ad_type: params.ad_type || '',
+            form: route.currentRoute.value.query?.date
           })
         })
         getTableData()

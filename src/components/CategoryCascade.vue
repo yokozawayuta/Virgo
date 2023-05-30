@@ -16,7 +16,7 @@ export default {
   setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      market: route.currentRoute.value.query?.Cpage === 'amazon' ? 'amazontree' : route.currentRoute.value.query?.Cpage ? route.currentRoute.value.query?.Cpage : 'rakuten',
       categoryList: []
     })
     // const arr = prop.cidPath?.length > 0 ? cloneDeep(prop.cidPath).split('@') : []

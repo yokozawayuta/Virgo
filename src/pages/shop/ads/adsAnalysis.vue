@@ -119,7 +119,8 @@ export default {
             unique_item_code: state.unique_item_code ? encodeURIComponent(state.unique_item_code) : '',
             date: state.date,
             date_start: params.date_start || '',
-            date_end: params.date_end || ''
+            date_end: params.date_end || '',
+            form: route.currentRoute.value.query?.form
           })
         })
       }
@@ -241,7 +242,11 @@ export default {
           Cpage: state.market,
           unique_item_code: encodeURIComponent(state.unique_item_code),
           platform_shop_code: encodeURIComponent(state.platform_shop_code),
-          ad_type: adType || ''
+          ad_type: adType || '',
+          date: state.date,
+          date_start: params.date_start || '',
+          date_end: params.date_end || '',
+          form: route.currentRoute.value.query?.date
         })
       })
     }
