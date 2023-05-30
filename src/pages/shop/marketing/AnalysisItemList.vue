@@ -160,7 +160,7 @@ export default {
         width: 100,
         render(h, scope) {
           return h(
-            <span class='table-price'>{scope.change_rank}<i class={scope.rank_flag * 1 === 1 ? 'fa fa-2x fa-arrow-up up-icon' : scope.rank_flag * 1 === 2 ? 'fa fa-2x fa-arrow-down down-icon' : ''}></i></span>
+            <span class='table-price'>{scope.change_rank !== '--' ? '(' + scope.change_rank : scope.change_rank }<i class={scope.rank_flag * 1 === 1 ? 'fa fa-2x fa-arrow-up up-icon' : scope.rank_flag * 1 === 2 ? 'fa fa-2x fa-arrow-down down-icon' : ''}></i>{scope.change_rank !== '--' ? ')' : ''}</span>
           )
         }
       },
@@ -301,7 +301,6 @@ export default {
     }
     return {
       ...toRefs(state),
-      ...toRefs(params),
       loading,
       curPage,
       pageSize,

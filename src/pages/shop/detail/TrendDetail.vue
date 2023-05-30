@@ -26,7 +26,7 @@
         <el-form-item prop="Col.prop" :label="$t('$shop_item_codes')">
           <el-input v-model="itemCode" class="shop-input"></el-input>
         </el-form-item>
-        <el-form-item  :label="$t('$logDate')" v-if="date_type === 'day'">
+        <el-form-item  :label="$t('$logDate')" v-if="dateType === 'day'">
           <NDatePicker v-model="date" :clearable="false"></NDatePicker>
         </el-form-item>
         <el-form-item  :label="$t('$condition9')" v-else>
@@ -81,9 +81,12 @@ import { useMixPagination } from 'src/util/mixPagination.js'
 import { useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import { NDownLoad } from 'src/util/download'
-import { getDateArray } from 'src/util/date'
+import { getMonthsInRange } from 'src/util/date'
 import router from 'src/router/index.js'
 import { filterParams } from 'src/util/diff'
+import dayjs from 'dayjs'
+import { getCompareShop } from '../list/compare/compare'
+import { getShopDetail } from 'src/api/shop'
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NDatePicker, CategoryCascade, NSelect },
   setup() {
@@ -102,10 +105,33 @@ export default {
       tableData: [],
       breadCrumb: []
     })
-    const arr = getDateArray(14, 'month', 2)
-    arr.forEach(item => {
-      state.monthList.unshift({ value: item, label: item })
-    })
+    function getShopInfo() {
+      const params = {
+        market: state.market,
+        platform_shop_code: state.platform_shop_code
+      }
+      getShopDetail(params).then(res => {
+        if (res.data.code === 20000) {
+          state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'shopList' })
+        }
+      })
+    }
+    getShopInfo()
+    if (state.dateType === 'month') {
+      const monthRange = getCompareShop('shop-dateRange').monthRange
+      const arr = getMonthsInRange(monthRange.start, monthRange.end)
+      arr.forEach(item => {
+        state.monthList.push({ value: item, label: item })
+      })
+      if (!state.date || new Date(state.date).getTime() < new Date(monthRange.start).getTime() || new Date(state.date).getTime() > new Date(monthRange.end).getTime()) {
+        state.date = monthRange.end
+      }
+    } else {
+      if (!state.date || new Date(state.date).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() || new Date(state.date).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()) {
+        state.date = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
+      }
+    }
+
     const params = reactive({
       market: state.market,
       cid_path: state.cidPath,
@@ -571,7 +597,6 @@ export default {
     }
     return {
       ...toRefs(state),
-      ...toRefs(params),
       getAllAuthPro,
       defaultSort,
       loading,

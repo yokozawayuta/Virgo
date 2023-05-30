@@ -59,7 +59,9 @@ export default {
         { type: '8', name: $t('$shop_tableName11'), icon: 'fa fa-fw', path: 'track' }
       ]
     })
-
+    if (state.market === 'yahoo') {
+      state.tabList.splice(7, 1)
+    }
     const shopTitle = ref('')
     provide('shopTitle', shopTitle)
     watch(

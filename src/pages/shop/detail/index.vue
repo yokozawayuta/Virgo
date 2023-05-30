@@ -133,7 +133,7 @@ export default {
       if (state.tab > 6) {
         getShopTitle(params).then(res => {
           if (res.data.code === 20000) {
-            state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'list' })
+            state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'marketingList' })
             if (state.unique_item_code) {
               getItemDetail()
             }

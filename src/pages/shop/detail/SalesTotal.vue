@@ -48,7 +48,7 @@ import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
 import NSelect from 'src/components/form/NSelect.vue'
 import { useRouter } from 'vue-router'
-import { getDateArray } from 'src/util/date'
+import { getMonthsInRange } from 'src/util/date'
 import { getSalesTotal } from 'src/api/shop/shop'
 import { ElMessage } from 'element-plus'
 import { useChart } from 'src/util/chart.js'
@@ -57,6 +57,7 @@ import { $t } from 'src/boot/i18n'
 import { cloneDeep } from 'lodash'
 import { filterParams } from 'src/util/diff.js'
 import router from 'src/router/index.js'
+import { getCompareShop } from '../list/compare/compare'
 //  路由接收参数 platform_shop_code, date
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NSelect },
@@ -70,12 +71,16 @@ export default {
       date: route.currentRoute.value.query.date || '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : ''
     })
-    const arr = getDateArray(14, 'month', 2)
+    const monthRange = getCompareShop('shop-dateRange').monthRange
+    const arr = getMonthsInRange(monthRange.start, monthRange.end)
+    console.log(arr)
+    console.log(monthRange.start)
+    console.log(monthRange.end)
     arr.forEach(item => {
-      state.monthList.unshift({ value: item, label: item })
+      state.monthList.push({ value: item, label: item })
     })
     if (!state.date) {
-      state.date = arr[0]
+      state.date = arr[arr.length - 1]
     }
     const params = reactive({
       market: state.market,

@@ -84,7 +84,7 @@ export default {
           path = 'shopTrend'
           state.breadCrumb.push({ title: $t('$ShopSituation') })
         }
-        if (state.tab !== '1') {
+        if (state.tab !== '1' && state.cid_path) {
           getParent(path)
         }
       },
@@ -93,6 +93,11 @@ export default {
         immediate: true
       }
     )
+    function addBreadCrumb(arr, path) {
+      arr.forEach(item => {
+        state.breadCrumb.push({ title: item.cid_path_title, cid_path: item.cid_path, path })
+      })
+    }
     function getParent(path) {
       const params = {
         market: state.market,
@@ -121,7 +126,8 @@ export default {
     return {
       ...toRefs(state),
       switchTab,
-      goToPath
+      goToPath,
+      addBreadCrumb
     }
   }
 }
