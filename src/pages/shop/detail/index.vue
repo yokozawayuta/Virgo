@@ -71,6 +71,10 @@ export default {
     if (getAllAuthPro('MarketingInvisible') || state.market === 'amazon') {
       state.tabList.splice(6, 2)
     }
+    if (state.market === 'amazon') {
+      state.tabList.splice(2, 1)
+      state.tabList.splice(5, 2)
+    }
     watch(
       () => route.currentRoute.value.path,
       (newVal, oldval) => {

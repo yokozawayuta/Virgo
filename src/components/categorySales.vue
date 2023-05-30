@@ -19,7 +19,7 @@ export default {
   setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      market: route.currentRoute.value.query?.Cpage === 'amazon' ? 'amazontree' : route.currentRoute.value.query?.Cpage ? route.currentRoute.value.query?.Cpage : 'rakuten',
       categoryList: [],
       loading: true,
       lastData: {},
@@ -75,7 +75,6 @@ export default {
           }
         }
         state.loading = false
-        console.log(state.selectCategory)
         emit('callback', params.cid_path, title, true)
       }
     }
@@ -148,7 +147,6 @@ export default {
         cidPath = state.categoryList[state.categoryList.length - 2].cidPath
       }
       state.loading = false
-      console.log(state.selectCategory)
       emit('callback', cidPath, title)
     }
     return {

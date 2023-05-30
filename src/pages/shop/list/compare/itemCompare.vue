@@ -1,5 +1,5 @@
 <template>
-  <div id="selectItem" class="flex-container select-container" v-drag v-show="visiable"  @mouseenter="stopMove" @mouseleave="move">
+  <div id="selectItem" class="flex-container select-container" v-drag  v-show="visiable">
     <div class="item-ul-container item-ul-container1" ref="imgRef">
       <ul
         class="bul item-bul flex-container1 compare-item-ul "
@@ -13,7 +13,7 @@
         </div>
       </ul>
     </div>
-    <div class="compare-item-btn">
+    <div class="compare-item-btn" id="btn">
       <NButton
         id="compare-shop-btn"
         type="submit"
@@ -58,6 +58,9 @@ export default {
   },
   emits: ['compare'],
   setup(props, { emit }) {
+    let flag // 鼠标按下
+    let downX // 鼠标点击的x下标
+    let scrollLeft // 鼠标点击的x下标
     function scrollInit() {
       // 获取要绑定事件的元素
       const nav = document.getElementById('compare-shop-ul')
@@ -86,33 +89,30 @@ export default {
       nextTick(() => {
         state.imgRef.scrollLeft = document.getElementById('compare-shop-ul').scrollWidth
       })
-
-      // let flag // 鼠标按下
-      // let downX // 鼠标点击的x下标
-      // // let scrollLeft // 当前元素滚动条的偏移量
-      // nav.addEventListener('mousedown', function (event) {
-      //   flag = true
-      //   downX = event.clientX // 获取到点击的x下标
-      //   console.log(downX)
-      // })
-      // nav.addEventListener('mousemove', function (event) {
-      //   if (flag) { // 判断是否是鼠标按下滚动元素区域
-      //     const moveX = event.clientX // 获取移动的x轴
-      //     const scrollX = moveX - downX // 当前移动的x轴下标减去刚点击下去的x轴下标得到鼠标滑动距离
-      //     console.log(scrollX)
-      //     // nextTick(() => {
-      //     //   state.imgRef.scrollLeft = scrollX
-      //     // })
-      //   }
-      // })
+      nav.addEventListener('mousedown', function (event) {
+        event.preventDefault()
+        flag = true
+        downX = event.clientX // 获取到点击的x下标
+        scrollLeft = state.imgRef.scrollLeft
+      })
+      nav.addEventListener('mousemove', function (event) {
+        if (flag) { // 判断是否是鼠标按下滚动元素区域
+          const moveX = event.clientX // 获取移动的x轴
+          const scrollX = moveX - downX
+          event.stopPropagation()
+          state.imgRef.scrollLeft = scrollLeft - scrollX
+        }
+      })
       // // 鼠标抬起停止拖动
-      // nav.addEventListener('mouseup', function () {
-      //   flag = false
-      // })
+      nav.addEventListener('mouseup', function (event) {
+        event.preventDefault()
+        flag = false
+      })
       // // 鼠标离开元素停止拖动
-      // nav.addEventListener('mouseleave', function (event) {
-      //   flag = false
-      // })
+      nav.addEventListener('mouseleave', function (event) {
+        event.preventDefault()
+        flag = false
+      })
     }
     onMounted(() => {
       scrollInit()
