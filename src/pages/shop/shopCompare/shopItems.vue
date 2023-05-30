@@ -308,8 +308,8 @@ export default {
         item.item_image = getSmallImg(state.market, item.item_image)
         item.lv0rank = item.lv0rank * 1 > 0 ? numFormat(item.lv0rank) : '--'
         item.lv1rank = item.lv1rank * 1 > 0 ? numFormat(item.lv1rank) : '--'
-        item.lv2rank = item.lv1rank * 1 > 0 ? numFormat(item.lv2rank) : '--'
-        item.lv3rank = item.lv1rank * 1 > 0 ? numFormat(item.lv3rank) : '--'
+        item.lv2rank = item.lv2rank * 1 > 0 ? numFormat(item.lv2rank) : '--'
+        item.lv3rank = item.lv3rank * 1 > 0 ? numFormat(item.lv3rank) : '--'
         item.sales_total = numFormat(item.sales_total / 1000)
         item.num_total = numFormat(item.num_total)
         item.price = numFormat(item.price)

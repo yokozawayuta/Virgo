@@ -141,7 +141,7 @@ export default {
     function addItem(item) {
       open()
       if (state.itemData.length >= props.itemNumberMax) {
-        ElMessage({ message: $t('$compare_info2', { value: props.itemNumberMax }), type: 'warning' })
+        ElMessage({ message: $t('$compare_info4', { value: props.itemNumberMax }), type: 'warning' })
         return
       }
 
