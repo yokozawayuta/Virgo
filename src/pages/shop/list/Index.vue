@@ -277,11 +277,11 @@ export default {
       dialogState.dialogShow = true
     }
 
-    function addNoticeShop(type) {
+    function addNoticeShop() {
       const queryParams = {
         market: state.condition.market
       }
-      if (type === 'shopCode') {
+      if (state.shopCodes.length > 0) {
         queryParams.platform_shop_codes = state.shopCodes
       } else {
         queryParams.shop_url = state.shopUrl
@@ -313,7 +313,7 @@ export default {
         }
         dialogState.apiDialogShow = true
       }).finally(() => {
-        if (type === 'shopCode') {
+        if (state.shopCodes.length > 0) {
           state.shopCodes = []
           state.shopName = ''
         }

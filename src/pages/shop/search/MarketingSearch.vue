@@ -216,7 +216,8 @@
           <template #header>
             <div class="dialog-title">{{ apiDialogHeader }}</div>
           </template>
-          <div class="dialog-text">{{ apiDialogMsg }}</div>
+          <div class="dialog-text" v-if="Array.isArray(apiDialogMsg)"><p v-for="item in apiDialogMsg" :key="item">{{item}}</p></div>
+          <div class="dialog-text" v-else>{{ apiDialogMsg }}</div>
           <template #footer>
             <div class="dialog-footer">
               <NButton
@@ -962,15 +963,18 @@ export default {
       const addNoticeShopAPI = addNoticeShopApi
 
       addNoticeShopAPI(queryParams).then((res) => {
-        if (res.data.code === 20000) {
-          apiDialogState.apiDialogHeader = ''
+        if (res.data.data.success) {
           apiDialogState.apiDialogMsg = '追跡に成功しました！'
-          apiDialogState.apiDialogBtnFunc = () => {
-            queryData(1, true)
-            cancelDialog('apiDialogShow')
-          }
-          apiDialogState.apiDialogShow = true
+        } else {
+          apiDialogState.apiDialogMsg = res.data.data.msg
         }
+        apiDialogState.apiDialogHeader = ''
+        apiDialogState.apiDialogMsg = '追跡に成功しました！'
+        apiDialogState.apiDialogBtnFunc = () => {
+          queryData(1, true)
+          cancelDialog('apiDialogShow')
+        }
+        apiDialogState.apiDialogShow = true
       }).finally(() => {
         state.checked = []
       })
