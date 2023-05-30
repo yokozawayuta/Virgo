@@ -99,7 +99,7 @@ export default {
       data.forEach(item => {
         item.date = dayjs(item.date).format('YYYY-MM-DD')
         item.category_rank.forEach((items, index) => {
-          item['rank' + index] = items.rank
+          item['rank' + index] = items.rank * 1 > 0 ? items.rank : '--'
         })
         state.tableData.push(item)
       })
@@ -170,7 +170,7 @@ export default {
         {
           prop: 'shop_count',
           width: 180,
-          label: $t('$shop_last_ads'),
+          label: $t('$shop_item_ads'),
           fitColumn: true,
           render(h, scope) {
             return h(

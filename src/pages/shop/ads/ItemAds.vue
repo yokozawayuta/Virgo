@@ -127,7 +127,7 @@ export default {
       data.forEach(item => {
         item.date = dayjs(item.date).format('YYYY-MM-DD')
         item.category_rank.forEach((items, index) => {
-          item['rank' + index] = items.rank
+          item['rank' + index] = items.rank * 1 > 0 ? items.rank : '--'
         })
         if (item.ads_infos.length > 0) {
           item.ads_infos.forEach((items, index) => {
@@ -169,7 +169,7 @@ export default {
             date_start: params.date_start || '',
             date_end: params.date_end || '',
             ad_type: params.ad_type || '',
-            form: route.currentRoute.value.query?.date
+            form: route.currentRoute.value.query?.form
           })
         })
         getTableData()

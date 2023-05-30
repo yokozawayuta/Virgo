@@ -141,7 +141,7 @@ export default {
     function addItem(item) {
       open()
       if (state.itemData.length >= props.itemNumberMax) {
-        ElMessage({ message: $t('$compare_info2', { value: props.itemNumberMax }), type: 'warning' })
+        ElMessage({ message: $t('$compare_info4', { value: props.itemNumberMax }), type: 'warning' })
         return
       }
 
@@ -159,7 +159,7 @@ export default {
 
     function setToLocalstorage() {
       const market = route.query.Cpage || 'rakuten'
-      const value = JSON.stringify(state.itemData)
+      const value = encodeURIComponent(JSON.stringify(state.itemData))
       const key = market + 'NewItemIds'
       document.cookie = `${key}=${value}; expires=Thu, 18 Dec 2043 12:00:00 GMT; path=/; secure: true`
       nextTick(() => {
