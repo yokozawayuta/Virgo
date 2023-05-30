@@ -381,7 +381,7 @@ export default {
               row += `<td class="myTd ${
                 item.marketing_noticed * 1 ? '' : 'noAds'
               }"><span onclick="adsJump('${item.marketing_noticed}', '${trendData[key][keyMap.key]}','${key}','${
-                trendData.platform_shop_code
+                item.platform_shop_code
               }','${keyMap.value}','${trendData.date}')" class="${
                 trendData[key][keyMap.key] * 1 > 0 ? 'numHighlight' : ''
               }">${
@@ -410,7 +410,7 @@ export default {
             row += `<td class="myTd ${
               item.marketing_noticed * 1 ? '' : 'noAds'
             }"><span onclick="trackJump('${item.marketing_noticed}','${trendData[keyMap.key]}','${
-              trendData.platform_shop_code
+              item.platform_shop_code
             }','${keyMap.value}','${trendData.date}')" class="${
               trendData[keyMap.key] * 1 > 0 ? 'numHighlight' : ''
             }">${

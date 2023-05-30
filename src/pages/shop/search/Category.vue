@@ -111,17 +111,19 @@ export default {
         })
           .then((res) => {
             if (res.data?.code === 20000) {
-              res.data.data.children.unshift({
-                cid_path: pid,
-                title: 'All',
-                is_parent: false,
-                status: {
-                  type: 0,
-                  time: ''
-                },
-                children: []
-              })
-              geneOption(res.data.data.children)
+              if (res.data.data.children.length > 0) {
+                res.data.data.children.unshift({
+                  cid_path: pid,
+                  title: 'All',
+                  is_parent: false,
+                  status: {
+                    type: 0,
+                    time: ''
+                  },
+                  children: []
+                })
+                geneOption(res.data.data.children)
+              }
             }
           })
           .finally(() => {

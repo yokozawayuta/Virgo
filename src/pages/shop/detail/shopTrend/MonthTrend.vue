@@ -47,6 +47,7 @@ import NButton from 'src/components/NButton'
 import { NDownLoad } from 'src/util/download'
 import { getMonthsInRange } from 'src/util/date.js'
 import router from 'src/router/index.js'
+import { getCompareShop } from '../../list/compare/compare'
 export default {
   name: 'Index',
   components: {
@@ -124,11 +125,13 @@ export default {
     }
 
     function geneMonthOption() {
-      const now = new Date()
-      const last14Month = new Date()
-      last14Month.setMonth(last14Month.getMonth() - 13)
-      state.monthOption = getMonthsInRange(last14Month, now)
-      state.dateStart = state.monthOption[state.monthOption.length - 14]
+      // const now = new Date()
+      // const last14Month = new Date()
+      // last14Month.setMonth(last14Month.getMonth() - 13)
+      // state.monthOption = getMonthsInRange(last14Month, now)
+      const monthRange = getCompareShop('shop-dateRange').monthRange
+      state.monthOption = getMonthsInRange(monthRange.start, monthRange.end)
+      state.dateStart = state.monthOption[0]
       state.dateEnd = state.monthOption[state.monthOption.length - 1]
     }
     geneMonthOption()

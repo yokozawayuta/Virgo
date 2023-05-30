@@ -466,7 +466,7 @@ export default {
     }
 
     function emitNoticeShop(e, row) {
-      emit('notice', row.platform_shop_code)
+      emit('notice', row)
     }
 
     function selectable(row) {

@@ -83,7 +83,7 @@
           :condition="condition"
           @order="handleOrder"
           @delete="showDeleteShopDialog"
-          @notice="addNoticeShop"
+          @notice="showAddNoticeShopDialog2"
         ></MarkeingTable>
       </ResultFrame>
     </div>
@@ -96,8 +96,12 @@
       <div class="dialog-text">
         <p>既に<span class="add-text">{{ noticeNum }}</span>店舗が登録されており、</p>
         <p>残り<span class="add-text">{{ noticeLimit - noticeNum }}</span>店舗を追加することができます。</p>
-        <p style="marign-bottom: none">
+        <p style="marign-bottom: none" v-if="activeTab === 'shop'">
           ショップ分析に追加登録しますか？<br />
+          (追加後<span class="add-text">30</span>日間は一覧から削除できません。)
+        </p>
+        <p style="marign-bottom: none" v-else>
+          [{{shopName}}]を広告分析に追加登録しますか？<br />
           (追加後<span class="add-text">30</span>日間は一覧から削除できません。)
         </p>
         <div class="dialog-footer" style="margin-bottom: 1.75em">
@@ -154,7 +158,8 @@
       <template #header>
         <div class="dialog-title">{{ apiDialogHeader }}</div>
       </template>
-      <div class="dialog-text">{{ apiDialogMsg }}</div>
+      <div class="dialog-text" v-if="Array.isArray(apiDialogMsg)"><p v-for="item in apiDialogMsg" :key="item">{{item}}</p></div>
+       <div class="dialog-text" v-else>{{ apiDialogMsg }}</div>
       <template #footer>
         <div class="dialog-footer">
           <NButton
@@ -220,7 +225,9 @@ export default {
       compareRef: null,
       marketingTableRef: null,
       activeTab: route.path.indexOf('shop') > -1 ? 'shop' : 'marketing',
-      deletePlatformShopCodes: []
+      deletePlatformShopCodes: [],
+      shopCodes: [],
+      shopName: ''
     })
 
     const dialogState = reactive({
@@ -263,12 +270,19 @@ export default {
         dialogState.dialogShow = true
       }
     }
-    function addNoticeShop(shopCode) {
+
+    function showAddNoticeShopDialog2(row) {
+      state.shopCodes = [row.platform_shop_code]
+      state.shopName = row.shop_title
+      dialogState.dialogShow = true
+    }
+
+    function addNoticeShop() {
       const queryParams = {
         market: state.condition.market
       }
-      if (shopCode) {
-        queryParams.platform_shop_codes = [shopCode]
+      if (state.shopCodes.length > 0) {
+        queryParams.platform_shop_codes = state.shopCodes
       } else {
         queryParams.shop_url = state.shopUrl
       }
@@ -280,20 +294,29 @@ export default {
         addNoticeShopAPI = marketingAddNoticeShopApi
       }
       addNoticeShopAPI(queryParams).then((res) => {
-        if (res.data.code === 20000) {
-          apiDialogState.apiDialogHeader = ''
+        if (!res.data.data.success) {
+          apiDialogState.apiDialogHeader = '警告'
+          apiDialogState.apiDialogMsg = res.data.data.msg
+        } else {
           apiDialogState.apiDialogMsg = '追跡に成功しました！'
-          let ref = state.shopTableRef
-          if (state.activeTab === 'shop') {
-            ref = state.shopTableRef
-          } else {
-            ref = state.marketingTableRef
-          }
-          apiDialogState.apiDialogBtnFunc = () => {
-            ref.queryData(1, true)
-            cancelDialog('apiDialogShow')
-          }
-          dialogState.apiDialogShow = true
+          apiDialogState.apiDialogHeader = ''
+        }
+
+        let ref = state.shopTableRef
+        if (state.activeTab === 'shop') {
+          ref = state.shopTableRef
+        } else {
+          ref = state.marketingTableRef
+        }
+        apiDialogState.apiDialogBtnFunc = () => {
+          ref.queryData(1, true)
+          cancelDialog('apiDialogShow')
+        }
+        dialogState.apiDialogShow = true
+      }).finally(() => {
+        if (state.shopCodes.length > 0) {
+          state.shopCodes = []
+          state.shopName = ''
         }
       })
       cancelDialog('dialogShow')
@@ -366,17 +389,17 @@ export default {
       deleteNoticeShopAPI(queryParams).then((res) => {
         if (res.data.code === 20000) {
           apiDialogState.apiDialogHeader = ''
-          let msg = ''
-          if (res.data.data.result > 0) {
-            msg += res.data.data.result + '件成功しました'
-          }
-          if (res.data.data.fail > 0) {
-            if (msg) {
-              msg += ','
-            }
-            msg += res.data.data.fail + '失敗しました(一覧追加後30日間は削除ができません)'
-          }
-          apiDialogState.apiDialogMsg = msg
+          // let msg = ''
+          // if (res.data.data.result > 0) {
+          //   msg += res.data.data.result + '件成功しました'
+          // }
+          // if (res.data.data.fail > 0) {
+          //   if (msg) {
+          //     msg += ','
+          //   }
+          //   msg += res.data.data.fail + '失敗しました(一覧追加後30日間は削除ができません)'
+          // }
+          apiDialogState.apiDialogMsg = res.data.data.msg
           let ref = state.shopTableRef
           if (state.activeTab === 'shop') {
             ref = state.shopTableRef
@@ -389,6 +412,8 @@ export default {
           }
           dialogState.apiDialogShow = true
         }
+      }).then(() => {
+        state.deletePlatformShopCodes = []
       })
       cancelDialog('deleteDialogShow')
     }
@@ -458,7 +483,8 @@ export default {
       goToTrack,
       gotoShopSeach,
       goToCompare,
-      getAllAuthPro
+      getAllAuthPro,
+      showAddNoticeShopDialog2
     }
   }
 }

@@ -183,11 +183,25 @@ export default {
       },
       {
         label: 'ランキング情報',
-        prop: 'rank_cid_path_name'
+        prop: 'rank_cid_path_name',
+        render(h, row) {
+          if (row.rank_cid_path_name === '') {
+            return '--'
+          } else {
+            return <span>{row.rank_cid_path_name}</span>
+          }
+        }
       },
       {
         label: 'ランキング情報',
-        prop: 'rank'
+        prop: 'rank',
+        render(h, row) {
+          if (row.rank === '') {
+            return '--'
+          } else {
+            return <span>{row.rank}</span>
+          }
+        }
       },
       {
         label: 'ランキング情報',
@@ -205,7 +219,7 @@ export default {
                     {icon})
                 </div>)
           } else {
-            return ''
+            return '--'
           }
         }
       },
@@ -243,11 +257,25 @@ export default {
       },
       {
         label: 'ランキング情報',
-        prop: 'rank_cid_path_name'
+        prop: 'rank_cid_path_name',
+        render(h, row) {
+          if (row.rank_cid_path_name === '') {
+            return '--'
+          } else {
+            return <span>{row.rank_cid_path_name}</span>
+          }
+        }
       },
       {
         label: 'ランキング情報',
-        prop: 'rank'
+        prop: 'rank',
+        render(h, row) {
+          if (row.rank === '') {
+            return '--'
+          } else {
+            return <span>{row.rank}</span>
+          }
+        }
       },
       {
         label: 'ランキング情報',
@@ -258,13 +286,14 @@ export default {
           } else if (row.rank_rise_flag * 1 === -1) {
             icon = <span style="color:#0000FF"><QIcon name="fas fa-arrow-down"></QIcon></span>
           }
+
           if (row.rank_diff !== '') {
             return (<div>(
                     <span>{row.rank_diff}</span>
                     {icon})
                 </div>)
           } else {
-            return ''
+            return '--'
           }
         }
       },

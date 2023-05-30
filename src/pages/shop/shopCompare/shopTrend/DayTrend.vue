@@ -3,9 +3,9 @@
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" class="shop-form">
         <el-form-item label="日時">
-          <NDatePicker v-model="dateStart" :disabled-date="disabledDate"></NDatePicker>
+          <NDatePicker v-model="dateStart"></NDatePicker>
           &nbsp;~&nbsp;
-          <NDatePicker v-model="dateEnd" :disabled-date="disabledDate"></NDatePicker>
+          <NDatePicker v-model="dateEnd"></NDatePicker>
         </el-form-item>
         <div class="b-flex"><NButton colorType="blue" @click="getData">検索</NButton></div>
       </el-form>
