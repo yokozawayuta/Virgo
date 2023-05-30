@@ -899,9 +899,11 @@ export default {
     function toggleRowSelection(row, value) {
       if (value) {
         if (!state.checked.some((e) => e.platform_shop_code === row.platform_shop_code)) {
+          row.is_checked = true
           state.checked.push(row)
         }
       } else {
+        row.is_checked = false
         if (state.checked.some((e) => e.platform_shop_code === row.platform_shop_code)) {
           const index = state.checked.findIndex(
             (e) => e.platform_shop_code === row.platform_shop_code
@@ -981,10 +983,7 @@ export default {
         }
         apiDialogState.apiDialogShow = true
       }).finally(() => {
-        result.value.forEach((item) => {
-          item.is_checked = false
-        })
-        state.checked = []
+        toggleRowAllSelection(false)
       })
       cancelDialog('dialogShow')
     }
