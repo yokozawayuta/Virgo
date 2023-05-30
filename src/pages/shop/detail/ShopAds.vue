@@ -81,7 +81,8 @@ export default {
       {
         label: '日時',
         prop: 'date',
-        width: 'auto'
+        width: 'auto',
+        minWidth: 150
       },
       {
         width: 150,
