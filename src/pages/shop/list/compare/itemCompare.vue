@@ -159,7 +159,7 @@ export default {
 
     function setToLocalstorage() {
       const market = route.query.Cpage || 'rakuten'
-      const value = JSON.stringify(state.itemData)
+      const value = JSON.stringify(encodeURIComponent(state.itemData))
       const key = market + 'NewItemIds'
       document.cookie = `${key}=${value}; expires=Thu, 18 Dec 2043 12:00:00 GMT; path=/; secure: true`
       nextTick(() => {
