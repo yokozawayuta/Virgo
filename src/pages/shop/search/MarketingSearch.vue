@@ -158,6 +158,11 @@
                 border
                 ref="tableRef"
               >
+               <template #empty>
+                <div style="color: #000">
+                  {{ $t('$scale_table9') }}
+                </div>
+              </template>
               </NTable>
               <div class="shop-pagination-content">
                 <el-pagination
@@ -322,14 +327,14 @@ export default {
       const validatePass = (rule, value, callback) => {
         if (
           ![undefined, ''].includes(state.condition[start]) &&
-          !(state.condition[start] + '').match(/^[0-9]*$/g)
+          !(state.condition[start] + '').match(/^(-)?\d+(\.\d+)?$/g)
         ) {
           callback(new Error('フォーマットエラー'))
           return
         }
         if (
           ![undefined, ''].includes(state.condition[end]) &&
-          !(state.condition[end] + '').match(/^[0-9]*$/g)
+          !(state.condition[end] + '').match(/^(-)?\d+(\.\d+)?$/g)
         ) {
           callback(new Error('フォーマットエラー'))
           return
@@ -636,9 +641,9 @@ export default {
       promiseArr.push(promise1)
 
       const startDate = new Date()
-      startDate.setMonth(startDate.getMonth() - 14)
+      startDate.setMonth(startDate.getMonth() - 13)
       if (getAllAuthPro('Check2YearsData')) {
-        startDate.setMonth(startDate.getMonth() - 24)
+        startDate.setMonth(startDate.getMonth() - 23)
       }
       const endDate = new Date()
       getMonthsInRange(startDate, endDate).forEach((item) => {
@@ -976,6 +981,9 @@ export default {
         }
         apiDialogState.apiDialogShow = true
       }).finally(() => {
+        result.value.forEach((item) => {
+          item.is_checked = false
+        })
         state.checked = []
       })
       cancelDialog('dialogShow')
