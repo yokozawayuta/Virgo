@@ -490,31 +490,16 @@ export default {
       router.push({ name: '404' })
     }
 
-    function getQuery(url) {
-      const arr = url.split('?')
-      return arr.length === 2 ? arr[1] : ''
-    }
+    // function getQuery(url) {
+    //   const arr = url.split('?')
+    //   return arr.length === 2 ? arr[1] : ''
+    // }
 
-    function getUrlWithoutQuery(url) {
-      return url.split('?')[0]
-    }
+    // function getUrlWithoutQuery(url) {
+    //   return url.split('?')[0]
+    // }
     function onItemClick(newMarket) {
-      let query = getQuery(route.path)
-      if (query) {
-        query = query + 'Cpage=' + newMarket
-      } else {
-        query = query + '?Cpage=' + newMarket
-      }
-      const url = getUrlWithoutQuery(window.location.href) + query
-      if (route.path.indexOf('/shop') > -1) {
-        console.log(123)
-        router.push({ name: 'shopList' })
-      } else if (route.path.indexOf('/marketing') > -1) {
-        console.log(456)
-        router.push({ name: 'marketingList' })
-      } else {
-        return url
-      }
+      return `${process.env.BASEURL}/dashboard?Cpage=${newMarket}`
     }
 
     const url = {
