@@ -5,7 +5,16 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, ref, provide } from 'vue'
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  ref,
+  provide,
+  watch,
+  onMounted
+} from 'vue'
+import { useRoute } from 'vue-router'
 import Breadcrumb from '../component/Breadcrumb'
 import Condition from './Condition'
 import ResultTable from './Table'
@@ -18,24 +27,38 @@ export default defineComponent({
     ResultTable
   },
   setup() {
+    const route = useRoute()
+    // provides
+    const showDialogRef = ref(false)
+    provide('showDialog', showDialogRef)
     const refreshRef = ref(false)
     provide('refresh', refreshRef)
+    const checkedNameRef = ref([])
+    provide('checkedName', checkedNameRef)
+    const uniqueItemCodesRef = ref([])
+    provide('uniqueItemCodes', uniqueItemCodesRef)
+    const selectedCatalogIdRef = ref([])
+    provide('selectedCatalogId', selectedCatalogIdRef)
+    const formSizeRef = ref([])
+    provide('formSize', formSizeRef)
+    const compareItemsRef = ref([])
+    provide('compareItems', compareItemsRef)
     const paramRef = ref({
-      market: 'rakuten',
+      market: route.query?.Cpage || 'rakuten',
       cid_path: '',
       shop_keyword_like: '',
       shop_keyword_cut: '',
       item_keyword_like: '',
       item_keyword_cut: '',
-      price_start: '',
-      price_end: '',
-      last_30_sales_start: '',
-      last_30_sales_end: '',
-      review_num_start: '',
-      review_num_end: '',
+      price_start: null,
+      price_end: null,
+      last_30_sales_start: null,
+      last_30_sales_end: null,
+      review_num_start: null,
+      review_num_end: null,
       tag_keyword_like: '',
-      has_inventory: '', // [0,1]
-      has_ads: '', // [0,1]
+      has_inventory: null, // [0,1]
+      has_ads: null, // [0,1]
       jan: '',
       sort_type: 'last_30_sales',
       order_type: 'desc', // asc
@@ -51,6 +74,18 @@ export default defineComponent({
         : 'ALL',
       params: {},
       mixParams: {}
+    })
+    watch(
+      () => compareItemsRef.value.length,
+      (newVal) => {
+        localStorage.setItem('items', JSON.stringify(compareItemsRef.value))
+      }
+    )
+    onMounted(() => {
+      const status = JSON.parse(localStorage.getItem('items'))
+      if (status.length > 0) {
+        compareItemsRef.value = status
+      }
     })
     return {
       paramRef,

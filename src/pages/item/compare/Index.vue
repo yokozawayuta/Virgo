@@ -1,7 +1,5 @@
 <template>
-  SearchItem params.catalogId:{{ catalogId }} SearchItem params.catalogName:{{
-    catalogName
-  }}
+  SearchItem params.UniqueItemCodes: {{ uniqueItemCodes }}
   <Breadcrumb :catalogId="catalogId" :catalogName="catalogName" />
 </template>
 <script>
@@ -11,10 +9,9 @@ import Breadcrumb from '../component/Breadcrumb'
 export default defineComponent({
   name: 'ItemCompareIndex',
   components: { Breadcrumb },
-  setup() {
+  setup(prop) {
     const state = reactive({
-      catalogId: history.state.catalogId ? history.state.catalogId : 0,
-      catalogName: history.state.catalogName ? history.state.catalogName : 'ALL'
+      uniqueItemCodes: history.state.uniqueItemCodes
     })
     return {
       ...toRefs(state)

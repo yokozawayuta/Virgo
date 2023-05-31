@@ -1,34 +1,63 @@
 <template>
-  {{ params }}
   <ResultFrame>
-    <ChartFrame>
+    <div class="b-flex b-justify-end">
+      <el-form class="form" label-position="right" label-width="120px">
+        <el-form-item :label="$t('$destinationFolder')">
+          <NSelect
+            v-model="catalog"
+            :dataList="catalogList"
+            class="select-Width1"
+          ></NSelect>
+        </el-form-item>
+      </el-form>
+    </div>
+    <ChartFrame
+      :chartId="chartId"
+      @resize="resize"
+      @download="emitDownload"
+      :collapse="false"
+    >
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$amountItem') }}( n / n )
       </template>
       <template #btns>
-        <!-- <span class="q-mr-xs">
+        <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
           <NButton
             colorType="white"
-            @click.stop="showOrder()"
             class="btn"
-            :class="{ active: isActive }"
+            @click.stop="fetchItemData('download', 'xls')"
           >
-            並替
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            XLS DL
           </NButton>
-        </span>
-        <span class="q-mr-md">
-          <NButton colorType="white" @click.stop="openDialog()">削除</NButton>
-        </span> -->
+        </div>
+        <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
+          <NButton
+            colorType="white"
+            class="btn"
+            @click.stop="fetchItemData('download', 'csv')"
+          >
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            CSV DL
+          </NButton>
+        </div>
+        <div class="q-mr-md">
+          <NButton colorType="white" @click.stop="openDialog()">
+            {{ $t('$track') }}
+          </NButton>
+        </div>
       </template>
       <template #content>
         <div class="table-content" v-loading="loading">
           <NTable
+            border
+            stripe
+            scrollbar-always-on
             :tableData="tableData"
             :tableName="tableName"
             :multipleSelect="true"
-            border
-            stripe
+            :defaultSort="defaultSort"
+            @changeSort="fetchItemData('order', $event)"
           ></NTable>
         </div>
         <div class="pagination-content">
@@ -44,59 +73,69 @@
       </template>
     </ChartFrame>
   </ResultFrame>
-  <NButton
-    id=""
-    type="default"
-    class=""
-    colorType="green"
-    @click="addByUniqueItemCode"
-  >
-    addByUniqueItemCode
-  </NButton>
-  <NButton
-    id=""
-    type="default"
-    class=""
-    colorType="green"
-    @click="addItemByURL"
-  >
-    addItemByURL
-  </NButton>
-  <!--<NButton id="" type="default" class="" colorType="green" @click="compare">
-    compare
-  </NButton> -->
+  <NoticePanel v-if="tableData.length > 0" />
+  <NoticeDialog
+    :unique_item_codes="unique_item_codes"
+    :showDialog="showDialog"
+  />
+  <NoticeDialog />
+  <ItemCompare @compare="compare" @clearItems="clearItems"></ItemCompare>
 </template>
 <script>
-import { defineComponent, inject, reactive, toRefs, watch } from 'vue'
+import { defineComponent, inject, reactive, toRefs, watch, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { cloneDeep } from 'lodash'
+import { $t } from 'src/boot/i18n'
+import { ElMessage, ElTooltip } from 'element-plus'
+import store from 'src/store/index.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
-import { searchItem, noticeItems, noticeItemByUrl } from 'src/api/item.js'
 import { numFormat } from 'src/util/numFormat'
-import { $t } from 'src/boot/i18n'
+import { NDownLoad } from 'src/util/download'
+import {
+  searchItem,
+  getCatalogs,
+  getItemFolderListFolder,
+  ITEM_URL
+} from 'src/api/item.js'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
-import store from 'src/store/index.js'
-import NTable from 'src/components/NTable.vue'
+import NTable from 'src/components/NTable'
 import ToolTip from 'src/components/Tooltip'
 import NButton from 'src/components/NButton'
-import { cloneDeep } from 'lodash'
+import NSelect from 'src/components/form/NSelect'
+import NoticeDialog from './NoticeDialog'
+import NoticePanel from './NoticePanel'
+import ItemCompare from './ItemCompare'
+
 export default defineComponent({
+  inheritAttrs: false,
   name: 'searchItemTable',
   components: {
     ResultFrame,
     ChartFrame,
     NTable,
-    NButton
+    NButton,
+    NSelect,
+    NoticeDialog,
+    NoticePanel,
+    ItemCompare
   },
-  props: {
-    params: {
-      default: {}
+  injects: ['showDialog', 'refresh', 'checkedName', 'formSize', 'compareItems'],
+  setup(_, { emit }) {
+    const router = useRouter()
+    const defaultSort = ref({
+      prop: 'last_30_sales',
+      order: 'descending'
+    })
+    const emitDownload = (type) => {
+      emit('download', type)
     }
-  },
-  injects: ['refresh'],
-  setup(props) {
-    const route = useRouter()
+    const resize = () => {
+      const size = document.documentElement.offsetWidth / 5.6
+      state.formSize = size
+    }
+    const pickupItems = ref(inject('compareItems'))
     const state = reactive({
       catalogId: history.state.catalogId ? history.state.catalogId : 0,
       catalogName: history.state.catalogName
@@ -104,19 +143,36 @@ export default defineComponent({
         : 'ALL',
       refresh: inject('refresh'),
       params: inject('searchParams'),
-      market: 'rakuten',
+      chartId: 'searchItem',
+      catalog: inject('selectedCatalogId'),
+      catalogList: [],
+      market: router.currentRoute.value.query?.Cpage || 'rakuten',
+      unique_item_codes: inject('uniqueItemCodes'),
+      checkedName: inject('checkedName'),
+      showDialog: inject('showDialog'),
+      formSize: inject('formSize'),
       tableName: [
         // image
         {
           width: 80,
           fixed: true,
+          prop: 'item_image',
           render(h, scope) {
             const img = scope.item_image ? scope.item_image : ''
             const url = getSmallImg(state.market, img)
             return h('img', {
               src: url,
-              style:
-                'width:auto; height:auto; max-width:60px; max-height:60px; vertical-align:middle;'
+              class: 'search-image',
+              onClick: () => {
+                if (checkInclude(scope.unique_item_code)) {
+                  pushItems({
+                    item_image: scope.item_image,
+                    unique_item_code: scope.unique_item_code
+                  })
+                } else {
+                  ElMessage({ message: $t('$compare_info3'), type: 'warning' })
+                }
+              }
             })
           }
         },
@@ -124,7 +180,7 @@ export default defineComponent({
         {
           label: $t('$itemName'),
           width: 'auto',
-          minWidth: 160,
+          minWidth: 375,
           prop: 'item_title',
           render(h, scope) {
             const trimmed =
@@ -146,6 +202,7 @@ export default defineComponent({
         {
           label: $t('$shopName'),
           width: 100,
+          prop: 'shop_url',
           render(h, scope) {
             return h('div', {}, [
               h(
@@ -170,34 +227,7 @@ export default defineComponent({
                     h(
                       'span',
                       {
-                        class: 'table-title',
-                        onClick: () => {
-                          const query = () => {
-                            if (index === 0) {
-                              return {
-                                Cpage: state.market,
-                                lv1cid: item.replace('@', '').split('#')[2],
-                                page: 1,
-                                catalogId: 0
-                              }
-                            } else if (index === 1) {
-                              return {
-                                Cpage: state.market,
-                                lv2cid: item.replace('@', '').split('#')[3],
-                                page: 1,
-                                catalogId: 0
-                              }
-                            } else if (index === 2) {
-                              return {
-                                Cpage: state.market,
-                                lv3cid: item.replace('@', '').split('#')[4],
-                                page: 1,
-                                catalogId: 0
-                              }
-                            }
-                          }
-                          linkTo('itemListItem', {}, {}, query())
-                        }
+                        class: 'genre-text'
                       },
                       scope?.category[item]
                     )
@@ -213,10 +243,11 @@ export default defineComponent({
         // price
         {
           label:
-            route.currentRoute.value.query?.Cpage === 'amazon'
+            router.currentRoute.value.query?.Cpage === 'amazon'
               ? $t('$price3')
               : $t('$price2'),
           width: 70,
+          prop: 'price',
           sortable: 'custom',
           render(h, scope) {
             return numFormat(scope.price)
@@ -226,7 +257,7 @@ export default defineComponent({
         {
           label: $t('$advertise'),
           width: 60,
-          sortable: 'custom',
+          prop: 'has_ads',
           render(h, scope) {
             return h('div', {}, [
               h(
@@ -243,6 +274,7 @@ export default defineComponent({
         {
           label: $t('$inventory'),
           width: 45,
+          prop: 'has_inventory',
           render(h, scope) {
             return h('div', {}, [
               h(
@@ -264,6 +296,7 @@ export default defineComponent({
         {
           label: $t('$point'),
           width: 45,
+          prop: 'point',
           sortable: 'custom',
           render(h, scope) {
             return h('div', {}, [
@@ -278,8 +311,8 @@ export default defineComponent({
         // sales
         {
           label: $t('$lastSaleAll'),
-          prop: 'last_total',
           minWidth: 400,
+          prop: 'last_total',
           children: [
             // 1week
             {
@@ -310,8 +343,9 @@ export default defineComponent({
                     )
                   },
                   label: $t('$sales'),
-                  sortable: 'custom',
                   width: 90,
+                  prop: 'last_7_sales',
+                  sortable: 'custom',
                   fitColumn: true,
                   render(h, scope) {
                     return numFormat(scope.last_7_sales)
@@ -319,8 +353,9 @@ export default defineComponent({
                 },
                 {
                   label: $t('$quantity'),
-                  sortable: 'custom',
                   width: 65,
+                  prop: 'last_7_num',
+                  sortable: 'custom',
                   fitColumn: true,
                   render(h, scope) {
                     return numFormat(scope.last_7_num)
@@ -358,6 +393,7 @@ export default defineComponent({
                   },
                   label: $t('$sales'),
                   width: 90,
+                  prop: 'last_14_sales',
                   sortable: 'custom',
                   fitColumn: true,
                   render(h, scope) {
@@ -367,6 +403,7 @@ export default defineComponent({
                 {
                   label: $t('$quantity'),
                   width: 65,
+                  prop: 'last_14_num',
                   sortable: 'custom',
                   fitColumn: true,
                   render(h, scope) {
@@ -401,6 +438,7 @@ export default defineComponent({
                   },
                   label: $t('$sales'),
                   width: 90,
+                  prop: 'last_30_sales',
                   sortable: 'custom',
                   fitColumn: true,
                   render(h, scope) {
@@ -410,6 +448,7 @@ export default defineComponent({
                 {
                   label: $t('$quantity'),
                   width: 65,
+                  prop: 'last_30_num',
                   sortable: 'custom',
                   fitColumn: true,
                   render(h, scope) {
@@ -425,6 +464,7 @@ export default defineComponent({
         {
           label: $t('$reviewNum2'),
           width: 60,
+          prop: 'review_num',
           sortable: 'custom',
           render(h, scope) {
             return numFormat(scope.review_num)
@@ -434,6 +474,7 @@ export default defineComponent({
         {
           label: $t('$evaluation'),
           width: 45,
+          prop: 'review_rate',
           sortable: 'custom',
           render(h, scope) {
             return numFormat(scope.review_rate)
@@ -453,26 +494,37 @@ export default defineComponent({
           fixed: 'right',
           render(h, scope) {
             return h(
-              'span',
+              ElTooltip,
               {
-                class: 'shop-operate',
-                onClick: () => {
-                  const params = {
-                    id: '206032' // what is this?
-                  }
-                  const state = {
-                    catalogId: 0
-                  }
-                  const query = {
-                    catalogId: 0,
-                    itemCode: scope.item_code,
-                    access_type: '',
-                    date: 0
-                  }
-                  linkTo('itemRankTrend', params, state, query)
-                }
+                content: $t('$gotoItemDetail'),
+                effect: 'light',
+                offset: 1
               },
-              $t('$shop_operate')
+              () => [
+                h(
+                  'span',
+                  {
+                    class: 'shop-operate',
+                    onClick: () => {
+                      // FIXME: shopID is obsolete.
+                      const params = {
+                        id: '0'
+                      }
+                      const state = {
+                        catalogId: 0
+                      }
+                      const query = {
+                        catalogId: 0,
+                        itemCode: scope.item_code,
+                        access_type: '',
+                        date: 0
+                      }
+                      linkTo('itemRankTrend', params, state, query)
+                    }
+                  },
+                  $t('$shop_operate')
+                )
+              ]
             )
           }
         },
@@ -480,14 +532,18 @@ export default defineComponent({
         {
           headerRender(h) {
             const vnode = h('div', [
-              h('span', $t('$choose')),
+              h(
+                'span',
+                { style: 'display: inline-block; margin-bottom: 4px;' },
+                $t('$choose')
+              ),
               h('input', {
                 type: 'checkbox',
                 onChange(event) {
                   selectAllCheckBox(event.srcElement.checked)
                 },
                 class: 'all-check',
-                style: 'margin-right: 0px; vertical-align: -0.06em;'
+                style: 'margin-right: 0px; transform: scale(1.4);'
               })
             ])
             return vnode
@@ -500,13 +556,14 @@ export default defineComponent({
               type: 'checkbox',
               onChange(event) {
                 selectEachCheckBox(
-                  scope.item_title,
                   scope.unique_item_code,
+                  scope.item_title,
                   event.srcElement.checked
                 )
               },
               value: scope.item_code,
-              class: 'each-check'
+              class: 'each-check',
+              style: 'transform: scale(1.4);'
             })
             return vnode
           }
@@ -515,37 +572,80 @@ export default defineComponent({
     })
     // end of state
 
-    const addItemByUniqueItemCode = () => {
-      noticeItems({
-        market: 'rakuten',
-        unique_item_codes: ['1#:@candymagic#:@rv-100'],
-        catalog_id: 0
-      }).then((res) => {
-        // console.log(res)
-      })
+    const checkInclude = (code) => {
+      const arr = pickupItems.value || []
+      return (
+        arr.filter((item) => item.unique_item_code.includes(code)).length === 0
+      )
     }
-    const addItemByURL = () => {
-      noticeItemByUrl({
-        market: 'rakuten',
-        item_url: 'https://item.rakuten.co.jp/alice-zk/ny263',
-        catalog_id: 42119
-      }).then((res) => {
-        // console.log(res)
-      })
+    const pushItems = (params) => {
+      pickupItems.value.push(params)
     }
-    const compare = (items) => {
-      const compareItems = items
-      route.push({
+    const clearItems = () => {
+      pickupItems.value = []
+    }
+    const compare = () => {
+      const uic = pickupItems.value.map((el) => el.unique_item_code)
+      router.push({
         name: 'itemCompareItem',
-        state: { catalogId: state.catalogId, compare: compareItems }
+        state: { uniqueItemCodes: uic },
+        query: {}
       })
+    }
+
+    // init: item Limit
+    const itemLimit = ref(store.state.item.limit)
+    if (itemLimit.value === 0) {
+      getItemFolderListFolder({
+        market: state.market,
+        catalog_id: 0,
+        initPageSize: 20,
+        initPage: 1
+      })
+        .then((res) => {
+          if (res.data.code === 20000) {
+            store.commit(
+              'item/setNoticeItemLimit',
+              res.data.data.notice_item_limit
+            )
+            itemLimit.value = store.state.item.limit
+          }
+        })
+        .catch((res) => {
+          errorHandler(res)
+        })
+    }
+    // init: create Destination Folder List
+    if (state.catalogList.length === 0) {
+      getCatalogs({ market: state.market })
+        .then((res) => {
+          if (res.data.code === 20000) {
+            const resData = res.data.data
+            state.catalogList = []
+            for (const item of resData.list) {
+              state.catalogList.push({
+                value: item.catalog_id,
+                label: item.catalog_title
+              })
+            }
+            state.catalog = state.catalogList[0].value
+          }
+        })
+        .catch((res) => {
+          errorHandler(res)
+        })
+    }
+    const errorHandler = (res) => {
+      if (!res) {
+        ElMessage.error($t('$catchError'))
+      }
     }
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
 
     const linkTo = (name, params, state, query) => {
-      route.push({ name, params, state, query })
+      router.push({ name, params, state, query })
     }
 
     /**
@@ -558,19 +658,20 @@ export default defineComponent({
         clearAllCheckbox()
       }
     }
-    const selectEachCheckBox = (name, uniqueItemCode, checked) => {
+    const selectEachCheckBox = (uniqueItemCode, name, checked) => {
       if (checked) {
-        checkCheckbox(name, uniqueItemCode)
+        checkCheckbox(uniqueItemCode, name)
       } else {
-        clearCheckbox(name, uniqueItemCode)
+        clearCheckbox(uniqueItemCode, name)
       }
     }
     const checkAllCheckbox = () => {
-      state.checkedName = []
       state.unique_item_codes = []
+      state.checkedName = []
+
       for (const element of tableData.value) {
-        state.checkedName.push(element?.item_title)
         state.unique_item_codes.push(element?.unique_item_code)
+        state.checkedName.push(element?.item_title)
       }
       const el = document.getElementsByClassName('each-check')
       for (const element of el) {
@@ -578,8 +679,8 @@ export default defineComponent({
       }
     }
     const clearAllCheckbox = () => {
-      state.checkedName = []
       state.unique_item_codes = []
+      state.checkedName = []
       const el = document.getElementsByClassName('each-check')
       for (const element of el) {
         element.checked = false
@@ -589,24 +690,47 @@ export default defineComponent({
         element2.checked = false
       }
     }
-    const checkCheckbox = (name, uniqueItemCode) => {
-      state.checkedName.push(name)
+    const checkCheckbox = (uniqueItemCode, name) => {
       state.unique_item_codes.push(uniqueItemCode)
+      state.checkedName.push(name)
     }
-    const clearCheckbox = (name, uniqueItemCode) => {
+    const clearCheckbox = (uniqueItemCode, name) => {
+      const index = state.unique_item_codes.indexOf(uniqueItemCode)
+      state.unique_item_codes.splice(index, 1)
       const index2 = state.checkedName.indexOf(name)
       state.checkedName.splice(index2, 1)
-      const index3 = state.unique_item_codes.indexOf(uniqueItemCode)
-      state.unique_item_codes.splice(index3, 1)
     }
     /**
      * end of checkbox
      * */
 
+    const openDialog = () => {
+      if (state.unique_item_codes.length > 0) {
+        state.showDialog = true
+      } else {
+        ElMessage.error($t('$itemCheckboxIsEmpty'))
+      }
+    }
+
+    const fetchItemData = (type, info) => {
+      // FIXME: sort_type is not work.
+      if (type === 'order') {
+        state.params.sort_type = info.prop
+        state.params.order_type = info.order === 'descending' ? 'desc' : 'asc'
+        // console.log(state.params)
+        defaultSort.value.prop = info.prop
+        defaultSort.value.order = info.order
+        queryData(1, true)
+      } else if (type === 'download') {
+        NDownLoad({ ...state.params, dl_type: info }, ITEM_URL.SEARCHITEM, info)
+      }
+    }
+
     const resultFunction = (data) => {
       state.refresh = false
       return data
     }
+
     const mixParams = {
       cancelMountedQuery: true,
       step: 1,
@@ -614,6 +738,7 @@ export default defineComponent({
       apiFunc: searchItem,
       resultFunc: resultFunction
     }
+
     const {
       loading,
       curPage,
@@ -623,17 +748,22 @@ export default defineComponent({
       resData,
       queryData
     } = useMixPagination(mixParams)
+
     watch(
       () => state.refresh,
       (newVal) => {
         if (newVal) {
           const data = cloneDeep(state.params)
           mixParams.params = data
+          // console.log(mixParams)
           queryData(1, true)
         }
       }
     )
+
     return {
+      resize,
+      emitDownload,
       loading,
       curPage,
       pageSize,
@@ -641,10 +771,13 @@ export default defineComponent({
       totalNum,
       resData,
       queryData,
-      addItemByUniqueItemCode,
-      addItemByURL,
-      compare,
+      openDialog,
+      fetchItemData,
       getAllAuthPro,
+      defaultSort,
+      compare,
+      pickupItems,
+      clearItems,
       ...toRefs(state)
     }
   }
@@ -654,9 +787,35 @@ export default defineComponent({
 :deep(.el-table th.el-table__cell) {
   padding: 4px 0;
 }
+:deep(.el-table th .cell) {
+  line-height: 110% !important;
+}
 :deep(.el-pagination) {
   margin-top: 0px;
   padding-top: 8px;
   padding-bottom: 8px;
+}
+:deep(.el-form-item__label) {
+  font-weight: bold;
+  line-height: 250%;
+}
+:deep(.el-select .el-input__wrapper) {
+  width: 240px;
+}
+:deep(.el-form-item) {
+  margin-bottom: 8px;
+}
+:deep(.el-table .cell .genre-text) {
+  color: $grey-10 !important;
+}
+:deep(.el-table .el-table__cell .el-popper .el-popper__arrow) {
+  display: block !important;
+}
+:deep(.search-image) {
+  width: auto;
+  height: auto;
+  max-width: 60px;
+  max-height: 60px !important;
+  vertical-align: middle;
 }
 </style>

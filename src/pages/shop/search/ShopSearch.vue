@@ -87,7 +87,7 @@
                 colorType="white"
                 class="btn-margin-left"
                 @click="hanldeDownload('xls')"
-                v-if="getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch') "
+                v-if="(getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch')) && getAllAuthPro('CsvDownload') "
               >
                 <q-icon name="fas fa-download"></q-icon>XLS DL
               </NButton>
@@ -95,7 +95,7 @@
                 colorType="white"
                 class="btn-margin-left"
                 @click="hanldeDownload('csv')"
-                 v-if="getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch') "
+                 v-if="(getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch')) && getAllAuthPro('CsvDownload')"
               >
                 <q-icon name="fas fa-download"></q-icon>CSV DL
               </NButton>
@@ -526,10 +526,12 @@ export default {
 
     function toggleRowSelection(row, value) {
       if (value) {
+        row.is_checked = true
         if (!state.checked.some(e => e.platform_shop_code === row.platform_shop_code)) {
           state.checked.push(row)
         }
       } else {
+        row.is_checked = false
         if (state.checked.some(e => e.platform_shop_code === row.platform_shop_code)) {
           const index = state.checked.findIndex(e => e.platform_shop_code === row.platform_shop_code)
           state.checked.splice(index, 1)
@@ -630,10 +632,7 @@ export default {
         }
         apiDialogState.apiDialogShow = true
       }).finally(() => {
-        result.value.forEach((item) => {
-          item.is_checked = false
-        })
-        state.checked = []
+        toggleRowAllSelection(false)
       })
       cancelDialog('dialogShow')
     }
