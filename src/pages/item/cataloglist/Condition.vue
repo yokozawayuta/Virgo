@@ -31,6 +31,7 @@
           {{ $t('$itemListTrackAll') }}
         </NButton>
         <NButton
+          v-if="market !== 'amazon'"
           id="price-track-btn"
           type="default"
           class="link-btn"
@@ -40,6 +41,7 @@
           {{ $t('$itemListTrackPrice') }}
         </NButton>
         <NButton
+          v-if="market !== 'amazon'"
           id="title-track-btn"
           type="default"
           class="link-btn"
@@ -75,7 +77,7 @@ export default defineComponent({
     })
     const linkTo = (name, param) => {
       const mall = state.market !== 'rakuten' ? { Cpage: state.market } : {}
-      router.push({ name, state: param, query: mall })
+      router.push({ name, state: param, query: { ...mall, ...param } })
     }
     return {
       linkTo,

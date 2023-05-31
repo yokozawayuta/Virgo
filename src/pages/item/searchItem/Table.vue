@@ -121,7 +121,7 @@ export default defineComponent({
     NoticePanel,
     ItemCompare
   },
-  injects: ['showDialog', 'refresh', 'checkedName', 'formSize', 'compareItems'],
+  injects: ['showDialog', 'checkedName', 'formSize', 'compareItems'],
   setup(_, { emit }) {
     const router = useRouter()
     const defaultSort = ref({
@@ -141,7 +141,6 @@ export default defineComponent({
       catalogName: history.state.catalogName
         ? history.state.catalogName
         : 'ALL',
-      refresh: inject('refresh'),
       params: inject('searchParams'),
       chartId: 'searchItem',
       catalog: inject('selectedCatalogId'),
@@ -484,8 +483,7 @@ export default defineComponent({
         {
           label: $t('$trackCount'),
           width: 45,
-          prop: 'track_count',
-          sortable: 'custom'
+          prop: 'track_count'
         },
         // operation
         {
@@ -506,7 +504,6 @@ export default defineComponent({
                   {
                     class: 'shop-operate',
                     onClick: () => {
-                      // FIXME: shopID is obsolete.
                       const params = {
                         id: '0'
                       }
@@ -615,6 +612,7 @@ export default defineComponent({
           errorHandler(res)
         })
     }
+
     // init: create Destination Folder List
     if (state.catalogList.length === 0) {
       getCatalogs({ market: state.market })
@@ -713,21 +711,24 @@ export default defineComponent({
     }
 
     const fetchItemData = (type, info) => {
-      // FIXME: sort_type is not work.
       if (type === 'order') {
         state.params.sort_type = info.prop
         state.params.order_type = info.order === 'descending' ? 'desc' : 'asc'
-        // console.log(state.params)
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
+        const data = cloneDeep(state.params)
+        mixParams.params = data
         queryData(1, true)
       } else if (type === 'download') {
         NDownLoad({ ...state.params, dl_type: info }, ITEM_URL.SEARCHITEM, info)
+      } else if (type === 'search') {
+        const data = cloneDeep(state.params)
+        mixParams.params = data
+        queryData(1, true)
       }
     }
 
     const resultFunction = (data) => {
-      state.refresh = false
       return data
     }
 
@@ -750,14 +751,9 @@ export default defineComponent({
     } = useMixPagination(mixParams)
 
     watch(
-      () => state.refresh,
-      (newVal) => {
-        if (newVal) {
-          const data = cloneDeep(state.params)
-          mixParams.params = data
-          // console.log(mixParams)
-          queryData(1, true)
-        }
+      () => state.params,
+      () => {
+        fetchItemData('search', '')
       }
     )
 

@@ -236,8 +236,8 @@ export default defineComponent({
                     NButton,
                     {
                       colorType: 'orange',
-                      style:
-                        'color: white;display: inline-block;margin-right: 2px;',
+                      class: 'q-mr-xs',
+                      style: 'color: white;display: inline-block;',
                       onClick(event) {
                         linkTo(
                           'itemListItem',
@@ -269,8 +269,8 @@ export default defineComponent({
                     NButton,
                     {
                       colorType: 'orange',
-                      style:
-                        'color: white;display: inline-block;margin-right: 2px;',
+                      class: 'q-mr-xs',
+                      style: 'color: white;display: inline-block;',
                       onClick(event) {
                         linkTo(
                           'itemTrend',
@@ -299,8 +299,11 @@ export default defineComponent({
                     NButton,
                     {
                       colorType: 'orange',
+                      class: 'q-mr-xs',
                       style:
-                        'color: white;display: inline-block;margin-right: 2px;',
+                        state.market === 'amazon'
+                          ? 'color: white;display: none;'
+                          : 'color: white;display: inline-block;',
                       onClick(event) {
                         linkTo(
                           'itemTrack',
