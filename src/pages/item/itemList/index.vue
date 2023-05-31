@@ -15,7 +15,7 @@
 </template>
 
 <script>
-import { defineComponent, ref, provide } from 'vue'
+import { defineComponent, ref, provide, watch, onMounted } from 'vue'
 import Breadcrumb from '../component/Breadcrumb'
 import Condition from './Condition'
 import ResultTable from './Table'
@@ -33,9 +33,26 @@ export default defineComponent({
     provide('showDialog2', showDialog2Ref)
     const showDialog3Ref = ref(false)
     provide('showDialog3', showDialog3Ref)
+    const compareItemsRef = ref([])
+    provide('compareItems', compareItemsRef)
+    const refreshRef = ref(false)
+    provide('refresh', refreshRef)
     const catalogId = ref(history.state.catalogId)
     const catalogTitle = ref(history.state?.catalogTitle)
     const filterKeywordRef = ref(history.state?.catalogName)
+    watch(
+      () => compareItemsRef.value.length,
+      (newVal) => {
+        localStorage.setItem('items', JSON.stringify(compareItemsRef.value))
+      }
+    )
+    onMounted(() => {
+      const status = JSON.parse(localStorage.getItem('items'))
+      // console.log(status)
+      if (status.length > 0) {
+        compareItemsRef.value = status
+      }
+    })
     return {
       catalogId,
       catalogTitle,
