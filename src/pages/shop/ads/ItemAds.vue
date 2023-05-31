@@ -2,8 +2,8 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$shop_ads_type')">
-        <NSelect v-model="adsType" :dataList="adsList" class="select-Width2"></NSelect>
-        <NSelect v-model="adsType1" :dataList="adsList1" class="select-Width3"></NSelect>
+        <NSelect v-model="adType" :dataList="adsList" class="select-Width2"></NSelect>
+        <NSelect v-model="adType1" :dataList="adsList1" class="select-Width3"></NSelect>
       </el-form-item>
       <el-form-item  :label="$t('$logDate')">
         <NDatePicker v-model="dateStart"  :clearable="false"></NDatePicker>
@@ -15,7 +15,7 @@
   </ConditionFrame>
   <div class="margin-collapse"></div>
   <ResultFrame>
-    <ChartFrame :chartId="chartId" @download="getData('download')" @resize="resize" class="n-margin-bottom20"  :collapse="true">
+    <ChartFrame :chartId="chartId" @download="getData('download', $event)" @resize="resize" class="n-margin-bottom20"  :collapse="true">
       <template #title>
         <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
         {{ tableTitle }}
@@ -23,9 +23,6 @@
       <template #content>
         <div class="table-content"  v-loading="loading">
           <NTable border :tableName="tableName" :tableData="tableData" height="800px" :arraySpanMethod="spanMethod" >
-            <template v-slot:empty>
-              <div class="noData">{{$t('$noNoticeData')}}<el-button @click="goToItemAnalyse">{{ $t('$itemMove') }}</el-button></div>
-            </template>
           </NTable>
         </div>
         <div class="margin-collapse"></div>
@@ -51,8 +48,9 @@ import { cloneDeep } from 'lodash'
 import { getAdTypeList } from '../commonJs/shopAdType'
 import { filterParams } from 'src/util/diff'
 import router from 'src/router/index.js'
+import { getCompareShop } from '../list/compare/compare'
 export default {
-  //   路由接收参数 platform_shop_code, adsType, date_start, date_end,unique_item_code
+  //   路由接收参数 platform_shop_code, ad_type, date_start, date_end,unique_item_code
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NDatePicker },
   setup() {
     const route = useRouter()
@@ -66,61 +64,85 @@ export default {
         { label: 'サーチ広告', value: 2 }
       ],
       adsList1: [],
-      adsType: '',
-      adsType1: 'all',
-      dateStart: route.currentRoute.value.query?.date_start || '',
-      dateEnd: route.currentRoute.value.query?.date_end || '',
+      adType: '',
+      adType1: 'all',
+      date: route.currentRoute.value.query?.date || '',
+      dateStart: route.currentRoute.value.query?.date_start ? route.currentRoute.value.query?.date_start : '',
+      dateEnd: route.currentRoute.value.query?.date_end ? route.currentRoute.value.query?.date_end : '',
       unique_item_code: route.currentRoute.value.query?.unique_item_code ? decodeURIComponent(route.currentRoute.value.query?.unique_item_code) : '',
       platform_shop_code: route.currentRoute.value.query?.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query?.platform_shop_code) : ''
     })
-    if (route.currentRoute.value.query.ads_type) {
-      state.adsType = route.currentRoute.value.query.ads_type.split('-')[0] * 1
-      state.adsType1 = route.currentRoute.value.query.ads_type.split('-')[1]
+    if (route.currentRoute.value.query.ad_type) {
+      state.adType = route.currentRoute.value.query.ad_type.split('-')[0] * 1
+      state.adType1 = route.currentRoute.value.query.ad_type.split('-')[1]
     } else {
-      state.adsType = 1
+      state.adType = 1
     }
-    const now = new Date()
-    if (!state.dateStart) {
-      state.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
+    function getDisabledDate(time) {
+      const date = new Date(time)
+      const year = date.getFullYear()
+      const month = date.getMonth() //
+      const day2 = new Date(year, month + 1, 0)
+      const a = dayjs(`${year}-${month}-01`).format('YYYY-MM-DD')
+      const b = dayjs(`${day2.getFullYear()}-${day2.getMonth() + 1}-${day2.getDate()}`).format('YYYY-MM-DD')
+      return [a, b]
     }
-    if (!state.dateEnd) {
-      state.dateEnd = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format('YYYY-MM-DD')
+    if (!state.dateStart && state.date) {
+      state.dateStart = getDisabledDate(state.date)[0]
+      state.dateEnd = getDisabledDate(state.date)[1]
+    } else {
+      if (!state.dateStart || new Date(state.dateStart).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() || new Date(state.dateStart).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()) {
+        state.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
+        if (new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()) {
+          state.dateEnd = state.dateStart
+        }
+      }
+      if (!state.dateEnd || new Date(state.dateEnd).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime() || new Date(state.dateEnd).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime()) {
+        const now = new Date()
+        state.dateEnd = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format('YYYY-MM-DD')
+        if (new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()) {
+          state.dateEnd = state.dateStart
+        }
+      }
     }
+
     const params = reactive({
-      ads_type: state.adsType === '' ? '' : state.adsType + '-' + state.adsType1,
+      ad_type: state.adType === '' ? '' : state.adType + '-' + state.adType1,
       date_start: state.dateStart,
       date_end: state.dateEnd,
       market: state.market,
       unique_item_codes: state.unique_item_code ? [state.unique_item_code] : []
     })
     state.adsList1 = computed(() => {
-      const arr = getAdTypeList(state.market, state.ads_type)
+      const arr = getAdTypeList(state.market, state.adType)
       return arr
     })
     watch(
-      () => state.ads_type,
+      () => state.adType,
       (newVal, oldVal) => {
-        state.ads_type1 = 'all'
+        state.adType1 = 'all'
       }
     )
     function formatter(data) {
       data.forEach(item => {
         item.date = dayjs(item.date).format('YYYY-MM-DD')
         item.category_rank.forEach((items, index) => {
-          item['rank' + index] = items.rank
+          item['rank' + index] = items.rank * 1 > 0 ? items.rank : '--'
         })
         if (item.ads_infos.length > 0) {
           item.ads_infos.forEach((items, index) => {
             const obj = cloneDeep(item)
             obj.needSpan = index === 0 ? item.ads_infos.length : 0
-            obj.ads_type = items.ads_type
+            obj.ad_type = items.ad_type
             obj.ads_title = items.ads_title
             obj.ads_url = items.ads_url
             obj.ads_content = items.ads_content
+            obj.charge_word = item.charge_word
+            obj.rpp_word = item.rpp_word?.length > 20 ? item.rpp_word.splice(0, 20).join(',') + '...' : item.rpp_word.join(',')
             state.tableData.push(obj)
           })
         } else {
-          item.ads_type = ''
+          item.ad_type = ''
           item.ads_title = ''
           item.ads_url = ''
           item.ads_content = ''
@@ -128,13 +150,12 @@ export default {
           state.tableData.push(item)
         }
       })
-      console.log(state.tableData)
     }
     function getData(type, info) {
       if (type === 'download') {
-        NDownLoad(params, '/marketing/get-analysis-item-ad', info)
+        NDownLoad({ ...params, dl_type: info }, '/marketing/get-analysis-item-ad', info)
       } else {
-        params.ads_type = state.adsType + '-' + state.adsType1
+        params.ad_type = state.adType + '-' + state.adType1
         params.date_start = state.dateStart
         params.date_end = state.dateEnd
         params.unique_item_codes = state.unique_item_code ? [state.unique_item_code] : []
@@ -144,11 +165,14 @@ export default {
             Cpage: state.market,
             platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
             unique_item_code: state.unique_item_code ? encodeURIComponent(state.unique_item_code) : '',
+            date: state.date,
             date_start: params.date_start || '',
             date_end: params.date_end || '',
-            ads_type: params.ads_type || ''
+            ad_type: params.ad_type || '',
+            form: route.currentRoute.value.query?.form
           })
         })
+        getTableData()
       }
     }
     function getTableData() {
@@ -175,41 +199,93 @@ export default {
         data[0].category_rank.forEach((item, index) => {
           const obj = {
             label: item.rank_name,
-            width: 100,
+            width: 120,
             prop: 'rank' + index,
             fitCloumn: true
           }
           state.tableName.push(obj)
         })
       }
-      state.tableName.push(
-        {
-          label: $t('$shop_tableName1'),
-          width: 100,
-          prop: 'ads_type'
-        },
-        {
-          label: $t('$shop_tableName2'),
-          width: 'auto',
-          minWidth: 200,
-          prop: 'ads_title'
-        },
-        {
-          label: $t('$shop_tableName3'),
-          width: 100,
-          prop: 'ads_url',
-          render(h, scope) {
-            return (
-              <a href={scope.ads_url} target='_blank'>{scope.ads_url === '' ? '' : $t('$shop_tableName21')}</a>
-            )
+      if (state.adType === 1) {
+        state.tableName.push(
+          {
+            label: $t('$shop_tableName1'),
+            width: 150,
+            prop: 'ads_type'
+          },
+          {
+            label: $t('$shop_tableName2'),
+            width: 'auto',
+            minWidth: 200,
+            prop: 'ads_title'
+          },
+          {
+            label: $t('$shop_tableName3'),
+            width: 140,
+            prop: 'ads_url',
+            render(h, scope) {
+              return (
+                <a href={scope.ads_url} target='_blank'>{scope.ads_url === '' ? '' : $t('$shop_tableName21')}</a>
+              )
+            }
+          },
+          {
+            label: $t('$shop_tableName4'),
+            width: 200,
+            prop: 'ads_content'
           }
-        },
-        {
-          label: $t('$shop_tableName4'),
-          width: 100,
-          prop: 'ads_content'
-        }
-      )
+        )
+      } else if (state.adType === 3) {
+        state.tableName.push(
+          {
+            label: $t('$shop_tableName1'),
+            width: 100,
+            prop: 'ads_type'
+          },
+          {
+            label: $t('$shop_tableName2'),
+            width: 'auto',
+            minWidth: 200,
+            prop: 'ads_title'
+          }
+        )
+      } else {
+        state.tableName.push(
+          {
+            label: $t('$itemName'),
+            minWidth: 150,
+            prop: 'item_title'
+          },
+          {
+            label: $t('$shop_tableName23'),
+            width: 70,
+            prop: 'ads_title',
+            render(h, scope) {
+              return (
+                <img src={scope.item_image} width="60" height="60"/>
+              )
+            }
+          },
+          {
+            label: $t('$shop_tableName24'),
+            minWidth: 70,
+            prop: 'ads_title',
+            children: [
+              { label: $t('$shop_tableName25'), minWidth: 200, prop: 'charge_word' },
+              {
+                label: $t('$shop_tableName26'),
+                minWidth: 200,
+                prop: 'rpp_word',
+                render(h, scope) {
+                  return h(
+                    <span>{scope.rpp_word}</span>
+                  )
+                }
+              }
+            ]
+          }
+        )
+      }
     }
     getTableData()
     function spanMethod({ row, column, rowIndex, columnIndex }) {

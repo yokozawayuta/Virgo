@@ -80,6 +80,7 @@ export default {
     const conditionState = reactive({
       market: props.condition.market,
       shop_title: props.condition.shop_title,
+      platform_shop_code: props.condition.platform_shop_code,
       sort_type: 'order',
       order_type: 'desc'
     })
@@ -97,6 +98,7 @@ export default {
       {
         label: 'ショップ名',
         width: 'auto',
+        minWidth: 300,
         render(h, row) {
           let paypay = ''
           if (row.is_paypay * 1) {
@@ -115,7 +117,7 @@ export default {
             <div style="width: 100%; display: flex; align-items: center; white-space: break-spaces;">
               <div style="display: block;width: 80%;">
                 {paypay}
-                <a href={row.shop_url}>{row.shop_title}</a>
+                <a href={row.shop_url} target="_blank">{row.shop_title}</a>
               </div>
               <NButton
                 colorType="orange"
@@ -381,7 +383,6 @@ export default {
 
     function handleChecked(result) {
       state.checked = result
-      console.log(state.checked)
     }
 
     function showOrder() {
@@ -430,7 +431,6 @@ export default {
     }
 
     function emitOrder(shopCode, actionType) {
-      console.log(curPage)
       emit('order', { platform_shop_code: shopCode, action_type: actionType, curPage })
     }
 
@@ -455,14 +455,10 @@ export default {
       router.push({ name: 'itemList', query: { platform_shop_code: encodeURIComponent(row.platform_shop_code), Cpage: state.market } })
       e.stopPropagation()
       // todo
-      console.log('跳转')
-      console.log(row)
     }
 
     function addToCompare(e, row) {
       emit('addToCompare', row)
-      console.log('比较')
-      console.log(row)
     }
 
     watch(
@@ -470,6 +466,7 @@ export default {
       (newval) => {
         conditionState.market = newval.market
         conditionState.shop_title = newval.shop_title
+        conditionState.platform_shop_code = newval.platform_shop_code
       },
       {
         deep: true

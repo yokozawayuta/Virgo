@@ -1,15 +1,38 @@
 <template>
   <ResultFrame>
-    <SimpleTableFrame
-      @openDialog="openDialog"
-      @showOrder="showOrder"
-      :collapse="true"
+    <ChartFrame
+      :chartId="chartId"
+      @resize="resize"
+      @download="emitDownload"
+      :collapse="false"
     >
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$amountItem') }}({{ resData.notice_item_count }}/{{
-          resData.notice_item_limit
-        }})
+        {{ $t('$amountItem') }}
+        <el-tooltip
+          class="box-item"
+          content="現在追跡中/追跡上限"
+          placement="bottom"
+          effect="light"
+          :offset="1"
+        >
+          ({{ count }}/{{ limit }})
+        </el-tooltip>
+      </template>
+      <template #btns>
+        <span class="q-mr-xs">
+          <NButton
+            colorType="white"
+            @click.stop="showOrder()"
+            class="btn"
+            :class="{ active: isActive }"
+          >
+            並替
+          </NButton>
+        </span>
+        <span class="q-mr-md">
+          <NButton colorType="white" @click.stop="openDialog()">削除</NButton>
+        </span>
       </template>
       <template #content>
         <div class="table-content" v-loading="loading">
@@ -32,61 +55,57 @@
           />
         </div>
       </template>
-    </SimpleTableFrame>
+    </ChartFrame>
   </ResultFrame>
-  <el-dialog v-model="showDialog" :title="$t('$caution')" width="600px">
-    <span>【</span>
-    <span v-for="(item, index) in checkedName" :key="index">
-      {{ item }}
-      <!---->
-      <span v-if="index != Object.keys(checked).length - 1">・</span>
-    </span>
-    <span>】</span>
-    <span>{{ $t('$deleteCatalog') }}</span>
-    <template #footer>
-      <span class="dialog-footer">
-        <el-button @click="hideDialog">Cancel</el-button>
-        <el-button type="primary" @click="delCatalog">OK</el-button>
-      </span>
-    </template>
-  </el-dialog>
+  <DeleteDialog :checked="checked" :checkedName="checkedName" />
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, watch } from 'vue'
-import ResultFrame from 'src/components/ResultFrame'
-import SimpleTableFrame from 'src/pages/item/component/SimpleTableFrame'
-import NTable from 'src/components/NTable.vue'
+import { defineComponent, reactive, toRefs, watch, inject, computed } from 'vue'
 import { numFormat } from 'src/util/numFormat.js'
-import { $t } from 'src/boot/i18n'
 import { getSmallImg } from 'src/util/getSmallImg.js'
-import {
-  getItemFolderListFolder,
-  deleteCatalog,
-  orderCatalog
-} from 'src/api/item.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { useRouter } from 'vue-router'
-import NButton from 'src/components/NButton'
+import { ElMessage, ElTooltip } from 'element-plus'
+import { $t } from 'src/boot/i18n'
+import { getItemFolderListFolder, orderCatalog } from 'src/api/item.js'
 import store from 'src/store/index.js'
-import { ElMessage } from 'element-plus'
+import ResultFrame from 'src/components/ResultFrame'
+import ChartFrame from 'src/components/ChartFrame'
+import NTable from 'src/components/NTable.vue'
+import NButton from 'src/components/NButton'
 import Rename from './Rename'
+import DeleteDialog from './DeleteDialog'
 
 export default defineComponent({
   name: 'CatalogListTable',
   components: {
     ResultFrame,
-    SimpleTableFrame,
-    NTable
+    ChartFrame,
+    NTable,
+    NButton,
+    DeleteDialog
   },
-  setup() {
-    const route = useRouter()
+  props: {},
+  emits: ['emitDownload'],
+  injects: ['showDialog', 'refresh'],
+  setup(_, { emit }) {
+    const router = useRouter()
+    const emitDownload = (type) => {
+      emit('download', type)
+    }
+    const resize = () => {
+      //
+    }
     const state = reactive({
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      chartId: 'catalog',
+      market: router.currentRoute.value.query?.Cpage || 'rakuten',
       checked: [],
       checkedName: [],
-      showDialog: false,
       isOrderStatus: false,
+      isActive: false,
+      showDialog: inject('showDialog'),
+      refresh: inject('refresh'),
       tableName: [
         // image
         {
@@ -94,15 +113,15 @@ export default defineComponent({
           width: 80,
           render(h, scope) {
             const img = scope.item_image ? scope.item_image : ''
-            return h(
-              <img
-                src={getSmallImg(state.market, img)}
-                style="width:60px; height:auto;vertical-align:middle;"
-              />
-            )
+            const url = getSmallImg(state.market, img)
+            return h('img', {
+              src: url,
+              style:
+                'width:auto; height:auto; max-width:60px; max-height:60px; vertical-align:middle;'
+            })
           }
         },
-        // catalogName
+        // catalogTitle
         {
           label: $t('$folderName'),
           width: 'auto',
@@ -153,7 +172,9 @@ export default defineComponent({
                   width: 'auto',
                   fitColumn: true,
                   render(h, scope) {
-                    return h(<span>{numFormat(scope.last_7_sales)}</span>)
+                    return h(
+                      <span>{numFormat((scope.last_7_sales * 1) / 1000)}</span>
+                    )
                   }
                 }
               ],
@@ -168,7 +189,9 @@ export default defineComponent({
                   width: 'auto',
                   fitColumn: true,
                   render(h, scope) {
-                    return h(<span>{numFormat(scope.last_14_sales)}</span>)
+                    return h(
+                      <span>{numFormat((scope.last_14_sales * 1) / 1000)}</span>
+                    )
                   }
                 }
               ],
@@ -183,7 +206,9 @@ export default defineComponent({
                   width: 'auto',
                   fitColumn: true,
                   render(h, scope) {
-                    return h(<span>{numFormat(scope.last_30_sales)}</span>)
+                    return h(
+                      <span>{numFormat((scope.last_30_sales * 1) / 1000)}</span>
+                    )
                   }
                 }
               ],
@@ -199,66 +224,102 @@ export default defineComponent({
           render(h, scope) {
             return h('div', { class: 'text-center aj_addBorderLeft' }, [
               h(
-                NButton,
+                ElTooltip,
                 {
-                  colorType: 'orange',
-                  style:
-                    'color: white;display: inline-block;margin-right: 2px;',
-                  onClick(event) {
-                    linkTo(
-                      'itemListItem',
-                      {
-                        catalogId: scope.catalog_id
-                      },
-                      {
-                        Cpage: state.market,
-                        catalogId: scope.catalog_id
+                  content: $t('$gotoItemInCatalog'),
+                  effect: 'light',
+                  offset: 1,
+                  transition: ''
+                },
+                () => [
+                  h(
+                    NButton,
+                    {
+                      colorType: 'orange',
+                      style:
+                        'color: white;display: inline-block;margin-right: 2px;',
+                      onClick(event) {
+                        linkTo(
+                          'itemListItem',
+                          {
+                            catalogId: scope.catalog_id,
+                            catalogTitle: scope.catalog_title
+                          },
+                          {
+                            Cpage: state.market,
+                            catalogId: scope.catalog_id
+                          }
+                        )
                       }
-                    )
-                  }
-                },
-                () => $t('$itemOmit')
+                    },
+                    () => $t('$itemOmit')
+                  )
+                ]
               ),
               h(
-                NButton,
+                ElTooltip,
                 {
-                  colorType: 'orange',
-                  style:
-                    'color: white;display: inline-block;margin-right: 2px;',
-                  onClick(event) {
-                    linkTo(
-                      'itemTrend',
-                      {
-                        catalogId: scope.catalog_id
-                      },
-                      { Cpage: state.market, catalogId: scope.catalog_id }
-                    )
-                  }
+                  content: $t('$gotoItemTrend'),
+                  effect: 'light',
+                  offset: 1,
+                  transition: ''
                 },
-                () => $t('$detailOmit')
+                () => [
+                  h(
+                    NButton,
+                    {
+                      colorType: 'orange',
+                      style:
+                        'color: white;display: inline-block;margin-right: 2px;',
+                      onClick(event) {
+                        linkTo(
+                          'itemTrend',
+                          {
+                            catalogId: scope.catalog_id,
+                            catalogTitle: scope.catalog_title
+                          },
+                          { Cpage: state.market, catalogId: scope.catalog_id }
+                        )
+                      }
+                    },
+                    () => $t('$trendOmit')
+                  )
+                ]
               ),
               h(
-                NButton,
+                ElTooltip,
                 {
-                  colorType: 'orange',
-                  style:
-                    'color: white;display: inline-block;margin-right: 2px;',
-                  onClick(event) {
-                    linkTo(
-                      'itemTrack',
-                      {
-                        catalogId: scope.catalog_id
-                      },
-                      { Cpage: state.market, catalogId: scope.catalog_id }
-                    )
-                  }
+                  content: $t('$gotoItemTrack'),
+                  effect: 'light',
+                  offset: 1,
+                  transition: ''
                 },
-                () => $t('$trackOmit')
+                () => [
+                  h(
+                    NButton,
+                    {
+                      colorType: 'orange',
+                      style:
+                        'color: white;display: inline-block;margin-right: 2px;',
+                      onClick(event) {
+                        linkTo(
+                          'itemTrack',
+                          {
+                            catalogId: scope.catalog_id,
+                            catalogTitle: scope.catalog_title
+                          },
+                          { Cpage: state.market, catalogId: scope.catalog_id }
+                        )
+                      }
+                    },
+                    () => $t('$trackOmit')
+                  )
+                ]
               )
             ])
           }
         },
-        // select
+        // selector Checkbox
         {
           headerRender(h) {
             const vnode = h('div', [
@@ -268,7 +329,8 @@ export default defineComponent({
                   selectAllCheckBox(event.srcElement.checked)
                 },
                 class: 'all-check',
-                style: 'margin-right: 4px; vertical-align: -0.06em;'
+                style:
+                  'margin-right: 4px; vertical-align: -0.06em; transform: scale(1.4);'
               }),
               h('span', $t('$choose'))
             ])
@@ -288,52 +350,57 @@ export default defineComponent({
                 )
               },
               value: scope.catalog_id,
-              class: 'each-check'
+              class: 'each-check',
+              style: 'transform: scale(1.4);'
             })
             return vnode
           }
         }
       ]
     })
+    // end of state
+
     const showOrder = () => {
       state.isOrderStatus = !state.isOrderStatus
+      state.isActive = !state.isActive
+      if (!state.isActive) {
+        document.activeElement.blur()
+      }
       if (state.isOrderStatus) {
         state.tableName.unshift({
           label: '',
           width: 50,
           render(h, scope) {
-            return h(
-              <div>
-                <div
-                  class="move move-top-button"
-                  catalog_id={scope.catalog_id}
-                  title={$t('$toTop')}
-                  style="background-image:url(button-group2.png)"
-                  onClick={() => handleOrder(scope.catalog_id, 'top')}
-                ></div>
-                <div
-                  class="move move-up-button"
-                  catalog_id={scope.catalog_id}
-                  title={$t('$upOne')}
-                  style="background-image:url(button-group2.png)"
-                  onClick={() => handleOrder(scope.catalog_id, 'up')}
-                ></div>
-                <div
-                  class="move move-bottom-button"
-                  catalog_id={scope.catalog_id}
-                  title={$t('$toTheEnd')}
-                  style="background-image:url(button-group2.png)"
-                  onClick={() => handleOrder(scope.catalog_id, 'bottom')}
-                ></div>
-                <div
-                  class="move move-down-button"
-                  catalog_id={scope.catalog_id}
-                  title={$t('$downOne')}
-                  style="background-image:url(button-group2.png)"
-                  onClick={() => handleOrder(scope.catalog_id, 'down')}
-                ></div>
-              </div>
-            )
+            return h('div', {}, [
+              h('div', {
+                class: 'move move-top-button',
+                catalog_id: scope.catalog_id,
+                title: $t('$toTop'),
+                style: 'background-image:url(button-group2.png)',
+                onClick: () => handleOrder(scope.catalog_id, 'top')
+              }),
+              h('div', {
+                class: 'move move-up-button',
+                catalog_id: scope.catalog_id,
+                title: $t('$upOne'),
+                style: 'background-image:url(button-group2.png)',
+                onClick: () => handleOrder(scope.catalog_id, 'up')
+              }),
+              h('div', {
+                class: 'move move-bottom-button',
+                catalog_id: scope.catalog_id,
+                title: $t('$toTheEnd'),
+                style: 'background-image:url(button-group2.png)',
+                onClick: () => handleOrder(scope.catalog_id, 'bottom')
+              }),
+              h('div', {
+                class: 'move move-down-button',
+                catalog_id: scope.catalog_id,
+                title: $t('$downOne'),
+                style: 'background-image:url(button-group2.png)',
+                onClick: () => handleOrder(scope.catalog_id, 'down')
+              })
+            ])
           }
         })
       } else {
@@ -346,29 +413,38 @@ export default defineComponent({
         catalog_id: id,
         order_type: order
       }
-      orderCatalog(params).then((res) => {
-        if (res.data.code === 20000) {
-          queryData(curPage.value, true)
-        } else {
-          ElMessage.error($t('$operationIncomplete'))
-        }
-      })
+      orderCatalog(params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            state.refresh = true
+          } else {
+            ElMessage.error($t('$operationIncomplete'))
+          }
+        })
+        .catch((res) => {
+          errorHandler(res)
+        })
+    }
+    const errorHandler = (res) => {
+      if (!res) {
+        ElMessage.error($t('$catchError'))
+      }
     }
     const selectAllCheckBox = (checked) => {
       if (checked) {
-        addAll()
+        checkAllCheckbox()
       } else {
-        delAll()
+        clearAllCheckbox()
       }
     }
     const selectEachCheckBox = (id, name, checked) => {
       if (checked) {
-        addChecked(id, name)
+        checkCheckbox(id, name)
       } else {
-        delChecked(id, name)
+        clearCheckbox(id, name)
       }
     }
-    const addAll = () => {
+    const checkAllCheckbox = () => {
       state.checked = []
       state.checkedName = []
       for (const element of tableData.value) {
@@ -380,7 +456,7 @@ export default defineComponent({
         element.checked = true
       }
     }
-    const delAll = () => {
+    const clearAllCheckbox = () => {
       state.checked = []
       state.checkedName = []
       const el = document.getElementsByClassName('each-check')
@@ -392,11 +468,11 @@ export default defineComponent({
         element2.checked = false
       }
     }
-    const addChecked = (id, name) => {
+    const checkCheckbox = (id, name) => {
       state.checked.push(id)
       state.checkedName.push(name)
     }
-    const delChecked = (id, name) => {
+    const clearCheckbox = (id, name) => {
       const index = state.checked.indexOf(id)
       state.checked.splice(index, 1)
       const index2 = state.checkedName.indexOf(name)
@@ -409,37 +485,17 @@ export default defineComponent({
         ElMessage.error($t('$checkboxIsEmpty'))
       }
     }
-    const hideDialog = () => {
-      state.showDialog = false
-    }
-    const delCatalog = () => {
-      const checkedArray = []
-      for (const item of state.checked) {
-        checkedArray.push(item)
-      }
-      const delParams = {
-        market: state.market,
-        catalog_ids: checkedArray,
-        is_force: 1
-      }
-      deleteCatalog(delParams).then((res) => {
-        if (res.data.code === 20000) {
-          queryData(curPage.value, true)
-          ElMessage.success($t('$deleteCatalogComplete'))
-        } else {
-          ElMessage.error($t('$deleteCatalogFailed'))
-        }
-      })
-      hideDialog()
-    }
-    const filterCatalogList = (data) => {
-      delAll()
-      store.commit('item/refreshEnd')
+    const resultFunction = (data) => {
+      clearAllCheckbox()
+      state.refresh = false
       moveToTop()
-      if (route.currentRoute.value.query.catalogName) {
+      store.commit('item/setNoticeItemCount', resData.value.notice_item_count)
+      store.commit('item/setNoticeItemLimit', resData.value.notice_item_limit)
+
+      if (router.currentRoute.value.query.catalogName) {
         const result = data.filter((data) =>
           data.catalog_title.includes(
-            route.currentRoute.value.query.catalogName
+            router.currentRoute.value.query.catalogName
           )
         )
         return result
@@ -447,8 +503,14 @@ export default defineComponent({
         return data
       }
     }
+    const count = computed(() => {
+      return store.state.item.count
+    })
+    const limit = computed(() => {
+      return store.state.item.limit
+    })
     const linkTo = (name, state, query) => {
-      route.push({ name, state, query })
+      router.push({ name, state, query })
     }
     const moveToTop = () => {
       const scrollHeight = curPage.value > 1 ? 340 : 0
@@ -458,10 +520,10 @@ export default defineComponent({
       })
     }
     watch(
-      () => store.state.item.refresh,
+      () => state.refresh,
       (newVal) => {
         if (newVal) {
-          queryData(1, true)
+          queryData(curPage.value, true)
         }
       }
     )
@@ -480,20 +542,22 @@ export default defineComponent({
     } = useMixPagination({
       step: 10,
       apiFunc: getItemFolderListFolder,
-      resultFunc: filterCatalogList,
+      resultFunc: resultFunction,
       params
     })
     return {
+      resize,
+      emitDownload,
       loading,
       curPage,
       pageSize,
       tableData,
       totalNum,
       resData,
+      count,
+      limit,
       queryData,
       openDialog,
-      delCatalog,
-      hideDialog,
       showOrder,
       linkTo,
       NButton,
@@ -506,5 +570,15 @@ export default defineComponent({
 <style lang="scss" scoped>
 :deep(.el-table th.el-table__cell) {
   padding: 4px 0;
+}
+:deep(.el-pagination) {
+  margin-top: 0px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.btn.active {
+  background-color: #337ab7;
+  color: #fff;
 }
 </style>

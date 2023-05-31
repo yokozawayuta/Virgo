@@ -31,12 +31,12 @@ import { useRouter } from 'vue-router'
 export default defineComponent({
   name: 'SampleLink',
   setup() {
-    const route = useRouter()
+    const router = useRouter()
     const link = (name, state) => {
-      if (route.currentRoute.value.name !== name) {
-        route.push({ name, state })
+      if (router.currentRoute.value.name !== name) {
+        router.push({ name, state })
       } else {
-        route.push({ name, state, query: { type: 0 } })
+        router.push({ name, state, query: { type: 0 } })
       }
     }
     return {

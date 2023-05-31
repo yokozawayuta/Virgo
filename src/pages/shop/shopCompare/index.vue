@@ -4,7 +4,7 @@
       <div class="shop-breadCrumb ">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0"> > </span>
-          <span :class="item.path ? 'shop-hover-underline' : ''" @click="item.path ? goToPath(item.path) : ''">{{ item.title }}</span>
+          <span :class="item.path ? 'shop-hover-underline' : ''" @click="item.path ? goToPath(item.path, item.cid_path) : ''">{{ item.title }}</span>
         </template>
       </div>
       <div class="b-flex stat-tab-content">
@@ -17,8 +17,8 @@
       <div  class="shop-condition-content">
         <ShopItems v-if="tab === '4'"></ShopItems>
         <ShopTrend v-if="tab === '1'"></ShopTrend>
-         <StrategyCompare v-if="tab === '3'"></StrategyCompare>
-         <CategoryCompare v-if="tab === '2'"></CategoryCompare>
+        <StrategyCompare v-if="tab === '3'" @setbreadCrumb="(arr)=>{addBreadCrumbByEmit(arr, 'strategyCompare')}"></StrategyCompare>
+        <CategoryCompare v-if="tab === '2'"></CategoryCompare>
       </div>
     </div>
   </div>
@@ -33,6 +33,7 @@ import StrategyCompare from './strategyCompare/Index'
 import CategoryCompare from './categoryCompare/Index'
 import router from 'src/router/index.js'
 import { filterParams } from 'src/util/diff'
+import { getAllParentTitle } from 'src/api/genre'
 export default {
   components: { ShopItems, ShopTrend, StrategyCompare, CategoryCompare },
   name: 'shopCompare',
@@ -61,21 +62,30 @@ export default {
       (newVal, oldval) => {
         state.breadCrumb = []
         state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all'), path: 'shopList' })
+        let path = ''
         if (route.currentRoute.value.path.indexOf('/shopItems') > -1) {
           state.tab = '4'
+          path = 'shopItems'
           state.breadCrumb.push({ title: $t('$itemAll') })
         } else if (route.currentRoute.value.path.indexOf('/shopTrend') > -1) {
           state.tab = '1'
+          path = 'shopTrend'
           state.breadCrumb.push({ title: $t('$shop_shop_compare') })
         } else if (route.currentRoute.value.path.indexOf('/categoryCompare') > -1) {
           state.tab = '2'
+          path = 'categoryCompare'
           state.breadCrumb.push({ title: $t('$shop_category_compare') })
         } else if (route.currentRoute.value.path.indexOf('/strategyCompare') > -1) {
           state.tab = '3'
+          path = 'strategyCompare'
           state.breadCrumb.push({ title: $t('$shop_strategy_compare') })
         } else {
           state.tab = '1'
+          path = 'shopTrend'
           state.breadCrumb.push({ title: $t('$ShopSituation') })
+        }
+        if (state.tab !== '1' && state.cid_path) {
+          getParent(path)
         }
       },
       {
@@ -83,8 +93,27 @@ export default {
         immediate: true
       }
     )
+    function addBreadCrumb(arr, path) {
+      arr.forEach(item => {
+        state.breadCrumb.push({ title: item.cid_path_title, cid_path: item.cid_path, path })
+      })
+    }
+
+    function getParent(path) {
+      const params = {
+        market: state.market,
+        cid_path: state.cid_path
+      }
+      getAllParentTitle(params).then(res => {
+        if (res.data.code === 20000) {
+          res.data.data.list.forEach(item => {
+            state.breadCrumb.push({ title: item.cid_path_title, cid_path: item.cid_path, path })
+          })
+        }
+      })
+    }
     function goToPath(type, code) {
-      router.push({ name: 'shopList', query: { Cpage: state.market } })
+      router.push({ name: type, query: filterParams({ Cpage: state.market, cid_path: code ? encodeURIComponent(code) : '' }) })
     }
     function switchTab(path) {
       if (path === 'shopTrend') {
@@ -98,7 +127,8 @@ export default {
     return {
       ...toRefs(state),
       switchTab,
-      goToPath
+      goToPath,
+      addBreadCrumb
     }
   }
 }

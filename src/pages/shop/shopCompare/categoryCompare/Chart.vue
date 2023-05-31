@@ -1,6 +1,6 @@
 <template>
   <div>
-    <ChartFrame @resize="resize">
+    <ChartFrame @resize="resize" @download="emitDownload">
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
@@ -10,12 +10,14 @@
       <template #content>
         <template v-if="!showNoData">
           <div class="chart-title">
-            {{ searchCategory }}売上指数（{{ numFormat(data.summary.sales / 1000) }}千円）
+            {{ searchCategory }}売上指数（{{ numFormat(data.summary?.sales / 1000) }}千円）
           </div>
           <div
             :id="chartId + 'bar'"
             :style="{ height: height + 'px', minHeight: '400px' }"
-          ></div>
+          >
+
+          </div>
           <div class="tip">
             <button class="strategy_btn" style="cursor:unset">施策</button>をクリックするとジャンル別のトレンド・施策へ遷移します
           </div>
@@ -79,10 +81,10 @@ export default {
             if (index !== params.length - 1) {
               data += `<tr>
                         <td style="color:${shop.color}">${shop.data.shop_name}</td>
-                        <td>${numFormat(shop.data.value / 1000)}</td>
+                        <td>${numFormat(shop.data.value / 1000)}千円</td>
                         <td style="${
                           shop.data.sales_max_diff * 1 ? 'color: #F47459' : ''
-                        }">${numFormat(shop.data.sales_max_diff / 1000)}</td>
+                        }">${numFormat(shop.data.sales_max_diff / 1000)}千円</td>
                     </tr>`
             }
           })
@@ -159,7 +161,7 @@ export default {
         state.categoryIndex.push(category.cid_path)
       })
 
-      state.height = list.length * 5 * list.length
+      state.height = list.length * 30 * (props.data.shop.length + 1) + 80
       return {
         seriesData,
         yAxisData
@@ -182,6 +184,10 @@ export default {
           mergedOption.series[option.series.length - 1].itemStyle = {
             normal: { color: '#7e84a3e6' }
           }
+          mergedOption.series.forEach(item => {
+            item.barMinWidth = 17
+            item.barWidth = 17
+          })
           mergedOption.legend = {
             show: true,
             y: 'bottom'
@@ -193,6 +199,8 @@ export default {
           init()
 
           const myChart = getMyChart()
+          const buttonContainer = document.createElement('div')
+          buttonContainer.classList.add('button-container')
 
           myChart.on('click', function (params) {
             emit('next', params.data.cid_path)
@@ -208,12 +216,21 @@ export default {
                 }
               })
             })
+
+            const num = Object.values(myChart.getModel().getComponent('legend').option.selected).filter(item => item === false).length
+            if (mergedOption.series.length === num) {
+              mergedOption.yAxis.show = false
+              const self = document.getElementsByClassName('button-container')[0]
+              const parent = self.parentElement
+              parent.removeChild(self)
+            } else {
+              mergedOption.yAxis.show = true
+              document.getElementById('categorybar').appendChild(buttonContainer)
+            }
             myChart.setOption(mergedOption)
           })
 
           // 添加一个和 ECharts 图表大小位置相同的透明层
-          const buttonContainer = document.createElement('div')
-          buttonContainer.classList.add('button-container')
           document.getElementById('categorybar').appendChild(buttonContainer)
 
           myChart.on('finished', function () {
@@ -245,10 +262,14 @@ export default {
       }
     })
 
+    function emitDownload(type) {
+      emit('download', type)
+    }
     return {
       ...toRefs(state),
       resize,
-      numFormat
+      numFormat,
+      emitDownload
     }
   }
 }

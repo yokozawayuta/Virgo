@@ -42,6 +42,10 @@ export default {
     })
 
     function geneData() {
+      if (!props.data?.list) {
+        state.result = []
+        return
+      }
       const dataTmp = []
       props.data?.list.forEach(item => {
         item.sales = numFormat(item.sales / 1000)
@@ -80,14 +84,22 @@ export default {
         label: '広告ページ',
         prop: 'ad_page',
         render(h, row) {
-          return (<a href={row.ad_page}>掲載ページへ</a>)
+          if (row.ad_page) {
+            return (<a href={row.ad_page} target="_blank">掲載ページへ</a>)
+          } else {
+            return ''
+          }
         }
       },
       {
         label: 'ショップページ',
         prop: 'shop_page',
         render(h, row) {
-          return (<a href={row.shop_page}>掲載ページへ</a>)
+          if (row.shop_page) {
+            return (<a href={row.shop_page} target="_blank">掲載ページへ</a>)
+          } else {
+            return ''
+          }
         }
       },
       {
@@ -136,7 +148,11 @@ export default {
         label: '広告ページ',
         prop: 'ad_page',
         render(h, row) {
-          return (<a href={row.ad_page}>掲載ページへ</a>)
+          if (row.ad_page) {
+            return (<a href={row.ad_page} target="_blank">掲載ページへ</a>)
+          } else {
+            return ''
+          }
         }
       },
       {

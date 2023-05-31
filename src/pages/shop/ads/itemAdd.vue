@@ -14,7 +14,7 @@
   </ConditionFrame>
   <div class="margin-collapse"></div>
   <ResultFrame>
-    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download')"  :collapse="true">
+    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download',$event)"  :collapse="true">
       <template #title>
         <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
         {{ tableTitle }}
@@ -22,9 +22,6 @@
       <template #content>
         <div class="table-content"  v-loading="loading">
           <NTable border :tableName="tableName" :tableData="tableData" :headerMethod="headerMethod" >
-            <template v-slot:empty>
-              <div class="noData">{{$t('$noNoticeData')}}<el-button @click="goToItemAnalyse">{{ $t('$itemMove') }}</el-button></div>
-            </template>
           </NTable>
         </div>
         <div class=".shop-pagination-contentt">
@@ -62,6 +59,7 @@ import router from 'src/router/index.js'
 import { NDownLoad } from 'src/util/download'
 import { getHtml, filterParams } from 'src/util/diff'
 import HtmlText from '../component/htmlText.vue'
+import { getCompareShop } from '../list/compare/compare'
 export default {
   //   路由接收参数 platform_shop_code, type, date_start, date_end,unique_item_code
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NDatePicker },
@@ -74,8 +72,9 @@ export default {
         { label: $t('$shop_change_name'), value: 'title' },
         { label: $t('$point'), value: 'point' }
       ],
-      dateStart: route.currentRoute.value.query?.date_start || '',
-      dateEnd: route.currentRoute.value.query?.date_end || '',
+      date: route.currentRoute.value.query?.date || '',
+      dateStart: route.currentRoute.value.query?.date_start ? route.currentRoute.value.query?.date_start : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
+      dateEnd: route.currentRoute.value.query?.date_end ? route.currentRoute.value.query?.date_end : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
       isSuperdeal: route.currentRoute.value.query?.is_superdeal || '',
       type: route.currentRoute.value.query?.type || 'price',
       unique_item_code: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : '',
@@ -83,11 +82,17 @@ export default {
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : ''
     })
     const now = new Date()
-    if (!state.dateStart) {
+    if (!state.dateStart || new Date(state.dateStart).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() || new Date(state.dateStart).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()) {
       state.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
+      if (new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()) {
+        state.dateEnd = state.dateStart
+      }
     }
-    if (!state.dateEnd) {
+    if (!state.dateEnd || new Date(state.dateEnd).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime() || new Date(state.dateEnd).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime()) {
       state.dateEnd = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format('YYYY-MM-DD')
+      if (new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()) {
+        state.dateEnd = state.dateStart
+      }
     }
     const params = reactive({
       date_start: state.dateStart,
@@ -153,7 +158,12 @@ export default {
             label: $t('$newPrice'),
             width: 150,
             prop: 'after_price',
-            fitColumn: true
+            fitColumn: true,
+            render(h, scope) {
+              return (
+                <span class='table-price'>{scope.after_price}<i class={scope.after_price > scope.pre_price ? 'fa fa-2x fa-arrow-up up-icon' : 'fa fa-2x fa-arrow-down down-icon'}></i></span>
+              )
+            }
           },
           {
             label: $t('$AdjustDate'),
@@ -168,7 +178,7 @@ export default {
             width: 70,
             render(h, scope) {
               return (
-            <img src={scope.item_image} width="60" height="60"/>
+                <img src={scope.item_image} width="60" height="60"/>
               )
             }
           },
@@ -247,15 +257,6 @@ export default {
               )
             }
           },
-          // {
-          //   label: $t('$confirmItem'),
-          //   width: '100',
-          //   render(h, scope) {
-          //     return (
-          //       <span>{$t('$confirmItem')}</span>
-          //     )
-          //   }
-          // },
           {
             label: $t('$category'),
             minWidth: 280,
@@ -268,13 +269,13 @@ export default {
           {
             label: $t('$shop_tableName7'),
             width: 200,
-            prop: 'after_point',
+            prop: 'pre_point',
             fitColumn: true
           },
           {
             label: $t('$shop_tableName8'),
             width: 200,
-            prop: 'update_date',
+            prop: 'after_point',
             headerRender(h, scope) {
               return h(
                 <span>
@@ -309,7 +310,7 @@ export default {
     }
     function getData(type, info) {
       if (type === 'download') {
-        NDownLoad(params, '/marketing/track', info)
+        NDownLoad({ ...params, dl_type: info }, '/marketing/track', info)
         return
       } else if (type === 'search') {
         params.date_start = state.dateStart
@@ -322,18 +323,23 @@ export default {
             type: params.track_type,
             Cpage: state.market,
             platform_shop_code: encodeURIComponent(state.platform_shop_code),
+            date: state.date,
             date_end: params.date_end,
             date_start: params.date_start,
-            unique_item_code: encodeURIComponent(state.unique_item_code)
+            unique_item_code: encodeURIComponent(state.unique_item_code),
+            form: route.currentRoute.value.query?.form
           })
         })
-        return
       }
       queryData(1, true)
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0
-      return $t('$shop_table_title', { value: length })
+      if (length > 0) {
+        return $t('$shop_table_title', { value: totalNum.value, value1: (curPage.value - 1) * pageSize.value + 1, value2: curPage.value * pageSize.value > totalNum.value ? totalNum.value : curPage.value * pageSize.value })
+      } else {
+        return ''
+      }
     })
     function headerMethod({ row, column, rowIndex, columnIndex }) {
       if (row[0].level === 1) {
@@ -354,13 +360,14 @@ export default {
           platform_shop_code: encodeURIComponent(state.platform_shop_code),
           date_end: params.date_end,
           date_start: params.date_start,
-          unique_item_code: encodeURIComponent(state.unique_item_code)
+          date: route.currentRoute.value.query?.date,
+          unique_item_code: encodeURIComponent(state.unique_item_code),
+          form: route.currentRoute.value.query?.form
         })
       })
     }
     return {
       ...toRefs(state),
-      ...toRefs(params),
       loading,
       curPage,
       pageSize,

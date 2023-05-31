@@ -29,7 +29,7 @@
               </el-form-item>
             </el-row>
 
-            <el-row>
+            <el-row v-if="getAllAuthPro('SearchPlan')">
               <el-form-item label="広告種類">
                 <el-select v-model="mainType">
                   <el-option
@@ -59,9 +59,12 @@
               </el-form-item>
             </el-row>
 
-            <el-row v-if="condition.market === 'rakuten'">
+            <el-row v-if="condition.market === 'rakuten' && getAllAuthPro('SearchPlan')">
               <el-form-item label="楽天企画">
-                <el-select v-model="condition.rakuten_event">
+                <el-select v-model="condition.rakuten_event" class="autoWidth-select">
+                 <template #prefix>
+                  {{(eventOptions.find(s => s.value === condition.rakuten_event) || {}).label}}
+                </template>
                   <el-option
                     v-for="item in eventOptions"
                     :key="item.value"
@@ -74,7 +77,10 @@
 
             <el-row>
               <el-form-item label="ジャンル">
-                <el-select v-model="condition.cid_path">
+                <el-select v-model="condition.cid_path" class="autoWidth-select">
+                 <template #prefix>
+                  {{(categoryOptions.find(s => s.value === condition.cid_path) || {}).label}}
+                </template>
                   <el-option
                     v-for="item in categoryOptions"
                     :key="item.value"
@@ -86,7 +92,7 @@
             </el-row>
             <el-row>
               <el-form-item label="ショップ名">
-                <el-input v-model="condition.shop_title"></el-input>
+                <el-input v-model="condition.shop_keyword_like"></el-input>
               </el-form-item>
             </el-row>
             <el-row>
@@ -117,7 +123,7 @@
         </ConditionFrame>
 
         <ResultFrame>
-          <ChartFrame @download="download">
+          <ChartFrame @download="download" chartId="searchTable">
             <template #title>
               <div class="title">リスト</div>
             </template>
@@ -152,14 +158,20 @@
                 border
                 ref="tableRef"
               >
+               <template #empty>
+                <div style="color: #000">
+                  {{ $t('$scale_table9') }}
+                </div>
+              </template>
               </NTable>
               <div class="shop-pagination-content">
                 <el-pagination
                   background
                   layout="prev, pager, next"
-                  :total="totalNum"
+                  :total="totalNum *1"
                   v-model:current-page="curPage"
                   :pageSize="pageSize"
+                  @click="scrollIntoView"
                 />
               </div>
               <div class="margin-collapse"></div>
@@ -171,15 +183,15 @@
             <div class="dialog-title">要注意!</div>
           </template>
           <div class="dialog-text">
-            <p>既に{{ resData.notice_shop_count }}店舗が登録されており、</p>
+            <p>既に<span class="add-text">{{ resData.notice_shop_count }}</span>店舗が登録されており、</p>
             <p>
-              残り{{
+              残り<span class="add-text">{{
                 resData.notice_shop_limit - resData.notice_shop_count
-              }}店舗を追加することができます。
+              }}</span>店舗を追加することができます。
             </p>
             <p style="marign-bottom: none">
-              ショップ分析に追加登録しますか？<br />
-              (追加後30日間は一覧から削除できません。)
+              広告分析に追加登録しますか？<br />
+              (追加後<span class="add-text">30</span>日間は一覧から削除できません。)
             </p>
             <div class="dialog-footer" style="margin-bottom: 1.75em">
               <NButton
@@ -209,7 +221,8 @@
           <template #header>
             <div class="dialog-title">{{ apiDialogHeader }}</div>
           </template>
-          <div class="dialog-text">{{ apiDialogMsg }}</div>
+          <div class="dialog-text" v-if="Array.isArray(apiDialogMsg)"><p v-for="item in apiDialogMsg" :key="item">{{item}}</p></div>
+          <div class="dialog-text" v-else>{{ apiDialogMsg }}</div>
           <template #footer>
             <div class="dialog-footer">
               <NButton
@@ -253,8 +266,9 @@ import { getMonthsInRange } from 'src/util/date.js'
 import RakutenPlanIcon from '../component/rakutenPlanIcon/RakutenPlanIcon'
 import AdIcon from '../component/adIcon/AdIcon.vue'
 import { colorExplosive } from '../commonJs/colorExplosive.js'
-import { open, close } from 'src/util/loading.js'
+// import { open, close } from 'src/util/loading.js'
 import router from 'src/router/index.js'
+import store from 'src/store/index.js'
 export default {
   name: 'MarketingSearch',
   components: {
@@ -266,13 +280,16 @@ export default {
     NDialog
   },
   setup() {
+    if (getAllAuthPro('NoMarketingSearch')) {
+      router.push({ name: 'error' })
+    }
     const route = useRoute()
 
     const state = reactive({
       condition: {
         market: route.query?.Cpage || 'rakuten',
         cid_path: '',
-        shop_title: '',
+        shop_keyword_like: '',
         shop_url: '',
         cur_month_sales_start: '',
         explosive_index_start: '',
@@ -310,14 +327,14 @@ export default {
       const validatePass = (rule, value, callback) => {
         if (
           ![undefined, ''].includes(state.condition[start]) &&
-          !(state.condition[start] + '').match(/^[0-9]*$/g)
+          !(state.condition[start] + '').match(/^(-)?\d+(\.\d+)?$/g)
         ) {
           callback(new Error('フォーマットエラー'))
           return
         }
         if (
           ![undefined, ''].includes(state.condition[end]) &&
-          !(state.condition[end] + '').match(/^[0-9]*$/g)
+          !(state.condition[end] + '').match(/^(-)?\d+(\.\d+)?$/g)
         ) {
           callback(new Error('フォーマットエラー'))
           return
@@ -602,7 +619,7 @@ export default {
     function initOptions() {
       const promiseArr = []
       const promise1 = new Promise((resolve) => {
-        getCategoryApi({ market: state.condition.market === 'amazon' ? 'amazontree' : state.condition.market, product_type: 'all' }).then(
+        getCategoryApi({ market: state.condition.market === 'amazon' ? 'amazontree' : state.condition.market, product_type: 'pro' }).then(
           (res) => {
             if (res.data?.code === 20000) {
               res.data.data.children.unshift({
@@ -625,6 +642,9 @@ export default {
 
       const startDate = new Date()
       startDate.setMonth(startDate.getMonth() - 13)
+      if (getAllAuthPro('Check2YearsData')) {
+        startDate.setMonth(startDate.getMonth() - 23)
+      }
       const endDate = new Date()
       getMonthsInRange(startDate, endDate).forEach((item) => {
         optionsState.dateOptions.push({
@@ -673,7 +693,7 @@ export default {
         render(h, row) {
           return h(
             <div>
-              <a href={row.shop_url}>{row.shop_title}</a>
+              <a href={row.shop_url} target="_blank">{row.shop_title}</a>
             </div>
           )
         }
@@ -707,12 +727,12 @@ export default {
         label: '楽天企画',
         width: 150,
         render(h, row) {
-          if (row.rakuten_event_type && row.rakuten_event_type.length > 0) {
+          if (row.rakuten_event && row.rakuten_event.length > 0) {
             const result = []
-            row.rakuten_event_type.forEach(item => {
+            row.rakuten_event.forEach(item => {
               result.push(<RakutenPlanIcon
-                type={item.rakuten_event_type}
-                title={item.rakuten_event_title}
+                type={item.type}
+                title={item.title}
               ></RakutenPlanIcon>)
             })
             return (
@@ -763,7 +783,7 @@ export default {
         headerRender() {
           return (
             <div>
-              追跡
+              選択
               <input
                 type="checkbox"
                 checked={state.checkedAll}
@@ -821,8 +841,10 @@ export default {
           shop_noticeable: item.shop_noticeable,
           shop_noticed: item.shop_noticed,
           is_checked: false
+
         }
         item.ad_list.forEach((item2) => {
+          item2.explosive_index = numFormat(item2.explosive_index, 2)
           item2.title_change_count = numFormat(item2.title_change_count)
           item2.price_change_count = numFormat(item2.price_change_count)
           item2.point_change_count = numFormat(item2.point_change_count)
@@ -877,9 +899,11 @@ export default {
     function toggleRowSelection(row, value) {
       if (value) {
         if (!state.checked.some((e) => e.platform_shop_code === row.platform_shop_code)) {
+          row.is_checked = true
           state.checked.push(row)
         }
       } else {
+        row.is_checked = false
         if (state.checked.some((e) => e.platform_shop_code === row.platform_shop_code)) {
           const index = state.checked.findIndex(
             (e) => e.platform_shop_code === row.platform_shop_code
@@ -900,7 +924,7 @@ export default {
         result.value.forEach((item) => {
           item.is_checked = true
           if (
-            item.shop_noticeable &&
+            item.shop_noticeable && !item.shop_noticed &&
             !state.checked.some((e) => e.platform_shop_code === item.platform_shop_code)
           ) {
             state.checked.push(item)
@@ -914,9 +938,11 @@ export default {
       }
     }
     function spanMethod({ row, column, rowIndex, columnIndex }) {
-      const colmap = [0, 1, 2, 10, 11]
+      let colmap = []
       if (state.condition.market === 'yahoo') {
-        colmap.splice(4, 1)
+        colmap = [0, 1, 2, 10]
+      } else {
+        colmap = [0, 1, 2, 11]
       }
       if (colmap.includes(columnIndex)) {
         if (row.rowSpan) {
@@ -944,15 +970,20 @@ export default {
       const addNoticeShopAPI = addNoticeShopApi
 
       addNoticeShopAPI(queryParams).then((res) => {
-        if (res.data.code === 20000) {
-          apiDialogState.apiDialogHeader = ''
+        if (res.data.data.success) {
           apiDialogState.apiDialogMsg = '追跡に成功しました！'
-          apiDialogState.apiDialogBtnFunc = () => {
-            queryData(1, true)
-            cancelDialog('apiDialogShow')
-          }
-          apiDialogState.apiDialogShow = true
+          apiDialogState.apiDialogHeader = ''
+        } else {
+          apiDialogState.apiDialogMsg = res.data.data.msg
+          apiDialogState.apiDialogHeader = '警告'
         }
+        apiDialogState.apiDialogBtnFunc = () => {
+          queryData(1, true)
+          cancelDialog('apiDialogShow')
+        }
+        apiDialogState.apiDialogShow = true
+      }).finally(() => {
+        toggleRowAllSelection(false)
       })
       cancelDialog('dialogShow')
     }
@@ -961,7 +992,7 @@ export default {
       () => state.mainType,
       () => {
         state.subType = 'all'
-        state.condition.ad_type = state.mainType + '_' + state.subType
+        state.condition.ad_type = state.mainType + '-' + state.subType
         if (state.mainType === null || '') {
           delete state.condition.ad_type
         }
@@ -970,7 +1001,7 @@ export default {
     watch(
       () => state.subType,
       () => {
-        state.condition.ad_type = state.mainType + '_' + state.subType
+        state.condition.ad_type = state.mainType + '-' + state.subType
         if (state.mainType === null || state.mainType === undefined) {
           delete state.condition.ad_type
         }
@@ -982,25 +1013,37 @@ export default {
     }
 
     onMounted(() => {
-      open()
+      // open()
       initOptions()
         .then(() => {
           initCondition()
           queryData(1, true)
         })
         .finally(() => {
-          close()
+          // close()
         })
     })
 
     function hanldeDownload(type) {
       const param = {
-        ...state.condition.value,
+        ...state.condition,
         dl_type: type
       }
+      if (param.cur_month_sales_start !== '') {
+        param.cur_month_sales_start = param.cur_month_sales_start * 1000
+      }
+
       NDownLoad(param, MARKETING_URL.SEARCHSHOP, type)
     }
 
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+
+    function scrollIntoView() {
+      const element = document.getElementById('searchTable' + 'Frame')
+      element.scrollIntoView()
+    }
     return {
       ...toRefs(state),
       ...toRefs(optionsState),
@@ -1019,7 +1062,9 @@ export default {
       addNoticeShop,
       rules,
       goToPath,
-      hanldeDownload
+      hanldeDownload,
+      getAllAuthPro,
+      scrollIntoView
     }
   }
 }
@@ -1037,5 +1082,26 @@ export default {
 .itemLabel {
   font-weight: 900;
   color: #333;
+}
+
+.autoWidth-select {
+  min-width: 200px;
+}
+:deep(.autoWidth-select .el-input__prefix){
+    position: relative;
+    left: 0px;
+    box-sizing: border-box;
+    border: 1px solid #ffffff00;
+    height: 32px;
+    line-height: 32px;
+    visibility: hidden;
+    min-width:142px
+}
+:deep(.autoWidth-select input){
+  position: absolute;
+  left:20px
+}
+:deep(.autoWidth-select .el-input){
+  width: unset !important
 }
 </style>

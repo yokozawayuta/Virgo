@@ -1,6 +1,6 @@
 import { _post } from 'boot/axios'
 
-const ITEM_URL = {
+export const ITEM_URL = {
   ITEMFOLDERLISTFOLDER: 'item/get-catalog-list',
   GETITEMLIST: 'item/get-item-list',
   ADDCATALOG: 'item/add-catalog',
@@ -11,7 +11,7 @@ const ITEM_URL = {
   SETTRACKITEM: 'item/set-track-item',
   SEARCHITEM: 'item/search-item',
   GETCATALOGS: 'item/get-catalogs',
-  MOVEITEM: 'item/move-item',
+  MOVEITEM: 'item/move-items',
   DELETEITEMS: 'item/delete-items',
   NOTICEITEMBYURL: 'item/notice-item-by-url',
   NOTICEITEMS: 'item/notice-items'
@@ -27,6 +27,7 @@ export async function getItemList(params) {
   }
   return res
 }
+
 export async function addCatalog(params) {
   const res = await _post(ITEM_URL.ADDCATALOG, params)
   return res

@@ -1,7 +1,11 @@
 <template>
   <div>
     <el-row v-for="(option, index) in categoryOptions" :key="index" style="display:inline-block">
-      <el-select  v-model="category[index]" value-key="value">
+      <el-select  v-model="category[index]" value-key="value" class="autoWidth-select">
+        <template #prefix>
+          {{(option.find(s => s.value === category[index].value) || {}).label}}
+        </template>
+
         <el-option
           v-for="item in option"
           :key="index + '' + item.value"
@@ -107,17 +111,19 @@ export default {
         })
           .then((res) => {
             if (res.data?.code === 20000) {
-              res.data.data.children.unshift({
-                cid_path: pid,
-                title: 'All',
-                is_parent: false,
-                status: {
-                  type: 0,
-                  time: ''
-                },
-                children: []
-              })
-              geneOption(res.data.data.children)
+              if (res.data.data.children.length > 0) {
+                res.data.data.children.unshift({
+                  cid_path: pid,
+                  title: 'All',
+                  is_parent: false,
+                  status: {
+                    type: 0,
+                    time: ''
+                  },
+                  children: []
+                })
+                geneOption(res.data.data.children)
+              }
             }
           })
           .finally(() => {
@@ -222,5 +228,24 @@ export default {
 <style>
 </style>
 <style scoped lang="scss">
-
+.autoWidth-select {
+  min-width: 200px;
+}
+:deep(.autoWidth-select .el-input__prefix){
+    position: relative;
+    left: 0px;
+    box-sizing: border-box;
+    border: 1px solid #ffffff00;
+    height: 32px;
+    line-height: 32px;
+    visibility: hidden;
+    min-width:142px
+}
+:deep(.autoWidth-select input){
+  position: absolute;
+  left:20px
+}
+:deep(.autoWidth-select .el-input){
+  width: unset !important
+}
 </style>

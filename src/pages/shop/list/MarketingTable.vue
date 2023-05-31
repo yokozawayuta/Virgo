@@ -87,10 +87,11 @@ export default {
       {
         label: 'ショップ名',
         width: 'auto',
+        minWidth: 300,
         render(h, row) {
           return h(
             <div>
-              <a href={row.shop_url}>{row.shop_title}</a>
+              <a href={row.shop_url} target="_blank">{row.shop_title}</a>
             </div>
           )
         }
@@ -358,7 +359,7 @@ export default {
 
     function format(result) {
       result.forEach((item) => {
-        item.last_30_sales = numFormat(item.last_30_sales)
+        item.last_30_sales = numFormat(item.last_30_sales / 1000)
         item.hot_item_num = numFormat(item.hot_item_num)
         item.title_change_count = numFormat(item.title_change_count)
         item.price_change_count = numFormat(item.price_change_count)
@@ -376,7 +377,6 @@ export default {
 
     function resultFunc(result) {
       result = format(result)
-      console.log(result)
       return result
     }
 
@@ -405,7 +405,6 @@ export default {
 
     function handleChecked(result) {
       state.checked = result
-      console.log(state.checked)
     }
 
     function showOrder() {
@@ -464,12 +463,10 @@ export default {
     function jumpToDetail(e, row) {
       router.push({ name: 'topItemList', query: { platform_shop_code: encodeURIComponent(row.platform_shop_code), Cpage: state.market } })
       // todo
-      console.log('跳转')
-      console.log(row)
     }
 
     function emitNoticeShop(e, row) {
-      emit('notice', row.platform_shop_code)
+      emit('notice', row)
     }
 
     function selectable(row) {

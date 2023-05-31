@@ -174,13 +174,13 @@
           >成長機会分析</a
         >
         <a
-          :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url5"
           v-if="checkAccess('shopVisiable')"
           >ショップ分析</a
         >
         <a
-          :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url35"
           >ショップ分析(新)</a
         >
@@ -261,13 +261,13 @@
           >成長機会分析</a
         >
         <a
-          :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url15"
           v-if="checkAccess('yahooShopVisiable')"
           >ショップ分析</a
         >
         <a
-          :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url35"
           >ショップ分析(新)</a
         >
@@ -324,13 +324,13 @@
           >成長機会分析</a
         >
         <a
-          :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url21"
           v-if="checkAccess('amazonShopVisiable')"
           >ショップ分析</a
         >
         <a
-          :class="['navItem', tab === 'D' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url35"
           >ショップ分析(新)</a
         >
@@ -441,6 +441,7 @@ import store from 'src/store/index.js'
 import { useGtm } from '@gtm-support/vue-gtm'
 import { $t } from 'boot/i18n.js'
 import router from 'src/router/index.js'
+import { getDateRange } from 'src/api/shop/shop.js'
 export default {
   name: 'MainLayout',
   components: {
@@ -452,12 +453,35 @@ export default {
     // const store = useStore()
     const route = useRoute()
     const tab = ref('analysis')
+    function getDate() {
+      getDateRange().then(res => {
+        if (res.data.code === 20000) {
+          const params = JSON.stringify({
+            monthRange: {
+              start: res.data.data.month.start,
+              end: res.data.data.month.end
+            },
+            dayRange: {
+              start: res.data.data.day.start,
+              end: res.data.data.day.end
+            }
+          })
+          const key = 'shop-dateRange'
+          document.cookie = `${key}=${params}; expires=Thu, 18 Dec 2043 12:00:00 GMT; path=/; secure: true`
+        }
+      })
+    }
+    getDate()
     if (route.path.indexOf('notification') > -1) {
       tab.value = 'notification'
     } else if (route.path.indexOf('stat') > -1 || route.path.indexOf('ent') > -1) {
       tab.value = 'stat'
     } else if (route.path.indexOf('item') > -1) {
       tab.value = 'item'
+    } else if (route.path.indexOf('/shop') > -1) {
+      tab.value = 'shop'
+    } else if (route.path.indexOf('/marketing') > -1) {
+      tab.value = 'shop'
     }
     const alert = ref(false)
     const form = ref(null)
@@ -466,23 +490,16 @@ export default {
       router.push({ name: '404' })
     }
 
-    function getQuery(url) {
-      const arr = url.split('?')
-      return arr.length === 2 ? arr[1] : ''
-    }
+    // function getQuery(url) {
+    //   const arr = url.split('?')
+    //   return arr.length === 2 ? arr[1] : ''
+    // }
 
-    function getUrlWithoutQuery(url) {
-      return url.split('?')[0]
-    }
+    // function getUrlWithoutQuery(url) {
+    //   return url.split('?')[0]
+    // }
     function onItemClick(newMarket) {
-      let query = getQuery(route.path)
-      if (query) {
-        query = query + 'Cpage=' + newMarket
-      } else {
-        query = query + '?Cpage=' + newMarket
-      }
-      const url = getUrlWithoutQuery(window.location.href) + query
-      return url
+      return `${process.env.BASEURL}/dashboard?Cpage=${newMarket}`
     }
 
     const url = {
@@ -570,7 +587,6 @@ export default {
     }
 
     const error = computed(() => store.getters['example/getError'])
-
     watch(
       [() => route, () => auth.value],
       () => {

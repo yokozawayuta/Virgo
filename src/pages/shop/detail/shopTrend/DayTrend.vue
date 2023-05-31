@@ -3,9 +3,9 @@
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" class="shop-form">
         <el-form-item label="日時">
-          <NDatePicker v-model="dateStart"  :disabled-date="disabledDate"></NDatePicker>
+          <NDatePicker v-model="dateStart"></NDatePicker>
            &nbsp;~&nbsp;
-          <NDatePicker v-model="dateEnd"  :disabled-date="disabledDate"></NDatePicker>
+          <NDatePicker v-model="dateEnd"></NDatePicker>
         </el-form-item>
         <el-form-item label="表示方法">
           <el-radio-group v-model="showType">
@@ -16,9 +16,11 @@
         <div class="b-flex"><NButton colorType="blue" @click="getData">検索</NButton></div>
       </el-form>
     </ConditionFrame>
-    <ResultFrame>
+    <ResultFrame >
+      <div v-loading="loading">
       <Chart v-if="dataShowType === 'chart'"  :data="result" type="day" :key="chartKey" @download="handleDownload" @jump="handleJump"></Chart>
       <TrendTable v-else  :data="result" type="day" @download="handleDownload" @jump="handleJump"></TrendTable>
+      </div>
     </ResultFrame>
   </div>
 </template>
@@ -94,7 +96,8 @@ export default {
         date_start: state.dateStart,
         date_end: state.dateEnd,
         date_type: 'day',
-        request_page: 'trend'
+        request_page: 'trend',
+        dl_type: type
       }
 
       NDownLoad(params, SHOP_URL.GETSHOPTRENDSALES, type)
@@ -103,7 +106,7 @@ export default {
     function handleJump(date) {
       const params = {
         date,
-        platform_shop_code: encodeURIComponent(route.query?.platform_shop_code),
+        platform_shop_code: route.query?.platform_shop_code,
         type: 'day',
         Cpage: route.query?.Cpage || 'rakuten'
       }

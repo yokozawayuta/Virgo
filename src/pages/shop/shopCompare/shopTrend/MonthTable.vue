@@ -115,7 +115,7 @@ export default {
           obj.children.push({
             label: month + '月',
             width: 100,
-            prop: year + month
+            prop: year + '-' + month
           })
         })
         state.tableName.push(obj)
@@ -139,7 +139,11 @@ export default {
     }
 
     function jump(platformShopCode) {
-      router.push({ name: 'itemList', query: { platform_shop_code: encodeURIComponent(platformShopCode), Cpage: state.market } })
+      const routeData = router.resolve({
+        query: { platform_shop_code: encodeURIComponent(platformShopCode), Cpage: state.market },
+        name: 'itemList'
+      })
+      window.open(routeData.href, '_blank')
     }
     return {
       ...toRefs(state),

@@ -40,9 +40,10 @@ import ShopTrend from './shopTrend/Index'
 import ShopAds from './ShopAds'
 import ShopDetail from './ShopDetail'
 import CategoryAnalysis from './categoryAnalysis/Index'
-import { getShopDetail } from 'src/api/shop'
+import { getShopDetail, getShopTitle } from 'src/api/shop'
 import { getItemInfo } from 'src/api/item'
 import { filterParams } from 'src/util/diff'
+import store from 'src/store/index.js'
 export default {
   components: { ItemList, ShopTrack, SalesTotal, TopItemList, ShopTrend, ShopAds, ShopDetail, CategoryAnalysis },
   setup() {
@@ -67,7 +68,13 @@ export default {
         { type: '8', name: $t('$advertisementAnalysis'), icon: 'fa fa-fw', path: 'analysis' }
       ]
     })
-
+    if (getAllAuthPro('MarketingInvisible') || state.market === 'amazon') {
+      state.tabList.splice(6, 2)
+    }
+    if (state.market === 'amazon') {
+      state.tabList.splice(2, 1)
+      state.tabList.splice(5, 2)
+    }
     watch(
       () => route.currentRoute.value.path,
       (newVal, oldval) => {
@@ -101,9 +108,15 @@ export default {
           state.tab = '6'
           state.breadCrumb.push({ title: $t('$categoryAnalysis') })
         } else if (route.currentRoute.value.path.indexOf('/topItemList') > -1) {
+          if (getAllAuthPro('MarketingInvisible')) {
+            router.push({ name: 'noAuth' })
+          }
           state.tab = '7'
           state.breadCrumb.push({ title: $t('$itemAdvertisement') })
         } else if (route.currentRoute.value.path.indexOf('/analysis') > -1) {
+          if (getAllAuthPro('MarketingInvisible')) {
+            router.push({ name: 'noAuth' })
+          }
           state.tab = '8'
           state.breadCrumb.push({ title: $t('$advertisementAnalysis') })
         } else {
@@ -121,14 +134,25 @@ export default {
         market: state.market,
         platform_shop_code: state.platform_shop_code
       }
-      getShopDetail(params).then(res => {
-        if (res.data.code === 20000) {
-          state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'list' })
-          if (state.unique_item_code) {
-            getItemDetail()
+      if (state.tab > 6) {
+        getShopTitle(params).then(res => {
+          if (res.data.code === 20000) {
+            state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'marketingList' })
+            if (state.unique_item_code) {
+              getItemDetail()
+            }
           }
-        }
-      })
+        })
+      } else {
+        getShopDetail(params).then(res => {
+          if (res.data.code === 20000) {
+            state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'list' })
+            if (state.unique_item_code) {
+              getItemDetail()
+            }
+          }
+        })
+      }
     }
     function getItemDetail() {
       const params = {
@@ -165,6 +189,9 @@ export default {
     }
     function switchTab(path) {
       router.push({ name: path, query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
+    }
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
     }
     return {
       ...toRefs(state),

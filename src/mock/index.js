@@ -38,7 +38,6 @@ const Mock = require('mockjs')
 // })
 
 Mock.mock('/api/personal/information', 'post', function (options) {
-  console.log(options)
   return {
     code: 20000,
     message: 'ok',
@@ -1825,7 +1824,7 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
         {
           unique_item_code: '1#:bbb#:aaa',
           item_title: 'asdasdsasd',
-          item_image: 'img.url',
+          item_image: 'sample_img_4@1x.png',
           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
           shop_title: '店铺bbb',
           shop_url: 'https://item.rakuten.co.jp/bbb',
@@ -1845,7 +1844,7 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
           review_rate: 4.3,
           add_date: '2022-01-01',
           status: {
-            price_track: 1,
+            price_track: 0,
             title_track: 1
           },
           category: {
@@ -1860,7 +1859,7 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
         {
           unique_item_code: '1#:bbb#:aaa',
           item_title: 'asdasdsasd',
-          item_image: 'img.url',
+          item_image: 'sample_img_4@1x.png',
           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
           shop_title: '店铺bbb',
           shop_url: 'https://item.rakuten.co.jp/bbb',
@@ -1881,7 +1880,7 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
           add_date: '2022-01-02',
           status: {
             price_track: 1,
-            title_track: 1
+            title_track: 0
           },
           category: {
             '{lv1_cid_path}': '类目1',
@@ -1895,7 +1894,7 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
         {
           unique_item_code: '1#:bbb#:aaa',
           item_title: 'asdasdsasd',
-          item_image: 'img.url',
+          item_image: 'sample_img_4@1x.png',
           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
           shop_title: '店铺bbb',
           shop_url: 'https://item.rakuten.co.jp/bbb',
@@ -1930,7 +1929,7 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
         {
           unique_item_code: '1#:bbb#:aaa',
           item_title: 'asdasdsasd',
-          item_image: 'img.url',
+          item_image: 'sample_img_4@1x.png',
           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
           shop_title: '店铺bbb',
           shop_url: 'https://item.rakuten.co.jp/bbb',
@@ -1965,7 +1964,7 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
         {
           unique_item_code: '1#:bbb#:aaa',
           item_title: 'asdasdsasd',
-          item_image: 'img.url',
+          item_image: 'sample_img_4@1x.png',
           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
           shop_title: '店铺bbb',
           shop_url: 'https://item.rakuten.co.jp/bbb',
@@ -2000,7 +1999,7 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
         {
           unique_item_code: '1#:bbb#:aaa',
           item_title: 'asdasdsasd',
-          item_image: 'img.url',
+          item_image: 'sample_img_4@1x.png',
           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
           shop_title: '店铺bbb',
           shop_url: 'https://item.rakuten.co.jp/bbb',
@@ -2035,7 +2034,7 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
         {
           unique_item_code: '1#:bbb#:aaa',
           item_title: 'asdasdsasd',
-          item_image: 'img.url',
+          item_image: 'sample_img_4@1x.png',
           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
           shop_title: '店铺bbb',
           shop_url: 'https://item.rakuten.co.jp/bbb',
@@ -2070,7 +2069,7 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
         {
           unique_item_code: '1#:bbb#:aaa',
           item_title: 'asdasdsasd',
-          item_image: 'img.url',
+          item_image: 'sample_img_4@1x.png',
           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
           shop_title: '店铺bbb',
           shop_url: 'https://item.rakuten.co.jp/bbb',
@@ -2105,7 +2104,7 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
         {
           unique_item_code: '1#:bbb#:aaa',
           item_title: 'asdasdsasd',
-          item_image: 'img.url',
+          item_image: 'sample_img_4@1x.png',
           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
           shop_title: '店铺bbb',
           shop_url: 'https://item.rakuten.co.jp/bbb',
@@ -2140,7 +2139,7 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
         {
           unique_item_code: '1#:bbb#:aaa',
           item_title: 'asdasdsasd',
-          item_image: 'img.url',
+          item_image: 'sample_img_4@1x.png',
           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
           shop_title: '店铺bbb',
           shop_url: 'https://item.rakuten.co.jp/bbb',
@@ -2175,7 +2174,7 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
         {
           unique_item_code: '1#:bbb#:aaa',
           item_title: 'asdasdsasd',
-          item_image: 'img.url',
+          item_image: 'sample_img_4@1x.png',
           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
           shop_title: '店铺bbb',
           shop_url: 'https://item.rakuten.co.jp/bbb',
@@ -2210,7 +2209,7 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
         {
           unique_item_code: '1#:bbb#:aaa',
           item_title: 'asdasdsasd',
-          item_image: 'img.url',
+          item_image: 'sample_img_4@1x.png',
           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
           shop_title: '店铺bbb',
           shop_url: 'https://item.rakuten.co.jp/bbb',
@@ -2245,7 +2244,7 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
         {
           unique_item_code: '1#:bbb#:aaa',
           item_title: 'asdasdsasd',
-          item_image: 'img.url',
+          item_image: 'sample_img_4@1x.png',
           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
           shop_title: '店铺bbb',
           shop_url: 'https://item.rakuten.co.jp/bbb',
@@ -2280,7 +2279,7 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
         {
           unique_item_code: '1#:bbb#:aaa',
           item_title: 'asdasdsasd',
-          item_image: 'img.url',
+          item_image: 'sample_img_4@1x.png',
           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
           shop_title: '店铺bbb',
           shop_url: 'https://item.rakuten.co.jp/bbb',
@@ -2315,7 +2314,7 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
         {
           unique_item_code: '1#:bbb#:aaa',
           item_title: 'asdasdsasd',
-          item_image: 'img.url',
+          item_image: 'sample_img_4@1x.png',
           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
           shop_title: '店铺bbb',
           shop_url: 'https://item.rakuten.co.jp/bbb',
@@ -2350,7 +2349,7 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
         {
           unique_item_code: '1#:bbb#:aaa',
           item_title: 'asdasdsasd',
-          item_image: 'img.url',
+          item_image: 'sample_img_4@1x.png',
           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
           shop_title: '店铺bbb',
           shop_url: 'https://item.rakuten.co.jp/bbb',
@@ -2385,7 +2384,7 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
         {
           unique_item_code: '1#:bbb#:aaa',
           item_title: 'asdasdsasd',
-          item_image: 'img.url',
+          item_image: 'sample_img_4@1x.png',
           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
           shop_title: '店铺bbb',
           shop_url: 'https://item.rakuten.co.jp/bbb',
@@ -2420,7 +2419,7 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
         {
           unique_item_code: '1#:bbb#:aaa',
           item_title: 'asdasdsasd',
-          item_image: 'img.url',
+          item_image: 'sample_img_4@1x.png',
           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
           shop_title: '店铺bbb',
           shop_url: 'https://item.rakuten.co.jp/bbb',
@@ -2455,7 +2454,7 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
         {
           unique_item_code: '1#:bbb#:aaa',
           item_title: 'asdasdsasd',
-          item_image: 'img.url',
+          item_image: 'sample_img_4@1x.png',
           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
           shop_title: '店铺bbb',
           shop_url: 'https://item.rakuten.co.jp/bbb',
@@ -2490,7 +2489,7 @@ Mock.mock('/api/item/get-item-list', 'post', function () {
         {
           unique_item_code: '1#:bbb#:aaa',
           item_title: 'asdasdsasd',
-          item_image: 'img.url',
+          item_image: 'sample_img_4@1x.png',
           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
           shop_title: '店铺bbb',
           shop_url: 'https://item.rakuten.co.jp/bbb',
@@ -2592,6 +2591,48 @@ Mock.mock('/api/shop/get-track-data', 'post', function (option) {
   }
 })
 // 获取商品别广告解析
+Mock.mock('/api/item/get-catalogs', 'post', function () {
+  return {
+    code: 20000,
+    data: {
+      list: [
+        {
+          catalog_id: '1',
+          catalog_title: 'フォルダ1'
+        },
+        {
+          catalog_id: '2',
+          catalog_title: 'フォルダ2'
+        },
+        {
+          catalog_id: '3',
+          catalog_title: 'フォルダ3'
+        }
+      ]
+    }
+  }
+})
+Mock.mock('/api/item/set-track-item', 'post', function () {
+  return {
+    success: true,
+    code: 20000,
+    data: {
+      result: 'success'
+    },
+    message: ''
+  }
+})
+Mock.mock('/api/item/delete-items', 'post', function () {
+  return {
+    success: true,
+    code: 20000,
+    data: {
+      success: 'success',
+      failure: 'failed'
+    },
+    message: ''
+  }
+})
 Mock.mock('/api/item/list-folder', 'post', function () {
   return {
     success: true,

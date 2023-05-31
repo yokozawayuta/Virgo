@@ -122,7 +122,7 @@ export default {
       mergedOption.grid.bottom = '30px'
       setOption(mergedOption)
       init()
-      console.log(getMyChart()._dom.children[0].children[0].children[1].children[0].getBoundingClientRect().width)
+      // console.log(getMyChart()._dom.children[0].children[0].children[1].children[0].getBoundingClientRect().width)
     }
 
     onMounted(() => {

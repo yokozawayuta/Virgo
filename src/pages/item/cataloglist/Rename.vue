@@ -1,13 +1,19 @@
 <template>
   <span ref="props">
-    <q-icon
-      name="fas fa-edit"
-      style="color: #007de4; vertical-align: 0.03em"
-      @click="openForm"
-      v-if="isToggle"
-    ></q-icon>
+    <ElTooltip
+      :content="$t('$renameCatalog')"
+      effect="light"
+      :offset="Number(1)"
+    >
+      <q-icon
+        name="fas fa-edit"
+        style="color: #007de4; vertical-align: 0.03em"
+        @click="openForm"
+        v-if="isToggle"
+      ></q-icon>
+    </ElTooltip>
     <div class="n-input-wrapper" v-if="!isToggle">
-      <el-input v-model="modelValue" ref="elInput" class="input">
+      <el-input v-model="modelValue" ref="elInput" class="input" clearable>
         <template v-for="(index, name) in $slots" v-slot:[name]>
           <slot :name="name"></slot>
         </template>
@@ -19,9 +25,10 @@
   </span>
 </template>
 <script>
-import { defineComponent, reactive, toRefs } from 'vue'
+import { defineComponent, reactive, toRefs, inject, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import store from 'src/store/index.js'
+import { ElTooltip, ElMessage } from 'element-plus'
+import { $t } from 'boot/i18n.js'
 import { renameCatalog } from 'src/api/item.js'
 
 export default defineComponent({
@@ -32,9 +39,9 @@ export default defineComponent({
       props: null,
       isToggle: true,
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      modelValue: ''
+      modelValue: '',
+      refresh: inject('refresh')
     })
-
     const openForm = () => {
       const id = state.props.getAttribute('name').split(' ')[0]
       const title = state.props.getAttribute('name').split(' ')[1]
@@ -53,18 +60,41 @@ export default defineComponent({
         catalog_id: id,
         catalog_title: state.modelValue
       }
-      renameCatalog(params).then((res) => {
-        if (res.data.code === 20000) {
-          store.commit('item/refreshStart')
-        }
-      })
+      renameCatalog(params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            // store.commit('item/refreshStart')
+            state.refresh = true
+            ElMessage.success($t('$simpleSuccess'))
+          }
+        })
+        .catch((res) => {
+          errorHandler(res)
+        })
     }
+    const errorHandler = (res) => {
+      if (!res) {
+        ElMessage.error($t('$catchError'))
+      }
+    }
+    watch(
+      () => state.modelValue,
+      (newVal) => {
+        if (newVal === '') {
+          state.isToggle = true
+          const id = state.props.getAttribute('name').split(' ')[0]
+          const element = document.getElementById(id)
+          element.style.display = 'inline'
+        }
+      }
+    )
     return {
       openForm,
       handleClick,
       ...toRefs(state)
     }
-  }
+  },
+  components: { ElTooltip }
 })
 </script>
 <style scoped lang="scss">
@@ -86,5 +116,6 @@ export default defineComponent({
 :deep(.input .el-input__wrapper) {
   border-right: 0px;
   border-radius: 5px 0 0 5px;
+  width: 180px;
 }
 </style>

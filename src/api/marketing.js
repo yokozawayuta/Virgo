@@ -35,6 +35,10 @@ export function getRakutenEvent(params) {
 }
 
 export function searchShop(params) {
+  if (params.cur_month_sales_start !== '') {
+    params.cur_month_sales_start = params.cur_month_sales_start * 1000
+  }
+
   return _post(MARKETING_URL.SEARCHSHOP, params)
 }
 

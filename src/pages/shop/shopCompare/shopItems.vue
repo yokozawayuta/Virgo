@@ -18,7 +18,7 @@
   </ConditionFrame>
   <div class="margin-collapse"></div>
   <ResultFrame>
-    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download')"  :collapse="true">
+    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download',$event)"  :collapse="true">
       <template #title>
         <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
         {{ $t('$trend_table6')}}
@@ -26,9 +26,6 @@
       <template #content>
         <div class="table-content"  v-loading="loading">
           <NTable border :tableName="tableName" :defaultSort="defaultSort" :tableData="tableData"  @changeSort="getData('order', $event)" :headerMethod="headerMethod" >
-            <template v-slot:empty>
-              <div class="noData">{{$t('$noNoticeData')}}<el-button @click="goToItemAnalyse">{{ $t('$itemMove') }}</el-button></div>
-            </template>
           </NTable>
         </div>
         <div class=".shop-pagination-contentt">
@@ -65,7 +62,7 @@ import { useRouter } from 'vue-router'
 import { NDownLoad } from 'src/util/download'
 import CategoryCascadeSales from 'src/components/categorySales.vue'
 import { $t } from 'src/boot/i18n'
-import { getDateArray } from 'src/util/date'
+import { getMonthsInRange } from 'src/util/date'
 import router from 'src/router/index.js'
 import { filterParams } from 'src/util/diff'
 export default {
@@ -84,12 +81,13 @@ export default {
       shops: route.currentRoute.value.query.shops ? JSON.parse(decodeURIComponent(route.currentRoute.value.query.shops)) : [],
       date: route.currentRoute.value.query.date || ''
     })
-    const arr = getDateArray(14, 'month', 2)
+    const monthRange = getCompareShop('shop-dateRange').monthRange
+    const arr = getMonthsInRange(monthRange.start, monthRange.end)
     arr.forEach(item => {
-      state.monthList.unshift({ value: item, label: item })
+      state.monthList.push({ value: item, label: item })
     })
     if (!state.date) {
-      state.date = arr[0]
+      state.date = arr[arr.length - 1]
     }
     state.shopList = getCompareShop(state.market + 'NewShopIds')
     if (state.shops.length < 1) {
@@ -285,7 +283,7 @@ export default {
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
       } else if (type === 'download') {
-        NDownLoad(params, '/shop/get-compare-shop-items', info)
+        NDownLoad({ ...params, dl_type: info }, '/shop/get-compare-shop-items', info)
         return
       } else if (type === 'search') {
         params.cid_path = state.cidPath
@@ -295,24 +293,23 @@ export default {
           name: 'shopItems',
           query: filterParams({
             Cpage: state.market,
-            shops: state.shops ? encodeURIComponent(JSON.stringify(state.shops)) : '',
+            shops: state.shops.length === state.shopList.length ? '' : state.shops ? encodeURIComponent(JSON.stringify(state.shops)) : '',
             cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
             date: params.date,
             sort_type: params.sort_type,
             order_type: params.order_type
           })
         })
-        return
       }
       queryData(1, true)
     }
     function formatter(data) {
       data.forEach((item, index) => {
         item.item_image = getSmallImg(state.market, item.item_image)
-        item.lv0rank = numFormat(item.lv0rank)
-        item.lv1rank = numFormat(item.lv1rank)
-        item.lv2rank = numFormat(item.lv2rank)
-        item.lv3rank = numFormat(item.lv3rank)
+        item.lv0rank = item.lv0rank * 1 > 0 ? numFormat(item.lv0rank) : '--'
+        item.lv1rank = item.lv1rank * 1 > 0 ? numFormat(item.lv1rank) : '--'
+        item.lv2rank = item.lv2rank * 1 > 0 ? numFormat(item.lv2rank) : '--'
+        item.lv3rank = item.lv3rank * 1 > 0 ? numFormat(item.lv3rank) : '--'
         item.sales_total = numFormat(item.sales_total / 1000)
         item.num_total = numFormat(item.num_total)
         item.price = numFormat(item.price)
@@ -327,7 +324,11 @@ export default {
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0
-      return $t('$shop_table_title', { value: length })
+      if (length > 0) {
+        return $t('$shop_table_title', { value: totalNum.value, value1: (curPage.value - 1) * pageSize.value + 1, value2: curPage.value * pageSize.value > totalNum.value ? totalNum.value : curPage.value * pageSize.value })
+      } else {
+        return ''
+      }
     })
     function headerMethod({ row, column, rowIndex, columnIndex }) {
       if (row[0].level === 1) {
@@ -346,6 +347,13 @@ export default {
         })
       }
     }
+    state.checkAll = computed(() => {
+      if (state.shops.length === state.shopList.length) {
+        return true
+      } else {
+        return false
+      }
+    })
     return {
       ...toRefs(state),
       loading,

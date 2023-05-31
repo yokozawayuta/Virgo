@@ -8,6 +8,7 @@ export const SHOP_URL = {
   SEARCHSHOP: '/shop/search-shop',
   STRATEGYCOMPARE: '/shop/strategy-compare',
   NOTICESHOPDETAIL: '/shop/notice-shop-detail',
+  GETSHOPTITLE: '/shop/get-shop-title',
   CATEGORYSALES: '/shop/notice-shop-category-sales'
 }
 export function noticeShopList(params) {
@@ -29,6 +30,14 @@ export function getShopTrendSales(params) {
   return _post(SHOP_URL.GETSHOPTRENDSALES, params)
 }
 export function searchShop(params) {
+  if (params.last_30_sales_start !== '') {
+    params.last_30_sales_start = params.last_30_sales_start * 1000
+  }
+
+  if (params.last_30_sales_end !== '') {
+    params.last_30_sales_end = params.last_30_sales_end * 1000
+  }
+
   return _post(SHOP_URL.SEARCHSHOP, params)
 }
 
@@ -37,6 +46,9 @@ export function getStrategyCompare(params) {
 }
 export function getShopDetail(params) {
   return _post(SHOP_URL.NOTICESHOPDETAIL, params)
+}
+export function getShopTitle(params) {
+  return _post(SHOP_URL.GETSHOPTITLE, params)
 }
 
 export function getCategorySales(params) {

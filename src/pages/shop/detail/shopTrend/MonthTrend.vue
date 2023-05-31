@@ -2,7 +2,7 @@
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" >
-        <el-form-item label="日時" class="shop-form">
+        <el-form-item label="期間選択" class="shop-form">
           <DateRange
             v-model:startMonth="dateStart"
             v-model:endMonth="dateEnd"
@@ -13,8 +13,10 @@
       </el-form>
     </ConditionFrame>
     <ResultFrame>
+      <div v-loading="loading">
       <Chart
         v-if="dataShowType === 'chart'"
+
         :data="result"
         type="month"
         :key="chartKey"
@@ -28,6 +30,7 @@
         @download="handleDownload"
         @jump="handleJump"
       ></TrendTable>
+      </div>
     </ResultFrame>
   </div>
 </template>
@@ -44,6 +47,7 @@ import NButton from 'src/components/NButton'
 import { NDownLoad } from 'src/util/download'
 import { getMonthsInRange } from 'src/util/date.js'
 import router from 'src/router/index.js'
+import { getCompareShop } from '../../list/compare/compare'
 export default {
   name: 'Index',
   components: {
@@ -100,11 +104,12 @@ export default {
     function handleDownload(type) {
       const params = {
         market: route.query?.Cpage || 'rakuten',
-        platform_shop_codes: [decodeURIComponent(route.query?.platform_shop_code)],
+        platform_shop_code: route.query?.platform_shop_code,
         date_start: state.dateStart,
         date_end: state.dateEnd,
         date_type: 'month',
-        request_page: 'trend'
+        request_page: 'trend',
+        dl_type: type
       }
       NDownLoad(params, SHOP_URL.GETSHOPTRENDSALES, type)
     }
@@ -112,7 +117,7 @@ export default {
     function handleJump(date) {
       const params = {
         date,
-        platform_shop_code: encodeURIComponent(route.query?.platform_shop_code),
+        platform_shop_code: route.query?.platform_shop_code,
         type: 'month',
         Cpage: route.query?.Cpage || 'rakuten'
       }
@@ -120,11 +125,13 @@ export default {
     }
 
     function geneMonthOption() {
-      const now = new Date()
-      const last14Month = new Date()
-      last14Month.setMonth(last14Month.getMonth() - 14)
-      state.monthOption = getMonthsInRange(last14Month, now)
-      state.dateStart = state.monthOption[state.monthOption.length - 2]
+      // const now = new Date()
+      // const last14Month = new Date()
+      // last14Month.setMonth(last14Month.getMonth() - 13)
+      // state.monthOption = getMonthsInRange(last14Month, now)
+      const monthRange = getCompareShop('shop-dateRange').monthRange
+      state.monthOption = getMonthsInRange(monthRange.start, monthRange.end)
+      state.dateStart = state.monthOption[0]
       state.dateEnd = state.monthOption[state.monthOption.length - 1]
     }
     geneMonthOption()

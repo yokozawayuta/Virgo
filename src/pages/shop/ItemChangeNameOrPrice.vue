@@ -1,6 +1,6 @@
   <!-- 改名追跡中リスト，価格追跡中リスト 仅限乐天 雅虎，路由参数可以传入 type: price/title 类型 shop_title 店铺名 shop_url 店铺url  -->
 <template>
-   <div class="shop-content">
+   <div class="shop-content" @touchmove.prevent>
     <div class="shop-breadCrumb ">
       <template v-for="(item, index) in breadCrumb" :key="index">
         <span class="split" v-if="index !== 0"> > </span>
@@ -49,9 +49,6 @@
           <template #content>
             <div class="table-content"  v-loading="loading">
               <NTable border :tableName="tableName" :defaultSort="defaultSort" :tableData="tableData"  @changeSort="getData('order', $event)" :headerMethod="headerMethod" >
-                <template v-slot:empty>
-                  <div class="noData">{{$t('$noNoticeData')}}<el-button @click="goToItemAnalyse">{{ $t('$itemMove') }}</el-button></div>
-                </template>
               </NTable>
             </div>
             <div class="shop-pagination-content" v-if="tableData.length > 0">
@@ -69,6 +66,7 @@
         </ChartFrame>
       </ResultFrame>
       <ItemCompareDialog v-model="showDialog" @callback="showDialog = false"></ItemCompareDialog>
+      <ItemCompare ref="compareRef" @compare="goToCompare" ></ItemCompare>
     </div>
   </div>
 </template>
@@ -80,7 +78,7 @@ import ConditionFrame from 'src/components/ConditionFrame'
 import NTable from 'src/components/NTable'
 import NSelect from 'src/components/form/NSelect.vue'
 import { useRouter } from 'vue-router'
-import { reactive, toRefs, ref, computed } from 'vue'
+import { reactive, toRefs, ref, computed, nextTick } from 'vue'
 import { $t } from 'src/boot/i18n'
 import { getItemListTrack } from 'src/api/shop/shop.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
@@ -91,12 +89,13 @@ import { numFormat } from 'src/util/numFormat'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 import ItemCompareDialog from './compare/ItemCompareDialog.vue'
+import ItemCompare from './list/compare/itemCompare.vue'
 import AddBtnVue from './component/addBtn.vue'
 import { filterParams } from 'src/util/diff'
 
 export default {
   name: 'ItemChangeNameOrPrice',
-  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NormalBtn, ItemCompareDialog },
+  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NormalBtn, ItemCompareDialog, ItemCompare },
   setup() {
     const route = useRouter()
     const state = reactive({
@@ -106,13 +105,21 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       typeList: [{ value: 'price', label: $t('$trend_index9') }, { value: 'title', label: $t('$shop_change_name') }],
       tableName: [],
+      compareRef: null,
       shopUrl: route.currentRoute.value.query?.shop_url || '',
-      shopTitle: route.currentRoute.value.query?.shopTitle || '',
+      shopTitle: route.currentRoute.value.query?.shop_title || '',
       cidPath: route.currentRoute.value.query?.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : ''
     })
+    if (state.market !== 'rakuten' && state.market !== 'yahoo') { // 权限判断
+      router.push({ name: 'error' })
+    }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0
-      return $t('$shop_table_title', { value: length, value1: (curPage.value - 1) * pageSize.value + 1, value2: curPage.value * pageSize.value > length ? length : curPage.value * pageSize.value })
+      if (length > 0) {
+        return $t('$shop_table_title', { value: totalNum.value, value1: (curPage.value - 1) * pageSize.value + 1, value2: curPage.value * pageSize.value > totalNum.value ? totalNum.value : curPage.value * pageSize.value })
+      } else {
+        return ''
+      }
     })
     const params = reactive({
       cid_path: state.cidPath,
@@ -131,21 +138,30 @@ export default {
       {
         label: $t('$shopName'),
         width: 100,
-        prop: 'shop_title'
-      },
-      {
-        label: $t('$itemName'),
-        minWidth: 70,
+        fixed: true,
+        prop: 'shop_title',
         render(h, scope) {
           return (
-            <img src={scope.item_image} width="60" height="60"/>
+            <div class="table-title">
+              <a target='_blank' href={scope.shop_url} > {scope.shop_title}</a>
+            </div>
           )
         }
       },
       {
         label: $t('$itemName'),
-        width: 'auto',
+        width: 70,
+        fixed: true,
+        render(h, scope) {
+          return (
+            <img src={scope.item_image} width="60" height="60" onClick={() => addItem(scope)}/>
+          )
+        }
+      },
+      {
+        label: $t('$itemName'),
         minWidth: 330,
+        fixed: true,
         render(h, scope) {
           return (
             <div class="table-title">
@@ -163,7 +179,7 @@ export default {
           )
         }
       },
-      { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', width: 100, sortable: 'custom', fitColumn: true },
+      { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', width: 70, sortable: 'custom', fitColumn: true },
       {
         label: $t('$freePostage'),
         prop: 'free_postage',
@@ -187,7 +203,7 @@ export default {
       {
         label: $t('$point'),
         prop: 'point',
-        width: 100,
+        width: 40,
         sortable: 'custom',
         render(h, scope) {
           return h(
@@ -204,7 +220,6 @@ export default {
             label: $t('$7days'),
             width: 100,
             prop: 'last_7',
-            sortable: 'custom',
             children: [
               {
                 label: $t('$sales'),
@@ -221,14 +236,13 @@ export default {
                   )
                 }
               },
-              { label: $t('$quantity'), prop: 'last_7_num', sortable: 'custom', width: 80, fitColumn: true }
+              { label: $t('$quantity'), prop: 'last_7_num', sortable: 'custom', width: 70, fitColumn: true }
             ]
           },
           {
             label: $t('$14days'),
             width: 60,
             prop: 'last_14',
-            sortable: 'custom',
             children: [
               {
                 label: $t('$sales'),
@@ -245,14 +259,13 @@ export default {
                   )
                 }
               },
-              { label: $t('$quantity'), prop: 'last_14_num', width: 80, sortable: 'custom', fitColumn: true }
+              { label: $t('$quantity'), prop: 'last_14_num', width: 70, sortable: 'custom', fitColumn: true }
             ]
           },
           {
             label: $t('$30days'),
             width: 100,
             prop: 'last_30',
-            sortable: 'custom',
             children: [
               {
                 label: $t('$sales'),
@@ -269,17 +282,18 @@ export default {
                   )
                 }
               },
-              { label: $t('$quantity'), prop: 'last_30_num', width: 80, sortable: 'custom', fitColumn: true }
+              { label: $t('$quantity'), prop: 'last_30_num', width: 70, sortable: 'custom', fitColumn: true }
             ]
           }
         ],
         width: 540
       },
-      { label: $t('$reviewNum2'), prop: 'review_num', width: 120, sortable: 'custom', fitColumn: true },
-      { label: $t('$evaluation'), prop: 'review_rate', width: 100, sortable: 'custom', fitColumn: true },
+      { label: $t('$reviewNum2'), prop: 'review_num', width: 65, sortable: 'custom', fitColumn: true },
+      { label: $t('$evaluation'), prop: 'review_rate', width: 50, sortable: 'custom', fitColumn: true },
       {
         label: $t('$track'),
-        width: 100,
+        width: 80,
+        fixed: 'right',
         render(h, scope) {
           if (state.type === 'price') {
             return h(
@@ -298,7 +312,8 @@ export default {
       },
       {
         label: $t('$operate'),
-        width: 100,
+        width: 60,
+        fixed: 'right',
         render(h, scope) {
           return h(
             <span
@@ -349,12 +364,15 @@ export default {
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
       } else if (type === 'download') {
-        NDownLoad(params, '/shop/get-item-list-track', info)
+        NDownLoad({ ...params, dl_type: info }, '/shop/get-item-list-track', info)
         return
       } else if (type === 'search') {
-        params.cid_path = state.cidPath
+        state.cidPath = ''
+        params.cid_path = ''
         params.platform_shop_codes = state.shops
-        params.date = state.date
+        params.track_type = state.type
+        params.shop_title = state.shopTitle
+        params.shop_url = state.shopUrl
         router.push({
           name: 'itemListTrack',
           query: filterParams({
@@ -367,18 +385,19 @@ export default {
             order_type: params.order_type
           })
         })
-        return
       }
       queryData(1, true)
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {
-      if (row[0].level === 1) {
-        row[1].colSpan = 0
-        row[2].colSpan = 2
-        if (columnIndex === 1) {
-          return { display: 'none' }
-        }
-      }
+      nextTick(() => {
+        const x = document.getElementsByClassName('el-table__header')[0].rows[0].cells
+        x[1].colSpan = 2
+        x[2].style.display = 'none'
+      })
+
+      // if (columnIndex === 1) {
+      //   return { display: 'none' }
+      // }
     }
     function goToPath(type, code) {
       if (type === 'index') {
@@ -403,9 +422,11 @@ export default {
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
     }
+    function addItem(row) {
+      state.compareRef.addItem(row)
+    }
     return {
       ...toRefs(state),
-      ...toRefs(params),
       loading,
       curPage,
       pageSize,

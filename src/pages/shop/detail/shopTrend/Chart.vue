@@ -14,11 +14,11 @@
             :id="chartId + 'bar1'"
             :style="{ height: height + 'px', minHeight: '400px' }"
           ></div>
-          <div class="chart-title" v-if="market !== 'amazon'">ランク入り商品数</div>
+          <div class="chart-title" v-if="market !== 'amazon' && (getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch'))">ランク入り商品数</div>
           <div
             :id="chartId + 'bar2'"
             :style="{ height: height + 'px', minHeight: '400px' }"
-             v-if="market !== 'amazon'"
+             v-if="market !== 'amazon' && (getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch'))"
           ></div>
         </template>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
@@ -32,6 +32,7 @@ import { reactive, toRefs, onMounted, nextTick } from 'vue'
 import { numFormat } from 'src/util/numFormat.js'
 import { useChart } from 'src/util/chart.js'
 import { useRoute } from 'vue-router'
+import store from 'src/store/index.js'
 export default {
   name: 'Bar',
   components: {
@@ -208,10 +209,16 @@ export default {
     function emitDownload(type) {
       emit('download', type)
     }
+
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+
     return {
       ...toRefs(state),
       resize,
-      emitDownload
+      emitDownload,
+      getAllAuthPro
     }
   }
 }

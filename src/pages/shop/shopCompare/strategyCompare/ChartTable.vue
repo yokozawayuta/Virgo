@@ -148,7 +148,7 @@ export default {
               addPercent(numFormat(params[i].data.sales_growth * 100, 2)),
               '</td>',
               `<td class=${params[i].data.sales_max_diff < 0 ? 'color-red' : ''}>`,
-              numFormat(params[i].data.sales_max_diff) + ' 千円',
+              numFormat(params[i].data.sales_max_diff / 1000) + ' 千円',
               '</td>'
             ].join('')
             returnStr += '</tr>'
@@ -301,16 +301,16 @@ export default {
         item_ad: {
           label: '商品広告（選択ジャンル）',
           keyMap: [
-            { label: 'web広告', key: 'web', value: 'web' },
-            { label: 'メルマガ広告', key: 'mail', value: 'email_1' }, // value 是用于topItemList 的参数值
-            { label: 'サーチ広告', key: 'search', value: 'cpc' }
+            { label: 'web広告', key: 'web', value: '1-all' },
+            { label: 'メルマガ広告', key: 'mail', value: '3-email_1' }, // value 是用于topItemList 的参数值
+            { label: 'サーチ広告', key: 'search', value: '2-cpc' }
           ]
         },
         shop_ad: {
           label: 'ショップ広告（ショップ全体）',
           keyMap: [
-            { label: 'web広告', key: 'web', value: 'web' },
-            { label: 'メルマガ広告', key: 'mail', value: 'email_1' }
+            { label: 'web広告', key: 'web', value: '1-all' },
+            { label: 'メルマガ広告', key: 'mail', value: '3-email_1' }
           ]
         }
       }
@@ -381,7 +381,7 @@ export default {
               row += `<td class="myTd ${
                 item.marketing_noticed * 1 ? '' : 'noAds'
               }"><span onclick="adsJump('${item.marketing_noticed}', '${trendData[key][keyMap.key]}','${key}','${
-                trendData.platform_shop_code
+                item.platform_shop_code
               }','${keyMap.value}','${trendData.date}')" class="${
                 trendData[key][keyMap.key] * 1 > 0 ? 'numHighlight' : ''
               }">${
@@ -410,7 +410,7 @@ export default {
             row += `<td class="myTd ${
               item.marketing_noticed * 1 ? '' : 'noAds'
             }"><span onclick="trackJump('${item.marketing_noticed}','${trendData[keyMap.key]}','${
-              trendData.platform_shop_code
+              item.platform_shop_code
             }','${keyMap.value}','${trendData.date}')" class="${
               trendData[keyMap.key] * 1 > 0 ? 'numHighlight' : ''
             }">${
@@ -561,23 +561,22 @@ export default {
       if (data * 1 === 0) {
         return
       }
-      month = month.slice(0, 4) + '-' + month.slice(4, 6)
-      if (type === 'item') {
+      month = month.slice(0, 4) + '-' + month.slice(5, 7)
+      if (type === 'item_ad') {
         const params = {
           platform_shop_code: shopId,
           Cpage: state.market,
           date: month,
-          type: adType
+          ad_type: adType
         }
 
         router.push({ name: 'topItemList', query: { ...params } })
       }
-      if (type === 'shop') {
+      if (type === 'shop_ad') {
         const params = {
           platform_shop_code: shopId,
           Cpage: state.market,
-          date_start: month + '-01',
-          date_end: dayjs(new Date(month.slice(0, 4), month.slice(5, 7), 0)).format('YYYY-MM-DD'),
+          date: month + '-01',
           type: adType
         }
 
