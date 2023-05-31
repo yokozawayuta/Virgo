@@ -46,7 +46,7 @@
   </ResultFrame>
 </template>
 <script>
-import { computed, reactive, toRefs, ref, watch } from 'vue'
+import { computed, reactive, toRefs, ref, watch, nextTick } from 'vue'
 import Tooltip from 'src/components/Tooltip.vue'
 import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
@@ -59,7 +59,7 @@ import { useMixPagination } from 'src/util/mixPagination.js'
 import { useRouter } from 'vue-router'
 import CategoryCascade from 'src/components/CategoryCascade.vue'
 import router from 'src/router/index.js'
-import { getDateArray } from 'src/util/date'
+import { getMonthsInRange } from 'src/util/date'
 import { $t } from 'src/boot/i18n'
 import NSelect from 'src/components/form/NSelect.vue'
 import { NDownLoad } from 'src/util/download'
@@ -67,6 +67,7 @@ import AdIconVue from '../component/adIcon/AdIcon.vue'
 import { getAdTypeList } from '../commonJs/shopAdType'
 import ItemCompare from '../list/compare/itemCompare.vue'
 import { filterParams } from 'src/util/diff'
+import { getCompareShop } from '../list/compare/compare'
 
 // import RakutenPlanIconVue from '../component/rakutenPlanIcon/RakutenPlanIcon.vue'
 //  路由接收参数 platform_shop_code, cid_path：类目cid ，item_title, ad_type, date, sort_type,order_type
@@ -98,9 +99,10 @@ export default {
     } else {
       state.adType = ''
     }
-    const arr = getDateArray(14, 'month', 2)
+    const monthRange = getCompareShop('shop-dateRange').monthRange
+    const arr = getMonthsInRange(monthRange.start, monthRange.end)
     arr.forEach(item => {
-      state.monthList.unshift({ value: item, label: item })
+      state.monthList.push({ value: item, label: item })
     })
     state.monthList.unshift({ value: '', label: $t('$shop_last_month') })
     const params = reactive({
@@ -131,6 +133,7 @@ export default {
       {
         label: $t('$itemName'),
         width: 70,
+        fixed: true,
         render(h, scope) {
           return (
             <img src={scope.item_image} width="60" height="60" onClick={() => addItem(scope)}/>
@@ -140,6 +143,7 @@ export default {
       {
         label: $t('$itemName'),
         width: 'auto',
+        fixed: true,
         minWidth: 300,
         render(h, scope) {
           return (
@@ -273,6 +277,7 @@ export default {
         width: 180,
         label: $t('$shop_last_ads'),
         fitColumn: true,
+        fixed: 'right',
         render(h, scope) {
           return h(
             <div>{scope?.ads?.length > 0 ? scope?.ads?.map((item, index) => <AdIconVue type={item.ads_type} value={item.ads_num} onClick={() => goToPath('itemAds', scope.unique_item_code, item.main_type + '-' + item.ads_type)}></AdIconVue>) : '' }</div>
@@ -282,6 +287,7 @@ export default {
       {
         label: $t('$operate'),
         width: 100,
+        fixed: 'right',
         render(h, scope) {
           return h(
             <div>
@@ -384,13 +390,11 @@ export default {
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {
-      if (row[0].level === 1) {
-        row[0].colSpan = 0
-        row[1].colSpan = 2
-        if (columnIndex === 0) {
-          return { display: 'none' }
-        }
-      }
+      nextTick(() => {
+        const x = document.getElementsByClassName('el-table__header')[0].rows[0].cells
+        x[0].colSpan = 2
+        x[1].style.display = 'none'
+      })
     }
     function addItem(row) {
       state.compareRef.addItem(row)

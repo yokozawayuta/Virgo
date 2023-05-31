@@ -2,7 +2,7 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$category')">
-        <CategoryCascade :cidPath="cid_path" @callback="getCategory"></CategoryCascade>
+        <CategoryCascade :cidPath="cidPath" @callback="getCategory"></CategoryCascade>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$shop_item_codes')" v-if="market === 'rakuten'">
         <el-input v-model="itemCode" class="shop-input"></el-input>
@@ -57,12 +57,12 @@
     </ChartFrame>
   </ResultFrame>
   <ItemCompareDialog v-model="showDialog" @callback="showDialog = false"></ItemCompareDialog>
-  <ItemCompare ref="compareRef" @compare="goToCompare"></ItemCompare>
+  <ItemCompare ref="compareRef" @compare="goToCompare" ></ItemCompare>
 </template>
 <script>
 import NormalBtn from 'src/components/NormalBtn'
 import { NDownLoad } from 'src/util/download'
-import { computed, reactive, toRefs, ref } from 'vue'
+import { computed, reactive, toRefs, ref, nextTick } from 'vue'
 import Tooltip from 'src/components/Tooltip.vue'
 import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
@@ -91,12 +91,12 @@ export default {
       showDialog: false,
       compareRef: null,
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
-      cid_path: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
+      cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
       itemCode: route.currentRoute.value.query.item_code ? decodeURIComponent(route.currentRoute.value.query.item_code) : '',
       itemTitle: route.currentRoute.value.query.item_title ? decodeURIComponent(route.currentRoute.value.query.item_title) : ''
     })
     const params = reactive({
-      cid_path: state.cid_path,
+      cid_path: state.cidPath,
       item_keyword_like: state.itemTitle,
       item_code: state.itemCode,
       platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
@@ -111,7 +111,8 @@ export default {
     state.tableName = [ // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
       {
         label: $t('$itemName'),
-        minWidth: 70,
+        width: 70,
+        fixed: true,
         render(h, scope) {
           return (
             <img src={scope.item_image} width="60" height="60" onClick={() => addItem(scope)}/>
@@ -122,6 +123,7 @@ export default {
         label: $t('$itemName'),
         width: 'auto',
         minWidth: 300,
+        fixed: true,
         render(h, scope) {
           return (
             <div class="table-title">
@@ -316,6 +318,7 @@ export default {
       {
         label: $t('$track'),
         width: 100,
+        fixed: 'right',
         render(h, scope) {
           return (
             <div>
@@ -328,6 +331,7 @@ export default {
       {
         label: $t('$operate'),
         width: 100,
+        fixed: 'right',
         render(h, scope) {
           return h(
             <span
@@ -406,13 +410,11 @@ export default {
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {
-      if (row[0].level === 1) {
-        row[0].colSpan = 0
-        row[1].colSpan = 2
-        if (columnIndex === 0) {
-          return { display: 'none' }
-        }
-      }
+      nextTick(() => {
+        const x = document.getElementsByClassName('el-table__header')[0].rows[0].cells
+        x[0].colSpan = 2
+        x[1].style.display = 'none'
+      })
     }
     function getData(type, info) {
       if (type === 'order') {
@@ -446,7 +448,6 @@ export default {
     }
     return {
       ...toRefs(state),
-      ...toRefs(params),
       getAllAuthPro,
       loading,
       curPage,

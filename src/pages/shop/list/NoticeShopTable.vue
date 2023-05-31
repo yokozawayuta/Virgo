@@ -80,6 +80,7 @@ export default {
     const conditionState = reactive({
       market: props.condition.market,
       shop_title: props.condition.shop_title,
+      platform_shop_code: props.condition.platform_shop_code,
       sort_type: 'order',
       order_type: 'desc'
     })
@@ -465,6 +466,7 @@ export default {
       (newval) => {
         conditionState.market = newval.market
         conditionState.shop_title = newval.shop_title
+        conditionState.platform_shop_code = newval.platform_shop_code
       },
       {
         deep: true

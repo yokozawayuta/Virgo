@@ -37,7 +37,7 @@
         <div class="margin-collapse"></div>
       </template>
     </ChartFrame>
-    <ItemCompare ref="compareRef" @compare="goToCompare" @stopMove="stopMove" @startMove="startMove" ></ItemCompare>
+    <ItemCompare ref="compareRef" @compare="goToCompare"></ItemCompare>
   </ResultFrame>
 </template>
 <script>
@@ -60,6 +60,7 @@ import { NDownLoad } from 'src/util/download'
 import { getHtml, filterParams } from 'src/util/diff'
 import ItemCompare from '../list/compare/itemCompare.vue'
 import HtmlText from '../component/htmlText.vue'
+import { getCompareShop } from '../list/compare/compare'
 //  路由接收参数 platform_shop_code, cid_path：类目cid ，unique_item_code，type: [title, price],date_start, date_end
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NDatePicker, ItemCompare },
@@ -86,11 +87,17 @@ export default {
       state.typeList.splice(2, 2)
     }
     const now = new Date()
-    if (!state.dateStart) {
+    if (!state.dateStart || new Date(state.dateStart).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() || new Date(state.dateStart).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()) {
       state.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
+      if (new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()) {
+        state.dateEnd = state.dateStart
+      }
     }
-    if (!state.dateEnd) {
+    if (!state.dateEnd || new Date(state.dateEnd).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime() || new Date(state.dateEnd).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime()) {
       state.dateEnd = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format('YYYY-MM-DD')
+      if (new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()) {
+        state.dateEnd = state.dateStart
+      }
     }
     const params = reactive({
       cid_path: state.cidPath,
@@ -368,18 +375,9 @@ export default {
     function addItem(row) {
       state.compareRef.addItem(row)
     }
-    function stopMove() {
-      document.body.style.overflow = 'hidden'
-    }
-    function startMove() {
-      document.body.style.overflow = 'auto'
-    }
     return {
       ...toRefs(state),
-      ...toRefs(params),
       loading,
-      stopMove,
-      startMove,
       curPage,
       pageSize,
       tableData,

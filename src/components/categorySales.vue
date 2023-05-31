@@ -10,7 +10,9 @@ import { getShopScaleSales } from 'src/api/shop/shop.js'
 import { reactive, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
 import { cloneDeep } from 'lodash'
-import { getDateArray } from 'src/util/date'
+import { getMonthsInRange } from 'src/util/date'
+import { $t } from 'src/boot/i18n'
+import { getCompareShop } from 'src/pages/shop/list/compare/compare'
 // import { cloneDeep } from 'lodash'
 export default {
   name: 'CategoryCascadeSales',
@@ -18,10 +20,11 @@ export default {
   setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      market: route.currentRoute.value.query?.Cpage === 'amazon' ? 'amazontree' : route.currentRoute.value.query?.Cpage ? route.currentRoute.value.query?.Cpage : 'rakuten',
       categoryList: [],
       loading: true,
-      lastData: {}
+      lastData: {},
+      selectCategory: []
     })
     const params = {
       market: state.market,
@@ -30,9 +33,10 @@ export default {
       date_end: '',
       cid_path: ''
     }
-    const arr = getDateArray(14, 'month', 2)
-    params.date_start = arr[13]
-    params.date_end = arr[0]
+    const monthRange = getCompareShop('shop-dateRange').monthRange
+    const arr = getMonthsInRange(monthRange.start, monthRange.end)
+    params.date_start = arr[0]
+    params.date_end = arr[arr.length - 1]
     async function init() {
       state.loading = true
       let title = ''
@@ -51,14 +55,17 @@ export default {
           obj.list = formatter(list)
           state.categoryList.push(obj)
         }
-        state.loaidng = false
+        state.loading = false
         emit('callback', '', 'ALL', true)
       } else {
         for (let i = 0; i < state.lastData.cid_paths.length; i++) {
           params.cid_path = state.lastData.cid_paths[i]
           const data = await getData(params)
+          title = data.cid_path_title
+          if (title !== 'all') {
+            state.selectCategory.push({ cid_path_title: data.cid_path_title, cid_path: params.cid_path })
+          }
           if (data.list.length > 0) {
-            title = data.cid_path_title
             const obj = {
               cidPath: (i === (state.lastData.cid_paths.length - 1)) ? '' : state.lastData.cid_paths[i + 1],
               list: [],
@@ -88,7 +95,7 @@ export default {
             str.push(prop.platform_shop_codes.indexOf(items.platform_shop_code) + 1)
           }
         })
-        obj.title = obj.title + '(' + str.join(',') + ')'
+        obj.title = obj.title + '(' + $t('$condition11') + str.join(',') + ')'
         arr.push(obj)
       })
       arr.unshift({ cid_path: '', title: 'All' })
@@ -111,12 +118,14 @@ export default {
     async function changeCategoey(cidPath, list, level) {
       state.loading = true
       state.categoryList.splice(level, state.categoryList.length)
+      state.selectCategory.splice(level - 1, state.selectCategory.length)
       let isParent = true
       let title = ''
       list.forEach(item => {
         if (item.cid_path === cidPath) {
           isParent = item.is_parent
           title = item.title
+          state.selectCategory.push({ cid_path_title: title, cid_path: cidPath })
         }
       })
       if (isParent > 0) {

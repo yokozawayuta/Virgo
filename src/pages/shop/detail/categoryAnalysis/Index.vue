@@ -23,8 +23,8 @@
       </el-form>
     </ConditionFrame>
     <ResultFrame>
-      <Pie :data="data" @search="chartSearch" v-if="searchLevel <=3"></Pie>
-      <CategoryTable :data="data" :searchLevel="searchLevel" v-else></CategoryTable>
+      <Pie :data="data" @search="chartSearch" v-if="searchLevel <=3" @download="handleDownload"></Pie>
+      <CategoryTable :data="data" :searchLevel="searchLevel" v-else @download="handleDownload"></CategoryTable>
     </ResultFrame>
   </div>
 </template>
@@ -40,6 +40,7 @@ import ResultFrame from 'src/components/ResultFrame'
 import { useRoute } from 'vue-router'
 import CategoryTable from './CategoryTable'
 import { NDownLoad } from 'src/util/download'
+import { getCompareShop } from '../../list/compare/compare'
 export default {
   name: 'Index',
   components: {
@@ -132,12 +133,14 @@ export default {
     })
 
     function geneMonthOption() {
-      const now = new Date()
-      const last14Month = new Date()
-      last14Month.setMonth(last14Month.getMonth() - 14)
-      state.monthOption = getMonthsInRange(last14Month, now)
+      // const now = new Date()
+      // const last14Month = new Date()
+      // last14Month.setMonth(last14Month.getMonth() - 13)
+      // state.monthOption = getMonthsInRange(last14Month, now)
+      const monthRange = getCompareShop('shop-dateRange').monthRange
+      state.monthOption = getMonthsInRange(monthRange.start, monthRange.end)
       state.dateStart = state.monthOption[state.monthOption.length - 2]
-      state.dateEnd = state.monthOption[state.monthOption.length - 1]
+      state.dateEnd = state.monthOption[state.monthOption.length - 2]
     }
     geneMonthOption()
 

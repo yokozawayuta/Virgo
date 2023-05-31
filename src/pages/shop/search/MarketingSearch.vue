@@ -158,6 +158,11 @@
                 border
                 ref="tableRef"
               >
+               <template #empty>
+                <div style="color: #000">
+                  {{ $t('$scale_table9') }}
+                </div>
+              </template>
               </NTable>
               <div class="shop-pagination-content">
                 <el-pagination
@@ -216,7 +221,8 @@
           <template #header>
             <div class="dialog-title">{{ apiDialogHeader }}</div>
           </template>
-          <div class="dialog-text">{{ apiDialogMsg }}</div>
+          <div class="dialog-text" v-if="Array.isArray(apiDialogMsg)"><p v-for="item in apiDialogMsg" :key="item">{{item}}</p></div>
+          <div class="dialog-text" v-else>{{ apiDialogMsg }}</div>
           <template #footer>
             <div class="dialog-footer">
               <NButton
@@ -321,14 +327,14 @@ export default {
       const validatePass = (rule, value, callback) => {
         if (
           ![undefined, ''].includes(state.condition[start]) &&
-          !(state.condition[start] + '').match(/^[0-9]*$/g)
+          !(state.condition[start] + '').match(/^(-)?\d+(\.\d+)?$/g)
         ) {
           callback(new Error('フォーマットエラー'))
           return
         }
         if (
           ![undefined, ''].includes(state.condition[end]) &&
-          !(state.condition[end] + '').match(/^[0-9]*$/g)
+          !(state.condition[end] + '').match(/^(-)?\d+(\.\d+)?$/g)
         ) {
           callback(new Error('フォーマットエラー'))
           return
@@ -635,9 +641,9 @@ export default {
       promiseArr.push(promise1)
 
       const startDate = new Date()
-      startDate.setMonth(startDate.getMonth() - 14)
+      startDate.setMonth(startDate.getMonth() - 13)
       if (getAllAuthPro('Check2YearsData')) {
-        startDate.setMonth(startDate.getMonth() - 24)
+        startDate.setMonth(startDate.getMonth() - 23)
       }
       const endDate = new Date()
       getMonthsInRange(startDate, endDate).forEach((item) => {
@@ -777,7 +783,7 @@ export default {
         headerRender() {
           return (
             <div>
-              追跡
+              選択
               <input
                 type="checkbox"
                 checked={state.checkedAll}
@@ -893,9 +899,11 @@ export default {
     function toggleRowSelection(row, value) {
       if (value) {
         if (!state.checked.some((e) => e.platform_shop_code === row.platform_shop_code)) {
+          row.is_checked = true
           state.checked.push(row)
         }
       } else {
+        row.is_checked = false
         if (state.checked.some((e) => e.platform_shop_code === row.platform_shop_code)) {
           const index = state.checked.findIndex(
             (e) => e.platform_shop_code === row.platform_shop_code
@@ -962,15 +970,20 @@ export default {
       const addNoticeShopAPI = addNoticeShopApi
 
       addNoticeShopAPI(queryParams).then((res) => {
-        if (res.data.code === 20000) {
-          apiDialogState.apiDialogHeader = ''
+        if (res.data.data.success) {
           apiDialogState.apiDialogMsg = '追跡に成功しました！'
-          apiDialogState.apiDialogBtnFunc = () => {
-            queryData(1, true)
-            cancelDialog('apiDialogShow')
-          }
-          apiDialogState.apiDialogShow = true
+          apiDialogState.apiDialogHeader = ''
+        } else {
+          apiDialogState.apiDialogMsg = res.data.data.msg
+          apiDialogState.apiDialogHeader = '警告'
         }
+        apiDialogState.apiDialogBtnFunc = () => {
+          queryData(1, true)
+          cancelDialog('apiDialogShow')
+        }
+        apiDialogState.apiDialogShow = true
+      }).finally(() => {
+        toggleRowAllSelection(false)
       })
       cancelDialog('dialogShow')
     }

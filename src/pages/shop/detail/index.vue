@@ -68,8 +68,12 @@ export default {
         { type: '8', name: $t('$advertisementAnalysis'), icon: 'fa fa-fw', path: 'analysis' }
       ]
     })
-    if (getAllAuthPro('MarketingInvisible')) {
+    if (getAllAuthPro('MarketingInvisible') || state.market === 'amazon') {
       state.tabList.splice(6, 2)
+    }
+    if (state.market === 'amazon') {
+      state.tabList.splice(2, 1)
+      state.tabList.splice(5, 2)
     }
     watch(
       () => route.currentRoute.value.path,
@@ -133,7 +137,7 @@ export default {
       if (state.tab > 6) {
         getShopTitle(params).then(res => {
           if (res.data.code === 20000) {
-            state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'list' })
+            state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'marketingList' })
             if (state.unique_item_code) {
               getItemDetail()
             }

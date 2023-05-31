@@ -116,6 +116,11 @@
                 border
                 ref="tableRef"
               >
+              <template #empty>
+                <div style="color: #000">
+                  {{ $t('$scale_table9') }}
+                </div>
+              </template>
               </NTable>
               <div class="shop-pagination-content">
                 <el-pagination
@@ -174,7 +179,8 @@
           <template #header>
             <div class="dialog-title">{{ apiDialogHeader }}</div>
           </template>
-          <div class="dialog-text">{{ apiDialogMsg }}</div>
+           <div class="dialog-text" v-if="Array.isArray(apiDialogMsg)"><p v-for="item in apiDialogMsg" :key="item">{{item}}</p></div>
+          <div class="dialog-text" v-else>{{ apiDialogMsg }}</div>
           <template #footer>
             <div class="dialog-footer">
               <NButton
@@ -269,14 +275,14 @@ export default {
       const validatePass = (rule, value, callback) => {
         if (
           ![undefined, ''].includes(state.condition[start]) &&
-          !(state.condition[start] + '').match(/^[0-9]*$/g)
+          !(state.condition[start] + '').match(/^(-)?\d+(\.\d+)?$/g)
         ) {
           callback(new Error('フォーマットエラー'))
           return
         }
         if (
           ![undefined, ''].includes(state.condition[end]) &&
-          !(state.condition[end] + '').match(/^[0-9]*$/g)
+          !(state.condition[end] + '').match(/^(-)?\d+(\.\d+)?$/g)
         ) {
           callback(new Error('フォーマットエラー'))
           return
@@ -520,10 +526,12 @@ export default {
 
     function toggleRowSelection(row, value) {
       if (value) {
+        row.is_checked = true
         if (!state.checked.some(e => e.platform_shop_code === row.platform_shop_code)) {
           state.checked.push(row)
         }
       } else {
+        row.is_checked = false
         if (state.checked.some(e => e.platform_shop_code === row.platform_shop_code)) {
           const index = state.checked.findIndex(e => e.platform_shop_code === row.platform_shop_code)
           state.checked.splice(index, 1)
@@ -578,12 +586,12 @@ export default {
     }
 
     function spanMethod({ row, column, rowIndex, columnIndex }) {
-      const colmap = [0, 1, 7, 8]
+      let colmap = [0, 1, 7, 8]
       if (!getAllAuthPro('Version20150605') && !getAllAuthPro('CategorySearch')) {
         colmap.splice(2, 1)
       }
       if (state.condition.market === 'amazon') {
-        colmap.splice(1, 1)
+        colmap = [0, 6, 7]
       }
       if (colmap.includes(columnIndex)) {
         if (row.rowSpan) {
@@ -611,15 +619,20 @@ export default {
       const addNoticeShopAPI = addNoticeShopApi
 
       addNoticeShopAPI(queryParams).then((res) => {
-        if (res.data.code === 20000) {
-          apiDialogState.apiDialogHeader = ''
+        if (res.data.data.success) {
           apiDialogState.apiDialogMsg = '追跡に成功しました！'
-          apiDialogState.apiDialogBtnFunc = () => {
-            queryData(1, true)
-            cancelDialog('apiDialogShow')
-          }
-          apiDialogState.apiDialogShow = true
+          apiDialogState.apiDialogHeader = ''
+        } else {
+          apiDialogState.apiDialogMsg = res.data.data.msg
+          apiDialogState.apiDialogHeader = '警告'
         }
+        apiDialogState.apiDialogBtnFunc = () => {
+          queryData(1, true)
+          cancelDialog('apiDialogShow')
+        }
+        apiDialogState.apiDialogShow = true
+      }).finally(() => {
+        toggleRowAllSelection(false)
       })
       cancelDialog('dialogShow')
     }

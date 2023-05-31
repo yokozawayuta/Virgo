@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div v-if="showType==='sales'" class="total"> 売上指数(合計{{formatSalesUnit(data.summary.sales)}})</div>
+    <div v-if="showType==='sales'" class="total"> 売上指数(合計{{formatSalesUnit(data.summary.sales, 2)}})</div>
     <div v-else class="total">  ランク入り商品数(合計{{numFormat(data.summary.hot_item_num)}})</div>
     <div :id="chartId + 'pie'" style="height: 400px; padding: 20px"></div>
 

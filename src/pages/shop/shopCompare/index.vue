@@ -17,8 +17,8 @@
       <div  class="shop-condition-content">
         <ShopItems v-if="tab === '4'"></ShopItems>
         <ShopTrend v-if="tab === '1'"></ShopTrend>
-         <StrategyCompare v-if="tab === '3'"></StrategyCompare>
-         <CategoryCompare v-if="tab === '2'"></CategoryCompare>
+        <StrategyCompare v-if="tab === '3'" @setbreadCrumb="(arr)=>{addBreadCrumbByEmit(arr, 'strategyCompare')}"></StrategyCompare>
+        <CategoryCompare v-if="tab === '2'"></CategoryCompare>
       </div>
     </div>
   </div>
@@ -84,7 +84,7 @@ export default {
           path = 'shopTrend'
           state.breadCrumb.push({ title: $t('$ShopSituation') })
         }
-        if (state.tab !== '1') {
+        if (state.tab !== '1' && state.cid_path) {
           getParent(path)
         }
       },
@@ -93,6 +93,12 @@ export default {
         immediate: true
       }
     )
+    function addBreadCrumb(arr, path) {
+      arr.forEach(item => {
+        state.breadCrumb.push({ title: item.cid_path_title, cid_path: item.cid_path, path })
+      })
+    }
+
     function getParent(path) {
       const params = {
         market: state.market,
@@ -121,7 +127,8 @@ export default {
     return {
       ...toRefs(state),
       switchTab,
-      goToPath
+      goToPath,
+      addBreadCrumb
     }
   }
 }

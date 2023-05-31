@@ -10,9 +10,9 @@
           />
         </el-form-item>
         <el-form-item label="ジャンル">
-          <CategoryCascadeSales :cidPath="cid_path" @callback="getCategory" :platform_shop_codes="platform_shop_codes"></CategoryCascadeSales>
+          <CategoryCascadeSales :cidPath="cid_path" @callback="getCategory" :platform_shop_codes="platform_shop_codes" ref="categoryRef"></CategoryCascadeSales>
         </el-form-item>
-        <div class="b-flex"><NButton colorType="blue" @click="getData">検索</NButton></div>
+        <div class="b-flex"><NButton colorType="blue" @click="fakeSearch">検索</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
@@ -36,7 +36,7 @@
 import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
 import { useRoute } from 'vue-router'
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, onMounted } from 'vue'
 import { getStrategyCompare, SHOP_URL } from 'src/api/shop.js'
 import DateRange from 'src/components/DateRange'
 import ChartTable from './ChartTable'
@@ -46,7 +46,7 @@ import MonthTable from '../shopTrend/MonthTable'
 import { getMonthsInRange } from 'src/util/date.js'
 import CategoryCascadeSales from 'src/components/categorySales'
 import { getCompareShop } from '../../list/compare/compare'
-
+import router from 'src/router/index.js'
 export default {
   name: 'Index',
   components: {
@@ -58,18 +58,20 @@ export default {
     MonthTable,
     CategoryCascadeSales
   },
-  setup() {
+  setup(props, { emit }) {
     const route = useRoute()
     const state = reactive({
       dateStart: '',
       dateEnd: '',
       result: null,
       categoryTitle: '',
+      categoryTitleTmp: '',
       loading: false,
       chartKey: 0,
       cid_path: '',
       platform_shop_codes: [],
-      searchedCid: ''
+      searchedCid: '',
+      categoryRef: null
     })
 
     const result = getCompareShop((route.query?.Cpage || 'rakuten') + 'NewShopIds')
@@ -79,13 +81,14 @@ export default {
 
     function getCategory(category, title, isInit) {
       state.cid_path = category
-      state.categoryTitle = title
-      if (isInit) {
-        getData()
-      }
+      state.categoryTitleTmp = title
+      // if (isInit) {
+      //   getData()
+      // }
     }
     function getData() {
       state.searchedCid = state.cid_path
+      state.categoryTitle = state.categoryTitleTmp.replace(/\((.+)\)/, '')
       const params = {
         market: route.query?.Cpage || 'rakuten',
         platform_shop_codes: state.platform_shop_codes,
@@ -107,6 +110,19 @@ export default {
         .finally(() => {
           state.loading = false
         })
+    }
+
+    function fakeSearch() {
+      router.push({
+        name: 'strategyCompare',
+        query: {
+          market: route.query?.Cpage || 'rakuten',
+          date_start: state.dateStart,
+          date_end: state.dateEnd,
+          cid_path: encodeURIComponent(state.cid_path),
+          key: Math.random()
+        }
+      })
     }
 
     function initCondition() {
@@ -137,20 +153,29 @@ export default {
     }
 
     function geneMonthOption() {
-      const now = new Date()
-      const last14Month = new Date()
-      last14Month.setMonth(last14Month.getMonth() - 13)
-      state.monthOption = getMonthsInRange(last14Month, now)
-      state.dateStart = state.monthOption[0]
-      state.dateEnd = state.monthOption[state.monthOption.length - 1]
+      // const now = new Date()
+      // const last14Month = new Date()
+      // last14Month.setMonth(last14Month.getMonth() - 13)
+      // state.monthOption = getMonthsInRange(last14Month, now)
+      const monthRange = getCompareShop('shop-dateRange').monthRange
+      state.monthOption = getMonthsInRange(monthRange.start, monthRange.end)
+      if (!state.dateStart) {
+        state.dateStart = state.monthOption[0]
+      }
+      if (!state.dateEnd) {
+        state.dateEnd = state.monthOption[state.monthOption.length - 1]
+      }
     }
     geneMonthOption()
+
+    onMounted(() => { getData() })
 
     return {
       ...toRefs(state),
       getData,
       handleDownload,
-      getCategory
+      getCategory,
+      fakeSearch
       // initData
     }
   }

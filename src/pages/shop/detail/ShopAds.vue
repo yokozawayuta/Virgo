@@ -3,9 +3,9 @@
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" class="shop-form">
         <el-form-item label="日時">
-          <NDatePicker v-model="dateStart" :disabled-date="disabledDate"></NDatePicker>
+          <NDatePicker v-model="dateStart"></NDatePicker>
           ~
-          <NDatePicker v-model="dateEnd" :disabled-date="disabledDate"></NDatePicker>
+          <NDatePicker v-model="dateEnd"></NDatePicker>
         </el-form-item>
         <div class="b-flex"><NButton colorType="blue" @click="getData">検索</NButton></div>
       </el-form>
@@ -19,7 +19,7 @@
         </div>
       </template>
         <template #content>
-          <NTable :tableName="tableName" :tableData="tableData" border>
+          <NTable :tableName="tableName" :tableData="tableData" border v-loading="loading">
             <template #empty>
               <div style="color: #000">
                 {{ $t('$scale_table9') }}
@@ -73,14 +73,16 @@ export default {
       market: route.query?.Cpage || 'rakuten',
       platform_shop_code: decodeURIComponent(route.query.platform_shop_code),
       tableData: [],
-      tableName: []
+      tableName: [],
+      loading: false
     })
 
     const tableNameList = [
       {
         label: '日時',
         prop: 'date',
-        width: 'auto'
+        width: 'auto',
+        minWidth: 150
       },
       {
         width: 150,
@@ -255,10 +257,13 @@ export default {
         date_end: state.dateEnd,
         platform_shop_code: state.platform_shop_code
       }
+      state.loading = true
       shopAdsAnalysis(params).then(res => {
         if (res.data.code === 20000) {
           state.tableData = format(res.data.data.list)
         }
+      }).finally(() => {
+        state.loading = false
       })
     }
 

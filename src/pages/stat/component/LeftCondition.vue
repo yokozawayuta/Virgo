@@ -1096,10 +1096,10 @@ export default {
     }
 
     const passValidate = computed(() => {
-      if (![undefined, ''].includes(condition.value.price_start) && !((condition.value.price_start + '').match(/^[0-9]*$/g))) {
+      if (![undefined, ''].includes(condition.value.price_start) && !((condition.value.price_start + '').match(/^(-)?\d+(\.\d+)?$/g))) {
         return false
       }
-      if (![undefined, ''].includes(condition.value.price_end) && !((condition.value.price_end + '').match(/^[0-9]*$/g))) {
+      if (![undefined, ''].includes(condition.value.price_end) && !((condition.value.price_end + '').match(/^(-)?\d+(\.\d+)?$/g))) {
         return false
       }
 

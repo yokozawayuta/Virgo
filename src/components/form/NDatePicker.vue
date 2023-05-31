@@ -1,27 +1,38 @@
 <template>
   <div class="datepicker">
     <el-date-picker
+      :disabled-date="disabledDate"
       v-bind="$attrs"
+      format="YYYY-MM-DD"
+      value-format="YYYY-MM-DD"
       type="date"
       :modelValue="modelValue"
       @update:modelValue="changeSelect"
-      value-format="YYYY-MM-DD"
       :clearable="false"
     >
     </el-date-picker>
   </div>
 </template>
 <script>
+import { getCompareShop } from 'src/pages/shop/list/compare/compare'
 export default {
-  name: 'NSelect',
+  name: 'NDatePicker',
   props: ['modelValue'],
   emits: ['update:modelValue'],
   setup(props, { emit }) {
     function changeSelect(value) {
       emit('update:modelValue', value)
     }
+    const dayRange = getCompareShop('shop-dateRange').dayRange
+    const disabledDate = (time) => {
+      if (time.getTime() > new Date(dayRange.end).getTime() || time.getTime() < new Date(dayRange.start).getTime() - 3600 * 24 * 1000) {
+        return true
+      }
+      return false
+    }
     return {
-      changeSelect
+      changeSelect,
+      disabledDate
     }
   }
 }

@@ -48,15 +48,16 @@ import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
 import NSelect from 'src/components/form/NSelect.vue'
 import { useRouter } from 'vue-router'
-import { getDateArray } from 'src/util/date'
+import { getMonthsInRange } from 'src/util/date'
 import { getSalesTotal } from 'src/api/shop/shop'
 import { ElMessage } from 'element-plus'
 import { useChart } from 'src/util/chart.js'
-import { numFormat } from 'src/util/numFormat'
 import { $t } from 'src/boot/i18n'
 import { cloneDeep } from 'lodash'
 import { filterParams } from 'src/util/diff.js'
 import router from 'src/router/index.js'
+import { getCompareShop } from '../list/compare/compare'
+import { formatSalesUnit, numFormat } from 'src/util/numFormat.js'
 //  路由接收参数 platform_shop_code, date
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NSelect },
@@ -70,12 +71,13 @@ export default {
       date: route.currentRoute.value.query.date || '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : ''
     })
-    const arr = getDateArray(14, 'month', 2)
+    const monthRange = getCompareShop('shop-dateRange').monthRange
+    const arr = getMonthsInRange(monthRange.start, monthRange.end)
     arr.forEach(item => {
-      state.monthList.unshift({ value: item, label: item })
+      state.monthList.push({ value: item, label: item })
     })
     if (!state.date) {
-      state.date = arr[0]
+      state.date = arr[arr.length - 2]
     }
     const params = reactive({
       market: state.market,
@@ -103,8 +105,8 @@ export default {
         confine: true,
         formatter: function (params) {
           const data = `<div>
-                           <div>${params.name}:</div>
-                           <div>${numFormat(params.data.value / 1000000, 2) + $t('$shop_tableName18') + ' '} ${params.data.price > 0 ? numFormat(params.data.price) + $t('$price2') : ''} </div>
+                           <div>${params.name}</div>
+                           <div>${numFormat(params.data.value / 1000000, 2) + $t('$shop_tableName18')} ${params.data.price > 0 ? numFormat(params.data.price) + '(' + $t('$price2') + ')' : ''} </div>
                         </div>
                         `
           const html =
@@ -180,8 +182,8 @@ export default {
           option.series = cloneDeep(seriesData)
           option.series[0].data.splice(0, 1) // 去掉other
           option1.series = seriesData
-          option.title.text = $t('$shop_tableName17', { value: res.data.data.rank_item_num }) + ' ' + $t('$stat_item_million_total', { value: numFormat(res.data.data.total_sales / 1000000, 2) })
-          option1.title.text = $t('$shop_tableName17', { value: res.data.data.rank_item_num }) + ' ' + $t('$stat_item_million_total', { value: numFormat(res.data.data.total_sales / 1000000, 2) })
+          option.title.text = $t('$shop_tableName17', { value: numFormat(res.data.data.rank_item_num) }) + ' ' + $t('$stat_item_million_total', { value: numFormat(res.data.data.total_sales / 1000000, 2) })
+          option1.title.text = $t('$shop_tableName17', { value: numFormat(res.data.data.rank_item_num) }) + ' ' + $t('$stat_item_million_total', { value: numFormat(res.data.data.total_sales / 1000000, 2) })
           mergeOption1(option1)
           mergeOption(option)
           const oriOption = getOption()
@@ -190,6 +192,13 @@ export default {
           const yAxis = oriOption.yAxis
           oriOption.xAxis = yAxis
           oriOption.yAxis = xAxis
+          oriOption.yAxis.axisLabel = {
+            formatter: function (value) {
+              let data = formatSalesUnit(value, 2, true)
+              data = data.replace('.00', '')
+              return data
+            }
+          }
           const arr = cloneDeep(res.data.data.list)
           arr.splice(arr.length - 1, 1)
           oriOption.xAxis.data = arr.map(item => {

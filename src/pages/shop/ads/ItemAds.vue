@@ -48,6 +48,7 @@ import { cloneDeep } from 'lodash'
 import { getAdTypeList } from '../commonJs/shopAdType'
 import { filterParams } from 'src/util/diff'
 import router from 'src/router/index.js'
+import { getCompareShop } from '../list/compare/compare'
 export default {
   //   路由接收参数 platform_shop_code, ad_type, date_start, date_end,unique_item_code
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NDatePicker },
@@ -66,8 +67,8 @@ export default {
       adType: '',
       adType1: 'all',
       date: route.currentRoute.value.query?.date || '',
-      dateStart: route.currentRoute.value.query?.date_start ? route.currentRoute.value.query?.date_start : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
-      dateEnd: route.currentRoute.value.query?.date_end ? route.currentRoute.value.query?.date_end : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
+      dateStart: route.currentRoute.value.query?.date_start ? route.currentRoute.value.query?.date_start : '',
+      dateEnd: route.currentRoute.value.query?.date_end ? route.currentRoute.value.query?.date_end : '',
       unique_item_code: route.currentRoute.value.query?.unique_item_code ? decodeURIComponent(route.currentRoute.value.query?.unique_item_code) : '',
       platform_shop_code: route.currentRoute.value.query?.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query?.platform_shop_code) : ''
     })
@@ -77,13 +78,34 @@ export default {
     } else {
       state.adType = 1
     }
-    const now = new Date()
-    if (!state.dateStart) {
-      state.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
+    function getDisabledDate(time) {
+      const date = new Date(time)
+      const year = date.getFullYear()
+      const month = date.getMonth() //
+      const day2 = new Date(year, month + 1, 0)
+      const a = dayjs(`${year}-${month}-01`).format('YYYY-MM-DD')
+      const b = dayjs(`${day2.getFullYear()}-${day2.getMonth() + 1}-${day2.getDate()}`).format('YYYY-MM-DD')
+      return [a, b]
     }
-    if (!state.dateEnd) {
-      state.dateEnd = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format('YYYY-MM-DD')
+    if (!state.dateStart && state.date) {
+      state.dateStart = getDisabledDate(state.date)[0]
+      state.dateEnd = getDisabledDate(state.date)[1]
+    } else {
+      if (!state.dateStart || new Date(state.dateStart).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() || new Date(state.dateStart).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()) {
+        state.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
+        if (new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()) {
+          state.dateEnd = state.dateStart
+        }
+      }
+      if (!state.dateEnd || new Date(state.dateEnd).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime() || new Date(state.dateEnd).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime()) {
+        const now = new Date()
+        state.dateEnd = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format('YYYY-MM-DD')
+        if (new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()) {
+          state.dateEnd = state.dateStart
+        }
+      }
     }
+
     const params = reactive({
       ad_type: state.adType === '' ? '' : state.adType + '-' + state.adType1,
       date_start: state.dateStart,
@@ -105,7 +127,7 @@ export default {
       data.forEach(item => {
         item.date = dayjs(item.date).format('YYYY-MM-DD')
         item.category_rank.forEach((items, index) => {
-          item['rank' + index] = items.rank
+          item['rank' + index] = items.rank * 1 > 0 ? items.rank : '--'
         })
         if (item.ads_infos.length > 0) {
           item.ads_infos.forEach((items, index) => {
@@ -146,7 +168,8 @@ export default {
             date: state.date,
             date_start: params.date_start || '',
             date_end: params.date_end || '',
-            ad_type: params.ad_type || ''
+            ad_type: params.ad_type || '',
+            form: route.currentRoute.value.query?.form
           })
         })
         getTableData()

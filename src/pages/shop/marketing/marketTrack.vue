@@ -63,6 +63,7 @@ import dayjs from 'dayjs'
 import { getHtml } from 'src/util/diff'
 import HtmlText from '../component/htmlText.vue'
 import { NDownLoad } from 'src/util/download'
+import { getCompareShop } from '../list/compare/compare'
 export default {
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NDatePicker, CategoryCascade },
   setup() {
@@ -85,16 +86,25 @@ export default {
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
       adsType: route.currentRoute.value.query?.type || 'price'
     })
+    if (state.market === 'yahoo') {
+      state.typeList.splice(3, 1)
+    }
     const defaultSort = ref({
       prop: 'update_date',
       order: 'descending'
     })
     const now = new Date()
-    if (!state.dateStart) {
+    if (!state.dateStart || new Date(state.dateStart).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() || new Date(state.dateStart).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()) {
       state.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
+      if (new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()) {
+        state.dateEnd = state.dateStart
+      }
     }
-    if (!state.dateEnd) {
+    if (!state.dateEnd || new Date(state.dateEnd).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime() || new Date(state.dateEnd).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime()) {
       state.dateEnd = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format('YYYY-MM-DD')
+      if (new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()) {
+        state.dateEnd = state.dateStart
+      }
     }
     const params = reactive({
       date_start: state.dateStart,
@@ -230,7 +240,7 @@ export default {
           {
             label: $t('$shop_now_item_price'),
             width: 150,
-            prop: 'price',
+            prop: 'after_title',
             fitColumn: true
           },
           {
@@ -285,17 +295,25 @@ export default {
           {
             label: $t('$shop_tableName7'),
             width: 150,
-            prop: 'pre_title',
+            prop: 'pre_point',
             fitColumn: true
           },
           {
             label: $t('$shop_tableName8'),
             width: 150,
-            prop: 'price',
-            fitColumn: true
+            prop: 'after_point',
+            fitColumn: true,
+            headerRender(h, scope) {
+              return h(
+              <span>
+                <span>{$t('$shop_tableName8')}</span>
+                <Tooltip msg={$t('$shop_point_tooltip')}></Tooltip>
+              </span>
+              )
+            }
           },
           {
-            label: $t('$logDate'),
+            label: $t('$AdjustDate'),
             width: 200,
             prop: 'update_date',
             fitColumn: true,
@@ -335,7 +353,7 @@ export default {
             }
           },
           {
-            label: $t('$price'),
+            label: $t('$price2'),
             width: 150,
             prop: 'price',
             fitColumn: true
@@ -450,7 +468,6 @@ export default {
     }
     return {
       ...toRefs(state),
-      ...toRefs(params),
       getAllAuthPro,
       loading,
       getCategory,
