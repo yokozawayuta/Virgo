@@ -38,7 +38,6 @@
             colorType="orange"
             style="width: 120px; color: black"
             @click="dialogShow=false"
-            class="q-ml-md"
           >
             OK
           </NButton>

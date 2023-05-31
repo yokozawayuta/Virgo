@@ -132,6 +132,7 @@
                 colorType="white"
                 class="btn-margin-left"
                 @click="hanldeDownload('xls')"
+                 v-if="getAllAuthPro('CsvDownload')"
               >
                 <q-icon name="fas fa-download"></q-icon>XLS DL
               </NButton>
@@ -139,6 +140,7 @@
                 colorType="white"
                 class="btn-margin-left"
                 @click="hanldeDownload('csv')"
+                 v-if="getAllAuthPro('CsvDownload')"
               >
                 <q-icon name="fas fa-download"></q-icon>CSV DL
               </NButton>
@@ -641,9 +643,12 @@ export default {
       promiseArr.push(promise1)
 
       const startDate = new Date()
-      startDate.setMonth(startDate.getMonth() - 13)
+      let times = 14
       if (getAllAuthPro('Check2YearsData')) {
-        startDate.setMonth(startDate.getMonth() - 23)
+        times = 24
+      }
+      for (let i = 1; i <= times; i++) {
+        startDate.setMonth(startDate.getMonth() - 1)
       }
       const endDate = new Date()
       getMonthsInRange(startDate, endDate).forEach((item) => {
@@ -678,7 +683,7 @@ export default {
       state.subType = 'all'
       state.condition.cid_path = all0()
       state.condition.notice_month =
-        optionsState.dateOptions[optionsState.dateOptions.length - 2].value
+        optionsState.dateOptions[optionsState.dateOptions.length - 1].value
       if (state.condition.market === 'rakuten') {
         state.condition.rakuten_event = optionsState.eventOptions[0].value
       }
