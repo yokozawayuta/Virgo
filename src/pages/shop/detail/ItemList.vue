@@ -322,8 +322,8 @@ export default {
         render(h, scope) {
           return (
             <div>
-              <AddBtnVue value={scope.has_notice_price} unique_item_code={scope.unique_item_code} type='price' market={state.market} platform_shop_code={state.platform_shop_code}></AddBtnVue>
-              <AddBtnVue value={scope.has_notice_title} unique_item_code={scope.unique_item_code} type='title' market={state.market} platform_shop_code={state.platform_shop_code}></AddBtnVue>
+              <AddBtnVue value={scope.has_notice_price} unique_item_code={scope.unique_item_code} type='price' market={state.market} platform_shop_code={state.platform_shop_code} key={scope.unique_item_code} onCallback={() => reload()}></AddBtnVue>
+              <AddBtnVue value={scope.has_notice_title} unique_item_code={scope.unique_item_code} type='title' market={state.market} platform_shop_code={state.platform_shop_code} key={scope.unique_item_code} onCallback={() => reload()}></AddBtnVue>
             </div>
           )
         }
@@ -445,6 +445,9 @@ export default {
     }
     function addItem(row) {
       state.compareRef.addItem(row)
+    }
+    function reload() {
+      queryData(curPage.value, true)
     }
     return {
       ...toRefs(state),
