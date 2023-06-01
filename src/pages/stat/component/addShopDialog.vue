@@ -7,11 +7,11 @@
   ></NormalBtn>
   <el-dialog v-model="showDialog" :title="$t('$caution')" width="350px" :show-close="false" :append-to-body="true" class="dialog-content">
     <p>{{ $t('$stat_add_shop_title') }}</p>
-    <p>{{ $t('$stat_add_shop_title1', {value: noticeNum}) }}</p>
+    <p>{{$t('$stat_add_shop_title1')}} <span class="red">{{ noticeNum}}</span>{{ $t('$stat_add_shop_title4') }}</p>
     <p>{{ $t('$stat_add_shop_title2') }}</p>
-    <p>{{ $t('$stat_add_shop_title1', {value: totalNum - noticeNum}) }}</p>
-    <p>{{ $t('$stat_add_shop_title3', {value: checked?.length}) }}</p>
-    <p>{{ $t('$stat_add_shop_title4') }}</p>
+    <p>{{$t('$stat_add_shop_title1')}} <span class="red">{{  totalNum - noticeNum}}</span>{{ $t('$stat_add_shop_title4') }}</p>
+    <p>{{$t('$stat_add_shop_title3')}} <span class="red">{{  checked?.length}}</span>{{ $t('$stat_add_shop_title4') }}</p>
+    <p>{{ $t('$stat_sure_add') }}</p>
     <span class="center">
       <el-button @click="showDialog = false" class="popu-button">{{$t('$cancel2')}}</el-button>
       <el-button @click="addShop" class="popu-button">{{$t('$confirm2')}}</el-button>
@@ -71,6 +71,7 @@ export default defineComponent({
           state.successDialog = true
           state.errText = $t('$stat_add_item_title5')
           getNotice()
+          emit('addSuccess')
         } else {
           ElMessage.error(res.data.data.msg)
         }
@@ -84,9 +85,9 @@ export default defineComponent({
         }
       })
     }
-    getNotice()
     function addDialog() {
       if (prop.checked.length > 0) {
+        getNotice()
         state.showDialog = true
       } else {
         state.errorDialog = true

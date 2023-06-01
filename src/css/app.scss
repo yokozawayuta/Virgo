@@ -120,6 +120,14 @@ a {
   span{
     color:#333;
     font-size:14px;
+
+    &.link {
+      cursor: pointer;
+      color: #337ab7;
+      &:hover {
+        text-decoration: underline;
+      }
+    }
   }
   .split{
     margin: 0 5px;
@@ -196,6 +204,13 @@ a {
     color: #0f55ad;
   }
   opacity:0.7
+}
+.tab-contents {
+  background-color: #fcfcfc;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.15);
+  padding: 20px 25px 60px;
+  margin-right: 10px;
+  border-width: 0;
 }
 
 .noborder{
@@ -439,7 +454,7 @@ a {
   color: white;
   font-weight: 900;
 }
-.success-dialog .el-dialog__title {
+.success-dialog .el-dialog__header .el-dialog__title {
   color:#116bdb ;
 }
 .dialog-content .el-dialog__headerbtn .el-dialog__close {
@@ -452,4 +467,26 @@ a {
   width: 121px;
   height: 33px;
   color: #333;
+}
+.dialog-content1 .center .el-button {
+  color: #ffffff;
+  background-color: #5bc0de;
+  border-color: #46b8da;
+  padding: 6px 12px 7px 12px;
+  width:auto;
+}
+.dialog-content1 .el-dialog__header .el-dialog__title{
+  font-size:14px;
+}
+.dialog-content1 .el-dialog__header{
+  background-color: #3346ba;
+}
+.dialog-content1 .el-dialog__body {
+  font-size: 14px;
+  p{
+    margin-bottom: 10px;
+  }
+}
+.item-btn{
+  width: 155px;
 }
