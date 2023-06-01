@@ -333,7 +333,7 @@ export default defineComponent({
       }
     }
 
-    function handleValidate($event) {
+    const handleValidate = ($event) => {
       // console.log($event)
     }
 

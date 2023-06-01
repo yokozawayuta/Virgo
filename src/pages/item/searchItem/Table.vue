@@ -79,11 +79,11 @@
     :showDialog="showDialog"
   />
   <NoticeDialog />
-  <ItemCompare @compare="compare" @clearItems="clearItems"></ItemCompare>
+  <ItemCompare />
 </template>
 <script>
 import { defineComponent, inject, reactive, toRefs, watch, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { cloneDeep } from 'lodash'
 import { $t } from 'src/boot/i18n'
 import { ElMessage, ElTooltip } from 'element-plus'
@@ -95,8 +95,9 @@ import { NDownLoad } from 'src/util/download'
 import {
   searchItem,
   getCatalogs,
-  getItemFolderListFolder,
-  ITEM_URL
+  getCatalogList,
+  ITEM_URL,
+  RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
@@ -133,6 +134,7 @@ export default defineComponent({
   ],
   setup(_, { emit }) {
     const router = useRouter()
+    const route = useRoute()
     const defaultSort = ref({
       prop: 'last_30_sales',
       order: 'descending'
@@ -154,7 +156,7 @@ export default defineComponent({
       chartId: 'searchItem',
       catalog: inject('selectedCatalogId'),
       catalogList: [],
-      market: router.currentRoute.value.query?.Cpage || 'rakuten',
+      market: route.query?.Cpage || 'rakuten',
       unique_item_codes: inject('uniqueItemCodes'),
       checkedName: inject('checkedName'),
       showDialog: inject('showDialog'),
@@ -251,13 +253,11 @@ export default defineComponent({
         // price
         {
           label:
-            router.currentRoute.value.query?.Cpage === 'amazon'
-              ? $t('$price3')
-              : $t('$price2'),
+            route.query?.Cpage === 'amazon' ? $t('$price3') : $t('$price2'),
           width: 70,
           prop: 'price',
           sortable: 'custom',
-          render(h, scope) {
+          render(_, scope) {
             return numFormat(scope.price)
           }
         },
@@ -328,8 +328,8 @@ export default defineComponent({
               width: 80,
               children: [
                 {
-                  headerRender(h, scope) {
-                    const m7 = () => {
+                  headerRender(h, _) {
+                    const oneWeek = () => {
                       switch (state.market) {
                         case 'rakuten':
                           return $t('$salesDescription7daysRakuten')
@@ -345,7 +345,7 @@ export default defineComponent({
                       [
                         h('span', {}, $t('$sales')),
                         h(ToolTip, {
-                          msg: m7()
+                          msg: oneWeek
                         })
                       ]
                     )
@@ -355,7 +355,7 @@ export default defineComponent({
                   prop: 'last_7_sales',
                   sortable: 'custom',
                   fitColumn: true,
-                  render(h, scope) {
+                  render(_, scope) {
                     return numFormat(scope.last_7_sales)
                   }
                 },
@@ -365,7 +365,7 @@ export default defineComponent({
                   prop: 'last_7_num',
                   sortable: 'custom',
                   fitColumn: true,
-                  render(h, scope) {
+                  render(_, scope) {
                     return numFormat(scope.last_7_num)
                   }
                 }
@@ -377,8 +377,8 @@ export default defineComponent({
               width: 80,
               children: [
                 {
-                  headerRender(h, scope) {
-                    const m14 = () => {
+                  headerRender(h, _) {
+                    const twoWeeks = () => {
                       switch (state.market) {
                         case 'rakuten':
                           return $t('$salesDescription14daysRakuten')
@@ -394,7 +394,7 @@ export default defineComponent({
                       [
                         h('span', {}, $t('$sales')),
                         h(ToolTip, {
-                          msg: m14()
+                          msg: twoWeeks
                         })
                       ]
                     )
@@ -404,7 +404,7 @@ export default defineComponent({
                   prop: 'last_14_sales',
                   sortable: 'custom',
                   fitColumn: true,
-                  render(h, scope) {
+                  render(_, scope) {
                     return numFormat(scope.last_14_sales)
                   }
                 },
@@ -414,7 +414,7 @@ export default defineComponent({
                   prop: 'last_14_num',
                   sortable: 'custom',
                   fitColumn: true,
-                  render(h, scope) {
+                  render(_, scope) {
                     return numFormat(scope.last_14_num)
                   }
                 }
@@ -426,8 +426,8 @@ export default defineComponent({
               width: 80,
               children: [
                 {
-                  headerRender(h, scope) {
-                    const m30 = () => {
+                  headerRender(h, _) {
+                    const oneMonth = () => {
                       switch (state.market) {
                         case 'rakuten':
                           return $t('$salesDescription30daysRakuten')
@@ -440,7 +440,7 @@ export default defineComponent({
                     return h('span', {}, [
                       h('span', {}, $t('$sales')),
                       h(ToolTip, {
-                        msg: m30()
+                        msg: oneMonth()
                       })
                     ])
                   },
@@ -449,7 +449,7 @@ export default defineComponent({
                   prop: 'last_30_sales',
                   sortable: 'custom',
                   fitColumn: true,
-                  render(h, scope) {
+                  render(_, scope) {
                     return numFormat(scope.last_30_sales)
                   }
                 },
@@ -459,7 +459,7 @@ export default defineComponent({
                   prop: 'last_30_num',
                   sortable: 'custom',
                   fitColumn: true,
-                  render(h, scope) {
+                  render(_, scope) {
                     return numFormat(scope.last_30_num)
                   }
                 }
@@ -474,7 +474,7 @@ export default defineComponent({
           width: 60,
           prop: 'review_num',
           sortable: 'custom',
-          render(h, scope) {
+          render(_, scope) {
             return numFormat(scope.review_num)
           }
         },
@@ -484,7 +484,7 @@ export default defineComponent({
           width: 45,
           prop: 'review_rate',
           sortable: 'custom',
-          render(h, scope) {
+          render(_, scope) {
             return numFormat(scope.review_rate)
           }
         },
@@ -602,14 +602,14 @@ export default defineComponent({
     // init: item Limit
     const itemLimit = ref(store.state.item.limit)
     if (itemLimit.value === 0) {
-      getItemFolderListFolder({
+      getCatalogList({
         market: state.market,
         catalog_id: 0,
         initPageSize: 20,
         initPage: 1
       })
         .then((res) => {
-          if (res.data.code === 20000) {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
             store.commit(
               'item/setNoticeItemLimit',
               res.data.data.notice_item_limit
@@ -626,7 +626,7 @@ export default defineComponent({
     if (state.catalogList.length === 0) {
       getCatalogs({ market: state.market })
         .then((res) => {
-          if (res.data.code === 20000) {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
             const resData = res.data.data
             state.catalogList = []
             for (const item of resData.list) {

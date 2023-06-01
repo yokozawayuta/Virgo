@@ -344,7 +344,6 @@ export default defineComponent({
         shop_count_end: maxNumber(state.shopCount2),
         shop_fba_count_start: minNumber(state.shopFbaCount1),
         shop_fba_count_end: maxNumber(state.shopFbaCount2),
-        // FIXME: checkbox is not work
         amazon_self:
           state.excludeAmazonRetail === '' ? null : state.excludeAmazonRetail,
         dl_type: '' // ["xls", "csv"]
@@ -375,11 +374,11 @@ export default defineComponent({
       }
     }
 
-    function handleValidate($event) {
+    const handleValidate = ($event) => {
       // console.log($event)
     }
     const AMAZONTREE = 'amazontree'
-    const getGenre = (market, cid, level) => {
+    const getGenre = (_, cid, level) => {
       const genreParams = {
         market: AMAZONTREE,
         product_type: 'pro',

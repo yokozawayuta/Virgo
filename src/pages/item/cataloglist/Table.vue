@@ -68,7 +68,11 @@ import { useMixPagination } from 'src/util/mixPagination.js'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElTooltip } from 'element-plus'
 import { $t } from 'src/boot/i18n'
-import { getItemFolderListFolder, orderCatalog } from 'src/api/item.js'
+import {
+  getCatalogList,
+  orderCatalog,
+  RESPONSE_CODE_SUCCESS
+} from 'src/api/item.js'
 import store from 'src/store/index.js'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
@@ -417,7 +421,7 @@ export default defineComponent({
       }
       orderCatalog(params)
         .then((res) => {
-          if (res.data.code === 20000) {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
             state.refresh = true
           } else {
             ElMessage.error($t('$operationIncomplete'))
@@ -543,7 +547,7 @@ export default defineComponent({
       queryData
     } = useMixPagination({
       step: 10,
-      apiFunc: getItemFolderListFolder,
+      apiFunc: getCatalogList,
       resultFunc: resultFunction,
       params
     })
