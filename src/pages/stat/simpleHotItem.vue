@@ -51,7 +51,7 @@
               iconLeft="fas fa-download"
               @click.stop="getData('csv')"
             ></NormalBtn>
-            <addShopDialogVue  :label="$t('$track')" iconLeft="fa fa-search"  :checked="checked"></addShopDialogVue>
+            <addShopDialogVue  :label="$t('$track')" iconLeft="fa fa-search"  :checked="checked" @addSuccess="getData()"></addShopDialogVue>
           </div>
         </template>
         <template #content>
@@ -210,14 +210,16 @@ export default {
       },
       {
         type: 'selection',
-        width: 160,
+        width: 200,
         fitColumn: true,
         fixed: 'right',
         render(h, scope) {
           if (scope.shop_noticeable > 0) { // 可追击
             if (scope.shop_noticed > 0) { // 已追击
               return (
-                <span onClick={() => goToShop(scope.platform_shop_code)}>{$t('$hotShop_table20')}</span>
+                <div >
+                  <span onClick={() => goToShop(scope.platform_shop_code)} class="shop-hover-underline">{$t('$hotShop_table20')}</span>
+                </div>
               )
             } else { // 还未追击
               return (

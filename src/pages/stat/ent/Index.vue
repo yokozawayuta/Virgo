@@ -29,7 +29,7 @@
         <CategoryPrice v-if="tab === '7' && getAllAuthEnt('AttributePrice')" :condition="condition" ref="priceRef" @changeTab="changeTab"></CategoryPrice>
         <JanHotItem v-if="tab === '3' &&( (market === 'rakuten' && getAllAuthEnt('RakutenProduct') )|| (market === 'yahoo' && getAllAuthEnt('YahooProduct')))" :condition="condition" ref="janItemRef"></JanHotItem>
         <AsinHotItem v-if="tab === '3' && market === 'amazon' && getAllAuthEnt('AmazonProduct')" :condition="condition" ref="asinItemRef"></AsinHotItem>
-        <HotItem v-if="tab === '5' && (market==='rakuten' ?  getAllAuthEnt('RakutenHotItem') : market==='yahoo' ? getAllAuthEnt('YahooHotItem') : getAllAuthEnt('AmazonHotItem'))" :condition="condition" system="ent" ref="hotItemRef"></HotItem>
+        <HotItem v-if="tab === '5' && (market==='rakuten' ?  getAllAuthEnt('RakutenHotItem') : market==='yahoo' ? getAllAuthEnt('YahooHotItem') : getAllAuthEnt('AmazonHotItem'))" :condition="condition" system="ent" ref="hotItemRef" @callback="switchTab('1',$event)"></HotItem>
       </div>
     </div>
   </div>
@@ -124,8 +124,13 @@ export default {
         })
       }
     }
-    function switchTab(type) {
+    function switchTab(type, shopCode) {
       state.tab = type
+      console.log(shopCode)
+      if (shopCode) {
+        state.condition.shop_title = shopCode.shop_title
+        state.condition.unique_shop_code = shopCode.shop_code
+      }
       searchData()
       route.push({ name: 'ent', query: { type: state.tab, Cpage: state.market } })
     }
