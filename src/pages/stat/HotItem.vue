@@ -50,6 +50,7 @@ import { cloneDeep } from 'lodash'
 import Total from './component/Total.vue'
 import { NDownLoad } from 'src/util/download'
 import store from 'src/store/index.js'
+import AddShopDialogVue from './component/addShopDialog.vue'
 export default {
   name: 'HotItem',
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, JanDialog, MakerDialog, Scatter, ItemCondition, Total },
@@ -192,13 +193,22 @@ export default {
                 </div>
               )
             } else {
-              return (
-                <div class="maker-table">
-                  <a target='_blank' href={scope.shop_url} > {scope.shop_title}</a>
-                  <span class="add-btn" onClick={() => goToInfo(scope) } ><i class="far fa-chart-bar" style="margin-right: 10px"></i>{$t('$stat_info')}</span>
-                  <span class="add-btn">{$t('$hotShop_table5')}</span>
-                </div>
-              )
+              if (scope.shop_noticeable > 0 && scope.shop_noticed < 1) {
+                return (
+                  <div class="maker-table">
+                    <a target='_blank' href={scope.shop_url} > {scope.shop_title}</a>
+                    <span class="add-btn" onClick={() => goToInfo(scope) } ><i class="far fa-chart-bar" style="margin-right: 10px"></i>{$t('$stat_info')}</span>
+                    <AddShopDialogVue label={$t('$hotShop_table5')} checked={[{ platform_shop_code: scope.platform_shop_code }]} ></AddShopDialogVue>
+                  </div>
+                )
+              } else {
+                return (
+                  <div class="maker-table">
+                    <a target='_blank' href={scope.shop_url} > {scope.shop_title}</a>
+                    <span class="add-btn" onClick={() => goToInfo(scope) } ><i class="far fa-chart-bar" style="margin-right: 10px"></i>{$t('$stat_info')}</span>
+                  </div>
+                )
+              }
             }
           }
         },
@@ -330,6 +340,9 @@ export default {
           shop_title: item.info.shop_title,
           shop_url: item.info.shop_url,
           unique_shop_code: item.info.unique_shop_code,
+          shop_noticeable: item.info.shop_noticeable,
+          shop_noticed: item.info.shop_noticed,
+          platform_shop_code: item.info.platform_shop_code,
           item_url: item.info.item_url,
           maker_title: item.info.maker_title,
           jan: item.info.jan || '--',

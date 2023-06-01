@@ -129,6 +129,7 @@ export default {
           trendObj.region = item.info.region
           trendObj.shop_noticed = item.info.shop_noticed
           trendObj.shop_noticeable = item.info.shop_noticeable
+          trendObj.platform_shop_code = item.info.platform_shop_code
         }
         const trend = item.trend
         trend.forEach((trendData, date) => {

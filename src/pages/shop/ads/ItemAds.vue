@@ -169,7 +169,7 @@ export default {
             date_start: params.date_start || '',
             date_end: params.date_end || '',
             ad_type: params.ad_type || '',
-            form: route.currentRoute.value.query?.form
+            from: route.currentRoute.value.query?.from
           })
         })
         getTableData()

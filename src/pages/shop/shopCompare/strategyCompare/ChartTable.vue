@@ -38,7 +38,6 @@
             colorType="orange"
             style="width: 120px; color: black"
             @click="dialogShow=false"
-            class="q-ml-md"
           >
             OK
           </NButton>
@@ -538,7 +537,12 @@ export default {
         cid_path: props.searchedCid,
         date
       }
-      router.push({ name: 'shopItems', query: { ...params } })
+
+      const routeData = router.resolve({
+        query: { ...params },
+        name: 'shopItems'
+      })
+      window.open(routeData.href, '_blank')
     }
     window.jumpAllShopItems = jumpAllShopItems
 
@@ -549,7 +553,11 @@ export default {
         date,
         shops: JSON.stringify([shopId])
       }
-      router.push({ name: 'shopItems', query: { ...params } })
+      const routeData = router.resolve({
+        query: { ...params },
+        name: 'shopItems'
+      })
+      window.open(routeData.href, '_blank')
     }
     window.jumpShopItems = jumpShopItems
 
@@ -570,7 +578,11 @@ export default {
           ad_type: adType
         }
 
-        router.push({ name: 'topItemList', query: { ...params } })
+        const routeData = router.resolve({
+          query: { ...params },
+          name: 'topItemList'
+        })
+        window.open(routeData.href, '_blank')
       }
       if (type === 'shop_ad') {
         const params = {
@@ -580,7 +592,11 @@ export default {
           type: adType
         }
 
-        router.push({ name: 'AnalysisShopAd', query: { ...params } })
+        const routeData = router.resolve({
+          query: { ...params },
+          name: 'AnalysisShopAd'
+        })
+        window.open(routeData.href, '_blank')
       }
     }
     window.adsJump = adsJump
@@ -602,7 +618,11 @@ export default {
         date_end: dayjs(new Date(month.slice(0, 4), month.slice(5, 7), 0)).format('YYYY-MM-DD'),
         type
       }
-      router.push({ name: 'track', query: { ...params } })
+      const routeData = router.resolve({
+        query: { ...params },
+        name: 'track'
+      })
+      window.open(routeData.href, '_blank')
     }
     window.trackJump = trackJump
 

@@ -87,7 +87,7 @@
                 colorType="white"
                 class="btn-margin-left"
                 @click="hanldeDownload('xls')"
-                v-if="getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch') "
+                v-if="(getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch')) && getAllAuthPro('CsvDownload') "
               >
                 <q-icon name="fas fa-download"></q-icon>XLS DL
               </NButton>
@@ -95,7 +95,7 @@
                 colorType="white"
                 class="btn-margin-left"
                 @click="hanldeDownload('csv')"
-                 v-if="getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch') "
+                 v-if="(getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch')) && getAllAuthPro('CsvDownload')"
               >
                 <q-icon name="fas fa-download"></q-icon>CSV DL
               </NButton>
