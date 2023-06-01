@@ -2,31 +2,55 @@
   <Breadcrumb :catalogTitle="catalogTitle" :filterKeyword="filterKeywordRef" />
   <div class="b-flex">
     <div class="tab2 active2">
-      <span @click="switchTab">
+      <span>
         <q-icon name="fas fa-cubes"></q-icon>
-        商品一覧
+        {{ $t('$itemAll') }}
+      </span>
+    </div>
+    <div v-if="market === 'amazon'" class="tab2 link">
+      <span @click="linkTo('itemTrend')">
+        <q-icon name="fas fa-chart-line"></q-icon>
+        {{ $t('$trendItem') }}
       </span>
     </div>
   </div>
   <div class="main-box">
     <Condition />
-    <ResultTable :filterKeywordRef="filterKeywordRef" />
+    <ResultTable
+      v-if="market === 'rakuten' || market === 'yahoo'"
+      :filterKeywordRef="filterKeywordRef"
+    />
+    <ResultTableAmazon v-else :filterKeywordRef="filterKeywordRef" />
   </div>
 </template>
 
 <script>
-import { defineComponent, ref, provide, watch, onMounted } from 'vue'
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  ref,
+  provide,
+  watch,
+  onMounted
+} from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import Breadcrumb from '../component/Breadcrumb'
 import Condition from './Condition'
 import ResultTable from './Table'
+import ResultTableAmazon from './TableAmazon'
 
 export default defineComponent({
   components: {
     Breadcrumb,
     Condition,
-    ResultTable
+    ResultTable,
+    ResultTableAmazon
   },
   setup() {
+    const route = useRoute()
+    const router = useRouter()
+    // provides
     const showDialogRef = ref(false)
     provide('showDialog', showDialogRef)
     const showDialog2Ref = ref(false)
@@ -37,26 +61,41 @@ export default defineComponent({
     provide('compareItems', compareItemsRef)
     const refreshRef = ref(false)
     provide('refresh', refreshRef)
-    const catalogId = ref(history.state.catalogId)
-    const catalogTitle = ref(history.state?.catalogTitle)
+    const state = reactive({
+      market: route.query?.Cpage || 'rakuten',
+      catalogId: history.state.catalogId ? history.state.catalogId : 0,
+      catalogTitle: history.state.catalogName
+        ? history.state.catalogName
+        : 'ALL',
+      isTop: route.path.indexOf('itemList') > -1
+    })
     const filterKeywordRef = ref(history.state?.catalogName)
+
+    const linkTo = (name) => {
+      router.push({
+        name,
+        query: { Cpage: state.market }
+      })
+    }
+
     watch(
       () => compareItemsRef.value.length,
       (newVal) => {
         localStorage.setItem('items', JSON.stringify(compareItemsRef.value))
       }
     )
+
     onMounted(() => {
       const status = JSON.parse(localStorage.getItem('items'))
-      // console.log(status)
       if (status.length > 0) {
         compareItemsRef.value = status
       }
     })
+
     return {
-      catalogId,
-      catalogTitle,
-      filterKeywordRef
+      linkTo,
+      filterKeywordRef,
+      ...toRefs(state)
     }
   }
 })
@@ -68,5 +107,13 @@ export default defineComponent({
   padding: 0 20px 20px;
   background: white;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+}
+.tab2 {
+  &.link {
+    background: transparent;
+    &:hover {
+      background: #fff;
+    }
+  }
 }
 </style>

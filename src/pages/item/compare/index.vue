@@ -9,7 +9,7 @@ import Breadcrumb from '../component/Breadcrumb'
 export default defineComponent({
   name: 'ItemCompareIndex',
   components: { Breadcrumb },
-  setup(prop) {
+  setup(prop, { emit }) {
     const state = reactive({
       uniqueItemCodes: history.state.uniqueItemCodes
     })

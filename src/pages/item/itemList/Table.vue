@@ -973,7 +973,7 @@ export default defineComponent({
   padding: 4px 0;
 }
 :deep(.el-table th .cell) {
-  line-height: 110% !important;
+  line-height: 120% !important;
 }
 :deep(.el-pagination) {
   margin-top: 0px;
