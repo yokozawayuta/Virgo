@@ -149,8 +149,14 @@ export default defineComponent({
       default: ''
     }
   },
-  injects: ['showDialog', 'showDialog2', 'showDialog3'],
-  setup(props, { emit }) {
+  injects: [
+    'showDialog',
+    'showDialog2',
+    'showDialog3',
+    'refresh',
+    'compareItems'
+  ],
+  setup(prop, { emit }) {
     const router = useRouter()
     const emitDownload = (type) => {
       emit('download', type)
@@ -505,33 +511,6 @@ export default defineComponent({
             )
           }
         },
-        // tracking switch
-        // {
-        //   label: $t('$track'),
-        //   width: 90,
-        //   prop: 'index',
-        //   fixed: 'right',
-        //   render(h, scope) {
-        //     return h('div', {}, [
-        //       h(SetTrackItemBtn, {
-        //         market: state.market,
-        //         unique_item_code: scope.unique_item_code,
-        //         track_type: 'price',
-        //         value: scope.status?.price_track ? $t('$open') : $t('$close'),
-        //         bool: scope.status?.price_track,
-        //         type: $t('$priceOmit')
-        //       }),
-        //       h(SetTrackItemBtn, {
-        //         market: state.market,
-        //         unique_item_code: scope.unique_item_code,
-        //         track_type: 'title',
-        //         value: scope.status?.price_title ? $t('$open') : $t('$close'),
-        //         bool: scope.status?.title_track,
-        //         type: $t('$nameOmit')
-        //       })
-        //     ])
-        //   }
-        // },
         // operation
         {
           label: $t('$operate'),
@@ -820,11 +799,11 @@ export default defineComponent({
     }
     const resultFunction = (data) => {
       // filter word
-      if (props.filterKeywordRef !== '') {
+      if (prop.filterKeywordRef !== '') {
         const filtered = data.filter(
           (data) =>
-            data.item_title.includes(props.filterKeywordRef) ||
-            data.item_url.includes(props.filterKeywordRef)
+            data.item_title.includes(prop.filterKeywordRef) ||
+            data.item_url.includes(prop.filterKeywordRef)
         )
         return filtered
       } else if (router.currentRoute.value.query?.lv4cid) {

@@ -241,9 +241,6 @@ export default defineComponent({
     NSelect,
     ToolTip
   },
-  props: {
-    //
-  },
   injects: ['showDialog', 'checkedName', 'formSize'],
   setup(_, { emit }) {
     const router = useRouter()

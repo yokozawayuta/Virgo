@@ -86,7 +86,6 @@ export default defineComponent({
     NButton,
     DeleteDialog
   },
-  props: {},
   emits: ['emitDownload'],
   injects: ['showDialog', 'refresh'],
   setup(_, { emit }) {

@@ -39,7 +39,7 @@ export default defineComponent({
     }
   },
   injects: ['showDialog', 'refresh'],
-  setup(props) {
+  setup(prop) {
     const route = useRoute()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
@@ -48,7 +48,7 @@ export default defineComponent({
     })
     const delCatalog = () => {
       const checkedArray = []
-      for (const item of props.checked) {
+      for (const item of prop.checked) {
         checkedArray.push(item)
       }
       const delParams = {

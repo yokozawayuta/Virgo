@@ -121,7 +121,16 @@ export default defineComponent({
     NoticePanel,
     ItemCompare
   },
-  injects: ['showDialog', 'checkedName', 'formSize', 'compareItems'],
+  injects: [
+    'compareItems',
+    'searchParams',
+    'searchItem',
+    'selectedCatalogId',
+    'uniqueItemCodes',
+    'checkedName',
+    'showDialog',
+    'formSize'
+  ],
   setup(_, { emit }) {
     const router = useRouter()
     const defaultSort = ref({

@@ -237,12 +237,12 @@
           </span>
         </el-col>
         <el-col :span="11" class="row items-center">
-          <el-checkbox
-            v-model="excludeAmazonRetail"
-            class="userInput"
-            size="large"
-            style="transform: scale(1.4)"
-          ></el-checkbox>
+          <div class="small">
+            <NSelect
+              v-model="excludeAmazonRetail"
+              :dataList="excludeAmazonRetailList"
+            ></NSelect>
+          </div>
         </el-col>
       </el-row>
       <el-row :gutter="10" class="q-mb-sm items-center">
@@ -281,9 +281,6 @@ export default defineComponent({
     NButton,
     NInput
   },
-  props: {
-    //
-  },
   injects: ['showDialog', 'checkedName', 'formSize', 'searchParams'],
   setup(_, { emit }) {
     const router = useRouter()
@@ -312,7 +309,12 @@ export default defineComponent({
       shopCount2: null,
       shopFbaCount1: null,
       shopFbaCount2: null,
-      excludeAmazonRetail: null,
+      excludeAmazonRetail: '',
+      excludeAmazonRetailList: [
+        { label: '指定なし', value: '' },
+        { label: '直販のみ', value: 1 },
+        { label: '直販以外', value: 0 }
+      ],
       market: router.currentRoute.value.query?.Cpage || 'rakuten',
       injectSearchParams: inject('searchParams'),
       isShowLv2: false,
@@ -343,7 +345,8 @@ export default defineComponent({
         shop_fba_count_start: minNumber(state.shopFbaCount1),
         shop_fba_count_end: maxNumber(state.shopFbaCount2),
         // FIXME: checkbox is not work
-        no_amazon_self: state.excludeAmazonRetail ? 0 : 1,
+        amazon_self:
+          state.excludeAmazonRetail === '' ? null : state.excludeAmazonRetail,
         dl_type: '' // ["xls", "csv"]
       }
     })

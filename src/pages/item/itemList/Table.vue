@@ -149,8 +149,14 @@ export default defineComponent({
       default: ''
     }
   },
-  injects: ['showDialog', 'showDialog2', 'showDialog3'],
-  setup(props, { emit }) {
+  injects: [
+    'showDialog',
+    'showDialog2',
+    'showDialog3',
+    'refresh',
+    'compareItems'
+  ],
+  setup(prop, { emit }) {
     const router = useRouter()
     const emitDownload = (type) => {
       emit('download', type)
@@ -859,11 +865,11 @@ export default defineComponent({
     }
     const resultFunction = (data) => {
       // filter word
-      if (props.filterKeywordRef !== '') {
+      if (prop.filterKeywordRef !== '') {
         const filtered = data.filter(
           (data) =>
-            data.item_title.includes(props.filterKeywordRef) ||
-            data.item_url.includes(props.filterKeywordRef)
+            data.item_title.includes(prop.filterKeywordRef) ||
+            data.item_url.includes(prop.filterKeywordRef)
         )
         return filtered
       } else if (router.currentRoute.value.query?.lv4cid) {

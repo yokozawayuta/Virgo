@@ -58,7 +58,7 @@ export default defineComponent({
   },
   emits: ['compare', 'clearItems'],
   injects: ['compareItems'],
-  setup(props, { emit }) {
+  setup(prop, { emit }) {
     const pickupItems = ref(inject('compareItems'))
     const state = reactive({
       visible: false
