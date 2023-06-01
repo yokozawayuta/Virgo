@@ -356,5 +356,6 @@ export default {
   $hintDescription: '商品画像をクリックすることで商品比較リストに追加し、複数商品の情報が比較できます',
   $dismissHint: 'このヒントを表示しない',
   $catchError: 'サーバーとの通信に失敗しました',
-  $simpleSuccess: '成功しました'
+  $simpleSuccess: '成功しました',
+  $splineChart: '曲線グラフ'
 }

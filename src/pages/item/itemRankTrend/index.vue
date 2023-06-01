@@ -1,37 +1,25 @@
 <template>
-  itemranktrend
-  <!-- <Breadcrumb :catalogTitle="catalogTitle" :filterKeyword="filterKeyword" />
-  <div class="b-flex">
-    <div class="tab2 active2">
-      <span @click="switchTab">
-        <q-icon name="fas fa-cubes"></q-icon>
-        商品一覧
-      </span>
-    </div>
-  </div>
+  <Breadcrumb :catalogTitle="catalogTitle" />
   <div class="main-box">
-    <Condition />
-    <ResultTable :filterKeywordRef="filterKeywordRef" />
-  </div> -->
+    <MonthlyTrend />
+    <DailyTrend />
+  </div>
 </template>
 
 <script>
-import { defineComponent, ref, provide } from 'vue'
-// import Breadcrumb from '../component/Breadcrumb'
-// import Condition from './Condition'
-// import ResultTable from './Table'
+import { defineComponent, ref } from 'vue'
+import Breadcrumb from '../component/Breadcrumb'
+import MonthlyTrend from './MonthlyTrend'
+import DailyTrend from './DailyTrend'
 
 export default defineComponent({
+  name: 'itemRankTrendindex',
   components: {
-    // Breadcrumb,
-    // Condition,
-    // ResultTable
+    Breadcrumb,
+    MonthlyTrend,
+    DailyTrend
   },
   setup() {
-    const showDialogRef = ref(false)
-    provide('showDialog', showDialogRef)
-    const showDialog2Ref = ref(false)
-    provide('showDialog2', showDialog2Ref)
     const catalogId = ref(history.state.catalogId)
     const catalogTitle = ref(history.state?.catalogTitle)
     const filterKeywordRef = ref(history.state?.catalogName)
