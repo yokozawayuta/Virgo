@@ -36,7 +36,6 @@
             v-model="jancode"
             class="userInput"
             @focus="handleValidate(jancode)"
-            @keyup="update"
             :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
@@ -53,7 +52,6 @@
             v-model="shopName"
             class="userInput"
             @focus="handleValidate(shopName)"
-            @keyup="update"
             :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
@@ -67,7 +65,6 @@
             v-model="shopNameExcludeKeyword"
             class="userInput"
             @focus="handleValidate(shopNameExcludeKeyword)"
-            @keyup="update"
             :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
@@ -84,7 +81,6 @@
             v-model="itemIncludeKeyword"
             class="userInput"
             @focus="handleValidate(itemIncludeKeyword)"
-            @keyup="update"
             :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
@@ -98,7 +94,6 @@
             v-model="itemExcludeKeyword"
             class="userInput"
             @focus="handleValidate(itemExcludeKeyword)"
-            @keyup="update"
             :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
@@ -115,7 +110,6 @@
             v-model="price1"
             class="userInput"
             @focus="handleValidate(price1)"
-            @keyup="update"
             :style="`width:${formSize * 1}px`"
           ></NInput>
           <span class="q-ml-xs q-mr-xs">~</span>
@@ -123,7 +117,6 @@
             v-model="price2"
             class="userInput"
             @focus="handleValidate(price2)"
-            @keyup="update"
             :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
@@ -138,7 +131,6 @@
             v-model="tag"
             class="userInput"
             @focus="handleValidate(tag)"
-            @keyup="update"
             :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
@@ -155,7 +147,6 @@
             v-model="sale1"
             class="userInput"
             @focus="handleValidate(sale1)"
-            @keyup="update"
             :style="`width:${formSize * 1}px`"
           ></NInput>
           <span class="q-ml-xs q-mr-xs">~</span>
@@ -163,7 +154,6 @@
             v-model="sale2"
             class="userInput"
             @focus="handleValidate(sale2)"
-            @keyup="update"
             :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
@@ -178,7 +168,6 @@
             v-model="inventory"
             :dataList="inventoryList"
             class="small"
-            @change="update"
           ></NSelect>
         </el-col>
       </el-row>
@@ -193,7 +182,6 @@
             v-model="review1"
             class="userInput"
             @focus="handleValidate(review1)"
-            @keyup="update"
             :style="`width:${formSize * 1}px`"
           ></NInput>
           <span class="q-ml-xs q-mr-xs">~</span>
@@ -201,7 +189,6 @@
             v-model="review2"
             class="userInput"
             @focus="handleValidate(review2)"
-            @keyup="update(review2)"
             :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
@@ -212,22 +199,18 @@
         </el-col>
         <el-col :span="5">
           <div class="small">
-            <NSelect
-              v-model="advertise"
-              :dataList="advertiseList"
-              @change="update"
-            ></NSelect>
+            <NSelect v-model="advertise" :dataList="advertiseList"></NSelect>
           </div>
         </el-col>
       </el-row>
       <el-row :gutter="10" class="q-mb-sm items-center">
         <el-col :span="24">
           <NButton
-            id=""
+            id="rakuten_yahoo"
             type="default"
             class="row justify-center"
             colorType="green"
-            @click="search"
+            @click.stop="search"
           >
             {{ $t('$searchItem') }}
           </NButton>
@@ -261,7 +244,7 @@ export default defineComponent({
   props: {
     //
   },
-  injects: ['showDialog', 'refresh', 'checkedName', 'formSize'],
+  injects: ['showDialog', 'checkedName', 'formSize'],
   setup(_, { emit }) {
     const router = useRouter()
     const state = reactive({
@@ -299,7 +282,6 @@ export default defineComponent({
       //
       market: router.currentRoute.value.query?.Cpage || 'rakuten',
       injectSearchParams: inject('searchParams'),
-      refresh: inject('refresh'),
       isShowLv2: false,
       isShowLv3: false,
       defaultSelectorValue: { label: 'ALL', value: '' },
@@ -316,8 +298,8 @@ export default defineComponent({
         item_keyword_cut: state.itemExcludeKeyword,
         price_start: minNumber(state.price1),
         price_end: maxNumber(state.price2),
-        last_30_sales_start: minNumber(state.sale1),
-        last_30_sales_end: maxNumber(state.sale2),
+        last_30_sales_start: minNumber(state.sale1 * 1000),
+        last_30_sales_end: maxNumber(state.sale2 * 1000),
         review_num_start: minNumber(state.review1),
         review_num_end: maxNumber(state.review2),
         tag_keyword_like: state.tag,
@@ -326,17 +308,11 @@ export default defineComponent({
         jan: state.jancode,
         sort_type: 'last_30_sales',
         order_type: 'desc', // asc
-        // page: 1,
-        // page_size: 20,
         dl_type: '' // ["xls", "csv"]
       }
     })
-    // FIXME: request failed then stop
-    const search = () => {
-      state.refresh = true
-    }
 
-    const update = () => {
+    const search = () => {
       state.injectSearchParams = params.value
     }
 
@@ -413,7 +389,6 @@ export default defineComponent({
       state.categoryLv2 = state.defaultSelectorValue
       state.categoryLv3 = state.defaultSelectorValue
       state.selectedCategory = state.categoryLv1
-      update()
     }
     const onChangeLv2Selector = () => {
       if (state.categoryLv2 === '') {
@@ -425,7 +400,6 @@ export default defineComponent({
         state.selectedCategory = state.categoryLv2
       }
       state.categoryLv3 = state.defaultSelectorValue
-      update()
     }
     const onChangeLv3Selector = () => {
       if (state.categoryLv3 === '') {
@@ -433,12 +407,10 @@ export default defineComponent({
       } else {
         state.selectedCategory = state.categoryLv3
       }
-      update()
     }
 
     return {
       search,
-      update,
       onChangeLv1Selector,
       onChangeLv2Selector,
       onChangeLv3Selector,

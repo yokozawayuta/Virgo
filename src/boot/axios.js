@@ -86,7 +86,8 @@ const api = axios.create({
   withCredentials: true,
 
   headers: {
-    'Content-Type': 'application/json'
+    'Content-Type': 'application/json',
+    'Accept-Language': 'ja'
     // Authorization: 'Basic bmludF93ZWI6TG9uZ0xpdmVOaW50MjAxOQ=='
   }
 })
