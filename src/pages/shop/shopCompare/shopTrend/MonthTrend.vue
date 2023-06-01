@@ -110,10 +110,12 @@ export default {
     }
 
     function geneMonthOption() {
-      const now = new Date()
-      const last14Month = new Date()
-      last14Month.setMonth(last14Month.getMonth() - 13)
-      state.monthOption = getMonthsInRange(last14Month, now)
+      // const now = new Date()
+      // const last14Month = new Date()
+      // last14Month.setMonth(last14Month.getMonth() - 13)
+      // state.monthOption = getMonthsInRange(last14Month, now)
+      const monthRange = getCompareShop('shop-dateRange').monthRange
+      state.monthOption = getMonthsInRange(monthRange.start, monthRange.end)
       state.dateStart = state.monthOption[0]
       state.dateEnd = state.monthOption[state.monthOption.length - 1]
     }

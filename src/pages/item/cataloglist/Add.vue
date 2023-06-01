@@ -36,8 +36,7 @@ export default defineComponent({
     NInputWithBtn
   },
   setup() {
-    const route = useRouter()
-    const queryParam = route.currentRoute.value.query
+    const router = useRouter()
     const state = reactive({
       folderNameRef: '',
       init: '',
@@ -46,19 +45,31 @@ export default defineComponent({
       refresh: inject('refresh')
     })
     const market = computed(() => {
-      return queryParam.Cpage ? queryParam.Cpage : 'rakuten'
+      return router.currentRoute.value.query.Cpage
+        ? router.currentRoute.value.query.Cpage
+        : 'rakuten'
     })
     const addCatalogAndRefresh = () => {
       const params = {
         market: market.value,
         catalog_title: state.folderNameRef
       }
-      addCatalog(params).then((res) => {
-        state.btnRef.clear()
-        if (res.data.code === 20000) {
-          state.refresh = true
-        }
-      })
+      addCatalog(params)
+        .then((res) => {
+          state.btnRef.clear()
+          if (res.data.code === 20000) {
+            ElMessage.success($t('$added2'))
+            state.refresh = true
+          }
+        })
+        .catch((res) => {
+          errorHandler(res)
+        })
+    }
+    const errorHandler = (res) => {
+      if (!res) {
+        ElMessage.error($t('$catchError'))
+      }
     }
     onMounted(() => {
       // el-input
@@ -77,8 +88,8 @@ export default defineComponent({
     watch(
       () => state.isFocus,
       (newVal) => {
-        if (newVal && queryParam.catalogName) {
-          route.push('catalogList', { Cpage: state.market })
+        if (newVal && router.currentRoute.value.query.catalogName) {
+          router.push('catalogList', { Cpage: state.market })
           ElMessage.success($t('$removeFilter'))
         }
       }

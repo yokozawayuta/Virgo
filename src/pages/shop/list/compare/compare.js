@@ -5,7 +5,7 @@ function getCookie(name) {
   for (let i = 0; i < arrcookie.length; i++) {
     const arr = arrcookie[i].split('=')
     if (arr[0] === name) {
-      return arr[1]
+      return decodeURIComponent(arr[1])
     }
   }
   return ''

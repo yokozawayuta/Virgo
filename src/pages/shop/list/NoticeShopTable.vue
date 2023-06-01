@@ -9,10 +9,10 @@
       <NButton colorType="white" class="btn-margin-left" @click.stop="showOrder">
         並替
       </NButton>
-      <NButton colorType="white" class="btn-margin-left" @click="hanldeDownload('xls')">
+      <NButton colorType="white" class="btn-margin-left" @click="hanldeDownload('xls')" v-if="getAllAuthPro('CsvDownload')">
         <q-icon name="fas fa-download"></q-icon>XLS DL
       </NButton>
-      <NButton colorType="white" class="btn-margin-left" @click="hanldeDownload('csv')">
+      <NButton colorType="white" class="btn-margin-left" @click="hanldeDownload('csv')" v-if="getAllAuthPro('CsvDownload')">
         <q-icon name="fas fa-download"></q-icon>CSV DL
       </NButton>
       <NButton
@@ -64,6 +64,7 @@ import { useRoute } from 'vue-router'
 import { cloneDeep } from 'lodash'
 import { QTooltip } from 'quasar'
 import router from 'src/router/index.js'
+import store from 'src/store/index.js'
 export default {
   name: 'NoticeShopTable',
   components: {
@@ -80,6 +81,7 @@ export default {
     const conditionState = reactive({
       market: props.condition.market,
       shop_title: props.condition.shop_title,
+      platform_shop_code: props.condition.platform_shop_code,
       sort_type: 'order',
       order_type: 'desc'
     })
@@ -465,6 +467,7 @@ export default {
       (newval) => {
         conditionState.market = newval.market
         conditionState.shop_title = newval.shop_title
+        conditionState.platform_shop_code = newval.platform_shop_code
       },
       {
         deep: true
@@ -479,6 +482,9 @@ export default {
       }
     }
 
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
     return {
       ...toRefs(state),
       resData,
@@ -493,7 +499,8 @@ export default {
       handleChecked,
       handleSort,
       addToCompare,
-      queryData
+      queryData,
+      getAllAuthPro
     }
   }
 }

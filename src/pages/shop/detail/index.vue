@@ -68,8 +68,12 @@ export default {
         { type: '8', name: $t('$advertisementAnalysis'), icon: 'fa fa-fw', path: 'analysis' }
       ]
     })
-    if (getAllAuthPro('MarketingInvisible')) {
+    if (getAllAuthPro('MarketingInvisible') || state.market === 'amazon') {
       state.tabList.splice(6, 2)
+    }
+    if (state.market === 'amazon') {
+      state.tabList.splice(2, 1)
+      state.tabList.splice(5, 2)
     }
     watch(
       () => route.currentRoute.value.path,

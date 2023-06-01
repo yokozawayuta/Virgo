@@ -11,6 +11,7 @@ import { reactive, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
 import { cloneDeep } from 'lodash'
 import { getMonthsInRange } from 'src/util/date'
+import { $t } from 'src/boot/i18n'
 import { getCompareShop } from 'src/pages/shop/list/compare/compare'
 // import { cloneDeep } from 'lodash'
 export default {
@@ -19,7 +20,7 @@ export default {
   setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      market: route.currentRoute.value.query?.Cpage === 'amazon' ? 'amazontree' : route.currentRoute.value.query?.Cpage ? route.currentRoute.value.query?.Cpage : 'rakuten',
       categoryList: [],
       loading: true,
       lastData: {},
@@ -75,7 +76,6 @@ export default {
           }
         }
         state.loading = false
-        console.log(state.selectCategory)
         emit('callback', params.cid_path, title, true)
       }
     }
@@ -95,7 +95,7 @@ export default {
             str.push(prop.platform_shop_codes.indexOf(items.platform_shop_code) + 1)
           }
         })
-        obj.title = obj.title + '(' + str.join(',') + ')'
+        obj.title = obj.title + '(' + $t('$condition11') + str.join(',') + ')'
         arr.push(obj)
       })
       arr.unshift({ cid_path: '', title: 'All' })
@@ -148,7 +148,6 @@ export default {
         cidPath = state.categoryList[state.categoryList.length - 2].cidPath
       }
       state.loading = false
-      console.log(state.selectCategory)
       emit('callback', cidPath, title)
     }
     return {

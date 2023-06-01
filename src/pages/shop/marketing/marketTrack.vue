@@ -86,6 +86,9 @@ export default {
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
       adsType: route.currentRoute.value.query?.type || 'price'
     })
+    if (state.market === 'yahoo') {
+      state.typeList.splice(3, 1)
+    }
     const defaultSort = ref({
       prop: 'update_date',
       order: 'descending'

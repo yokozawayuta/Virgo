@@ -12,7 +12,7 @@
          <el-form-item label="ジャンル">
           <CategorySales :cidPath="cid_path" @callback="getCategory" :platform_shop_codes="platform_shop_codes" date_start="2022-01" date_end="2022-10"></CategorySales>
         </el-form-item>
-        <div class="b-flex"><NButton colorType="blue" @click="getData">検索</NButton></div>
+        <div class="b-flex"><NButton colorType="blue" @click="fakeSearch">検索</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
@@ -26,7 +26,7 @@
 import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
 import { useRoute } from 'vue-router'
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, onMounted } from 'vue'
 import { SHOP_URL, getShopScaleSales } from 'src/api/shop/shop.js'
 import DateRange from 'src/components/DateRange'
 import Chart from './Chart'
@@ -68,9 +68,9 @@ export default {
     function getCategory(category, title, isInit) {
       state.cid_path = category
       state.searchCategoryTmp = title
-      if (isInit) {
-        getData()
-      }
+      // if (isInit) {
+      //   getData()
+      // }
     }
     function getData() {
       state.loading = true
@@ -94,6 +94,19 @@ export default {
         .finally(() => {
           state.loading = false
         })
+    }
+
+    function fakeSearch() {
+      router.push({
+        name: 'categoryCompare',
+        query: {
+          market: route.query?.Cpage || 'rakuten',
+          date_start: state.dateStart,
+          date_end: state.dateEnd,
+          cid_path: encodeURIComponent(state.cid_path),
+          key: Math.random()
+        }
+      })
     }
 
     function initCondition() {
@@ -124,12 +137,18 @@ export default {
     }
 
     function geneMonthOption() {
-      const now = new Date()
-      const last14Month = new Date()
-      last14Month.setMonth(last14Month.getMonth() - 13)
-      state.monthOption = getMonthsInRange(last14Month, now)
-      state.dateStart = state.monthOption[0]
-      state.dateEnd = state.monthOption[state.monthOption.length - 1]
+      // const now = new Date()
+      // const last14Month = new Date()
+      // last14Month.setMonth(last14Month.getMonth() - 13)
+      // state.monthOption = getMonthsInRange(last14Month, now)
+      const monthRange = getCompareShop('shop-dateRange').monthRange
+      state.monthOption = getMonthsInRange(monthRange.start, monthRange.end)
+      if (!state.dateStart) {
+        state.dateStart = state.monthOption[0]
+      }
+      if (!state.dateEnd) {
+        state.dateEnd = state.monthOption[state.monthOption.length - 1]
+      }
     }
     geneMonthOption()
 
@@ -153,13 +172,15 @@ export default {
       router.push({ name: 'categoryCompare', query: { ...params } })
     }
 
+    onMounted(() => { getData() })
     return {
       ...toRefs(state),
       getData,
       handleDownload,
       getCategory,
       jumpToStrategy,
-      searchNext
+      searchNext,
+      fakeSearch
       // initData
     }
   }

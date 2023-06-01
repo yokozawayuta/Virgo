@@ -1,19 +1,35 @@
 <template>
-  <div class="stat-breadCrumb ">
+  <div class="stat-breadCrumb">
     <template v-for="(item, index) in breadCrumb" :key="index">
-      <span class="split" v-if="index !== 0"> > </span>
-      <span :class="index > 1 && index < breadCrumb.length - 1 ? 'blue' : ''" @click="index > 1 && index < breadCrumb.length - 1 ? changeFolder() : ''">{{ item }}</span>
+      <span class="split" v-if="index !== 0">></span>
+      <span
+        :class="index > 1 && index < breadCrumb.length - 1 ? 'blue' : ''"
+        @click="
+          index > 1 && index < breadCrumb.length - 1 ? changeFolder() : ''
+        "
+      >
+        {{ item }}
+      </span>
     </template>
   </div>
   <div class="content">
-    <ResultFrame >
-      <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" :collapse="true">
+    <ResultFrame>
+      <ChartFrame
+        :chartId="chartId"
+        @resize="resize"
+        class="n-margin-bottom20"
+        :collapse="true"
+      >
         <template #title>
-          <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+          <q-icon
+            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
+          ></q-icon>
         </template>
         <template #btns>
           <div v-if="getAllAuthPro('CsvDownload')" class="margin-right20">
-            <span @click.stop="showDialog = true" class="compare-item">{{ $t('$wayOfCompareItems') }}</span>
+            <span @click.stop="showDialog = true" class="compare-item">
+              {{ $t('$wayOfCompareItems') }}
+            </span>
             <NormalBtn
               class="btn margin-right20"
               label="XLS DL"
@@ -29,7 +45,13 @@
           </div>
         </template>
         <template #content>
-          <NTable border :tableName="tableName" :defaultSort="defaultSort" :tableData="tableData" @changeSort="getItemData('order', $event)" ></NTable>
+          <NTable
+            border
+            :tableName="tableName"
+            :defaultSort="defaultSort"
+            :tableData="tableData"
+            @changeSort="getItemData('order', $event)"
+          ></NTable>
         </template>
       </ChartFrame>
     </ResultFrame>
@@ -44,7 +66,10 @@
       class="b-justify-end q-mt-md"
     />
   </div>
-  <ItemCompareDialog v-model="showDialog" @callback="showDialog = false"></ItemCompareDialog>
+  <ItemCompareDialog
+    v-model="showDialog"
+    @callback="showDialog = false"
+  ></ItemCompareDialog>
 </template>
 
 <script>
@@ -65,13 +90,17 @@ import Tooltip from 'src/components/Tooltip.vue'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
-import AddBtnVue from './component/addBtn.vue'
+import AddBtnVue from './component/SetTrackItemBtn.vue'
 
-export default ({
+export default {
   components: { ResultFrame, ChartFrame, NormalBtn, NTable, ItemCompareDialog },
   setup() {
     const route = useRouter()
+    const resize = () => {
+      //
+    }
     const state = reactive({
+      chartId: 'itemTrack',
       breadCrumb: [],
       showDialog: false,
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
@@ -83,8 +112,6 @@ export default ({
       track_type: route.currentRoute.value.query?.catalog || 'price',
       sort_type: 'last_30_sales',
       order_type: 'desc'
-      // page: 1,
-      // page_size: 20
     })
     const defaultSort = ref({
       prop: 'last_30_sales',
@@ -93,7 +120,7 @@ export default ({
 
     // amazon has no price track or title track
     if (state.market === 'amazon') {
-      route.push({ name: 'mainlayout', query: { Cpage: 'amazon' } })
+      router.push({ name: 'mainlayout', query: { Cpage: 'amazon' } })
     }
 
     function getNameList() {
@@ -104,9 +131,9 @@ export default ({
           fixed: true,
           render(h, scope, $index) {
             return h(
-                <div style="display:flex; flex-flow:row; align-items:center; justify-content:flex-start">
-                  <img src={scope.item_image} style="width:60px;height:60px"/>
-                </div>
+              <div style="display:flex; flex-flow:row; align-items:center; justify-content:flex-start">
+                <img src={scope.item_image} style="width:60px;height:60px" />
+              </div>
             )
           }
         },
@@ -117,9 +144,20 @@ export default ({
           fixed: true,
           render(h, scope, $index) {
             return h(
-                <div>
-                  <a target='_blank' href={scope.item_url} title={scope?.item_title?.length > 100 ? scope.item_title : ''}> {scope?.item_title?.length > 100 ? scope?.item_title?.substring(0, 100) + '...' : scope.item_title}</a>
-                </div>
+              <div>
+                <a
+                  target="_blank"
+                  href={scope.item_url}
+                  title={
+                    scope?.item_title?.length > 100 ? scope.item_title : ''
+                  }
+                >
+                  {' '}
+                  {scope?.item_title?.length > 100
+                    ? scope?.item_title?.substring(0, 100) + '...'
+                    : scope.item_title}
+                </a>
+              </div>
             )
           }
         },
@@ -128,9 +166,27 @@ export default ({
           minWidth: 90,
           prop: 'index',
           fixed: true,
+          // prettier-ignore
           render(h, scope) {
             return h(
-              <div class="table-category">{scope.category ? Object.keys(scope?.category)?.map((key, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { getItemData('category', key) }}>{scope?.category[key]}</span></span>) : '' }</div>
+              <div class="table-category">
+                {scope.category
+                  ? Object.keys(scope?.category)?.map((key, index) => (
+                      <span>
+                        {' '}
+                        {index > 0 ? <span class="red">»</span> : ''}{' '}
+                        <span
+                          class="table-title"
+                          onClick={() => {
+                            getItemData('category', key)
+                          }}
+                        >
+                          {scope?.category[key]}
+                        </span>
+                      </span>
+                  ))
+                  : ''}
+              </div>
             )
           }
         },
@@ -142,7 +198,9 @@ export default ({
           render(h, scope) {
             return h(
               <div>
-                <a href={scope.shop_url} target='_blank'>{scope.shop_title}</a>
+                <a href={scope.shop_url} target="_blank">
+                  {scope.shop_title}
+                </a>
               </div>
             )
           }
@@ -161,7 +219,18 @@ export default ({
           fixed: true,
           render(h, scope) {
             return h(
-              <div> <span class={scope.free_postage === '込' ? 'postage-red' : 'postage-blue'}>{scope.free_postage === '込' ? $t('$isFreePostage') : $t('$notFreePostage')}</span></div>
+              <div>
+                {' '}
+                <span
+                  class={
+                    scope.free_postage === '込' ? 'postage-red' : 'postage-blue'
+                  }
+                >
+                  {scope.free_postage === '込'
+                    ? $t('$isFreePostage')
+                    : $t('$notFreePostage')}
+                </span>
+              </div>
             )
           }
         },
@@ -172,7 +241,20 @@ export default ({
           fixed: true,
           render(h, scope) {
             return h(
-              <div> <span class={scope.has_inventory === true ? 'postage-green' : 'postage-red'}>{scope.has_inventory === true ? $t('$isInventory') : $t('$notInventory')}</span></div>
+              <div>
+                {' '}
+                <span
+                  class={
+                    scope.has_inventory === true
+                      ? 'postage-green'
+                      : 'postage-red'
+                  }
+                >
+                  {scope.has_inventory === true
+                    ? $t('$isInventory')
+                    : $t('$notInventory')}
+                </span>
+              </div>
             )
           }
         },
@@ -184,7 +266,12 @@ export default ({
           fixed: true,
           render(h, scope) {
             return h(
-              <div> <span>{scope.point !== '' ? scope.point + $t('$pointUnit') : ''}</span></div>
+              <div>
+                {' '}
+                <span>
+                  {scope.point !== '' ? scope.point + $t('$pointUnit') : ''}
+                </span>
+              </div>
             )
           }
         },
@@ -204,16 +291,31 @@ export default ({
                   sortable: 'custom',
                   minWidth: 80,
                   fitColumn: true,
+                  // prettier-ignore
                   headerRender(h, scope) {
                     return (
-                        <span>
-                          <span>{$t('$sales')}</span>
-                          <Tooltip msg={(state.market === 'rakuten' ? $t('$salesDescription7daysRakuten') : state.market === 'yahoo' ? $t('$salesDescription7daysYahoo') : $t('$salesDescription7daysAmazon'))}></Tooltip>
-                        </span>
+                      <span>
+                        <span>{$t('$sales')}</span>
+                        <Tooltip
+                          msg={
+                            state.market === 'rakuten'
+                              ? $t('$salesDescription7daysRakuten')
+                              : state.market === 'yahoo'
+                                ? $t('$salesDescription7daysYahoo')
+                                : $t('$salesDescription7daysAmazon')
+                          }
+                        ></Tooltip>
+                      </span>
                     )
                   }
                 },
-                { label: $t('$quantity'), prop: 'last_7_num', sortable: 'custom', width: 40, fitColumn: true }
+                {
+                  label: $t('$quantity'),
+                  prop: 'last_7_num',
+                  sortable: 'custom',
+                  width: 40,
+                  fitColumn: true
+                }
               ]
             },
             {
@@ -227,16 +329,31 @@ export default ({
                   minWidth: 80,
                   sortable: 'custom',
                   fitColumn: true,
+                  // prettier-ignore
                   headerRender(h, scope) {
                     return (
-                          <span>
-                            <span>{$t('$sales')}</span>
-                            <Tooltip msg={(state.market === 'rakuten' ? $t('$salesDescription14daysRakuten') : state.market === 'yahoo' ? $t('$salesDescription14daysYahoo') : $t('$salesDescription14daysAmazon'))}></Tooltip>
-                          </span>
+                      <span>
+                        <span>{$t('$sales')}</span>
+                        <Tooltip
+                          msg={
+                            state.market === 'rakuten'
+                              ? $t('$salesDescription14daysRakuten')
+                              : state.market === 'yahoo'
+                                ? $t('$salesDescription14daysYahoo')
+                                : $t('$salesDescription14daysAmazon')
+                          }
+                        ></Tooltip>
+                      </span>
                     )
                   }
                 },
-                { label: $t('$quantity'), prop: 'last_14_num', width: 40, sortable: 'custom', fitColumn: true }
+                {
+                  label: $t('$quantity'),
+                  prop: 'last_14_num',
+                  width: 40,
+                  sortable: 'custom',
+                  fitColumn: true
+                }
               ]
             },
             {
@@ -250,21 +367,36 @@ export default ({
                   minWidth: 80,
                   sortable: 'custom',
                   fitColumn: true,
+                  // prettier-ignore
                   headerRender(h, scope) {
                     return (
                       <span>
                         <span>{$t('$sales')}</span>
-                        <Tooltip msg={(state.market === 'rakuten' ? $t('$salesDescription30daysRakuten') : state.market === 'yahoo' ? $t('$salesDescription30daysYahoo') : $t('$salesDescription30daysAmazon'))}></Tooltip>
+                        <Tooltip
+                          msg={
+                            state.market === 'rakuten'
+                              ? $t('$salesDescription30daysRakuten')
+                              : state.market === 'yahoo'
+                                ? $t('$salesDescription30daysYahoo')
+                                : $t('$salesDescription30daysAmazon')
+                          }
+                        ></Tooltip>
                       </span>
                     )
                   }
                 },
-                { label: $t('$quantity'), prop: 'last_30_num', width: 40, sortable: 'custom', fitColumn: true }
+                {
+                  label: $t('$quantity'),
+                  prop: 'last_30_num',
+                  width: 40,
+                  sortable: 'custom',
+                  fitColumn: true
+                }
               ]
             }
           ],
           minWidth: 360
-        }, // <Tooltip msg={(state.market === 'amazon' ? $t('$amazon') : state.market === 'yahoo' ? $t('$yahoo') : $t('$rakuten')) + $t('$salesTootip')}></Tooltip>
+        },
         {
           label: $t('$reviewNum2'),
           minWidth: 60,
@@ -288,18 +420,28 @@ export default ({
           minWidth: 90,
           prop: 'index',
           render(h, scope) {
+            const priceValue = () => {
+              return scope.status?.price_track ? $t('$open') : $t('$close')
+            }
+            const titleValue = () => {
+              return scope.status?.price_title ? $t('$open') : $t('$close')
+            }
             return h('div', {}, [
               h(AddBtnVue, {
                 market: state.market,
                 unique_item_code: scope.unique_item_code,
-                type: 'price',
-                value: scope.status?.price_track
+                track_type: 'price',
+                value: priceValue(),
+                bool: scope.status?.price_track,
+                type: $t('$priceOmit')
               }),
               h(AddBtnVue, {
                 market: state.market,
                 unique_item_code: scope.unique_item_code,
-                type: 'title',
-                value: scope.status?.title_track
+                track_type: 'title',
+                value: titleValue(),
+                bool: scope.status?.title_track,
+                type: $t('$nameOmit')
               })
             ])
           }
@@ -311,7 +453,10 @@ export default ({
             return h(
               <span
                 class="shop-operate"
-                onClick={() => { goToPath('detail', scope.unique_item_code) }}>
+                onClick={() => {
+                  goToPath('detail', scope.unique_item_code)
+                }}
+              >
                 {$t('$shop_operate')}
               </span>
             )
@@ -321,7 +466,11 @@ export default ({
     }
     getNameList()
 
-    state.breadCrumb.push(state.market.replace(state.market[0], state.market[0].toUpperCase()), $t('$itemAnalysis'), $t('$allFolders'))
+    state.breadCrumb.push(
+      state.market.replace(state.market[0], state.market[0].toUpperCase()),
+      $t('$itemAnalysis'),
+      $t('$allFolders')
+    )
     if (state.catalog === 'price') {
       state.breadCrumb.push($t('$itemListTrackPrice'))
     } else {
@@ -343,7 +492,15 @@ export default ({
       }
       queryData(1, true)
     }
-    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
+    const {
+      loading,
+      curPage,
+      pageSize,
+      result: tableData,
+      totalNum,
+      resData,
+      queryData
+    } = useMixPagination({
       step: 2,
       apiFunc: getItemList,
       params,
@@ -354,17 +511,25 @@ export default ({
       data.forEach((item, index) => {
         item.item_image = getSmallImg(state.market, item.item_image)
         item.price = numFormat(item.price)
-        item.last_30_sales = item.last_30_sales ? numFormat(item.last_30_sales * 1 / 1000) : item.last_30_sales
+        item.last_30_sales = item.last_30_sales
+          ? numFormat((item.last_30_sales * 1) / 1000)
+          : item.last_30_sales
         item.last_30_num = numFormat(item.last_30_num)
-        item.last_14_sales = item.last_14_sales ? numFormat(item.last_14_sales * 1 / 1000) : item.last_14_sales
+        item.last_14_sales = item.last_14_sales
+          ? numFormat((item.last_14_sales * 1) / 1000)
+          : item.last_14_sales
         item.last_14_num = numFormat(item.last_14_num)
-        item.last_7_sales = item.last_7_sales ? numFormat(item.last_7_sales * 1 / 1000) : item.last_7_sales
+        item.last_7_sales = item.last_7_sales
+          ? numFormat((item.last_7_sales * 1) / 1000)
+          : item.last_7_sales
         item.last_7_num = numFormat(item.last_7_num)
         item.review_num = numFormat(item.review_num)
-        item.review_rate = item.review_rate ? numFormat(item.review_rate, 2) : item.review_rate
-        item.notice_date = item.notice_date ? dayjs(item.notice_date).format('YYYY-MM-DD') : ''
-        item.status.price_track = item.status.price_track ? $t('$open') : $t('$close')
-        item.status.title_track = item.status.title_track ? $t('$open') : $t('$close')
+        item.review_rate = item.review_rate
+          ? numFormat(item.review_rate, 2)
+          : item.review_rate
+        item.notice_date = item.notice_date
+          ? dayjs(item.notice_date).format('YYYY-MM-DD')
+          : ''
       })
       return data
     }
@@ -374,12 +539,15 @@ export default ({
     }
 
     function changeFolder() {
-      route.push({ name: 'catalogList', query: { Cpage: state.market } })
+      router.push({ name: 'catalogList', query: { Cpage: state.market } })
     }
 
     function goToPath(type, code) {
       if (type === 'detail') {
-        router.push({ name: 'itemRankTrend', query: { market: state.market, code } }) // detail button
+        router.push({
+          name: 'itemRankTrend',
+          query: { market: state.market, code }
+        }) // detail button
       }
     }
 
@@ -402,10 +570,11 @@ export default ({
       openSetDialog,
       changeFolder,
       goToPath,
-      getAllAuthPro
+      getAllAuthPro,
+      resize
     }
   }
-})
+}
 </script>
 
 <style scoped lang="scss">
@@ -413,16 +582,16 @@ export default ({
   min-height: 500px;
   background: #ffffff;
   border: 1px solid #cccccc;
-  padding:20px;
+  padding: 20px;
 }
-.blue{
+.blue {
   color: #337ab7;
   text-decoration: none;
 }
-.blue:hover{
+.blue:hover {
   text-decoration: underline;
 }
-.pagination-content{
+.pagination-content {
   display: flex;
   flex-flow: row nowrap;
   align-items: center;

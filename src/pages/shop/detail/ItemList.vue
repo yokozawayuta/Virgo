@@ -62,7 +62,7 @@
 <script>
 import NormalBtn from 'src/components/NormalBtn'
 import { NDownLoad } from 'src/util/download'
-import { computed, reactive, toRefs, ref } from 'vue'
+import { computed, reactive, toRefs, ref, nextTick } from 'vue'
 import Tooltip from 'src/components/Tooltip.vue'
 import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
@@ -111,7 +111,8 @@ export default {
     state.tableName = [ // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
       {
         label: $t('$itemName'),
-        minWidth: 70,
+        width: 70,
+        fixed: true,
         render(h, scope) {
           return (
             <img src={scope.item_image} width="60" height="60" onClick={() => addItem(scope)}/>
@@ -122,6 +123,7 @@ export default {
         label: $t('$itemName'),
         width: 'auto',
         minWidth: 300,
+        fixed: true,
         render(h, scope) {
           return (
             <div class="table-title">
@@ -316,11 +318,12 @@ export default {
       {
         label: $t('$track'),
         width: 100,
+        fixed: 'right',
         render(h, scope) {
           return (
             <div>
-              <AddBtnVue value={scope.has_notice_price} unique_item_code={scope.unique_item_code} type='price' market={state.market} platform_shop_code={state.platform_shop_code}></AddBtnVue>
-              <AddBtnVue value={scope.has_notice_title} unique_item_code={scope.unique_item_code} type='title' market={state.market} platform_shop_code={state.platform_shop_code}></AddBtnVue>
+              <AddBtnVue value={scope.has_notice_price} unique_item_code={scope.unique_item_code} type='price' market={state.market} platform_shop_code={state.platform_shop_code} key={scope.unique_item_code} onCallback={() => reload()}></AddBtnVue>
+              <AddBtnVue value={scope.has_notice_title} unique_item_code={scope.unique_item_code} type='title' market={state.market} platform_shop_code={state.platform_shop_code} key={scope.unique_item_code} onCallback={() => reload()}></AddBtnVue>
             </div>
           )
         }
@@ -328,6 +331,7 @@ export default {
       {
         label: $t('$operate'),
         width: 100,
+        fixed: 'right',
         render(h, scope) {
           return h(
             <span
@@ -406,13 +410,11 @@ export default {
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {
-      if (row[0].level === 1) {
-        row[0].colSpan = 0
-        row[1].colSpan = 2
-        if (columnIndex === 0) {
-          return { display: 'none' }
-        }
-      }
+      nextTick(() => {
+        const x = document.getElementsByClassName('el-table__header')[0].rows[0].cells
+        x[0].colSpan = 2
+        x[1].style.display = 'none'
+      })
     }
     function getData(type, info) {
       if (type === 'order') {
@@ -443,6 +445,9 @@ export default {
     }
     function addItem(row) {
       state.compareRef.addItem(row)
+    }
+    function reload() {
+      queryData(curPage.value, true)
     }
     return {
       ...toRefs(state),

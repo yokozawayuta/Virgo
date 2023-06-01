@@ -158,7 +158,12 @@ export default {
             label: $t('$newPrice'),
             width: 150,
             prop: 'after_price',
-            fitColumn: true
+            fitColumn: true,
+            render(h, scope) {
+              return (
+                <span class='table-price'>{scope.after_price}<i class={scope.after_price > scope.pre_price ? 'fa fa-2x fa-arrow-up up-icon' : 'fa fa-2x fa-arrow-down down-icon'}></i></span>
+              )
+            }
           },
           {
             label: $t('$AdjustDate'),
@@ -173,7 +178,7 @@ export default {
             width: 70,
             render(h, scope) {
               return (
-            <img src={scope.item_image} width="60" height="60"/>
+                <img src={scope.item_image} width="60" height="60"/>
               )
             }
           },
@@ -252,15 +257,6 @@ export default {
               )
             }
           },
-          // {
-          //   label: $t('$confirmItem'),
-          //   width: '100',
-          //   render(h, scope) {
-          //     return (
-          //       <span>{$t('$confirmItem')}</span>
-          //     )
-          //   }
-          // },
           {
             label: $t('$category'),
             minWidth: 280,
@@ -273,13 +269,13 @@ export default {
           {
             label: $t('$shop_tableName7'),
             width: 200,
-            prop: 'after_point',
+            prop: 'pre_point',
             fitColumn: true
           },
           {
             label: $t('$shop_tableName8'),
             width: 200,
-            prop: 'update_date',
+            prop: 'after_point',
             headerRender(h, scope) {
               return h(
                 <span>
@@ -330,7 +326,8 @@ export default {
             date: state.date,
             date_end: params.date_end,
             date_start: params.date_start,
-            unique_item_code: encodeURIComponent(state.unique_item_code)
+            unique_item_code: encodeURIComponent(state.unique_item_code),
+            from: route.currentRoute.value.query?.from
           })
         })
       }
@@ -363,7 +360,9 @@ export default {
           platform_shop_code: encodeURIComponent(state.platform_shop_code),
           date_end: params.date_end,
           date_start: params.date_start,
-          unique_item_code: encodeURIComponent(state.unique_item_code)
+          date: route.currentRoute.value.query?.date,
+          unique_item_code: encodeURIComponent(state.unique_item_code),
+          from: route.currentRoute.value.query?.from
         })
       })
     }

@@ -27,9 +27,9 @@
         </el-form-item>
 
         <el-form-item label="日時">
-          <NDatePicker v-model="dateStart" :disabled-date="disabledDate"></NDatePicker>
+          <NDatePicker v-model="dateStart"></NDatePicker>
           &nbsp;~&nbsp;
-          <NDatePicker v-model="dateEnd" :disabled-date="disabledDate"></NDatePicker>
+          <NDatePicker v-model="dateEnd"></NDatePicker>
         </el-form-item>
         <div class="b-flex"><NButton colorType="blue" @click="search">検索</NButton></div>
       </el-form>
@@ -281,34 +281,28 @@ export default {
     }
 
     function initCondition() {
-      const now = new Date()
+      const now = new Date(state.date)
       let year = now.getFullYear()
       let month = now.getMonth()
-      const dateEnd = new Date(year, month, 0)
+      const dateEnd = new Date(year, month + 1, 0)
       state.dateEnd = dayjs(dateEnd).format('YYYY-MM-DD')
-      month = month - 1
+
       if (month === 0) { // 如果是0，则说明是1月份，上一个月就是去年的12月
         year -= 1
         month = 12
-      } else if (month === -1) {
-        year -= 1
-        month = 11
       }
-
       month = month < 10 ? ('0' + month) : month // 月份格式化：月份小于10则追加个0
 
       state.dateStart = year + '-' + month + '-01'
 
       if (route.query.type) {
-        const subAdTypeOptions = state.adTypeOptions[state.market].subAdTypeOptions
-        Object.keys(subAdTypeOptions).forEach(key => {
-          subAdTypeOptions[key].forEach(item => {
-            if (route.query.type === item.value) {
-              state.mainType = key * 1
-              state.subType = item.value
-              emit('addBreadCrumb', item.label)
-            }
-          })
+        state.mainType = route.query.type.split('-')[0] * 1
+        state.subType = route.query.type.split('-')[1]
+
+        state.adTypeOptions[state.market].subAdTypeOptions[state.mainType].forEach(item => {
+          if (state.subType === item.value) {
+            emit('addBreadCrumb', item.label)
+          }
         })
       } else {
         state.mainType = state.adTypeOptions[state.market].adTypeOptions[0].value

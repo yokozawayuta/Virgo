@@ -8,7 +8,16 @@
     >
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$amountItem') }}({{ count }}/{{ limit }})
+        {{ $t('$amountItem') }}
+        <el-tooltip
+          class="box-item"
+          content="現在追跡中/追跡上限"
+          placement="bottom"
+          effect="light"
+          :offset="1"
+        >
+          ({{ count }}/{{ limit }})
+        </el-tooltip>
       </template>
       <template #btns>
         <span class="q-mr-xs">
@@ -57,7 +66,7 @@ import { numFormat } from 'src/util/numFormat.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElTooltip } from 'element-plus'
 import { $t } from 'src/boot/i18n'
 import { getItemFolderListFolder, orderCatalog } from 'src/api/item.js'
 import store from 'src/store/index.js'
@@ -81,7 +90,7 @@ export default defineComponent({
   emits: ['emitDownload'],
   injects: ['showDialog', 'refresh'],
   setup(_, { emit }) {
-    const route = useRouter()
+    const router = useRouter()
     const emitDownload = (type) => {
       emit('download', type)
     }
@@ -90,7 +99,7 @@ export default defineComponent({
     }
     const state = reactive({
       chartId: 'catalog',
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      market: router.currentRoute.value.query?.Cpage || 'rakuten',
       checked: [],
       checkedName: [],
       isOrderStatus: false,
@@ -163,7 +172,9 @@ export default defineComponent({
                   width: 'auto',
                   fitColumn: true,
                   render(h, scope) {
-                    return h(<span>{numFormat(scope.last_7_sales)}</span>)
+                    return h(
+                      <span>{numFormat((scope.last_7_sales * 1) / 1000)}</span>
+                    )
                   }
                 }
               ],
@@ -178,7 +189,9 @@ export default defineComponent({
                   width: 'auto',
                   fitColumn: true,
                   render(h, scope) {
-                    return h(<span>{numFormat(scope.last_14_sales)}</span>)
+                    return h(
+                      <span>{numFormat((scope.last_14_sales * 1) / 1000)}</span>
+                    )
                   }
                 }
               ],
@@ -193,7 +206,9 @@ export default defineComponent({
                   width: 'auto',
                   fitColumn: true,
                   render(h, scope) {
-                    return h(<span>{numFormat(scope.last_30_sales)}</span>)
+                    return h(
+                      <span>{numFormat((scope.last_30_sales * 1) / 1000)}</span>
+                    )
                   }
                 }
               ],
@@ -209,64 +224,97 @@ export default defineComponent({
           render(h, scope) {
             return h('div', { class: 'text-center aj_addBorderLeft' }, [
               h(
-                NButton,
+                ElTooltip,
                 {
-                  colorType: 'orange',
-                  style:
-                    'color: white;display: inline-block;margin-right: 2px;',
-                  onClick(event) {
-                    linkTo(
-                      'itemListItem',
-                      {
-                        catalogId: scope.catalog_id,
-                        catalogTitle: scope.catalog_title
-                      },
-                      {
-                        Cpage: state.market,
-                        catalogId: scope.catalog_id
+                  content: $t('$gotoItemInCatalog'),
+                  effect: 'light',
+                  offset: 1,
+                  transition: ''
+                },
+                () => [
+                  h(
+                    NButton,
+                    {
+                      colorType: 'orange',
+                      style:
+                        'color: white;display: inline-block;margin-right: 2px;',
+                      onClick(event) {
+                        linkTo(
+                          'itemListItem',
+                          {
+                            catalogId: scope.catalog_id,
+                            catalogTitle: scope.catalog_title
+                          },
+                          {
+                            Cpage: state.market,
+                            catalogId: scope.catalog_id
+                          }
+                        )
                       }
-                    )
-                  }
-                },
-                () => $t('$itemOmit')
+                    },
+                    () => $t('$itemOmit')
+                  )
+                ]
               ),
               h(
-                NButton,
+                ElTooltip,
                 {
-                  colorType: 'orange',
-                  style:
-                    'color: white;display: inline-block;margin-right: 2px;',
-                  onClick(event) {
-                    linkTo(
-                      'itemTrend',
-                      {
-                        catalogId: scope.catalog_id,
-                        catalogTitle: scope.catalog_title
-                      },
-                      { Cpage: state.market, catalogId: scope.catalog_id }
-                    )
-                  }
+                  content: $t('$gotoItemTrend'),
+                  effect: 'light',
+                  offset: 1,
+                  transition: ''
                 },
-                () => $t('$trendOmit')
+                () => [
+                  h(
+                    NButton,
+                    {
+                      colorType: 'orange',
+                      style:
+                        'color: white;display: inline-block;margin-right: 2px;',
+                      onClick(event) {
+                        linkTo(
+                          'itemTrend',
+                          {
+                            catalogId: scope.catalog_id,
+                            catalogTitle: scope.catalog_title
+                          },
+                          { Cpage: state.market, catalogId: scope.catalog_id }
+                        )
+                      }
+                    },
+                    () => $t('$trendOmit')
+                  )
+                ]
               ),
               h(
-                NButton,
+                ElTooltip,
                 {
-                  colorType: 'orange',
-                  style:
-                    'color: white;display: inline-block;margin-right: 2px;',
-                  onClick(event) {
-                    linkTo(
-                      'itemTrack',
-                      {
-                        catalogId: scope.catalog_id,
-                        catalogTitle: scope.catalog_title
-                      },
-                      { Cpage: state.market, catalogId: scope.catalog_id }
-                    )
-                  }
+                  content: $t('$gotoItemTrack'),
+                  effect: 'light',
+                  offset: 1,
+                  transition: ''
                 },
-                () => $t('$trackOmit')
+                () => [
+                  h(
+                    NButton,
+                    {
+                      colorType: 'orange',
+                      style:
+                        'color: white;display: inline-block;margin-right: 2px;',
+                      onClick(event) {
+                        linkTo(
+                          'itemTrack',
+                          {
+                            catalogId: scope.catalog_id,
+                            catalogTitle: scope.catalog_title
+                          },
+                          { Cpage: state.market, catalogId: scope.catalog_id }
+                        )
+                      }
+                    },
+                    () => $t('$trackOmit')
+                  )
+                ]
               )
             ])
           }
@@ -365,13 +413,22 @@ export default defineComponent({
         catalog_id: id,
         order_type: order
       }
-      orderCatalog(params).then((res) => {
-        if (res.data.code === 20000) {
-          state.refresh = true
-        } else {
-          ElMessage.error($t('$operationIncomplete'))
-        }
-      })
+      orderCatalog(params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            state.refresh = true
+          } else {
+            ElMessage.error($t('$operationIncomplete'))
+          }
+        })
+        .catch((res) => {
+          errorHandler(res)
+        })
+    }
+    const errorHandler = (res) => {
+      if (!res) {
+        ElMessage.error($t('$catchError'))
+      }
     }
     const selectAllCheckBox = (checked) => {
       if (checked) {
@@ -435,10 +492,10 @@ export default defineComponent({
       store.commit('item/setNoticeItemCount', resData.value.notice_item_count)
       store.commit('item/setNoticeItemLimit', resData.value.notice_item_limit)
 
-      if (route.currentRoute.value.query.catalogName) {
+      if (router.currentRoute.value.query.catalogName) {
         const result = data.filter((data) =>
           data.catalog_title.includes(
-            route.currentRoute.value.query.catalogName
+            router.currentRoute.value.query.catalogName
           )
         )
         return result
@@ -453,7 +510,7 @@ export default defineComponent({
       return store.state.item.limit
     })
     const linkTo = (name, state, query) => {
-      route.push({ name, state, query })
+      router.push({ name, state, query })
     }
     const moveToTop = () => {
       const scrollHeight = curPage.value > 1 ? 340 : 0

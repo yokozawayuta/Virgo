@@ -10,10 +10,10 @@
         <NButton colorType="white" class="btn-margin-left" @click.stop="showOrder">
           並替
         </NButton>
-        <NButton colorType="white" class="btn-margin-left" @click="hanldeDownload('xls')">
+        <NButton colorType="white" class="btn-margin-left" @click="hanldeDownload('xls')" v-if="getAllAuthPro('CsvDownload')">
           <q-icon name="fas fa-download"></q-icon>XLS DL
         </NButton>
-        <NButton colorType="white" class="btn-margin-left" @click="hanldeDownload('csv')">
+        <NButton colorType="white" class="btn-margin-left" @click="hanldeDownload('csv')" v-if="getAllAuthPro('CsvDownload')">
           <q-icon name="fas fa-download"></q-icon>CSV DL
         </NButton>
         <NButton
@@ -61,6 +61,7 @@ import { cloneDeep } from 'lodash'
 import { NDownLoad } from 'src/util/download'
 import ToolTip from 'src/components/Tooltip'
 import router from 'src/router/index.js'
+import store from 'src/store/index.js'
 export default {
   name: 'MarkeingTable',
   components: {
@@ -466,7 +467,7 @@ export default {
     }
 
     function emitNoticeShop(e, row) {
-      emit('notice', row.platform_shop_code)
+      emit('notice', row)
     }
 
     function selectable(row) {
@@ -475,6 +476,10 @@ export default {
       } else {
         return false
       }
+    }
+
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
     }
     return {
       ...toRefs(state),
@@ -488,7 +493,8 @@ export default {
       emitDelete,
       showOrder,
       handleChecked,
-      queryData
+      queryData,
+      getAllAuthPro
     }
   }
 }

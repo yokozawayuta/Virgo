@@ -490,23 +490,16 @@ export default {
       router.push({ name: '404' })
     }
 
-    function getQuery(url) {
-      const arr = url.split('?')
-      return arr.length === 2 ? arr[1] : ''
-    }
+    // function getQuery(url) {
+    //   const arr = url.split('?')
+    //   return arr.length === 2 ? arr[1] : ''
+    // }
 
-    function getUrlWithoutQuery(url) {
-      return url.split('?')[0]
-    }
+    // function getUrlWithoutQuery(url) {
+    //   return url.split('?')[0]
+    // }
     function onItemClick(newMarket) {
-      let query = getQuery(route.path)
-      if (query) {
-        query = query + 'Cpage=' + newMarket
-      } else {
-        query = query + '?Cpage=' + newMarket
-      }
-      const url = getUrlWithoutQuery(window.location.href) + query
-      return url
+      return `${process.env.BASEURL}/dashboard?Cpage=${newMarket}`
     }
 
     const url = {
