@@ -2,7 +2,7 @@
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" class="shop-form">
-        <el-form-item label="期間選択">
+        <el-form-item :label="$t('$shop_compareShop_13')">
            <DateRange
             v-model:startMonth="dateStart"
             v-model:endMonth="dateEnd"
@@ -12,7 +12,7 @@
         <el-form-item label="ジャンル">
           <CategoryCascadeSales :cidPath="cid_path" @callback="getCategory" :platform_shop_codes="platform_shop_codes" ref="categoryRef"></CategoryCascadeSales>
         </el-form-item>
-        <div class="b-flex"><NButton colorType="blue" @click="fakeSearch">検索</NButton></div>
+        <div class="b-flex"><NButton colorType="blue" @click="fakeSearch">{{$t('$shop_compareShop_15')}}</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>

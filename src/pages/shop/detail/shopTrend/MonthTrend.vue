@@ -2,14 +2,14 @@
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" >
-        <el-form-item label="期間選択" class="shop-form">
+        <el-form-item :label="$t('$shop_detail_37')" class="shop-form">
           <DateRange
             v-model:startMonth="dateStart"
             v-model:endMonth="dateEnd"
             :monthArr="monthOption"
           />
         </el-form-item>
-         <div class="b-flex"><NButton colorType="blue" @click="getData">検索</NButton></div>
+         <div class="b-flex"><NButton colorType="blue" @click="getData">{{$t('$shop_detail_2')}}</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>

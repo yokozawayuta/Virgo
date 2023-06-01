@@ -2,7 +2,7 @@
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" class="shop-form">
-        <el-form-item label="広告種類">
+        <el-form-item :label="$t('$shop_marketing_11')">
           <el-select v-model="mainType" @change="setSubType">
             <el-option
               v-for="item in adTypeOptions[market].adTypeOptions"
@@ -26,12 +26,12 @@
           </el-select>
         </el-form-item>
 
-        <el-form-item label="日時">
+        <el-form-item :label="$t('$shop_marketing_14')">
           <NDatePicker v-model="dateStart"></NDatePicker>
           &nbsp;~&nbsp;
           <NDatePicker v-model="dateEnd"></NDatePicker>
         </el-form-item>
-        <div class="b-flex"><NButton colorType="blue" @click="search">検索</NButton></div>
+        <div class="b-flex"><NButton colorType="blue" @click="search">{{$t('$shop_marketing_13')}}</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>

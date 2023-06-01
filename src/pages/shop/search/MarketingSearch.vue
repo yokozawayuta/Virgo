@@ -17,7 +17,7 @@
         <ConditionFrame icon="fas fa-sliders-h">
           <el-form label-width="200px" label-position="left" :rules="rules">
             <el-row>
-              <el-form-item label="期間">
+              <el-form-item :label="$t('$shop_search_1')">
                 <el-select v-model="condition.notice_month">
                   <el-option
                     v-for="item in dateOptions"
@@ -30,7 +30,7 @@
             </el-row>
 
             <el-row v-if="getAllAuthPro('SearchPlan')">
-              <el-form-item label="広告種類">
+              <el-form-item :label="$t('$shop_search_2')">
                 <el-select v-model="mainType">
                   <el-option
                     v-for="item in adTypeOptions[condition.market].adTypeOptions"
@@ -60,7 +60,7 @@
             </el-row>
 
             <el-row v-if="condition.market === 'rakuten' && getAllAuthPro('SearchPlan')">
-              <el-form-item label="楽天企画">
+              <el-form-item :label="$t('$shop_search_3')">
                 <el-select v-model="condition.rakuten_event" class="autoWidth-select">
                  <template #prefix>
                   {{(eventOptions.find(s => s.value === condition.rakuten_event) || {}).label}}
@@ -76,7 +76,7 @@
             </el-row>
 
             <el-row>
-              <el-form-item label="ジャンル">
+              <el-form-item :label="$t('$shop_search_4')">
                 <el-select v-model="condition.cid_path" class="autoWidth-select">
                  <template #prefix>
                   {{(categoryOptions.find(s => s.value === condition.cid_path) || {}).label}}
@@ -91,23 +91,23 @@
               </el-form-item>
             </el-row>
             <el-row>
-              <el-form-item label="ショップ名">
+              <el-form-item :label="$t('$shop_search_5')">
                 <el-input v-model="condition.shop_keyword_like"></el-input>
               </el-form-item>
             </el-row>
             <el-row>
-              <el-form-item label="ショップURL">
+              <el-form-item :label="$t('$shop_search_6')">
                 <el-input v-model="condition.shop_url"></el-input>
               </el-form-item>
             </el-row>
             <el-row>
-              <el-form-item label="当月売上指数(千円)">
+              <el-form-item :label="$t('$shop_search_7')">
                 <el-input v-model="condition.cur_month_sales_start"></el-input
-                ><span class="itemLabel">以上</span>
+                ><span class="itemLabel">{{$t('$shop_search_8')}}</span>
               </el-form-item>
             </el-row>
             <el-row>
-              <el-form-item label="上昇指数" prop="explosive_index">
+              <el-form-item :label="$t('$shop_search_9')" prop="explosive_index">
                 <el-input v-model="condition.explosive_index_start"></el-input>
                 &nbsp;~&nbsp;
                 <el-input v-model="condition.explosive_index_end"></el-input>
@@ -116,7 +116,7 @@
 
             <div class="q-ml-md">
               <NButton colorType="green" @click="getData">
-                <q-icon name="fas fa-search"></q-icon>上昇ショップ検索
+                <q-icon name="fas fa-search"></q-icon>{{$t('$shop_search_10')}}
               </NButton>
             </div>
           </el-form>
@@ -125,7 +125,7 @@
         <ResultFrame>
           <ChartFrame @download="download" chartId="searchTable">
             <template #title>
-              <div class="title">リスト</div>
+              <div class="title">{{$t('$shop_search_11')}}</div>
             </template>
             <template #btns>
               <NButton
@@ -148,7 +148,7 @@
                 colorType="white"
                 class="btn-margin-left btn-margin-left2"
                 @click="handleNotice"
-                >追迹
+                >{{$t('$shop_search_12')}}
               </NButton>
             </template>
             <template #content>
@@ -182,18 +182,18 @@
         </ResultFrame>
         <NDialog v-model="dialogShow" style="width: 360px" :show-close="false" top="30vh">
           <template #header>
-            <div class="dialog-title">要注意!</div>
+            <div class="dialog-title">{{ $t('$scale_table13')}}</div>
           </template>
           <div class="dialog-text">
-            <p>既に<span class="add-text">{{ resData.notice_shop_count }}</span>店舗が登録されており、</p>
+            <p>{{ $t('$scale_table14')}}<span class="add-text">{{ resData.notice_shop_count }}</span>{{ $t('$scale_table15')}}</p>
             <p>
-              残り<span class="add-text">{{
+             {{ $t('$scale_table16')}}<span class="add-text">{{
                 resData.notice_shop_limit - resData.notice_shop_count
-              }}</span>店舗を追加することができます。
+              }}</span>{{ $t('$scale_table17')}}
             </p>
             <p style="marign-bottom: none">
-              広告分析に追加登録しますか？<br />
-              (追加後<span class="add-text">30</span>日間は一覧から削除できません。)
+              {{ $t('$scale_table18')}}<br />
+              ({{ $t('$scale_table19')}}<span class="add-text">30</span>{{ $t('$scale_table20')}})
             </p>
             <div class="dialog-footer" style="margin-bottom: 1.75em">
               <NButton
@@ -317,9 +317,9 @@ export default {
               route.query?.Cpage?.[0].toUpperCase()
             ) || 'Rakuten'
         },
-        { title: 'ショップ分析' },
-        { title: 'ショップ一覧' },
-        { title: 'ショップ検索' }
+        { title: $t('$shop_search_21') },
+        { title: $t('$shop_search_22') },
+        { title: $t('$shop_search_23') }
       ]
     })
 
@@ -331,14 +331,14 @@ export default {
           ![undefined, ''].includes(state.condition[start]) &&
           !(state.condition[start] + '').match(/^(-)?\d+(\.\d+)?$/g)
         ) {
-          callback(new Error('フォーマットエラー'))
+          callback(new Error($t('$shop_search_24')))
           return
         }
         if (
           ![undefined, ''].includes(state.condition[end]) &&
           !(state.condition[end] + '').match(/^(-)?\d+(\.\d+)?$/g)
         ) {
-          callback(new Error('フォーマットエラー'))
+          callback(new Error($t('$shop_search_24')))
           return
         }
 
@@ -347,7 +347,7 @@ export default {
           ![undefined, ''].includes(state.condition[end])
         ) {
           if (state.condition[start] * 1 > state.condition[end] * 1) {
-            callback(new Error('フォーマットエラー'))
+            callback(new Error($t('$shop_search_24')))
           } else {
             callback()
           }
@@ -693,7 +693,7 @@ export default {
 
     const tableNameList = [
       {
-        label: 'ショップ名',
+        label: $t('$shop_search_25'),
         width: 'auto',
         render(h, row) {
           return h(
@@ -705,22 +705,22 @@ export default {
       },
 
       {
-        label: 'ジャンル',
+        label: $t('$shop_search_26'),
         width: 150,
         prop: 'main_category_title'
       },
       {
-        label: '地域',
+        label: $t('$shop_search_27'),
         width: 150,
         prop: 'region'
       },
       {
-        label: '日時',
+        label: $t('$shop_search_28'),
         width: 150,
         prop: 'date'
       },
       {
-        label: '上昇指数',
+        label: $t('$shop_search_29'),
         width: 150,
         render(h, row) {
           return (
@@ -729,7 +729,7 @@ export default {
         }
       },
       {
-        label: '楽天企画',
+        label: $t('$shop_search_30'),
         width: 150,
         render(h, row) {
           if (row.rakuten_event && row.rakuten_event.length > 0) {
@@ -747,7 +747,7 @@ export default {
         }
       },
       {
-        label: 'ショップ広告',
+        label: $t('$shop_search_31'),
         width: 150,
         render(h, row) {
           const result = []
@@ -758,7 +758,7 @@ export default {
         }
       },
       {
-        label: '商品広告',
+        label: $t('$shop_search_32'),
         width: 150,
         render(h, row) {
           const result = []
@@ -769,26 +769,26 @@ export default {
         }
       },
       {
-        label: '商品名変更数',
+        label: $t('$shop_search_33'),
         width: 150,
         prop: 'title_change_count'
       },
       {
-        label: '価格変更数',
+        label: $t('$shop_search_34'),
         width: 150,
         prop: 'price_change_count'
       },
       {
         width: 150,
         prop: 'point_change_count',
-        label: 'ポイント変更数'
+        label: $t('$shop_search_35')
       },
       {
         width: 100,
         headerRender() {
           return (
             <div>
-              選択
+              {$t('$shop_search_36')}
               <input
                 type="checkbox"
                 checked={state.checkedAll}
@@ -800,7 +800,7 @@ export default {
         render(h, row) {
           if (row.shop_noticeable > 0) {
             if (row.shop_noticed) {
-              return <span>追跡済み</span>
+              return <span> {$t('$shop_search_37')}</span>
             }
             return (
               <div style="display:flex; flex-flow: row nowrap;align-item:center; justify-content: center;">
@@ -890,8 +890,8 @@ export default {
 
     function handleNotice() {
       if (state.checked.length === 0) {
-        apiDialogState.apiDialogHeader = '警告'
-        apiDialogState.apiDialogMsg = '追跡しているショップが1つもありません!'
+        apiDialogState.apiDialogHeader = $t('$shop_search_38')
+        apiDialogState.apiDialogMsg = $t('$shop_search_39')
         apiDialogState.apiDialogBtnFunc = () => {
           cancelDialog('apiDialogShow')
         }
@@ -976,11 +976,11 @@ export default {
 
       addNoticeShopAPI(queryParams).then((res) => {
         if (res.data.data.success) {
-          apiDialogState.apiDialogMsg = '追跡に成功しました！'
+          apiDialogState.apiDialogMsg = $t('$shop_search_40')
           apiDialogState.apiDialogHeader = ''
         } else {
           apiDialogState.apiDialogMsg = res.data.data.msg
-          apiDialogState.apiDialogHeader = '警告'
+          apiDialogState.apiDialogHeader = $t('$shop_search_38')
         }
         apiDialogState.apiDialogBtnFunc = () => {
           queryData(1, true)

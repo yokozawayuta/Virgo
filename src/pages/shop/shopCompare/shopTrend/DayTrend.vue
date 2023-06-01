@@ -2,12 +2,12 @@
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" class="shop-form">
-        <el-form-item label="日時">
+        <el-form-item :label="$t('$shop_compareShop_20')">
           <NDatePicker v-model="dateStart"></NDatePicker>
           &nbsp;~&nbsp;
           <NDatePicker v-model="dateEnd"></NDatePicker>
         </el-form-item>
-        <div class="b-flex"><NButton colorType="blue" @click="getData">検索</NButton></div>
+        <div class="b-flex"><NButton colorType="blue" @click="getData">{{$t('$shop_compareShop_15')}}</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>

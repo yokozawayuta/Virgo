@@ -4,13 +4,13 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
-          競合ジャンル 売上指数(千円)
+          {{$t('$shop_compareShop_1')}}
         </div>
       </template>
       <template #content>
         <template v-if="!showNoData">
           <div class="chart-title">
-            {{ searchCategory }}売上指数（{{ numFormat(data.summary?.sales / 1000) }}千円）
+            {{ searchCategory }} {{$t('$shop_compareShop_2', {value:  numFormat(data.summary?.sales / 1000)})}}
           </div>
           <div
             :id="chartId + 'bar'"
@@ -19,9 +19,9 @@
 
           </div>
           <div class="tip">
-            <button class="strategy_btn" style="cursor:unset">施策</button>をクリックするとジャンル別のトレンド・施策へ遷移します
+            <button class="strategy_btn" style="cursor:unset">{{$t('$shop_compareShop_3')}}</button>{{$t('$shop_compareShop_4')}}
           </div>
-          <div  class="tip">※グラフをクリックすると下層ジャンルのグラフを表示します。</div>
+          <div  class="tip">{{$t('$shop_compareShop_5')}}</div>
           <div class="margin-collapse"></div>
         </template>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
@@ -36,6 +36,7 @@ import { useChart } from 'src/util/chart.js'
 import ChartFrame from 'src/components/ChartFrame'
 import { numFormat } from 'src/util/numFormat.js'
 import { init as initQuestionMark } from '../strategyCompare/question-mark.js'
+import { $t } from 'src/boot/i18n'
 export default {
   name: 'CategoryCompare',
   components: { ChartFrame },
@@ -66,25 +67,25 @@ export default {
           if (params.length === 1 && !params[0].data?.date) { return '' }
           let data = ''
           data += `<div>${params[0].data.date[0]} - ${params[0].data.date[1]}</div>`
-          data += `<div>ジャンル: ${params[0].axisValue}</div>`
-          data += `<div>比較店舗売上平均値:${numFormat(
+          data += `<div>${$t('$shop_compareShop_6')}: ${params[0].axisValue}</div>`
+          data += `<div>${$t('$shop_compareShop_7')}:${numFormat(
             params[0].data.avg / 1000
-          )}千円</div>`
+          )}${$t('$shop_compareShop_8')}</div>`
           data += `<table>
                     <tr>
                         <td></td>
-                        <td>売上指数</td>
-                        <td>売上差分<span class="question-mark" data-pop="最大値に対する売上差分"></span></td>
+                        <td>${$t('$shop_compareShop_9')}</td>
+                        <td>${$t('$shop_compareShop_10')}<span class="question-mark" data-pop="${$t('$shop_compareShop_11')}"></span></td>
                     </tr>`
 
           params.forEach((shop, index) => {
             if (index !== params.length - 1) {
               data += `<tr>
                         <td style="color:${shop.color}">${shop.data.shop_name}</td>
-                        <td>${numFormat(shop.data.value / 1000)}千円</td>
+                        <td>${numFormat(shop.data.value / 1000)}${$t('$shop_compareShop_8')}</td>
                         <td style="${
                           shop.data.sales_max_diff * 1 ? 'color: #F47459' : ''
-                        }">${numFormat(shop.data.sales_max_diff / 1000)}千円</td>
+                        }">${numFormat(shop.data.sales_max_diff / 1000)}${$t('$shop_compareShop_8')}</td>
                     </tr>`
             }
           })
@@ -116,7 +117,7 @@ export default {
       })
 
       seriesData.avg = {
-        name: '平均値',
+        name: $t('$shop_compareShop_8'),
         data: []
       }
 
@@ -249,7 +250,7 @@ export default {
               const button = document.createElement('button')
               button.classList.add('strategy_btn')
               button.classList.add('strategy_btn_position')
-              button.textContent = '施策'
+              button.textContent = $t('$shop_compareShop_3')
               button.style.left = left - width - 50 + 'px'
               button.style.top = top - 10 + 'px'
               button.onclick = function () {

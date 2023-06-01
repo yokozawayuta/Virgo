@@ -23,7 +23,7 @@ import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
 import { reactive, toRefs, watch } from 'vue'
 import { numFormat } from 'src/util/numFormat.js'
-// import { $t } from 'src/boot/i18n'
+import { $t } from 'src/boot/i18n'
 export default {
   name: 'AdTable',
   components: {
@@ -61,105 +61,105 @@ export default {
 
     const tableNameListWeb = [
       {
-        label: '日時',
+        label: $t('$shop_marketing_14'),
         prop: 'date'
       },
       {
-        label: 'ランク入り商品数',
+        label: $t('$shop_marketing_15'),
         prop: 'hot_item_num'
       },
       {
-        label: '売上指数（千円）',
+        label: $t('$shop_marketing_16'),
         prop: 'sales'
       },
       {
-        label: 'タイプ',
+        label: $t('$shop_marketing_3'),
         prop: 'type'
       },
       {
-        label: 'タイトル',
+        label: $t('$shop_marketing_4'),
         prop: 'title'
       },
       {
-        label: '広告ページ',
+        label: $t('$shop_marketing_5'),
         prop: 'ad_page',
         render(h, row) {
           if (row.ad_page) {
-            return (<a href={row.ad_page} target="_blank">掲載ページへ</a>)
+            return (<a href={row.ad_page} target="_blank">{ $t('$shop_marketing_6')}</a>)
           } else {
             return ''
           }
         }
       },
       {
-        label: 'ショップページ',
+        label: $t('$shop_marketing_17'),
         prop: 'shop_page',
         render(h, row) {
           if (row.shop_page) {
-            return (<a href={row.shop_page} target="_blank">掲載ページへ</a>)
+            return (<a href={row.shop_page} target="_blank">{ $t('$shop_marketing_6')}</a>)
           } else {
             return ''
           }
         }
       },
       {
-        label: '内容',
+        label: $t('$shop_marketing_7'),
         prop: 'content'
       }
     ]
 
     const tableNameListMail = [
       {
-        label: '日時',
+        label: $t('$shop_marketing_14'),
         prop: 'date'
       },
       {
-        label: 'ランク入り商品数',
+        label: $t('$shop_marketing_15'),
         prop: 'hot_item_num'
       },
       {
-        label: '売上指数（千円）',
+        label: $t('$shop_marketing_16'),
         prop: 'sales'
       },
       {
-        label: 'タイプ',
+        label: $t('$shop_marketing_3'),
         prop: 'type'
       },
       {
-        label: 'タイトル',
+        label: $t('$shop_marketing_4'),
         prop: 'title'
       }
     ]
 
     const tableNameListSearch = [
       {
-        label: '日時',
+        label: $t('$shop_marketing_14'),
         prop: 'date'
       },
       {
-        label: 'ランク入り商品数',
+        label: $t('$shop_marketing_15'),
         prop: 'hot_item_num'
       },
       {
-        label: '売上指数（千円）',
+        label: $t('$shop_marketing_16'),
         prop: 'sales'
       },
       {
-        label: '広告ページ',
+        label: $t('$shop_marketing_5'),
         prop: 'ad_page',
         render(h, row) {
           if (row.ad_page) {
-            return (<a href={row.ad_page} target="_blank">掲載ページへ</a>)
+            return (<a href={row.ad_page} target="_blank">{ $t('$shop_marketing_6')}</a>)
           } else {
             return ''
           }
         }
       },
       {
-        label: 'CPCテキスト',
+        label: $t('$shop_marketing_18'),
         prop: 'cpc_text'
       }, {
-        label: 'CPC画像',
+        label: $t('$shop_marketing_19'),
         prop: 'cpc_img'
       }
     ]
