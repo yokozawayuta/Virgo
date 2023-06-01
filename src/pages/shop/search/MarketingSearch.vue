@@ -643,9 +643,9 @@ export default {
       promiseArr.push(promise1)
 
       const startDate = new Date()
-      let times = 14
+      let times = 13
       if (getAllAuthPro('Check2YearsData')) {
-        times = 24
+        times = 23
       }
       for (let i = 1; i <= times; i++) {
         startDate.setMonth(startDate.getMonth() - 1)
