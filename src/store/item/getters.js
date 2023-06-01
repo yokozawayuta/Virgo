@@ -1,3 +1,2 @@
-export const count = state => {
-  return state.count
-}
+export const count = state => state.count
+export const getCatalogInfo = state => state.catalogInfo
