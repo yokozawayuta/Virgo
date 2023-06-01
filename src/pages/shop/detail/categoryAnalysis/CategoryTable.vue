@@ -4,7 +4,7 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
-          詳細
+          {{$t('$shop_detail_9')}}
         </div>
       </template>
       <template #content>
@@ -25,7 +25,7 @@ import NTable from 'src/components/NTable'
 import { reactive, toRefs, watch } from 'vue'
 import { numFormat } from 'src/util/numFormat.js'
 import { cloneDeep } from 'lodash'
-// import { $t } from 'src/boot/i18n'
+import { $t } from 'src/boot/i18n'
 import { useRoute } from 'vue-router'
 export default {
   name: 'TrendTable',
@@ -65,11 +65,11 @@ export default {
 
     const tableNameList = [
       {
-        label: '売上指数(千円)',
+        label: $t('$shop_detail_32'),
         prop: 'sales'
       }, {
 
-        label: 'ランク入り商品数',
+        label: $t('$shop_detail_33'),
         prop: 'hot_item_num'
 
       }
@@ -77,7 +77,7 @@ export default {
 
     function geneHeader() {
       state.tableName = cloneDeep(tableNameList)
-      const label = ['第一階層', '第二階層', '第三階層', '第四階層', '第五階層']
+      const label = [$t('$shop_detail_48'), $t('$shop_detail_49'), $t('$shop_detail_50'), $t('$shop_detail_51'), $t('$shop_detail_52')]
       let level = ''
       if (props.searchLevel === 'leaf') {
         level = 5

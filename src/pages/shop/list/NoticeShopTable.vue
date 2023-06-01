@@ -1,13 +1,13 @@
 <template>
   <ChartFrame>
     <template #title>
-      <q-icon name="fas fa-list"></q-icon>&nbsp;追加済みショップ({{
-        resData.total_num
+      <q-icon name="fas fa-list"></q-icon>&nbsp;{{$t('$shop_search_47')}}({{
+        resData.notice_shop_count
       }}/{{ resData.notice_shop_limit }})
     </template>
     <template #btns>
       <NButton colorType="white" class="btn-margin-left" @click.stop="showOrder">
-        並替
+         {{$t('$shop_list_19')}}
       </NButton>
       <NButton colorType="white" class="btn-margin-left" @click="hanldeDownload('xls')" v-if="getAllAuthPro('CsvDownload')">
         <q-icon name="fas fa-download"></q-icon>XLS DL
@@ -19,7 +19,7 @@
         colorType="white"
         class="btn-margin-left btn-margin-left2"
         @click="emitDelete"
-        >削除
+        >{{$t('$shop_list_18')}}
       </NButton>
     </template>
 
@@ -65,6 +65,7 @@ import { cloneDeep } from 'lodash'
 import { QTooltip } from 'quasar'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
+import { $t } from 'src/boot/i18n'
 export default {
   name: 'NoticeShopTable',
   components: {
@@ -97,7 +98,7 @@ export default {
 
     const tableNameList = [
       {
-        label: 'ショップ名',
+        label: $t('$shop_list_20'),
         width: 'auto',
         minWidth: 300,
         render(h, row) {
@@ -109,7 +110,7 @@ export default {
                   P
                 </span>
                 <QTooltip class="bg-pink text-black" max-width="300px">
-                  PayPayモールに出店している店舗です。
+                 {$t('$shop_list_43')}
                 </QTooltip>
               </span>
             )
@@ -125,7 +126,7 @@ export default {
                 style="float:right"
                 onClick={(e) => addToCompare(e, row)}
               >
-                比较
+                {$t('$shop_list_44')}
               </NButton>
             </div>
           )
@@ -140,8 +141,8 @@ export default {
         headerRender() {
           return (
             <div>
-              <span>ジャンル</span>
-              <ToolTip msg="ショップで取扱われている主な商品のジャンルです。"></ToolTip>
+              <span>{$t('$shop_search_26')}</span>
+              <ToolTip msg={$t('$shop_list_45')}></ToolTip>
             </div>
           )
         }
@@ -152,17 +153,17 @@ export default {
           let msg = ''
           if (state.market === 'rakuten') {
             msg =
-              '上昇指数は、前月の1日から楽天の最新更新日までの期間に、売上指数が急激に上がった日の数値が確認できます。'
+              $t('$shop_list_46')
           } else if (state.market === 'yahoo') {
             msg =
-              '上昇指数は、前月の1日からYahooの最新更新日までの期間に、売上指数が急激に上がった日の数値が確認できます。'
+              $t('$shop_list_47')
           }
 
           return (
             <div>
-              <span>上昇</span>
+              <span>{$t('$shop_list_48')}</span>
               <br />
-              <span>指数</span>
+              <span>{$t('$shop_list_49')}</span>
               <ToolTip msg={msg}></ToolTip>
             </div>
           )
@@ -173,9 +174,9 @@ export default {
           )
         }
       },
-      { label: '上昇時間', prop: 'explosive_date', width: 100 },
+      { label: $t('$shop_list_50'), prop: 'explosive_date', width: 100 },
       {
-        label: '商品数',
+        label: $t('$shop_list_51'),
         prop: 'item_num',
         width: 100,
         fitColumn: true,
@@ -189,18 +190,18 @@ export default {
         headerRender() {
           return (
             <span>
-              <span>ランク入り</span>
+              <span>{$t('$shop_list_52')}</span>
               <br />
-              <span>商品数</span>
+              <span>{$t('$shop_list_51')}</span>
             </span>
           )
         }
       },
       {
-        label: '直近売上指数（千円）',
+        label: $t('$shop_list_53'),
         children: [
           {
-            label: '7日',
+            label: $t('$shop_list_54'),
             children: [
               {
                 prop: 'last_7_sales',
@@ -211,17 +212,17 @@ export default {
                   let msg = ''
                   if (state.market === 'rakuten') {
                     msg =
-                      '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去７日間の売上推定値です'
+                      $t('$shop_list_55', { value: 7 })
                   } else if (state.market === 'yahoo') {
                     msg =
-                      'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去7日間の売上推定値です'
+                       $t('$shop_list_56', { value: 7 })
                   } else if (state.market === 'amazon') {
                     msg =
-                      'Amazonのランキング順位、レビュー数、価格、トレンドから算出した過去7日間の売上推定値です'
+                       $t('$shop_list_57', { value: 7 })
                   }
                   return (
                     <span>
-                      <span>売上</span>
+                      <span>{ $t('$shop_list_58')}</span>
                       <ToolTip msg={msg}></ToolTip>
                     </span>
                   )
@@ -231,7 +232,7 @@ export default {
             width: 100
           },
           {
-            label: '14日',
+            label: $t('$shop_list_59'),
             children: [
               {
                 prop: 'last_14_sales',
@@ -242,17 +243,17 @@ export default {
                   let msg = ''
                   if (state.market === 'rakuten') {
                     msg =
-                      '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去14日間の売上推定値です'
+                       $t('$shop_list_55', { value: 14 })
                   } else if (state.market === 'yahoo') {
                     msg =
-                      'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去14日間の売上推定値です'
+                      $t('$shop_list_56', { value: 14 })
                   } else if (state.market === 'amazon') {
                     msg =
-                      'Amazonのランキング順位、レビュー数、価格、トレンドから算出した過去14日間の売上推定値です'
+                      $t('$shop_list_57', { value: 14 })
                   }
                   return (
                     <span>
-                      <span>売上</span>
+                      <span>{ $t('$shop_list_58')}</span>
                       <ToolTip msg={msg}></ToolTip>
                     </span>
                   )
@@ -262,7 +263,7 @@ export default {
             width: 100
           },
           {
-            label: '30日',
+            label: $t('$shop_list_59'),
             children: [
               {
                 prop: 'last_30_sales',
@@ -273,17 +274,17 @@ export default {
                   let msg = ''
                   if (state.market === 'rakuten') {
                     msg =
-                      '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去30日間の売上推定値です'
+                       $t('$shop_list_55', { value: 30 })
                   } else if (state.market === 'yahoo') {
                     msg =
-                      'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去30日間の売上推定値です'
+                      $t('$shop_list_56', { value: 30 })
                   } else if (state.market === 'amazon') {
                     msg =
-                      'Amazonのランキング順位、レビュー数、価格、トレンドから算出した過去30日間の売上推定値です'
+                      $t('$shop_list_57', { value: 30 })
                   }
                   return (
                     <span>
-                      <span>売上</span>
+                      <span>{ $t('$shop_list_58')}</span>
                       <ToolTip msg={msg}></ToolTip>
                     </span>
                   )
@@ -295,15 +296,15 @@ export default {
         ],
         width: 300
       },
-      { label: '追加時間', prop: 'notice_date', width: 100, sortable: 'custom' },
+      { label: $t('$shop_list_61'), prop: 'notice_date', width: 100, sortable: 'custom' },
       {
         width: 200,
         headerRender() {
           return (
             <div>
-              <span>最近10日</span>
+              <span>{$t('$shop_list_62')}</span>
               <br />
-              <span>売上情勢</span>
+              <span>{$t('$shop_list_63')}</span>
             </div>
           )
         },
@@ -317,13 +318,13 @@ export default {
         }
       },
       {
-        label: '操作',
+        label: $t('$shop_list_41'),
         width: 100,
         render(h, row) {
           return (
             <div style="display: flex;justify-content: center;">
               <NButton colorType="white" onClick={(e) => jumpToDetail(e, row)}>
-                詳細
+                {$t('$shop_list_42')}
               </NButton>
             </div>
           )
@@ -390,7 +391,7 @@ export default {
       state.isOrderStatus = !state.isOrderStatus
       if (state.isOrderStatus) {
         state.tableName.unshift({
-          label: 'ショップ名',
+          label: $t('$shop_list_20'),
           width: 50,
           render(h, row) {
             return (

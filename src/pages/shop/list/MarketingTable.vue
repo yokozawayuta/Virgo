@@ -2,13 +2,13 @@
   <div>
     <ChartFrame>
       <template #title>
-        <q-icon name="fas fa-list"></q-icon> 追加済みショップ({{
+        <q-icon name="fas fa-list"></q-icon> {{$t('$shop_search_47')}}({{
           resData.notice_shop_count
         }}/{{ resData.notice_shop_limit }})
       </template>
       <template #btns>
         <NButton colorType="white" class="btn-margin-left" @click.stop="showOrder">
-          並替
+          {{$t('$shop_list_19')}}
         </NButton>
         <NButton colorType="white" class="btn-margin-left" @click="hanldeDownload('xls')" v-if="getAllAuthPro('CsvDownload')">
           <q-icon name="fas fa-download"></q-icon>XLS DL
@@ -20,7 +20,7 @@
           colorType="white"
           class="btn-margin-left btn-margin-left2"
           @click="emitDelete"
-          >削除
+          >{{$t('$shop_list_18')}}
         </NButton>
       </template>
       <template #content>
@@ -62,6 +62,7 @@ import { NDownLoad } from 'src/util/download'
 import ToolTip from 'src/components/Tooltip'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
+import { $t } from 'src/boot/i18n'
 export default {
   name: 'MarkeingTable',
   components: {
@@ -86,7 +87,7 @@ export default {
 
     const tableNameList = [
       {
-        label: 'ショップ名',
+        label: $t('$shop_list_20'),
         width: 'auto',
         minWidth: 300,
         render(h, row) {
@@ -101,10 +102,16 @@ export default {
         width: 150,
         children: [],
         headerRender() {
+          let msg = ''
+          if (state.market === 'rakuten') {
+            msg = $t('$shop_list_22')
+          } else if (state.market === 'yahoo') {
+            msg = $t('$shop_list_66')
+          }
           return (
             <div>
-              <span>上昇指数</span>
-              <ToolTip msg="上昇指数は、前月の1日から楽天の最新更新日までの期間に、売上指数が急激に上がった日の数値が確認できます。"></ToolTip>
+              <span>{ $t('$shop_list_21')}</span>
+              <ToolTip msg={ msg }></ToolTip>
             </div>
           )
         },
@@ -117,7 +124,7 @@ export default {
                 style="width: 100px;height: 28px!important;"
                 onClick={(e) => emitNoticeShop(e, row)}
               >
-                アクセス権限
+                { $t('$shop_list_23')}
               </NButton>
             )
           }
@@ -134,11 +141,11 @@ export default {
         headerRender() {
           return (
             <div>
-              <span>最近30日</span>
+              <span>{ $t('$shop_list_24')}</span>
               <br />
-              <span>売上指数</span>
+              <span>{ $t('$shop_list_25')}</span>
               <br />
-              <span>（千円）</span>
+              <span>{ $t('$shop_list_26')}</span>
             </div>
           )
         },
@@ -150,9 +157,9 @@ export default {
         headerRender() {
           return (
             <div>
-              <span>ランク入り</span>
+              <span>{ $t('$shop_list_27')}</span>
               <br />
-              <span>商品数</span>
+              <span>{ $t('$shop_list_28')}</span>
             </div>
           )
         },
@@ -160,15 +167,15 @@ export default {
         fitColumn: true
       },
       {
-        label: 'WEB広告',
+        label: $t('$shop_list_29'),
         children: [
           {
             headerRender() {
               return (
                 <div>
-                  <span>ショップ</span>
+                  <span>{$t('$shop_list_30')}</span>
                   <br />
-                  <span>広告</span>
+                  <span>{$t('$shop_list_31')}</span>
                 </div>
               )
             },
@@ -180,9 +187,9 @@ export default {
             headerRender() {
               return (
                 <div>
-                  <span>商品</span>
+                  <span>{$t('$shop_list_32')}</span>
                   <br />
-                  <span>広告</span>
+                  <span>{$t('$shop_list_31')}</span>
                 </div>
               )
             },
@@ -194,9 +201,9 @@ export default {
             headerRender() {
               return (
                 <div>
-                  <span>クリック</span>
+                  <span>{$t('$shop_list_33')}</span>
                   <br />
-                  <span>広告</span>
+                  <span>{$t('$shop_list_31')}</span>
                 </div>
               )
             },
@@ -207,15 +214,15 @@ export default {
         ]
       },
       {
-        label: 'サーチ広告',
+        label: $t('$shop_list_34'),
         children: [
           {
             headerRender() {
               return (
                 <div>
-                  <span>ショップ</span>
+                  <span>{$t('$shop_list_30')}</span>
                   <br />
-                  <span>広告</span>
+                  <span>{$t('$shop_list_31')}</span>
                 </div>
               )
             },
@@ -227,9 +234,9 @@ export default {
             headerRender() {
               return (
                 <div>
-                  <span>商品</span>
+                  <span>{$t('$shop_list_32')}</span>
                   <br />
-                  <span>広告</span>
+                  <span>{$t('$shop_list_31')}</span>
                 </div>
               )
             },
@@ -240,15 +247,15 @@ export default {
         ]
       },
       {
-        label: 'メール広告',
+        label: $t('$shop_list_35'),
         children: [
           {
             headerRender() {
               return (
                 <div>
-                  <span>ショップ</span>
+                  <span>{$t('$shop_list_30')}</span>
                   <br />
-                  <span>広告</span>
+                  <span>{$t('$shop_list_31')}</span>
                 </div>
               )
             },
@@ -260,9 +267,9 @@ export default {
             headerRender() {
               return (
                 <div>
-                  <span>商品</span>
+                  <span>{$t('$shop_list_32')}</span>
                   <br />
-                  <span>広告</span>
+                  <span>{$t('$shop_list_31')}</span>
                 </div>
               )
             },
@@ -278,9 +285,9 @@ export default {
         headerRender() {
           return (
             <div>
-              <span>商品名</span>
+              <span>{$t('$shop_list_36')}</span>
               <br />
-              <span>変更数</span>
+              <span>{$t('$shop_list_37')}</span>
             </div>
           )
         },
@@ -292,9 +299,9 @@ export default {
         headerRender() {
           return (
             <div>
-              <span>価格</span>
+              <span>{$t('$shop_list_38')}</span>
               <br />
-              <span>変更数</span>
+              <span>{$t('$shop_list_37')}</span>
             </div>
           )
         },
@@ -306,9 +313,9 @@ export default {
         headerRender() {
           return (
             <div>
-              <span>ポイント</span>
+              <span>{$t('$shop_list_39')}</span>
               <br />
-              <span>変更数</span>
+              <span>{$t('$shop_list_37')}</span>
             </div>
           )
         },
@@ -317,11 +324,11 @@ export default {
 
       {
         width: 100,
-        label: '追加時間',
+        label: $t('$shop_list_40'),
         prop: 'notice_date'
       },
       {
-        label: '操作',
+        label: $t('$shop_list_41'),
         width: 150,
         render(h, row) {
           if (!row.marketing_flag) {
@@ -332,7 +339,7 @@ export default {
                   style="width: 100px;height: 28px!important;"
                   onClick={(e) => emitNoticeShop(e, row)}
                 >
-                  アクセス権限
+                  {$t('$shop_list_23')}
                 </NButton>
               </div>
             )
@@ -340,7 +347,7 @@ export default {
             return (
               <div style="display: flex;justify-content: center;">
                 <NButton colorType="white" onClick={(e) => jumpToDetail(e, row)}>
-                  詳細
+                   {$t('$shop_list_42')}
                 </NButton>
               </div>
             )
@@ -412,7 +419,7 @@ export default {
       state.isOrderStatus = !state.isOrderStatus
       if (state.isOrderStatus) {
         state.tableName.unshift({
-          label: 'ショップ名',
+          label: $t('$shop_list_20'),
           width: 50,
           render(h, row) {
             return (

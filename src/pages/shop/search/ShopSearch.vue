@@ -18,13 +18,13 @@
           <el-form label-width="300px" label-position="left" :rules="rules">
             <el-row>
               <el-col :span="12">
-                <el-form-item label="ショップ名">
+                <el-form-item :label="$t('$shop_search_5')">
                   <el-input v-model="condition.shop_keyword_like"></el-input>
                 </el-form-item>
               </el-col>
             </el-row>
             <el-row>
-              <el-form-item label="ジャンル">
+              <el-form-item :label="$t('$shop_search_4')">
                 <Category
                   v-model="category"
                   :market="condition.market"
@@ -34,13 +34,13 @@
             </el-row>
             <el-row>
               <el-col :span="12"
-                ><el-form-item label="商品名(キーワード含む)">
+                ><el-form-item :label="$t('$shop_search_41')">
                   <el-input
                     v-model="condition.item_keyword_like"
                   ></el-input> </el-form-item
               ></el-col>
               <el-col :span="12">
-                <el-form-item label="商品名(キーワードを除く)">
+                <el-form-item :label="$t('$shop_search_42')">
                   <el-input
                     v-model="condition.item_keyword_cut"
                   ></el-input> </el-form-item
@@ -48,7 +48,7 @@
             </el-row>
             <el-row v-if="getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch') ">
               <el-col :span="12">
-                <el-form-item label="最近30日売上指数（千円）" prop="last_30_sales">
+                <el-form-item :label="$t('$shop_search_43')" prop="last_30_sales">
                   <el-input v-model="condition.last_30_sales_start"></el-input>
                   &nbsp;~&nbsp;
                   <el-input v-model="condition.last_30_sales_end"></el-input>
@@ -56,7 +56,7 @@
               </el-col>
             </el-row>
 
-            <el-form-item label="価格帯" prop="price">
+            <el-form-item :label="$t('$shop_search_44')" prop="price">
               <el-input v-model="condition.price_start"></el-input>
               &nbsp;~&nbsp;
               <el-input v-model="condition.price_end"></el-input>
@@ -64,11 +64,11 @@
 
             <div class="b-flex b-justify-center">
               <NButton colorType="green" @click="getData"
-                ><q-icon name="fas fa-search"></q-icon>ショップ検索</NButton
+                ><q-icon name="fas fa-search"></q-icon>{{$t('$shop_search_45')}}</NButton
               >
             </div>
             <div style="font-style: italic">
-              検索では、検索条件からショップ単位で５商品合計の売上高順で表示しています。
+              {{$t('$shop_search_46')}}
             </div>
           </el-form>
         </ConditionFrame>
@@ -77,7 +77,7 @@
             <template #title>
               <div class="title">
                 <q-icon name="fas fa-list"></q-icon>
-                追加済みショップ({{ resData?.notice_shop_count }}/{{
+                {{$t('$shop_search_47')}}({{ resData?.notice_shop_count }}/{{
                   resData?.notice_shop_limit
                 }})
               </div>
@@ -103,7 +103,7 @@
                 colorType="white"
                 class="btn-margin-left btn-margin-left2"
                 @click="handleNotice"
-                >追迹
+                >{{$t('$shop_search_12')}}
               </NButton>
             </template>
             <template #content>
@@ -138,18 +138,18 @@
         </ResultFrame>
         <NDialog v-model="dialogShow" style="width: 360px" :show-close="false" top="30vh">
           <template #header>
-            <div class="dialog-title">要注意!</div>
+            <div class="dialog-title">{{$t('$shop_search_13')}}</div>
           </template>
           <div class="dialog-text">
-            <p>既に<span class="add-text">{{ resData?.notice_shop_count }}</span>店舗が登録されており、</p>
+            <p>{{$t('$shop_search_14')}}<span class="add-text">{{ resData?.notice_shop_count }}</span>{{$t('$shop_search_15')}}</p>
             <p>
-              残り<span class="add-text">{{
+              {{$t('$shop_search_16')}}<span class="add-text">{{
                 resData?.notice_shop_limit - resData?.notice_shop_count
-              }}</span>店舗を追加することができます。
+              }}</span>{{$t('$shop_search_17')}}
             </p>
             <p style="marign-bottom: none">
-              ショップ分析に追加登録しますか？<br />
-              (追加後<span class="add-text">30</span>日間は一覧から削除できません。)
+              {{$t('$shop_search_48')}}<br />
+              ({{$t('$shop_search_19')}}<span class="add-text">30</span>{{$t('$shop_search_20')}})
             </p>
             <div class="dialog-footer" style="margin-bottom: 1.75em">
               <NButton
@@ -257,9 +257,9 @@ export default {
       categoryRef: null,
       breadCrumb: [
         { title: route.query?.Cpage?.replace(route.query?.Cpage?.[0], route.query?.Cpage?.[0].toUpperCase()) || 'Rakuten' },
-        { title: 'ショップ分析' },
-        { title: 'ショップ一覧' },
-        { title: 'ショップ検索' }
+        { title: $t('$shop_search_21') },
+        { title: $t('$shop_search_22') },
+        { title: $t('$shop_search_23') }
       ]
     })
 
@@ -277,14 +277,14 @@ export default {
           ![undefined, ''].includes(state.condition[start]) &&
           !(state.condition[start] + '').match(/^(-)?\d+(\.\d+)?$/g)
         ) {
-          callback(new Error('フォーマットエラー'))
+          callback(new Error($t('$shop_search_24')))
           return
         }
         if (
           ![undefined, ''].includes(state.condition[end]) &&
           !(state.condition[end] + '').match(/^(-)?\d+(\.\d+)?$/g)
         ) {
-          callback(new Error('フォーマットエラー'))
+          callback(new Error($t('$shop_search_24')))
           return
         }
 
@@ -293,7 +293,7 @@ export default {
           ![undefined, ''].includes(state.condition[end])
         ) {
           if (state.condition[start] * 1 > state.condition[end] * 1) {
-            callback(new Error('フォーマットエラー'))
+            callback(new Error($t('$shop_search_24')))
           } else {
             callback()
           }
@@ -317,7 +317,7 @@ export default {
 
     const tableNameList = [
       {
-        label: 'ショップ名',
+        label: $t('$shop_search_25'),
         width: 160,
         render(h, row) {
           return h(
@@ -328,7 +328,7 @@ export default {
         }
       },
       {
-        label: '地域',
+        label: $t('$shop_search_27'),
         width: 60,
         prop: 'region'
       },
@@ -336,8 +336,8 @@ export default {
         headerRender() {
           return (
             <div>
-              人気商品
-              <Tooltip msg="検索結果をもとに、一番ふさわしいショップが表示されます。そのショップの中で、検索結果に合い、一番売上指数の高い商品が最大5つまで表示されます。"></Tooltip>
+              { $t('$shop_search_49')}
+              <Tooltip msg={ $t('$shop_search_50')}></Tooltip>
             </div>
           )
         },
@@ -364,7 +364,7 @@ export default {
         align: 'left'
       },
       {
-        label: 'ジャンル',
+        label: $t('$shop_search_26'),
         width: 280,
         render(h, row) {
           const arr = []
@@ -378,7 +378,7 @@ export default {
         }
       },
       {
-        label: '価格',
+        label: $t('$shop_search_51'),
         width: 100,
         prop: 'price',
         fitColumn: true
@@ -389,8 +389,8 @@ export default {
         headerRender() {
           return (
             <div>
-              <span>人気商品最近30日売上指数（千円）</span>
-              <Tooltip msg="検索結果をもとに、一番ふさわしい商品が1つのショップから最大5つまで選ばれます。ここではその商品の最近30日間の売上指数の合計が表示されます。"></Tooltip>
+              <span>{$t('$shop_search_52')}</span>
+              <Tooltip msg={$t('$shop_search_53')}></Tooltip>
             </div>
           )
         },
@@ -406,7 +406,7 @@ export default {
         headerRender() {
           return (
             <div>
-              追跡
+              {$t('$shop_search_54')}
               <input
                 type="checkbox"
                 checked={state.checkedAll}
@@ -418,7 +418,7 @@ export default {
         render(h, row) {
           if (row.shop_noticeable > 0) {
             if (row.shop_noticed) {
-              return <span>追跡済み</span>
+              return <span>{$t('$shop_search_37')}</span>
             }
             return (
               <div style="display:flex; flex-flow: row nowrap;align-item:center; justify-content: center;">
@@ -513,8 +513,8 @@ export default {
     }
     function handleNotice() {
       if (state.checked.length === 0) {
-        apiDialogState.apiDialogHeader = '警告'
-        apiDialogState.apiDialogMsg = '追跡しているショップが1つもありません!'
+        apiDialogState.apiDialogHeader = $t('$shop_search_38')
+        apiDialogState.apiDialogMsg = $t('$shop_search_39')
         apiDialogState.apiDialogBtnFunc = () => {
           cancelDialog('apiDialogShow')
         }
@@ -620,11 +620,11 @@ export default {
 
       addNoticeShopAPI(queryParams).then((res) => {
         if (res.data.data.success) {
-          apiDialogState.apiDialogMsg = '追跡に成功しました！'
+          apiDialogState.apiDialogMsg = $t('$shop_search_40')
           apiDialogState.apiDialogHeader = ''
         } else {
           apiDialogState.apiDialogMsg = res.data.data.msg
-          apiDialogState.apiDialogHeader = '警告'
+          apiDialogState.apiDialogHeader = $t('$shop_search_38')
         }
         apiDialogState.apiDialogBtnFunc = () => {
           queryData(1, true)
