@@ -296,14 +296,27 @@ export default {
       state.dateStart = year + '-' + month + '-01'
 
       if (route.query.type) {
-        state.mainType = route.query.type.split('-')[0] * 1
-        state.subType = route.query.type.split('-')[1]
+        if (!route.query.type.includes('-')) {
+          const subAdTypeOptions = state.adTypeOptions[state.market].subAdTypeOptions
+          Object.keys(subAdTypeOptions).forEach(key => {
+            subAdTypeOptions[key].forEach(item => {
+              if (route.query.type === item.value) {
+                state.mainType = key * 1
+                state.subType = item.value
+                emit('addBreadCrumb', item.label)
+              }
+            })
+          })
+        } else {
+          state.mainType = route.query.type.split('-')[0] * 1
+          state.subType = route.query.type.split('-')[1]
 
-        state.adTypeOptions[state.market].subAdTypeOptions[state.mainType].forEach(item => {
-          if (state.subType === item.value) {
-            emit('addBreadCrumb', item.label)
-          }
-        })
+          state.adTypeOptions[state.market].subAdTypeOptions[state.mainType].forEach(item => {
+            if (state.subType === item.value) {
+              emit('addBreadCrumb', item.label)
+            }
+          })
+        }
       } else {
         state.mainType = state.adTypeOptions[state.market].adTypeOptions[0].value
         state.subType = 'all'

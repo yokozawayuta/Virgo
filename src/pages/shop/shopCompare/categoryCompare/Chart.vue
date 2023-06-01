@@ -117,7 +117,7 @@ export default {
       })
 
       seriesData.avg = {
-        name: $t('$shop_compareShop_8'),
+        name: $t('$shop_compareShop_12'),
         data: []
       }
 

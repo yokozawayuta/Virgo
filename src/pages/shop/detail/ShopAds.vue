@@ -88,10 +88,16 @@ export default {
       {
         width: 150,
         headerRender() {
+          let msg
+          if (state.market === 'rakuten') {
+            msg = $t('$shop_detail_54')
+          } else {
+            msg = $t('$shop_detail_5')
+          }
           return (
             <div>
               <span>{$t('$shop_detail_4')}</span>
-              <Tooltip msg={$t('$shop_detail_5')}></Tooltip>
+              <Tooltip msg={msg}></Tooltip>
             </div>
           )
         },

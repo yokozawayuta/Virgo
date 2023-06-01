@@ -2,7 +2,7 @@
   <ChartFrame>
     <template #title>
       <q-icon name="fas fa-list"></q-icon>&nbsp;{{$t('$shop_search_47')}}({{
-        resData.total_num
+        resData.notice_shop_count
       }}/{{ resData.notice_shop_limit }})
     </template>
     <template #btns>

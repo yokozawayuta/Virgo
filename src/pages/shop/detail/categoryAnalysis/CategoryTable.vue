@@ -4,7 +4,7 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
-          {{$t('shop_detail_9')}}
+          {{$t('$shop_detail_9')}}
         </div>
       </template>
       <template #content>
@@ -65,11 +65,11 @@ export default {
 
     const tableNameList = [
       {
-        label: $t('shop_detail_32'),
+        label: $t('$shop_detail_32'),
         prop: 'sales'
       }, {
 
-        label: $t('shop_detail_33'),
+        label: $t('$shop_detail_33'),
         prop: 'hot_item_num'
 
       }
@@ -77,7 +77,7 @@ export default {
 
     function geneHeader() {
       state.tableName = cloneDeep(tableNameList)
-      const label = [$t('shop_detail_48'), $t('shop_detail_49'), $t('shop_detail_50'), $t('shop_detail_51'), $t('shop_detail_52')]
+      const label = [$t('$shop_detail_48'), $t('$shop_detail_49'), $t('$shop_detail_50'), $t('$shop_detail_51'), $t('$shop_detail_52')]
       let level = ''
       if (props.searchLevel === 'leaf') {
         level = 5

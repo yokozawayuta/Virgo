@@ -390,17 +390,17 @@ export default {
       deleteNoticeShopAPI(queryParams).then((res) => {
         if (res.data.code === 20000) {
           apiDialogState.apiDialogHeader = ''
-          // let msg = ''
-          // if (res.data.data.result > 0) {
-          //   msg += res.data.data.result + '件成功しました'
-          // }
-          // if (res.data.data.fail > 0) {
-          //   if (msg) {
-          //     msg += ','
-          //   }
-          //   msg += res.data.data.fail + '失敗しました(一覧追加後30日間は削除ができません)'
-          // }
-          apiDialogState.apiDialogMsg = res.data.data.msg
+          let msg = ''
+          if (res.data.data.result > 0) {
+            msg += res.data.data.result + $t('$shop_list_64')
+          }
+          if (res.data.data.fail > 0) {
+            if (msg) {
+              msg += ','
+            }
+            msg += res.data.data.fail + $t('$shop_list_65')
+          }
+          apiDialogState.apiDialogMsg = msg
           let ref = state.shopTableRef
           if (state.activeTab === 'shop') {
             ref = state.shopTableRef

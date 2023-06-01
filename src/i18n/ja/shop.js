@@ -39,7 +39,7 @@ const search = {
   $shop_search_28: '日時',
   $shop_search_29: '上昇指数',
   $shop_search_30: '楽天企画',
-  $shop_saerch_31: 'ショップ広告',
+  $shop_search_31: 'ショップ広告',
   $shop_search_32: '商品広告',
   $shop_search_33: '商品名変更数',
   $shop_search_34: '価格変更数',
@@ -127,7 +127,10 @@ const list = {
   $shop_list_60: '30日',
   $shop_list_61: '追加時間',
   $shop_list_62: '最近10日',
-  $shop_list_63: '売上情勢'
+  $shop_list_63: '売上情勢',
+  $shop_list_64: '件成功しました',
+  $shop_list_65: '失敗しました(一覧追加後30日間は削除ができません)',
+  $shop_list_66: '上昇指数は、前月の1日からYahooの最新更新日までの期間に、売上指数が急激に上がった日の数値が確認できます。'
 }
 const compareShop = {
   $shop_compareShop_1: '競合ジャンル 売上指数(千円)',
@@ -263,7 +266,8 @@ const detail = {
   $shop_detail_50: '第三階層',
   $shop_detail_51: '第四階層',
   $shop_detail_52: '第五階層',
-  $shop_detail_53: '全階層'
+  $shop_detail_53: '全階層',
+  $shop_detail_54: '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です'
 }
 export default {
   ...search,

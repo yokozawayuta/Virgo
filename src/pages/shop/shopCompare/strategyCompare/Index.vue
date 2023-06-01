@@ -36,7 +36,7 @@
 import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
 import { useRoute } from 'vue-router'
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs } from 'vue'
 import { getStrategyCompare, SHOP_URL } from 'src/api/shop.js'
 import DateRange from 'src/components/DateRange'
 import ChartTable from './ChartTable'
@@ -82,9 +82,9 @@ export default {
     function getCategory(category, title, isInit) {
       state.cid_path = category
       state.categoryTitleTmp = title
-      // if (isInit) {
-      //   getData()
-      // }
+      if (isInit) {
+        getData()
+      }
     }
     function getData() {
       state.searchedCid = state.cid_path
@@ -116,7 +116,7 @@ export default {
       router.push({
         name: 'strategyCompare',
         query: {
-          market: route.query?.Cpage || 'rakuten',
+          Cpage: route.query?.Cpage || 'rakuten',
           date_start: state.dateStart,
           date_end: state.dateEnd,
           cid_path: encodeURIComponent(state.cid_path),
@@ -167,8 +167,6 @@ export default {
       }
     }
     geneMonthOption()
-
-    onMounted(() => { getData() })
 
     return {
       ...toRefs(state),

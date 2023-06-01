@@ -877,7 +877,7 @@ export default {
       totalNum,
       resData
     } = useMixPagination({
-      step: 10,
+      step: 1,
       apiFunc: searchShop,
       params: state.condition,
       resultFunc,

@@ -102,10 +102,16 @@ export default {
         width: 150,
         children: [],
         headerRender() {
+          let msg = ''
+          if (state.market === 'rakuten') {
+            msg = $t('$shop_list_22')
+          } else if (state.market === 'yahoo') {
+            msg = $t('$shop_list_66')
+          }
           return (
             <div>
               <span>{ $t('$shop_list_21')}</span>
-              <ToolTip msg={ $t('$shop_list_22')}></ToolTip>
+              <ToolTip msg={ msg }></ToolTip>
             </div>
           )
         },
@@ -247,7 +253,7 @@ export default {
             headerRender() {
               return (
                 <div>
-                  <span>{$t('$shop_list_310')}</span>
+                  <span>{$t('$shop_list_30')}</span>
                   <br />
                   <span>{$t('$shop_list_31')}</span>
                 </div>

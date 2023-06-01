@@ -576,6 +576,7 @@ export default {
           platform_shop_code: shopId,
           Cpage: state.market,
           date: month,
+          cid_path: props.searchedCid,
           ad_type: adType
         }
 

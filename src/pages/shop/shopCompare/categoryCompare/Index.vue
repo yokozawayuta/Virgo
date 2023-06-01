@@ -26,7 +26,7 @@
 import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
 import { useRoute } from 'vue-router'
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs } from 'vue'
 import { SHOP_URL, getShopScaleSales } from 'src/api/shop/shop.js'
 import DateRange from 'src/components/DateRange'
 import Chart from './Chart'
@@ -68,9 +68,9 @@ export default {
     function getCategory(category, title, isInit) {
       state.cid_path = category
       state.searchCategoryTmp = title
-      // if (isInit) {
-      //   getData()
-      // }
+      if (isInit) {
+        getData()
+      }
     }
     function getData() {
       state.loading = true
@@ -100,7 +100,7 @@ export default {
       router.push({
         name: 'categoryCompare',
         query: {
-          market: route.query?.Cpage || 'rakuten',
+          Cpage: route.query?.Cpage || 'rakuten',
           date_start: state.dateStart,
           date_end: state.dateEnd,
           cid_path: encodeURIComponent(state.cid_path),
@@ -172,7 +172,6 @@ export default {
       router.push({ name: 'categoryCompare', query: { ...params } })
     }
 
-    onMounted(() => { getData() })
     return {
       ...toRefs(state),
       getData,
