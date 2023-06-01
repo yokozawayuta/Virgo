@@ -126,10 +126,8 @@ export default {
     }
     function switchTab(type, shopCode) {
       state.tab = type
-      console.log(shopCode)
       if (shopCode) {
         state.condition.shop_title = shopCode.shop_title
-        state.condition.unique_shop_code = shopCode.shop_code
       }
       searchData()
       route.push({ name: 'ent', query: { type: state.tab, Cpage: state.market } })
