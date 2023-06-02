@@ -37,7 +37,7 @@ export default defineComponent({
       default: []
     }
   },
-  setup(props, { emit }) {
+  setup(_, { emit }) {
     const isShow = ref(inject('showDialog'))
     const delItem = () => {
       emit('delItem')

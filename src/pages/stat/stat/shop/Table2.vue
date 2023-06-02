@@ -21,12 +21,7 @@
         >
           <q-icon name="fas fa-download"></q-icon>CSV DL
         </NButton>
-        <NButton
-          colorType="white"
-          class="q-mr-xs"
-          @click="handleNotice"
-          >追迹
-        </NButton>
+        <AddShopDialog label="追迹" :checked="checked" @addSuccess="emitRefresh" class="addBtn"></AddShopDialog>
       </template>
       <template #content>
         <NTable
@@ -59,12 +54,14 @@ import { $t } from 'src/boot/i18n'
 import { useRoute } from 'vue-router'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
+import AddShopDialog from '../../component/addShopDialog'
 export default {
   name: 'Table1',
   components: {
     ChartFrame,
     NTable,
-    NButton
+    NButton,
+    AddShopDialog
   },
   props: {
     data: {},
@@ -264,11 +261,22 @@ export default {
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
     }
+
+    function emitRefresh() {
+      emit('refresh')
+    }
     return {
       ...toRefs(state),
       emitDownload,
-      getAllAuthPro
+      getAllAuthPro,
+      emitRefresh
     }
   }
 }
 </script>
+<style lang="scss" scoped>
+:deep( .q-btn){
+  border-radius: 5px;
+  margin-right: 5px
+}
+</style>

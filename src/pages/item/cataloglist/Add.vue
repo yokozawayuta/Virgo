@@ -29,6 +29,7 @@ import { addCatalog } from 'src/api/item.js'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { $t } from 'boot/i18n.js'
+import { RESPONSE_CODE_SUCCESS } from 'src/api/item'
 
 export default defineComponent({
   name: 'AddFolderForm',
@@ -57,7 +58,7 @@ export default defineComponent({
       addCatalog(params)
         .then((res) => {
           state.btnRef.clear()
-          if (res.data.code === 20000) {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
             ElMessage.success($t('$added2'))
             state.refresh = true
           }

@@ -24,6 +24,7 @@ import { cloneDeep } from 'lodash'
 import NButton from 'src/components/NButton'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
+import addNoticeShop from '../../component/addShopDialog'
 export default {
   name: 'Table1',
   components: {
@@ -62,7 +63,7 @@ export default {
             let noticeIcon = ''
             let noticeBtn = ''
             if (row.shop_noticeable && !row.shop_noticed) {
-              noticeBtn = <NButton colorType="white">{$t('$hotShop_table5')}</NButton>
+              noticeBtn = <addNoticeShop label={$t('$hotShop_table5')} checked={[row]} onAddSuccess={() => emitRefresh()}></addNoticeShop>
             }
 
             if (row.shop_noticed) {
@@ -225,9 +226,13 @@ export default {
     function getAllAuthEnt(auth) {
       return store.getters['example/getAllAuthEnt'](auth)
     }
+    function emitRefresh() {
+      emit('refresh')
+    }
     return {
       ...toRefs(state),
-      emitDownload
+      emitDownload,
+      emitRefresh
     }
   }
 }
@@ -235,4 +240,8 @@ export default {
 
 <style scoped lang="scss">
 @import url(./collectIcon.scss);
+:deep( .q-btn){
+  border-radius: 5px;
+  margin-right: 5px
+}
 </style>

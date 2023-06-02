@@ -31,7 +31,6 @@ import { noticeItems } from 'src/api/item.js'
 export default defineComponent({
   name: 'DeleteDialog',
   injects: ['showDialog', 'refresh', 'checkedName'],
-  emits: ['noticeItem'],
   setup(_, { emit }) {
     const route = useRoute()
     const isShow = ref(inject('showDialog'))

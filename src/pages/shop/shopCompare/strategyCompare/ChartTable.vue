@@ -282,7 +282,7 @@ export default {
         dateHtml += `<td class="myTd dateLabel">${month}</td>`
       })
 
-      if (Object.hasOwnProperty.call(props.data, 'rakuten_event_days')) {
+      if (Object.hasOwnProperty.call(props.data, 'rakuten_event_days') && state.market === 'rakuten') {
         dateHtml +=
           `<tr><td class="mylabel borderRight">${$t('$shop_compareShop_41')}<span class="question-mark" data-pop="${$t('$shop_compareShop_42')}"></span></td>`
         props.data.rakuten_event_days.forEach((item) => {
