@@ -141,7 +141,7 @@ export default {
       item_keyword_like: state.itemKeywordLike,
       item_keyword_cut: state.itemKeywordCut,
       item_code: state.itemCode,
-      sort_type: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : 'lv0rank',
+      sort_type: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : state.market === 'amazon' ? 'price' : 'lv0rank',
       order_type: 'desc'
     })
     state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all'), path: 'shopList' }, { title: $t('$ShopSituation'), path: 'trend' })
@@ -151,7 +151,7 @@ export default {
       state.breadCrumb.push({ title: $t('$shop_tableName20') })
     }
     const defaultSort = ref({
-      prop: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : 'lv0rank',
+      prop: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : state.market === 'amazon' ? 'price' : 'lv0rank',
       order: 'descending'
     })
     getTableName()

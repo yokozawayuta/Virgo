@@ -406,7 +406,7 @@ export default {
           })
         })
       } else if (type === 'itemDetail') {
-        router.push({ name: 'itemDetail', query: { Cpage: state.market, unique_item_code: code } })
+        router.push({ name: 'itemRankTrend', query: { Cpage: state.market, unique_item_code: encodeURIComponent(code), platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {

@@ -87,7 +87,7 @@ export default {
       state.monthList.push({ value: item, label: item })
     })
     if (!state.date) {
-      state.date = arr[arr.length - 1]
+      state.date = arr[arr.length - 2]
     }
     state.shopList = getCompareShop(state.market + 'NewShopIds')
     if (state.shops.length < 1) {

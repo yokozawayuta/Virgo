@@ -318,7 +318,7 @@ export default {
           return h(
             <span
               class="shop-operate"
-              onClick={() => { goToPath('detail', scope.unique_item_code) }}>
+              onClick={() => { goToPath('detail', scope) }}>
               {$t('$shop_operate')}
             </span>
           )
@@ -375,7 +375,7 @@ export default {
         params.shop_url = state.shopUrl
         router.push({
           name: 'itemListTrack',
-          query: filterParams({
+          state: filterParams({
             Cpage: state.market,
             type: params?.track_type,
             shop_title: params?.shop_title,
@@ -415,6 +415,8 @@ export default {
             order_type: params.order_type
           })
         })
+      } else if (type === 'detail') {
+        router.push({ name: 'itemRankTrend', query: { Cpage: state.market, unique_item_code: encodeURIComponent(code.unique_item_code), platform_shop_code: encodeURIComponent(code.platform_shop_code) } })
       } else {
         router.push({ name: 'index', query: { Cpage: state.market, unique_item_code: code } })
       }
