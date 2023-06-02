@@ -48,9 +48,6 @@ export default {
 
     function geneData() {
       const dataTmp = cloneDeep(props.data?.list || [])
-      if (dataTmp.length === 0) {
-        return
-      }
 
       dataTmp.forEach((item, index) => {
         item.sales = numFormat(item.sales / 1000)
