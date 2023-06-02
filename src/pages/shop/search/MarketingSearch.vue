@@ -695,6 +695,7 @@ export default {
       {
         label: $t('$shop_search_25'),
         width: 'auto',
+        minWidth: 150,
         render(h, row) {
           return h(
             <div>

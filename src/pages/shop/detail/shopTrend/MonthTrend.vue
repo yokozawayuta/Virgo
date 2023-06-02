@@ -19,7 +19,7 @@
 
         :data="result"
         type="month"
-        :key="chartKey"
+        :key="'month' + chartKey"
         @download="handleDownload"
         @jump="handleJump"
       ></Chart>
