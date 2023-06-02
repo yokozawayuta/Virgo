@@ -1,6 +1,6 @@
 
 import dayjs from 'dayjs'
-export function initDate() {
+export function initDate(market) {
   const result = {
     dateStart: '',
     dateEnd: ''
@@ -8,6 +8,9 @@ export function initDate() {
 
   result.dateStart = getLastMonth()
   result.dateEnd = getTwoDayBefore()
+  if (market === 'amazon') {
+    result.dateEnd = getFiveDayBefore()
+  }
   return result
 }
 function getLastMonth() {
@@ -32,6 +35,19 @@ function getTwoDayBefore() {
   return dayjs(date).format('YYYY-MM-DD')
 }
 
+function getFiveDayBefore() {
+  const date = new Date()
+  date.setDate(date.getDate() - 5)
+  return dayjs(date).format('YYYY-MM-DD')
+}
+
+export function getShopMonth(market) {
+  if (market === 'amazon') {
+    return dayjs(new Date(getFiveDayBefore())).format('YYYY-MM')
+  } else {
+    return dayjs(new Date(getTwoDayBefore())).format('YYYY-MM')
+  }
+}
 export function disabledDate(date) {
   const last14Month = new Date()
   last14Month.setMonth(last14Month.getMonth() - 14)

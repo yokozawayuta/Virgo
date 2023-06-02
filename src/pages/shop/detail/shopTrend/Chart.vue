@@ -164,6 +164,9 @@ export default {
       oriOption.xAxis.axisLabel.color = function (value) {
         return isWeekend(value) ? '#ff7113' : '#666666'
       }
+      oriOption.series.forEach(item => {
+        item.barMinWidth = 1
+      })
       useObj.setOption(oriOption)
       useObj.init()
       const myChart = useObj.getMyChart()

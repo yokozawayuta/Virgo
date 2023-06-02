@@ -683,7 +683,7 @@ export default {
       state.subType = 'all'
       state.condition.cid_path = all0()
       state.condition.notice_month =
-        optionsState.dateOptions[optionsState.dateOptions.length - 1].value
+        optionsState.dateOptions[optionsState.dateOptions.length - 2].value
       if (state.condition.market === 'rakuten') {
         state.condition.rakuten_event = optionsState.eventOptions[0].value
       }
@@ -695,6 +695,7 @@ export default {
       {
         label: $t('$shop_search_25'),
         width: 'auto',
+        minWidth: 150,
         render(h, row) {
           return h(
             <div>

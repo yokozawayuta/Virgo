@@ -263,7 +263,7 @@ export default {
             width: 100
           },
           {
-            label: $t('$shop_list_59'),
+            label: $t('$shop_list_60'),
             children: [
               {
                 prop: 'last_30_sales',

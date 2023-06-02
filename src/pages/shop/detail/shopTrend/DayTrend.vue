@@ -18,7 +18,7 @@
     </ConditionFrame>
     <ResultFrame >
       <div v-loading="loading">
-      <Chart v-if="dataShowType === 'chart'"  :data="result" type="day" :key="chartKey" @download="handleDownload" @jump="handleJump"></Chart>
+      <Chart v-if="dataShowType === 'chart'"  :data="result" type="day" :key="'day' + chartKey" @download="handleDownload" @jump="handleJump"></Chart>
       <TrendTable v-else  :data="result" type="day" @download="handleDownload" @jump="handleJump"></TrendTable>
       </div>
     </ResultFrame>
@@ -51,7 +51,7 @@ export default {
   setup() {
     const route = useRoute()
     const state = reactive({
-      ...initDate(),
+      ...initDate(route.query?.Cpage || 'rakuten'),
       showType: 'chart',
       result: null,
       loading: false,
@@ -113,7 +113,6 @@ export default {
       router.push({ name: 'trendDetail', query: { ...params } })
     }
 
-    initDate()
     return {
       ...toRefs(state),
       getData,
