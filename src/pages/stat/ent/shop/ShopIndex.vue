@@ -68,6 +68,7 @@
       :showType="dataShowType"
       @download="handleDownload"
       @switchTab="jumpToScale"
+      @refresh="getData"
     ></Table1>
   </ResultFrame>
 </template>
