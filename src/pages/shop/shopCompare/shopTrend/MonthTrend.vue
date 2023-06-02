@@ -18,7 +18,7 @@
         <Chart
           :data="result"
           type="month"
-          :key="chartKey"
+          :key="'month' + chartKey"
           @download="handleDownload"
         ></Chart>
         </div>
