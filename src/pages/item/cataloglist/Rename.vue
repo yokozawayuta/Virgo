@@ -14,7 +14,7 @@
     </ElTooltip>
     <div class="n-input-wrapper" v-if="!isToggle">
       <el-input v-model="modelValue" ref="elInput" class="input" clearable>
-        <template v-for="(index, name) in $slots" v-slot:[name]>
+        <template v-for="(_, name) in $slots" v-slot:[name]>
           <slot :name="name"></slot>
         </template>
       </el-input>
@@ -29,7 +29,7 @@ import { defineComponent, reactive, toRefs, inject, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElTooltip, ElMessage } from 'element-plus'
 import { $t } from 'boot/i18n.js'
-import { renameCatalog } from 'src/api/item.js'
+import { renameCatalog, RESPONSE_CODE_SUCCESS } from 'src/api/item.js'
 
 export default defineComponent({
   name: 'RenameForm',
@@ -62,8 +62,7 @@ export default defineComponent({
       }
       renameCatalog(params)
         .then((res) => {
-          if (res.data.code === 20000) {
-            // store.commit('item/refreshStart')
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
             state.refresh = true
             ElMessage.success($t('$simpleSuccess'))
           }

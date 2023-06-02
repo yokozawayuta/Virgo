@@ -212,7 +212,7 @@ export default {
                   <div class="maker-table">
                     <a target='_blank' href={scope.shop_url} > {scope.shop_title}</a>
                     <span class="add-btn" onClick={() => goToInfo(scope) } ><i class="far fa-chart-bar" style="margin-right: 10px"></i>{$t('$stat_info')}</span>
-                    <p><NormalBtn class="btn" label={$t('$hotShop_table5')} disabled={true}></NormalBtn><Tooltip msg={$t('$hotShop_table22')}></Tooltip></p>
+                    <p><NormalBtn class="btn disabled-btn" label={$t('$hotShop_table5')} disabled={true}></NormalBtn><Tooltip msg={$t('$hotShop_table22')}></Tooltip></p>
                   </div>
                 )
               }

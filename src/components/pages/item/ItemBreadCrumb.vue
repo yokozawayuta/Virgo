@@ -2,7 +2,9 @@
   <div class="breadCrumb">
     <template v-for="(item, index) in state.breadCrumb" :key="index">
       <span class="split" v-if="index !== 0">></span>
-      <span :class="{'link': !!item.routePram}" @click="linkTo(item)">{{ item.linkName }}</span>
+      <span :class="{ link: !!item.routePram }" @click="linkTo(item)">
+        {{ item.linkName }}
+      </span>
     </template>
   </div>
 </template>
@@ -13,12 +15,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import store from 'src/store'
 import { $t } from 'src/boot/i18n'
-import { getItemFolderListFolder } from 'src/api/item'
+import { getCatalogList, RESPONSE_CODE_SUCCESS } from 'src/api/item'
 import { arrayToString, toCamelize } from 'src/util'
-
-// FIXME: 全体で定義するべきじゃないの？
-/** success code */
-const RESPONSE_CODE_SUCCESS = 20000
 
 /**
  * エラーメッセージを表示する
@@ -51,9 +49,7 @@ const state = reactive({
   ]
 })
 
-// FIXME: メソッド名が意味不明。
-// ItemFolderListFolderってなんだ。ItemなのかListなのかFolderなのか
-getItemFolderListFolder({ market, catalog_id: catalogId })
+getCatalogList({ market, catalog_id: catalogId })
   .then((res) => {
     const { data, code } = res.data
 
@@ -66,15 +62,13 @@ getItemFolderListFolder({ market, catalog_id: catalogId })
     state.catalogInfo = catalogInfo
     store.commit('item/setCatalogInfo', catalogInfo)
 
-    state.breadCrumb.push(
-      {
-        linkName: catalogInfo.catalog_title,
-        routePram: {
-          path: '/item/catalogList',
-          query: { catalogId }
-        }
+    state.breadCrumb.push({
+      linkName: catalogInfo.catalog_title,
+      routePram: {
+        path: '/item/catalogList',
+        query: { catalogId }
       }
-    )
+    })
     state.breadCrumb.push(...props.currentBreadCrumb)
   })
   .catch((res) => {
@@ -84,5 +78,4 @@ getItemFolderListFolder({ market, catalog_id: catalogId })
   })
 </script>
 
-<style lang="scss">
-</style>
+<style lang="scss"></style>

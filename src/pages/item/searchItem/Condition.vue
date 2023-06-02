@@ -241,9 +241,6 @@ export default defineComponent({
     NSelect,
     ToolTip
   },
-  props: {
-    //
-  },
   injects: ['showDialog', 'checkedName', 'formSize'],
   setup(_, { emit }) {
     const router = useRouter()
@@ -336,7 +333,7 @@ export default defineComponent({
       }
     }
 
-    function handleValidate($event) {
+    const handleValidate = ($event) => {
       // console.log($event)
     }
 

@@ -35,6 +35,14 @@ export default defineComponent({
     ResultTable,
     ResultTableAmazon
   },
+  provides: [
+    'showDialog',
+    'checkedName',
+    'uniqueItemCodes',
+    'selectedCatalogId',
+    'formSize',
+    'compareItems'
+  ],
   setup() {
     const route = useRoute()
     // provides

@@ -304,7 +304,7 @@ export default {
           } else {
             return h(
               <div>
-                <AddBtnVue value={scope.has_notice_title} unique_item_code={scope.unique_item_code} type='title' market={state.market} platform_shop_code={scope.platform_shop_code} key={scope.unique_item_code}></AddBtnVue>
+                <AddBtnVue value={scope.has_notice_title} unique_item_code={scope.unique_item_code} type='title' market={state.market} platform_shop_code={scope.platform_shop_code} key={scope.unique_item_code}ta></AddBtnVue>
               </div>
             )
           }
