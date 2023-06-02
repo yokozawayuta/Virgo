@@ -36,6 +36,7 @@ import { getMonthsInRange } from 'src/util/date.js'
 import CategorySales from 'src/components/categorySales'
 import { getCompareShop } from '../../list/compare/compare'
 import router from 'src/router/index.js'
+import { getShopMonth } from '../../commonJs/date.js'
 export default {
   name: 'Index',
   components: {
@@ -147,7 +148,7 @@ export default {
         state.dateStart = state.monthOption[0]
       }
       if (!state.dateEnd) {
-        state.dateEnd = state.monthOption[state.monthOption.length - 1]
+        state.dateEnd = getShopMonth(route.query?.Cpage || 'rakuten')
       }
     }
     geneMonthOption()

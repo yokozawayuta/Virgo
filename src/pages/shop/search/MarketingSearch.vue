@@ -329,14 +329,14 @@ export default {
       const validatePass = (rule, value, callback) => {
         if (
           ![undefined, ''].includes(state.condition[start]) &&
-          !(state.condition[start] + '').match(/^(-)?\d+(\.\d+)?$/g)
+          !(state.condition[start] + '').match(/^[0-9]*$/g)
         ) {
           callback(new Error($t('$shop_search_24')))
           return
         }
         if (
           ![undefined, ''].includes(state.condition[end]) &&
-          !(state.condition[end] + '').match(/^(-)?\d+(\.\d+)?$/g)
+          !(state.condition[end] + '').match(/^[0-9]*$/g)
         ) {
           callback(new Error($t('$shop_search_24')))
           return
@@ -683,7 +683,7 @@ export default {
       state.subType = 'all'
       state.condition.cid_path = all0()
       state.condition.notice_month =
-        optionsState.dateOptions[optionsState.dateOptions.length - 1].value
+        optionsState.dateOptions[optionsState.dateOptions.length - 2].value
       if (state.condition.market === 'rakuten') {
         state.condition.rakuten_event = optionsState.eventOptions[0].value
       }

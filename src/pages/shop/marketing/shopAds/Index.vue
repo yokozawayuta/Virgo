@@ -64,7 +64,7 @@ export default {
     const route = useRoute()
     const state = reactive({
       data: {},
-      ...initDate(),
+      ...initDate(route.query?.Cpage || 'rakuten'),
       mainType: '',
       subType: '',
       loading: false,

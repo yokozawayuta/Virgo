@@ -51,7 +51,7 @@ export default {
   setup() {
     const route = useRoute()
     const state = reactive({
-      ...initDate(),
+      ...initDate(route.query?.Cpage || 'rakuten'),
       showType: 'chart',
       result: null,
       loading: false,
@@ -113,7 +113,6 @@ export default {
       router.push({ name: 'trendDetail', query: { ...params } })
     }
 
-    initDate()
     return {
       ...toRefs(state),
       getData,

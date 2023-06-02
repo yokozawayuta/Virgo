@@ -48,6 +48,7 @@ import { NDownLoad } from 'src/util/download'
 import { getMonthsInRange } from 'src/util/date.js'
 import router from 'src/router/index.js'
 import { getCompareShop } from '../../list/compare/compare'
+import { getShopMonth } from '../../commonJs/date.js'
 export default {
   name: 'Index',
   components: {
@@ -132,7 +133,7 @@ export default {
       const monthRange = getCompareShop('shop-dateRange').monthRange
       state.monthOption = getMonthsInRange(monthRange.start, monthRange.end)
       state.dateStart = state.monthOption[0]
-      state.dateEnd = state.monthOption[state.monthOption.length - 1]
+      state.dateEnd = getShopMonth(route.query?.Cpage || 'rakuten')
     }
     geneMonthOption()
     return {

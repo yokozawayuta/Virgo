@@ -47,7 +47,7 @@ export default {
   setup() {
     const route = useRoute()
     const state = reactive({
-      ...initDate(),
+      ...initDate(route.query?.Cpage || 'rakuten'),
       result: null,
       loading: false,
       chartKey: 0,
@@ -101,7 +101,6 @@ export default {
       NDownLoad(params, SHOP_URL.GETSHOPTRENDSALES, type)
     }
 
-    initDate()
     return {
       ...toRefs(state),
       getData,

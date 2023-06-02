@@ -70,7 +70,7 @@ export default {
       router.push({ name: '404' })
     }
     const state = reactive({
-      ...initDate(),
+      ...initDate(route.query?.Cpage || 'rakuten'),
       market: route.query?.Cpage || 'rakuten',
       platform_shop_code: decodeURIComponent(route.query.platform_shop_code),
       tableData: [],
