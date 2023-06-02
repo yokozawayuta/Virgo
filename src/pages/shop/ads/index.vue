@@ -129,6 +129,8 @@ export default {
         router.push({ name: 'marketingList', query: filterParams({ Cpage: state.market }) })
       } else if (param.path === 'AnalysisItemList') {
         router.push({ name: 'AnalysisItemList', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), date: state.date, unique_item_code: param.unique_item_code ? encodeURIComponent(param.unique_item_code) : '', from: state.from }) })
+      } else if (param.path === 'analysis') {
+        router.push({ name: 'analysis', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
       } else {
         router.push({ name: 'marketingList', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
       }

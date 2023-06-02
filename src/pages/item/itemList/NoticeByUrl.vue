@@ -5,7 +5,7 @@
       v-model="inputUrl"
       :buttonLabel="$t('$add')"
       @click="addItemByURL()"
-      :placeholder="$t('$inputUrl')"
+      :placeholder="placeholder"
       class="calc-width"
       clearable
     ></NInputWithBtn>
@@ -13,7 +13,7 @@
 </template>
 <script>
 import { defineComponent, reactive, toRefs, inject } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { $t } from 'src/boot/i18n'
 import { noticeItemByUrl } from 'src/api/item.js'
@@ -25,14 +25,16 @@ export default defineComponent({
     NInputWithBtn
   },
   setup() {
-    const router = useRouter()
+    const route = useRoute()
     const state = reactive({
       refresh: inject('refresh'),
-      market: router.currentRoute.value.query?.Cpage || 'rakuten',
+      market: route.query?.Cpage || 'rakuten',
       inputUrl: '',
-      catalogId: router.currentRoute.value.query?.catalogId
-        ? String(router.currentRoute.value.query?.catalogId)
-        : '0'
+      catalogId: route.query?.catalogId ? String(route.query?.catalogId) : '0',
+      placeholder:
+        route.query?.Cpage === 'amazon'
+          ? $t('$inputUrlOrAsin')
+          : $t('$inputUrl')
     })
     const trimmed = (input) => {
       let url = input.split('?')[0]

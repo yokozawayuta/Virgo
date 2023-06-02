@@ -1,7 +1,12 @@
 <template>
-  <Breadcrumb :catalogId="catalogId" :catalogName="catalogName" />
-  <Condition />
-  <ResultTable :params="params" :mixParams="mixParams" />
+  <Breadcrumb :catalogId="catalogId" :catalogTitle="catalogTitle" />
+  <Condition v-if="market === 'rakuten' || market === 'yahoo'" />
+  <ConditionAmazon v-else />
+  <ResultTable
+    v-if="market === 'rakuten' || market === 'yahoo'"
+    :params="params"
+  />
+  <ResultTableAmazon v-else :params="params" />
 </template>
 
 <script>
@@ -17,22 +22,32 @@ import {
 import { useRoute } from 'vue-router'
 import Breadcrumb from '../component/Breadcrumb'
 import Condition from './Condition'
+import ConditionAmazon from './ConditionAmazon'
 import ResultTable from './Table'
+import ResultTableAmazon from './TableAmazon'
 
 export default defineComponent({
   name: 'SearchItem',
   components: {
     Breadcrumb,
     Condition,
-    ResultTable
+    ConditionAmazon,
+    ResultTable,
+    ResultTableAmazon
   },
+  provides: [
+    'showDialog',
+    'checkedName',
+    'uniqueItemCodes',
+    'selectedCatalogId',
+    'formSize',
+    'compareItems'
+  ],
   setup() {
     const route = useRoute()
     // provides
     const showDialogRef = ref(false)
     provide('showDialog', showDialogRef)
-    const refreshRef = ref(false)
-    provide('refresh', refreshRef)
     const checkedNameRef = ref([])
     provide('checkedName', checkedNameRef)
     const uniqueItemCodesRef = ref([])
@@ -43,7 +58,7 @@ export default defineComponent({
     provide('formSize', formSizeRef)
     const compareItemsRef = ref([])
     provide('compareItems', compareItemsRef)
-    const paramRef = ref({
+    const searchParamsRef = ref({
       market: route.query?.Cpage || 'rakuten',
       cid_path: '',
       shop_keyword_like: '',
@@ -62,22 +77,21 @@ export default defineComponent({
       jan: '',
       sort_type: 'last_30_sales',
       order_type: 'desc', // asc
-      // page: 1,
-      // page_size: 20,
       dl_type: '' // ["xls", "csv"]
     })
-    provide('searchParams', paramRef)
+    provide('searchParams', searchParamsRef)
     const state = reactive({
+      market: route.query?.Cpage || 'rakuten',
       catalogId: history.state.catalogId ? history.state.catalogId : 0,
-      catalogName: history.state.catalogName
+      catalogTitle: history.state.catalogName
         ? history.state.catalogName
         : 'ALL',
-      params: {},
-      mixParams: {}
+      params: {}
     })
+
     watch(
       () => compareItemsRef.value.length,
-      (newVal) => {
+      () => {
         localStorage.setItem('items', JSON.stringify(compareItemsRef.value))
       }
     )
@@ -88,7 +102,6 @@ export default defineComponent({
       }
     })
     return {
-      paramRef,
       ...toRefs(state)
     }
   }

@@ -95,7 +95,7 @@
   <DescriptionDialog />
   <ConfirmDialog @moveItem="setMoveItem" />
   <NoticePanel v-if="tableData.length > 0" />
-  <ItemCompare @compare="compare" @clearItems="clearItems"></ItemCompare>
+  <ItemCompare />
 </template>
 <script>
 import { defineComponent, reactive, toRefs, inject, ref, watch } from 'vue'
@@ -107,10 +107,11 @@ import dayjs from 'dayjs'
 import {
   getItemList,
   getCatalogs,
-  getItemFolderListFolder,
+  getCatalogList,
   deleteItems,
   moveItem,
-  ITEM_URL
+  ITEM_URL,
+  RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
@@ -149,8 +150,14 @@ export default defineComponent({
       default: ''
     }
   },
-  injects: ['showDialog', 'showDialog2', 'showDialog3'],
-  setup(props, { emit }) {
+  injects: [
+    'showDialog',
+    'showDialog2',
+    'showDialog3',
+    'refresh',
+    'compareItems'
+  ],
+  setup(prop, { emit }) {
     const router = useRouter()
     const emitDownload = (type) => {
       emit('download', type)
@@ -204,7 +211,6 @@ export default defineComponent({
           label: $t('$itemName'),
           minWidth: 375,
           prop: 'item_title',
-          // fixed: true,
           render(h, scope) {
             const trimmed =
               scope?.item_title?.length > 100
@@ -306,7 +312,7 @@ export default defineComponent({
           width: 70,
           prop: 'price',
           sortable: 'custom',
-          render(h, scope) {
+          render(_, scope) {
             return numFormat(scope.price)
           }
         },
@@ -380,7 +386,7 @@ export default defineComponent({
               width: 80,
               children: [
                 {
-                  headerRender(h, scope) {
+                  headerRender(h, _) {
                     const messageFor7days = () => {
                       switch (state.market) {
                         case 'rakuten':
@@ -407,7 +413,7 @@ export default defineComponent({
                   prop: 'last_7_sales',
                   sortable: 'custom',
                   fitColumn: true,
-                  render(h, scope) {
+                  render(_, scope) {
                     return numFormat((scope.last_7_sales * 1) / 1000)
                   }
                 },
@@ -417,7 +423,7 @@ export default defineComponent({
                   prop: 'last_7_num',
                   sortable: 'custom',
                   fitColumn: true,
-                  render(h, scope) {
+                  render(_, scope) {
                     return numFormat(scope.last_7_num)
                   }
                 }
@@ -429,7 +435,7 @@ export default defineComponent({
               width: 80,
               children: [
                 {
-                  headerRender(h, scope) {
+                  headerRender(h, _) {
                     const messageFor14days = () => {
                       switch (state.market) {
                         case 'rakuten':
@@ -456,7 +462,7 @@ export default defineComponent({
                   prop: 'last_14_sales',
                   sortable: 'custom',
                   fitColumn: true,
-                  render(h, scope) {
+                  render(_, scope) {
                     return numFormat((scope.last_14_sales * 1) / 1000)
                   }
                 },
@@ -466,7 +472,7 @@ export default defineComponent({
                   prop: 'last_14_num',
                   sortable: 'custom',
                   fitColumn: true,
-                  render(h, scope) {
+                  render(_, scope) {
                     return numFormat(scope.last_14_num)
                   }
                 }
@@ -478,7 +484,7 @@ export default defineComponent({
               width: 80,
               children: [
                 {
-                  headerRender(h, scope) {
+                  headerRender(h, _) {
                     const messageFor30days = () => {
                       switch (state.market) {
                         case 'rakuten':
@@ -501,7 +507,7 @@ export default defineComponent({
                   prop: 'last_30_sales',
                   sortable: 'custom',
                   fitColumn: true,
-                  render(h, scope) {
+                  render(_, scope) {
                     return numFormat((scope.last_30_sales * 1) / 1000)
                   }
                 },
@@ -511,7 +517,7 @@ export default defineComponent({
                   prop: 'last_30_num',
                   sortable: 'custom',
                   fitColumn: true,
-                  render(h, scope) {
+                  render(_, scope) {
                     return numFormat(scope.last_30_num)
                   }
                 }
@@ -682,14 +688,14 @@ export default defineComponent({
     // init: item Limit
     const itemLimit = ref(store.state.item.limit)
     if (itemLimit.value === 0) {
-      getItemFolderListFolder({
+      getCatalogList({
         market: state.market,
         catalog_id: 0,
         initPageSize: 20,
         initPage: 1
       })
         .then((res) => {
-          if (res.data.code === 20000) {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
             store.commit(
               'item/setNoticeItemLimit',
               res.data.data.notice_item_limit
@@ -710,7 +716,7 @@ export default defineComponent({
     if (state.catalogList.length === 0) {
       getCatalogs({ market: state.market })
         .then((res) => {
-          if (res.data.code === 20000) {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
             const resData = res.data.data
             state.catalogList = []
             for (const item of resData.list) {
@@ -747,7 +753,7 @@ export default defineComponent({
       }
       moveItem(params)
         .then((res) => {
-          if (res.data.code === 20000) {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
             ElMessage.success($t('$moved'))
           }
         })
@@ -821,7 +827,7 @@ export default defineComponent({
       }
       deleteItems(delParams)
         .then((res) => {
-          if (res.data.code === 20000) {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
             queryData(curPage.value, true)
             ElMessage.success($t('$deleteItemComplete'))
           } else {
@@ -859,11 +865,11 @@ export default defineComponent({
     }
     const resultFunction = (data) => {
       // filter word
-      if (props.filterKeywordRef !== '') {
+      if (prop.filterKeywordRef !== '') {
         const filtered = data.filter(
           (data) =>
-            data.item_title.includes(props.filterKeywordRef) ||
-            data.item_url.includes(props.filterKeywordRef)
+            data.item_title.includes(prop.filterKeywordRef) ||
+            data.item_url.includes(prop.filterKeywordRef)
         )
         return filtered
       } else if (router.currentRoute.value.query?.lv4cid) {
@@ -973,7 +979,7 @@ export default defineComponent({
   padding: 4px 0;
 }
 :deep(.el-table th .cell) {
-  line-height: 110% !important;
+  line-height: 120% !important;
 }
 :deep(.el-pagination) {
   margin-top: 0px;

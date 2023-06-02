@@ -4,7 +4,7 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-pie"></q-icon>
-          円グラフ
+          {{$t('$shop_detail_43')}}
         </div>
       </template>
       <template #content>

@@ -4,7 +4,7 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-list"></q-icon>
-          詳細
+          {{ $t('$shop_compareShop_21') }}
         </div>
       </template>
       <template #content>
@@ -25,7 +25,7 @@ import NTable from 'src/components/NTable'
 import { reactive, toRefs, watch } from 'vue'
 import { numFormat } from 'src/util/numFormat.js'
 import { cloneDeep } from 'lodash'
-// import { $t } from 'src/boot/i18n'
+import { $t } from 'src/boot/i18n'
 import NButton from 'src/components/NButton'
 import { useRoute } from 'vue-router'
 import router from 'src/router/index.js'
@@ -68,26 +68,26 @@ export default {
 
     const tableNameList = [
       {
-        label: '操作',
+        label: $t('$shop_compareShop_22'),
         fixed: true,
         render(h, row) {
           return (
             <div>
-                <NButton colorType="white" onClick={() => jump(row.platform_shop_code)}>詳細</NButton>
+                <NButton colorType="white" onClick={() => jump(row.platform_shop_code)}>{$t('$shop_compareShop_21')}</NButton>
             </div>
           )
         },
         width: 100
       },
       {
-        label: 'ショップ名',
+        label: $t('$shop_compareShop_23'),
         width: 'auto',
         minWidth: 300,
         fixed: true,
         render(h, row) {
           return h(
             <div>
-              <a href={row.shop_url}>{row.shop_title}</a>
+              <a href={row.shop_url} target="_blank">{row.shop_title}</a>
             </div>
           )
         }
@@ -113,7 +113,7 @@ export default {
         }
         arrObj[year].forEach(month => {
           obj.children.push({
-            label: month + '月',
+            label: month + $t('$shop_compareShop_24'),
             width: 100,
             prop: year + '-' + month
           })

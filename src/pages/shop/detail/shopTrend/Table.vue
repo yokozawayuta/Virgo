@@ -4,7 +4,7 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-bar"></q-icon>
-          {{ type === 'month' ? '月次' : '日次' }}
+          {{ type === 'month' ? $t('$shop_detail_31') :  $t('$shop_detail_30') }}
         </div>
       </template>
       <template #content>
@@ -26,7 +26,7 @@ import { reactive, toRefs, watch } from 'vue'
 import { numFormat } from 'src/util/numFormat.js'
 import Tooltip from 'src/components/Tooltip'
 import { cloneDeep } from 'lodash'
-// import { $t } from 'src/boot/i18n'
+import { $t } from 'src/boot/i18n'
 import { useRoute } from 'vue-router'
 import store from 'src/store/index.js'
 export default {
@@ -66,7 +66,7 @@ export default {
 
     const tableNameList = [
       {
-        label: '日時',
+        label: $t('$shop_detail_1'),
         prop: 'date',
         width: 'auto'
       },
@@ -76,18 +76,18 @@ export default {
           let msg = ''
           if (state.market === 'rakuten') {
             msg =
-              '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です'
+              $t('$shop_detail_38')
           } else if (state.market === 'yahoo') {
             msg =
-              'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です'
+               $t('$shop_detail_39')
           } else {
             msg =
-              'Amazonのランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です'
+               $t('$shop_detail_40')
           }
 
           return (
             <div>
-              売上指数（千円）
+              { $t('$shop_detail_32')}
               <Tooltip msg={msg}></Tooltip>
             </div>
           )
@@ -97,10 +97,10 @@ export default {
       {
         prop: 'hot_item_num',
         headerRender() {
-          const msg = 'ショップの所持する商品の中からランキング入りしている商品数を確認することができます。'
+          const msg = $t('$shop_detail_41')
           return (
             <div>
-              ランク入り商品数
+              { $t('$shop_detail_33')}
               <Tooltip msg={msg}></Tooltip>
             </div>
           )
@@ -108,7 +108,7 @@ export default {
         width: 400
       },
       {
-        label: '操作',
+        label: $t('$shop_detail_42'),
         render(h, row) {
           return (
                 <div><img src='op-detail.png' class="b-pointer" onClick={() => emitJump(row.date)}></img></div>

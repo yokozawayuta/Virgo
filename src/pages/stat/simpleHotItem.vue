@@ -32,10 +32,27 @@
           </el-col>
         </el-row>
       </div>
-      <ChartFrame :chartId="chartId" @resize="resize" @download="getData" :collapse="true">
+      <ChartFrame :chartId="chartId" @resize="resize" :collapse="true">
         <template #title>
           <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
           {{tableTitle }}
+        </template>
+        <template #btns>
+          <div v-if="getAllAuthPro('CsvDownload')" class="margin-right20 down-right">
+            <NormalBtn
+              class="btn margin-right20"
+              label="XLS DL"
+              iconLeft="fas fa-download"
+              @click.stop="getData('xls')"
+            ></NormalBtn>
+            <NormalBtn
+              class="btn margin-right20"
+              label="CSV DL"
+              iconLeft="fas fa-download"
+              @click.stop="getData('csv')"
+            ></NormalBtn>
+            <addShopDialogVue  :label="$t('$track')" iconLeft="fa fa-search"  :checked="checked" @addSuccess="getData()"></addShopDialogVue>
+          </div>
         </template>
         <template #content>
           <NTable v-if="tableData.length > 0" ref="tableRef" border :tableName="tableName" :tableData="tableData" @checkSelect="checkSelect"></NTable>
@@ -48,6 +65,7 @@
   </div>
 </template>
 <script>
+import NormalBtn from 'src/components/NormalBtn'
 import DateRange from 'src/components/DateRange'
 import ConditionFrame from 'src/components/ConditionFrame.vue'
 import ChartFrame from 'src/components/ChartFrame.vue'
@@ -61,19 +79,20 @@ import { useRouter } from 'vue-router'
 import { getMonthsInRange } from 'src/util/date.js'
 import { $t } from 'src/boot/i18n'
 import { numFormat } from 'src/util/numFormat'
-import { cloneDeep } from 'lodash'
 import Total from './component/Total.vue'
 import ResultFrame from 'src/components/ResultFrame'
 import store from 'src/store/index.js'
 import { NDownLoad } from 'src/util/download'
+import addShopDialogVue from './component/addShopDialog.vue'
 export default {
   name: 'SimpleHotItem',
-  components: { DateRange, ConditionFrame, NTable, ChartFrame, NStatSelect, Total, ResultFrame },
+  components: { DateRange, ConditionFrame, NTable, ChartFrame, NStatSelect, Total, ResultFrame, NormalBtn, addShopDialogVue },
   props: ['condition'],
   setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({
       dateStart: '',
+      canSelect: 0,
       tableTitle: '',
       dateEnd: '',
       showType: 'sales',
@@ -88,17 +107,20 @@ export default {
       {
         label: $t('$stat_rank'),
         width: 60,
+        fixed: true,
         prop: 'index'
       },
       {
         label: $t('$stat_ASIN'),
         width: 120,
+        fixed: true,
         fitColumn: true,
         prop: 'asin'
       },
       {
         label: $t('$stat_item_name'),
         width: 'auto',
+        fixed: true,
         minWidth: 250,
         render(h, scope) {
           return (
@@ -188,17 +210,26 @@ export default {
       },
       {
         type: 'selection',
-        width: 160,
+        width: 200,
         fitColumn: true,
+        fixed: 'right',
         render(h, scope) {
-          if (scope.shop_noticeable > 0) {
-            return (
-              <div style="display:flex; flex-flow: row nowrap;align-item:center;">
-                <input type='checkbox' checked={scope.shop_noticed} onChange={() => goToInfo(scope) }></input>
-                <span>{$t('$stat_shopAnalysis')}</span>
-              </div>
-            )
-          } else {
+          if (scope.shop_noticeable > 0) { // 可追击
+            if (scope.shop_noticed > 0) { // 已追击
+              return (
+                <div >
+                  <span onClick={() => goToShop(scope.platform_shop_code)} class="shop-hover-underline">{$t('$hotShop_table20')}</span>
+                </div>
+              )
+            } else { // 还未追击
+              return (
+                <div style="display:flex; flex-flow: row nowrap;align-item:center;">
+                  <input type='checkbox' checked={scope.shop_is_noticed} onChange={() => goToInfo(scope) }></input>
+                  <span>{$t('$stat_shopAnalysis')}</span>
+                </div>
+              )
+            }
+          } else { // 不可追击
             return (
               <div style="display:flex; flex-flow: row nowrap;align-item:center;overflow:hidden;">
                 <input type='checkbox' disabled={true} ></input>
@@ -233,6 +264,9 @@ export default {
           ElMessage.error(res.data.message)
         }
       })
+    }
+    function goToShop(code) {
+      route.push({ name: 'shopList', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(code) } })
     }
     function getData(downloadType) {
       if (downloadType) {
@@ -288,14 +322,12 @@ export default {
       }
     }
     function formatterData(data) {
+      state.canSelect = 0
       let arr = []
       if (data?.list?.length > 0) {
         arr = arr.concat(data?.list)
       }
       arr.forEach(item => {
-        if (item.info.shop_noticed) {
-          checked.value.push(item)
-        }
         const obj = {
           index: item.index,
           asin: item.info.asin,
@@ -303,11 +335,12 @@ export default {
           title: item.info.item_title,
           shop_title: item.info.shop_title,
           shop_url: item.info.shop_url,
-          unique_shop_code: item.info.unique_shop_code,
+          platform_shop_code: item.info.platform_shop_code,
           item_url: item.info.item_url,
           maker_title: item.info.maker_title,
           shop_noticeable: item.info.shop_noticeable,
           shop_noticed: item.info.shop_noticed,
+          shop_is_noticed: false,
           price: numFormat(item.info.price),
           sales: numFormat(item.sales / 1000),
           num: numFormat(item.num),
@@ -316,54 +349,63 @@ export default {
           review_num: numFormat(item.info.review_num),
           review_rate: item.info.review_rate
         }
+        if (item.shop_noticeable > 0 && item.shop_noticed < 1) {
+          state.canSelect++
+        }
         state.tableData.push(obj)
       })
-      if (checked.value.length === state.tableData.length) {
-        tableRef.value.toggleAllSelection()
-      }
     }
     const checked = ref([])
     const tableRef = ref(null)
     function checkSelect(param) {
       if (param.length > 0) {
+        checked.value = []
         state.tableData.forEach(item => {
-          item.shop_noticed = 1
+          item.shop_is_noticed = 1
+          if (item.shop_noticeable > 0 && item.shop_noticed < 1) {
+            checked.value.push(param)
+          }
         })
-        checked.value = cloneDeep(state.tableData)
       } else {
         state.tableData.forEach(item => {
-          item.shop_noticed = 0
+          item.shop_is_noticed = 0
         })
         checked.value = []
       }
+      console.log(checked.value)
     }
     function goToInfo(param) {
       let flag = true
       checked.value.forEach((item, index) => {
-        if (item.unique_shop_code === param.unique_shop_code) {
+        if (item.platform_shop_code === param.platform_shop_code) {
           flag = false
           checked.value.splice(index, 1)
           state.tableData.forEach(item => {
-            if (item.unique_shop_code === param.unique_shop_code) {
-              item.shop_noticed = false
+            if (item.platform_shop_code === param.platform_shop_code) {
+              item.shop_is_noticed = false
             }
           })
-          tableRef.value.clearSelection()
+          if (checked.value.length < 1) {
+            tableRef.value.clearSelection()
+          }
         }
       })
       if (flag) {
         checked.value.push(param)
-        if (checked.value.length === state.tableData.length) {
+        if (checked.value.length === state.canSelect) {
           tableRef.value.toggleAllSelection()
         }
       }
+      console.log(checked.value)
     }
     return {
       ...toRefs(state),
+      checked,
       tableRef,
       getData,
       getDate,
-      checkSelect
+      checkSelect,
+      getAllAuthPro
     }
   }
 }
@@ -401,5 +443,10 @@ export default {
     margin-right: 20px;
   }
 }
-
+.down-right{
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: flex-end;
+}
 </style>

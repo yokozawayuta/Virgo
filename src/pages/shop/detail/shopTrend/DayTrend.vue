@@ -2,23 +2,23 @@
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" class="shop-form">
-        <el-form-item label="日時">
+        <el-form-item :label="$t('$shop_detail_1')">
           <NDatePicker v-model="dateStart"></NDatePicker>
            &nbsp;~&nbsp;
           <NDatePicker v-model="dateEnd"></NDatePicker>
         </el-form-item>
-        <el-form-item label="表示方法">
+        <el-form-item :label="$t('$shop_detail_34')">
           <el-radio-group v-model="showType">
-            <el-radio label="chart" size="">グラフ</el-radio>
-            <el-radio label="table" size="">リスト</el-radio>
+            <el-radio label="chart" size="">{{$t('$shop_detail_35')}}</el-radio>
+            <el-radio label="table" size="">{{$t('$shop_detail_36')}}</el-radio>
           </el-radio-group>
         </el-form-item>
-        <div class="b-flex"><NButton colorType="blue" @click="getData">検索</NButton></div>
+        <div class="b-flex"><NButton colorType="blue" @click="getData">{{$t('$shop_detail_2')}}</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame >
       <div v-loading="loading">
-      <Chart v-if="dataShowType === 'chart'"  :data="result" type="day" :key="chartKey" @download="handleDownload" @jump="handleJump"></Chart>
+      <Chart v-if="dataShowType === 'chart'"  :data="result" type="day" :key="'day' + chartKey" @download="handleDownload" @jump="handleJump"></Chart>
       <TrendTable v-else  :data="result" type="day" @download="handleDownload" @jump="handleJump"></TrendTable>
       </div>
     </ResultFrame>
@@ -51,7 +51,7 @@ export default {
   setup() {
     const route = useRoute()
     const state = reactive({
-      ...initDate(),
+      ...initDate(route.query?.Cpage || 'rakuten'),
       showType: 'chart',
       result: null,
       loading: false,
@@ -113,7 +113,6 @@ export default {
       router.push({ name: 'trendDetail', query: { ...params } })
     }
 
-    initDate()
     return {
       ...toRefs(state),
       getData,

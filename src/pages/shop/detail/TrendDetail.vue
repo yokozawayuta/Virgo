@@ -38,7 +38,7 @@
   </ConditionFrame>
   <div class="margin-collapse"></div>
   <ResultFrame>
-    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download')"  :collapse="true">
+    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download', $event)"  :collapse="true">
       <template #title>
         <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
         {{ tableTitle }}
@@ -97,9 +97,9 @@ export default {
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
       date: route.currentRoute.value.query?.date || '',
       dateType: route.currentRoute.value.query?.type || 'day',
-      itemKeywordLike: route.currentRoute.value.item_keyword_like,
-      itemKeywordCut: route.currentRoute.value.item_keyword_cut,
-      itemCode: route.currentRoute.value.item_code,
+      itemKeywordLike: route.currentRoute.value.query?.item_keyword_like ? decodeURIComponent(route.currentRoute.value.query?.item_keyword_like) : '',
+      itemKeywordCut: route.currentRoute.value.query?.item_keyword_cut ? decodeURIComponent(route.currentRoute.value.query?.item_keyword_cut) : '',
+      itemCode: route.currentRoute.value.query?.item_code ? decodeURIComponent(route.currentRoute.value.query?.item_code) : '',
       tableName: [],
       monthList: [],
       tableData: [],
@@ -141,7 +141,7 @@ export default {
       item_keyword_like: state.itemKeywordLike,
       item_keyword_cut: state.itemKeywordCut,
       item_code: state.itemCode,
-      sort_type: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : 'lv0rank',
+      sort_type: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : state.market === 'amazon' ? 'price' : 'lv0rank',
       order_type: 'desc'
     })
     state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all'), path: 'shopList' }, { title: $t('$ShopSituation'), path: 'trend' })
@@ -151,7 +151,7 @@ export default {
       state.breadCrumb.push({ title: $t('$shop_tableName20') })
     }
     const defaultSort = ref({
-      prop: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : 'lv0rank',
+      prop: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : state.market === 'amazon' ? 'price' : 'lv0rank',
       order: 'descending'
     })
     getTableName()
@@ -532,7 +532,7 @@ export default {
     }
     function getData(type, info) {
       if (type === 'download') {
-        NDownLoad({ ...params, dl_type: info }, '/marketing/track', info)
+        NDownLoad({ ...params, dl_type: info }, '/shop/get-trend-detail', info)
         return
       } else if (type === 'order') {
         params.sort_type = info.prop
@@ -543,6 +543,9 @@ export default {
         params.cid_path = state.cidPath
         params.date = state.date
         params.date_type = state.dateType
+        params.item_code = state.itemCode
+        params.item_keyword_like = state.itemKeywordLike
+        params.item_keyword_cut = state.itemKeywordCut
         router.push({
           name: 'trendDetail',
           query: filterParams({

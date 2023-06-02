@@ -4,6 +4,25 @@
       <template #title>
         <q-icon name="fas fa-list"></q-icon> {{$t('$hotShop_table12')}}
       </template>
+      <template #btns>
+        <NButton
+          colorType="white"
+          class="q-mr-xs"
+          @click="emitDownload('xls')"
+           v-if="getAllAuthPro('CsvDownload')"
+        >
+          <q-icon name="fas fa-download"></q-icon>XLS DL
+        </NButton>
+        <NButton
+          colorType="white"
+          class="q-mr-xs"
+          @click="emitDownload('csv')"
+           v-if="getAllAuthPro('CsvDownload')"
+        >
+          <q-icon name="fas fa-download"></q-icon>CSV DL
+        </NButton>
+        <AddShopDialog label="追迹" :checked="checked" @addSuccess="emitRefresh" class="addBtn"></AddShopDialog>
+      </template>
       <template #content>
         <NTable
           :tableName="tableName"
@@ -16,6 +35,7 @@
               {{$t('$scale_table9')}}
             </div>
           </template>
+
         </NTable>
       </template>
     </ChartFrame>
@@ -28,13 +48,20 @@ import { reactive, toRefs, nextTick } from 'vue'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 import { cloneDeep } from 'lodash'
 import Tooltip from 'src/components/Tooltip'
+import NButton from 'src/components/NButton'
 import { ElCheckbox } from 'element-plus'
 import { $t } from 'src/boot/i18n'
+import { useRoute } from 'vue-router'
+import router from 'src/router/index.js'
+import store from 'src/store/index.js'
+import AddShopDialog from '../../component/addShopDialog'
 export default {
   name: 'Table1',
   components: {
     ChartFrame,
-    NTable
+    NTable,
+    NButton,
+    AddShopDialog
   },
   props: {
     data: {},
@@ -44,10 +71,11 @@ export default {
   },
   emits: ['download'],
   setup(props, { emit }) {
+    const route = useRoute()
     const state = reactive({
       result: [],
       tableName: [],
-      checkList: []
+      checked: []
     })
 
     function geneData() {
@@ -62,7 +90,7 @@ export default {
           shop_title: item.info.shop_title,
           shop_url: item.info.shop_url,
           region: item.info.region,
-
+          platform_shop_code: item.info.platform_shop_code,
           price: numFormat(item.total.price),
           sales: numFormat(item.total.sales / 1000),
           num: numFormat(item.total.num),
@@ -71,7 +99,7 @@ export default {
           hot_item_num: numFormat(item.hot_item_num),
           shop_noticeable: item.info.shop_noticeable,
           shop_noticed: item.info.shop_noticed,
-          checked: false
+          is_checked: false
         }
 
         state.result.push(trendObj)
@@ -132,13 +160,30 @@ export default {
         {
           width: 200,
           headerRender() {
-            return <ElCheckbox onChange={handleAll}>{$t('$hotShop_table19')}</ElCheckbox>
+            return (
+            <div>
+              <input
+                type="checkbox"
+                checked={state.checkedAll}
+                onChange={(e) => toggleRowAllSelection(e.currentTarget.checked)}
+              ></input>
+              {$t('$hotShop_table19')}
+            </div>)
           },
           render(h, row) {
             if (row.shop_noticed) {
-              return (<a href={'shop/list/' + row.shop_id}>{$t('$hotShop_table20')}</a>)
+              return (<span class="b-pointer" onClick={() => jumpToShopList(row.platform_shop_code)}>{$t('$hotShop_table20')}</span>)
             } else if (row.shop_noticeable) {
-              return (<ElCheckbox onChange={() => handleSingle(row.shop_id)}>{$t('$hotShop_table21')}</ElCheckbox>)
+              return (
+                <div style="display:flex; flex-flow: row nowrap;align-item:center; justify-content: center;">
+                <input
+                  type="checkbox"
+                  checked={row.is_checked}
+                  onChange={(e) => toggleRowSelection(row, e.currentTarget.checked)}
+                ></input>
+                {$t('$hotShop_table21')}
+              </div>
+              )
             } else {
               return (
               <div style="display:flex;align-items: center;justify-content: center;">
@@ -162,35 +207,76 @@ export default {
       geneData()
     })
 
-    function handleAll(value) {
-      state.checkList = []
-      state.result.forEach((item) => {
-        if (item.allow) {
-          item.checked = value
-          if (value) {
-            state.checkList.push(item.shop_id)
-          }
+    function toggleRowSelection(row, value) {
+      if (value) {
+        row.is_checked = true
+        if (!state.checked.some(e => e.platform_shop_code === row.platform_shop_code)) {
+          state.checked.push(row)
         }
-      })
+      } else {
+        row.is_checked = false
+        if (state.checked.some(e => e.platform_shop_code === row.platform_shop_code)) {
+          const index = state.checked.findIndex(e => e.platform_shop_code === row.platform_shop_code)
+          state.checked.splice(index, 1)
+        }
+      }
+
+      if (state.checked.length === state.pageTotal) {
+        state.checkedAll = true
+      } else {
+        state.checkedAll = false
+      }
     }
 
-    function handleSingle(shopId) {
-      const index = state.checkList.indexOf(shopId)
-      if (index > -1) {
-        state.checkList.splice(index, 1)
+    function toggleRowAllSelection(value) {
+      if (value) {
+        state.result.forEach((item) => {
+          item.is_checked = true
+          if (item.shop_noticeable && !item.shop_noticed &&
+            !state.checked.some((e) => e.platform_shop_code === item.platform_shop_code)
+          ) {
+            state.checked.push(item)
+          }
+        })
       } else {
-        state.checkList.push(shopId)
+        state.result.forEach((item) => {
+          item.is_checked = false
+        })
+        state.checked = []
       }
+    }
+
+    function jumpToShopList(platFormShopCode) {
+      const params = {
+        Cpage: route.query?.Cpage || 'rakuten',
+        platform_shop_code: encodeURIComponent(platFormShopCode)
+      }
+      router.push({ name: 'shopList', query: params })
     }
 
     function emitDownload(type) {
       emit('download', type)
     }
 
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+
+    function emitRefresh() {
+      emit('refresh')
+    }
     return {
       ...toRefs(state),
-      emitDownload
+      emitDownload,
+      getAllAuthPro,
+      emitRefresh
     }
   }
 }
 </script>
+<style lang="scss" scoped>
+:deep( .q-btn){
+  border-radius: 5px;
+  margin-right: 5px
+}
+</style>

@@ -31,12 +31,11 @@ import { noticeItems } from 'src/api/item.js'
 export default defineComponent({
   name: 'DeleteDialog',
   injects: ['showDialog', 'refresh', 'checkedName'],
-  emits: ['noticeItem'],
   setup(_, { emit }) {
     const route = useRoute()
     const isShow = ref(inject('showDialog'))
     const state = reactive({
-      market: route?.Cpage || 'rakuten',
+      market: route?.query.Cpage || 'rakuten',
       checkedName: inject('checkedName'),
       uniqueItemCodes: inject('uniqueItemCodes'),
       selectedCatalogId: inject('selectedCatalogId')

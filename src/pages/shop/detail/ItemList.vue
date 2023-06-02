@@ -322,8 +322,8 @@ export default {
         render(h, scope) {
           return (
             <div>
-              <AddBtnVue value={scope.has_notice_price} unique_item_code={scope.unique_item_code} type='price' market={state.market} platform_shop_code={state.platform_shop_code}></AddBtnVue>
-              <AddBtnVue value={scope.has_notice_title} unique_item_code={scope.unique_item_code} type='title' market={state.market} platform_shop_code={state.platform_shop_code}></AddBtnVue>
+              <AddBtnVue value={scope.has_notice_price} unique_item_code={scope.unique_item_code} type='price' market={state.market} platform_shop_code={state.platform_shop_code} key={scope.unique_item_code} onCallback={() => reload()}></AddBtnVue>
+              <AddBtnVue value={scope.has_notice_title} unique_item_code={scope.unique_item_code} type='title' market={state.market} platform_shop_code={state.platform_shop_code} key={scope.unique_item_code} onCallback={() => reload()}></AddBtnVue>
             </div>
           )
         }
@@ -406,7 +406,7 @@ export default {
           })
         })
       } else if (type === 'itemDetail') {
-        router.push({ name: 'itemDetail', query: { Cpage: state.market, unique_item_code: code } })
+        router.push({ name: 'itemRankTrend', query: { Cpage: state.market, unique_item_code: encodeURIComponent(code), platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {
@@ -426,8 +426,7 @@ export default {
         NDownLoad({ ...params, dl_type: info }, '/shop/get-item-list', info)
         return
       } else if (type === 'search') {
-        params.cid_path = ''
-        params.cidPath = ''
+        params.cid_path = state.cidPath
         params.item_keyword_like = state.itemTitle
         params.item_code = state.itemCode
         router.push({
@@ -445,6 +444,9 @@ export default {
     }
     function addItem(row) {
       state.compareRef.addItem(row)
+    }
+    function reload() {
+      queryData(curPage.value, true)
     }
     return {
       ...toRefs(state),

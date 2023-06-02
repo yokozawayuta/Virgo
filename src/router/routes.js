@@ -70,7 +70,7 @@ const routes = [
           {
             path: 'catalogList',
             name: 'catalogList',
-            component: () => import('pages/item/catalogList/index.vue')
+            component: () => import('pages/item/cataloglist/index.vue')
           },
           {
             path: 'search',
@@ -93,7 +93,7 @@ const routes = [
             component: () => import('pages/item/itemList/index.vue')
           },
           {
-            path: 'itemListTracks',
+            path: 'itemListTrack',
             name: 'itemListTracks',
             component: () => import('pages/item/ItemListTrack.vue')
           },
@@ -109,7 +109,161 @@ const routes = [
           {
             path: 'compareItem',
             name: 'itemCompareItem',
-            component: () => import('pages/item/compare/Index.vue')
+            component: () => import('pages/item/compare/index.vue')
+          },
+          {
+            path: 'itemPriceTrend',
+            name: 'itemPriceTrend',
+            component: () => import('pages/item/itemPriceTrend/index.vue')
+          },
+          {
+            path: 'itemPriceTrendSingle',
+            name: 'itemPriceTrendSingle',
+            component: () => import('pages/item/itemPriceTrendSingle/index.vue')
+          },
+          {
+            path: 'trackFromItemList/:id',
+            redirect: { name: 'itemTrackFromItemList' }
+          },
+          {
+            path: 'trackFromItemList',
+            name: 'itemTrackFromItemList',
+            component: () => import('pages/item/trackFromItemList/index.vue')
+          }
+        ]
+      },
+      // Mall Redirects
+      {
+        path: '/yahoo',
+        meta: {
+          title: 'unknown'
+        },
+        redirect: { name: '404' },
+        children: [
+          {
+            path: 'item',
+            redirect: { name: 'catalogList', query: { Cpage: 'yahoo' } },
+            children: [
+              {
+                path: 'catalogList',
+                redirect: { name: 'catalogList', query: { Cpage: 'yahoo' } }
+              },
+              {
+                path: 'search',
+                redirect: { name: 'searchItem', query: { Cpage: 'yahoo' } }
+              },
+              {
+                path: 'trend',
+                redirect: { name: 'itemTrend', query: { Cpage: 'yahoo' } }
+              },
+              {
+                path: 'track',
+                redirect: { name: 'itemTrack', query: { Cpage: 'yahoo' } }
+              },
+              {
+                path: 'itemList',
+                redirect: { name: 'itemListItem', query: { Cpage: 'yahoo' } }
+              },
+              {
+                path: 'itemListTrack',
+                redirect: { name: 'itemListTracks', query: { Cpage: 'yahoo' } }
+              },
+              {
+                path: 'itemRankTrend/:id',
+                redirect: { name: 'itemRankTrend', query: { Cpage: 'yahoo' } }
+              },
+              {
+                path: 'itemRankTrend',
+                redirect: { name: 'itemRankTrend', query: { Cpage: 'yahoo' } }
+              },
+              {
+                path: 'compareItem',
+                redirect: { name: 'itemCompareItem', query: { Cpage: 'yahoo' } }
+              },
+              {
+                path: 'itemPriceTrend',
+                redirect: { name: 'itemPriceTrend', query: { Cpage: 'yahoo' } }
+              },
+              {
+                path: 'itemPriceTrendSingle',
+                redirect: { name: 'itemPriceTrendSingle', query: { Cpage: 'yahoo' } }
+              },
+              {
+                path: 'trackFromItemList/:id',
+                redirect: { name: 'itemTrackFromItemList', query: { Cpage: 'yahoo' } }
+              },
+              {
+                path: 'trackFromItemList',
+                redirect: { name: 'itemTrackFromItemList', query: { Cpage: 'yahoo' } }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        path: '/amazon',
+        meta: {
+          title: 'unknown'
+        },
+        redirect: { name: '404' },
+        children: [
+          {
+            path: 'item',
+            redirect: { name: 'catalogList', query: { Cpage: 'amazon' } },
+            children: [
+              {
+                path: 'catalogList',
+                redirect: { name: 'catalogList', query: { Cpage: 'amazon' } }
+              },
+              {
+                path: 'search',
+                redirect: { name: 'searchItem', query: { Cpage: 'amazon' } }
+              },
+              {
+                path: 'trend',
+                redirect: { name: 'itemTrend', query: { Cpage: 'amazon' } }
+              },
+              {
+                path: 'track',
+                redirect: { name: 'itemTrack', query: { Cpage: 'amazon' } }
+              },
+              {
+                path: 'itemList',
+                redirect: { name: 'itemListItem', query: { Cpage: 'amazon' } }
+              },
+              {
+                path: 'itemListTrack',
+                redirect: { name: 'itemListTracks', query: { Cpage: 'amazon' } }
+              },
+              {
+                path: 'itemRankTrend/:id',
+                redirect: { name: 'itemRankTrend', query: { Cpage: 'amazon' } }
+              },
+              {
+                path: 'itemRankTrend',
+                redirect: { name: 'itemRankTrend', query: { Cpage: 'amazon' } }
+              },
+              {
+                path: 'compareItem',
+                redirect: { name: 'itemCompareItem', query: { Cpage: 'amazon' } }
+              },
+              {
+                path: 'itemPriceTrend',
+                redirect: { name: 'itemPriceTrend', query: { Cpage: 'amazon' } }
+              },
+              {
+                path: 'itemPriceTrendSingle',
+                redirect: { name: 'itemPriceTrendSingle', query: { Cpage: 'amazon' } }
+              },
+              {
+                path: 'trackFromItemList/:id',
+                redirect: { name: 'itemTrackFromItemList', query: { Cpage: 'amazon' } }
+              },
+              {
+                path: 'trackFromItemList',
+                redirect: { name: 'itemTrackFromItemList', query: { Cpage: 'amazon' } }
+              }
+            ]
           }
         ]
       },

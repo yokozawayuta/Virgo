@@ -120,7 +120,7 @@ export default {
             date: state.date,
             date_start: params.date_start || '',
             date_end: params.date_end || '',
-            form: route.currentRoute.value.query?.form
+            from: route.currentRoute.value.query?.from
           })
         })
       }

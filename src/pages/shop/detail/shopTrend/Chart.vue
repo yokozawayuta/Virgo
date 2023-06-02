@@ -4,17 +4,17 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-bar"></q-icon>
-          {{ type === 'day' ? '日次' : '月次' }}
+          {{ type === 'day' ? $t('$shop_detail_30') : $t('$shop_detail_31') }}
         </div>
       </template>
       <template #content>
         <template v-if="!showNoData">
-          <div class="chart-title">売上指数（千円）</div>
+          <div class="chart-title">{{$t('$shop_detail_32')}}</div>
           <div
             :id="chartId + 'bar1'"
             :style="{ height: height + 'px', minHeight: '400px' }"
           ></div>
-          <div class="chart-title" v-if="market !== 'amazon' && (getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch'))">ランク入り商品数</div>
+          <div class="chart-title" v-if="market !== 'amazon' && (getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch'))">{{$t('$shop_detail_33')}}</div>
           <div
             :id="chartId + 'bar2'"
             :style="{ height: height + 'px', minHeight: '400px' }"
@@ -33,6 +33,7 @@ import { numFormat } from 'src/util/numFormat.js'
 import { useChart } from 'src/util/chart.js'
 import { useRoute } from 'vue-router'
 import store from 'src/store/index.js'
+import { $t } from 'src/boot/i18n'
 export default {
   name: 'Bar',
   components: {
@@ -68,9 +69,9 @@ export default {
       let title = ''
       if (valueKey === 'sales') {
         divideNum = 1000
-        title = '売上指数（千円）'
+        title = $t('$shop_detail_32')
       } else {
-        title = 'ランク入り商品数'
+        title = $t('$shop_detail_33')
       }
       return {
         tooltip: {
@@ -80,7 +81,7 @@ export default {
             let rakutenEventStr = ''
             if (params.data.rakuten_event && params.data.rakuten_event.length > 0) {
               rakutenEventStr = `
-                          <div style="display:flex"><div>楽天企画:</div><div>`
+                          <div style="display:flex"><div>${$t('$shop_detail_10')}:</div><div>`
               params.data.rakuten_event.forEach(item => {
                 rakutenEventStr += `<div style="margin-left:30px">${params.data.rakuten_event}</div> `
               })
@@ -163,6 +164,9 @@ export default {
       oriOption.xAxis.axisLabel.color = function (value) {
         return isWeekend(value) ? '#ff7113' : '#666666'
       }
+      oriOption.series.forEach(item => {
+        item.barMinWidth = 1
+      })
       useObj.setOption(oriOption)
       useObj.init()
       const myChart = useObj.getMyChart()

@@ -4,12 +4,12 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
-          曲線グラフ
+          {{$t('$shop_compareShop_16')}}
         </div>
       </template>
       <template #content>
         <template v-if="!showNoData">
-          <div class="chart-title">売上指数（千円）</div>
+          <div class="chart-title">{{$t('$shop_compareShop_17')}}</div>
           <div
             :id="chartId + 'line'"
             :style="{ height: height + 'px', minHeight: '400px' }"
@@ -27,18 +27,17 @@
       top="30vh"
     >
       <template #header>
-        <div class="dialog-title">アクセス権限がありません!</div>
+        <div class="dialog-title">{{$t('$shop_compareShop_26')}}</div>
       </template>
       <div class="dialog-text">
-        <p>このショップに広告分析の権限がありません</p>
-        <p>ショップ分析の<span class="colorRed">「広告・施策状況」</span>タブページにて<span class="colorRed">「アクセス権限」</span>をクリックし権限の開放をしてください。</p>
-        <p>権限の開放が出来ない場合は担当営業にご連絡ください。</p>
+        <p>{{$t('$shop_compareShop_27')}}</p>
+        <p>{{$t('$shop_compareShop_28')}}<span class="colorRed">{{$t('$shop_compareShop_29')}}</span>{{$t('$shop_compareShop_30')}}<span class="colorRed">{{$t('$shop_compareShop_32')}}</span>{{$t('$shop_compareShop_33')}}</p>
+        <p>{{$t('$shop_compareShop_31')}}</p>
         <div class="dialog-footer" style="margin-bottom: 1.75em">
           <NButton
             colorType="orange"
             style="width: 120px; color: black"
             @click="dialogShow=false"
-            class="q-ml-md"
           >
             OK
           </NButton>
@@ -60,6 +59,7 @@ import dayjs from 'dayjs'
 import router from 'src/router/index.js'
 import NDialog from 'src/components/NDialog'
 import NButton from 'src/components/NButton'
+import { $t } from 'src/boot/i18n'
 export default {
   name: 'ChartTable',
   components: {
@@ -116,14 +116,14 @@ export default {
             date.slice(0, 4) + '/' + date.slice(5, 7)
           } </small>  <span class="mbutton" onClick="jumpAllShopItems('${
             date.slice(0, 4) + '-' + date.slice(5, 7)
-          }')">商品一覧へ</span></br>`
-          returnStr += '<small>' + 'ジャンル: ' + props.category + '</small>'
+          }')">${$t('$shop_compareShop_34')}</span></br>`
+          returnStr += '<small>' + $t('$shop_compareShop_39') + ': ' + props.category + '</small>'
           returnStr += '<table>'
           returnStr += `<tr class="tooltipTr">
                                           <td></td>
-                                          <td>売上指数</td>
-                                          <td>前年成長率</td>
-                                          <td>売上差分<span style="vertical-align:middle;" class="question-mark" data-pop="最大値に対する売上差分"></span></td>`
+                                          <td>${$t('$shop_compareShop_35')}</td>
+                                          <td>${$t('$shop_compareShop_36')}</td>
+                                          <td>${$t('$shop_compareShop_37')}<span style="vertical-align:middle;" class="question-mark" data-pop="${$t('$shop_compareShop_38')}"></span></td>`
           returnStr += '</tr>'
           for (let i = 0; i < params.length; i++) {
             returnStr += [
@@ -136,7 +136,7 @@ export default {
               }</span>`,
               '</td>',
               `<td class=${params[i].data.value < 0 ? 'color-red' : ''}>`,
-              numFormat(params[i].data.value / 1000) + ' 千円',
+              numFormat(params[i].data.value / 1000) + ' ' + $t('$shop_compareShop_40'),
               '</td>',
               `<td class=${
                 params[i].data.sales_growth < 0
@@ -148,7 +148,7 @@ export default {
               addPercent(numFormat(params[i].data.sales_growth * 100, 2)),
               '</td>',
               `<td class=${params[i].data.sales_max_diff < 0 ? 'color-red' : ''}>`,
-              numFormat(params[i].data.sales_max_diff / 1000) + ' 千円',
+              numFormat(params[i].data.sales_max_diff / 1000) + ' ' + $t('$shop_compareShop_40'),
               '</td>'
             ].join('')
             returnStr += '</tr>'
@@ -282,9 +282,9 @@ export default {
         dateHtml += `<td class="myTd dateLabel">${month}</td>`
       })
 
-      if (Object.hasOwnProperty.call(props.data, 'rakuten_event_days')) {
+      if (Object.hasOwnProperty.call(props.data, 'rakuten_event_days') && state.market === 'rakuten') {
         dateHtml +=
-          '<tr><td class="mylabel borderRight">楽天イベント日数<span class="question-mark" data-pop="楽天市場で開催された<br/>イベント全体の総数（重複を省く）"></span></td>'
+          `<tr><td class="mylabel borderRight">${$t('$shop_compareShop_41')}<span class="question-mark" data-pop="${$t('$shop_compareShop_42')}"></span></td>`
         props.data.rakuten_event_days.forEach((item) => {
           dateHtml += `<td class="myTd">${numFormat(item.count)}</td>`
         })
@@ -293,24 +293,24 @@ export default {
 
       let strategyHtml = ''
       const keyMap1 = [
-        { label: '売上指数（千円）', key: 'sales' },
-        { label: '売上個数（個）', key: 'num' },
-        { label: 'ランク入り商品数（個）', key: 'hot_item_num' }
+        { label: $t('$shop_compareShop_43'), key: 'sales' },
+        { label: $t('$shop_compareShop_44'), key: 'num' },
+        { label: $t('$shop_compareShop_45'), key: 'hot_item_num' }
       ]
       const keyMap2 = {
         item_ad: {
-          label: '商品広告（選択ジャンル）',
+          label: $t('$shop_compareShop_46'),
           keyMap: [
-            { label: 'web広告', key: 'web', value: '1-all' },
-            { label: 'メルマガ広告', key: 'mail', value: '3-email_1' }, // value 是用于topItemList 的参数值
-            { label: 'サーチ広告', key: 'search', value: '2-cpc' }
+            { label: $t('$shop_compareShop_47'), key: 'web', value: '1-all' },
+            { label: $t('$shop_compareShop_48'), key: 'mail', value: '3-email_1' }, // value 是用于topItemList 的参数值
+            { label: $t('$shop_compareShop_49'), key: 'search', value: '2-cpc' }
           ]
         },
         shop_ad: {
-          label: 'ショップ広告（ショップ全体）',
+          label: $t('$shop_compareShop_50'),
           keyMap: [
-            { label: 'web広告', key: 'web', value: '1-all' },
-            { label: 'メルマガ広告', key: 'mail', value: '3-email_1' }
+            { label: $t('$shop_compareShop_51'), key: 'web', value: '1-all' },
+            { label: $t('$shop_compareShop_52'), key: 'mail', value: '3-email_1' }
           ]
         }
       }
@@ -319,10 +319,10 @@ export default {
         keyMap2.item_ad.keyMap.pop()
       }
       const keyMap3 = [
-        { label: '価格変更数', key: 'price_change_count', value: 'price' },
-        { label: '商品名変更数', key: 'title_change_count', value: 'title' },
-        { label: 'ポイント変更数', key: 'point_change_count', value: 'point' },
-        { label: '新ランク入り商品数', key: 'new_item_count', value: 'rank' }
+        { label: $t('$shop_compareShop_53'), key: 'price_change_count', value: 'price' },
+        { label: $t('$shop_compareShop_54'), key: 'title_change_count', value: 'title' },
+        { label: $t('$shop_compareShop_55'), key: 'point_change_count', value: 'point' },
+        { label: $t('$shop_compareShop_56'), key: 'new_item_count', value: 'rank' }
       ]
 
       const instance = getMyChart()
@@ -387,7 +387,7 @@ export default {
               }">${
                 item.marketing_noticed * 1
                   ? numFormat(trendData[key][keyMap.key])
-                  : 'アクセス権限なし'
+                  : $t('$shop_compareShop_57')
               }</span></td>`
             })
             if (exist) {
@@ -416,7 +416,7 @@ export default {
             }">${
               item.marketing_noticed * 1
                 ? numFormat(trendData[keyMap.key])
-                : 'アクセス権限なし'
+                : $t('$shop_compareShop_57')
             }</span></td>`
           })
           if (exist) {
@@ -538,7 +538,12 @@ export default {
         cid_path: props.searchedCid,
         date
       }
-      router.push({ name: 'shopItems', query: { ...params } })
+
+      const routeData = router.resolve({
+        query: { ...params },
+        name: 'shopItems'
+      })
+      window.open(routeData.href, '_blank')
     }
     window.jumpAllShopItems = jumpAllShopItems
 
@@ -549,7 +554,11 @@ export default {
         date,
         shops: JSON.stringify([shopId])
       }
-      router.push({ name: 'shopItems', query: { ...params } })
+      const routeData = router.resolve({
+        query: { ...params },
+        name: 'shopItems'
+      })
+      window.open(routeData.href, '_blank')
     }
     window.jumpShopItems = jumpShopItems
 
@@ -567,10 +576,15 @@ export default {
           platform_shop_code: shopId,
           Cpage: state.market,
           date: month,
+          cid_path: props.searchedCid,
           ad_type: adType
         }
 
-        router.push({ name: 'topItemList', query: { ...params } })
+        const routeData = router.resolve({
+          query: { ...params },
+          name: 'topItemList'
+        })
+        window.open(routeData.href, '_blank')
       }
       if (type === 'shop_ad') {
         const params = {
@@ -580,7 +594,11 @@ export default {
           type: adType
         }
 
-        router.push({ name: 'AnalysisShopAd', query: { ...params } })
+        const routeData = router.resolve({
+          query: { ...params },
+          name: 'AnalysisShopAd'
+        })
+        window.open(routeData.href, '_blank')
       }
     }
     window.adsJump = adsJump
@@ -602,7 +620,11 @@ export default {
         date_end: dayjs(new Date(month.slice(0, 4), month.slice(5, 7), 0)).format('YYYY-MM-DD'),
         type
       }
-      router.push({ name: 'track', query: { ...params } })
+      const routeData = router.resolve({
+        query: { ...params },
+        name: 'track'
+      })
+      window.open(routeData.href, '_blank')
     }
     window.trackJump = trackJump
 
