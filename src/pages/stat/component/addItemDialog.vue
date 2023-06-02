@@ -40,7 +40,7 @@
 </template>
 <script>
 import NormalBtn from 'src/components/NormalBtn'
-import { getItemFolderListFolder, noticeItems } from 'src/api/item'
+import { getCatalogList, noticeItems } from 'src/api/item'
 import { defineComponent, reactive, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
@@ -88,7 +88,7 @@ export default defineComponent({
       })
     }
     function getData() {
-      getItemFolderListFolder({ market: route.currentRoute.value.query?.Cpage || 'rakuten' }).then(res => {
+      getCatalogList({ market: route.currentRoute.value.query?.Cpage || 'rakuten' }).then(res => {
         if (res.data.code === 20000) {
           state.noticeNum = res.data.data.notice_item_count
           state.totalNum = res.data.data.notice_item_limit
