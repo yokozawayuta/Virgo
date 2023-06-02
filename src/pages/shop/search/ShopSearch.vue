@@ -275,14 +275,14 @@ export default {
       const validatePass = (rule, value, callback) => {
         if (
           ![undefined, ''].includes(state.condition[start]) &&
-          !(state.condition[start] + '').match(/^(-)?\d+(\.\d+)?$/g)
+          !(state.condition[start] + '').match(/^[0-9]*$/g)
         ) {
           callback(new Error($t('$shop_search_24')))
           return
         }
         if (
           ![undefined, ''].includes(state.condition[end]) &&
-          !(state.condition[end] + '').match(/^(-)?\d+(\.\d+)?$/g)
+          !(state.condition[end] + '').match(/^[0-9]*$/g)
         ) {
           callback(new Error($t('$shop_search_24')))
           return
