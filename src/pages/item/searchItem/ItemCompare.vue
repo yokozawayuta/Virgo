@@ -6,23 +6,25 @@
     v-show="visible"
   >
     <div class="item-ul-container item-ul-container1">
-      <ul
-        class="bul item-bul compare-item-ul"
-        :max="itemNumberMax"
-        id="compare-item-ul"
-      >
+      <ul class="bul item-bul compare-item-ul" id="compare-item-ul">
         <li
           class="item-show"
           v-for="(item, index) in pickupItems"
           :key="item.unique_item_code"
         >
-          <img width="60" height="60" class="img-item" :src="item.item_image" />
+          <img
+            width="60"
+            height="60"
+            class="img-item"
+            :src="item.item_image"
+            alt="item"
+          />
           <i class="ic-close icon-delete-img" @click="deleteItems(index)"></i>
         </li>
       </ul>
     </div>
     <div class="compare-item-btn">
-      <NButton id="compare-item-btn" colorType="green" @click="emitCompare">
+      <NButton id="compare-item-btn" colorType="green" @click="compare">
         {{ $t('$compare_btn') }}
       </NButton>
     </div>
@@ -45,6 +47,7 @@
 </template>
 <script>
 import { defineComponent, reactive, toRefs, inject, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import NButton from 'src/components/NButton'
 
 export default defineComponent({
@@ -53,12 +56,9 @@ export default defineComponent({
   components: {
     NButton
   },
-  props: {
-    itemNumberMax: { default: 20 }
-  },
-  emits: ['compare', 'clearItems'],
   injects: ['compareItems'],
-  setup(props, { emit }) {
+  setup(prop) {
+    const router = useRouter()
     const pickupItems = ref(inject('compareItems'))
     const state = reactive({
       visible: false
@@ -70,13 +70,18 @@ export default defineComponent({
       state.visible = true
     }
     const clearItems = () => {
-      emit('clearItems')
+      pickupItems.value = []
     }
     const deleteItems = (index) => {
       pickupItems.value.splice(index, 1)
     }
-    const emitCompare = () => {
-      emit('compare')
+    const compare = () => {
+      const uic = pickupItems.value.map((el) => el.unique_item_code)
+      router.push({
+        name: 'itemCompareItem',
+        state: { uniqueItemCodes: uic },
+        query: {}
+      })
     }
     watch(
       () => pickupItems.value.length,
@@ -89,9 +94,10 @@ export default defineComponent({
       }
     )
     return {
+      ...{ prop },
       close,
       open,
-      emitCompare,
+      compare,
       pickupItems,
       clearItems,
       deleteItems,

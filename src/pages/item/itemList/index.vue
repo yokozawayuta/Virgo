@@ -47,6 +47,13 @@ export default defineComponent({
     ResultTable,
     ResultTableAmazon
   },
+  provides: [
+    'showDialog',
+    'showDialog2',
+    'showDialog3',
+    'compareItems',
+    'refresh'
+  ],
   setup() {
     const route = useRoute()
     const router = useRouter()

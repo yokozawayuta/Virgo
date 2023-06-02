@@ -26,7 +26,7 @@ import { defineComponent, inject, reactive, toRefs } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { $t } from 'src/boot/i18n'
-import { deleteCatalog } from 'src/api/item.js'
+import { deleteCatalog, RESPONSE_CODE_SUCCESS } from 'src/api/item.js'
 
 export default defineComponent({
   name: 'DeleteDialog',
@@ -39,7 +39,7 @@ export default defineComponent({
     }
   },
   injects: ['showDialog', 'refresh'],
-  setup(props) {
+  setup(prop) {
     const route = useRoute()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
@@ -48,7 +48,7 @@ export default defineComponent({
     })
     const delCatalog = () => {
       const checkedArray = []
-      for (const item of props.checked) {
+      for (const item of prop.checked) {
         checkedArray.push(item)
       }
       const delParams = {
@@ -58,7 +58,7 @@ export default defineComponent({
       }
       deleteCatalog(delParams)
         .then((res) => {
-          if (res.data.code === 20000) {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
             state.refresh = true
             ElMessage.success($t('$deleteCatalogComplete'))
           } else {

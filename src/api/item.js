@@ -16,13 +16,15 @@ export const ITEM_URL = {
   NOTICEITEMBYURL: 'item/notice-item-by-url',
   NOTICEITEMS: 'item/notice-items'
 }
-export async function getItemFolderListFolder(params) {
+export const RESPONSE_CODE_SUCCESS = 20000
+
+export async function getCatalogList(params) {
   const res = await _post(ITEM_URL.ITEMFOLDERLISTFOLDER, params)
   return res
 }
 export async function getItemList(params) {
   const res = await _post(ITEM_URL.GETITEMLIST, params)
-  if (res.data.code === 20000) {
+  if (res.data.code === RESPONSE_CODE_SUCCESS) {
     // console.log(res.data.data)
   }
   return res

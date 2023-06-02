@@ -95,8 +95,9 @@ import { NDownLoad } from 'src/util/download'
 import {
   searchItem,
   getCatalogs,
-  getItemFolderListFolder,
-  ITEM_URL
+  getCatalogList,
+  ITEM_URL,
+  RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
@@ -121,7 +122,15 @@ export default defineComponent({
     NoticePanel,
     ItemCompare
   },
-  injects: ['showDialog', 'checkedName', 'formSize', 'compareItems'],
+  injects: [
+    'compareItems',
+    'searchParams',
+    'selectedCatalogId',
+    'uniqueItemCodes',
+    'checkedName',
+    'showDialog',
+    'formSize'
+  ],
   setup(_, { emit }) {
     const router = useRouter()
     const defaultSort = ref({
@@ -274,7 +283,7 @@ export default defineComponent({
           width: 70,
           prop: 'price',
           sortable: 'custom',
-          render(h, scope) {
+          render(_, scope) {
             return numFormat(scope.price)
           }
         },
@@ -290,7 +299,7 @@ export default defineComponent({
               width: 80,
               children: [
                 {
-                  headerRender(h, scope) {
+                  headerRender(h, _) {
                     const m7 = () => {
                       switch (state.market) {
                         case 'rakuten':
@@ -339,7 +348,7 @@ export default defineComponent({
               width: 80,
               children: [
                 {
-                  headerRender(h, scope) {
+                  headerRender(h, _) {
                     const m14 = () => {
                       switch (state.market) {
                         case 'rakuten':
@@ -388,7 +397,7 @@ export default defineComponent({
               width: 80,
               children: [
                 {
-                  headerRender(h, scope) {
+                  headerRender(h, _) {
                     const m30 = () => {
                       switch (state.market) {
                         case 'rakuten':
@@ -411,7 +420,7 @@ export default defineComponent({
                   prop: 'last_30_sales',
                   sortable: 'custom',
                   fitColumn: true,
-                  render(h, scope) {
+                  render(_, scope) {
                     return numFormat(scope.last_30_sales)
                   }
                 },
@@ -421,7 +430,7 @@ export default defineComponent({
                   prop: 'last_30_num',
                   sortable: 'custom',
                   fitColumn: true,
-                  render(h, scope) {
+                  render(_, scope) {
                     return numFormat(scope.last_30_num)
                   }
                 }
@@ -436,7 +445,7 @@ export default defineComponent({
           width: 60,
           prop: 'review_num',
           sortable: 'custom',
-          render(h, scope) {
+          render(_, scope) {
             return numFormat(scope.review_num)
           }
         },
@@ -446,7 +455,7 @@ export default defineComponent({
           width: 45,
           prop: 'review_rate',
           sortable: 'custom',
-          render(h, scope) {
+          render(_, scope) {
             return numFormat(scope.review_rate)
           }
         },
@@ -572,14 +581,14 @@ export default defineComponent({
     // init: item Limit
     const itemLimit = ref(store.state.item.limit)
     if (itemLimit.value === 0) {
-      getItemFolderListFolder({
+      getCatalogList({
         market: state.market,
         catalog_id: 0,
         initPageSize: 20,
         initPage: 1
       })
         .then((res) => {
-          if (res.data.code === 20000) {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
             store.commit(
               'item/setNoticeItemLimit',
               res.data.data.notice_item_limit
@@ -595,7 +604,7 @@ export default defineComponent({
     if (state.catalogList.length === 0) {
       getCatalogs({ market: state.market })
         .then((res) => {
-          if (res.data.code === 20000) {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
             const resData = res.data.data
             state.catalogList = []
             for (const item of resData.list) {
