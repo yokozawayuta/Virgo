@@ -426,8 +426,7 @@ export default {
         NDownLoad({ ...params, dl_type: info }, '/shop/get-item-list', info)
         return
       } else if (type === 'search') {
-        params.cid_path = ''
-        params.cidPath = ''
+        params.cid_path = state.cidPath
         params.item_keyword_like = state.itemTitle
         params.item_code = state.itemCode
         router.push({
