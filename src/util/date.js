@@ -52,7 +52,40 @@ function getDateArray(length, type, unit = 0) {
   return arr
 }
 
+/**
+ * 日付を非破壊的に加減算する
+ * momentJs使えば？って話な気もする
+ * @param {Date} date
+ * @param {'year' | 'month' | 'day'} period
+ * @param {number} number
+ * @return Date
+ */
+const getAddDate = (date, period, number) => {
+  const retDate = structuredClone(date)
+
+  if (number === 0) {
+    return retDate
+  }
+
+  if (period === 'year') {
+    retDate.setFullYear(date.getFullYear() + number)
+  } else if (period === 'month') {
+    /**
+     * For example, if the current month has 31 days and the previous month has 29 days, the existing method will cause problems.
+     */
+    retDate.setMonth(date.getMonth() + number)
+    retDate.getDate() < date.getDate() && retDate.setDate(0)
+  } else if (period === 'day') {
+    retDate.setDate(date.getDate() + number)
+  } else {
+    throw new Error('unknown period please check period')
+  }
+
+  return retDate
+}
+
 export {
+  getAddDate,
   getMonthsInRange,
   getDateArray
 }

@@ -1,39 +1,36 @@
 <template>
-  <item-bread-crumb :current-bread-crumb="currentBreadCrumb" />
+  <Suspense>
+    <item-bread-crumb :current-bread-crumb="currentBreadCrumb" />
+
+    <template #fallback>
+      <p>Loading...</p>
+    </template>
+  </Suspense>
+
   <item-list-tab :selected-tab="selectedTab">
-    <Condition />
-    <ItemList />
-    <div v-if="Object.keys(catalogInfo).length">{{ catalogInfo }}</div>
-    <div v-else class="showNoData">{{ $t('$noData') }}</div>
-    <WordList />
+    <item-track-search @change-bread-crumb="changeBreadCrumb"></item-track-search>
   </item-list-tab>
 </template>
 
 <script setup>
-import { useRoute, useRouter } from 'vue-router'
-import WordList from 'src/pages/item/component/WordList.vue'
-import Condition from 'src/pages/item/track/Condition.vue'
-import ItemList from 'src/pages/item/track/ItemList.vue'
+import { ref } from 'vue'
 import { $t } from 'src/boot/i18n'
-import store from 'src/store'
-import { arrayToString } from 'src/util'
-import ItemListTab from 'src/components/pages/item/ItemListTab.vue'
 import ItemBreadCrumb from 'src/components/pages/item/ItemBreadCrumb.vue'
+import ItemListTab from 'src/components/pages/item/ItemListTab.vue'
+import ItemTrackSearch from 'src/components/pages/item/track/Search.vue'
 
 const selectedTab = 'track'
+const breadCrumb = [{ linkName: $t('$trackItem') }]
 
-const router = useRouter()
-const route = useRoute()
-const market = arrayToString(route.query.Cpage) || 'rakuten'
-const catalogId = arrayToString(route.query.catalogId) || '0'
-const currentBreadCrumb = [
-  { linkName: $t('$trackItem') }
-]
-const catalogInfo = store.getters['item/getCatalogInfo']
+const currentBreadCrumb = ref([])
 
-// TODO:
-console.log(store)
-console.log(router, market, catalogId)
+/**
+ * パンくずを変更する
+ * @param {object[]} value
+ */
+const changeBreadCrumb = (value) => {
+  currentBreadCrumb.value = [...breadCrumb, ...value]
+}
 
 defineExpose(['selectedTab', 'currentBreadCrumb'])
 </script>

@@ -104,5 +104,9 @@ export default {
   $dismissHint: 'このヒントを表示しない',
   $catchError: 'サーバーとの通信に失敗しました',
   $simpleSuccess: '成功しました',
-  $splineChart: '曲線グラフ'
+  $splineChart: '曲線グラフ',
+  $trackTypePrice: '価格',
+  $trackTypeTitle: '改名',
+  $newItem: '新商品名',
+  $oldItem: '旧商品名'
 }
