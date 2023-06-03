@@ -345,7 +345,7 @@ export default defineComponent({
                       [
                         h('span', {}, $t('$sales')),
                         h(ToolTip, {
-                          msg: oneWeek
+                          msg: oneWeek()
                         })
                       ]
                     )
@@ -394,7 +394,7 @@ export default defineComponent({
                       [
                         h('span', {}, $t('$sales')),
                         h(ToolTip, {
-                          msg: twoWeeks
+                          msg: twoWeeks()
                         })
                       ]
                     )

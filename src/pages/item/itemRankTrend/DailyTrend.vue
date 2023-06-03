@@ -1,4 +1,5 @@
 <template>
+  {{ parentState }}
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form label-width="120px" label-position="left" class="shop-form">
       <el-form-item label="日時">
@@ -13,12 +14,14 @@
   </ConditionFrame>
   <ResultFrame>
     <div v-loading="loading">
-      <Chart
-        type="day"
-        :data="result"
-        :key="chartKey"
-        @download="handleDownload"
-      ></Chart>
+      <div class="q-mb-md">
+        <Chart
+          type="day"
+          :data="result"
+          :key="chartKey"
+          @download="handleDownload"
+        ></Chart>
+      </div>
       <!--ADD TITLE TRACK TABLE HERE!-->
       <TitleTable :data="result" @download="handleDownload"></TitleTable>
     </div>
@@ -46,6 +49,11 @@ export default defineComponent({
     NButton,
     Chart,
     TitleTable
+  },
+  props: {
+    parentState: {
+      default: []
+    }
   },
   setup() {
     const route = useRoute()
