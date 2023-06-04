@@ -95,7 +95,7 @@ export default defineComponent({
     const generateChart = () => {
       prop.data.list.forEach((item) => {
         const data = []
-        item.trend.forEach((i) => {
+        item.trend?.forEach((i) => {
           data.push(i.sales)
           state.option.xAxis.data.push(i.date)
         })

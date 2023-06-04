@@ -108,5 +108,6 @@ export default {
   $dismissHint: 'このヒントを表示しない',
   $catchError: 'サーバーとの通信に失敗しました',
   $simpleSuccess: '成功しました',
-  $splineChart: '曲線グラフ'
+  $splineChart: '曲線グラフ',
+  $selectPeriod: '期間選択'
 }
