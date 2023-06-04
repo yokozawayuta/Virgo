@@ -18,12 +18,12 @@
   <ResultFrame>
     <div v-loading="loading">
       <div class="q-mb-md">
-        <Chart
+        <ChartMonthlySales
           type="month"
           :data="result"
           :key="chartKey"
           @download="handleDownload"
-        ></Chart>
+        ></ChartMonthlySales>
       </div>
     </div>
   </ResultFrame>
@@ -43,7 +43,7 @@ import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
 import NButton from 'src/components/NButton'
 import DateRange from 'src/components/DateRange'
-import Chart from './Chart'
+import ChartMonthlySales from './ChartMonthlySales'
 
 export default defineComponent({
   name: 'ItemRankTrendMonthlyTrend',
@@ -52,7 +52,7 @@ export default defineComponent({
     ResultFrame,
     NButton,
     DateRange,
-    Chart
+    ChartMonthlySales
   },
   props: {
     parentState: {
@@ -136,4 +136,3 @@ export default defineComponent({
   }
 })
 </script>
-<style scoped lang="scss"></style>

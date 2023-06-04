@@ -4,11 +4,18 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-list"></q-icon>
-          詳細
+          {{ $t('$detail') }}
         </div>
       </template>
       <template #content>
-        <NTable :tableName="tableName" :tableData="result" border>
+        <NTable
+          border
+          stripe
+          scrollbar-always-on
+          :tableName="tableName"
+          :tableData="testData"
+          :defaultSort="defaultSort"
+        >
           <template #empty>
             <div style="color: #000">
               {{ $t('$scale_table9') }}
@@ -21,10 +28,8 @@
 </template>
 <script>
 // refer to shop > shopCompare > shopTrend > MonthTable.vue
-import { defineComponent, reactive, toRefs, watch } from 'vue'
+import { defineComponent, reactive, toRefs, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { cloneDeep } from 'lodash'
-
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
 
@@ -39,49 +44,139 @@ export default defineComponent({
   },
   emits: ['download'],
   setup(prop, { emit }) {
-    const route = useRoute()
-    const state = reactive({
-      market: route.query?.Cpage || 'rakuten',
-      tableName: [],
-      result: []
-    })
-
-    const tableNameList = []
-
-    const generateData = () => {
-      state.result = []
-      //
-      state.result.push()
-    }
-
-    const generateHeader = () => {
-      //
-      state.tableName = cloneDeep(tableNameList)
-      //
-      state.tableName.push()
-    }
-
-    watch(
-      () => prop.data,
-      () => {
-        generateHeader()
-        generateData()
+    const testTitle = ref([
+      '画像',
+      '新商品名',
+      'ジャンル',
+      '旧商品名',
+      '現在価格',
+      '調整日時'
+    ])
+    const testData = ref([
+      {
+        img_url: '',
+        new_item_title: '新',
+        category: 'A>B>C',
+        old_item_title: '旧',
+        price: 1234,
+        update_date: '2023-01-06'
       },
       {
-        immediate: true,
-        deep: true
+        img_url: '',
+        new_item_title: '新',
+        category: 'A>B>C',
+        old_item_title: '旧',
+        price: 1234,
+        update_date: '2023-01-05'
+      },
+      {
+        img_url: '',
+        new_item_title: '新',
+        category: 'A>B>C',
+        old_item_title: '旧',
+        price: 1234,
+        update_date: '2023-01-04'
+      },
+      {
+        img_url: '',
+        new_item_title: '新',
+        category: 'A>B>C',
+        old_item_title: '旧',
+        price: 1234,
+        update_date: '2023-01-03'
+      },
+      {
+        img_url: '',
+        new_item_title: '新',
+        category: 'A>B>C',
+        old_item_title: '旧',
+        price: 1234,
+        update_date: '2023-01-02'
+      },
+      {
+        img_url: '',
+        new_item_title: '新',
+        category: 'A>B>C',
+        old_item_title: '旧',
+        price: 1234,
+        update_date: '2023-01-01'
       }
-    )
+    ])
+    const route = useRoute()
+    const defaultSort = ref({
+      prop: 'update_date',
+      order: 'descending'
+    })
+    const state = reactive({
+      market: route.query?.Cpage || 'rakuten',
+      tableName: [
+        {
+          width: 80,
+          label: testTitle.value[0],
+          prop: 'img_url',
+          fixed: false,
+          render(h, scope) {
+            return scope.img_url
+          }
+        },
+        {
+          label: testTitle.value[1],
+          prop: 'new_item_title',
+          fixed: false,
+          render(h, scope) {
+            return scope.new_item_title
+          }
+        },
+        {
+          width: 200,
+          label: testTitle.value[2],
+          prop: 'category',
+          fixed: false,
+          render(h, scope) {
+            return scope.category
+          }
+        },
+        {
+          label: testTitle.value[3],
+          prop: 'old_item_title',
+          fixed: false,
+          render(h, scope) {
+            return scope.old_item_title
+          }
+        },
+
+        {
+          width: 80,
+          label: testTitle.value[4],
+          prop: 'price',
+          fixed: false,
+          render(h, scope) {
+            return scope.price
+          }
+        },
+        {
+          width: 80,
+          label: testTitle.value[5],
+          prop: 'update_date',
+          fixed: false,
+          render(h, scope) {
+            return scope.update_date
+          }
+        }
+      ]
+    })
 
     const emitDownload = (type) => {
       emit('download', type)
     }
 
     return {
+      testTitle,
+      testData,
+      defaultSort,
       emitDownload,
       ...toRefs(state)
     }
   }
 })
 </script>
-<style scoped lang="scss"></style>

@@ -9,9 +9,7 @@
       </template>
       <template #content>
         <template v-if="!showNoData">
-          <div class="chart-title">
-            {{ title }}
-          </div>
+          <div class="q-pt-md"></div>
           <div :id="chartId + 'line'" :style="styleHeight"></div>
         </template>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
@@ -24,8 +22,6 @@ import { defineComponent, reactive, toRefs, nextTick, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
-// import { numFormat } from 'src/util/numFormat.js'
-// import { formatSalesUnit } from 'src/util/numFormat.js'
 import ChartFrame from 'src/components/ChartFrame'
 
 export default defineComponent({
@@ -48,10 +44,6 @@ export default defineComponent({
           : $t('$monthly') + $t('$salesIndexUnitOfThousandYen'),
       showNoData: false,
       chartId: prop.type === 'month' ? 'month' : 'day',
-      legend: {
-        show: true,
-        y: 'bottom'
-      },
       chartColor: {
         normal: {} // (ex.) color: '#7cb5ec80'
       },
@@ -59,6 +51,7 @@ export default defineComponent({
       styleHeight: { height: '400px', minHeight: '400px' },
       option: {
         xAxis: { data: [] },
+        yAxis: {},
         series: []
       }
     })
@@ -82,7 +75,7 @@ export default defineComponent({
       })
 
       prop.data.dates.forEach((item) => {
-        state.option.xAxis.data.push(item.replace('2023-', ''))
+        state.option.xAxis.data.push(item)
       })
 
       mergeOption(state.option)
@@ -111,80 +104,53 @@ export default defineComponent({
             </div>`
         }
       }
-      mergedOption.legend = state.legend
+      mergedOption.title = {
+        text: ''
+      }
+      mergedOption.subtitle = {
+        text: ''
+      }
+      mergedOption.legend = {
+        enabled: true,
+        verticalAlign: 'top',
+        margin: 30
+      }
       mergedOption.grid.bottom = state.styleBottom
-      // mergedOption.yAxis.title = { text: 'a' }
-      // mergedOption.type = 'pie'
-      // mergedOption.grid.bottom = '30px'
-      // mergedOption.grid.left = '100px'
-      // mergedOption.yAxis = {}
-      // mergedOption.yAxis.title = {
-      //   show: true,
-      //   text: 'ランキング'
-      // }
-      // mergedOption.yAxis.labels = {
-      //   show: true
-      // }
-      // mergedOption.yAxis.labels = {
-      //   format: '{ value }%',
-      //   formatter: function (value) {
-      //     return value + '%'
-      //   }
-      // }
-      // mergedOption.yAxis.title = {
-      //   text: '利益率'
-      // }
-      // title: {
-      //   text: 'ランキング'
-      // }
-      //   opposite: true
-      // axisLabel: {
-      //   formatter: function (value) {
-      //     let data = formatSalesUnit(value, 2, true)
-      //     data = data.replace('.00', '')
-      //     return data
-      //   }
-      // }
-      // mergedOption.yAxis.reversed = true
-      // mergedOption.yAxis.tickPositions = [1000, 1]
-      // console.log(mergedOption)
-      // mergedOption.series[state.option.series.length - 1].itemStyle =
-      //   state.chartColor
-      // mergedOption.legend = state.legend
-      // mergedOption.grid.bottom = state.styleBottom
-      // mergedOption.yAxis = {
-      //   reversed: true,
-      //   tickPositions: [1000, 1],
-      //   labels: {
-      //     formatter: function () {
-      //       if (this.value === 1000) {
-      //         return '下限'
-      //       } else if (this.value === 1) {
-      //         return '上限'
-      //       } else {
-      //         return this.value
-      //       }
-      //     }
-      //   }
-      // }
-      // console.log(mergedOption.yAxis)
-      // mergedOption.yAxis = {
-      //   type: 'value',
-      //   splitLine: {
-      //     show: true
-      //   },
-      //   zlevel: 0,
-      //   axisLabel: {
-      //     color: '#000',
-      //     fontStyle: 'normal',
-      //     fontWeight: 'normal',
-      //     fontFamily: 'Helvetica',
-      //     fontSize: 10
-      //   }
-      // }
-      console.log(mergedOption)
+      mergedOption.xAxis.labels = {
+        step: 1,
+        rotation: -45
+      }
+      mergedOption.yAxis = [
+        {
+          type: 'value',
+          // FIXME: yAxis reversed is not work.
+          reversed: true,
+          min: 1,
+          splitLine: {
+            show: true
+          },
+          zlevel: 0,
+          axisLabel: {
+            color: '#000',
+            fontStyle: 'normal',
+            fontWeight: 'normal',
+            fontFamily: 'Helvetica',
+            fontSize: 10
+          }
+        }
+      ]
+
+      mergedOption.plotOptions = {
+        spline: {
+          marker: {
+            radius: 3
+          }
+        }
+      }
+      mergedOption.credits = {
+        enabled: false
+      }
       setOption(mergedOption)
-      //
       init()
     }
 

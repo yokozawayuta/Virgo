@@ -1,8 +1,6 @@
 <template>
   <Breadcrumb :catalogTitle="catalogTitle" />
   <div class="main-box">
-    <!-- FIXME: delete this -->
-    <a @click="test">テスト</a>
     <MonthlyTrend :parentState="stateRef" />
     <DailyTrend :parentState="stateRef" />
   </div>
@@ -28,13 +26,14 @@ export default defineComponent({
   // from Item Analysis
   // ?catalogId=0&itemCode=iphone-14-pro_256gb&access_type=&date=0
   // from Shop analysis:
-  // query: { Cpage: state.market, unique_item_code: encodeURIComponent(code), platform_shop_code: encodeURIComponent(state.platform_shop_code) }z
+  // query: { Cpage: state.market, unique_item_code: encodeURIComponent(code), platform_shop_code: encodeURIComponent(state.platform_shop_code) }
   setup() {
     const route = useRoute()
     const state = reactive({
       catalogTitle: history.state.catalogName,
       market: route.query?.Cpage || 'rakuten',
-      unique_item_codes: ['1#:@book#:@17426878'], // sample
+      // FIXME: get unique_item_code from query
+      unique_item_codes: ['1#:@book#:@17426878'], // this is sample data
       platform_shop_code: '',
       access_type: '',
       catalogId: '',
@@ -69,14 +68,8 @@ export default defineComponent({
     }
     checkParams()
     const stateRef = ref(state)
-    const test = () => {
-      state.access_type = 'test'
-      state.dateStart = '2023-02'
-      state.dateEnd = '2023-05'
-    }
 
     return {
-      test,
       stateRef,
       checkParams,
       ...toRefs(state)

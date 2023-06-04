@@ -32,6 +32,7 @@ export default {
   $salesDescription30daysYahoo: 'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去30日間の売上推定値です',
   $salesDescription30daysAmazon: 'Amazonのランキング順位、レビュー数、価格、トレンドから算出した過去30日間の売上推定値です',
   $itemOmit: '商',
+  $detail: '詳細',
   $detailOmit: '詳',
   $trendOmit: '勢',
   $trackOmit: '追',
@@ -109,5 +110,7 @@ export default {
   $catchError: 'サーバーとの通信に失敗しました',
   $simpleSuccess: '成功しました',
   $splineChart: '曲線グラフ',
-  $selectPeriod: '期間選択'
+  $selectPeriod: '期間選択',
+  $yen: '円',
+  $multiple: '倍'
 }
