@@ -97,9 +97,9 @@ export default {
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
       date: route.currentRoute.value.query?.date || '',
       dateType: route.currentRoute.value.query?.type || 'day',
-      itemKeywordLike: route.currentRoute.value.query?.item_keyword_like,
-      itemKeywordCut: route.currentRoute.value.query?.item_keyword_cut,
-      itemCode: route.currentRoute.value.query?.item_code,
+      itemKeywordLike: route.currentRoute.value.query?.item_keyword_like ? decodeURIComponent(route.currentRoute.value.query?.item_keyword_like) : '',
+      itemKeywordCut: route.currentRoute.value.query?.item_keyword_cut ? decodeURIComponent(route.currentRoute.value.query?.item_keyword_cut) : '',
+      itemCode: route.currentRoute.value.query?.item_code ? decodeURIComponent(route.currentRoute.value.query?.item_code) : '',
       tableName: [],
       monthList: [],
       tableData: [],
@@ -556,7 +556,7 @@ export default {
             cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
             item_keyword_like: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
             item_keyword_cut: params.item_keyword_cut ? encodeURIComponent(params.item_keyword_cut) : '',
-            item_code: params.item_code,
+            item_code: params.item_code ? encodeURIComponent(params.item_code) : '',
             sort_type: params.sort_type,
             order_type: params.order_type
           })

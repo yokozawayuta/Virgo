@@ -182,8 +182,13 @@ export default {
           option.series = cloneDeep(seriesData)
           option.series[0].data.splice(0, 1) // 去掉other
           option1.series = seriesData
-          option.title.text = $t('$shop_tableName17', { value: numFormat(res.data.data.rank_item_num) }) + ' ' + $t('$stat_item_million_total', { value: numFormat(res.data.data.total_sales / 1000000, 2) })
-          option1.title.text = $t('$shop_tableName17', { value: numFormat(res.data.data.rank_item_num) }) + ' ' + $t('$stat_item_million_total', { value: numFormat(res.data.data.total_sales / 1000000, 2) })
+          if (state.market === 'amazon') {
+            option.title.text = $t('$stat_item_million_total', { value: numFormat(res.data.data.total_sales / 1000000, 2) })
+            option1.title.text = $t('$stat_item_million_total', { value: numFormat(res.data.data.total_sales / 1000000, 2) })
+          } else {
+            option.title.text = $t('$shop_tableName17', { value: numFormat(res.data.data.rank_item_num) }) + ' ' + $t('$stat_item_million_total', { value: numFormat(res.data.data.total_sales / 1000000, 2) })
+            option1.title.text = $t('$shop_tableName17', { value: numFormat(res.data.data.rank_item_num) }) + ' ' + $t('$stat_item_million_total', { value: numFormat(res.data.data.total_sales / 1000000, 2) })
+          }
           mergeOption1(option1)
           mergeOption(option)
           const oriOption = getOption()
