@@ -44,14 +44,14 @@ export default defineComponent({
     const checkParams = () => {
       const query = route.query
       // itemCode
-      // FIXME: use decodeURIcomponent()
+      // FIXME: use decodeURIComponent()
       if (query?.unique_item_code !== '') {
-        state.unique_item_code = query.unique_item_code
+        state.unique_item_codes = [decodeURIComponent(query.unique_item_code)]
       }
       // shopCode
-      // FIXME: use decodeURIcomponent()
+      // FIXME: use decodeURIComponent()
       if (query?.platform_shop_code !== '') {
-        state.platform_shop_code = query.platform_shop_code
+        state.platform_shop_code = decodeURIComponent(query.platform_shop_code)
         state.access_type = 'shop'
       } else {
         state.access_type = 'item'
