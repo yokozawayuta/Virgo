@@ -2,7 +2,7 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="item-form" label-position="left" label-width="70px">
       <el-form-item :label="$t('$trackType')">
-        <NSelect v-model="state.type" :dataList="state.typeList" class="select-Width1"></NSelect>
+        <NSelect v-model="state.track_type" :dataList="state.typeList" class="select-Width1"></NSelect>
       </el-form-item>
       <el-form-item :label="$t('$logDate')">
         <NDatePicker v-model="state.dateStart" :clearable="false"></NDatePicker>
@@ -21,8 +21,8 @@
         {{ tableTitle }}
       </template>
       <template #content>
-        <div class="table-content" v-loading="loading">
-          <NTable border :tableName="state.tableName" :tableData="result" :headerMethod="headerMethod"></NTable>
+        <div class="item-table-content" v-loading="loading">
+          <NTable border :tableName="state.tableName" :tableData="result" :headerMethod="headerMethod" :arraySpanMethod="arraySpanMethod"></NTable>
         </div>
         <div class="item-pagination-content">
           <el-pagination
@@ -44,7 +44,7 @@
 import { reactive, defineEmits } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import dayjs from 'dayjs'
-
+import diffMatchPatch from 'diff_match_patch'
 import { $t } from 'src/boot/i18n'
 import ChartFrame from 'src/components/ChartFrame.vue'
 import ResultFrame from 'src/components/ResultFrame.vue'
@@ -70,237 +70,284 @@ const route = useRoute()
 const emit = defineEmits(['change-bread-crumb'])
 
 const dateFormat = 'YYYY-MM-DD'
-const defaultType = 'price'
+const defaultTrackType = 'price'
 
 const now = new Date()
 
 const tableTitle = ''
 const chartId = ''
 
+const market = arrayToString(route.query.Cpage) || 'rakuten'
+const catalogId = Number(arrayToString(route.query.catalogId) || '0')
+
 const state = reactive({
+  market,
+  catalogId,
   typeList: [
     { label: $t('$trackTypePrice'), value: 'price' },
     { label: $t('$trackTypeTitle'), value: 'title' }
   ],
-  type: arrayToString(route.query.type) || defaultType,
+  track_type: arrayToString(route.query.track_type) || defaultTrackType,
   dateStart: arrayToString(route.query.dateStart) || dayjs(getAddDate(now, 'month', -1).setDate(1)).format(dateFormat),
   dateEnd: arrayToString(route.query.date_end) || dayjs(getAddDate(now, 'day', -2)).format(dateFormat),
-  tableName: []
+  tableName: [],
+  pageSize: 10,
+  curPage: 1
 })
-
-const market = arrayToString(route.query.Cpage) || 'rakuten'
-const catalogId = Number(arrayToString(route.query.catalogId) || '0')
 
 // TODO: rakuten/yahoo以外はどうするの？
 if (!['rakuten', 'yahoo'].includes(market)) {
   // redirect to
 }
 
-const params = reactive({
-  Cpage: toCamelize(market).replace(/^Rakuten$/, ''),
-  date_start: state.dateStart,
-  date_end: state.dateEnd,
-  track_type: state.type,
-  market,
-  catalog_id: catalogId,
-  unique_item_code: state.uniqueItemCode
-})
-
 const { loading, curPage, pageSize, result, totalNum, queryData } = useMixPagination({
-  step: 10,
+  step: state.pageSize,
   apiFunc: getTrackData,
-  params: filterParams(params),
-  resultFunc: formatter
+  params: getParams()
 })
 
-const headerMethod = ({ row, column, rowIndex, columnIndex }) => {}
+const headerMethod = ({ row, column, rowIndex, columnIndex }) => {
+  if (rowIndex === 0) {
+    if (columnIndex === 1) {
+      row[1].colSpan = 2
+    }
+    if (columnIndex === 2) {
+      return { display: 'none' }
+    }
+  }
+}
+const arraySpanMethod = ({ row, column, rowIndex, columnIndex }) => {
+  return [1, 1]
+}
+
 emit('change-bread-crumb', [{ linkName: selectedType() }])
 
-createTable()
-
-function externalTableLink(url, name) {
-  return (
-    <div class="table-title">
-      <a target="_blank" href={url} rel="noopener">
-        {name}
-      </a>
-    </div>
-  )
-}
-
-function generateURL(params) {
-  const url = router.resolve({
-    ...route,
-    query: params
-  }).href
-
-  return url
-}
-
-function createTable() {
-  // price:[ ショップ名, 商品名, 単品確認, ジャンル, 旧価格, 新価格, 調整日時 ]
-  // title:[ ショップ名, 新商品名, 単品確認, ジャンル, 旧商品名, 調整日時 ]
-
-  state.tableName = []
-
-  // ショップ名
-  state.tableName.push({
+const tableRow = {
+  shopName: {
     label: $t('$shopName'),
     width: 'auto',
     maxWidth: 200,
-    render(_h, scope) {
-      return externalTableLink(scope.item_url, scope.item_title)
+    render: (_h, scope) => externalTableLink(scope.shop_url, scope.shop_title)
+  },
+  itemImage: {
+    label: $t('$itemName'),
+    width: 70,
+    render(h, scope) {
+      const image = scope.item_image
+      return <img src={image && getSmallImg(state.market, image)} style="width: 60px" />
     }
-  })
-  // 商品名 or 新商品名
-  state.tableName.push({
-    label: state.type === 'price' ? $t('$itemName') : $t('$newItem'),
+  },
+  itemName: {
+    label: $t('$itemName'),
     width: 'auto',
     minWidth: 300,
-    render(_h, scope) {
-      return externalTableLink(scope.item_url, scope.item_title)
+    render: (_h, scope) => externalTableLink(scope.item_url, scope.item_title)
+  },
+  newItemName: {
+    label: $t('$newItemName'),
+    width: 'auto',
+    minWidth: 300,
+    render: (_h, scope) => {
+      if (scope?.pre_title == null && scope?.item_title == null) return ''
+      const dmp = new diffMatchPatch.diff_match_patch()// eslint-disable-line new-cap
+      const preTitle = scope.pre_title ?? scope.item_title
+      const itemTitle = scope.item_title ?? scope.pre_title
+      try {
+        const diffs = dmp.diff_main(preTitle, itemTitle, 0)
+        const html = diffs.map(([diff, text]) => {
+          if (diff === 0) return <>{text}</>
+          if (diff === 1) return <span class="diff-add">{text}</span>
+          return ''
+        })
+        return externalTableLink(scope.item_url, <>{html}</>)
+      } catch (ex) {
+        console.warn(ex)
+      }
     }
-  })
-  // 単品確認
-  state.tableName.push({
+  },
+  oldItemName: {
+    label: $t('$oldItemName'),
+    width: 'auto',
+    minWidth: 300,
+    render: (_h, scope) => {
+      if (scope?.pre_title == null && scope?.item_title == null) return ''
+      const dmp = new diffMatchPatch.diff_match_patch()// eslint-disable-line new-cap
+      const preTitle = scope.pre_title ?? scope.item_title
+      const itemTitle = scope.item_title ?? scope.pre_title
+      try {
+        const diffs = dmp.diff_main(itemTitle, preTitle, 0)
+        const html = diffs.map(([diff, text]) => {
+          if (diff === 0) return <>{text}</>
+          if (diff === 1) return <span class="diff-del">{text}</span>
+          return ''
+        })
+        return <>{html}</>
+      } catch (ex) {
+        console.warn(ex)
+      }
+    }
+  },
+  confirmItem: {
     label: $t('$confirmItem'),
     width: 'auto',
-    maxWidth: 200,
+    minWidth: 35,
     render(_h, scope) {
-      const href = generateURL({ itemCode: scope.unique_item_code })
+      const href = generateURL({ path: '/item/track', query: { ...route.query, itemCode: scope.item_code } })
       return (
         <div class="table-title">
-          <a onClick={href}>{$t('$confirmItem')}</a>
+          <router-link to={href}>{$t('$confirmItem')}</router-link>
         </div>
       )
     }
-  })
-  // ジャンル
-  state.tableName.push({
+  },
+  categoryName: {
     label: $t('$category'),
     width: 'auto',
-    maxWidth: 200,
+    render: (h, scope) => categoryList(scope.category)
+  },
+  oldPrice: {
+    label: $t('$oldPrice'),
+    width: 'auto',
+    minWidth: 35,
+    render: (h, scope) => numFormat(scope.pre_price)
+  },
+  newPrice: {
+    label: $t('$newPrice'),
+    width: 'auto',
+    minWidth: 35,
     render(h, scope) {
+      const isUpper = scope.after_price > scope.pre_price
+      const iconClass = isUpper ? 'fa fa-2x fa-arrow-up' : 'fa fa-2x fa-arrow-down'
       return (
-        <div class="table-title">
-          {scope.category?.map((category, i) => {
-            const toLink = () => {}
-            return (
-              <>
-                {i !== 0 && <span class="category-split"> » </span>}
-                <a onClick={toLink}>{category.cid_name}</a>
-              </>
-            )
-          })}
-        </div>
+        <>
+          {numFormat(scope.after_price)}
+          <span className={isUpper ? 'item-arrow-up' : 'item-arrow-down'}> <i className={iconClass} /></span>
+        </>
       )
     }
-  })
-  if (state.type === 'price') {
-    // 旧価格
-    state.tableName.push({
-      label: $t('$oldPrice'),
-      width: 'auto',
-      maxWidth: 200,
-      render(h, scope) {
-        return (
-          <div class="table-title">
-            <a target="_blank" href={''}>
-              {$t('$confirmItem')}
-            </a>
-          </div>
-        )
-      }
-    })
-    // 新価格
-    state.tableName.push({
-      label: $t('$newPrice'),
-      width: 'auto',
-      maxWidth: 200,
-      render(h, scope) {
-        return (
-          <div class="table-title">
-            <a target="_blank" href={''}>
-              {$t('$confirmItem')}
-            </a>
-          </div>
-        )
-      }
-    })
-  } else {
-    // 旧商品名
-    state.tableName.push({
-      label: $t('$oldItem'),
-      width: 'auto',
-      maxWidth: 200,
-      render(h, scope) {
-        return (
-          <div class="table-title">
-            <a target="_blank" href={''}>
-              {$t('$confirmItem')}
-            </a>
-          </div>
-        )
-      }
-    })
-  }
-  // 調整日時
-  state.tableName.push({
+  },
+  adjustDate: {
     label: $t('$AdjustDate'),
     width: 'auto',
-    maxWidth: 200,
-    render(h, scope) {
-      return (
-        <div class="table-title">
-          <a target="_blank" href={''}>
-            {dayjs(scope.update_date).format('YYYY-MM-DD')}
-          </a>
-        </div>
-      )
-    }
+    render: (h, scope) => dayjs(scope.update_date).format('YYYY-MM-DD')
+  }
+}
+
+// price:[ ショップ名, 商品名, 単品確認, ジャンル, 旧価格, 新価格, 調整日時 ]
+const tableNamePrice = [
+  tableRow.shopName,
+  tableRow.itemImage,
+  tableRow.itemName,
+  tableRow.confirmItem,
+  tableRow.categoryName,
+  tableRow.oldPrice,
+  tableRow.newPrice,
+  tableRow.adjustDate
+]
+
+// title:[ ショップ名, 新商品名, 単品確認, ジャンル, 旧商品名, 調整日時 ]
+const tableNameTitle = [
+  tableRow.shopName,
+  { ...tableRow.itemImage, label: tableRow.newItemName.label },
+  tableRow.newItemName,
+  tableRow.confirmItem,
+  tableRow.categoryName,
+  tableRow.oldItemName,
+  tableRow.adjustDate
+]
+
+state.tableName = arrayToString(route.query?.track_type || '') === 'title' ? tableNameTitle : tableNamePrice
+
+function getParams() {
+  return filterParams({
+    Cpage: toCamelize(market).replace(/^Rakuten$/, ''),
+    date_start: state.dateStart,
+    date_end: state.dateEnd,
+    track_type: state.track_type,
+    market,
+    catalog_id: catalogId,
+    itemCode: state.uniqueItemCode
+  })
+}
+
+function externalTableLink(url, name) {
+  return <a target="_blank" href={url} rel="noopener">{name}</a>
+}
+
+function generateURL(params) {
+  // build時にquasarのpublicPathにより `/v` が追加されるからreplaceで切り落とす
+  return router.resolve({ ...route, ...params }).href.replace(/^\/v/, '')
+}
+
+function categoryList(category) {
+  return Object.keys(category || {})?.map((cid, i) => {
+    // TODO: categoryIdに一定の規則性があるならutilとかにロジック書くべきでは？
+    const categoryId = cid.replaceAll('@', '').split('#').slice(-1)[0]
+    const categoryName = category[cid]
+    const href = generateURL({
+      path: '/item/track',
+      query: {
+        ...route.query,
+        Cpage: state.market,
+        cid: categoryId,
+        clv: i + 1,
+        page: 1,
+        catalogId
+      }
+    })
+
+    return (
+      <>
+        {i !== 0 && <span class="category-split"> » </span>}
+        <router-link to={href} >{categoryName}</router-link>
+      </>
+    )
   })
 }
 
 function getData(type, info) {
-  const cloneParams = filterParams(structuredClone(params))
-  if (type === 'download') {
-    /**
-     * TODO: downloadするのにpage系parameterあって平気？
-     */
-    // delete cloneParams.page
-    // delete cloneParams.pageSize
-    cloneParams.dl_type = info
-    NDownLoad(cloneParams, ITEM_URL.GETTRACKDATA, info)
-    return
-  } else if (type === 'search') {
-    // apiとpageのparameterの違いを吸収
-    delete cloneParams.catalog_id
-    cloneParams.catalogId = catalogId
-    const breadCrumb = [
-      { linkName: selectedType() }
-    ]
-    router.push({ path: '/item/track', query: cloneParams })
-    emit('change-bread-crumb', breadCrumb)
-  }
-  queryData(1, true)
-}
+  const params = getParams()
 
-function formatter(data) {
-  return data.map((item, index) => {
-    return {
-      ...item,
-      item_image: getSmallImg(state.market, item.item_image),
-      price: numFormat(item.price),
-      pre_price: numFormat(item.pre_price),
-      after_price: numFormat(item.after_price)
-    }
-  })
+  switch (params.track_type) {
+    case 'price':
+      state.tableName = tableNamePrice
+      break
+    case 'title':
+      state.tableName = tableNameTitle
+      break
+    default:
+      throw new Error('invalid track_type')
+  }
+
+  switch (type) {
+    case 'download':
+      /**
+       * TODO: downloadするのにpage系parameterあって平気？
+       */
+      // delete params.page
+      // delete params.pageSize
+      params.dl_type = info
+      NDownLoad(params, ITEM_URL.GETTRACKDATA, info)
+      break
+    case 'search':
+      // apiとpageのparameterの違いを吸収
+      delete params.catalog_id
+      params.catalogId = catalogId
+
+      router.push({ path: '/item/track', query: params })
+
+      emit('change-bread-crumb', [{ linkName: selectedType() }])
+      queryData(1, true)
+      break
+    default:
+      throw new Error('invalid type')
+  }
 }
 
 function selectedType() {
   const { label } =
     state.typeList.find(({ value }) => {
-      return value === state.type
+      return value === state.track_type
     }) ?? state.typeList[0]
 
   return label
@@ -313,5 +360,15 @@ function selectedType() {
 }
 .category-split {
   color: #ff8000;
+}
+:deep(.el-table .cell) {
+  color: #333 !important;
+  padding: 0px !important;
+}
+:deep(.el-table .el-table__cell) {
+  padding: 5px;
+}
+:deep(tr:nth-child(odd)) {
+  --el-table-tr-bg-color: #f9f9f9;
 }
 </style>

@@ -1,4 +1,36 @@
 .item {
+  &-table-content {
+    table {
+      text-decoration: none;
+      color: var(--el-table-text-color);
+
+      .category-split {
+        color:#FF8000;
+      }
+      .diff {
+        &-add {
+          color: #ff0000;
+        }
+        &-del {
+          color: #008800;
+          text-decoration: line-through;
+        }
+      }
+
+      a {
+        color: inherit;
+        &.link, &[href] {
+          color: #337ab7;
+          &:hover {
+
+            text-decoration: underline;
+            cursor: pointer;
+          }
+        }
+      }
+    }
+  }
+
   &-form {
     .el-form-item {
       margin-bottom: 10px;
@@ -29,4 +61,23 @@
       border-color: #204d74;
     }
   }
+
+  &-arrow {
+    &-down {
+      i {
+        color: #0000ff;
+        font-size: 16px;
+      }
+    }
+    &-up {
+      i {
+        font-size: 16px;
+        color: #ff0000;
+      }
+    }
+  }
+}
+
+.text-nowrap {
+  white-space: nowrap;
 }

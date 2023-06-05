@@ -107,6 +107,6 @@ export default {
   $splineChart: '曲線グラフ',
   $trackTypePrice: '価格',
   $trackTypeTitle: '改名',
-  $newItem: '新商品名',
-  $oldItem: '旧商品名'
+  $newItemName: '新商品名',
+  $oldItemName: '旧商品名'
 }
