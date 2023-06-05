@@ -88,13 +88,13 @@ export default defineComponent({
       })
     }
     function getData() {
-      getCatalogList({ market: route.currentRoute.value.query?.Cpage || 'rakuten' }).then(res => {
+      getCatalogList({ market: route.currentRoute.value.query?.Cpage || 'rakuten', need_count: 1 }).then(res => {
         if (res.data.code === 20000) {
           state.noticeNum = res.data.data.notice_item_count
           state.totalNum = res.data.data.notice_item_limit
           state.categoryId = res.data.data.list[0].catalog_id
           state.folderList = res.data.data.list
-          state.folderNum = res.data.data.list[0].item_num || 0
+          state.folderNum = res.data.data.list[0].item_count || 0
         }
       })
     }

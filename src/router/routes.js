@@ -416,8 +416,8 @@ const routes = [
                 component: () => import('pages/shop/marketing/index.vue')
               },
               {
-                path: 'track',
-                name: 'track',
+                path: 'marketTrack',
+                name: 'marketTrack',
                 component: () => import('pages/shop/marketing/index.vue')
               }
             ]

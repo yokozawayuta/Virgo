@@ -52,11 +52,11 @@ export default {
         { type: '1', name: $t('$itemAdvertisement'), icon: 'fa fa-fw fa-cubes', path: 'AnalysisItemList' },
         { type: '2', name: $t('$shop_tableName9'), icon: 'fas fa-chart-line', path: 'AnalysisShopAd' },
         { type: '3', name: $t('$shop_item_ads'), icon: 'fa fa-fw fa-eye', path: 'AnalysisItemAd' },
-        { type: '4', name: $t('$addChangeName'), icon: 'fa fa-fw fa-info-circle', path: 'track' },
-        { type: '5', name: $t('$shop_tableName5'), icon: 'fa fa-fw fa-sitemap', path: 'track' },
-        { type: '6', name: $t('$shop_tableName6'), icon: 'fa fa-fw fa-th', path: 'track' },
-        { type: '7', name: $t('$shop_tableName10'), icon: 'fa fa-fw', path: 'track' },
-        { type: '8', name: $t('$shop_tableName11'), icon: 'fa fa-fw', path: 'track' }
+        { type: '4', name: $t('$addChangeName'), icon: 'fa fa-fw fa-info-circle', path: 'marketTrack' },
+        { type: '5', name: $t('$shop_tableName5'), icon: 'fa fa-fw fa-sitemap', path: 'marketTrack' },
+        { type: '6', name: $t('$shop_tableName6'), icon: 'fa fa-fw fa-th', path: 'marketTrack' },
+        { type: '7', name: $t('$shop_tableName10'), icon: 'fa fa-fw', path: 'marketTrack' },
+        { type: '8', name: $t('$shop_tableName11'), icon: 'fa fa-fw', path: 'marketTrack' }
       ]
     })
     if (state.market === 'yahoo') {
@@ -78,7 +78,7 @@ export default {
         } else if (route.currentRoute.value.path.indexOf('/AnalysisItemAd') > -1) {
           state.tab = '3'
           state.breadCrumb.push({ title: state.date + '  ' + $t('$shop_item_ads') })
-        } else if (route.currentRoute.value.path.indexOf('/track') > -1) {
+        } else if (route.currentRoute.value.path.indexOf('/marketTrack') > -1) {
           let str = ''
           if (route.currentRoute.value.query.type === 'title') {
             state.tab = '4'
@@ -138,13 +138,13 @@ export default {
       } else if (path === 'AnalysisItemList') {
         router.push({ name: 'analysis', query: filterParams({ Cpage: state.market, date: state.date, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
       } else if (path === 'shopList') {
-        router.push({ name: 'shopList', query: { Cpage: state.market } })
+        router.push({ name: 'marketingList', query: { Cpage: state.market } })
       }
     }
     function switchTab(item) {
-      if (item.path === 'track') {
+      if (item.path === 'marketTrack') {
         router.push({
-          name: 'track',
+          name: 'marketTrack',
           query: filterParams({
             Cpage: state.market,
             platform_shop_code: encodeURIComponent(state.platform_shop_code),

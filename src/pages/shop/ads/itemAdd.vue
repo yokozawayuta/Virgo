@@ -189,7 +189,7 @@ export default {
             render(h, scope) {
               return (
                 <div class="table-title">
-                  <a target='_blank' href={scope.item_url} > <HtmlText text={getHtml(scope.pre_title, scope.item_title, 'new')}></HtmlText></a>
+                  <a target='_blank' href={scope.item_url} > <HtmlText text={getHtml(scope.pre_title, scope.after_title, 'new')}></HtmlText></a>
                 </div>
               )
             }
@@ -215,10 +215,10 @@ export default {
           {
             label: $t('$shop_old_item_name'),
             minWidth: 250,
-            prop: 'pre_title',
+            prop: 'after_title',
             rehder(h, scope) {
               return h(
-                <HtmlText text={getHtml(scope.pre_title, scope.item_title, 'pre')}></HtmlText>
+                <HtmlText text={getHtml(scope.pre_title, scope.after_title, 'pre')}></HtmlText>
               )
             }
           },

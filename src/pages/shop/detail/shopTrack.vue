@@ -187,13 +187,13 @@ export default {
             }
           },
           {
-            label: $t('$itemName'),
+            label: $t('$shop_tableName16'),
             width: 'auto',
             minWidth: 300,
             render(h, scope) {
               return (
                 <div class="table-title">
-                  <a target='_blank' href={scope.item_url} > <HtmlText text={getHtml(scope.pre_title, scope.item_title, 'new')}></HtmlText></a>
+                  <a target='_blank' href={scope.item_url} > <HtmlText text={getHtml(scope.pre_title, scope.after_title, 'new')}></HtmlText></a>
                 </div>
               )
             }
@@ -213,17 +213,17 @@ export default {
             width: 280,
             render(h, scope) {
               return h(
-                <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('track', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
+                <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('category', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
               )
             }
           },
           {
             label: $t('$shop_old_item_name'),
             width: 300,
-            prop: 'pre_title',
+            prop: 'after_title',
             render(h, scope) {
               return h(
-                <HtmlText text={getHtml(scope.pre_title, scope.item_title, 'pre')}></HtmlText>
+                <HtmlText text={getHtml(scope.pre_title, scope.after_title, 'pre')}></HtmlText>
               )
             }
           },
