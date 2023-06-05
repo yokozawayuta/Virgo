@@ -2,26 +2,27 @@
   <ConditionFrame>
     <el-form label-position="left">
       <el-form-item label="レポート">
-        <el-radio-group v-model="reportType">
+        <el-radio-group v-model="condition.reportType">
           <el-radio :label=1>月次</el-radio>
           <el-radio :label=2>日次</el-radio>
         </el-radio-group>
       </el-form-item>
-      <template v-if="reportType == 1">
+      <template v-if="condition.reportType == 1">
         <el-form-item label="期間選択">
           <DateRange
-            v-model:startMonth="startMonth"
-            v-model:endMonth="endMonth"
-            @update:endMonth="updateMonth"
+            v-model:startMonth="condition.startMonth"
+            v-model:endMonth="condition.endMonth"
+            @update:startMonth="updateStartMonth"
+            @update:endMonth="updateEndMonth"
             :monthArr="monthOptions"
           ></DateRange>
         </el-form-item>
       </template>
       <template v-else>
         <el-form-item label="日時">
-          <NDatePicker v-model="startDate" @change="updateDate(startDate)"></NDatePicker>
+          <NDatePicker v-model="condition.startDate" @change="updateStartDate"></NDatePicker>
            &nbsp;~&nbsp;
-          <NDatePicker v-model="endDate" @change="updateDate(startDate)"></NDatePicker>
+          <NDatePicker v-model="condition.endDate" @change="updateDate"></NDatePicker>
         </el-form-item>
       </template>
       <el-row :gutter="10" class="btn-wrapper">
@@ -31,6 +32,7 @@
             type="default"
             class=""
             colorType="blue"
+            @click="getResult"
           >
             {{ $t('$search') }}
           </NButton>
@@ -41,14 +43,13 @@
 </template>
 
 <script>
-import { defineComponent, inject, onMounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, defineComponent, onMounted, ref } from 'vue'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
 import DateRange from 'src/components/DateRange.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
-// import { getMonthsInRange } from 'src/util/date.js'
+import { getMonthsInRange } from 'src/util/date.js'
 
 export default defineComponent({
   name: 'FolderCondition',
@@ -58,69 +59,82 @@ export default defineComponent({
     DateRange,
     NDatePicker
   },
-  setup() {
-    const route = useRoute()
-    // trend/index.vueで作成したprovideを参照
-    const reportType = ref(inject('reportType'))
-    const market = route.query?.Cpage
-    console.log(market)
+  props: {
+    conditionState: {}
+  },
+  setup(props, { emit }) {
+    // 検索条件に必要な項目
+    // 親のindex.vueから引き継ぐ
+    const condition = computed(() => props.conditionState)
 
-    const updateDate = (dateValue) => {
-      console.log(dateValue)
+    const updateStartMonth = (month) => {
+      emit('update-start-month', month)
     }
 
-    const updateMonth = (startMonth) => {
-      console.log(startMonth)
+    const updateEndMonth = (month) => {
+      emit('update-end-month', month)
     }
 
-    // 月選択の初期値
-    // 通信後埋める
+    const updateStartDate = (date) => {
+      emit('update-start-date', date)
+    }
+
+    const updateEndDate = (date) => {
+      emit('update-end-date', date)
+    }
+
+    const updateReportType = (type) => {
+      emit('update-report-type', type)
+    }
+
+    const getResult = () => {
+      emit('get-result')
+    }
+
+    // 初期の選択肢はなし
+    // 通信後選択内容を埋める
     const monthOptions = ref([])
-
-    onMounted(() => {
-      const monthOptions = async () => {
-        try {
-          const { data } = await getDateRangeApi({
-            market: 'rakuten'
-          })
-          const { code } = data
-          if (code !== 20000) {
-            // FIXME: error処理をかく
-          }
-          const { startMonth, endMonth } = data.data
-          const startMonthDate = new Date(startMonth)
-          const endMonthDate = new Date(endMonth)
-          console.log(startMonthDate, endMonthDate)
-          // monthOptions = ref(getMonthsInRange(startMonthDate, endMonthDate))
-        } catch (e) {
-          console.log(e)
+    const getMonthOptions = async () => {
+      try {
+        const { data } = await getDateRangeApi({
+          market: 'rakuten'
+        })
+        const { code } = data
+        if (code !== 20000) {
+          // FIXME: error処理をかく
         }
+        const { startMonth, endMonth } = data.data
+        const startMonthDate = new Date(startMonth)
+        const endMonthDate = new Date(endMonth)
+        monthOptions.value = getMonthsInRange(startMonthDate, endMonthDate)
+      } catch (e) {
+        // FIXME: error処理をかく
       }
-      monthOptions()
-    })
+    }
 
-    // FIXME: 初期値はまだ仮
-    const startDate = ref('2023-05-11')
-    const endDate = ref('2023-05-30')
-    const startMonth = ref('2023-04')
-    const endMonth = ref('2023-05')
+    // なぜonMountedに通信を書くのか？
+    // 初期表示時を軽くしたいという意図
+    onMounted(() => {
+      getMonthOptions()
+    })
 
     // FIXME: まずは仮で取得
     // 最終的にはindex.vueで取得の予定
     // 月の範囲を取得
 
     return {
-      reportType,
-      startDate,
-      endDate,
-      startMonth,
-      endMonth,
       monthOptions,
-      updateDate,
-      updateMonth
+      updateStartDate,
+      updateStartMonth,
+      updateEndDate,
+      updateEndMonth,
+      updateReportType,
+      getResult,
+      condition
     }
   }
 })
 </script>
+
 <style scoped lang="scss">
 </style>

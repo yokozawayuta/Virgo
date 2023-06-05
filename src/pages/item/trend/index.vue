@@ -21,12 +21,21 @@
     </div>
   </div>
   <div class="main-box">
-    <Condition icon="fas fa-sliders-h" />
+    <Condition
+      icon="fas fa-sliders-h"
+      :conditionState=conditionState
+      @get-date-range="getDateRange"
+      @update-start-month="updateStartMonth"
+      @update-end-month="updateEndMonth"
+      @update-start-date="updateStartDate"
+      @update-end-date="updateEndDate"
+      @update-report-type="updateReportType"
+      @get-result="getResult" />
     <ResultFrame />
   </div>
 </template>
 <script>
-import { defineComponent, provide, ref } from 'vue'
+import { defineComponent, ref, reactive } from 'vue'
 import Breadcrumb from '../component/Breadcrumb'
 import Condition from './Condition'
 import ResultFrame from 'src/components/ResultFrame.vue'
@@ -50,6 +59,15 @@ export default defineComponent({
     // 選択されているプラットフォーム
     const market = ref(route.query?.Cpage || 'rakuten')
 
+    const conditionState = reactive({
+      endMonth: '',
+      endDate: '',
+      market: 'rakuten',
+      reportType: 2,
+      startDate: '',
+      startMonth: '2023-01-01'
+    })
+
     // parameterにcagalobIdがなければフォルダ一覧ページに戻す
     // PROBLEME: path
     // そもそもpathがおかしい問題あり
@@ -70,13 +88,48 @@ export default defineComponent({
       })
     }
 
-    // Conditionで制御するものを管理
-    const reportType = ref(2)
-    provide('reportType', reportType)
+    // 開始月を選択
+    const updateStartMonth = (month) => {
+      conditionState.startMonth = month
+    }
+
+    // 終了月を選択
+    const updateEndMonth = (month) => {
+      conditionState.endMonth = month
+    }
+
+    // 開始日を選択
+    const updateStartDate = (date) => {
+      conditionState.startDate = date
+    }
+
+    // 終了日を選択
+    const updateEndDate = (date) => {
+      conditionState.endDate = date
+    }
+
+    // レポートのタイプを変更
+    const updateReportType = (type) => {
+      conditionState.reportType = type
+    }
+
+    // 通信で結果を取得
+    // FIXME: 通信処理をかく
+    const getResult = async () => {
+      console.log(conditionState)
+    }
+
     return {
       catalogId,
       catalogTitle,
-      linkTo
+      linkTo,
+      conditionState,
+      updateStartMonth,
+      updateEndMonth,
+      updateStartDate,
+      updateEndDate,
+      updateReportType,
+      getResult
     }
   }
 })
