@@ -322,8 +322,8 @@ export default {
         render(h, scope) {
           return (
             <div>
-              <AddBtnVue value={scope.has_notice_price} unique_item_code={scope.unique_item_code} type='price' market={state.market} platform_shop_code={state.platform_shop_code} key={scope.unique_item_code} onCallback={() => reload()}></AddBtnVue>
-              <AddBtnVue value={scope.has_notice_title} unique_item_code={scope.unique_item_code} type='title' market={state.market} platform_shop_code={state.platform_shop_code} key={scope.unique_item_code} onCallback={() => reload()}></AddBtnVue>
+              <AddBtnVue value={scope.has_notice_price} unique_item_code={scope.unique_item_code} type='price' market={state.market} platform_shop_code={state.platform_shop_code} key={scope.unique_item_code} onCallback={($event) => reload('price', scope.unique_item_code, $event)}></AddBtnVue>
+              <AddBtnVue value={scope.has_notice_title} unique_item_code={scope.unique_item_code} type='title' market={state.market} platform_shop_code={state.platform_shop_code} key={scope.unique_item_code} onCallback={($event) => reload('price', scope.unique_item_code, $event)}></AddBtnVue>
             </div>
           )
         }
@@ -359,7 +359,7 @@ export default {
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
     }
-    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
+    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData, totalData } = useMixPagination({
       step: 10,
       apiFunc: getItemList,
       params,
@@ -445,8 +445,16 @@ export default {
     function addItem(row) {
       state.compareRef.addItem(row)
     }
-    function reload() {
-      queryData(curPage.value, true)
+    function reload(type, code, flag) {
+      totalData.value.forEach(item => {
+        if (item.unique_item_code === code) {
+          if (type === 'price') {
+            item.has_notice_price = flag
+          } else {
+            item.has_notice_ptitle = flag
+          }
+        }
+      })
     }
     return {
       ...toRefs(state),

@@ -298,13 +298,13 @@ export default {
           if (state.type === 'price') {
             return h(
               <div>
-                <AddBtnVue value={scope.has_notice_price} unique_item_code={scope.unique_item_code} type='price' market={state.market} platform_shop_code={scope.platform_shop_code} key={scope.unique_item_code}></AddBtnVue>
+                <AddBtnVue value={scope.has_notice_price} unique_item_code={scope.unique_item_code} type='price' market={state.market} platform_shop_code={scope.platform_shop_code} key={scope.unique_item_code} onCallback={($event) => reload('price', scope.unique_item_code, $event)}></AddBtnVue>
               </div>
             )
           } else {
             return h(
               <div>
-                <AddBtnVue value={scope.has_notice_title} unique_item_code={scope.unique_item_code} type='title' market={state.market} platform_shop_code={scope.platform_shop_code} key={scope.unique_item_code}ta></AddBtnVue>
+                <AddBtnVue value={scope.has_notice_title} unique_item_code={scope.unique_item_code} type='title' market={state.market} platform_shop_code={scope.platform_shop_code} key={scope.unique_item_code} onCallback={($event) => reload('title', scope.unique_item_code, $event)}></AddBtnVue>
               </div>
             )
           }
@@ -334,7 +334,7 @@ export default {
       { title: $t('$shop_all') },
       { title: params.track_type === 'price' ? $t('$trend_index9') : $t('$shop_change_name') }
     )
-    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
+    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData, totalData } = useMixPagination({
       step: 10,
       apiFunc: getItemListTrack,
       params,
@@ -426,6 +426,17 @@ export default {
     }
     function addItem(row) {
       state.compareRef.addItem(row)
+    }
+    function reload(type, code, flag) {
+      totalData.value.forEach(item => {
+        if (item.unique_item_code === code) {
+          if (type === 'price') {
+            item.has_notice_price = flag
+          } else {
+            item.has_notice_ptitle = flag
+          }
+        }
+      })
     }
     return {
       ...toRefs(state),
