@@ -1,9 +1,10 @@
 <template>
   <div class="index">
-    <div class="breadCrumb">
+    <div class="breadCrumb ">
       <template v-for="(item, index) in breadCrumb" :key="index">
         <span class="split" v-if="index !== 0"> > </span>
-        <span>{{ item }}</span>
+        <span v-if="!item.url">{{ item.label }}</span>
+        <span v-else class="link" @click="switchTab">{{ item.label }}</span>
       </template>
     </div>
 
@@ -198,6 +199,7 @@ import { useRoute } from 'vue-router'
 import { reactive, toRefs, computed } from 'vue'
 import store from 'src/store/index.js'
 import { $t } from 'src/boot/i18n'
+import { getShopTitle } from 'src/api/shop'
 export default {
   name: 'Index',
   components: {
@@ -228,7 +230,8 @@ export default {
       activeTab: route.path.indexOf('shop') > -1 ? 'shop' : 'marketing',
       deletePlatformShopCodes: [],
       shopCodes: [],
-      shopName: ''
+      shopName: '',
+      breadCrumb: []
     })
 
     const dialogState = reactive({
@@ -243,19 +246,48 @@ export default {
       apiDialogBtnFunc: null
     })
 
-    const breadCrumb = [
-      route.query?.Cpage?.replace(route.query?.Cpage?.[0], route.query?.Cpage?.[0].toUpperCase()) || 'Rakuten',
-      $t('$shop_search_21'),
-      $t('$shop_search_22')
-    ]
+    function switchBreadCrumb(type) {
+      const breadCrumb1 = [
+        { label: route.query?.Cpage?.replace(route.query?.Cpage?.[0], route.query?.Cpage?.[0].toUpperCase()) || 'Rakuten' },
+        { label: $t('$shop_search_21') },
+        { label: $t('$shop_search_22') }
+      ]
+      const breadCrumb2 = [
+        { label: route.query?.Cpage?.replace(route.query?.Cpage?.[0], route.query?.Cpage?.[0].toUpperCase()) || 'Rakuten' },
+        { label: $t('$shop_search_21') },
+        { label: $t('$shop_search_22'), url: '/marketing/list' }
+      ]
+      if (type === 1) {
+        state.breadCrumb = breadCrumb1
+      } else {
+        getShopTitle({
+          market: state.condition.market,
+          platform_shop_code: state.condition.platform_shop_code
+        }
+        ).then(res => {
+          if (res.data.code === 20000) {
+            state.breadCrumb = breadCrumb2
+            state.breadCrumb.push({ label: res.data.data.shop_title })
+          }
+        })
+      }
+    }
+
+    if (state.condition.platform_shop_code) {
+      switchBreadCrumb(2)
+    } else {
+      switchBreadCrumb(1)
+    }
 
     function handlefilterNoticeShop() {
+      switchBreadCrumb(1)
       let ref = state.shopTableRef
       if (state.activeTab === 'shop') {
         ref = state.shopTableRef
       } else {
         ref = state.marketingTableRef
       }
+      state.condition.platform_shop_code = ''
       ref.queryData(1, true)
     }
 
@@ -465,7 +497,6 @@ export default {
       return store.getters['example/getAllAuthPro'](auth)
     }
     return {
-      breadCrumb,
       url,
       handlefilterNoticeShop,
       showAddNoticeShopDialog,
