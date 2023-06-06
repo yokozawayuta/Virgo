@@ -40,6 +40,9 @@ import Breadcrumb from '../component/Breadcrumb'
 import Condition from './Condition'
 import ResultFrame from 'src/components/ResultFrame.vue'
 import { useRoute, useRouter } from 'vue-router'
+import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
+import { getMonthsInRange } from 'src/util/date.js'
+import { initDate } from 'src/pages/shop/commonJs/date'
 
 export default defineComponent({
   components: {
@@ -52,21 +55,74 @@ export default defineComponent({
     const router = useRouter()
     // 選択されたフォルダのID
     const catalogId = ref(route.query?.catalogId)
-    const catalogIdHistory = ref(history.state?.catalogId)
-    console.log(catalogId, catalogIdHistory)
     // 選択されたフォルダのタイトル
     const catalogTitle = ref(history.state?.catalogTitle)
+
     // 選択されているプラットフォーム
-    const market = ref(route.query?.Cpage || 'rakuten')
+    const initialMarket = route.query?.Cpage || 'rakuten'
+
+    // 初期月に関するvalidateした結果を返す
+    // FIXME: parameterによる制御を加える
+    const setInitialMonth = () => {
+      let startMonth = ''
+      let endMonth = ''
+
+      if (conditionState.monthOption.length >= 2) {
+        startMonth = conditionState.monthOption[conditionState.monthOption.length - 2]
+        endMonth = conditionState.monthOption[conditionState.monthOption.length - 1]
+      } else {
+        startMonth = conditionState.monthOption[0]
+        endMonth = conditionState.monthOption[0]
+      }
+
+      conditionState.startMonth = startMonth
+      conditionState.endMonth = endMonth
+    }
+
+    // 初期値に関するvalidate結果を返す
+    // FIXME: parameterによる制御を加える
+    const setInitialDate = () => {
+      const { dateStart, dateEnd } = initDate()
+      conditionState.startDate = dateStart
+      conditionState.endDate = dateEnd
+    }
 
     const conditionState = reactive({
       endMonth: '',
       endDate: '',
-      market: 'rakuten',
+      market: initialMarket,
       reportType: 2,
       startDate: '',
-      startMonth: '2023-01-01'
+      startMonth: '',
+      monthOption: []
     })
+
+    const getMonthOptions = async () => {
+      try {
+        const { data } = await getDateRangeApi({
+          market: 'rakuten'
+        })
+        const { code } = data
+        if (code !== 20000) {
+          // FIXME: error処理をかく
+        }
+        const { startMonth, endMonth } = data.data
+        const startMonthDate = new Date(startMonth)
+        const endMonthDate = new Date(endMonth)
+        conditionState.monthOption = getMonthsInRange(startMonthDate, endMonthDate)
+      } catch (e) {
+        // FIXME: error処理をかく
+      }
+    }
+
+    const initialSetUp = async () => {
+      // まずは取得できる日付の範囲を取得
+      await getMonthOptions()
+      setInitialMonth()
+      setInitialDate()
+    }
+
+    initialSetUp()
 
     // parameterにcagalobIdがなければフォルダ一覧ページに戻す
     // PROBLEME: path
@@ -82,7 +138,7 @@ export default defineComponent({
       router.push({
         path: `/item/${name}`,
         query: {
-          Cpage: market.value,
+          Cpage: initialMarket,
           catalogId: catalogId.value
         }
       })

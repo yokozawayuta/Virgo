@@ -1,5 +1,6 @@
 <template>
   <ConditionFrame>
+    month: {{ monthOp }}
     <el-form label-position="left">
       <el-form-item label="レポート">
         <el-radio-group v-model="condition.reportType">
@@ -14,7 +15,7 @@
             v-model:endMonth="condition.endMonth"
             @update:startMonth="updateStartMonth"
             @update:endMonth="updateEndMonth"
-            :monthArr="monthOptions"
+            :monthArr="condition.monthOption"
           ></DateRange>
         </el-form-item>
       </template>
@@ -43,13 +44,11 @@
 </template>
 
 <script>
-import { computed, defineComponent, onMounted, ref } from 'vue'
+import { computed, defineComponent } from 'vue'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
 import DateRange from 'src/components/DateRange.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
-import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
-import { getMonthsInRange } from 'src/util/date.js'
 
 export default defineComponent({
   name: 'FolderCondition',
@@ -91,39 +90,7 @@ export default defineComponent({
       emit('get-result')
     }
 
-    // 初期の選択肢はなし
-    // 通信後選択内容を埋める
-    const monthOptions = ref([])
-    const getMonthOptions = async () => {
-      try {
-        const { data } = await getDateRangeApi({
-          market: 'rakuten'
-        })
-        const { code } = data
-        if (code !== 20000) {
-          // FIXME: error処理をかく
-        }
-        const { startMonth, endMonth } = data.data
-        const startMonthDate = new Date(startMonth)
-        const endMonthDate = new Date(endMonth)
-        monthOptions.value = getMonthsInRange(startMonthDate, endMonthDate)
-      } catch (e) {
-        // FIXME: error処理をかく
-      }
-    }
-
-    // なぜonMountedに通信を書くのか？
-    // 初期表示時を軽くしたいという意図
-    onMounted(() => {
-      getMonthOptions()
-    })
-
-    // FIXME: まずは仮で取得
-    // 最終的にはindex.vueで取得の予定
-    // 月の範囲を取得
-
     return {
-      monthOptions,
       updateStartDate,
       updateStartMonth,
       updateEndDate,
