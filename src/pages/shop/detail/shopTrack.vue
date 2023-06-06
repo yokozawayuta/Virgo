@@ -22,6 +22,9 @@
       <template #content>
         <div class="table-content"  v-loading="loading">
           <NTable border :tableName="tableName" :tableData="tableData" :headerMethod="headerMethod" >
+            <template #empty>
+              {{ $t('$noData') }}
+            </template>
           </NTable>
         </div>
         <div class=".shop-pagination-contentt">
@@ -83,9 +86,17 @@ export default {
       dateStart: route.currentRoute.value.query?.date_start ? route.currentRoute.value.query?.date_start : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
       dateEnd: route.currentRoute.value.query?.date_end ? route.currentRoute.value.query?.date_end : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : ''
     })
+    if (state.market === 'yahoo') {
+      state.typeList = [
+        { label: $t('$price2'), value: 'price' },
+        { label: $t('$shop_change_name'), value: 'title' },
+        { label: $t('$shop_rank'), value: 'rank' }
+      ]
+    }
     if (state.uniqueItemCode) {
       state.typeList.splice(2, 2)
     }
+
     const now = new Date()
     if (!state.dateStart || new Date(state.dateStart).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() || new Date(state.dateStart).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()) {
       state.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
@@ -271,7 +282,7 @@ export default {
             }
           },
           {
-            label: $t('$price'),
+            label: $t('$price2'),
             width: 150,
             prop: 'price',
             fitColumn: true
@@ -305,6 +316,7 @@ export default {
         NDownLoad({ ...params, dl_type: info }, '/shop/get-track-data', info)
         return
       } else if (type === 'search') {
+        if (new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()) { state.dateEnd = state.dateStart }
         params.cid_path = ''
         params.cidPath = ''
         params.date_start = state.dateStart

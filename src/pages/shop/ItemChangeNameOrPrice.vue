@@ -416,7 +416,7 @@ export default {
           })
         })
       } else if (type === 'detail') {
-        router.push({ name: 'itemRankTrend', query: { Cpage: state.market, unique_item_code: encodeURIComponent(code.unique_item_code), platform_shop_code: encodeURIComponent(code.platform_shop_code) } })
+        router.push({ name: 'itemRankTrend', query: { Cpage: state.market, unique_item_code: encodeURIComponent(code.unique_item_code), platform_shop_code: encodeURIComponent(code.platform_shop_code), form: 'shop' } })
       } else {
         router.push({ name: 'index', query: { Cpage: state.market, unique_item_code: code } })
       }

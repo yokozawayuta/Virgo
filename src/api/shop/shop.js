@@ -14,7 +14,8 @@ export const SHOP_URL = {
   GETSHOPSCALESALES: '/shop/get-shop-scale-sales',
   GETTRENDDETAIL: '/shop/get-trend-detail',
   NOTICESHOPITEM: '/shop/notice-shop-item',
-  GETDATERANGE: '/auth/get-date-range'
+  GETDATERANGE: '/auth/get-date-range',
+  GETAMAZONITEMTREND: '/shop/get-amazon-item-trend'
 }
 //  改名追击， 价格追击列表
 export function getItemListTrack(params) {
@@ -75,4 +76,8 @@ export function noticeShopItem(params) {
 // 关注\取消关注商品接口
 export function getDateRange(params) {
   return _post(SHOP_URL.GETDATERANGE, params)
+}
+// 亚马逊店铺商品详细
+export function getAmazonItemTrend(params) {
+  return _post(SHOP_URL.GETAMAZONITEMTREND, params)
 }

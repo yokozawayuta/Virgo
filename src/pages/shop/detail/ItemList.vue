@@ -406,7 +406,11 @@ export default {
           })
         })
       } else if (type === 'itemDetail') {
-        router.push({ name: 'itemRankTrend', query: { Cpage: state.market, unique_item_code: encodeURIComponent(code), platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+        if (state.market === 'amazon') {
+          router.push({ name: 'amazonDetail', query: { Cpage: state.market, unique_item_code: encodeURIComponent(code), platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+        } else {
+          router.push({ name: 'itemRankTrend', query: { Cpage: state.market, unique_item_code: encodeURIComponent(code), platform_shop_code: encodeURIComponent(state.platform_shop_code), form: 'shop' } })
+        }
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {

@@ -81,8 +81,8 @@ export default {
       typeList: [
         { label: $t('$shop_ads_not_limit'), value: '' },
         { label: $t('$shop_ads_web'), value: 1 },
-        { label: $t('$shop_ads_email'), value: 2 },
-        { label: $t('$shop_ads_search'), value: 3 }
+        { label: $t('$shop_ads_email'), value: 3 },
+        { label: $t('$shop_ads_search'), value: 2 }
       ],
       typeList1: [],
       monthList: [],
@@ -127,7 +127,7 @@ export default {
     )
     const defaultSort = ref({
       prop: params.sort_type,
-      order: params.sort_type === 'desc' ? 'descending' : 'ascending'
+      order: params.order_type === 'desc' ? 'descending' : 'ascending'
     })
     state.tableName = [ // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
       {
@@ -275,9 +275,17 @@ export default {
       {
         prop: 'shop_count',
         width: 180,
-        label: $t('$shop_last_ads'),
+        label: params.date === '' ? $t('$shop_last_ads') : $t('$shop_detail_12') + params.date,
         fitColumn: true,
         fixed: 'right',
+        headerRender(h, scope) {
+          return h(
+            <div class="b-flex-column">
+              <span>{ params.date === '' ? $t('$shop_last_ads') : $t('$shop_detail_12')}</span>
+              <span>{ params.date === '' ? '' : params.date}</span>
+            </div>
+          )
+        },
         render(h, scope) {
           return h(
             <div>{scope?.ads?.length > 0 ? scope?.ads?.map((item, index) => <AdIconVue type={item.ads_type} value={item.ads_num} onClick={() => goToPath('itemAds', scope.unique_item_code, item.main_type + '-' + item.ads_type)}></AdIconVue>) : '' }</div>
