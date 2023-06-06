@@ -62,7 +62,8 @@ const search = {
   $shop_search_51: '価格',
   $shop_search_52: '人気商品最近30日売上指数（千円）',
   $shop_search_53: '検索結果をもとに、一番ふさわしい商品が1つのショップから最大5つまで選ばれます。ここではその商品の最近30日間の売上指数の合計が表示されます。',
-  $shop_search_54: '追跡'
+  $shop_search_54: '追跡',
+  $shop_search_55: '上昇検索'
 }
 const list = {
   $shop_list_1: '壳上指数(千元)',
