@@ -1,6 +1,5 @@
 <template>
   <ConditionFrame>
-    month: {{ monthOp }}
     <el-form label-position="left">
       <el-form-item label="レポート">
         <el-radio-group v-model="condition.reportType">

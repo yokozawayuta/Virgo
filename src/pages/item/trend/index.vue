@@ -31,24 +31,28 @@
       @update-end-date="updateEndDate"
       @update-report-type="updateReportType"
       @get-result="getResult" />
-    <ResultFrame />
+    <Result />
   </div>
 </template>
 <script>
 import { defineComponent, ref, reactive } from 'vue'
 import Breadcrumb from '../component/Breadcrumb'
 import Condition from './Condition'
-import ResultFrame from 'src/components/ResultFrame.vue'
+import Result from './Result.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
 import { getMonthsInRange } from 'src/util/date.js'
 import { initDate } from 'src/pages/shop/commonJs/date'
+import { getCatalogTrend } from 'src/api/item'
+
+// _post処理（共通処理なのであとから変更）
+// import { _post } from 'src/boot/axios'
 
 export default defineComponent({
   components: {
     Breadcrumb,
     Condition,
-    ResultFrame
+    Result
   },
   setup() {
     const route = useRoute()
@@ -60,6 +64,9 @@ export default defineComponent({
 
     // 選択されているプラットフォーム
     const initialMarket = route.query?.Cpage || 'rakuten'
+
+    // 検索結果の保持
+    const resultState = ref([])
 
     // 初期月に関するvalidateした結果を返す
     // FIXME: parameterによる制御を加える
@@ -115,15 +122,6 @@ export default defineComponent({
       }
     }
 
-    const initialSetUp = async () => {
-      // まずは取得できる日付の範囲を取得
-      await getMonthOptions()
-      setInitialMonth()
-      setInitialDate()
-    }
-
-    initialSetUp()
-
     // parameterにcagalobIdがなければフォルダ一覧ページに戻す
     // PROBLEME: path
     // そもそもpathがおかしい問題あり
@@ -172,14 +170,42 @@ export default defineComponent({
     // 通信で結果を取得
     // FIXME: 通信処理をかく
     const getResult = async () => {
-      console.log(conditionState)
+      const params = {
+        market: conditionState.market,
+        catalog_id: catalogId.value,
+        date_type: conditionState.reportType === 1 ? 'month' : 'day',
+        date_start: conditionState.startDate,
+        date_end: conditionState.endDate
+      }
+      if (conditionState.reportType === 1) {
+        params.date_start = conditionState.startMonth
+        params.date_end = conditionState.endMonth
+      }
+      try {
+        console.log(params)
+        // const response = await _post('item/get-items-trend-rank', params)
+        const { data } = await getCatalogTrend(params)
+        resultState.value = data.data
+      } catch (e) {
+        console.log(e)
+      }
     }
+
+    // pageを開いた時に一回だけ走る処理
+    const initialSetUp = async () => {
+      // まずは取得できる日付の範囲を取得
+      await getMonthOptions()
+      setInitialMonth()
+      setInitialDate()
+    }
+    initialSetUp()
 
     return {
       catalogId,
       catalogTitle,
       linkTo,
       conditionState,
+      resultState,
       updateStartMonth,
       updateEndMonth,
       updateStartDate,
