@@ -7,6 +7,28 @@
           {{ $t('$detail') }}
         </div>
       </template>
+      <template #btns>
+        <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+          <NButton
+            colorType="white"
+            class="btn"
+            @click.stop="emitDownload('xls')"
+          >
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            XLS DL
+          </NButton>
+        </div>
+        <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
+          <NButton
+            colorType="white"
+            class="btn"
+            @click.stop="emitDownload('csv')"
+          >
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            CSV DL
+          </NButton>
+        </div>
+      </template>
       <template #content>
         <NTable
           border
@@ -30,20 +52,24 @@
 // refer to shop > shopCompare > shopTrend > MonthTable.vue
 import { defineComponent, reactive, toRefs, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import store from 'src/store/index.js'
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
+import NButton from 'src/components/NButton'
 
 export default defineComponent({
   name: 'TitleTable',
   components: {
     ChartFrame,
-    NTable
+    NTable,
+    NButton
   },
   props: {
     data: {}
   },
   emits: ['download'],
   setup(prop, { emit }) {
+    // TODO: set table data
     const testTitle = ref([
       '画像',
       '新商品名',
@@ -169,8 +195,11 @@ export default defineComponent({
     const emitDownload = (type) => {
       emit('download', type)
     }
-
+    const getAllAuthPro = (auth) => {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
     return {
+      getAllAuthPro,
       testTitle,
       testData,
       defaultSort,

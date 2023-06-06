@@ -7,6 +7,28 @@
           {{ $t('$splineChart') }}
         </div>
       </template>
+      <template #btns>
+        <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+          <NButton
+            colorType="white"
+            class="btn"
+            @click.stop="emitDownload('xls')"
+          >
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            XLS DL
+          </NButton>
+        </div>
+        <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
+          <NButton
+            colorType="white"
+            class="btn"
+            @click.stop="emitDownload('csv')"
+          >
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            CSV DL
+          </NButton>
+        </div>
+      </template>
       <template #content>
         <template v-if="!showNoData">
           <div class="chart-title">
@@ -22,37 +44,33 @@
 <script>
 import { defineComponent, reactive, toRefs, nextTick, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import store from 'src/store/index.js'
 import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
 import ChartFrame from 'src/components/ChartFrame'
+import NButton from 'src/components/NButton'
 
 export default defineComponent({
   name: 'NewLineChart',
   components: {
-    ChartFrame
+    ChartFrame,
+    NButton
   },
   props: {
-    data: {},
-    type: {} // month, day
+    data: {}
   },
   emits: ['download'],
   setup(prop, { emit }) {
     const route = useRoute()
     const state = reactive({
       market: route.query.Cpage || 'rakuten',
-      title:
-        prop.type === 'day'
-          ? $t('$daily') + $t('$salesIndexUnitOfThousandYen')
-          : $t('$monthly') + $t('$salesIndexUnitOfThousandYen'),
+      title: $t('$monthly') + $t('$salesIndexUnitOfThousandYen'),
       showNoData: false,
-      chartId: prop.type === 'month' ? 'month' : 'day',
+      chartId: 'month',
       legend: {
         show: true,
         y: 'bottom'
-      },
-      chartColor: {
-        normal: {} // (ex.) color: '#7cb5ec80'
       },
       styleBottom: '30px',
       styleHeight: { height: '400px', minHeight: '400px' },
@@ -88,9 +106,18 @@ export default defineComponent({
     const { mergeOption, init, resize, getOption, setOption, getMyChart } =
       useChart({
         type: 'line',
-        id: prop.type === 'month' ? 'monthline' : 'dayline',
+        id: 'monthline',
         unitType: 'sales'
       })
+
+    const trim = (str, length) => {
+      if (str.length > length) {
+        const trimmedString = str.substr(0, length)
+        return trimmedString + '...'
+      } else {
+        return str
+      }
+    }
 
     const generateChart = () => {
       prop.data.list.forEach((item) => {
@@ -100,9 +127,8 @@ export default defineComponent({
           state.option.xAxis.data.push(i.date)
         })
         state.option.series.push({
-          name: item.info.item_title,
+          name: trim(item.info.item_title, 50),
           data
-          // itemColor: 'red'
         })
       })
       mergeOption(state.option)
@@ -135,8 +161,11 @@ export default defineComponent({
     const emitDownload = (type) => {
       emit('download', type)
     }
-
+    const getAllAuthPro = (auth) => {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
     return {
+      getAllAuthPro,
       mResize,
       emitDownload,
       ...toRefs(state)

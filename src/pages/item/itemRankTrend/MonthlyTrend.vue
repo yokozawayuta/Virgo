@@ -29,7 +29,6 @@
   </ResultFrame>
 </template>
 <script>
-// refer to shop > shopCompare > shopTrend > MonthTrend.vue
 import { defineComponent, reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { getMonthsInRange } from 'src/util/date.js'
@@ -58,7 +57,7 @@ export default defineComponent({
     parentState: {
       default: [
         {
-          unique_item_codes: [] // (ex.)['1#:@book#:@17426878']
+          unique_item_codes: []
         }
       ]
     }

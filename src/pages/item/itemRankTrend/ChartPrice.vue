@@ -7,6 +7,28 @@
           {{ $t('$splineChart') }}
         </div>
       </template>
+      <template #btns>
+        <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+          <NButton
+            colorType="white"
+            class="btn"
+            @click.stop="emitDownload('xls')"
+          >
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            XLS DL
+          </NButton>
+        </div>
+        <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
+          <NButton
+            colorType="white"
+            class="btn"
+            @click.stop="emitDownload('csv')"
+          >
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            CSV DL
+          </NButton>
+        </div>
+      </template>
       <template #content>
         <template v-if="!showNoData">
           <div class="q-pt-md"></div>
@@ -20,34 +42,33 @@
 <script>
 import { defineComponent, reactive, toRefs, nextTick, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import store from 'src/store/index.js'
 import { $t } from 'src/boot/i18n'
+
 import { useChart } from 'src/util/chart.js'
+import { numFormat } from 'src/util/numFormat'
+
 import ChartFrame from 'src/components/ChartFrame'
+import NButton from 'src/components/NButton'
 
 export default defineComponent({
   name: 'NewLineChart',
   components: {
-    ChartFrame
+    ChartFrame,
+    NButton
   },
   props: {
     data: {},
-    type: {} // month, day
+    type: {}
   },
   emits: ['download'],
   setup(prop, { emit }) {
     const route = useRoute()
     const state = reactive({
       market: route.query.Cpage || 'rakuten',
-      title:
-        prop.type === 'day'
-          ? $t('$daily') + $t('$salesIndexUnitOfThousandYen')
-          : $t('$monthly') + $t('$salesIndexUnitOfThousandYen'),
+      title: $t('$daily') + $t('$salesIndexUnitOfThousandYen'),
       showNoData: false,
-      chartId: prop.type === 'month' ? 'month' : 'day',
-      chartColor: {
-        normal: {} // (ex.) color: '#7cb5ec80'
-      },
-      styleBottom: '30px',
+      chartId: 'day',
       styleHeight: { height: '400px', minHeight: '400px' },
       option: {
         xAxis: { data: [] },
@@ -58,104 +79,109 @@ export default defineComponent({
     const { mergeOption, init, resize, getOption, setOption, getMyChart } =
       useChart({
         type: 'line',
-        id: prop.type === 'month' ? 'monthline2' : 'dayline2',
+        id: 'dayline2',
         unitType: 'sales'
       })
 
     const generateChart = () => {
-      const data = []
-      // price
+      const priceData = []
       prop.data.price.forEach((item) => {
-        data.push(item.value)
+        priceData.push(item.value)
       })
       state.option.series.push({
         name: $t('$price2'),
-        data,
-        yAxis: 0 // left y-axis
+        data: priceData,
+        yAxisIndex: 0,
+        symbol: 'circle',
+        symbolSize: 7
       })
       prop.data.dates.forEach((item) => {
         state.option.xAxis.data.push(item)
       })
-      // point
-      const data2 = []
+      const pointData = []
       prop.data.point.forEach((item) => {
-        data2.push(item.value)
+        pointData.push(item.value)
       })
       state.option.series.push({
         name: $t('$point'),
-        data: data2,
-        yAxis: 1 // right y-axis
+        data: pointData,
+        yAxisIndex: 1,
+        symbol: 'square',
+        symbolSize: 7
       })
 
       mergeOption(state.option)
       const mergedOption = getOption()
+      mergedOption.yAxis = [
+        {
+          name: '価格（円）',
+          type: 'value',
+          position: 'left',
+          nameLocation: 'middle',
+          nameGap: 60,
+          nameRotate: 90,
+          axisLabel: {
+            color: '#000',
+            fontStyle: 'normal',
+            fontWeight: 'normal',
+            fontFamily: 'Helvetica',
+            fontSize: 11
+          }
+        },
+        {
+          name: 'ポイント（倍）',
+          type: 'value',
+          min: 0,
+          max: 12,
+          position: 'right',
+          nameLocation: 'middle',
+          nameGap: 30,
+          nameRotate: -90,
+          axisLabel: {
+            color: '#000',
+            fontStyle: 'normal',
+            fontWeight: 'normal',
+            fontFamily: 'Helvetica',
+            fontSize: 11
+          },
+          splitLine: {
+            show: false
+          }
+        }
+      ]
       mergedOption.tooltip = {
         trigger: 'axis',
         formatter: (params) => {
           const date = params[0].axisValue
-          const html = params.reduce(
-            (html, { color, data, seriesName }) =>
-              `${html}
-                    <tr>
-                      <td style="color:${color}">
-                        ${seriesName}
-                      </td>
-                      <td align="right">
-                        ${data}${
-                seriesName === $t('$price2') ? $t('$yen') : $t('$multiple')
-              }
-                      </td>
-                    </tr>
-                    `,
-            ''
-          )
-          return `
-            <div style="color:black; font-weight:700; font-size: 12px;">
-              <div>${date}:</div>
-              <table>${html}</table>
-            </div>`
+
+          let html = `<div style="color:black; font-weight:700; font-size: 12px;"><div>${date}:</div><table>`
+          params.forEach((item) => {
+            html += `<tr><td style="color:${item.color}">${
+              item.seriesName
+            }</td><td align="right">${numFormat(item.data)}${
+              item.seriesName === $t('$price2') ? $t('$yen') : $t('$multiple')
+            }</td></tr>`
+          })
+          html += '</table></div>'
+          return html
         }
       }
-      mergedOption.title = {
-        text: ''
-      }
-      mergedOption.subtitle = {
-        text: ''
-      }
-      // FIXME: yAxis is not work
-      mergedOption.yAxis = [
-        {
-          title: {
-            text: $t('$price2')
-          },
-          opposite: false
-        },
-        {
-          title: {
-            text: $t('$point')
-          },
-          opposite: true
-        }
-      ]
+
       mergedOption.legend = {
-        enabled: true,
-        verticalAlign: 'bottom'
+        bottom: '10'
       }
-      mergedOption.grid.bottom = state.styleBottom
+      mergedOption.grid.left = '40px'
+      mergedOption.grid.right = '40px'
+      mergedOption.grid.bottom = '40px'
       mergedOption.xAxis.labels = {
         step: 1,
         rotation: -45
       }
-      mergedOption.plotOptions = {
-        spline: {
-          marker: {
-            radius: 3
-          }
-        }
-      }
-      mergedOption.credits = {
-        enabled: false
-      }
+      const isSaturday = (day) => new Date(day).getDay() === 6
+      const isSunday = (day) => new Date(day).getDay() === 0
+      mergedOption.xAxis.axisLabel.color = (day) =>
+        isSunday(day) ? '#FF7113' : isSaturday(day) ? '#2B5FCB' : '#666666'
+
       setOption(mergedOption)
       init()
     }
@@ -179,8 +205,11 @@ export default defineComponent({
     const emitDownload = (type) => {
       emit('download', type)
     }
-
+    const getAllAuthPro = (auth) => {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
     return {
+      getAllAuthPro,
       mResize,
       emitDownload,
       ...toRefs(state)

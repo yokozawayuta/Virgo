@@ -802,7 +802,6 @@ export default defineComponent({
       queryData(1, true)
     }
     const resultFunction = (data) => {
-      console.log(data)
       // filter word
       if (prop.filterKeywordRef !== '') {
         const filtered = data.filter(

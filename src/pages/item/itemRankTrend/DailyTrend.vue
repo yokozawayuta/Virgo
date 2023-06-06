@@ -10,7 +10,7 @@
         <!-- prettier-ignore -->
         <NButton
           colorType="blue"
-          @click="fetchDailyData(); fetchDailyPrice()"
+          @click="fetchDailyData()"
         >
           {{ $t('$search') }}
         </NButton>
@@ -21,7 +21,6 @@
     <div v-loading="loading">
       <div class="q-mb-md">
         <ChartRanking
-          type="day"
           :data="result"
           :key="chartKey"
           @download="handleDownload"
@@ -29,8 +28,7 @@
       </div>
       <div class="q-mb-md">
         <ChartPrice
-          type="day"
-          :data="resultPrice"
+          :data="result"
           :key="chartKey + 1"
           @download="handleDownload"
         ></ChartPrice>
@@ -43,12 +41,10 @@
   </ResultFrame>
 </template>
 <script>
-// refer to shop > shopCompare > shopTrend > DayTrend.vue
 import { defineComponent, reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { initDate } from '../../shop/commonJs/date.js'
 import {
-  getItemsTrendRank,
   getItemTrendDetail,
   ITEM_URL,
   RESPONSE_CODE_SUCCESS
@@ -78,7 +74,7 @@ export default defineComponent({
     parentState: {
       default: [
         {
-          unique_item_codes: ['1#:@book#:@17426878'] // (ex.)['1#:@book#:@17426878']
+          unique_item_codes: []
         }
       ]
     }
@@ -91,15 +87,14 @@ export default defineComponent({
       result: null,
       resultPrice: null,
       chartKey: 0,
-      ...initDate(),
-      loading: false
+      loading: false,
+      ...initDate()
     })
 
     const fetchDailyData = () => {
       const params = {
         market: state.market,
-        unique_item_codes: state.unique_item_codes,
-        date_type: 'day',
+        unique_item_code: state.unique_item_codes[0],
         date_start: state.dateStart,
         date_end: state.dateEnd
       }
@@ -107,35 +102,11 @@ export default defineComponent({
       if (state.result) {
         state.result = null
       }
-      getItemsTrendRank(params)
-        .then((res) => {
-          if (res.data.code === RESPONSE_CODE_SUCCESS) {
-            state.chartKey++
-            state.result = res.data.data
-          }
-        })
-        .finally(() => {
-          state.loading = false
-        })
-    }
-
-    const fetchDailyPrice = () => {
-      const params = {
-        market: state.market,
-        unique_item_code: state.unique_item_codes[0],
-        date_start: state.dateStart,
-        date_end: state.dateEnd,
-        date_type: 'day'
-      }
-      state.loading = true
-      if (state.result) {
-        state.resultPrice = null
-      }
       getItemTrendDetail(params)
         .then((res) => {
           if (res.data.code === RESPONSE_CODE_SUCCESS) {
             state.chartKey++
-            state.resultPrice = res.data.data
+            state.result = res.data.data
           }
         })
         .finally(() => {
@@ -152,17 +123,15 @@ export default defineComponent({
         date_end: state.dateEnd,
         dl_type: type
       }
-      NDownLoad(params, ITEM_URL.GETITEMSTRENDRANK, type)
+      NDownLoad(params, ITEM_URL.GETITEMTRENDDETAIL, type)
     }
 
     initDate()
     onMounted(() => {
       fetchDailyData()
-      fetchDailyPrice()
     })
     return {
       fetchDailyData,
-      fetchDailyPrice,
       handleDownload,
       ...toRefs(state)
     }
