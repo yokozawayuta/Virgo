@@ -11,6 +11,7 @@ export const ITEM_URL = {
   SETTRACKITEM: 'item/set-track-item',
   SEARCHITEM: 'item/search-item',
   GETCATALOGS: 'item/get-catalogs',
+  GETTRACKDATA: 'item/get-track-data',
   MOVEITEM: 'item/move-items',
   DELETEITEMS: 'item/delete-items',
   NOTICEITEMBYURL: 'item/notice-item-by-url',
@@ -68,6 +69,11 @@ export async function searchItem(params) {
 
 export async function getCatalogs(params) {
   const res = await _post(ITEM_URL.GETCATALOGS, params)
+  return res
+}
+
+export async function getTrackData(params) {
+  const res = await _post(ITEM_URL.GETTRACKDATA, params)
   return res
 }
 

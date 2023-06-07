@@ -8,9 +8,8 @@
     </template>
   </div>
 </template>
-
 <script setup>
-import { reactive } from 'vue'
+import { reactive, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import store from 'src/store'
@@ -18,64 +17,68 @@ import { $t } from 'src/boot/i18n'
 import { getCatalogList, RESPONSE_CODE_SUCCESS } from 'src/api/item'
 import { arrayToString, toCamelize } from 'src/util'
 
-/**
- * エラーメッセージを表示する
- * @param {{data}}} res
- */
-const showErrorMessage = ({ data }) => {
-  if (!data?.message) return
-  ElMessage.error(data.message)
-}
-
 const router = useRouter()
 const route = useRoute()
 const props = defineProps(['currentBreadCrumb'])
 
 const market = arrayToString(route.query.Cpage) || 'rakuten'
-const catalogId = arrayToString(route.query.catalogId) || '0'
-
-const linkTo = (item) => {
-  if (!item.routePram) return
-  router.push(item.routePram)
-}
+const catalogId = Number(arrayToString(route.query?.catalogId) || '0')
 
 const state = reactive({
-  breadCrumb: [
+  defaultBreadCrumb: [
     { linkName: toCamelize(market) },
     {
       linkName: $t('$itemAnalysis'),
       routePram: { path: '/item' }
     }
-  ]
+  ],
+  breadCrumb: [],
+  childBreadCrumb: [],
+  isLoading: false
 })
 
-getCatalogList({ market, catalog_id: catalogId })
-  .then((res) => {
-    const { data, code } = res.data
-
-    if (code !== RESPONSE_CODE_SUCCESS) {
-      showErrorMessage(res)
-      return
-    }
-    const catalogInfo = data.list[0]
-
-    state.catalogInfo = catalogInfo
-    store.commit('item/setCatalogInfo', catalogInfo)
-
-    state.breadCrumb.push({
-      linkName: catalogInfo.catalog_title,
+watchEffect(() => {
+  state.breadCrumb = [
+    ...state.defaultBreadCrumb,
+    state.catalogInfo ? {
+      linkName: state.catalogInfo.catalog_title,
       routePram: {
         path: '/item/catalogList',
         query: { catalogId }
       }
-    })
-    state.breadCrumb.push(...props.currentBreadCrumb)
-  })
-  .catch((res) => {
-    state.catalogInfo = null
-    store.commit('item/setCatalogInfo', {})
-    showErrorMessage(res)
-  })
+    } : {
+      linkName: 'None',
+      routePram: {
+        path: '/item/catalogList',
+        query: {}
+      }
+    },
+    ...props.currentBreadCrumb
+  ]
+})
+
+try {
+  if (!catalogId) throw new Error($t('$paramsInValid'))
+  const res = await getCatalogList({ market, catalog_id: catalogId })
+  const { data, code } = res.data
+
+  if (code !== RESPONSE_CODE_SUCCESS) {
+    throw res
+  }
+  const catalogInfo = data.list[0]
+
+  state.catalogInfo = catalogInfo
+  store.commit('item/setCatalogInfo', catalogInfo)
+} catch (data) {
+  state.catalogInfo = null
+  store.commit('item/setCatalogInfo', {})
+  if (data?.message) ElMessage.error(data?.message || $t('$paramsInValid'))
+}
+
+function linkTo(item) {
+  if (!item.routePram) return
+  router.push(item.routePram)
+}
 </script>
 
 <style lang="scss"></style>
