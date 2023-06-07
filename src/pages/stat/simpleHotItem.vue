@@ -101,6 +101,7 @@ export default {
       monthOption: [],
       tableName: [],
       tableData: [],
+      checked: [],
       market: route.currentRoute.value.query?.Cpage || 'rakuten'
     })
     state.tableName = [ // 顺位 asin 商品名 店铺名 价格 销售额 销售量 销售额占比 销售量占比 评价数 评分 选择
@@ -274,6 +275,7 @@ export default {
         return
       }
       state.tableData = []
+      state.checked = []
       getScaleData(formatter(downloadType)).then(res => {
         if (res.data.code === 20000) {
           if (res.data.data.list?.length > 0) {
@@ -339,6 +341,7 @@ export default {
           item_url: item.info.item_url,
           maker_title: item.info.maker_title,
           shop_noticeable: item.info.shop_noticeable,
+          unique_item_code: item.info.unique_item_code,
           shop_noticed: item.info.shop_noticed,
           shop_is_noticed: false,
           price: numFormat(item.info.price),
@@ -355,52 +358,48 @@ export default {
         state.tableData.push(obj)
       })
     }
-    const checked = ref([])
     const tableRef = ref(null)
     function checkSelect(param) {
       if (param.length > 0) {
-        checked.value = []
+        state.checked = []
         state.tableData.forEach(item => {
           item.shop_is_noticed = 1
           if (item.shop_noticeable > 0 && item.shop_noticed < 1) {
-            checked.value.push(param)
+            state.checked.push(item)
           }
         })
       } else {
         state.tableData.forEach(item => {
           item.shop_is_noticed = 0
         })
-        checked.value = []
+        state.checked = []
       }
-      console.log(checked.value)
     }
     function goToInfo(param) {
       let flag = true
-      checked.value.forEach((item, index) => {
-        if (item.platform_shop_code === param.platform_shop_code) {
+      state.checked.forEach((item, index) => {
+        if (item.unique_item_code === param.unique_item_code) {
           flag = false
-          checked.value.splice(index, 1)
-          state.tableData.forEach(item => {
-            if (item.platform_shop_code === param.platform_shop_code) {
-              item.shop_is_noticed = false
+          state.checked.splice(index, 1)
+          state.tableData.forEach(items => {
+            if (items.unique_item_code === param.unique_item_code) {
+              items.shop_is_noticed = false
             }
           })
-          if (checked.value.length < 1) {
+          if (state.checked.length < 1) {
             tableRef.value.clearSelection()
           }
         }
       })
       if (flag) {
-        checked.value.push(param)
-        if (checked.value.length === state.canSelect) {
+        state.checked.push(param)
+        if (state.checked.length === state.canSelect) {
           tableRef.value.toggleAllSelection()
         }
       }
-      console.log(checked.value)
     }
     return {
       ...toRefs(state),
-      checked,
       tableRef,
       getData,
       getDate,

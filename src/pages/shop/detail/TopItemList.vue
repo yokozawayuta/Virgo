@@ -8,7 +8,7 @@
         <el-input v-model="item_title" class="shop-input" :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"></el-input>
       </el-form-item>
       <el-form-item  :label="$t('$trackType')">
-        <NSelect v-model="adType" :dataList="typeList" class="select-Width1"></NSelect>
+        <NSelect v-model="adType" :dataList="typeList" class="select-Width3"></NSelect>
         <NSelect v-model="adType1" :dataList="adsList1" class="select-Width3" v-if="adType"></NSelect>
       </el-form-item>
       <el-form-item  :label="$t('$condition9')">

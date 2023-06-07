@@ -189,7 +189,7 @@ export default {
             render(h, scope) {
               return (
                 <div class="table-title">
-                  <a target='_blank' href={scope.item_url} > <HtmlText text={getHtml(scope.pre_title, scope.after_title, 'new')}></HtmlText></a>
+                  <a target='_blank' href={scope.item_url} > <HtmlText text={getHtml(scope.after_title, scope.pre_title, 'new')}></HtmlText></a>
                 </div>
               )
             }
@@ -216,7 +216,7 @@ export default {
             label: $t('$shop_old_item_name'),
             minWidth: 250,
             prop: 'after_title',
-            rehder(h, scope) {
+            render(h, scope) {
               return h(
                 <HtmlText text={getHtml(scope.pre_title, scope.after_title, 'pre')}></HtmlText>
               )
@@ -269,18 +269,32 @@ export default {
           {
             label: $t('$shop_tableName7'),
             width: 200,
-            prop: 'pre_point',
-            fitColumn: true
+            fitColumn: true,
+            prop: 'after_point',
+            render(h, scope) {
+              return (
+                <span>
+                  <span class={scope.point_flag === 2 ? 'isSuperdeal' : ''}>{scope.after_point ? scope.after_point : ''}</span>
+                </span>
+              )
+            }
           },
           {
             label: $t('$shop_tableName8'),
             width: 200,
-            prop: 'after_point',
+            prop: 'pre_point',
             headerRender(h, scope) {
               return h(
                 <span>
                   <span>{$t('$shop_tableName8')}</span>
                   <Tooltip msg={$t('$shop_point_tooltip')}></Tooltip>
+                </span>
+              )
+            },
+            render(h, scope) {
+              return (
+                <span>
+                  <span class={scope.point_flag === 1 ? 'isSuperdeal' : ''}>{scope.pre_point ? scope.pre_point : ''}</span>
                 </span>
               )
             }
