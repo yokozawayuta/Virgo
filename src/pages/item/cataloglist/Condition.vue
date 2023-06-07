@@ -2,10 +2,10 @@
   <ConditionFrame>
     <el-row :gutter="10">
       <el-col :span="8">
-        <Add />
+        <ItemAddCatalog />
       </el-col>
       <el-col :span="8">
-        <Trim />
+        <ItemFilterCatalogByWord />
       </el-col>
       <el-col :span="8">
         <div class="grid-content">
@@ -57,18 +57,20 @@
 <script>
 import { defineComponent, reactive, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
+
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
-import Trim from './Trim'
-import Add from './Add'
+
+import ItemFilterCatalogByWord from 'src/components/pages/item/ItemFilterCatalogByWord'
+import ItemAddCatalog from 'src/components/pages/item/ItemAddCatalog'
 
 export default defineComponent({
   name: 'FolderCondition',
   components: {
     ConditionFrame,
     NButton,
-    Trim,
-    Add
+    ItemFilterCatalogByWord,
+    ItemAddCatalog
   },
   setup() {
     const router = useRouter()

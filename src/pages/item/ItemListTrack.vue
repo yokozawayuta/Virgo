@@ -27,7 +27,7 @@
         </template>
         <template #btns>
           <span @click.stop="showDialog2 = true" class="compare-item">
-          {{ $t('$wayOfCompareItems') }}
+            {{ $t('$wayOfCompareItems') }}
           </span>
           <div v-if="getAllAuthPro('CsvDownload')" class="margin-right20">
             <NormalBtn
@@ -52,6 +52,16 @@
             :tableData="tableData"
             @changeSort="getItemData('order', $event)"
           ></NTable>
+          <div class="pagination-content">
+            <el-pagination
+              background
+              layout="prev, pager, next"
+              :total="totalNum"
+              v-model:current-page="curPage"
+              :pageSize="pageSize"
+              class="b-justify-end q-mt-md"
+            />
+          </div>
         </template>
       </ChartFrame>
     </ResultFrame>
@@ -70,25 +80,30 @@
 </template>
 
 <script>
+import { reactive, toRefs, ref, watch, onMounted, provide } from 'vue'
+import { useRouter } from 'vue-router'
+import { ElMessage, ElTooltip } from 'element-plus'
+import dayjs from 'dayjs'
+
+import { $t } from 'src/boot/i18n'
+import router from 'src/router/index.js'
+import store from 'src/store/index.js'
+
+import { NDownLoad } from 'src/util/download'
+import { numFormat } from 'src/util/numFormat'
+import { getSmallImg } from 'src/util/getSmallImg.js'
+import { useMixPagination } from 'src/util/mixPagination.js'
+import { getItemList } from 'src/api/item'
+
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
 import NormalBtn from 'src/components/NormalBtn.vue'
-import { reactive, toRefs, ref, watch, onMounted, provide } from 'vue'
-import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { numFormat } from 'src/util/numFormat'
-import dayjs from 'dayjs'
-import { $t } from 'src/boot/i18n'
-import { getItemList } from 'src/api/item'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { NDownLoad } from 'src/util/download'
 import Tooltip from 'src/components/Tooltip.vue'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import SetTrackItemBtn from './component/SetTrackItemBtn.vue'
-import ItemCompare from './searchItem/ItemCompare'
+
+import SetTrackItemBtn from 'src/components/pages/item/ItemSetTrackItemBtn.vue'
+import ItemCompare from 'src/components/pages/item/ItemCompare'
+// import ItemNoticePanel from 'src/components/pages/item/ItemNoticePanel' // not implement until bug solved
 
 export default {
   components: { ResultFrame, ChartFrame, NormalBtn, NTable, ItemCompare },
@@ -621,7 +636,8 @@ export default {
       changeFolder,
       goToPath,
       getAllAuthPro,
-      resize
+      resize,
+      ElTooltip
     }
   }
 }
