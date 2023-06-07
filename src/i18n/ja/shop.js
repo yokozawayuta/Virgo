@@ -359,6 +359,7 @@ export default {
   $shop_tableName28: 'RANK_ASIN',
   $shop_tableName29: 'ジャンルランク',
   $shop_tableName30: 'TOPジャンル',
-  $shop_tableName31: 'その他の階層ジャンル'
+  $shop_tableName31: 'その他の階層ジャンル',
+  $shop_tableName32: '商品分析に登録：1件商品は既にフォルダに入っています。'
 
 }

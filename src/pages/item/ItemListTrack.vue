@@ -1,5 +1,5 @@
 <template>
-  <div class="stat-breadCrumb">
+  <div class="breadCrumb">
     <template v-for="(item, index) in breadCrumb" :key="index">
       <span class="split" v-if="index !== 0">></span>
       <span
@@ -65,16 +65,6 @@
         </template>
       </ChartFrame>
     </ResultFrame>
-  </div>
-  <div class="pagination-content">
-    <el-pagination
-      background
-      layout="prev, pager, next"
-      :total="totalNum"
-      v-model:current-page="curPage"
-      :pageSize="pageSize"
-      class="b-justify-end q-mt-md"
-    />
   </div>
   <ItemCompare @compare="compare" @clearItems="clearItems"></ItemCompare>
 </template>
@@ -338,7 +328,7 @@ export default {
                   label: $t('$sales'),
                   prop: 'last_7_sales',
                   sortable: 'custom',
-                  minWidth: 80,
+                  width: 105,
                   fitColumn: true,
                   // prettier-ignore
                   headerRender(h, scope) {
@@ -362,7 +352,7 @@ export default {
                   label: $t('$quantity'),
                   prop: 'last_7_num',
                   sortable: 'custom',
-                  width: 40,
+                  width: 65,
                   fitColumn: true
                 }
               ]
@@ -375,7 +365,7 @@ export default {
                 {
                   label: $t('$sales'),
                   prop: 'last_14_sales',
-                  minWidth: 80,
+                  width: 105,
                   sortable: 'custom',
                   fitColumn: true,
                   // prettier-ignore
@@ -399,7 +389,7 @@ export default {
                 {
                   label: $t('$quantity'),
                   prop: 'last_14_num',
-                  width: 40,
+                  width: 65,
                   sortable: 'custom',
                   fitColumn: true
                 }
@@ -413,7 +403,7 @@ export default {
                 {
                   label: $t('$sales'),
                   prop: 'last_30_sales',
-                  minWidth: 80,
+                  width: 105,
                   sortable: 'custom',
                   fitColumn: true,
                   // prettier-ignore
@@ -437,7 +427,7 @@ export default {
                 {
                   label: $t('$quantity'),
                   prop: 'last_30_num',
-                  width: 40,
+                  width: 65,
                   sortable: 'custom',
                   fitColumn: true
                 }
@@ -466,7 +456,7 @@ export default {
         },
         {
           label: $t('$track'),
-          minWidth: 90,
+          width: 90,
           prop: 'index',
           render(h, scope) {
             const priceValue = () => {
@@ -497,17 +487,27 @@ export default {
         },
         {
           label: $t('$operate'),
-          minWidth: 60,
+          width: 60,
           render(h, scope) {
             return h(
-              <span
-                class="shop-operate"
-                onClick={() => {
-                  goToPath('detail', scope.unique_item_code)
-                }}
-              >
-                {$t('$shop_operate')}
-              </span>
+              ElTooltip,
+              {
+                content: $t('$gotoItemDetail'),
+                effect: 'light',
+                offset: 1
+              },
+              () => [
+                h(
+                  'span',
+                  {
+                    class: 'shop-operate',
+                    onClick: () => {
+                      goToPath('detail', scope.unique_item_code)
+                    }
+                  },
+                  $t('$shop_operate')
+                )
+              ]
             )
           }
         }
@@ -673,5 +673,16 @@ export default {
   max-width: 60px;
   max-height: 60px !important;
   vertical-align: middle;
+}
+:deep(.el-pagination) {
+  margin-top: 0px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+:deep(.el-table th.el-table__cell) {
+  padding: 4px 0;
+}
+:deep(.el-table th .cell) {
+  line-height: 110% !important;
 }
 </style>

@@ -178,7 +178,7 @@ export default {
                     <a style="margin-left: 20px;flex:1;width:0;" target='_blank' href={scope.item_url} > {scope.title}</a>
                   </div>
                   <div class="item-btn">
-                    <AddItemDialogVue label={$t('$hotShop_table5')} checked={[{ unique_item_code: scope.unique_item_code }]} key={scope.platform_shop_code} onAddSuccess={() => getData()}></AddItemDialogVue>
+                    <AddItemDialogVue label={$t('$stat_add_item_analysis')} checked={[{ unique_item_code: scope.unique_item_code }]} key={scope.platform_shop_code} onAddSuccess={() => getData()}></AddItemDialogVue>
                   </div>
                 </div>
               )
@@ -197,17 +197,27 @@ export default {
                 </div>
               )
             } else {
-              if (scope.shop_noticeable > 0 && scope.shop_noticed < 1) {
-                return (
-                  <div class="maker-table">
-                    <a target='_blank' href={scope.shop_url} > {scope.shop_title}</a>
-                    <span class="add-btn" onClick={() => goToInfo(scope) } ><i class="far fa-chart-bar" style="margin-right: 10px"></i>{$t('$stat_info')}</span>
-                    <div class="item-btn">
-                      <AddShopDialogVue label={$t('$hotShop_table5')} checked={[{ platform_shop_code: scope.platform_shop_code }]} key={scope.platform_shop_code} onAddSuccess={() => getData()}></AddShopDialogVue>
+              if (scope.shop_noticeable > 0) { // 可追击
+                if (scope.shop_noticed > 0) {
+                  return (
+                    <div class="maker-table">
+                      <i class="fas fa-star super-star"></i>
+                      <a target='_blank' href={scope.shop_url} > {scope.shop_title}</a>
+                      <span class="add-btn" onClick={() => goToInfo(scope) } ><i class="far fa-chart-bar" style="margin-right: 10px"></i>{$t('$stat_info')}</span>
                     </div>
-                  </div>
-                )
-              } else {
+                  )
+                } else {
+                  return (
+                    <div class="maker-table">
+                      <a target='_blank' href={scope.shop_url} > {scope.shop_title}</a>
+                      <span class="add-btn" onClick={() => goToInfo(scope) } ><i class="far fa-chart-bar" style="margin-right: 10px"></i>{$t('$stat_info')}</span>
+                      <div class="item-btn">
+                        <AddShopDialogVue label={$t('$hotShop_table5')} checked={[{ platform_shop_code: scope.platform_shop_code }]} key={scope.platform_shop_code} onAddSuccess={($event) => shopSuccess($event)}></AddShopDialogVue>
+                      </div>
+                    </div>
+                  )
+                }
+              } else { // 店铺不可追击
                 return (
                   <div class="maker-table">
                     <a target='_blank' href={scope.shop_url} > {scope.shop_title}</a>
@@ -511,6 +521,13 @@ export default {
     }
     function getAllAuthEnt(auth) {
       return store.getters['example/getAllAuthEnt'](auth)
+    }
+    function shopSuccess(checked) {
+      state.tableData.forEach(item => {
+        if (checked.indexOf(item.platform_shop_code) > -1) {
+          item.shop_noticed = 1
+        }
+      })
     }
     return {
       ...toRefs(state),
