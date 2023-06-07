@@ -31,7 +31,9 @@
       @update-end-date="updateEndDate"
       @update-report-type="updateReportType"
       @get-result="getResult" />
-    <Result />
+    <Result
+      :isLoading=isLoading
+      :resultState=resultState />
   </div>
 </template>
 <script>
@@ -67,6 +69,9 @@ export default defineComponent({
 
     // 検索結果の保持
     const resultState = ref([])
+
+    // 検索結果のloading
+    const isLoading = ref(true)
 
     // 初期月に関するvalidateした結果を返す
     // FIXME: parameterによる制御を加える
@@ -170,6 +175,9 @@ export default defineComponent({
     // 通信で結果を取得
     // FIXME: 通信処理をかく
     const getResult = async () => {
+      // 検索を行うときはisLiadingをtrueにすることでloding画面を出す
+      isLoading.value = true
+
       const params = {
         market: conditionState.market,
         catalog_id: catalogId.value,
@@ -185,10 +193,12 @@ export default defineComponent({
         console.log(params)
         // const response = await _post('item/get-items-trend-rank', params)
         const { data } = await getCatalogTrend(params)
-        resultState.value = data.data
+        resultState.value = data.data.list
+        console.log(resultState.value, 'index resultState value')
       } catch (e) {
         console.log(e)
       }
+      isLoading.value = false
     }
 
     // pageを開いた時に一回だけ走る処理
@@ -197,6 +207,7 @@ export default defineComponent({
       await getMonthOptions()
       setInitialMonth()
       setInitialDate()
+      getResult()
     }
     initialSetUp()
 
@@ -206,6 +217,7 @@ export default defineComponent({
       linkTo,
       conditionState,
       resultState,
+      isLoading,
       updateStartMonth,
       updateEndMonth,
       updateStartDate,
