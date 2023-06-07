@@ -22,7 +22,7 @@ const route = useRoute()
 const props = defineProps(['currentBreadCrumb'])
 
 const market = arrayToString(route.query.Cpage) || 'rakuten'
-const catalogId = arrayToString(route.query.catalogId) || '0'
+const catalogId = Number(arrayToString(route.query?.catalogId) || '0')
 
 const state = reactive({
   defaultBreadCrumb: [
@@ -40,11 +40,17 @@ const state = reactive({
 watchEffect(() => {
   state.breadCrumb = [
     ...state.defaultBreadCrumb,
-    {
-      linkName: state.catalogInfo?.catalog_title,
+    state.catalogInfo ? {
+      linkName: state.catalogInfo.catalog_title,
       routePram: {
         path: '/item/catalogList',
         query: { catalogId }
+      }
+    } : {
+      linkName: 'None',
+      routePram: {
+        path: '/item/catalogList',
+        query: {}
       }
     },
     ...props.currentBreadCrumb
@@ -52,7 +58,8 @@ watchEffect(() => {
 })
 
 try {
-  const res = await getCatalogList({ market, catalog_id: +catalogId })
+  if (!catalogId) throw new Error($t('$paramsInValid'))
+  const res = await getCatalogList({ market, catalog_id: catalogId })
   const { data, code } = res.data
 
   if (code !== RESPONSE_CODE_SUCCESS) {
