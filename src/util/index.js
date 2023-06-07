@@ -1,1 +1,7 @@
+export * from './date'
+export * from './diff'
+export * from './download'
+export * from './getSmallImg'
+export * from './mixPagination'
+export * from './numFormat'
 export * from './string'
