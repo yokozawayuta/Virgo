@@ -1,7 +1,7 @@
 <template>
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form label-width="120px" label-position="left">
-      <el-form-item label="期間選択" class="shop-form">
+      <el-form-item :label="$t('$selectPeriod')" class="shop-form">
         <DateRange
           v-model:startMonth="dateStart"
           v-model:endMonth="dateEnd"
@@ -9,35 +9,40 @@
         />
       </el-form-item>
       <div class="b-flex">
-        <NButton colorType="blue" @click="fetchMonthlyData">検索</NButton>
+        <NButton colorType="blue" @click.stop="fetchMonthlyData()">
+          {{ $t('$search') }}
+        </NButton>
       </div>
     </el-form>
   </ConditionFrame>
   <ResultFrame>
     <div v-loading="loading">
       <div class="q-mb-md">
-        <Chart
+        <ChartMonthlySales
           type="month"
           :data="result"
           :key="chartKey"
           @download="handleDownload"
-        ></Chart>
+        ></ChartMonthlySales>
       </div>
     </div>
   </ResultFrame>
 </template>
 <script>
-// refer to shop > shopCompare > shopTrend > MonthTrend.vue
 import { defineComponent, reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { getMonthsInRange } from 'src/util/date.js'
 import { NDownLoad } from 'src/util/download'
-// import { RESPONSE_CODE_SUCCESS } from 'src/api/item.js'
+import {
+  getItemsTrendSales,
+  ITEM_URL,
+  RESPONSE_CODE_SUCCESS
+} from 'src/api/item.js'
 import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
 import NButton from 'src/components/NButton'
 import DateRange from 'src/components/DateRange'
-import Chart from './Chart'
+import ChartMonthlySales from './ChartMonthlySales'
 
 export default defineComponent({
   name: 'ItemRankTrendMonthlyTrend',
@@ -46,13 +51,22 @@ export default defineComponent({
     ResultFrame,
     NButton,
     DateRange,
-    Chart
-    // MonthTable
+    ChartMonthlySales
   },
-  props: {},
-  setup() {
+  props: {
+    parentState: {
+      default: [
+        {
+          unique_item_codes: []
+        }
+      ]
+    }
+  },
+  setup(prop, { emit }) {
     const route = useRoute()
     const state = reactive({
+      market: route.query?.Cpage || 'rakuten',
+      unique_item_codes: prop.parentState.unique_item_codes,
       dateStart: '',
       dateEnd: '',
       loading: false,
@@ -61,61 +75,63 @@ export default defineComponent({
       monthOption: []
     })
 
-    function handleDownload(type) {
-      const params = {
-        market: route.query?.Cpage || 'rakuten',
-        platform_shop_codes: state.platform_shop_codes,
-        date_start: state.dateStart,
-        date_end: state.dateEnd,
-        date_type: 'month',
-        request_page: 'compare',
-        dl_type: type
-      }
-      NDownLoad(params, 'API_URL_HERE', type)
-    }
-
-    const geneMonthOption = () => {
-      const monthRange = '' // get range from the others
-      state.monthOption = getMonthsInRange(monthRange.start, monthRange.end)
+    const generateMonthOption = () => {
+      const now = new Date()
+      const last14Month = new Date()
+      last14Month.setMonth(last14Month.getMonth() - 13)
+      state.monthOption = getMonthsInRange(last14Month, now)
       state.dateStart = state.monthOption[0]
       state.dateEnd = state.monthOption[state.monthOption.length - 1]
     }
 
     const fetchMonthlyData = () => {
-      // const params = {
-      //   market: route.query?.Cpage || 'rakuten',
-      //   date_start: state.dateStart,
-      //   date_end: state.dateEnd,
-      //   date_type: 'month',
-      //   request_page: '' // (ex.)compare
-      // }
-      // state.loading = true
-      // if (state.result) {
-      //   state.result = null
-      // }
-      // get_SOMETHING_FROM_API(params)
-      //   .then((res) => {
-      //     if (res.data.code === RESPONSE_CODE_SUCCESS) {
-      //       state.chartKey++
-      //       state.result = res.data.data
-      //     }
-      //   })
-      //   .finally(() => {
-      //     state.loading = false
-      //   })
+      const params = {
+        market: state.market,
+        unique_item_codes: state.unique_item_codes,
+        date_type: 'month',
+        date_start: state.dateStart,
+        date_end: state.dateEnd
+      }
+      state.loading = true
+      if (state.result) {
+        state.result = null
+      }
+      getItemsTrendSales(params)
+        .then((res) => {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
+            state.chartKey++
+            state.result = res.data.data
+          }
+        })
+        .finally(() => {
+          state.loading = false
+        })
     }
 
-    geneMonthOption()
+    const handleDownload = (type) => {
+      const params = {
+        market: route.query?.Cpage || 'rakuten',
+        unique_item_codes: state.unique_item_codes,
+        date_type: 'month',
+        date_start: state.dateStart,
+        date_end: state.dateEnd,
+        dl_type: type
+      }
+      NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, type)
+    }
+
+    generateMonthOption()
 
     onMounted(() => {
       fetchMonthlyData()
     })
 
     return {
+      fetchMonthlyData,
       handleDownload,
+      ...toRefs(prop),
       ...toRefs(state)
     }
   }
 })
 </script>
-<style scoped lang="scss"></style>

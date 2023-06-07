@@ -13,6 +13,10 @@ export default {
   $delete3: '削除',
   $folderName: 'フォルダ名',
   $amountShop: 'ショップ数',
+  $monthly: '月次',
+  $daily: '日次',
+  $thousandYen: '千円',
+  $salesIndexUnitOfThousandYen: '売上指数(千円)',
   $lastSaleAll2: '直近売上指数(千円)',
   $7days: '7日',
   $14days: '14日',
@@ -28,6 +32,7 @@ export default {
   $salesDescription30daysYahoo: 'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去30日間の売上推定値です',
   $salesDescription30daysAmazon: 'Amazonのランキング順位、レビュー数、価格、トレンドから算出した過去30日間の売上推定値です',
   $itemOmit: '商',
+  $detail: '詳細',
   $detailOmit: '詳',
   $trendOmit: '勢',
   $trackOmit: '追',
@@ -104,5 +109,8 @@ export default {
   $dismissHint: 'このヒントを表示しない',
   $catchError: 'サーバーとの通信に失敗しました',
   $simpleSuccess: '成功しました',
-  $splineChart: '曲線グラフ'
+  $splineChart: '曲線グラフ',
+  $selectPeriod: '期間選択',
+  $yen: '円',
+  $multiple: '倍'
 }
