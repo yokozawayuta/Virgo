@@ -274,7 +274,7 @@ export default defineComponent({
                               }
                             }
                           }
-                          linkTo('itemListItem', {}, {}, query())
+                          linkTo('itemListItem', {}, query())
                         }
                       },
                       scope?.category[item]
@@ -599,19 +599,23 @@ export default defineComponent({
                   {
                     class: 'shop-operate',
                     onClick: () => {
-                      const params = {
-                        id: '206032' // what is this?
-                      }
-                      const state = {
-                        catalogId: 0
+                      const myState = {
+                        Cpage: state.market,
+                        catalogId: state.catalogId,
+                        unique_item_code: encodeURIComponent(
+                          scope.unique_item_code
+                        ),
+                        platform_shop_code: ''
                       }
                       const query = {
-                        catalogId: 0,
-                        itemCode: scope.item_code,
-                        access_type: '',
-                        date: 0
+                        Cpage: state.market,
+                        catalogId: state.catalogId,
+                        unique_item_code: encodeURIComponent(
+                          scope.unique_item_code
+                        ),
+                        platform_shop_code: ''
                       }
-                      linkTo('itemRankTrend', params, state, query)
+                      linkTo('itemRankTrend', myState, query)
                     }
                   },
                   $t('$shop_operate')
@@ -911,8 +915,8 @@ export default defineComponent({
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
-    const linkTo = (name, params, state, query) => {
-      router.push({ name, params, state, query })
+    const linkTo = (name, state, query) => {
+      router.push({ name, state, query })
     }
 
     watch(
