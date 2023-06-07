@@ -28,7 +28,7 @@ export default {
           level: 1
         }
         const params = {
-          product_type: prop.type || 'pro',
+          product_type: prop.type,
           cid_path: '',
           market: state.market
         }
@@ -38,7 +38,7 @@ export default {
       } else {
         state.categoryList = []
         const params = {
-          product_type: prop.type || 'pro',
+          product_type: prop.type,
           cid_path: prop.cidPath,
           market: state.market,
           is_buy: 0

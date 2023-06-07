@@ -64,7 +64,13 @@ export default {
     const route = useRouter()
     const observer = ref(null)
     onMounted(() => {
-      const dom = document.querySelector('.Frameborder')
+      let dom
+      if (props.chartId) {
+        dom = document.querySelector('#' + props.chartId + 'Frame')
+      } else {
+        dom = document.querySelector('.Frameborder')
+      }
+
       observer.value = new ResizeObserver(function (entries) {
         emit('resize')
       })

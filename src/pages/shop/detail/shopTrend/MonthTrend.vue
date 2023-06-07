@@ -105,7 +105,7 @@ export default {
     function handleDownload(type) {
       const params = {
         market: route.query?.Cpage || 'rakuten',
-        platform_shop_code: route.query?.platform_shop_code,
+        platform_shop_codes: [decodeURIComponent(route.query?.platform_shop_code)],
         date_start: state.dateStart,
         date_end: state.dateEnd,
         date_type: 'month',

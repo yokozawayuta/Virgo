@@ -297,7 +297,7 @@ export default {
       if (superDeal) {
         params.is_superdeal = 1
       }
-      router.push({ name: 'track', query: filterParams({ ...params }) })
+      router.push({ name: 'marketTrack', query: filterParams({ ...params }) })
     }
 
     function jumpToShopItemList(date) {

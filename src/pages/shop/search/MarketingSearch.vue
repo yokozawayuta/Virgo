@@ -182,18 +182,18 @@
         </ResultFrame>
         <NDialog v-model="dialogShow" style="width: 360px" :show-close="false" top="30vh">
           <template #header>
-            <div class="dialog-title">{{ $t('$scale_table13')}}</div>
+            <div class="dialog-title">{{ $t('$shop_search_13')}}</div>
           </template>
           <div class="dialog-text">
-            <p>{{ $t('$scale_table14')}}<span class="add-text">{{ resData.notice_shop_count }}</span>{{ $t('$scale_table15')}}</p>
+            <p>{{ $t('$shop_search_14')}}<span class="add-text">{{ resData.notice_shop_count }}</span>{{ $t('$shop_search_15')}}</p>
             <p>
-             {{ $t('$scale_table16')}}<span class="add-text">{{
+             {{ $t('$shop_search_16')}}<span class="add-text">{{
                 resData.notice_shop_limit - resData.notice_shop_count
-              }}</span>{{ $t('$scale_table17')}}
+              }}</span>{{ $t('$shop_search_17')}}
             </p>
             <p style="marign-bottom: none">
-              {{ $t('$scale_table18')}}<br />
-              ({{ $t('$scale_table19')}}<span class="add-text">30</span>{{ $t('$scale_table20')}})
+              {{ $t('$shop_search_18')}}<br />
+              ({{ $t('$shop_search_19')}}<span class="add-text">30</span>{{ $t('$shop_search_20')}})
             </p>
             <div class="dialog-footer" style="margin-bottom: 1.75em">
               <NButton
@@ -319,7 +319,7 @@ export default {
         },
         { title: $t('$shop_search_21') },
         { title: $t('$shop_search_22') },
-        { title: $t('$shop_search_23') }
+        { title: $t('$shop_search_55') }
       ]
     })
 

@@ -34,7 +34,7 @@ export default {
             type: 'error'
           })
         } else {
-          emit('callback')
+          emit('callback', isOpen.value)
         }
       })
     }
