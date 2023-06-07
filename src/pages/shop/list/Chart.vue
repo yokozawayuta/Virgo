@@ -5,6 +5,7 @@
 import { useChart } from 'src/util/chart.js'
 import { ref, onMounted } from 'vue'
 import { numFormat } from 'src/util/numFormat.js'
+import { $t } from 'src/boot/i18n'
 export default {
   name: 'Chart',
   props: {
@@ -25,7 +26,7 @@ export default {
         formatter: function (params) {
           const data = `<div style="font-weight: 700; text-align:left">${params.data.date}:</div>
                         <div style="display:flex">
-                           <div>壳上指数(千元): &nbsp;</div>
+                           <div>${$t('$shop_list_1')}: &nbsp;</div>
                            <div>${
                              numFormat(params.data.value / 1000)
                            }</div>

@@ -22,6 +22,9 @@
       <template #content>
         <div class="table-content"  v-loading="loading">
           <NTable border :tableName="tableName" :tableData="tableData" :headerMethod="headerMethod" >
+            <template #empty>
+              {{ $t('$noData') }}
+            </template>
           </NTable>
         </div>
         <div class=".shop-pagination-contentt">
@@ -83,9 +86,17 @@ export default {
       dateStart: route.currentRoute.value.query?.date_start ? route.currentRoute.value.query?.date_start : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
       dateEnd: route.currentRoute.value.query?.date_end ? route.currentRoute.value.query?.date_end : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : ''
     })
+    if (state.market === 'yahoo') {
+      state.typeList = [
+        { label: $t('$price2'), value: 'price' },
+        { label: $t('$shop_change_name'), value: 'title' },
+        { label: $t('$shop_rank'), value: 'rank' }
+      ]
+    }
     if (state.uniqueItemCode) {
       state.typeList.splice(2, 2)
     }
+
     const now = new Date()
     if (!state.dateStart || new Date(state.dateStart).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() || new Date(state.dateStart).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()) {
       state.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
@@ -187,13 +198,13 @@ export default {
             }
           },
           {
-            label: $t('$itemName'),
+            label: $t('$shop_tableName16'),
             width: 'auto',
             minWidth: 300,
             render(h, scope) {
               return (
                 <div class="table-title">
-                  <a target='_blank' href={scope.item_url} > <HtmlText text={getHtml(scope.pre_title, scope.item_title, 'new')}></HtmlText></a>
+                  <a target='_blank' href={scope.item_url} > <HtmlText text={getHtml(scope.pre_title, scope.after_title, 'new')}></HtmlText></a>
                 </div>
               )
             }
@@ -213,17 +224,17 @@ export default {
             width: 280,
             render(h, scope) {
               return h(
-                <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('track', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
+                <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('category', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
               )
             }
           },
           {
             label: $t('$shop_old_item_name'),
             width: 300,
-            prop: 'pre_title',
+            prop: 'after_title',
             render(h, scope) {
               return h(
-                <HtmlText text={getHtml(scope.pre_title, scope.item_title, 'pre')}></HtmlText>
+                <HtmlText text={getHtml(scope.pre_title, scope.after_title, 'pre')}></HtmlText>
               )
             }
           },
@@ -271,7 +282,7 @@ export default {
             }
           },
           {
-            label: $t('$price'),
+            label: $t('$price2'),
             width: 150,
             prop: 'price',
             fitColumn: true
@@ -285,7 +296,7 @@ export default {
         ]
       }
     }
-    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
+    const { loading, curPage, pageSize, result: tableData, totalNum, resData } = useMixPagination({
       step: 10,
       apiFunc: getTrackData,
       params,
@@ -303,28 +314,32 @@ export default {
     function getData(type, info) {
       if (type === 'download') {
         NDownLoad({ ...params, dl_type: info }, '/shop/get-track-data', info)
-        return
       } else if (type === 'search') {
-        params.cid_path = ''
-        params.cidPath = ''
-        params.date_start = state.dateStart
-        params.date_end = state.dateEnd
-        params.track_type = state.type
-        router.push({
-          name: 'shopTrack',
-          query: filterParams({
-            Cpage: state.market,
-            cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-            platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-            type: params.track_type,
-            date: state.date,
-            date_start: params.date_start,
-            date_end: params.date_end,
-            unique_item_code: params.unique_item_codes ? encodeURIComponent(params.unique_item_codes) : ''
+        if (params.date_start === state.dateStart && params.date_end === state.dateEnd && params.track_type === state.type && params.cid_path === '') { // 页面条件不变
+          loading.value = true
+          setTimeout(() => { loading.value = false }, 1000)
+        } else {
+          if (new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()) { state.dateEnd = state.dateStart }
+          params.cid_path = ''
+          state.cidPath = ''
+          params.date_start = state.dateStart
+          params.date_end = state.dateEnd
+          params.track_type = state.type
+          router.push({
+            name: 'shopTrack',
+            query: filterParams({
+              Cpage: state.market,
+              cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
+              platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+              type: params.track_type,
+              date: state.date,
+              date_start: params.date_start,
+              date_end: params.date_end,
+              unique_item_code: params.unique_item_codes ? encodeURIComponent(params.unique_item_codes) : ''
+            })
           })
-        })
+        }
       }
-      queryData(1, true)
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0

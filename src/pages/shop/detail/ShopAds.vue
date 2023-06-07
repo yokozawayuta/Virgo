@@ -2,12 +2,12 @@
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" class="shop-form">
-        <el-form-item label="日時">
+        <el-form-item :label="$t('$shop_detail_1')">
           <NDatePicker v-model="dateStart"></NDatePicker>
           ~
           <NDatePicker v-model="dateEnd"></NDatePicker>
         </el-form-item>
-        <div class="b-flex"><NButton colorType="blue" @click="getData">検索</NButton></div>
+        <div class="b-flex"><NButton colorType="blue" @click="getData">{{$t('$shop_detail_2')}}</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
@@ -15,7 +15,7 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-list"></q-icon>
-           リスト
+           {{$t('$shop_detail_3')}}
         </div>
       </template>
         <template #content>
@@ -51,6 +51,7 @@ import NButton from 'src/components/NButton'
 import { disabledDate, initDate } from '../commonJs/date.js'
 import { filterParams } from 'src/util/diff.js'
 import Tooltip from 'src/components/Tooltip'
+import { $t } from 'src/boot/i18n'
 export default {
   name: 'ShopAds',
   components: {
@@ -69,7 +70,7 @@ export default {
       router.push({ name: '404' })
     }
     const state = reactive({
-      ...initDate(),
+      ...initDate(route.query?.Cpage || 'rakuten'),
       market: route.query?.Cpage || 'rakuten',
       platform_shop_code: decodeURIComponent(route.query.platform_shop_code),
       tableData: [],
@@ -79,7 +80,7 @@ export default {
 
     const tableNameList = [
       {
-        label: '日時',
+        label: $t('$shop_detail_1'),
         prop: 'date',
         width: 'auto',
         minWidth: 150
@@ -87,10 +88,16 @@ export default {
       {
         width: 150,
         headerRender() {
+          let msg
+          if (state.market === 'rakuten') {
+            msg = $t('$shop_detail_54')
+          } else {
+            msg = $t('$shop_detail_5')
+          }
           return (
             <div>
-              <span>売上指数（千円）</span>
-              <Tooltip msg="Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です"></Tooltip>
+              <span>{$t('$shop_detail_4')}</span>
+              <Tooltip msg={msg}></Tooltip>
             </div>
           )
         },
@@ -100,8 +107,8 @@ export default {
         headerRender() {
           return (
             <div>
-              <span>上昇指数</span>
-              <Tooltip msg="上昇指数は、過去7日間の売上指数の平均値と該当日の売上指数の比率が確認できます。"></Tooltip>
+              <span>{$t('$shop_detail_6')}</span>
+              <Tooltip msg={$t('$shop_detail_7')}></Tooltip>
             </div>
           )
         },
@@ -110,7 +117,7 @@ export default {
           if (row.explosive_index >= 2) {
             return (
               <span class="click-span" onClick={() => jumpToShopItemList(row.date) }>
-                上昇(
+                {$t('$shop_detail_8')}(
                 <span class={colorExplosive(row.explosive_index)}>
                   {row.explosive_index}
                 </span>
@@ -118,12 +125,12 @@ export default {
               </span>
             )
           } else {
-            return <span class="click-span" onClick={() => jumpToShopItemList(row.date) }>詳細</span>
+            return <span class="click-span" onClick={() => jumpToShopItemList(row.date) }>{$t('$shop_detail_9')}</span>
           }
         }
       },
       {
-        label: '楽天企画',
+        label: $t('$shop_detail_10'),
         prop: 'date',
         width: 150,
         fitColumn: true,
@@ -143,7 +150,7 @@ export default {
         }
       },
       {
-        label: 'ショップ広告',
+        label: $t('$shop_detail_11'),
         prop: 'date',
         width: 150,
         fitColumn: true,
@@ -156,7 +163,7 @@ export default {
         }
       },
       {
-        label: '商品広告',
+        label: $t('$shop_detail_12'),
         prop: 'date',
         width: 150,
         fitColumn: true,
@@ -169,14 +176,14 @@ export default {
         }
       },
       {
-        label: '商品名変更数',
+        label: $t('$shop_detail_13'),
         width: 150,
         render(h, row) {
           return <span class="click-span" onClick={() => jumpToTrack(row.date, 'title')}>{row.title_change_count}</span>
         }
       },
       {
-        label: '価格変更数',
+        label: $t('$shop_detail_14'),
         width: 150,
         render(h, row) {
           return <span class="click-span" onClick={() => jumpToTrack(row.date, 'price')}>{row.price_change_count}</span>
@@ -191,12 +198,12 @@ export default {
           if (state.market === 'rakuten') {
             return (
               <div>
-                <span>ポイント変更数</span>
-                <Tooltip msg="ポイントを変更した商品数です。(スーパーDEALによる変更も含む)"></Tooltip>
+                <span>{$t('$shop_detail_15')}</span>
+                <Tooltip msg={$t('$shop_detail_16')}></Tooltip>
               </div>
             )
           } else {
-            return <span>ポイント変更数</span>
+            return <span>{$t('$shop_detail_15')}</span>
           }
         }
       },
@@ -208,19 +215,19 @@ export default {
         headerRender() {
           return (
             <div>
-              <span>スーパーDEAL</span>
-              <Tooltip msg="スーパーDEALとなった商品数です"></Tooltip>
+              <span>{$t('$shop_detail_17')}</span>
+              <Tooltip msg={$t('$shop_detail_18')}></Tooltip>
             </div>
           )
         }
       },
       {
-        label: 'ショップポイント',
+        label: $t('$shop_detail_19'),
         prop: 'shop_point',
         width: 150
       },
       {
-        label: '新ランク入り商品数',
+        label: $t('$shop_detail_20'),
         width: 150,
         render(h, row) {
           return <span class="click-span" onClick={() => jumpToTrack(row.date, 'rank')}>{row.new_item_count}</span>
@@ -290,7 +297,7 @@ export default {
       if (superDeal) {
         params.is_superdeal = 1
       }
-      router.push({ name: 'track', query: filterParams({ ...params }) })
+      router.push({ name: 'marketTrack', query: filterParams({ ...params }) })
     }
 
     function jumpToShopItemList(date) {

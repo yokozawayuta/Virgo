@@ -57,6 +57,10 @@ export default {
       ]
     })
 
+    if (state.market === 'amazon') {
+      state.tabList.splice(1, 3)
+    }
+
     watch(
       () => route.currentRoute.value.path,
       (newVal, oldval) => {

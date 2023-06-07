@@ -2,7 +2,7 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$category')">
-        <CategoryCascade :cidPath="cidPath" @callback="getCategory"></CategoryCascade>
+        <CategoryCascade :cidPath="cidPath" @callback="getCategory" ></CategoryCascade>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$shop_item_codes')" v-if="market === 'rakuten'">
         <el-input v-model="itemCode" class="shop-input"></el-input>
@@ -322,8 +322,8 @@ export default {
         render(h, scope) {
           return (
             <div>
-              <AddBtnVue value={scope.has_notice_price} unique_item_code={scope.unique_item_code} type='price' market={state.market} platform_shop_code={state.platform_shop_code} key={scope.unique_item_code} onCallback={() => reload()}></AddBtnVue>
-              <AddBtnVue value={scope.has_notice_title} unique_item_code={scope.unique_item_code} type='title' market={state.market} platform_shop_code={state.platform_shop_code} key={scope.unique_item_code} onCallback={() => reload()}></AddBtnVue>
+              <AddBtnVue value={scope.has_notice_price} unique_item_code={scope.unique_item_code} type='price' market={state.market} platform_shop_code={state.platform_shop_code} key={scope.unique_item_code} onCallback={($event) => reload('price', scope.unique_item_code, $event)}></AddBtnVue>
+              <AddBtnVue value={scope.has_notice_title} unique_item_code={scope.unique_item_code} type='title' market={state.market} platform_shop_code={state.platform_shop_code} key={scope.unique_item_code} onCallback={($event) => reload('price', scope.unique_item_code, $event)}></AddBtnVue>
             </div>
           )
         }
@@ -359,7 +359,7 @@ export default {
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
     }
-    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
+    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData, totalData } = useMixPagination({
       step: 10,
       apiFunc: getItemList,
       params,
@@ -406,7 +406,11 @@ export default {
           })
         })
       } else if (type === 'itemDetail') {
-        router.push({ name: 'itemDetail', query: { Cpage: state.market, unique_item_code: code } })
+        if (state.market === 'amazon') {
+          router.push({ name: 'amazonDetail', query: { Cpage: state.market, unique_item_code: encodeURIComponent(code), platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+        } else {
+          router.push({ name: 'itemRankTrend', query: { Cpage: state.market, unique_item_code: encodeURIComponent(code), platform_shop_code: encodeURIComponent(state.platform_shop_code), form: 'shop' } })
+        }
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {
@@ -422,32 +426,43 @@ export default {
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
+        queryData(1, true)
       } else if (type === 'download') {
         NDownLoad({ ...params, dl_type: info }, '/shop/get-item-list', info)
-        return
       } else if (type === 'search') {
-        params.cid_path = ''
-        params.cidPath = ''
-        params.item_keyword_like = state.itemTitle
-        params.item_code = state.itemCode
-        router.push({
-          name: 'itemList',
-          query: filterParams({
-            Cpage: state.market,
-            platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-            cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-            item_title: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
-            item_code: params.item_code ? encodeURIComponent(params.item_code) : ''
+        if (params.item_code === state.itemCode && params.item_keyword_like === state.itemTitle && params.cid_path === state.cidPath) { // 页面条件不变
+          loading.value = true
+          setTimeout(() => { loading.value = false }, 1000)
+        } else {
+          params.cid_path = state.cidPath
+          params.item_keyword_like = state.itemTitle
+          params.item_code = state.itemCode
+          router.push({
+            name: 'itemList',
+            query: filterParams({
+              Cpage: state.market,
+              platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+              cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
+              item_title: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
+              item_code: params.item_code ? encodeURIComponent(params.item_code) : ''
+            })
           })
-        })
+        }
       }
-      queryData(1, true)
     }
     function addItem(row) {
       state.compareRef.addItem(row)
     }
-    function reload() {
-      queryData(curPage.value, true)
+    function reload(type, code, flag) {
+      totalData.value.forEach(item => {
+        if (item.unique_item_code === code) {
+          if (type === 'price') {
+            item.has_notice_price = flag
+          } else {
+            item.has_notice_ptitle = flag
+          }
+        }
+      })
     }
     return {
       ...toRefs(state),

@@ -1,7 +1,7 @@
 <template>
   <div class="shop_detail">
     <div class="border">
-      <div><span class="title">ショップ名: &nbsp;</span>{{ result.shop_title }}</div>
+      <div><span class="title">{{$t('$shop_detail_21')}}: &nbsp;</span>{{ result.shop_title }}</div>
       <div>
         <a :href="result.shop_url" target="_blank">{{ result.shop_url }}</a>
       </div>
@@ -9,31 +9,31 @@
     <div class="border b-flex b-space-between ">
       <div>
         <div v-if="['rakuten', 'yahoo'].includes(market)">
-          <span class="title">ジャンル: &nbsp;</span>{{ result.main_category_title }}
+          <span class="title">{{$t('$shop_detail_22')}}: &nbsp;</span>{{ result.main_category_title }}
         </div>
-        <div><span class="title">地域: &nbsp;</span>{{ result.region }}</div>
+        <div><span class="title">{{$t('$shop_detail_23')}}: &nbsp;</span>{{ result.region }}</div>
         <div v-if="['rakuten'].includes(market)">
-          <span class="title">商品数: &nbsp;</span>{{ numFormat(result.item_num) }}
+          <span class="title">{{$t('$shop_detail_29')}}: &nbsp;</span>{{ numFormat(result.item_num) }}
         </div>
         <div>
-          <span class="title">ランク入り商品数: &nbsp;</span
+          <span class="title">{{$t('$shop_detail_24')}}: &nbsp;</span
           >{{ numFormat(result.hot_item_num) }}
         </div>
         <div>
-          <span class="title">最近30日売上指数（千円） : &nbsp; &nbsp;</span
+          <span class="title">{{$t('$shop_detail_25')}} : &nbsp; &nbsp;</span
           >{{ numFormat(result.last_30_sales / 1000) }}
         </div>
       </div>
 
       <div class="rate_div2">
-        <h4>総合評価</h4>
+        <h4>{{$t('$shop_detail_26')}}</h4>
         <div class="star">
           <div class="star-value" :style="{width: result.review_rate / 5 * 100 + '%'}"></div>
         </div>
         <div class="rate">{{ result.review_rate }}</div>
         <div>
           <span class="title"
-            >レビュー総数: &nbsp; {{ numFormat(result.review_num) }}件</span
+            >{{$t('$shop_detail_27')}}: &nbsp; {{ numFormat(result.review_num) }}{{$t('$shop_detail_28')}}</span
           >
         </div>
       </div>

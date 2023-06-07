@@ -2,14 +2,14 @@
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" >
-        <el-form-item label="期間選択" class="shop-form">
+        <el-form-item :label="$t('$shop_detail_37')" class="shop-form">
           <DateRange
             v-model:startMonth="dateStart"
             v-model:endMonth="dateEnd"
             :monthArr="monthOption"
           />
         </el-form-item>
-         <div class="b-flex"><NButton colorType="blue" @click="getData">検索</NButton></div>
+         <div class="b-flex"><NButton colorType="blue" @click="getData">{{$t('$shop_detail_2')}}</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
@@ -19,7 +19,7 @@
 
         :data="result"
         type="month"
-        :key="chartKey"
+        :key="'month' + chartKey"
         @download="handleDownload"
         @jump="handleJump"
       ></Chart>
@@ -48,6 +48,7 @@ import { NDownLoad } from 'src/util/download'
 import { getMonthsInRange } from 'src/util/date.js'
 import router from 'src/router/index.js'
 import { getCompareShop } from '../../list/compare/compare'
+import { getShopMonth } from '../../commonJs/date.js'
 export default {
   name: 'Index',
   components: {
@@ -104,7 +105,7 @@ export default {
     function handleDownload(type) {
       const params = {
         market: route.query?.Cpage || 'rakuten',
-        platform_shop_code: route.query?.platform_shop_code,
+        platform_shop_codes: [decodeURIComponent(route.query?.platform_shop_code)],
         date_start: state.dateStart,
         date_end: state.dateEnd,
         date_type: 'month',
@@ -132,7 +133,7 @@ export default {
       const monthRange = getCompareShop('shop-dateRange').monthRange
       state.monthOption = getMonthsInRange(monthRange.start, monthRange.end)
       state.dateStart = state.monthOption[0]
-      state.dateEnd = state.monthOption[state.monthOption.length - 1]
+      state.dateEnd = getShopMonth(route.query?.Cpage || 'rakuten')
     }
     geneMonthOption()
     return {

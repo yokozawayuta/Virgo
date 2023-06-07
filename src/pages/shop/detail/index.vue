@@ -137,7 +137,7 @@ export default {
       if (state.tab > 6) {
         getShopTitle(params).then(res => {
           if (res.data.code === 20000) {
-            state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'marketingList' })
+            state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'list' })
             if (state.unique_item_code) {
               getItemDetail()
             }
@@ -173,18 +173,14 @@ export default {
     function goToPath(type, code) {
       if (type === 'shopTrack') {
         router.push({ name: 'shopTrack', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
-      } else if (state.tab * 1 > 6) {
-        if (type === 'list') {
+      } if (type === 'list') {
+        if (state.tab * 1 > 6) {
           router.push({ name: 'marketingList', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
         } else {
-          router.push({ name: 'marketingList', query: { Cpage: state.market } })
+          router.push({ name: 'shopList', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
         }
       } else {
-        if (type === 'list') {
-          router.push({ name: 'shopList', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
-        } else {
-          router.push({ name: 'shopList', query: { Cpage: state.market } })
-        }
+        router.push({ name: 'shopList', query: { Cpage: state.market } })
       }
     }
     function switchTab(path) {
