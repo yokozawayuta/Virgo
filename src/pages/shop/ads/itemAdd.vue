@@ -270,11 +270,11 @@ export default {
             label: $t('$shop_tableName7'),
             width: 200,
             fitColumn: true,
-            prop: 'after_point',
+            prop: 'pre_point',
             render(h, scope) {
               return (
                 <span>
-                  <span class={scope.point_flag === 2 ? 'isSuperdeal' : ''}>{scope.after_point ? scope.after_point : ''}</span>
+                  <span class={scope.point_flag === 1 ? 'isSuperdeal' : ''}>{scope.pre_point ? scope.pre_point : ''}</span>
                 </span>
               )
             }
@@ -282,7 +282,7 @@ export default {
           {
             label: $t('$shop_tableName8'),
             width: 200,
-            prop: 'pre_point',
+            prop: 'after_point',
             headerRender(h, scope) {
               return h(
                 <span>
@@ -294,7 +294,7 @@ export default {
             render(h, scope) {
               return (
                 <span>
-                  <span class={scope.point_flag === 1 ? 'isSuperdeal' : ''}>{scope.pre_point ? scope.pre_point : ''}</span>
+                  <span class={scope.point_flag === 2 ? 'isSuperdeal' : ''}>{scope.after_point ? scope.after_point : ''}</span>
                 </span>
               )
             }
