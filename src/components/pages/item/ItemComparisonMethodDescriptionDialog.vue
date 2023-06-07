@@ -1,15 +1,24 @@
 <template>
   <el-dialog
     v-model="isShow"
-    title="確認"
+    :title="$t('$wayOfCompareItems')"
     width="600px"
     :before-close="hideDialog"
   >
-    <span>移動しますか？</span>
+    <span>{{ $t('$shop_compare_item1') }}</span>
+    <br />
+    <span>{{ $t('$shop_compare_item2') }}</span>
+    <br />
+    <span>{{ $t('$shop_compare_item3') }}</span>
+    <br />
+    <span class="red">
+      {{ $t('$shop_compare_item4') }}
+    </span>
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="hideDialog">Cancel</el-button>
-        <el-button type="primary" @click="moveItem">OK</el-button>
+        <el-button type="primary" @click="hideDialog">
+          {{ $t('$confirm2') }}
+        </el-button>
       </span>
     </template>
   </el-dialog>
@@ -18,7 +27,7 @@
 import { defineComponent, ref, inject } from 'vue'
 
 export default defineComponent({
-  name: 'ConfirmDialog',
+  name: 'DescriptionDialog',
   props: {
     checked: {
       default: []
@@ -28,16 +37,12 @@ export default defineComponent({
     }
   },
   setup(_, { emit }) {
-    const isShow = ref(inject('showDialog3'))
-    const moveItem = () => {
-      emit('moveItem')
-    }
+    const isShow = ref(inject('showDialog2'))
     const hideDialog = () => {
       isShow.value = false
     }
     return {
       isShow,
-      moveItem,
       hideDialog
     }
   }

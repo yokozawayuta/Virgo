@@ -1,24 +1,26 @@
 <template>
   <Breadcrumb :catalogTitle="catalogTitle" />
   <div class="main-box">
-    <MonthlyTrend :parentState="stateRef" />
-    <DailyTrend :parentState="stateRef" />
+    <Monthly :parentState="stateRef" />
+    <Daily :parentState="stateRef" />
   </div>
 </template>
 
 <script>
 import { defineComponent, toRefs, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import Breadcrumb from '../component/Breadcrumb'
-import MonthlyTrend from './MonthlyTrend'
-import DailyTrend from './DailyTrend'
+
+import Breadcrumb from 'src/components/pages/item/ItemBreadcrumbOld'
+
+import Monthly from 'src/pages/item/itemRankTrend/Monthly'
+import Daily from 'src/pages/item/itemRankTrend/Daily'
 
 export default defineComponent({
   name: 'itemRankTrendindex',
   components: {
     Breadcrumb,
-    MonthlyTrend,
-    DailyTrend
+    Monthly,
+    Daily
   },
   setup() {
     const route = useRoute()
