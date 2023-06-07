@@ -293,7 +293,7 @@ export default {
         ]
       }
     }
-    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
+    const { loading, curPage, pageSize, result: tableData, totalNum, resData } = useMixPagination({
       step: 10,
       apiFunc: getTrack,
       params,
@@ -311,27 +311,30 @@ export default {
     function getData(type, info) {
       if (type === 'download') {
         NDownLoad({ ...params, dl_type: info }, '/marketing/track', info)
-        return
       } else if (type === 'search') {
-        params.date_start = state.dateStart
-        params.date_end = state.dateEnd
-        params.track_type = state.type
-        params.is_superdeal = state.isSuperdeal
-        router.push({
-          name: 'itemAdd',
-          query: filterParams({
-            type: params.track_type,
-            Cpage: state.market,
-            platform_shop_code: encodeURIComponent(state.platform_shop_code),
-            date: state.date,
-            date_end: params.date_end,
-            date_start: params.date_start,
-            unique_item_code: encodeURIComponent(state.unique_item_code),
-            from: route.currentRoute.value.query?.from
+        if (params.date_start === state.dateStart && params.date_end === state.dateEnd && params.track_type === state.type && params.is_superdeal === state.isSuperdeal) { // 页面条件不变
+          loading.value = true
+          setTimeout(() => { loading.value = false }, 1000)
+        } else {
+          params.date_start = state.dateStart
+          params.date_end = state.dateEnd
+          params.track_type = state.type
+          params.is_superdeal = state.isSuperdeal
+          router.push({
+            name: 'itemAdd',
+            query: filterParams({
+              type: params.track_type,
+              Cpage: state.market,
+              platform_shop_code: encodeURIComponent(state.platform_shop_code),
+              date: state.date,
+              date_end: params.date_end,
+              date_start: params.date_start,
+              unique_item_code: encodeURIComponent(state.unique_item_code),
+              from: route.currentRoute.value.query?.from
+            })
           })
-        })
+        }
       }
-      queryData(1, true)
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0

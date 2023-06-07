@@ -2,7 +2,7 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$category')">
-        <CategoryCascade :cidPath="cidPath" @callback="getCategory"></CategoryCascade>
+        <CategoryCascade :cidPath="cidPath" @callback="getCategory" ></CategoryCascade>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$shop_item_codes')" v-if="market === 'rakuten'">
         <el-input v-model="itemCode" class="shop-input"></el-input>
@@ -426,25 +426,29 @@ export default {
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
+        queryData(1, true)
       } else if (type === 'download') {
         NDownLoad({ ...params, dl_type: info }, '/shop/get-item-list', info)
-        return
       } else if (type === 'search') {
-        params.cid_path = state.cidPath
-        params.item_keyword_like = state.itemTitle
-        params.item_code = state.itemCode
-        router.push({
-          name: 'itemList',
-          query: filterParams({
-            Cpage: state.market,
-            platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-            cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-            item_title: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
-            item_code: params.item_code ? encodeURIComponent(params.item_code) : ''
+        if (params.item_code === state.itemCode && params.item_keyword_like === state.itemTitle && params.cid_path === state.cidPath) { // 页面条件不变
+          loading.value = true
+          setTimeout(() => { loading.value = false }, 1000)
+        } else {
+          params.cid_path = state.cidPath
+          params.item_keyword_like = state.itemTitle
+          params.item_code = state.itemCode
+          router.push({
+            name: 'itemList',
+            query: filterParams({
+              Cpage: state.market,
+              platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+              cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
+              item_title: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
+              item_code: params.item_code ? encodeURIComponent(params.item_code) : ''
+            })
           })
-        })
+        }
       }
-      queryData(1, true)
     }
     function addItem(row) {
       state.compareRef.addItem(row)

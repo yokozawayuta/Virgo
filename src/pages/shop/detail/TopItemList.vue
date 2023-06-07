@@ -2,7 +2,7 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$category')">
-        <CategoryCascade :cidPath="cidPath"  @callback="getCategory"></CategoryCascade>
+        <CategoryCascade :cidPath="cidPath"  @callback="getCategory" type=""></CategoryCascade>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$itemName')">
         <el-input v-model="item_title" class="shop-input" :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"></el-input>
@@ -341,29 +341,33 @@ export default {
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
+        queryData(1, true)
       } else if (type === 'download') {
         NDownLoad({ ...params, dl_type: info }, '/marketing/get-top-item-list', info)
-        return
       } else if (type === 'search') {
-        params.cid_path = state.cidPath
-        params.date = state.date
-        params.item_keyword_like = state.item_title
-        params.ad_type = state.adType === '' ? '' : state.adType + '-' + state.adType1
-        router.push({
-          name: 'topItemList',
-          query: filterParams({
-            Cpage: state.market,
-            platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-            cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-            date: params.date || '',
-            item_title: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
-            ad_type: params.ad_type || '',
-            sort_type: params.sort_type,
-            order_type: params.order_type
+        if (params.cid_path === state.cidPath && params.date === state.date && params.item_keyword_like === state.item_title && params.ad_type === (state.adType === '' ? '' : state.adType + '-' + state.adType1)) { // 页面条件不变
+          loading.value = true
+          setTimeout(() => { loading.value = false }, 1000)
+        } else {
+          params.cid_path = state.cidPath
+          params.date = state.date
+          params.item_keyword_like = state.item_title
+          params.ad_type = state.adType === '' ? '' : state.adType + '-' + state.adType1
+          router.push({
+            name: 'topItemList',
+            query: filterParams({
+              Cpage: state.market,
+              platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+              cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
+              date: params.date || '',
+              item_title: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
+              ad_type: params.ad_type || '',
+              sort_type: params.sort_type,
+              order_type: params.order_type
+            })
           })
-        })
+        }
       }
-      queryData(1, true)
     }
     function getCategory(category) {
       state.cidPath = category

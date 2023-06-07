@@ -391,28 +391,32 @@ export default {
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
+        queryData(1, true)
       } else if (type === 'download') {
         NDownLoad({ ...params, dl_type: info }, '/marketing/get-track-data', info)
-        return
       } else if (type === 'search') {
-        params.date_start = state.dateStart
-        params.date_end = state.dateEnd
-        params.track_type = state.type
-        params.cid_path = state.cidPath
-        router.push({
-          name: 'marketTrack',
-          query: {
-            Cpage: state.market,
-            date: state.date,
-            platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-            cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-            type: params.track_type,
-            date_start: params.date_start || '',
-            date_end: params.date_end || ''
-          }
-        })
+        if (params.date_start === state.dateStart && params.date_end === state.dateEnd && params.track_type === state.type && params.cid_path === state.cidPath) { // 页面条件不变
+          loading.value = true
+          setTimeout(() => { loading.value = false }, 1000)
+        } else {
+          params.date_start = state.dateStart
+          params.date_end = state.dateEnd
+          params.track_type = state.type
+          params.cid_path = state.cidPath
+          router.push({
+            name: 'marketTrack',
+            query: {
+              Cpage: state.market,
+              date: state.date,
+              platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+              cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
+              type: params.track_type,
+              date_start: params.date_start || '',
+              date_end: params.date_end || ''
+            }
+          })
+        }
       }
-      queryData(1, true)
     }
     function getCategory(category, title) {
       state.cidPath = category

@@ -296,7 +296,7 @@ export default {
         ]
       }
     }
-    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
+    const { loading, curPage, pageSize, result: tableData, totalNum, resData } = useMixPagination({
       step: 10,
       apiFunc: getTrackData,
       params,
@@ -314,29 +314,32 @@ export default {
     function getData(type, info) {
       if (type === 'download') {
         NDownLoad({ ...params, dl_type: info }, '/shop/get-track-data', info)
-        return
       } else if (type === 'search') {
-        if (new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()) { state.dateEnd = state.dateStart }
-        params.cid_path = ''
-        params.cidPath = ''
-        params.date_start = state.dateStart
-        params.date_end = state.dateEnd
-        params.track_type = state.type
-        router.push({
-          name: 'shopTrack',
-          query: filterParams({
-            Cpage: state.market,
-            cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-            platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-            type: params.track_type,
-            date: state.date,
-            date_start: params.date_start,
-            date_end: params.date_end,
-            unique_item_code: params.unique_item_codes ? encodeURIComponent(params.unique_item_codes) : ''
+        if (params.date_start === state.dateStart && params.date_end === state.dateEnd && params.track_type === state.type && params.cid_path === '') { // 页面条件不变
+          loading.value = true
+          setTimeout(() => { loading.value = false }, 1000)
+        } else {
+          if (new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()) { state.dateEnd = state.dateStart }
+          params.cid_path = ''
+          state.cidPath = ''
+          params.date_start = state.dateStart
+          params.date_end = state.dateEnd
+          params.track_type = state.type
+          router.push({
+            name: 'shopTrack',
+            query: filterParams({
+              Cpage: state.market,
+              cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
+              platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+              type: params.track_type,
+              date: state.date,
+              date_start: params.date_start,
+              date_end: params.date_end,
+              unique_item_code: params.unique_item_codes ? encodeURIComponent(params.unique_item_codes) : ''
+            })
           })
-        })
+        }
       }
-      queryData(1, true)
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0
