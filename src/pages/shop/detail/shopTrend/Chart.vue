@@ -164,6 +164,7 @@ export default {
       oriOption.xAxis.axisLabel.color = function (value) {
         return isWeekend(value) ? '#ff7113' : '#666666'
       }
+      oriOption.xAxis.axisLabel.fontSize = 11
       oriOption.series.forEach(item => {
         item.barMinWidth = 1
       })

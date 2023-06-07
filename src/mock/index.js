@@ -4056,3 +4056,120 @@ Mock.mock('/api/shop/notice-shop-category-sales', 'post', function (option) {
     }
   }
 })
+Mock.mock('/api/shop/get-amazon-item-trend', 'post', function (option) {
+  return {
+    success: true,
+    code: 20000,
+    message: '',
+    data: {
+      dates: ['2022-01', '2022-02', '2022-03'],
+      list: [
+        {
+          info: {
+            unique_item_code: '1@aad@asda',
+            item_title: '商品名',
+            item_url: 'xx',
+            item_image: 'xx',
+            shop_title: 'xx',
+            asin: 'xx',
+            rank_asin: 'xx',
+            price: 'xx',
+            update_date: 'xx',
+            review_num: 'xx',
+            review_rate: 'xx',
+            fba_count: 'xx',
+            shop_fba_count: 'xx'
+          },
+          category_rank: [
+            {
+              cid_path: 'xxx',
+              cid_path_title: 'xxx1',
+              trend: [
+                {
+                  date: '2022-12-01',
+                  rank: 11
+                },
+                {
+                  date: '2022-12-02',
+                  rank: 11
+                },
+                {
+                  date: '2022-12-03',
+                  rank: 5
+                }
+              ]
+            },
+            {
+              cid_path: 'xxx1',
+              cid_path_title: 'xxx2',
+              trend: [
+                {
+                  date: '2022-12-01',
+                  rank: 40
+                },
+                {
+                  date: '2022-12-02',
+                  rank: 12
+                },
+                {
+                  date: '2022-12-03',
+                  rank: 5
+                }
+              ]
+            },
+            {
+              cid_path: 'xxx2',
+              cid_path_title: 'xxx3',
+              trend: [
+                {
+                  date: '2022-12-01',
+                  rank: 7
+                },
+                {
+                  date: '2022-12-02',
+                  rank: 50
+                },
+                {
+                  date: '2022-12-03',
+                  rank: 25
+                }
+              ]
+            },
+            {
+              cid_path: 'xxx3',
+              cid_path_title: 'xx4',
+              trend: [
+                {
+                  date: '2022-12-01',
+                  rank: 4
+                },
+                {
+                  date: '2022-12-02',
+                  rank: 30
+                },
+                {
+                  date: '2022-12-03',
+                  rank: 26
+                }
+              ]
+            }
+          ],
+          price: [
+            {
+              date: '2022-12-01',
+              value: '1540'
+            },
+            {
+              date: '2022-12-02',
+              value: '1240'
+            },
+            {
+              date: '2022-12-03',
+              value: '1000'
+            }
+          ]
+        }
+      ]
+    }
+  }
+})

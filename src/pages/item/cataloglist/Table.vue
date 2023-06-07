@@ -27,11 +27,13 @@
             class="btn"
             :class="{ active: isActive }"
           >
-            並替
+            {{ $t('$sort') }}
           </NButton>
         </span>
         <span class="q-mr-md">
-          <NButton colorType="white" @click.stop="openDialog()">削除</NButton>
+          <NButton colorType="white" @click.stop="openDialog()">
+            {{ $t('$delete3') }}
+          </NButton>
         </span>
       </template>
       <template #content>

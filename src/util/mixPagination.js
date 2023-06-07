@@ -125,7 +125,8 @@ function useMixPagination(options) {
 
   return {
     ...toRefs(state),
-    queryData
+    queryData,
+    totalData
   }
 }
 

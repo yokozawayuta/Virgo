@@ -1,4 +1,5 @@
 import { _post } from 'boot/axios'
+import router from 'src/router/index.js'
 export const SHOP_URL = {
   NOTICESHOPLIST: '/shop/get-notice-shop-list',
   ODERSHOP: '/shop/order-shop',
@@ -48,10 +49,13 @@ export function getStrategyCompare(params) {
 export function getShopDetail(params) {
   return _post(SHOP_URL.NOTICESHOPDETAIL, params)
 }
-export function getShopTitle(params) {
-  return _post(SHOP_URL.GETSHOPTITLE, params)
+export async function getShopTitle(params) {
+  const res = await _post(SHOP_URL.GETSHOPTITLE, params)
+  if (res.data.code === 20000 && res.data.data.marketing_notice * 1 < 1) {
+    router.push({ name: '404' })
+  }
+  return res
 }
-
 export function getCategorySales(params) {
   return _post(SHOP_URL.CATEGORYSALES, params)
 }

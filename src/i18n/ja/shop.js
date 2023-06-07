@@ -62,7 +62,8 @@ const search = {
   $shop_search_51: '価格',
   $shop_search_52: '人気商品最近30日売上指数（千円）',
   $shop_search_53: '検索結果をもとに、一番ふさわしい商品が1つのショップから最大5つまで選ばれます。ここではその商品の最近30日間の売上指数の合計が表示されます。',
-  $shop_search_54: '追跡'
+  $shop_search_54: '追跡',
+  $shop_search_55: '上昇検索'
 }
 const list = {
   $shop_list_1: '壳上指数(千元)',
@@ -353,6 +354,12 @@ export default {
   $shop_tableName23: '商品画像',
   $shop_tableName24: 'サーチワード',
   $shop_tableName25: 'クリック課金型',
-  $shop_tableName26: 'RPP型'
+  $shop_tableName26: 'RPP型',
+  $shop_tableName27: '価格動向',
+  $shop_tableName28: 'RANK_ASIN',
+  $shop_tableName29: 'ジャンルランク',
+  $shop_tableName30: 'TOPジャンル',
+  $shop_tableName31: 'その他の階層ジャンル',
+  $shop_tableName32: '商品分析に登録：1件商品は既にフォルダに入っています。'
 
 }

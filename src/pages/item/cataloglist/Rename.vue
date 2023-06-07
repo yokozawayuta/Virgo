@@ -19,7 +19,9 @@
         </template>
       </el-input>
       <el-button @click="handleClick" class="btn">
-        <slot name="button">変更</slot>
+        <slot name="button">
+          {{ $t('$change') }}
+        </slot>
       </el-button>
     </div>
   </span>
