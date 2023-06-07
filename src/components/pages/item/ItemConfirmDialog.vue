@@ -1,22 +1,15 @@
 <template>
   <el-dialog
     v-model="isShow"
-    title="商品比較方法"
+    :title="$t('$confirm')"
     width="600px"
     :before-close="hideDialog"
   >
-    <span>1. 商品一覧中の商品画像をクリックして比較バーに追加</span>
-    <br />
-    <span>2. 「比較」ボタンをクリック</span>
-    <br />
-    <span>3. 商品売上の過去データが出ます</span>
-    <br />
-    <span class="red">
-      * ショップ分析と商品分析の商品を一緒に比較もできます
-    </span>
+    <span>{{ $t('$confirmMove') }}</span>
     <template #footer>
       <span class="dialog-footer">
-        <el-button type="primary" @click="hideDialog">OK</el-button>
+        <el-button @click="hideDialog">Cancel</el-button>
+        <el-button type="primary" @click="moveItem">OK</el-button>
       </span>
     </template>
   </el-dialog>
@@ -25,7 +18,7 @@
 import { defineComponent, ref, inject } from 'vue'
 
 export default defineComponent({
-  name: 'DescriptionDialog',
+  name: 'ConfirmDialog',
   props: {
     checked: {
       default: []
@@ -35,12 +28,16 @@ export default defineComponent({
     }
   },
   setup(_, { emit }) {
-    const isShow = ref(inject('showDialog2'))
+    const isShow = ref(inject('showDialog3'))
+    const moveItem = () => {
+      emit('moveItem')
+    }
     const hideDialog = () => {
       isShow.value = false
     }
     return {
       isShow,
+      moveItem,
       hideDialog
     }
   }

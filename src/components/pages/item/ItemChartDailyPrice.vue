@@ -118,7 +118,7 @@ export default defineComponent({
           type: 'value',
           position: 'left',
           nameLocation: 'middle',
-          nameGap: 60,
+          nameGap: 45,
           nameRotate: 90,
           axisLabel: {
             color: '#000',

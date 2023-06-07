@@ -8,7 +8,7 @@
 
 <script>
 import { defineComponent, ref, provide } from 'vue'
-import Breadcrumb from '../component/Breadcrumb'
+import Breadcrumb from 'src/components/pages/item/ItemBreadcrumbOld'
 import Condition from './Condition'
 import ResultTable from './Table'
 

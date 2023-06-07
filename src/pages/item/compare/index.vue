@@ -4,7 +4,7 @@
 </template>
 <script>
 import { defineComponent, reactive, toRefs } from 'vue'
-import Breadcrumb from '../component/Breadcrumb'
+import Breadcrumb from 'src/components/pages/item/ItemBreadcrumbOld'
 
 export default defineComponent({
   name: 'ItemCompareIndex',

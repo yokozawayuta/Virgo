@@ -62,8 +62,8 @@
 // refer to shop > detail > shopTrack.vue
 import { defineComponent, reactive, toRefs, computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { $t } from 'src/boot/i18n'
 
+import { $t } from 'src/boot/i18n'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { numFormat } from 'src/util/numFormat'
@@ -74,7 +74,7 @@ import ChartFrame from 'src/components/ChartFrame'
 import NSelect from 'src/components/form/NSelect.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 import NTable from 'src/components/NTable'
-import Breadcrumb from '../component/Breadcrumb'
+import Breadcrumb from 'src/components/pages/item/ItemBreadcrumbOld'
 
 export default defineComponent({
   components: {

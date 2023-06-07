@@ -2,13 +2,13 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-row :gutter="20">
       <el-col :span="8">
-        <Trim />
+        <ItemFilterByWord />
       </el-col>
       <el-col
         :span="8"
         v-if="catalogId !== '0' && catalogId !== undefined && catalogId !== ''"
       >
-        <NoticeByUrl />
+        <ItemNoticeByUrl />
       </el-col>
       <el-col :span="8">
         <NButton
@@ -28,17 +28,19 @@
 <script>
 import { defineComponent, reactive, toRefs } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
-import Trim from './Trim'
-import NoticeByUrl from './NoticeByUrl'
+
+import ItemNoticeByUrl from 'src/components/pages/item/ItemNoticeByUrl'
+import ItemFilterByWord from 'src/components/pages/item/ItemFilterByWord'
 
 export default defineComponent({
   name: 'FolderCondition',
   components: {
     ConditionFrame,
-    Trim,
-    NoticeByUrl,
+    ItemFilterByWord,
+    ItemNoticeByUrl,
     NButton
   },
   setup() {

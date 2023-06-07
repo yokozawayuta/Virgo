@@ -21,26 +21,26 @@ export default defineComponent({
   name: 'MyNoticePanel',
   setup(_) {
     const isShow = ref(true)
-    const status = localStorage.getItem('hint')
+    const status = localStorage.getItem('searchHint')
 
     const deletePanel = () => {
       isShow.value = false
     }
     const deleteAndSave = () => {
       isShow.value = false
-      localStorage.setItem('hint', '0')
+      localStorage.setItem('searchHint', '0')
     }
     onMounted(() => {
       if (status === '0') {
         isShow.value = false
       }
-      const targetElement = document.getElementById('itemListFrame')
+      const targetElement = document.getElementsByClassName('table-content')[0]
       const clientRect = targetElement.getBoundingClientRect()
       const x = clientRect.left
       const y = clientRect.top
       const target = document.getElementById('panel')
-      target.style.top = `${y + 35}px`
-      target.style.left = `${x - 32}px`
+      target.style.top = `${y - 0}px`
+      target.style.left = `${x - 30}px`
     })
     return {
       isShow,
@@ -60,10 +60,9 @@ export default defineComponent({
     width: 200px;
     border-radius: 10px;
     position: absolute;
-    top: -10px;
     transform: translateY(-100%);
     transition: opacity 0.3s;
-    left: calc(50% - 150px);
+
     font-size: 12px;
     animation: noticeShow 1s ease-in-out;
     z-index: 99999;
