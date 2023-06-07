@@ -34,7 +34,10 @@
           <div class="chart-title">
             {{ title }}
           </div>
-          <div :id="chartId + 'line'" :style="styleHeight"></div>
+          <div
+            :id="chartId + 'line'"
+            :style="{ height: '400px', minHeight: '400px' }"
+          ></div>
         </template>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
       </template>
@@ -68,12 +71,6 @@ export default defineComponent({
       title: $t('$monthly') + $t('$salesIndexUnitOfThousandYen'),
       showNoData: false,
       chartId: 'month',
-      legend: {
-        show: true,
-        y: 'bottom'
-      },
-      styleBottom: '30px',
-      styleHeight: { height: '400px', minHeight: '400px' },
       option: {
         xAxis: { data: [] },
         series: [],
@@ -135,8 +132,11 @@ export default defineComponent({
       const mergedOption = getOption()
       mergedOption.series[state.option.series.length - 1].itemStyle =
         state.chartColor
-      mergedOption.legend = state.legend
-      mergedOption.grid.bottom = state.styleBottom
+      mergedOption.legend = {
+        show: true,
+        bottom: '10'
+      }
+      mergedOption.grid.bottom = '50px'
       setOption(mergedOption)
 
       init()

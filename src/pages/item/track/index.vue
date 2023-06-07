@@ -1,4 +1,5 @@
 <template>
+  test
   <Suspense>
     <item-bread-crumb :current-bread-crumb="currentBreadCrumb" />
 
@@ -8,7 +9,9 @@
   </Suspense>
 
   <item-list-tab :selected-tab="selectedTab">
-    <item-track-search @change-bread-crumb="changeBreadCrumb"></item-track-search>
+    <item-track-search
+      @change-bread-crumb="changeBreadCrumb"
+    ></item-track-search>
   </item-list-tab>
 </template>
 
@@ -17,7 +20,7 @@ import { ref } from 'vue'
 import { $t } from 'src/boot/i18n'
 import ItemBreadCrumb from 'src/components/pages/item/ItemBreadCrumb.vue'
 import ItemListTab from 'src/components/pages/item/ItemListTab.vue'
-import ItemTrackSearch from 'src/components/pages/item/track/Search.vue'
+// import ItemTrackSearch from 'src/components/pages/item/track/Search.vue'
 
 const selectedTab = 'track'
 const breadCrumb = [{ linkName: $t('$trackItem') }]
