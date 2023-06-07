@@ -14,13 +14,11 @@
 
 <script setup>
 import { ref } from 'vue'
-import { $t } from 'src/boot/i18n'
 import ItemBreadCrumb from 'src/components/pages/item/ItemBreadCrumb.vue'
 import ItemListTab from 'src/components/pages/item/ItemListTab.vue'
 import ItemTrackSearch from 'src/components/pages/item/track/Search.vue'
 
 const selectedTab = 'track'
-const breadCrumb = [{ linkName: $t('$trackItem') }]
 
 const currentBreadCrumb = ref([])
 
@@ -29,7 +27,7 @@ const currentBreadCrumb = ref([])
  * @param {object[]} value
  */
 const changeBreadCrumb = (value) => {
-  currentBreadCrumb.value = [...breadCrumb, ...value]
+  currentBreadCrumb.value = value
 }
 
 defineExpose(['selectedTab', 'currentBreadCrumb'])

@@ -27,11 +27,13 @@
         <div class="item-pagination-content">
           <el-pagination
             background
+            :page-sizes="[10, 20, 50, 100]"
             layout="prev, pager, next"
             :total="totalNum"
             v-model:current-page="curPage"
             :pageSize="pageSize"
             class="b-justify-end q-mt-md"
+            @size-change="handleSizeChange"
           />
         </div>
         <div class="margin-collapse"></div>
@@ -41,7 +43,7 @@
 </template>
 
 <script setup>
-import { reactive, defineEmits } from 'vue'
+import { reactive, defineEmits, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import dayjs from 'dayjs'
 import diffMatchPatch from 'diff_match_patch'
@@ -55,13 +57,14 @@ import NDatePicker from 'src/components/form/NDatePicker.vue'
 import NSelect from 'src/components/form/NSelect.vue'
 import {
   arrayToString,
-  NDownLoad,
-  filterParams,
+  generateURL,
   getAddDate,
   getSmallImg,
+  NDownLoad,
   numFormat,
   toCamelize,
-  useMixPagination
+  usePagination
+  // useMixPagination
 } from 'src/util'
 import { ITEM_URL, getTrackData } from 'src/api/item'
 
@@ -79,7 +82,7 @@ const chartId = ''
 
 const market = arrayToString(route.query.Cpage) || 'rakuten'
 const catalogId = Number(arrayToString(route.query.catalogId) || '0')
-
+const dmp = new diffMatchPatch.diff_match_patch()// eslint-disable-line new-cap
 const state = reactive({
   market,
   catalogId,
@@ -90,37 +93,33 @@ const state = reactive({
   track_type: arrayToString(route.query.track_type) || defaultTrackType,
   dateStart: arrayToString(route.query.dateStart) || dayjs(getAddDate(now, 'month', -1).setDate(1)).format(dateFormat),
   dateEnd: arrayToString(route.query.date_end) || dayjs(getAddDate(now, 'day', -2)).format(dateFormat),
+  unique_item_code: arrayToString(route.query.unique_item_code),
+  cid_path: arrayToString(route.query.cid_path),
+  itemName: '',
+  selectedTrackType: '',
   tableName: [],
-  pageSize: 10,
-  curPage: 1
+  pageSize: 20
 })
-
+state.selectedTrackType = selectedTrackType()
+emit('change-bread-crumb', breadCrumb())
 // TODO: rakuten/yahoo以外はどうするの？
 if (!['rakuten', 'yahoo'].includes(market)) {
   // redirect to
 }
 
-const { loading, curPage, pageSize, result, totalNum, queryData } = useMixPagination({
-  step: state.pageSize,
+const { loading, curPage, pageSize, result, totalNum, fetchData } = usePagination({
   apiFunc: getTrackData,
-  params: getParams()
+  params: getParams(),
+  cancelMountedQuery: true
 })
 
-const headerMethod = ({ row, column, rowIndex, columnIndex }) => {
-  if (rowIndex === 0) {
-    if (columnIndex === 1) {
-      row[1].colSpan = 2
-    }
-    if (columnIndex === 2) {
-      return { display: 'none' }
-    }
+watchEffect(() => {
+  if (loading.value) return
+  if (state.unique_item_code && result.value.length) {
+    state.itemName = result.value[0].item_title
+    emit('change-bread-crumb', breadCrumb())
   }
-}
-const arraySpanMethod = ({ row, column, rowIndex, columnIndex }) => {
-  return [1, 1]
-}
-
-emit('change-bread-crumb', [{ linkName: selectedType() }])
+})
 
 const tableRow = {
   shopName: {
@@ -149,7 +148,6 @@ const tableRow = {
     minWidth: 300,
     render: (_h, scope) => {
       if (scope?.pre_title == null && scope?.item_title == null) return ''
-      const dmp = new diffMatchPatch.diff_match_patch()// eslint-disable-line new-cap
       const preTitle = scope.pre_title ?? scope.item_title
       const itemTitle = scope.item_title ?? scope.pre_title
       try {
@@ -171,7 +169,6 @@ const tableRow = {
     minWidth: 300,
     render: (_h, scope) => {
       if (scope?.pre_title == null && scope?.item_title == null) return ''
-      const dmp = new diffMatchPatch.diff_match_patch()// eslint-disable-line new-cap
       const preTitle = scope.pre_title ?? scope.item_title
       const itemTitle = scope.item_title ?? scope.pre_title
       try {
@@ -192,7 +189,8 @@ const tableRow = {
     width: 'auto',
     minWidth: 35,
     render(_h, scope) {
-      const href = generateURL({ path: '/item/track', query: { ...route.query, itemCode: scope.item_code } })
+      const uic = scope.unique_item_code
+      const href = generateURL({ path: '/item/track', query: { ...route.query, unique_item_code: uic } })
       return (
         <div class="table-title">
           <router-link to={href}>{$t('$confirmItem')}</router-link>
@@ -259,24 +257,59 @@ const tableNameTitle = [
 state.tableName = arrayToString(route.query?.track_type || '') === 'title' ? tableNameTitle : tableNamePrice
 
 function getParams() {
-  return filterParams({
+  return {
     Cpage: toCamelize(market).replace(/^Rakuten$/, ''),
     date_start: state.dateStart,
     date_end: state.dateEnd,
     track_type: state.track_type,
     market,
     catalog_id: catalogId,
-    itemCode: state.uniqueItemCode
-  })
+    unique_item_code: state.unique_item_code,
+    cid_path: state.cid_path
+  }
+}
+
+function breadCrumb() {
+  const ret = []
+
+  if (state.unique_item_code) {
+    ret.push({
+      linkName: $t('$trackItem'),
+      routerParam: { query: { catalogId } }
+    })
+    ret.push({ linkName: state.itemName })
+  } else {
+    ret.push({ linkName: $t('$trackItem') })
+  }
+  ret.push({ linkName: state.selectedTrackType })
+  return ret
+}
+
+/**
+ * if activate pageSizeChanger,
+ * el-pagination layout="prev, pager, next, sizes"
+ */
+function handleSizeChange(pageSize) {
+  fetchData(1, pageSize)
+}
+
+function headerMethod({ row, column, rowIndex, columnIndex }) {
+  if (rowIndex === 0) {
+    if (columnIndex === 1) {
+      row[1].colSpan = 2
+    }
+    if (columnIndex === 2) {
+      return { display: 'none' }
+    }
+  }
+}
+
+function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
+  return [1, 1]
 }
 
 function externalTableLink(url, name) {
   return <a target="_blank" href={url} rel="noopener">{name}</a>
-}
-
-function generateURL(params) {
-  // build時にquasarのpublicPathにより `/v` が追加されるからreplaceで切り落とす
-  return router.resolve({ ...route, ...params }).href.replace(/^\/v/, '')
 }
 
 function categoryList(category) {
@@ -289,9 +322,9 @@ function categoryList(category) {
       query: {
         ...route.query,
         Cpage: state.market,
-        cid: categoryId,
-        clv: i + 1,
-        page: 1,
+        [`lv${i + 1}cid`]: categoryId,
+        cid_path: cid,
+        page: undefined,
         catalogId
       }
     })
@@ -336,15 +369,16 @@ function getData(type, info) {
 
       router.push({ path: '/item/track', query: params })
 
-      emit('change-bread-crumb', [{ linkName: selectedType() }])
-      queryData(1, true)
+      fetchData(1)
+      state.selectedTrackType = selectedTrackType()
+      emit('change-bread-crumb', breadCrumb())
       break
     default:
       throw new Error('invalid type')
   }
 }
 
-function selectedType() {
+function selectedTrackType() {
   const { label } =
     state.typeList.find(({ value }) => {
       return value === state.track_type
