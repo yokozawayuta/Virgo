@@ -44,6 +44,7 @@ import { defineComponent, reactive, toRefs, nextTick, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import store from 'src/store/index.js'
 import { $t } from 'src/boot/i18n'
+import tinycolor from 'tinycolor2'
 import { useChart } from 'src/util/chart.js'
 import ChartFrame from 'src/components/ChartFrame'
 import NButton from 'src/components/NButton'
@@ -77,9 +78,34 @@ export default defineComponent({
         id: 'dayline',
         unitType: 'sales'
       })
-
+    const createColors = (preColorBases, preColorStep) => {
+      const colors = []
+      const colorStpVal = 50 / preColorStep
+      for (let i = 0; i <= preColorStep; i++) {
+        preColorBases.forEach((base) => {
+          const lightenColor = tinycolor(base)
+            .lighten(i * colorStpVal)
+            .toString()
+          const darkenColor = tinycolor(base)
+            .darken(i * colorStpVal)
+            .toString()
+          colors.push(lightenColor)
+          colors.push(darkenColor)
+        })
+      }
+      return colors.filter((color) => color.indexOf('#f') < 0)
+    }
     const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
-
+    const colorBasesEc = [
+      '#0D54AC',
+      '#ECC81D',
+      '#E74C3C',
+      '#1ca78b',
+      '#a73dba',
+      '#808080'
+    ]
+    const COLOR_STEP1 = 4
+    const colorArr = createColors(colorBasesEc, COLOR_STEP1)
     const generateChart = () => {
       const hasAds = []
       const symbolSizes = []
@@ -110,6 +136,14 @@ export default defineComponent({
           symbol: symbols[index],
           symbolSize: (_, param) => {
             return symbolSizes[param.dataIndex]
+          },
+          itemStyle: {
+            color: colorArr[index]
+          },
+          emphasis: {
+            focus: 'series',
+            borderWidth: 4,
+            shadowBlur: 6
           }
         })
       })
