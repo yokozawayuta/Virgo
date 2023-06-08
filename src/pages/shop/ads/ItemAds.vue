@@ -142,8 +142,9 @@ export default {
             obj.ads_url = items.ads_url
             obj.ads_content = items.ads_content
             obj.charge_word = items.charge_word
+            obj.rpp_word_list = cloneDeep(items.rpp_word)
             obj.rpp_word = items.rpp_word?.length > 20 ? items.rpp_word.splice(0, 20).join(',') + '...' : items.rpp_word?.length > 0 ? items.rpp_word?.join(',') : ''
-            obj.rpp_word_list = items.rpp_word
+            state.tableData.push(obj)
           })
         } else {
           item.ad_type = ''
@@ -289,7 +290,7 @@ export default {
                 prop: 'rpp_word',
                 render(h, scope) {
                   return h(
-                    <span title={scope.rpp_word_list?.length > 0 ? scope.rpp_word_list.join(',') : ''}>{scope.rpp_word}</span>
+                    <span title={scope.rpp_word_list?.length > 20 ? scope.rpp_word_list.join(',') : ''}>{scope.rpp_word}</span>
                   )
                 }
               }
