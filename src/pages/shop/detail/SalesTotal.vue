@@ -54,8 +54,6 @@ import { ElMessage } from 'element-plus'
 import { useChart } from 'src/util/chart.js'
 import { $t } from 'src/boot/i18n'
 import { cloneDeep } from 'lodash'
-import { filterParams } from 'src/util/diff.js'
-import router from 'src/router/index.js'
 import { getCompareShop } from '../list/compare/compare'
 import { formatSalesUnit, numFormat } from 'src/util/numFormat.js'
 //  路由接收参数 platform_shop_code, date
@@ -168,14 +166,15 @@ export default {
         setTimeout(() => { state.loading = false }, 1000)
       } else {
         params.date = state.date
-        router.push({
-          name: 'salesTotal',
-          query: filterParams({
-            Cpage: state.market,
-            platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-            date: params.date
-          })
-        })
+        getTableData()
+        // router.push({
+        //   name: 'salesTotal',
+        //   query: filterParams({
+        //     Cpage: state.market,
+        //     platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+        //     date: params.date
+        //   })
+        // })
       }
     }
     function getTableData() {

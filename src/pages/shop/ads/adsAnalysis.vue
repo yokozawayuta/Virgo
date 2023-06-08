@@ -117,18 +117,7 @@ export default {
         } else {
           params.date_start = state.dateStart
           params.date_end = state.dateEnd
-          router.push({
-            name: 'adsAnalysis',
-            query: filterParams({
-              Cpage: state.market,
-              platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-              unique_item_code: state.unique_item_code ? encodeURIComponent(state.unique_item_code) : '',
-              date: state.date,
-              date_start: params.date_start || '',
-              date_end: params.date_end || '',
-              from: route.currentRoute.value.query?.from
-            })
-          })
+          getTableData()
         }
       }
     }

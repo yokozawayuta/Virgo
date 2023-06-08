@@ -46,8 +46,6 @@ import { ElMessage } from 'element-plus'
 import { $t } from 'src/boot/i18n'
 import { cloneDeep } from 'lodash'
 import { getAdTypeList } from '../commonJs/shopAdType'
-import { filterParams } from 'src/util/diff'
-import router from 'src/router/index.js'
 import { getCompareShop } from '../list/compare/compare'
 export default {
   //   路由接收参数 platform_shop_code, ad_type, date_start, date_end,unique_item_code
@@ -168,19 +166,7 @@ export default {
           params.date_start = state.dateStart
           params.date_end = state.dateEnd
           params.unique_item_codes = state.unique_item_code ? [state.unique_item_code] : []
-          router.push({
-            name: 'itemAds',
-            query: filterParams({
-              Cpage: state.market,
-              platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-              unique_item_code: state.unique_item_code ? encodeURIComponent(state.unique_item_code) : '',
-              date: state.date,
-              date_start: params.date_start || '',
-              date_end: params.date_end || '',
-              ad_type: params.ad_type || '',
-              from: route.currentRoute.value.query?.from
-            })
-          })
+          getTableData()
         }
       }
     }
