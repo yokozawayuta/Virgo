@@ -516,7 +516,6 @@ export default {
                 const jumpName = e.point.series.name
                 const price = e.point.name.split('-')
                 price[1] = price[1].split('(')[0]
-                console.log(jumpName, price[0], price[1])
                 openDialog(jumpName, price[0], price[1])
               }
             }
@@ -528,7 +527,8 @@ export default {
     function openDialog(name, price1, price2) {
       state.makerName = name
       state.minPrice = price1
-      state.maxPrice = typeof (price2 * 1) === 'number' ? price2 : ''
+      price2 = price2 * 1
+      state.maxPrice = isNaN(price2) ? '' : price2
       state.showDialog = true
     }
     function goTo(type) {

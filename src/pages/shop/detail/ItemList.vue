@@ -349,7 +349,7 @@ export default {
     }
     if (state.market === 'yahoo') {
       state.tableName.splice(2, 1)
-      state.tableName.splice(4, 2)
+      state.tableName.splice(5, 2)
       state.tableName.splice(9, 2)
     }
     if (state.market === 'amazon') {
