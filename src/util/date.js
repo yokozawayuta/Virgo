@@ -54,7 +54,7 @@ function getDateArray(length, type, unit = 0) {
 
 /**
  * 日付を非破壊的に加減算する
- * momentJs使えば？って話な気もする
+ * 非破坏性地添加/减去日期
  * @param {Date} date
  * @param {'year' | 'month' | 'day'} period
  * @param {number} number

@@ -204,7 +204,7 @@ export default {
             render(h, scope) {
               return (
                 <div class="table-title">
-                  <a target='_blank' href={scope.item_url} > <HtmlText text={getHtml(scope.after_title, scope.pre_title, 'new')}></HtmlText></a>
+                  <a target='_blank' href={scope.item_url} > <HtmlText text={getHtml(scope.pre_title, scope.after_title, 'new')}></HtmlText></a>
                 </div>
               )
             }
@@ -296,7 +296,7 @@ export default {
         ]
       }
     }
-    const { loading, curPage, pageSize, result: tableData, totalNum, resData } = useMixPagination({
+    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
       step: 10,
       apiFunc: getTrackData,
       params,
@@ -325,19 +325,21 @@ export default {
           params.date_start = state.dateStart
           params.date_end = state.dateEnd
           params.track_type = state.type
-          router.push({
-            name: 'shopTrack',
-            query: filterParams({
-              Cpage: state.market,
-              cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-              platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-              type: params.track_type,
-              date: state.date,
-              date_start: params.date_start,
-              date_end: params.date_end,
-              unique_item_code: params.unique_item_codes ? encodeURIComponent(params.unique_item_codes) : ''
-            })
-          })
+          getTableName()
+          queryData(1, true)
+          // router.push({
+          //   name: 'shopTrack',
+          //   query: filterParams({
+          //     Cpage: state.market,
+          //     cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
+          //     platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+          //     type: params.track_type,
+          //     date: state.date,
+          //     date_start: params.date_start,
+          //     date_end: params.date_end,
+          //     unique_item_code: params.unique_item_codes ? encodeURIComponent(params.unique_item_codes) : ''
+          //   })
+          // })
         }
       }
     }
@@ -360,18 +362,8 @@ export default {
     }
     function goToPath(type, code) {
       if (type === 'category') {
-        router.push({
-          name: 'shopTrack',
-          query: filterParams({
-            Cpage: state.market,
-            cid_path: encodeURIComponent(code),
-            platform_shop_code: encodeURIComponent(state.platform_shop_code),
-            type: params.track_type,
-            date_start: params.date_start,
-            date_end: params.date_end,
-            unique_item_code: params.unique_item_codes ? encodeURIComponent(params.unique_item_codes) : ''
-          })
-        })
+        params.cid_path = code
+        queryData(1, true)
       } else if (type === 'confirm') {
         router.push({
           name: 'shopTrack',

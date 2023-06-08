@@ -2,7 +2,7 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$category')">
-        <CategoryCascade :cidPath="cidPath" @callback="getCategory" ></CategoryCascade>
+        <CategoryCascade :cidPath="cidPath" @callback="getCategory" v-if="showCategory"></CategoryCascade>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$shop_item_codes')" v-if="market === 'rakuten'">
         <el-input v-model="itemCode" class="shop-input"></el-input>
@@ -78,7 +78,6 @@ import { useRouter } from 'vue-router'
 import CategoryCascade from 'src/components/CategoryCascade.vue'
 import router from 'src/router/index.js'
 import { $t } from 'src/boot/i18n'
-import { filterParams } from 'src/util/diff.js'
 import AddBtnVue from '../component/addBtn.vue'
 import ItemCompare from '../list/compare/itemCompare.vue'
 //  路由接收参数 platform_shop_code ： 店铺code cid_path：类目cid ，itemCode：商品番号也就是商品的code，商品名：item_title, sort_type,order_type
@@ -93,7 +92,8 @@ export default {
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
       itemCode: route.currentRoute.value.query.item_code ? decodeURIComponent(route.currentRoute.value.query.item_code) : '',
-      itemTitle: route.currentRoute.value.query.item_title ? decodeURIComponent(route.currentRoute.value.query.item_title) : ''
+      itemTitle: route.currentRoute.value.query.item_title ? decodeURIComponent(route.currentRoute.value.query.item_title) : '',
+      showCategory: true
     })
     const params = reactive({
       cid_path: state.cidPath,
@@ -349,7 +349,7 @@ export default {
     }
     if (state.market === 'yahoo') {
       state.tableName.splice(2, 1)
-      state.tableName.splice(4, 2)
+      state.tableName.splice(5, 2)
       state.tableName.splice(9, 2)
     }
     if (state.market === 'amazon') {
@@ -395,16 +395,14 @@ export default {
     })
     function goToPath(type, code) {
       if (type === 'category') {
-        router.push({
-          name: 'itemList',
-          query: filterParams({
-            Cpage: state.market,
-            platform_shop_code: encodeURIComponent(state.platform_shop_code),
-            cid_path: encodeURIComponent(code),
-            item_title: encodeURIComponent(params.item_keyword_like),
-            item_code: params.item_code
-          })
+        params.cid_path = code
+        state.showCategory = false
+        state.cidPath = code
+        nextTick(() => {
+          state.showCategory = true
         })
+
+        queryData(1, true)
       } else if (type === 'itemDetail') {
         if (state.market === 'amazon') {
           router.push({ name: 'amazonDetail', query: { Cpage: state.market, unique_item_code: encodeURIComponent(code), platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
@@ -437,16 +435,7 @@ export default {
           params.cid_path = state.cidPath
           params.item_keyword_like = state.itemTitle
           params.item_code = state.itemCode
-          router.push({
-            name: 'itemList',
-            query: filterParams({
-              Cpage: state.market,
-              platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-              cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-              item_title: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
-              item_code: params.item_code ? encodeURIComponent(params.item_code) : ''
-            })
-          })
+          queryData(1, true)
         }
       }
     }

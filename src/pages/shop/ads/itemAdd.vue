@@ -55,9 +55,8 @@ import Tooltip from 'src/components/Tooltip.vue'
 import { useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import dayjs from 'dayjs'
-import router from 'src/router/index.js'
 import { NDownLoad } from 'src/util/download'
-import { getHtml, filterParams } from 'src/util/diff'
+import { getHtml } from 'src/util/diff'
 import HtmlText from '../component/htmlText.vue'
 import { getCompareShop } from '../list/compare/compare'
 export default {
@@ -189,7 +188,7 @@ export default {
             render(h, scope) {
               return (
                 <div class="table-title">
-                  <a target='_blank' href={scope.item_url} > <HtmlText text={getHtml(scope.after_title, scope.pre_title, 'new')}></HtmlText></a>
+                  <a target='_blank' href={scope.item_url} > <HtmlText text={getHtml(scope.pre_title, scope.after_title, 'new')}></HtmlText></a>
                 </div>
               )
             }
@@ -215,7 +214,7 @@ export default {
           {
             label: $t('$shop_old_item_name'),
             minWidth: 250,
-            prop: 'after_title',
+            prop: 'pre_title',
             render(h, scope) {
               return h(
                 <HtmlText text={getHtml(scope.pre_title, scope.after_title, 'pre')}></HtmlText>
@@ -307,7 +306,7 @@ export default {
         ]
       }
     }
-    const { loading, curPage, pageSize, result: tableData, totalNum, resData } = useMixPagination({
+    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
       step: 10,
       apiFunc: getTrack,
       params,
@@ -324,7 +323,7 @@ export default {
     }
     function getData(type, info) {
       if (type === 'download') {
-        NDownLoad({ ...params, dl_type: info }, '/marketing/track', info)
+        NDownLoad({ ...params, dl_type: info }, '/marketing/get-track-data', info)
       } else if (type === 'search') {
         if (params.date_start === state.dateStart && params.date_end === state.dateEnd && params.track_type === state.type && params.is_superdeal === state.isSuperdeal) { // 页面条件不变
           loading.value = true
@@ -334,19 +333,8 @@ export default {
           params.date_end = state.dateEnd
           params.track_type = state.type
           params.is_superdeal = state.isSuperdeal
-          router.push({
-            name: 'itemAdd',
-            query: filterParams({
-              type: params.track_type,
-              Cpage: state.market,
-              platform_shop_code: encodeURIComponent(state.platform_shop_code),
-              date: state.date,
-              date_end: params.date_end,
-              date_start: params.date_start,
-              unique_item_code: encodeURIComponent(state.unique_item_code),
-              from: route.currentRoute.value.query?.from
-            })
-          })
+          queryData(1, true)
+          getTableName()
         }
       }
     }
@@ -368,20 +356,8 @@ export default {
       }
     }
     function goToPath(code) {
-      router.push({
-        name: 'itemAdd',
-        query: filterParams({
-          type: params.track_type,
-          cid_path: encodeURIComponent(code),
-          Cpage: state.market,
-          platform_shop_code: encodeURIComponent(state.platform_shop_code),
-          date_end: params.date_end,
-          date_start: params.date_start,
-          date: route.currentRoute.value.query?.date,
-          unique_item_code: encodeURIComponent(state.unique_item_code),
-          from: route.currentRoute.value.query?.from
-        })
-      })
+      params.cid_path = code
+      queryData(1, true)
     }
     return {
       ...toRefs(state),
