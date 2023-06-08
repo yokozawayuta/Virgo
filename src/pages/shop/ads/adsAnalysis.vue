@@ -73,6 +73,9 @@ export default {
     if (!state.dateStart && state.date) {
       state.dateStart = getDisabledDate(state.date)[0]
       state.dateEnd = getDisabledDate(state.date)[1]
+      if (new Date(state.dateEnd) > new Date(getCompareShop('shop-dateRange').dayRange.end)) {
+        state.dateEnd = getCompareShop('shop-dateRange').dayRange.end
+      }
     } else {
       if (!state.dateStart || new Date(state.dateStart).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() || new Date(state.dateStart).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()) {
         state.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
