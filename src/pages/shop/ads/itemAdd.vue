@@ -189,7 +189,7 @@ export default {
             render(h, scope) {
               return (
                 <div class="table-title">
-                  <a target='_blank' href={scope.item_url} > <HtmlText text={getHtml(scope.after_title, scope.pre_title, 'new')}></HtmlText></a>
+                  <a target='_blank' href={scope.item_url} > <HtmlText text={getHtml(scope.pre_title, scope.after_title, 'new')}></HtmlText></a>
                 </div>
               )
             }
@@ -215,7 +215,7 @@ export default {
           {
             label: $t('$shop_old_item_name'),
             minWidth: 250,
-            prop: 'after_title',
+            prop: 'pre_title',
             render(h, scope) {
               return h(
                 <HtmlText text={getHtml(scope.pre_title, scope.after_title, 'pre')}></HtmlText>
@@ -324,7 +324,7 @@ export default {
     }
     function getData(type, info) {
       if (type === 'download') {
-        NDownLoad({ ...params, dl_type: info }, '/marketing/track', info)
+        NDownLoad({ ...params, dl_type: info }, '/marketing/get-track-data', info)
       } else if (type === 'search') {
         if (params.date_start === state.dateStart && params.date_end === state.dateEnd && params.track_type === state.type && params.is_superdeal === state.isSuperdeal) { // 页面条件不变
           loading.value = true

@@ -109,6 +109,8 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tableName: [],
       makerName: '',
+      minPrice: '',
+      maxPrice: '',
       showDialog: false,
       tableData: [],
       priceStart: 0,
@@ -512,7 +514,10 @@ export default {
             events: {
               click: function (e) {
                 const jumpName = e.point.series.name
-                openDialog(jumpName)
+                const price = e.point.name.split('-')
+                price[1] = price[1].split('(')[0]
+                console.log(jumpName, price[0], price[1])
+                openDialog(jumpName, price[0], price[1])
               }
             }
           }
@@ -520,13 +525,15 @@ export default {
         series: seriesData
       })
     }
-    function openDialog(name) {
+    function openDialog(name, price1, price2) {
       state.makerName = name
+      state.minPrice = price1
+      state.maxPrice = typeof (price2 * 1) === 'number' ? price2 : ''
       state.showDialog = true
     }
     function goTo(type) {
       state.showDialog = false
-      emit('changeTab', { tab: type, maker_title: state.makerName })
+      emit('changeTab', { tab: type, maker_title: state.makerName, minPrice: state.minPrice, maxPrice: state.maxPrice })
     }
     function getAllAuthEnt(auth) {
       return store.getters['example/getAllAuthEnt'](auth)
@@ -649,6 +656,7 @@ export default {
   color: #fff;
   justify-content: flex-start;
   span{
+    cursor: pointer;
     display: inline-block;
     padding: 6px 12px 7px 12px;
     color: #333;

@@ -134,8 +134,8 @@ export default {
     const route = useRouter()
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
-      unique_item_code: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : '',
+      platformShopCode: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
+      uniqueItemCode: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : '',
       dateStart: route.currentRoute.value.query?.date_start || '',
       dateEnd: route.currentRoute.value.query?.date_end || '',
       type: route.currentRoute.value.query?.type || 'chart',
@@ -168,7 +168,7 @@ export default {
     function getShopInfo() {
       const params = {
         market: state.market,
-        platform_shop_code: state.platform_shop_code
+        platform_shop_code: state.platformShopCode
       }
       getShopDetail(params).then(res => {
         if (res.data.code === 20000) {
@@ -195,8 +195,8 @@ export default {
       date_start: state.dateStart,
       searchType: state.type,
       date_end: state.dateEnd,
-      platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
-      unique_item_codes: state.unique_item_code ? [state.unique_item_code] : []
+      platform_shop_code: state.platformShopCode,
+      unique_item_code: state.uniqueItemCode
     })
     function getTableName(data) {
       state.tableName = [
@@ -344,8 +344,8 @@ export default {
           name: 'amazonDetail',
           query: filterParams({
             Cpage: state.market,
-            platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-            unique_item_code: state.unique_item_code ? encodeURIComponent(state.unique_item_code) : '',
+            platform_shop_code: state.platformShopCode ? encodeURIComponent(state.platformShopCode) : '',
+            unique_item_code: state.uniqueItemCode ? encodeURIComponent(state.uniqueItemCode) : '',
             date_start: state.dateStart || '',
             date_end: state.dateEnd || '',
             type: params.searchType || ''
@@ -355,9 +355,9 @@ export default {
     }
     function goToPath(path, code) {
       if (path === 'goBack') {
-        router.push({ name: 'trendDetail', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code), date: params.date, type: params.date_type }) })
+        router.push({ name: 'trendDetail', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platformShopCode), cid_path: encodeURIComponent(code), date: params.date, type: params.date_type }) })
       } else {
-        router.push({ name: path, query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
+        router.push({ name: path, query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platformShopCode) }) })
       }
     }
     return {

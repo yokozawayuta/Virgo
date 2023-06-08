@@ -1,5 +1,5 @@
 <template>
-  <div class="main-box">
+  <div class="main-box" id="dayFrame">
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" >
         <el-form-item :label="$t('$shop_detail_37')" class="shop-form">
@@ -9,10 +9,10 @@
             :monthArr="monthOption"
           />
         </el-form-item>
-         <div class="b-flex"><NButton colorType="blue" @click="getData">{{$t('$shop_detail_2')}}</NButton></div>
+         <div class="b-flex"><NButton colorType="blue" @click="scrollAndGetData">{{$t('$shop_detail_2')}}</NButton></div>
       </el-form>
     </ConditionFrame>
-    <ResultFrame>
+    <ResultFrame >
       <div v-loading="loading">
       <Chart
         v-if="dataShowType === 'chart'"
@@ -62,7 +62,7 @@ export default {
   props: {
     dataShowType: {}
   },
-  setup() {
+  setup(props, { emit }) {
     const route = useRoute()
     const state = reactive({
       dateStart: '',
@@ -73,7 +73,11 @@ export default {
       monthOption: []
     })
 
-    function getData() {
+    function scrollAndGetData() {
+      getData(true)
+    }
+
+    function getData(needScroll) {
       const params = {
         market: route.query?.Cpage || 'rakuten',
         platform_shop_codes: [decodeURIComponent(route.query?.platform_shop_code)],
@@ -85,6 +89,13 @@ export default {
       state.loading = true
       if (state.result) {
         state.result = null
+      }
+
+      emit('changeDataShowType')
+      if (needScroll) {
+        setTimeout(() => {
+          scrollIntoView()
+        }, 100)
       }
       getShopTrendSales(params)
         .then((res) => {
@@ -136,11 +147,17 @@ export default {
       state.dateEnd = getShopMonth(route.query?.Cpage || 'rakuten')
     }
     geneMonthOption()
+
+    function scrollIntoView() {
+      const element = document.getElementById('day' + 'Frame')
+      element?.scrollIntoView()
+    }
     return {
       ...toRefs(state),
       getData,
       handleDownload,
-      handleJump
+      handleJump,
+      scrollAndGetData
     }
   }
 }

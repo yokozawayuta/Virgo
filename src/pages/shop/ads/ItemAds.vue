@@ -91,6 +91,9 @@ export default {
     if (!state.dateStart && state.date) {
       state.dateStart = getDisabledDate(state.date)[0]
       state.dateEnd = getDisabledDate(state.date)[1]
+      if (new Date(state.dateEnd) > new Date(getCompareShop('shop-dateRange').dayRange.end)) {
+        state.dateEnd = getCompareShop('shop-dateRange').dayRange.end
+      }
     } else {
       if (!state.dateStart || new Date(state.dateStart).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() || new Date(state.dateStart).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()) {
         state.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
@@ -138,8 +141,9 @@ export default {
             obj.ads_title = items.ads_title
             obj.ads_url = items.ads_url
             obj.ads_content = items.ads_content
-            obj.charge_word = item.charge_word
-            obj.rpp_word = item.rpp_word?.length > 20 ? item.rpp_word.splice(0, 20).join(',') + '...' : item.rpp_word.join(',')
+            obj.charge_word = items.charge_word
+            obj.rpp_word_list = cloneDeep(items.rpp_word)
+            obj.rpp_word = items.rpp_word?.length > 20 ? items.rpp_word.splice(0, 20).join(',') + '...' : items.rpp_word?.length > 0 ? items.rpp_word?.join(',') : ''
             state.tableData.push(obj)
           })
         } else {
@@ -286,7 +290,7 @@ export default {
                 prop: 'rpp_word',
                 render(h, scope) {
                   return h(
-                    <span>{scope.rpp_word}</span>
+                    <span title={scope.rpp_word_list?.length > 20 ? scope.rpp_word_list.join(',') : ''}>{scope.rpp_word}</span>
                   )
                 }
               }

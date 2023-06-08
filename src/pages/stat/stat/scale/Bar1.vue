@@ -19,7 +19,7 @@
           <div class="total" v-else>
             {{
               $t('$scale_bar5', {
-                value: formatNumUnit(data.summary.condition_total)
+                value: numFormat(data.summary.condition_total)
               })
             }}
           </div>
@@ -65,7 +65,7 @@
 import ChartFrame from 'src/components/ChartFrame'
 import { reactive, toRefs, onMounted } from 'vue'
 import { useChart, colorArr } from 'src/util/chart.js'
-import { formatNumUnit, formatSalesUnit } from 'src/util/numFormat.js'
+import { formatNumUnit, formatSalesUnit, numFormat } from 'src/util/numFormat.js'
 import NormalBtn from 'src/components/NormalBtn'
 // import { $t } from 'src/boot/i18n'
 export default {
@@ -180,7 +180,8 @@ export default {
       resize,
       formatSalesUnit,
       formatNumUnit,
-      emitDownload
+      emitDownload,
+      numFormat
     }
   }
 }

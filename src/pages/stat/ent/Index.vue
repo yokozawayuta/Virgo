@@ -237,6 +237,8 @@ export default {
     }
     function changeTab(param) {
       state.condition.maker_title = param.maker_title
+      state.condition.price_start = param.minPrice
+      state.condition.price_end = param.maxPrice
       state.tab = param.tab
       route.push({ name: 'ent', query: { type: state.tab, Cpage: state.market } })
       searchData()

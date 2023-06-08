@@ -73,6 +73,9 @@ export default {
     if (!state.dateStart && state.date) {
       state.dateStart = getDisabledDate(state.date)[0]
       state.dateEnd = getDisabledDate(state.date)[1]
+      if (new Date(state.dateEnd) > new Date(getCompareShop('shop-dateRange').dayRange.end)) {
+        state.dateEnd = getCompareShop('shop-dateRange').dayRange.end
+      }
     } else {
       if (!state.dateStart || new Date(state.dateStart).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() || new Date(state.dateStart).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()) {
         state.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
@@ -177,7 +180,7 @@ export default {
           fitColumn: true,
           render(h, scope) {
             return h(
-              <div>{scope?.ads?.length > 0 ? scope?.ads?.map((item, index) => <AdIconVue type={item.ads_type} value={item.ads_num} onClick={() => goToPath(item.main_type + '-' + item.ads_type)}></AdIconVue>) : '' }</div>
+              <div>{scope?.ads?.length > 0 ? scope?.ads?.map((item, index) => <AdIconVue type={item.ads_type} value={item.ads_num} onClick={() => goToPath(item.main_type + '-' + item.ads_type, scope.date)}></AdIconVue>) : '' }</div>
             )
           }
         },
@@ -192,7 +195,7 @@ export default {
                 <div>
                   <HtmlText text={getHtml(scope.pre_title, scope.after_title, 'pre')}></HtmlText>
                   <p class='noPadding'>{scope.pre_title ? '=>' : ''}</p>
-                  <HtmlText text={getHtml(scope.after_title, scope.pre_title, 'new')}></HtmlText>
+                  <HtmlText text={getHtml(scope.pre_title, scope.after_title, 'new')}></HtmlText>
                 </div>
             )
           }
@@ -237,7 +240,7 @@ export default {
       )
     }
     getTableData()
-    function goToPath(adType) {
+    function goToPath(adType, date) {
       router.push({
         name: 'itemAds',
         query:
@@ -246,9 +249,7 @@ export default {
           unique_item_code: encodeURIComponent(state.unique_item_code),
           platform_shop_code: encodeURIComponent(state.platform_shop_code),
           ad_type: adType || '',
-          date: state.date,
-          date_start: params.date_start || '',
-          date_end: params.date_end || '',
+          date,
           form: route.currentRoute.value.query?.date
         })
       })
