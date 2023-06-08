@@ -259,7 +259,6 @@ export default {
             return (
               <div class="maker-table">
                 <span>{scope.maker_title}</span>
-                <span onClick={() => openDialog(scope) } class="btn-maker">{$t('$stat_update_maker')}</span>
               </div>
             )
           }
@@ -511,10 +510,6 @@ export default {
       })
       state.lineCompareOption = statScatterOption(arr)
       state.showcharts = true
-    }
-    function openDialog(marketObj) {
-      state.makerObj = marketObj
-      makerRef.value.openDialog()
     }
     function goToInfo(param) {
       emit('callback', param.shop_title)

@@ -622,7 +622,7 @@ export default {
       }
       const routeData = router.resolve({
         query: { ...params },
-        name: 'track'
+        name: 'marketTrack'
       })
       window.open(routeData.href, '_blank')
     }

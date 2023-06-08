@@ -28,7 +28,7 @@
         </el-form-item>
 
         <el-form-item :label="$t('$shop_marketing_12')">
-          <el-input v-model="itemTitle" style="width: 300px"></el-input>
+          <el-input v-model="itemTitle" style="width: 300px" :placeholder="$t('$shop_marketing_20')"></el-input>
         </el-form-item>
          <div class="b-flex"><NButton colorType="blue" @click="search">{{$t('$shop_marketing_13')}}</NButton></div>
       </el-form>

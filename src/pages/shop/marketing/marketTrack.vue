@@ -2,7 +2,7 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$category')">
-        <CategoryCascade :cidPath="cidPath"  @callback="getCategory"></CategoryCascade>
+        <CategoryCascade :cidPath="cidPath"  @callback="getCategory" v-if="showCategory"></CategoryCascade>
       </el-form-item>
       <el-form-item  :label="$t('$trackType')">
         <NSelect v-model="type" :dataList="typeList" class="select-Width1"></NSelect>
@@ -43,7 +43,7 @@
   </ResultFrame>
 </template>
 <script>
-import { computed, reactive, ref, toRefs } from 'vue'
+import { computed, nextTick, reactive, ref, toRefs } from 'vue'
 import CategoryCascade from 'src/components/CategoryCascade.vue'
 import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
@@ -77,6 +77,7 @@ export default {
         { label: $t('$shop_new_item'), value: 'new_item' },
         { label: $t('$point'), value: 'point' }
       ],
+      showCategory: true,
       date: route.currentRoute.value.query?.date || '',
       dateStart: route.currentRoute.value.query?.date_start ? route.currentRoute.value.query?.date_start : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
       dateEnd: route.currentRoute.value.query?.date_end ? route.currentRoute.value.query?.date_end : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
@@ -203,7 +204,7 @@ export default {
             render(h, scope) {
               return (
               <div class="table-title">
-                <a target='_blank' href={scope.item_url} > <HtmlText text={getHtml(scope.after_title, scope.pre_title, 'new')}></HtmlText></a>
+                <a target='_blank' href={scope.item_url} > <HtmlText text={getHtml(scope.pre_title, scope.after_title, 'new')}></HtmlText></a>
               </div>
               )
             }
@@ -239,7 +240,7 @@ export default {
           {
             label: $t('$shop_now_item_price'),
             width: 150,
-            prop: 'after_title',
+            prop: 'price',
             fitColumn: true
           },
           {
@@ -417,18 +418,8 @@ export default {
           params.date_end = state.dateEnd
           params.track_type = state.type
           params.cid_path = state.cidPath
-          router.push({
-            name: 'marketTrack',
-            query: {
-              Cpage: state.market,
-              date: state.date,
-              platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-              cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-              type: params.track_type,
-              date_start: params.date_start || '',
-              date_end: params.date_end || ''
-            }
-          })
+          getTableName()
+          queryData(1, true)
         }
       }
     }
@@ -468,19 +459,26 @@ export default {
           }
         })
       } else if (type === 'goBack') {
-        router.push({
-          name: 'marketTrack',
-          query: {
-            Cpage: state.market,
-            date: state.date,
-            cid_path: encodeURIComponent(code),
-            platform_shop_code: encodeURIComponent(state.platform_shop_code),
-            type: params.track_type,
-            date_start: params.date_start,
-            date_end: params.date_end,
-            unique_item_code: params.unique_item_codes ? encodeURIComponent(params.unique_item_codes) : ''
-          }
+        params.cid_path = code
+        state.showCategory = false
+        state.cidPath = code
+        nextTick(() => {
+          state.showCategory = true
         })
+        queryData(1, true)
+        // router.push({
+        //   name: 'marketTrack',
+        //   query: {
+        //     Cpage: state.market,
+        //     date: state.date,
+        //     cid_path: encodeURIComponent(code),
+        //     platform_shop_code: encodeURIComponent(state.platform_shop_code),
+        //     type: params.track_type,
+        //     date_start: params.date_start,
+        //     date_end: params.date_end,
+        //     unique_item_code: params.unique_item_codes ? encodeURIComponent(params.unique_item_codes) : ''
+        //   }
+        // })
       }
     }
     return {

@@ -46,8 +46,6 @@ import { ElMessage } from 'element-plus'
 import { $t } from 'src/boot/i18n'
 import { cloneDeep } from 'lodash'
 import { getAdTypeList } from '../commonJs/shopAdType'
-import { filterParams } from 'src/util/diff'
-import router from 'src/router/index.js'
 import { getCompareShop } from '../list/compare/compare'
 export default {
   //   路由接收参数 platform_shop_code, ad_type, date_start, date_end,unique_item_code
@@ -91,6 +89,9 @@ export default {
     if (!state.dateStart && state.date) {
       state.dateStart = getDisabledDate(state.date)[0]
       state.dateEnd = getDisabledDate(state.date)[1]
+      if (new Date(state.dateEnd) > new Date(getCompareShop('shop-dateRange').dayRange.end)) {
+        state.dateEnd = getCompareShop('shop-dateRange').dayRange.end
+      }
     } else {
       if (!state.dateStart || new Date(state.dateStart).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() || new Date(state.dateStart).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()) {
         state.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
@@ -138,8 +139,9 @@ export default {
             obj.ads_title = items.ads_title
             obj.ads_url = items.ads_url
             obj.ads_content = items.ads_content
-            obj.charge_word = item.charge_word
-            obj.rpp_word = item.rpp_word?.length > 20 ? item.rpp_word.splice(0, 20).join(',') + '...' : item.rpp_word.join(',')
+            obj.charge_word = items.charge_word
+            obj.rpp_word_list = cloneDeep(items.rpp_word)
+            obj.rpp_word = items.rpp_word?.length > 20 ? items.rpp_word.splice(0, 20).join(',') + '...' : items.rpp_word?.length > 0 ? items.rpp_word?.join(',') : ''
             state.tableData.push(obj)
           })
         } else {
@@ -164,19 +166,7 @@ export default {
           params.date_start = state.dateStart
           params.date_end = state.dateEnd
           params.unique_item_codes = state.unique_item_code ? [state.unique_item_code] : []
-          router.push({
-            name: 'itemAds',
-            query: filterParams({
-              Cpage: state.market,
-              platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-              unique_item_code: state.unique_item_code ? encodeURIComponent(state.unique_item_code) : '',
-              date: state.date,
-              date_start: params.date_start || '',
-              date_end: params.date_end || '',
-              ad_type: params.ad_type || '',
-              from: route.currentRoute.value.query?.from
-            })
-          })
+          getTableData()
         }
       }
     }
@@ -286,7 +276,7 @@ export default {
                 prop: 'rpp_word',
                 render(h, scope) {
                   return h(
-                    <span>{scope.rpp_word}</span>
+                    <span title={scope.rpp_word_list?.length > 20 ? scope.rpp_word_list.join(',') : ''}>{scope.rpp_word}</span>
                   )
                 }
               }

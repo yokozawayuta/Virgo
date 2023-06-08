@@ -651,7 +651,7 @@ export default {
 }
 
 .container {
-  padding-bottom: 90px !important;
+  padding-bottom: 39px !important;
 }
 .logo {
   height: 30px;

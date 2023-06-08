@@ -93,12 +93,12 @@ export default defineComponent({
           state.categoryId = res.data.data.list[0].catalog_id
           state.folderList = res.data.data.list
           state.folderNum = res.data.data.list[0].item_count || 0
+          state.showDialog = true
         }
       })
     }
     function addDialog() {
       getData()
-      state.showDialog = true
     }
     function setSubType(param) {
       state.folderList.forEach(item => {

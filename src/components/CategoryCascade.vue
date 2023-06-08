@@ -9,6 +9,7 @@
 import { getChildrenList, getAllList } from 'src/api/genre.js'
 import { reactive, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
+import { $t } from 'src/boot/i18n'
 // import { cloneDeep } from 'lodash'
 export default {
   name: 'nssb',
@@ -54,6 +55,9 @@ export default {
         level
       }
       obj.list = arr
+      obj.list.forEach(item => {
+        item.title = geneTreeLabel(item.title, item.status)
+      })
       obj.list.unshift({ cid_path: '', title: 'All' })
       let flag = false
       arr.forEach(item => {
@@ -74,6 +78,9 @@ export default {
     function getData(params) {
       return getChildrenList(params).then(res => {
         if (res.data.code === 20000) {
+          res.data.data.children.forEach(item => {
+            item.title = geneTreeLabel(item.title, item.status)
+          })
           return res.data.data.children
         } else {
           return []
@@ -105,7 +112,7 @@ export default {
             level: level + 1
           }
           const params = {
-            product_type: prop.type || 'pro',
+            product_type: prop.type,
             cid_path: cidPath,
             market: state.market
           }
@@ -121,6 +128,20 @@ export default {
         cid = cidPath
       }
       emit('callback', cid)
+    }
+    function geneTreeLabel(label, status) {
+      if (status.type === 0) {
+        return label
+      } else if (status.type === 1) {
+        // state.time  = '2014-09-01'
+        const timeArr = status.time.split('-')
+        const time = timeArr[0].slice(2, 5) + timeArr[1]
+        return label + '(' + time + $t('$condition26') + ')'
+      } else if (status.type === 2) {
+        const timeArr = status.time.split('-')
+        const time = timeArr[0].slice(2, 5) + timeArr[1]
+        return label + '(' + time + $t('$condition27') + ')'
+      }
     }
     return {
       ...toRefs(state),

@@ -177,14 +177,16 @@ export default {
       },
       {
         label: $t('$shop_detail_13'),
-        width: 150,
+        width: 100,
+        fitColumn: true,
         render(h, row) {
           return <span class="click-span" onClick={() => jumpToTrack(row.date, 'title')}>{row.title_change_count}</span>
         }
       },
       {
         label: $t('$shop_detail_14'),
-        width: 150,
+        width: 100,
+        fitColumn: true,
         render(h, row) {
           return <span class="click-span" onClick={() => jumpToTrack(row.date, 'price')}>{row.price_change_count}</span>
         }

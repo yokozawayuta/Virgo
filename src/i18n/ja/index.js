@@ -1,10 +1,12 @@
 import stat from './stat.js'
 import shop from './shop.js'
 import item from './item.js'
+import dashboard from './dashboard.js'
 export default {
   ...stat,
   ...shop,
   ...item,
+  ...dashboard,
   // 报错msg
   $permissionDenied: '権限がありません',
   //

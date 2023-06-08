@@ -73,6 +73,7 @@ export default {
     const tableNameListWeb = [
       {
         label: $t('$shop_marketing_1'),
+        width: 90,
         render(h, row) {
           return <img src={getSmallImg(state.market, row.item_image)} style="width:60px"></img>
         }
@@ -106,6 +107,7 @@ export default {
       {
         label: $t('$shop_marketing_2'),
         prop: 'rank',
+        width: 90,
         render(h, row) {
           if (row.rank === '') {
             return '--'
@@ -116,6 +118,7 @@ export default {
       },
       {
         label: $t('$shop_marketing_2'),
+        width: 90,
         render(h, row) {
           let icon = ''
           if (row.rank_rise_flag * 1 === 1) {
@@ -162,6 +165,7 @@ export default {
     const tableNameListMail = [
       {
         label: $t('$shop_marketing_1'),
+        width: 90,
         render(h, row) {
           return <img src={getSmallImg(state.market, row.item_image)} style="width: 60px"></img>
         }
@@ -195,6 +199,7 @@ export default {
       {
         label: $t('$shop_marketing_2'),
         prop: 'rank',
+        width: 90,
         render(h, row) {
           if (row.rank === '') {
             return '--'
@@ -205,6 +210,7 @@ export default {
       },
       {
         label: $t('$shop_marketing_2'),
+        width: 90,
         render(h, row) {
           let icon = ''
           if (row.rank_rise_flag * 1 === 1) {
@@ -236,6 +242,7 @@ export default {
     const tableNameListSearch = [
       {
         label: $t('$shop_marketing_1'),
+        width: 90,
         render(h, row) {
           return <img src={getSmallImg(state.market, row.item_image)} style="width: 60px"></img>
         }
@@ -269,6 +276,7 @@ export default {
       {
         label: $t('$shop_marketing_2'),
         prop: 'rank',
+        width: 90,
         render(h, row) {
           if (row.rank === '') {
             return '--'
@@ -279,6 +287,7 @@ export default {
       },
       {
         label: $t('$shop_marketing_2'),
+        width: 90,
         render(h, row) {
           let icon = ''
           if (row.rank_rise_flag * 1 === 1) {
