@@ -606,6 +606,7 @@ export default defineComponent({
                     onClick: () => {
                       const myState = {
                         Cpage: state.market,
+                        // FIXME: there is no state.catalogId
                         catalogId: state.catalogId,
                         unique_item_code: encodeURIComponent(
                           scope.unique_item_code
@@ -614,6 +615,7 @@ export default defineComponent({
                       }
                       const query = {
                         Cpage: state.market,
+                        // FIXME: there is no state.catalogId
                         catalogId: state.catalogId,
                         unique_item_code: encodeURIComponent(
                           scope.unique_item_code

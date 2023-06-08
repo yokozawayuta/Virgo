@@ -1,6 +1,6 @@
 <template>
   <div>
-    <ChartFrame @download="emitDownload">
+    <ChartFrame @download="getData('download', $event)">
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-list"></q-icon>
@@ -27,16 +27,18 @@
             <q-icon class="fas fa-download q-mr-xs"></q-icon>
             CSV DL
           </NButton>
+          <!-- // TODO: Add Button to HERE:  Link to trackFromItemList-->
+          >
         </div>
       </template>
       <template #content>
         <NTable
           border
           stripe
-          scrollbar-always-on
           :tableName="tableName"
-          :tableData="testData"
-          :defaultSort="defaultSort"
+          :tableData="result"
+          :headerMethod="headerMethod"
+          :arraySpanMethod="arraySpanMethod"
         >
           <template #empty>
             <div style="color: #000">
@@ -49,8 +51,7 @@
   </div>
 </template>
 <script>
-// refer to shop > shopCompare > shopTrend > MonthTable.vue
-import { defineComponent, reactive, toRefs, ref, watch } from 'vue'
+import { defineComponent, reactive, toRefs } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import dayjs from 'dayjs'
 import diffMatchPatch from 'diff_match_patch'
@@ -59,18 +60,13 @@ import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import {
   arrayToString,
-  // NDownLoad,
   filterParams,
   getAddDate,
   getSmallImg,
   numFormat,
-  toCamelize,
   useMixPagination
 } from 'src/util'
-import {
-  // ITEM_URL,
-  getTrackData
-} from 'src/api/item'
+import { getTrackData } from 'src/api/item'
 
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
@@ -83,9 +79,6 @@ export default defineComponent({
     NTable,
     NButton
   },
-  props: {
-    data: {}
-  },
   emits: ['download', 'change-bread-crumb'],
   setup(prop, { emit }) {
     const router = useRouter()
@@ -95,67 +88,6 @@ export default defineComponent({
     const dateFormat = 'YYYY-MM-DD'
     const now = new Date()
     const catalogId = Number(arrayToString(route.query.catalogId) || '0')
-
-    const testData = ref([
-      {
-        img_url: '',
-        new_item_title: '新',
-        category: 'A>B>C',
-        old_item_title: '旧',
-        price: 1234,
-        update_date: '2023-01-06'
-      },
-      {
-        img_url: '',
-        new_item_title: '新',
-        category: 'A>B>C',
-        old_item_title: '旧',
-        price: 1234,
-        update_date: '2023-01-05'
-      },
-      {
-        img_url: '',
-        new_item_title: '新',
-        category: 'A>B>C',
-        old_item_title: '旧',
-        price: 1234,
-        update_date: '2023-01-04'
-      },
-      {
-        img_url: '',
-        new_item_title: '新',
-        category: 'A>B>C',
-        old_item_title: '旧',
-        price: 1234,
-        update_date: '2023-01-03'
-      },
-      {
-        img_url: '',
-        new_item_title: '新',
-        category: 'A>B>C',
-        old_item_title: '旧',
-        price: 1234,
-        update_date: '2023-01-02'
-      },
-      {
-        img_url: '',
-        new_item_title: '新',
-        category: 'A>B>C',
-        old_item_title: '旧',
-        price: 1234,
-        update_date: '2023-01-01'
-      }
-    ])
-    const tableData = ref()
-    const generateData = () => {
-      console.log(prop.data)
-      return []
-    }
-
-    const defaultSort = ref({
-      prop: 'update_date',
-      order: 'descending'
-    })
     const state = reactive({
       market,
       catalogId,
@@ -171,74 +103,12 @@ export default defineComponent({
         arrayToString(route.query.date_end) ||
         dayjs(getAddDate(now, 'day', -2)).format(dateFormat),
       tableName: [],
-      pageSize: 10,
+      pageSize: 100,
       curPage: 1
-      // tableName: [
-      //   {
-      //     width: 80,
-      //     label: $t('$itemImg'),
-      //     prop: 'img_url',
-      //     fixed: false,
-      //     render(h, scope) {
-      //       return scope.img_url
-      //     }
-      //   },
-      //   {
-      //     label: $t('$newItemName'),
-      //     prop: 'new_item_title',
-      //     fixed: false,
-      //     render(h, scope) {
-      //       return scope.new_item_title
-      //     }
-      //   },
-      //   {
-      //     width: 200,
-      //     label: $t('$stat_category'),
-      //     prop: 'category',
-      //     fixed: false,
-      //     render(h, scope) {
-      //       return scope.category
-      //     }
-      //   },
-      //   {
-      //     label: $t('$oldItemName'),
-      //     prop: 'old_item_title',
-      //     fixed: false,
-      //     render(h, scope) {
-      //       return scope.old_item_title
-      //     }
-      //   },
-
-      //   {
-      //     width: 80,
-      //     label: $t('$shop_now_item_price'),
-      //     prop: 'price',
-      //     fixed: false,
-      //     render(h, scope) {
-      //       return scope.price
-      //     }
-      //   },
-      //   {
-      //     width: 80,
-      //     label: $t('$AdjustDate'),
-      //     prop: 'update_date',
-      //     fixed: false,
-      //     render(h, scope) {
-      //       return scope.update_date
-      //     }
-      //   }
-      // ]
     })
     const tableRow = {
-      shopName: {
-        label: $t('$shopName'),
-        width: 'auto',
-        maxWidth: 200,
-        render: (_h, scope) =>
-          externalTableLink(scope.shop_url, scope.shop_title)
-      },
       itemImage: {
-        label: $t('$itemName'),
+        label: $t('$itemImg'),
         width: 70,
         render(h, scope) {
           const image = scope.item_image
@@ -251,7 +121,7 @@ export default defineComponent({
         }
       },
       itemName: {
-        label: $t('$itemName'),
+        label: $t('$itemImg'),
         width: 'auto',
         minWidth: 300,
         render: (_h, scope) =>
@@ -301,22 +171,6 @@ export default defineComponent({
           }
         }
       },
-      confirmItem: {
-        label: $t('$confirmItem'),
-        width: 'auto',
-        minWidth: 35,
-        render(_h, scope) {
-          const href = generateURL({
-            path: '/item/track',
-            query: { ...route.query, itemCode: scope.item_code }
-          })
-          return (
-            <div class="table-title">
-              <router-link to={href}>{$t('$confirmItem')}</router-link>
-            </div>
-          )
-        }
-      },
       categoryName: {
         label: $t('$category'),
         width: 'auto',
@@ -354,12 +208,10 @@ export default defineComponent({
         render: (h, scope) => dayjs(scope.update_date).format('YYYY-MM-DD')
       }
     }
-    // title:[ ショップ名, 新商品名, 単品確認, ジャンル, 旧商品名, 調整日時 ]
+
     const tableNameTitle = [
-      tableRow.shopName,
-      { ...tableRow.itemImage, label: tableRow.newItemName.label },
+      tableRow.itemImage,
       tableRow.newItemName,
-      tableRow.confirmItem,
       tableRow.categoryName,
       tableRow.oldItemName,
       tableRow.adjustDate
@@ -367,17 +219,6 @@ export default defineComponent({
 
     state.tableName = tableNameTitle
 
-    const getParams = () => {
-      return filterParams({
-        Cpage: toCamelize(market).replace(/^Rakuten$/, ''),
-        date_start: state.dateStart,
-        date_end: state.dateEnd,
-        track_type: state.track_type,
-        market,
-        catalog_id: catalogId,
-        itemCode: state.uniqueItemCode
-      })
-    }
     function externalTableLink(url, name) {
       return (
         <a target="_blank" href={url} rel="noopener">
@@ -386,13 +227,11 @@ export default defineComponent({
       )
     }
     function generateURL(params) {
-      // build時にquasarのpublicPathにより `/v` が追加されるからreplaceで切り落とす
       return router.resolve({ ...route, ...params }).href.replace(/^\/v/, '')
     }
 
     function categoryList(category) {
       return Object.keys(category || {})?.map((cid, i) => {
-        // TODO: categoryIdに一定の規則性があるならutilとかにロジック書くべきでは？
         const categoryId = cid.replaceAll('@', '').split('#').slice(-1)[0]
         const categoryName = category[cid]
         const href = generateURL({
@@ -415,31 +254,55 @@ export default defineComponent({
         )
       })
     }
+    // FIXME: params get from Props
+    const getParams = () => {
+      return filterParams({
+        market,
+        date_start: '2023-05-01',
+        date_end: '2023-06-07',
+        catalog_id: 72537, // IF shop analysis, can not get catalog id
+        track_type: 'title',
+        unique_item_codes: ['1#:@applied2#:@4549995249996']
+        // platform_shop_code:, // If Item Analysis can not get shop_code
+      })
+    }
+
+    // FIXME: In case of Shop Analysis.. Which one?
+    // marketing/get-track-data
+    // https://km.nint.jp/web/#/5/630089
+    // marketing/get-analysis-item-detail
+    // https://km.nint.jp/web/#/5/690043
     const { loading, curPage, pageSize, result, totalNum, queryData } =
       useMixPagination({
         step: state.pageSize,
         apiFunc: getTrackData,
         params: getParams()
       })
+    // FIXME: There is no pagination
 
+    const headerMethod = ({ row, column, rowIndex, columnIndex }) => {
+      if (rowIndex === 0) {
+        if (columnIndex === 1) {
+          row[1].colSpan = 2
+        }
+        if (columnIndex === 2) {
+          return { display: 'none' }
+        }
+      }
+    }
+    const arraySpanMethod = ({ row, column, rowIndex, columnIndex }) => {
+      return [1, 1]
+    }
     const emitDownload = (type) => {
       emit('download', type)
     }
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
-    watch(
-      () => prop.data,
-      (newVal) => {
-        if (newVal !== null) {
-          init()
-        }
-      }
-    )
-    const init = () => {
-      tableData.value = generateData()
-    }
+
     return {
+      headerMethod,
+      arraySpanMethod,
       loading,
       curPage,
       pageSize,
@@ -447,8 +310,6 @@ export default defineComponent({
       totalNum,
       queryData,
       getAllAuthPro,
-      testData,
-      defaultSort,
       emitDownload,
       ...toRefs(state)
     }
