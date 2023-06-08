@@ -1,12 +1,12 @@
 <template>
-<DayTrend ref="dayRef"></DayTrend>
-<MonthTrend :dataShowType="dataShowType"></MonthTrend>
+<DayTrend ref="dayRef"  :dataShowType="dataShowType" @changeDataShowType="changeDataShowType"></DayTrend>
+<MonthTrend :dataShowType="dataShowType" @changeDataShowType="changeDataShowType"></MonthTrend>
 
 </template>
 <script>
 import MonthTrend from './MonthTrend'
 import DayTrend from './DayTrend'
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 export default {
   name: 'Index',
   components: {
@@ -15,12 +15,15 @@ export default {
   },
   setup() {
     const dayRef = ref(null)
-    const dataShowType = computed(() =>
-      dayRef.value?.dataShowType
-    )
+    const dataShowType = ref('chart')
+
+    function changeDataShowType() {
+      dataShowType.value = dayRef.value.showType
+    }
     return {
       dayRef,
-      dataShowType
+      dataShowType,
+      changeDataShowType
     }
   }
 }

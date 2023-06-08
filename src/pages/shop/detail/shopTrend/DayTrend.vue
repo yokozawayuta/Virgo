@@ -48,15 +48,17 @@ export default {
     NButton,
     TrendTable
   },
-  setup() {
+  props: {
+    dataShowType: {}
+  },
+  setup(props, { emit }) {
     const route = useRoute()
     const state = reactive({
       ...initDate(route.query?.Cpage || 'rakuten'),
       showType: 'chart',
       result: null,
       loading: false,
-      chartKey: 0,
-      dataShowType: 'chart'
+      chartKey: 0
     })
 
     function getData() {
@@ -72,7 +74,7 @@ export default {
       if (state.result) {
         state.result = null
       }
-      state.dataShowType = state.showType
+      emit('changeDataShowType')
       getShopTrendSales(params)
         .then((res) => {
           if (res.data.code === 20000) {
