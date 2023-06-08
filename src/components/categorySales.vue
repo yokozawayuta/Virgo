@@ -113,7 +113,7 @@ export default {
         } else {
           return []
         }
-      })
+      }).catch(() => {})
     }
     async function changeCategoey(cidPath, list, level) {
       state.loading = true

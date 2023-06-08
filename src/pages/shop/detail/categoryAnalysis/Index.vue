@@ -19,7 +19,7 @@
             >
           </el-radio-group>
         </el-form-item>
-        <div class="b-flex"><NButton colorType="blue" @click="clickSearch">{{$t('$shop_detail_2')}}</NButton></div>
+        <div class="b-flex"><NButton colorType="blue" @click.stop="clickSearch">{{$t('$shop_detail_2')}}</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
@@ -97,7 +97,7 @@ export default {
         if (res.data.code === 20000) {
           state.data = res.data.data
         }
-      })
+      }).catch(() => {})
     }
 
     function clickSearch() {

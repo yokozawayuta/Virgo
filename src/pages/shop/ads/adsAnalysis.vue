@@ -131,7 +131,7 @@ export default {
           ElMessage.error(res.data.message)
         }
         state.loading = false
-      })
+      }).catch(() => {})
     }
     function formatterTableName(data) {
       state.tableName = [

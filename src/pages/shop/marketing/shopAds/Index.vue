@@ -275,9 +275,10 @@ export default {
         if (res.data.code === 20000) {
           state.data = res.data.data
         }
-      }).finally(() => {
-        state.loading = false
-      })
+      }).catch(() => {})
+        .finally(() => {
+          state.loading = false
+        })
     }
 
     function initCondition() {
