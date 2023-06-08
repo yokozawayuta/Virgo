@@ -42,6 +42,8 @@
 <script>
 import { defineComponent, reactive, toRefs, nextTick, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import * as echarts from 'echarts'
+
 import store from 'src/store/index.js'
 import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
@@ -77,24 +79,42 @@ export default defineComponent({
         id: 'dayline',
         unitType: 'sales'
       })
-
     const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
 
     const generateChart = () => {
       const hasAds = []
-      const symbolSizes = []
       prop.data.ads_count?.forEach((item) => {
-        if (item.value === 1) {
-          symbolSizes.push('15')
-        } else {
-          symbolSizes.push('7')
-        }
         hasAds.push(item.value)
       })
 
       const hasRename = []
       prop.data.title_change?.forEach((item) => {
         hasRename.push(item.value)
+      })
+
+      const hasInventory = []
+      prop.data.inventory?.forEach((item) => {
+        hasInventory.push(item.value)
+      })
+
+      const hasInventoryColor =
+        prop.data.inventory?.map((item, index) => {
+          const color = item.value === 0 ? '#EEEEEE' : 'transparent'
+          return [{ xAxis: index }, { xAxis: index + 1, itemStyle: { color } }]
+        }) || []
+
+      const symbolSizes = []
+      prop.data.ads_count?.forEach((item, index) => {
+        if (prop.data.title_change[index].value === 1 && item.value === 1) {
+          symbolSizes.push('20')
+        } else if (
+          prop.data.title_change[index].value === 1 ||
+          item.value === 1
+        ) {
+          symbolSizes.push('12')
+        } else {
+          symbolSizes.push('7')
+        }
       })
 
       prop.data.category_rank.forEach((item, index) => {
@@ -107,9 +127,22 @@ export default defineComponent({
           name: item.cid_path_title,
           data,
           type: 'line',
+          z: 999,
           symbol: symbols[index],
           symbolSize: (_, param) => {
             return symbolSizes[param.dataIndex]
+          },
+          emphasis: {
+            itemStyle: {
+              borderColor: 'rgba(100, 100, 100, 0.3)',
+              borderWidth: 10,
+              shadowBlur: 10,
+              shadowColor: 'rgba(200, 200, 200, 0.1)',
+              shadowOffsetY: 5
+            }
+          },
+          markArea: {
+            data: hasInventoryColor
           }
         })
       })
@@ -122,10 +155,18 @@ export default defineComponent({
       const mergedOption = getOption()
       mergedOption.tooltip = {
         trigger: 'axis',
+        axisPointer: {
+          type: 'shadow'
+        },
+        textStyle: {
+          color: 'black'
+        },
         formatter: (params) => {
           const date = params[0].axisValue
           const ads = hasAds[params[0].dataIndex] === 1 ? 'あり' : 'なし'
           const rename = hasRename[params[0].dataIndex] === 1 ? 'あり' : 'なし'
+          const inventory =
+            hasInventory[params[0].dataIndex] === 1 ? 'あり' : 'なし'
 
           let html = `<div style="color:black; font-weight:700; font-size: 12px;"><div>${date}:</div><table>`
           params.forEach((item) => {
@@ -140,6 +181,9 @@ export default defineComponent({
           }
           if (hasRename[params[0].dataIndex] === 1) {
             html += `<tr><td style="font-weight: bold;">改名</td><td align="right">${rename}</td></tr>`
+          }
+          if (hasInventory[params[0].dataIndex] === 0) {
+            html += `<tr><td style="font-weight: bold;">在庫</td><td align="right">${inventory}</td></tr>`
           }
           html += '</table></div>'
           return html
@@ -185,6 +229,7 @@ export default defineComponent({
       ]
 
       setOption(mergedOption)
+
       init()
     }
 
@@ -195,6 +240,13 @@ export default defineComponent({
         state.showNoData = false
         nextTick(() => {
           generateChart()
+          nextTick(() => {
+            const myChart1 = echarts.init(document.getElementById('dayline'))
+            const myChart2 = echarts.init(document.getElementById('dayline2'))
+            myChart1.group = 'group1'
+            myChart2.group = 'group1'
+            echarts.connect('group1')
+          })
         })
       }
     })

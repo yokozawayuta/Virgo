@@ -84,20 +84,73 @@ export default defineComponent({
       })
 
     const generateChart = () => {
+      const hasAds = []
+      prop.data.ads_count?.forEach((item) => {
+        hasAds.push(item.value)
+      })
+
+      const hasRename = []
+      prop.data.title_change?.forEach((item) => {
+        hasRename.push(item.value)
+      })
+
+      const hasInventory = []
+      prop.data.inventory?.forEach((item) => {
+        hasInventory.push(item.value)
+      })
+
+      const hasInventoryColor =
+        prop.data.inventory?.map((item, index) => {
+          const color = item.value === 0 ? '#EEEEEE' : 'transparent'
+          return [{ xAxis: index }, { xAxis: index + 1, itemStyle: { color } }]
+        }) || []
+
+      const symbolSizes = []
+      prop.data.ads_count?.forEach((item, index) => {
+        if (prop.data.title_change[index].value === 1 && item.value === 1) {
+          symbolSizes.push('20')
+        } else if (
+          prop.data.title_change[index].value === 1 ||
+          item.value === 1
+        ) {
+          symbolSizes.push('12')
+        } else {
+          symbolSizes.push('7')
+        }
+      })
+
       const priceData = []
       prop.data.price.forEach((item) => {
         priceData.push(item.value)
       })
+
       state.option.series.push({
         name: $t('$price2'),
         data: priceData,
+        z: 999,
         yAxisIndex: 0,
         symbol: 'circle',
-        symbolSize: 7
+        symbolSize: (_, param) => {
+          return symbolSizes[param.dataIndex]
+        },
+        emphasis: {
+          itemStyle: {
+            borderColor: 'rgba(100, 100, 100, 0.3)',
+            borderWidth: 10,
+            shadowBlur: 10,
+            shadowColor: 'rgba(200, 200, 200, 0.1)',
+            shadowOffsetY: 5
+          }
+        },
+        markArea: {
+          data: hasInventoryColor
+        }
       })
+
       prop.data.dates.forEach((item) => {
         state.option.xAxis.data.push(item)
       })
+
       const pointData = []
       prop.data.point.forEach((item) => {
         pointData.push(item.value)
@@ -106,8 +159,20 @@ export default defineComponent({
         name: $t('$point'),
         data: pointData,
         yAxisIndex: 1,
+        z: 999,
         symbol: 'square',
-        symbolSize: 7
+        symbolSize: (_, param) => {
+          return symbolSizes[param.dataIndex]
+        },
+        emphasis: {
+          itemStyle: {
+            borderColor: 'rgba(100, 100, 100, 0.3)',
+            borderWidth: 10,
+            shadowBlur: 10,
+            shadowColor: 'rgba(200, 200, 200, 0.1)',
+            shadowOffsetY: 5
+          }
+        }
       })
 
       mergeOption(state.option)
@@ -151,8 +216,18 @@ export default defineComponent({
       ]
       mergedOption.tooltip = {
         trigger: 'axis',
+        axisPointer: {
+          type: 'shadow'
+        },
+        textStyle: {
+          color: 'black'
+        },
         formatter: (params) => {
           const date = params[0].axisValue
+          const ads = hasAds[params[0].dataIndex] === 1 ? 'あり' : 'なし'
+          const rename = hasRename[params[0].dataIndex] === 1 ? 'あり' : 'なし'
+          const inventory =
+            hasInventory[params[0].dataIndex] === 1 ? 'あり' : 'なし'
 
           let html = `<div style="color:black; font-weight:700; font-size: 12px;"><div>${date}:</div><table>`
           params.forEach((item) => {
@@ -162,6 +237,15 @@ export default defineComponent({
               item.seriesName === $t('$price2') ? $t('$yen') : $t('$multiple')
             }</td></tr>`
           })
+          if (hasAds[params[0].dataIndex] === 1) {
+            html += `<tr><td style="font-weight: bold;">広告</td><td align="right">${ads}</td></tr>`
+          }
+          if (hasRename[params[0].dataIndex] === 1) {
+            html += `<tr><td style="font-weight: bold;">改名</td><td align="right">${rename}</td></tr>`
+          }
+          if (hasInventory[params[0].dataIndex] === 0) {
+            html += `<tr><td style="font-weight: bold;">在庫</td><td align="right">${inventory}</td></tr>`
+          }
           html += '</table></div>'
           return html
         }
@@ -183,6 +267,7 @@ export default defineComponent({
         isSunday(day) ? '#FF7113' : isSaturday(day) ? '#2B5FCB' : '#666666'
 
       setOption(mergedOption)
+
       init()
     }
 

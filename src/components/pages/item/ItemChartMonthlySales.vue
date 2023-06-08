@@ -76,6 +76,16 @@ export default defineComponent({
         series: [],
         tooltip: {
           trigger: 'axis',
+          axisPointer: {
+            type: 'shadow'
+          },
+          textStyle: {
+            color: 'black',
+            width: '200px'
+          },
+          // backgroundColor: '#fffff',
+          borderWidth: 1,
+          borderColor: '#1c4b9e',
           formatter: (params) => {
             const date = params[0].axisValue
             const html = params.reduce(
@@ -125,7 +135,19 @@ export default defineComponent({
         })
         state.option.series.push({
           name: trim(item.info.item_title, 50),
-          data
+          data,
+          symbol: 'circle',
+          symbolSize: 10,
+          z: 999,
+          emphasis: {
+            itemStyle: {
+              borderColor: 'rgba(100, 100, 100, 0.3)',
+              borderWidth: 10,
+              shadowBlur: 10,
+              shadowColor: 'rgba(200, 200, 200, 0.1)',
+              shadowOffsetY: 5
+            }
+          }
         })
       })
       mergeOption(state.option)

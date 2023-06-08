@@ -68,7 +68,8 @@ export default defineComponent({
     NButton
   },
   props: {
-    data: {}
+    data: {},
+    type: {}
   },
   emits: ['download'],
   setup(prop, { emit }) {
@@ -113,7 +114,7 @@ export default defineComponent({
       }
 
       const table = [{ label: $t('$logDate'), prop: 'date' }]
-      data.category_rank?.forEach((category, index) => {
+      data?.category_rank?.forEach((category, index) => {
         table.push({
           label: category.cid_path_title,
           prop: `cid_path_level${index}`
@@ -135,12 +136,18 @@ export default defineComponent({
 
     watch(
       () => prop.data,
-      () => (tableData.value = generateData())
+      (newVal) => {
+        if (newVal !== null) {
+          init()
+        }
+      }
     )
+    const init = () => {
+      tableData.value = generateData()
+    }
 
     return {
       tableData,
-      generateData,
       getAllAuthPro,
       defaultSort,
       emitDownload,

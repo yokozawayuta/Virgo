@@ -25,7 +25,7 @@ export default defineComponent({
   setup() {
     const route = useRoute()
     const state = reactive({
-      catalogTitle: history.state.catalogName,
+      catalogTitle: '',
       market: route.query?.Cpage || 'rakuten',
       unique_item_codes: [],
       platform_shop_code: '',
@@ -43,6 +43,11 @@ export default defineComponent({
         state.access_type = 'shop'
       } else {
         state.access_type = 'item'
+      }
+      if (query?.catalogId !== '') {
+        state.catalogTitle = query.catalogTitle
+      } else if (history.state?.catalogName !== '') {
+        state.catalogTitle = history.state?.catalogName
       }
       if (query?.catalogId !== '') {
         state.catalogId = query.catalogId
