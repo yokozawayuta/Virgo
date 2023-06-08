@@ -139,7 +139,7 @@ export default {
             obj.ads_url = items.ads_url
             obj.ads_content = items.ads_content
             obj.charge_word = item.charge_word
-            obj.rpp_word = item.rpp_word?.length > 20 ? item.rpp_word.splice(0, 20).join(',') + '...' : item.rpp_word.join(',')
+            obj.rpp_word = item.rpp_word?.length > 20 ? item.rpp_word.splice(0, 20).join(',') + '...' : item.rpp_word?.length > 0 ? item.rpp_word?.join(',') : ''
             state.tableData.push(obj)
           })
         } else {

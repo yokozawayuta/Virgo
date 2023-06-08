@@ -192,7 +192,7 @@ export default {
                 <div>
                   <HtmlText text={getHtml(scope.pre_title, scope.after_title, 'pre')}></HtmlText>
                   <p class='noPadding'>{scope.pre_title ? '=>' : ''}</p>
-                  <HtmlText text={getHtml(scope.after_title, scope.pre_title, 'new')}></HtmlText>
+                  <HtmlText text={getHtml(scope.pre_title, scope.after_title, 'new')}></HtmlText>
                 </div>
             )
           }
