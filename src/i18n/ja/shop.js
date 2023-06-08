@@ -212,7 +212,8 @@ const marketing = {
   $shop_marketing_16: '売上指数（千円）',
   $shop_marketing_17: 'ショップページ',
   $shop_marketing_18: 'CPCテキスト',
-  $shop_marketing_19: 'CPC画像'
+  $shop_marketing_19: 'CPC画像',
+  $shop_marketing_20: '商品名を入力'
 }
 
 const detail = {
