@@ -13,6 +13,10 @@ export default {
   $delete3: '削除',
   $folderName: 'フォルダ名',
   $amountShop: 'ショップ数',
+  $monthly: '月次',
+  $daily: '日次',
+  $thousandYen: '千円',
+  $salesIndexUnitOfThousandYen: '売上指数(千円)',
   $lastSaleAll2: '直近売上指数(千円)',
   $7days: '7日',
   $14days: '14日',
@@ -28,6 +32,7 @@ export default {
   $salesDescription30daysYahoo: 'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去30日間の売上推定値です',
   $salesDescription30daysAmazon: 'Amazonのランキング順位、レビュー数、価格、トレンドから算出した過去30日間の売上推定値です',
   $itemOmit: '商',
+  $detail: '詳細',
   $detailOmit: '詳',
   $trendOmit: '勢',
   $trackOmit: '追',
@@ -87,6 +92,7 @@ export default {
   $itemTooltipRakuten1: 'タグ情報は毎月10日～15日に反映されます',
   $itemTooltipRakuten2: '在庫検索は弊社で情報を収集した時点における在庫有無を表示します。',
   $itemTooltipYahoo: '在庫検索は弊社で情報を収集した時点における在庫有無を表示します。',
+  $confirmMove: '移動しますか?',
   $moved: '移動しました',
   $filteredByCategoryLv4: '第4階層ジャンルでフィルタしました。',
   $filteredByCategoryLv3: '第3階層ジャンルでフィルタしました。',
@@ -104,5 +110,9 @@ export default {
   $dismissHint: 'このヒントを表示しない',
   $catchError: 'サーバーとの通信に失敗しました',
   $simpleSuccess: '成功しました',
-  $splineChart: '曲線グラフ'
+  $splineChart: '曲線グラフ',
+  $selectPeriod: '期間選択',
+  $yen: '円',
+  $multiple: '倍',
+  $nowDisplayAndMax: '現在表示中/追跡上限'
 }

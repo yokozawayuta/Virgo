@@ -118,3 +118,48 @@ export const statScatterOption = function (data) {
   }
   return options
 }
+export const lineOption = function (data) {
+  const seriesArr = []
+  data.forEach(item => {
+    seriesArr.push({
+      name: item.title,
+      type: 'line',
+      data: item.value,
+      smooth: true
+    })
+  })
+  const option = {
+    legend: {
+      data: data.map(item => { return item.title })
+    },
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '10%',
+      containLabel: true
+    },
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: {
+        type: 'line',
+        lineStyle: {
+          shadowColor: '#cccccc',
+          type: 'solid',
+          width: 34,
+          color: 'rgba(204,214,235,0.25)'
+        }
+      }
+    },
+    xAxis: {
+      type: 'category',
+      boundaryGap: false,
+      data: data[0].xData
+    },
+    yAxis: {
+      type: 'value'
+    },
+    color: colorArr,
+    series: seriesArr
+  }
+  return option
+}

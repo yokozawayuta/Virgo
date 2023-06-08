@@ -107,24 +107,27 @@ export default {
     function getData(type, info) {
       if (type === 'download') {
         NDownLoad({ ...params, dl_type: info }, '/marketing/get-analysis-item-detail', info)
-        return
       } else {
-        params.date_start = state.dateStart
-        params.date_end = state.dateEnd
-        router.push({
-          name: 'adsAnalysis',
-          query: filterParams({
-            Cpage: state.market,
-            platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-            unique_item_code: state.unique_item_code ? encodeURIComponent(state.unique_item_code) : '',
-            date: state.date,
-            date_start: params.date_start || '',
-            date_end: params.date_end || '',
-            from: route.currentRoute.value.query?.from
+        if (params.date_start === state.dateStart && params.date_end === state.dateEnd) { // 页面条件不变
+          state.loading = true
+          setTimeout(() => { state.loading = false }, 1000)
+        } else {
+          params.date_start = state.dateStart
+          params.date_end = state.dateEnd
+          router.push({
+            name: 'adsAnalysis',
+            query: filterParams({
+              Cpage: state.market,
+              platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+              unique_item_code: state.unique_item_code ? encodeURIComponent(state.unique_item_code) : '',
+              date: state.date,
+              date_start: params.date_start || '',
+              date_end: params.date_end || '',
+              from: route.currentRoute.value.query?.from
+            })
           })
-        })
+        }
       }
-      getTableData()
     }
     function getTableData() {
       state.loading = true
@@ -174,7 +177,7 @@ export default {
           fitColumn: true,
           render(h, scope) {
             return h(
-              <div>{scope?.ads?.length > 0 ? scope?.ads?.map((item, index) => <AdIconVue type={item.ads_type} value={item.ads_num} onClick={() => goToPath(item.main_type + '-' + item.ads_type)}></AdIconVue>) : '' }</div>
+              <div>{scope?.ads?.length > 0 ? scope?.ads?.map((item, index) => <AdIconVue type={item.ads_type} value={item.ads_num} onClick={() => goToPath(item.main_type + '-' + item.ads_type, scope.date)}></AdIconVue>) : '' }</div>
             )
           }
         },
@@ -234,7 +237,7 @@ export default {
       )
     }
     getTableData()
-    function goToPath(adType) {
+    function goToPath(adType, date) {
       router.push({
         name: 'itemAds',
         query:
@@ -243,9 +246,7 @@ export default {
           unique_item_code: encodeURIComponent(state.unique_item_code),
           platform_shop_code: encodeURIComponent(state.platform_shop_code),
           ad_type: adType || '',
-          date: state.date,
-          date_start: params.date_start || '',
-          date_end: params.date_end || '',
+          date,
           form: route.currentRoute.value.query?.date
         })
       })

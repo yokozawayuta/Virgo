@@ -363,30 +363,34 @@ export default {
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
+        queryData(1, true)
       } else if (type === 'download') {
         NDownLoad({ ...params, dl_type: info }, '/shop/get-item-list-track', info)
-        return
       } else if (type === 'search') {
-        state.cidPath = ''
-        params.cid_path = ''
-        params.platform_shop_codes = state.shops
-        params.track_type = state.type
-        params.shop_title = state.shopTitle
-        params.shop_url = state.shopUrl
-        router.push({
-          name: 'itemListTrack',
-          state: filterParams({
-            Cpage: state.market,
-            type: params?.track_type,
-            shop_title: params?.shop_title,
-            shop_url: params?.shop_url,
-            cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-            sort_type: params.sort_type,
-            order_type: params.order_type
+        if (params.track_type === state.type && params.shop_title === state.shopTitle && params.shop_url === state.shopUrl) { // 页面条件不变
+          loading.value = true
+          setTimeout(() => { loading.value = false }, 1000)
+        } else {
+          state.cidPath = ''
+          params.cid_path = ''
+          params.platform_shop_codes = state.shops
+          params.track_type = state.type
+          params.shop_title = state.shopTitle
+          params.shop_url = state.shopUrl
+          router.push({
+            name: 'itemListTrack',
+            query: filterParams({
+              Cpage: state.market,
+              type: params?.track_type,
+              shop_title: params?.shop_title,
+              shop_url: params?.shop_url,
+              cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
+              sort_type: params.sort_type,
+              order_type: params.order_type
+            })
           })
-        })
+        }
       }
-      queryData(1, true)
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {
       nextTick(() => {
@@ -416,7 +420,7 @@ export default {
           })
         })
       } else if (type === 'detail') {
-        router.push({ name: 'itemRankTrend', query: { Cpage: state.market, unique_item_code: encodeURIComponent(code.unique_item_code), platform_shop_code: encodeURIComponent(code.platform_shop_code) } })
+        router.push({ name: 'itemRankTrend', query: { Cpage: state.market, unique_item_code: encodeURIComponent(code.unique_item_code), platform_shop_code: encodeURIComponent(code.platform_shop_code), form: 'shop' } })
       } else {
         router.push({ name: 'index', query: { Cpage: state.market, unique_item_code: code } })
       }

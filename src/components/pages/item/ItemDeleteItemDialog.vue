@@ -27,9 +27,6 @@ import { defineComponent, ref, inject } from 'vue'
 export default defineComponent({
   name: 'DeleteDialog',
   props: {
-    // checked: {
-    //   default: []
-    // },
     checkedName: {
       default: []
     },

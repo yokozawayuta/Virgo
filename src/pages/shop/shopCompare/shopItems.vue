@@ -87,7 +87,7 @@ export default {
       state.monthList.push({ value: item, label: item })
     })
     if (!state.date) {
-      state.date = arr[arr.length - 2]
+      state.date = arr[arr.length - 1]
     }
     state.shopList = getCompareShop(state.market + 'NewShopIds')
     if (state.shops.length < 1) {
@@ -282,26 +282,30 @@ export default {
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
+        queryData(1, true)
       } else if (type === 'download') {
         NDownLoad({ ...params, dl_type: info }, '/shop/get-compare-shop-items', info)
-        return
       } else if (type === 'search') {
-        params.cid_path = state.cidPath
-        params.platform_shop_codes = state.shops
-        params.date = state.date
-        router.push({
-          name: 'shopItems',
-          query: filterParams({
-            Cpage: state.market,
-            shops: state.shops.length === state.shopList.length ? '' : state.shops ? encodeURIComponent(JSON.stringify(state.shops)) : '',
-            cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-            date: params.date,
-            sort_type: params.sort_type,
-            order_type: params.order_type
+        if (params.cid_path === state.cidPath && params.date === state.date && JSON.stringify(params.platform_shop_codes) === JSON.stringify(state.shops)) { // 页面条件不变
+          loading.value = true
+          setTimeout(() => { loading.value = false }, 1000)
+        } else {
+          params.cid_path = state.cidPath
+          params.platform_shop_codes = state.shops
+          params.date = state.date
+          router.push({
+            name: 'shopItems',
+            query: filterParams({
+              Cpage: state.market,
+              shops: state.shops.length === state.shopList.length ? '' : state.shops ? encodeURIComponent(JSON.stringify(state.shops)) : '',
+              cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
+              date: params.date,
+              sort_type: params.sort_type,
+              order_type: params.order_type
+            })
           })
-        })
+        }
       }
-      queryData(1, true)
     }
     function formatter(data) {
       data.forEach((item, index) => {

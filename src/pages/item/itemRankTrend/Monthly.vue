@@ -1,0 +1,140 @@
+<template>
+  <ConditionFrame icon="fas fa-sliders-h">
+    <el-form label-width="120px" label-position="left">
+      <el-form-item :label="$t('$selectPeriod')" class="shop-form">
+        <DateRange
+          v-model:startMonth="dateStart"
+          v-model:endMonth="dateEnd"
+          :monthArr="monthOption"
+        />
+      </el-form-item>
+      <div class="b-flex">
+        <NButton colorType="blue" @click.stop="fetchMonthlyData()">
+          {{ $t('$search') }}
+        </NButton>
+      </div>
+    </el-form>
+  </ConditionFrame>
+  <ResultFrame>
+    <div v-loading="loading">
+      <div class="q-mb-md">
+        <ItemChartMonthlySales
+          type="month"
+          :data="result"
+          :key="chartKey"
+          @download="handleDownload"
+        ></ItemChartMonthlySales>
+      </div>
+    </div>
+  </ResultFrame>
+</template>
+<script>
+import { defineComponent, reactive, toRefs, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
+
+import { getMonthsInRange } from 'src/util/date.js'
+import { NDownLoad } from 'src/util/download'
+import {
+  getItemsTrendSales,
+  ITEM_URL,
+  RESPONSE_CODE_SUCCESS
+} from 'src/api/item.js'
+
+import ConditionFrame from 'src/components/ConditionFrame'
+import ResultFrame from 'src/components/ResultFrame'
+import NButton from 'src/components/NButton'
+import DateRange from 'src/components/DateRange'
+
+import ItemChartMonthlySales from 'src/components/pages/item/ItemChartMonthlySales'
+
+export default defineComponent({
+  name: 'ItemRankTrendMonthlyTrend',
+  components: {
+    ConditionFrame,
+    ResultFrame,
+    NButton,
+    DateRange,
+    ItemChartMonthlySales
+  },
+  props: {
+    parentState: {
+      default: [
+        {
+          unique_item_codes: []
+        }
+      ]
+    }
+  },
+  setup(prop, { emit }) {
+    const route = useRoute()
+    const state = reactive({
+      market: route.query?.Cpage || 'rakuten',
+      unique_item_codes: prop.parentState.unique_item_codes,
+      dateStart: '',
+      dateEnd: '',
+      loading: false,
+      result: null,
+      chartKey: 0,
+      monthOption: []
+    })
+
+    const generateMonthOption = () => {
+      const now = new Date()
+      const last14Month = new Date()
+      last14Month.setMonth(last14Month.getMonth() - 13)
+      state.monthOption = getMonthsInRange(last14Month, now)
+      state.dateStart = state.monthOption[0]
+      state.dateEnd = state.monthOption[state.monthOption.length - 1]
+    }
+
+    const fetchMonthlyData = () => {
+      const params = {
+        market: state.market,
+        unique_item_codes: state.unique_item_codes,
+        date_type: 'month',
+        date_start: state.dateStart,
+        date_end: state.dateEnd
+      }
+      state.loading = true
+      if (state.result) {
+        state.result = null
+      }
+      getItemsTrendSales(params)
+        .then((res) => {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
+            state.chartKey++
+            state.result = res.data.data
+          }
+        })
+        .finally(() => {
+          state.loading = false
+        })
+    }
+
+    const handleDownload = (type) => {
+      const params = {
+        market: route.query?.Cpage || 'rakuten',
+        unique_item_codes: state.unique_item_codes,
+        date_type: 'month',
+        date_start: state.dateStart,
+        date_end: state.dateEnd,
+        dl_type: type
+      }
+      NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, type)
+    }
+
+    generateMonthOption()
+
+    onMounted(() => {
+      fetchMonthlyData()
+    })
+
+    return {
+      fetchMonthlyData,
+      handleDownload,
+      ...toRefs(prop),
+      ...toRefs(state)
+    }
+  }
+})
+</script>

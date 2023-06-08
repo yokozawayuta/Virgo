@@ -1,32 +1,60 @@
 <template>
   <Breadcrumb :catalogTitle="catalogTitle" />
   <div class="main-box">
-    <MonthlyTrend />
-    <DailyTrend />
+    <Monthly :parentState="stateRef" />
+    <Daily :parentState="stateRef" />
   </div>
 </template>
 
 <script>
-import { defineComponent, ref } from 'vue'
-import Breadcrumb from '../component/Breadcrumb'
-import MonthlyTrend from './MonthlyTrend'
-import DailyTrend from './DailyTrend'
+import { defineComponent, toRefs, reactive, ref } from 'vue'
+import { useRoute } from 'vue-router'
+
+import Breadcrumb from 'src/components/pages/item/ItemBreadcrumbOld'
+
+import Monthly from 'src/pages/item/itemRankTrend/Monthly'
+import Daily from 'src/pages/item/itemRankTrend/Daily'
 
 export default defineComponent({
   name: 'itemRankTrendindex',
   components: {
     Breadcrumb,
-    MonthlyTrend,
-    DailyTrend
+    Monthly,
+    Daily
   },
   setup() {
-    const catalogId = ref(history.state.catalogId)
-    const catalogTitle = ref(history.state?.catalogTitle)
-    const filterKeywordRef = ref(history.state?.catalogName)
+    const route = useRoute()
+    const state = reactive({
+      catalogTitle: history.state.catalogName,
+      market: route.query?.Cpage || 'rakuten',
+      unique_item_codes: [],
+      platform_shop_code: '',
+      access_type: '',
+      catalogId: ''
+    })
+
+    const checkParams = () => {
+      const query = route.query
+      if (query?.unique_item_code !== '') {
+        state.unique_item_codes = [decodeURIComponent(query.unique_item_code)]
+      }
+      if (query?.platform_shop_code !== '') {
+        state.platform_shop_code = decodeURIComponent(query.platform_shop_code)
+        state.access_type = 'shop'
+      } else {
+        state.access_type = 'item'
+      }
+      if (query?.catalogId !== '') {
+        state.catalogId = query.catalogId
+      }
+    }
+    checkParams()
+    const stateRef = ref(state)
+
     return {
-      catalogId,
-      catalogTitle,
-      filterKeywordRef
+      stateRef,
+      checkParams,
+      ...toRefs(state)
     }
   }
 })

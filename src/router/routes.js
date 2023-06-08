@@ -368,6 +368,11 @@ const routes = [
                 path: 'trendDetail',
                 name: 'trendDetail',
                 component: () => import('pages/shop/detail/TrendDetail.vue')
+              },
+              {
+                path: 'amazonDetail',
+                name: 'amazonDetail',
+                component: () => import('pages/shop/detail/amazonDetail.vue')
               }
             ]
           },

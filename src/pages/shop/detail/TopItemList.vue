@@ -2,13 +2,13 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$category')">
-        <CategoryCascade :cidPath="cidPath"  @callback="getCategory"></CategoryCascade>
+        <CategoryCascade :cidPath="cidPath"  @callback="getCategory" type=""></CategoryCascade>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$itemName')">
         <el-input v-model="item_title" class="shop-input" :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"></el-input>
       </el-form-item>
       <el-form-item  :label="$t('$trackType')">
-        <NSelect v-model="adType" :dataList="typeList" class="select-Width1"></NSelect>
+        <NSelect v-model="adType" :dataList="typeList" class="select-Width3"></NSelect>
         <NSelect v-model="adType1" :dataList="adsList1" class="select-Width3" v-if="adType"></NSelect>
       </el-form-item>
       <el-form-item  :label="$t('$condition9')">
@@ -81,8 +81,8 @@ export default {
       typeList: [
         { label: $t('$shop_ads_not_limit'), value: '' },
         { label: $t('$shop_ads_web'), value: 1 },
-        { label: $t('$shop_ads_email'), value: 2 },
-        { label: $t('$shop_ads_search'), value: 3 }
+        { label: $t('$shop_ads_email'), value: 3 },
+        { label: $t('$shop_ads_search'), value: 2 }
       ],
       typeList1: [],
       monthList: [],
@@ -127,7 +127,7 @@ export default {
     )
     const defaultSort = ref({
       prop: params.sort_type,
-      order: params.sort_type === 'desc' ? 'descending' : 'ascending'
+      order: params.order_type === 'desc' ? 'descending' : 'ascending'
     })
     state.tableName = [ // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
       {
@@ -275,9 +275,17 @@ export default {
       {
         prop: 'shop_count',
         width: 180,
-        label: $t('$shop_last_ads'),
+        label: params.date === '' ? $t('$shop_last_ads') : $t('$shop_detail_12') + params.date,
         fitColumn: true,
         fixed: 'right',
+        headerRender(h, scope) {
+          return h(
+            <div class="b-flex-column">
+              <span>{ params.date === '' ? $t('$shop_last_ads') : $t('$shop_detail_12')}</span>
+              <span>{ params.date === '' ? '' : params.date}</span>
+            </div>
+          )
+        },
         render(h, scope) {
           return h(
             <div>{scope?.ads?.length > 0 ? scope?.ads?.map((item, index) => <AdIconVue type={item.ads_type} value={item.ads_num} onClick={() => goToPath('itemAds', scope.unique_item_code, item.main_type + '-' + item.ads_type)}></AdIconVue>) : '' }</div>
@@ -333,29 +341,33 @@ export default {
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
+        queryData(1, true)
       } else if (type === 'download') {
         NDownLoad({ ...params, dl_type: info }, '/marketing/get-top-item-list', info)
-        return
       } else if (type === 'search') {
-        params.cid_path = state.cidPath
-        params.date = state.date
-        params.item_keyword_like = state.item_title
-        params.ad_type = state.adType === '' ? '' : state.adType + '-' + state.adType1
-        router.push({
-          name: 'topItemList',
-          query: filterParams({
-            Cpage: state.market,
-            platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-            cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-            date: params.date || '',
-            item_title: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
-            ad_type: params.ad_type || '',
-            sort_type: params.sort_type,
-            order_type: params.order_type
+        if (params.cid_path === state.cidPath && params.date === state.date && params.item_keyword_like === state.item_title && params.ad_type === (state.adType === '' ? '' : state.adType + '-' + state.adType1)) { // 页面条件不变
+          loading.value = true
+          setTimeout(() => { loading.value = false }, 1000)
+        } else {
+          params.cid_path = state.cidPath
+          params.date = state.date
+          params.item_keyword_like = state.item_title
+          params.ad_type = state.adType === '' ? '' : state.adType + '-' + state.adType1
+          router.push({
+            name: 'topItemList',
+            query: filterParams({
+              Cpage: state.market,
+              platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+              cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
+              date: params.date || '',
+              item_title: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
+              ad_type: params.ad_type || '',
+              sort_type: params.sort_type,
+              order_type: params.order_type
+            })
           })
-        })
+        }
       }
-      queryData(1, true)
     }
     function getCategory(category) {
       state.cidPath = category

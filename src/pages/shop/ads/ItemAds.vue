@@ -66,6 +66,7 @@ export default {
       adsList1: [],
       adType: '',
       adType1: 'all',
+      loading: true,
       date: route.currentRoute.value.query?.date || '',
       dateStart: route.currentRoute.value.query?.date_start ? route.currentRoute.value.query?.date_start : '',
       dateEnd: route.currentRoute.value.query?.date_end ? route.currentRoute.value.query?.date_end : '',
@@ -137,8 +138,8 @@ export default {
             obj.ads_title = items.ads_title
             obj.ads_url = items.ads_url
             obj.ads_content = items.ads_content
-            obj.charge_word = item.charge_word
-            obj.rpp_word = item.rpp_word?.length > 20 ? item.rpp_word.splice(0, 20).join(',') + '...' : item.rpp_word.join(',')
+            obj.charge_word = items.charge_word
+            obj.rpp_word = items.rpp_word?.length > 20 ? items.rpp_word.splice(0, 20).join(',') + '...' : items.rpp_word?.length > 0 ? items.rpp_word?.join(',') : ''
             state.tableData.push(obj)
           })
         } else {
@@ -155,28 +156,33 @@ export default {
       if (type === 'download') {
         NDownLoad({ ...params, dl_type: info }, '/marketing/get-analysis-item-ad', info)
       } else {
-        params.ad_type = state.adType + '-' + state.adType1
-        params.date_start = state.dateStart
-        params.date_end = state.dateEnd
-        params.unique_item_codes = state.unique_item_code ? [state.unique_item_code] : []
-        router.push({
-          name: 'itemAds',
-          query: filterParams({
-            Cpage: state.market,
-            platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-            unique_item_code: state.unique_item_code ? encodeURIComponent(state.unique_item_code) : '',
-            date: state.date,
-            date_start: params.date_start || '',
-            date_end: params.date_end || '',
-            ad_type: params.ad_type || '',
-            from: route.currentRoute.value.query?.from
+        if (params.date_start === state.dateStart && params.date_end === state.dateEnd && params.ad_type === (state.adType + '-' + state.adType1)) { // 页面条件不变
+          state.loading = true
+          setTimeout(() => { state.loading = false }, 1000)
+        } else {
+          params.ad_type = state.adType + '-' + state.adType1
+          params.date_start = state.dateStart
+          params.date_end = state.dateEnd
+          params.unique_item_codes = state.unique_item_code ? [state.unique_item_code] : []
+          router.push({
+            name: 'itemAds',
+            query: filterParams({
+              Cpage: state.market,
+              platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+              unique_item_code: state.unique_item_code ? encodeURIComponent(state.unique_item_code) : '',
+              date: state.date,
+              date_start: params.date_start || '',
+              date_end: params.date_end || '',
+              ad_type: params.ad_type || '',
+              from: route.currentRoute.value.query?.from
+            })
           })
-        })
-        getTableData()
+        }
       }
     }
     function getTableData() {
       state.tableData = []
+      state.loading = true
       getAnalysisItemAd(params).then(res => {
         if (res.data.code === 20000) {
           formatterTableName(res.data.data)
@@ -184,6 +190,8 @@ export default {
         } else {
           ElMessage.error(res.data.message)
         }
+      }).finally(() => {
+        state.loading = false
       })
     }
     function formatterTableName(data) {

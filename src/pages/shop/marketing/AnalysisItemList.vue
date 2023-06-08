@@ -23,7 +23,7 @@
       </template>
       <template #content>
         <div class="table-content"  v-loading="loading">
-          <NTable border :tableName="tableName" :tableData="tableData"  @changeSort="getData('order', $event)" :headerMethod="headerMethod" >
+          <NTable border :tableName="tableName" :tableData="tableData" :headerMethod="headerMethod" >
           </NTable>
         </div>
         <div class=".shop-pagination-contentt">
@@ -232,7 +232,7 @@ export default {
         }
       }
     ]
-    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
+    const { loading, curPage, pageSize, result: tableData, totalNum, resData } = useMixPagination({
       step: 10,
       apiFunc: getAnalysisItemList,
       params,
@@ -251,25 +251,28 @@ export default {
     function getData(type, info) {
       if (type === 'download') {
         NDownLoad({ ...params, dl_type: info }, '/marketing/get-analysis-item-list', info)
-        return
       } else if (type === 'search') {
-        params.date = state.date
-        params.cid_path = state.cidPath
-        params.item_keyword_like = state.item_title
-        params.ad_type = state.adType === '' ? '' : state.adType + '-' + state.adType1
-        router.push({
-          name: 'AnalysisItemList',
-          query: filterParams({
-            Cpage: state.market,
-            platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-            cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-            date: params.date || '',
-            item_title: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
-            ad_type: params.ad_type || ''
+        if (params.date === state.date && params.cid_path === state.cidPath && params.item_keyword_like === state.item_title && params.ad_type === (state.adType === '' ? '' : state.adType + '-' + state.adType1)) { // 页面条件不变
+          loading.value = true
+          setTimeout(() => { loading.value = false }, 1000)
+        } else {
+          params.date = state.date
+          params.cid_path = state.cidPath
+          params.item_keyword_like = state.item_title
+          params.ad_type = state.adType === '' ? '' : state.adType + '-' + state.adType1
+          router.push({
+            name: 'AnalysisItemList',
+            query: filterParams({
+              Cpage: state.market,
+              platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+              cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
+              date: params.date || '',
+              item_title: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
+              ad_type: params.ad_type || ''
+            })
           })
-        })
+        }
       }
-      queryData(1, true)
     }
     function getCategory(category) {
       state.cidPath = category

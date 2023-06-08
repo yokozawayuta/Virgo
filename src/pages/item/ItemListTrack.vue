@@ -1,5 +1,5 @@
 <template>
-  <div class="stat-breadCrumb">
+  <div class="breadCrumb">
     <template v-for="(item, index) in breadCrumb" :key="index">
       <span class="split" v-if="index !== 0">></span>
       <span
@@ -27,7 +27,7 @@
         </template>
         <template #btns>
           <span @click.stop="showDialog2 = true" class="compare-item">
-          {{ $t('$wayOfCompareItems') }}
+            {{ $t('$wayOfCompareItems') }}
           </span>
           <div v-if="getAllAuthPro('CsvDownload')" class="margin-right20">
             <NormalBtn
@@ -52,43 +52,48 @@
             :tableData="tableData"
             @changeSort="getItemData('order', $event)"
           ></NTable>
+          <div class="pagination-content">
+            <el-pagination
+              background
+              layout="prev, pager, next"
+              :total="totalNum"
+              v-model:current-page="curPage"
+              :pageSize="pageSize"
+              class="b-justify-end q-mt-md"
+            />
+          </div>
         </template>
       </ChartFrame>
     </ResultFrame>
-  </div>
-  <div class="pagination-content">
-    <el-pagination
-      background
-      layout="prev, pager, next"
-      :total="totalNum"
-      v-model:current-page="curPage"
-      :pageSize="pageSize"
-      class="b-justify-end q-mt-md"
-    />
   </div>
   <ItemCompare @compare="compare" @clearItems="clearItems"></ItemCompare>
 </template>
 
 <script>
+import { reactive, toRefs, ref, watch, onMounted, provide } from 'vue'
+import { useRouter } from 'vue-router'
+import { ElMessage, ElTooltip } from 'element-plus'
+import dayjs from 'dayjs'
+
+import { $t } from 'src/boot/i18n'
+import router from 'src/router/index.js'
+import store from 'src/store/index.js'
+
+import { NDownLoad } from 'src/util/download'
+import { numFormat } from 'src/util/numFormat'
+import { getSmallImg } from 'src/util/getSmallImg.js'
+import { useMixPagination } from 'src/util/mixPagination.js'
+import { getItemList } from 'src/api/item'
+
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
 import NormalBtn from 'src/components/NormalBtn.vue'
-import { reactive, toRefs, ref, watch, onMounted, provide } from 'vue'
-import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { numFormat } from 'src/util/numFormat'
-import dayjs from 'dayjs'
-import { $t } from 'src/boot/i18n'
-import { getItemList } from 'src/api/item'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { NDownLoad } from 'src/util/download'
 import Tooltip from 'src/components/Tooltip.vue'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import SetTrackItemBtn from './component/SetTrackItemBtn.vue'
-import ItemCompare from './searchItem/ItemCompare'
+
+import SetTrackItemBtn from 'src/components/pages/item/ItemSetTrackItemBtn.vue'
+import ItemCompare from 'src/components/pages/item/ItemCompare'
+// import ItemNoticePanel from 'src/components/pages/item/ItemNoticePanel' // not implement until bug solved
 
 export default {
   components: { ResultFrame, ChartFrame, NormalBtn, NTable, ItemCompare },
@@ -323,7 +328,7 @@ export default {
                   label: $t('$sales'),
                   prop: 'last_7_sales',
                   sortable: 'custom',
-                  minWidth: 80,
+                  width: 105,
                   fitColumn: true,
                   // prettier-ignore
                   headerRender(h, scope) {
@@ -347,7 +352,7 @@ export default {
                   label: $t('$quantity'),
                   prop: 'last_7_num',
                   sortable: 'custom',
-                  width: 40,
+                  width: 65,
                   fitColumn: true
                 }
               ]
@@ -360,7 +365,7 @@ export default {
                 {
                   label: $t('$sales'),
                   prop: 'last_14_sales',
-                  minWidth: 80,
+                  width: 105,
                   sortable: 'custom',
                   fitColumn: true,
                   // prettier-ignore
@@ -384,7 +389,7 @@ export default {
                 {
                   label: $t('$quantity'),
                   prop: 'last_14_num',
-                  width: 40,
+                  width: 65,
                   sortable: 'custom',
                   fitColumn: true
                 }
@@ -398,7 +403,7 @@ export default {
                 {
                   label: $t('$sales'),
                   prop: 'last_30_sales',
-                  minWidth: 80,
+                  width: 105,
                   sortable: 'custom',
                   fitColumn: true,
                   // prettier-ignore
@@ -422,7 +427,7 @@ export default {
                 {
                   label: $t('$quantity'),
                   prop: 'last_30_num',
-                  width: 40,
+                  width: 65,
                   sortable: 'custom',
                   fitColumn: true
                 }
@@ -451,7 +456,7 @@ export default {
         },
         {
           label: $t('$track'),
-          minWidth: 90,
+          width: 90,
           prop: 'index',
           render(h, scope) {
             const priceValue = () => {
@@ -482,17 +487,27 @@ export default {
         },
         {
           label: $t('$operate'),
-          minWidth: 60,
+          width: 60,
           render(h, scope) {
             return h(
-              <span
-                class="shop-operate"
-                onClick={() => {
-                  goToPath('detail', scope.unique_item_code)
-                }}
-              >
-                {$t('$shop_operate')}
-              </span>
+              ElTooltip,
+              {
+                content: $t('$gotoItemDetail'),
+                effect: 'light',
+                offset: 1
+              },
+              () => [
+                h(
+                  'span',
+                  {
+                    class: 'shop-operate',
+                    onClick: () => {
+                      goToPath('detail', scope.unique_item_code)
+                    }
+                  },
+                  $t('$shop_operate')
+                )
+              ]
             )
           }
         }
@@ -621,7 +636,8 @@ export default {
       changeFolder,
       goToPath,
       getAllAuthPro,
-      resize
+      resize,
+      ElTooltip
     }
   }
 }
@@ -657,5 +673,16 @@ export default {
   max-width: 60px;
   max-height: 60px !important;
   vertical-align: middle;
+}
+:deep(.el-pagination) {
+  margin-top: 0px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+:deep(.el-table th.el-table__cell) {
+  padding: 4px 0;
+}
+:deep(.el-table th .cell) {
+  line-height: 110% !important;
 }
 </style>

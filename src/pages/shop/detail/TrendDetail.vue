@@ -523,46 +523,51 @@ export default {
         item.after_price = numFormat(item.after_price)
         item.sales_total = numFormat(item.sales_total / 1000)
         item.num_total = numFormat(item.num_total)
-        item.lv0rank = item.lv0rank > 1 ? item.lv0rank : '--'
-        item.lv1rank = item.lv1rank > 1 ? item.lv1rank : '--'
-        item.lv2rank = item.lv2rank > 1 ? item.lv2rank : '--'
-        item.lv3rank = item.lv3rank > 1 ? item.lv3rank : '--'
+        item.lv0rank = item.lv0rank * 1 > 0 ? item.lv0rank : '--'
+        item.lv1rank = item.lv1rank * 1 > 0 ? item.lv1rank : '--'
+        item.lv2rank = item.lv2rank * 1 > 0 ? item.lv2rank : '--'
+        item.lv3rank = item.lv3rank * 1 > 0 ? item.lv3rank : '--'
       })
       return data
     }
     function getData(type, info) {
       if (type === 'download') {
         NDownLoad({ ...params, dl_type: info }, '/shop/get-trend-detail', info)
-        return
       } else if (type === 'order') {
         params.sort_type = info.prop
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
+        queryData(1, true)
       } else if (type === 'search') {
-        params.cid_path = state.cidPath
-        params.date = state.date
-        params.date_type = state.dateType
-        params.item_code = state.itemCode
-        params.item_keyword_like = state.itemKeywordLike
-        params.item_keyword_cut = state.itemKeywordCut
-        router.push({
-          name: 'trendDetail',
-          query: filterParams({
-            Cpage: state.market,
-            date: params.date,
-            type: params.date_type,
-            platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-            cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-            item_keyword_like: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
-            item_keyword_cut: params.item_keyword_cut ? encodeURIComponent(params.item_keyword_cut) : '',
-            item_code: params.item_code ? encodeURIComponent(params.item_code) : '',
-            sort_type: params.sort_type,
-            order_type: params.order_type
+        if (params.cid_path === state.cidPath && params.date === state.date && params.date_type === state.dateType && params.item_code === state.itemCode && params.item_keyword_like === state.itemKeywordLike &&
+        params.item_keyword_cut === state.itemKeywordCut) { // 页面条件不变
+          loading.value = true
+          setTimeout(() => { loading.value = false }, 1000)
+        } else {
+          params.cid_path = state.cidPath
+          params.date = state.date
+          params.date_type = state.dateType
+          params.item_code = state.itemCode
+          params.item_keyword_like = state.itemKeywordLike
+          params.item_keyword_cut = state.itemKeywordCut
+          router.push({
+            name: 'trendDetail',
+            query: filterParams({
+              Cpage: state.market,
+              date: params.date,
+              type: params.date_type,
+              platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+              cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
+              item_keyword_like: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
+              item_keyword_cut: params.item_keyword_cut ? encodeURIComponent(params.item_keyword_cut) : '',
+              item_code: params.item_code ? encodeURIComponent(params.item_code) : '',
+              sort_type: params.sort_type,
+              order_type: params.order_type
+            })
           })
-        })
+        }
       }
-      queryData(1, true)
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0
