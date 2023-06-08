@@ -33,6 +33,7 @@
       @get-result="getResult" />
     <Result
       :isLoading=isLoading
+      :reportType=conditionState.reportType
       :resultState=resultState />
   </div>
 </template>
@@ -193,7 +194,7 @@ export default defineComponent({
         console.log(params)
         // const response = await _post('item/get-items-trend-rank', params)
         const { data } = await getCatalogTrend(params)
-        resultState.value = data.data.list
+        resultState.value = data.data.list.reverse()
         console.log(resultState.value, 'index resultState value')
       } catch (e) {
         console.log(e)

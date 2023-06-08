@@ -1,14 +1,18 @@
 <template>
   <ResultFrame>
-    <ChartFrame>
+    <ChartFrame :chartId="mainChartId" :resize="resize">
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
         棒グラフ
       </template>
       <template #content>
         <div v-loading="isLoading">
-          <div class="chart-title">売上指数（千円）</div>
-          <div class="chart-title">ランク入り商品数</div>
+          <SalesChart
+            :chartId="mainChartId"
+            :resultState=resultState />
+          <RankingChart
+            :chartId="mainChartId"
+            :resultState=resultState />
         </div>
       </template>
     </ChartFrame>
@@ -20,19 +24,28 @@
 
 <script>
 import { computed, defineComponent } from 'vue'
+import { useChart } from 'src/util/chart.js'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame.vue'
+
 import ItemList from './ItemList.vue'
+import SalesChart from './SalesChart.vue'
+import RankingChart from './RankingChart.vue'
 
 export default defineComponent({
   components: {
     ResultFrame,
     ChartFrame,
-    ItemList
+    ItemList,
+    SalesChart,
+    RankingChart
   },
   props: {
     isLoading: {
       type: Boolean
+    },
+    reportType: {
+      type: Number
     },
     resultState: {
       require: true
@@ -40,11 +53,27 @@ export default defineComponent({
   },
   setup(props, { emit }) {
     const isShowData = true
-    const resultData = computed(() => props.resultState)
-    console.log(resultData)
-    console.log(props.resultState)
+    const mainChartId = computed(() => `trend-result-${props.reportType}`)
+    const {
+      getMyChart,
+      // mergeOption,
+      getOption,
+      // setOption,
+      // init: init,
+      resize
+    } = useChart({
+      type: 'bar',
+      id: mainChartId.value
+    })
+
+    const salesChart = getMyChart()
+    const salesOption = getOption()
     return {
-      isShowData
+      isShowData,
+      mainChartId,
+      salesChart,
+      salesOption,
+      resize
     }
   }
 })
