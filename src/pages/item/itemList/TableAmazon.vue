@@ -11,7 +11,7 @@
         {{ $t('$amountItem') }}
         <el-tooltip
           class="box-item"
-          content="現在表示中/追跡上限"
+          :content="$t('$nowDisplayAndMax')"
           placement="bottom"
           effect="light"
           :offset="1"
@@ -44,7 +44,9 @@
           </NButton>
         </div>
         <div class="q-mr-md">
-          <NButton colorType="white" @click.stop="openDialog()">削除</NButton>
+          <NButton colorType="white" @click.stop="openDialog()">
+            {{ $t('$delete3') }}
+          </NButton>
         </div>
       </template>
       <template #content>
@@ -87,14 +89,14 @@
       </el-form>
     </div>
   </ResultFrame>
-  <DeleteDialog
+  <ItemDeleteItemDialog
     :checkedName="checkedName"
     :unique_item_codes="unique_item_codes"
     @delItem="delItem"
   />
-  <DescriptionDialog />
-  <ConfirmDialog @moveItem="setMoveItem" />
-  <NoticePanel v-if="tableData.length > 0" />
+  <ItemComparisonMethodDescriptionDialog />
+  <ItemConfirmDialog @moveItem="setMoveItem" />
+  <ItemNoticePanel v-if="tableData.length > 0" />
   <ItemCompare />
 </template>
 <script>
@@ -104,6 +106,7 @@ import { ElMessage, ElTooltip } from 'element-plus'
 import { $t } from 'src/boot/i18n'
 import { cloneDeep } from 'lodash'
 import dayjs from 'dayjs'
+
 import {
   getItemList,
   getCatalogs,
@@ -113,22 +116,24 @@ import {
   ITEM_URL,
   RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
+import store from 'src/store/index.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { numFormat } from 'src/util/numFormat'
 import { NDownLoad } from 'src/util/download'
-import store from 'src/store/index.js'
+
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
 import ToolTip from 'src/components/Tooltip'
 import NSelect from 'src/components/form/NSelect'
 import NButton from 'src/components/NButton'
-import DeleteDialog from './DeleteDialog'
-import DescriptionDialog from './DescriptionDialog'
-import ConfirmDialog from './ConfirmDialog'
-import NoticePanel from './NoticePanel'
-import ItemCompare from '../searchItem/ItemCompare'
+
+import ItemDeleteItemDialog from 'src/components/pages/item/ItemDeleteItemDialog'
+import ItemComparisonMethodDescriptionDialog from 'src/components/pages/item/ItemComparisonMethodDescriptionDialog'
+import ItemConfirmDialog from 'src/components/pages/item/ItemConfirmDialog'
+import ItemCompare from 'src/components/pages/item/ItemCompare'
+import ItemNoticePanel from 'src/components/pages/item/ItemNoticePanel'
 
 export default defineComponent({
   name: 'ItemList',
@@ -138,10 +143,10 @@ export default defineComponent({
     NTable,
     NSelect,
     NButton,
-    DeleteDialog,
-    DescriptionDialog,
-    ConfirmDialog,
-    NoticePanel,
+    ItemDeleteItemDialog,
+    ItemComparisonMethodDescriptionDialog,
+    ItemConfirmDialog,
+    ItemNoticePanel,
     ItemCompare
   },
   props: {
@@ -289,7 +294,7 @@ export default defineComponent({
                               }
                             }
                           }
-                          linkTo('itemListItem', {}, {}, query())
+                          linkTo('itemListItem', {}, query())
                         }
                       },
                       scope?.category[item]
@@ -310,10 +315,10 @@ export default defineComponent({
               ? $t('$price3')
               : $t('$price2'),
           minWidth: 80,
-          prop: 'price',
+          prop: 'avg_price',
           sortable: 'custom',
           render(_, scope) {
-            return numFormat(scope.price)
+            return numFormat(scope.avg_price)
           }
         },
         // sales
@@ -532,19 +537,23 @@ export default defineComponent({
                   {
                     class: 'shop-operate',
                     onClick: () => {
-                      const params = {
-                        id: '206032' // what is this?
-                      }
-                      const state = {
-                        catalogId: 0
+                      const myState = {
+                        Cpage: state.market,
+                        catalogId: state.catalogId,
+                        unique_item_code: encodeURIComponent(
+                          scope.unique_item_code
+                        ),
+                        platform_shop_code: ''
                       }
                       const query = {
-                        catalogId: 0,
-                        itemCode: scope.item_code,
-                        access_type: '',
-                        date: 0
+                        Cpage: state.market,
+                        catalogId: state.catalogId,
+                        unique_item_code: encodeURIComponent(
+                          scope.unique_item_code
+                        ),
+                        platform_shop_code: ''
                       }
-                      linkTo('itemRankTrend', params, state, query)
+                      linkTo('itemPriceTrend', myState, query)
                     }
                   },
                   $t('$shop_operate')
@@ -845,8 +854,8 @@ export default defineComponent({
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
-    const linkTo = (name, params, state, query) => {
-      router.push({ name, params, state, query })
+    const linkTo = (name, state, query) => {
+      router.push({ name, state, query })
     }
 
     watch(

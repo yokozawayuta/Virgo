@@ -298,16 +298,12 @@ function useChart(options) {
             type: 'line',
             smooth: true,
             itemStyle: {
-              normal: {
-                color: colorArr[index]
-              },
-              emphasis: {
-                borderWidth: 4, //  拐点边框宽度
-                shadowBlur: 6 //  阴影渐变范围控制
-              }
+              color: colorArr[index]
             },
             emphasis: {
-              focus: 'series'
+              focus: 'series',
+              borderWidth: 4, //  拐点边框宽度
+              shadowBlur: 6 //  阴影渐变范围控制
             }
           },
           item

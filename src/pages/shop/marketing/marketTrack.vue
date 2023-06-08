@@ -239,7 +239,7 @@ export default {
           {
             label: $t('$shop_now_item_price'),
             width: 150,
-            prop: 'after_title',
+            prop: 'price',
             fitColumn: true
           },
           {
@@ -295,7 +295,14 @@ export default {
             label: $t('$shop_tableName7'),
             width: 150,
             prop: 'pre_point',
-            fitColumn: true
+            fitColumn: true,
+            render(h, scope) {
+              return (
+                <span>
+                  <span class={scope.point_flag === 1 ? 'isSuperdeal' : ''}>{scope.pre_point ? scope.pre_point : ''}</span>
+                </span>
+              )
+            }
           },
           {
             label: $t('$shop_tableName8'),
@@ -308,6 +315,13 @@ export default {
                 <span>{$t('$shop_tableName8')}</span>
                 <Tooltip msg={$t('$shop_point_tooltip')}></Tooltip>
               </span>
+              )
+            },
+            render(h, scope) {
+              return (
+                <span>
+                  <span class={scope.point_flag === 2 ? 'isSuperdeal' : ''}>{scope.after_point ? scope.after_point : ''}</span>
+                </span>
               )
             }
           },

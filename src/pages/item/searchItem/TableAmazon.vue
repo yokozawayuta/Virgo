@@ -73,12 +73,12 @@
       </template>
     </ChartFrame>
   </ResultFrame>
-  <NoticePanel v-if="tableData.length > 0" />
-  <NoticeDialog
+  <ItemNoticePanel v-if="tableData.length > 0" />
+  <ItemNoticeDialog
     :unique_item_codes="unique_item_codes"
     :showDialog="showDialog"
   />
-  <NoticeDialog />
+  <ItemNoticeDialog />
   <ItemCompare @compare="compare" @clearItems="clearItems"></ItemCompare>
 </template>
 <script>
@@ -87,6 +87,7 @@ import { useRouter } from 'vue-router'
 import { cloneDeep } from 'lodash'
 import { $t } from 'src/boot/i18n'
 import { ElMessage, ElTooltip } from 'element-plus'
+
 import store from 'src/store/index.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
@@ -99,15 +100,17 @@ import {
   ITEM_URL,
   RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
+
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
 import ToolTip from 'src/components/Tooltip'
 import NButton from 'src/components/NButton'
 import NSelect from 'src/components/form/NSelect'
-import NoticeDialog from './NoticeDialog'
-import NoticePanel from './NoticePanel'
-import ItemCompare from './ItemCompare'
+
+import ItemNoticeDialog from 'src/components/pages/item/ItemNoticeDialog'
+import ItemNoticePanel from 'src/components/pages/item/ItemNoticePanel'
+import ItemCompare from 'src/components/pages/item/ItemCompare'
 
 export default defineComponent({
   inheritAttrs: false,
@@ -118,8 +121,8 @@ export default defineComponent({
     NTable,
     NButton,
     NSelect,
-    NoticeDialog,
-    NoticePanel,
+    ItemNoticeDialog,
+    ItemNoticePanel,
     ItemCompare
   },
   injects: [
@@ -492,19 +495,23 @@ export default defineComponent({
                   {
                     class: 'shop-operate',
                     onClick: () => {
-                      const params = {
-                        id: '0'
-                      }
-                      const state = {
-                        catalogId: 0
+                      const myState = {
+                        Cpage: state.market,
+                        catalogId: state.catalogId,
+                        unique_item_code: encodeURIComponent(
+                          scope.unique_item_code
+                        ),
+                        platform_shop_code: ''
                       }
                       const query = {
-                        catalogId: 0,
-                        itemCode: scope.item_code,
-                        access_type: '',
-                        date: 0
+                        Cpage: state.market,
+                        catalogId: state.catalogId,
+                        unique_item_code: encodeURIComponent(
+                          scope.unique_item_code
+                        ),
+                        platform_shop_code: ''
                       }
-                      linkTo('itemRankTrend', params, state, query)
+                      linkTo('itemPriceTrend', myState, query)
                     }
                   },
                   $t('$shop_operate')
@@ -629,8 +636,8 @@ export default defineComponent({
       return store.getters['example/getAllAuthPro'](auth)
     }
 
-    const linkTo = (name, params, state, query) => {
-      router.push({ name, params, state, query })
+    const linkTo = (name, state, query) => {
+      router.push({ name, state, query })
     }
 
     /**

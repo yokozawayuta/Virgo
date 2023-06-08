@@ -58,13 +58,7 @@ export default {
       const list = cloneDeep(props.data.list)
       const data = []
       list.forEach((item, index) => {
-        if (index < 20) {
-          data.push({ value: item[props.showType], name: item.category[item.category.length - 1].cid_path_title, cid: item.cid_path })
-        } else if (index === 20) {
-          data.push({ value: item[props.showType], name: 'other', cid: '' })
-        } else {
-          data[20].value += item[props.showType]
-        }
+        data.push({ value: item[props.showType], name: item.category[item.category.length - 1].cid_path_title, cid: item.cid_path })
       })
       seriesData.push({
         name: 'NoSense',

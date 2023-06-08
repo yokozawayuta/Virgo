@@ -215,8 +215,8 @@ export default {
           {
             label: $t('$shop_old_item_name'),
             minWidth: 250,
-            prop: 'after_title',
-            rehder(h, scope) {
+            prop: 'pre_title',
+            render(h, scope) {
               return h(
                 <HtmlText text={getHtml(scope.pre_title, scope.after_title, 'pre')}></HtmlText>
               )
@@ -269,8 +269,15 @@ export default {
           {
             label: $t('$shop_tableName7'),
             width: 200,
+            fitColumn: true,
             prop: 'pre_point',
-            fitColumn: true
+            render(h, scope) {
+              return (
+                <span>
+                  <span class={scope.point_flag === 1 ? 'isSuperdeal' : ''}>{scope.pre_point ? scope.pre_point : ''}</span>
+                </span>
+              )
+            }
           },
           {
             label: $t('$shop_tableName8'),
@@ -281,6 +288,13 @@ export default {
                 <span>
                   <span>{$t('$shop_tableName8')}</span>
                   <Tooltip msg={$t('$shop_point_tooltip')}></Tooltip>
+                </span>
+              )
+            },
+            render(h, scope) {
+              return (
+                <span>
+                  <span class={scope.point_flag === 2 ? 'isSuperdeal' : ''}>{scope.after_point ? scope.after_point : ''}</span>
                 </span>
               )
             }
@@ -310,7 +324,7 @@ export default {
     }
     function getData(type, info) {
       if (type === 'download') {
-        NDownLoad({ ...params, dl_type: info }, '/marketing/track', info)
+        NDownLoad({ ...params, dl_type: info }, '/marketing/get-track-data', info)
       } else if (type === 'search') {
         if (params.date_start === state.dateStart && params.date_end === state.dateEnd && params.track_type === state.type && params.is_superdeal === state.isSuperdeal) { // 页面条件不变
           loading.value = true

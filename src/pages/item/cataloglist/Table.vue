@@ -27,11 +27,13 @@
             class="btn"
             :class="{ active: isActive }"
           >
-            並替
+            {{ $t('$sort') }}
           </NButton>
         </span>
         <span class="q-mr-md">
-          <NButton colorType="white" @click.stop="openDialog()">削除</NButton>
+          <NButton colorType="white" @click.stop="openDialog()">
+            {{ $t('$delete3') }}
+          </NButton>
         </span>
       </template>
       <template #content>
@@ -57,29 +59,32 @@
       </template>
     </ChartFrame>
   </ResultFrame>
-  <DeleteDialog :checked="checked" :checkedName="checkedName" />
+  <ItemDeleteCatalogDialog :checked="checked" :checkedName="checkedName" />
 </template>
 
 <script>
 import { defineComponent, reactive, toRefs, watch, inject, computed } from 'vue'
-import { numFormat } from 'src/util/numFormat.js'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElTooltip } from 'element-plus'
+
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 import {
   getCatalogList,
   orderCatalog,
   RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
-import store from 'src/store/index.js'
+import { numFormat } from 'src/util/numFormat.js'
+import { getSmallImg } from 'src/util/getSmallImg.js'
+import { useMixPagination } from 'src/util/mixPagination.js'
+
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable.vue'
 import NButton from 'src/components/NButton'
-import Rename from './Rename'
-import DeleteDialog from './DeleteDialog'
+
+import ItemDeleteCatalogDialog from 'src/components/pages/item/ItemDeleteCatalogDialog'
+import ItemRenameCatalog from 'src/components/pages/item/ItemRenameCatalog'
 
 export default defineComponent({
   name: 'CatalogListTable',
@@ -88,7 +93,7 @@ export default defineComponent({
     ChartFrame,
     NTable,
     NButton,
-    DeleteDialog
+    ItemDeleteCatalogDialog
   },
   emits: ['emitDownload'],
   injects: ['showDialog', 'refresh'],
@@ -134,7 +139,7 @@ export default defineComponent({
             const props = `${scope.catalog_id} ${scope.catalog_title}`
             return h('div', [
               h('span', { id: scope.catalog_id }, scope.catalog_title + ' '),
-              h(Rename, {
+              h(ItemRenameCatalog, {
                 name: props
               })
             ])
@@ -567,7 +572,7 @@ export default defineComponent({
       showOrder,
       linkTo,
       NButton,
-      Rename,
+      ItemRenameCatalog,
       ...toRefs(state)
     }
   }

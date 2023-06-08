@@ -13,7 +13,6 @@
         :key="item.catalog_id"
         :label="item.catalog_title"
         :value="item.catalog_id"
-          @click="setCheckedTypeStr(item.label)"
       />
     </el-select>
    <p>{{$t('$stat_add_item_title8')}} <span class="red">{{ folderNum }}</span>{{ $t('$stat_add_item_title2') }}</p>
@@ -68,19 +67,18 @@ export default defineComponent({
         }),
         catalog_id: state.categoryId
       }
-      if (params.unique_item_codes.length > 0) {
-        state.showDialog = false
-        state.errorDialog = true
-        return false
-      }
       noticeItems(params).then(res => {
         if (res.data.code === 20000) {
           state.showDialog = false
           state.successDialog = true
-          if (res.data.data.success * 1 > state.totalNum - state.noticeNum) {
-            ElMessage.success($t('$stat_add_item_analysis') + $t('$stat_add_item_title15'))
+          if (res.data.data.success * 1 > 0) {
+            if (res.data.data.success * 1 <= state.totalNum - state.noticeNum) {
+              ElMessage.success($t('$stat_add_item_analysis') + $t('$stat_add_item_title15'))
+            } else {
+              ElMessage.error($t('$stat_add_item_analysis') + $t('$stat_add_item_title16'))
+            }
           } else {
-            ElMessage.error($t('$stat_add_item_analysis') + $t('$stat_add_item_title16'))
+            ElMessage.warning($t('$shop_tableName32'))
           }
         } else {
           ElMessage.error(res.data.message)
@@ -95,17 +93,25 @@ export default defineComponent({
           state.categoryId = res.data.data.list[0].catalog_id
           state.folderList = res.data.data.list
           state.folderNum = res.data.data.list[0].item_count || 0
+          state.showDialog = true
         }
       })
     }
     function addDialog() {
       getData()
-      state.showDialog = true
+    }
+    function setSubType(param) {
+      state.folderList.forEach(item => {
+        if (item.catalog_id === param) {
+          state.folderNum = item.item_count
+        }
+      })
     }
     return {
       ...toRefs(state),
       addItem,
-      addDialog
+      addDialog,
+      setSubType
     }
   }
 })
