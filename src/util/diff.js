@@ -5,11 +5,9 @@ const diffText = function (prevText, currentText) {
   const diffResults = diffMatchPatch.diff_main(prevText, currentText)
   return diffResults
 }
-// text1,改名前 text2 改名后 new 标红 pre 标绿 顺序别反了，
 export const getHtml = function (text1, text, type) {
   if (text1 && text) {
     const diffResults = diffText(text1, text)
-    console.log(diffResults)
     let str = '<span>'
     if (type === 'pre') { // 旧名
       diffResults.forEach(item => {
