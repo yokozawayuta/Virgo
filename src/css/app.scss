@@ -1,6 +1,7 @@
 // app global css in SCSS form
 @import url('../pages/shop/shop.scss');
 @import url('../pages/shop/common.scss');
+@import url('./item.scss');
 @import url('../pages/dashboard/dashboard.scss');
 * {
   font-family: 'Noto Sans', sans-serif;
@@ -24,6 +25,10 @@ body{
 .b-row {
   flex-flow: row;
 }
+/**
+ * FIXME: typo
+ * b-row-nowrap
+*/
 .b-row-nowarp {
   flex-flow: row nowrap;
 }
@@ -337,6 +342,10 @@ a {
   align-items: center;
   justify-content: center;
 }
+/**
+ * FIXME: typo
+ * scatter-tooltip
+ */
 .scatter-tootip{
   max-width:600px;
   white-space:pre-line;
