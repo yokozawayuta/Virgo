@@ -5,13 +5,11 @@
     <ItemList />
     <div v-if="Object.keys(catalogInfo).length">{{ catalogInfo }}</div>
     <div v-else class="showNoData">{{ $t('$noData') }}</div>
-    <WordList />
   </item-list-tab>
 </template>
 
 <script setup>
 import { useRoute, useRouter } from 'vue-router'
-import WordList from 'src/pages/item/component/WordList.vue'
 import Condition from 'src/pages/item/track/Condition.vue'
 import ItemList from 'src/pages/item/track/ItemList.vue'
 import { $t } from 'src/boot/i18n'
@@ -26,9 +24,7 @@ const router = useRouter()
 const route = useRoute()
 const market = arrayToString(route.query.Cpage) || 'rakuten'
 const catalogId = arrayToString(route.query.catalogId) || '0'
-const currentBreadCrumb = [
-  { linkName: $t('$trackItem') }
-]
+const currentBreadCrumb = [{ linkName: $t('$trackItem') }]
 const catalogInfo = store.getters['item/getCatalogInfo']
 
 // TODO:

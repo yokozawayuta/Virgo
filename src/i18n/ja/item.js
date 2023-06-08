@@ -92,6 +92,7 @@ export default {
   $itemTooltipRakuten1: 'タグ情報は毎月10日～15日に反映されます',
   $itemTooltipRakuten2: '在庫検索は弊社で情報を収集した時点における在庫有無を表示します。',
   $itemTooltipYahoo: '在庫検索は弊社で情報を収集した時点における在庫有無を表示します。',
+  $confirmMove: '移動しますか?',
   $moved: '移動しました',
   $filteredByCategoryLv4: '第4階層ジャンルでフィルタしました。',
   $filteredByCategoryLv3: '第3階層ジャンルでフィルタしました。',
@@ -112,5 +113,6 @@ export default {
   $splineChart: '曲線グラフ',
   $selectPeriod: '期間選択',
   $yen: '円',
-  $multiple: '倍'
+  $multiple: '倍',
+  $nowDisplayAndMax: '現在表示中/追跡上限'
 }
