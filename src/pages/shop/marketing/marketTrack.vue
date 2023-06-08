@@ -239,7 +239,7 @@ export default {
           {
             label: $t('$shop_now_item_price'),
             width: 150,
-            prop: 'after_title',
+            prop: 'price',
             fitColumn: true
           },
           {
