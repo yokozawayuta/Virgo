@@ -320,8 +320,15 @@ export default {
         { title: $t('$shop_search_21') },
         { title: $t('$shop_search_22') },
         { title: $t('$shop_search_55') }
-      ]
+      ],
+      mixParams: {}
     })
+
+    function setMixParams(params) {
+      Object.keys(params).forEach(key => {
+        state.mixParams[key] = params[key]
+      })
+    }
 
     const geneValidatePass = (type) => {
       const start = type + '_start'
@@ -687,8 +694,9 @@ export default {
       if (state.condition.market === 'rakuten') {
         state.condition.rakuten_event = optionsState.eventOptions[0].value
       }
-      state.condition.cur_month_sales_start = 5000
-      state.condition.explosive_index_start = 2
+      state.condition.cur_month_sales_start = '5000'
+      state.condition.explosive_index_start = '2'
+      setMixParams(state.condition)
     }
 
     const tableNameList = [
@@ -880,12 +888,13 @@ export default {
     } = useMixPagination({
       step: 1,
       apiFunc: searchShop,
-      params: state.condition,
+      params: state.mixParams,
       resultFunc,
       cancelMountedQuery: true
     })
 
     function getData() {
+      setMixParams(state.condition)
       queryData(1, true)
     }
 
@@ -1032,7 +1041,7 @@ export default {
 
     function hanldeDownload(type) {
       const param = {
-        ...state.condition,
+        ...state.mixParams,
         dl_type: type
       }
       if (param.cur_month_sales_start !== '') {

@@ -64,7 +64,6 @@ import CategoryCascadeSales from 'src/components/categorySales.vue'
 import { $t } from 'src/boot/i18n'
 import { getMonthsInRange } from 'src/util/date'
 import router from 'src/router/index.js'
-import { filterParams } from 'src/util/diff'
 export default {
   // 接受路由参数 cid_path， shop， date
   name: 'shopItems',
@@ -264,7 +263,7 @@ export default {
           return (
             <span>
             <span>{$t('$shop_month_sales_num')}</span>
-            <Tooltip msg={$t('$shop_month_sales_num_tooltip')}></Tooltip>
+            <Tooltip msg={state.market === 'rakuten' ? $t('$shop_tableName33') : $t('$shop_tableName34')}></Tooltip>
             </span>
           )
         }
@@ -286,6 +285,11 @@ export default {
       } else if (type === 'download') {
         NDownLoad({ ...params, dl_type: info }, '/shop/get-compare-shop-items', info)
       } else if (type === 'search') {
+        if (state.shops.length === 0) {
+          state.shopList.forEach(item => {
+            state.shops.push(item.platform_shop_code)
+          })
+        }
         if (params.cid_path === state.cidPath && params.date === state.date && JSON.stringify(params.platform_shop_codes) === JSON.stringify(state.shops)) { // 页面条件不变
           loading.value = true
           setTimeout(() => { loading.value = false }, 1000)
@@ -293,17 +297,7 @@ export default {
           params.cid_path = state.cidPath
           params.platform_shop_codes = state.shops
           params.date = state.date
-          router.push({
-            name: 'shopItems',
-            query: filterParams({
-              Cpage: state.market,
-              shops: state.shops.length === state.shopList.length ? '' : state.shops ? encodeURIComponent(JSON.stringify(state.shops)) : '',
-              cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-              date: params.date,
-              sort_type: params.sort_type,
-              order_type: params.order_type
-            })
-          })
+          queryData(1, true)
         }
       }
     }

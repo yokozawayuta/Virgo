@@ -33,7 +33,7 @@ function useMixPagination(options) {
     if (
       step &&
       totalData.value.length > 0 &&
-      parseInt(curPage / (step + 1) + 1) === oldPage.value &&
+      parseInt(((curPage - 1) / step) + 1) === oldPage.value &&
       !isFocus
     ) {
       // 假分页
@@ -58,7 +58,7 @@ function useMixPagination(options) {
       }
       options
         .apiFunc({
-          page: parseInt(curPage / (step + 1) + 1),
+          page: parseInt(((curPage - 1) / step) + 1),
           page_size: handlePageSize,
           ...toRaw(options.params)
         })
@@ -93,6 +93,8 @@ function useMixPagination(options) {
             state.totalNum = resData.total_num
             oldPage.value = resData.cur_page
           }
+        })
+        .catch(() => {
         })
         .finally(() => {
           state.loading = false
