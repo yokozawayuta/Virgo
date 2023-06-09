@@ -648,7 +648,7 @@ export default {
 
     function hanldeDownload(type) {
       const param = {
-        ...state.condition,
+        ...state.mixParams,
         dl_type: type
       }
 

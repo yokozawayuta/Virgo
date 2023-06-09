@@ -1041,7 +1041,7 @@ export default {
 
     function hanldeDownload(type) {
       const param = {
-        ...state.condition,
+        ...state.mixParams,
         dl_type: type
       }
       if (param.cur_month_sales_start !== '') {
