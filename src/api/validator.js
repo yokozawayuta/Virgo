@@ -13,8 +13,12 @@ class ValidatorRules {
   }
 
   endIsBiggerThanStart(start, end) {
-    if (start > end) {
-      return false
+    if ((start || start === 0) && (end || end === 0)) {
+      if (start > end) {
+        return false
+      } else {
+        return true
+      }
     } else {
       return true
     }
