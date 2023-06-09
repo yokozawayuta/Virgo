@@ -8,6 +8,7 @@
 
 <script>
 import { computed, defineComponent, onMounted, watch } from 'vue'
+import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
 
 export default defineComponent({
@@ -79,7 +80,7 @@ export default defineComponent({
           <p>${params.data.date}</p>
         </div>
         <div>
-          <p>{{ $t('$hotShop_table14') }}:${params.data.value}</p>
+          <p>${$t('$shop_detail_24')}:${params.data.value}</p>
         </div>
       </div>
       `
