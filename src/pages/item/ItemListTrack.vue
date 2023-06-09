@@ -1,5 +1,5 @@
 <template>
-  <div class="stat-breadCrumb">
+  <div class="breadCrumb">
     <template v-for="(item, index) in breadCrumb" :key="index">
       <span class="split" v-if="index !== 0">></span>
       <span
@@ -26,10 +26,10 @@
           ></q-icon>
         </template>
         <template #btns>
+          <span @click.stop="showDialog2 = true" class="compare-item">
+            {{ $t('$wayOfCompareItems') }}
+          </span>
           <div v-if="getAllAuthPro('CsvDownload')" class="margin-right20">
-            <span @click.stop="showDialog = true" class="compare-item">
-              {{ $t('$wayOfCompareItems') }}
-            </span>
             <NormalBtn
               class="btn margin-right20"
               label="XLS DL"
@@ -52,48 +52,51 @@
             :tableData="tableData"
             @changeSort="getItemData('order', $event)"
           ></NTable>
+          <div class="pagination-content">
+            <el-pagination
+              background
+              layout="prev, pager, next"
+              :total="totalNum"
+              v-model:current-page="curPage"
+              :pageSize="pageSize"
+              class="b-justify-end q-mt-md"
+            />
+          </div>
         </template>
       </ChartFrame>
     </ResultFrame>
   </div>
-  <div class="pagination-content">
-    <el-pagination
-      background
-      layout="prev, pager, next"
-      :total="totalNum"
-      v-model:current-page="curPage"
-      :pageSize="pageSize"
-      class="b-justify-end q-mt-md"
-    />
-  </div>
-  <ItemCompareDialog
-    v-model="showDialog"
-    @callback="showDialog = false"
-  ></ItemCompareDialog>
+  <ItemCompare @compare="compare" @clearItems="clearItems"></ItemCompare>
 </template>
 
 <script>
+import { reactive, toRefs, ref, watch, onMounted, provide } from 'vue'
+import { useRouter } from 'vue-router'
+import { ElMessage, ElTooltip } from 'element-plus'
+import dayjs from 'dayjs'
+
+import { $t } from 'src/boot/i18n'
+import router from 'src/router/index.js'
+import store from 'src/store/index.js'
+
+import { NDownLoad } from 'src/util/download'
+import { numFormat } from 'src/util/numFormat'
+import { getSmallImg } from 'src/util/getSmallImg.js'
+import { useMixPagination } from 'src/util/mixPagination.js'
+import { getItemList } from 'src/api/item'
+
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
-import ItemCompareDialog from './compare/ItemCompareDialog.vue'
 import NormalBtn from 'src/components/NormalBtn.vue'
-import { reactive, toRefs, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { numFormat } from 'src/util/numFormat'
-import dayjs from 'dayjs'
-import { $t } from 'src/boot/i18n'
-import { getItemList } from 'src/api/item'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { NDownLoad } from 'src/util/download'
 import Tooltip from 'src/components/Tooltip.vue'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import AddBtnVue from './component/SetTrackItemBtn.vue'
+
+import SetTrackItemBtn from 'src/components/pages/item/ItemSetTrackItemBtn.vue'
+import ItemCompare from 'src/components/pages/item/ItemCompare'
+// import ItemNoticePanel from 'src/components/pages/item/ItemNoticePanel' // not implement until bug solved
 
 export default {
-  components: { ResultFrame, ChartFrame, NormalBtn, NTable, ItemCompareDialog },
+  components: { ResultFrame, ChartFrame, NormalBtn, NTable, ItemCompare },
   setup() {
     const route = useRouter()
     const resize = () => {
@@ -102,14 +105,14 @@ export default {
     const state = reactive({
       chartId: 'itemTrack',
       breadCrumb: [],
-      showDialog: false,
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      catalog: route.currentRoute.value.query?.catalog || 'price' // price, title
+      catalog: route.currentRoute.value.query?.catalog || 'price', // price, title
+      showDialog2: ref(false)
     })
     const params = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       catalog_id: 0,
-      track_type: route.currentRoute.value.query?.catalog || 'price',
+      track_type: route.currentRoute.value.query?.type || 'price',
       sort_type: 'last_30_sales',
       order_type: 'desc'
     })
@@ -123,6 +126,31 @@ export default {
       router.push({ name: 'mainlayout', query: { Cpage: 'amazon' } })
     }
 
+    // item compare
+    const pickupItems = ref([])
+    provide('compareItems', pickupItems)
+    // const pickupItems = ref(inject('compareItems'))
+    const checkInclude = (code) => {
+      const arr = pickupItems.value || []
+      return (
+        arr.filter((item) => item.unique_item_code.includes(code)).length === 0
+      )
+    }
+    const pushItems = (params) => {
+      pickupItems.value.push(params)
+    }
+    const clearItems = () => {
+      pickupItems.value = []
+    }
+    const compare = () => {
+      const uic = pickupItems.value.map((el) => el.unique_item_code)
+      router.push({
+        name: 'itemCompareItem',
+        state: { uniqueItemCodes: uic },
+        query: {}
+      })
+    }
+
     function getNameList() {
       state.tableName = [
         {
@@ -130,11 +158,22 @@ export default {
           prop: 'item_image',
           fixed: true,
           render(h, scope, $index) {
-            return h(
-              <div style="display:flex; flex-flow:row; align-items:center; justify-content:flex-start">
-                <img src={scope.item_image} style="width:60px;height:60px" />
-              </div>
-            )
+            const img = scope.item_image ? scope.item_image : ''
+            const url = getSmallImg(state.market, img)
+            return h('img', {
+              src: url,
+              class: 'search-image',
+              onClick: () => {
+                if (checkInclude(scope.unique_item_code)) {
+                  pushItems({
+                    item_image: scope.item_image,
+                    unique_item_code: scope.unique_item_code
+                  })
+                } else {
+                  ElMessage({ message: $t('$compare_info3'), type: 'warning' })
+                }
+              }
+            })
           }
         },
         {
@@ -289,7 +328,7 @@ export default {
                   label: $t('$sales'),
                   prop: 'last_7_sales',
                   sortable: 'custom',
-                  minWidth: 80,
+                  width: 105,
                   fitColumn: true,
                   // prettier-ignore
                   headerRender(h, scope) {
@@ -313,7 +352,7 @@ export default {
                   label: $t('$quantity'),
                   prop: 'last_7_num',
                   sortable: 'custom',
-                  width: 40,
+                  width: 65,
                   fitColumn: true
                 }
               ]
@@ -326,7 +365,7 @@ export default {
                 {
                   label: $t('$sales'),
                   prop: 'last_14_sales',
-                  minWidth: 80,
+                  width: 105,
                   sortable: 'custom',
                   fitColumn: true,
                   // prettier-ignore
@@ -350,7 +389,7 @@ export default {
                 {
                   label: $t('$quantity'),
                   prop: 'last_14_num',
-                  width: 40,
+                  width: 65,
                   sortable: 'custom',
                   fitColumn: true
                 }
@@ -364,7 +403,7 @@ export default {
                 {
                   label: $t('$sales'),
                   prop: 'last_30_sales',
-                  minWidth: 80,
+                  width: 105,
                   sortable: 'custom',
                   fitColumn: true,
                   // prettier-ignore
@@ -388,7 +427,7 @@ export default {
                 {
                   label: $t('$quantity'),
                   prop: 'last_30_num',
-                  width: 40,
+                  width: 65,
                   sortable: 'custom',
                   fitColumn: true
                 }
@@ -417,7 +456,7 @@ export default {
         },
         {
           label: $t('$track'),
-          minWidth: 90,
+          width: 90,
           prop: 'index',
           render(h, scope) {
             const priceValue = () => {
@@ -427,7 +466,7 @@ export default {
               return scope.status?.price_title ? $t('$open') : $t('$close')
             }
             return h('div', {}, [
-              h(AddBtnVue, {
+              h(SetTrackItemBtn, {
                 market: state.market,
                 unique_item_code: scope.unique_item_code,
                 track_type: 'price',
@@ -435,7 +474,7 @@ export default {
                 bool: scope.status?.price_track,
                 type: $t('$priceOmit')
               }),
-              h(AddBtnVue, {
+              h(SetTrackItemBtn, {
                 market: state.market,
                 unique_item_code: scope.unique_item_code,
                 track_type: 'title',
@@ -448,17 +487,27 @@ export default {
         },
         {
           label: $t('$operate'),
-          minWidth: 60,
+          width: 60,
           render(h, scope) {
             return h(
-              <span
-                class="shop-operate"
-                onClick={() => {
-                  goToPath('detail', scope.unique_item_code)
-                }}
-              >
-                {$t('$shop_operate')}
-              </span>
+              ElTooltip,
+              {
+                content: $t('$gotoItemDetail'),
+                effect: 'light',
+                offset: 1
+              },
+              () => [
+                h(
+                  'span',
+                  {
+                    class: 'shop-operate',
+                    onClick: () => {
+                      goToPath('detail', scope.unique_item_code)
+                    }
+                  },
+                  $t('$shop_operate')
+                )
+              ]
             )
           }
         }
@@ -555,6 +604,19 @@ export default {
       return store.getters['example/getAllAuthPro'](auth)
     }
 
+    watch(
+      () => pickupItems.value.length,
+      (newVal) => {
+        localStorage.setItem('items', JSON.stringify(pickupItems.value))
+      }
+    )
+    onMounted(() => {
+      const status = JSON.parse(localStorage.getItem('items'))
+      if (status?.length > 0) {
+        pickupItems.value = status
+      }
+    })
+
     return {
       ...toRefs(state),
       params,
@@ -565,19 +627,26 @@ export default {
       totalNum,
       resData,
       defaultSort,
+      compare,
+      pickupItems,
+      clearItems,
       getItemData,
       getNameList,
       openSetDialog,
       changeFolder,
       goToPath,
       getAllAuthPro,
-      resize
+      resize,
+      ElTooltip
     }
   }
 }
 </script>
 
 <style scoped lang="scss">
+.compare-item {
+  height: auto;
+}
 .content {
   min-height: 500px;
   background: #ffffff;
@@ -597,5 +666,23 @@ export default {
   align-items: center;
   justify-content: flex-end;
   margin-top: 5px;
+}
+:deep(.search-image) {
+  width: auto;
+  height: auto;
+  max-width: 60px;
+  max-height: 60px !important;
+  vertical-align: middle;
+}
+:deep(.el-pagination) {
+  margin-top: 0px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+:deep(.el-table th.el-table__cell) {
+  padding: 4px 0;
+}
+:deep(.el-table th .cell) {
+  line-height: 110% !important;
 }
 </style>

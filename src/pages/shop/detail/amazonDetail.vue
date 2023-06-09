@@ -1,0 +1,404 @@
+<template>
+  <div class="shop-breadCrumb ">
+   <template v-for="(item, index) in breadCrumb" :key="index">
+     <span class="split" v-if="index !== 0"> > </span>
+     <span :class="item.path ? 'shop-hover-underline' : ''" @click="item.path ? goToPath(item.path) : ''">{{ item.title }}</span>
+   </template>
+ </div>
+ <ConditionFrame icon="fas fa-sliders-h">
+   <div >
+    <el-row>
+      <el-col :span="8">
+        <el-form class="shop-form" label-position="left">
+          <el-form-item :label="$t('$logDate')">
+            <NDatePicker v-model="dateStart"></NDatePicker>
+            &nbsp;~&nbsp;
+            <NDatePicker v-model="dateEnd"></NDatePicker>
+          </el-form-item>
+          <el-form-item :label="$t('$shop_detail_34')">
+            <NRadio v-model="type" :dataList="typeList"></NRadio>
+          </el-form-item>
+          <span @click="getData('search','')" class="shop-search">{{$t('$search')}}</span>
+        </el-form>
+      </el-col>
+      <el-col :span="15">
+        <div class="condition-right">
+          <div class="asin-info">
+            <el-row>
+              <span class="item-title">{{ $t('$itemName') }}:<a :href="resData?.info?.item_url" target="_blank">{{resData?.info?.item_title}}</a></span>
+            </el-row>
+            <el-row>
+              <el-col :span="12">
+                <span>{{ $t('$asin') }}:</span>
+                <span>{{ resData?.info?.asin }}</span>
+              </el-col>
+              <el-col :span="12">
+                <span>{{ $t('$shop_tableName28') }}:</span>
+                <span>{{ resData?.info?.rank_asin }}</span>
+              </el-col>
+            </el-row>
+            <el-row>
+              <el-col :span="12">
+                <span>{{ $t('$price2') }}:</span>
+                <span>{{ resData?.info?.price }}</span>
+              </el-col>
+              <el-col :span="12">
+                <span>{{ $t('$updateTime') }}:</span>
+                <span>{{ resData?.info?.update_date }}</span>
+              </el-col>
+            </el-row>
+            <el-row>
+              <el-col :span="12">
+                <span>{{ $t('$reviewNum2') }}:</span>
+                <span>{{ resData?.info?.review_num }}</span>
+              </el-col>
+              <el-col :span="12">
+                <span>{{ $t('$evaluation') }}:</span>
+                <span>{{ resData?.info?.review_rate }}</span>
+              </el-col>
+            </el-row>
+            <el-row>
+              <el-col :span="12">
+                <span>{{ $t('$visitors') }}</span>
+                <span>{{ resData?.info?.fba_count }}</span>
+              </el-col>
+              <el-col :span="12">
+                <span>{{ $t('$fba') + $t('$visitors') }}</span>
+                <span>{{ resData?.info?.shop_fba_count }}</span>
+              </el-col>
+            </el-row>
+          </div>
+          <img :src="resData?.info?.item_image" width="110px" height="110px" />
+        </div>
+      </el-col>
+    </el-row>
+   </div>
+ </ConditionFrame>
+ <div class="margin-collapse"></div>
+ <ResultFrame v-loading="loading">
+   <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" :collapse="true">
+    <template #btns>
+      <spna></spna>
+    </template>
+     <template #title>
+       <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+       {{ $t('$shop_list_42') }}
+     </template>
+     <template #content>
+       <div class="table-content" v-loading="loading">
+         <NTable border :tableName="tableName" :tableData="tableData" height="600px" v-show="searchType === 'table'"></NTable>
+         <div id="line1" style='width: 100%; height: 400px;' v-show="searchType === 'chart'"></div>
+         <div id="line2" style='width: 100%; height: 400px;' v-show="searchType === 'chart'"></div>
+       </div>
+       <div>
+
+       </div>
+       <div class=".shop-pagination-contentt">
+         <el-pagination
+           background
+           layout="prev, pager, next"
+           :total="totalNum"
+           v-model:current-page="curPage"
+           :pageSize="pageSize"
+           class="b-justify-end q-mt-md"
+         />
+       </div>
+       <div class="margin-collapse"></div>
+     </template>
+   </ChartFrame>
+ </ResultFrame>
+</template>
+<script>
+import { nextTick, reactive, toRefs } from 'vue'
+import ConditionFrame from 'src/components/ConditionFrame'
+import ResultFrame from 'src/components/ResultFrame'
+import ChartFrame from 'src/components/ChartFrame'
+import NDatePicker from 'src/components/form/NDatePicker.vue'
+import NTable from 'src/components/NTable'
+import { useRouter } from 'vue-router'
+import { $t } from 'src/boot/i18n'
+import router from 'src/router/index.js'
+import { filterParams } from 'src/util/diff'
+import { getShopDetail } from 'src/api/shop'
+import { getItemInfo } from 'src/api/item'
+import NRadio from 'src/components/form/NRadio.vue'
+import { getCompareShop } from '../list/compare/compare'
+import dayjs from 'dayjs'
+import { getAmazonItemTrend } from 'src/api/shop/shop'
+import { numFormat } from 'src/util/numFormat'
+import { lineOption } from 'src/util/echartsOption'
+import * as echarts from 'echarts'
+export default {
+  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NDatePicker, NRadio },
+  setup() {
+    const route = useRouter()
+    const state = reactive({
+      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      platformShopCode: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
+      uniqueItemCode: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : '',
+      dateStart: route.currentRoute.value.query?.date_start || '',
+      dateEnd: route.currentRoute.value.query?.date_end || '',
+      type: route.currentRoute.value.query?.type || 'chart',
+      tableName: [],
+      tableData: [],
+      resData: {},
+      loading: true,
+      breadCrumb: [],
+      lineCompareOption1: null,
+      lineCompareOption2: null,
+      typeList: [{ value: 'chart', label: $t('$shop_detail_35') }, { value: 'table', label: $t('$trend_table6') }]
+    })
+    const now = new Date()
+    if (!state.dateStart) {
+      state.dateStart = dayjs(new Date(now.getFullYear(), now.getMonth() - 1, 1)).format('YYYY-MM-DD')
+      if (new Date(state.dateStart).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() || new Date(state.dateStart).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()) {
+        state.dateStart = dayjs(new Date(getCompareShop('shop-dateRange').dayRange.end.getFullYear(), getCompareShop('shop-dateRange').dayRange.end.getMonth() - 1, 1)).format('YYYY-MM-DD')
+      }
+    }
+    if (!state.dateEnd) {
+      state.dateEnd = dayjs(now.getTime() - 3600 * 24 * 5 * 1000).format('YYYY-MM-DD')
+      if (!state.dateEnd || new Date(state.dateEnd).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime() || new Date(state.dateEnd).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime()) {
+        state.dateEnd = dayjs(getCompareShop('shop-dateRange').dayRange.end.getTime() - 3600 * 24 * 5 * 1000).format('YYYY-MM-DD')
+      }
+    }
+    if (state.market !== 'amazon') {
+      router.push({ name: '404' })
+    }
+    state.breadCrumb.push({ title: 'Amazon' }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all'), path: 'shopList' })
+    function getShopInfo() {
+      const params = {
+        market: state.market,
+        platform_shop_code: state.platformShopCode
+      }
+      getShopDetail(params).then(res => {
+        if (res.data.code === 20000) {
+          state.breadCrumb.push({ title: res.data.data.shop_title, path: 'list' })
+          getItemDetail()
+        }
+      })
+    }
+    function getItemDetail() {
+      const params = {
+        market: state.market,
+        unique_item_codes: [state.unique_item_code]
+      }
+      getItemInfo(params).then(res => {
+        if (res.data.code === 20000) {
+          state.breadCrumb.push({ title: $t('$shopAdd') }, { title: $t('$shop_tableName27') })
+        }
+      })
+    }
+    getShopInfo()
+
+    const params = reactive({
+      market: state.market,
+      date_start: state.dateStart,
+      searchType: state.type,
+      date_end: state.dateEnd,
+      platform_shop_code: state.platformShopCode,
+      unique_item_code: state.uniqueItemCode
+    })
+    function getTableName(data) {
+      state.tableName = [
+        {
+          label: $t('$logDate'),
+          minWidth: 80,
+          prop: 'date'
+        },
+        {
+          label: $t('$price2'),
+          minWidth: 80,
+          prop: 'price'
+        },
+        {
+          label: $t('$shop_tableName29'),
+          minWidth: '240',
+          children: [
+            { label: $t('$shop_tableName30'), children: [] },
+            { label: $t('$shop_tableName31'), children: [] }
+          ]
+        }
+      ]
+      if (data.category_rank?.length <= 0 || !data.category_rank) {
+        state.tableName.splice(2, 1)
+      } else {
+        data.category_rank.forEach((item, index) => {
+          if (index === 0) {
+            state.tableName[2].children[0].children.push({
+              label: item.cid_path_title,
+              prop: 'category0',
+              width: 'auto',
+              minWidth: 80
+            })
+          } else {
+            state.tableName[2].children[1].children.push({
+              label: item.cid_path_title,
+              prop: 'category' + index,
+              minWidth: 80
+            })
+          }
+        })
+        if (data.category_rank?.length === 1) {
+          state.tableName[2].children.splice(1, 1)
+        }
+      }
+    }
+    function getTableData() {
+      state.loading = true
+      getAmazonItemTrend(params).then(res => {
+        if (res.data.code === 20000) {
+          state.resData = res.data.data.list[0]
+          state.loading = false
+          getTableName(res.data.data.list[0])
+          formatter(res.data.data.list[0])
+          const priceArr = [{
+            title: state.resData.info.item_title,
+            value: [],
+            xData: []
+          }]
+          res.data.data.list[0].price.forEach(item => {
+            priceArr[0].value.push(item.value)
+            priceArr[0].xData.push(item.date)
+          })
+          state.lineCompareOption1 = lineOption(priceArr)
+          state.lineCompareOption1.legend.data = []
+          state.lineCompareOption1.tooltip.formatter = function (params) {
+            const data = `<div>
+                      <div>${params[0].name}</div>
+                      <div><span class="red">${$t('$price4')}:</span>${params[0].value}</div>
+                  </div>
+                  `
+            const html =
+              '<div style="font-size:10px; font-weight: 700; color:#000">' + data + '</div>'
+            return html
+          }
+          const categoryList = []
+          res.data.data.list[0].category_rank.forEach((item, index) => {
+            categoryList.push({
+              title: item.cid_path_title,
+              xData: [],
+              value: []
+            })
+            item.trend.forEach(items => {
+              categoryList[index].value.push(items.rank)
+              categoryList[index].xData.push(items.date)
+            })
+          })
+          state.lineCompareOption2 = lineOption(categoryList)
+          state.lineCompareOption2.legend = {
+            bottom: '20'
+          }
+          state.lineCompareOption2.gril = {
+            bottom: '20%'
+          }
+          // state.lineCompareOption2.tooltip.formatter = function (param) {
+          //   const data = `<div>
+          //             <div>${params.name}</div>
+          //             <div>${numFormat(params.data.value / 1000000, 2) + $t('$shop_tableName18')} ${params.data.price > 0 ? numFormat(params.data.price) + '(' + $t('$price2') + ')' : ''} </div>
+          //         </div>
+          //         `
+          //   const html =
+          //     '<div style="font-size:10px; font-weight: 700; color:#000">' + data + '</div>'
+          //   return html
+          // }
+          nextTick(() => {
+            const myChart1 = echarts.init(document.getElementById('line1'))
+            const myChart2 = echarts.init(document.getElementById('line2'))
+            myChart1.group = 'group1'
+            myChart2.group = 'group1'
+            echarts.connect('group1')
+            myChart1.setOption(state.lineCompareOption1)
+            myChart2.setOption(state.lineCompareOption2)
+          })
+        }
+      }).catch(() => {})
+    }
+    function formatter(obj) {
+      state.tableData = []
+      obj?.price.forEach(item => {
+        const object = {
+          date: item.date,
+          price: numFormat(item.value)
+        }
+        obj?.category_rank?.forEach((items, index) => {
+          items.trend.forEach(params => {
+            if (params.date === item.date) {
+              object['category' + index] = params.rank
+            }
+          })
+        })
+        state.tableData.push(object)
+      })
+    }
+    getTableData()
+    function getData(type, info) {
+      if (params.date_start === state.dateStart && params.date_end === state.dateEnd) {
+        params.searchType = state.type
+        state.loading = true
+        setTimeout(() => { state.loading = false }, 1000)
+      } else {
+        params.date_start = state.dateStart
+        params.date_end = state.dateEnd
+        params.searchType = state.type
+        router.push({
+          name: 'amazonDetail',
+          query: filterParams({
+            Cpage: state.market,
+            platform_shop_code: state.platformShopCode ? encodeURIComponent(state.platformShopCode) : '',
+            unique_item_code: state.uniqueItemCode ? encodeURIComponent(state.uniqueItemCode) : '',
+            date_start: state.dateStart || '',
+            date_end: state.dateEnd || '',
+            type: params.searchType || ''
+          })
+        })
+      }
+    }
+    function goToPath(path, code) {
+      if (path === 'goBack') {
+        router.push({ name: 'trendDetail', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platformShopCode), cid_path: encodeURIComponent(code), date: params.date, type: params.date_type }) })
+      } else {
+        router.push({ name: path, query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platformShopCode) }) })
+      }
+    }
+    return {
+      ...toRefs(state),
+      ...toRefs(params),
+      getData,
+      goToPath
+    }
+  }
+}
+</script>
+<style scoped lang="scss">
+.condition-right{
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+  img{
+    width: 160px;
+    height: 160px;
+  }
+  .asin-info{
+    width: 0;
+    flex:1;
+    .el-col{
+      height: 30px;
+      line-height: 30px;
+    }
+  }
+  .item-title{
+    text-overflow: -o-ellipsis-lastline;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}
+.table-content{
+  margin-top: 10px;
+  margin-bottom: 20px;
+}
+</style>

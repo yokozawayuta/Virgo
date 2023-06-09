@@ -35,10 +35,12 @@ import {
   onMounted
 } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import Breadcrumb from '../component/Breadcrumb'
-import Condition from './Condition'
-import ResultTable from './Table'
-import ResultTableAmazon from './TableAmazon'
+
+import Breadcrumb from 'src/components/pages/item/ItemBreadcrumbOld'
+
+import Condition from 'src/pages/item/itemList/Condition'
+import ResultTable from 'src/pages/item/itemList/Table'
+import ResultTableAmazon from 'src/pages/item/itemList/TableAmazon'
 
 export default defineComponent({
   components: {
@@ -47,6 +49,13 @@ export default defineComponent({
     ResultTable,
     ResultTableAmazon
   },
+  provides: [
+    'showDialog',
+    'showDialog2',
+    'showDialog3',
+    'compareItems',
+    'refresh'
+  ],
   setup() {
     const route = useRoute()
     const router = useRouter()

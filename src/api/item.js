@@ -14,15 +14,20 @@ export const ITEM_URL = {
   MOVEITEM: 'item/move-items',
   DELETEITEMS: 'item/delete-items',
   NOTICEITEMBYURL: 'item/notice-item-by-url',
-  NOTICEITEMS: 'item/notice-items'
+  NOTICEITEMS: 'item/notice-items',
+  GETITEMSTRENDSALES: 'item/get-items-trend-sales',
+  GETITEMSTRENDRANK: 'item/get-items-trend-rank',
+  GETITEMTRENDDETAIL: 'item/get-item-trend-detail'
 }
-export async function getItemFolderListFolder(params) {
+export const RESPONSE_CODE_SUCCESS = 20000
+
+export async function getCatalogList(params) {
   const res = await _post(ITEM_URL.ITEMFOLDERLISTFOLDER, params)
   return res
 }
 export async function getItemList(params) {
   const res = await _post(ITEM_URL.GETITEMLIST, params)
-  if (res.data.code === 20000) {
+  if (res.data.code === RESPONSE_CODE_SUCCESS) {
     // console.log(res.data.data)
   }
   return res
@@ -83,5 +88,20 @@ export async function noticeItemByUrl(params) {
 
 export async function noticeItems(params) {
   const res = await _post(ITEM_URL.NOTICEITEMS, params)
+  return res
+}
+
+export async function getItemsTrendSales(params) {
+  const res = await _post(ITEM_URL.GETITEMSTRENDSALES, params)
+  return res
+}
+
+export async function getItemsTrendRank(params) {
+  const res = await _post(ITEM_URL.GETITEMSTRENDRANK, params)
+  return res
+}
+
+export async function getItemTrendDetail(params) {
+  const res = await _post(ITEM_URL.GETITEMTRENDDETAIL, params)
   return res
 }

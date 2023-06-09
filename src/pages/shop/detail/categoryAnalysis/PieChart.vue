@@ -1,7 +1,7 @@
 <template>
   <div>
-    <div v-if="showType==='sales'" class="total"> 売上指数(合計{{formatSalesUnit(data.summary.sales, 2)}})</div>
-    <div v-else class="total">  ランク入り商品数(合計{{numFormat(data.summary.hot_item_num)}})</div>
+    <div v-if="showType==='sales'" class="total"> {{$t("$shop_detail_44",{value:formatSalesUnit(data.summary.sales, 2)})}}</div>
+    <div v-else class="total">{{$t("$shop_detail_45",{value:numFormat(data.summary.hot_item_num)})}}</div>
     <div :id="chartId + 'pie'" style="height: 400px; padding: 20px"></div>
 
   </div>
@@ -58,13 +58,7 @@ export default {
       const list = cloneDeep(props.data.list)
       const data = []
       list.forEach((item, index) => {
-        if (index < 20) {
-          data.push({ value: item[props.showType], name: item.category[item.category.length - 1].cid_path_title, cid: item.cid_path })
-        } else if (index === 20) {
-          data.push({ value: item[props.showType], name: 'other', cid: '' })
-        } else {
-          data[20].value += item[props.showType]
-        }
+        data.push({ value: item[props.showType], name: item.category[item.category.length - 1].cid_path_title, cid: item.cid_path })
       })
       seriesData.push({
         name: 'NoSense',

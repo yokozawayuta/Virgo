@@ -62,6 +62,7 @@ function useMixPagination(options) {
           page_size: handlePageSize,
           ...toRaw(options.params)
         })
+        .catch(() => {})
         .then((res) => {
           if (res.data.code === 20000) {
             const resData = res.data.data
@@ -125,7 +126,8 @@ function useMixPagination(options) {
 
   return {
     ...toRefs(state),
-    queryData
+    queryData,
+    totalData
   }
 }
 

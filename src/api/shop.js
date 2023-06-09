@@ -1,4 +1,6 @@
 import { _post } from 'boot/axios'
+import Validator from './validator'
+
 export const SHOP_URL = {
   NOTICESHOPLIST: '/shop/get-notice-shop-list',
   ODERSHOP: '/shop/order-shop',
@@ -12,6 +14,7 @@ export const SHOP_URL = {
   CATEGORYSALES: '/shop/notice-shop-category-sales',
   GETNOTICEINFO: '/shop/get-notice-info'
 }
+
 export function noticeShopList(params) {
   return _post(SHOP_URL.NOTICESHOPLIST, params)
 }
@@ -27,9 +30,29 @@ export function deleteNoticeShop(params) {
 export function addNoticeShop(params) {
   return _post(SHOP_URL.ADDNOTICESHOP, params)
 }
+
 export function getShopTrendSales(params) {
+  const rules = {
+
+    platform_shop_codes: {
+      rules: ['noEmptyArr'],
+      errorHandle: 'linkToParamsMissing'
+    },
+    date_start: {
+      rules: ['dateIsSameOrBefore'],
+      params: ['date_start', 'date_end'],
+      errorHandle: 'errorParams'
+    }
+
+  }
+  const validator = new Validator(rules, params)
+  const result = validator.validate()
+  if (!result) {
+    return Promise.reject()
+  }
   return _post(SHOP_URL.GETSHOPTRENDSALES, params)
 }
+
 export function searchShop(params) {
   if (params.last_30_sales_start !== '') {
     params.last_30_sales_start = params.last_30_sales_start * 1000
@@ -39,20 +62,79 @@ export function searchShop(params) {
     params.last_30_sales_end = params.last_30_sales_end * 1000
   }
 
+  const rules = {
+
+    price_start: {
+      rules: ['endIsBiggerThanStart'],
+      params: ['price_start', 'price_end'],
+      errorHandle: 'errorParams'
+    },
+    last_30_sales_start: {
+      rules: ['endIsBiggerThanStart'],
+      params: ['last_30_sales_start', 'last_30_sales_end'],
+      errorHandle: 'errorParams'
+    }
+
+  }
+  const validator = new Validator(rules, params)
+  const result = validator.validate()
+  if (!result) {
+    return Promise.reject()
+  }
+
   return _post(SHOP_URL.SEARCHSHOP, params)
 }
 
 export function getStrategyCompare(params) {
+  const rules = {
+
+    platform_shop_codes: {
+      rules: ['noEmptyArr'],
+      errorHandle: 'linkToParamsMissing'
+    },
+    date_start: {
+      rules: ['dateIsSameOrBefore'],
+      params: ['date_start', 'date_end'],
+      errorHandle: 'errorParams'
+    }
+
+  }
+  const validator = new Validator(rules, params)
+  const result = validator.validate()
+  if (!result) {
+    return Promise.reject()
+  }
   return _post(SHOP_URL.STRATEGYCOMPARE, params)
 }
 export function getShopDetail(params) {
   return _post(SHOP_URL.NOTICESHOPDETAIL, params)
 }
-export function getShopTitle(params) {
-  return _post(SHOP_URL.GETSHOPTITLE, params)
+export async function getShopTitle(params) {
+  const res = await _post(SHOP_URL.GETSHOPTITLE, params)
+  // if (res.data.code === 20000 && res.data.data.marketing_notice * 1 < 1) {
+  //   router.push({ name: '404' })
+  // }
+  return res
 }
-
 export function getCategorySales(params) {
+  const rules = {
+
+    platform_shop_code: {
+      rules: ['noEmpty'],
+      errorHandle: 'linkToParamsMissing'
+    },
+    date_start: {
+      rules: ['dateIsSameOrBefore'],
+      params: ['date_start', 'date_end'],
+      errorHandle: 'errorParams'
+    }
+
+  }
+  const validator = new Validator(rules, params)
+  const result = validator.validate()
+  if (!result) {
+    return Promise.reject()
+  }
   return _post(SHOP_URL.CATEGORYSALES, params)
 }
 export function getNoticeInfo(params) {

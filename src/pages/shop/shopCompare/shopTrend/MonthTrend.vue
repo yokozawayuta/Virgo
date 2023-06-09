@@ -2,14 +2,14 @@
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left">
-        <el-form-item label="期間選択" class="shop-form">
+        <el-form-item :label="$t('$shop_compareShop_25')" class="shop-form">
           <DateRange
             v-model:startMonth="dateStart"
             v-model:endMonth="dateEnd"
             :monthArr="monthOption"
           />
         </el-form-item>
-        <div class="b-flex"><NButton colorType="blue" @click="getData">検索</NButton></div>
+        <div class="b-flex"><NButton colorType="blue" @click.stop="getData">{{$t('$shop_compareShop_15')}}</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
@@ -18,7 +18,7 @@
         <Chart
           :data="result"
           type="month"
-          :key="chartKey"
+          :key="'month' + chartKey"
           @download="handleDownload"
         ></Chart>
         </div>
@@ -40,6 +40,7 @@ import { NDownLoad } from 'src/util/download'
 import { getMonthsInRange } from 'src/util/date.js'
 import MonthTable from './MonthTable'
 import { getCompareShop } from '../../list/compare/compare'
+import { getShopMonth } from '../../commonJs/date.js'
 export default {
   name: 'Index',
   components: {
@@ -87,6 +88,7 @@ export default {
             state.result = res.data.data
           }
         })
+        .catch(() => {})
         .finally(() => {
           state.loading = false
         })
@@ -117,7 +119,7 @@ export default {
       const monthRange = getCompareShop('shop-dateRange').monthRange
       state.monthOption = getMonthsInRange(monthRange.start, monthRange.end)
       state.dateStart = state.monthOption[0]
-      state.dateEnd = state.monthOption[state.monthOption.length - 1]
+      state.dateEnd = getShopMonth(route.query?.Cpage || 'rakuten')
     }
     geneMonthOption()
     return {

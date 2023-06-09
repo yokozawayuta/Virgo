@@ -4,13 +4,13 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
-          曲線グラフ
+          {{$t('$shop_compareShop_16')}}
         </div>
       </template>
       <template #content>
         <template v-if="!showNoData">
           <div class="chart-title">
-            {{ type === 'day' ? '日次' : '月次' }}売上指数（千円）
+            {{ type === 'day' ? $t('$shop_compareShop_18') : $t('$shop_compareShop_19') }} {{$t('$shop_compareShop_17')}}
           </div>
           <div
             :id="chartId + 'line'"

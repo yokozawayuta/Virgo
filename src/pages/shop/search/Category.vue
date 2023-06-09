@@ -178,7 +178,9 @@ export default {
           isParent: item1.is_parent,
           disabled: item1.disabled || false
         }
-        formatOption.push(obj)
+        if (item1.status.type === 0) {
+          formatOption.push(obj)
+        }
       })
       if (formatOption.length > 0) {
         if (!exitDefault) {

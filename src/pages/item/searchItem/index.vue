@@ -20,11 +20,13 @@ import {
   onMounted
 } from 'vue'
 import { useRoute } from 'vue-router'
-import Breadcrumb from '../component/Breadcrumb'
-import Condition from './Condition'
-import ConditionAmazon from './ConditionAmazon'
-import ResultTable from './Table'
-import ResultTableAmazon from './TableAmazon'
+
+import Breadcrumb from 'src/components/pages/item/ItemBreadcrumbOld'
+
+import Condition from 'src/pages/item/searchItem/Condition'
+import ConditionAmazon from 'src/pages/item/searchItem/ConditionAmazon'
+import ResultTable from 'src/pages/item/searchItem/Table'
+import ResultTableAmazon from 'src/pages/item/searchItem/TableAmazon'
 
 export default defineComponent({
   name: 'SearchItem',
@@ -35,6 +37,14 @@ export default defineComponent({
     ResultTable,
     ResultTableAmazon
   },
+  provides: [
+    'showDialog',
+    'checkedName',
+    'uniqueItemCodes',
+    'selectedCatalogId',
+    'formSize',
+    'compareItems'
+  ],
   setup() {
     const route = useRoute()
     // provides

@@ -11,7 +11,7 @@
         {{ $t('$amountItem') }}
         <el-tooltip
           class="box-item"
-          content="現在表示中/追跡上限"
+          :content="$t('$nowDisplayAndMax')"
           placement="bottom"
           effect="light"
           :offset="1"
@@ -44,7 +44,9 @@
           </NButton>
         </div>
         <div class="q-mr-md">
-          <NButton colorType="white" @click.stop="openDialog()">削除</NButton>
+          <NButton colorType="white" @click.stop="openDialog()">
+            {{ $t('$delete3') }}
+          </NButton>
         </div>
       </template>
       <template #content>
@@ -87,15 +89,15 @@
       </el-form>
     </div>
   </ResultFrame>
-  <DeleteDialog
+  <ItemDeleteItemDialog
     :checkedName="checkedName"
     :unique_item_codes="unique_item_codes"
     @delItem="delItem"
   />
-  <DescriptionDialog />
-  <ConfirmDialog @moveItem="setMoveItem" />
-  <NoticePanel v-if="tableData.length > 0" />
-  <ItemCompare @compare="compare" @clearItems="clearItems"></ItemCompare>
+  <ItemComparisonMethodDescriptionDialog />
+  <ItemConfirmDialog @moveItem="setMoveItem" />
+  <ItemNoticePanel v-if="tableData.length > 0" />
+  <ItemCompare />
 </template>
 <script>
 import { defineComponent, reactive, toRefs, inject, ref, watch } from 'vue'
@@ -104,31 +106,34 @@ import { ElMessage, ElTooltip } from 'element-plus'
 import { $t } from 'src/boot/i18n'
 import { cloneDeep } from 'lodash'
 import dayjs from 'dayjs'
+
 import {
   getItemList,
   getCatalogs,
-  getItemFolderListFolder,
+  getCatalogList,
   deleteItems,
   moveItem,
-  ITEM_URL
+  ITEM_URL,
+  RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
+import store from 'src/store/index.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { numFormat } from 'src/util/numFormat'
 import { NDownLoad } from 'src/util/download'
-import store from 'src/store/index.js'
+
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
 import ToolTip from 'src/components/Tooltip'
 import NSelect from 'src/components/form/NSelect'
 import NButton from 'src/components/NButton'
-// import SetTrackItemBtn from '../component/SetTrackItemBtn'
-import DeleteDialog from './DeleteDialog'
-import DescriptionDialog from './DescriptionDialog'
-import ConfirmDialog from './ConfirmDialog'
-import NoticePanel from './NoticePanel'
-import ItemCompare from '../searchItem/ItemCompare'
+
+import ItemDeleteItemDialog from 'src/components/pages/item/ItemDeleteItemDialog'
+import ItemComparisonMethodDescriptionDialog from 'src/components/pages/item/ItemComparisonMethodDescriptionDialog'
+import ItemConfirmDialog from 'src/components/pages/item/ItemConfirmDialog'
+import ItemCompare from 'src/components/pages/item/ItemCompare'
+import ItemNoticePanel from 'src/components/pages/item/ItemNoticePanel'
 
 export default defineComponent({
   name: 'ItemList',
@@ -138,10 +143,10 @@ export default defineComponent({
     NTable,
     NSelect,
     NButton,
-    DeleteDialog,
-    DescriptionDialog,
-    ConfirmDialog,
-    NoticePanel,
+    ItemDeleteItemDialog,
+    ItemComparisonMethodDescriptionDialog,
+    ItemConfirmDialog,
+    ItemNoticePanel,
     ItemCompare
   },
   props: {
@@ -149,8 +154,14 @@ export default defineComponent({
       default: ''
     }
   },
-  injects: ['showDialog', 'showDialog2', 'showDialog3'],
-  setup(props, { emit }) {
+  injects: [
+    'showDialog',
+    'showDialog2',
+    'showDialog3',
+    'refresh',
+    'compareItems'
+  ],
+  setup(prop, { emit }) {
     const router = useRouter()
     const emitDownload = (type) => {
       emit('download', type)
@@ -283,7 +294,7 @@ export default defineComponent({
                               }
                             }
                           }
-                          linkTo('itemListItem', {}, {}, query())
+                          linkTo('itemListItem', {}, query())
                         }
                       },
                       scope?.category[item]
@@ -304,10 +315,10 @@ export default defineComponent({
               ? $t('$price3')
               : $t('$price2'),
           minWidth: 80,
-          prop: 'price',
+          prop: 'avg_price',
           sortable: 'custom',
-          render(h, scope) {
-            return numFormat(scope.price)
+          render(_, scope) {
+            return numFormat(scope.avg_price)
           }
         },
         // sales
@@ -322,7 +333,7 @@ export default defineComponent({
               width: 80,
               children: [
                 {
-                  headerRender(h, scope) {
+                  headerRender(h, _) {
                     const messageFor7days = () => {
                       switch (state.market) {
                         case 'rakuten':
@@ -349,7 +360,7 @@ export default defineComponent({
                   prop: 'last_7_sales',
                   sortable: 'custom',
                   fitColumn: true,
-                  render(h, scope) {
+                  render(_, scope) {
                     return numFormat((scope.last_7_sales * 1) / 1000)
                   }
                 },
@@ -359,7 +370,7 @@ export default defineComponent({
                   prop: 'last_7_num',
                   sortable: 'custom',
                   fitColumn: true,
-                  render(h, scope) {
+                  render(_, scope) {
                     return numFormat(scope.last_7_num)
                   }
                 }
@@ -371,7 +382,7 @@ export default defineComponent({
               width: 80,
               children: [
                 {
-                  headerRender(h, scope) {
+                  headerRender(h, _) {
                     const messageFor14days = () => {
                       switch (state.market) {
                         case 'rakuten':
@@ -398,7 +409,7 @@ export default defineComponent({
                   prop: 'last_14_sales',
                   sortable: 'custom',
                   fitColumn: true,
-                  render(h, scope) {
+                  render(_, scope) {
                     return numFormat((scope.last_14_sales * 1) / 1000)
                   }
                 },
@@ -408,7 +419,7 @@ export default defineComponent({
                   prop: 'last_14_num',
                   sortable: 'custom',
                   fitColumn: true,
-                  render(h, scope) {
+                  render(_, scope) {
                     return numFormat(scope.last_14_num)
                   }
                 }
@@ -420,7 +431,7 @@ export default defineComponent({
               width: 80,
               children: [
                 {
-                  headerRender(h, scope) {
+                  headerRender(h, _) {
                     const messageFor30days = () => {
                       switch (state.market) {
                         case 'rakuten':
@@ -443,7 +454,7 @@ export default defineComponent({
                   prop: 'last_30_sales',
                   sortable: 'custom',
                   fitColumn: true,
-                  render(h, scope) {
+                  render(_, scope) {
                     return numFormat((scope.last_30_sales * 1) / 1000)
                   }
                 },
@@ -453,7 +464,7 @@ export default defineComponent({
                   prop: 'last_30_num',
                   sortable: 'custom',
                   fitColumn: true,
-                  render(h, scope) {
+                  render(_, scope) {
                     return numFormat(scope.last_30_num)
                   }
                 }
@@ -505,33 +516,6 @@ export default defineComponent({
             )
           }
         },
-        // tracking switch
-        // {
-        //   label: $t('$track'),
-        //   width: 90,
-        //   prop: 'index',
-        //   fixed: 'right',
-        //   render(h, scope) {
-        //     return h('div', {}, [
-        //       h(SetTrackItemBtn, {
-        //         market: state.market,
-        //         unique_item_code: scope.unique_item_code,
-        //         track_type: 'price',
-        //         value: scope.status?.price_track ? $t('$open') : $t('$close'),
-        //         bool: scope.status?.price_track,
-        //         type: $t('$priceOmit')
-        //       }),
-        //       h(SetTrackItemBtn, {
-        //         market: state.market,
-        //         unique_item_code: scope.unique_item_code,
-        //         track_type: 'title',
-        //         value: scope.status?.price_title ? $t('$open') : $t('$close'),
-        //         bool: scope.status?.title_track,
-        //         type: $t('$nameOmit')
-        //       })
-        //     ])
-        //   }
-        // },
         // operation
         {
           label: $t('$operate'),
@@ -553,19 +537,23 @@ export default defineComponent({
                   {
                     class: 'shop-operate',
                     onClick: () => {
-                      const params = {
-                        id: '206032' // what is this?
-                      }
-                      const state = {
-                        catalogId: 0
+                      const myState = {
+                        Cpage: state.market,
+                        catalogId: state.catalogId,
+                        unique_item_code: encodeURIComponent(
+                          scope.unique_item_code
+                        ),
+                        platform_shop_code: ''
                       }
                       const query = {
-                        catalogId: 0,
-                        itemCode: scope.item_code,
-                        access_type: '',
-                        date: 0
+                        Cpage: state.market,
+                        catalogId: state.catalogId,
+                        unique_item_code: encodeURIComponent(
+                          scope.unique_item_code
+                        ),
+                        platform_shop_code: ''
                       }
-                      linkTo('itemRankTrend', params, state, query)
+                      linkTo('itemPriceTrend', myState, query)
                     }
                   },
                   $t('$shop_operate')
@@ -642,14 +630,14 @@ export default defineComponent({
     // init: item Limit
     const itemLimit = ref(store.state.item.limit)
     if (itemLimit.value === 0) {
-      getItemFolderListFolder({
+      getCatalogList({
         market: state.market,
         catalog_id: 0,
         initPageSize: 20,
         initPage: 1
       })
         .then((res) => {
-          if (res.data.code === 20000) {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
             store.commit(
               'item/setNoticeItemLimit',
               res.data.data.notice_item_limit
@@ -670,7 +658,7 @@ export default defineComponent({
     if (state.catalogList.length === 0) {
       getCatalogs({ market: state.market })
         .then((res) => {
-          if (res.data.code === 20000) {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
             const resData = res.data.data
             state.catalogList = []
             for (const item of resData.list) {
@@ -707,7 +695,7 @@ export default defineComponent({
       }
       moveItem(params)
         .then((res) => {
-          if (res.data.code === 20000) {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
             ElMessage.success($t('$moved'))
           }
         })
@@ -781,7 +769,7 @@ export default defineComponent({
       }
       deleteItems(delParams)
         .then((res) => {
-          if (res.data.code === 20000) {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
             queryData(curPage.value, true)
             ElMessage.success($t('$deleteItemComplete'))
           } else {
@@ -820,11 +808,11 @@ export default defineComponent({
     }
     const resultFunction = (data) => {
       // filter word
-      if (props.filterKeywordRef !== '') {
+      if (prop.filterKeywordRef !== '') {
         const filtered = data.filter(
           (data) =>
-            data.item_title.includes(props.filterKeywordRef) ||
-            data.item_url.includes(props.filterKeywordRef)
+            data.item_title.includes(prop.filterKeywordRef) ||
+            data.item_url.includes(prop.filterKeywordRef)
         )
         return filtered
       } else if (router.currentRoute.value.query?.lv4cid) {
@@ -866,8 +854,8 @@ export default defineComponent({
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
-    const linkTo = (name, params, state, query) => {
-      router.push({ name, params, state, query })
+    const linkTo = (name, state, query) => {
+      router.push({ name, state, query })
     }
 
     watch(

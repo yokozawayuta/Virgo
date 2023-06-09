@@ -2,7 +2,7 @@
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" class="shop-form">
-        <el-form-item label="広告種類">
+        <el-form-item :label="$t('$shop_marketing_11')">
           <el-select v-model="mainType" @change="setSubType">
             <el-option
               v-for="item in adTypeOptions[market].adTypeOptions"
@@ -26,12 +26,12 @@
           </el-select>
         </el-form-item>
 
-        <el-form-item label="日時">
+        <el-form-item :label="$t('$shop_marketing_14')">
           <NDatePicker v-model="dateStart"></NDatePicker>
           &nbsp;~&nbsp;
           <NDatePicker v-model="dateEnd"></NDatePicker>
         </el-form-item>
-        <div class="b-flex"><NButton colorType="blue" @click="search">検索</NButton></div>
+        <div class="b-flex"><NButton colorType="blue" @click="search">{{$t('$shop_marketing_13')}}</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
@@ -64,7 +64,7 @@ export default {
     const route = useRoute()
     const state = reactive({
       data: {},
-      ...initDate(),
+      ...initDate(route.query?.Cpage || 'rakuten'),
       mainType: '',
       subType: '',
       loading: false,
@@ -275,9 +275,10 @@ export default {
         if (res.data.code === 20000) {
           state.data = res.data.data
         }
-      }).finally(() => {
-        state.loading = false
-      })
+      }).catch(() => {})
+        .finally(() => {
+          state.loading = false
+        })
     }
 
     function initCondition() {
@@ -296,14 +297,27 @@ export default {
       state.dateStart = year + '-' + month + '-01'
 
       if (route.query.type) {
-        state.mainType = route.query.type.split('-')[0] * 1
-        state.subType = route.query.type.split('-')[1]
+        if (!route.query.type.includes('-')) {
+          const subAdTypeOptions = state.adTypeOptions[state.market].subAdTypeOptions
+          Object.keys(subAdTypeOptions).forEach(key => {
+            subAdTypeOptions[key].forEach(item => {
+              if (route.query.type === item.value) {
+                state.mainType = key * 1
+                state.subType = item.value
+                emit('addBreadCrumb', item.label)
+              }
+            })
+          })
+        } else {
+          state.mainType = route.query.type.split('-')[0] * 1
+          state.subType = route.query.type.split('-')[1]
 
-        state.adTypeOptions[state.market].subAdTypeOptions[state.mainType].forEach(item => {
-          if (state.subType === item.value) {
-            emit('addBreadCrumb', item.label)
-          }
-        })
+          state.adTypeOptions[state.market].subAdTypeOptions[state.mainType].forEach(item => {
+            if (state.subType === item.value) {
+              emit('addBreadCrumb', item.label)
+            }
+          })
+        }
       } else {
         state.mainType = state.adTypeOptions[state.market].adTypeOptions[0].value
         state.subType = 'all'

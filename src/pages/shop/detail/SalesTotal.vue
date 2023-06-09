@@ -18,7 +18,7 @@
         {{ $t('$scale_bar4') }}
       </template>
       <template #content>
-        <div class="table-content">
+        <div class="table-content" v-loading="loading">
           <div id="barId"  style="height: 500px; padding: 20px"></div>
         </div>
         <div class="margin-collapse"></div>
@@ -33,7 +33,7 @@
         {{ $t('$scale_pie4') }}
       </template>
       <template #content>
-        <div class="table-content">
+        <div class="table-content" v-loading="loading">
           <div id="pieId" style="height: 500px; padding: 20px"></div>
         </div>
         <div class="margin-collapse"></div>
@@ -54,8 +54,6 @@ import { ElMessage } from 'element-plus'
 import { useChart } from 'src/util/chart.js'
 import { $t } from 'src/boot/i18n'
 import { cloneDeep } from 'lodash'
-import { filterParams } from 'src/util/diff.js'
-import router from 'src/router/index.js'
 import { getCompareShop } from '../list/compare/compare'
 import { formatSalesUnit, numFormat } from 'src/util/numFormat.js'
 //  路由接收参数 platform_shop_code, date
@@ -68,6 +66,7 @@ export default {
       lineCompareOption: null,
       showcharts: false,
       monthList: [],
+      loading: true,
       date: route.currentRoute.value.query.date || '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : ''
     })
@@ -162,19 +161,24 @@ export default {
       }
     }
     function getData() {
-      params.market = state.market
-      params.date = state.date
-      params.platform_shop_codes = state.platform_shop_codes
-      router.push({
-        name: 'salesTotal',
-        query: filterParams({
-          Cpage: state.market,
-          platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-          date: params.date
-        })
-      })
+      if (params.date === state.date) { // 页面条件不变
+        state.loading = true
+        setTimeout(() => { state.loading = false }, 1000)
+      } else {
+        params.date = state.date
+        getTableData()
+        // router.push({
+        //   name: 'salesTotal',
+        //   query: filterParams({
+        //     Cpage: state.market,
+        //     platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+        //     date: params.date
+        //   })
+        // })
+      }
     }
     function getTableData() {
+      state.loading = true
       getSalesTotal(params).then(res => {
         if (res.data.code === 20000) {
           state.showcharts = true
@@ -182,8 +186,13 @@ export default {
           option.series = cloneDeep(seriesData)
           option.series[0].data.splice(0, 1) // 去掉other
           option1.series = seriesData
-          option.title.text = $t('$shop_tableName17', { value: numFormat(res.data.data.rank_item_num) }) + ' ' + $t('$stat_item_million_total', { value: numFormat(res.data.data.total_sales / 1000000, 2) })
-          option1.title.text = $t('$shop_tableName17', { value: numFormat(res.data.data.rank_item_num) }) + ' ' + $t('$stat_item_million_total', { value: numFormat(res.data.data.total_sales / 1000000, 2) })
+          if (state.market === 'amazon') {
+            option.title.text = $t('$stat_item_million_total', { value: numFormat(res.data.data.total_sales / 1000000, 2) })
+            option1.title.text = $t('$stat_item_million_total', { value: numFormat(res.data.data.total_sales / 1000000, 2) })
+          } else {
+            option.title.text = $t('$shop_tableName17', { value: numFormat(res.data.data.rank_item_num) }) + ' ' + $t('$stat_item_million_total', { value: numFormat(res.data.data.total_sales / 1000000, 2) })
+            option1.title.text = $t('$shop_tableName17', { value: numFormat(res.data.data.rank_item_num) }) + ' ' + $t('$stat_item_million_total', { value: numFormat(res.data.data.total_sales / 1000000, 2) })
+          }
           mergeOption1(option1)
           mergeOption(option)
           const oriOption = getOption()
@@ -232,6 +241,8 @@ export default {
         } else {
           ElMessage.error(res.data.message)
         }
+      }).finally(() => {
+        state.loading = false
       })
     }
     getTableData()

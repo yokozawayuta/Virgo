@@ -1,9 +1,10 @@
 <template>
   <div class="index">
-    <div class="breadCrumb">
+    <div class="breadCrumb ">
       <template v-for="(item, index) in breadCrumb" :key="index">
         <span class="split" v-if="index !== 0"> > </span>
-        <span>{{ item }}</span>
+        <span v-if="!item.url">{{ item.label }}</span>
+        <span v-else class="link" @click="switchTab">{{ item.label }}</span>
       </template>
     </div>
 
@@ -11,41 +12,41 @@
       <ConditionFrame icon="fas fa-sliders-h">
         <el-row>
           <el-col :span="8" class="min-width" v-if="getAllAuthPro('ServicePackAdmin') || getAllAuthPro('ServicePackSuperAdmin')">
-            <span class="label">追跡中から検索</span>
+            <span class="label">{{$t('$shop_list_2')}}</span>
             <NInputWithBtn
               v-model="condition.shop_title"
-              buttonLabel="検索"
+              :buttonLabel="$t('$shop_list_3')"
               @click="handlefilterNoticeShop"
               style="width: 248px"
-              placeholder="ショップ名を入力"
+              :placeholder="$t('$shop_list_4')"
             ></NInputWithBtn>
           </el-col>
           <el-col :span="8" class="min-width">
-            <span class="label">ショップ追跡 </span>
+            <span class="label">{{$t('$shop_list_5')}} </span>
             <NInputWithBtn
               v-model="shopUrl"
-              buttonLabel="追加"
+              :buttonLabel="$t('$shop_list_6')"
               @click="showAddNoticeShopDialog"
               style="width: 248px"
-              placeholder="ショップURLを入力"
+               :placeholder="$t('$shop_list_7')"
             ></NInputWithBtn>
           </el-col>
           <el-col :span="8" class="b-flex">
             <template v-if="activeTab === 'shop'">
               <NButton colorType="green" class="btn-margin-right" style="width: 149px" v-if="!getAllAuthPro('NoShopSearch')">
-                <a @click="gotoShopSeach('shop')"> <q-icon name="fas fa-search"></q-icon>ショップ検索 </a>
+                <a @click="gotoShopSeach('shop')"> <q-icon name="fas fa-search"></q-icon>{{$t('$shop_list_8')}} </a>
               </NButton>
               <NButton class="btn-margin-left" v-if="condition.market !== 'amazon'"
-                ><a @click="goToTrack('price')">価格追跡中リスト</a></NButton
+                ><a @click="goToTrack('price')">{{$t('$shop_list_9')}}</a></NButton
               >
               <NButton class="btn-margin-left" v-if="condition.market !== 'amazon'"
-                ><a @click="goToTrack('title')">改名追跡中リスト</a></NButton
+                ><a @click="goToTrack('title')">{{$t('$shop_list_10')}}</a></NButton
               >
             </template>
 
             <template v-else>
               <NButton colorType="green" class="btn-margin-right" style="width: 149px" v-if="!getAllAuthPro('NoMarketingSearch')">
-                <a @click="gotoShopSeach('marketing')"> <q-icon name="fas fa-search"></q-icon>上昇ショップ検索 </a>
+                <a @click="gotoShopSeach('marketing')"> <q-icon name="fas fa-search"></q-icon>{{$t('$shop_list_11')}}  </a>
               </NButton>
             </template>
           </el-col>
@@ -56,7 +57,7 @@
           <div :class="['tab2', activeTab === 'shop' ? 'active2' : '']">
             <span @click="switchTab">
               <q-icon name="fas fa-cubes"></q-icon>
-              販売サマリー
+              {{$t('$shop_list_12')}}
             </span>
           </div>
           <div
@@ -65,7 +66,7 @@
           >
             <span @click="switchTab">
               <q-icon name="fas fa-chart-line"></q-icon>
-              広告・施策状況
+              {{$t('$shop_list_13')}}
             </span>
           </div>
         </div>
@@ -91,18 +92,18 @@
 
     <NDialog v-model="dialogShow" style="width: 360px" :show-close="false" top="30vh">
       <template #header>
-        <div class="dialog-title">要注意!</div>
+        <div class="dialog-title">{{$t('$shop_search_13')}}</div>
       </template>
       <div class="dialog-text">
-        <p>既に<span class="add-text">{{ noticeNum }}</span>店舗が登録されており、</p>
-        <p>残り<span class="add-text">{{ noticeLimit - noticeNum }}</span>店舗を追加することができます。</p>
+        <p>{{$t('$shop_search_14')}}<span class="add-text">{{ noticeNum }}</span>{{$t('$shop_search_15')}}</p>
+        <p>{{$t('$shop_search_16')}}<span class="add-text">{{ noticeLimit - noticeNum }}</span>{{$t('$shop_search_17')}}</p>
         <p style="marign-bottom: none" v-if="activeTab === 'shop'">
-          ショップ分析に追加登録しますか？<br />
-          (追加後<span class="add-text">30</span>日間は一覧から削除できません。)
+          {{$t('$shop_search_48')}}<br />
+          ( {{$t('$shop_search_19')}}<span class="add-text">30</span> {{$t('$shop_search_20')}})
         </p>
         <p style="marign-bottom: none" v-else>
-          [{{shopName}}]を広告分析に追加登録しますか？<br />
-          (追加後<span class="add-text">30</span>日間は一覧から削除できません。)
+          [{{shopName}}]{{$t('$shop_list_14')}}<br />
+          ({{$t('$shop_search_19')}}<span class="add-text">30</span>{{$t('$shop_search_20')}})
         </p>
         <div class="dialog-footer" style="margin-bottom: 1.75em">
           <NButton
@@ -130,10 +131,10 @@
       top="30vh"
     >
       <template #header>
-        <div class="dialog-title">要注意!</div>
+        <div class="dialog-title">{{$t('$shop_search_13')}}</div>
       </template>
       <div class="dialog-text">
-        <p>本当に追跡中から削除しますか？</p>
+        <p>{{$t('$shop_list_15')}}</p>
         <div class="dialog-footer" style="margin-bottom: 1.75em">
           <NButton
             colorType="orange"
@@ -197,6 +198,8 @@ import {
 import { useRoute } from 'vue-router'
 import { reactive, toRefs, computed } from 'vue'
 import store from 'src/store/index.js'
+import { $t } from 'src/boot/i18n'
+import { getShopTitle } from 'src/api/shop'
 export default {
   name: 'Index',
   components: {
@@ -227,7 +230,8 @@ export default {
       activeTab: route.path.indexOf('shop') > -1 ? 'shop' : 'marketing',
       deletePlatformShopCodes: [],
       shopCodes: [],
-      shopName: ''
+      shopName: '',
+      breadCrumb: []
     })
 
     const dialogState = reactive({
@@ -242,26 +246,55 @@ export default {
       apiDialogBtnFunc: null
     })
 
-    const breadCrumb = [
-      route.query?.Cpage?.replace(route.query?.Cpage?.[0], route.query?.Cpage?.[0].toUpperCase()) || 'Rakuten',
-      'ショップ分析 ',
-      ' ショップ一覧'
-    ]
+    function switchBreadCrumb(type) {
+      const breadCrumb1 = [
+        { label: route.query?.Cpage?.replace(route.query?.Cpage?.[0], route.query?.Cpage?.[0].toUpperCase()) || 'Rakuten' },
+        { label: $t('$shop_search_21') },
+        { label: $t('$shop_search_22') }
+      ]
+      const breadCrumb2 = [
+        { label: route.query?.Cpage?.replace(route.query?.Cpage?.[0], route.query?.Cpage?.[0].toUpperCase()) || 'Rakuten' },
+        { label: $t('$shop_search_21') },
+        { label: $t('$shop_search_22'), url: '/marketing/list' }
+      ]
+      if (type === 1) {
+        state.breadCrumb = breadCrumb1
+      } else {
+        getShopTitle({
+          market: state.condition.market,
+          platform_shop_code: state.condition.platform_shop_code
+        }
+        ).then(res => {
+          if (res.data.code === 20000) {
+            state.breadCrumb = breadCrumb2
+            state.breadCrumb.push({ label: res.data.data.shop_title })
+          }
+        })
+      }
+    }
+
+    if (state.condition.platform_shop_code) {
+      switchBreadCrumb(2)
+    } else {
+      switchBreadCrumb(1)
+    }
 
     function handlefilterNoticeShop() {
+      switchBreadCrumb(1)
       let ref = state.shopTableRef
       if (state.activeTab === 'shop') {
         ref = state.shopTableRef
       } else {
         ref = state.marketingTableRef
       }
+      state.condition.platform_shop_code = ''
       ref.queryData(1, true)
     }
 
     function showAddNoticeShopDialog() {
       if (state.shopUrl === '') {
-        apiDialogState.apiDialogHeader = '警告'
-        apiDialogState.apiDialogMsg = '追跡したいショップのURLを入力して下さい'
+        apiDialogState.apiDialogHeader = $t('$shop_search_38')
+        apiDialogState.apiDialogMsg = $t('$shop_list_16')
         apiDialogState.apiDialogBtnFunc = () => {
           cancelDialog('apiDialogShow')
         }
@@ -295,10 +328,10 @@ export default {
       }
       addNoticeShopAPI(queryParams).then((res) => {
         if (!res.data.data.success) {
-          apiDialogState.apiDialogHeader = '警告'
+          apiDialogState.apiDialogHeader = $t('$shop_search_38')
           apiDialogState.apiDialogMsg = res.data.data.msg
         } else {
-          apiDialogState.apiDialogMsg = '追跡に成功しました！'
+          apiDialogState.apiDialogMsg = $t('$shop_search_40')
           apiDialogState.apiDialogHeader = ''
         }
 
@@ -362,8 +395,8 @@ export default {
 
     function showDeleteShopDialog(params) {
       if (params.length === 0) {
-        apiDialogState.apiDialogHeader = '警告'
-        apiDialogState.apiDialogMsg = '削除には最低一件以上ショップを選択して下さい。'
+        apiDialogState.apiDialogHeader = $t('$shop_search_38')
+        apiDialogState.apiDialogMsg = $t('$shop_list_17')
         apiDialogState.apiDialogBtnFunc = () => {
           cancelDialog('apiDialogShow')
         }
@@ -389,17 +422,17 @@ export default {
       deleteNoticeShopAPI(queryParams).then((res) => {
         if (res.data.code === 20000) {
           apiDialogState.apiDialogHeader = ''
-          // let msg = ''
-          // if (res.data.data.result > 0) {
-          //   msg += res.data.data.result + '件成功しました'
-          // }
-          // if (res.data.data.fail > 0) {
-          //   if (msg) {
-          //     msg += ','
-          //   }
-          //   msg += res.data.data.fail + '失敗しました(一覧追加後30日間は削除ができません)'
-          // }
-          apiDialogState.apiDialogMsg = res.data.data.msg
+          let msg = ''
+          if (res.data.data.result > 0) {
+            msg += res.data.data.result + $t('$shop_list_64')
+          }
+          if (res.data.data.fail > 0) {
+            if (msg) {
+              msg += ','
+            }
+            msg += res.data.data.fail + $t('$shop_list_65')
+          }
+          apiDialogState.apiDialogMsg = msg
           let ref = state.shopTableRef
           if (state.activeTab === 'shop') {
             ref = state.shopTableRef
@@ -464,7 +497,6 @@ export default {
       return store.getters['example/getAllAuthPro'](auth)
     }
     return {
-      breadCrumb,
       url,
       handlefilterNoticeShop,
       showAddNoticeShopDialog,

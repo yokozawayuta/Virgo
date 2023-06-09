@@ -38,7 +38,7 @@
   </ConditionFrame>
   <div class="margin-collapse"></div>
   <ResultFrame>
-    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download')"  :collapse="true">
+    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download', $event)"  :collapse="true">
       <template #title>
         <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
         {{ tableTitle }}
@@ -64,7 +64,7 @@
   </ResultFrame>
 </template>
 <script>
-import { computed, reactive, toRefs, ref } from 'vue'
+import { computed, reactive, toRefs, ref, nextTick } from 'vue'
 import CategoryCascade from 'src/components/CategoryCascade.vue'
 import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
@@ -97,9 +97,9 @@ export default {
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
       date: route.currentRoute.value.query?.date || '',
       dateType: route.currentRoute.value.query?.type || 'day',
-      itemKeywordLike: route.currentRoute.value.item_keyword_like,
-      itemKeywordCut: route.currentRoute.value.item_keyword_cut,
-      itemCode: route.currentRoute.value.item_code,
+      itemKeywordLike: route.currentRoute.value.query?.item_keyword_like ? decodeURIComponent(route.currentRoute.value.query?.item_keyword_like) : '',
+      itemKeywordCut: route.currentRoute.value.query?.item_keyword_cut ? decodeURIComponent(route.currentRoute.value.query?.item_keyword_cut) : '',
+      itemCode: route.currentRoute.value.query?.item_code ? decodeURIComponent(route.currentRoute.value.query?.item_code) : '',
       tableName: [],
       monthList: [],
       tableData: [],
@@ -141,7 +141,7 @@ export default {
       item_keyword_like: state.itemKeywordLike,
       item_keyword_cut: state.itemKeywordCut,
       item_code: state.itemCode,
-      sort_type: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : 'lv0rank',
+      sort_type: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : state.market === 'amazon' ? 'price' : 'lv0rank',
       order_type: 'desc'
     })
     state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all'), path: 'shopList' }, { title: $t('$ShopSituation'), path: 'trend' })
@@ -151,7 +151,7 @@ export default {
       state.breadCrumb.push({ title: $t('$shop_tableName20') })
     }
     const defaultSort = ref({
-      prop: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : 'lv0rank',
+      prop: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : state.market === 'amazon' ? 'price' : 'lv0rank',
       order: 'descending'
     })
     getTableName()
@@ -523,43 +523,53 @@ export default {
         item.after_price = numFormat(item.after_price)
         item.sales_total = numFormat(item.sales_total / 1000)
         item.num_total = numFormat(item.num_total)
-        item.lv0rank = item.lv0rank > 1 ? item.lv0rank : '--'
-        item.lv1rank = item.lv1rank > 1 ? item.lv1rank : '--'
-        item.lv2rank = item.lv2rank > 1 ? item.lv2rank : '--'
-        item.lv3rank = item.lv3rank > 1 ? item.lv3rank : '--'
+        item.lv0rank = item.lv0rank * 1 > 0 ? item.lv0rank : '--'
+        item.lv1rank = item.lv1rank * 1 > 0 ? item.lv1rank : '--'
+        item.lv2rank = item.lv2rank * 1 > 0 ? item.lv2rank : '--'
+        item.lv3rank = item.lv3rank * 1 > 0 ? item.lv3rank : '--'
       })
       return data
     }
     function getData(type, info) {
       if (type === 'download') {
-        NDownLoad({ ...params, dl_type: info }, '/marketing/track', info)
-        return
+        NDownLoad({ ...params, dl_type: info }, '/shop/get-trend-detail', info)
       } else if (type === 'order') {
         params.sort_type = info.prop
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
+        queryData(1, true)
       } else if (type === 'search') {
-        params.cid_path = state.cidPath
-        params.date = state.date
-        params.date_type = state.dateType
-        router.push({
-          name: 'trendDetail',
-          query: filterParams({
-            Cpage: state.market,
-            date: params.date,
-            type: params.date_type,
-            platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-            cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-            item_keyword_like: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
-            item_keyword_cut: params.item_keyword_cut ? encodeURIComponent(params.item_keyword_cut) : '',
-            item_code: params.item_code ? encodeURIComponent(params.item_code) : '',
-            sort_type: params.sort_type,
-            order_type: params.order_type
-          })
-        })
+        if (params.cid_path === state.cidPath && params.date === state.date && params.date_type === state.dateType && params.item_code === state.itemCode && params.item_keyword_like === state.itemKeywordLike &&
+        params.item_keyword_cut === state.itemKeywordCut) { // 页面条件不变
+          loading.value = true
+          setTimeout(() => { loading.value = false }, 1000)
+        } else {
+          params.cid_path = state.cidPath
+          params.date = state.date
+          params.date_type = state.dateType
+          params.item_code = state.itemCode
+          params.item_keyword_like = state.itemKeywordLike
+          params.item_keyword_cut = state.itemKeywordCut
+          getTableName()
+          queryData(1, true)
+          // router.push({
+          //   name: 'trendDetail',
+          //   query: filterParams({
+          //     Cpage: state.market,
+          //     date: params.date,
+          //     type: params.date_type,
+          //     platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+          //     cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
+          //     item_keyword_like: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
+          //     item_keyword_cut: params.item_keyword_cut ? encodeURIComponent(params.item_keyword_cut) : '',
+          //     item_code: params.item_code ? encodeURIComponent(params.item_code) : '',
+          //     sort_type: params.sort_type,
+          //     order_type: params.order_type
+          //   })
+          // })
+        }
       }
-      queryData(1, true)
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0
@@ -590,7 +600,14 @@ export default {
     }
     function goToPath(path, code) {
       if (path === 'goBack') {
-        router.push({ name: 'trendDetail', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code), date: params.date, type: params.date_type }) })
+        params.cid_path = code
+        state.showCategory = false
+        state.cidPath = code
+        nextTick(() => {
+          state.showCategory = true
+        })
+
+        queryData(1, true)
       } else {
         router.push({ name: path, query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
       }

@@ -51,6 +51,8 @@ import Total from './component/Total.vue'
 import { NDownLoad } from 'src/util/download'
 import store from 'src/store/index.js'
 import AddShopDialogVue from './component/addShopDialog.vue'
+import AddItemDialogVue from './component/addItemDialog.vue'
+import NormalBtn from 'src/components/NormalBtn'
 export default {
   name: 'HotItem',
   components: { ConditionFrame, ResultFrame, ChartFrame, NTable, JanDialog, MakerDialog, Scatter, ItemCondition, Total },
@@ -175,7 +177,9 @@ export default {
                     <img src={scope.item_image} width="60" height="60"/>
                     <a style="margin-left: 20px;flex:1;width:0;" target='_blank' href={scope.item_url} > {scope.title}</a>
                   </div>
-                  <span class="add-btn">{$t('$stat_add_item_analysis')}</span>
+                  <div class="item-btn">
+                    <AddItemDialogVue label={$t('$stat_add_item_analysis')} checked={[{ unique_item_code: scope.unique_item_code }]} key={scope.platform_shop_code} onAddSuccess={() => getData()}></AddItemDialogVue>
+                  </div>
                 </div>
               )
             }
@@ -183,7 +187,7 @@ export default {
         },
         {
           label: $t('$shopName'),
-          width: 180,
+          width: 200,
           fixed: true,
           render(h, scope) {
             if (scope?.maker_title === $t('$stat_all')) {
@@ -193,19 +197,32 @@ export default {
                 </div>
               )
             } else {
-              if (scope.shop_noticeable > 0 && scope.shop_noticed < 1) {
+              if (scope.shop_noticeable > 0) { // 可追击
+                if (scope.shop_noticed > 0) {
+                  return (
+                    <div class="maker-table">
+                      <i class="fas fa-star super-star"></i>
+                      <a target='_blank' href={scope.shop_url} > {scope.shop_title}</a>
+                      <span class="add-btn" onClick={() => goToInfo(scope) } ><i class="far fa-chart-bar" style="margin-right: 10px"></i>{$t('$stat_info')}</span>
+                    </div>
+                  )
+                } else {
+                  return (
+                    <div class="maker-table">
+                      <a target='_blank' href={scope.shop_url} > {scope.shop_title}</a>
+                      <span class="add-btn" onClick={() => goToInfo(scope) } ><i class="far fa-chart-bar" style="margin-right: 10px"></i>{$t('$stat_info')}</span>
+                      <div class="item-btn">
+                        <AddShopDialogVue label={$t('$hotShop_table5')} checked={[{ platform_shop_code: scope.platform_shop_code }]} key={scope.platform_shop_code} onAddSuccess={($event) => shopSuccess($event)}></AddShopDialogVue>
+                      </div>
+                    </div>
+                  )
+                }
+              } else { // 店铺不可追击
                 return (
                   <div class="maker-table">
                     <a target='_blank' href={scope.shop_url} > {scope.shop_title}</a>
                     <span class="add-btn" onClick={() => goToInfo(scope) } ><i class="far fa-chart-bar" style="margin-right: 10px"></i>{$t('$stat_info')}</span>
-                    <AddShopDialogVue label={$t('$hotShop_table5')} checked={[{ platform_shop_code: scope.platform_shop_code }]} ></AddShopDialogVue>
-                  </div>
-                )
-              } else {
-                return (
-                  <div class="maker-table">
-                    <a target='_blank' href={scope.shop_url} > {scope.shop_title}</a>
-                    <span class="add-btn" onClick={() => goToInfo(scope) } ><i class="far fa-chart-bar" style="margin-right: 10px"></i>{$t('$stat_info')}</span>
+                    <p><NormalBtn class="btn disabled-btn" label={$t('$hotShop_table5')} disabled={true}></NormalBtn><Tooltip msg={$t('$hotShop_table22')}></Tooltip></p>
                   </div>
                 )
               }
@@ -242,7 +259,6 @@ export default {
             return (
               <div class="maker-table">
                 <span>{scope.maker_title}</span>
-                <span onClick={() => openDialog(scope) } class="btn-maker">{$t('$stat_update_maker')}</span>
               </div>
             )
           }
@@ -339,7 +355,7 @@ export default {
           title: item.info.item_title,
           shop_title: item.info.shop_title,
           shop_url: item.info.shop_url,
-          unique_shop_code: item.info.unique_shop_code,
+          unique_item_code: item.info.unique_item_code,
           shop_noticeable: item.info.shop_noticeable,
           shop_noticed: item.info.shop_noticed,
           platform_shop_code: item.info.platform_shop_code,
@@ -495,15 +511,18 @@ export default {
       state.lineCompareOption = statScatterOption(arr)
       state.showcharts = true
     }
-    function openDialog(marketObj) {
-      state.makerObj = marketObj
-      makerRef.value.openDialog()
-    }
     function goToInfo(param) {
-      route.push({ name: 'ent', query: { type: 1, unique_shop_code: param.unique_shop_code, condition: JSON.stringify(prop.condition) } })
+      emit('callback', param.shop_title)
     }
     function getAllAuthEnt(auth) {
       return store.getters['example/getAllAuthEnt'](auth)
+    }
+    function shopSuccess(checked) {
+      state.tableData.forEach(item => {
+        if (checked.indexOf(item.platform_shop_code) > -1) {
+          item.shop_noticed = 1
+        }
+      })
     }
     return {
       ...toRefs(state),

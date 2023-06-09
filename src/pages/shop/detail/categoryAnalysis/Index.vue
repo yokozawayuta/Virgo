@@ -2,14 +2,14 @@
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" class="shop-form">
-        <el-form-item label="期間選択">
+        <el-form-item :label="$t('$shop_detail_37')">
           <DateRange
             v-model:startMonth="dateStart"
             v-model:endMonth="dateEnd"
             :monthArr="monthOption"
           />
         </el-form-item>
-        <el-form-item label="ジャンル階層">
+        <el-form-item :label="$t('$shop_detail_47')">
           <el-radio-group v-model="level">
             <el-radio
               v-for="item in levelOptions"
@@ -19,7 +19,7 @@
             >
           </el-radio-group>
         </el-form-item>
-        <div class="b-flex"><NButton colorType="blue" @click="clickSearch">検索</NButton></div>
+        <div class="b-flex"><NButton colorType="blue" @click.stop="clickSearch">{{$t('$shop_detail_2')}}</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
@@ -41,6 +41,7 @@ import { useRoute } from 'vue-router'
 import CategoryTable from './CategoryTable'
 import { NDownLoad } from 'src/util/download'
 import { getCompareShop } from '../../list/compare/compare'
+import { $t } from 'src/boot/i18n'
 export default {
   name: 'Index',
   components: {
@@ -58,27 +59,27 @@ export default {
       levelOptions: [
         {
           value: 1,
-          label: '第一階層'
+          label: $t('$shop_detail_48')
         },
         {
           value: 2,
-          label: '第二階層'
+          label: $t('$shop_detail_49')
         },
         {
           value: 3,
-          label: '第三階層'
+          label: $t('$shop_detail_50')
         },
         {
           value: 4,
-          label: '第四階層'
+          label: $t('$shop_detail_51')
         },
         {
           value: 5,
-          label: '第五階層'
+          label: $t('$shop_detail_52')
         },
         {
           value: 'leaf',
-          label: '全階層'
+          label: $t('$shop_detail_53')
         }
       ],
       dateStart: '',
@@ -96,7 +97,7 @@ export default {
         if (res.data.code === 20000) {
           state.data = res.data.data
         }
-      })
+      }).catch(() => {})
     }
 
     function clickSearch() {

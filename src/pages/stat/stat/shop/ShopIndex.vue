@@ -55,6 +55,7 @@
       :isTag="isTag"
       :isSimple="isSimple"
       :market ="condition.market"
+      @refresh="getData"
     ></Table2>
   </ResultFrame>
 </template>

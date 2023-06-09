@@ -1812,719 +1812,719 @@ Mock.mock('/api/shop/get-shop-trend-sales', 'post', function (option) {
   }
 })
 
-Mock.mock('/api/item/get-item-list', 'post', function () {
-  return {
-    code: 20000,
-    message: '',
-    success: true,
-    data: {
-      total_num: 1000,
-      cur_page: 10,
-      list: [
-        {
-          unique_item_code: '1#:bbb#:aaa',
-          item_title: 'asdasdsasd',
-          item_image: 'sample_img_4@1x.png',
-          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-          shop_title: '店铺bbb',
-          shop_url: 'https://item.rakuten.co.jp/bbb',
-          price: 1231,
-          avg_price: 123,
-          free_postage: '別',
-          has_inventory: true,
-          has_ads: true,
-          point: '1倍',
-          last_7_sales: 23000,
-          last_7_num: 1,
-          last_14_sales: 123000,
-          last_14_num: 1,
-          last_30_sales: 123000,
-          last_30_num: 1,
-          review_num: 13123,
-          review_rate: 4.3,
-          add_date: '2022-01-01',
-          status: {
-            price_track: 0,
-            title_track: 1
-          },
-          category: {
-            '{lv1_cid_path}': '类目1',
-            '{lv2_cid_path}': '类目2'
-          },
-          asin: 'xxx',
-          shop_count: 11,
-          shop_fba_count: 11,
-          update_date: '2020-01-01'
-        },
-        {
-          unique_item_code: '1#:bbb#:aaa',
-          item_title: 'asdasdsasd',
-          item_image: 'sample_img_4@1x.png',
-          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-          shop_title: '店铺bbb',
-          shop_url: 'https://item.rakuten.co.jp/bbb',
-          price: 1231,
-          avg_price: 123,
-          free_postage: '込',
-          has_inventory: true,
-          has_ads: true,
-          point: '1倍',
-          last_7_sales: 123000,
-          last_7_num: 1,
-          last_14_sales: 23000,
-          last_14_num: 1,
-          last_30_sales: 123000,
-          last_30_num: 1,
-          review_num: 13123,
-          review_rate: 4.3,
-          add_date: '2022-01-02',
-          status: {
-            price_track: 1,
-            title_track: 0
-          },
-          category: {
-            '{lv1_cid_path}': '类目1',
-            '{lv2_cid_path}': '类目2'
-          },
-          asin: 'xxx',
-          shop_count: 11,
-          shop_fba_count: 11,
-          update_date: '2020-01-01'
-        },
-        {
-          unique_item_code: '1#:bbb#:aaa',
-          item_title: 'asdasdsasd',
-          item_image: 'sample_img_4@1x.png',
-          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-          shop_title: '店铺bbb',
-          shop_url: 'https://item.rakuten.co.jp/bbb',
-          price: 1231,
-          avg_price: 123,
-          free_postage: '別',
-          has_inventory: false,
-          has_ads: true,
-          point: '1倍',
-          last_7_sales: 123000,
-          last_7_num: 1,
-          last_14_sales: 123000,
-          last_14_num: 1,
-          last_30_sales: 23000,
-          last_30_num: 1,
-          review_num: 13124,
-          review_rate: 4.2,
-          add_date: '2022-01-03',
-          status: {
-            price_track: 1,
-            title_track: 1
-          },
-          category: {
-            '{lv1_cid_path}': '类目1',
-            '{lv2_cid_path}': '类目2'
-          },
-          asin: 'xxx',
-          shop_count: 11,
-          shop_fba_count: 11,
-          update_date: '2020-01-01'
-        },
-        {
-          unique_item_code: '1#:bbb#:aaa',
-          item_title: 'asdasdsasd',
-          item_image: 'sample_img_4@1x.png',
-          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-          shop_title: '店铺bbb',
-          shop_url: 'https://item.rakuten.co.jp/bbb',
-          price: 1231,
-          avg_price: 123,
-          free_postage: '込',
-          has_inventory: true,
-          has_ads: true,
-          point: '1倍',
-          last_7_sales: 123000,
-          last_7_num: 2,
-          last_14_sales: 123000,
-          last_14_num: 1,
-          last_30_sales: 123000,
-          last_30_num: 1,
-          review_num: 13125,
-          review_rate: 4.1,
-          add_date: '2022-02-01',
-          status: {
-            price_track: 1,
-            title_track: 1
-          },
-          category: {
-            '{lv1_cid_path}': '类目1',
-            '{lv2_cid_path}': '类目2'
-          },
-          asin: 'xxx',
-          shop_count: 11,
-          shop_fba_count: 11,
-          update_date: '2020-02-01'
-        },
-        {
-          unique_item_code: '1#:bbb#:aaa',
-          item_title: 'asdasdsasd',
-          item_image: 'sample_img_4@1x.png',
-          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-          shop_title: '店铺bbb',
-          shop_url: 'https://item.rakuten.co.jp/bbb',
-          price: 1231,
-          avg_price: 123,
-          free_postage: '別',
-          has_inventory: true,
-          has_ads: true,
-          point: '1倍',
-          last_7_sales: 123000,
-          last_7_num: 1,
-          last_14_sales: 123000,
-          last_14_num: 2,
-          last_30_sales: 123000,
-          last_30_num: 1,
-          review_num: 13133,
-          review_rate: 3.9,
-          add_date: '2022-02-11',
-          status: {
-            price_track: 1,
-            title_track: 1
-          },
-          category: {
-            '{lv1_cid_path}': '类目1',
-            '{lv2_cid_path}': '类目2'
-          },
-          asin: 'xxx',
-          shop_count: 11,
-          shop_fba_count: 11,
-          update_date: '2020-01-01'
-        },
-        {
-          unique_item_code: '1#:bbb#:aaa',
-          item_title: 'asdasdsasd',
-          item_image: 'sample_img_4@1x.png',
-          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-          shop_title: '店铺bbb',
-          shop_url: 'https://item.rakuten.co.jp/bbb',
-          price: 1231,
-          avg_price: 123,
-          free_postage: '込',
-          has_inventory: false,
-          has_ads: true,
-          point: '1倍',
-          last_7_sales: 123000,
-          last_7_num: 1,
-          last_14_sales: 123000,
-          last_14_num: 1,
-          last_30_sales: 123000,
-          last_30_num: 2,
-          review_num: 13153,
-          review_rate: 3.7,
-          add_date: '2022-02-21',
-          status: {
-            price_track: 1,
-            title_track: 1
-          },
-          category: {
-            '{lv1_cid_path}': '类目1',
-            '{lv2_cid_path}': '类目2'
-          },
-          asin: 'xxx',
-          shop_count: 11,
-          shop_fba_count: 11,
-          update_date: '2020-01-01'
-        },
-        {
-          unique_item_code: '1#:bbb#:aaa',
-          item_title: 'asdasdsasd',
-          item_image: 'sample_img_4@1x.png',
-          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-          shop_title: '店铺bbb',
-          shop_url: 'https://item.rakuten.co.jp/bbb',
-          price: 1231,
-          avg_price: 123,
-          free_postage: '別',
-          has_inventory: true,
-          has_ads: true,
-          point: '1倍',
-          last_7_sales: 123000,
-          last_7_num: 1,
-          last_14_sales: 123000,
-          last_14_num: 1,
-          last_30_sales: 123000,
-          last_30_num: 1,
-          review_num: 1123,
-          review_rate: 3.3,
-          add_date: '2022-03-01',
-          status: {
-            price_track: 1,
-            title_track: 1
-          },
-          category: {
-            '{lv1_cid_path}': '类目1',
-            '{lv2_cid_path}': '类目2'
-          },
-          asin: 'xxx',
-          shop_count: 11,
-          shop_fba_count: 11,
-          update_date: '2020-01-01'
-        },
-        {
-          unique_item_code: '1#:bbb#:aaa',
-          item_title: 'asdasdsasd',
-          item_image: 'sample_img_4@1x.png',
-          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-          shop_title: '店铺bbb',
-          shop_url: 'https://item.rakuten.co.jp/bbb',
-          price: 1231,
-          avg_price: 123,
-          free_postage: '込',
-          has_inventory: true,
-          has_ads: true,
-          point: '1倍',
-          last_7_sales: 123000,
-          last_7_num: 1,
-          last_14_sales: 123000,
-          last_14_num: 1,
-          last_30_sales: 123000,
-          last_30_num: 1,
-          review_num: 1323,
-          review_rate: 4.9,
-          add_date: '2022-03-16',
-          status: {
-            price_track: 1,
-            title_track: 1
-          },
-          category: {
-            '{lv1_cid_path}': '类目1',
-            '{lv2_cid_path}': '类目2'
-          },
-          asin: 'xxx',
-          shop_count: 11,
-          shop_fba_count: 11,
-          update_date: '2020-01-01'
-        },
-        {
-          unique_item_code: '1#:bbb#:aaa',
-          item_title: 'asdasdsasd',
-          item_image: 'sample_img_4@1x.png',
-          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-          shop_title: '店铺bbb',
-          shop_url: 'https://item.rakuten.co.jp/bbb',
-          price: 1231,
-          avg_price: 123,
-          free_postage: '別',
-          has_inventory: false,
-          has_ads: true,
-          point: '1倍',
-          last_7_sales: 123000,
-          last_7_num: 1,
-          last_14_sales: 123000,
-          last_14_num: 1,
-          last_30_sales: 123000,
-          last_30_num: 1,
-          review_num: 3123,
-          review_rate: 2.3,
-          add_date: '2022-03-31',
-          status: {
-            price_track: 1,
-            title_track: 1
-          },
-          category: {
-            '{lv1_cid_path}': '类目1',
-            '{lv2_cid_path}': '类目2'
-          },
-          asin: 'xxx',
-          shop_count: 11,
-          shop_fba_count: 11,
-          update_date: '2020-03-31'
-        },
-        {
-          unique_item_code: '1#:bbb#:aaa',
-          item_title: 'asdasdsasd',
-          item_image: 'sample_img_4@1x.png',
-          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-          shop_title: '店铺bbb',
-          shop_url: 'https://item.rakuten.co.jp/bbb',
-          price: 1231,
-          avg_price: 123,
-          free_postage: '込',
-          has_inventory: true,
-          has_ads: true,
-          point: '1倍',
-          last_7_sales: 123000,
-          last_7_num: 1,
-          last_14_sales: 123000,
-          last_14_num: 1,
-          last_30_sales: 123000,
-          last_30_num: 1,
-          review_num: 123,
-          review_rate: 1.1,
-          add_date: '2023-01-01',
-          status: {
-            price_track: 1,
-            title_track: 1
-          },
-          category: {
-            '{lv1_cid_path}': '类目1',
-            '{lv2_cid_path}': '类目2'
-          },
-          asin: 'xxx',
-          shop_count: 11,
-          shop_fba_count: 11,
-          update_date: '2021-01-01'
-        },
-        {
-          unique_item_code: '1#:bbb#:aaa',
-          item_title: 'asdasdsasd',
-          item_image: 'sample_img_4@1x.png',
-          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-          shop_title: '店铺bbb',
-          shop_url: 'https://item.rakuten.co.jp/bbb',
-          price: 1231,
-          avg_price: 123,
-          free_postage: '別',
-          has_inventory: true,
-          has_ads: true,
-          point: '1倍',
-          last_7_sales: 123000,
-          last_7_num: 1,
-          last_14_sales: 123000,
-          last_14_num: 1,
-          last_30_sales: 123000,
-          last_30_num: 1,
-          review_num: 13123,
-          review_rate: 4.3,
-          add_date: '2023-02-01',
-          status: {
-            price_track: 1,
-            title_track: 1
-          },
-          category: {
-            '{lv1_cid_path}': '类目1',
-            '{lv2_cid_path}': '类目2'
-          },
-          asin: 'xxx',
-          shop_count: 11,
-          shop_fba_count: 11,
-          update_date: '2020-01-01'
-        },
-        {
-          unique_item_code: '1#:bbb#:aaa',
-          item_title: 'asdasdsasd',
-          item_image: 'sample_img_4@1x.png',
-          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-          shop_title: '店铺bbb',
-          shop_url: 'https://item.rakuten.co.jp/bbb',
-          price: 1232,
-          avg_price: 123,
-          free_postage: '込',
-          has_inventory: false,
-          has_ads: true,
-          point: '1倍',
-          last_7_sales: 123000,
-          last_7_num: 1,
-          last_14_sales: 123000,
-          last_14_num: 1,
-          last_30_sales: 123000,
-          last_30_num: 1,
-          review_num: 13123,
-          review_rate: 4.3,
-          add_date: '2023-03-01',
-          status: {
-            price_track: 1,
-            title_track: 1
-          },
-          category: {
-            '{lv1_cid_path}': '类目1',
-            '{lv2_cid_path}': '类目2'
-          },
-          asin: 'xxx',
-          shop_count: 11,
-          shop_fba_count: 11,
-          update_date: '2020-01-01'
-        },
-        {
-          unique_item_code: '1#:bbb#:aaa',
-          item_title: 'asdasdsasd',
-          item_image: 'sample_img_4@1x.png',
-          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-          shop_title: '店铺bbb',
-          shop_url: 'https://item.rakuten.co.jp/bbb',
-          price: 1233,
-          avg_price: 123,
-          free_postage: '別',
-          has_inventory: true,
-          has_ads: true,
-          point: '1倍',
-          last_7_sales: 123000,
-          last_7_num: 1,
-          last_14_sales: 123000,
-          last_14_num: 1,
-          last_30_sales: 123000,
-          last_30_num: 1,
-          review_num: 13123,
-          review_rate: 4.3,
-          add_date: '2022-01-01',
-          status: {
-            price_track: 1,
-            title_track: 1
-          },
-          category: {
-            '{lv1_cid_path}': '类目1',
-            '{lv2_cid_path}': '类目2'
-          },
-          asin: 'xxx',
-          shop_count: 11,
-          shop_fba_count: 11,
-          update_date: '2020-01-01'
-        },
-        {
-          unique_item_code: '1#:bbb#:aaa',
-          item_title: 'asdasdsasd',
-          item_image: 'sample_img_4@1x.png',
-          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-          shop_title: '店铺bbb',
-          shop_url: 'https://item.rakuten.co.jp/bbb',
-          price: 1241,
-          avg_price: 123,
-          free_postage: '込',
-          has_inventory: true,
-          has_ads: true,
-          point: '1倍',
-          last_7_sales: 123000,
-          last_7_num: 1,
-          last_14_sales: 123000,
-          last_14_num: 1,
-          last_30_sales: 123000,
-          last_30_num: 10,
-          review_num: 13123,
-          review_rate: 4.3,
-          add_date: '2022-01-01',
-          status: {
-            price_track: 1,
-            title_track: 1
-          },
-          category: {
-            '{lv1_cid_path}': '类目1',
-            '{lv2_cid_path}': '类目2'
-          },
-          asin: 'xxx',
-          shop_count: 11,
-          shop_fba_count: 11,
-          update_date: '2020-01-01'
-        },
-        {
-          unique_item_code: '1#:bbb#:aaa',
-          item_title: 'asdasdsasd',
-          item_image: 'sample_img_4@1x.png',
-          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-          shop_title: '店铺bbb',
-          shop_url: 'https://item.rakuten.co.jp/bbb',
-          price: 1251,
-          avg_price: 123,
-          free_postage: '別',
-          has_inventory: false,
-          has_ads: true,
-          point: '1倍',
-          last_7_sales: 123000,
-          last_7_num: 1,
-          last_14_sales: 123000,
-          last_14_num: 10,
-          last_30_sales: 123000,
-          last_30_num: 1,
-          review_num: 13123,
-          review_rate: 4.3,
-          add_date: '2022-01-01',
-          status: {
-            price_track: 1,
-            title_track: 1
-          },
-          category: {
-            '{lv1_cid_path}': '类目1',
-            '{lv2_cid_path}': '类目2'
-          },
-          asin: 'xxx',
-          shop_count: 11,
-          shop_fba_count: 11,
-          update_date: '2020-01-01'
-        },
-        {
-          unique_item_code: '1#:bbb#:aaa',
-          item_title: 'asdasdsasd',
-          item_image: 'sample_img_4@1x.png',
-          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-          shop_title: '店铺bbb',
-          shop_url: 'https://item.rakuten.co.jp/bbb',
-          price: 1261,
-          avg_price: 123,
-          free_postage: '込',
-          has_inventory: true,
-          has_ads: true,
-          point: '1倍',
-          last_7_sales: 123000,
-          last_7_num: 10,
-          last_14_sales: 123000,
-          last_14_num: 1,
-          last_30_sales: 123000,
-          last_30_num: 1,
-          review_num: 13123,
-          review_rate: 4.3,
-          add_date: '2022-01-01',
-          status: {
-            price_track: 1,
-            title_track: 1
-          },
-          category: {
-            '{lv1_cid_path}': '类目1',
-            '{lv2_cid_path}': '类目2'
-          },
-          asin: 'xxx',
-          shop_count: 11,
-          shop_fba_count: 11,
-          update_date: '2020-01-01'
-        },
-        {
-          unique_item_code: '1#:bbb#:aaa',
-          item_title: 'asdasdsasd',
-          item_image: 'sample_img_4@1x.png',
-          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-          shop_title: '店铺bbb',
-          shop_url: 'https://item.rakuten.co.jp/bbb',
-          price: 1331,
-          avg_price: 123,
-          free_postage: '別',
-          has_inventory: true,
-          has_ads: true,
-          point: '1倍',
-          last_7_sales: 123000,
-          last_7_num: 1,
-          last_14_sales: 123000,
-          last_14_num: 1,
-          last_30_sales: 1123000,
-          last_30_num: 1,
-          review_num: 13123,
-          review_rate: 4.3,
-          add_date: '2022-01-01',
-          status: {
-            price_track: 1,
-            title_track: 1
-          },
-          category: {
-            '{lv1_cid_path}': '类目1',
-            '{lv2_cid_path}': '类目2'
-          },
-          asin: 'xxx',
-          shop_count: 11,
-          shop_fba_count: 11,
-          update_date: '2020-01-01'
-        },
-        {
-          unique_item_code: '1#:bbb#:aaa',
-          item_title: 'asdasdsasd',
-          item_image: 'sample_img_4@1x.png',
-          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-          shop_title: '店铺bbb',
-          shop_url: 'https://item.rakuten.co.jp/bbb',
-          price: 1431,
-          avg_price: 123,
-          free_postage: '込',
-          has_inventory: false,
-          has_ads: true,
-          point: '1倍',
-          last_7_sales: 123000,
-          last_7_num: 1,
-          last_14_sales: 1123000,
-          last_14_num: 1,
-          last_30_sales: 123000,
-          last_30_num: 1,
-          review_num: 13123,
-          review_rate: 4.3,
-          add_date: '2022-01-01',
-          status: {
-            price_track: 1,
-            title_track: 1
-          },
-          category: {
-            '{lv1_cid_path}': '类目1',
-            '{lv2_cid_path}': '类目2'
-          },
-          asin: 'xxx',
-          shop_count: 11,
-          shop_fba_count: 11,
-          update_date: '2020-01-01'
-        },
-        {
-          unique_item_code: '1#:bbb#:aaa',
-          item_title: 'asdasdsasd',
-          item_image: 'sample_img_4@1x.png',
-          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-          shop_title: '店铺bbb',
-          shop_url: 'https://item.rakuten.co.jp/bbb',
-          price: 1531,
-          avg_price: 123,
-          free_postage: '別',
-          has_inventory: true,
-          has_ads: true,
-          point: '1倍',
-          last_7_sales: 1123000,
-          last_7_num: 1,
-          last_14_sales: 123000,
-          last_14_num: 1,
-          last_30_sales: 123000,
-          last_30_num: 1,
-          review_num: 13123,
-          review_rate: 4.3,
-          add_date: '2022-01-01',
-          status: {
-            price_track: 1,
-            title_track: 1
-          },
-          category: {
-            '{lv1_cid_path}': '类目1',
-            '{lv2_cid_path}': '类目2'
-          },
-          asin: 'xxx',
-          shop_count: 11,
-          shop_fba_count: 11,
-          update_date: '2020-01-01'
-        },
-        {
-          unique_item_code: '1#:bbb#:aaa',
-          item_title: 'asdasdsasd',
-          item_image: 'sample_img_4@1x.png',
-          item_url: 'https://item.rakuten.co.jp/bbb/aaa',
-          shop_title: '店铺bbb',
-          shop_url: 'https://item.rakuten.co.jp/bbb',
-          price: 2231,
-          avg_price: 123,
-          free_postage: '込',
-          has_inventory: true,
-          has_ads: true,
-          point: '1倍',
-          last_7_sales: 123000,
-          last_7_num: 1,
-          last_14_sales: 123000,
-          last_14_num: 1,
-          last_30_sales: 123000,
-          last_30_num: 1,
-          review_num: 13123,
-          review_rate: 4.3,
-          add_date: '2022-01-01',
-          status: {
-            price_track: 1,
-            title_track: 1
-          },
-          category: {
-            '{lv1_cid_path}': '类目1',
-            '{lv2_cid_path}': '类目2'
-          },
-          asin: 'xxx',
-          shop_count: 11,
-          shop_fba_count: 11,
-          update_date: '2020-01-01'
-        }
-      ]
-    }
-  }
-})
+// Mock.mock('/api/item/get-item-list', 'post', function () {
+//   return {
+//     code: 20000,
+//     message: '',
+//     success: true,
+//     data: {
+//       total_num: 1000,
+//       cur_page: 10,
+//       list: [
+//         {
+//           unique_item_code: '1#:bbb#:aaa',
+//           item_title: 'asdasdsasd',
+//           item_image: 'sample_img_4@1x.png',
+//           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+//           shop_title: '店铺bbb',
+//           shop_url: 'https://item.rakuten.co.jp/bbb',
+//           price: 1231,
+//           avg_price: 123,
+//           free_postage: '別',
+//           has_inventory: true,
+//           has_ads: true,
+//           point: '1倍',
+//           last_7_sales: 23000,
+//           last_7_num: 1,
+//           last_14_sales: 123000,
+//           last_14_num: 1,
+//           last_30_sales: 123000,
+//           last_30_num: 1,
+//           review_num: 13123,
+//           review_rate: 4.3,
+//           add_date: '2022-01-01',
+//           status: {
+//             price_track: 0,
+//             title_track: 1
+//           },
+//           category: {
+//             '{lv1_cid_path}': '类目1',
+//             '{lv2_cid_path}': '类目2'
+//           },
+//           asin: 'xxx',
+//           shop_count: 11,
+//           shop_fba_count: 11,
+//           update_date: '2020-01-01'
+//         },
+//         {
+//           unique_item_code: '1#:bbb#:aaa',
+//           item_title: 'asdasdsasd',
+//           item_image: 'sample_img_4@1x.png',
+//           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+//           shop_title: '店铺bbb',
+//           shop_url: 'https://item.rakuten.co.jp/bbb',
+//           price: 1231,
+//           avg_price: 123,
+//           free_postage: '込',
+//           has_inventory: true,
+//           has_ads: true,
+//           point: '1倍',
+//           last_7_sales: 123000,
+//           last_7_num: 1,
+//           last_14_sales: 23000,
+//           last_14_num: 1,
+//           last_30_sales: 123000,
+//           last_30_num: 1,
+//           review_num: 13123,
+//           review_rate: 4.3,
+//           add_date: '2022-01-02',
+//           status: {
+//             price_track: 1,
+//             title_track: 0
+//           },
+//           category: {
+//             '{lv1_cid_path}': '类目1',
+//             '{lv2_cid_path}': '类目2'
+//           },
+//           asin: 'xxx',
+//           shop_count: 11,
+//           shop_fba_count: 11,
+//           update_date: '2020-01-01'
+//         },
+//         {
+//           unique_item_code: '1#:bbb#:aaa',
+//           item_title: 'asdasdsasd',
+//           item_image: 'sample_img_4@1x.png',
+//           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+//           shop_title: '店铺bbb',
+//           shop_url: 'https://item.rakuten.co.jp/bbb',
+//           price: 1231,
+//           avg_price: 123,
+//           free_postage: '別',
+//           has_inventory: false,
+//           has_ads: true,
+//           point: '1倍',
+//           last_7_sales: 123000,
+//           last_7_num: 1,
+//           last_14_sales: 123000,
+//           last_14_num: 1,
+//           last_30_sales: 23000,
+//           last_30_num: 1,
+//           review_num: 13124,
+//           review_rate: 4.2,
+//           add_date: '2022-01-03',
+//           status: {
+//             price_track: 1,
+//             title_track: 1
+//           },
+//           category: {
+//             '{lv1_cid_path}': '类目1',
+//             '{lv2_cid_path}': '类目2'
+//           },
+//           asin: 'xxx',
+//           shop_count: 11,
+//           shop_fba_count: 11,
+//           update_date: '2020-01-01'
+//         },
+//         {
+//           unique_item_code: '1#:bbb#:aaa',
+//           item_title: 'asdasdsasd',
+//           item_image: 'sample_img_4@1x.png',
+//           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+//           shop_title: '店铺bbb',
+//           shop_url: 'https://item.rakuten.co.jp/bbb',
+//           price: 1231,
+//           avg_price: 123,
+//           free_postage: '込',
+//           has_inventory: true,
+//           has_ads: true,
+//           point: '1倍',
+//           last_7_sales: 123000,
+//           last_7_num: 2,
+//           last_14_sales: 123000,
+//           last_14_num: 1,
+//           last_30_sales: 123000,
+//           last_30_num: 1,
+//           review_num: 13125,
+//           review_rate: 4.1,
+//           add_date: '2022-02-01',
+//           status: {
+//             price_track: 1,
+//             title_track: 1
+//           },
+//           category: {
+//             '{lv1_cid_path}': '类目1',
+//             '{lv2_cid_path}': '类目2'
+//           },
+//           asin: 'xxx',
+//           shop_count: 11,
+//           shop_fba_count: 11,
+//           update_date: '2020-02-01'
+//         },
+//         {
+//           unique_item_code: '1#:bbb#:aaa',
+//           item_title: 'asdasdsasd',
+//           item_image: 'sample_img_4@1x.png',
+//           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+//           shop_title: '店铺bbb',
+//           shop_url: 'https://item.rakuten.co.jp/bbb',
+//           price: 1231,
+//           avg_price: 123,
+//           free_postage: '別',
+//           has_inventory: true,
+//           has_ads: true,
+//           point: '1倍',
+//           last_7_sales: 123000,
+//           last_7_num: 1,
+//           last_14_sales: 123000,
+//           last_14_num: 2,
+//           last_30_sales: 123000,
+//           last_30_num: 1,
+//           review_num: 13133,
+//           review_rate: 3.9,
+//           add_date: '2022-02-11',
+//           status: {
+//             price_track: 1,
+//             title_track: 1
+//           },
+//           category: {
+//             '{lv1_cid_path}': '类目1',
+//             '{lv2_cid_path}': '类目2'
+//           },
+//           asin: 'xxx',
+//           shop_count: 11,
+//           shop_fba_count: 11,
+//           update_date: '2020-01-01'
+//         },
+//         {
+//           unique_item_code: '1#:bbb#:aaa',
+//           item_title: 'asdasdsasd',
+//           item_image: 'sample_img_4@1x.png',
+//           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+//           shop_title: '店铺bbb',
+//           shop_url: 'https://item.rakuten.co.jp/bbb',
+//           price: 1231,
+//           avg_price: 123,
+//           free_postage: '込',
+//           has_inventory: false,
+//           has_ads: true,
+//           point: '1倍',
+//           last_7_sales: 123000,
+//           last_7_num: 1,
+//           last_14_sales: 123000,
+//           last_14_num: 1,
+//           last_30_sales: 123000,
+//           last_30_num: 2,
+//           review_num: 13153,
+//           review_rate: 3.7,
+//           add_date: '2022-02-21',
+//           status: {
+//             price_track: 1,
+//             title_track: 1
+//           },
+//           category: {
+//             '{lv1_cid_path}': '类目1',
+//             '{lv2_cid_path}': '类目2'
+//           },
+//           asin: 'xxx',
+//           shop_count: 11,
+//           shop_fba_count: 11,
+//           update_date: '2020-01-01'
+//         },
+//         {
+//           unique_item_code: '1#:bbb#:aaa',
+//           item_title: 'asdasdsasd',
+//           item_image: 'sample_img_4@1x.png',
+//           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+//           shop_title: '店铺bbb',
+//           shop_url: 'https://item.rakuten.co.jp/bbb',
+//           price: 1231,
+//           avg_price: 123,
+//           free_postage: '別',
+//           has_inventory: true,
+//           has_ads: true,
+//           point: '1倍',
+//           last_7_sales: 123000,
+//           last_7_num: 1,
+//           last_14_sales: 123000,
+//           last_14_num: 1,
+//           last_30_sales: 123000,
+//           last_30_num: 1,
+//           review_num: 1123,
+//           review_rate: 3.3,
+//           add_date: '2022-03-01',
+//           status: {
+//             price_track: 1,
+//             title_track: 1
+//           },
+//           category: {
+//             '{lv1_cid_path}': '类目1',
+//             '{lv2_cid_path}': '类目2'
+//           },
+//           asin: 'xxx',
+//           shop_count: 11,
+//           shop_fba_count: 11,
+//           update_date: '2020-01-01'
+//         },
+//         {
+//           unique_item_code: '1#:bbb#:aaa',
+//           item_title: 'asdasdsasd',
+//           item_image: 'sample_img_4@1x.png',
+//           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+//           shop_title: '店铺bbb',
+//           shop_url: 'https://item.rakuten.co.jp/bbb',
+//           price: 1231,
+//           avg_price: 123,
+//           free_postage: '込',
+//           has_inventory: true,
+//           has_ads: true,
+//           point: '1倍',
+//           last_7_sales: 123000,
+//           last_7_num: 1,
+//           last_14_sales: 123000,
+//           last_14_num: 1,
+//           last_30_sales: 123000,
+//           last_30_num: 1,
+//           review_num: 1323,
+//           review_rate: 4.9,
+//           add_date: '2022-03-16',
+//           status: {
+//             price_track: 1,
+//             title_track: 1
+//           },
+//           category: {
+//             '{lv1_cid_path}': '类目1',
+//             '{lv2_cid_path}': '类目2'
+//           },
+//           asin: 'xxx',
+//           shop_count: 11,
+//           shop_fba_count: 11,
+//           update_date: '2020-01-01'
+//         },
+//         {
+//           unique_item_code: '1#:bbb#:aaa',
+//           item_title: 'asdasdsasd',
+//           item_image: 'sample_img_4@1x.png',
+//           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+//           shop_title: '店铺bbb',
+//           shop_url: 'https://item.rakuten.co.jp/bbb',
+//           price: 1231,
+//           avg_price: 123,
+//           free_postage: '別',
+//           has_inventory: false,
+//           has_ads: true,
+//           point: '1倍',
+//           last_7_sales: 123000,
+//           last_7_num: 1,
+//           last_14_sales: 123000,
+//           last_14_num: 1,
+//           last_30_sales: 123000,
+//           last_30_num: 1,
+//           review_num: 3123,
+//           review_rate: 2.3,
+//           add_date: '2022-03-31',
+//           status: {
+//             price_track: 1,
+//             title_track: 1
+//           },
+//           category: {
+//             '{lv1_cid_path}': '类目1',
+//             '{lv2_cid_path}': '类目2'
+//           },
+//           asin: 'xxx',
+//           shop_count: 11,
+//           shop_fba_count: 11,
+//           update_date: '2020-03-31'
+//         },
+//         {
+//           unique_item_code: '1#:bbb#:aaa',
+//           item_title: 'asdasdsasd',
+//           item_image: 'sample_img_4@1x.png',
+//           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+//           shop_title: '店铺bbb',
+//           shop_url: 'https://item.rakuten.co.jp/bbb',
+//           price: 1231,
+//           avg_price: 123,
+//           free_postage: '込',
+//           has_inventory: true,
+//           has_ads: true,
+//           point: '1倍',
+//           last_7_sales: 123000,
+//           last_7_num: 1,
+//           last_14_sales: 123000,
+//           last_14_num: 1,
+//           last_30_sales: 123000,
+//           last_30_num: 1,
+//           review_num: 123,
+//           review_rate: 1.1,
+//           add_date: '2023-01-01',
+//           status: {
+//             price_track: 1,
+//             title_track: 1
+//           },
+//           category: {
+//             '{lv1_cid_path}': '类目1',
+//             '{lv2_cid_path}': '类目2'
+//           },
+//           asin: 'xxx',
+//           shop_count: 11,
+//           shop_fba_count: 11,
+//           update_date: '2021-01-01'
+//         },
+//         {
+//           unique_item_code: '1#:bbb#:aaa',
+//           item_title: 'asdasdsasd',
+//           item_image: 'sample_img_4@1x.png',
+//           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+//           shop_title: '店铺bbb',
+//           shop_url: 'https://item.rakuten.co.jp/bbb',
+//           price: 1231,
+//           avg_price: 123,
+//           free_postage: '別',
+//           has_inventory: true,
+//           has_ads: true,
+//           point: '1倍',
+//           last_7_sales: 123000,
+//           last_7_num: 1,
+//           last_14_sales: 123000,
+//           last_14_num: 1,
+//           last_30_sales: 123000,
+//           last_30_num: 1,
+//           review_num: 13123,
+//           review_rate: 4.3,
+//           add_date: '2023-02-01',
+//           status: {
+//             price_track: 1,
+//             title_track: 1
+//           },
+//           category: {
+//             '{lv1_cid_path}': '类目1',
+//             '{lv2_cid_path}': '类目2'
+//           },
+//           asin: 'xxx',
+//           shop_count: 11,
+//           shop_fba_count: 11,
+//           update_date: '2020-01-01'
+//         },
+//         {
+//           unique_item_code: '1#:bbb#:aaa',
+//           item_title: 'asdasdsasd',
+//           item_image: 'sample_img_4@1x.png',
+//           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+//           shop_title: '店铺bbb',
+//           shop_url: 'https://item.rakuten.co.jp/bbb',
+//           price: 1232,
+//           avg_price: 123,
+//           free_postage: '込',
+//           has_inventory: false,
+//           has_ads: true,
+//           point: '1倍',
+//           last_7_sales: 123000,
+//           last_7_num: 1,
+//           last_14_sales: 123000,
+//           last_14_num: 1,
+//           last_30_sales: 123000,
+//           last_30_num: 1,
+//           review_num: 13123,
+//           review_rate: 4.3,
+//           add_date: '2023-03-01',
+//           status: {
+//             price_track: 1,
+//             title_track: 1
+//           },
+//           category: {
+//             '{lv1_cid_path}': '类目1',
+//             '{lv2_cid_path}': '类目2'
+//           },
+//           asin: 'xxx',
+//           shop_count: 11,
+//           shop_fba_count: 11,
+//           update_date: '2020-01-01'
+//         },
+//         {
+//           unique_item_code: '1#:bbb#:aaa',
+//           item_title: 'asdasdsasd',
+//           item_image: 'sample_img_4@1x.png',
+//           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+//           shop_title: '店铺bbb',
+//           shop_url: 'https://item.rakuten.co.jp/bbb',
+//           price: 1233,
+//           avg_price: 123,
+//           free_postage: '別',
+//           has_inventory: true,
+//           has_ads: true,
+//           point: '1倍',
+//           last_7_sales: 123000,
+//           last_7_num: 1,
+//           last_14_sales: 123000,
+//           last_14_num: 1,
+//           last_30_sales: 123000,
+//           last_30_num: 1,
+//           review_num: 13123,
+//           review_rate: 4.3,
+//           add_date: '2022-01-01',
+//           status: {
+//             price_track: 1,
+//             title_track: 1
+//           },
+//           category: {
+//             '{lv1_cid_path}': '类目1',
+//             '{lv2_cid_path}': '类目2'
+//           },
+//           asin: 'xxx',
+//           shop_count: 11,
+//           shop_fba_count: 11,
+//           update_date: '2020-01-01'
+//         },
+//         {
+//           unique_item_code: '1#:bbb#:aaa',
+//           item_title: 'asdasdsasd',
+//           item_image: 'sample_img_4@1x.png',
+//           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+//           shop_title: '店铺bbb',
+//           shop_url: 'https://item.rakuten.co.jp/bbb',
+//           price: 1241,
+//           avg_price: 123,
+//           free_postage: '込',
+//           has_inventory: true,
+//           has_ads: true,
+//           point: '1倍',
+//           last_7_sales: 123000,
+//           last_7_num: 1,
+//           last_14_sales: 123000,
+//           last_14_num: 1,
+//           last_30_sales: 123000,
+//           last_30_num: 10,
+//           review_num: 13123,
+//           review_rate: 4.3,
+//           add_date: '2022-01-01',
+//           status: {
+//             price_track: 1,
+//             title_track: 1
+//           },
+//           category: {
+//             '{lv1_cid_path}': '类目1',
+//             '{lv2_cid_path}': '类目2'
+//           },
+//           asin: 'xxx',
+//           shop_count: 11,
+//           shop_fba_count: 11,
+//           update_date: '2020-01-01'
+//         },
+//         {
+//           unique_item_code: '1#:bbb#:aaa',
+//           item_title: 'asdasdsasd',
+//           item_image: 'sample_img_4@1x.png',
+//           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+//           shop_title: '店铺bbb',
+//           shop_url: 'https://item.rakuten.co.jp/bbb',
+//           price: 1251,
+//           avg_price: 123,
+//           free_postage: '別',
+//           has_inventory: false,
+//           has_ads: true,
+//           point: '1倍',
+//           last_7_sales: 123000,
+//           last_7_num: 1,
+//           last_14_sales: 123000,
+//           last_14_num: 10,
+//           last_30_sales: 123000,
+//           last_30_num: 1,
+//           review_num: 13123,
+//           review_rate: 4.3,
+//           add_date: '2022-01-01',
+//           status: {
+//             price_track: 1,
+//             title_track: 1
+//           },
+//           category: {
+//             '{lv1_cid_path}': '类目1',
+//             '{lv2_cid_path}': '类目2'
+//           },
+//           asin: 'xxx',
+//           shop_count: 11,
+//           shop_fba_count: 11,
+//           update_date: '2020-01-01'
+//         },
+//         {
+//           unique_item_code: '1#:bbb#:aaa',
+//           item_title: 'asdasdsasd',
+//           item_image: 'sample_img_4@1x.png',
+//           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+//           shop_title: '店铺bbb',
+//           shop_url: 'https://item.rakuten.co.jp/bbb',
+//           price: 1261,
+//           avg_price: 123,
+//           free_postage: '込',
+//           has_inventory: true,
+//           has_ads: true,
+//           point: '1倍',
+//           last_7_sales: 123000,
+//           last_7_num: 10,
+//           last_14_sales: 123000,
+//           last_14_num: 1,
+//           last_30_sales: 123000,
+//           last_30_num: 1,
+//           review_num: 13123,
+//           review_rate: 4.3,
+//           add_date: '2022-01-01',
+//           status: {
+//             price_track: 1,
+//             title_track: 1
+//           },
+//           category: {
+//             '{lv1_cid_path}': '类目1',
+//             '{lv2_cid_path}': '类目2'
+//           },
+//           asin: 'xxx',
+//           shop_count: 11,
+//           shop_fba_count: 11,
+//           update_date: '2020-01-01'
+//         },
+//         {
+//           unique_item_code: '1#:bbb#:aaa',
+//           item_title: 'asdasdsasd',
+//           item_image: 'sample_img_4@1x.png',
+//           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+//           shop_title: '店铺bbb',
+//           shop_url: 'https://item.rakuten.co.jp/bbb',
+//           price: 1331,
+//           avg_price: 123,
+//           free_postage: '別',
+//           has_inventory: true,
+//           has_ads: true,
+//           point: '1倍',
+//           last_7_sales: 123000,
+//           last_7_num: 1,
+//           last_14_sales: 123000,
+//           last_14_num: 1,
+//           last_30_sales: 1123000,
+//           last_30_num: 1,
+//           review_num: 13123,
+//           review_rate: 4.3,
+//           add_date: '2022-01-01',
+//           status: {
+//             price_track: 1,
+//             title_track: 1
+//           },
+//           category: {
+//             '{lv1_cid_path}': '类目1',
+//             '{lv2_cid_path}': '类目2'
+//           },
+//           asin: 'xxx',
+//           shop_count: 11,
+//           shop_fba_count: 11,
+//           update_date: '2020-01-01'
+//         },
+//         {
+//           unique_item_code: '1#:bbb#:aaa',
+//           item_title: 'asdasdsasd',
+//           item_image: 'sample_img_4@1x.png',
+//           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+//           shop_title: '店铺bbb',
+//           shop_url: 'https://item.rakuten.co.jp/bbb',
+//           price: 1431,
+//           avg_price: 123,
+//           free_postage: '込',
+//           has_inventory: false,
+//           has_ads: true,
+//           point: '1倍',
+//           last_7_sales: 123000,
+//           last_7_num: 1,
+//           last_14_sales: 1123000,
+//           last_14_num: 1,
+//           last_30_sales: 123000,
+//           last_30_num: 1,
+//           review_num: 13123,
+//           review_rate: 4.3,
+//           add_date: '2022-01-01',
+//           status: {
+//             price_track: 1,
+//             title_track: 1
+//           },
+//           category: {
+//             '{lv1_cid_path}': '类目1',
+//             '{lv2_cid_path}': '类目2'
+//           },
+//           asin: 'xxx',
+//           shop_count: 11,
+//           shop_fba_count: 11,
+//           update_date: '2020-01-01'
+//         },
+//         {
+//           unique_item_code: '1#:bbb#:aaa',
+//           item_title: 'asdasdsasd',
+//           item_image: 'sample_img_4@1x.png',
+//           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+//           shop_title: '店铺bbb',
+//           shop_url: 'https://item.rakuten.co.jp/bbb',
+//           price: 1531,
+//           avg_price: 123,
+//           free_postage: '別',
+//           has_inventory: true,
+//           has_ads: true,
+//           point: '1倍',
+//           last_7_sales: 1123000,
+//           last_7_num: 1,
+//           last_14_sales: 123000,
+//           last_14_num: 1,
+//           last_30_sales: 123000,
+//           last_30_num: 1,
+//           review_num: 13123,
+//           review_rate: 4.3,
+//           add_date: '2022-01-01',
+//           status: {
+//             price_track: 1,
+//             title_track: 1
+//           },
+//           category: {
+//             '{lv1_cid_path}': '类目1',
+//             '{lv2_cid_path}': '类目2'
+//           },
+//           asin: 'xxx',
+//           shop_count: 11,
+//           shop_fba_count: 11,
+//           update_date: '2020-01-01'
+//         },
+//         {
+//           unique_item_code: '1#:bbb#:aaa',
+//           item_title: 'asdasdsasd',
+//           item_image: 'sample_img_4@1x.png',
+//           item_url: 'https://item.rakuten.co.jp/bbb/aaa',
+//           shop_title: '店铺bbb',
+//           shop_url: 'https://item.rakuten.co.jp/bbb',
+//           price: 2231,
+//           avg_price: 123,
+//           free_postage: '込',
+//           has_inventory: true,
+//           has_ads: true,
+//           point: '1倍',
+//           last_7_sales: 123000,
+//           last_7_num: 1,
+//           last_14_sales: 123000,
+//           last_14_num: 1,
+//           last_30_sales: 123000,
+//           last_30_num: 1,
+//           review_num: 13123,
+//           review_rate: 4.3,
+//           add_date: '2022-01-01',
+//           status: {
+//             price_track: 1,
+//             title_track: 1
+//           },
+//           category: {
+//             '{lv1_cid_path}': '类目1',
+//             '{lv2_cid_path}': '类目2'
+//           },
+//           asin: 'xxx',
+//           shop_count: 11,
+//           shop_fba_count: 11,
+//           update_date: '2020-01-01'
+//         }
+//       ]
+//     }
+//   }
+// })
 // // 获取商品別広告解析下 商品追击
 Mock.mock('/api/marketing/get-track-data', 'post', function (option) {
   return {
@@ -2622,132 +2622,132 @@ Mock.mock('/api/item/set-track-item', 'post', function () {
     message: ''
   }
 })
-Mock.mock('/api/item/delete-items', 'post', function () {
-  return {
-    success: true,
-    code: 20000,
-    data: {
-      success: 'success',
-      failure: 'failed'
-    },
-    message: ''
-  }
-})
-Mock.mock('/api/item/list-folder', 'post', function () {
-  return {
-    success: true,
-    code: 20000,
-    data: [
-      {
-        id: 10001,
-        name: 'Folder1',
-        item_num: 1
-      },
-      {
-        id: 10002,
-        name: 'Folder2',
-        item_num: 2
-      },
-      {
-        id: 10003,
-        name: 'Folder3',
-        item_num: 3
-      },
-      {
-        id: 10004,
-        name: 'Folder4',
-        item_num: 4
-      },
-      {
-        id: 10005,
-        name: 'Folder5',
-        item_num: 5
-      },
-      {
-        id: 10006,
-        name: 'Folder6',
-        item_num: 6
-      },
-      {
-        id: 10007,
-        name: 'Folder7',
-        item_num: 7
-      },
-      {
-        id: 10008,
-        name: 'Folder8',
-        item_num: 8
-      },
-      {
-        id: 10009,
-        name: 'Folder9',
-        item_num: 9
-      },
-      {
-        id: 10010,
-        name: 'Folder10',
-        item_num: 10
-      },
-      {
-        id: 10011,
-        name: 'Folder11',
-        item_num: 11
-      },
-      {
-        id: 10012,
-        name: 'Folder12',
-        item_num: 12
-      },
-      {
-        id: 10013,
-        name: 'Folder13',
-        item_num: 13
-      },
-      {
-        id: 10014,
-        name: 'Folder14',
-        item_num: 14
-      },
-      {
-        id: 10015,
-        name: 'Folder15',
-        item_num: 15
-      },
-      {
-        id: 10016,
-        name: 'Folder16',
-        item_num: 16
-      },
-      {
-        id: 10017,
-        name: 'Folder17',
-        item_num: 17
-      },
-      {
-        id: 10018,
-        name: 'Folder18',
-        item_num: 18
-      },
-      {
-        id: 10019,
-        name: 'Folder19',
-        item_num: 19
-      },
-      {
-        id: 10020,
-        name: 'Folder20',
-        item_num: 20
-      },
-      {
-        id: 10021,
-        name: 'Folder21',
-        item_num: 21
-      }
-    ],
-    message: '',
-    sql: []
-  }
-})
+// Mock.mock('/api/item/delete-items', 'post', function () {
+//   return {
+//     success: true,
+//     code: 20000,
+//     data: {
+//       success: 'success',
+//       failure: 'failed'
+//     },
+//     message: ''
+//   }
+// })
+// Mock.mock('/api/item/list-folder', 'post', function () {
+//   return {
+//     success: true,
+//     code: 20000,
+//     data: [
+//       {
+//         id: 10001,
+//         name: 'Folder1',
+//         item_num: 1
+//       },
+//       {
+//         id: 10002,
+//         name: 'Folder2',
+//         item_num: 2
+//       },
+//       {
+//         id: 10003,
+//         name: 'Folder3',
+//         item_num: 3
+//       },
+//       {
+//         id: 10004,
+//         name: 'Folder4',
+//         item_num: 4
+//       },
+//       {
+//         id: 10005,
+//         name: 'Folder5',
+//         item_num: 5
+//       },
+//       {
+//         id: 10006,
+//         name: 'Folder6',
+//         item_num: 6
+//       },
+//       {
+//         id: 10007,
+//         name: 'Folder7',
+//         item_num: 7
+//       },
+//       {
+//         id: 10008,
+//         name: 'Folder8',
+//         item_num: 8
+//       },
+//       {
+//         id: 10009,
+//         name: 'Folder9',
+//         item_num: 9
+//       },
+//       {
+//         id: 10010,
+//         name: 'Folder10',
+//         item_num: 10
+//       },
+//       {
+//         id: 10011,
+//         name: 'Folder11',
+//         item_num: 11
+//       },
+//       {
+//         id: 10012,
+//         name: 'Folder12',
+//         item_num: 12
+//       },
+//       {
+//         id: 10013,
+//         name: 'Folder13',
+//         item_num: 13
+//       },
+//       {
+//         id: 10014,
+//         name: 'Folder14',
+//         item_num: 14
+//       },
+//       {
+//         id: 10015,
+//         name: 'Folder15',
+//         item_num: 15
+//       },
+//       {
+//         id: 10016,
+//         name: 'Folder16',
+//         item_num: 16
+//       },
+//       {
+//         id: 10017,
+//         name: 'Folder17',
+//         item_num: 17
+//       },
+//       {
+//         id: 10018,
+//         name: 'Folder18',
+//         item_num: 18
+//       },
+//       {
+//         id: 10019,
+//         name: 'Folder19',
+//         item_num: 19
+//       },
+//       {
+//         id: 10020,
+//         name: 'Folder20',
+//         item_num: 20
+//       },
+//       {
+//         id: 10021,
+//         name: 'Folder21',
+//         item_num: 21
+//       }
+//     ],
+//     message: '',
+//     sql: []
+//   }
+// })
 // This is Redesign API....
 // Mock.mock('/api/item-folder/list-folder', 'post', function () {
 //   // see https://km.nint.jp/web/#/5/240047
@@ -3104,363 +3104,363 @@ Mock.mock('/api/item/list-folder', 'post', function () {
 //     msg: ''
 //   }
 // })
-Mock.mock('/api/item/get-catalog-list', 'post', function () {
-  return {
-    code: 20000,
-    data: {
-      total_num: 21,
-      cur_page: 1,
-      notice_item_count: 888,
-      notice_item_limit: 999,
-      list: [
-        {
-          idx: 1,
-          catalog_id: 1,
-          catalog_title: 'Folder1',
-          item_image:
-            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
-          item_count: 1,
-          shop_count: 1,
-          avg_price: 1000,
-          last_7_sales: 2500,
-          last_7_num: 10,
-          last_14_sales: 5000,
-          last_14_num: 20,
-          last_30_sales: 9999,
-          last_30_num: 40
-        },
-        {
-          idx: 2,
-          catalog_id: 2,
-          catalog_title: 'Folder2',
-          item_image:
-            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
-          item_count: 2,
-          shop_count: 2,
-          avg_price: 1000,
-          last_7_sales: 2500,
-          last_7_num: 10,
-          last_14_sales: 5000,
-          last_14_num: 20,
-          last_30_sales: 9999,
-          last_30_num: 40
-        },
-        {
-          idx: 3,
-          catalog_id: 3,
-          catalog_title: 'Folder3',
-          item_image:
-            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
-          item_count: 3,
-          shop_count: 3,
-          avg_price: 1000,
-          last_7_sales: 2500,
-          last_7_num: 10,
-          last_14_sales: 5000,
-          last_14_num: 20,
-          last_30_sales: 9999,
-          last_30_num: 40
-        },
-        {
-          idx: 4,
-          catalog_id: 4,
-          catalog_title: 'Folder4',
-          item_image:
-            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
-          item_count: 4,
-          shop_count: 4,
-          avg_price: 1000,
-          last_7_sales: 2500,
-          last_7_num: 10,
-          last_14_sales: 5000,
-          last_14_num: 20,
-          last_30_sales: 9999,
-          last_30_num: 40
-        },
-        {
-          idx: 5,
-          catalog_id: 5,
-          catalog_title: 'Folder5',
-          item_image:
-            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
-          item_count: 5,
-          shop_count: 5,
-          avg_price: 1000,
-          last_7_sales: 2500,
-          last_7_num: 10,
-          last_14_sales: 5000,
-          last_14_num: 20,
-          last_30_sales: 9999,
-          last_30_num: 40
-        },
-        {
-          idx: 6,
-          catalog_id: 6,
-          catalog_title: 'Folder6',
-          item_image:
-            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
-          item_count: 6,
-          shop_count: 6,
-          avg_price: 1000,
-          last_7_sales: 2500,
-          last_7_num: 10,
-          last_14_sales: 5000,
-          last_14_num: 20,
-          last_30_sales: 9999,
-          last_30_num: 40
-        },
-        {
-          idx: 7,
-          catalog_id: 7,
-          catalog_title: 'Folder7',
-          item_image:
-            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
-          item_count: 7,
-          shop_count: 7,
-          avg_price: 1000,
-          last_7_sales: 2500,
-          last_7_num: 10,
-          last_14_sales: 5000,
-          last_14_num: 20,
-          last_30_sales: 9999,
-          last_30_num: 40
-        },
-        {
-          idx: 8,
-          catalog_id: 8,
-          catalog_title: 'Folder8',
-          item_image:
-            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
-          item_count: 8,
-          shop_count: 8,
-          avg_price: 1000,
-          last_7_sales: 2500,
-          last_7_num: 10,
-          last_14_sales: 5000,
-          last_14_num: 20,
-          last_30_sales: 9999,
-          last_30_num: 40
-        },
-        {
-          idx: 9,
-          catalog_id: 9,
-          catalog_title: 'Folder9',
-          item_image:
-            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
-          item_count: 9,
-          shop_count: 9,
-          avg_price: 1000,
-          last_7_sales: 2500,
-          last_7_num: 10,
-          last_14_sales: 5000,
-          last_14_num: 20,
-          last_30_sales: 9999,
-          last_30_num: 40
-        },
-        {
-          idx: 10,
-          catalog_id: 10,
-          catalog_title: 'Folder10',
-          item_image:
-            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
-          item_count: 10,
-          shop_count: 10,
-          avg_price: 1000,
-          last_7_sales: 2500,
-          last_7_num: 10,
-          last_14_sales: 5000,
-          last_14_num: 20,
-          last_30_sales: 9999,
-          last_30_num: 40
-        },
-        {
-          idx: 11,
-          catalog_id: 11,
-          catalog_title: 'Folder11',
-          item_image:
-            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
-          item_count: 11,
-          shop_count: 11,
-          avg_price: 1000,
-          last_7_sales: 2500,
-          last_7_num: 10,
-          last_14_sales: 5000,
-          last_14_num: 20,
-          last_30_sales: 9999,
-          last_30_num: 40
-        },
-        {
-          idx: 12,
-          catalog_id: 12,
-          catalog_title: 'Folder12',
-          item_image:
-            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
-          item_count: 12,
-          shop_count: 12,
-          avg_price: 1000,
-          last_7_sales: 2500,
-          last_7_num: 10,
-          last_14_sales: 5000,
-          last_14_num: 20,
-          last_30_sales: 9999,
-          last_30_num: 40
-        },
-        {
-          idx: 13,
-          catalog_id: 13,
-          catalog_title: 'Folder13',
-          item_image:
-            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
-          item_count: 13,
-          shop_count: 13,
-          avg_price: 1000,
-          last_7_sales: 2500,
-          last_7_num: 10,
-          last_14_sales: 5000,
-          last_14_num: 20,
-          last_30_sales: 9999,
-          last_30_num: 40
-        },
-        {
-          idx: 1,
-          catalog_id: 14,
-          catalog_title: 'Folder14',
-          item_image:
-            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
-          item_count: 14,
-          shop_count: 14,
-          avg_price: 1000,
-          last_7_sales: 2500,
-          last_7_num: 10,
-          last_14_sales: 5000,
-          last_14_num: 20,
-          last_30_sales: 9999,
-          last_30_num: 40
-        },
-        {
-          idx: 15,
-          catalog_id: 15,
-          catalog_title: 'Folder15',
-          item_image:
-            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
-          item_count: 15,
-          shop_count: 15,
-          avg_price: 1000,
-          last_7_sales: 2500,
-          last_7_num: 10,
-          last_14_sales: 5000,
-          last_14_num: 20,
-          last_30_sales: 9999,
-          last_30_num: 40
-        },
-        {
-          idx: 16,
-          catalog_id: 16,
-          catalog_title: 'Folder16',
-          item_image:
-            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
-          item_count: 16,
-          shop_count: 16,
-          avg_price: 1000,
-          last_7_sales: 2500,
-          last_7_num: 10,
-          last_14_sales: 5000,
-          last_14_num: 20,
-          last_30_sales: 9999,
-          last_30_num: 40
-        },
-        {
-          idx: 17,
-          catalog_id: 17,
-          catalog_title: 'Folder17',
-          item_image:
-            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
-          item_count: 17,
-          shop_count: 17,
-          avg_price: 1000,
-          last_7_sales: 2500,
-          last_7_num: 10,
-          last_14_sales: 5000,
-          last_14_num: 20,
-          last_30_sales: 9999,
-          last_30_num: 40
-        },
-        {
-          idx: 18,
-          catalog_id: 18,
-          catalog_title: 'Folder18',
-          item_image:
-            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
-          item_count: 18,
-          shop_count: 18,
-          avg_price: 1000,
-          last_7_sales: 2500,
-          last_7_num: 10,
-          last_14_sales: 5000,
-          last_14_num: 20,
-          last_30_sales: 9999,
-          last_30_num: 40
-        },
-        {
-          idx: 19,
-          catalog_id: 19,
-          catalog_title: 'Folder19',
-          item_image:
-            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
-          item_count: 19,
-          shop_count: 19,
-          avg_price: 1000,
-          last_7_sales: 2500,
-          last_7_num: 10,
-          last_14_sales: 5000,
-          last_14_num: 20,
-          last_30_sales: 9999,
-          last_30_num: 40
-        },
-        {
-          idx: 20,
-          catalog_id: 20,
-          catalog_title: 'Folder20',
-          item_image:
-            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
-          item_count: 20,
-          shop_count: 20,
-          avg_price: 1000,
-          last_7_sales: 2500,
-          last_7_num: 10,
-          last_14_sales: 5000,
-          last_14_num: 20,
-          last_30_sales: 9999,
-          last_30_num: 40
-        },
-        {
-          idx: 21,
-          catalog_id: 21,
-          catalog_title: 'Folder21',
-          item_image:
-            'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
-          item_count: 21,
-          shop_count: 21,
-          avg_price: 1000,
-          last_7_sales: 2500,
-          last_7_num: 10,
-          last_14_sales: 5000,
-          last_14_num: 20,
-          last_30_sales: 9999,
-          last_30_num: 40
-        }
-      ]
-    }
-  }
-})
-Mock.mock('/api/item/add-catalog', 'post', function () {
-  return {
-    code: 20000,
-    data: {
-      catalog_id: 123
-    }
-  }
-})
+// Mock.mock('/api/item/get-catalog-list', 'post', function () {
+//   return {
+//     code: 20000,
+//     data: {
+//       total_num: 21,
+//       cur_page: 1,
+//       notice_item_count: 888,
+//       notice_item_limit: 999,
+//       list: [
+//         {
+//           idx: 1,
+//           catalog_id: 1,
+//           catalog_title: 'Folder1',
+//           item_image:
+//             'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+//           item_count: 1,
+//           shop_count: 1,
+//           avg_price: 1000,
+//           last_7_sales: 2500,
+//           last_7_num: 10,
+//           last_14_sales: 5000,
+//           last_14_num: 20,
+//           last_30_sales: 9999,
+//           last_30_num: 40
+//         },
+//         {
+//           idx: 2,
+//           catalog_id: 2,
+//           catalog_title: 'Folder2',
+//           item_image:
+//             'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+//           item_count: 2,
+//           shop_count: 2,
+//           avg_price: 1000,
+//           last_7_sales: 2500,
+//           last_7_num: 10,
+//           last_14_sales: 5000,
+//           last_14_num: 20,
+//           last_30_sales: 9999,
+//           last_30_num: 40
+//         },
+//         {
+//           idx: 3,
+//           catalog_id: 3,
+//           catalog_title: 'Folder3',
+//           item_image:
+//             'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+//           item_count: 3,
+//           shop_count: 3,
+//           avg_price: 1000,
+//           last_7_sales: 2500,
+//           last_7_num: 10,
+//           last_14_sales: 5000,
+//           last_14_num: 20,
+//           last_30_sales: 9999,
+//           last_30_num: 40
+//         },
+//         {
+//           idx: 4,
+//           catalog_id: 4,
+//           catalog_title: 'Folder4',
+//           item_image:
+//             'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+//           item_count: 4,
+//           shop_count: 4,
+//           avg_price: 1000,
+//           last_7_sales: 2500,
+//           last_7_num: 10,
+//           last_14_sales: 5000,
+//           last_14_num: 20,
+//           last_30_sales: 9999,
+//           last_30_num: 40
+//         },
+//         {
+//           idx: 5,
+//           catalog_id: 5,
+//           catalog_title: 'Folder5',
+//           item_image:
+//             'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+//           item_count: 5,
+//           shop_count: 5,
+//           avg_price: 1000,
+//           last_7_sales: 2500,
+//           last_7_num: 10,
+//           last_14_sales: 5000,
+//           last_14_num: 20,
+//           last_30_sales: 9999,
+//           last_30_num: 40
+//         },
+//         {
+//           idx: 6,
+//           catalog_id: 6,
+//           catalog_title: 'Folder6',
+//           item_image:
+//             'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+//           item_count: 6,
+//           shop_count: 6,
+//           avg_price: 1000,
+//           last_7_sales: 2500,
+//           last_7_num: 10,
+//           last_14_sales: 5000,
+//           last_14_num: 20,
+//           last_30_sales: 9999,
+//           last_30_num: 40
+//         },
+//         {
+//           idx: 7,
+//           catalog_id: 7,
+//           catalog_title: 'Folder7',
+//           item_image:
+//             'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+//           item_count: 7,
+//           shop_count: 7,
+//           avg_price: 1000,
+//           last_7_sales: 2500,
+//           last_7_num: 10,
+//           last_14_sales: 5000,
+//           last_14_num: 20,
+//           last_30_sales: 9999,
+//           last_30_num: 40
+//         },
+//         {
+//           idx: 8,
+//           catalog_id: 8,
+//           catalog_title: 'Folder8',
+//           item_image:
+//             'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+//           item_count: 8,
+//           shop_count: 8,
+//           avg_price: 1000,
+//           last_7_sales: 2500,
+//           last_7_num: 10,
+//           last_14_sales: 5000,
+//           last_14_num: 20,
+//           last_30_sales: 9999,
+//           last_30_num: 40
+//         },
+//         {
+//           idx: 9,
+//           catalog_id: 9,
+//           catalog_title: 'Folder9',
+//           item_image:
+//             'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+//           item_count: 9,
+//           shop_count: 9,
+//           avg_price: 1000,
+//           last_7_sales: 2500,
+//           last_7_num: 10,
+//           last_14_sales: 5000,
+//           last_14_num: 20,
+//           last_30_sales: 9999,
+//           last_30_num: 40
+//         },
+//         {
+//           idx: 10,
+//           catalog_id: 10,
+//           catalog_title: 'Folder10',
+//           item_image:
+//             'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+//           item_count: 10,
+//           shop_count: 10,
+//           avg_price: 1000,
+//           last_7_sales: 2500,
+//           last_7_num: 10,
+//           last_14_sales: 5000,
+//           last_14_num: 20,
+//           last_30_sales: 9999,
+//           last_30_num: 40
+//         },
+//         {
+//           idx: 11,
+//           catalog_id: 11,
+//           catalog_title: 'Folder11',
+//           item_image:
+//             'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+//           item_count: 11,
+//           shop_count: 11,
+//           avg_price: 1000,
+//           last_7_sales: 2500,
+//           last_7_num: 10,
+//           last_14_sales: 5000,
+//           last_14_num: 20,
+//           last_30_sales: 9999,
+//           last_30_num: 40
+//         },
+//         {
+//           idx: 12,
+//           catalog_id: 12,
+//           catalog_title: 'Folder12',
+//           item_image:
+//             'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+//           item_count: 12,
+//           shop_count: 12,
+//           avg_price: 1000,
+//           last_7_sales: 2500,
+//           last_7_num: 10,
+//           last_14_sales: 5000,
+//           last_14_num: 20,
+//           last_30_sales: 9999,
+//           last_30_num: 40
+//         },
+//         {
+//           idx: 13,
+//           catalog_id: 13,
+//           catalog_title: 'Folder13',
+//           item_image:
+//             'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+//           item_count: 13,
+//           shop_count: 13,
+//           avg_price: 1000,
+//           last_7_sales: 2500,
+//           last_7_num: 10,
+//           last_14_sales: 5000,
+//           last_14_num: 20,
+//           last_30_sales: 9999,
+//           last_30_num: 40
+//         },
+//         {
+//           idx: 1,
+//           catalog_id: 14,
+//           catalog_title: 'Folder14',
+//           item_image:
+//             'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+//           item_count: 14,
+//           shop_count: 14,
+//           avg_price: 1000,
+//           last_7_sales: 2500,
+//           last_7_num: 10,
+//           last_14_sales: 5000,
+//           last_14_num: 20,
+//           last_30_sales: 9999,
+//           last_30_num: 40
+//         },
+//         {
+//           idx: 15,
+//           catalog_id: 15,
+//           catalog_title: 'Folder15',
+//           item_image:
+//             'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+//           item_count: 15,
+//           shop_count: 15,
+//           avg_price: 1000,
+//           last_7_sales: 2500,
+//           last_7_num: 10,
+//           last_14_sales: 5000,
+//           last_14_num: 20,
+//           last_30_sales: 9999,
+//           last_30_num: 40
+//         },
+//         {
+//           idx: 16,
+//           catalog_id: 16,
+//           catalog_title: 'Folder16',
+//           item_image:
+//             'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+//           item_count: 16,
+//           shop_count: 16,
+//           avg_price: 1000,
+//           last_7_sales: 2500,
+//           last_7_num: 10,
+//           last_14_sales: 5000,
+//           last_14_num: 20,
+//           last_30_sales: 9999,
+//           last_30_num: 40
+//         },
+//         {
+//           idx: 17,
+//           catalog_id: 17,
+//           catalog_title: 'Folder17',
+//           item_image:
+//             'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+//           item_count: 17,
+//           shop_count: 17,
+//           avg_price: 1000,
+//           last_7_sales: 2500,
+//           last_7_num: 10,
+//           last_14_sales: 5000,
+//           last_14_num: 20,
+//           last_30_sales: 9999,
+//           last_30_num: 40
+//         },
+//         {
+//           idx: 18,
+//           catalog_id: 18,
+//           catalog_title: 'Folder18',
+//           item_image:
+//             'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+//           item_count: 18,
+//           shop_count: 18,
+//           avg_price: 1000,
+//           last_7_sales: 2500,
+//           last_7_num: 10,
+//           last_14_sales: 5000,
+//           last_14_num: 20,
+//           last_30_sales: 9999,
+//           last_30_num: 40
+//         },
+//         {
+//           idx: 19,
+//           catalog_id: 19,
+//           catalog_title: 'Folder19',
+//           item_image:
+//             'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+//           item_count: 19,
+//           shop_count: 19,
+//           avg_price: 1000,
+//           last_7_sales: 2500,
+//           last_7_num: 10,
+//           last_14_sales: 5000,
+//           last_14_num: 20,
+//           last_30_sales: 9999,
+//           last_30_num: 40
+//         },
+//         {
+//           idx: 20,
+//           catalog_id: 20,
+//           catalog_title: 'Folder20',
+//           item_image:
+//             'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+//           item_count: 20,
+//           shop_count: 20,
+//           avg_price: 1000,
+//           last_7_sales: 2500,
+//           last_7_num: 10,
+//           last_14_sales: 5000,
+//           last_14_num: 20,
+//           last_30_sales: 9999,
+//           last_30_num: 40
+//         },
+//         {
+//           idx: 21,
+//           catalog_id: 21,
+//           catalog_title: 'Folder21',
+//           item_image:
+//             'https://tshop.r10s.jp/kadenrand/cabinet/ar/560082_ar.jpg?_ex=60x60&fitin=60:60',
+//           item_count: 21,
+//           shop_count: 21,
+//           avg_price: 1000,
+//           last_7_sales: 2500,
+//           last_7_num: 10,
+//           last_14_sales: 5000,
+//           last_14_num: 20,
+//           last_30_sales: 9999,
+//           last_30_num: 40
+//         }
+//       ]
+//     }
+//   }
+// })
+// Mock.mock('/api/item/add-catalog', 'post', function () {
+//   return {
+//     code: 20000,
+//     data: {
+//       catalog_id: 123
+//     }
+//   }
+// })
 
 // 获取店铺详细下商品别下钻 商品广告
 // Mock.mock('/api/marketing/get-analysis-item-ad', 'post', function (option) {
@@ -4053,6 +4053,123 @@ Mock.mock('/api/shop/notice-shop-category-sales', 'post', function (option) {
         hot_item_num: 1000
       },
       list
+    }
+  }
+})
+Mock.mock('/api/shop/get-amazon-item-trend', 'post', function (option) {
+  return {
+    success: true,
+    code: 20000,
+    message: '',
+    data: {
+      dates: ['2022-01', '2022-02', '2022-03'],
+      list: [
+        {
+          info: {
+            unique_item_code: '1@aad@asda',
+            item_title: '商品名',
+            item_url: 'xx',
+            item_image: 'xx',
+            shop_title: 'xx',
+            asin: 'xx',
+            rank_asin: 'xx',
+            price: 'xx',
+            update_date: 'xx',
+            review_num: 'xx',
+            review_rate: 'xx',
+            fba_count: 'xx',
+            shop_fba_count: 'xx'
+          },
+          category_rank: [
+            {
+              cid_path: 'xxx',
+              cid_path_title: 'xxx1',
+              trend: [
+                {
+                  date: '2022-12-01',
+                  rank: 11
+                },
+                {
+                  date: '2022-12-02',
+                  rank: 11
+                },
+                {
+                  date: '2022-12-03',
+                  rank: 5
+                }
+              ]
+            },
+            {
+              cid_path: 'xxx1',
+              cid_path_title: 'xxx2',
+              trend: [
+                {
+                  date: '2022-12-01',
+                  rank: 40
+                },
+                {
+                  date: '2022-12-02',
+                  rank: 12
+                },
+                {
+                  date: '2022-12-03',
+                  rank: 5
+                }
+              ]
+            },
+            {
+              cid_path: 'xxx2',
+              cid_path_title: 'xxx3',
+              trend: [
+                {
+                  date: '2022-12-01',
+                  rank: 7
+                },
+                {
+                  date: '2022-12-02',
+                  rank: 50
+                },
+                {
+                  date: '2022-12-03',
+                  rank: 25
+                }
+              ]
+            },
+            {
+              cid_path: 'xxx3',
+              cid_path_title: 'xx4',
+              trend: [
+                {
+                  date: '2022-12-01',
+                  rank: 4
+                },
+                {
+                  date: '2022-12-02',
+                  rank: 30
+                },
+                {
+                  date: '2022-12-03',
+                  rank: 26
+                }
+              ]
+            }
+          ],
+          price: [
+            {
+              date: '2022-12-01',
+              value: '1540'
+            },
+            {
+              date: '2022-12-02',
+              value: '1240'
+            },
+            {
+              date: '2022-12-03',
+              value: '1000'
+            }
+          ]
+        }
+      ]
     }
   }
 })

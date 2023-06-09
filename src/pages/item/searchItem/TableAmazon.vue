@@ -73,12 +73,12 @@
       </template>
     </ChartFrame>
   </ResultFrame>
-  <NoticePanel v-if="tableData.length > 0" />
-  <NoticeDialog
+  <ItemNoticePanel v-if="tableData.length > 0" />
+  <ItemNoticeDialog
     :unique_item_codes="unique_item_codes"
     :showDialog="showDialog"
   />
-  <NoticeDialog />
+  <ItemNoticeDialog />
   <ItemCompare @compare="compare" @clearItems="clearItems"></ItemCompare>
 </template>
 <script>
@@ -87,6 +87,7 @@ import { useRouter } from 'vue-router'
 import { cloneDeep } from 'lodash'
 import { $t } from 'src/boot/i18n'
 import { ElMessage, ElTooltip } from 'element-plus'
+
 import store from 'src/store/index.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
@@ -95,18 +96,21 @@ import { NDownLoad } from 'src/util/download'
 import {
   searchItem,
   getCatalogs,
-  getItemFolderListFolder,
-  ITEM_URL
+  getCatalogList,
+  ITEM_URL,
+  RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
+
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
 import ToolTip from 'src/components/Tooltip'
 import NButton from 'src/components/NButton'
 import NSelect from 'src/components/form/NSelect'
-import NoticeDialog from './NoticeDialog'
-import NoticePanel from './NoticePanel'
-import ItemCompare from './ItemCompare'
+
+import ItemNoticeDialog from 'src/components/pages/item/ItemNoticeDialog'
+import ItemNoticePanel from 'src/components/pages/item/ItemNoticePanel'
+import ItemCompare from 'src/components/pages/item/ItemCompare'
 
 export default defineComponent({
   inheritAttrs: false,
@@ -117,11 +121,19 @@ export default defineComponent({
     NTable,
     NButton,
     NSelect,
-    NoticeDialog,
-    NoticePanel,
+    ItemNoticeDialog,
+    ItemNoticePanel,
     ItemCompare
   },
-  injects: ['showDialog', 'checkedName', 'formSize', 'compareItems'],
+  injects: [
+    'compareItems',
+    'searchParams',
+    'selectedCatalogId',
+    'uniqueItemCodes',
+    'checkedName',
+    'showDialog',
+    'formSize'
+  ],
   setup(_, { emit }) {
     const router = useRouter()
     const defaultSort = ref({
@@ -274,7 +286,7 @@ export default defineComponent({
           width: 70,
           prop: 'price',
           sortable: 'custom',
-          render(h, scope) {
+          render(_, scope) {
             return numFormat(scope.price)
           }
         },
@@ -290,7 +302,7 @@ export default defineComponent({
               width: 80,
               children: [
                 {
-                  headerRender(h, scope) {
+                  headerRender(h, _) {
                     const m7 = () => {
                       switch (state.market) {
                         case 'rakuten':
@@ -339,7 +351,7 @@ export default defineComponent({
               width: 80,
               children: [
                 {
-                  headerRender(h, scope) {
+                  headerRender(h, _) {
                     const m14 = () => {
                       switch (state.market) {
                         case 'rakuten':
@@ -388,7 +400,7 @@ export default defineComponent({
               width: 80,
               children: [
                 {
-                  headerRender(h, scope) {
+                  headerRender(h, _) {
                     const m30 = () => {
                       switch (state.market) {
                         case 'rakuten':
@@ -411,7 +423,7 @@ export default defineComponent({
                   prop: 'last_30_sales',
                   sortable: 'custom',
                   fitColumn: true,
-                  render(h, scope) {
+                  render(_, scope) {
                     return numFormat(scope.last_30_sales)
                   }
                 },
@@ -421,7 +433,7 @@ export default defineComponent({
                   prop: 'last_30_num',
                   sortable: 'custom',
                   fitColumn: true,
-                  render(h, scope) {
+                  render(_, scope) {
                     return numFormat(scope.last_30_num)
                   }
                 }
@@ -436,7 +448,7 @@ export default defineComponent({
           width: 60,
           prop: 'review_num',
           sortable: 'custom',
-          render(h, scope) {
+          render(_, scope) {
             return numFormat(scope.review_num)
           }
         },
@@ -446,7 +458,7 @@ export default defineComponent({
           width: 45,
           prop: 'review_rate',
           sortable: 'custom',
-          render(h, scope) {
+          render(_, scope) {
             return numFormat(scope.review_rate)
           }
         },
@@ -483,19 +495,23 @@ export default defineComponent({
                   {
                     class: 'shop-operate',
                     onClick: () => {
-                      const params = {
-                        id: '0'
-                      }
-                      const state = {
-                        catalogId: 0
+                      const myState = {
+                        Cpage: state.market,
+                        catalogId: state.catalogId,
+                        unique_item_code: encodeURIComponent(
+                          scope.unique_item_code
+                        ),
+                        platform_shop_code: ''
                       }
                       const query = {
-                        catalogId: 0,
-                        itemCode: scope.item_code,
-                        access_type: '',
-                        date: 0
+                        Cpage: state.market,
+                        catalogId: state.catalogId,
+                        unique_item_code: encodeURIComponent(
+                          scope.unique_item_code
+                        ),
+                        platform_shop_code: ''
                       }
-                      linkTo('itemRankTrend', params, state, query)
+                      linkTo('itemPriceTrend', myState, query)
                     }
                   },
                   $t('$shop_operate')
@@ -572,14 +588,14 @@ export default defineComponent({
     // init: item Limit
     const itemLimit = ref(store.state.item.limit)
     if (itemLimit.value === 0) {
-      getItemFolderListFolder({
+      getCatalogList({
         market: state.market,
         catalog_id: 0,
         initPageSize: 20,
         initPage: 1
       })
         .then((res) => {
-          if (res.data.code === 20000) {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
             store.commit(
               'item/setNoticeItemLimit',
               res.data.data.notice_item_limit
@@ -595,7 +611,7 @@ export default defineComponent({
     if (state.catalogList.length === 0) {
       getCatalogs({ market: state.market })
         .then((res) => {
-          if (res.data.code === 20000) {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
             const resData = res.data.data
             state.catalogList = []
             for (const item of resData.list) {
@@ -620,8 +636,8 @@ export default defineComponent({
       return store.getters['example/getAllAuthPro'](auth)
     }
 
-    const linkTo = (name, params, state, query) => {
-      router.push({ name, params, state, query })
+    const linkTo = (name, state, query) => {
+      router.push({ name, state, query })
     }
 
     /**

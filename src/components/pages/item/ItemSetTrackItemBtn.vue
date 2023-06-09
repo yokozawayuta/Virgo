@@ -15,8 +15,8 @@
 <script>
 import { defineComponent, ref, watch } from 'vue'
 import { $t } from 'src/boot/i18n'
-import { setTrackItem } from 'src/api/item'
 import { ElMessage } from 'element-plus'
+import { setTrackItem, RESPONSE_CODE_SUCCESS } from 'src/api/item'
 
 export default defineComponent({
   props: {
@@ -45,7 +45,7 @@ export default defineComponent({
     const doSetTrackItem = (params) => {
       setTrackItem(params)
         .then((res) => {
-          if (res.data.code === 20000) {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
             if (isTracking.value) {
               const name =
                 params.track_type === 'price'

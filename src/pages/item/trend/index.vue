@@ -1,5 +1,5 @@
 <template>
-  <Breadcrumb :catalogTitle="catalogTitle" :catalogId="catalogId"/>
+  <ItemBreadCrumb :catalogTitle="catalogTitle" :catalogId="catalogId"/>
   <div class="b-flex">
     <div class="tab2 link">
       <span @click="linkTo('itemList')">
@@ -39,7 +39,8 @@
 </template>
 <script>
 import { defineComponent, ref, reactive } from 'vue'
-import Breadcrumb from '../component/Breadcrumb'
+import ItemBreadCrumb from 'src/components/pages/item/ItemBreadCrumb.vue'
+
 import Condition from './Condition'
 import Result from './Result.vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -53,7 +54,7 @@ import { getCatalogTrend } from 'src/api/item'
 
 export default defineComponent({
   components: {
-    Breadcrumb,
+    ItemBreadCrumb,
     Condition,
     Result
   },

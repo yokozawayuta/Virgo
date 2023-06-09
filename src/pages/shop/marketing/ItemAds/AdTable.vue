@@ -26,7 +26,7 @@ import { numFormat } from 'src/util/numFormat.js'
 import { getSmallImg as getSmallImgUtil } from 'src/util/getSmallImg.js'
 import { useRoute } from 'vue-router'
 import { QIcon } from 'quasar'
-// import { $t } from 'src/boot/i18n'
+import { $t } from 'src/boot/i18n'
 export default {
   name: 'AdTable',
   components: {
@@ -72,13 +72,14 @@ export default {
 
     const tableNameListWeb = [
       {
-        label: '商品名',
+        label: $t('$shop_marketing_1'),
+        width: 90,
         render(h, row) {
           return <img src={getSmallImg(state.market, row.item_image)} style="width:60px"></img>
         }
       },
       {
-        label: '商品名',
+        label: $t('$shop_marketing_1'),
         render(h, row) {
           if (row.on_record) {
             return <a href={row.item_url} target="_blank">{row.item_title}</a>
@@ -93,7 +94,7 @@ export default {
         }
       },
       {
-        label: 'ランキング情報',
+        label: $t('$shop_marketing_2'),
         prop: 'rank_cid_path_name',
         render(h, row) {
           if (row.rank_cid_path_name === '') {
@@ -104,8 +105,9 @@ export default {
         }
       },
       {
-        label: 'ランキング情報',
+        label: $t('$shop_marketing_2'),
         prop: 'rank',
+        width: 90,
         render(h, row) {
           if (row.rank === '') {
             return '--'
@@ -115,7 +117,8 @@ export default {
         }
       },
       {
-        label: 'ランキング情報',
+        label: $t('$shop_marketing_2'),
+        width: 90,
         render(h, row) {
           let icon = ''
           if (row.rank_rise_flag * 1 === 1) {
@@ -135,39 +138,40 @@ export default {
         }
       },
       {
-        label: 'タイプ',
+        label: $t('$shop_marketing_3'),
         prop: 'type'
       },
       {
-        label: 'タイトル',
+        label: $t('$shop_marketing_4'),
         prop: 'title'
       },
       {
-        label: '広告ページ',
+        label: $t('$shop_marketing_5'),
 
         render(h, row) {
           if (row.url) {
-            return (<a href={row.url} target="_blank">掲載ページへ</a>)
+            return (<a href={row.url} target="_blank">{$t('$shop_marketing_6')}</a>)
           } else {
             return ''
           }
         }
       },
       {
-        label: '内容',
+        label: $t('$shop_marketing_7'),
         prop: 'content'
       }
     ]
 
     const tableNameListMail = [
       {
-        label: '商品名',
+        label: $t('$shop_marketing_1'),
+        width: 90,
         render(h, row) {
           return <img src={getSmallImg(state.market, row.item_image)} style="width: 60px"></img>
         }
       },
       {
-        label: '商品名',
+        label: $t('$shop_marketing_1'),
         render(h, row) {
           if (row.on_record) {
             return <a href={row.item_url} target="_blank">{row.item_title}</a>
@@ -182,7 +186,7 @@ export default {
         }
       },
       {
-        label: 'ランキング情報',
+        label: $t('$shop_marketing_2'),
         prop: 'rank_cid_path_name',
         render(h, row) {
           if (row.rank_cid_path_name === '') {
@@ -193,8 +197,9 @@ export default {
         }
       },
       {
-        label: 'ランキング情報',
+        label: $t('$shop_marketing_2'),
         prop: 'rank',
+        width: 90,
         render(h, row) {
           if (row.rank === '') {
             return '--'
@@ -204,7 +209,8 @@ export default {
         }
       },
       {
-        label: 'ランキング情報',
+        label: $t('$shop_marketing_2'),
+        width: 90,
         render(h, row) {
           let icon = ''
           if (row.rank_rise_flag * 1 === 1) {
@@ -224,24 +230,25 @@ export default {
         }
       },
       {
-        label: 'タイプ',
+        label: $t('$shop_marketing_3'),
         prop: 'type'
       },
       {
-        label: 'タイトル',
+        label: $t('$shop_marketing_4'),
         prop: 'title'
       }
     ]
 
     const tableNameListSearch = [
       {
-        label: '商品名',
+        label: $t('$shop_marketing_1'),
+        width: 90,
         render(h, row) {
           return <img src={getSmallImg(state.market, row.item_image)} style="width: 60px"></img>
         }
       },
       {
-        label: '商品名',
+        label: $t('$shop_marketing_1'),
         render(h, row) {
           if (row.on_record) {
             return <a href={row.item_url} target="_blank">{row.item_title}</a>
@@ -256,7 +263,7 @@ export default {
         }
       },
       {
-        label: 'ランキング情報',
+        label: $t('$shop_marketing_2'),
         prop: 'rank_cid_path_name',
         render(h, row) {
           if (row.rank_cid_path_name === '') {
@@ -267,8 +274,9 @@ export default {
         }
       },
       {
-        label: 'ランキング情報',
+        label: $t('$shop_marketing_2'),
         prop: 'rank',
+        width: 90,
         render(h, row) {
           if (row.rank === '') {
             return '--'
@@ -278,7 +286,8 @@ export default {
         }
       },
       {
-        label: 'ランキング情報',
+        label: $t('$shop_marketing_2'),
+        width: 90,
         render(h, row) {
           let icon = ''
           if (row.rank_rise_flag * 1 === 1) {
@@ -298,9 +307,9 @@ export default {
         }
       },
       {
-        label: 'サーチワード',
+        label: $t('$shop_marketing_8'),
         children: [{
-          label: 'クリック課金型',
+          label: $t('$shop_marketing_9'),
           render(h, row) {
             const result = []
             row.click_word?.forEach(item => {
@@ -309,7 +318,7 @@ export default {
             return result
           }
         }, {
-          label: 'RPP型',
+          label: $t('$shop_marketing_10'),
           render(h, row) {
             const result = []
             row.rpp_word?.forEach(item => {

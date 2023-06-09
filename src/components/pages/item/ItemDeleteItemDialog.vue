@@ -27,9 +27,6 @@ import { defineComponent, ref, inject } from 'vue'
 export default defineComponent({
   name: 'DeleteDialog',
   props: {
-    // checked: {
-    //   default: []
-    // },
     checkedName: {
       default: []
     },
@@ -37,7 +34,7 @@ export default defineComponent({
       default: []
     }
   },
-  setup(props, { emit }) {
+  setup(_, { emit }) {
     const isShow = ref(inject('showDialog'))
     const delItem = () => {
       emit('delItem')
