@@ -5,6 +5,5 @@
   "jsxBracketSameLine": false,
   "proseWrap": "always",
   "disableLanguages": ["vue"],
-  "htmlWhitespaceSensitivity": "ignore",
-  "printWidth": 120
+  "htmlWhitespaceSensitivity": "ignore"
 }

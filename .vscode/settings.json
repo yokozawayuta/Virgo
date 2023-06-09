@@ -12,13 +12,5 @@
   ],
   "[scss]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
-  "[json]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
-  "cSpell.words": [
-    "Cpage",
-    "superdeal"
-  ],
-  "prettier.configPath": ".prettierrc"
+  }
 }
