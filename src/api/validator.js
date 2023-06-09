@@ -66,7 +66,9 @@ class ErrorHandle {
         {
                 key: key
                 rules:[string || function'],
-                params: [key1,key2], not necessay
+                params: [key1,key2],     // Not necessay,
+                                        //  If the rule function need other params, list all the params here,
+                                            Otherwise, the rule function will use the param {key}
                 errorHandle: function || string
         }
       ]
