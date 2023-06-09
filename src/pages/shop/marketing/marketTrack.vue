@@ -2,7 +2,7 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$category')">
-        <CategoryCascade :cidPath="cidPath"  @callback="getCategory" v-if="showCategory"></CategoryCascade>
+        <CategoryCascadeSales :cidPath="cidPath" :platform_shop_codes="[platform_shop_code]"  @callback="getCategory" v-if="showCategory"></CategoryCascadeSales>
       </el-form-item>
       <el-form-item  :label="$t('$trackType')">
         <NSelect v-model="type" :dataList="typeList" class="select-Width1"></NSelect>
@@ -44,7 +44,7 @@
 </template>
 <script>
 import { computed, nextTick, reactive, ref, toRefs } from 'vue'
-import CategoryCascade from 'src/components/CategoryCascade.vue'
+import CategoryCascadeSales from 'src/components/categorySales.vue'
 import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
@@ -65,7 +65,7 @@ import HtmlText from '../component/htmlText.vue'
 import { NDownLoad } from 'src/util/download'
 import { getCompareShop } from '../list/compare/compare'
 export default {
-  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NDatePicker, CategoryCascade },
+  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NDatePicker, CategoryCascadeSales },
   setup() {
     const route = useRouter()
     const state = reactive({
@@ -85,6 +85,7 @@ export default {
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       unique_item_code: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : '',
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
+      is_superdeal: route.currentRoute.value.query?.is_superdeal || '',
       adsType: route.currentRoute.value.query?.type || 'price'
     })
     if (state.market === 'yahoo') {
@@ -115,6 +116,7 @@ export default {
       unique_item_codes: state.unique_item_code ? [state.unique_item_code] : [],
       platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       market: state.market,
+      is_superdeal: state.is_superdeal,
       sort_type: 'update_date',
       order_type: 'desc'
     })

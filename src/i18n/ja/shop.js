@@ -361,6 +361,8 @@ export default {
   $shop_tableName29: 'ジャンルランク',
   $shop_tableName30: 'TOPジャンル',
   $shop_tableName31: 'その他の階層ジャンル',
-  $shop_tableName32: '商品分析に登録：1件商品は既にフォルダに入っています。'
+  $shop_tableName32: '商品分析に登録：1件商品は既にフォルダに入っています。',
+  $shop_tableName33: '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の販売量です。',
+  $shop_tableName34: 'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去の販売量です。'
 
 }

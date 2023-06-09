@@ -1,5 +1,5 @@
 <template>
-  <div v-loading="loading">
+  <div>
     <el-select v-for="(item, index) in categoryList" :key="index" v-model="item.cidPath" @change="changeCategoey(item.cidPath, item.list, item.level)">
       <el-option v-for="items in item.list" :key="items.cid_path" :label="items.title" :value="items.cid_path" :class="'option' + items.shopNum"></el-option>
     </el-select>
@@ -22,7 +22,6 @@ export default {
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage === 'amazon' ? 'amazontree' : route.currentRoute.value.query?.Cpage ? route.currentRoute.value.query?.Cpage : 'rakuten',
       categoryList: [],
-      loading: true,
       lastData: {},
       selectCategory: []
     })
@@ -38,7 +37,6 @@ export default {
     params.date_start = arr[0]
     params.date_end = arr[arr.length - 1]
     async function init() {
-      state.loading = true
       let title = ''
       state.categoryList = []
       params.cid_path = prop.cidPath
@@ -55,7 +53,6 @@ export default {
           obj.list = formatter(list)
           state.categoryList.push(obj)
         }
-        state.loading = false
         emit('callback', '', 'ALL', true)
       } else {
         for (let i = 0; i < state.lastData.cid_paths.length; i++) {
@@ -75,7 +72,6 @@ export default {
             state.categoryList.push(obj)
           }
         }
-        state.loading = false
         emit('callback', params.cid_path, title, true)
       }
     }
@@ -95,7 +91,9 @@ export default {
             str.push(prop.platform_shop_codes.indexOf(items.platform_shop_code) + 1)
           }
         })
-        obj.title = obj.title + '(' + $t('$condition11') + str.join(',') + ')'
+        if (prop.platform_shop_codes.length > 1) {
+          obj.title = obj.title + '(' + $t('$condition11') + str.join(',') + ')'
+        }
         arr.push(obj)
       })
       arr.unshift({ cid_path: '', title: 'All' })
@@ -116,7 +114,6 @@ export default {
       }).catch(() => {})
     }
     async function changeCategoey(cidPath, list, level) {
-      state.loading = true
       state.categoryList.splice(level, state.categoryList.length)
       state.selectCategory.splice(level - 1, state.selectCategory.length)
       let isParent = true
@@ -147,7 +144,6 @@ export default {
       if (cidPath === '' && state.categoryList.length > 1) {
         cidPath = state.categoryList[state.categoryList.length - 2].cidPath
       }
-      state.loading = false
       emit('callback', cidPath, title)
     }
     return {

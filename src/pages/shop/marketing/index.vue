@@ -89,6 +89,9 @@ export default {
           } else if (route.currentRoute.value.query.type === 'point') {
             state.tab = '6'
             str = $t('$shop_tableName6')
+            if (route.currentRoute.value.query.is_superdeal * 1 > 0) {
+              str = $t('$shop_tableName6') + '(' + $t('$shop_detail_17') + ')'
+            }
           } else if (route.currentRoute.value.query.type === 'rank') {
             state.tab = '7'
             str = $t('$shop_tableName10')
