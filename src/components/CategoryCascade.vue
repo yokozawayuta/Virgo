@@ -129,7 +129,11 @@ export default {
       }
       let cid = ''
       if (cidPath === '') {
-        cid = state.categoryList[level - 2].cidPath
+        if (level > 1) {
+          cid = state.categoryList[level - 2].cidPath
+        } else {
+          cid = ''
+        }
       } else {
         cid = cidPath
       }

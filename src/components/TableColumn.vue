@@ -2,6 +2,7 @@
   <el-table-column
   :class-name="Col.fitColumn ? '' : 'leave-alone'"
   :sortable='Col.sortable || false'
+  :sort-orders="['ascending', 'descending']"
   :width="Col.width"
   :min-width="Col.minWidth"
   :label="Col.label"
