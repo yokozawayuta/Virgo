@@ -92,6 +92,7 @@ export default {
             state.searchCategory = state.searchCategoryTmp.replace(/\((.+)\)/, '')
           }
         })
+        .catch(() => {})
         .finally(() => {
           state.loading = false
         })

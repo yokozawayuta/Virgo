@@ -18,7 +18,8 @@ export const ITEM_URL = {
   NOTICEITEMS: 'item/notice-items',
   GETITEMSTRENDSALES: 'item/get-items-trend-sales',
   GETITEMSTRENDRANK: 'item/get-items-trend-rank',
-  GETITEMTRENDDETAIL: 'item/get-item-trend-detail'
+  GETITEMTRENDDETAIL: 'item/get-item-trend-detail',
+  CATALOGTREND: 'item/get-catalog-trend'
 }
 export const RESPONSE_CODE_SUCCESS = 20000
 
@@ -109,5 +110,10 @@ export async function getItemsTrendRank(params) {
 
 export async function getItemTrendDetail(params) {
   const res = await _post(ITEM_URL.GETITEMTRENDDETAIL, params)
+  return res
+}
+
+export async function getCatalogTrend(params) {
+  const res = await _post(ITEM_URL.CATALOGTREND, params)
   return res
 }

@@ -104,7 +104,7 @@ export default {
         confine: true,
         formatter: function (params) {
           const data = `<div>
-                           <div>${params.name}</div>
+                           <div>${params.data.name}</div>
                            <div>${numFormat(params.data.value / 1000000, 2) + $t('$shop_tableName18')} ${params.data.price > 0 ? numFormat(params.data.price) + '(' + $t('$price2') + ')' : ''} </div>
                         </div>
                         `
@@ -210,7 +210,7 @@ export default {
           }
           const arr = cloneDeep(res.data.data.list)
           arr.splice(arr.length - 1, 1)
-          oriOption.xAxis.data = arr.map(item => {
+          oriOption.xAxis.data = arr.reverse().map(item => {
             if (item.item_title.length > 11) {
               return item.item_title.slice(0, 11) + '...'
             } else {
