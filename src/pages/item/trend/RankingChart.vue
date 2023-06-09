@@ -7,7 +7,7 @@
 </template>
 
 <script>
-import { computed, defineComponent, watch } from 'vue'
+import { computed, defineComponent, onMounted, watch } from 'vue'
 import { useChart } from 'src/util/chart.js'
 
 export default defineComponent({
@@ -50,11 +50,11 @@ export default defineComponent({
     })
 
     const {
-      // mergeOption,
+      mergeOption,
       getOption,
-      // setOption,
+      setOption,
       init,
-      resize
+      drawChart
     } = useChart({
       type: 'bar',
       id: childChartId.value
@@ -71,32 +71,76 @@ export default defineComponent({
         return false
       }
     }
-    const option = getOption()
+
+    const tooltipHtml = (params) => {
+      const toolHtml = `
+      <div style="font-size:10px; font-weight: 700; color:#000">
+        <div>
+          <p>${params.data.date}</p>
+        </div>
+        <div>
+          <p>売上指数（千円）:${params.data.value}</p>
+        </div>
+      </div>
+      `
+      return toolHtml
+    }
+
+    const option = {
+      title: {
+        text: '',
+        left: 'center'
+      },
+      grid: {
+        top: 40
+      },
+      tooltip: {
+        confine: true,
+        formatter: function (params) {
+          return tooltipHtml(params)
+        }
+      },
+      yAxis: {
+        data: []
+      },
+      series: []
+    }
 
     const setChart = () => {
-      option.series = seriesData.value
-      option.yAxis.data = dateData.value
+      const updatedOption = getOption()
+      updatedOption.series = seriesData.value
+      updatedOption.xAxis.data = dateData.value
+      updatedOption.series[0].barMinWidth = 20
+      updatedOption.series[0].barWidth = 20
+      const oriOption = getOption()
+
+      mergeOption(updatedOption)
+      setOption(oriOption)
+
+      const dom = document.getElementById(childChartId.value)
+      drawChart(dom)
+    }
+
+    onMounted(() => {
       const oriOption = getOption()
       const xAxis = oriOption.xAxis
       const yAxis = oriOption.yAxis
-
-      option.xAxis = yAxis
-      option.yAxis = xAxis
-
+      oriOption.xAxis = yAxis
+      oriOption.yAxis = xAxis
+      oriOption.yAxis.splitNumber = 5
       oriOption.xAxis.axisLabel.color = function (value) {
         return isWeekend(value) ? '#ff7113' : '#666666'
       }
+      mergeOption(option)
       init()
-    }
+    })
 
     watch(seriesData, (_) => {
       setChart()
     })
 
     return {
-      childChartId,
-      resultData,
-      resize
+      childChartId
     }
   }
 })

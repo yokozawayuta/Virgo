@@ -7,7 +7,7 @@
 </template>
 
 <script>
-import { computed, defineComponent, watch } from 'vue'
+import { computed, defineComponent, onMounted, watch } from 'vue'
 
 import { useChart } from 'src/util/chart.js'
 
@@ -30,7 +30,7 @@ export default defineComponent({
       const sales = resultData.value.map(value => {
         return {
           date: value.date,
-          value: value.sales / 1000
+          value: Math.round(value.sales / 1000)
         }
       })
       const series = [
@@ -41,6 +41,18 @@ export default defineComponent({
       ]
       return series
     })
+
+    const {
+      mergeOption,
+      getOption,
+      setOption,
+      init,
+      drawChart
+    } = useChart({
+      type: 'bar',
+      id: childChartId.value
+    })
+
     // APIで返ってきたデータからdateの値だけを抽出したもの
     const dateData = computed(() => {
       const dates = resultData.value.map(value => {
@@ -48,19 +60,6 @@ export default defineComponent({
       })
       return dates
     })
-
-    const {
-      // mergeOption,
-      getOption,
-      // setOption,
-      init,
-      resize
-    } = useChart({
-      type: 'bar',
-      id: childChartId.value
-    })
-
-    const option = getOption()
 
     const isWeekend = (day) => {
       if (props.type === 'month') {
@@ -74,34 +73,73 @@ export default defineComponent({
       }
     }
 
+    const tooltipHtml = (params) => {
+      const toolHtml = `
+      <div style="font-size:10px; font-weight: 700; color:#000">
+        <div>
+          <p>${params.data.date}</p>
+        </div>
+        <div>
+          <p>売上指数（千円）:${params.data.value}</p>
+        </div>
+      </div>
+      `
+      return toolHtml
+    }
+
+    const option = {
+      title: {
+        text: '',
+        left: 'center'
+      },
+      grid: {
+        top: 40
+      },
+      tooltip: {
+        confine: true,
+        formatter: function (params) {
+          return tooltipHtml(params)
+        }
+      },
+      yAxis: {
+        data: []
+      },
+      series: []
+    }
+
     const setChart = () => {
-      option.series = seriesData.value
-      option.yAxis.data = dateData.value
+      const updatedOption = getOption()
+      updatedOption.series = seriesData.value
+      updatedOption.xAxis.data = dateData.value
+      const oriOption = getOption()
+      mergeOption(updatedOption)
+      setOption(oriOption)
+
+      const dom = document.getElementById(childChartId.value)
+      drawChart(dom)
+    }
+
+    // 一回だけinit()する
+    onMounted(() => {
       const oriOption = getOption()
       const xAxis = oriOption.xAxis
       const yAxis = oriOption.yAxis
-
-      option.xAxis = yAxis
-      option.yAxis = xAxis
-
+      oriOption.xAxis = yAxis
+      oriOption.yAxis = xAxis
+      oriOption.yAxis.splitNumber = 5
       oriOption.xAxis.axisLabel.color = function (value) {
         return isWeekend(value) ? '#ff7113' : '#666666'
       }
+      mergeOption(option)
       init()
-    }
+    })
 
     watch(seriesData, (_) => {
       setChart()
     })
 
     return {
-      childChartId,
-      seriesData,
-      resultData,
-      dateData,
-      setChart,
-      init,
-      resize
+      childChartId
     }
   }
 })

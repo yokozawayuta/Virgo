@@ -1,6 +1,6 @@
 <template>
   <ResultFrame>
-    <ChartFrame :chartId="mainChartId" :resize="resize">
+    <ChartFrame chartId="mainTrendChartId" :resize="resize">
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
         棒グラフ
@@ -52,27 +52,15 @@ export default defineComponent({
     }
   },
   setup(props, { emit }) {
-    const isShowData = true
     const mainChartId = computed(() => `trend-result-${props.reportType}`)
     const {
-      getMyChart,
-      // mergeOption,
-      getOption,
-      // setOption,
-      // init: init,
       resize
     } = useChart({
       type: 'bar',
-      id: mainChartId.value
+      id: 'mainTrendChartId'
     })
-
-    const salesChart = getMyChart()
-    const salesOption = getOption()
     return {
-      isShowData,
       mainChartId,
-      salesChart,
-      salesOption,
       resize
     }
   }
