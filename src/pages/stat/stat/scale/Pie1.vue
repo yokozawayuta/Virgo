@@ -19,7 +19,7 @@
           <div class="total" v-else>
             {{
               $t('$scale_bar5', {
-                value: formatNumUnit(data.summary.condition_total)
+                value: numFormat(data.summary.condition_total)
               })
             }}
           </div>

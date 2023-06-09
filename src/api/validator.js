@@ -1,5 +1,6 @@
 import router from 'src/router/index.js'
 import { ElMessage } from 'element-plus'
+import dayjs from 'dayjs'
 class ValidatorRules {
   dateIsSameOrBefore(dateStart, dateEnd, param) {
     dateStart = (new Date(dateStart)).getTime()
@@ -34,6 +35,16 @@ class ValidatorRules {
       return false
     }
   }
+
+  dayRangInTwoMonth(dateStart, dateEnd) {
+    const date1 = dayjs(dateEnd)
+    const diffDay = date1.diff(dateStart, 'day') + 1
+    if (diffDay > 60) {
+      return false
+    } else {
+      return true
+    }
+  }
 }
 
 class ErrorHandle {
@@ -44,15 +55,21 @@ class ErrorHandle {
   errorParams() {
     ElMessage.error('param is error')
   }
+
+  errorDayMustInTwoMonth() {
+    ElMessage.error('param is error')
+  }
 }
 
 /*
-    rules {
-        key: {
+    rules [
+        {
+                key: key
                 rules:[string || function'],
                 params: [key1,key2], not necessay
                 errorHandle: function || string
         }
+      ]
     }
 */
 class Validator extends ValidatorRules {
@@ -64,17 +81,18 @@ class Validator extends ValidatorRules {
   }
 
   validate() {
-    function validateOne(key, _this) {
+    function validateOne(rule, _this) {
+      const key = rule.key
       //   const rulePromise = []
       const values = []
-      if (_this.rules[key].params) {
-        _this.rules[key].params.forEach(key1 => {
+      if (rule.params) {
+        rule.params.forEach(key1 => {
           values.push(_this.args[key1])
         })
       } else {
         values.push(_this.args[key])
       }
-      const ruleArr = _this.rules[key].rules
+      const ruleArr = rule.rules
       let result = true
       for (let i = 0; i < ruleArr.length; i++) {
         const rule = ruleArr[i]
@@ -95,17 +113,19 @@ class Validator extends ValidatorRules {
     }
 
     let finalResult = true
-    for (const key in this.rules) {
-      if (!validateOne(key, this)) {
+    for (let i = 0; i < this.rules.length; i++) {
+      const rule = this.rules[i]
+      if (!validateOne(rule, this)) {
         finalResult = false
         let errorHandle = null
-        if (typeof this.rules[key].errorHandle === 'string') {
+        if (typeof rule.errorHandle === 'string') {
           const errorHandleInstance = new ErrorHandle()
-          errorHandle = errorHandleInstance[this.rules[key].errorHandle]
+          errorHandle = errorHandleInstance[rule.errorHandle]
         } else {
-          errorHandle = this.rules[key].errorHandle
+          errorHandle = rule.errorHandle
         }
         errorHandle()
+        break
       }
     }
     return finalResult

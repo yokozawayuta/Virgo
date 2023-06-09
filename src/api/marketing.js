@@ -28,14 +28,14 @@ export function addNoticeShop(params) {
   return _post(MARKETING_URL.ADDNOTICESHOP, params)
 }
 export function shopAdsAnalysis(params) {
-  const rules = {
-    date_start: {
+  const rules = [
+    {
+      key: 'date_start',
       rules: ['dateIsSameOrBefore'],
       params: ['date_start', 'date_end'],
       errorHandle: 'errorParams'
     }
-
-  }
+  ]
   const validator = new Validator(rules, params)
   const result = validator.validate()
   if (!result) {
@@ -53,14 +53,15 @@ export function searchShop(params) {
     params.cur_month_sales_start = params.cur_month_sales_start * 1000
   }
 
-  const rules = {
-    explosive_index_start: {
+  const rules = [
+    {
+      key: 'explosive_index_start',
       rules: ['endIsBiggerThanStart'],
       params: ['explosive_index_start', 'explosive_index_end'],
       errorHandle: 'errorParams'
     }
 
-  }
+  ]
   const validator = new Validator(rules, params)
   const result = validator.validate()
   if (!result) {
@@ -70,14 +71,15 @@ export function searchShop(params) {
 }
 
 export function noticeShopAdDetail(params) {
-  const rules = {
-    date_start: {
+  const rules = [
+    {
+      key: 'date_start',
       rules: ['dateIsSameOrBefore'],
       params: ['date_start', 'date_end'],
       errorHandle: 'errorParams'
     }
 
-  }
+  ]
   const validator = new Validator(rules, params)
   const result = validator.validate()
   if (!result) {

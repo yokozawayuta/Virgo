@@ -32,19 +32,33 @@ export function addNoticeShop(params) {
 }
 
 export function getShopTrendSales(params) {
-  const rules = {
+  const rules = [
 
-    platform_shop_codes: {
+    {
+      key: 'platform_shop_codes',
       rules: ['noEmptyArr'],
       errorHandle: 'linkToParamsMissing'
     },
-    date_start: {
+    {
+      key: 'date_start',
       rules: ['dateIsSameOrBefore'],
       params: ['date_start', 'date_end'],
       errorHandle: 'errorParams'
     }
 
+  ]
+
+  if (params.date_type === 'day') {
+    rules.push(
+      {
+        key: 'date_start',
+        rules: ['dayRangInTwoMonth'],
+        params: ['date_start', 'date_end'],
+        errorHandle: 'errorParams'
+      }
+    )
   }
+
   const validator = new Validator(rules, params)
   const result = validator.validate()
   if (!result) {
@@ -62,20 +76,22 @@ export function searchShop(params) {
     params.last_30_sales_end = params.last_30_sales_end * 1000
   }
 
-  const rules = {
+  const rules = [
 
-    price_start: {
+    {
+      key: 'price_start',
       rules: ['endIsBiggerThanStart'],
       params: ['price_start', 'price_end'],
       errorHandle: 'errorParams'
     },
-    last_30_sales_start: {
+    {
+      key: 'last_30_sales_start',
       rules: ['endIsBiggerThanStart'],
       params: ['last_30_sales_start', 'last_30_sales_end'],
       errorHandle: 'errorParams'
     }
 
-  }
+  ]
   const validator = new Validator(rules, params)
   const result = validator.validate()
   if (!result) {
@@ -86,19 +102,21 @@ export function searchShop(params) {
 }
 
 export function getStrategyCompare(params) {
-  const rules = {
+  const rules = [
 
-    platform_shop_codes: {
+    {
+      key: 'platform_shop_codes',
       rules: ['noEmptyArr'],
       errorHandle: 'linkToParamsMissing'
     },
-    date_start: {
+    {
+      key: 'date_start',
       rules: ['dateIsSameOrBefore'],
       params: ['date_start', 'date_end'],
       errorHandle: 'errorParams'
     }
 
-  }
+  ]
   const validator = new Validator(rules, params)
   const result = validator.validate()
   if (!result) {
@@ -117,19 +135,21 @@ export async function getShopTitle(params) {
   return res
 }
 export function getCategorySales(params) {
-  const rules = {
+  const rules = [
 
-    platform_shop_code: {
+    {
+      key: 'platform_shop_code',
       rules: ['noEmpty'],
       errorHandle: 'linkToParamsMissing'
     },
-    date_start: {
+    {
+      key: 'date_start',
       rules: ['dateIsSameOrBefore'],
       params: ['date_start', 'date_end'],
       errorHandle: 'errorParams'
     }
 
-  }
+  ]
   const validator = new Validator(rules, params)
   const result = validator.validate()
   if (!result) {
