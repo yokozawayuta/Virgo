@@ -99,6 +99,7 @@ export default {
       unique_item_codes: state.unique_item_code ? [state.unique_item_code] : []
     })
     function formatter(data) {
+      state.tableData = []
       data.forEach(item => {
         item.date = dayjs(item.date).format('YYYY-MM-DD')
         item.category_rank.forEach((items, index) => {
