@@ -426,6 +426,7 @@ export default {
       }
     }
     function getCategory(category, title) {
+      console.log(category)
       state.cidPath = category
     }
     const tableTitle = computed(() => {

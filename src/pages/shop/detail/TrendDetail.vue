@@ -9,7 +9,7 @@
     <div >
       <el-form class="shop-form" label-position="left" label-width="180px">
         <el-form-item prop="Col.prop" :label="$t('$category')">
-          <CategoryCascade :cidPath="cidPath"  @callback="getCategory"></CategoryCascade>
+          <CategoryCascade :cidPath="cidPath"  @callback="getCategory" v-if="showCategory"></CategoryCascade>
         </el-form-item>
         <el-row>
           <el-col :span="8">
@@ -101,6 +101,7 @@ export default {
       itemKeywordCut: route.currentRoute.value.query?.item_keyword_cut ? decodeURIComponent(route.currentRoute.value.query?.item_keyword_cut) : '',
       itemCode: route.currentRoute.value.query?.item_code ? decodeURIComponent(route.currentRoute.value.query?.item_code) : '',
       tableName: [],
+      showCategory: true,
       monthList: [],
       tableData: [],
       breadCrumb: []

@@ -255,16 +255,17 @@ export default {
           {
             label: state.market === 'yahoo' ? $t('$shop_marketing_18') : $t('$itemName'),
             minWidth: 150,
-            prop: 'item_title'
+            prop: 'ads_title'
           },
           {
             label: state.market === 'yahoo' ? $t('$shop_marketing_19') : $t('$shop_tableName23'),
             width: 70,
-            prop: 'ads_title',
             render(h, scope) {
-              return (
-                <img src={scope.item_image} width="60" height="60"/>
-              )
+              if (scope.item_image) {
+                return (
+                  <img src={scope.item_image} width="60" height="60"/>
+                )
+              }
             }
           }
         )
@@ -273,7 +274,6 @@ export default {
             {
               label: $t('$shop_tableName24'),
               minWidth: 70,
-              prop: 'ads_title',
               children: [
                 { label: $t('$shop_tableName25'), minWidth: 200, prop: 'charge_word' },
                 {

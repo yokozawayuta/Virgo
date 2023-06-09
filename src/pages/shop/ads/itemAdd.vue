@@ -22,6 +22,9 @@
       <template #content>
         <div class="table-content"  v-loading="loading">
           <NTable border :tableName="tableName" :tableData="tableData" :headerMethod="headerMethod" >
+            <template #empty>
+              {{ $t('$noData') }}
+            </template>
           </NTable>
         </div>
         <div class=".shop-pagination-contentt">
