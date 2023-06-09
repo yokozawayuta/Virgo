@@ -284,6 +284,7 @@ export default {
         nextTick(() => {
           state.showCategory = true
         })
+        queryData(1, true)
       } else if (type === 'itemAds' || type === 'adsAnalysis' || type === 'itemAdd') {
         router.push({ name: type, query: filterParams({ Cpage: state.market, unique_item_code: encodeURIComponent(code), platform_shop_code: encodeURIComponent(state.platform_shop_code), ad_type: type === 'itemAds' ? adType : '', date: state.date, type: type === 'itemAdd' ? adType : '', from: type }) })
       }

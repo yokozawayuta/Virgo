@@ -2,7 +2,7 @@
   <div class="chart-title">売上指数（千円）</div>
   <div
     :id=childChartId
-    :style="{ height: height + 'px', minHeight: '400px' }">
+    :style="{ minHeight: '400px' }">
   </div>
 </template>
 

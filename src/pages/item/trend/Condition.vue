@@ -22,7 +22,7 @@
         <el-form-item label="日時">
           <NDatePicker v-model="condition.startDate" @change="updateStartDate"></NDatePicker>
            &nbsp;~&nbsp;
-          <NDatePicker v-model="condition.endDate" @change="updateDate"></NDatePicker>
+          <NDatePicker v-model="condition.endDate" @change="updateEndDate"></NDatePicker>
         </el-form-item>
       </template>
       <el-row :gutter="10" class="btn-wrapper">
@@ -60,6 +60,14 @@ export default defineComponent({
   props: {
     conditionState: {}
   },
+  emits: [
+    'updateStartMonth',
+    'updateEndMonth',
+    'updateStartDate',
+    'updateEndDate',
+    'updateReportType',
+    'getResult'
+  ],
   setup(props, { emit }) {
     // 検索条件に必要な項目
     // 親のindex.vueから引き継ぐ

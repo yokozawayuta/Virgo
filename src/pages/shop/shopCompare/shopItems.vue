@@ -285,6 +285,11 @@ export default {
       } else if (type === 'download') {
         NDownLoad({ ...params, dl_type: info }, '/shop/get-compare-shop-items', info)
       } else if (type === 'search') {
+        if (state.shops.length === 0) {
+          state.shopList.forEach(item => {
+            state.shops.push(item.platform_shop_code)
+          })
+        }
         if (params.cid_path === state.cidPath && params.date === state.date && JSON.stringify(params.platform_shop_codes) === JSON.stringify(state.shops)) { // 页面条件不变
           loading.value = true
           setTimeout(() => { loading.value = false }, 1000)
@@ -293,17 +298,6 @@ export default {
           params.platform_shop_codes = state.shops
           params.date = state.date
           queryData(1, true)
-          // router.push({
-          //   name: 'shopItems',
-          //   query: filterParams({
-          //     Cpage: state.market,
-          //     shops: state.shops.length === state.shopList.length ? '' : state.shops ? encodeURIComponent(JSON.stringify(state.shops)) : '',
-          //     cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-          //     date: params.date,
-          //     sort_type: params.sort_type,
-          //     order_type: params.order_type
-          //   })
-          // })
         }
       }
     }
