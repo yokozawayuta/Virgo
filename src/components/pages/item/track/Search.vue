@@ -264,7 +264,7 @@ function getParams() {
     track_type: state.track_type,
     market,
     catalog_id: catalogId,
-    unique_item_code: state.unique_item_code,
+    unique_item_codes: state.unique_item_code ? [state.unique_item_code] : undefined,
     cid_path: state.cid_path
   }
 }
@@ -315,14 +315,13 @@ function externalTableLink(url, name) {
 function categoryList(category) {
   return Object.keys(category || {})?.map((cid, i) => {
     // TODO: categoryIdに一定の規則性があるならutilとかにロジック書くべきでは？
-    const categoryId = cid.replaceAll('@', '').split('#').slice(-1)[0]
+    // const categoryId = cid.replaceAll('@', '').split('#').slice(-1)[0]
     const categoryName = category[cid]
     const href = generateURL({
       path: '/item/track',
       query: {
         ...route.query,
         Cpage: state.market,
-        [`lv${i + 1}cid`]: categoryId,
         cid_path: cid,
         page: undefined,
         catalogId
