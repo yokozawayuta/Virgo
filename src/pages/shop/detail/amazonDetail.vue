@@ -311,7 +311,7 @@ export default {
             myChart2.setOption(state.lineCompareOption2)
           })
         }
-      })
+      }).catch(() => {})
     }
     function formatter(obj) {
       state.tableData = []

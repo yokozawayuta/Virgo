@@ -111,7 +111,7 @@ export default {
         } else {
           return []
         }
-      })
+      }).catch(() => {})
     }
     async function changeCategoey(cidPath, list, level) {
       state.categoryList.splice(level, state.categoryList.length)
