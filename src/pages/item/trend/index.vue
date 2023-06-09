@@ -49,9 +49,6 @@ import { getMonthsInRange } from 'src/util/date.js'
 import { initDate } from 'src/pages/shop/commonJs/date'
 import { getCatalogTrend } from 'src/api/item'
 
-// _post処理（共通処理なのであとから変更）
-// import { _post } from 'src/boot/axios'
-
 export default defineComponent({
   components: {
     ItemBreadCrumb,
@@ -192,11 +189,8 @@ export default defineComponent({
         params.date_end = conditionState.endMonth
       }
       try {
-        console.log(params)
-        // const response = await _post('item/get-items-trend-rank', params)
         const { data } = await getCatalogTrend(params)
         resultState.value = data.data.list.reverse()
-        console.log(resultState.value, 'index resultState value')
       } catch (e) {
         console.log(e)
       }
