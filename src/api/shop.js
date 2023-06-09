@@ -62,7 +62,7 @@ export function getShopTrendSales(params) {
   const validator = new Validator(rules, params)
   const result = validator.validate()
   if (!result) {
-    return Promise.reject()
+    return Promise.reject() // need catch the error   like api().then().catch(()=>{ //do nothing //})
   }
   return _post(SHOP_URL.GETSHOPTRENDSALES, params)
 }
