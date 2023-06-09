@@ -387,8 +387,10 @@ function useChart(options) {
     if (!dom) {
       dom = document.getElementById(domId)
     } else {
+      console.log(dom.value)
       dom = dom.value
     }
+    console.log(dom)
     drawChart(dom)
   }
 
