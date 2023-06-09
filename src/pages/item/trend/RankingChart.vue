@@ -2,7 +2,7 @@
   <div class="chart-title">ランク入り商品数</div>
   <div
     :id=childChartId
-    :style="{ height: height + 'px', minHeight: '400px' }">
+    :style="{ minHeight: '400px' }">
   </div>
 </template>
 
