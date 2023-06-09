@@ -1,5 +1,5 @@
 <template>
-  <div class="chart-title">ランク入り商品数</div>
+  <div class="chart-title">{{ $t('$shop_detail_24') }}</div>
   <div
     :id=childChartId
     :style="{ minHeight: '400px' }">
@@ -79,7 +79,7 @@ export default defineComponent({
           <p>${params.data.date}</p>
         </div>
         <div>
-          <p>売上指数（千円）:${params.data.value}</p>
+          <p>{{ $t('$hotShop_table14') }}:${params.data.value}</p>
         </div>
       </div>
       `

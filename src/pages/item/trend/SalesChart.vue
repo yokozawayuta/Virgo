@@ -1,5 +1,5 @@
 <template>
-  <div class="chart-title">売上指数（千円）</div>
+  <div class="chart-title">{{ $t('$trend_table4') }}</div>
   <div
     :id=childChartId
     :style="{ minHeight: '400px' }">

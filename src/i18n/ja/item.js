@@ -114,5 +114,6 @@ export default {
   $selectPeriod: '期間選択',
   $yen: '円',
   $multiple: '倍',
-  $nowDisplayAndMax: '現在表示中/追跡上限'
+  $nowDisplayAndMax: '現在表示中/追跡上限',
+  $report: 'レポート'
 }
