@@ -18,7 +18,7 @@
               })
             "
           >
-            {{ $t('More・価格調整追跡>>') }}
+            {{ $t('$linkToPriceTrackHistory') }}
           </a>
         </div>
       </template>
