@@ -44,7 +44,7 @@ export default defineComponent({
       } else {
         state.access_type = 'item'
       }
-      if (query?.catalogId !== '') {
+      if (query?.catalogId !== '' && query?.catalogId !== undefined) {
         state.catalogTitle = query.catalogTitle
       } else if (history.state?.catalogName !== '') {
         state.catalogTitle = history.state?.catalogName

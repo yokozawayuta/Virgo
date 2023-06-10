@@ -27,7 +27,7 @@
           border
           stripe
           :tableName="tableName"
-          :tableData="result"
+          :tableData="tableData"
           :headerMethod="headerMethod"
           :arraySpanMethod="arraySpanMethod"
         >
@@ -42,51 +42,41 @@
   </div>
 </template>
 <script>
-import { defineComponent, reactive, toRefs } from 'vue'
+import { defineComponent, reactive, toRefs, watch, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import dayjs from 'dayjs'
 import diffMatchPatch from 'diff_match_patch'
 
 import { $t } from 'src/boot/i18n'
+import { numFormat } from 'src/util/numFormat'
 import store from 'src/store/index.js'
-import {
-  arrayToString,
-  filterParams,
-  getAddDate,
-  getSmallImg,
-  numFormat,
-  useMixPagination
-} from 'src/util'
-import { getTrackData } from 'src/api/item'
+import { arrayToString, getAddDate, getSmallImg } from 'src/util'
 
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
-// import NButton from 'src/components/NButton'
 
 export default defineComponent({
-  name: 'TitleTable',
+  name: 'Rename',
   components: {
     ChartFrame,
     NTable
-    // NButton
   },
   props: {
-    unique_item_code: {
-      default: '1#:@applied2#:@4549995249996'
-    }
+    data: {}
   },
   emits: ['download', 'change-bread-crumb'],
   setup(prop, { emit }) {
     const router = useRouter()
     const route = useRoute()
-    const market = arrayToString(route.query.Cpage) || 'rakuten'
+
+    const tableData = ref()
+
     const defaultTrackType = 'price'
     const dateFormat = 'YYYY-MM-DD'
     const now = new Date()
     const catalogId = Number(arrayToString(route.query.catalogId) || '0')
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
-      uniqueItemCode: prop.unique_item_code,
       catalogId,
       typeList: [
         { label: $t('$trackTypePrice'), value: 'price' },
@@ -106,6 +96,7 @@ export default defineComponent({
     const tableRow = {
       itemImage: {
         label: $t('$itemImg'),
+        prop: 'item_image',
         width: 70,
         render(h, scope) {
           const image = scope.item_image
@@ -117,15 +108,9 @@ export default defineComponent({
           )
         }
       },
-      itemName: {
-        label: $t('$itemImg'),
-        width: 'auto',
-        minWidth: 300,
-        render: (_h, scope) =>
-          externalTableLink(scope.item_url, scope.item_title)
-      },
       newItemName: {
         label: $t('$newItemName'),
+        prop: 'item_title',
         width: 'auto',
         minWidth: 300,
         render: (_h, scope) => {
@@ -146,8 +131,15 @@ export default defineComponent({
           }
         }
       },
+      categoryName: {
+        label: $t('$category'),
+        prop: 'category',
+        width: 'auto',
+        render: (h, scope) => categoryList(scope.category)
+      },
       oldItemName: {
         label: $t('$oldItemName'),
+        prop: 'pre_title',
         width: 'auto',
         minWidth: 300,
         render: (_h, scope) => {
@@ -168,39 +160,16 @@ export default defineComponent({
           }
         }
       },
-      categoryName: {
-        label: $t('$category'),
-        width: 'auto',
-        render: (h, scope) => categoryList(scope.category)
-      },
-      oldPrice: {
-        label: $t('$oldPrice'),
+      price: {
+        label: $t('$shop_now_item_price'),
+        prop: 'price',
         width: 'auto',
         minWidth: 35,
-        render: (h, scope) => numFormat(scope.pre_price)
-      },
-      newPrice: {
-        label: $t('$newPrice'),
-        width: 'auto',
-        minWidth: 35,
-        render(h, scope) {
-          const isUpper = scope.after_price > scope.pre_price
-          const iconClass = isUpper
-            ? 'fa fa-2x fa-arrow-up'
-            : 'fa fa-2x fa-arrow-down'
-          return (
-            <>
-              {numFormat(scope.after_price)}
-              <span className={isUpper ? 'item-arrow-up' : 'item-arrow-down'}>
-                {' '}
-                <i className={iconClass} />
-              </span>
-            </>
-          )
-        }
+        render: (h, scope) => numFormat(scope.price)
       },
       adjustDate: {
         label: $t('$AdjustDate'),
+        prop: 'update_date',
         width: 'auto',
         render: (h, scope) => dayjs(scope.update_date).format('YYYY-MM-DD')
       }
@@ -211,6 +180,7 @@ export default defineComponent({
       tableRow.newItemName,
       tableRow.categoryName,
       tableRow.oldItemName,
+      tableRow.price,
       tableRow.adjustDate
     ]
 
@@ -223,6 +193,7 @@ export default defineComponent({
         </a>
       )
     }
+
     function generateURL(params) {
       return router.resolve({ ...route, ...params }).href.replace(/^\/v/, '')
     }
@@ -251,31 +222,6 @@ export default defineComponent({
         )
       })
     }
-    // FIXME: params get from Props
-    const getParams = () => {
-      return filterParams({
-        market,
-        date_start: '2023-05-01',
-        date_end: '2023-06-07',
-        catalog_id: 72537, // IF shop analysis, can not get catalog id
-        track_type: 'title',
-        unique_item_codes: [state.uniqueItemCode]
-        // platform_shop_code:, // If Item Analysis can not get shop_code
-      })
-    }
-
-    // FIXME: In case of Shop Analysis.. Which one?
-    // marketing/get-track-data
-    // https://km.nint.jp/web/#/5/630089
-    // marketing/get-analysis-item-detail
-    // https://km.nint.jp/web/#/5/690043
-    const { loading, curPage, pageSize, result, totalNum, queryData } =
-      useMixPagination({
-        step: state.pageSize,
-        apiFunc: getTrackData,
-        params: getParams()
-      })
-    // FIXME: There is no pagination
 
     const headerMethod = ({ row, column, rowIndex, columnIndex }) => {
       if (rowIndex === 0) {
@@ -301,16 +247,20 @@ export default defineComponent({
       router.push({ name, state: param, query: { ...mall, ...param } })
     }
 
+    watch(
+      () => prop.data,
+      (newVal) => {
+        if (newVal !== null) {
+          tableData.value = prop.data.list
+        }
+      }
+    )
+
     return {
+      tableData,
       linkTo,
       headerMethod,
       arraySpanMethod,
-      loading,
-      curPage,
-      pageSize,
-      result,
-      totalNum,
-      queryData,
       getAllAuthPro,
       emitDownload,
       ...toRefs(state)
