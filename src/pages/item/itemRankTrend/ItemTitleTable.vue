@@ -8,26 +8,18 @@
         </div>
       </template>
       <template #btns>
-        <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
-          <NButton
-            colorType="white"
-            class="btn"
-            @click.stop="emitDownload('xls')"
+        <div class="q-mr-md">
+          <a
+            class="text-white text-bold text-subtitle1"
+            @click="
+              linkTo('itemTrackFromItemList', {
+                unique_item_code: encodeURIComponent(uniqueItemCode),
+                type: 'price'
+              })
+            "
           >
-            <q-icon class="fas fa-download q-mr-xs"></q-icon>
-            XLS DL
-          </NButton>
-        </div>
-        <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
-          <NButton
-            colorType="white"
-            class="btn"
-            @click.stop="emitDownload('csv')"
-          >
-            <q-icon class="fas fa-download q-mr-xs"></q-icon>
-            CSV DL
-          </NButton>
-          <!-- // TODO: Add Button to HERE:  Link to trackFromItemList-->
+            {{ $t('More・価格調整追跡>>') }}
+          </a>
         </div>
       </template>
       <template #content>
@@ -69,14 +61,19 @@ import { getTrackData } from 'src/api/item'
 
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
-import NButton from 'src/components/NButton'
+// import NButton from 'src/components/NButton'
 
 export default defineComponent({
   name: 'TitleTable',
   components: {
     ChartFrame,
-    NTable,
-    NButton
+    NTable
+    // NButton
+  },
+  props: {
+    unique_item_code: {
+      default: '1#:@applied2#:@4549995249996'
+    }
   },
   emits: ['download', 'change-bread-crumb'],
   setup(prop, { emit }) {
@@ -88,7 +85,8 @@ export default defineComponent({
     const now = new Date()
     const catalogId = Number(arrayToString(route.query.catalogId) || '0')
     const state = reactive({
-      market,
+      market: route.query?.Cpage || 'rakuten',
+      uniqueItemCode: prop.unique_item_code,
       catalogId,
       typeList: [
         { label: $t('$trackTypePrice'), value: 'price' },
@@ -261,7 +259,7 @@ export default defineComponent({
         date_end: '2023-06-07',
         catalog_id: 72537, // IF shop analysis, can not get catalog id
         track_type: 'title',
-        unique_item_codes: ['1#:@applied2#:@4549995249996']
+        unique_item_codes: [state.uniqueItemCode]
         // platform_shop_code:, // If Item Analysis can not get shop_code
       })
     }
@@ -298,8 +296,13 @@ export default defineComponent({
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
+    const linkTo = (name, param) => {
+      const mall = state.market !== 'rakuten' ? { Cpage: state.market } : {}
+      router.push({ name, state: param, query: { ...mall, ...param } })
+    }
 
     return {
+      linkTo,
       headerMethod,
       arraySpanMethod,
       loading,

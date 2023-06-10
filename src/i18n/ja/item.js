@@ -119,5 +119,6 @@ export default {
   $yen: '円',
   $multiple: '倍',
   $nowDisplayAndMax: '現在表示中/追跡上限',
-  $outOfRange: '圏外'
+  $outOfRange: '圏外',
+  $linkToPriceTrackHistory: 'More・価格調整追跡>>'
 }
