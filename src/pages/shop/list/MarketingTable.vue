@@ -82,8 +82,15 @@ export default {
       isOrderStatus: false,
       checked: [],
       market: route.query?.Cpage || 'rakuten',
-      tableName: []
+      tableName: [],
+      mixParams: cloneDeep(props.condition)
     })
+
+    function setMixParams(params) {
+      Object.keys(params).forEach(key => {
+        state.mixParams[key] = params[key]
+      })
+    }
 
     const tableNameList = [
       {
@@ -399,13 +406,13 @@ export default {
     } = useMixPagination({
       step: 10,
       apiFunc: noticeShopList,
-      params: props.condition,
+      params: state.mixParams,
       resultFunc
     })
 
     function hanldeDownload(type) {
       const params = {
-        ...props.condition,
+        ...state.mixParams,
         dl_type: type
       }
       NDownLoad(params, MARKETING_URL.NOTICESHOPLIST, type)
@@ -501,7 +508,8 @@ export default {
       showOrder,
       handleChecked,
       queryData,
-      getAllAuthPro
+      getAllAuthPro,
+      setMixParams
     }
   }
 }

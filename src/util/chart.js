@@ -255,7 +255,7 @@ const colorArr = createColors(colorBases_ec, COLOR_STEP1)
 
 function useChart(options) {
   const domId = options.id
-  let dom = options.dom
+  const dom = options.dom
   let myChart = null
   let baseOption
   if (options.type === 'line') {
@@ -384,14 +384,13 @@ function useChart(options) {
   }
 
   function init() {
+    let dom1
     if (!dom) {
-      dom = document.getElementById(domId)
+      dom1 = document.getElementById(domId)
     } else {
-      console.log(dom.value)
-      dom = dom.value
+      dom1 = dom.value
     }
-    console.log(dom)
-    drawChart(dom)
+    drawChart(dom1)
   }
 
   function legendToggleSelect(item) {
@@ -426,4 +425,4 @@ function useChart(options) {
   }
 }
 
-export { useChart, colorArr, formatSalesUnit, formatNumUnit }
+export { useChart, colorArr, formatSalesUnit, formatNumUnit, barBaseOption, PieBaseOption }

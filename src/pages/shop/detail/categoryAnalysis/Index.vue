@@ -91,6 +91,17 @@ export default {
 
     })
 
+    let mixParams = {}
+    function setMixParams(params) {
+      mixParams = {
+        market: state.market,
+        platform_shop_code: decodeURIComponent(route.query?.platform_shop_code),
+        date_start: state.dateStart,
+        date_end: state.dateEnd,
+        cid_level: state.level
+      }
+    }
+
     function search(params) {
       state.searchLevel = params.cid_level
       getCategorySales(params).then((res) => {
@@ -102,12 +113,9 @@ export default {
 
     function clickSearch() {
       state.cidPath = ''
+      setMixParams()
       const params = {
-        market: state.market,
-        platform_shop_code: decodeURIComponent(route.query?.platform_shop_code),
-        date_start: state.dateStart,
-        date_end: state.dateEnd,
-        cid_level: state.level
+        ...mixParams
       }
       search(params)
     }
@@ -119,11 +127,7 @@ export default {
       }
       state.cidPath = cidPath
       const params = {
-        market: state.market,
-        platform_shop_code: decodeURIComponent(route.query?.platform_shop_code),
-        date_start: state.dateStart,
-        date_end: state.dateEnd,
-        cid_level: state.level,
+        ...mixParams,
         cid_path: cidPath
       }
       search(params)

@@ -260,8 +260,16 @@ export default {
         { title: $t('$shop_search_21') },
         { title: $t('$shop_search_22') },
         { title: $t('$shop_search_23') }
-      ]
+      ],
+      mixParams: {}
     })
+    function setMixParams(params) {
+      Object.keys(params).forEach(key => {
+        state.mixParams[key] = params[key]
+      })
+    }
+
+    setMixParams(state.condition)
 
     watch(() => state.category, (newValue) => {
       state.condition.cid_path = newValue.value
@@ -503,12 +511,13 @@ export default {
     } = useMixPagination({
       step: 10,
       apiFunc: searchShop,
-      params: state.condition,
+      params: state.mixParams,
       resultFunc,
       cancelMountedQuery: true
     })
 
     function getData() {
+      setMixParams(state.condition)
       queryData(1, true)
     }
     function handleNotice() {
@@ -639,7 +648,7 @@ export default {
 
     function hanldeDownload(type) {
       const param = {
-        ...state.condition,
+        ...state.mixParams,
         dl_type: type
       }
 

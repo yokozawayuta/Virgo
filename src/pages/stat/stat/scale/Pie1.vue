@@ -65,7 +65,7 @@
 import ChartFrame from 'src/components/ChartFrame'
 import { reactive, toRefs, onMounted } from 'vue'
 import { useChart } from 'src/util/chart.js'
-import { getShare, formatSalesUnit, formatNumUnit } from 'src/util/numFormat.js'
+import { getShare, formatSalesUnit, formatNumUnit, numFormat } from 'src/util/numFormat.js'
 import { cloneDeep } from 'lodash'
 import { $t } from 'src/boot/i18n'
 import NormalBtn from 'src/components/NormalBtn'
@@ -161,7 +161,8 @@ export default {
       resize,
       emitDownload,
       formatSalesUnit,
-      formatNumUnit
+      formatNumUnit,
+      numFormat
     }
   }
 }

@@ -24,7 +24,6 @@
     <Condition
       icon="fas fa-sliders-h"
       :conditionState=conditionState
-      @get-date-range="getDateRange"
       @update-start-month="updateStartMonth"
       @update-end-month="updateEndMonth"
       @update-start-date="updateStartDate"
@@ -38,7 +37,7 @@
   </div>
 </template>
 <script>
-import { defineComponent, ref, reactive } from 'vue'
+import { defineComponent, ref, reactive, onMounted } from 'vue'
 import ItemBreadCrumb from 'src/components/pages/item/ItemBreadCrumb.vue'
 
 import Condition from './Condition'
@@ -55,6 +54,7 @@ export default defineComponent({
     Condition,
     Result
   },
+  inheritAttrs: false,
   setup() {
     const route = useRoute()
     const router = useRouter()
@@ -205,7 +205,10 @@ export default defineComponent({
       setInitialDate()
       getResult()
     }
-    initialSetUp()
+
+    onMounted(() => {
+      initialSetUp()
+    })
 
     return {
       catalogId,
