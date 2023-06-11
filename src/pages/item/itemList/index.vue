@@ -95,8 +95,8 @@ export default defineComponent({
     )
 
     onMounted(() => {
-      const status = JSON.parse(localStorage.getItem('item-compareItems')) || []
-      if (status?.length) {
+      const status = JSON.parse(localStorage.getItem('item-compareItems') || '[]')
+      if (status.length) {
         compareItemsRef.value = status
       }
     })
