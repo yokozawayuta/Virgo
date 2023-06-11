@@ -43,7 +43,7 @@
 </template>
 
 <script setup>
-import { reactive, defineEmits, watchEffect } from 'vue'
+import { reactive, defineEmits } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import dayjs from 'dayjs'
 import diffMatchPatch from 'diff_match_patch'
@@ -66,7 +66,7 @@ import {
   usePagination
   // useMixPagination
 } from 'src/util'
-import { ITEM_URL, getTrackData } from 'src/api/item'
+import { ITEM_URL, getTrackData, getItemInfo } from 'src/api/item'
 
 const router = useRouter()
 const route = useRoute()
@@ -101,7 +101,10 @@ const state = reactive({
   pageSize: 20
 })
 state.selectedTrackType = selectedTrackType()
-emit('change-bread-crumb', breadCrumb())
+
+breadCrumb().then(data => {
+  emit('change-bread-crumb', data)
+})
 // TODO: rakuten/yahoo以外はどうするの？
 if (!['rakuten', 'yahoo'].includes(market)) {
   // redirect to
@@ -111,14 +114,6 @@ const { loading, curPage, pageSize, result, totalNum, fetchData } = usePaginatio
   apiFunc: getTrackData,
   params: getParams(),
   cancelMountedQuery: true
-})
-
-watchEffect(() => {
-  if (loading.value) return
-  if (state.unique_item_code && result.value.length) {
-    state.itemName = result.value[0].item_title
-    emit('change-bread-crumb', breadCrumb())
-  }
 })
 
 const tableRow = {
@@ -256,6 +251,11 @@ const tableNameTitle = [
 
 state.tableName = arrayToString(route.query?.track_type || '') === 'title' ? tableNameTitle : tableNamePrice
 
+function nullOrArray(value) {
+  if (value instanceof Array && value.length) return value
+  if (value == null || !value.length) return undefined
+  return [value]
+}
 function getParams() {
   return {
     Cpage: toCamelize(market).replace(/^Rakuten$/, ''),
@@ -264,20 +264,21 @@ function getParams() {
     track_type: state.track_type,
     market,
     catalog_id: catalogId,
-    unique_item_codes: state.unique_item_code ? [state.unique_item_code] : undefined,
+    unique_item_codes: nullOrArray(state.unique_item_code),
     cid_path: state.cid_path
   }
 }
 
-function breadCrumb() {
+async function breadCrumb() {
   const ret = []
 
   if (state.unique_item_code) {
+    const { data: response } = await getItemInfo({ market, unique_item_codes: nullOrArray(state.unique_item_code) })
     ret.push({
       linkName: $t('$trackItem'),
       routerParam: { query: { catalogId } }
     })
-    ret.push({ linkName: state.itemName })
+    ret.push({ linkName: response.data.list[0].item_title })
   } else {
     ret.push({ linkName: $t('$trackItem') })
   }
@@ -365,12 +366,16 @@ function getData(type, info) {
       // apiとpageのparameterの違いを吸収
       delete params.catalog_id
       params.catalogId = catalogId
+      delete params.unique_item_codes
+      params.unique_item_code = state.unique_item_code
 
       router.push({ path: '/item/track', query: params })
 
       fetchData(1)
       state.selectedTrackType = selectedTrackType()
-      emit('change-bread-crumb', breadCrumb())
+      breadCrumb().then(data => {
+        emit('change-bread-crumb', data)
+      })
       break
     default:
       throw new Error('invalid type')
