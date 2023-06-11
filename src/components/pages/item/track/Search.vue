@@ -404,4 +404,9 @@ function selectedTrackType() {
 :deep(tr:nth-child(odd)) {
   --el-table-tr-bg-color: #f9f9f9;
 }
+:deep(.el-pagination) {
+  margin-top: 0px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
 </style>
