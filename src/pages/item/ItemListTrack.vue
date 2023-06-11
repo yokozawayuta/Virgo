@@ -607,12 +607,12 @@ export default {
     watch(
       () => pickupItems.value.length,
       (newVal) => {
-        localStorage.setItem('items', JSON.stringify(pickupItems.value))
+        localStorage.setItem('item-compareItems', JSON.stringify(pickupItems.value))
       }
     )
     onMounted(() => {
-      const status = JSON.parse(localStorage.getItem('items'))
-      if (status?.length > 0) {
+      const status = JSON.parse(localStorage.getItem('item-compareItems')) || []
+      if (status?.length) {
         pickupItems.value = status
       }
     })
