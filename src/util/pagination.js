@@ -5,6 +5,7 @@ import { $t } from 'src/boot/i18n'
 import { filterParams } from 'src/util'
 
 /**
+ * mixPaginationが不具合多すぎるので代替として用意した。
  * 目前的mixPagination有一个未知的bug，所以我准备了一个替代方案。
  * 条件分支是“尽可能”匹配的，所以应该酌情合并。
  * 現在のmixPaginationには不明な不具合があるので代替を用意した。
