@@ -3,7 +3,7 @@
     <ChartFrame chartId="mainTrendChartId" :resize="resize">
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
-        棒グラフ
+        {{ $t('$scale_bar4') }}
       </template>
       <template #content>
         <div v-loading="isLoading">

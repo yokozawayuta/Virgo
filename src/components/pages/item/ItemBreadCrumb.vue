@@ -2,22 +2,20 @@
   <div class="breadCrumb">
     <template v-for="(item, index) in state.breadCrumb" :key="index">
       <span class="split" v-if="index !== 0">></span>
-      <span :class="{ link: !!item.routePram }" @click="linkTo(item)">
-        {{ item.linkName }}
-      </span>
+      <router-link v-if="item.routerParam" :to="generateURL(item.routerParam)">{{ item.linkName }}</router-link>
+      <span v-else>{{ item.linkName }}</span>
     </template>
   </div>
 </template>
 <script setup>
 import { reactive, watchEffect } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import store from 'src/store'
 import { $t } from 'src/boot/i18n'
 import { getCatalogList, RESPONSE_CODE_SUCCESS } from 'src/api/item'
-import { arrayToString, toCamelize } from 'src/util'
+import { arrayToString, toCamelize, generateURL } from 'src/util'
 
-const router = useRouter()
 const route = useRoute()
 const props = defineProps(['currentBreadCrumb'])
 
@@ -29,7 +27,7 @@ const state = reactive({
     { linkName: toCamelize(market) },
     {
       linkName: $t('$itemAnalysis'),
-      routePram: { path: '/item' }
+      routerParam: { path: '/item', query: {} }
     }
   ],
   breadCrumb: [],
@@ -42,13 +40,13 @@ watchEffect(() => {
     ...state.defaultBreadCrumb,
     state.catalogInfo ? {
       linkName: state.catalogInfo.catalog_title,
-      routePram: {
+      routerParam: {
         path: '/item/catalogList',
         query: { catalogId }
       }
     } : {
       linkName: 'None',
-      routePram: {
+      routerParam: {
         path: '/item/catalogList',
         query: {}
       }
@@ -73,11 +71,6 @@ try {
   state.catalogInfo = null
   store.commit('item/setCatalogInfo', {})
   if (data?.message) ElMessage.error(data?.message || $t('$paramsInValid'))
-}
-
-function linkTo(item) {
-  if (!item.routePram) return
-  router.push(item.routePram)
 }
 </script>
 
