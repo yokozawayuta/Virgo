@@ -2,7 +2,7 @@
   <ChartFrame>
     <template #title>
       <q-icon name="fas fa-list"></q-icon>
-      リスト
+      {{ $t('$trend_table6') }}
     </template>
     <template #content>
       <div class="table-content" v-loading="isLoading">
@@ -19,6 +19,7 @@
 </template>
 <script>
 import { defineComponent } from 'vue'
+import { $t } from 'src/boot/i18n'
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable.vue'
 export default defineComponent({
@@ -38,15 +39,15 @@ export default defineComponent({
   setup(props, { emit }) {
     const tableName = [
       {
-        label: '日時',
+        label: $t('$logDate'),
         prop: 'date'
       },
       {
-        label: '売上指数（千円）',
+        label: $t('$hotShop_table14'),
         prop: 'sales'
       },
       {
-        label: 'ランク入り商品数',
+        label: $t('$hotShop_table24'),
         prop: 'hot_item_num'
       }
     ]
