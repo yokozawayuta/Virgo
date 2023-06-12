@@ -58,7 +58,7 @@ import { numFormat } from 'src/util/numFormat.js'
 import NButton from 'src/components/NButton'
 import { colorExplosive } from '../commonJs/colorExplosive.js'
 import { NDownLoad } from 'src/util/download'
-import { reactive, toRefs, watch } from 'vue'
+import { reactive, toRefs } from 'vue'
 import Chart from './Chart'
 import { useRoute } from 'vue-router'
 import { cloneDeep } from 'lodash'
@@ -463,17 +463,11 @@ export default {
       emit('addToCompare', row)
     }
 
-    watch(
-      () => props.condition,
-      (newval) => {
-        conditionState.market = newval.market
-        conditionState.shop_title = newval.shop_title
-        conditionState.platform_shop_code = newval.platform_shop_code
-      },
-      {
-        deep: true
-      }
-    )
+    function setMixParams(params) {
+      Object.keys(params).forEach(key => {
+        conditionState[key] = params[key]
+      })
+    }
 
     function selectable(row) {
       if (row.shop_deletable) {
@@ -501,7 +495,8 @@ export default {
       handleSort,
       addToCompare,
       queryData,
-      getAllAuthPro
+      getAllAuthPro,
+      setMixParams
     }
   }
 }

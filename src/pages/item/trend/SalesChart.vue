@@ -1,5 +1,5 @@
 <template>
-  <div class="chart-title">売上指数（千円）</div>
+  <div class="chart-title">{{ $t('$trend_table4') }}</div>
   <div
     :id=childChartId
     :style="{ minHeight: '400px' }">
@@ -8,7 +8,7 @@
 
 <script>
 import { computed, defineComponent, onMounted, watch } from 'vue'
-
+import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
 
 export default defineComponent({
@@ -80,7 +80,7 @@ export default defineComponent({
           <p>${params.data.date}</p>
         </div>
         <div>
-          <p>売上指数（千円）:${params.data.value}</p>
+          <p>${$t('$trend_table4')}:${params.data.value}</p>
         </div>
       </div>
       `

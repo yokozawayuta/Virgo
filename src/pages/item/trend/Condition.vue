@@ -1,14 +1,14 @@
 <template>
   <ConditionFrame>
     <el-form label-position="left">
-      <el-form-item label="レポート">
+      <el-form-item :label="$t('$report')">
         <el-radio-group v-model="condition.reportType">
-          <el-radio :label=1>月次</el-radio>
-          <el-radio :label=2>日次</el-radio>
+          <el-radio :label=1>{{ $t('$monthly') }}</el-radio>
+          <el-radio :label=2>{{ $t('$daily') }}</el-radio>
         </el-radio-group>
       </el-form-item>
       <template v-if="condition.reportType == 1">
-        <el-form-item label="期間選択">
+        <el-form-item :label="$t('$selectPeriod')">
           <DateRange
             v-model:startMonth="condition.startMonth"
             v-model:endMonth="condition.endMonth"
@@ -19,7 +19,7 @@
         </el-form-item>
       </template>
       <template v-else>
-        <el-form-item label="日時">
+        <el-form-item :label="$t('$logDate')">
           <NDatePicker v-model="condition.startDate" @change="updateStartDate"></NDatePicker>
            &nbsp;~&nbsp;
           <NDatePicker v-model="condition.endDate" @change="updateEndDate"></NDatePicker>

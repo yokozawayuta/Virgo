@@ -85,7 +85,7 @@ const routes = [
           {
             path: 'track',
             name: 'itemTrack',
-            component: () => import('pages/item/track/index.vue')
+            component: () => import('pages/item/track.vue')
           },
           {
             path: 'itemList',
@@ -477,7 +477,7 @@ const routes = [
 
       },
       {
-        path: '/stat',
+        path: '/statPro',
         name: 'stat',
         meta: {
           title: $t('$stat_stat')
@@ -485,7 +485,7 @@ const routes = [
         component: () => import('pages/stat/stat/Index.vue')
       },
       {
-        path: '/stat/ent',
+        path: '/statEnt',
         name: 'ent',
         meta: {
           title: $t('$stat_stat')

@@ -3,8 +3,8 @@
     <div class="breadCrumb ">
       <template v-for="(item, index) in breadCrumb" :key="index">
         <span class="split" v-if="index !== 0"> > </span>
-        <span v-if="!item.url">{{ item.label }}</span>
-        <span v-else class="link" @click="switchTab">{{ item.label }}</span>
+        <span v-if="!item.name">{{ item.label }}</span>
+        <span v-else class="link" @click="linkTo(item.name)">{{ item.label }}</span>
       </template>
     </div>
 
@@ -55,7 +55,7 @@
       <ResultFrame>
         <div class="b-flex">
           <div :class="['tab2', activeTab === 'shop' ? 'active2' : '']">
-            <span @click="switchTab">
+            <span @click="switchTab('shop')">
               <q-icon name="fas fa-cubes"></q-icon>
               {{$t('$shop_list_12')}}
             </span>
@@ -64,7 +64,7 @@
             :class="['tab2', 'noborderLeft', activeTab === 'marketing' ? 'active2' : '']"
             v-if="condition.market !== 'amazon' && !getAllAuthPro('MarketingInvisible')"
           >
-            <span @click="switchTab">
+            <span @click="switchTab('marketing')">
               <q-icon name="fas fa-chart-line"></q-icon>
               {{$t('$shop_list_13')}}
             </span>
@@ -255,8 +255,11 @@ export default {
       const breadCrumb2 = [
         { label: route.query?.Cpage?.replace(route.query?.Cpage?.[0], route.query?.Cpage?.[0].toUpperCase()) || 'Rakuten' },
         { label: $t('$shop_search_21') },
-        { label: $t('$shop_search_22'), url: '/marketing/list' }
+        { label: $t('$shop_search_22'), name: 'marketingList' }
       ]
+      if (state.activeTab === 'shop') {
+        breadCrumb2[2].name = 'shopList'
+      }
       if (type === 1) {
         state.breadCrumb = breadCrumb1
       } else {
@@ -288,6 +291,7 @@ export default {
         ref = state.marketingTableRef
       }
       state.condition.platform_shop_code = ''
+      ref.setMixParams(state.condition)
       ref.queryData(1, true)
     }
 
@@ -474,8 +478,8 @@ export default {
       }
     })
 
-    function switchTab() {
-      if (state.activeTab === 'shop') {
+    function switchTab(target) {
+      if (target !== 'shop') {
         router.push({ name: 'marketingList', query: { Cpage: state.condition.market } })
       } else {
         router.push({ name: 'shopList', query: { Cpage: state.condition.market } })
@@ -493,6 +497,9 @@ export default {
       router.push({ name: 'compare', query: { Cpage: state.condition.market } })
     }
 
+    function linkTo(name) {
+      router.push({ name })
+    }
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
     }
@@ -516,7 +523,8 @@ export default {
       gotoShopSeach,
       goToCompare,
       getAllAuthPro,
-      showAddNoticeShopDialog2
+      showAddNoticeShopDialog2,
+      linkTo
     }
   }
 }

@@ -111,8 +111,13 @@ export default {
   $catchError: 'サーバーとの通信に失敗しました',
   $simpleSuccess: '成功しました',
   $splineChart: '曲線グラフ',
+  $trackTypePrice: '価格',
+  $trackTypeTitle: '改名',
+  $newItemName: '新商品名',
+  $oldItemName: '旧商品名',
   $selectPeriod: '期間選択',
   $yen: '円',
   $multiple: '倍',
-  $nowDisplayAndMax: '現在表示中/追跡上限'
+  $nowDisplayAndMax: '現在表示中/追跡上限',
+  $report: 'レポート'
 }
