@@ -1,0 +1,158 @@
+<template>
+  <div>
+    <ChartFrame @download="emitDownload">
+      <template #title>
+        <div class="title">
+          <q-icon name="fas fa-chart-list"></q-icon>
+          {{ $t('$detail') }}
+        </div>
+      </template>
+      <template #btns>
+        <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+          <NButton
+            colorType="white"
+            class="btn"
+            @click.stop="emitDownload('xls')"
+          >
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            XLS DL
+          </NButton>
+        </div>
+        <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
+          <NButton
+            colorType="white"
+            class="btn"
+            @click.stop="emitDownload('csv')"
+          >
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            CSV DL
+          </NButton>
+        </div>
+      </template>
+      <template #content>
+        <NTable
+          border
+          stripe
+          scrollbar-always-on
+          :tableName="tableName"
+          :tableData="tableData"
+          :defaultSort="defaultSort"
+        >
+          <template #empty>
+            <div style="color: #000">
+              {{ $t('$scale_table9') }}
+            </div>
+          </template>
+        </NTable>
+      </template>
+    </ChartFrame>
+  </div>
+</template>
+<script>
+import { defineComponent, reactive, toRefs, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+
+import store from 'src/store/index.js'
+import { $t } from 'src/boot/i18n'
+import { numFormat } from 'src/util/numFormat'
+
+import ChartFrame from 'src/components/ChartFrame'
+import NTable from 'src/components/NTable'
+import NButton from 'src/components/NButton'
+
+export default defineComponent({
+  name: 'TitleTable',
+  components: {
+    ChartFrame,
+    NTable,
+    NButton
+  },
+  props: {
+    data: {},
+    type: {}
+  },
+  emits: ['download'],
+  setup(prop, { emit }) {
+    const route = useRoute()
+    const defaultSort = ref({
+      prop: 'dates',
+      order: 'ascending'
+    })
+    const state = reactive({
+      market: route.query?.Cpage || 'rakuten',
+      tableName: []
+    })
+
+    const tableData = ref()
+
+    const generateData = () => {
+      const data = prop.data
+      const all = []
+
+      for (const days of data.dates) {
+        const cat = {}
+        for (const ranks of data.category_rank) {
+          const day = data.dates.indexOf(days)
+          const rank = data.category_rank.indexOf(ranks)
+          const key = `cid_path_level${rank}`
+          if (ranks.trend[day].rank === 0) {
+            cat[key] = $t('$outOfRange')
+          } else {
+            cat[key] = ranks.trend[day].rank
+          }
+          cat[`cid_path_level${rank}_title`] = ranks.cid_path_title
+        }
+
+        const each = {
+          date: days,
+          ...cat,
+          price: numFormat(data.price[data.dates.indexOf(days)].value),
+          point: data.point[data.dates.indexOf(days)].value
+        }
+
+        all.push(each)
+      }
+
+      const table = [{ label: $t('$logDate'), prop: 'date' }]
+      data?.category_rank?.forEach((category, index) => {
+        table.push({
+          label: category.cid_path_title,
+          prop: `cid_path_level${index}`
+        })
+      })
+      table.push({ label: $t('$price2'), prop: 'price' })
+      table.push({ label: $t('$point'), prop: 'point' })
+
+      state.tableName = table
+      return all
+    }
+
+    const emitDownload = (type) => {
+      emit('download', type)
+    }
+    const getAllAuthPro = (auth) => {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+
+    watch(
+      () => prop.data,
+      (newVal) => {
+        if (newVal !== null) {
+          init()
+        }
+      }
+    )
+    const init = () => {
+      tableData.value = generateData()
+    }
+
+    return {
+      tableData,
+      getAllAuthPro,
+      defaultSort,
+      emitDownload,
+      ...toRefs(state)
+    }
+  }
+})
+</script>

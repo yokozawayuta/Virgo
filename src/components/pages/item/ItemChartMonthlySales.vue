@@ -34,7 +34,10 @@
           <div class="chart-title">
             {{ title }}
           </div>
-          <div :id="chartId + 'line'" :style="styleHeight"></div>
+          <div
+            :id="chartId + 'line'"
+            :style="{ height: '400px', minHeight: '400px' }"
+          ></div>
         </template>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
       </template>
@@ -68,17 +71,20 @@ export default defineComponent({
       title: $t('$monthly') + $t('$salesIndexUnitOfThousandYen'),
       showNoData: false,
       chartId: 'month',
-      legend: {
-        show: true,
-        y: 'bottom'
-      },
-      styleBottom: '30px',
-      styleHeight: { height: '400px', minHeight: '400px' },
       option: {
         xAxis: { data: [] },
         series: [],
         tooltip: {
           trigger: 'axis',
+          axisPointer: {
+            type: 'shadow'
+          },
+          textStyle: {
+            color: 'black',
+            width: '200px'
+          },
+          borderWidth: 1,
+          borderColor: '#1c4b9e',
           formatter: (params) => {
             const date = params[0].axisValue
             const html = params.reduce(
@@ -120,23 +126,65 @@ export default defineComponent({
     }
 
     const generateChart = () => {
+      const arrays = []
       prop.data.list.forEach((item) => {
         const data = []
         item.trend?.forEach((i) => {
           data.push(i.sales)
           state.option.xAxis.data.push(i.date)
         })
+        arrays.push(data)
         state.option.series.push({
           name: trim(item.info.item_title, 50),
-          data
+          type: 'line',
+          data,
+          symbol: 'circle',
+          symbolSize: 10,
+          z: 999,
+          emphasis: {
+            itemStyle: {
+              borderColor: 'rgba(100, 100, 100, 0.3)',
+              borderWidth: 10,
+              shadowBlur: 10,
+              shadowColor: 'rgba(200, 200, 200, 0.1)',
+              shadowOffsetY: 5
+            }
+          }
         })
       })
+
+      const sum = arrays[0].map((_, i) =>
+        arrays.reduce((total, element) => total + element[i], 0)
+      )
+
+      state.option.series.push({
+        name: '合計',
+        type: 'bar',
+        data: sum,
+        symbol: 'circle',
+        symbolSize: 10,
+        z: 999,
+        itemStyle: {
+          color: 'rgba(63,144,237,0.2)'
+        },
+        emphasis: {
+          itemStyle: {
+            borderColor: 'rgba(100, 100, 100, 0.3)',
+            borderWidth: 0
+          }
+        }
+      })
+
       mergeOption(state.option)
       const mergedOption = getOption()
-      mergedOption.series[state.option.series.length - 1].itemStyle =
-        state.chartColor
-      mergedOption.legend = state.legend
-      mergedOption.grid.bottom = state.styleBottom
+
+      mergedOption.legend = {
+        show: true,
+        bottom: '10'
+      }
+
+      mergedOption.grid.bottom = '50px'
+
       setOption(mergedOption)
 
       init()
