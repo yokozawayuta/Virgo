@@ -1,6 +1,6 @@
 <template>
   <ConditionFrame icon="fas fa-sliders-h">
-    <el-form class="shop-form" label-position="left" label-width="70px">
+    <el-form class="shop-form" label-position="left" label-width="70px" v-loading="conditionLoading">
       <el-form-item prop="Col.prop" :label="$t('$itemName')">
         <el-input v-model="item_title" class="shop-input" :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"></el-input>
       </el-form-item>
@@ -81,6 +81,7 @@ export default {
       uniqueItemCode: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : '',
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
       adType: '',
+      conditionLoading: false,
       adType1: ''
     })
     state.adsList1 = computed(() => {
@@ -265,8 +266,13 @@ export default {
         }
       }
     }
-    function getCategory(category) {
-      state.cidPath = category
+    function getCategory(category, title, flag) {
+      if (!flag) {
+        state.cidPath = category
+        state.conditionLoading = true
+      } else {
+        state.conditionLoading = false
+      }
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0

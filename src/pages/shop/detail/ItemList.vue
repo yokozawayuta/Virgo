@@ -1,6 +1,6 @@
 <template>
   <ConditionFrame icon="fas fa-sliders-h">
-    <el-form class="shop-form" label-position="left" label-width="70px">
+    <el-form class="shop-form" label-position="left" label-width="70px" v-loading="conditionLoading">
       <el-form-item prop="Col.prop" :label="$t('$category')">
         <CategoryCascade :cidPath="cidPath" @callback="getCategory" v-if="showCategory"></CategoryCascade>
       </el-form-item>
@@ -89,6 +89,7 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       showDialog: false,
       compareRef: null,
+      conditionLoading: false,
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
       itemCode: route.currentRoute.value.query.item_code ? decodeURIComponent(route.currentRoute.value.query.item_code) : '',
@@ -382,8 +383,13 @@ export default {
       })
       return data
     }
-    function getCategory(category) {
-      state.cidPath = category
+    function getCategory(category, flag) {
+      if (!flag) {
+        state.conditionLoading = true
+      } else {
+        state.conditionLoading = false
+        state.cidPath = category
+      }
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0
