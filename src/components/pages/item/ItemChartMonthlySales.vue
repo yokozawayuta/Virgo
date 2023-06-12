@@ -83,7 +83,6 @@ export default defineComponent({
             color: 'black',
             width: '200px'
           },
-          // backgroundColor: '#fffff',
           borderWidth: 1,
           borderColor: '#1c4b9e',
           formatter: (params) => {

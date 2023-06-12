@@ -130,6 +130,7 @@ export default defineComponent({
       if (state.result2) {
         state.result2 = null
       }
+      // FIXME: from_shop_analysis
       // if (state.platform_shop_code !== '') {
       //   const forShopParams = {
       //     market: state.market,
