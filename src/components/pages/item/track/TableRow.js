@@ -115,9 +115,9 @@ class TableRow {
       width: 'auto',
       minWidth: 300,
       render: (_h, scope) => {
-        if (scope?.pre_title == null && scope?.item_title == null) return ''
-        const preTitle = scope.pre_title ?? scope.item_title
-        const itemTitle = scope.item_title ?? scope.pre_title
+        if (scope?.pre_title == null && scope?.after_title == null) return ''
+        const preTitle = scope.pre_title ?? scope.after_title
+        const itemTitle = scope.after_title ?? scope.pre_title
         try {
           const diffs = dmp.diff_main(preTitle, itemTitle, 0)
           const html = diffs.map(([diff, text]) => {

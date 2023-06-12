@@ -1,0 +1,38 @@
+.report-content{
+  .el-col-4{
+    padding-right: 15px;
+  }
+  .el-col-20{
+    padding-left: 30px;
+  }
+}
+.report-check{
+  margin-top: 76px;
+  background-color: white;
+  display: flex;
+  flex-flow: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  padding: 15px;
+  border-radius: 4px;
+  .el-checkbox__inner{
+    --el-checkbox-input-height:20px;
+    --el-checkbox-input-width:20px;
+    --el-font-size-base: 20px;
+  }
+  .el-checkbox__label{
+    font-size: 15px;
+    color: black;
+    font-weight: bold;
+  }
+  .el-checkbox__inner::after{
+    border: 3px solid var(--el-checkbox-checked-icon-color);
+    border-left: 0;
+    border-top: 0;
+    height: 11px;
+    left: 5px;
+    top: 1px;
+    width: 4px;
+  }
+}

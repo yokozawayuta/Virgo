@@ -501,6 +501,14 @@ const routes = [
         component: () => import('pages/dashboard/home.vue')
       },
       {
+        path: '/dashboard/addchart',
+        name: 'addchart',
+        meta: {
+          title: $t('$dashboard')
+        },
+        component: () => import('pages/dashboard/addReport.vue')
+      },
+      {
         path: 'test'
         // component: () => import('pages/stat/component/index.vue')
         // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
