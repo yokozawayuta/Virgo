@@ -127,14 +127,17 @@ export default defineComponent({
     }
 
     const generateChart = () => {
+      const arrays = []
       prop.data.list.forEach((item) => {
         const data = []
         item.trend?.forEach((i) => {
           data.push(i.sales)
           state.option.xAxis.data.push(i.date)
         })
+        arrays.push(data)
         state.option.series.push({
           name: trim(item.info.item_title, 50),
+          type: 'line',
           data,
           symbol: 'circle',
           symbolSize: 10,
@@ -150,15 +153,39 @@ export default defineComponent({
           }
         })
       })
+
+      const sum = arrays[0].map((_, i) =>
+        arrays.reduce((total, element) => total + element[i], 0)
+      )
+
+      state.option.series.push({
+        name: '合計',
+        type: 'bar',
+        data: sum,
+        symbol: 'circle',
+        symbolSize: 10,
+        z: 999,
+        itemStyle: {
+          color: 'rgba(63,144,237,0.2)'
+        },
+        emphasis: {
+          itemStyle: {
+            borderColor: 'rgba(100, 100, 100, 0.3)',
+            borderWidth: 0
+          }
+        }
+      })
+
       mergeOption(state.option)
       const mergedOption = getOption()
-      mergedOption.series[state.option.series.length - 1].itemStyle =
-        state.chartColor
+
       mergedOption.legend = {
         show: true,
         bottom: '10'
       }
+
       mergedOption.grid.bottom = '50px'
+
       setOption(mergedOption)
 
       init()

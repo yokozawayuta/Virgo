@@ -142,7 +142,12 @@ export default defineComponent({
             }
           },
           markArea: {
-            data: hasInventoryColor
+            data: hasInventoryColor,
+            emphasis: {
+              itemStyle: {
+                color: 'inherit'
+              }
+            }
           }
         })
       })

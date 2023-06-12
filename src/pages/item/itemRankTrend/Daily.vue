@@ -163,7 +163,8 @@ export default defineComponent({
           .then((res) => {
             if (res.data.code === RESPONSE_CODE_SUCCESS) {
               state.chartKey++
-              state.result2 = res.data.data
+              const filtered = filterFunction(res.data.data)
+              state.result2 = filtered
             }
           })
           .finally(() => {
@@ -172,10 +173,29 @@ export default defineComponent({
       }
     }
 
+    const filterFunction = (data) => {
+      if (state.unique_item_codes[0] !== '') {
+        const lists = data.list
+        const filtered = lists.filter((item) =>
+          item.unique_item_code.includes(state.unique_item_codes[0])
+        )
+        const result = {
+          cur_page: 1,
+          list: filtered,
+          total_num: 1
+        }
+        return result
+      } else if (state.catalog_id !== 0) {
+        return data
+      } else {
+        return []
+      }
+    }
+
     const handleDownload = (type) => {
       const params = {
         market: state.market,
-        unique_item_codes: state.unique_item_codes,
+        unique_item_code: state.unique_item_codes[0],
         date_type: 'day',
         date_start: state.dateStart,
         date_end: state.dateEnd,
@@ -189,6 +209,7 @@ export default defineComponent({
       fetchDailyData()
     })
     return {
+      filterFunction,
       fetchDailyData,
       fetchDailyTitleData,
       handleDownload,

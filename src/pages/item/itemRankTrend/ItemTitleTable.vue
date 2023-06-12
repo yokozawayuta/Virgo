@@ -13,8 +13,11 @@
             class="text-white text-bold text-subtitle1"
             @click="
               linkTo('itemTrackFromItemList', {
+                Cpage: market,
                 unique_item_code: encodeURIComponent(uniqueItemCode),
-                type: 'price'
+                type: 'price',
+                catalog_id: 0,
+                cid_path: ''
               })
             "
           >
@@ -68,6 +71,7 @@ export default defineComponent({
   setup(prop, { emit }) {
     const router = useRouter()
     const route = useRoute()
+    const dmp = new diffMatchPatch.diff_match_patch() // eslint-disable-line new-cap
 
     const tableData = ref()
 
@@ -75,8 +79,10 @@ export default defineComponent({
     const dateFormat = 'YYYY-MM-DD'
     const now = new Date()
     const catalogId = Number(arrayToString(route.query.catalogId) || '0')
+
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
+      uniqueItemCode: decodeURIComponent(route?.query?.unique_item_code),
       catalogId,
       typeList: [
         { label: $t('$trackTypePrice'), value: 'price' },
@@ -93,6 +99,7 @@ export default defineComponent({
       pageSize: 100,
       curPage: 1
     })
+
     const tableRow = {
       itemImage: {
         label: $t('$itemImg'),
@@ -115,7 +122,6 @@ export default defineComponent({
         minWidth: 300,
         render: (_h, scope) => {
           if (scope?.pre_title == null && scope?.item_title == null) return ''
-          const dmp = new diffMatchPatch.diff_match_patch() // eslint-disable-line new-cap
           const preTitle = scope.pre_title ?? scope.item_title
           const itemTitle = scope.item_title ?? scope.pre_title
           try {
@@ -144,7 +150,6 @@ export default defineComponent({
         minWidth: 300,
         render: (_h, scope) => {
           if (scope?.pre_title == null && scope?.item_title == null) return ''
-          const dmp = new diffMatchPatch.diff_match_patch() // eslint-disable-line new-cap
           const preTitle = scope.pre_title ?? scope.item_title
           const itemTitle = scope.item_title ?? scope.pre_title
           try {
@@ -194,30 +199,13 @@ export default defineComponent({
       )
     }
 
-    function generateURL(params) {
-      return router.resolve({ ...route, ...params }).href.replace(/^\/v/, '')
-    }
-
     function categoryList(category) {
       return Object.keys(category || {})?.map((cid, i) => {
-        const categoryId = cid.replaceAll('@', '').split('#').slice(-1)[0]
         const categoryName = category[cid]
-        const href = generateURL({
-          path: '/item/track',
-          query: {
-            ...route.query,
-            Cpage: state.market,
-            cid: categoryId,
-            clv: i + 1,
-            page: 1,
-            catalogId
-          }
-        })
-
         return (
           <>
             {i !== 0 && <span class="category-split"> » </span>}
-            <router-link to={href}>{categoryName}</router-link>
+            <span>{categoryName}</span>
           </>
         )
       })
@@ -268,3 +256,12 @@ export default defineComponent({
   }
 })
 </script>
+<style scoped lang="scss">
+:deep(.diff-add) {
+  color: #ff0000;
+}
+:deep(.diff-del) {
+  color: #008800;
+  text-decoration: line-through;
+}
+</style>

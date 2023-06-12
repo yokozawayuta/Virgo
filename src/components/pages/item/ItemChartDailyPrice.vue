@@ -82,7 +82,6 @@ export default defineComponent({
         id: 'dayline2',
         unitType: 'sales'
       })
-
     const generateChart = () => {
       const hasAds = []
       prop.data.ads_count?.forEach((item) => {
@@ -143,7 +142,16 @@ export default defineComponent({
           }
         },
         markArea: {
-          data: hasInventoryColor
+          data: hasInventoryColor,
+          emphasis: {
+            itemStyle: {
+              color: 'inherit'
+            }
+          }
+        },
+        grid: {
+          containLabel: true,
+          backgroundColor: '#f5f5f5'
         }
       })
 
@@ -287,12 +295,15 @@ export default defineComponent({
         resize()
       }
     }
+
     const emitDownload = (type) => {
       emit('download', type)
     }
+
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
+
     return {
       getAllAuthPro,
       mResize,
