@@ -74,7 +74,7 @@ export async function getCatalogs(params) {
   return res
 }
 
-export async function getTrackData(params) {
+export async function getItemTrackData(params) {
   const rules = [
     {
       key: 'required_params',

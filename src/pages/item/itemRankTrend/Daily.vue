@@ -46,7 +46,7 @@ import { NDownLoad } from 'src/util/download'
 import { initDate } from 'src/pages/shop/commonJs/date.js'
 import {
   getItemTrendDetail,
-  getTrackData,
+  getItemTrackData,
   ITEM_URL,
   RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
@@ -159,7 +159,7 @@ export default defineComponent({
         page: 1,
         page_size: 100
       }
-      getTrackData(forItemParams)
+      getItemTrackData(forItemParams)
         .then((res) => {
           if (res.data.code === RESPONSE_CODE_SUCCESS) {
             state.chartKey++

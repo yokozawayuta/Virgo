@@ -48,7 +48,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import dayjs from 'dayjs'
 
-import { ITEM_URL, getTrackData, getItemInfo } from 'src/api/item'
+import { ITEM_URL, getItemTrackData, getItemInfo } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
 import {
   arrayToString,
@@ -112,7 +112,7 @@ if (!['rakuten', 'yahoo'].includes(market)) {
 }
 
 const { loading, curPage, pageSize, result, totalNum, fetchData } = usePagination({
-  apiFunc: getTrackData,
+  apiFunc: getItemTrackData,
   params: getParams(),
   cancelMountedQuery: true
 })
