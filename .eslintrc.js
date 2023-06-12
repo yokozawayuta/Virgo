@@ -31,16 +31,18 @@ module.exports = {
 
     // https://github.com/prettier/eslint-config-prettier#installation
     // usage with Prettier, provided by 'eslint-config-prettier'.
-    'standard'
+    'standard',
+    'prettier'
   ],
   plugins: [
     // https://eslint.vuejs.org/user-guide/#why-doesn-t-it-work-on-vue-files
     // required to lint *.vue files
-    'vue'
+    'vue',
 
     // https://github.com/typescript-eslint/typescript-eslint/issues/389#issuecomment-509292674
     // Prettier has not been included as plugin to avoid performance impact
     // add it as an extension for your IDE
+    'import'
   ],
 
   globals: {
@@ -86,6 +88,40 @@ module.exports = {
 
     // allow debugger during development only
     'no-debugger': process.env.NODE_ENV === 'production' ? 'error' : 'off',
-    'vue/multi-word-component-names': 'off'
+    'vue/multi-word-component-names': 'off',
+    'import/order': [
+      'warn',
+      {
+        groups: [['builtin', 'external'], 'internal', ['parent', 'sibling', 'index'], 'object'],
+        pathGroups: [
+          {
+            pattern: 'vue**',
+            group: 'builtin',
+            position: 'before'
+          },
+          {
+            pattern: 'src/components/**',
+            group: 'internal',
+            group: 'internal',
+            position: 'after'
+          },
+          {
+            pattern: 'src/pages/**',
+            group: 'internal',
+            group: 'internal',
+            position: 'after'
+          },
+          {
+            pattern: 'src/**',
+            group: 'internal'
+          }
+        ],
+        alphabetize: {
+          order: 'asc'
+        },
+        pathGroupsExcludedImportTypes: ['builtin'],
+        'newlines-between': 'always'
+      }
+    ]
   }
 }
