@@ -1,0 +1,224 @@
+import dayjs from 'dayjs'
+import diffMatchPatch from 'diff_match_patch'
+
+import { $t } from 'src/boot/i18n'
+import { getSmallImg, numFormat, generateURL, arrayToString } from 'src/util'
+
+const dmp = new diffMatchPatch.diff_match_patch() // eslint-disable-line new-cap
+
+class TableRow {
+  constructor(route) {
+    this.route = route
+    this.market = arrayToString(this.route.query.Cpage) || 'rakuten'
+    this.catalogId = Number(arrayToString(this.route.query.catalogId) || '0')
+  }
+
+  getTable(trackType) {
+    if (trackType === 'price') return this.tableNamePrice()
+    if (trackType === 'title') return this.tableNameTitle()
+
+    console.warn('invalid track_type:', trackType)
+  }
+
+  // price:[ ショップ名, 商品名, 単品確認, ジャンル, 旧価格, 新価格, 調整日時 ]
+  tableNamePrice() {
+    return [
+      this._shopName(),
+      this._itemImage(),
+      this._itemName(),
+      this._confirmItem(),
+      this._categoryName(),
+      this._oldPrice(),
+      this._newPrice(),
+      this._adjustDate()
+    ]
+  }
+
+  // title:[ ショップ名, 新商品名, 単品確認, ジャンル, 旧商品名, 調整日時 ]
+  tableNameTitle() {
+    return [
+      this._shopName(),
+      { ...this._itemImage(), label: this._newItemName().label },
+      this._newItemName(),
+      this._confirmItem(),
+      this._categoryName(),
+      this._oldItemName(),
+      this._adjustDate()
+    ]
+  }
+
+  externalTableLink(url, name) {
+    return (
+      <a target="_blank" href={url} rel="noopener">
+        {name}
+      </a>
+    )
+  }
+
+  categoryList(category) {
+    return Object.keys(category || {})?.map((cid, i) => {
+      // TODO: categoryIdに一定の規則性があるならutilとかにロジック書くべきでは？
+      // const categoryId = cid.replaceAll('@', '').split('#').slice(-1)[0]
+      const categoryName = category[cid]
+      const href = generateURL({
+        path: '/item/track',
+        query: {
+          ...this.route.query,
+          Cpage: this.market,
+          cid_path: cid,
+          page: undefined,
+          catalogId: this.catalogId
+        }
+      })
+
+      return (
+        <>
+          {i !== 0 && <span class="category-split"> » </span>}
+          <router-link to={href}>{categoryName}</router-link>
+        </>
+      )
+    })
+  }
+
+  _shopName() {
+    return {
+      label: $t('$shopName'),
+      width: 'auto',
+      maxWidth: 200,
+      render: (_h, scope) => this.externalTableLink(scope.shop_url, scope.shop_title)
+    }
+  }
+
+  _itemImage() {
+    return {
+      label: $t('$itemName'),
+      width: 70,
+      render: (h, scope) => {
+        const image = scope.item_image
+        return <img src={image && getSmallImg(this.market, image)} style="width: 60px" />
+      }
+    }
+  }
+
+  _itemName() {
+    return {
+      label: $t('$itemName'),
+      width: 'auto',
+      minWidth: 300,
+      render: (_h, scope) => this.externalTableLink(scope.item_url, scope.item_title)
+    }
+  }
+
+  _newItemName() {
+    return {
+      label: $t('$newItemName'),
+      width: 'auto',
+      minWidth: 300,
+      render: (_h, scope) => {
+        if (scope?.pre_title == null && scope?.item_title == null) return ''
+        const preTitle = scope.pre_title ?? scope.item_title
+        const itemTitle = scope.item_title ?? scope.pre_title
+        try {
+          const diffs = dmp.diff_main(preTitle, itemTitle, 0)
+          const html = diffs.map(([diff, text]) => {
+            if (diff === 0) return <>{text}</>
+            if (diff === 1) return <span class="diff-add">{text}</span>
+            return ''
+          })
+          return this.externalTableLink(scope.item_url, <>{html}</>)
+        } catch (ex) {
+          console.warn(ex)
+        }
+      }
+    }
+  }
+
+  _oldItemName() {
+    return {
+      label: $t('$oldItemName'),
+      width: 'auto',
+      minWidth: 300,
+      render: (_h, scope) => {
+        if (scope?.pre_title == null && scope?.item_title == null) return ''
+        const preTitle = scope.pre_title ?? scope.item_title
+        const itemTitle = scope.item_title ?? scope.pre_title
+        try {
+          const diffs = dmp.diff_main(itemTitle, preTitle, 0)
+          const html = diffs.map(([diff, text]) => {
+            if (diff === 0) return <>{text}</>
+            if (diff === 1) return <span class="diff-del">{text}</span>
+            return ''
+          })
+          return <>{html}</>
+        } catch (ex) {
+          console.warn(ex)
+        }
+      }
+    }
+  }
+
+  _confirmItem() {
+    return {
+      label: $t('$confirmItem'),
+      width: 'auto',
+      minWidth: 35,
+      render: (_h, scope) => {
+        const uic = scope.unique_item_code
+        const href = generateURL({ path: '/item/track', query: { ...this.route.query, unique_item_code: uic } })
+        return (
+          <div class="table-title">
+            <router-link to={href}>{$t('$confirmItem')}</router-link>
+          </div>
+        )
+      }
+    }
+  }
+
+  _categoryName() {
+    return {
+      label: $t('$category'),
+      width: 'auto',
+      render: (h, scope) => this.categoryList(scope.category)
+    }
+  }
+
+  _oldPrice() {
+    return {
+      label: $t('$oldPrice'),
+      width: 'auto',
+      minWidth: 35,
+      render: (h, scope) => numFormat(scope.pre_price)
+    }
+  }
+
+  _newPrice() {
+    return {
+      label: $t('$newPrice'),
+      width: 'auto',
+      minWidth: 35,
+      render: (h, scope) => {
+        const isUpper = scope.after_price > scope.pre_price
+        const iconClass = isUpper ? 'fa fa-2x fa-arrow-up' : 'fa fa-2x fa-arrow-down'
+        return (
+          <>
+            {numFormat(scope.after_price)}
+            <span className={isUpper ? 'item-arrow-up' : 'item-arrow-down'}>
+              {' '}
+              <i className={iconClass} />
+            </span>
+          </>
+        )
+      }
+    }
+  }
+
+  _adjustDate() {
+    return {
+      label: $t('$AdjustDate'),
+      width: 'auto',
+      render: (h, scope) => dayjs(scope.update_date).format('YYYY-MM-DD')
+    }
+  }
+}
+
+export { TableRow }
