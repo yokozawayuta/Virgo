@@ -1,8 +1,8 @@
 <template>
   <ConditionFrame icon="fas fa-sliders-h">
-    <el-form class="shop-form" label-position="left" label-width="70px">
+    <el-form class="shop-form" label-position="left" label-width="70px" v-loading="conditionLoading">
       <el-form-item prop="Col.prop" :label="$t('$category')">
-        <CategoryCascadeSales :cidPath="cidPath" :platform_shop_codes="shops"  @callback="getCategory"></CategoryCascadeSales>
+        <CategoryCascadeSales :cidPath="cidPath" :platform_shop_codes="shops"  @callback="getCategory" ></CategoryCascadeSales>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$condition11')">
         <el-checkbox v-model="checkAll" @change="handleCheckAllChange" class="b-margin-right20">ALL</el-checkbox>
@@ -78,7 +78,8 @@ export default {
       shopList: [],
       cidPath: route.currentRoute.value.query?.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
       shops: route.currentRoute.value.query.shops ? JSON.parse(decodeURIComponent(route.currentRoute.value.query.shops)) : [],
-      date: route.currentRoute.value.query.date || ''
+      date: route.currentRoute.value.query.date || '',
+      conditionLoading: false
     })
     const monthRange = getCompareShop('shop-dateRange').monthRange
     const arr = getMonthsInRange(monthRange.start, monthRange.end)
@@ -317,8 +318,13 @@ export default {
     function goToPath(code) {
       router.push({ name: 'shopItems', query: { Cpage: state.market, cid_path: encodeURIComponent(code) } })
     }
-    function getCategory(category, title) {
-      state.cidPath = category
+    function getCategory(category, title, flag) {
+      if (!flag) {
+        state.cidPath = category
+        state.conditionLoading = true
+      } else {
+        state.conditionLoading = false
+      }
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0

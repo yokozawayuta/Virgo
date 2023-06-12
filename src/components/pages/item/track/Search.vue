@@ -43,30 +43,29 @@
 </template>
 
 <script setup>
-import { reactive, defineEmits } from 'vue'
+import { reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import dayjs from 'dayjs'
-import diffMatchPatch from 'diff_match_patch'
-import { $t } from 'src/boot/i18n'
-import ChartFrame from 'src/components/ChartFrame.vue'
-import ResultFrame from 'src/components/ResultFrame.vue'
-import NTable from 'src/components/NTable.vue'
-import ConditionFrame from 'src/components/ConditionFrame.vue'
 
-import NDatePicker from 'src/components/form/NDatePicker.vue'
-import NSelect from 'src/components/form/NSelect.vue'
+import dayjs from 'dayjs'
+
+import { ITEM_URL, getTrackData, getItemInfo } from 'src/api/item'
+import { $t } from 'src/boot/i18n'
 import {
   arrayToString,
-  generateURL,
   getAddDate,
-  getSmallImg,
   NDownLoad,
-  numFormat,
   toCamelize,
   usePagination
   // useMixPagination
 } from 'src/util'
-import { ITEM_URL, getTrackData, getItemInfo } from 'src/api/item'
+
+import ChartFrame from 'src/components/ChartFrame.vue'
+import ConditionFrame from 'src/components/ConditionFrame.vue'
+import NTable from 'src/components/NTable.vue'
+import ResultFrame from 'src/components/ResultFrame.vue'
+import NDatePicker from 'src/components/form/NDatePicker.vue'
+import NSelect from 'src/components/form/NSelect.vue'
+import { TableRow } from 'src/components/pages/item/track/TableRow'
 
 const router = useRouter()
 const route = useRoute()
@@ -76,13 +75,13 @@ const dateFormat = 'YYYY-MM-DD'
 const defaultTrackType = 'price'
 
 const now = new Date()
-
+const tableRow = new TableRow(route)
 const tableTitle = ''
 const chartId = ''
 
 const market = arrayToString(route.query.Cpage) || 'rakuten'
 const catalogId = Number(arrayToString(route.query.catalogId) || '0')
-const dmp = new diffMatchPatch.diff_match_patch()// eslint-disable-line new-cap
+
 const state = reactive({
   market,
   catalogId,
@@ -102,6 +101,8 @@ const state = reactive({
 })
 state.selectedTrackType = selectedTrackType()
 
+state.tableName = tableRow.getTable(state.track_type)
+
 breadCrumb().then(data => {
   emit('change-bread-crumb', data)
 })
@@ -115,141 +116,6 @@ const { loading, curPage, pageSize, result, totalNum, fetchData } = usePaginatio
   params: getParams(),
   cancelMountedQuery: true
 })
-
-const tableRow = {
-  shopName: {
-    label: $t('$shopName'),
-    width: 'auto',
-    maxWidth: 200,
-    render: (_h, scope) => externalTableLink(scope.shop_url, scope.shop_title)
-  },
-  itemImage: {
-    label: $t('$itemName'),
-    width: 70,
-    render(h, scope) {
-      const image = scope.item_image
-      return <img src={image && getSmallImg(state.market, image)} style="width: 60px" />
-    }
-  },
-  itemName: {
-    label: $t('$itemName'),
-    width: 'auto',
-    minWidth: 300,
-    render: (_h, scope) => externalTableLink(scope.item_url, scope.item_title)
-  },
-  newItemName: {
-    label: $t('$newItemName'),
-    width: 'auto',
-    minWidth: 300,
-    render: (_h, scope) => {
-      if (scope?.pre_title == null && scope?.item_title == null) return ''
-      const preTitle = scope.pre_title ?? scope.item_title
-      const itemTitle = scope.item_title ?? scope.pre_title
-      try {
-        const diffs = dmp.diff_main(preTitle, itemTitle, 0)
-        const html = diffs.map(([diff, text]) => {
-          if (diff === 0) return <>{text}</>
-          if (diff === 1) return <span class="diff-add">{text}</span>
-          return ''
-        })
-        return externalTableLink(scope.item_url, <>{html}</>)
-      } catch (ex) {
-        console.warn(ex)
-      }
-    }
-  },
-  oldItemName: {
-    label: $t('$oldItemName'),
-    width: 'auto',
-    minWidth: 300,
-    render: (_h, scope) => {
-      if (scope?.pre_title == null && scope?.item_title == null) return ''
-      const preTitle = scope.pre_title ?? scope.item_title
-      const itemTitle = scope.item_title ?? scope.pre_title
-      try {
-        const diffs = dmp.diff_main(itemTitle, preTitle, 0)
-        const html = diffs.map(([diff, text]) => {
-          if (diff === 0) return <>{text}</>
-          if (diff === 1) return <span class="diff-del">{text}</span>
-          return ''
-        })
-        return <>{html}</>
-      } catch (ex) {
-        console.warn(ex)
-      }
-    }
-  },
-  confirmItem: {
-    label: $t('$confirmItem'),
-    width: 'auto',
-    minWidth: 35,
-    render(_h, scope) {
-      const uic = scope.unique_item_code
-      const href = generateURL({ path: '/item/track', query: { ...route.query, unique_item_code: uic } })
-      return (
-        <div class="table-title">
-          <router-link to={href}>{$t('$confirmItem')}</router-link>
-        </div>
-      )
-    }
-  },
-  categoryName: {
-    label: $t('$category'),
-    width: 'auto',
-    render: (h, scope) => categoryList(scope.category)
-  },
-  oldPrice: {
-    label: $t('$oldPrice'),
-    width: 'auto',
-    minWidth: 35,
-    render: (h, scope) => numFormat(scope.pre_price)
-  },
-  newPrice: {
-    label: $t('$newPrice'),
-    width: 'auto',
-    minWidth: 35,
-    render(h, scope) {
-      const isUpper = scope.after_price > scope.pre_price
-      const iconClass = isUpper ? 'fa fa-2x fa-arrow-up' : 'fa fa-2x fa-arrow-down'
-      return (
-        <>
-          {numFormat(scope.after_price)}
-          <span className={isUpper ? 'item-arrow-up' : 'item-arrow-down'}> <i className={iconClass} /></span>
-        </>
-      )
-    }
-  },
-  adjustDate: {
-    label: $t('$AdjustDate'),
-    width: 'auto',
-    render: (h, scope) => dayjs(scope.update_date).format('YYYY-MM-DD')
-  }
-}
-
-// price:[ ショップ名, 商品名, 単品確認, ジャンル, 旧価格, 新価格, 調整日時 ]
-const tableNamePrice = [
-  tableRow.shopName,
-  tableRow.itemImage,
-  tableRow.itemName,
-  tableRow.confirmItem,
-  tableRow.categoryName,
-  tableRow.oldPrice,
-  tableRow.newPrice,
-  tableRow.adjustDate
-]
-
-// title:[ ショップ名, 新商品名, 単品確認, ジャンル, 旧商品名, 調整日時 ]
-const tableNameTitle = [
-  tableRow.shopName,
-  { ...tableRow.itemImage, label: tableRow.newItemName.label },
-  tableRow.newItemName,
-  tableRow.confirmItem,
-  tableRow.categoryName,
-  tableRow.oldItemName,
-  tableRow.adjustDate
-]
-
-state.tableName = arrayToString(route.query?.track_type || '') === 'title' ? tableNameTitle : tableNamePrice
 
 function nullOrArray(value) {
   if (value instanceof Array && value.length) return value
@@ -309,48 +175,10 @@ function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
   return [1, 1]
 }
 
-function externalTableLink(url, name) {
-  return <a target="_blank" href={url} rel="noopener">{name}</a>
-}
-
-function categoryList(category) {
-  return Object.keys(category || {})?.map((cid, i) => {
-    // TODO: categoryIdに一定の規則性があるならutilとかにロジック書くべきでは？
-    // const categoryId = cid.replaceAll('@', '').split('#').slice(-1)[0]
-    const categoryName = category[cid]
-    const href = generateURL({
-      path: '/item/track',
-      query: {
-        ...route.query,
-        Cpage: state.market,
-        cid_path: cid,
-        page: undefined,
-        catalogId
-      }
-    })
-
-    return (
-      <>
-        {i !== 0 && <span class="category-split"> » </span>}
-        <router-link to={href} >{categoryName}</router-link>
-      </>
-    )
-  })
-}
-
 function getData(type, info) {
   const params = getParams()
 
-  switch (params.track_type) {
-    case 'price':
-      state.tableName = tableNamePrice
-      break
-    case 'title':
-      state.tableName = tableNameTitle
-      break
-    default:
-      throw new Error('invalid track_type')
-  }
+  state.tableName = tableRow.getTable(params.track_type)
 
   switch (type) {
     case 'download':
@@ -365,20 +193,22 @@ function getData(type, info) {
     case 'search':
       // apiとpageのparameterの違いを吸収
       delete params.catalog_id
+      delete params.market
       params.catalogId = catalogId
       delete params.unique_item_codes
       params.unique_item_code = state.unique_item_code
 
-      router.push({ path: '/item/track', query: params })
+      router.push({ path: route.path, query: params })
 
-      fetchData(1)
       state.selectedTrackType = selectedTrackType()
       breadCrumb().then(data => {
         emit('change-bread-crumb', data)
       })
+      fetchData(1)
       break
     default:
-      throw new Error('invalid type')
+      console.warn('invalid type')
+      break
   }
 }
 
@@ -396,9 +226,7 @@ function selectedTrackType() {
 :deep(.title) {
   margin: 20px 0;
 }
-.category-split {
-  color: #ff8000;
-}
+
 :deep(.el-table .cell) {
   color: #333 !important;
   padding: 0px !important;

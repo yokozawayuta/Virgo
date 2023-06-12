@@ -8,17 +8,21 @@
   </Suspense>
 
   <item-list-tab :selected-tab="selectedTab">
-    <item-track-search @change-bread-crumb="changeBreadCrumb"></item-track-search>
+    <item-track-search @change-bread-crumb="changeBreadCrumb" />
   </item-list-tab>
 </template>
 
 <script setup>
 import { ref } from 'vue'
-import ItemListTab from 'src/components/pages/item/ItemListTab.vue'
+import { useRoute } from 'vue-router'
+
 import ItemBreadCrumb from 'src/components/pages/item/ItemBreadCrumb.vue'
+import ItemListTab from 'src/components/pages/item/ItemListTab.vue'
 import ItemTrackSearch from 'src/components/pages/item/track/Search.vue'
 
-const selectedTab = 'track'
+const route = useRoute()
+
+const selectedTab = route.query.unique_item_code ? '' : 'track'
 
 const currentBreadCrumb = ref([])
 

@@ -1,0 +1,239 @@
+<template>
+  <ConditionFrame icon="fas fa-sliders-h">
+    <el-form class="item-form" label-position="left" label-width="70px">
+      <el-form-item :label="$t('$trackType')">
+        <NSelect v-model="state.track_type" :dataList="state.typeList" class="select-Width1"></NSelect>
+      </el-form-item>
+      <el-form-item :label="$t('$logDate')">
+        <NDatePicker v-model="state.dateStart" :clearable="false"></NDatePicker>
+        <span class="b-margin10">〜</span>
+        <NDatePicker v-model="state.dateEnd" :clearable="false"></NDatePicker>
+      </el-form-item>
+      <span @click="getData('search', '')" class="item-search">
+        {{ $t('$search') }}
+      </span>
+    </el-form>
+  </ConditionFrame>
+  <ResultFrame>
+    <ChartFrame :chartId="chartId" class="n-margin-bottom20" @download="getData('download', $event)" :collapse="true">
+      <template #title>
+        <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+        {{ tableTitle }}
+      </template>
+      <template #content>
+        <div class="item-table-content" v-loading="loading">
+          <NTable border :tableName="state.tableName" :tableData="result" :headerMethod="headerMethod" :arraySpanMethod="arraySpanMethod"></NTable>
+        </div>
+        <div class="item-pagination-content">
+          <el-pagination
+            background
+            :page-sizes="[10, 20, 50, 100]"
+            layout="prev, pager, next"
+            :total="totalNum"
+            v-model:current-page="curPage"
+            :pageSize="pageSize"
+            class="b-justify-end q-mt-md"
+            @size-change="handleSizeChange"
+          />
+        </div>
+        <div class="margin-collapse"></div>
+      </template>
+    </ChartFrame>
+  </ResultFrame>
+</template>
+
+<script setup>
+import { reactive } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+
+import dayjs from 'dayjs'
+
+import { ITEM_URL, getTrackData, getItemInfo } from 'src/api/item'
+import { $t } from 'src/boot/i18n'
+import {
+  arrayToString,
+  getAddDate,
+  NDownLoad,
+  toCamelize,
+  usePagination
+  // useMixPagination
+} from 'src/util'
+
+import ChartFrame from 'src/components/ChartFrame.vue'
+import ConditionFrame from 'src/components/ConditionFrame.vue'
+import NTable from 'src/components/NTable.vue'
+import ResultFrame from 'src/components/ResultFrame.vue'
+import NDatePicker from 'src/components/form/NDatePicker.vue'
+import NSelect from 'src/components/form/NSelect.vue'
+import { TableRow } from 'src/components/pages/item/track/TableRow'
+
+const router = useRouter()
+const route = useRoute()
+const emit = defineEmits(['change-bread-crumb'])
+
+const dateFormat = 'YYYY-MM-DD'
+const defaultTrackType = 'price'
+
+const now = new Date()
+const tableRow = new TableRow(route)
+const tableTitle = ''
+const chartId = ''
+
+const market = arrayToString(route.query.Cpage) || 'rakuten'
+const catalogId = '0'
+
+const state = reactive({
+  market,
+  catalogId,
+  typeList: [
+    { label: $t('$trackTypePrice'), value: 'price' },
+    { label: $t('$trackTypeTitle'), value: 'title' }
+  ],
+  track_type: arrayToString(route.query.track_type) || defaultTrackType,
+  dateStart: arrayToString(route.query.dateStart) || dayjs(getAddDate(now, 'month', -1).setDate(1)).format(dateFormat),
+  dateEnd: arrayToString(route.query.date_end) || dayjs(getAddDate(now, 'day', -2)).format(dateFormat),
+  unique_item_code: arrayToString(route.query.unique_item_code),
+  cid_path: arrayToString(route.query.cid_path),
+  itemName: '',
+  selectedTrackType: '',
+  tableName: [],
+  pageSize: 20
+})
+state.selectedTrackType = selectedTrackType()
+
+state.tableName = tableRow.getTable(state.track_type)
+
+breadCrumb().then(data => {
+  emit('change-bread-crumb', data)
+})
+// TODO: rakuten/yahoo以外はどうするの？
+if (!['rakuten', 'yahoo'].includes(market)) {
+  // redirect to
+}
+
+const { loading, curPage, pageSize, result, totalNum, fetchData } = usePagination({
+  apiFunc: getTrackData,
+  params: getParams(),
+  cancelMountedQuery: true
+})
+
+function nullOrArray(value) {
+  if (value instanceof Array && value.length) return value
+  if (value == null || !value.length) return undefined
+  return [value]
+}
+function getParams() {
+  return {
+    Cpage: toCamelize(market).replace(/^Rakuten$/, ''),
+    date_start: state.dateStart,
+    date_end: state.dateEnd,
+    track_type: state.track_type,
+    market,
+    catalog_id: catalogId,
+    unique_item_codes: nullOrArray(state.unique_item_code),
+    cid_path: state.cid_path
+  }
+}
+
+async function breadCrumb() {
+  const ret = []
+
+  if (state.unique_item_code) {
+    const { data: response } = await getItemInfo({ market, unique_item_codes: nullOrArray(state.unique_item_code) })
+    ret.push({ linkName: response.data.list[0].item_title })
+  }
+  ret.push({ linkName: state.selectedTrackType })
+  return ret
+}
+
+/**
+ * if activate pageSizeChanger,
+ * el-pagination layout="prev, pager, next, sizes"
+ */
+function handleSizeChange(pageSize) {
+  fetchData(1, pageSize)
+}
+
+function headerMethod({ row, column, rowIndex, columnIndex }) {
+  if (rowIndex === 0) {
+    if (columnIndex === 1) {
+      row[1].colSpan = 2
+    }
+    if (columnIndex === 2) {
+      return { display: 'none' }
+    }
+  }
+}
+
+function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
+  return [1, 1]
+}
+
+function getData(type, info) {
+  const params = getParams()
+
+  state.tableName = tableRow.getTable(params.track_type)
+
+  switch (type) {
+    case 'download':
+      /**
+       * TODO: downloadするのにpage系parameterあって平気？
+       */
+      // delete params.page
+      // delete params.pageSize
+      params.dl_type = info
+      NDownLoad(params, ITEM_URL.GETTRACKDATA, info)
+      break
+    case 'search':
+      // apiとpageのparameterの違いを吸収
+      delete params.catalog_id
+      delete params.market
+      params.catalogId = catalogId
+      delete params.unique_item_codes
+      params.unique_item_code = state.unique_item_code
+
+      router.push({ path: route.path, query: params })
+
+      state.selectedTrackType = selectedTrackType()
+      breadCrumb().then(data => {
+        emit('change-bread-crumb', data)
+      })
+      fetchData(1)
+      break
+    default:
+      console.warn('invalid type')
+      break
+  }
+}
+
+function selectedTrackType() {
+  const { label } =
+    state.typeList.find(({ value }) => {
+      return value === state.track_type
+    }) ?? state.typeList[0]
+
+  return label
+}
+</script>
+
+<style scoped lang="scss">
+:deep(.title) {
+  margin: 20px 0;
+}
+
+:deep(.el-table .cell) {
+  color: #333 !important;
+  padding: 0px !important;
+}
+:deep(.el-table .el-table__cell) {
+  padding: 5px;
+}
+:deep(tr:nth-child(odd)) {
+  --el-table-tr-bg-color: #f9f9f9;
+}
+:deep(.el-pagination) {
+  margin-top: 0px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+</style>
