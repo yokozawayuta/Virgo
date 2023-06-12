@@ -544,7 +544,7 @@ export default {
       url32: `${process.env.BASEURL}/v?Cpage=${market.value}`,
       url33: `${process.env.BASEURL}/v/notification?Cpage=${market.value}`,
 
-      url100: `${process.env.BASEURL}/v/stat?Cpage=${market.value}`,
+      url100: `${process.env.BASEURL}/v/statPro?Cpage=${market.value}`,
       url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`
     }
 
@@ -651,7 +651,7 @@ export default {
 }
 
 .container {
-  padding-bottom: 90px !important;
+  padding-bottom: 39px !important;
 }
 .logo {
   height: 30px;

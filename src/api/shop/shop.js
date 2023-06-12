@@ -1,4 +1,5 @@
 import { _post } from 'boot/axios'
+import Validator from '../validator'
 
 export const SHOP_URL = {
   GETITEMLISTTRACK: '/shop/get-item-list-track',
@@ -35,10 +36,38 @@ export function getCompareShopItems(params) {
 }
 // 获取店铺追击数据
 export function getTrackData(params) {
+  const rules = [
+    {
+      key: ' date_start',
+      rules: ['dateIsSameOrBefore'],
+      params: ['date_start', 'date_end'],
+      errorHandle: 'errorParams'
+    }
+
+  ]
+  const validator = new Validator(rules, params)
+  const result = validator.validate()
+  if (!result) {
+    return Promise.reject()
+  }
   return _post(SHOP_URL.GETTRACKDATA, params)
 }
 // 获取店铺追击数据
 export function getTrack(params) {
+  const rules = [
+    {
+      key: ' date_start',
+      rules: ['dateIsSameOrBefore'],
+      params: ['date_start', 'date_end'],
+      errorHandle: 'errorParams'
+    }
+
+  ]
+  const validator = new Validator(rules, params)
+  const result = validator.validate()
+  if (!result) {
+    return Promise.reject()
+  }
   return _post(SHOP_URL.MARKETINGTRACK, params)
 }
 // 获取构造分析
@@ -51,10 +80,38 @@ export function getTopItemList(params) {
 }
 // 获取店铺详细下商品别下钻 商品广告
 export function getAnalysisItemAd(params) {
+  const rules = [
+    {
+      key: ' date_start',
+      rules: ['dateIsSameOrBefore'],
+      params: ['date_start', 'date_end'],
+      errorHandle: 'errorParams'
+    }
+
+  ]
+  const validator = new Validator(rules, params)
+  const result = validator.validate()
+  if (!result) {
+    return Promise.reject()
+  }
   return _post(SHOP_URL.GETANALYSISITEMAD, params)
 }
 // 获取店铺详细下商品别下钻 广告解析
 export function getAnalysisItemDetail(params) {
+  const rules = [
+    {
+      key: ' date_start',
+      rules: ['dateIsSameOrBefore'],
+      params: ['date_start', 'date_end'],
+      errorHandle: 'errorParams'
+    }
+
+  ]
+  const validator = new Validator(rules, params)
+  const result = validator.validate()
+  if (!result) {
+    return Promise.reject()
+  }
   return _post(SHOP_URL.GETANALYSISITEMDETAIL, params)
 }
 // 获取店铺详细下广告解析下 商品别广告解析
@@ -67,6 +124,20 @@ export function getTrendDetail(params) {
 }
 // 获取比较店铺类目
 export function getShopScaleSales(params) {
+  const rules = [
+    {
+      key: ' date_start',
+      rules: ['dateIsSameOrBefore'],
+      params: ['date_start', 'date_end'],
+      errorHandle: 'errorParams'
+    }
+
+  ]
+  const validator = new Validator(rules, params)
+  const result = validator.validate()
+  if (!result) {
+    return Promise.reject()
+  }
   return _post(SHOP_URL.GETSHOPSCALESALES, params)
 }
 // 关注\取消关注商品接口
@@ -79,5 +150,19 @@ export function getDateRange(params) {
 }
 // 亚马逊店铺商品详细
 export function getAmazonItemTrend(params) {
+  const rules = [
+    {
+      key: ' date_start',
+      rules: ['dateIsSameOrBefore'],
+      params: ['date_start', 'date_end'],
+      errorHandle: 'errorParams'
+    }
+
+  ]
+  const validator = new Validator(rules, params)
+  const result = validator.validate()
+  if (!result) {
+    return Promise.reject()
+  }
   return _post(SHOP_URL.GETAMAZONITEMTREND, params)
 }

@@ -271,9 +271,10 @@ export default {
         if (res.data.code === 20000) {
           state.tableData = format(res.data.data.list)
         }
-      }).finally(() => {
-        state.loading = false
-      })
+      }).catch(() => {})
+        .finally(() => {
+          state.loading = false
+        })
     }
 
     onMounted(() => { getData() })

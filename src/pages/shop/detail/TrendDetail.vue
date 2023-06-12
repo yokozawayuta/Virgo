@@ -9,7 +9,7 @@
     <div >
       <el-form class="shop-form" label-position="left" label-width="180px">
         <el-form-item prop="Col.prop" :label="$t('$category')">
-          <CategoryCascade :cidPath="cidPath"  @callback="getCategory"></CategoryCascade>
+          <CategoryCascade :cidPath="cidPath"  @callback="getCategory" v-if="showCategory"></CategoryCascade>
         </el-form-item>
         <el-row>
           <el-col :span="8">
@@ -64,7 +64,7 @@
   </ResultFrame>
 </template>
 <script>
-import { computed, reactive, toRefs, ref } from 'vue'
+import { computed, reactive, toRefs, ref, nextTick } from 'vue'
 import CategoryCascade from 'src/components/CategoryCascade.vue'
 import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
@@ -101,6 +101,7 @@ export default {
       itemKeywordCut: route.currentRoute.value.query?.item_keyword_cut ? decodeURIComponent(route.currentRoute.value.query?.item_keyword_cut) : '',
       itemCode: route.currentRoute.value.query?.item_code ? decodeURIComponent(route.currentRoute.value.query?.item_code) : '',
       tableName: [],
+      showCategory: true,
       monthList: [],
       tableData: [],
       breadCrumb: []
@@ -551,21 +552,23 @@ export default {
           params.item_code = state.itemCode
           params.item_keyword_like = state.itemKeywordLike
           params.item_keyword_cut = state.itemKeywordCut
-          router.push({
-            name: 'trendDetail',
-            query: filterParams({
-              Cpage: state.market,
-              date: params.date,
-              type: params.date_type,
-              platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-              cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-              item_keyword_like: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
-              item_keyword_cut: params.item_keyword_cut ? encodeURIComponent(params.item_keyword_cut) : '',
-              item_code: params.item_code ? encodeURIComponent(params.item_code) : '',
-              sort_type: params.sort_type,
-              order_type: params.order_type
-            })
-          })
+          getTableName()
+          queryData(1, true)
+          // router.push({
+          //   name: 'trendDetail',
+          //   query: filterParams({
+          //     Cpage: state.market,
+          //     date: params.date,
+          //     type: params.date_type,
+          //     platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+          //     cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
+          //     item_keyword_like: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
+          //     item_keyword_cut: params.item_keyword_cut ? encodeURIComponent(params.item_keyword_cut) : '',
+          //     item_code: params.item_code ? encodeURIComponent(params.item_code) : '',
+          //     sort_type: params.sort_type,
+          //     order_type: params.order_type
+          //   })
+          // })
         }
       }
     }
@@ -598,7 +601,14 @@ export default {
     }
     function goToPath(path, code) {
       if (path === 'goBack') {
-        router.push({ name: 'trendDetail', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code), cid_path: encodeURIComponent(code), date: params.date, type: params.date_type }) })
+        params.cid_path = code
+        state.showCategory = false
+        state.cidPath = code
+        nextTick(() => {
+          state.showCategory = true
+        })
+
+        queryData(1, true)
       } else {
         router.push({ name: path, query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
       }

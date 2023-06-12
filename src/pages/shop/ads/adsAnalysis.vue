@@ -73,6 +73,9 @@ export default {
     if (!state.dateStart && state.date) {
       state.dateStart = getDisabledDate(state.date)[0]
       state.dateEnd = getDisabledDate(state.date)[1]
+      if (new Date(state.dateEnd) > new Date(getCompareShop('shop-dateRange').dayRange.end)) {
+        state.dateEnd = getCompareShop('shop-dateRange').dayRange.end
+      }
     } else {
       if (!state.dateStart || new Date(state.dateStart).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() || new Date(state.dateStart).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()) {
         state.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
@@ -96,6 +99,7 @@ export default {
       unique_item_codes: state.unique_item_code ? [state.unique_item_code] : []
     })
     function formatter(data) {
+      state.tableData = []
       data.forEach(item => {
         item.date = dayjs(item.date).format('YYYY-MM-DD')
         item.category_rank.forEach((items, index) => {
@@ -114,18 +118,7 @@ export default {
         } else {
           params.date_start = state.dateStart
           params.date_end = state.dateEnd
-          router.push({
-            name: 'adsAnalysis',
-            query: filterParams({
-              Cpage: state.market,
-              platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-              unique_item_code: state.unique_item_code ? encodeURIComponent(state.unique_item_code) : '',
-              date: state.date,
-              date_start: params.date_start || '',
-              date_end: params.date_end || '',
-              from: route.currentRoute.value.query?.from
-            })
-          })
+          getTableData()
         }
       }
     }
@@ -139,7 +132,7 @@ export default {
           ElMessage.error(res.data.message)
         }
         state.loading = false
-      })
+      }).catch(() => {})
     }
     function formatterTableName(data) {
       state.tableName = [

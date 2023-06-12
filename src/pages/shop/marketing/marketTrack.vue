@@ -2,7 +2,7 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$category')">
-        <CategoryCascade :cidPath="cidPath"  @callback="getCategory"></CategoryCascade>
+        <CategoryCascadeSales :cidPath="cidPath" :platform_shop_codes="[platform_shop_code]"  @callback="getCategory" v-if="showCategory"></CategoryCascadeSales>
       </el-form-item>
       <el-form-item  :label="$t('$trackType')">
         <NSelect v-model="type" :dataList="typeList" class="select-Width1"></NSelect>
@@ -43,8 +43,8 @@
   </ResultFrame>
 </template>
 <script>
-import { computed, reactive, ref, toRefs } from 'vue'
-import CategoryCascade from 'src/components/CategoryCascade.vue'
+import { computed, nextTick, reactive, ref, toRefs } from 'vue'
+import CategoryCascadeSales from 'src/components/categorySales.vue'
 import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
@@ -65,7 +65,7 @@ import HtmlText from '../component/htmlText.vue'
 import { NDownLoad } from 'src/util/download'
 import { getCompareShop } from '../list/compare/compare'
 export default {
-  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NDatePicker, CategoryCascade },
+  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NSelect, NDatePicker, CategoryCascadeSales },
   setup() {
     const route = useRouter()
     const state = reactive({
@@ -77,6 +77,7 @@ export default {
         { label: $t('$shop_new_item'), value: 'new_item' },
         { label: $t('$point'), value: 'point' }
       ],
+      showCategory: true,
       date: route.currentRoute.value.query?.date || '',
       dateStart: route.currentRoute.value.query?.date_start ? route.currentRoute.value.query?.date_start : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
       dateEnd: route.currentRoute.value.query?.date_end ? route.currentRoute.value.query?.date_end : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
@@ -84,6 +85,7 @@ export default {
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
       unique_item_code: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : '',
       cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
+      is_superdeal: route.currentRoute.value.query?.is_superdeal || '',
       adsType: route.currentRoute.value.query?.type || 'price'
     })
     if (state.market === 'yahoo') {
@@ -114,6 +116,7 @@ export default {
       unique_item_codes: state.unique_item_code ? [state.unique_item_code] : [],
       platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       market: state.market,
+      is_superdeal: state.is_superdeal,
       sort_type: 'update_date',
       order_type: 'desc'
     })
@@ -417,22 +420,13 @@ export default {
           params.date_end = state.dateEnd
           params.track_type = state.type
           params.cid_path = state.cidPath
-          router.push({
-            name: 'marketTrack',
-            query: {
-              Cpage: state.market,
-              date: state.date,
-              platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-              cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-              type: params.track_type,
-              date_start: params.date_start || '',
-              date_end: params.date_end || ''
-            }
-          })
+          getTableName()
+          queryData(1, true)
         }
       }
     }
     function getCategory(category, title) {
+      console.log(category)
       state.cidPath = category
     }
     const tableTitle = computed(() => {
@@ -468,19 +462,26 @@ export default {
           }
         })
       } else if (type === 'goBack') {
-        router.push({
-          name: 'marketTrack',
-          query: {
-            Cpage: state.market,
-            date: state.date,
-            cid_path: encodeURIComponent(code),
-            platform_shop_code: encodeURIComponent(state.platform_shop_code),
-            type: params.track_type,
-            date_start: params.date_start,
-            date_end: params.date_end,
-            unique_item_code: params.unique_item_codes ? encodeURIComponent(params.unique_item_codes) : ''
-          }
+        params.cid_path = code
+        state.showCategory = false
+        state.cidPath = code
+        nextTick(() => {
+          state.showCategory = true
         })
+        queryData(1, true)
+        // router.push({
+        //   name: 'marketTrack',
+        //   query: {
+        //     Cpage: state.market,
+        //     date: state.date,
+        //     cid_path: encodeURIComponent(code),
+        //     platform_shop_code: encodeURIComponent(state.platform_shop_code),
+        //     type: params.track_type,
+        //     date_start: params.date_start,
+        //     date_end: params.date_end,
+        //     unique_item_code: params.unique_item_codes ? encodeURIComponent(params.unique_item_codes) : ''
+        //   }
+        // })
       }
     }
     return {

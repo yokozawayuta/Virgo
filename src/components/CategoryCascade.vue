@@ -53,7 +53,14 @@ export default {
         list: [],
         level
       }
-      obj.list = arr
+      arr.forEach(item => {
+        if (item.status.type === 0) {
+          obj.list.push(item)
+        }
+      })
+      // obj.list.forEach(item => {
+      //   item.title = geneTreeLabel(item.title, item.status)
+      // })
       obj.list.unshift({ cid_path: '', title: 'All' })
       let flag = false
       arr.forEach(item => {
@@ -74,7 +81,13 @@ export default {
     function getData(params) {
       return getChildrenList(params).then(res => {
         if (res.data.code === 20000) {
-          return res.data.data.children
+          const arr = []
+          res.data.data.children.forEach(item => {
+            if (item.status.type === 0) {
+              arr.push(item)
+            }
+          })
+          return arr
         } else {
           return []
         }
@@ -105,7 +118,7 @@ export default {
             level: level + 1
           }
           const params = {
-            product_type: prop.type || 'pro',
+            product_type: prop.type,
             cid_path: cidPath,
             market: state.market
           }
@@ -116,12 +129,30 @@ export default {
       }
       let cid = ''
       if (cidPath === '') {
-        cid = state.categoryList[level - 1].cidPath
+        if (level > 1) {
+          cid = state.categoryList[level - 2].cidPath
+        } else {
+          cid = ''
+        }
       } else {
         cid = cidPath
       }
       emit('callback', cid)
     }
+    // function geneTreeLabel(label, status) {
+    //   if (status.type === 0) {
+    //     return label
+    //   } else if (status.type === 1) {
+    //     // state.time  = '2014-09-01'
+    //     const timeArr = status.time.split('-')
+    //     const time = timeArr[0].slice(2, 5) + timeArr[1]
+    //     return label + '(' + time + $t('$condition26') + ')'
+    //   } else if (status.type === 2) {
+    //     const timeArr = status.time.split('-')
+    //     const time = timeArr[0].slice(2, 5) + timeArr[1]
+    //     return label + '(' + time + $t('$condition27') + ')'
+    //   }
+    // }
     return {
       ...toRefs(state),
       changeCategoey

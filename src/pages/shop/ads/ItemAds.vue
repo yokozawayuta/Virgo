@@ -46,8 +46,6 @@ import { ElMessage } from 'element-plus'
 import { $t } from 'src/boot/i18n'
 import { cloneDeep } from 'lodash'
 import { getAdTypeList } from '../commonJs/shopAdType'
-import { filterParams } from 'src/util/diff'
-import router from 'src/router/index.js'
 import { getCompareShop } from '../list/compare/compare'
 export default {
   //   路由接收参数 platform_shop_code, ad_type, date_start, date_end,unique_item_code
@@ -91,6 +89,9 @@ export default {
     if (!state.dateStart && state.date) {
       state.dateStart = getDisabledDate(state.date)[0]
       state.dateEnd = getDisabledDate(state.date)[1]
+      if (new Date(state.dateEnd) > new Date(getCompareShop('shop-dateRange').dayRange.end)) {
+        state.dateEnd = getCompareShop('shop-dateRange').dayRange.end
+      }
     } else {
       if (!state.dateStart || new Date(state.dateStart).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() || new Date(state.dateStart).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()) {
         state.dateStart = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
@@ -125,6 +126,7 @@ export default {
       }
     )
     function formatter(data) {
+      state.tableData = []
       data.forEach(item => {
         item.date = dayjs(item.date).format('YYYY-MM-DD')
         item.category_rank.forEach((items, index) => {
@@ -134,16 +136,17 @@ export default {
           item.ads_infos.forEach((items, index) => {
             const obj = cloneDeep(item)
             obj.needSpan = index === 0 ? item.ads_infos.length : 0
-            obj.ad_type = items.ad_type
+            obj.ads_type = items.ads_type
             obj.ads_title = items.ads_title
             obj.ads_url = items.ads_url
             obj.ads_content = items.ads_content
             obj.charge_word = items.charge_word
+            obj.rpp_word_list = cloneDeep(items.rpp_word)
             obj.rpp_word = items.rpp_word?.length > 20 ? items.rpp_word.splice(0, 20).join(',') + '...' : items.rpp_word?.length > 0 ? items.rpp_word?.join(',') : ''
             state.tableData.push(obj)
           })
         } else {
-          item.ad_type = ''
+          item.ads_type = ''
           item.ads_title = ''
           item.ads_url = ''
           item.ads_content = ''
@@ -164,19 +167,7 @@ export default {
           params.date_start = state.dateStart
           params.date_end = state.dateEnd
           params.unique_item_codes = state.unique_item_code ? [state.unique_item_code] : []
-          router.push({
-            name: 'itemAds',
-            query: filterParams({
-              Cpage: state.market,
-              platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-              unique_item_code: state.unique_item_code ? encodeURIComponent(state.unique_item_code) : '',
-              date: state.date,
-              date_start: params.date_start || '',
-              date_end: params.date_end || '',
-              ad_type: params.ad_type || '',
-              from: route.currentRoute.value.query?.from
-            })
-          })
+          getTableData()
         }
       }
     }
@@ -190,9 +181,11 @@ export default {
         } else {
           ElMessage.error(res.data.message)
         }
-      }).finally(() => {
-        state.loading = false
       })
+        .catch(() => {})
+        .finally(() => {
+          state.loading = false
+        })
     }
     function formatterTableName(data) {
       state.tableName = [
@@ -207,7 +200,7 @@ export default {
         data[0].category_rank.forEach((item, index) => {
           const obj = {
             label: item.rank_name,
-            width: 120,
+            minWidth: 120,
             prop: 'rank' + index,
             fitCloumn: true
           }
@@ -260,39 +253,43 @@ export default {
       } else {
         state.tableName.push(
           {
-            label: $t('$itemName'),
+            label: state.market === 'yahoo' ? $t('$shop_marketing_18') : $t('$itemName'),
             minWidth: 150,
-            prop: 'item_title'
+            prop: 'ads_title'
           },
           {
-            label: $t('$shop_tableName23'),
+            label: state.market === 'yahoo' ? $t('$shop_marketing_19') : $t('$shop_tableName23'),
             width: 70,
-            prop: 'ads_title',
             render(h, scope) {
-              return (
-                <img src={scope.item_image} width="60" height="60"/>
-              )
-            }
-          },
-          {
-            label: $t('$shop_tableName24'),
-            minWidth: 70,
-            prop: 'ads_title',
-            children: [
-              { label: $t('$shop_tableName25'), minWidth: 200, prop: 'charge_word' },
-              {
-                label: $t('$shop_tableName26'),
-                minWidth: 200,
-                prop: 'rpp_word',
-                render(h, scope) {
-                  return h(
-                    <span>{scope.rpp_word}</span>
-                  )
-                }
+              if (scope.item_image) {
+                return (
+                  <img src={scope.item_image} width="60" height="60"/>
+                )
               }
-            ]
+            }
           }
         )
+        if (state.market === 'rakuten') {
+          state.tableName.push(
+            {
+              label: $t('$shop_tableName24'),
+              minWidth: 70,
+              children: [
+                { label: $t('$shop_tableName25'), minWidth: 200, prop: 'charge_word' },
+                {
+                  label: $t('$shop_tableName26'),
+                  minWidth: 200,
+                  prop: 'rpp_word',
+                  render(h, scope) {
+                    return h(
+                    <span title={scope.rpp_word_list?.length > 20 ? scope.rpp_word_list.join(',') : ''}>{scope.rpp_word}</span>
+                    )
+                  }
+                }
+              ]
+            }
+          )
+        }
       }
     }
     getTableData()

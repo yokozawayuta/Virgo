@@ -52,11 +52,7 @@ export default {
         { type: '1', name: $t('$itemAdvertisement'), icon: 'fa fa-fw fa-cubes', path: 'AnalysisItemList' },
         { type: '2', name: $t('$shop_tableName9'), icon: 'fas fa-chart-line', path: 'AnalysisShopAd' },
         { type: '3', name: $t('$shop_item_ads'), icon: 'fa fa-fw fa-eye', path: 'AnalysisItemAd' },
-        { type: '4', name: $t('$addChangeName'), icon: 'fa fa-fw fa-info-circle', path: 'marketTrack' },
-        { type: '5', name: $t('$shop_tableName5'), icon: 'fa fa-fw fa-sitemap', path: 'marketTrack' },
-        { type: '6', name: $t('$shop_tableName6'), icon: 'fa fa-fw fa-th', path: 'marketTrack' },
-        { type: '7', name: $t('$shop_tableName10'), icon: 'fa fa-fw', path: 'marketTrack' },
-        { type: '8', name: $t('$shop_tableName11'), icon: 'fa fa-fw', path: 'marketTrack' }
+        { type: '4', name: $t('$trackItem'), icon: 'fa fa-fw fa-info-circle', path: 'marketTrack' }
       ]
     })
     if (state.market === 'yahoo') {
@@ -79,24 +75,8 @@ export default {
           state.tab = '3'
           state.breadCrumb.push({ title: state.date + '  ' + $t('$shop_item_ads') })
         } else if (route.currentRoute.value.path.indexOf('/marketTrack') > -1) {
-          let str = ''
-          if (route.currentRoute.value.query.type === 'title') {
-            state.tab = '4'
-            str = $t('$addChangeName')
-          } else if (route.currentRoute.value.query.type === 'price') {
-            state.tab = '5'
-            str = $t('$shop_tableName5')
-          } else if (route.currentRoute.value.query.type === 'point') {
-            state.tab = '6'
-            str = $t('$shop_tableName6')
-          } else if (route.currentRoute.value.query.type === 'rank') {
-            state.tab = '7'
-            str = $t('$shop_tableName10')
-          } else if (route.currentRoute.value.query.type === 'new_item') {
-            state.tab = '8'
-            str = $t('$shop_tableName11')
-          }
-          state.breadCrumb.push({ title: state.date + '  ' + str })
+          state.tab = '4'
+          state.breadCrumb.push({ title: state.date + '  ' + $t('$trackItem') })
         }
       },
       {

@@ -2,7 +2,7 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$category')">
-        <CategoryCascade :cidPath="cidPath"  @callback="getCategory" type=""></CategoryCascade>
+        <CategoryCascade :cidPath="cidPath"  @callback="getCategory" v-if="showCategory"></CategoryCascade>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$itemName')">
         <el-input v-model="item_title" class="shop-input" :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"></el-input>
@@ -91,7 +91,8 @@ export default {
       date: route.currentRoute.value.query.date ? decodeURIComponent(route.currentRoute.value.query.date) : '',
       item_title: route.currentRoute.value.query.item_title ? decodeURIComponent(route.currentRoute.value.query.item_title) : '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
-      cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : ''
+      cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
+      showCategory: true
     })
     if (route.currentRoute.value.query.ad_type) {
       state.adType = route.currentRoute.value.query.ad_type.split('-')[0] * 1
@@ -353,23 +354,12 @@ export default {
           params.date = state.date
           params.item_keyword_like = state.item_title
           params.ad_type = state.adType === '' ? '' : state.adType + '-' + state.adType1
-          router.push({
-            name: 'topItemList',
-            query: filterParams({
-              Cpage: state.market,
-              platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-              cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-              date: params.date || '',
-              item_title: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
-              ad_type: params.ad_type || '',
-              sort_type: params.sort_type,
-              order_type: params.order_type
-            })
-          })
+          queryData(1, true)
         }
       }
     }
     function getCategory(category) {
+      console.log(category, 4665)
       state.cidPath = category
     }
     const tableTitle = computed(() => {
@@ -384,19 +374,13 @@ export default {
       if (type === 'index') {
         router.push({ name: 'shopList', query: { Cpage: state.market } })
       } else if (type === 'goBack') {
-        router.push({
-          name: 'topItemList',
-          query: filterParams({
-            Cpage: state.market,
-            platform_shop_code: encodeURIComponent(state.platform_shop_code),
-            cid_path: encodeURIComponent(code),
-            date: params.date || '',
-            item_title: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
-            ad_type: params.ad_type || '',
-            sort_type: params.sort_type,
-            order_type: params.order_type
-          })
+        params.cid_path = code
+        state.showCategory = false
+        state.cidPath = code
+        nextTick(() => {
+          state.showCategory = true
         })
+        queryData(1, true)
       } else if (type === 'itemAds' || type === 'itemAdd' || type === 'adsAnalysis') {
         router.push({ name: type, query: filterParams({ Cpage: state.market, unique_item_code: encodeURIComponent(code), platform_shop_code: encodeURIComponent(state.platform_shop_code), ad_type: adType || '' }) })
       }

@@ -51,11 +51,9 @@ import { useRouter } from 'vue-router'
 import { getMonthsInRange } from 'src/util/date'
 import { getSalesTotal } from 'src/api/shop/shop'
 import { ElMessage } from 'element-plus'
-import { useChart } from 'src/util/chart.js'
+import { barBaseOption, PieBaseOption, useChart } from 'src/util/chart.js'
 import { $t } from 'src/boot/i18n'
 import { cloneDeep } from 'lodash'
-import { filterParams } from 'src/util/diff.js'
-import router from 'src/router/index.js'
 import { getCompareShop } from '../list/compare/compare'
 import { formatSalesUnit, numFormat } from 'src/util/numFormat.js'
 //  路由接收参数 platform_shop_code, date
@@ -66,7 +64,6 @@ export default {
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       lineCompareOption: null,
-      showcharts: false,
       monthList: [],
       loading: true,
       date: route.currentRoute.value.query.date || '',
@@ -85,15 +82,6 @@ export default {
       platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
       date: state.date
     })
-
-    const { mergeOption: mergeOption1, getOption: getOption1, setOption: setOption1, init, resize } = useChart({
-      type: 'pie',
-      id: 'pieId'
-    })
-    const { getMyChart, mergeOption, getOption, setOption, init: init1, resize: resize1 } = useChart({
-      type: 'bar',
-      id: 'barId'
-    })
     const option = {
       title: {
         text: '',
@@ -106,7 +94,7 @@ export default {
         confine: true,
         formatter: function (params) {
           const data = `<div>
-                           <div>${params.name}</div>
+                           <div>${params.data.name}</div>
                            <div>${numFormat(params.data.value / 1000000, 2) + $t('$shop_tableName18')} ${params.data.price > 0 ? numFormat(params.data.price) + '(' + $t('$price2') + ')' : ''} </div>
                         </div>
                         `
@@ -168,21 +156,31 @@ export default {
         setTimeout(() => { state.loading = false }, 1000)
       } else {
         params.date = state.date
-        router.push({
-          name: 'salesTotal',
-          query: filterParams({
-            Cpage: state.market,
-            platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-            date: params.date
-          })
-        })
+        getTableData()
+        // router.push({
+        //   name: 'salesTotal',
+        //   query: filterParams({
+        //     Cpage: state.market,
+        //     platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
+        //     date: params.date
+        //   })
+        // })
       }
     }
+    const { mergeOption: mergeOption1, getOption: getOption1, setOption: setOption1, init, resize } = useChart({
+      type: 'pie',
+      id: 'pieId'
+    })
+    const { getMyChart, mergeOption, getOption, setOption, init: init1, resize: resize1 } = useChart({
+      type: 'bar',
+      id: 'barId'
+    })
     function getTableData() {
       state.loading = true
       getSalesTotal(params).then(res => {
         if (res.data.code === 20000) {
-          state.showcharts = true
+          setOption(barBaseOption)
+          setOption1(PieBaseOption)
           const { seriesData } = geneData(res.data.data.list)
           option.series = cloneDeep(seriesData)
           option.series[0].data.splice(0, 1) // 去掉other
@@ -211,7 +209,7 @@ export default {
           }
           const arr = cloneDeep(res.data.data.list)
           arr.splice(arr.length - 1, 1)
-          oriOption.xAxis.data = arr.map(item => {
+          oriOption.xAxis.data = arr.reverse().map(item => {
             if (item.item_title.length > 11) {
               return item.item_title.slice(0, 11) + '...'
             } else {
@@ -233,6 +231,8 @@ export default {
           setOption1(oriOption1)
           init()
           init1()
+          // oriOption.value = null
+          // oriOption1 = null
           const myChart = getMyChart()
           myChart.on('click', function (params) {
             if (params.data.item_code) {

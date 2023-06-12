@@ -7,7 +7,7 @@
           &nbsp;~&nbsp;
           <NDatePicker v-model="dateEnd"></NDatePicker>
         </el-form-item>
-        <div class="b-flex"><NButton colorType="blue" @click="getData">{{$t('$shop_compareShop_15')}}</NButton></div>
+        <div class="b-flex"><NButton colorType="blue" @click.stop ="getData">{{$t('$shop_compareShop_15')}}</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
@@ -78,6 +78,8 @@ export default {
             state.chartKey++
             state.result = res.data.data
           }
+        })
+        .catch(() => {
         })
         .finally(() => {
           state.loading = false

@@ -13,7 +13,7 @@
             <el-radio label="table" size="">{{$t('$shop_detail_36')}}</el-radio>
           </el-radio-group>
         </el-form-item>
-        <div class="b-flex"><NButton colorType="blue" @click="getData">{{$t('$shop_detail_2')}}</NButton></div>
+        <div class="b-flex"><NButton colorType="blue" @click.stop="getData">{{$t('$shop_detail_2')}}</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame >
@@ -82,6 +82,7 @@ export default {
             state.result = res.data.data
           }
         })
+        .catch(() => { })
         .finally(() => {
           state.loading = false
         })

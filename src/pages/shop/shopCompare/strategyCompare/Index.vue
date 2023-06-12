@@ -108,6 +108,7 @@ export default {
             state.result = res.data.data
           }
         })
+        .catch(() => {})
         .finally(() => {
           state.loading = false
         })

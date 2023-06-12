@@ -9,7 +9,7 @@
             :monthArr="monthOption"
           />
         </el-form-item>
-         <div class="b-flex"><NButton colorType="blue" @click="scrollAndGetData">{{$t('$shop_detail_2')}}</NButton></div>
+         <div class="b-flex"><NButton colorType="blue" @click.stop="scrollAndGetData">{{$t('$shop_detail_2')}}</NButton></div>
       </el-form>
     </ConditionFrame>
     <ResultFrame >
@@ -104,6 +104,7 @@ export default {
             state.result = res.data.data
           }
         })
+        .catch(() => {})
         .finally(() => {
           state.loading = false
         })
