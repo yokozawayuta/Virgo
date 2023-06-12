@@ -151,12 +151,7 @@ export default {
 
     function handleDownload(type) {
       const params = {
-        market: state.market,
-        platform_shop_code: decodeURIComponent(route.query?.platform_shop_code),
-        date_start: state.dateStart,
-        date_end: state.dateEnd,
-        cid_level: state.level,
-        cid_path: state.cidPath,
+        ...mixParams,
         dl_type: type
       }
       NDownLoad(params, SHOP_URL.CATEGORYSALES, type)

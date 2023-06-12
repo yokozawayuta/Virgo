@@ -179,8 +179,8 @@ export default {
       state.loading = true
       getSalesTotal(params).then(res => {
         if (res.data.code === 20000) {
-          setOption(barBaseOption)
-          setOption1(PieBaseOption)
+          setOption(cloneDeep(barBaseOption))
+          setOption1(cloneDeep(PieBaseOption))
           const { seriesData } = geneData(res.data.data.list)
           option.series = cloneDeep(seriesData)
           option.series[0].data.splice(0, 1) // 去掉other
