@@ -12,8 +12,7 @@ export const SHOP_URL = {
   NOTICESHOPDETAIL: '/shop/notice-shop-detail',
   GETSHOPTITLE: '/shop/get-shop-title',
   CATEGORYSALES: '/shop/notice-shop-category-sales',
-  GETNOTICEINFO: '/shop/get-notice-info',
-  GETTRACKDATA: 'shop/get-track-data'
+  GETNOTICEINFO: '/shop/get-notice-info'
 }
 
 export function noticeShopList(params) {
@@ -160,22 +159,4 @@ export function getCategorySales(params) {
 }
 export function getNoticeInfo(params) {
   return _post(SHOP_URL.GETNOTICEINFO, params)
-}
-
-export async function getShopTrackData(params) {
-  const rules = [
-    {
-      key: 'required_params',
-      rules: ['noEmpty'],
-      params: ['platform_shop_code'],
-      errorHandle: 'errorParams'
-    }
-  ]
-  const validator = new Validator(rules, params)
-  const result = validator.validate()
-  if (!result) {
-    return Promise.reject()
-  }
-  const res = await _post(SHOP_URL.GETTRACKDATA, params)
-  return res
 }

@@ -50,7 +50,7 @@ import {
   ITEM_URL,
   RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
-import { getShopTrackData } from 'src/api/shop.js'
+// import { getShopTrackData } from 'src/api/shop.js'
 
 import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
@@ -130,47 +130,47 @@ export default defineComponent({
       if (state.result2) {
         state.result2 = null
       }
-      if (state.platform_shop_code !== '') {
-        const forShopParams = {
-          market: state.market,
-          date_start: state.dateStart,
-          date_end: state.dateEnd,
-          platform_shop_code: [state.platform_shop_code],
-          track_type: 'title'
-        }
-        getShopTrackData(forShopParams)
-          .then((res) => {
-            if (res.data.code === RESPONSE_CODE_SUCCESS) {
-              state.chartKey++
-              state.result2 = res.data.data
-            }
-          })
-          .finally(() => {
-            state.loading2 = false
-          })
-      } else {
-        const forItemParams = {
-          market: state.market,
-          unique_item_code: state.unique_item_codes[0],
-          date_start: state.dateStart,
-          date_end: state.dateEnd,
-          catalog_id: state.catalog_id,
-          track_type: 'title',
-          page: 1,
-          page_size: 100
-        }
-        getTrackData(forItemParams)
-          .then((res) => {
-            if (res.data.code === RESPONSE_CODE_SUCCESS) {
-              state.chartKey++
-              const filtered = filterFunction(res.data.data)
-              state.result2 = filtered
-            }
-          })
-          .finally(() => {
-            state.loading2 = false
-          })
+      // if (state.platform_shop_code !== '') {
+      //   const forShopParams = {
+      //     market: state.market,
+      //     date_start: state.dateStart,
+      //     date_end: state.dateEnd,
+      //     platform_shop_code: [state.platform_shop_code],
+      //     track_type: 'title'
+      //   }
+      //   getShopTrackData(forShopParams)
+      //     .then((res) => {
+      //       if (res.data.code === RESPONSE_CODE_SUCCESS) {
+      //         state.chartKey++
+      //         state.result2 = res.data.data
+      //       }
+      //     })
+      //     .finally(() => {
+      //       state.loading2 = false
+      //     })
+      // } else {
+      const forItemParams = {
+        market: state.market,
+        unique_item_code: state.unique_item_codes[0],
+        date_start: state.dateStart,
+        date_end: state.dateEnd,
+        catalog_id: state.catalog_id,
+        track_type: 'title',
+        page: 1,
+        page_size: 100
       }
+      getTrackData(forItemParams)
+        .then((res) => {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
+            state.chartKey++
+            const filtered = filterFunction(res.data.data)
+            state.result2 = filtered
+          }
+        })
+        .finally(() => {
+          state.loading2 = false
+        })
+      // }
     }
 
     const filterFunction = (data) => {
