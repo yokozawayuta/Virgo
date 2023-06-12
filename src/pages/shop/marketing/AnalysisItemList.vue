@@ -266,11 +266,11 @@ export default {
         }
       }
     }
-    function getCategory(category, title, flag) {
+    function getCategory(category, flag) {
       if (!flag) {
-        state.cidPath = category
         state.conditionLoading = true
       } else {
+        state.cidPath = category
         state.conditionLoading = false
       }
     }
