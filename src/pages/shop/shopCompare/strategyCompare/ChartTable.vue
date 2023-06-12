@@ -587,10 +587,17 @@ export default {
         window.open(routeData.href, '_blank')
       }
       if (type === 'shop_ad') {
+        const dateNow = new Date()
+        let dateEnd = dayjs(new Date(month.slice(0, 4), month.slice(5, 7), 0)).format('YYYY-MM-DD')
+        if ((dateNow.getMonth() * 1 + 1) === month.slice(5, 7) * 1) {
+          dateEnd = dayjs(dateNow).format('YYYY-MM-DD')
+        }
         const params = {
           platform_shop_code: shopId,
           Cpage: state.market,
           date: month + '-01',
+          date_start: month + '-01',
+          date_end: dateEnd,
           type: adType
         }
 
@@ -612,12 +619,17 @@ export default {
         return
       }
 
+      const dateNow = new Date()
+      let dateEnd = dayjs(new Date(month.slice(0, 4), month.slice(5, 7), 0)).format('YYYY-MM-DD')
+      if ((dateNow.getMonth() * 1 + 1) === month.slice(5, 7) * 1) {
+        dateEnd = dayjs(dateNow).format('YYYY-MM-DD')
+      }
       const params = {
         platform_shop_code: shopId,
         Cpage: state.market,
         cid_path: props.searchedCid,
         date_start: month + '-01',
-        date_end: dayjs(new Date(month.slice(0, 4), month.slice(5, 7), 0)).format('YYYY-MM-DD'),
+        date_end: dateEnd,
         type
       }
       const routeData = router.resolve({

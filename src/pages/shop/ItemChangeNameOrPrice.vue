@@ -370,7 +370,7 @@ export default {
         NDownLoad({ ...params, dl_type: info }, '/shop/get-item-list-track', info)
       } else if (type === 'search') {
         state.cidPath = ''
-        if (params.track_type === state.type && params.shop_title === state.shopTitle && params.shop_url === state.shopUrl) { // 页面条件不变
+        if (params.track_type === state.type && params.shop_title === state.shopTitle && params.shop_url === state.shopUrl && state.cidPath === params.cid_path) { // 页面条件不变
           loading.value = true
           setTimeout(() => { loading.value = false }, 1000)
         } else {

@@ -114,6 +114,7 @@ export default {
       }).catch(() => {})
     }
     async function changeCategoey(cidPath, list, level) {
+      emit('callback', cidPath, '', false)
       state.categoryList.splice(level, state.categoryList.length)
       state.selectCategory.splice(level - 1, state.selectCategory.length)
       let isParent = true
@@ -144,7 +145,7 @@ export default {
       if (cidPath === '' && state.categoryList.length > 1) {
         cidPath = state.categoryList[state.categoryList.length - 2].cidPath
       }
-      emit('callback', cidPath, title)
+      emit('callback', cidPath, title, true)
     }
     return {
       ...toRefs(state),
