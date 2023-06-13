@@ -1,6 +1,6 @@
 <template>
   <ConditionFrame icon="fas fa-sliders-h">
-    <el-form class="shop-form" label-position="left" label-width="70px">
+    <el-form class="shop-form" label-position="left" label-width="70px" v-loading="conditionLoading">
       <el-form-item prop="Col.prop" :label="$t('$category')">
         <CategoryCascadeSales :cidPath="cidPath" :platform_shop_codes="[platform_shop_code]"  @callback="getCategory" v-if="showCategory"></CategoryCascadeSales>
       </el-form-item>
@@ -78,6 +78,7 @@ export default {
         { label: $t('$point'), value: 'point' }
       ],
       showCategory: true,
+      conditionLoading: false,
       date: route.currentRoute.value.query?.date || '',
       dateStart: route.currentRoute.value.query?.date_start ? route.currentRoute.value.query?.date_start : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
       dateEnd: route.currentRoute.value.query?.date_end ? route.currentRoute.value.query?.date_end : route.currentRoute.value.query?.date ? route.currentRoute.value.query?.date : '',
@@ -425,9 +426,13 @@ export default {
         }
       }
     }
-    function getCategory(category, title) {
-      console.log(category)
-      state.cidPath = category
+    function getCategory(category, title, flag) {
+      if (!flag) {
+        state.conditionLoading = true
+      } else {
+        state.cidPath = category
+        state.conditionLoading = false
+      }
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0

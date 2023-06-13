@@ -74,7 +74,20 @@ export async function getCatalogs(params) {
   return res
 }
 
-export async function getTrackData(params) {
+export async function getItemTrackData(params) {
+  const rules = [
+    {
+      key: 'required_params',
+      rules: ['noEmpty'],
+      params: ['unique_item_code'],
+      errorHandle: 'errorParams'
+    }
+  ]
+  const validator = new Validator(rules, params)
+  const result = validator.validate()
+  if (!result) {
+    return Promise.reject()
+  }
   const res = await _post(ITEM_URL.GETTRACKDATA, params)
   return res
 }

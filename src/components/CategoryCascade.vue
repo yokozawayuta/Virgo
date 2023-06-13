@@ -103,6 +103,7 @@ export default {
       })
     }
     async function changeCategoey(cidPath, list, level) {
+      emit('callback', cidPath, false)
       state.categoryList.splice(level, state.categoryList.length)
       let isParent = true
       list.forEach(item => {
@@ -137,7 +138,7 @@ export default {
       } else {
         cid = cidPath
       }
-      emit('callback', cid)
+      emit('callback', cid, true)
     }
     // function geneTreeLabel(label, status) {
     //   if (status.type === 0) {

@@ -782,7 +782,6 @@ export default defineComponent({
       state.showDialog = false
     }
 
-    // FIXME: can not get asin/price/shop_count/shop_fba_count
     const params = reactive({
       market: router.currentRoute.value.query?.Cpage,
       catalog_id: router.currentRoute.value.query?.catalogId,

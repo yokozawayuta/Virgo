@@ -732,14 +732,12 @@ export default defineComponent({
         state.params.order_type = info.order === 'descending' ? 'desc' : 'asc'
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
-        const data = cloneDeep(state.params)
-        mixParams.params = data
+        mixParams.params = cloneDeep(state.params)
         queryData(1, true)
       } else if (type === 'download') {
         NDownLoad({ ...state.params, dl_type: info }, ITEM_URL.SEARCHITEM, info)
       } else if (type === 'search') {
-        const data = cloneDeep(state.params)
-        mixParams.params = data
+        mixParams.params = cloneDeep(state.params)
         queryData(1, true)
       }
     }

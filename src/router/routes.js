@@ -128,7 +128,7 @@ const routes = [
           {
             path: 'trackFromItemList',
             name: 'itemTrackFromItemList',
-            component: () => import('pages/item/trackFromItemList/index.vue')
+            component: () => import('pages/item/trackFromItemList.vue')
           }
         ]
       },
@@ -499,6 +499,14 @@ const routes = [
           title: $t('$dashboard')
         },
         component: () => import('pages/dashboard/home.vue')
+      },
+      {
+        path: '/dashboard/addchart',
+        name: 'addchart',
+        meta: {
+          title: $t('$dashboard')
+        },
+        component: () => import('pages/dashboard/addReport.vue')
       },
       {
         path: 'test'

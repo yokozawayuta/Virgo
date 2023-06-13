@@ -27,6 +27,7 @@ import { getSmallImg as getSmallImgUtil } from 'src/util/getSmallImg.js'
 import { useRoute } from 'vue-router'
 import { QIcon } from 'quasar'
 import { $t } from 'src/boot/i18n'
+import { cloneDeep } from 'lodash'
 export default {
   name: 'AdTable',
   components: {
@@ -332,11 +333,11 @@ export default {
     ]
     function geneHeader() {
       if (props.searchType === 1) {
-        state.tableName = tableNameListWeb
+        state.tableName = cloneDeep(tableNameListWeb)
       } else if (props.searchType === 3) {
-        state.tableName = tableNameListMail
+        state.tableName = cloneDeep(tableNameListMail)
       } else {
-        state.tableName = tableNameListSearch
+        state.tableName = cloneDeep(tableNameListSearch)
         if (state.market === 'yahoo') {
           state.tableName.pop()
         }

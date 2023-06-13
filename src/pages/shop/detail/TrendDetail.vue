@@ -7,7 +7,7 @@
   </div>
   <ConditionFrame icon="fas fa-sliders-h">
     <div >
-      <el-form class="shop-form" label-position="left" label-width="180px">
+      <el-form class="shop-form" label-position="left" label-width="180px" v-loading="conditionLoading">
         <el-form-item prop="Col.prop" :label="$t('$category')">
           <CategoryCascade :cidPath="cidPath"  @callback="getCategory" v-if="showCategory"></CategoryCascade>
         </el-form-item>
@@ -23,7 +23,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-form-item prop="Col.prop" :label="$t('$shop_item_codes')">
+        <el-form-item prop="Col.prop" :label="market==='amazon' ? $t('$shop_item_codes_amazon') : $t('$shop_item_codes')">
           <el-input v-model="itemCode" class="shop-input"></el-input>
         </el-form-item>
         <el-form-item  :label="$t('$logDate')" v-if="dateType === 'day'">
@@ -103,6 +103,7 @@ export default {
       tableName: [],
       showCategory: true,
       monthList: [],
+      conditionLoading: false,
       tableData: [],
       breadCrumb: []
     })
@@ -156,8 +157,13 @@ export default {
       order: 'descending'
     })
     getTableName()
-    function getCategory(category) {
-      state.cidPath = category
+    function getCategory(category, flag) {
+      if (!flag) {
+        state.conditionLoading = true
+      } else {
+        state.cidPath = category
+        state.conditionLoading = false
+      }
     }
     function getTableName() {
       if (params.date_type === 'day') {
@@ -203,7 +209,8 @@ export default {
               label: $t('$hotShop_index7'),
               width: 120,
               prop: 'price',
-              fitColumn: true
+              fitColumn: true,
+              sortable: true
             }
           ]
         } else { // img 商品名  category price point 1v0 1v1 1v2 1v3
@@ -365,12 +372,14 @@ export default {
               label: $t('$hotShop_table14'),
               width: 120,
               prop: 'sales_total',
+              sortable: 'custom',
               fitColumn: true
             },
             {
               label: $t('$hotShop_table25'),
               width: 120,
               prop: 'num_total',
+              sortable: 'custom',
               fitColumn: true
             }
           ]
