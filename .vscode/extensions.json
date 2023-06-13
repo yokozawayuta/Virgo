@@ -6,7 +6,7 @@
     "wayou.vscode-todo-highlight",
     "streetsidesoftware.code-spell-checker",
     "esbenp.prettier-vscode",
-    "hex-ci.stylelint-plus"
+    "stylelint.vscode-stylelint"
   ],
   "unwantedRecommendations": [
     "octref.vetur",
