@@ -1,5 +1,5 @@
 <template>
-  <ItemBreadCrumb :catalogTitle="catalogTitle" :catalogId="catalogId"/>
+  <ItemBreadCrumb :catalogTitle="catalogTitle" :catalogId="catalogId" />
   <div class="b-flex">
     <div class="tab2 link">
       <span @click="linkTo('itemList')">
@@ -23,30 +23,38 @@
   <div class="main-box">
     <Condition
       icon="fas fa-sliders-h"
-      :conditionState=conditionState
+      :conditionState="conditionState"
       @update-start-month="updateStartMonth"
       @update-end-month="updateEndMonth"
       @update-start-date="updateStartDate"
       @update-end-date="updateEndDate"
       @update-report-type="updateReportType"
-      @get-result="getResult" />
+      @get-result="getResult"
+    />
     <Result
-      :isLoading=isLoading
-      :reportType=conditionState.reportType
-      :resultState=resultState />
+      :isLoading="isLoading"
+      :reportType="conditionState.reportType"
+      :resultState="resultState"
+      @download="handleDownload"
+    />
   </div>
 </template>
 <script>
 import { defineComponent, ref, reactive, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+
+import { getCatalogTrend, ITEM_URL } from 'src/api/item'
+import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
+import { getMonthsInRange } from 'src/util/date.js'
+import { NDownLoad } from 'src/util/download'
+import { numFormat } from 'src/util/numFormat'
+
 import ItemBreadCrumb from 'src/components/pages/item/ItemBreadCrumb.vue'
+
+import { initDate } from 'src/pages/shop/commonJs/date'
 
 import Condition from './Condition'
 import Result from './Result.vue'
-import { useRoute, useRouter } from 'vue-router'
-import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
-import { getMonthsInRange } from 'src/util/date.js'
-import { initDate } from 'src/pages/shop/commonJs/date'
-import { getCatalogTrend } from 'src/api/item'
 
 export default defineComponent({
   components: {
@@ -79,8 +87,10 @@ export default defineComponent({
       let endMonth = ''
 
       if (conditionState.monthOption.length >= 2) {
-        startMonth = conditionState.monthOption[conditionState.monthOption.length - 2]
-        endMonth = conditionState.monthOption[conditionState.monthOption.length - 1]
+        startMonth =
+          conditionState.monthOption[conditionState.monthOption.length - 2]
+        endMonth =
+          conditionState.monthOption[conditionState.monthOption.length - 1]
       } else {
         startMonth = conditionState.monthOption[0]
         endMonth = conditionState.monthOption[0]
@@ -120,7 +130,10 @@ export default defineComponent({
         const { startMonth, endMonth } = data.data
         const startMonthDate = new Date(startMonth)
         const endMonthDate = new Date(endMonth)
-        conditionState.monthOption = getMonthsInRange(startMonthDate, endMonthDate)
+        conditionState.monthOption = getMonthsInRange(
+          startMonthDate,
+          endMonthDate
+        )
       } catch (e) {
         // FIXME: error処理をかく
       }
@@ -190,11 +203,18 @@ export default defineComponent({
       }
       try {
         const { data } = await getCatalogTrend(params)
-        resultState.value = data.data.list.reverse()
+        resultState.value = formatter(data.data.list).reverse()
       } catch (e) {
         console.log(e)
       }
       isLoading.value = false
+    }
+
+    function formatter(data) {
+      data.forEach((item, index) => {
+        item.sales = numFormat(item.sales)
+      })
+      return data
     }
 
     // pageを開いた時に一回だけ走る処理
@@ -210,6 +230,25 @@ export default defineComponent({
       initialSetUp()
     })
 
+    const handleDownload = (type) => {
+      isLoading.value = true
+
+      const params = {
+        market: conditionState.market,
+        catalog_id: catalogId.value,
+        date_type: conditionState.reportType === 1 ? 'month' : 'day',
+        date_start: conditionState.startDate,
+        date_end: conditionState.endDate,
+        dl_type: type
+      }
+      if (conditionState.reportType === 1) {
+        params.date_start = conditionState.startMonth
+        params.date_end = conditionState.endMonth
+      }
+      NDownLoad(params, ITEM_URL.CATALOGTREND, type)
+      isLoading.value = false
+    }
+
     return {
       catalogId,
       catalogTitle,
@@ -222,7 +261,8 @@ export default defineComponent({
       updateStartDate,
       updateEndDate,
       updateReportType,
-      getResult
+      getResult,
+      handleDownload
     }
   }
 })
@@ -230,9 +270,9 @@ export default defineComponent({
 
 <style scoped lang="scss">
 .main-box {
-  border: 1px solid transparent;
-  padding: 0 20px 20px;
   background: white;
+  border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+  padding: 0 20px 20px;
 }
 </style>
