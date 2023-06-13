@@ -101,7 +101,7 @@
 </template>
 <script>
 import { defineComponent, reactive, toRefs, inject, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { ElMessage, ElTooltip } from 'element-plus'
 import { $t } from 'src/boot/i18n'
 import { cloneDeep } from 'lodash'
@@ -164,6 +164,7 @@ export default defineComponent({
   ],
   setup(prop, { emit }) {
     const router = useRouter()
+    const route = useRoute()
     const emitDownload = (type) => {
       emit('download', type)
     }
@@ -179,6 +180,7 @@ export default defineComponent({
       chartId: 'itemList',
       catalog: '',
       catalogList: [],
+      catalogId: route.query?.catalogId ? route.query.catalogId : 0,
       market: router.currentRoute.value.query?.Cpage || 'rakuten',
       checkedName: [],
       unique_item_codes: [],
