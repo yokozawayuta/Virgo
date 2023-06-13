@@ -3,7 +3,10 @@
     "dbaeumer.vscode-eslint",
     "editorconfig.editorconfig",
     "vue.volar",
-    "wayou.vscode-todo-highlight"
+    "wayou.vscode-todo-highlight",
+    "streetsidesoftware.code-spell-checker",
+    "esbenp.prettier-vscode",
+    "hex-ci.stylelint-plus"
   ],
   "unwantedRecommendations": [
     "octref.vetur",
