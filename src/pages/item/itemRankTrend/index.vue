@@ -36,7 +36,7 @@ export default defineComponent({
     const checkParams = () => {
       const query = route.query
       if (query?.unique_item_code !== '') {
-        state.unique_item_codes = [decodeURIComponent(query.unique_item_code)]
+        state.unique_item_codes = [query.unique_item_code]
       }
       if (query?.platform_shop_code !== '') {
         state.platform_shop_code = decodeURIComponent(query.platform_shop_code)

@@ -14,7 +14,7 @@
             @click="
               linkTo('itemTrackFromItemList', {
                 Cpage: market,
-                unique_item_code: encodeURIComponent(uniqueItemCode),
+                unique_item_code: uniqueItemCode,
                 type: 'price',
                 catalog_id: 0,
                 cid_path: ''
@@ -83,7 +83,7 @@ export default defineComponent({
 
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
-      uniqueItemCode: decodeURIComponent(route?.query?.unique_item_code),
+      uniqueItemCode: route?.query?.unique_item_code,
       catalogId,
       typeList: [
         { label: $t('$trackTypePrice'), value: 'price' },
