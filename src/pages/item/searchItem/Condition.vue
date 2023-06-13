@@ -222,17 +222,18 @@
 
 <script>
 import { defineComponent, inject, reactive, toRefs, computed } from 'vue'
-import { getChildrenList } from 'src/api/genre.js'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
 
 import { $t } from 'boot/i18n.js'
+import { ElMessage } from 'element-plus'
+
+import { getChildrenList } from 'src/api/genre.js'
 
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
 import NInput from 'src/components/NInput'
-import NSelect from 'src/components/form/NSelect.vue'
 import ToolTip from 'src/components/Tooltip'
+import NSelect from 'src/components/form/NSelect.vue'
 
 export default defineComponent({
   name: 'FolderCondition',

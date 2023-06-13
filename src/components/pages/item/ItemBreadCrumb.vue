@@ -2,7 +2,9 @@
   <div class="breadCrumb">
     <template v-for="(item, index) in state.breadCrumb" :key="index">
       <span class="split" v-if="index !== 0">></span>
-      <router-link v-if="item.routerParam" :to="generateURL(item.routerParam)">{{ item.linkName }}</router-link>
+      <router-link v-if="item.routerParam" :to="generateURL(item.routerParam)">
+        {{ item.linkName }}
+      </router-link>
       <span v-else>{{ item.linkName }}</span>
     </template>
   </div>
@@ -37,21 +39,23 @@ const state = reactive({
 })
 
 watchEffect(() => {
-  const catalogLink = state.catalogInfo ? [
-    {
-      linkName: state.catalogInfo.catalog_title,
-      routerParam: {
-        path: '/item/catalogList',
-        query: { catalogId }
-      }
-    }
-  ] : [
-    { linkName: 'All' }, // TODO: ALL == catalogListで冗長ではは？
-    {
-      linkName: $t('$gotoItemInCatalog'),
-      routerParam: { path: '', name: 'itemListItem', query: {} }
-    }
-  ]
+  const catalogLink = state.catalogInfo
+    ? [
+        {
+          linkName: state.catalogInfo.catalog_title,
+          routerParam: {
+            path: '/item/catalogList',
+            query: { catalogId }
+          }
+        }
+      ]
+    : [
+        { linkName: 'All' }, // TODO: ALL == catalogListで冗長ではは？
+        {
+          linkName: $t('$gotoItemInCatalog'),
+          routerParam: { path: '', name: 'itemListItem', query: {} }
+        }
+      ]
 
   state.breadCrumb = [
     ...state.defaultBreadCrumb,
@@ -81,5 +85,3 @@ try {
   if (data?.message) ElMessage.error(data?.message || $t('$paramsInValid'))
 }
 </script>
-
-<style lang="scss"></style>

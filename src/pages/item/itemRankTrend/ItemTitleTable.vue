@@ -14,7 +14,7 @@
             @click="
               linkTo('itemTrackFromItemList', {
                 Cpage: market,
-                unique_item_code: encodeURIComponent(uniqueItemCode),
+                unique_item_code: uniqueItemCode,
                 type: 'price',
                 catalog_id: 0,
                 cid_path: ''
@@ -47,13 +47,14 @@
 <script>
 import { defineComponent, reactive, toRefs, watch, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+
 import dayjs from 'dayjs'
 import diffMatchPatch from 'diff_match_patch'
 
 import { $t } from 'src/boot/i18n'
-import { numFormat } from 'src/util/numFormat'
 import store from 'src/store/index.js'
 import { arrayToString, getAddDate, getSmallImg } from 'src/util'
+import { numFormat } from 'src/util/numFormat'
 
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
@@ -82,7 +83,7 @@ export default defineComponent({
 
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
-      uniqueItemCode: decodeURIComponent(route?.query?.unique_item_code),
+      uniqueItemCode: route?.query?.unique_item_code,
       catalogId,
       typeList: [
         { label: $t('$trackTypePrice'), value: 'price' },

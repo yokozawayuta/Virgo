@@ -2,7 +2,11 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="item-form" label-position="left" label-width="70px">
       <el-form-item :label="$t('$trackType')">
-        <NSelect v-model="state.track_type" :dataList="state.typeList" class="select-Width1"></NSelect>
+        <NSelect
+          v-model="state.track_type"
+          :dataList="state.typeList"
+          class="select-Width1"
+        ></NSelect>
       </el-form-item>
       <el-form-item :label="$t('$logDate')">
         <NDatePicker v-model="state.dateStart" :clearable="false"></NDatePicker>
@@ -15,14 +19,27 @@
     </el-form>
   </ConditionFrame>
   <ResultFrame>
-    <ChartFrame :chartId="chartId" class="n-margin-bottom20" @download="getData('download', $event)" :collapse="true">
+    <ChartFrame
+      :chartId="chartId"
+      class="n-margin-bottom20"
+      @download="getData('download', $event)"
+      :collapse="true"
+    >
       <template #title>
-        <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+        <q-icon
+          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
+        ></q-icon>
         {{ tableTitle }}
       </template>
       <template #content>
         <div class="item-table-content" v-loading="loading">
-          <NTable border :tableName="state.tableName" :tableData="result" :headerMethod="headerMethod" :arraySpanMethod="arraySpanMethod"></NTable>
+          <NTable
+            border
+            :tableName="state.tableName"
+            :tableData="result"
+            :headerMethod="headerMethod"
+            :arraySpanMethod="arraySpanMethod"
+          ></NTable>
         </div>
         <div class="item-pagination-content">
           <el-pagination
@@ -90,8 +107,12 @@ const state = reactive({
     { label: $t('$trackTypeTitle'), value: 'title' }
   ],
   track_type: arrayToString(route.query.track_type) || defaultTrackType,
-  dateStart: arrayToString(route.query.dateStart) || dayjs(getAddDate(now, 'month', -1).setDate(1)).format(dateFormat),
-  dateEnd: arrayToString(route.query.date_end) || dayjs(getAddDate(now, 'day', -2)).format(dateFormat),
+  dateStart:
+    arrayToString(route.query.dateStart) ||
+    dayjs(getAddDate(now, 'month', -1).setDate(1)).format(dateFormat),
+  dateEnd:
+    arrayToString(route.query.date_end) ||
+    dayjs(getAddDate(now, 'day', -2)).format(dateFormat),
   unique_item_code: arrayToString(route.query.unique_item_code),
   cid_path: arrayToString(route.query.cid_path),
   itemName: '',
@@ -103,7 +124,7 @@ state.selectedTrackType = selectedTrackType()
 
 state.tableName = tableRow.getTable(state.track_type)
 
-breadCrumb().then(data => {
+breadCrumb().then((data) => {
   emit('change-bread-crumb', data)
 })
 // TODO: rakuten/yahoo以外はどうするの？
@@ -111,11 +132,12 @@ if (!['rakuten', 'yahoo'].includes(market)) {
   // redirect to
 }
 
-const { loading, curPage, pageSize, result, totalNum, fetchData } = usePagination({
-  apiFunc: getItemTrackData,
-  params: getParams(),
-  cancelMountedQuery: true
-})
+const { loading, curPage, pageSize, result, totalNum, fetchData } =
+  usePagination({
+    apiFunc: getItemTrackData,
+    params: getParams(),
+    cancelMountedQuery: true
+  })
 
 function nullOrArray(value) {
   if (value instanceof Array && value.length) return value
@@ -129,7 +151,7 @@ function getParams() {
     date_end: state.dateEnd,
     track_type: state.track_type,
     market,
-    catalog_id: catalogId,
+    // catalog_id: catalogId,
     unique_item_codes: nullOrArray(state.unique_item_code),
     cid_path: state.cid_path
   }
@@ -139,7 +161,10 @@ async function breadCrumb() {
   const ret = []
 
   if (state.unique_item_code) {
-    const { data: response } = await getItemInfo({ market, unique_item_codes: nullOrArray(state.unique_item_code) })
+    const { data: response } = await getItemInfo({
+      market,
+      unique_item_codes: nullOrArray(state.unique_item_code)
+    })
     ret.push({ linkName: response.data.list[0].item_title })
   }
   ret.push({ linkName: state.selectedTrackType })
@@ -195,7 +220,7 @@ function getData(type, info) {
       router.push({ path: route.path, query: params })
 
       state.selectedTrackType = selectedTrackType()
-      breadCrumb().then(data => {
+      breadCrumb().then((data) => {
         emit('change-bread-crumb', data)
       })
       fetchData(1)

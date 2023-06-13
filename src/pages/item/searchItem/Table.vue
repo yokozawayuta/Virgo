@@ -84,15 +84,10 @@
 <script>
 import { defineComponent, inject, reactive, toRefs, watch, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { cloneDeep } from 'lodash'
-import { ElMessage, ElTooltip } from 'element-plus'
 
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { numFormat } from 'src/util/numFormat'
-import { NDownLoad } from 'src/util/download'
+import { ElMessage, ElTooltip } from 'element-plus'
+import { cloneDeep } from 'lodash'
+
 import {
   searchItem,
   getCatalogs,
@@ -100,17 +95,22 @@ import {
   ITEM_URL,
   RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
+import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
+import { NDownLoad } from 'src/util/download'
+import { getSmallImg } from 'src/util/getSmallImg.js'
+import { useMixPagination } from 'src/util/mixPagination.js'
+import { numFormat } from 'src/util/numFormat'
 
-import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
-import NTable from 'src/components/NTable'
-import ToolTip from 'src/components/Tooltip'
 import NButton from 'src/components/NButton'
+import NTable from 'src/components/NTable'
+import ResultFrame from 'src/components/ResultFrame'
+import ToolTip from 'src/components/Tooltip'
 import NSelect from 'src/components/form/NSelect'
-
+import ItemCompare from 'src/components/pages/item/ItemCompare'
 import ItemNoticeDialog from 'src/components/pages/item/ItemNoticeDialog'
 import ItemNoticePanel from 'src/components/pages/item/ItemNoticePanel'
-import ItemCompare from 'src/components/pages/item/ItemCompare'
 
 export default defineComponent({
   inheritAttrs: false,
