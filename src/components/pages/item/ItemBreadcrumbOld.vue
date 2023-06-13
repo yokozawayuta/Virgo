@@ -33,6 +33,7 @@
 <script>
 import { defineComponent, reactive, toRefs, computed } from 'vue'
 import { useRouter } from 'vue-router'
+
 import { $t } from 'src/boot/i18n'
 
 import Render from 'src/components/pages/item/RenderOld'
@@ -284,4 +285,3 @@ export default defineComponent({
   }
 })
 </script>
-<style scoped lang="scss"></style>

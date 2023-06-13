@@ -42,11 +42,13 @@
 <script>
 import { defineComponent, reactive, toRefs, nextTick, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+
 import * as echarts from 'echarts'
 
-import store from 'src/store/index.js'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 import { useChart } from 'src/util/chart.js'
+
 import ChartFrame from 'src/components/ChartFrame'
 import NButton from 'src/components/NButton'
 

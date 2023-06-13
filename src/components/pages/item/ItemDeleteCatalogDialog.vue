@@ -24,10 +24,11 @@
 <script>
 import { defineComponent, inject, reactive, toRefs } from 'vue'
 import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
-import { $t } from 'src/boot/i18n'
 import { deleteCatalog, RESPONSE_CODE_SUCCESS } from 'src/api/item.js'
+import { $t } from 'src/boot/i18n'
 
 export default defineComponent({
   name: 'DeleteDialog',
@@ -87,4 +88,3 @@ export default defineComponent({
   }
 })
 </script>
-<style scoped lang="scss"></style>

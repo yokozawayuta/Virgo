@@ -32,5 +32,3 @@ const changeBreadCrumb = (value) => {
 
 defineExpose(['selectedTab', 'currentBreadCrumb'])
 </script>
-
-<style scoped lang="scss"></style>

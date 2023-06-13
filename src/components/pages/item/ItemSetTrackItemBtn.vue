@@ -14,9 +14,11 @@
 </template>
 <script>
 import { defineComponent, ref, watch } from 'vue'
-import { $t } from 'src/boot/i18n'
+
 import { ElMessage } from 'element-plus'
+
 import { setTrackItem, RESPONSE_CODE_SUCCESS } from 'src/api/item'
+import { $t } from 'src/boot/i18n'
 
 export default defineComponent({
   props: {

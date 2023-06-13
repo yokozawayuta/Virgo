@@ -19,7 +19,9 @@
 </template>
 <script>
 import { defineComponent } from 'vue'
+
 import { $t } from 'src/boot/i18n'
+
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable.vue'
 export default defineComponent({
@@ -58,5 +60,3 @@ export default defineComponent({
   }
 })
 </script>
-<style lang="scss" scoped>
-</style>

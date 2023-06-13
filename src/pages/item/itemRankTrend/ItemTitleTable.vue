@@ -47,13 +47,14 @@
 <script>
 import { defineComponent, reactive, toRefs, watch, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+
 import dayjs from 'dayjs'
 import diffMatchPatch from 'diff_match_patch'
 
 import { $t } from 'src/boot/i18n'
-import { numFormat } from 'src/util/numFormat'
 import store from 'src/store/index.js'
 import { arrayToString, getAddDate, getSmallImg } from 'src/util'
+import { numFormat } from 'src/util/numFormat'
 
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'

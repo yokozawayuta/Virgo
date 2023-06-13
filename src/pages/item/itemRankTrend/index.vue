@@ -12,8 +12,8 @@ import { useRoute } from 'vue-router'
 
 import Breadcrumb from 'src/components/pages/item/ItemBreadcrumbOld'
 
-import Monthly from 'src/pages/item/itemRankTrend/Monthly'
 import Daily from 'src/pages/item/itemRankTrend/Daily'
+import Monthly from 'src/pages/item/itemRankTrend/Monthly'
 
 export default defineComponent({
   name: 'itemRankTrendindex',

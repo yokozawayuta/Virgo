@@ -7,30 +7,26 @@
       </template>
       <template #content>
         <div v-loading="isLoading">
-          <SalesChart
-            :chartId="mainChartId"
-            :resultState=resultState />
-          <RankingChart
-            :chartId="mainChartId"
-            :resultState=resultState />
+          <SalesChart :chartId="mainChartId" :resultState="resultState" />
+          <RankingChart :chartId="mainChartId" :resultState="resultState" />
         </div>
       </template>
     </ChartFrame>
-    <ItemList
-      :resultState=resultState
-      :isLoading=isLoading />
+    <ItemList :resultState="resultState" :isLoading="isLoading" />
   </ResultFrame>
 </template>
 
 <script>
 import { computed, defineComponent } from 'vue'
+
 import { useChart } from 'src/util/chart.js'
-import ResultFrame from 'src/components/ResultFrame'
+
 import ChartFrame from 'src/components/ChartFrame.vue'
+import ResultFrame from 'src/components/ResultFrame'
 
 import ItemList from './ItemList.vue'
-import SalesChart from './SalesChart.vue'
 import RankingChart from './RankingChart.vue'
+import SalesChart from './SalesChart.vue'
 
 export default defineComponent({
   components: {
@@ -53,9 +49,7 @@ export default defineComponent({
   },
   setup(props, { emit }) {
     const mainChartId = computed(() => `trend-result-${props.reportType}`)
-    const {
-      resize
-    } = useChart({
+    const { resize } = useChart({
       type: 'bar',
       id: 'mainTrendChartId'
     })
@@ -67,5 +61,4 @@ export default defineComponent({
 })
 </script>
 
-<style>
-</style>
+<style></style>

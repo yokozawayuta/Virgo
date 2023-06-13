@@ -23,10 +23,12 @@
 </template>
 <script>
 import { defineComponent, ref, inject, reactive, toRefs } from 'vue'
-import { ElMessage } from 'element-plus'
 import { useRoute } from 'vue-router'
-import { $t } from 'src/boot/i18n'
+
+import { ElMessage } from 'element-plus'
+
 import { noticeItems } from 'src/api/item.js'
+import { $t } from 'src/boot/i18n'
 
 export default defineComponent({
   name: 'DeleteDialog',
