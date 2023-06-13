@@ -6,14 +6,14 @@
       </el-checkbox-group>
     </el-col>
     <el-col :span="20" >
-      <div class="stat-breadCrumb ">
+      <div class="stat-breadCrumb report-title ">
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0"> > </span>
           <span :class="index === 0 ? 'shop-hover-underline' : ''" @click="index === 0 ? goTo('dashboard') : ''">{{ item.title }}</span>
         </template>
       </div>
-      <div class="report-list">
-        <div v-for="(item, index) in reportArr" :key="index">
+      <div >
+        <div v-for="(item, index) in reportArr" :key="index" class="report-list">
 
         </div>
       </div>

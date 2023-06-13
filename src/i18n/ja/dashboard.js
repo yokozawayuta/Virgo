@@ -12,6 +12,7 @@ export default {
   $dashboard_report_5: '最近のヒット商品',
   $dashboard_report_6: '新ランク入り商品',
   $dashboard_report_7: '改名追跡',
-  $dashboard_report_8: '価格追跡'
+  $dashboard_report_8: '価格追跡',
+  $dashboard_date: '日付範囲'
 
 }

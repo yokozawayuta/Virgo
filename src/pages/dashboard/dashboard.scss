@@ -4,6 +4,7 @@
   }
   .el-col-20{
     padding-left: 30px;
+    padding-right: 15px ;
   }
 }
 .report-check{
@@ -35,4 +36,13 @@
     top: 1px;
     width: 4px;
   }
+}
+.report-title{
+  margin:  20px 0!important;
+}
+.report-list{
+  background-color: white;
+  margin-bottom: 20px;
+  height: 527px;
+  width: 100%;
 }
