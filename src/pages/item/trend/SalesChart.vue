@@ -13,12 +13,10 @@ export default defineComponent({
   props: {
     chartId: {
       type: String,
-      // FIXME: typo
-      requierd: true
+      required: true
     },
     resultState: {
-      // FIXME: typo
-      requierd: true
+      required: true
     }
   },
   setup(props, { emit }) {

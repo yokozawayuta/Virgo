@@ -523,7 +523,7 @@ const routes = [
         meta: {
           title: $t('$dashboard')
         },
-        component: () => import('pages/dashboard/home.vue')
+        component: () => import('pages/dashboard/Index.vue')
       },
       {
         path: '/dashboard/addchart',
@@ -535,7 +535,7 @@ const routes = [
       },
       {
         path: 'test',
-        component: () => import('pages/dashboard/Report')
+        component: () => import('pages/dashboard/Index.vue')
         // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
       },
       {
