@@ -11,7 +11,7 @@
         レポート設定
       </NButton>
 
-      <q-icon name="fas fa-cog" class="setting-icon">
+      <q-icon name="fas fa-cog" class="setting-icon" v-else>
         <q-menu :offset="[100, 10]">
           <q-list class="mlist">
             <q-item
@@ -71,11 +71,27 @@
 
     <div>
       <!-- chart -->
+      <TitleTrack
+        v-if="reportType === 7 && Object.keys(data).length > 0"
+        :emptyReport="emptyReport"
+        :data="data"
+      ></TitleTrack>
+      <PriceTrack
+        v-if="reportType === 8 && Object.keys(data).length > 0"
+        :emptyReport="emptyReport"
+        :data="data"
+      ></PriceTrack>
     </div>
 
     <el-dialog v-model="settingVisible" title="設定を変更">
       <!-- put 《condition》 here!!!!!!!!!-->
-
+      <TitleTrackCondition
+        v-if="reportType === 7 || reportType === 8"
+        :defaultCondition="defaultCondition"
+        :emptyReport="emptyReport"
+        :reportType="reportType"
+        :ref="'ref' + reportType"
+      ></TitleTrackCondition>
       <template #footer>
         <div class="b-flex b-justify-center">
           <NButton
@@ -229,11 +245,19 @@ import { NDownLoad } from 'src/util/index.js'
 
 import { NButton, NInput, NDialog } from 'src/components/index.js'
 
+import { TitleTrack, PriceTrack, TitleTrackCondition } from './dashboard'
 import fakeData from './fakeData.json'
 
 export default {
   name: 'Report',
-  components: { NButton, NInput, NDialog },
+  components: {
+    NButton,
+    NInput,
+    NDialog,
+    TitleTrack,
+    PriceTrack,
+    TitleTrackCondition
+  },
   emits: ['refresh'],
   props: {
     reportId: {
@@ -274,12 +298,15 @@ export default {
       defaultCondition: {}, // ######
       data: {}, // ######
       loading: false, // #######
-      ref1: null
+      ref1: null,
+      ref7: null,
+      ref8: null
     })
 
     // dialog--start
     const dialogState = reactive({
       settingVisible: false,
+      confirmVisible: false,
       renameVisible: false,
       copyVisible: false,
       deleteVisible: false,
@@ -312,7 +339,8 @@ export default {
         case 'set':
           params = {
             ...state['ref' + props.reportType].condition,
-            report_id: emptyReport.value ? null : props.reportId
+            report_id: emptyReport.value ? null : props.reportId,
+            report_type: props.reportType
           }
           break
       }
@@ -374,7 +402,7 @@ export default {
     }
 
     function fetchFakeReportData(type) {
-      state.data = fakeData[type]
+      state.data = fakeData[type].data
     }
 
     async function deleteReport() {
@@ -415,7 +443,7 @@ export default {
       }
       state.copyReportTitle = state.reportTitleVal + 'のコピー'
       if (emptyReport.value) {
-        fetchFakeReportData(props.reportTitle)
+        fetchFakeReportData(props.reportType)
       } else {
         fetchReportData('search')
       }
@@ -445,8 +473,8 @@ export default {
 </script>
 <style lang="scss" scoped>
 .report-frame {
-  padding: 10px 15px;
-  margin: 15px 20px 15px 15px;
+  padding: 10px 15px 20px 15px;
+  margin: 15px 20px 20px 15px;
   background-color: #fff;
   border: 0px solid transparent;
   border-radius: 4px;
