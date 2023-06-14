@@ -72,27 +72,26 @@
 <script>
 import { reactive, toRefs, ref, watch, onMounted, provide } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElTooltip } from 'element-plus'
-import dayjs from 'dayjs'
 
+import dayjs from 'dayjs'
+import { ElMessage, ElTooltip } from 'element-plus'
+
+import { getItemList } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
-
 import { NDownLoad } from 'src/util/download'
-import { numFormat } from 'src/util/numFormat'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
-import { getItemList } from 'src/api/item'
+import { numFormat } from 'src/util/numFormat'
 
-import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
 import NormalBtn from 'src/components/NormalBtn.vue'
+import ResultFrame from 'src/components/ResultFrame'
 import Tooltip from 'src/components/Tooltip.vue'
-
-import SetTrackItemBtn from 'src/components/pages/item/ItemSetTrackItemBtn.vue'
 import ItemCompare from 'src/components/pages/item/ItemCompare'
+import SetTrackItemBtn from 'src/components/pages/item/ItemSetTrackItemBtn.vue'
 // import ItemNoticePanel from 'src/components/pages/item/ItemNoticePanel' // not implement until bug solved
 
 export default {
@@ -205,26 +204,22 @@ export default {
           minWidth: 90,
           prop: 'index',
           fixed: true,
-          // prettier-ignore
           render(h, scope) {
             return h(
               <div class="table-category">
-                {scope.category
-                  ? Object.keys(scope?.category)?.map((key, index) => (
-                      <span>
-                        {' '}
-                        {index > 0 ? <span class="red">»</span> : ''}{' '}
-                        <span
-                          class="table-title"
-                          onClick={() => {
-                            getItemData('category', key)
-                          }}
-                        >
-                          {scope?.category[key]}
-                        </span>
-                      </span>
-                  ))
-                  : ''}
+                {Object.keys(scope?.category)?.map((key, index) => (
+                  <span>
+                    {index > 0 ? <span class="red">»</span> : ''}
+                    <span
+                      class="table-title"
+                      onClick={() => {
+                        getItemData('category', key)
+                      }}
+                    >
+                      {scope?.category[key]}
+                    </span>
+                  </span>
+                ))}
               </div>
             )
           }
@@ -330,20 +325,19 @@ export default {
                   sortable: 'custom',
                   width: 105,
                   fitColumn: true,
-                  // prettier-ignore
                   headerRender(h, scope) {
+                    let str = ''
+                    if (state.market === 'rakuten') {
+                      str = $t('$salesDescription7daysRakuten')
+                    } else if (state.market === 'yahoo') {
+                      str = $t('$salesDescription7daysYahoo')
+                    } else {
+                      str = $t('$salesDescription7daysAmazon')
+                    }
                     return (
                       <span>
                         <span>{$t('$sales')}</span>
-                        <Tooltip
-                          msg={
-                            state.market === 'rakuten'
-                              ? $t('$salesDescription7daysRakuten')
-                              : state.market === 'yahoo'
-                                ? $t('$salesDescription7daysYahoo')
-                                : $t('$salesDescription7daysAmazon')
-                          }
-                        ></Tooltip>
+                        <Tooltip msg={str}></Tooltip>
                       </span>
                     )
                   }
@@ -368,20 +362,19 @@ export default {
                   width: 105,
                   sortable: 'custom',
                   fitColumn: true,
-                  // prettier-ignore
                   headerRender(h, scope) {
+                    let str = ''
+                    if (state.market === 'rakuten') {
+                      str = $t('$salesDescription14daysRakuten')
+                    } else if (state.market === 'yahoo') {
+                      str = $t('$salesDescription14daysYahoo')
+                    } else {
+                      str = $t('$salesDescription14daysAmazon')
+                    }
                     return (
                       <span>
                         <span>{$t('$sales')}</span>
-                        <Tooltip
-                          msg={
-                            state.market === 'rakuten'
-                              ? $t('$salesDescription14daysRakuten')
-                              : state.market === 'yahoo'
-                                ? $t('$salesDescription14daysYahoo')
-                                : $t('$salesDescription14daysAmazon')
-                          }
-                        ></Tooltip>
+                        <Tooltip msg={str}></Tooltip>
                       </span>
                     )
                   }
@@ -406,20 +399,19 @@ export default {
                   width: 105,
                   sortable: 'custom',
                   fitColumn: true,
-                  // prettier-ignore
                   headerRender(h, scope) {
+                    let str = ''
+                    if (state.market === 'rakuten') {
+                      str = $t('$salesDescription30daysRakuten')
+                    } else if (state.market === 'yahoo') {
+                      str = $t('$salesDescription30daysYahoo')
+                    } else {
+                      str = $t('$salesDescription30daysAmazon')
+                    }
                     return (
                       <span>
                         <span>{$t('$sales')}</span>
-                        <Tooltip
-                          msg={
-                            state.market === 'rakuten'
-                              ? $t('$salesDescription30daysRakuten')
-                              : state.market === 'yahoo'
-                                ? $t('$salesDescription30daysYahoo')
-                                : $t('$salesDescription30daysAmazon')
-                          }
-                        ></Tooltip>
+                        <Tooltip msg={str}></Tooltip>
                       </span>
                     )
                   }
@@ -607,11 +599,16 @@ export default {
     watch(
       () => pickupItems.value.length,
       (newVal) => {
-        localStorage.setItem('item-compareItems', JSON.stringify(pickupItems.value))
+        localStorage.setItem(
+          'item-compareItems',
+          JSON.stringify(pickupItems.value)
+        )
       }
     )
     onMounted(() => {
-      const status = JSON.parse(localStorage.getItem('item-compareItems') || '[]')
+      const status = JSON.parse(
+        localStorage.getItem('item-compareItems') || '[]'
+      )
       if (status.length) {
         pickupItems.value = status
       }

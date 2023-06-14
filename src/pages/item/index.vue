@@ -5,4 +5,3 @@ export default {
   name: 'ItemAnalysis'
 }
 </script>
-<style lang="scss" scoped></style>

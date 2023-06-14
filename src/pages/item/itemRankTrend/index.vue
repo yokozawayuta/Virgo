@@ -12,8 +12,8 @@ import { useRoute } from 'vue-router'
 
 import Breadcrumb from 'src/components/pages/item/ItemBreadcrumbOld'
 
-import Monthly from 'src/pages/item/itemRankTrend/Monthly'
 import Daily from 'src/pages/item/itemRankTrend/Daily'
+import Monthly from 'src/pages/item/itemRankTrend/Monthly'
 
 export default defineComponent({
   name: 'itemRankTrendindex',
@@ -25,7 +25,7 @@ export default defineComponent({
   setup() {
     const route = useRoute()
     const state = reactive({
-      catalogTitle: history.state.catalogName,
+      catalogTitle: '',
       market: route.query?.Cpage || 'rakuten',
       unique_item_codes: [],
       platform_shop_code: '',
@@ -36,13 +36,18 @@ export default defineComponent({
     const checkParams = () => {
       const query = route.query
       if (query?.unique_item_code !== '') {
-        state.unique_item_codes = [decodeURIComponent(query.unique_item_code)]
+        state.unique_item_codes = [query.unique_item_code]
       }
       if (query?.platform_shop_code !== '') {
         state.platform_shop_code = decodeURIComponent(query.platform_shop_code)
         state.access_type = 'shop'
       } else {
         state.access_type = 'item'
+      }
+      if (query?.catalogId !== '' && query?.catalogId !== undefined) {
+        state.catalogTitle = query.catalogTitle
+      } else if (history.state?.catalogName !== '') {
+        state.catalogTitle = history.state?.catalogName
       }
       if (query?.catalogId !== '') {
         state.catalogId = query.catalogId

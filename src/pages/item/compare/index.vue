@@ -4,6 +4,7 @@
 </template>
 <script>
 import { defineComponent, reactive, toRefs } from 'vue'
+
 import Breadcrumb from 'src/components/pages/item/ItemBreadcrumbOld'
 
 export default defineComponent({
@@ -19,4 +20,3 @@ export default defineComponent({
   }
 })
 </script>
-<style scoped lang="scss"></style>

@@ -1,6 +1,6 @@
 <template>
   <ConditionFrame icon="fas fa-sliders-h">
-    <el-form class="shop-form" label-position="left" label-width="70px">
+    <el-form class="shop-form" label-position="left" label-width="70px" v-loading="conditionLoading">
       <el-form-item prop="Col.prop" :label="$t('$category')">
         <CategoryCascade :cidPath="cidPath"  @callback="getCategory" v-if="showCategory"></CategoryCascade>
       </el-form-item>
@@ -85,6 +85,7 @@ export default {
         { label: $t('$shop_ads_search'), value: 2 }
       ],
       typeList1: [],
+      conditionLoading: false,
       monthList: [],
       adType: '',
       adType1: '',
@@ -358,9 +359,13 @@ export default {
         }
       }
     }
-    function getCategory(category) {
-      console.log(category, 4665)
-      state.cidPath = category
+    function getCategory(category, flag) {
+      if (!flag) {
+        state.conditionLoading = true
+      } else {
+        state.cidPath = category
+        state.conditionLoading = false
+      }
     }
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0

@@ -293,6 +293,7 @@ export default {
   $shop_category_compare: 'ジャンル比較',
   $shop_shop_compare: 'ショップ比較',
   $shop_item_codes: '商品番号',
+  $shop_item_codes_amazon: '商品ASIN',
   $shop_plachehodle_asin: 'ASIN or 商品名を入力',
   $shop_1v0_rank_best: '総合最高順位',
   $shop_1v0_rank: '総合順位',

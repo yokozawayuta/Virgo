@@ -1,0 +1,34 @@
+<template>
+  <Suspense>
+    <item-bread-crumb :current-bread-crumb="currentBreadCrumb" />
+
+    <template #fallback>
+      <p>Loading...</p>
+    </template>
+  </Suspense>
+
+  <item-list-tab :selected-tab="selectedTab">
+    <item-track-search @change-bread-crumb="changeBreadCrumb" />
+  </item-list-tab>
+</template>
+
+<script setup>
+import { ref } from 'vue'
+
+import ItemBreadCrumb from 'src/components/pages/item/ItemBreadCrumb.vue'
+import ItemListTab from 'src/components/pages/item/ItemListTab.vue'
+import ItemTrackSearch from 'src/components/pages/item/trackFromItemList/Search.vue'
+
+const selectedTab = ''
+const currentBreadCrumb = ref([])
+
+/**
+ * パンくずを変更する
+ * @param {object[]} value
+ */
+const changeBreadCrumb = (value) => {
+  currentBreadCrumb.value = value
+}
+
+defineExpose(['selectedTab', 'currentBreadCrumb'])
+</script>

@@ -94,11 +94,16 @@ export default defineComponent({
     watch(
       () => compareItemsRef.value.length,
       () => {
-        localStorage.setItem('item-compareItems', JSON.stringify(compareItemsRef.value))
+        localStorage.setItem(
+          'item-compareItems',
+          JSON.stringify(compareItemsRef.value)
+        )
       }
     )
     onMounted(() => {
-      const status = JSON.parse(localStorage.getItem('item-compareItems') || '[]')
+      const status = JSON.parse(
+        localStorage.getItem('item-compareItems') || '[]'
+      )
       if (status.length) {
         compareItemsRef.value = status
       }
@@ -109,5 +114,3 @@ export default defineComponent({
   }
 })
 </script>
-
-<style lang="scss" scoped></style>

@@ -29,8 +29,9 @@
 <script>
 import { defineComponent, reactive, toRefs, inject, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElTooltip, ElMessage } from 'element-plus'
+
 import { $t } from 'boot/i18n.js'
+import { ElTooltip, ElMessage } from 'element-plus'
 
 import { renameCatalog, RESPONSE_CODE_SUCCESS } from 'src/api/item.js'
 
