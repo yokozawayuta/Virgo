@@ -300,7 +300,8 @@ export default {
       loading: false, // #######
       ref1: null,
       ref7: null,
-      ref8: null
+      ref8: null,
+      key: 1
     })
 
     // dialog--start
@@ -346,7 +347,7 @@ export default {
       }
 
       const res = await setReportApi(params)
-      const { code } = res.data
+      const { code, data = {} } = res.data || {}
       if (code === 20000) {
         dialogState.apiDialogHeader = ''
         switch (type) {
@@ -366,7 +367,20 @@ export default {
           setVisible('apiDialogVisiable', false)
           // 刷新页面
           if (!emptyReport.value) {
-            emit('refresh')
+            switch (type) {
+              case 'copy':
+                emit('refresh', {
+                  type: 'copy',
+                  reportId: data.report_id,
+                  reportTitle: state.copyReportTitle,
+                  reportType: props.reportType
+                })
+                break
+              case 'set':
+                fetchReportData('search')
+                state.key++
+                break
+            }
           }
         }
         setVisible('apiDialogVisiable', true)
@@ -410,14 +424,14 @@ export default {
         report_id: props.reportId
       }
       const res = await deleteReportApi(params)
-      const { data } = res.data
+      const { data = {} } = res.data || {}
 
       if (data.success) {
         dialogState.apiDialogHeader = ''
         dialogState.apiDialogMsg = '削除されました'
         dialogState.apiDialogBtnFunc = () => {
           setVisible('apiDialogVisiable', false)
-          emit('refresh')
+          emit('refresh', { type: 'delete', reportId: props.reportId })
         }
         setVisible('apiDialogVisiable', true)
       }
@@ -428,7 +442,7 @@ export default {
         report_id: props.reportId
       }
       const res = await getReportConfig(params)
-      const { code, data } = res.data
+      const { code, data = {} } = res.data || {}
       if (code === 20000) {
         state.defaultCondition = data
         setVisible('settingVisible', true)
