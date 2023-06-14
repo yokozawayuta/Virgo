@@ -1,13 +1,11 @@
 <template>
   <div class="chart-title">{{ $t('$shop_detail_24') }}</div>
-  <div
-    :id=childChartId
-    :style="{ minHeight: '400px' }">
-  </div>
+  <div :id="childChartId" :style="{ minHeight: '400px' }"></div>
 </template>
 
 <script>
 import { computed, defineComponent, onMounted, watch } from 'vue'
+
 import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
 
@@ -27,7 +25,7 @@ export default defineComponent({
     const resultData = computed(() => props.resultState)
     // APIで返ってきたデータからsalesの値だけを抽出したもの
     const seriesData = computed(() => {
-      const itemNum = resultData.value.map(value => {
+      const itemNum = resultData.value.map((value) => {
         return {
           date: value.date,
           value: value.hot_item_num
@@ -44,19 +42,13 @@ export default defineComponent({
 
     // APIで返ってきたデータからdateの値だけを抽出したもの
     const dateData = computed(() => {
-      const dates = resultData.value.map(value => {
+      const dates = resultData.value.map((value) => {
         return value.date
       })
       return dates
     })
 
-    const {
-      mergeOption,
-      getOption,
-      setOption,
-      init,
-      drawChart
-    } = useChart({
+    const { mergeOption, getOption, setOption, init, drawChart } = useChart({
       type: 'bar',
       id: childChartId.value
     })
@@ -66,11 +58,7 @@ export default defineComponent({
         return false
       }
       const date = new Date(day)
-      if (date.getDay() % 6 === 0 || date.getDay() % 7 === 7) {
-        return true
-      } else {
-        return false
-      }
+      return !!(date.getDay() % 6 === 0 || date.getDay() % 7 === 7)
     }
 
     const tooltipHtml = (params) => {
@@ -145,5 +133,4 @@ export default defineComponent({
     }
   }
 })
-
 </script>

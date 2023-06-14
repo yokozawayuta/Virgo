@@ -1,36 +1,54 @@
 <template>
   <el-row class="report-content">
-    <el-col :span="4" >
+    <el-col :span="4">
       <el-checkbox-group v-model="reportArr" class="report-check">
-        <el-checkbox v-for="(item, index) in reportTypeList" :label="item.type" :key="index">{{ item.label }}</el-checkbox>
+        <el-checkbox
+          v-for="(item, index) in reportTypeList"
+          :label="item.type"
+          :key="index"
+        >
+          {{ item.label }}
+        </el-checkbox>
       </el-checkbox-group>
     </el-col>
-    <el-col :span="20" >
-      <div class="stat-breadCrumb report-title ">
+    <el-col :span="20">
+      <div class="stat-breadCrumb report-title">
         <template v-for="(item, index) in breadCrumb" :key="index">
-          <span class="split" v-if="index !== 0"> > </span>
-          <span :class="index === 0 ? 'shop-hover-underline' : ''" @click="index === 0 ? goTo('dashboard') : ''">{{ item.title }}</span>
+          <span class="split" v-if="index !== 0">></span>
+          <span
+            :class="index === 0 ? 'shop-hover-underline' : ''"
+            @click="index === 0 ? goTo('dashboard') : ''"
+          >
+            {{ item.title }}
+          </span>
         </template>
       </div>
-      <div >
-        <div v-for="(item, index) in reportArr" :key="index" class="report-list">
-
-        </div>
+      <div>
+        <Report
+          :reportType="item"
+          v-for="(item, index) in reportArr"
+          :key="index"
+        ></Report>
       </div>
     </el-col>
   </el-row>
 </template>
 <script>
 import { reactive, toRefs } from 'vue'
-import { $t } from 'src/boot/i18n'
 import { useRoute } from 'vue-router'
+
+import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
+
+import { Report } from './dashboard'
+
+// import titleTrackCondition from './titleTrack/titleTrackCondition.vue'
 export default {
-  components: {},
+  components: { Report },
   setup() {
     const route = useRoute()
     const state = reactive({
-      reportArr: [1, 2, 3, 4, 5, 6, 7, 8],
+      reportArr: [7, 8],
       market: route.query.Cpage || 'rakuten',
       reportTypeList: [
         { label: $t('$dashboard_report_1'), type: 1 },
@@ -42,7 +60,10 @@ export default {
         { label: $t('$dashboard_report_7'), type: 7 },
         { label: $t('$dashboard_report_8'), type: 8 }
       ],
-      breadCrumb: [{ title: $t('$dashboard') }, { title: $t('$dashboard_add_report') }]
+      breadCrumb: [
+        { title: $t('$dashboard') },
+        { title: $t('$dashboard_add_report') }
+      ]
     })
     function goTo(path) {
       router.push({ name: path, Cpage: state.market })

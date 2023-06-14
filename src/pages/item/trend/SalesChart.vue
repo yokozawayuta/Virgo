@@ -1,13 +1,11 @@
 <template>
   <div class="chart-title">{{ $t('$trend_table4') }}</div>
-  <div
-    :id=childChartId
-    :style="{ minHeight: '400px' }">
-  </div>
+  <div :id="childChartId" :style="{ minHeight: '400px' }"></div>
 </template>
 
 <script>
 import { computed, defineComponent, onMounted, watch } from 'vue'
+
 import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
 
@@ -15,9 +13,11 @@ export default defineComponent({
   props: {
     chartId: {
       type: String,
+      // FIXME: typo
       requierd: true
     },
     resultState: {
+      // FIXME: typo
       requierd: true
     }
   },
@@ -27,7 +27,7 @@ export default defineComponent({
     const resultData = computed(() => props.resultState)
     // APIで返ってきたデータからsalesの値だけを抽出したもの
     const seriesData = computed(() => {
-      const sales = resultData.value.map(value => {
+      const sales = resultData.value.map((value) => {
         return {
           date: value.date,
           value: Math.round(value.sales / 1000)
@@ -42,20 +42,14 @@ export default defineComponent({
       return series
     })
 
-    const {
-      mergeOption,
-      getOption,
-      setOption,
-      init,
-      drawChart
-    } = useChart({
+    const { mergeOption, getOption, setOption, init, drawChart } = useChart({
       type: 'bar',
       id: childChartId.value
     })
 
     // APIで返ってきたデータからdateの値だけを抽出したもの
     const dateData = computed(() => {
-      const dates = resultData.value.map(value => {
+      const dates = resultData.value.map((value) => {
         return value.date
       })
       return dates
@@ -66,11 +60,7 @@ export default defineComponent({
         return false
       }
       const date = new Date(day)
-      if (date.getDay() % 6 === 0 || date.getDay() % 7 === 7) {
-        return true
-      } else {
-        return false
-      }
+      return !!(date.getDay() % 6 === 0 || date.getDay() % 7 === 7)
     }
 
     const tooltipHtml = (params) => {
@@ -143,7 +133,4 @@ export default defineComponent({
     }
   }
 })
-
 </script>
-
-<style></style>

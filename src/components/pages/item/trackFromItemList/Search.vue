@@ -1,8 +1,12 @@
 <template>
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="item-form" label-position="left" label-width="70px">
-      <el-form-item :label="$t('$trackType')">
-        <NSelect v-model="state.track_type" :dataList="state.typeList" class="select-Width1"></NSelect>
+      <el-form-item :label="$t('$trackType')" v-if="!state.more">
+        <NSelect
+          v-model="state.track_type"
+          :dataList="state.typeList"
+          class="select-Width1"
+        ></NSelect>
       </el-form-item>
       <el-form-item :label="$t('$logDate')">
         <NDatePicker v-model="state.dateStart" :clearable="false"></NDatePicker>
@@ -15,14 +19,27 @@
     </el-form>
   </ConditionFrame>
   <ResultFrame>
-    <ChartFrame :chartId="chartId" class="n-margin-bottom20" @download="getData('download', $event)" :collapse="true">
+    <ChartFrame
+      :chartId="chartId"
+      class="n-margin-bottom20"
+      @download="getData('download', $event)"
+      :collapse="true"
+    >
       <template #title>
-        <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+        <q-icon
+          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
+        ></q-icon>
         {{ tableTitle }}
       </template>
       <template #content>
         <div class="item-table-content" v-loading="loading">
-          <NTable border :tableName="state.tableName" :tableData="result" :headerMethod="headerMethod" :arraySpanMethod="arraySpanMethod"></NTable>
+          <NTable
+            border
+            :tableName="state.tableName"
+            :tableData="result"
+            :headerMethod="headerMethod"
+            :arraySpanMethod="arraySpanMethod"
+          ></NTable>
         </div>
         <div class="item-pagination-content">
           <el-pagination
@@ -36,6 +53,7 @@
             @size-change="handleSizeChange"
           />
         </div>
+
         <div class="margin-collapse"></div>
       </template>
     </ChartFrame>
@@ -80,7 +98,7 @@ const tableTitle = ''
 const chartId = ''
 
 const market = arrayToString(route.query.Cpage) || 'rakuten'
-const catalogId = '0'
+const catalogId = 0
 
 const state = reactive({
   market,
@@ -89,11 +107,19 @@ const state = reactive({
     { label: $t('$trackTypePrice'), value: 'price' },
     { label: $t('$trackTypeTitle'), value: 'title' }
   ],
-  track_type: arrayToString(route.query.track_type) || defaultTrackType,
-  dateStart: arrayToString(route.query.dateStart) || dayjs(getAddDate(now, 'month', -1).setDate(1)).format(dateFormat),
-  dateEnd: arrayToString(route.query.date_end) || dayjs(getAddDate(now, 'day', -2)).format(dateFormat),
-  unique_item_code: arrayToString(route.query.unique_item_code),
+  track_type:
+    arrayToString(route.query.type) ||
+    arrayToString(route.query.track_type) ||
+    defaultTrackType,
+  dateStart:
+    arrayToString(route.query.dateStart) ||
+    dayjs(getAddDate(now, 'month', -1).setDate(1)).format(dateFormat),
+  dateEnd:
+    arrayToString(route.query.date_end) ||
+    dayjs(getAddDate(now, 'day', -2)).format(dateFormat),
+  unique_item_codes: route.query.unique_item_codes,
   cid_path: arrayToString(route.query.cid_path),
+  more: !!arrayToString(route.query.more),
   itemName: '',
   selectedTrackType: '',
   tableName: [],
@@ -103,7 +129,7 @@ state.selectedTrackType = selectedTrackType()
 
 state.tableName = tableRow.getTable(state.track_type)
 
-breadCrumb().then(data => {
+breadCrumb().then((data) => {
   emit('change-bread-crumb', data)
 })
 // TODO: rakuten/yahoo以外はどうするの？
@@ -111,11 +137,12 @@ if (!['rakuten', 'yahoo'].includes(market)) {
   // redirect to
 }
 
-const { loading, curPage, pageSize, result, totalNum, fetchData } = usePagination({
-  apiFunc: getItemTrackData,
-  params: getParams(),
-  cancelMountedQuery: true
-})
+const { loading, curPage, pageSize, result, totalNum, fetchData } =
+  usePagination({
+    apiFunc: getItemTrackData,
+    params: getParams(),
+    cancelMountedQuery: true
+  })
 
 function nullOrArray(value) {
   if (value instanceof Array && value.length) return value
@@ -123,14 +150,17 @@ function nullOrArray(value) {
   return [value]
 }
 function getParams() {
+  const uic = nullOrArray(state.unique_item_codes)
+  // const clid = uic ? undefined : catalogId
+
   return {
     Cpage: toCamelize(market).replace(/^Rakuten$/, ''),
     date_start: state.dateStart,
     date_end: state.dateEnd,
     track_type: state.track_type,
     market,
-    catalog_id: catalogId,
-    unique_item_codes: nullOrArray(state.unique_item_code),
+    // catalog_id: clid,
+    unique_item_codes: uic,
     cid_path: state.cid_path
   }
 }
@@ -138,11 +168,14 @@ function getParams() {
 async function breadCrumb() {
   const ret = []
 
-  if (state.unique_item_code) {
-    const { data: response } = await getItemInfo({ market, unique_item_codes: nullOrArray(state.unique_item_code) })
+  if (state.unique_item_codes?.length) {
+    const { data: response } = await getItemInfo({
+      market,
+      unique_item_codes: nullOrArray(state.unique_item_codes)
+    })
     ret.push({ linkName: response.data.list[0].item_title })
   }
-  ret.push({ linkName: state.selectedTrackType })
+  !state.more && ret.push({ linkName: state.selectedTrackType })
   return ret
 }
 
@@ -186,16 +219,12 @@ function getData(type, info) {
       break
     case 'search':
       // apiとpageのparameterの違いを吸収
-      delete params.catalog_id
       delete params.market
-      params.catalogId = catalogId
-      delete params.unique_item_codes
-      params.unique_item_code = state.unique_item_code
 
       router.push({ path: route.path, query: params })
 
       state.selectedTrackType = selectedTrackType()
-      breadCrumb().then(data => {
+      breadCrumb().then((data) => {
         emit('change-bread-crumb', data)
       })
       fetchData(1)
@@ -223,17 +252,20 @@ function selectedTrackType() {
 
 :deep(.el-table .cell) {
   color: #333 !important;
-  padding: 0px !important;
+  padding: 0 !important;
 }
+
 :deep(.el-table .el-table__cell) {
   padding: 5px;
 }
+
 :deep(tr:nth-child(odd)) {
   --el-table-tr-bg-color: #f9f9f9;
 }
+
 :deep(.el-pagination) {
-  margin-top: 0px;
-  padding-top: 8px;
+  margin-top: 0;
   padding-bottom: 8px;
+  padding-top: 8px;
 }
 </style>

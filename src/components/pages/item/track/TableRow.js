@@ -61,13 +61,14 @@ class TableRow {
       // const categoryId = cid.replaceAll('@', '').split('#').slice(-1)[0]
       const categoryName = category[cid]
       const href = generateURL({
-        path: '/item/track',
+        path: this.route.path,
         query: {
-          ...this.route.query,
           Cpage: this.market,
+          catalogId: this.catalogId,
+          ...this.route.query,
           cid_path: cid,
           page: undefined,
-          catalogId: this.catalogId
+          unique_item_codes: undefined
         }
       })
 
@@ -85,7 +86,8 @@ class TableRow {
       label: $t('$shopName'),
       width: 'auto',
       maxWidth: 200,
-      render: (_h, scope) => this.externalTableLink(scope.shop_url, scope.shop_title)
+      render: (_h, scope) =>
+        this.externalTableLink(scope.shop_url, scope.shop_title)
     }
   }
 
@@ -95,7 +97,12 @@ class TableRow {
       width: 70,
       render: (h, scope) => {
         const image = scope.item_image
-        return <img src={image && getSmallImg(this.market, image)} style="width: 60px" />
+        return (
+          <img
+            src={image && getSmallImg(this.market, image)}
+            style="width: 60px"
+          />
+        )
       }
     }
   }
@@ -105,7 +112,8 @@ class TableRow {
       label: $t('$itemName'),
       width: 'auto',
       minWidth: 300,
-      render: (_h, scope) => this.externalTableLink(scope.item_url, scope.item_title)
+      render: (_h, scope) =>
+        this.externalTableLink(scope.item_url, scope.item_title)
     }
   }
 
@@ -163,8 +171,13 @@ class TableRow {
       width: 'auto',
       minWidth: 35,
       render: (_h, scope) => {
-        const uic = scope.unique_item_code
-        const href = generateURL({ path: '/item/track', query: { ...this.route.query, unique_item_code: uic } })
+        const href = generateURL({
+          path: this.route.path,
+          query: {
+            ...this.route.query,
+            unique_item_codes: [scope.unique_item_code]
+          }
+        })
         return (
           <div class="table-title">
             <router-link to={href}>{$t('$confirmItem')}</router-link>
@@ -198,7 +211,9 @@ class TableRow {
       minWidth: 35,
       render: (h, scope) => {
         const isUpper = scope.after_price > scope.pre_price
-        const iconClass = isUpper ? 'fa fa-2x fa-arrow-up' : 'fa fa-2x fa-arrow-down'
+        const iconClass = isUpper
+          ? 'fa fa-2x fa-arrow-up'
+          : 'fa fa-2x fa-arrow-down'
         return (
           <>
             {numFormat(scope.after_price)}
