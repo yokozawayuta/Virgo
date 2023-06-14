@@ -11,7 +11,7 @@
         レポート設定
       </NButton>
 
-      <q-icon name="fas fa-cog" class="setting-icon">
+      <q-icon name="fas fa-cog" class="setting-icon" v-else>
         <q-menu :offset="[100, 10]">
           <q-list class="mlist">
             <q-item
@@ -312,7 +312,9 @@ export default {
         case 'set':
           params = {
             ...state['ref' + props.reportType].condition,
-            report_id: emptyReport.value ? null : props.reportId
+            report_id: emptyReport.value ? null : props.reportId,
+            report_type: props.reportType,
+            report_title: state.reportTitleVal
           }
           break
       }
@@ -415,7 +417,7 @@ export default {
       }
       state.copyReportTitle = state.reportTitleVal + 'のコピー'
       if (emptyReport.value) {
-        fetchFakeReportData(props.reportTitle)
+        fetchFakeReportData(props.reportType)
       } else {
         fetchReportData('search')
       }
