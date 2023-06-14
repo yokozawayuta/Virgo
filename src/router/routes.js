@@ -1,4 +1,5 @@
 import { $t } from 'boot/i18n'
+
 import store from 'src/store/index.js'
 const routes = [
   {
@@ -186,15 +187,24 @@ const routes = [
               },
               {
                 path: 'itemPriceTrendSingle',
-                redirect: { name: 'itemPriceTrendSingle', query: { Cpage: 'yahoo' } }
+                redirect: {
+                  name: 'itemPriceTrendSingle',
+                  query: { Cpage: 'yahoo' }
+                }
               },
               {
                 path: 'trackFromItemList/:id',
-                redirect: { name: 'itemTrackFromItemList', query: { Cpage: 'yahoo' } }
+                redirect: {
+                  name: 'itemTrackFromItemList',
+                  query: { Cpage: 'yahoo' }
+                }
               },
               {
                 path: 'trackFromItemList',
-                redirect: { name: 'itemTrackFromItemList', query: { Cpage: 'yahoo' } }
+                redirect: {
+                  name: 'itemTrackFromItemList',
+                  query: { Cpage: 'yahoo' }
+                }
               }
             ]
           }
@@ -245,7 +255,10 @@ const routes = [
               },
               {
                 path: 'compareItem',
-                redirect: { name: 'itemCompareItem', query: { Cpage: 'amazon' } }
+                redirect: {
+                  name: 'itemCompareItem',
+                  query: { Cpage: 'amazon' }
+                }
               },
               {
                 path: 'itemPriceTrend',
@@ -253,15 +266,24 @@ const routes = [
               },
               {
                 path: 'itemPriceTrendSingle',
-                redirect: { name: 'itemPriceTrendSingle', query: { Cpage: 'amazon' } }
+                redirect: {
+                  name: 'itemPriceTrendSingle',
+                  query: { Cpage: 'amazon' }
+                }
               },
               {
                 path: 'trackFromItemList/:id',
-                redirect: { name: 'itemTrackFromItemList', query: { Cpage: 'amazon' } }
+                redirect: {
+                  name: 'itemTrackFromItemList',
+                  query: { Cpage: 'amazon' }
+                }
               },
               {
                 path: 'trackFromItemList',
-                redirect: { name: 'itemTrackFromItemList', query: { Cpage: 'amazon' } }
+                redirect: {
+                  name: 'itemTrackFromItemList',
+                  query: { Cpage: 'amazon' }
+                }
               }
             ]
           }
@@ -385,15 +407,18 @@ const routes = [
                 path: 'shopItems',
                 name: 'shopItems',
                 component: () => import('pages/shop/shopCompare/index.vue')
-              }, {
+              },
+              {
                 path: 'shopTrend',
                 name: 'shopTrend',
                 component: () => import('pages/shop/shopCompare/index.vue')
-              }, {
+              },
+              {
                 path: 'strategyCompare',
                 name: 'strategyCompare',
                 component: () => import('pages/shop/shopCompare/index.vue')
-              }, {
+              },
+              {
                 path: 'categoryCompare',
                 name: 'categoryCompare',
                 component: () => import('pages/shop/shopCompare/index.vue')
@@ -441,7 +466,8 @@ const routes = [
             path: 'list',
             name: 'marketingList',
             component: () => import('pages/shop/list/Index.vue')
-          }, {
+          },
+          {
             path: 'search',
             name: 'marketingSearch',
             component: () => import('pages/shop/search/MarketingSearch.vue')
@@ -474,7 +500,6 @@ const routes = [
             next({ name: 'error' })
           }
         }
-
       },
       {
         path: '/statPro',
@@ -509,8 +534,8 @@ const routes = [
         component: () => import('pages/dashboard/addReport.vue')
       },
       {
-        path: 'test'
-        // component: () => import('pages/stat/component/index.vue')
+        path: 'test',
+        component: () => import('pages/dashboard/Report')
         // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')
       },
       {

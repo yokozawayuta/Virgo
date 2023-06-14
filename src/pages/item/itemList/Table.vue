@@ -102,10 +102,10 @@
 <script>
 import { defineComponent, reactive, toRefs, inject, ref, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ElMessage, ElTooltip } from 'element-plus'
-import { $t } from 'src/boot/i18n'
-import { cloneDeep } from 'lodash'
+
 import dayjs from 'dayjs'
+import { ElMessage, ElTooltip } from 'element-plus'
+import { cloneDeep } from 'lodash'
 
 import {
   getItemList,
@@ -116,25 +116,25 @@ import {
   ITEM_URL,
   RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
+import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { numFormat } from 'src/util/numFormat'
 import { NDownLoad } from 'src/util/download'
+import { getSmallImg } from 'src/util/getSmallImg.js'
+import { useMixPagination } from 'src/util/mixPagination.js'
+import { numFormat } from 'src/util/numFormat'
 
-import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
+import NButton from 'src/components/NButton'
 import NTable from 'src/components/NTable'
+import ResultFrame from 'src/components/ResultFrame'
 import ToolTip from 'src/components/Tooltip'
 import NSelect from 'src/components/form/NSelect'
-import NButton from 'src/components/NButton'
-
-import SetTrackItemBtn from 'src/components/pages/item/ItemSetTrackItemBtn'
-import ItemComparisonMethodDescriptionDialog from 'src/components/pages/item/ItemComparisonMethodDescriptionDialog'
 import ItemCompare from 'src/components/pages/item/ItemCompare'
+import ItemComparisonMethodDescriptionDialog from 'src/components/pages/item/ItemComparisonMethodDescriptionDialog'
 import ItemConfirmDialog from 'src/components/pages/item/ItemConfirmDialog'
 import ItemDeleteItemDialog from 'src/components/pages/item/ItemDeleteItemDialog'
 import ItemNoticePanel from 'src/components/pages/item/ItemNoticePanel'
+import SetTrackItemBtn from 'src/components/pages/item/ItemSetTrackItemBtn'
 
 export default defineComponent({
   name: 'ItemList',
@@ -609,17 +609,13 @@ export default defineComponent({
                       const myState = {
                         Cpage: state.market,
                         catalogId: state.catalogId,
-                        unique_item_code: encodeURIComponent(
-                          scope.unique_item_code
-                        ),
+                        unique_item_code: scope.unique_item_code,
                         platform_shop_code: ''
                       }
                       const query = {
                         Cpage: state.market,
                         catalogId: state.catalogId,
-                        unique_item_code: encodeURIComponent(
-                          scope.unique_item_code
-                        ),
+                        unique_item_code: scope.unique_item_code,
                         platform_shop_code: ''
                       }
                       linkTo('itemRankTrend', myState, query)

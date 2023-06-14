@@ -24,12 +24,14 @@ import {
   watch,
   inject
 } from 'vue'
-import NInputWithBtn from 'src/components/NInputWithBtn'
-import { addCatalog } from 'src/api/item.js'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+
 import { $t } from 'boot/i18n.js'
-import { RESPONSE_CODE_SUCCESS } from 'src/api/item'
+import { ElMessage } from 'element-plus'
+
+import { addCatalog, RESPONSE_CODE_SUCCESS } from 'src/api/item'
+
+import NInputWithBtn from 'src/components/NInputWithBtn'
 
 export default defineComponent({
   name: 'AddFolderForm',

@@ -60,9 +60,8 @@ import { useRouter } from 'vue-router'
 
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
-
-import ItemFilterCatalogByWord from 'src/components/pages/item/ItemFilterCatalogByWord'
 import ItemAddCatalog from 'src/components/pages/item/ItemAddCatalog'
+import ItemFilterCatalogByWord from 'src/components/pages/item/ItemFilterCatalogByWord'
 
 export default defineComponent({
   name: 'FolderCondition',

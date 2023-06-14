@@ -65,24 +65,24 @@
 <script>
 import { defineComponent, reactive, toRefs, watch, inject, computed } from 'vue'
 import { useRouter } from 'vue-router'
+
 import { ElMessage, ElTooltip } from 'element-plus'
 
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
 import {
   getCatalogList,
   orderCatalog,
   RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
-import { numFormat } from 'src/util/numFormat.js'
+import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
+import { numFormat } from 'src/util/numFormat.js'
 
-import ResultFrame from 'src/components/ResultFrame'
 import ChartFrame from 'src/components/ChartFrame'
-import NTable from 'src/components/NTable.vue'
 import NButton from 'src/components/NButton'
-
+import NTable from 'src/components/NTable.vue'
+import ResultFrame from 'src/components/ResultFrame'
 import ItemDeleteCatalogDialog from 'src/components/pages/item/ItemDeleteCatalogDialog'
 import ItemRenameCatalog from 'src/components/pages/item/ItemRenameCatalog'
 
