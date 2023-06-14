@@ -58,6 +58,7 @@ export default defineComponent({
     const resultState = reactive({
       sales: [],
       prices: [],
+      monthly: [],
       categoryRanks: []
     })
 
@@ -82,23 +83,25 @@ export default defineComponent({
       resultState.prices = data.data.price
     }
 
-    const getDayData = async () => {
+    const getTrendSales = async (dateType) => {
       const params = {
         market: 'amazon',
         unique_item_codes: [conditionState.unique_item_code],
-        date_type: 'day',
+        date_type: dateType,
         date_start: conditionState.startDate,
         date_end: conditionState.endDate
       }
       const response = await getItemsTrendSales(params)
-      const salesData = response.data.data.list[0].trend.map((value) => {
-        return {
-          date: value.date,
-          sales: value.sales,
-          num: value.num
-        }
-      })
-      resultState.sales = salesData
+      if (dateType === 'day') {
+        const salesData = response.data.data.list[0].trend.map((value) => {
+          return {
+            date: value.date,
+            sales: value.sales,
+            num: value.num
+          }
+        })
+        resultState.sales = salesData
+      }
     }
 
     const getTrendRank = async () => {
@@ -115,7 +118,8 @@ export default defineComponent({
 
     onMounted(async () => {
       await getItemDetail()
-      await getDayData()
+      await getTrendSales('day')
+      await getTrendSales('monthly')
       await getTrendRank()
       isLoading.value = false
     })
