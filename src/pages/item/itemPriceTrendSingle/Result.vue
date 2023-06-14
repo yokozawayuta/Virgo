@@ -1,14 +1,29 @@
 <template>
-  <div>
-    <p>result</p>
-  </div>
+  <ResultFrame>
+    <DailyChart :isLoading="isLoading" :resultState="resultState" />
+  </ResultFrame>
 </template>
 
 <script>
 import { defineComponent } from 'vue'
 
+import ResultFrame from 'src/components/ResultFrame.vue'
+import DailyChart from './DailyChart.vue'
+
 export default defineComponent({
-  components: [],
+  components: {
+    ResultFrame,
+    DailyChart
+  },
+  props: {
+    isLoading: {
+      type: Boolean,
+      require: true
+    },
+    resultState: {
+      require: true
+    }
+  },
   setup(props, { emits }) {
     console.log('result')
     console.log('ss')
