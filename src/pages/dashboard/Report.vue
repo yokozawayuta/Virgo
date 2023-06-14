@@ -129,7 +129,7 @@
 
     <el-dialog v-model="renameVisible" title="このレポートの名前を変更">
       <div class="blod-text">新規レポート名</div>
-      <NInput v-model="reportTitleVal"></NInput>
+      <NInput v-model="reportTitleVal" :maxlength="50"></NInput>
 
       <template #footer>
         <div class="b-flex b-justify-end">
@@ -222,6 +222,7 @@
             colorType="orange"
             style="width: 120px; color: black"
             @click="() => setReport('set')"
+            class="q-ml-xs"
           >
             OK
           </NButton>
@@ -245,7 +246,7 @@ import { NDownLoad } from 'src/util/index.js'
 
 import { NButton, NInput, NDialog } from 'src/components/index.js'
 
-import { TitleTrack, PriceTrack, TitleTrackCondition } from './dashboard'
+import { TitleTrack, PriceTrack, TitleTrackCondition } from './dashboard.js'
 import fakeData from './fakeData.json'
 
 export default {
@@ -365,6 +366,10 @@ export default {
         }
         dialogState.apiDialogBtnFunc = () => {
           setVisible('apiDialogVisiable', false)
+          setVisible('confirmVisible', false)
+          setVisible('copyVisiable', false)
+          setVisible('settingVisiable', false)
+          setVisible('renameVisiable', false)
           // 刷新页面
           if (!emptyReport.value) {
             switch (type) {
@@ -434,6 +439,7 @@ export default {
           emit('refresh', { type: 'delete', reportId: props.reportId })
         }
         setVisible('apiDialogVisiable', true)
+        setVisible('deleteVisiable', true)
       }
     }
 

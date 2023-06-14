@@ -1,5 +1,5 @@
 <template>
-  <div class="main-container">
+  <div class="main-container" v-loading="reportsLoading">
     <el-row class="b-align-center b-justify-end q-mt-md q-mb-md">
       <template v-if="!noReports">
         <span class="bold-font">編集モード</span>
@@ -67,7 +67,7 @@
       </grid-layout>
     </div>
 
-    <div v-else class="b-flex b-justify-center">
+    <div v-if="noReports" class="b-flex b-justify-center">
       <div class="no-report-info">
         <strong>ダッシュボードで表示したいレポートは</strong>
         <br />
@@ -106,11 +106,11 @@ import {
 
 import { Tooltip, NButton } from 'src/components/index.js'
 
-// import Report from './Report'
+import Report from './Report'
 export default {
   name: 'Index',
   components: {
-    // Report,
+    Report,
     Tooltip,
     NButton
   },
@@ -119,9 +119,8 @@ export default {
     const route = useRoute()
     const reports = ref([])
     const editable = ref(false)
-    const noReports = computed(() => {
-      return reports.value.length === 0
-    })
+    const noReports = ref(false)
+    const reportsLoading = ref(true)
     // switchBtn
     const marketLeftPX = ref('-84px')
     function swtichBtn() {
@@ -139,9 +138,9 @@ export default {
     }
     // swtichBtn
 
-    function listReport() {
+    async function listReport() {
       reports.value = []
-      const res = listReportApi()
+      const res = await listReportApi()
       const { code, data = {} } = res.data || {}
       if (code === 20000 && data?.reports?.length > 0) {
         data.reports.forEach((item) => {
@@ -152,15 +151,23 @@ export default {
           }
           reports.value.push(obj)
         })
+      } else if (data?.reports?.length === 0) {
+        noReports.value = true
       }
 
       try {
         layoutState.layoutData = JSON.parse(data.layout) || []
+        const reportsId = reports.value.map((item) => item.reportId)
+        layoutState.layoutData = layoutState.layoutData.filters((i) =>
+          reportsId.includes(i)
+        )
       } catch {
         layoutState.layoutData = []
       }
 
       geneLayoutData()
+
+      reportsLoading.value = false
     }
 
     function deleteReport(reportId) {
@@ -304,6 +311,7 @@ export default {
       editable,
       marketLeftPX,
       noReports,
+      reportsLoading,
       ...toRefs(layoutState),
       layoutDataMap,
       resizedEvent,
