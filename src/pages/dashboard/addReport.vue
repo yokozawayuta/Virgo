@@ -40,7 +40,7 @@ import { useRoute } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 
-import { Report } from './dashboard'
+import { Report } from './dashboard.js'
 
 // import titleTrackCondition from './titleTrack/titleTrackCondition.vue'
 export default {

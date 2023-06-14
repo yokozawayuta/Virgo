@@ -6,7 +6,9 @@ export const DASHBOARDURL = {
   SETREPORT: '/dashboard/set-report',
   GETREPORTDATA: '/dashboard/get-report-data',
   DELETEREPORT: 'dashboard/del-report',
-  GETREPORTCONFIG: '/dashboard/get-report-config'
+  GETREPORTCONFIG: '/dashboard/get-report-config',
+  SETDASHBOARDLAYOUT: '/dashboard/set-dashboard-layout',
+  LISTREPORT: '/dashboard/list-report'
 }
 
 export function setReport(params) {
@@ -23,4 +25,12 @@ export function deleteReport(params) {
 
 export function getReportConfig(params) {
   return _post(DASHBOARDURL.GETREPORTCONFIG, params)
+}
+
+export function setDashboardLayout(params) {
+  return _post(DASHBOARDURL.SETDASHBOARDLAYOUT, params)
+}
+
+export function listReport(params) {
+  return _post(DASHBOARDURL.LISTREPORT, params)
 }
