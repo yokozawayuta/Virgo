@@ -47,7 +47,7 @@ watchEffect(() => {
 })
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 a[href]:hover {
   text-decoration: underline;
 }
