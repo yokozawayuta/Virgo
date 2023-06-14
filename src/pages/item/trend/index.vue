@@ -212,7 +212,7 @@ export default defineComponent({
 
     function formatter(data) {
       data.forEach((item, index) => {
-        item.sales = numFormat(item.sales)
+        item.salesFormatted = numFormat(item.sales)
       })
       return data
     }
