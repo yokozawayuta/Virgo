@@ -9,6 +9,8 @@
 import { defineComponent, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import dayjs from 'dayjs'
+
 import {
   getItemsTrendSales,
   getItemsTrendRank,
@@ -84,12 +86,14 @@ export default defineComponent({
     }
 
     const getTrendSales = async (dateType) => {
+      const startMonth = dayjs(conditionState.startDate).format('YYYY-MM')
+      const endMonth = dayjs(conditionState.startDate).format('YYYY-MM')
       const params = {
         market: 'amazon',
         unique_item_codes: [conditionState.unique_item_code],
         date_type: dateType,
-        date_start: conditionState.startDate,
-        date_end: conditionState.endDate
+        date_start: dateType === 'day' ? conditionState.startDate : startMonth,
+        date_end: dateType === 'day' ? conditionState.endDate : endMonth
       }
       const response = await getItemsTrendSales(params)
       if (dateType === 'day') {
@@ -101,6 +105,15 @@ export default defineComponent({
           }
         })
         resultState.sales = salesData
+      } else if (dateType === 'month') {
+        const salesData = response.data.data.list[0].trend.map((value) => {
+          return {
+            date: value.date,
+            sales: value.sales,
+            num: value.num
+          }
+        })
+        resultState.monthly = salesData
       }
     }
 
@@ -119,7 +132,7 @@ export default defineComponent({
     onMounted(async () => {
       await getItemDetail()
       await getTrendSales('day')
-      await getTrendSales('monthly')
+      await getTrendSales('month')
       await getTrendRank()
       isLoading.value = false
     })
