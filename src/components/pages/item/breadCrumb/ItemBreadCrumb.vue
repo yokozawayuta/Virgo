@@ -50,7 +50,7 @@ watchEffect(() => {
         }
       ]
     : [
-        { linkName: 'All' }, // TODO: ALL == catalogListで冗長ではは？
+        { linkName: $t('$all') }, // TODO: ALL == catalogListで冗長では？
         {
           linkName: $t('$gotoItemInCatalog'),
           routerParam: { path: '', name: 'itemListItem', query: {} }
@@ -85,3 +85,9 @@ try {
   if (data?.message) ElMessage.error(data?.message || $t('$paramsInValid'))
 }
 </script>
+
+<style lang="scss" scoped>
+a[href]:hover {
+  text-decoration: underline;
+}
+</style>

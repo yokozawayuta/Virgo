@@ -49,7 +49,7 @@ import { getMonthsInRange } from 'src/util/date.js'
 import { NDownLoad } from 'src/util/download'
 import { numFormat } from 'src/util/numFormat'
 
-import ItemBreadCrumb from 'src/components/pages/item/ItemBreadCrumb.vue'
+import ItemBreadCrumb from 'src/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
 
 import { initDate } from 'src/pages/shop/commonJs/date'
 
