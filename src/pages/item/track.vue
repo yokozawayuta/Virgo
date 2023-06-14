@@ -16,8 +16,8 @@
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
 
-import ItemBreadCrumb from 'src/components/pages/item/ItemBreadCrumb.vue'
-import ItemListTab from 'src/components/pages/item/ItemListTab.vue'
+import ItemBreadCrumb from 'src/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
+import ItemListTab from 'src/components/pages/item/tab/ItemListTab.vue'
 import ItemTrackSearch from 'src/components/pages/item/track/Search.vue'
 
 const route = useRoute()
@@ -36,5 +36,3 @@ const changeBreadCrumb = (value) => {
 
 defineExpose(['selectedTab', 'currentBreadCrumb'])
 </script>
-
-<style scoped lang="scss"></style>
