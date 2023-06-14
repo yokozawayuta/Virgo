@@ -29,8 +29,7 @@
           :key="index"
           class="report-list"
         >
-          <titleTrack v-if="item === 7" isAdd="true"></titleTrack>
-          <priceTrack v-if="item === 8" isAdd="true"></priceTrack>
+          <Report :reportType="item"></Report>
         </div>
       </div>
     </el-col>
@@ -43,11 +42,11 @@ import { useRoute } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 
-import priceTrack from './priceTrack/priceTrack.vue'
-import titleTrack from './titleTrack/titleTrack.vue'
+import { Report } from './dashboard'
+
 // import titleTrackCondition from './titleTrack/titleTrackCondition.vue'
 export default {
-  components: { titleTrack, priceTrack },
+  components: { Report },
   setup() {
     const route = useRoute()
     const state = reactive({

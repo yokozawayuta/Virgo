@@ -207,22 +207,19 @@ export default {
           render(h, scope) {
             return h(
               <div class="table-category">
-                {scope.category
-                  ? Object.keys(scope?.category)?.map((key, index) => (
-                      <span>
-                        {' '}
-                        {index > 0 ? <span class="red">»</span> : ''}{' '}
-                        <span
-                          class="table-title"
-                          onClick={() => {
-                            getItemData('category', key)
-                          }}
-                        >
-                          {scope?.category[key]}
-                        </span>
-                      </span>
-                    ))
-                  : ''}
+                {Object.keys(scope?.category)?.map((key, index) => (
+                  <span>
+                    {index > 0 ? <span class="red">»</span> : ''}
+                    <span
+                      class="table-title"
+                      onClick={() => {
+                        getItemData('category', key)
+                      }}
+                    >
+                      {scope?.category[key]}
+                    </span>
+                  </span>
+                ))}
               </div>
             )
           }
@@ -329,18 +326,18 @@ export default {
                   width: 105,
                   fitColumn: true,
                   headerRender(h, scope) {
+                    let str = ''
+                    if (state.market === 'rakuten') {
+                      str = $t('$salesDescription7daysRakuten')
+                    } else if (state.market === 'yahoo') {
+                      str = $t('$salesDescription7daysYahoo')
+                    } else {
+                      str = $t('$salesDescription7daysAmazon')
+                    }
                     return (
                       <span>
                         <span>{$t('$sales')}</span>
-                        <Tooltip
-                          msg={
-                            state.market === 'rakuten'
-                              ? $t('$salesDescription7daysRakuten')
-                              : state.market === 'yahoo'
-                              ? $t('$salesDescription7daysYahoo')
-                              : $t('$salesDescription7daysAmazon')
-                          }
-                        ></Tooltip>
+                        <Tooltip msg={str}></Tooltip>
                       </span>
                     )
                   }
@@ -366,18 +363,18 @@ export default {
                   sortable: 'custom',
                   fitColumn: true,
                   headerRender(h, scope) {
+                    let str = ''
+                    if (state.market === 'rakuten') {
+                      str = $t('$salesDescription14daysRakuten')
+                    } else if (state.market === 'yahoo') {
+                      str = $t('$salesDescription14daysYahoo')
+                    } else {
+                      str = $t('$salesDescription14daysAmazon')
+                    }
                     return (
                       <span>
                         <span>{$t('$sales')}</span>
-                        <Tooltip
-                          msg={
-                            state.market === 'rakuten'
-                              ? $t('$salesDescription14daysRakuten')
-                              : state.market === 'yahoo'
-                              ? $t('$salesDescription14daysYahoo')
-                              : $t('$salesDescription14daysAmazon')
-                          }
-                        ></Tooltip>
+                        <Tooltip msg={str}></Tooltip>
                       </span>
                     )
                   }
@@ -403,18 +400,18 @@ export default {
                   sortable: 'custom',
                   fitColumn: true,
                   headerRender(h, scope) {
+                    let str = ''
+                    if (state.market === 'rakuten') {
+                      str = $t('$salesDescription30daysRakuten')
+                    } else if (state.market === 'yahoo') {
+                      str = $t('$salesDescription30daysYahoo')
+                    } else {
+                      str = $t('$salesDescription30daysAmazon')
+                    }
                     return (
                       <span>
                         <span>{$t('$sales')}</span>
-                        <Tooltip
-                          msg={
-                            state.market === 'rakuten'
-                              ? $t('$salesDescription30daysRakuten')
-                              : state.market === 'yahoo'
-                              ? $t('$salesDescription30daysYahoo')
-                              : $t('$salesDescription30daysAmazon')
-                          }
-                        ></Tooltip>
+                        <Tooltip msg={str}></Tooltip>
                       </span>
                     )
                   }

@@ -71,11 +71,25 @@
 
     <div>
       <!-- chart -->
+      <TitleTrack
+        v-if="reportType === 7 && Object.keys(data).length > 0"
+        :emptyReport="emptyReport"
+        :data="data"
+      ></TitleTrack>
+      <PriceTrack
+        v-if="reportType === 8 && Object.keys(data).length > 0"
+        :emptyReport="emptyReport"
+        :data="data"
+      ></PriceTrack>
     </div>
 
     <el-dialog v-model="settingVisible" title="設定を変更">
       <!-- put 《condition》 here!!!!!!!!!-->
-
+      <TitleTrackCondition
+        v-if="reportType === 7 || reportType === 8"
+        :defaultCondition="defaultCondition"
+        :emptyReport="emptyReport"
+      ></TitleTrackCondition>
       <template #footer>
         <div class="b-flex b-justify-center">
           <NButton
@@ -229,11 +243,19 @@ import { NDownLoad } from 'src/util/index.js'
 
 import { NButton, NInput, NDialog } from 'src/components/index.js'
 
+import { TitleTrack, PriceTrack, TitleTrackCondition } from './dashboard'
 import fakeData from './fakeData.json'
 
 export default {
   name: 'Report',
-  components: { NButton, NInput, NDialog },
+  components: {
+    NButton,
+    NInput,
+    NDialog,
+    TitleTrack,
+    PriceTrack,
+    TitleTrackCondition
+  },
   emits: ['refresh'],
   props: {
     reportId: {
@@ -376,7 +398,7 @@ export default {
     }
 
     function fetchFakeReportData(type) {
-      state.data = fakeData[type]
+      state.data = fakeData[type].data
     }
 
     async function deleteReport() {

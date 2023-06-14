@@ -18,7 +18,7 @@
           </template>
         </NTable>
       </div>
-      <div class="dashboard-more" @click="!isAdd ? '' : goToItemTrack()">
+      <div class="dashboard-more" @click="emptyReport ? '' : goToItemTrack()">
         {{ $t('$dashboard_more') }}
       </div>
     </div>
@@ -35,88 +35,15 @@ import NTable from 'src/components/NTable.vue'
 
 export default {
   components: { NTable },
-  props: ['data', 'isAdd'],
+  props: ['data', 'emptyReport'],
   setup(prop, { emit }) {
     const state = reactive({
       tableData: [],
       tableName: [],
-      market: 'rakuten',
-      showPagination: true
+      market: 'rakuten'
     })
-    if (!prop.isAdd) {
-      state.tableData = cloneDeep(prop?.data?.list || [])
-      state.market = cloneDeep(prop?.data?.info?.market || 'Rakuten')
-      state.showPagination = true
-    } else {
-      state.tableData = [
-        {
-          shop_title: 'shoptitle1',
-          item_title: 'title1',
-          item_image: '~assets/img/sample_img_4@1x.png',
-          category: [
-            { cid_path: 'lv1name' },
-            { cid_path: 'lv2name' },
-            { cid_path: 'lv3name' }
-          ],
-          pre_price: 1000,
-          after_price: 2000,
-          update_date: '2021-02-01'
-        },
-        {
-          shop_title: 'shoptitle2',
-          item_title: 'title2',
-          item_image: 'src/assets/img/tile_footer.png',
-          category: [
-            { cid_path: 'lv1name' },
-            { cid_path: 'lv2name' },
-            { cid_path: 'lv3name' }
-          ],
-          pre_price: 1000,
-          after_price: 2000,
-          update_date: '2021-02-01'
-        },
-        {
-          shop_title: 'shoptitle3',
-          item_title: 'title3',
-          item_image: 'src/assets/img/tile_footer.png',
-          category: [
-            { cid_path: 'lv1name' },
-            { cid_path: 'lv2name' },
-            { cid_path: 'lv3name' }
-          ],
-          pre_price: 1000,
-          after_price: 2000,
-          update_date: '2021-02-01'
-        },
-        {
-          shop_title: 'shoptitle4',
-          item_title: 'title4',
-          item_image: 'src/assets/img/tile_footer.png',
-          category: [
-            { cid_path: 'lv1name' },
-            { cid_path: 'lv2name' },
-            { cid_path: 'lv3name' }
-          ],
-          pre_price: 1000,
-          after_price: 2000,
-          update_date: '2021-02-01'
-        },
-        {
-          shop_title: 'shoptitle5',
-          item_title: 'title5',
-          item_image: 'src/assets/img/tile_footer.png',
-          category: [
-            { cid_path: 'lv1name' },
-            { cid_path: 'lv2name' },
-            { cid_path: 'lv3name' }
-          ],
-          pre_price: 1000,
-          after_price: 2000,
-          update_date: '2021-02-01'
-        }
-      ]
-      state.showPagination = true
-    }
+    state.tableData = cloneDeep(prop.data.list)
+    state.market = cloneDeep(prop?.data?.info?.market || 'rakuten')
     state.tableName = [
       {
         label: $t('$shopName'),
