@@ -67,7 +67,7 @@ import { numFormat } from 'src/util/numFormat'
 import { ResultFrame, ChartFrame, NButton, NTable } from 'src/components/'
 
 export default defineComponent({
-  name: '',
+  name: 'CompareResult',
   components: {
     ResultFrame,
     ChartFrame,

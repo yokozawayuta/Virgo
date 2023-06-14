@@ -83,7 +83,7 @@
 </template>
 <script>
 import { defineComponent, inject, reactive, toRefs, watch, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 
 import { ElMessage, ElTooltip } from 'element-plus'
 import { cloneDeep } from 'lodash'
@@ -137,6 +137,7 @@ export default defineComponent({
   ],
   setup(_, { emit }) {
     const router = useRouter()
+    const route = useRoute()
     const defaultSort = ref({
       prop: 'last_30_sales',
       order: 'descending'
@@ -158,7 +159,7 @@ export default defineComponent({
       chartId: 'searchItem',
       catalog: inject('selectedCatalogId'),
       catalogList: [],
-      market: router.currentRoute.value.query?.Cpage || 'rakuten',
+      market: route.query?.Cpage || 'rakuten',
       unique_item_codes: inject('uniqueItemCodes'),
       checkedName: inject('checkedName'),
       showDialog: inject('showDialog'),
@@ -281,9 +282,7 @@ export default defineComponent({
         // price
         {
           label:
-            router.currentRoute.value.query?.Cpage === 'amazon'
-              ? $t('$price3')
-              : $t('$price2'),
+            route.query?.Cpage === 'amazon' ? $t('$price3') : $t('$price2'),
           width: 70,
           prop: 'price',
           sortable: 'custom',
@@ -499,20 +498,16 @@ export default defineComponent({
                       const myState = {
                         Cpage: state.market,
                         catalogId: state.catalogId,
-                        unique_item_code: encodeURIComponent(
-                          scope.unique_item_code
-                        ),
+                        unique_item_code: scope.unique_item_code,
                         platform_shop_code: ''
                       }
                       const query = {
                         Cpage: state.market,
                         catalogId: state.catalogId,
-                        unique_item_code: encodeURIComponent(
-                          scope.unique_item_code
-                        ),
+                        unique_item_code: scope.unique_item_code,
                         platform_shop_code: ''
                       }
-                      linkTo('itemPriceTrend', myState, query)
+                      linkTo('itemPriceTrendSingle', myState, query)
                     }
                   },
                   $t('$shop_operate')

@@ -42,7 +42,7 @@ import { ConditionFrame, NButton } from 'src/components/'
 import NSelect from 'src/components/form/NSelect'
 
 export default defineComponent({
-  name: '',
+  name: 'RankingCondition',
   components: {
     ConditionFrame,
     NButton,

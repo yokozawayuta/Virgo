@@ -56,7 +56,7 @@
 </template>
 <script>
 import { defineComponent, reactive, toRefs } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 
 import { ConditionFrame, NButton } from 'src/components/'
 import {
@@ -74,8 +74,9 @@ export default defineComponent({
   },
   setup() {
     const router = useRouter()
+    const route = useRoute()
     const state = reactive({
-      market: router.currentRoute.value.query?.Cpage || 'rakuten'
+      market: route.query?.Cpage || 'rakuten'
     })
     const linkTo = (name, param) => {
       const mall = state.market !== 'rakuten' ? { Cpage: state.market } : {}

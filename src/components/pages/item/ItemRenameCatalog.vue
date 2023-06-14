@@ -28,7 +28,7 @@
 </template>
 <script>
 import { defineComponent, reactive, toRefs, inject, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 
 import { $t } from 'boot/i18n.js'
 import { ElTooltip, ElMessage } from 'element-plus'
@@ -38,11 +38,11 @@ import { renameCatalog, RESPONSE_CODE_SUCCESS } from 'src/api/item.js'
 export default defineComponent({
   name: 'RenameForm',
   setup() {
-    const route = useRouter()
+    const route = useRoute()
     const state = reactive({
       props: null,
       isToggle: true,
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      market: route.query?.Cpage || 'rakuten',
       modelValue: '',
       refresh: inject('refresh')
     })

@@ -47,7 +47,7 @@ import store from 'src/store/index.js'
 import { ResultFrame, ChartFrame, NButton } from 'src/components/'
 
 export default defineComponent({
-  name: '',
+  name: 'SalesChart',
   components: {
     ResultFrame,
     ChartFrame,

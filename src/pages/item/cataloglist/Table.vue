@@ -64,7 +64,7 @@
 
 <script>
 import { defineComponent, reactive, toRefs, watch, inject, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 
 import { ElMessage, ElTooltip } from 'element-plus'
 
@@ -96,6 +96,7 @@ export default defineComponent({
   injects: ['showDialog', 'refresh'],
   setup(_, { emit }) {
     const router = useRouter()
+    const route = useRoute()
     const emitDownload = (type) => {
       emit('download', type)
     }
@@ -104,7 +105,7 @@ export default defineComponent({
     }
     const state = reactive({
       chartId: 'catalog',
-      market: router.currentRoute.value.query?.Cpage || 'rakuten',
+      market: route.query?.Cpage || 'rakuten',
       checked: [],
       checkedName: [],
       isOrderStatus: false,
@@ -500,11 +501,9 @@ export default defineComponent({
       store.commit('item/setNoticeItemCount', resData.value.notice_item_count)
       store.commit('item/setNoticeItemLimit', resData.value.notice_item_limit)
 
-      if (router.currentRoute.value.query.catalogName) {
+      if (route.query.catalogName) {
         const result = data.filter((data) =>
-          data.catalog_title.includes(
-            router.currentRoute.value.query.catalogName
-          )
+          data.catalog_title.includes(route.query.catalogName)
         )
         return result
       } else {

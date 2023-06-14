@@ -183,7 +183,7 @@ export default defineComponent({
       catalog: '',
       catalogList: [],
       catalogId: route.query?.catalogId ? route.query.catalogId : 0,
-      market: router.currentRoute.value.query?.Cpage || 'rakuten',
+      market: route.query?.Cpage || 'rakuten',
       checkedName: [],
       unique_item_codes: [],
       showDialog: inject('showDialog'),
@@ -315,9 +315,7 @@ export default defineComponent({
         // price
         {
           label:
-            router.currentRoute.value.query?.Cpage === 'amazon'
-              ? $t('$price3')
-              : $t('$price2'),
+            route.query?.Cpage === 'amazon' ? $t('$price3') : $t('$price2'),
           width: 70,
           prop: 'price',
           sortable: 'custom',
@@ -755,8 +753,8 @@ export default defineComponent({
       const params = {
         market: state.market,
         unique_item_codes: cloneDeep(state.unique_item_codes),
-        from_catalog_id: router.currentRoute.value.query?.catalogId
-          ? String(router.currentRoute.value.query?.catalogId)
+        from_catalog_id: route.query?.catalogId
+          ? String(route.query?.catalogId)
           : '0',
         to_catalog_id: String(state.catalog)
       }
@@ -850,11 +848,9 @@ export default defineComponent({
     }
 
     const params = reactive({
-      market: router.currentRoute.value.query?.Cpage || 'rakuten',
-      catalog_id: router.currentRoute.value.query?.catalogId,
-      track_type: router.currentRoute.value.query?.type
-        ? router.currentRoute.value.query?.type
-        : '',
+      market: route.query?.Cpage || 'rakuten',
+      catalog_id: route.query?.catalogId,
+      track_type: route.query?.type ? route.query?.type : '',
       sort_type: 'last_30_sales',
       order_type: 'desc'
     })
@@ -881,35 +877,27 @@ export default defineComponent({
             data.item_url.includes(prop.filterKeywordRef)
         )
         return filtered
-      } else if (router.currentRoute.value.query?.lv4cid) {
+      } else if (route.query?.lv4cid) {
         const filtered = data.filter((data) =>
-          JSON.stringify(data.category).includes(
-            router.currentRoute.value.query?.lv4cid
-          )
+          JSON.stringify(data.category).includes(route.query?.lv4cid)
         )
         ElMessage.success($t('$filteredByCategoryLv4'))
         return filtered
-      } else if (router.currentRoute.value.query?.lv3cid) {
+      } else if (route.query?.lv3cid) {
         const filtered = data.filter((data) =>
-          JSON.stringify(data.category).includes(
-            router.currentRoute.value.query?.lv3cid
-          )
+          JSON.stringify(data.category).includes(route.query?.lv3cid)
         )
         ElMessage.success($t('$filteredByCategoryLv3'))
         return filtered
-      } else if (router.currentRoute.value.query?.lv2cid) {
+      } else if (route.query?.lv2cid) {
         const filtered = data.filter((data) =>
-          JSON.stringify(data.category).includes(
-            router.currentRoute.value.query?.lv2cid
-          )
+          JSON.stringify(data.category).includes(route.query?.lv2cid)
         )
         ElMessage.success($t('$filteredByCategoryLv2'))
         return filtered
-      } else if (router.currentRoute.value.query?.lv1cid) {
+      } else if (route.query?.lv1cid) {
         const filtered = data.filter((data) =>
-          JSON.stringify(data.category).includes(
-            router.currentRoute.value.query?.lv1cid
-          )
+          JSON.stringify(data.category).includes(route.query?.lv1cid)
         )
         ElMessage.success($t('$filteredByCategoryLv1'))
         return filtered

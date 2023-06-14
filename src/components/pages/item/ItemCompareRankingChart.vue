@@ -48,7 +48,7 @@ import store from 'src/store/index.js'
 import { ChartFrame, NButton } from 'src/components/'
 
 export default defineComponent({
-  name: '',
+  name: 'RankingChart',
   components: {
     ChartFrame,
     NButton
