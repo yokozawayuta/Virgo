@@ -54,11 +54,9 @@ import { useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { numFormat } from 'src/util/numFormat'
+import { numFormat } from 'src/util/'
 
-import ChartFrame from 'src/components/ChartFrame'
-import NButton from 'src/components/NButton'
-import NTable from 'src/components/NTable'
+import { ChartFrame, NButton, NTable } from 'src/components/'
 
 export default defineComponent({
   name: 'TitleTable',

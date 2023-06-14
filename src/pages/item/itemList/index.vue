@@ -1,5 +1,8 @@
 <template>
-  <Breadcrumb :catalogTitle="catalogTitle" :filterKeyword="filterKeywordRef" />
+  <ItemBreadcrumbOld
+    :catalogTitle="catalogTitle"
+    :filterKeyword="filterKeywordRef"
+  />
   <div class="b-flex">
     <div class="tab2 active2">
       <span>
@@ -36,7 +39,7 @@ import {
 } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import Breadcrumb from 'src/components/pages/item/ItemBreadcrumbOld'
+import { ItemBreadcrumbOld } from 'src/components/pages/item/'
 
 import Condition from 'src/pages/item/itemList/Condition'
 import ResultTable from 'src/pages/item/itemList/Table'
@@ -44,7 +47,7 @@ import ResultTableAmazon from 'src/pages/item/itemList/TableAmazon'
 
 export default defineComponent({
   components: {
-    Breadcrumb,
+    ItemBreadcrumbOld,
     Condition,
     ResultTable,
     ResultTableAmazon
@@ -117,14 +120,16 @@ export default defineComponent({
 
 <style lang="scss" scoped>
 .main-box {
+  background: #fff;
   border: 1px solid transparent;
-  padding: 0 20px 20px;
-  background: white;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+  padding: 0 20px 20px;
 }
+
 .tab2 {
   &.link {
     background: transparent;
+
     &:hover {
       background: #fff;
     }

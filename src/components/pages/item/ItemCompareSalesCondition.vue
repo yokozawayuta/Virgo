@@ -49,6 +49,7 @@ export default defineComponent({
     DateRange
   },
   provides: [],
+  injects: ['dateStart', 'dateEnd'],
   props: {},
   emits: ['emitSearch'],
   setup(_, { emit }) {
@@ -90,4 +91,3 @@ export default defineComponent({
   }
 })
 </script>
-<style lang="scss" scoped></style>

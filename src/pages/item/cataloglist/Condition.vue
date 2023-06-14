@@ -58,10 +58,11 @@
 import { defineComponent, reactive, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
 
-import ConditionFrame from 'src/components/ConditionFrame'
-import NButton from 'src/components/NButton'
-import ItemAddCatalog from 'src/components/pages/item/ItemAddCatalog'
-import ItemFilterCatalogByWord from 'src/components/pages/item/ItemFilterCatalogByWord'
+import { ConditionFrame, NButton } from 'src/components/'
+import {
+  ItemAddCatalog,
+  ItemFilterCatalogByWord
+} from 'src/components/pages/item/'
 
 export default defineComponent({
   name: 'FolderCondition',
@@ -91,6 +92,7 @@ export default defineComponent({
 .btn-wrapper {
   margin-top: 15px;
 }
+
 .link-btn {
   display: inline-block;
   margin-right: 5px;

@@ -123,17 +123,21 @@ import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { numFormat } from 'src/util/numFormat'
 
-import ChartFrame from 'src/components/ChartFrame'
-import NButton from 'src/components/NButton'
-import NTable from 'src/components/NTable'
-import ResultFrame from 'src/components/ResultFrame'
-import ToolTip from 'src/components/Tooltip'
+import {
+  ChartFrame,
+  NButton,
+  NTable,
+  ResultFrame,
+  ToolTip
+} from 'src/components/'
 import NSelect from 'src/components/form/NSelect'
-import ItemCompare from 'src/components/pages/item/ItemCompare'
-import ItemComparisonMethodDescriptionDialog from 'src/components/pages/item/ItemComparisonMethodDescriptionDialog'
-import ItemConfirmDialog from 'src/components/pages/item/ItemConfirmDialog'
-import ItemDeleteItemDialog from 'src/components/pages/item/ItemDeleteItemDialog'
-import ItemNoticePanel from 'src/components/pages/item/ItemNoticePanel'
+import {
+  ItemCompare,
+  ItemComparisonMethodDescriptionDialog,
+  ItemConfirmDialog,
+  ItemDeleteItemDialog,
+  ItemNoticePanel
+} from 'src/components/pages/item/ItemNoticePanel'
 
 export default defineComponent({
   name: 'ItemList',
@@ -913,33 +917,40 @@ export default defineComponent({
 .compare-item {
   height: auto;
 }
+
 :deep(.el-form-item__label) {
   font-weight: bold;
   line-height: 250%;
 }
+
 :deep(.el-table th.el-table__cell) {
   padding: 4px 0;
 }
+
 :deep(.el-table th .cell) {
   line-height: 120% !important;
 }
+
 :deep(.el-pagination) {
-  margin-top: 0px;
-  padding-top: 8px;
+  margin-top: 0;
   padding-bottom: 8px;
+  padding-top: 8px;
 }
+
 :deep(.el-form-item) {
   margin-bottom: 0;
 }
+
 :deep(.select-Width1 .el-select .el-input__wrapper) {
-  width: 240px;
   margin-right: 4px;
+  width: 240px;
 }
+
 :deep(.search-image) {
-  width: auto;
   height: auto;
-  max-width: 60px;
   max-height: 60px !important;
+  max-width: 60px;
   vertical-align: middle;
+  width: auto;
 }
 </style>

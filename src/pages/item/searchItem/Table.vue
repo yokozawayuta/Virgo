@@ -797,35 +797,43 @@ export default defineComponent({
 :deep(.el-table th.el-table__cell) {
   padding: 4px 0;
 }
+
 :deep(.el-table th .cell) {
   line-height: 110% !important;
 }
+
 :deep(.el-pagination) {
-  margin-top: 0px;
-  padding-top: 8px;
+  margin-top: 0;
   padding-bottom: 8px;
+  padding-top: 8px;
 }
+
 :deep(.el-form-item__label) {
   font-weight: bold;
   line-height: 250%;
 }
+
 :deep(.el-select .el-input__wrapper) {
   width: 240px;
 }
+
 :deep(.el-form-item) {
   margin-bottom: 8px;
 }
+
 :deep(.el-table .cell .genre-text) {
   color: $grey-10 !important;
 }
+
 :deep(.el-table .el-table__cell .el-popper .el-popper__arrow) {
   display: block !important;
 }
+
 :deep(.search-image) {
-  width: auto;
   height: auto;
-  max-width: 60px;
   max-height: 60px !important;
+  max-width: 60px;
   vertical-align: middle;
+  width: auto;
 }
 </style>

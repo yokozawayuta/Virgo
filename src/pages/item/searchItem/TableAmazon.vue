@@ -97,20 +97,21 @@ import {
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { NDownLoad } from 'src/util/download'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat'
+import { NDownLoad, getSmallImg, useMixPagination, numFormat } from 'src/util/'
 
-import ChartFrame from 'src/components/ChartFrame'
-import NButton from 'src/components/NButton'
-import NTable from 'src/components/NTable'
-import ResultFrame from 'src/components/ResultFrame'
-import ToolTip from 'src/components/Tooltip'
+import {
+  ChartFrame,
+  NButton,
+  NTable,
+  ResultFrame,
+  ToolTip
+} from 'src/components/'
 import NSelect from 'src/components/form/NSelect'
-import ItemCompare from 'src/components/pages/item/ItemCompare'
-import ItemNoticeDialog from 'src/components/pages/item/ItemNoticeDialog'
-import ItemNoticePanel from 'src/components/pages/item/ItemNoticePanel'
+import {
+  ItemCompare,
+  ItemNoticeDialog,
+  ItemNoticePanel
+} from 'src/components/pages/item/'
 
 export default defineComponent({
   inheritAttrs: false,
@@ -777,35 +778,43 @@ export default defineComponent({
 :deep(.el-table th.el-table__cell) {
   padding: 4px 0;
 }
+
 :deep(.el-table th .cell) {
   line-height: 110% !important;
 }
+
 :deep(.el-pagination) {
-  margin-top: 0px;
-  padding-top: 8px;
+  margin-top: 0;
   padding-bottom: 8px;
+  padding-top: 8px;
 }
+
 :deep(.el-form-item__label) {
   font-weight: bold;
   line-height: 250%;
 }
+
 :deep(.el-select .el-input__wrapper) {
   width: 240px;
 }
+
 :deep(.el-form-item) {
   margin-bottom: 8px;
 }
+
 :deep(.el-table .cell .genre-text) {
   color: $grey-10 !important;
 }
+
 :deep(.el-table .el-table__cell .el-popper .el-popper__arrow) {
   display: block !important;
 }
+
 :deep(.search-image) {
-  width: auto;
   height: auto;
-  max-width: 60px;
   max-height: 60px !important;
+  max-width: 60px;
   vertical-align: middle;
+  width: auto;
 }
 </style>

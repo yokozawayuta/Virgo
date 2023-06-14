@@ -102,23 +102,25 @@ export default defineComponent({
 </script>
 <style scoped lang="scss">
 .n-input-wrapper {
-  text-align: left;
-  display: inline-flex;
   align-items: center;
+  display: inline-flex;
+  text-align: left;
 }
+
 .btn {
-  height: 34px !important;
-  color: #fff;
   background-color: #337ab7;
   border-color: #2e6da4;
-  margin-left: 0px;
-  padding: 7px 12px !important;
-  border-left: 0px;
+  border-left: 0;
   border-radius: 0 5px 5px 0 !important;
+  color: #fff;
+  height: 34px !important;
+  margin-left: 0;
+  padding: 7px 12px !important;
 }
+
 :deep(.input .el-input__wrapper) {
-  border-right: 0px;
   border-radius: 5px 0 0 5px;
+  border-right: 0;
   width: 180px;
 }
 </style>

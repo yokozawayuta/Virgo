@@ -109,6 +109,7 @@ export default defineComponent({
   font-weight: bold;
   margin-right: 5px;
 }
+
 .calc-width {
   width: calc(100% - 110px);
 }

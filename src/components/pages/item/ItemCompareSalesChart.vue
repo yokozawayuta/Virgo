@@ -1,12 +1,7 @@
 <template>
   <ResultFrame>
     <div class="q-mb-md">
-      <ChartFrame
-        :chartId="chartId"
-        @resize="resize"
-        @download="emitDownload"
-        :collapse="true"
-      >
+      <ChartFrame :chartId="chartId" @resize="resize" :collapse="true">
         <template #title>
           <q-icon name="fas fa-list"></q-icon>
           {{ $t('$splineChart') }}
@@ -63,16 +58,18 @@ export default defineComponent({
     loading: {},
     result: {}
   },
-  emits: [],
+  emits: ['download'],
   setup(prop, { emit }) {
     const route = useRoute()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
       chartId: ''
     })
+
     const emitDownload = (type) => {
       emit('download', type)
     }
+
     const resize = () => {
       //
     }
@@ -89,6 +86,7 @@ export default defineComponent({
     onMounted(() => {
       //
     })
+
     return {
       resize,
       emitDownload,
@@ -98,4 +96,3 @@ export default defineComponent({
   }
 })
 </script>
-<style lang="scss" scoped></style>

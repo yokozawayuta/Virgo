@@ -75,16 +75,13 @@ import {
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat.js'
+import { getSmallImg, useMixPagination, numFormat } from 'src/util/'
 
-import ChartFrame from 'src/components/ChartFrame'
-import NButton from 'src/components/NButton'
-import NTable from 'src/components/NTable.vue'
-import ResultFrame from 'src/components/ResultFrame'
-import ItemDeleteCatalogDialog from 'src/components/pages/item/ItemDeleteCatalogDialog'
-import ItemRenameCatalog from 'src/components/pages/item/ItemRenameCatalog'
+import { ChartFrame, NButton, NTable, ResultFrame } from 'src/components/'
+import {
+  ItemDeleteCatalogDialog,
+  ItemRenameCatalog
+} from 'src/components/pages/item/'
 
 export default defineComponent({
   name: 'CatalogListTable',
@@ -582,10 +579,11 @@ export default defineComponent({
 :deep(.el-table th.el-table__cell) {
   padding: 4px 0;
 }
+
 :deep(.el-pagination) {
-  margin-top: 0px;
-  padding-top: 8px;
+  margin-top: 0;
   padding-bottom: 8px;
+  padding-top: 8px;
 }
 
 .btn.active {

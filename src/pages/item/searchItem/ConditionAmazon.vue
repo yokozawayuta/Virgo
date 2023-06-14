@@ -477,9 +477,11 @@ export default defineComponent({
 :deep(.el-select .el-input) {
   width: auto;
 }
+
 :deep(.el-input) {
   width: 180px;
 }
+
 .small {
   width: 100px;
 }

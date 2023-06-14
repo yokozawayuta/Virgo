@@ -16,7 +16,7 @@
 import { defineComponent, reactive, toRefs, computed } from 'vue'
 import { useRouter } from 'vue-router'
 
-import NInputWithBtn from 'src/components/NInputWithBtn'
+import { NInputWithBtn } from 'src/components/'
 
 export default defineComponent({
   name: 'FilterForm',
@@ -58,6 +58,7 @@ export default defineComponent({
   font-weight: bold;
   margin-right: 5px;
 }
+
 .calc-width {
   width: calc(100% - 110px);
 }
