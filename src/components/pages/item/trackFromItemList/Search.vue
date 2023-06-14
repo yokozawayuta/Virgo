@@ -151,7 +151,7 @@ function nullOrArray(value) {
 }
 function getParams() {
   const uic = nullOrArray(state.unique_item_codes)
-  // const clid = uic ? undefined : catalogId
+  const clid = uic ? undefined : catalogId
 
   return {
     Cpage: toCamelize(market).replace(/^Rakuten$/, ''),
@@ -159,7 +159,7 @@ function getParams() {
     date_end: state.dateEnd,
     track_type: state.track_type,
     market,
-    // catalog_id: clid,
+    catalog_id: clid,
     unique_item_codes: uic,
     cid_path: state.cid_path
   }

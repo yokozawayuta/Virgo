@@ -129,7 +129,7 @@
 
     <el-dialog v-model="renameVisible" title="このレポートの名前を変更">
       <div class="blod-text">新規レポート名</div>
-      <NInput v-model="reportTitleVal"></NInput>
+      <NInput v-model="reportTitleVal" :maxlength="50"></NInput>
 
       <template #footer>
         <div class="b-flex b-justify-end">
@@ -222,6 +222,7 @@
             colorType="orange"
             style="width: 120px; color: black"
             @click="() => setReport('set')"
+            class="q-ml-xs"
           >
             OK
           </NButton>
@@ -245,7 +246,7 @@ import { NDownLoad } from 'src/util/index.js'
 
 import { NButton, NInput, NDialog } from 'src/components/index.js'
 
-import { TitleTrack, PriceTrack, TitleTrackCondition } from './dashboard'
+import { TitleTrack, PriceTrack, TitleTrackCondition } from './dashboard.js'
 import fakeData from './fakeData.json'
 
 export default {
@@ -300,7 +301,8 @@ export default {
       loading: false, // #######
       ref1: null,
       ref7: null,
-      ref8: null
+      ref8: null,
+      key: 1
     })
 
     // dialog--start
@@ -346,7 +348,7 @@ export default {
       }
 
       const res = await setReportApi(params)
-      const { code } = res.data
+      const { code, data = {} } = res.data || {}
       if (code === 20000) {
         dialogState.apiDialogHeader = ''
         switch (type) {
@@ -364,9 +366,26 @@ export default {
         }
         dialogState.apiDialogBtnFunc = () => {
           setVisible('apiDialogVisiable', false)
+          setVisible('confirmVisible', false)
+          setVisible('copyVisiable', false)
+          setVisible('settingVisiable', false)
+          setVisible('renameVisiable', false)
           // 刷新页面
           if (!emptyReport.value) {
-            emit('refresh')
+            switch (type) {
+              case 'copy':
+                emit('refresh', {
+                  type: 'copy',
+                  reportId: data.report_id,
+                  reportTitle: state.copyReportTitle,
+                  reportType: props.reportType
+                })
+                break
+              case 'set':
+                fetchReportData('search')
+                state.key++
+                break
+            }
           }
         }
         setVisible('apiDialogVisiable', true)
@@ -410,16 +429,17 @@ export default {
         report_id: props.reportId
       }
       const res = await deleteReportApi(params)
-      const { data } = res.data
+      const { data = {} } = res.data || {}
 
       if (data.success) {
         dialogState.apiDialogHeader = ''
         dialogState.apiDialogMsg = '削除されました'
         dialogState.apiDialogBtnFunc = () => {
           setVisible('apiDialogVisiable', false)
-          emit('refresh')
+          emit('refresh', { type: 'delete', reportId: props.reportId })
         }
         setVisible('apiDialogVisiable', true)
+        setVisible('deleteVisiable', true)
       }
     }
 
@@ -428,7 +448,7 @@ export default {
         report_id: props.reportId
       }
       const res = await getReportConfig(params)
-      const { code, data } = res.data
+      const { code, data = {} } = res.data || {}
       if (code === 20000) {
         state.defaultCondition = data
         setVisible('settingVisible', true)

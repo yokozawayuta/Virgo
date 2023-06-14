@@ -22,15 +22,24 @@ export default {
   $14days: '14日',
   $30days: '30日',
   $sales: '売上',
-  $salesDescription7daysRakuten: '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去7日間の売上推定値です',
-  $salesDescription7daysYahoo: 'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去7日間の売上推定値です',
-  $salesDescription7daysAmazon: 'Amazonのランキング順位、レビュー数、価格、トレンドから算出した過去7日間の売上推定値です',
-  $salesDescription14daysRakuten: '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去14日間の売上推定値です',
-  $salesDescription14daysYahoo: 'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去14日間の売上推定値です',
-  $salesDescription14daysAmazon: 'Amazonのランキング順位、レビュー数、価格、トレンドから算出した過去14日間の売上推定値です',
-  $salesDescription30daysRakuten: '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去30日間の売上推定値です',
-  $salesDescription30daysYahoo: 'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去30日間の売上推定値です',
-  $salesDescription30daysAmazon: 'Amazonのランキング順位、レビュー数、価格、トレンドから算出した過去30日間の売上推定値です',
+  $salesDescription7daysRakuten:
+    '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去7日間の売上推定値です',
+  $salesDescription7daysYahoo:
+    'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去7日間の売上推定値です',
+  $salesDescription7daysAmazon:
+    'Amazonのランキング順位、レビュー数、価格、トレンドから算出した過去7日間の売上推定値です',
+  $salesDescription14daysRakuten:
+    '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去14日間の売上推定値です',
+  $salesDescription14daysYahoo:
+    'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去14日間の売上推定値です',
+  $salesDescription14daysAmazon:
+    'Amazonのランキング順位、レビュー数、価格、トレンドから算出した過去14日間の売上推定値です',
+  $salesDescription30daysRakuten:
+    '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去30日間の売上推定値です',
+  $salesDescription30daysYahoo:
+    'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去30日間の売上推定値です',
+  $salesDescription30daysAmazon:
+    'Amazonのランキング順位、レビュー数、価格、トレンドから算出した過去30日間の売上推定値です',
   $itemOmit: '商',
   $detail: '詳細',
   $detailOmit: '詳',
@@ -41,7 +50,8 @@ export default {
   $inputUrlOrAsin: 'ASIN or 商品URLを入力',
   $wayOfCompareItems: '【商品比較方法】',
   $advertise: '広告出稿',
-  $inventoryDescription: '在庫検索は弊社で情報を収集した時点における在庫有無を表示します。',
+  $inventoryDescription:
+    '在庫検索は弊社で情報を収集した時点における在庫有無を表示します。',
   $reviewNum2: 'レビュー数',
   $quantity: '個数',
   $evaluation: '商品評価',
@@ -90,8 +100,10 @@ export default {
   $item_off: 'OFF',
   $pastData: '過去データ',
   $itemTooltipRakuten1: 'タグ情報は毎月10日～15日に反映されます',
-  $itemTooltipRakuten2: '在庫検索は弊社で情報を収集した時点における在庫有無を表示します。',
-  $itemTooltipYahoo: '在庫検索は弊社で情報を収集した時点における在庫有無を表示します。',
+  $itemTooltipRakuten2:
+    '在庫検索は弊社で情報を収集した時点における在庫有無を表示します。',
+  $itemTooltipYahoo:
+    '在庫検索は弊社で情報を収集した時点における在庫有無を表示します。',
   $confirmMove: '移動しますか?',
   $moved: '移動しました',
   $filteredByCategoryLv4: '第4階層ジャンルでフィルタしました。',
@@ -106,7 +118,8 @@ export default {
   $gotoItemTrack: '商品追跡',
   $renameCatalog: '名称を変更する',
   $hint: 'ヒント',
-  $hintDescription: '商品画像をクリックすることで商品比較リストに追加し、複数商品の情報が比較できます',
+  $hintDescription:
+    '商品画像をクリックすることで商品比較リストに追加し、複数商品の情報が比較できます',
   $dismissHint: 'このヒントを表示しない',
   $catchError: 'サーバーとの通信に失敗しました',
   $simpleSuccess: '成功しました',
@@ -121,5 +134,7 @@ export default {
   $nowDisplayAndMax: '現在表示中/追跡上限',
   $outOfRange: '圏外',
   $linkToPriceTrackHistory: 'More・価格調整追跡>>',
-  $report: 'レポート'
+  $report: 'レポート',
+  $salesPeriod: '売上期間',
+  $rankPeriod: 'ランク期間'
 }
