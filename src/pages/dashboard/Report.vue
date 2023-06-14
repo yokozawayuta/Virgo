@@ -89,6 +89,8 @@
         v-if="reportType === 7 || reportType === 8"
         :defaultCondition="defaultCondition"
         :emptyReport="emptyReport"
+        :reportType="reportType"
+        :ref="'ref' + reportType"
       ></TitleTrackCondition>
       <template #footer>
         <div class="b-flex b-justify-center">
@@ -296,12 +298,15 @@ export default {
       defaultCondition: {}, // ######
       data: {}, // ######
       loading: false, // #######
-      ref1: null
+      ref1: null,
+      ref7: null,
+      ref8: null
     })
 
     // dialog--start
     const dialogState = reactive({
       settingVisible: false,
+      confirmVisible: false,
       renameVisible: false,
       copyVisible: false,
       deleteVisible: false,
@@ -335,8 +340,7 @@ export default {
           params = {
             ...state['ref' + props.reportType].condition,
             report_id: emptyReport.value ? null : props.reportId,
-            report_type: props.reportType,
-            report_title: state.reportTitleVal
+            report_type: props.reportType
           }
           break
       }
@@ -469,8 +473,8 @@ export default {
 </script>
 <style lang="scss" scoped>
 .report-frame {
-  padding: 10px 15px;
-  margin: 15px 20px 15px 15px;
+  padding: 10px 15px 20px 15px;
+  margin: 15px 20px 20px 15px;
   background-color: #fff;
   border: 0px solid transparent;
   border-radius: 4px;

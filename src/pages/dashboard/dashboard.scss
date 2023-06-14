@@ -52,6 +52,7 @@
   align-items: flex-start;
   justify-content: flex-start;
   font-size: 14px;
+  margin-left: 10px;
 }
 .title-change {
   display: flex;
@@ -91,14 +92,14 @@
 }
 .chart-table-content {
   flex: 1;
-  width: calc(100% - 20px);
+  width: calc(100% - 30px);
   margin-bottom: 20px;
   background-color: #fff;
   border: 0px solid transparent;
   border-radius: 4px;
   -webkit-box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  margin: 0 10px;
+  margin: 0 15px;
   display: flex;
   flex-flow: column;
   align-items: flex-start;

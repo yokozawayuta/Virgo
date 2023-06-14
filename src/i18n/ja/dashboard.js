@@ -23,6 +23,7 @@ export default {
   $dashboard_report_type: 'レポート種類',
   $dashboard_report_title: 'レポート名',
   $report_title: '【改名追跡中リスト】',
+  $report_title1: '【価格追跡中リスト】',
   $dashboard_noData: 'No matching records found',
   $dashboard_price_change: '価格变更'
 }

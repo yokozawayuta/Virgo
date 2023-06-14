@@ -29,6 +29,7 @@ import { reactive, toRefs } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
+import imgURL from 'src/assets/img/sample_img_4@1x.png'
 import { $t } from 'src/boot/i18n'
 
 import NTable from 'src/components/NTable.vue'
@@ -55,7 +56,13 @@ export default {
         prop: 'item_image',
         width: '70',
         render(h, scope) {
-          return h(<img src={scope.item_image} height="60" width="60" />)
+          return h(
+            <img
+              src={prop.emptyReport ? imgURL : scope.item_image}
+              height="60"
+              width="60"
+            />
+          )
         }
       },
       {

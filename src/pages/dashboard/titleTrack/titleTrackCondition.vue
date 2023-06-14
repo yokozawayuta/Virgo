@@ -6,7 +6,7 @@
     </p>
     <p class="condition">
       <span class="condition-title">{{ $t('$dashboard_report_title') }}</span>
-      <el-input v-model="report_name" class="condition-input"></el-input>
+      <el-input v-model="report_title" class="condition-input"></el-input>
     </p>
     <p class="condition">
       <span class="condition-title">{{ $t('$market') }}</span>
@@ -18,17 +18,21 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, toRaw } from 'vue'
+
+import { $t } from 'src/boot/i18n'
 
 export default {
-  props: ['defaultCondition'],
+  props: ['defaultCondition', 'emptyReport', 'reportType'],
   setup(prop, { emit }) {
     const condition = reactive({
       market: 'rakuten',
-      report_name: '',
+      report_title:
+        prop.reportType === 7 ? $t('$report_title') : $t('$report_title1'),
       ...prop.defaultCondition
     })
     return {
+      condition: toRaw(condition),
       ...toRefs(condition)
     }
   }

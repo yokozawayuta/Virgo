@@ -24,13 +24,11 @@
         </template>
       </div>
       <div>
-        <div
+        <Report
+          :reportType="item"
           v-for="(item, index) in reportArr"
           :key="index"
-          class="report-list"
-        >
-          <Report :reportType="item"></Report>
-        </div>
+        ></Report>
       </div>
     </el-col>
   </el-row>
