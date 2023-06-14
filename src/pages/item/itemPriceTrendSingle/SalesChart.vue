@@ -1,13 +1,17 @@
 <template>
-  <div v-loading="isLoading">
-    <div :id="salesChartId" :style="{ minHeight: '400px' }"></div>
-  </div>
+  <div class="chart-title">売上指数（日）</div>
+  <div
+    :id="salesChartId"
+    :style="{ minHeight: '400px' }"
+    @resize="resize"
+  ></div>
 </template>
 
 <script>
 import { defineComponent, onMounted, reactive, watch } from 'vue'
-import { useChart } from 'src/util/chart.js'
+
 import { $t } from 'src/boot/i18n'
+import { useChart } from 'src/util/chart.js'
 
 export default defineComponent({
   props: {
@@ -72,7 +76,6 @@ export default defineComponent({
         splitLine: {
           show: true
         },
-        min: 1,
         axisLabel: {
           color: '#000',
           fontStyle: 'normal',
@@ -97,25 +100,28 @@ export default defineComponent({
     const updateOption = () => {
       const updatedOption = getOption()
 
-      const salesDatas = state.sales.map((value) => {
-        return {
-          date: value.date,
-          value: value.sales
-        }
-      })
+      const salesData = state.sales
+        .map((value) => {
+          return {
+            date: value.date,
+            value: value.sales
+          }
+        })
+        .reverse()
       const series = [
         {
           name: '',
-          data: salesDatas
+          data: salesData
         }
       ]
 
       updatedOption.series = series
-      const dateArr = state.sales.map((value) => {
-        return value.date
-      })
+      const dateArr = state.sales
+        .map((value) => {
+          return value.date
+        })
+        .reverse()
       updatedOption.xAxis.data = dateArr
-      updatedOption.series[0].barMinWidth = 20
       const oriOption = getOption()
 
       mergeOption(updatedOption)
@@ -150,5 +156,3 @@ export default defineComponent({
   }
 })
 </script>
-
-<style></style>

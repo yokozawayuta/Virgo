@@ -1,9 +1,11 @@
 <template>
+  <div class="chart-title">{{ $t('$shop_rank') }}</div>
   <div id="ranking-trend-line-chart" :style="{ minHeight: '400px' }"></div>
 </template>
 
 <script>
 import { defineComponent, onMounted, reactive, watch } from 'vue'
+
 import { useChart } from 'src/util/chart.js'
 // import { $t } from 'src/boot/i18n'
 
@@ -92,17 +94,19 @@ export default defineComponent({
       const updatedOption = getOption()
 
       const rankingState = state.categoryRanks.map((value) => {
-        const rankingDdata = value.trend.map(rankValue => {
+        const rankingData = value.trend.map((rankValue) => {
           return rankValue.rank === 0 ? '圏外' : rankValue.rank
         })
         return {
           name: value.cid_path_title,
-          data: rankingDdata
+          data: rankingData
         }
       })
 
+      console.log('----rank')
+      console.log(rankingState)
       updatedOption.series = rankingState
-      console.log(updatedOption)
+
       const dateArr = state.sales.map((value) => {
         return value.date
       })
@@ -113,7 +117,7 @@ export default defineComponent({
       setOption(oriOption)
 
       const dom = document.getElementById('ranking-trend-line-chart')
-      console.log(dom)
+
       drawChart(dom)
     }
 

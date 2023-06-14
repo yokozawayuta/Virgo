@@ -82,10 +82,9 @@
 <script>
 import { computed, defineComponent } from 'vue'
 
+import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
-
-import ConditionFrame from 'src/components/ConditionFrame'
 
 export default defineComponent({
   components: {

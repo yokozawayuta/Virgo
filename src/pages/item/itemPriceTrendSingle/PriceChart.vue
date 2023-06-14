@@ -1,0 +1,106 @@
+<template>
+  <div class="chart-title">{{ $t('$price2') }}</div>
+  <div
+    id="price-trend-line-chart"
+    :style="{ minHeight: '400px' }"
+    @resize="resize"
+  ></div>
+</template>
+
+<script>
+import { defineComponent, onMounted, reactive, watch } from 'vue'
+
+import { useChart } from 'src/util/chart.js'
+export default defineComponent({
+  props: {
+    resultState: {
+      require: true
+    }
+  },
+  setup(props, { emit }) {
+    const state = reactive(props.resultState)
+
+    const { mergeOption, drawChart, getOption, setOption } = useChart({
+      type: 'line',
+      id: 'price-trend-line-chart'
+    })
+    const option = {
+      title: {
+        text: '',
+        left: 'center'
+      },
+      grid: {
+        top: '40px',
+        left: '30px',
+        bottom: '30px'
+      },
+      legend: {
+        show: false,
+        y: 'bottom'
+      },
+      tooltip: {
+        trigger: 'axis'
+      },
+      yAxis: {
+        data: [],
+        position: 'left',
+        nameLocation: 'middle',
+        nameRotate: 90,
+        splitLine: {
+          show: true
+        },
+        axisLabel: {
+          color: '#000',
+          fontStyle: 'normal',
+          fontWeight: 'normal',
+          fontFamily: 'Helvetica',
+          fontSize: 11
+        }
+      },
+      xAxis: {
+        labels: {
+          step: 1,
+          rotation: -45
+        }
+      },
+      series: []
+    }
+
+    const updateOption = () => {
+      const updatedOption = getOption()
+
+      const priceState = state.prices.map((value) => {
+        return value.value
+      })
+      const series = [
+        {
+          name: '',
+          data: priceState
+        }
+      ]
+
+      updatedOption.series = series
+      const dateArr = state.sales.map((value) => {
+        return value.date
+      })
+      updatedOption.xAxis.data = dateArr
+      const oriOption = getOption()
+
+      mergeOption(updatedOption)
+      setOption(oriOption)
+
+      const dom = document.getElementById('price-trend-line-chart')
+      console.log(dom)
+      drawChart(dom)
+    }
+
+    watch(state, (_) => {
+      updateOption()
+    })
+
+    onMounted(() => {
+      mergeOption(option)
+    })
+  }
+})
+</script>

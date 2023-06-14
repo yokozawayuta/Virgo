@@ -7,14 +7,15 @@
 
 <script>
 import { defineComponent, onMounted, reactive, ref } from 'vue'
-
-import { initDate } from 'src/pages/shop/commonJs/date'
 import { useRoute, useRouter } from 'vue-router'
+
 import {
   getItemsTrendSales,
   getItemsTrendRank,
   getItemTrendDetail
 } from 'src/api/item.js'
+
+import { initDate } from 'src/pages/shop/commonJs/date'
 
 import Condition from './Condition.vue'
 import Result from './Result.vue'
@@ -68,7 +69,6 @@ export default defineComponent({
         date_end: conditionState.endDate
       }
       const { data } = await getItemTrendDetail(params)
-      console.log(data)
       const info = data.data.info
       itemState.itemTitle = info.item_title
       itemState.itemImage = info.item_image
@@ -91,14 +91,14 @@ export default defineComponent({
         date_end: conditionState.endDate
       }
       const response = await getItemsTrendSales(params)
-      const salesDatas = response.data.data.list[0].trend.map((value) => {
+      const salesData = response.data.data.list[0].trend.map((value) => {
         return {
           date: value.date,
           sales: value.sales,
           num: value.num
         }
       })
-      resultState.sales = salesDatas
+      resultState.sales = salesData
     }
 
     const getTrendRank = async () => {
@@ -111,10 +111,6 @@ export default defineComponent({
       }
       const response = await getItemsTrendRank(params)
       resultState.categoryRanks = response.data.data.list[0].category_rank
-
-      console.log('rankis------')
-      console.log(resultState.categoryRanks)
-      console.log('rankis------')
     }
 
     onMounted(async () => {
