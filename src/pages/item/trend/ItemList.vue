@@ -34,7 +34,7 @@ export default defineComponent({
       },
       {
         label: $t('$hotShop_table14'),
-        prop: 'sales'
+        prop: 'salesFormatted'
       },
       {
         label: $t('$shop_detail_24'),

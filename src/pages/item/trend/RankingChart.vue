@@ -13,10 +13,10 @@ export default defineComponent({
   props: {
     chartId: {
       type: String,
-      requierd: true
+      required: true
     },
     resultState: {
-      requierd: true
+      required: true
     }
   },
   setup(props, { emit }) {
@@ -99,8 +99,8 @@ export default defineComponent({
       const updatedOption = getOption()
       updatedOption.series = seriesData.value
       updatedOption.xAxis.data = dateData.value
-      updatedOption.series[0].barMinWidth = 20
-      updatedOption.series[0].barWidth = 20
+      // updatedOption.series[0].barMinWidth = 20
+      // updatedOption.series[0].barWidth = 20
       const oriOption = getOption()
 
       mergeOption(updatedOption)
