@@ -24,7 +24,7 @@ import {
   watch,
   inject
 } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 
 import { $t } from 'boot/i18n.js'
 import { ElMessage } from 'element-plus'
@@ -40,6 +40,7 @@ export default defineComponent({
   },
   setup() {
     const router = useRouter()
+    const route = useRoute()
     const state = reactive({
       folderNameRef: '',
       init: '',
@@ -48,9 +49,7 @@ export default defineComponent({
       refresh: inject('refresh')
     })
     const market = computed(() => {
-      return router.currentRoute.value.query.Cpage
-        ? router.currentRoute.value.query.Cpage
-        : 'rakuten'
+      return route.query.Cpage ? route.query.Cpage : 'rakuten'
     })
     const addCatalogAndRefresh = () => {
       const params = {
@@ -91,7 +90,7 @@ export default defineComponent({
     watch(
       () => state.isFocus,
       (newVal) => {
-        if (newVal && router.currentRoute.value.query.catalogName) {
+        if (newVal && route.query.catalogName) {
           router.push('catalogList', { Cpage: state.market })
           ElMessage.success($t('$removeFilter'))
         }
@@ -109,6 +108,7 @@ export default defineComponent({
   font-weight: bold;
   margin-right: 5px;
 }
+
 .calc-width {
   width: calc(100% - 110px);
 }

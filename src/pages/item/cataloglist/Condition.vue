@@ -56,12 +56,13 @@
 </template>
 <script>
 import { defineComponent, reactive, toRefs } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 
-import ConditionFrame from 'src/components/ConditionFrame'
-import NButton from 'src/components/NButton'
-import ItemAddCatalog from 'src/components/pages/item/ItemAddCatalog'
-import ItemFilterCatalogByWord from 'src/components/pages/item/ItemFilterCatalogByWord'
+import { ConditionFrame, NButton } from 'src/components/'
+import {
+  ItemAddCatalog,
+  ItemFilterCatalogByWord
+} from 'src/components/pages/item/'
 
 export default defineComponent({
   name: 'FolderCondition',
@@ -73,8 +74,9 @@ export default defineComponent({
   },
   setup() {
     const router = useRouter()
+    const route = useRoute()
     const state = reactive({
-      market: router.currentRoute.value.query?.Cpage || 'rakuten'
+      market: route.query?.Cpage || 'rakuten'
     })
     const linkTo = (name, param) => {
       const mall = state.market !== 'rakuten' ? { Cpage: state.market } : {}
@@ -91,6 +93,7 @@ export default defineComponent({
 .btn-wrapper {
   margin-top: 15px;
 }
+
 .link-btn {
   display: inline-block;
   margin-right: 5px;

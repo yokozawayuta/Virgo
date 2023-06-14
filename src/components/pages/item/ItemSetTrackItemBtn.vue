@@ -87,58 +87,68 @@ export default defineComponent({
 $orange: #ffa042;
 $blue: #46a3ff;
 $grey: #adadad;
+
 /* border */
-$border: 0.5px solid rgba(0, 0, 0, 0.1);
+$border: 0.5px solid rgba(0, 0, 0, 10%);
 $borderRadius: 5px;
+
 /* shadow */
-$shadow: 0px 2px 2px rgba(0, 0, 0, 0.4);
-$textShadow: 0 1px 0 rgba(0, 0, 0, 0.5);
-.switch-wrapper {
-  width: 60px;
-  height: 30px;
+$shadow: 0 2px 2px rgba(0, 0, 0, 40%);
+$textShadow: 0 1px 0 rgba(0, 0, 0, 50%);
+
+.switch {
+  background: $orange;
+  border: $border;
   border-radius: $borderRadius;
-  position: relative;
+  bottom: 0;
   box-shadow: $shadow;
-  margin: 7px auto;
+  cursor: pointer;
+  font-size: 16px;
+  height: 29.6px;
+  line-height: 30px;
+  position: absolute;
+  text-align: center;
+  text-shadow: $textShadow;
+  width: 29.6px;
+}
+
+.switch-wrapper {
+  border-radius: $borderRadius;
+  box-shadow: $shadow;
   color: white;
+  height: 30px;
+  margin: 7px auto;
+  position: relative;
+  width: 60px;
+
   &.open {
     background: $blue;
+
     .switch {
       left: 0;
     }
+
     .background {
-      font-size: 14px;
-      margin-top: 4px;
       float: right;
+      font-size: 14px;
       margin-right: 6px;
+      margin-top: 4px;
     }
   }
+
   &.close {
     background: $grey;
+
     .switch {
       right: 0;
     }
+
     .background {
-      font-size: 14px;
-      margin-top: 4px;
       float: left;
+      font-size: 14px;
       margin-left: 1px;
+      margin-top: 4px;
     }
-  }
-  .switch {
-    line-height: 30px;
-    cursor: pointer;
-    background: $orange;
-    width: 29.6px;
-    height: 29.6px;
-    border-radius: $borderRadius;
-    font-size: 16px;
-    text-align: center;
-    box-shadow: $shadow;
-    text-shadow: $textShadow;
-    position: absolute;
-    bottom: 0;
-    border: $border;
   }
 }
 </style>
