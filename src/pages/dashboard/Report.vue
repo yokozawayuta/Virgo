@@ -71,6 +71,11 @@
 
     <div>
       <!-- chart -->
+      <GrownShop
+        v-if="reportType === 2 && Object.keys(data).length > 0"
+        :emptyReport="emptyReport"
+        :data="data"
+      ></GrownShop>
       <TitleTrack
         v-if="reportType === 7 && Object.keys(data).length > 0"
         :emptyReport="emptyReport"
@@ -92,6 +97,13 @@
         :reportType="reportType"
         :ref="'ref' + reportType"
       ></TitleTrackCondition>
+      <GrownShopCondition
+        v-if="reportType === 2"
+        :defaultCondition="defaultCondition"
+        :emptyReport="emptyReport"
+        :reportType="reportType"
+        :ref="'ref' + reportType"
+      ></GrownShopCondition>
       <template #footer>
         <div class="b-flex b-justify-center">
           <NButton
@@ -245,7 +257,13 @@ import { NDownLoad } from 'src/util/index.js'
 
 import { NButton, NInput, NDialog } from 'src/components/index.js'
 
-import { TitleTrack, PriceTrack, TitleTrackCondition } from './dashboard'
+import {
+  GrownShop,
+  TitleTrack,
+  PriceTrack,
+  TitleTrackCondition,
+  GrownShopCondition
+} from './dashboard'
 import fakeData from './fakeData.json'
 
 export default {
@@ -254,9 +272,11 @@ export default {
     NButton,
     NInput,
     NDialog,
+    GrownShop,
     TitleTrack,
     PriceTrack,
-    TitleTrackCondition
+    TitleTrackCondition,
+    GrownShopCondition
   },
   emits: ['refresh'],
   props: {
@@ -344,7 +364,6 @@ export default {
           }
           break
       }
-
       const res = await setReportApi(params)
       const { code } = res.data
       if (code === 20000) {
@@ -403,6 +422,23 @@ export default {
 
     function fetchFakeReportData(type) {
       state.data = fakeData[type].data
+      if (type === 2) {
+        state.data.list = []
+        for (let i = 1; i <= 100; i++) {
+          state.data.list.push({
+            rk: i,
+            shop_title: 'shop' + i,
+            platform_shop_code: 'aaaaaa',
+            shop_url: '',
+            sales: 139000,
+            sales_rise: 136000,
+            num: 130,
+            sales_yoy_growth: 45.3333,
+            sales_share: 0.12,
+            sales_share_yoy_growth: 5.65
+          })
+        }
+      }
     }
 
     async function deleteReport() {
