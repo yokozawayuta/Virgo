@@ -1,12 +1,22 @@
 <template>
   <ResultFrame>
-    <DailyChart :isLoading="isLoading" :resultState="resultState" />
+    <DailyChart
+      v-if="conditionState.reportType === 1"
+      :isLoading="isLoading"
+      :resultState="resultState"
+    />
+    <DailyTable v-else :resultState="resultState" />
   </ResultFrame>
   <MonthlyCondition
     :monthlyConditionState="monthlyConditionState"
     @get-result="getResult"
   />
-  <MonthlyChart :isLoading="isLoading" :resultState="resultState" />
+  <MonthlyChart
+    v-if="conditionState.reportType === 1"
+    :isLoading="isLoading"
+    :resultState="resultState"
+  />
+  <MonthlyTable v-else :resultState="resultState" />
 </template>
 
 <script>
@@ -15,20 +25,27 @@ import { defineComponent } from 'vue'
 import ResultFrame from 'src/components/ResultFrame.vue'
 
 import DailyChart from './DailyChart.vue'
+import DailyTable from './DailyTable.vue'
 import MonthlyChart from './MonthlyChart.vue'
 import MonthlyCondition from './MonthlyCondition.vue'
+import MonthlyTable from './MonthlyTable.vue'
 
 export default defineComponent({
   components: {
     ResultFrame,
     DailyChart,
+    DailyTable,
     MonthlyChart,
-    MonthlyCondition
+    MonthlyCondition,
+    MonthlyTable
   },
   emits: ['get-result'],
   props: {
     isLoading: {
       type: Boolean,
+      require: true
+    },
+    conditionState: {
       require: true
     },
     resultState: {
