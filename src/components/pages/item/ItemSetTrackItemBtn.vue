@@ -89,12 +89,12 @@ $blue: #46a3ff;
 $grey: #adadad;
 
 /* border */
-$border: 0.5px solid rgba(0, 0, 0, 10%);
+$border: 0.5px solid rgb(0 0 0 / 10%);
 $borderRadius: 5px;
 
 /* shadow */
-$shadow: 0 2px 2px rgba(0, 0, 0, 40%);
-$textShadow: 0 1px 0 rgba(0, 0, 0, 50%);
+$shadow: 0 2px 2px rgb(0 0 0 / 40%);
+$textShadow: 0 1px 0 rgb(0 0 0 / 50%);
 
 .switch {
   background: $orange;

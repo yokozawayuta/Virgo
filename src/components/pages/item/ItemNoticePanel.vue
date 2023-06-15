@@ -53,8 +53,8 @@ export default defineComponent({
 <style scoped lang="scss">
 .notice {
   &-panel {
-    animation: noticeShow 1s ease-in-out;
-    background: rgb(75, 75, 75);
+    animation: notice-show 1s ease-in-out;
+    background: rgb(75 75 75);
     border-radius: 10px;
     color: white;
     cursor: default;
@@ -67,17 +67,17 @@ export default defineComponent({
     z-index: 99999;
 
     &::before {
+      border-color: transparent;
+      border-style: solid;
+      border-top-color: rgb(75 75 75);
+      border-width: 10px 13px;
+      bottom: -19px;
       content: '';
       display: inline-block;
-      width: 0;
       height: 0;
-      border-style: solid;
-      border-color: transparent;
-      border-width: 10px 13px 10px 13px;
       position: absolute;
-      border-top-color: rgb(75, 75, 75);
-      bottom: -19px;
       right: calc(100% - 65px);
+      width: 0;
     }
   }
 
@@ -94,22 +94,22 @@ export default defineComponent({
     justify-content: center;
 
     .btn-sm {
-      padding: 2px 5px;
-      line-height: 1;
-      height: 1.4em;
-      display: flex;
       align-items: center;
-      font-size: 12px;
-      justify-content: center;
-      color: #fff;
       background-color: #5bc0de;
       border-color: #46b8da;
       border-radius: 3px;
+      color: #fff;
+      display: flex;
+      font-size: 12px;
+      height: 1.4em;
+      justify-content: center;
+      line-height: 1;
+      padding: 2px 5px;
     }
   }
 }
 
-@keyframes noticeShow {
+@keyframes notice-show {
   0%,
   50% {
     opacity: 0;
