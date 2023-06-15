@@ -28,7 +28,7 @@ import { reactive, toRefs, toRaw } from 'vue'
 import { $t } from 'src/boot/i18n'
 
 export default {
-  props: ['defaultCondition', 'emptyReport', 'reportType'],
+  props: ['defaultCondition', 'reportType'],
   setup(prop, { emit }) {
     const condition = reactive({
       market: 'rakuten',

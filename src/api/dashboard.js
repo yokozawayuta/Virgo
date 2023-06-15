@@ -1,5 +1,7 @@
 import { _post } from 'boot/axios'
 
+import Validator from './validator'
+
 // import Validator from './validator'
 
 export const DASHBOARDURL = {
@@ -13,6 +15,27 @@ export const DASHBOARDURL = {
 }
 
 export function setReport(params) {
+  const rules = [
+    {
+      key: 'report_title',
+      rules: ['noEmpty'],
+      params: ['report_title'],
+      errorHandle: 'errorParams'
+    }
+  ]
+  if (params.report_type === 2) {
+    rules.push({
+      key: 'platform_shop_codes',
+      rules: ['endIsBiggerThanStart'],
+      params: ['sales_rise_start', 'sales_rise_end'],
+      errorHandle: 'errorParams'
+    })
+  }
+  const validator = new Validator(rules, params)
+  const result = validator.validate()
+  if (!result) {
+    return Promise.reject() // need catch the error   like api().then().catch(()=>{ //do nothing //})
+  }
   return _post(DASHBOARDURL.SETREPORT, params)
 }
 

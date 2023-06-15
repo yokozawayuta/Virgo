@@ -32,6 +32,149 @@
       "list": []
     }
   },
+  "3": {
+    "code": 20000,
+    "message": "",
+    "success": true,
+    "data": {
+      "total_num": 100,
+      "info": {
+        "market": "rakuten",
+        "date_range": "2020/10~2020/12",
+        "date_type": "month"
+      },
+      "list": [
+        {
+          "shop_title": "shop1",
+          "sales": 300,
+          "update_date": "2021-02-01"
+        },
+        {
+          "shop_title": "shop2",
+          "item_image": "src/assets/img/tile_footer.png",
+          "category": {
+            "cid_path": "lv1name",
+            "cid_path1": "lv2name",
+            "cid_path2": "lv3name"
+          },
+          "pre_title": "oldtitle",
+          "after_title": "newtitle",
+          "update_date": "2021-02-01"
+        },
+        {
+          "shop_title": "shop3",
+          "item_image": "src/assets/img/tile_footer.png",
+          "category": {
+            "cid_path": "lv1name",
+            "cid_path1": "lv2name",
+            "cid_path2": "lv3name"
+          },
+          "pre_title": "oldtitle",
+          "after_title": "newtitle",
+          "update_date": "2021-02-01"
+        },
+        {
+          "shop_title": "shop4",
+          "item_image": "src/assets/img/tile_footer.png",
+          "category": {
+            "cid_path": "lv1name",
+            "cid_path1": "lv2name",
+            "cid_path2": "lv3name"
+          },
+          "pre_title": "oldtitle",
+          "after_title": "newtitle",
+          "update_date": "2021-02-01"
+        },
+        {
+          "shop_title": "shoptitle5",
+          "item_image": "src/assets/img/tile_footer.png",
+          "category": {
+            "cid_path": "lv1name",
+            "cid_path1": "lv2name",
+            "cid_path2": "lv3name"
+          },
+          "pre_title": "oldtitle",
+          "after_title": "newtitle",
+          "update_date": "2021-02-01"
+        }
+      ]
+    }
+  },
+  "31": {
+    "code": 20000,
+    "message": "",
+    "success": true,
+    "data": {
+      "total_num": 100,
+      "info": {
+        "market": "rakuten",
+        "date_range": "2020/10~2020/12",
+        "date_type": "month"
+      },
+      "list": [
+        {
+          "shop_title": "shop1",
+          "item_image": "~assets/img/sample_img_4@1x.png",
+          "category": {
+            "cid_path": "lv1name",
+            "cid_path1": "lv2name",
+            "cid_path2": "lv3name"
+          },
+          "pre_title": "oldtitle",
+          "after_title": "newtitle",
+          "update_date": "2021-02-01"
+        },
+        {
+          "shop_title": "shop2",
+          "item_image": "src/assets/img/tile_footer.png",
+          "category": {
+            "cid_path": "lv1name",
+            "cid_path1": "lv2name",
+            "cid_path2": "lv3name"
+          },
+          "pre_title": "oldtitle",
+          "after_title": "newtitle",
+          "update_date": "2021-02-01"
+        },
+        {
+          "shop_title": "shop3",
+          "item_image": "src/assets/img/tile_footer.png",
+          "category": {
+            "cid_path": "lv1name",
+            "cid_path1": "lv2name",
+            "cid_path2": "lv3name"
+          },
+          "pre_title": "oldtitle",
+          "after_title": "newtitle",
+          "update_date": "2021-02-01"
+        },
+        {
+          "shop_title": "shop4",
+          "item_image": "src/assets/img/tile_footer.png",
+          "category": {
+            "cid_path": "lv1name",
+            "cid_path1": "lv2name",
+            "cid_path2": "lv3name"
+          },
+          "pre_title": "oldtitle",
+          "after_title": "newtitle",
+          "update_date": "2021-02-01"
+        },
+        {
+          "shop_title": "shoptitle5",
+          "item_image": "src/assets/img/tile_footer.png",
+          "category": {
+            "cid_path": "lv1name",
+            "cid_path1": "lv2name",
+            "cid_path2": "lv3name"
+          },
+          "pre_title": "oldtitle",
+          "after_title": "newtitle",
+          "update_date": "2021-02-01"
+        }
+      ]
+    }
+  },
   "7": {
     "code": 20000,
     "message": "",

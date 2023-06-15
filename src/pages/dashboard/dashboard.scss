@@ -145,6 +145,9 @@
       width: 250px;
       height: 36px;
     }
+    .condition-input1 {
+      width: 170px;
+    }
     .condition-select {
       width: 250px;
     }
@@ -165,4 +168,10 @@
   flex-flow: column;
   align-items: center;
   justify-content: center;
+}
+.b-m-30 {
+  margin: 0 30px;
+  line-height: 36px;
+  font-weight: bold;
+  font-size: 19px;
 }
