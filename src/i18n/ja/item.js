@@ -136,5 +136,6 @@ export default {
   $linkToPriceTrackHistory: 'More・価格調整追跡>>',
   $report: 'レポート',
   $salesPeriod: '売上期間',
-  $rankPeriod: 'ランク期間'
+  $rankPeriod: 'ランク期間',
+  $ranking: 'ランキング'
 }

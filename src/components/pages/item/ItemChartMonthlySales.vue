@@ -53,8 +53,7 @@ import store from 'src/store/index.js'
 import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
 
-import ChartFrame from 'src/components/ChartFrame'
-import NButton from 'src/components/NButton'
+import { ChartFrame, NButton } from 'src/components/'
 
 export default defineComponent({
   name: 'NewLineChart',
@@ -74,7 +73,7 @@ export default defineComponent({
       showNoData: false,
       chartId: 'month',
       option: {
-        xAxis: { data: [] },
+        xAxis: { data: [], axisLabel: { rotate: 45 } },
         series: [],
         tooltip: {
           trigger: 'axis',
@@ -111,12 +110,6 @@ export default defineComponent({
         }
       }
     })
-    const { mergeOption, init, resize, getOption, setOption, getMyChart } =
-      useChart({
-        type: 'line',
-        id: 'monthline',
-        unitType: 'sales'
-      })
 
     const trim = (str, length) => {
       if (str.length > length) {
@@ -129,11 +122,15 @@ export default defineComponent({
 
     const generateChart = () => {
       const arrays = []
+
+      prop.data.list[0].trend?.forEach((i) => {
+        state.option.xAxis.data.push(i.date)
+      })
+
       prop.data.list.forEach((item) => {
         const data = []
         item.trend?.forEach((i) => {
           data.push(i.sales)
-          state.option.xAxis.data.push(i.date)
         })
         arrays.push(data)
         state.option.series.push({
@@ -186,7 +183,6 @@ export default defineComponent({
       }
 
       mergedOption.grid.bottom = '50px'
-
       setOption(mergedOption)
 
       init()
@@ -208,16 +204,26 @@ export default defineComponent({
         resize()
       }
     }
+
     const emitDownload = (type) => {
       emit('download', type)
     }
+
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
+
+    const { mergeOption, init, resize, getOption, setOption, getMyChart } =
+      useChart({
+        type: 'line',
+        id: 'monthline',
+        unitType: 'sales'
+      })
+
     return {
-      getAllAuthPro,
       mResize,
       emitDownload,
+      getAllAuthPro,
       ...toRefs(state)
     }
   }
