@@ -222,7 +222,7 @@
 
 <script>
 import { defineComponent, inject, reactive, toRefs, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 
 import { $t } from 'boot/i18n.js'
 import { ElMessage } from 'element-plus'
@@ -246,7 +246,7 @@ export default defineComponent({
   },
   injects: ['showDialog', 'checkedName', 'formSize'],
   setup(_, { emit }) {
-    const router = useRouter()
+    const route = useRoute()
     const state = reactive({
       categoryLv1: '',
       categoryListLv1: [{ label: 'ALL', value: '' }],
@@ -280,7 +280,7 @@ export default defineComponent({
         { label: '無し', value: 0 }
       ],
       //
-      market: router.currentRoute.value.query?.Cpage || 'rakuten',
+      market: route.query?.Cpage || 'rakuten',
       injectSearchParams: inject('searchParams'),
       isShowLv2: false,
       isShowLv3: false,
@@ -424,9 +424,11 @@ export default defineComponent({
 :deep(.el-select .el-input) {
   width: auto;
 }
+
 :deep(.el-input) {
   width: 180px;
 }
+
 .small {
   width: 100px;
 }

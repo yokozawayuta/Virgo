@@ -2,11 +2,16 @@
   <div class="report-condition">
     <p class="condition">
       <span class="condition-title">{{ $t('$dashboard_report_type') }}</span>
-      <span>{{ $t('$dashboard_report_type') }}</span>
+      <span class="condition-title">{{ $t('$dashboard_report_type') }}</span>
     </p>
     <p class="condition">
       <span class="condition-title">{{ $t('$dashboard_report_title') }}</span>
-      <el-input v-model="report_title" class="condition-input"></el-input>
+      <el-input
+        v-model="report_title"
+        @input="formatter(e)"
+        class="condition-input"
+        maxlength="50"
+      ></el-input>
     </p>
     <p class="condition">
       <span class="condition-title">{{ $t('$market') }}</span>
@@ -31,9 +36,13 @@ export default {
         prop.reportType === 7 ? $t('$report_title') : $t('$report_title1'),
       ...prop.defaultCondition
     })
+    function formatter() {
+      condition.report_title = condition.report_title.replace(/^\s*|\s*$/g, '')
+    }
     return {
       condition: toRaw(condition),
-      ...toRefs(condition)
+      ...toRefs(condition),
+      formatter
     }
   }
 }

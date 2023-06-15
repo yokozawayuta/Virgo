@@ -151,3 +151,18 @@
     }
   }
 }
+.max-table {
+  max-height: 380px;
+  .cell {
+    display: flex;
+    flex-flow: row nowrap;
+    align-items: center;
+    justify-content: center;
+  }
+}
+.render-header {
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+  justify-content: center;
+}

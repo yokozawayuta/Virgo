@@ -31,8 +31,11 @@ import { cloneDeep } from 'lodash'
 
 import imgURL from 'src/assets/img/sample_img_4@1x.png'
 import { $t } from 'src/boot/i18n'
+import { getHtml } from 'src/util/diff'
 
 import NTable from 'src/components/NTable.vue'
+
+import HtmlText from 'src/pages/shop/component/htmlText.vue'
 
 export default {
   components: { NTable },
@@ -50,7 +53,20 @@ export default {
       {
         label: $t('$shopName'),
         prop: 'shop_title',
-        minWidth: '140'
+        minWidth: '140',
+        render(h, scope) {
+          if (prop.emptyReport) {
+            return <span>{scope.shop_title}</span>
+          } else {
+            return (
+              <div class="table-title">
+                <a target="_blank" href={scope.shop_url}>
+                  {scope.shop_title}
+                </a>
+              </div>
+            )
+          }
+        }
       },
       {
         label: $t('$itemImg'),
@@ -89,18 +105,40 @@ export default {
         prop: 'shop_title',
         minWidth: '140',
         render(h, scope) {
-          return h(
-            <div class="title-change">
-              <span>
-                <span class="blue">{$t('$dashboard_new')}:</span>
-                {scope.after_title}
-              </span>
-              <span>
-                <span class="black">{$t('$dashboard_old')}:</span>
-                {scope.pre_title}
-              </span>
-            </div>
-          )
+          if (prop.emptyReport) {
+            return h(
+              <div class="title-change">
+                <span>
+                  <span class="blue">{$t('$dashboard_new')}:</span>
+                  {scope.after_title}
+                </span>
+                <span>
+                  <span class="black">{$t('$dashboard_old')}:</span>
+                  {scope.pre_title}
+                </span>
+              </div>
+            )
+          } else {
+            return h(
+              <div class="title-change">
+                <span>
+                  <span class="blue">{$t('$dashboard_new')}:</span>
+                  <HtmlText
+                    onClick={() => {
+                      window.open(scope.item_url, '_blank')
+                    }}
+                    text={getHtml(scope.pre_title, scope.after_title, 'new')}
+                  ></HtmlText>
+                </span>
+                <span>
+                  <span class="black">{$t('$dashboard_old')}:</span>
+                  <HtmlText
+                    text={getHtml(scope.pre_title, scope.after_title, 'pre')}
+                  ></HtmlText>
+                </span>
+              </div>
+            )
+          }
         }
       },
       {

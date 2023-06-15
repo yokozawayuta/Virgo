@@ -34,7 +34,10 @@
       <div class="q-mb-md">
         <ItemDailyDetailTable :data="result" @download="handleDownload" />
       </div>
-      <TitleTable :data="result2" @download="handleDownload"></TitleTable>
+      <ItemTitleTable
+        :data="result2"
+        @download="handleDownload"
+      ></ItemTitleTable>
     </div>
   </ResultFrame>
 </template>
@@ -51,15 +54,15 @@ import {
 import { NDownLoad } from 'src/util/download'
 // import { getShopTrackData } from 'src/api/shop.js'
 
-import ConditionFrame from 'src/components/ConditionFrame'
-import NButton from 'src/components/NButton'
-import ResultFrame from 'src/components/ResultFrame'
+import { ConditionFrame, NButton, ResultFrame } from 'src/components/'
 import NDatePicker from 'src/components/form/NDatePicker'
-import ItemChartDailyPrice from 'src/components/pages/item/ItemChartDailyPrice'
-import ItemChartDailyRanking from 'src/components/pages/item/ItemChartDailyRanking'
-import ItemDailyDetailTable from 'src/components/pages/item/ItemDailyDetailTable'
+import {
+  ItemChartDailyPrice,
+  ItemChartDailyRanking,
+  ItemDailyDetailTable,
+  ItemTitleTable
+} from 'src/components/pages/item/'
 
-import TitleTable from 'src/pages/item/itemRankTrend/ItemTitleTable'
 import { initDate } from 'src/pages/shop/commonJs/date.js'
 
 export default defineComponent({
@@ -71,7 +74,7 @@ export default defineComponent({
     ItemChartDailyRanking,
     ItemChartDailyPrice,
     ItemDailyDetailTable,
-    TitleTable
+    ItemTitleTable
   },
   props: {
     parentState: {

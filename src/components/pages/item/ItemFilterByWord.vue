@@ -14,9 +14,9 @@
 </template>
 <script>
 import { defineComponent, reactive, toRefs, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 
-import NInputWithBtn from 'src/components/NInputWithBtn'
+import { NInputWithBtn } from 'src/components/'
 
 export default defineComponent({
   name: 'FilterForm',
@@ -25,9 +25,10 @@ export default defineComponent({
   },
   setup() {
     const router = useRouter()
+    const route = useRoute()
     const state = reactive({
-      market: router.currentRoute.value.query?.Cpage || 'rakuten',
-      queryParam: router.currentRoute.value.query.catalogName,
+      market: route.query?.Cpage || 'rakuten',
+      queryParam: route.query.catalogName,
       filterWordRef: ''
     })
     if (state.queryParam) {
@@ -63,6 +64,7 @@ export default defineComponent({
   font-weight: bold;
   margin-right: 5px;
 }
+
 .calc-width {
   width: calc(100% - 110px);
 }

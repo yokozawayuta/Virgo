@@ -12,6 +12,26 @@
       "list": []
     }
   },
+  "2": {
+    "code": 20000,
+    "message": "",
+    "success": true,
+    "data": {
+      "report_id": 10001,
+      "report_title": "report1",
+      "report_type": 1,
+      "info": {
+        "category_name": "类目1",
+        "market": "rakuten",
+        "date_range": "2023-05前年同月比",
+        "date_type": "month",
+        "compare_type": "yoy",
+        "compare_date": "2022-02",
+        "target_date": "2022-01"
+      },
+      "list": []
+    }
+  },
   "7": {
     "code": 20000,
     "message": "",

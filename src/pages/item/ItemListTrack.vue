@@ -71,14 +71,13 @@
 
 <script>
 import { reactive, toRefs, ref, watch, onMounted, provide } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
 import { ElMessage, ElTooltip } from 'element-plus'
 
 import { getItemList } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 import { NDownLoad } from 'src/util/download'
 import { getSmallImg } from 'src/util/getSmallImg.js'
@@ -97,21 +96,22 @@ import SetTrackItemBtn from 'src/components/pages/item/ItemSetTrackItemBtn.vue'
 export default {
   components: { ResultFrame, ChartFrame, NormalBtn, NTable, ItemCompare },
   setup() {
-    const route = useRouter()
+    const router = useRouter()
+    const route = useRoute()
     const resize = () => {
       //
     }
     const state = reactive({
       chartId: 'itemTrack',
       breadCrumb: [],
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      catalog: route.currentRoute.value.query?.catalog || 'price', // price, title
+      market: route.query?.Cpage || 'rakuten',
+      catalog: route.query?.catalog || 'price', // price, title
       showDialog2: ref(false)
     })
     const params = reactive({
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      market: route.query?.Cpage || 'rakuten',
       catalog_id: 0,
-      track_type: route.currentRoute.value.query?.type || 'price',
+      track_type: route.query?.type || 'price',
       sort_type: 'last_30_sales',
       order_type: 'desc'
     })

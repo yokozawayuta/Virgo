@@ -49,7 +49,20 @@ export default {
       {
         label: $t('$shopName'),
         prop: 'shop_title',
-        minWidth: '140'
+        minWidth: '140',
+        render(h, scope) {
+          if (prop.emptyReport) {
+            return <span>{scope.shop_title}</span>
+          } else {
+            return (
+              <div class="table-title">
+                <a target="_blank" href={scope.shop_url}>
+                  {scope.shop_title}
+                </a>
+              </div>
+            )
+          }
+        }
       },
       {
         label: $t('$itemImg'),
@@ -68,7 +81,20 @@ export default {
       {
         label: $t('$itemName'),
         prop: 'item_title',
-        minWidth: '140'
+        minWidth: '140',
+        render(h, scope) {
+          if (prop.emptyReport) {
+            return <span>{scope.shop_title}</span>
+          } else {
+            return (
+              <div class="table-title">
+                <a target="_blank" href={scope.item_url}>
+                  {scope.item_title}
+                </a>
+              </div>
+            )
+          }
+        }
       },
       {
         label: $t('$category'),

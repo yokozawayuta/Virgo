@@ -53,11 +53,9 @@ import diffMatchPatch from 'diff_match_patch'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { arrayToString, getAddDate, getSmallImg } from 'src/util'
-import { numFormat } from 'src/util/numFormat'
+import { arrayToString, getAddDate, getSmallImg, numFormat } from 'src/util'
 
-import ChartFrame from 'src/components/ChartFrame'
-import NTable from 'src/components/NTable'
+import { ChartFrame, NTable } from 'src/components/'
 
 export default defineComponent({
   name: 'Rename',
@@ -259,10 +257,11 @@ export default defineComponent({
 </script>
 <style scoped lang="scss">
 :deep(.diff-add) {
-  color: #ff0000;
+  color: #f00;
 }
+
 :deep(.diff-del) {
-  color: #008800;
+  color: #080;
   text-decoration: line-through;
 }
 </style>

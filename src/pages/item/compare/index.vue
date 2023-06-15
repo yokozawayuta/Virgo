@@ -1,20 +1,55 @@
 <template>
-  SearchItem params.UniqueItemCodes: {{ uniqueItemCodes }}
-  <Breadcrumb :catalogId="catalogId" :catalogName="catalogName" />
+  <ItemBreadcrumbOld />
+  <Sales :uniqueItemCodes="uniqueItemCodes" @download="handleDownload" />
+  <Ranking :uniqueItemCodes="uniqueItemCodes" />
+  <ItemCompareResultTable @download="handleDownload" />
 </template>
 <script>
-import { defineComponent, reactive, toRefs } from 'vue'
+import { defineComponent, reactive, toRefs, ref, provide } from 'vue'
+import { useRoute } from 'vue-router'
 
-import Breadcrumb from 'src/components/pages/item/ItemBreadcrumbOld'
+import { ITEM_URL } from 'src/api/item.js'
+import { NDownLoad } from 'src/util/download'
+
+import {
+  ItemBreadcrumbOld,
+  ItemCompareResultTable
+} from 'src/components/pages/item/'
+
+import Ranking from 'src/pages/item/compare/Ranking.vue'
+import Sales from 'src/pages/item/compare/Sales.vue'
 
 export default defineComponent({
   name: 'ItemCompareIndex',
-  components: { Breadcrumb },
-  setup(prop, { emit }) {
+  components: { ItemBreadcrumbOld, Sales, Ranking, ItemCompareResultTable },
+  provides: ['dateStart', 'dateEnd', 'result'],
+  setup(_, { emit }) {
+    const route = useRoute()
     const state = reactive({
+      market: route.query?.Cpage || 'rakuten',
       uniqueItemCodes: history.state.uniqueItemCodes
     })
+    const dateStartRef = ref('')
+    provide('dateStart', dateStartRef)
+    const dateEndRef = ref('')
+    provide('dateEnd', dateEndRef)
+    const resultRef = ref('')
+    provide('result', resultRef)
+
+    const handleDownload = (type) => {
+      const params = {
+        market: state.market,
+        unique_item_codes: state.uniqueItemCodes,
+        date_type: 'month',
+        date_start: dateStartRef.value,
+        date_end: dateEndRef.value,
+        dl_type: type
+      }
+      NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, type)
+    }
+
     return {
+      handleDownload,
       ...toRefs(state)
     }
   }

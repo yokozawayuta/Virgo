@@ -53,19 +53,19 @@ export default defineComponent({
 <style scoped lang="scss">
 .notice {
   &-panel {
-    cursor: default;
+    animation: noticeShow 1s ease-in-out;
     background: rgb(75, 75, 75);
-    color: white;
-    padding: 10px;
-    width: 200px;
     border-radius: 10px;
+    color: white;
+    cursor: default;
+    font-size: 12px;
+    padding: 10px;
     position: absolute;
     transform: translateY(-100%);
     transition: opacity 0.3s;
-
-    font-size: 12px;
-    animation: noticeShow 1s ease-in-out;
+    width: 200px;
     z-index: 99999;
+
     &::before {
       content: '';
       display: inline-block;
@@ -80,15 +80,19 @@ export default defineComponent({
       right: calc(100% - 65px);
     }
   }
+
   &-header {
     text-align: center;
   }
+
   &-body {
     animation: notice-body 1.5s ease-in-out;
   }
+
   &-footer {
     display: flex;
     justify-content: center;
+
     .btn-sm {
       padding: 2px 5px;
       line-height: 1;
@@ -104,12 +108,14 @@ export default defineComponent({
     }
   }
 }
+
 @keyframes noticeShow {
   0%,
   50% {
     opacity: 0;
     transform: translateY(-150%);
   }
+
   100% {
     opacity: 1;
     transform: translateY(-100%);
