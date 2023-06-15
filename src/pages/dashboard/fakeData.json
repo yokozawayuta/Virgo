@@ -100,7 +100,7 @@
             { "cid_path": "lv3name" }
           ],
           "pre_title": "oldtitle",
-          "afer_title": "newtitle",
+          "after_title": "newtitle",
           "update_date": "2021-02-01"
         }
       ]

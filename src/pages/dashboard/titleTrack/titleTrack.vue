@@ -12,7 +12,12 @@
     </div>
     <div class="chart-table-content">
       <div class="table-content" v-loading="loading">
-        <NTable border :tableName="tableName" :tableData="tableData">
+        <NTable
+          border
+          :tableName="tableName"
+          :tableData="tableData"
+          class="max-table"
+        >
           <template #empty>
             <span>{{ $t('$dashboard_noData') }}</span>
           </template>
@@ -53,7 +58,7 @@ export default {
       {
         label: $t('$shopName'),
         prop: 'shop_title',
-        minWidth: '140',
+        minWidth: '100',
         render(h, scope) {
           if (prop.emptyReport) {
             return <span>{scope.shop_title}</span>
@@ -85,24 +90,25 @@ export default {
       {
         label: $t('$category'),
         prop: 'category',
-        minWidth: '140',
+        width: '140',
         render(h, scope) {
-          return h(
-            <div class="category">
-              {scope?.category?.map((item, index) => (
-                <span>
-                  {' '}
-                  {index > 0 ? <span style="color:#FF8000">»</span> : ''}{' '}
-                  {item.cid_path}
-                </span>
-              ))}
-            </div>
-          )
+          if (scope?.category) {
+            return h(
+              <div class="category">
+                {Object.keys(scope?.category).map((item, index) => (
+                  <span>
+                    {index > 0 ? <span class="red">»</span> : ''}
+                    <span>{scope?.category[item]}</span>
+                  </span>
+                ))}
+              </div>
+            )
+          }
         }
       },
       {
         label: $t('$dashboard_title_change'),
-        prop: 'shop_title',
+        align: 'left',
         minWidth: '140',
         render(h, scope) {
           if (prop.emptyReport) {
@@ -144,7 +150,7 @@ export default {
       {
         label: $t('$AdjustDate'),
         prop: 'update_date',
-        minWidth: '100'
+        width: '160'
       }
     ]
     function goToItemTrack() {

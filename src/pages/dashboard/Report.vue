@@ -69,7 +69,7 @@
       </q-icon>
     </div>
 
-    <div>
+    <div class="report-admin-div">
       <!-- chart -->
       <GrownShop
         v-if="reportType === 2 && Object.keys(data).length > 0"
@@ -431,8 +431,8 @@ export default {
           }
           state.loading = true
           res = await getReportData(params)
-          if (res.code === 20000) {
-            state.data = res.data
+          if (res.data.code === 20000) {
+            state.data = res.data.data
           }
           state.loading = false
           break
@@ -577,5 +577,8 @@ export default {
     color: #333;
     font-weight: 900;
   }
+}
+.report-admin-div {
+  height: calc(100% - 30px);
 }
 </style>
