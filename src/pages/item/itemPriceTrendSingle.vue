@@ -1,6 +1,10 @@
 <template>
   <div class="main-box">
-    <Condition :conditionState="conditionState" :itemState="itemState" />
+    <Condition
+      :conditionState="conditionState"
+      :itemState="itemState"
+      @get-result="getTrendSales"
+    />
     <Result
       :isLoading="isLoading"
       :resultState="resultState"
@@ -103,6 +107,7 @@ export default defineComponent({
     }
 
     const getTrendSales = async (dateType) => {
+      isLoading.value = true
       const params = {
         market: 'amazon',
         unique_item_codes: [conditionState.unique_item_code],
@@ -136,8 +141,8 @@ export default defineComponent({
           }
         })
         resultState.monthly = salesData
-        console.log(salesData)
       }
+      isLoading.value = false
     }
 
     const getTrendRank = async () => {
