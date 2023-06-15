@@ -84,7 +84,7 @@ export default defineComponent({
     const updateOption = () => {
       const updatedOption = getOption()
 
-      const salesData = state.sales
+      const salesData = state.monthly
         .map((value) => {
           return {
             date: value.date,
@@ -100,7 +100,7 @@ export default defineComponent({
       ]
 
       updatedOption.series = series
-      const dateArr = state.sales
+      const dateArr = state.monthly
         .map((value) => {
           return value.date
         })

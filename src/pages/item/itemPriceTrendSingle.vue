@@ -1,12 +1,13 @@
 <template>
-  <item-price-trend-bread-crumb :current-bread-crumb="currentBreadCrumb" />
-
-  <item-price-trend-tab :selected-tab="selectedTab" :list-of-asin="listOfAsin">
-    <div class="main-box">
-      <Condition :conditionState="conditionState" :itemState="itemState" />
-      <Result :isLoading="isLoading" :resultState="resultState" />
-    </div>
-  </item-price-trend-tab>
+  <div class="main-box">
+    <Condition :conditionState="conditionState" :itemState="itemState" />
+    <Result
+      :isLoading="isLoading"
+      :resultState="resultState"
+      :monthlyConditionState="monthlyConditionState"
+      @get-result="getTrendSales"
+    />
+  </div>
 </template>
 
 <script>
@@ -20,21 +21,16 @@ import {
   getItemsTrendRank,
   getItemTrendDetail
 } from 'src/api/item.js'
-import { $t } from 'src/boot/i18n'
+import { getMonthsInRange } from 'src/util/date.js'
 
-import ItemPriceTrendBreadCrumb from 'src/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
-import ItemPriceTrendTab from 'src/components/pages/item/tab/ItemPriceTrendTab.vue'
+import Condition from 'src/components/pages/item/itemPriceTrendSingle/Condition.vue'
+import Result from 'src/components/pages/item/itemPriceTrendSingle/Result.vue'
 
 import { initDate } from 'src/pages/shop/commonJs/date'
-
-import Condition from './Condition.vue'
-import Result from './Result.vue'
 
 export default defineComponent({
   components: {
     Condition,
-    ItemPriceTrendBreadCrumb,
-    ItemPriceTrendTab,
     Result
   },
   setup(props, { emit }) {
@@ -42,22 +38,29 @@ export default defineComponent({
     const router = useRouter()
     console.log(router)
     const { dateStart, dateEnd } = initDate()
-    const market = 'amazon'
-    const selectedTab = ''
-    const listOfAsin = []
 
-    const currentBreadCrumb = ref([])
     const isLoading = ref(true)
 
     const conditionState = reactive({
-      endDate: dateEnd,
-      market,
+      market: 'amazon',
       date_type: 'day',
       reportType: 1,
       unique_item_code: route.query?.unique_item_code
         ? decodeURIComponent(route.query?.unique_item_code)
         : '',
-      startDate: dateStart
+      startDate: dateStart,
+      endDate: dateEnd
+    })
+
+    const monthlyConditionState = reactive({
+      market: 'amazon',
+      date_type: 'month',
+      unique_item_code: route.query?.unique_item_code
+        ? decodeURIComponent(route.query?.unique_item_code)
+        : '',
+      startDate: dayjs(dateStart).format('YYYY-MM'),
+      endDate: dayjs(dateEnd).format('YYYY-MM'),
+      options: getMonthsInRange(dateStart, dateEnd)
     })
 
     const itemState = reactive({
@@ -80,7 +83,7 @@ export default defineComponent({
 
     const getItemDetail = async () => {
       const params = {
-        market,
+        market: 'amazon',
         unique_item_code: conditionState.unique_item_code,
         date_start: conditionState.startDate,
         date_end: conditionState.endDate
@@ -97,24 +100,24 @@ export default defineComponent({
       itemState.updatedAt = info.updated_at
 
       resultState.prices = data.data.price
-
-      currentBreadCrumb.value = [
-        { linkName: info.item_title },
-        { linkName: $t('$gotoItemDetail') }
-      ]
     }
 
     const getTrendSales = async (dateType) => {
-      const startMonth = dayjs(conditionState.startDate).format('YYYY-MM')
-      const endMonth = dayjs(conditionState.startDate).format('YYYY-MM')
       const params = {
-        market,
+        market: 'amazon',
         unique_item_codes: [conditionState.unique_item_code],
         date_type: dateType,
-        date_start: dateType === 'day' ? conditionState.startDate : startMonth,
-        date_end: dateType === 'day' ? conditionState.endDate : endMonth
+        date_start:
+          dateType === 'day'
+            ? conditionState.startDate
+            : monthlyConditionState.startDate,
+        date_end:
+          dateType === 'day'
+            ? conditionState.endDate
+            : monthlyConditionState.endDate
       }
       const response = await getItemsTrendSales(params)
+      console.log(response)
       if (dateType === 'day') {
         const salesData = response.data.data.list[0].trend.map((value) => {
           return {
@@ -133,12 +136,13 @@ export default defineComponent({
           }
         })
         resultState.monthly = salesData
+        console.log(salesData)
       }
     }
 
     const getTrendRank = async () => {
       const params = {
-        market,
+        market: 'amazon',
         unique_item_codes: [conditionState.unique_item_code],
         date_type: 'day',
         date_start: conditionState.startDate,
@@ -148,24 +152,20 @@ export default defineComponent({
       resultState.categoryRanks = response.data.data.list[0].category_rank
     }
 
-    onMounted(() => {
-      Promise.all([
-        getItemDetail(),
-        getTrendSales('day'),
-        getTrendSales('month'),
-        getTrendRank()
-      ]).finally(() => {
-        isLoading.value = false
-      })
+    onMounted(async () => {
+      await getItemDetail()
+      await getTrendSales('day')
+      await getTrendSales('month')
+      await getTrendRank()
+      isLoading.value = false
     })
     return {
       conditionState,
-      currentBreadCrumb,
-      isLoading,
+      monthlyConditionState,
       itemState,
-      listOfAsin,
       resultState,
-      selectedTab
+      isLoading,
+      getTrendSales
     }
   }
 })
