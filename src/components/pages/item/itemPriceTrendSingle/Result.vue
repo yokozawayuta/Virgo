@@ -1,11 +1,11 @@
 <template>
   <ResultFrame>
-    <div v-if="conditionState.reportType === 1">
-      <DailyChart :isLoading="isLoading" :resultState="resultState" />
-    </div>
-    <div v-else>
-      <DailyTable />
-    </div>
+    <DailyChart
+      v-if="conditionState.reportType === 1"
+      :isLoading="isLoading"
+      :resultState="resultState"
+    />
+    <DailyTable v-else :resultState="resultState" />
   </ResultFrame>
   <MonthlyCondition
     :monthlyConditionState="monthlyConditionState"

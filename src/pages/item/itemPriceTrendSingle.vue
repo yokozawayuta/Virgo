@@ -42,7 +42,7 @@ export default defineComponent({
     const route = useRoute()
     const router = useRouter()
     console.log(router)
-    const { dateStart, dateEnd } = initDate()
+    const { dateStart, dateEnd } = initDate('amazon')
 
     const isLoading = ref(true)
 
@@ -123,7 +123,6 @@ export default defineComponent({
             : monthlyConditionState.endDate
       }
       const response = await getItemsTrendSales(params)
-      console.log(response)
       if (dateType === 'day') {
         const salesData = response.data.data.list[0].trend.map((value) => {
           return {
@@ -156,6 +155,8 @@ export default defineComponent({
       }
       const response = await getItemsTrendRank(params)
       resultState.categoryRanks = response.data.data.list[0].category_rank
+      console.log(resultState.categoryRanks)
+      console.log('ppppppppp')
     }
 
     onMounted(async () => {
