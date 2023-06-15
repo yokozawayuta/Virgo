@@ -39,10 +39,10 @@ const listOfAsin = props.listOfAsin || []
 const { query } = route
 
 const linkToItemPriceTrend = () => {
-  router.push({ path: '/amazon/item/itemPriceTrend', query })
+  router.push({ path: '/item/itemPriceTrend', query })
 }
 const linkToAsin = (asin) => {
   // FIXME: 実際にはasinをuniq_item_codeに変える必要がある
-  router.push({ path: '/amazon/item/itemPriceTrendSingle', query })
+  router.push({ path: '/item/itemPriceTrendSingle', query })
 }
 </script>
