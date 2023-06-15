@@ -80,7 +80,7 @@
 </template>
 
 <script>
-import { computed, defineComponent } from 'vue'
+import { defineComponent, reactive } from 'vue'
 
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton.vue'
@@ -91,8 +91,8 @@ export default defineComponent({
     ConditionFrame,
     NButton,
     NDatePicker
-    // DateRange
   },
+  emits: ['get-result'],
   props: {
     conditionState: {
       require: true
@@ -101,11 +101,24 @@ export default defineComponent({
       require: true
     }
   },
-  setup(props, { emits }) {
-    const condition = computed(() => props.conditionState)
-    console.log('ss')
+  setup(props, { emit }) {
+    const condition = reactive(props.conditionState)
+
+    const updateStartDate = (date) => {
+      condition.startDate = date
+    }
+    const updateEndDate = (date) => {
+      condition.endDate = date
+    }
+
+    const getResult = () => {
+      emit('get-result', 'day')
+    }
     return {
-      condition
+      condition,
+      updateStartDate,
+      updateEndDate,
+      getResult
     }
   }
 })
