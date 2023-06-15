@@ -90,7 +90,7 @@ export default {
       {
         label: $t('$category'),
         prop: 'category',
-        width: '140',
+        minWidth: '120',
         render(h, scope) {
           if (scope?.category) {
             return h(
@@ -155,7 +155,7 @@ export default {
     ]
     function goToItemTrack() {
       window.open(
-        `${process.env.BASEURL}/v/shop?Cpage=${state.market}&type=title&more=1`
+        `${process.env.BASEURL}/v/item/track?Cpage=${state.market}&type=title&more=1`
       )
     }
     return {

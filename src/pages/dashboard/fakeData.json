@@ -46,11 +46,11 @@
         {
           "shop_title": "shoptitle1",
           "item_image": "~assets/img/sample_img_4@1x.png",
-          "category": [
-            { "cid_path": "lv1name" },
-            { "cid_path": "lv2name" },
-            { "cid_path": "lv3name" }
-          ],
+          "category": {
+            "cid_path": "lv1name",
+            "cid_path1": "lv2name",
+            "cid_path2": "lv3name"
+          },
           "pre_title": "oldtitle",
           "after_title": "newtitle",
           "update_date": "2021-02-01"
@@ -58,11 +58,11 @@
         {
           "shop_title": "shoptitle2",
           "item_image": "src/assets/img/tile_footer.png",
-          "category": [
-            { "cid_path": "lv1name" },
-            { "cid_path": "lv2name" },
-            { "cid_path": "lv3name" }
-          ],
+          "category": {
+            "cid_path": "lv1name",
+            "cid_path1": "lv2name",
+            "cid_path2": "lv3name"
+          },
           "pre_title": "oldtitle",
           "after_title": "newtitle",
           "update_date": "2021-02-01"
@@ -70,11 +70,11 @@
         {
           "shop_title": "shoptitle3",
           "item_image": "src/assets/img/tile_footer.png",
-          "category": [
-            { "cid_path": "lv1name" },
-            { "cid_path": "lv2name" },
-            { "cid_path": "lv3name" }
-          ],
+          "category": {
+            "cid_path": "lv1name",
+            "cid_path1": "lv2name",
+            "cid_path2": "lv3name"
+          },
           "pre_title": "oldtitle",
           "after_title": "newtitle",
           "update_date": "2021-02-01"
@@ -82,11 +82,11 @@
         {
           "shop_title": "shoptitle4",
           "item_image": "src/assets/img/tile_footer.png",
-          "category": [
-            { "cid_path": "lv1name" },
-            { "cid_path": "lv2name" },
-            { "cid_path": "lv3name" }
-          ],
+          "category": {
+            "cid_path": "lv1name",
+            "cid_path1": "lv2name",
+            "cid_path2": "lv3name"
+          },
           "pre_title": "oldtitle",
           "after_title": "newtitle",
           "update_date": "2021-02-01"
@@ -94,11 +94,11 @@
         {
           "shop_title": "shoptitle5",
           "item_image": "src/assets/img/tile_footer.png",
-          "category": [
-            { "cid_path": "lv1name" },
-            { "cid_path": "lv2name" },
-            { "cid_path": "lv3name" }
-          ],
+          "category": {
+            "cid_path": "lv1name",
+            "cid_path1": "lv2name",
+            "cid_path2": "lv3name"
+          },
           "pre_title": "oldtitle",
           "after_title": "newtitle",
           "update_date": "2021-02-01"
@@ -121,11 +121,11 @@
           "shop_title": "shoptitle1",
           "item_title": "title1",
           "item_image": "~assets/img/sample_img_4@1x.png",
-          "category": [
-            { "cid_path": "lv1name" },
-            { "cid_path": "lv2name" },
-            { "cid_path": "lv3name" }
-          ],
+          "category": {
+            "cid_path": "lv1name",
+            "cid_path1": "lv2name",
+            "cid_path2": "lv3name"
+          },
           "pre_price": 1000,
           "after_price": 2000,
           "update_date": "2021-02-01"
@@ -134,11 +134,11 @@
           "shop_title": "shoptitle2",
           "item_title": "title2",
           "item_image": "src/assets/img/tile_footer.png",
-          "category": [
-            { "cid_path": "lv1name" },
-            { "cid_path": "lv2name" },
-            { "cid_path": "lv3name" }
-          ],
+          "category": {
+            "cid_path": "lv1name",
+            "cid_path1": "lv2name",
+            "cid_path2": "lv3name"
+          },
           "pre_price": 1000,
           "after_price": 2000,
           "update_date": "2021-02-01"
@@ -147,11 +147,11 @@
           "shop_title": "shoptitle3",
           "item_title": "title3",
           "item_image": "src/assets/img/tile_footer.png",
-          "category": [
-            { "cid_path": "lv1name" },
-            { "cid_path": "lv2name" },
-            { "cid_path": "lv3name" }
-          ],
+          "category": {
+            "cid_path": "lv1name",
+            "cid_path1": "lv2name",
+            "cid_path2": "lv3name"
+          },
           "pre_price": 1000,
           "after_price": 2000,
           "update_date": "2021-02-01"
@@ -160,11 +160,11 @@
           "shop_title": "shoptitle4",
           "item_title": "title4",
           "item_image": "src/assets/img/tile_footer.png",
-          "category": [
-            { "cid_path": "lv1name" },
-            { "cid_path": "lv2name" },
-            { "cid_path": "lv3name" }
-          ],
+          "category": {
+            "cid_path": "lv1name",
+            "cid_path1": "lv2name",
+            "cid_path2": "lv3name"
+          },
           "pre_price": 1000,
           "after_price": 2000,
           "update_date": "2021-02-01"
@@ -173,11 +173,11 @@
           "shop_title": "shoptitle5",
           "item_title": "title5",
           "item_image": "src/assets/img/tile_footer.png",
-          "category": [
-            { "cid_path": "lv1name" },
-            { "cid_path": "lv2name" },
-            { "cid_path": "lv3name" }
-          ],
+          "category": {
+            "cid_path": "lv1name",
+            "cid_path1": "lv2name",
+            "cid_path2": "lv3name"
+          },
           "pre_price": 1000,
           "after_price": 2000,
           "update_date": "2021-02-01"
