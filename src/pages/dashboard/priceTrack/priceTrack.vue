@@ -12,7 +12,12 @@
     </div>
     <div class="chart-table-content">
       <div class="table-content" v-loading="loading">
-        <NTable border :tableName="tableName" :tableData="tableData">
+        <NTable
+          border
+          :tableName="tableName"
+          :tableData="tableData"
+          class="max-table"
+        >
           <template #empty>
             <span>{{ $t('$dashboard_noData') }}</span>
           </template>
@@ -31,6 +36,7 @@ import { cloneDeep } from 'lodash'
 
 import imgURL from 'src/assets/img/sample_img_4@1x.png'
 import { $t } from 'src/boot/i18n'
+import { numFormat } from 'src/util'
 
 import NTable from 'src/components/NTable.vue'
 
@@ -49,7 +55,20 @@ export default {
       {
         label: $t('$shopName'),
         prop: 'shop_title',
-        minWidth: '140'
+        minWidth: '140',
+        render(h, scope) {
+          if (prop.emptyReport) {
+            return <span>{scope.shop_title}</span>
+          } else {
+            return (
+              <div class="table-title">
+                <a target="_blank" href={scope.shop_url}>
+                  {scope.shop_title}
+                </a>
+              </div>
+            )
+          }
+        }
       },
       {
         label: $t('$itemImg'),
@@ -68,24 +87,38 @@ export default {
       {
         label: $t('$itemName'),
         prop: 'item_title',
-        minWidth: '140'
+        minWidth: '140',
+        render(h, scope) {
+          if (prop.emptyReport) {
+            return <span>{scope.shop_title}</span>
+          } else {
+            return (
+              <div class="table-title">
+                <a target="_blank" href={scope.item_url}>
+                  {scope.item_title}
+                </a>
+              </div>
+            )
+          }
+        }
       },
       {
         label: $t('$category'),
         prop: 'category',
         minWidth: '140',
         render(h, scope) {
-          return h(
-            <div class="category">
-              {scope?.category?.map((item, index) => (
-                <span>
-                  {' '}
-                  {index > 0 ? <span style="color:#FF8000">»</span> : ''}{' '}
-                  {item.cid_path}
-                </span>
-              ))}
-            </div>
-          )
+          if (scope?.category) {
+            return h(
+              <div class="category">
+                {Object.keys(scope?.category).map((item, index) => (
+                  <span>
+                    {index > 0 ? <span class="red">»</span> : ''}
+                    <span>{scope?.category[item]}</span>
+                  </span>
+                ))}
+              </div>
+            )
+          }
         }
       },
       {
@@ -96,7 +129,7 @@ export default {
             <div class="title-change">
               <span>
                 <span class="blue">{$t('$dashboard_new')}:</span>
-                {scope.after_price}
+                {numFormat(scope.after_price)}
                 <i
                   class={
                     scope.after_price > scope.pre_price
@@ -107,7 +140,7 @@ export default {
               </span>
               <span>
                 <span class="black">{$t('$dashboard_old')}:</span>
-                {scope.pre_price}
+                {numFormat(scope.pre_price)}
               </span>
             </div>
           )
@@ -121,7 +154,7 @@ export default {
     ]
     function goToItemTrack() {
       window.open(
-        `${process.env.BASEURL}/v/shop?Cpage=${state.market}&type=price&more=1`
+        `${process.env.BASEURL}/v/item/track?Cpage=${state.market}&type=price&more=1`
       )
     }
     return {

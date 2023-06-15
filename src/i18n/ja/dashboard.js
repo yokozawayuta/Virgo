@@ -24,6 +24,20 @@ export default {
   $dashboard_report_title: 'レポート名',
   $report_title: '【改名追跡中リスト】',
   $report_title1: '【価格追跡中リスト】',
+  $report_title2: '【成長ショップ】',
   $dashboard_noData: 'No matching records found',
-  $dashboard_price_change: '価格变更'
+  $dashboard_price_change: '価格变更',
+  $dashboard_date_type: '集計データ',
+  $dashboard_type: '種類',
+  $dashboard_mom: '前月シェア増減',
+  $dashboard_yoy: '前年同月比',
+  $dashboard_sales: '売上増減（千円）',
+  $dashboard_mom_sale_num: '販売数量',
+  $dashboard_category_rise: 'ジャンル内',
+  $dashboard_rise_grown: 'シェア増減',
+  $dashboard_look: '調查',
+  $dashboard_month: '指定月',
+  $dashboard_month_compure: '比較月',
+  $dashboard_pre_month: '先月',
+  $dashboard_last_sales: '売上增减指数（千円）'
 }

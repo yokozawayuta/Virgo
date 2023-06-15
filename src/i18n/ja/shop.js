@@ -54,14 +54,17 @@ const search = {
   $shop_search_43: '最近30日売上指数（千円）',
   $shop_search_44: '価格帯',
   $shop_search_45: 'ショップ検索',
-  $shop_search_46: '検索では、検索条件からショップ単位で５商品合計の売上高順で表示しています。',
+  $shop_search_46:
+    '検索では、検索条件からショップ単位で５商品合計の売上高順で表示しています。',
   $shop_search_47: '追加済みショップ',
   $shop_search_48: 'ショップ分析に追加登録しますか？',
   $shop_search_49: '人気商品',
-  $shop_search_50: '検索結果をもとに、一番ふさわしいショップが表示されます。そのショップの中で、検索結果に合い、一番売上指数の高い商品が最大5つまで表示されます。',
+  $shop_search_50:
+    '検索結果をもとに、一番ふさわしいショップが表示されます。そのショップの中で、検索結果に合い、一番売上指数の高い商品が最大5つまで表示されます。',
   $shop_search_51: '価格',
   $shop_search_52: '人気商品最近30日売上指数（千円）',
-  $shop_search_53: '検索結果をもとに、一番ふさわしい商品が1つのショップから最大5つまで選ばれます。ここではその商品の最近30日間の売上指数の合計が表示されます。',
+  $shop_search_53:
+    '検索結果をもとに、一番ふさわしい商品が1つのショップから最大5つまで選ばれます。ここではその商品の最近30日間の売上指数の合計が表示されます。',
   $shop_search_54: '追跡',
   $shop_search_55: '上昇検索'
 }
@@ -87,7 +90,8 @@ const list = {
   $shop_list_19: '並替',
   $shop_list_20: 'ショップ名',
   $shop_list_21: '上昇指数',
-  $shop_list_22: '上昇指数は、前月の1日から楽天の最新更新日までの期間に、売上指数が急激に上がった日の数値が確認できます。',
+  $shop_list_22:
+    '上昇指数は、前月の1日から楽天の最新更新日までの期間に、売上指数が急激に上がった日の数値が確認できます。',
   $shop_list_23: 'アクセス権限',
   $shop_list_24: '最近30日',
   $shop_list_25: '売上指数',
@@ -111,8 +115,10 @@ const list = {
   $shop_list_43: 'PayPayモールに出店している店舗です。',
   $shop_list_44: '比较',
   $shop_list_45: 'ショップで取扱われている主な商品のジャンルです。',
-  $shop_list_46: '上昇指数は、前月の1日から楽天の最新更新日までの期間に、売上指数が急激に上がった日の数値が確認できます。',
-  $shop_list_47: '上昇指数は、前月の1日からYahooの最新更新日までの期間に、売上指数が急激に上がった日の数値が確認できます。',
+  $shop_list_46:
+    '上昇指数は、前月の1日から楽天の最新更新日までの期間に、売上指数が急激に上がった日の数値が確認できます。',
+  $shop_list_47:
+    '上昇指数は、前月の1日からYahooの最新更新日までの期間に、売上指数が急激に上がった日の数値が確認できます。',
   $shop_list_48: '上昇',
   $shop_list_49: '指数',
   $shop_list_50: '上昇時間',
@@ -120,9 +126,12 @@ const list = {
   $shop_list_52: 'ランク入り',
   $shop_list_53: '直近売上指数（千円）',
   $shop_list_54: '7日',
-  $shop_list_55: '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去{value}日間の売上推定値です',
-  $shop_list_56: 'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去{value}日間の売上推定値です',
-  $shop_list_57: 'Amazonのランキング順位、レビュー数、価格、トレンドから算出した過去{value}日間の売上推定値です',
+  $shop_list_55:
+    '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去{value}日間の売上推定値です',
+  $shop_list_56:
+    'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去{value}日間の売上推定値です',
+  $shop_list_57:
+    'Amazonのランキング順位、レビュー数、価格、トレンドから算出した過去{value}日間の売上推定値です',
   $shop_list_58: '売上',
   $shop_list_59: '14日',
   $shop_list_60: '30日',
@@ -131,14 +140,16 @@ const list = {
   $shop_list_63: '売上情勢',
   $shop_list_64: '件成功しました',
   $shop_list_65: '失敗しました(一覧追加後30日間は削除ができません)',
-  $shop_list_66: '上昇指数は、前月の1日からYahooの最新更新日までの期間に、売上指数が急激に上がった日の数値が確認できます。'
+  $shop_list_66:
+    '上昇指数は、前月の1日からYahooの最新更新日までの期間に、売上指数が急激に上がった日の数値が確認できます。'
 }
 const compareShop = {
   $shop_compareShop_1: '競合ジャンル 売上指数(千円)',
   $shop_compareShop_2: '売上指数（{value}千円）',
   $shop_compareShop_3: '施策',
   $shop_compareShop_4: 'をクリックするとジャンル別のトレンド・施策へ遷移します',
-  $shop_compareShop_5: '※グラフをクリックすると下層ジャンルのグラフを表示します。',
+  $shop_compareShop_5:
+    '※グラフをクリックすると下層ジャンルのグラフを表示します。',
   $shop_compareShop_6: 'ジャンル',
   $shop_compareShop_7: '比較店舗売上平均値',
   $shop_compareShop_8: '千円',
@@ -175,7 +186,8 @@ const compareShop = {
   $shop_compareShop_39: 'ジャンル',
   $shop_compareShop_40: '千円',
   $shop_compareShop_41: '楽天イベント日数',
-  $shop_compareShop_42: '楽天市場で開催された<br/>イベント全体の総数（重複を省く）',
+  $shop_compareShop_42:
+    '楽天市場で開催された<br/>イベント全体の総数（重複を省く）',
   $shop_compareShop_43: '売上指数（千円）',
   $shop_compareShop_44: '売上個数（個）',
   $shop_compareShop_45: 'ランク入り商品数（個）',
@@ -221,9 +233,11 @@ const detail = {
   $shop_detail_2: '検索',
   $shop_detail_3: 'リスト',
   $shop_detail_4: '売上指数（千円）',
-  $shop_detail_5: 'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
+  $shop_detail_5:
+    'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
   $shop_detail_6: '上昇指数',
-  $shop_detail_7: '上昇指数は、過去7日間の売上指数の平均値と該当日の売上指数の比率が確認できます。',
+  $shop_detail_7:
+    '上昇指数は、過去7日間の売上指数の平均値と該当日の売上指数の比率が確認できます。',
   $shop_detail_8: '上昇',
   $shop_detail_9: '詳細',
   $shop_detail_10: '楽天企画',
@@ -232,7 +246,8 @@ const detail = {
   $shop_detail_13: '商品名変更数',
   $shop_detail_14: '価格変更数',
   $shop_detail_15: 'ポイント変更数',
-  $shop_detail_16: 'ポイントを変更した商品数です。(スーパーDEALによる変更も含む)',
+  $shop_detail_16:
+    'ポイントを変更した商品数です。(スーパーDEALによる変更も含む)',
   $shop_detail_17: 'スーパーDEAL',
   $shop_detail_18: 'スーパーDEALとなった商品数です',
   $shop_detail_19: 'ショップポイント',
@@ -254,10 +269,14 @@ const detail = {
   $shop_detail_35: 'グラフ',
   $shop_detail_36: 'リスト',
   $shop_detail_37: '期間選択',
-  $shop_detail_38: '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
-  $shop_detail_39: 'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
-  $shop_detail_40: 'Amazonのランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
-  $shop_detail_41: 'ショップの所持する商品の中からランキング入りしている商品数を確認することができます。',
+  $shop_detail_38:
+    '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
+  $shop_detail_39:
+    'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
+  $shop_detail_40:
+    'Amazonのランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
+  $shop_detail_41:
+    'ショップの所持する商品の中からランキング入りしている商品数を確認することができます。',
   $shop_detail_42: '操作',
   $shop_detail_43: '円グラフ',
   $shop_detail_44: '売上指数(合計{value})',
@@ -268,8 +287,11 @@ const detail = {
   $shop_detail_50: '第三階層',
   $shop_detail_51: '第四階層',
   $shop_detail_52: '第五階層',
+  $shop_detail_55: '第六階層',
+  $shop_detail_56: '第七階層',
   $shop_detail_53: '全階層',
-  $shop_detail_54: '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です'
+  $shop_detail_54:
+    '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です'
 }
 export default {
   ...search,
@@ -287,8 +309,10 @@ export default {
   $shop_compare_item2: '2. 「比較」ボタンをクリック',
   $shop_compare_item3: '3. 商品売上の過去データが出ます',
   $shop_compare_item4: '* ショップ分析と商品分析の商品を一緒に比較もできます',
-  $shop_point_tooltip: '赤く表示されるものは「楽天スーパーDEAL」によるポイントバック、それ以外は通常購入のポイント倍率になります。',
-  $shop_price_tooltip: '商品ページに記載されている価格です。※数値はデータ更新日の情報です',
+  $shop_point_tooltip:
+    '赤く表示されるものは「楽天スーパーDEAL」によるポイントバック、それ以外は通常購入のポイント倍率になります。',
+  $shop_price_tooltip:
+    '商品ページに記載されている価格です。※数値はデータ更新日の情報です',
   $shop_strategy_compare: '施策比較',
   $shop_category_compare: 'ジャンル比較',
   $shop_shop_compare: 'ショップ比較',
@@ -297,19 +321,24 @@ export default {
   $shop_plachehodle_asin: 'ASIN or 商品名を入力',
   $shop_1v0_rank_best: '総合最高順位',
   $shop_1v0_rank: '総合順位',
-  $shop_1v0_rank_tooltip: '該当商品が総合ランキングでランク入りした際の最高順位を確認することができます。',
+  $shop_1v0_rank_tooltip:
+    '該当商品が総合ランキングでランク入りした際の最高順位を確認することができます。',
   $shop_1v1_rank_best: '第一階層最高順位',
   $shop_1v1_rank: '第一階層順位',
-  $shop_1v1_rank_tooltip: '該当商品がジャンル第一階層でランク入りした際の最高順位を確認することができます。',
+  $shop_1v1_rank_tooltip:
+    '該当商品がジャンル第一階層でランク入りした際の最高順位を確認することができます。',
   $shop_1v2_rank_best: '第二階層最高順位',
   $shop_1v2_rank: '第二階層順位',
-  $shop_1v2_rank_tooltip: '該当商品がジャンル第二階層でランク入りした際の最高順位を確認することができます。',
+  $shop_1v2_rank_tooltip:
+    '該当商品がジャンル第二階層でランク入りした際の最高順位を確認することができます。',
   $shop_1v3_rank_best: '第三階層最高順位',
   $shop_1v3_rank: '第三階層順位',
-  $shop_1v3_rank_tooltip: '該当商品がジャンル第三階層でランク入りした際の最高順位を確認することができます。',
+  $shop_1v3_rank_tooltip:
+    '該当商品がジャンル第三階層でランク入りした際の最高順位を確認することができます。',
   $shop_month_sales_num: '月販売量（個）',
   $shop_month_sales_num_tooltip: '商品一覧フォルダに入れられた商品の数です。',
-  $shop_month_tooltip_yahoo: 'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
+  $shop_month_tooltip_yahoo:
+    'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
   $shop_rank: 'ランク',
   $shop_new_item: '新商品',
   $shop_old_item_name: '旧商品名',
@@ -352,7 +381,8 @@ export default {
   $shop_tableName19: '詳細データ(日)',
   $shop_tableName20: '詳細データ(月)',
   $shop_tableName21: '掲載ページへ',
-  $shop_tableName22: '該当商品がジャンル第{value}階層ランキングでランク入りした際の最高順位を確認することができます。',
+  $shop_tableName22:
+    '該当商品がジャンル第{value}階層ランキングでランク入りした際の最高順位を確認することができます。',
   $shop_tableName23: '商品画像',
   $shop_tableName24: 'サーチワード',
   $shop_tableName25: 'クリック課金型',
@@ -363,7 +393,8 @@ export default {
   $shop_tableName30: 'TOPジャンル',
   $shop_tableName31: 'その他の階層ジャンル',
   $shop_tableName32: '商品分析に登録：1件商品は既にフォルダに入っています。',
-  $shop_tableName33: '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の販売量です。',
-  $shop_tableName34: 'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去の販売量です。'
-
+  $shop_tableName33:
+    '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の販売量です。',
+  $shop_tableName34:
+    'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去の販売量です。'
 }

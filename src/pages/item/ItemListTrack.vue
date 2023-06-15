@@ -71,14 +71,13 @@
 
 <script>
 import { reactive, toRefs, ref, watch, onMounted, provide } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
 import { ElMessage, ElTooltip } from 'element-plus'
 
 import { getItemList } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
-import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 import { NDownLoad } from 'src/util/download'
 import { getSmallImg } from 'src/util/getSmallImg.js'
@@ -97,21 +96,22 @@ import SetTrackItemBtn from 'src/components/pages/item/ItemSetTrackItemBtn.vue'
 export default {
   components: { ResultFrame, ChartFrame, NormalBtn, NTable, ItemCompare },
   setup() {
-    const route = useRouter()
+    const router = useRouter()
+    const route = useRoute()
     const resize = () => {
       //
     }
     const state = reactive({
       chartId: 'itemTrack',
       breadCrumb: [],
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      catalog: route.currentRoute.value.query?.catalog || 'price', // price, title
+      market: route.query?.Cpage || 'rakuten',
+      catalog: route.query?.catalog || 'price', // price, title
       showDialog2: ref(false)
     })
     const params = reactive({
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      market: route.query?.Cpage || 'rakuten',
       catalog_id: 0,
-      track_type: route.currentRoute.value.query?.type || 'price',
+      track_type: route.query?.type || 'price',
       sort_type: 'last_30_sales',
       order_type: 'desc'
     })
@@ -644,41 +644,49 @@ export default {
 .compare-item {
   height: auto;
 }
+
 .content {
+  background: #fff;
+  border: 1px solid #ccc;
   min-height: 500px;
-  background: #ffffff;
-  border: 1px solid #cccccc;
   padding: 20px;
 }
+
 .blue {
   color: #337ab7;
   text-decoration: none;
 }
+
 .blue:hover {
   text-decoration: underline;
 }
+
 .pagination-content {
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  align-items: center;
   justify-content: flex-end;
   margin-top: 5px;
 }
+
 :deep(.search-image) {
-  width: auto;
   height: auto;
-  max-width: 60px;
   max-height: 60px !important;
+  max-width: 60px;
   vertical-align: middle;
+  width: auto;
 }
+
 :deep(.el-pagination) {
-  margin-top: 0px;
-  padding-top: 8px;
+  margin-top: 0;
   padding-bottom: 8px;
+  padding-top: 8px;
 }
+
 :deep(.el-table th.el-table__cell) {
   padding: 4px 0;
 }
+
 :deep(.el-table th .cell) {
   line-height: 110% !important;
 }

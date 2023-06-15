@@ -45,9 +45,10 @@
           :h="layoutDataMap.get(item.reportId).h"
           :i="layoutDataMap.get(item.reportId).i"
           :key="layoutDataMap.get(item.reportId).i"
+          :minW="6"
+          :minH="3"
           @resized="resizedEvent"
-          @moved="recordLayout"
-          drag-allow-from=".header"
+          drag-allow-from=".report-frame"
         >
           <div style="height: 100%">
             <Report
@@ -129,6 +130,7 @@ export default {
         editable.value = false
         layoutState.layoutConfig.isResizeable = false
         layoutState.layoutConfig.isDragable = false
+        recordLayout()
       } else {
         marketLeftPX.value = '0'
         editable.value = true
@@ -292,7 +294,6 @@ export default {
       if (item?.resize) {
         item.resize()
       }
-      recordLayout()
     }
 
     function recordLayout() {

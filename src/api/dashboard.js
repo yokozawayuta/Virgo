@@ -1,5 +1,7 @@
 import { _post } from 'boot/axios'
 
+import Validator from './validator'
+
 // import Validator from './validator'
 
 export const DASHBOARDURL = {
@@ -8,10 +10,32 @@ export const DASHBOARDURL = {
   DELETEREPORT: 'dashboard/del-report',
   GETREPORTCONFIG: '/dashboard/get-report-config',
   SETDASHBOARDLAYOUT: '/dashboard/set-dashboard-layout',
-  LISTREPORT: '/dashboard/list-report'
+  LISTREPORT: '/dashboard/list-report',
+  COPYREPORT: '/dashboard/copy-report'
 }
 
 export function setReport(params) {
+  const rules = [
+    {
+      key: 'report_title',
+      rules: ['noEmpty'],
+      params: ['report_title'],
+      errorHandle: 'errorParams'
+    }
+  ]
+  if (params.report_type === 2) {
+    rules.push({
+      key: 'platform_shop_codes',
+      rules: ['endIsBiggerThanStart'],
+      params: ['sales_rise_start', 'sales_rise_end'],
+      errorHandle: 'errorParams'
+    })
+  }
+  const validator = new Validator(rules, params)
+  const result = validator.validate()
+  if (!result) {
+    return Promise.reject() // need catch the error   like api().then().catch(()=>{ //do nothing //})
+  }
   return _post(DASHBOARDURL.SETREPORT, params)
 }
 
@@ -33,4 +57,8 @@ export function setDashboardLayout(params) {
 
 export function listReport(params) {
   return _post(DASHBOARDURL.LISTREPORT, params)
+}
+
+export function copyReport(params) {
+  return _post(DASHBOARDURL.COPYREPORT, params)
 }

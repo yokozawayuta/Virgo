@@ -64,7 +64,7 @@
 
 <script>
 import { defineComponent, reactive, toRefs, watch, inject, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 
 import { ElMessage, ElTooltip } from 'element-plus'
 
@@ -75,16 +75,13 @@ import {
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat.js'
+import { getSmallImg, useMixPagination, numFormat } from 'src/util/'
 
-import ChartFrame from 'src/components/ChartFrame'
-import NButton from 'src/components/NButton'
-import NTable from 'src/components/NTable.vue'
-import ResultFrame from 'src/components/ResultFrame'
-import ItemDeleteCatalogDialog from 'src/components/pages/item/ItemDeleteCatalogDialog'
-import ItemRenameCatalog from 'src/components/pages/item/ItemRenameCatalog'
+import { ChartFrame, NButton, NTable, ResultFrame } from 'src/components/'
+import {
+  ItemDeleteCatalogDialog,
+  ItemRenameCatalog
+} from 'src/components/pages/item/'
 
 export default defineComponent({
   name: 'CatalogListTable',
@@ -99,6 +96,7 @@ export default defineComponent({
   injects: ['showDialog', 'refresh'],
   setup(_, { emit }) {
     const router = useRouter()
+    const route = useRoute()
     const emitDownload = (type) => {
       emit('download', type)
     }
@@ -107,7 +105,7 @@ export default defineComponent({
     }
     const state = reactive({
       chartId: 'catalog',
-      market: router.currentRoute.value.query?.Cpage || 'rakuten',
+      market: route.query?.Cpage || 'rakuten',
       checked: [],
       checkedName: [],
       isOrderStatus: false,
@@ -503,11 +501,9 @@ export default defineComponent({
       store.commit('item/setNoticeItemCount', resData.value.notice_item_count)
       store.commit('item/setNoticeItemLimit', resData.value.notice_item_limit)
 
-      if (router.currentRoute.value.query.catalogName) {
+      if (route.query.catalogName) {
         const result = data.filter((data) =>
-          data.catalog_title.includes(
-            router.currentRoute.value.query.catalogName
-          )
+          data.catalog_title.includes(route.query.catalogName)
         )
         return result
       } else {
@@ -582,10 +578,11 @@ export default defineComponent({
 :deep(.el-table th.el-table__cell) {
   padding: 4px 0;
 }
+
 :deep(.el-pagination) {
-  margin-top: 0px;
-  padding-top: 8px;
+  margin-top: 0;
   padding-bottom: 8px;
+  padding-top: 8px;
 }
 
 .btn.active {

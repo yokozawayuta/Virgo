@@ -48,7 +48,7 @@ import store from 'src/store/index.js'
 import { ChartFrame, NButton } from 'src/components/'
 
 export default defineComponent({
-  name: '',
+  name: 'RankingChart',
   components: {
     ChartFrame,
     NButton
@@ -62,7 +62,7 @@ export default defineComponent({
       default: []
     }
   },
-  emits: [],
+  emits: ['download'],
   setup(prop, { emit }) {
     const route = useRoute()
     const state = reactive({
@@ -100,4 +100,3 @@ export default defineComponent({
   }
 })
 </script>
-<style lang="scss" scoped></style>

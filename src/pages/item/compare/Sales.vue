@@ -3,7 +3,7 @@
   <ItemCompareSalesChart
     :loading="loading"
     :result="result"
-    @download="handleDownload"
+    @download="emitDownload"
   />
 </template>
 <script>
@@ -11,23 +11,19 @@ import {
   defineComponent,
   reactive,
   toRefs,
-  ref,
   watch,
   onMounted,
-  provide,
+  inject,
   nextTick
 } from 'vue'
 import { useRoute } from 'vue-router'
 
-import {
-  getItemsTrendSales,
-  ITEM_URL,
-  RESPONSE_CODE_SUCCESS
-} from 'src/api/item.js'
-import { NDownLoad } from 'src/util/download'
+import { getItemsTrendSales, RESPONSE_CODE_SUCCESS } from 'src/api/item.js'
 
-import ItemCompareSalesChart from 'src/pages/item/compare/ItemCompareSalesChart.vue'
-import ItemCompareSalesCondition from 'src/pages/item/compare/ItemCompareSalesCondition.vue'
+import {
+  ItemCompareSalesChart,
+  ItemCompareSalesCondition
+} from 'src/components/pages/item/'
 
 export default defineComponent({
   name: '',
@@ -36,42 +32,37 @@ export default defineComponent({
     ItemCompareSalesChart
   },
   provides: [],
+  injects: ['result', 'dateStart', 'dateEnd'],
   props: {
     uniqueItemCodes: {
       default: []
     }
   },
-  emits: [],
+  emits: ['download'],
   setup(prop, { emit }) {
     const route = useRoute()
-    const dateStartRef = ref('')
-    provide('dateStart', dateStartRef)
-    const dateEndRef = ref('')
-    provide('dateEnd', dateEndRef)
 
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
       loading: false,
-      result: [],
+      result: inject('result'),
       chartKey: 0,
       unique_item_codes: prop.uniqueItemCodes,
-      monthOption: []
+      monthOption: [],
+      dateStart: inject('dateStart'),
+      dateEnd: inject('dateEnd')
     })
 
     const fetchMonthlyData = () => {
-      if (
-        !dateEndRef.value ||
-        !dateStartRef.value ||
-        !state.unique_item_codes
-      ) {
+      if (!state.dateStart || !state.dateEnd || !state.unique_item_codes) {
         return
       }
       const params = {
         market: state.market,
         unique_item_codes: state.unique_item_codes,
         date_type: 'month',
-        date_start: dateStartRef.value,
-        date_end: dateEndRef.value
+        date_start: state.dateStart,
+        date_end: state.dateEnd
       }
       state.loading = true
       if (state.result) {
@@ -88,39 +79,29 @@ export default defineComponent({
           state.loading = false
         })
     }
-    fetchMonthlyData()
 
-    const handleDownload = (type) => {
-      const params = {
-        market: route.query?.Cpage || 'rakuten',
-        unique_item_codes: state.unique_item_codes,
-        date_type: 'month',
-        date_start: dateStartRef.value,
-        date_end: dateEndRef.value,
-        dl_type: type
-      }
-      NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, type)
+    const emitDownload = (type) => {
+      emit('download', type)
     }
 
     watch(
-      () => dateEndRef,
+      () => state.dateEnd,
       () => {
-        //
         nextTick(() => {
-          //
+          fetchMonthlyData()
         })
       }
     )
+
     onMounted(() => {
       //
-      fetchMonthlyData()
     })
+
     return {
+      emitDownload,
       fetchMonthlyData,
-      handleDownload,
       ...toRefs(state)
     }
   }
 })
 </script>
-<style lang="scss" scoped></style>

@@ -4,24 +4,30 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
-          {{$t('$shop_compareShop_1')}}
+          {{ $t('$shop_compareShop_1') }}
         </div>
       </template>
       <template #content>
         <template v-if="!showNoData">
           <div class="chart-title">
-            {{ searchCategory }} {{$t('$shop_compareShop_2', {value:  numFormat(data.summary?.sales / 1000)})}}
+            {{ searchCategory }}
+            {{
+              $t('$shop_compareShop_2', {
+                value: numFormat(data.summary?.sales / 1000)
+              })
+            }}
           </div>
           <div
             :id="chartId + 'bar'"
             :style="{ height: height + 'px', minHeight: '400px' }"
-          >
-
-          </div>
+          ></div>
           <div class="tip">
-            <button class="strategy_btn" style="cursor:unset">{{$t('$shop_compareShop_3')}}</button>{{$t('$shop_compareShop_4')}}
+            <button class="strategy_btn" style="cursor: unset">
+              {{ $t('$shop_compareShop_3') }}
+            </button>
+            {{ $t('$shop_compareShop_4') }}
           </div>
-          <div  class="tip">{{$t('$shop_compareShop_5')}}</div>
+          <div class="tip">{{ $t('$shop_compareShop_5') }}</div>
           <div class="margin-collapse"></div>
         </template>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
@@ -32,11 +38,14 @@
 
 <script>
 import { reactive, toRefs, onMounted, nextTick } from 'vue'
-import { useChart } from 'src/util/chart.js'
-import ChartFrame from 'src/components/ChartFrame'
-import { numFormat } from 'src/util/numFormat.js'
-import { init as initQuestionMark } from '../strategyCompare/question-mark.js'
+
 import { $t } from 'src/boot/i18n'
+import { useChart } from 'src/util/chart.js'
+import { numFormat } from 'src/util/numFormat.js'
+
+import ChartFrame from 'src/components/ChartFrame'
+
+import { init as initQuestionMark } from '../strategyCompare/question-mark.js'
 export default {
   name: 'CategoryCompare',
   components: { ChartFrame },
@@ -52,11 +61,12 @@ export default {
       categoryIndex: []
     })
 
-    const { mergeOption, init, resize, getOption, setOption, getMyChart } = useChart({
-      type: 'bar',
-      id: state.chartId + 'bar',
-      unitType: 'sales'
-    })
+    const { mergeOption, init, resize, getOption, setOption, getMyChart } =
+      useChart({
+        type: 'bar',
+        id: state.chartId + 'bar',
+        unitType: 'sales'
+      })
 
     const option = {
       tooltip: {
@@ -64,10 +74,14 @@ export default {
         enterable: true,
         // confine: true,
         formatter: function (params) {
-          if (params.length === 1 && !params[0].data?.date) { return '' }
+          if (params.length === 1 && !params[0].data?.date) {
+            return ''
+          }
           let data = ''
           data += `<div>${params[0].data.date[0]} - ${params[0].data.date[1]}</div>`
-          data += `<div>${$t('$shop_compareShop_6')}: ${params[0].axisValue}</div>`
+          data += `<div>${$t('$shop_compareShop_6')}: ${
+            params[0].axisValue
+          }</div>`
           data += `<div>${$t('$shop_compareShop_7')}:${numFormat(
             params[0].data.avg / 1000
           )}${$t('$shop_compareShop_8')}</div>`
@@ -75,22 +89,34 @@ export default {
                     <tr>
                         <td></td>
                         <td>${$t('$shop_compareShop_9')}</td>
-                        <td>${$t('$shop_compareShop_10')}<span class="question-mark" data-pop="${$t('$shop_compareShop_11')}"></span></td>
+                        <td>${$t(
+                          '$shop_compareShop_10'
+                        )}<span class="question-mark" data-pop="${$t(
+            '$shop_compareShop_11'
+          )}"></span></td>
                     </tr>`
 
           params.forEach((shop, index) => {
             if (index !== params.length - 1) {
               data += `<tr>
-                        <td style="color:${shop.color}">${shop.data.shop_name}</td>
-                        <td>${numFormat(shop.data.value / 1000)}${$t('$shop_compareShop_8')}</td>
+                        <td style="color:${shop.color}">${
+                shop.data.shop_name
+              }</td>
+                        <td>${numFormat(shop.data.value / 1000)}${$t(
+                '$shop_compareShop_8'
+              )}</td>
                         <td style="${
                           shop.data.sales_max_diff * 1 ? 'color: #F47459' : ''
-                        }">${numFormat(shop.data.sales_max_diff / 1000)}${$t('$shop_compareShop_8')}</td>
+                        }">${numFormat(shop.data.sales_max_diff / 1000)}${$t(
+                '$shop_compareShop_8'
+              )}</td>
                     </tr>`
             }
           })
           const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' + data + '</div>'
+            '<div style="font-size:10px; font-weight: 700; color:#000">' +
+            data +
+            '</div>'
           setTimeout(() => {
             initQuestionMark()
           }, 100)
@@ -131,14 +157,19 @@ export default {
           legend = myChart.getModel().getComponent('legend').option.selected
         }
 
-        category.sales.forEach(shop => {
-          if (legend[map[shop.platform_shop_code]] || legend[map[shop.platform_shop_code]] === undefined) {
+        category.sales.forEach((shop) => {
+          if (
+            legend[map[shop.platform_shop_code]] ||
+            legend[map[shop.platform_shop_code]] === undefined
+          ) {
             sum += shop.sales * 1
             num++
           }
         })
 
-        if (num > 0) { avg = sum / num }
+        if (num > 0) {
+          avg = sum / num
+        }
 
         category.sales.forEach((shop) => {
           seriesData[shop.platform_shop_code].data.push({
@@ -185,7 +216,7 @@ export default {
           mergedOption.series[option.series.length - 1].itemStyle = {
             normal: { color: '#7e84a3e6' }
           }
-          mergedOption.series.forEach(item => {
+          mergedOption.series.forEach((item) => {
             item.barMinWidth = 17
             item.barWidth = 17
           })
@@ -210,23 +241,28 @@ export default {
           myChart.on('legendselectchanged', function (params) {
             const mergedOption = getOption()
             const { seriesData } = geneData()
-            mergedOption.series.forEach(series => {
-              Object.values(seriesData).forEach(newSeries => {
+            mergedOption.series.forEach((series) => {
+              Object.values(seriesData).forEach((newSeries) => {
                 if (series.name === newSeries.name) {
                   series.data = newSeries.data
                 }
               })
             })
 
-            const num = Object.values(myChart.getModel().getComponent('legend').option.selected).filter(item => item === false).length
+            const num = Object.values(
+              myChart.getModel().getComponent('legend').option.selected
+            ).filter((item) => item === false).length
             if (mergedOption.series.length === num) {
               mergedOption.yAxis.show = false
-              const self = document.getElementsByClassName('button-container')[0]
+              const self =
+                document.getElementsByClassName('button-container')[0]
               const parent = self.parentElement
               parent.removeChild(self)
             } else {
               mergedOption.yAxis.show = true
-              document.getElementById('categorybar').appendChild(buttonContainer)
+              document
+                .getElementById('categorybar')
+                .appendChild(buttonContainer)
             }
             myChart.setOption(mergedOption)
           })
@@ -240,9 +276,10 @@ export default {
 
             // 在每个 x 轴标签上添加按钮
             option.yAxis.data.forEach(function (value, index) {
-              const textDom = myChart._dom.children[0].children[0].children[1].getElementsByTagName(
-                'text'
-              )[index] // 计算按钮位置
+              const textDom =
+                myChart._dom.children[0].children[0].children[1].getElementsByTagName(
+                  'text'
+                )[index] // 计算按钮位置
               const width = textDom.getBoundingClientRect().width
               const left = textDom.transform.baseVal[0].matrix.e
               const top = textDom.transform.baseVal[0].matrix.f
@@ -320,7 +357,6 @@ export default {
   text-align: center;
   display: inline-block;
 }
-
 </style>
 <style scoped lang="scss">
 .tip {
@@ -328,5 +364,4 @@ export default {
   font-weight: 700;
   font-size: 10px;
 }
-
 </style>
