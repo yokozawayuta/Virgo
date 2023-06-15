@@ -28,6 +28,7 @@
           :reportType="item"
           v-for="(item, index) in reportArr"
           :key="index"
+          class="q-mb-xs"
         ></Report>
       </div>
     </el-col>
