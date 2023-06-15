@@ -1,14 +1,14 @@
 <template>
   <ConditionFrame icon="fas fa-sliders-h">
     <el-row :gutter="20">
-      <el-col :span="8">
+      <el-col :span="24">
         <el-form class="form" label-position="right" label-width="120px">
           <el-form-item :label="$t('$rankPeriod')">
             <NSelect
-              v-model="date"
+              v-model="month"
               :dataList="monthOption"
               class="select-Width1 q-mr-md"
-              @change="getMonthDateRange(date)"
+              @change="getMonthDateRange(month)"
             ></NSelect>
             <NButton
               id=""
@@ -30,7 +30,6 @@ import {
   defineComponent,
   reactive,
   toRefs,
-  ref,
   watch,
   onMounted,
   inject
@@ -43,7 +42,7 @@ import { ConditionFrame, NButton } from 'src/components/'
 import NSelect from 'src/components/form/NSelect'
 
 export default defineComponent({
-  name: '',
+  name: 'RankingCondition',
   components: {
     ConditionFrame,
     NButton,
@@ -54,13 +53,11 @@ export default defineComponent({
   emits: ['emitSearch'],
   setup(_, { emit }) {
     const route = useRoute()
-    const test = ref()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
-      date: inject('date'),
-      dateList: [],
-      dateStart: inject('dateStart'),
-      dateEnd: inject('dateEnd'),
+      month: inject('month'),
+      dayStart: inject('dayStart'),
+      dayEnd: inject('dayEnd'),
       monthOption: []
     })
 
@@ -84,22 +81,36 @@ export default defineComponent({
       const endDate = new Date(year, month, 1)
       const startStr = startDate.toISOString().substr(0, 10)
       const endStr = endDate.toISOString().substr(0, 10)
-      state.dateStart = startStr
-      state.dateEnd = endStr
+      state.dayStart = startStr
+      state.dayEnd = endStr
     }
+
+    const init = () => {
+      const date = new Date()
+      const yearMonth =
+        date.getFullYear() + '-' + ('0' + (date.getMonth() + 1)).slice(-2)
+      state.month = yearMonth
+      getMonthDateRange(yearMonth)
+    }
+    init()
 
     const emitSearch = () => {
       emit('emitSearch')
     }
 
     watch(
-      () => test,
-      () => {}
+      () => state.month,
+      () => {
+        if (state.month) {
+          getMonthDateRange(state.month)
+        }
+      }
     )
 
     onMounted(() => {
       //
     })
+
     return {
       getMonthDateRange,
       emitSearch,

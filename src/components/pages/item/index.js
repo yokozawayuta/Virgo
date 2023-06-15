@@ -16,6 +16,13 @@ export { default as ItemNoticeDialog } from './ItemNoticeDialog.vue'
 export { default as ItemNoticePanel } from './ItemNoticePanel.vue'
 export { default as ItemRenameCatalog } from './ItemRenameCatalog.vue'
 export { default as ItemSetTrackItemBtn } from './ItemSetTrackItemBtn.vue'
+export { default as ItemTitleTable } from './ItemTitleTable.vue'
+export { default as ItemCompareRankingChart } from './ItemCompareRankingChart.vue'
+export { default as ItemCompareRankingCondition } from './ItemCompareRankingCondition.vue'
+export { default as ItemCompareResultTable } from './ItemCompareResultTable.vue'
+export { default as ItemCompareSalesChart } from './ItemCompareSalesChart.vue'
+export { default as ItemCompareSalesCondition } from './ItemCompareSalesCondition.vue'
+
 // plan to replace
 export { default as ItemBreadcrumbOld } from './ItemBreadcrumbOld.vue'
 export { default as RenderOld } from './RenderOld.vue'

@@ -7,18 +7,28 @@
   <ItemCompareRankingCondition @emitSearch="fetchDailyData" />
 </template>
 <script>
-import { defineComponent, reactive, toRefs, ref, onMounted, provide } from 'vue'
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  ref,
+  onMounted,
+  provide,
+  watch
+} from 'vue'
 import { useRoute } from 'vue-router'
 
 import {
-  getItemTrackData,
+  getItemsTrendRank,
   ITEM_URL,
   RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
 import { NDownLoad } from 'src/util/download'
 
-import ItemCompareRankingChart from 'src/pages/item/compare/ItemCompareRankingChart.vue'
-import ItemCompareRankingCondition from 'src/pages/item/compare/ItemCompareRankingCondition.vue'
+import {
+  ItemCompareRankingChart,
+  ItemCompareRankingCondition
+} from 'src/components/pages/item/'
 
 export default defineComponent({
   name: '',
@@ -26,44 +36,45 @@ export default defineComponent({
     ItemCompareRankingCondition,
     ItemCompareRankingChart
   },
-  provides: [],
-  props: {},
+  provides: ['month', 'dayStart', 'dayEnd'],
+  props: {
+    uniqueItemCodes: {
+      default: []
+    }
+  },
   emits: [],
-  setup() {
+  setup(prop, { emit }) {
     const route = useRoute()
     const dateRef = ref('')
-    provide('date', dateRef)
-    const dateStartRef = ref('')
-    provide('dateStart', dateStartRef)
-    const dateEndRef = ref('')
-    provide('dateEnd', dateEndRef)
+    provide('month', dateRef)
+    const dayStartRef = ref('')
+    provide('dayStart', dayStartRef)
+    const dayEndRef = ref('')
+    provide('dayEnd', dayEndRef)
 
-    // FIXME: hard coding
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
       loading: false,
       result: null,
       chartKey: 0,
-      unique_item_codes: ['1#:@book#:@17426878'],
-      catalog_id: 72537
+      unique_item_codes: prop.uniqueItemCodes
     })
     const fetchDailyData = () => {
+      if (!dayStartRef.value) {
+        return
+      }
       state.loading = true
       if (state.result) {
         state.result = null
       }
-      const forItemParams = {
+      const params = {
         market: state.market,
-        unique_item_code: state.unique_item_codes[0],
-        date_start: dateStartRef.value,
-        date_end: dateEndRef.value,
-        catalog_id: state.catalog_id,
-        track_type: 'title',
-        page: 1,
-        page_size: 100
+        unique_item_codes: state.unique_item_codes,
+        date_type: 'day',
+        date_start: dayStartRef.value,
+        date_end: dayEndRef.value
       }
-      // FIXME: wrong API
-      getItemTrackData(forItemParams)
+      getItemsTrendRank(params)
         .then((res) => {
           if (res.data.code === RESPONSE_CODE_SUCCESS) {
             state.chartKey++
@@ -75,26 +86,32 @@ export default defineComponent({
         })
     }
 
-    // FIXME: wrong API
     const handleDownload = (type) => {
       const params = {
-        market: route.query?.Cpage || 'rakuten',
+        market: state.market,
         unique_item_codes: state.unique_item_codes,
         date_type: 'day',
-        date_start: dateStartRef.value,
-        date_end: dateEndRef.value,
+        date_start: dayStartRef.value,
+        date_end: dayEndRef.value,
         dl_type: type
       }
-      NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, type)
+      NDownLoad(params, ITEM_URL.GETITEMSTRENDRANK, type)
     }
+
+    watch(
+      () => dayStartRef.value,
+      () => {
+        if (dayStartRef.value) {
+          fetchDailyData()
+        }
+      }
+    )
 
     onMounted(() => {
       //
     })
 
     return {
-      dateStartRef,
-      dateEndRef,
       handleDownload,
       fetchDailyData,
       ...toRefs(state)
@@ -102,4 +119,3 @@ export default defineComponent({
   }
 })
 </script>
-<style lang="scss" scoped></style>

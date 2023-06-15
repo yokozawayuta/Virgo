@@ -36,9 +36,9 @@ export default defineComponent({
 
 <style lang="scss" scoped>
 .main-box {
+  background: #fff;
   border: 1px solid transparent;
-  padding: 0 20px 20px;
-  background: white;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+  padding: 0 20px 20px;
 }
 </style>

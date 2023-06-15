@@ -42,13 +42,14 @@ import { getMonthsInRange } from 'src/util/date.js'
 import { ConditionFrame, NButton, DateRange } from 'src/components/'
 
 export default defineComponent({
-  name: '',
+  name: 'SalesCondition',
   components: {
     ConditionFrame,
     NButton,
     DateRange
   },
   provides: [],
+  injects: ['dateStart', 'dateEnd'],
   props: {},
   emits: ['emitSearch'],
   setup(_, { emit }) {
@@ -90,4 +91,3 @@ export default defineComponent({
   }
 })
 </script>
-<style lang="scss" scoped></style>

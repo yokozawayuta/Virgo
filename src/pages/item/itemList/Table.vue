@@ -118,23 +118,25 @@ import {
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
+import { getSmallImg, useMixPagination, numFormat } from 'src/util/'
 import { NDownLoad } from 'src/util/download'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat'
 
-import ChartFrame from 'src/components/ChartFrame'
-import NButton from 'src/components/NButton'
-import NTable from 'src/components/NTable'
-import ResultFrame from 'src/components/ResultFrame'
-import ToolTip from 'src/components/Tooltip'
+import {
+  ChartFrame,
+  NButton,
+  NTable,
+  ResultFrame,
+  ToolTip
+} from 'src/components/'
 import NSelect from 'src/components/form/NSelect'
-import ItemCompare from 'src/components/pages/item/ItemCompare'
-import ItemComparisonMethodDescriptionDialog from 'src/components/pages/item/ItemComparisonMethodDescriptionDialog'
-import ItemConfirmDialog from 'src/components/pages/item/ItemConfirmDialog'
-import ItemDeleteItemDialog from 'src/components/pages/item/ItemDeleteItemDialog'
-import ItemNoticePanel from 'src/components/pages/item/ItemNoticePanel'
-import SetTrackItemBtn from 'src/components/pages/item/ItemSetTrackItemBtn'
+import {
+  ItemCompare,
+  ItemComparisonMethodDescriptionDialog,
+  ItemConfirmDialog,
+  ItemDeleteItemDialog,
+  ItemNoticePanel,
+  SetTrackItemBtn
+} from 'src/components/pages/item/'
 
 export default defineComponent({
   name: 'ItemList',
@@ -181,7 +183,7 @@ export default defineComponent({
       catalog: '',
       catalogList: [],
       catalogId: route.query?.catalogId ? route.query.catalogId : 0,
-      market: router.currentRoute.value.query?.Cpage || 'rakuten',
+      market: route.query?.Cpage || 'rakuten',
       checkedName: [],
       unique_item_codes: [],
       showDialog: inject('showDialog'),
@@ -313,9 +315,7 @@ export default defineComponent({
         // price
         {
           label:
-            router.currentRoute.value.query?.Cpage === 'amazon'
-              ? $t('$price3')
-              : $t('$price2'),
+            route.query?.Cpage === 'amazon' ? $t('$price3') : $t('$price2'),
           width: 70,
           prop: 'price',
           sortable: 'custom',
@@ -753,8 +753,8 @@ export default defineComponent({
       const params = {
         market: state.market,
         unique_item_codes: cloneDeep(state.unique_item_codes),
-        from_catalog_id: router.currentRoute.value.query?.catalogId
-          ? String(router.currentRoute.value.query?.catalogId)
+        from_catalog_id: route.query?.catalogId
+          ? String(route.query?.catalogId)
           : '0',
         to_catalog_id: String(state.catalog)
       }
@@ -848,11 +848,9 @@ export default defineComponent({
     }
 
     const params = reactive({
-      market: router.currentRoute.value.query?.Cpage || 'rakuten',
-      catalog_id: router.currentRoute.value.query?.catalogId,
-      track_type: router.currentRoute.value.query?.type
-        ? router.currentRoute.value.query?.type
-        : '',
+      market: route.query?.Cpage || 'rakuten',
+      catalog_id: route.query?.catalogId,
+      track_type: route.query?.type ? route.query?.type : '',
       sort_type: 'last_30_sales',
       order_type: 'desc'
     })
@@ -879,35 +877,27 @@ export default defineComponent({
             data.item_url.includes(prop.filterKeywordRef)
         )
         return filtered
-      } else if (router.currentRoute.value.query?.lv4cid) {
+      } else if (route.query?.lv4cid) {
         const filtered = data.filter((data) =>
-          JSON.stringify(data.category).includes(
-            router.currentRoute.value.query?.lv4cid
-          )
+          JSON.stringify(data.category).includes(route.query?.lv4cid)
         )
         ElMessage.success($t('$filteredByCategoryLv4'))
         return filtered
-      } else if (router.currentRoute.value.query?.lv3cid) {
+      } else if (route.query?.lv3cid) {
         const filtered = data.filter((data) =>
-          JSON.stringify(data.category).includes(
-            router.currentRoute.value.query?.lv3cid
-          )
+          JSON.stringify(data.category).includes(route.query?.lv3cid)
         )
         ElMessage.success($t('$filteredByCategoryLv3'))
         return filtered
-      } else if (router.currentRoute.value.query?.lv2cid) {
+      } else if (route.query?.lv2cid) {
         const filtered = data.filter((data) =>
-          JSON.stringify(data.category).includes(
-            router.currentRoute.value.query?.lv2cid
-          )
+          JSON.stringify(data.category).includes(route.query?.lv2cid)
         )
         ElMessage.success($t('$filteredByCategoryLv2'))
         return filtered
-      } else if (router.currentRoute.value.query?.lv1cid) {
+      } else if (route.query?.lv1cid) {
         const filtered = data.filter((data) =>
-          JSON.stringify(data.category).includes(
-            router.currentRoute.value.query?.lv1cid
-          )
+          JSON.stringify(data.category).includes(route.query?.lv1cid)
         )
         ElMessage.success($t('$filteredByCategoryLv1'))
         return filtered
@@ -978,33 +968,40 @@ export default defineComponent({
 .compare-item {
   height: auto;
 }
+
 :deep(.el-form-item__label) {
   font-weight: bold;
   line-height: 250%;
 }
+
 :deep(.el-table th.el-table__cell) {
   padding: 4px 0;
 }
+
 :deep(.el-table th .cell) {
   line-height: 120% !important;
 }
+
 :deep(.el-pagination) {
-  margin-top: 0px;
-  padding-top: 8px;
+  margin-top: 0;
   padding-bottom: 8px;
+  padding-top: 8px;
 }
+
 :deep(.el-form-item) {
   margin-bottom: 0;
 }
+
 :deep(.select-Width1 .el-select .el-input__wrapper) {
-  width: 240px;
   margin-right: 4px;
+  width: 240px;
 }
+
 :deep(.search-image) {
-  width: auto;
   height: auto;
-  max-width: 60px;
   max-height: 60px !important;
+  max-width: 60px;
   vertical-align: middle;
+  width: auto;
 }
 </style>
