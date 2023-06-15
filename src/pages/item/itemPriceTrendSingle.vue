@@ -7,6 +7,7 @@
     />
     <Result
       :isLoading="isLoading"
+      :conditionState="conditionState"
       :resultState="resultState"
       :monthlyConditionState="monthlyConditionState"
       @get-result="getTrendSales"
@@ -136,7 +137,7 @@ export default defineComponent({
         const salesData = response.data.data.list[0].trend.map((value) => {
           return {
             date: value.date,
-            sales: value.sales,
+            sales: value.sales / 1000,
             num: value.num
           }
         })
