@@ -41,22 +41,14 @@ export default defineComponent({
         })
         .splice(1, categoryRanks.length - 1)
 
-      const rankingData = categoryRanks.map((element, index) => {
-        const ranks = element.trend.map((rankElement, rankIndex) => {
-          return {
-            [`genre_rank_${index}`]: rankElement.rank
-          }
-        })
-        return ranks
-      })
-
+      // Tableに必要な数字を作成
       const result = sales.map((element, index) => {
         const data = {
           ...element,
           price: prices[index].value
         }
 
-        for (let i = 0; i < rankingData.length; i++) {
+        for (let i = 0; i < categoryRanks.length; i++) {
           const rankIndex = `genre_rank_${i}`
           data[rankIndex] =
             categoryRanks[i].trend[index].rank === 0
