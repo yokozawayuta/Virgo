@@ -15,7 +15,9 @@
 </template>
 
 <script>
-import { defineComponent } from 'vue'
+import { defineComponent, onMounted, watch, nextTick, reactive } from 'vue'
+
+import * as echarts from 'echarts'
 
 import { useChart } from 'src/util/chart'
 
@@ -43,12 +45,29 @@ export default defineComponent({
   },
   setup(props, { emits }) {
     const chartId = 'daily-asin-trend-chart'
+    const group = 'group-item-price-trend-single'
+    const ids = [
+      'price-trend-line-chart',
+      'ranking-trend-line-chart',
+      'sales-trend-line-chart'
+    ]
+    const resultState = reactive(props.resultState)
 
     const { resize } = useChart({
       id: chartId
     })
 
-    // FIXME: chart grouping and connect
+    onMounted(() => {
+      watch(resultState, () => {
+        nextTick(() => {
+          ids.forEach((id) => {
+            const elem = document.getElementById(id)
+            echarts.init(elem).group = group
+          })
+          echarts.connect(group)
+        })
+      })
+    })
 
     return {
       chartId,
