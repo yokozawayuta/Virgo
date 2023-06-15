@@ -1,7 +1,7 @@
 <template>
   <ChartFrame
     :chartId="chartId"
-    @resize="resize"
+    @resize="mResize"
     @download="emitDownload"
     :collapse="true"
   >
@@ -32,18 +32,23 @@
       </div>
     </template>
     <template #content>
-      <!-- TODO: Chart -->
       <div v-loading="loading">
-        {{ result }}
+        <div class="chart-title">
+          {{ title }}
+        </div>
+        <div :id="chartId" :style="styleHeight"></div>
       </div>
     </template>
   </ChartFrame>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, watch, onMounted } from 'vue'
+import { defineComponent, reactive, toRefs, watch, inject } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
+import { useChart } from 'src/util/chart.js'
+// import { numFormat } from 'src/util/numFormat.js'
 
 import { ChartFrame, NButton } from 'src/components/'
 
@@ -57,9 +62,6 @@ export default defineComponent({
   props: {
     loading: {
       default: false
-    },
-    result: {
-      default: []
     }
   },
   emits: ['download'],
@@ -67,32 +69,238 @@ export default defineComponent({
     const route = useRoute()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
-      chartId: ''
+      title: $t('$daily') + $t('$ranking'),
+      showNoData: false,
+      chartId: 'rankline',
+      styleHeight: { height: '400px', minHeight: '400px' },
+      result: inject('result2'),
+      option: {
+        xAxis: { data: [], axisLabel: { rotate: 45 } },
+        series: []
+      }
     })
+
+    const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
+
+    const generateChart = () => {
+      const list = state.result.list
+      const dates = state.result.dates
+
+      const symbolSizes = []
+      dates?.forEach((_) => {
+        symbolSizes.push('7')
+      })
+
+      const myDate = []
+      dates.forEach((item) => {
+        myDate.push(item)
+      })
+      state.option.xAxis.data = myDate
+
+      const all = []
+
+      list?.forEach((item, index) => {
+        const data = []
+        item?.category_rank[index].trend.forEach((i, _) => {
+          const rank = i.rank === 0 ? 1005 : i.rank
+          data.push(rank)
+        })
+        all.push({
+          name: list[index].info.compare_title,
+          data,
+          type: 'line',
+          z: 999,
+          symbol: symbols[index],
+          symbolSize: (_, param) => {
+            return symbolSizes[param.dataIndex]
+          },
+          emphasis: {
+            itemStyle: {
+              borderColor: 'rgba(100, 100, 100, 0.3)',
+              borderWidth: 10,
+              shadowBlur: 10,
+              shadowColor: 'rgba(200, 200, 200, 0.1)',
+              shadowOffsetY: 5
+            }
+          }
+        })
+      })
+
+      state.option.series = all
+
+      setOption(lineBaseOption)
+      mergeOption(state.option)
+      const mergedOption = getOption()
+      mergedOption.tooltip = {
+        trigger: 'axis',
+        axisPointer: {
+          type: 'shadow'
+        },
+        textStyle: {
+          color: 'black'
+        },
+        formatter: (params) => {
+          const date = params[0].axisValue
+          let html = `<div style="color:black; font-weight:700; font-size: 12px;"><div>${date}:</div><table>`
+          params.forEach((item) => {
+            html += `<tr><td style="color:${item.color}">${
+              item.seriesName
+            }</td><td align="right">${
+              item.data <= 1000 ? `${item.data}位` : '圏外'
+            }</td></tr>`
+          })
+          html += '</table></div>'
+          return html
+        }
+      }
+
+      mergedOption.legend = {
+        show: true,
+        bottom: '10'
+      }
+      mergedOption.grid.bottom = '40px'
+
+      const isSaturday = (day) => new Date(day).getDay() === 6
+      const isSunday = (day) => new Date(day).getDay() === 0
+      if (isSunday()) {
+        mergedOption.xAxis.axisLabel.color = '#FF7113'
+      } else if (isSaturday()) {
+        mergedOption.xAxis.axisLabel.color = '#2B5FCB'
+      } else {
+        mergedOption.xAxis.axisLabel.color = '#666666'
+      }
+
+      mergedOption.yAxis = [
+        {
+          type: 'value',
+          inverse: true,
+          min: 1,
+          max: 1000,
+          name: 'ランキング',
+          position: 'left',
+          nameLocation: 'middle',
+          nameGap: 40,
+          nameRotate: 90,
+          splitLine: {
+            show: true
+          },
+          axisLabel: {
+            color: '#000',
+            fontStyle: 'normal',
+            fontWeight: 'normal',
+            fontFamily: 'Helvetica',
+            fontSize: 11
+          }
+        }
+      ]
+      setOption(mergedOption)
+      init()
+    }
+
+    watch(
+      () => state.result,
+      () => {
+        if (state.result) {
+          generateChart()
+        }
+      }
+    )
+
+    const trim = (str, length) => {
+      if (str.length > length) {
+        const trimmedString = str.substr(0, length)
+        return trimmedString + '...'
+      } else {
+        return str
+      }
+    }
+
+    const mResize = () => {
+      if (getMyChart()) {
+        resize()
+      }
+    }
 
     const emitDownload = (type) => {
       emit('download', type)
-    }
-
-    const resize = () => {
-      //
     }
 
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
 
-    watch(
-      () => prop.loading,
-      () => {}
-    )
+    const { mergeOption, init, resize, getOption, setOption, getMyChart } =
+      useChart({
+        type: 'line',
+        id: 'rankline',
+        unitType: 'sales'
+      })
 
-    onMounted(() => {
-      //
-    })
+    // for Reset
+    const lineBaseOption = {
+      xAxis: {
+        type: 'category',
+        axisLabel: {
+          color: '#000',
+          interval: 0,
+          formatter: function (value) {
+            if (value.length > 11) {
+              return value.slice(0, 11) + '...'
+            } else {
+              return value
+            }
+          }
+        }
+      },
+      yAxis: {
+        type: 'value',
+        splitLine: {
+          show: true
+        },
+        zlevel: 0,
+        axisLabel: {
+          color: '#000',
+          fontStyle: 'normal',
+          fontWeight: 'normal',
+          fontFamily: 'Helvetica',
+          fontSize: 10
+        }
+      },
+      series: [],
+      legend: { show: false },
+      grid: {
+        left: '2%',
+        right: '2%',
+        top: '5%',
+        bottom: '1%',
+        containLabel: true
+      },
+      graphic: [
+        {
+          type: 'image',
+          id: 'logo',
+          right: 'center',
+          bottom: '40%',
+          z: 3,
+          bounding: 'all',
+          style: {
+            image: new Image(),
+            width: 140,
+            height: 40
+          }
+        }
+      ],
+      tooltip: {
+        backgroundColor: 'rgba(235,235,235,0.8)',
+        borderColor: 'rgba(235,235,235,0.8)'
+      }
+    }
 
     return {
-      resize,
+      lineBaseOption,
+      trim,
+      mResize,
+      generateChart,
       emitDownload,
       getAllAuthPro,
       ...toRefs(state)

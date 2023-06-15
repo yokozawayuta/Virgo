@@ -76,7 +76,7 @@ export default defineComponent({
   },
   provides: [],
   props: {},
-  emits: [],
+  emits: ['download'],
   setup(prop, { emit }) {
     const router = useRouter()
     const route = useRoute()

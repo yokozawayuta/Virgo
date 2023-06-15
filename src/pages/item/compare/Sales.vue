@@ -2,7 +2,6 @@
   <ItemCompareSalesCondition @emitSearch="fetchMonthlyData" />
   <ItemCompareSalesChart
     :loading="loading"
-    :result="result"
     @download="emitDownload"
   />
 </template>
