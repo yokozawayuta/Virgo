@@ -23,7 +23,12 @@
           </template>
         </NTable>
       </div>
-      <div class="dashboard-more" @click="emptyReport ? '' : goToItemTrack()">
+      <div
+        :class="
+          emptyReport ? 'dashboard-more' : 'dashboard-more shop-hover-underline'
+        "
+        @click="emptyReport ? '' : goToItemTrack()"
+      >
         {{ $t('$dashboard_more') }}
       </div>
     </div>

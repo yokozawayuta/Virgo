@@ -156,7 +156,7 @@ export default {
           level: 1
         }
         const params = {
-          product_type: '',
+          product_type: 'pro',
           cid_path: '',
           market: condition.market
         }
@@ -168,7 +168,7 @@ export default {
       } else {
         state.categoryList = []
         const params = {
-          product_type: '',
+          product_type: 'pro',
           cid_path: condition.cid_path,
           market: condition.market,
           is_buy: 0
@@ -198,7 +198,7 @@ export default {
             level: level + 1
           }
           const params = {
-            product_type: '',
+            product_type: 'pro',
             cid_path: cidPath,
             market: condition.market
           }
