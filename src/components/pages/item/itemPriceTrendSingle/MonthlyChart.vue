@@ -1,5 +1,5 @@
 <template>
-  <ChartFrame id="monthly-chart" @resize="resize">
+  <ChartFrame id="monthly-chart" @resize="resize" @download="download">
     <template #title>
       <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
       {{ $t('$scale_bar4') }}
@@ -22,6 +22,7 @@ export default defineComponent({
   components: {
     ChartFrame
   },
+  emits: ['download'],
   props: {
     isLoading: {
       type: Boolean,
@@ -114,6 +115,14 @@ export default defineComponent({
       drawChart(dom)
     }
 
+    const download = (type) => {
+      const params = {
+        type,
+        isDay: false
+      }
+      emit('download', params)
+    }
+
     watch(state, (_) => {
       updateOption()
     })
@@ -134,7 +143,8 @@ export default defineComponent({
     })
 
     return {
-      resize
+      resize,
+      download
     }
   }
 })

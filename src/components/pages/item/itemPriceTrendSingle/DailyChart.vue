@@ -1,5 +1,5 @@
 <template>
-  <ChartFrame :chartId="chartId" @resize="resize">
+  <ChartFrame :chartId="chartId" @resize="resize" @download="download">
     <template #title>
       <q-icon name="fas fa-list"></q-icon>
       {{ $t('$scale_bar4') }}
@@ -15,14 +15,7 @@
 </template>
 
 <script>
-import {
-  computed,
-  defineComponent,
-  onMounted,
-  watch,
-  nextTick,
-  reactive
-} from 'vue'
+import { defineComponent, onMounted, watch, nextTick, reactive } from 'vue'
 
 import * as echarts from 'echarts'
 
@@ -41,6 +34,7 @@ export default defineComponent({
     RankingChart,
     PriceChart
   },
+  emits: ['download'],
   props: {
     isLoading: {
       type: Boolean,
@@ -53,7 +47,7 @@ export default defineComponent({
       require: true
     }
   },
-  setup(props, { emits }) {
+  setup(props, { emit }) {
     const chartId = 'daily-asin-trend-chart'
     const group = 'group-item-price-trend-single'
     const ids = [
@@ -67,9 +61,13 @@ export default defineComponent({
       id: chartId
     })
 
-    const hasData = computed(() => {
-      return resultState.sales.length !== 0
-    })
+    const download = (type) => {
+      const params = {
+        type,
+        isDay: true
+      }
+      emit('download', params)
+    }
 
     onMounted(() => {
       watch(resultState, () => {
@@ -87,7 +85,7 @@ export default defineComponent({
 
     return {
       chartId,
-      hasData,
+      download,
       resize
     }
   }

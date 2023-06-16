@@ -15,6 +15,7 @@
         :monthlyConditionState="monthlyConditionState"
         :showingType="showingType"
         @get-result="getTrendSales"
+        @download="download"
       />
     </div>
   </item-price-trend-tab>
@@ -29,9 +30,11 @@ import dayjs from 'dayjs'
 import {
   getItemsTrendSales,
   getItemsTrendRank,
-  getItemTrendDetail
+  getItemTrendDetail,
+  ITEM_URL
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
+import { NDownLoad } from 'src/util'
 import { getMonthsInRange } from 'src/util/date.js'
 
 import ItemPriceTrendBreadCrumb from 'src/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
@@ -178,6 +181,29 @@ export default defineComponent({
       resultState.categoryRanks = response.data.data.list[0].category_rank
     }
 
+    const download = async (option) => {
+      console.log('download', option)
+      const params = {
+        market,
+        unique_item_codes: [conditionState.unique_item_code],
+        date_type: option.isDay ? 'day' : 'month',
+        date_start: option.isDay
+          ? conditionState.startDate
+          : monthlyConditionState.startDate,
+        date_end: option.isDay
+          ? conditionState.endDate
+          : monthlyConditionState.endDate,
+        dl_type: option.type
+      }
+      try {
+        // FIXME: 現在は仮のURL
+        // 上海にURL問い合わせ中
+        NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, option.type)
+      } catch (e) {
+        console.log(e)
+      }
+    }
+
     onMounted(() => {
       Promise.all([
         getItemDetail(),
@@ -198,6 +224,7 @@ export default defineComponent({
       resultState,
       isLoading,
       showingType,
+      download,
       getTrendSales
     }
   }

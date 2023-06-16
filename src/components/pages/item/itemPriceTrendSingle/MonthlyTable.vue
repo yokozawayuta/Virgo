@@ -1,16 +1,25 @@
 <template>
-  <NTable
-    :tableName="tableName"
-    :tableData="state"
-    :multipleSelect="false"
-    border
-    stripe
-  />
+  <ChartFrame @download="download">
+    <template #title>
+      <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+      {{ $t('$detail') }}
+    </template>
+    <template #content>
+      <NTable
+        :tableName="tableName"
+        :tableData="state"
+        :multipleSelect="false"
+        border
+        stripe
+      />
+    </template>
+  </ChartFrame>
 </template>
 
 <script>
 import { computed, defineComponent } from 'vue'
 
+import { ChartFrame } from 'src/components'
 import { numFormat } from 'src/util/numFormat'
 // import { $t } from 'src/boot/i18n'
 
@@ -18,8 +27,10 @@ import NTable from 'src/components/NTable.vue'
 
 export default defineComponent({
   components: {
-    NTable
+    NTable,
+    ChartFrame
   },
+  emits: ['download'],
   props: {
     resultState: {
       require: true
@@ -47,9 +58,18 @@ export default defineComponent({
       return data
     })
 
+    const download = (type) => {
+      const params = {
+        type,
+        isDay: false
+      }
+      emit('download', params)
+    }
+
     return {
       tableName,
-      state
+      state,
+      download
     }
   }
 })
