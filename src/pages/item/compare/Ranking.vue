@@ -1,9 +1,5 @@
 <template>
-  <ItemCompareRankingChart
-    :loading="loading"
-    :result="result"
-    @download="handleDownload"
-  />
+  <ItemCompareRankingChart :loading="loading" @download="handleDownload" />
   <ItemCompareRankingCondition @emitSearch="fetchDailyData" />
 </template>
 <script>
@@ -14,7 +10,8 @@ import {
   ref,
   onMounted,
   provide,
-  watch
+  watch,
+  inject
 } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -36,7 +33,7 @@ export default defineComponent({
     ItemCompareRankingCondition,
     ItemCompareRankingChart
   },
-  provides: ['month', 'dayStart', 'dayEnd'],
+  provides: ['month', 'dayStart', 'dayEnd', 'result'],
   props: {
     uniqueItemCodes: {
       default: []
@@ -55,9 +52,8 @@ export default defineComponent({
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
       loading: false,
-      result: null,
-      chartKey: 0,
-      unique_item_codes: prop.uniqueItemCodes
+      unique_item_codes: prop.uniqueItemCodes,
+      result: inject('result2')
     })
     const fetchDailyData = () => {
       if (!dayStartRef.value) {
@@ -65,7 +61,7 @@ export default defineComponent({
       }
       state.loading = true
       if (state.result) {
-        state.result = null
+        state.result.value = null
       }
       const params = {
         market: state.market,

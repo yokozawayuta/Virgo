@@ -35,6 +35,8 @@ export default defineComponent({
     provide('dateEnd', dateEndRef)
     const resultRef = ref('')
     provide('result', resultRef)
+    const result2Ref = ref('')
+    provide('result2', result2Ref)
 
     const handleDownload = (type) => {
       const params = {

@@ -2,7 +2,6 @@
   <ItemCompareSalesCondition @emitSearch="fetchMonthlyData" />
   <ItemCompareSalesChart
     :loading="loading"
-    :result="result"
     @download="emitDownload"
   />
 </template>
@@ -105,4 +104,3 @@ export default defineComponent({
   }
 })
 </script>
-<style lang="scss" scoped></style>
