@@ -36,7 +36,10 @@ export default {
     watch(
       () => prop.market,
       (newVal, oldval) => {
-        init()
+        emit('callback', '')
+        setTimeout(() => {
+          init()
+        }, 100)
       }
     )
     async function init() {
