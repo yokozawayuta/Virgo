@@ -135,7 +135,7 @@ import {
   ItemConfirmDialog,
   ItemDeleteItemDialog,
   ItemNoticePanel,
-  SetTrackItemBtn
+  ItemSetTrackItemBtn
 } from 'src/components/pages/item/'
 
 export default defineComponent({
@@ -566,7 +566,7 @@ export default defineComponent({
           fixed: 'right',
           render(h, scope) {
             return h('div', {}, [
-              h(SetTrackItemBtn, {
+              h(ItemSetTrackItemBtn, {
                 market: state.market,
                 unique_item_code: scope.unique_item_code,
                 track_type: 'price',
@@ -574,7 +574,7 @@ export default defineComponent({
                 bool: scope.status?.price_track,
                 type: $t('$priceOmit')
               }),
-              h(SetTrackItemBtn, {
+              h(ItemSetTrackItemBtn, {
                 market: state.market,
                 unique_item_code: scope.unique_item_code,
                 track_type: 'title',
