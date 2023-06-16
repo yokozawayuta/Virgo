@@ -37,5 +37,8 @@ export default {
   $dashboard_rise_grown: 'シェア増減',
   $dashboard_look: '調查',
   $dashboard_month: '指定月',
-  $dashboard_month_compure: '比較月'
+  $dashboard_month_compure: '比較月',
+  $dashboard_pre_month: '先月',
+  $dashboard_last_sales: '売上增减指数（千円）',
+  $dashboard_dateType: '集計データ'
 }

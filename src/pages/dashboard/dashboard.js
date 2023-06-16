@@ -1,3 +1,5 @@
+export { default as ShopCategoryChart } from './shopCategory/ShopCategoryChart'
+export { default as ShopCategoryCondition } from './shopCategory/ShopCategoryCondition'
 export { default as TitleTrack } from './titleTrack/titleTrack.vue'
 export { default as PriceTrack } from './priceTrack/priceTrack.vue'
 export { default as TitleTrackCondition } from './titleTrack/titleTrackCondition.vue'

@@ -121,8 +121,10 @@ export default defineComponent({
 </script>
 <style lang="scss" scoped>
 :deep(.el-form label) {
+  align-items: center;
   color: #000;
   font-weight: bold;
+  height: 44px;
   justify-content: flex-start;
 }
 </style>

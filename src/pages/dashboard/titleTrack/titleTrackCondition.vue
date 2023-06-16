@@ -2,7 +2,9 @@
   <div class="report-condition">
     <p class="condition">
       <span class="condition-title">{{ $t('$dashboard_report_type') }}</span>
-      <span class="condition-title">{{ $t('$dashboard_report_type') }}</span>
+      <span class="condition-title">
+        {{ reportType === 7 ? $t('$report_title') : $t('$report_title1') }}
+      </span>
     </p>
     <p class="condition">
       <span class="condition-title">{{ $t('$dashboard_report_title') }}</span>
@@ -28,7 +30,7 @@ import { reactive, toRefs, toRaw } from 'vue'
 import { $t } from 'src/boot/i18n'
 
 export default {
-  props: ['defaultCondition', 'emptyReport', 'reportType'],
+  props: ['defaultCondition', 'reportType'],
   setup(prop, { emit }) {
     const condition = reactive({
       market: 'rakuten',

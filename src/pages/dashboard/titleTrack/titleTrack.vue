@@ -12,13 +12,23 @@
     </div>
     <div class="chart-table-content">
       <div class="table-content" v-loading="loading">
-        <NTable border :tableName="tableName" :tableData="tableData">
+        <NTable
+          border
+          :tableName="tableName"
+          :tableData="tableData"
+          class="max-table"
+        >
           <template #empty>
             <span>{{ $t('$dashboard_noData') }}</span>
           </template>
         </NTable>
       </div>
-      <div class="dashboard-more" @click="emptyReport ? '' : goToItemTrack()">
+      <div
+        :class="
+          emptyReport ? 'dashboard-more' : 'dashboard-more shop-hover-underline'
+        "
+        @click="emptyReport ? '' : goToItemTrack()"
+      >
         {{ $t('$dashboard_more') }}
       </div>
     </div>
@@ -53,7 +63,7 @@ export default {
       {
         label: $t('$shopName'),
         prop: 'shop_title',
-        minWidth: '140',
+        width: '220',
         render(h, scope) {
           if (prop.emptyReport) {
             return <span>{scope.shop_title}</span>
@@ -85,24 +95,25 @@ export default {
       {
         label: $t('$category'),
         prop: 'category',
-        minWidth: '140',
+        width: '280',
         render(h, scope) {
-          return h(
-            <div class="category">
-              {scope?.category?.map((item, index) => (
-                <span>
-                  {' '}
-                  {index > 0 ? <span style="color:#FF8000">»</span> : ''}{' '}
-                  {item.cid_path}
-                </span>
-              ))}
-            </div>
-          )
+          if (scope?.category) {
+            return h(
+              <div class="category">
+                {Object.keys(scope?.category).map((item, index) => (
+                  <span>
+                    {index > 0 ? <span class="red">»</span> : ''}
+                    <span>{scope?.category[item]}</span>
+                  </span>
+                ))}
+              </div>
+            )
+          }
         }
       },
       {
         label: $t('$dashboard_title_change'),
-        prop: 'shop_title',
+        align: 'left',
         minWidth: '140',
         render(h, scope) {
           if (prop.emptyReport) {
@@ -124,6 +135,7 @@ export default {
                 <span>
                   <span class="blue">{$t('$dashboard_new')}:</span>
                   <HtmlText
+                    class="shop-hover-underline "
                     onClick={() => {
                       window.open(scope.item_url, '_blank')
                     }}
@@ -144,12 +156,12 @@ export default {
       {
         label: $t('$AdjustDate'),
         prop: 'update_date',
-        minWidth: '100'
+        width: '160'
       }
     ]
     function goToItemTrack() {
       window.open(
-        `${process.env.BASEURL}/v/shop?Cpage=${state.market}&type=title&more=1`
+        `${process.env.BASEURL}/v/item/track?Cpage=${state.market}&type=title&more=1`
       )
     }
     return {

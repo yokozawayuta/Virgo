@@ -3,7 +3,7 @@
     <div class="chart-table-title">
       <span>
         {{ $t('$dashboard_date_type') }}:
-        <span>{{ $t('shop_detail_31') }}</span>
+        <span>{{ $t('$shop_detail_31') }}</span>
       </span>
       <span>
         {{ $t('$dashboard_type') }}:
@@ -20,7 +20,7 @@
           border
           :tableName="tableName"
           :tableData="tableData"
-          class="max-table"
+          class="max-table max-table1"
         >
           <template #empty>
             <span>{{ $t('$dashboard_noData') }}</span>
@@ -32,11 +32,8 @@
           :total="tableObj.totalNum"
           v-model:current-page="tableObj.curPage"
           :pageSize="tableObj.pageSize"
-          class="b-justify-end q-mt-md"
+          class="b-justify-end q-mt-md q-mb-md"
         />
-      </div>
-      <div class="dashboard-more" @click="emptyReport ? '' : goToItemTrack()">
-        {{ $t('$dashboard_more') }}
       </div>
     </div>
   </div>
@@ -73,10 +70,7 @@ export default {
     state.tableObj.totalNum = cloneDeep(prop?.data?.list).length
     state.tableData = computed(() => {
       const arr = formatter(
-        cloneDeep(prop.data.list).splice(
-          (state.tableObj.curPage - 1) * 10,
-          state.tableObj.curPage * 10
-        )
+        cloneDeep(prop.data.list).splice((state.tableObj.curPage - 1) * 10, 10)
       )
       return arr
     })
@@ -227,14 +221,8 @@ export default {
         }
       }
     ]
-    function goToItemTrack() {
-      window.open(
-        `${process.env.BASEURL}/v/shop?Cpage=${state.market}&type=title&more=1`
-      )
-    }
     return {
-      ...toRefs(state),
-      goToItemTrack
+      ...toRefs(state)
     }
   }
 }

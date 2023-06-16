@@ -53,11 +53,12 @@
   justify-content: flex-start;
   font-size: 14px;
   margin-left: 10px;
+  margin-bottom: 10px;
 }
 .title-change {
   display: flex;
   flex-flow: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-start;
   font-size: 14px;
   .blue {
@@ -83,7 +84,7 @@
   }
 }
 .chart-table {
-  height: calc(100% - 20px);
+  height: 100%;
   width: 100%;
   display: flex;
   flex-flow: column;
@@ -93,6 +94,7 @@
 .chart-table-content {
   flex: 1;
   width: calc(100% - 30px);
+  height: calc(100% - 50px);
   margin-bottom: 20px;
   background-color: #fff;
   border: 0px solid transparent;
@@ -118,9 +120,7 @@
 .table-content {
   flex: 1;
   width: 100%;
-  .el-table {
-    overflow-y: auto;
-  }
+  height: calc(100% - 40px);
 }
 .report-condition {
   width: 100%;
@@ -146,13 +146,17 @@
       width: 250px;
       height: 36px;
     }
+    .condition-input1 {
+      width: 170px;
+    }
     .condition-select {
       width: 250px;
     }
   }
 }
 .max-table {
-  max-height: 380px;
+  height: 100%;
+  overflow-y: auto;
   .cell {
     display: flex;
     flex-flow: row nowrap;
@@ -160,9 +164,21 @@
     justify-content: center;
   }
 }
+.max-table1 {
+  .el-table {
+    max-height: 450px;
+    overflow-y: auto;
+  }
+}
 .render-header {
   display: flex;
   flex-flow: column;
   align-items: center;
   justify-content: center;
+}
+.b-m-30 {
+  margin: 0 30px;
+  line-height: 36px;
+  font-weight: bold;
+  font-size: 19px;
 }

@@ -69,39 +69,54 @@
       </q-icon>
     </div>
 
-    <div>
+    <div class="report-container-div">
       <!-- chart -->
-      <GrownShop
-        v-if="reportType === 2 && Object.keys(data).length > 0"
+      <ShopCategoryChart
+        v-if="reportType === 1 && Object.keys(data).length > 0"
         :emptyReport="emptyReport"
         :data="data"
-      ></GrownShop>
+      ></ShopCategoryChart>
       <TitleTrack
+        :key="reportType + key"
         v-if="reportType === 7 && Object.keys(data).length > 0"
         :emptyReport="emptyReport"
         :data="data"
       ></TitleTrack>
       <PriceTrack
+        :key="reportType + key"
         v-if="reportType === 8 && Object.keys(data).length > 0"
         :emptyReport="emptyReport"
         :data="data"
       ></PriceTrack>
+      <GrownShop
+        v-if="reportType === 2 && Object.keys(data).length > 0"
+        :emptyReport="emptyReport"
+        :data="data"
+      ></GrownShop>
     </div>
 
-    <el-dialog v-model="settingVisible" title="設定を変更">
+    <el-dialog
+      v-model="settingVisible"
+      title="設定を変更"
+      :append-to-body="true"
+      class="report-dialog"
+    >
       <!-- put 《condition》 here!!!!!!!!!-->
+      <ShopCategoryCondition
+        v-if="reportType === 1"
+        :defaultCondition="defaultCondition"
+        :emptyReport="emptyReport"
+        ref="ref1"
+      ></ShopCategoryCondition>
       <TitleTrackCondition
         v-if="reportType === 7 || reportType === 8"
         :defaultCondition="defaultCondition"
-        :emptyReport="emptyReport"
         :reportType="reportType"
         :ref="'ref' + reportType"
       ></TitleTrackCondition>
       <GrownShopCondition
         v-if="reportType === 2"
         :defaultCondition="defaultCondition"
-        :emptyReport="emptyReport"
-        :reportType="reportType"
         :ref="'ref' + reportType"
       ></GrownShopCondition>
       <template #footer>
@@ -116,7 +131,12 @@
       </template>
     </el-dialog>
 
-    <el-dialog v-model="copyVisible" title="このレポートを複製">
+    <el-dialog
+      v-model="copyVisible"
+      title="このレポートを複製"
+      :append-to-body="true"
+      class="report-dialog"
+    >
       <div class="blod-text">新規レポート名</div>
       <NInput v-model="copyReportTitle"></NInput>
 
@@ -139,7 +159,12 @@
       </template>
     </el-dialog>
 
-    <el-dialog v-model="renameVisible" title="このレポートの名前を変更">
+    <el-dialog
+      v-model="renameVisible"
+      title="このレポートの名前を変更"
+      :append-to-body="true"
+      class="report-dialog"
+    >
       <div class="blod-text">新規レポート名</div>
       <NInput v-model="reportTitleVal" :maxlength="50"></NInput>
 
@@ -165,6 +190,8 @@
     <el-dialog
       v-model="deleteVisible"
       :title="'レポート「' + reportTitleVal + '」を削除しますか？'"
+      :append-to-body="true"
+      class="report-dialog"
     >
       <div class="blod-text">このレポートを削除しようとしています</div>
       <div class="blod-text">この操作は元に戻せません</div>
@@ -193,6 +220,10 @@
       style="width: 360px"
       :show-close="false"
       top="30vh"
+      :append-to-body="true"
+      class="report-ndialog"
+      :close-on-click-modal="false"
+      :close-on-press-escape="false"
     >
       <template #header>
         <div class="dialog-title">{{ apiDialogHeader }}</div>
@@ -219,6 +250,10 @@
       style="width: 360px"
       :show-close="false"
       top="30vh"
+      :append-to-body="true"
+      class="report-ndialog"
+      :close-on-click-modal="false"
+      :close-on-press-escape="false"
     >
       <div>設定を保存しますか？</div>
       <template #footer>
@@ -252,18 +287,21 @@ import {
   DASHBOARDURL,
   deleteReport as deleteReportApi,
   getReportConfig,
-  getReportData
+  getReportData,
+  copyReport as copyReportApi
 } from 'src/api/dashboard.js'
 import { NDownLoad } from 'src/util/index.js'
 
 import { NButton, NInput, NDialog } from 'src/components/index.js'
 
 import {
-  GrownShop,
   TitleTrack,
   PriceTrack,
   TitleTrackCondition,
-  GrownShopCondition
+  GrownShop,
+  GrownShopCondition,
+  ShopCategoryChart,
+  ShopCategoryCondition
 } from './dashboard.js'
 import fakeData from './fakeData.json'
 
@@ -273,11 +311,13 @@ export default {
     NButton,
     NInput,
     NDialog,
-    GrownShop,
     TitleTrack,
     PriceTrack,
+    GrownShop,
+    GrownShopCondition,
     TitleTrackCondition,
-    GrownShopCondition
+    ShopCategoryChart,
+    ShopCategoryCondition
   },
   emits: ['refresh'],
   props: {
@@ -290,6 +330,9 @@ export default {
     reportType: {
       required: true,
       default: 1
+    },
+    fakeDateType: {
+      default: ''
     }
   },
   setup(props, { emit }) {
@@ -320,6 +363,7 @@ export default {
       data: {}, // ######
       loading: false, // #######
       ref1: null,
+      ref2: null,
       ref7: null,
       ref8: null,
       key: 1
@@ -346,15 +390,17 @@ export default {
       switch (type) {
         case 'copy':
           params = {
-            copy_report_id: props.reportId,
-            report_title: state.copyReportTitle
+            report_id: props.reportId,
+            report_title: state.copyReportTitle,
+            report_type: props.reportType
           }
           break
 
         case 'rename':
           params = {
             report_id: props.reportId,
-            report_title: state.reportTitleVal
+            report_title: state.reportTitleVal,
+            report_type: props.reportType
           }
           break
 
@@ -366,7 +412,14 @@ export default {
           }
           break
       }
-      const res = await setReportApi(params)
+      let finalSetReportApi
+      if (type === 'copy') {
+        finalSetReportApi = copyReportApi
+      } else {
+        finalSetReportApi = setReportApi
+      }
+
+      const res = await finalSetReportApi(params)
       const { code, data = {} } = res.data || {}
       if (code === 20000) {
         dialogState.apiDialogHeader = ''
@@ -387,7 +440,7 @@ export default {
           setVisible('apiDialogVisiable', false)
           setVisible('confirmVisible', false)
           setVisible('copyVisiable', false)
-          setVisible('settingVisiable', false)
+          setVisible('settingVisible', false)
           setVisible('renameVisiable', false)
           // 刷新页面
           if (!emptyReport.value) {
@@ -402,7 +455,6 @@ export default {
                 break
               case 'set':
                 fetchReportData('search')
-                state.key++
                 break
             }
           }
@@ -431,8 +483,9 @@ export default {
           }
           state.loading = true
           res = await getReportData(params)
-          if (res.code === 20000) {
-            state.data = res.data
+          if (res.data.code === 20000) {
+            state.data = res.data.data
+            state.key++
           }
           state.loading = false
           break
@@ -441,7 +494,7 @@ export default {
 
     function fetchFakeReportData(type) {
       state.data = fakeData[type].data
-      if (type === 2) {
+      if (type * 1 === 2) {
         state.data.list = []
         for (let i = 1; i <= 100; i++) {
           state.data.list.push({
@@ -462,7 +515,8 @@ export default {
 
     async function deleteReport() {
       const params = {
-        report_id: props.reportId
+        report_id: props.reportId,
+        report_type: props.reportType
       }
       const res = await deleteReportApi(params)
       const { data = {} } = res.data || {}
@@ -481,7 +535,8 @@ export default {
 
     async function fetchCondition() {
       const params = {
-        report_id: props.reportId
+        report_id: props.reportId,
+        report_type: props.reportType
       }
       const res = await getReportConfig(params)
       const { code, data = {} } = res.data || {}
@@ -499,7 +554,7 @@ export default {
       }
       state.copyReportTitle = state.reportTitleVal + 'のコピー'
       if (emptyReport.value) {
-        fetchFakeReportData(props.reportType)
+        fetchFakeReportData(props.reportType + props.fakeDateType)
       } else {
         fetchReportData('search')
       }
@@ -530,7 +585,7 @@ export default {
 <style lang="scss" scoped>
 .report-frame {
   padding: 10px 15px 20px 15px;
-  margin: 15px 20px 20px 15px;
+  // margin: 15px 20px 20px 15px;
   background-color: #fff;
   border: 0px solid transparent;
   border-radius: 4px;
@@ -566,16 +621,7 @@ export default {
     }
   }
 }
-
-:deep(.el-dialog) {
-  border-radius: 5px;
-  width: 600px;
-  :deep(.el-dialog__title) {
-    color: #333;
-  }
-  .blod-text {
-    color: #333;
-    font-weight: 900;
-  }
+.report-container-div {
+  height: calc(100% - 30px);
 }
 </style>

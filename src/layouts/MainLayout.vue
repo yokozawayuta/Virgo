@@ -6,10 +6,17 @@
   >
     <!-- header -->
     <q-header class="header">
-      <q-toolbar class="row items-center" style="padding-left: 15px; padding-right: 0">
+      <q-toolbar
+        class="row items-center"
+        style="padding-left: 15px; padding-right: 0"
+      >
         <!-- Logo -->
         <div class="col-3 vertical-center imgPadding">
-          <img class="logo" src="~assets/img/logoEC_white_landscape.png" alt="Logo" />
+          <img
+            class="logo"
+            src="~assets/img/logoEC_white_landscape.png"
+            alt="Logo"
+          />
         </div>
         <q-space />
         <!-- 市场 -->
@@ -29,14 +36,16 @@
                 v-close-popup
                 :class="['mqitem', market === 'rakuten' ? 'marketActive' : '']"
               >
-                <a :href ="onItemClick('rakuten')" class="noDecoration">Rakuten</a>
+                <a :href="onItemClick('rakuten')" class="noDecoration">
+                  Rakuten
+                </a>
               </q-item>
               <q-item
                 clickable
                 v-close-popup
                 :class="['mqitem', market === 'yahoo' ? 'marketActive' : '']"
               >
-                <a :href ="onItemClick('yahoo')" class="noDecoration">Yahoo</a>
+                <a :href="onItemClick('yahoo')" class="noDecoration">Yahoo</a>
               </q-item>
 
               <q-item
@@ -44,7 +53,7 @@
                 v-close-popup
                 :class="['mqitem', market === 'amazon' ? 'marketActive' : '']"
               >
-                 <a :href ="onItemClick('amazon')" class="noDecoration">Amazon</a>
+                <a :href="onItemClick('amazon')" class="noDecoration">Amazon</a>
               </q-item>
               <q-item
                 clickable
@@ -52,7 +61,9 @@
                 class="mqitem"
                 v-if="checkAccess('attributeAllVisiable')"
               >
-                <a :href="url.url24" target="_blank" class="noDecoration">すべて</a>
+                <a :href="url.url24" target="_blank" class="noDecoration">
+                  すべて
+                </a>
               </q-item>
               <q-item
                 clickable
@@ -60,16 +71,16 @@
                 class="mqitem"
                 v-if="checkAccess('reportVisiable')"
               >
-                <a :href="url.url25" target="_blank" class="noDecoration"
-                  >アドバンスレポート</a
-                >
+                <a :href="url.url25" target="_blank" class="noDecoration">
+                  アドバンスレポート
+                </a>
               </q-item>
             </q-list>
           </q-btn-dropdown>
         </div>
         <!-- 使用期限 -->
         <div class="serviceTime">
-          <span> 利用期限 {{ serviceTime }} </span>
+          <span>利用期限 {{ serviceTime }}</span>
         </div>
         <!-- 下拉框 -->
         <div>
@@ -91,9 +102,9 @@
                 class="mqitem"
                 v-if="checkAccess('recommandVisiable')"
               >
-                <a :href="url.url26" target="_blank" class="noDecoration"
-                  >お薦め購入内容</a
-                >
+                <a :href="url.url26" target="_blank" class="noDecoration">
+                  お薦め購入内容
+                </a>
               </q-item>
 
               <q-item
@@ -102,9 +113,9 @@
                 class="mqitem"
                 v-if="checkAccess('priceSimulationVisiable')"
               >
-                <a :href="url.url27" target="_blank" class="noDecoration"
-                  >価格シミュレーション</a
-                >
+                <a :href="url.url27" target="_blank" class="noDecoration">
+                  価格シミュレーション
+                </a>
               </q-item>
 
               <q-item
@@ -113,26 +124,39 @@
                 class="mqitem"
                 v-if="checkAccess('addPriceSimulationVisiable')"
               >
-                <a :href="url.url28" target="_blank" class="noDecoration">追加購入</a>
+                <a :href="url.url28" target="_blank" class="noDecoration">
+                  追加購入
+                </a>
               </q-item>
               <q-item
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="checkAccess('casestudyVisiable') && $route.fullPath.indexOf('/growth') > -1"
+                v-if="
+                  checkAccess('casestudyVisiable') &&
+                  $route.fullPath.indexOf('/growth') > -1
+                "
               >
-                <a :href="url.url29" target="_blank" class="noDecoration">導入企業例</a>
+                <a :href="url.url29" target="_blank" class="noDecoration">
+                  導入企業例
+                </a>
               </q-item>
-              <q-item clickable v-close-popup class="mqitem"  v-if="checkAccess('noticeVisiable')">
-                <a
-                  :href="url.url30"
-                  target="_blank"
-                  class="noDecoration"
-
-                  >お知らせ</a
-                >
+              <q-item
+                clickable
+                v-close-popup
+                class="mqitem"
+                v-if="checkAccess('noticeVisiable')"
+              >
+                <a :href="url.url30" target="_blank" class="noDecoration">
+                  お知らせ
+                </a>
               </q-item>
-              <q-item clickable v-close-popup @click="alert = true" class="mqitem logout">
+              <q-item
+                clickable
+                v-close-popup
+                @click="alert = true"
+                class="mqitem logout"
+              >
                 <q-item-section>
                   <q-item-label>ログアウト</q-item-label>
                 </q-item-section>
@@ -147,8 +171,9 @@
           :href="url.url2"
           target="_blank"
           v-if="checkAccess('shareVisiable')"
-          >ランク分析</a
         >
+          ランク分析
+        </a>
         <a
           :class="['navItem', tab === 'B' ? 'navItemActive' : '']"
           :href="url.url3"
@@ -157,80 +182,100 @@
           ダッシュボードβ版
         </a>
         <a
+          :class="['navItem', tab === 'dashboard' ? 'navItemActive' : '']"
+          :href="url.url30"
+          v-if="checkAccess('dashboardVisiable')"
+        >
+          ダッシュボード新
+        </a>
+        <a
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url4"
           v-if="checkAccess('statVisiable')"
-          >業種分析</a
         >
-         <a
+          業種分析
+        </a>
+        <a
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url100"
-          >業種分析（新）</a
         >
+          業種分析（新）
+        </a>
         <a
           :class="['navItem', tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
           v-if="checkAccess('analysisVisiable')"
-          >成長機会分析</a
         >
+          成長機会分析
+        </a>
         <a
           :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url5"
           v-if="checkAccess('shopVisiable')"
-          >ショップ分析</a
         >
+          ショップ分析
+        </a>
         <a
           :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url35"
-          >ショップ分析(新)</a
         >
+          ショップ分析(新)
+        </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
           :href="url.url6"
           v-if="checkAccess('itemVisiable')"
-          >商品分析</a
         >
+          商品分析
+        </a>
         <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
-          >通知設定</a
         >
+          通知設定
+        </a>
         <a
           :class="['navItem', tab === 'F' ? 'navItemActive' : '']"
           :href="url.url7"
           v-if="checkAccess('historyVisiable')"
-          >過去広告</a
         >
+          過去広告
+        </a>
         <a
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url8"
           v-if="checkAccess('brandVisiable')"
-          >ブランド分析</a
         >
+          ブランド分析
+        </a>
         <a
           :class="['navItem', tab === 'H' ? 'navItemActive' : '']"
           :href="url.url9"
           v-if="checkAccess('edcVisiable')"
-          >EC Dr.</a
         >
+          EC Dr.
+        </a>
         <a
           :class="['navItem', tab === 'I' ? 'navItemActive' : '']"
           :href="url.url10"
           v-if="checkAccess('rankVisiable')"
-          >SEO分析</a
         >
+          SEO分析
+        </a>
         <a
           :class="['navItem', tab === 'J' ? 'navItemActive' : '']"
           :href="url.url11"
           v-if="checkAccess('personalVisiable')"
-          >アカウント</a
         >
+          アカウント
+        </a>
         <a
           :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
           href="https://cs-support.nint.jp/knowledge"
           target="_blank"
-          >ヘルプセンター</a
         >
+          ヘルプセンター
+        </a>
       </div>
 
       <div class="nav" v-else-if="market === 'yahoo'">
@@ -239,8 +284,9 @@
           :href="url.url12"
           target="_blank"
           v-if="checkAccess('yahooShareVisiable')"
-          >ランク分析</a
         >
+          ランク分析
+        </a>
         <a
           :class="['navItem', tab === 'B' ? 'navItemActive' : '']"
           :href="url.url13"
@@ -249,51 +295,66 @@
           ダッシュボードβ版
         </a>
         <a
+          :class="['navItem', tab === 'dashboard' ? 'navItemActive' : '']"
+          :href="url.url30"
+          v-if="checkAccess('yahooDashboardVisiable')"
+        >
+          ダッシュボード新
+        </a>
+        <a
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url14"
           v-if="checkAccess('yahooStatVisiable')"
-          >業種分析</a
         >
+          業種分析
+        </a>
         <a
           :class="['navItem', tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
           v-if="checkAccess('analysisVisiable')"
-          >成長機会分析</a
         >
+          成長機会分析
+        </a>
         <a
           :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url15"
           v-if="checkAccess('yahooShopVisiable')"
-          >ショップ分析</a
         >
+          ショップ分析
+        </a>
         <a
           :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url35"
-          >ショップ分析(新)</a
         >
+          ショップ分析(新)
+        </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
           :href="url.url16"
           v-if="checkAccess('yahooItemVisiable')"
-          >商品分析</a
         >
+          商品分析
+        </a>
         <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
-          >通知設定</a
         >
+          通知設定
+        </a>
         <a
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url17"
           v-if="checkAccess('yahooPersonalVisiable')"
-          >アカウント</a
         >
+          アカウント
+        </a>
         <a
           :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
           href="https://cs-support.nint.jp/knowledge"
           target="_blank"
-          >ヘルプセンター</a
         >
+          ヘルプセンター
+        </a>
       </div>
 
       <div class="nav" v-else-if="market === 'amazon'">
@@ -302,8 +363,9 @@
           :href="url.url18"
           target="_blank"
           v-if="checkAccess('amazonShareVisiable')"
-          >ランク分析</a
         >
+          ランク分析
+        </a>
         <a
           :class="['navItem', tab === 'B' ? 'navItemActive' : '']"
           :href="url.url19"
@@ -315,65 +377,82 @@
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url20"
           v-if="checkAccess('amazonStatVisiable')"
-          >業種分析</a
         >
+          業種分析
+        </a>
         <a
           :class="['navItem', tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
           v-if="checkAccess('analysisVisiable')"
-          >成長機会分析</a
         >
+          成長機会分析
+        </a>
         <a
           :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url21"
           v-if="checkAccess('amazonShopVisiable')"
-          >ショップ分析</a
         >
+          ショップ分析
+        </a>
         <a
           :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url35"
-          >ショップ分析(新)</a
         >
+          ショップ分析(新)
+        </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
           :href="url.url22"
           v-if="checkAccess('amazonItemVisiable')"
-          >ASIN分析</a
         >
+          ASIN分析
+        </a>
         <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
-          >通知設定</a
         >
+          通知設定
+        </a>
         <a
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url23"
           v-if="checkAccess('amazonPersonalVisiable')"
-          >アカウント</a
         >
+          アカウント
+        </a>
         <a
           :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
           href="https://cs-support.nint.jp/knowledge"
           target="_blank"
-          >ヘルプセンター</a
         >
+          ヘルプセンター
+        </a>
       </div>
     </q-header>
     <!-- page -->
 
-    <q-page-container :class="['container', 'mbgBlue']" v-if="error === 'expired'">
+    <q-page-container
+      :class="['container', 'mbgBlue']"
+      v-if="error === 'expired'"
+    >
       <q-page class="q-pb-md">
         <ErrorExpired />
       </q-page>
     </q-page-container>
 
-    <q-page-container :class="['container', 'mbgBlue']" v-else-if="error === 'error'">
+    <q-page-container
+      :class="['container', 'mbgBlue']"
+      v-else-if="error === 'error'"
+    >
       <q-page class="q-pb-md">
         <Error />
       </q-page>
     </q-page-container>
 
-    <q-page-container :class="['container', 'mbgBlue']" v-else-if="error === 'noAuth'">
+    <q-page-container
+      :class="['container', 'mbgBlue']"
+      v-else-if="error === 'noAuth'"
+    >
       <q-page class="q-pb-md">
         <ErrorNoAuth />
       </q-page>
@@ -381,47 +460,69 @@
 
     <q-page-container :class="['container', 'mbgWhite']" v-else>
       <q-page class="q-mb-md">
-        <router-view v-if="$route.fullPath.includes('stat')"/>
-        <router-view v-else :key="$route.fullPath"/>
+        <router-view v-if="$route.fullPath.includes('stat')" />
+        <router-view v-else :key="$route.fullPath" />
       </q-page>
     </q-page-container>
     <!-- footer -->
     <q-footer class="footer row items-center">
       <div class="col-3 vertical-center">
-        <img class="logo" src="~assets/img/logoEC_white_landscape.png" alt="Logo" />
+        <img
+          class="logo"
+          src="~assets/img/logoEC_white_landscape.png"
+          alt="Logo"
+        />
       </div>
       <q-space />
-      <a flat class="footer-btn" href="https://www.nint.jp/site/privacy" target="_blank"
-        >プライバシーポリシー</a
+      <a
+        flat
+        class="footer-btn"
+        href="https://www.nint.jp/site/privacy"
+        target="_blank"
       >
+        プライバシーポリシー
+      </a>
       <a
         flat
         class="footer-btn"
         href="https://www.nint.jp/site/anti-social-forces"
         target="_blank"
-        >反社会的勢力に対する基本方針</a
       >
+        反社会的勢力に対する基本方針
+      </a>
       <a
         flat
         class="footer-btn"
         href="https://docs.google.com/forms/d/e/1FAIpQLSfbWzLe8Lfdr1cVZbCdYGlLZZCnIEMNvRXY-Faug_DAHhdvFQ/viewform"
         target="_blank"
-        >お問い合わせ</a
       >
-      <a flat class="footer-btn" href="https://www.nint.jp/site/company" target="_blank"
-        >会社紹介</a
+        お問い合わせ
+      </a>
+      <a
+        flat
+        class="footer-btn"
+        href="https://www.nint.jp/site/company"
+        target="_blank"
       >
+        会社紹介
+      </a>
       <a flat class="footer-btn" :href="url.url1" target="_blank">利用規約</a>
     </q-footer>
     <!-- drawer -->
   </q-layout>
   <q-dialog v-model="alert">
     <q-card class="q-pa-lg">
-      <q-card-section> ログアウトしますか？ </q-card-section>
+      <q-card-section>ログアウトしますか？</q-card-section>
 
       <q-card-actions align="center">
         <q-btn flat label="キャンセル" color="primary" v-close-popup />
-        <q-btn flat label="ログアウト" color="primary" v-close-popup @click="logout" />
+        <q-btn
+          flat
+          label="ログアウト"
+          color="primary"
+          v-close-popup
+          @click="logout"
+        />
       </q-card-actions>
     </q-card>
   </q-dialog>
@@ -433,15 +534,19 @@
 import { ref, computed, watch } from 'vue'
 // import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
-import { getAuth, getAllAuth } from 'src/api/base.js'
-import ErrorExpired from 'src/pages/ErrorExpired'
-import Error from 'src/pages/Error'
-import ErrorNoAuth from 'src/pages/ErrorNoAuth'
-import store from 'src/store/index.js'
+
 import { useGtm } from '@gtm-support/vue-gtm'
 import { $t } from 'boot/i18n.js'
-import router from 'src/router/index.js'
+
+import { getAuth, getAllAuth } from 'src/api/base.js'
 import { getDateRange } from 'src/api/shop/shop.js'
+import router from 'src/router/index.js'
+import store from 'src/store/index.js'
+
+import Error from 'src/pages/Error'
+import ErrorExpired from 'src/pages/ErrorExpired'
+import ErrorNoAuth from 'src/pages/ErrorNoAuth'
+
 export default {
   name: 'MainLayout',
   components: {
@@ -454,7 +559,7 @@ export default {
     const route = useRoute()
     const tab = ref('analysis')
     function getDate() {
-      getDateRange().then(res => {
+      getDateRange().then((res) => {
         if (res.data.code === 20000) {
           const params = JSON.stringify({
             monthRange: {
@@ -474,7 +579,10 @@ export default {
     getDate()
     if (route.path.indexOf('notification') > -1) {
       tab.value = 'notification'
-    } else if (route.path.indexOf('stat') > -1 || route.path.indexOf('ent') > -1) {
+    } else if (
+      route.path.indexOf('stat') > -1 ||
+      route.path.indexOf('ent') > -1
+    ) {
       tab.value = 'stat'
     } else if (route.path.indexOf('item') > -1) {
       tab.value = 'item'
@@ -482,6 +590,8 @@ export default {
       tab.value = 'shop'
     } else if (route.path.indexOf('/marketing') > -1) {
       tab.value = 'shop'
+    } else if (route.path.indexOf('/dashboard') > -1) {
+      tab.value = 'dashboard'
     }
     const alert = ref(false)
     const form = ref(null)
@@ -545,6 +655,7 @@ export default {
       url33: `${process.env.BASEURL}/v/notification?Cpage=${market.value}`,
 
       url100: `${process.env.BASEURL}/v/statPro?Cpage=${market.value}`,
+      url130: `${process.env.BASEURL}/v/dashboard?Cpage=${market.value}`,
       url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`
     }
 
@@ -564,7 +675,8 @@ export default {
           res.data.data.info.userName + '(' + res.data.data.info.userRole + ')'
 
         let now = new Date()
-        now = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate()
+        now =
+          now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate()
         const serviceDate = new Date(serviceTime.value)
         now = new Date(now)
         if (serviceDate < now) {
@@ -575,7 +687,7 @@ export default {
     })
 
     const allAuthLoaded = ref(false)
-    getAllAuth({ market: market.value }).then(res => {
+    getAllAuth({ market: market.value }).then((res) => {
       if (res.data.code === 20000) {
         store.commit('example/setAllAuth', res.data.data)
         allAuthLoaded.value = true
@@ -614,7 +726,9 @@ export default {
     function setGtm(userName) {
       const gtm = useGtm()
       window.dataLayer = []
-      window.dataLayer.push({ uid: userName.replace('_a', '').replace('_y', '') })
+      window.dataLayer.push({
+        uid: userName.replace('_a', '').replace('_y', '')
+      })
       gtm.enable(true)
     }
     return {
@@ -766,7 +880,7 @@ export default {
 .noDecoration {
   text-decoration: none;
   color: black;
-  width:100%
+  width: 100%;
 }
 .logout {
   border-top: 2px solid #eee;
@@ -777,7 +891,9 @@ export default {
 }
 .marketActive {
   background-color: #0d54ac;
-  a{color: #fff};
+  a {
+    color: #fff;
+  }
 }
 .market:hover {
   background-color: rgba(13, 84, 172, 0.8);

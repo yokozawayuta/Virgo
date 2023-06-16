@@ -44,9 +44,10 @@
 
 <script>
 import { computed, defineComponent } from 'vue'
+
 import ConditionFrame from 'src/components/ConditionFrame'
-import NButton from 'src/components/NButton'
 import DateRange from 'src/components/DateRange.vue'
+import NButton from 'src/components/NButton'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 
 export default defineComponent({
@@ -109,6 +110,3 @@ export default defineComponent({
   }
 })
 </script>
-
-<style scoped lang="scss">
-</style>

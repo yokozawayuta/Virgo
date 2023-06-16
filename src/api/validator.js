@@ -1,10 +1,11 @@
-import router from 'src/router/index.js'
-import { ElMessage } from 'element-plus'
 import dayjs from 'dayjs'
+import { ElMessage } from 'element-plus'
+
+import router from 'src/router/index.js'
 class ValidatorRules {
   dateIsSameOrBefore(dateStart, dateEnd, param) {
-    dateStart = (new Date(dateStart)).getTime()
-    dateEnd = (new Date(dateEnd)).getTime()
+    dateStart = new Date(dateStart).getTime()
+    dateEnd = new Date(dateEnd).getTime()
     if (dateStart > dateEnd) {
       return false
     } else {
@@ -33,7 +34,7 @@ class ValidatorRules {
   }
 
   noEmpty(value, param) {
-    if (value !== undefined) {
+    if (value !== undefined && value !== '' && value !== null) {
       return true
     } else {
       return false
@@ -92,7 +93,7 @@ class Validator extends ValidatorRules {
       //   const rulePromise = []
       const values = []
       if (rule.params) {
-        rule.params.forEach(key1 => {
+        rule.params.forEach((key1) => {
           values.push(_this.args[key1])
         })
       } else {

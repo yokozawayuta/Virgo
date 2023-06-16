@@ -1,7 +1,11 @@
 <template>
   <el-row class="report-content">
     <el-col :span="4">
-      <el-checkbox-group v-model="reportArr" class="report-check">
+      <el-checkbox-group
+        v-model="reportArr"
+        class="report-check"
+        @change="getReport"
+      >
         <el-checkbox
           v-for="(item, index) in reportTypeList"
           :label="item.type"
@@ -25,9 +29,11 @@
       </div>
       <div>
         <Report
-          :reportType="item"
-          v-for="(item, index) in reportArr"
+          :reportType="item.reportType"
+          :fackDateType="item.fackDateType"
+          v-for="(item, index) in reportList"
           :key="index"
+          class="q-mb-md"
         ></Report>
       </div>
     </el-col>
@@ -48,7 +54,9 @@ export default {
   setup() {
     const route = useRoute()
     const state = reactive({
-      reportArr: [7, 8],
+      reportArr: [1, 2, 7, 8],
+      reportList: [],
+
       market: route.query.Cpage || 'rakuten',
       reportTypeList: [
         { label: $t('$dashboard_report_1'), type: 1 },
@@ -68,9 +76,31 @@ export default {
     function goTo(path) {
       router.push({ name: path, Cpage: state.market })
     }
+    function getReport() {
+      state.reportArr.sort(function (a, b) {
+        return a - b
+      })
+      state.reportList = []
+      state.reportArr.forEach((item) => {
+        const obj = {
+          reportType: item,
+          fackDateType: ''
+        }
+        if (item === 3 || item === 1) {
+          obj.monthType = 'month'
+          state.reportList.push(obj)
+          obj.monthType = 'day'
+          state.reportList.push(obj)
+        } else {
+          state.reportList.push(obj)
+        }
+      })
+    }
+    getReport()
     return {
       ...toRefs(state),
-      goTo
+      goTo,
+      getReport
     }
   }
 }
