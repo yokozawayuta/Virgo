@@ -495,15 +495,20 @@ export default {
             report_type: props.reportType
           }
           state.loading = true
-          res = await getReportData(params)
-          if (res.data.code === 20000) {
-            state.data = res.data.data
-            state.key++
+
+          try {
+            res = await getReportData(params)
+            if (res.data.code === 20000) {
+              state.data = res.data.data
+              state.key++
+            }
+          } catch {
+            if (res.data.code === 60001) {
+              state.authError = true
+            }
+          } finally {
+            state.loading = false
           }
-          if (res.data.code === 60001) {
-            state.authError = true
-          }
-          state.loading = false
           break
       }
     }
@@ -554,6 +559,7 @@ export default {
         report_id: props.reportId,
         report_type: props.reportType
       }
+
       const res = await getReportConfig(params)
       const { code, data = {} } = res.data || {}
       if (code === 20000) {
