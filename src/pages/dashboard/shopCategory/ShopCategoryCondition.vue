@@ -43,7 +43,12 @@
       </el-select>
     </p>
 
-    <p v-if="date_range === 'fixed_date'">1231411</p>
+    <p v-if="date_range === 'fixed_date'">
+      <WeekPicker
+        v-model:dateStart="fixed_date_start"
+        v-model:dateEnd="fixed_date_end"
+      ></WeekPicker>
+    </p>
 
     <p class="condition">
       <span class="condition-title">集計データ</span>
@@ -62,7 +67,12 @@
 import { reactive, toRefs, toRaw, ref, watch } from 'vue'
 
 import { getNoticeShopList } from 'src/api/dashboard.js'
+
+import WeekPicker from './WeekPicker'
 export default {
+  name: 'ShopCategoryCondition',
+  components: { WeekPicker },
+
   props: ['defaultCondition', 'emptyReport'],
   setup(prop, { emit }) {
     const initFlag = ref(false)
@@ -73,6 +83,8 @@ export default {
       platform_shop_code: '',
       date_range: '',
       date_type: 'month',
+      fixed_date_start: '202304',
+      fixed_date_end: '202306',
       ...prop.defaultCondition
     })
     function formatter() {

@@ -36,7 +36,7 @@ export default {
       market: props?.data?.info?.market || 'rakuten'
     })
 
-    const { mergeOption, init, getOption, setOption } = useChart({
+    const { mergeOption, init, getOption, setOption, getMyChart } = useChart({
       type: 'line',
       id: 'shopCategoryChart',
       unitType: 'sales'
@@ -68,7 +68,9 @@ export default {
             <td style="color:${categoryObj.color}">${
               categoryObj.seriesName
             }:</td>
-            <td class="bold-font">${numFormat(categoryObj?.data?.value)}千円<td>
+            <td class="bold-font">${numFormat(
+              categoryObj?.data?.value / 1000
+            )}千円<td>
           </tr>`
           }
 
@@ -175,11 +177,12 @@ export default {
       option.xAxis.data = xAxisData
 
       mergeOption(option)
-      const mergedOption = getOption()
+      let mergedOption = getOption()
       const yAxis = mergedOption.yAxis
 
       mergedOption.yAxis = [yAxis, yAxis]
       mergedOption.xAxis.axisLabel.formatter = (val) => val
+
       mergedOption.series[0].itemStyle = {
         normal: { color: '#84c4fc' }
       }
@@ -194,6 +197,11 @@ export default {
       setOption(mergedOption)
 
       init()
+
+      mergedOption = getOption()
+      mergedOption.xAxis.axisLabel.rotate = 0
+      const myChart = getMyChart()
+      myChart.setOption(mergedOption)
     })
     return {
       ...toRefs(state)

@@ -551,7 +551,9 @@ export default {
       }
       state.copyReportTitle = state.reportTitleVal + 'のコピー'
       if (emptyReport.value) {
-        fetchFakeReportData(props.reportType + props.fakeDateType)
+        fetchFakeReportData(
+          props.reportType + (props.fakeDateType === 'day' ? '1' : '')
+        )
       } else {
         fetchReportData('search')
       }
