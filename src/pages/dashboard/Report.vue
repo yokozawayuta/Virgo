@@ -494,7 +494,7 @@ export default {
 
     function fetchFakeReportData(type) {
       state.data = fakeData[type].data
-      if (type === 2) {
+      if (type * 1 === 2) {
         state.data.list = []
         for (let i = 1; i <= 100; i++) {
           state.data.list.push({

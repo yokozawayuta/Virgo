@@ -20,7 +20,7 @@
           border
           :tableName="tableName"
           :tableData="tableData"
-          class="max-table"
+          class="max-table max-table1"
         >
           <template #empty>
             <span>{{ $t('$dashboard_noData') }}</span>
@@ -32,7 +32,7 @@
           :total="tableObj.totalNum"
           v-model:current-page="tableObj.curPage"
           :pageSize="tableObj.pageSize"
-          class="b-justify-end q-mt-md"
+          class="b-justify-end q-mt-md q-mb-md"
         />
       </div>
     </div>

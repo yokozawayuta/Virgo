@@ -66,7 +66,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import dayjs from 'dayjs'
 
-import { getDashboardTrackData } from 'src/api/dashboard'
+import { DASHBOARDURL, getDashboardTrackData } from 'src/api/dashboard'
 import { ITEM_URL, getItemTrackData, getItemInfo } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
 import {
@@ -220,7 +220,13 @@ function getData(type, info) {
       // delete params.page
       // delete params.pageSize
       params.dl_type = info
-      NDownLoad(params, ITEM_URL.GETTRACKDATA, info)
+      NDownLoad(
+        params,
+        state.more * 1 > 0
+          ? DASHBOARDURL.GETDASHBOARDTRACKDATA
+          : ITEM_URL.GETTRACKDATA,
+        info
+      )
       break
     case 'search':
       // apiとpageのparameterの違いを吸収
