@@ -85,7 +85,7 @@ export default {
 
     const condition = reactive({
       market: 'rakuten',
-      report_title: 'ショップ·市場比較',
+      report_title: '【ショップ·市場比較】',
       platform_shop_code: '',
       date_range: '',
       date_type: 'month',
@@ -154,7 +154,7 @@ export default {
     }
 
     function initCondition() {
-      condition.date_range = dateRangeOptionsList[condition.date_type][0].value
+      condition.date_range = dateRangeOptionsList[condition.date_type][2].value
       condition.platform_shop_code =
         shopOptionsList.value[condition.market][0].platform_shop_code
     }
