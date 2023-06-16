@@ -20,6 +20,7 @@
           border
           :tableName="tableName"
           :tableData="tableData"
+          :defaultSort="defaultSort"
           class="max-table max-table1"
         >
           <template #empty>
@@ -64,6 +65,10 @@ export default {
         pageSize: 10
       }
     })
+    const defaultSort = reactive({
+      prop: 'rk',
+      order: 'ascending'
+    })
     state.market = cloneDeep(prop?.data?.info?.market)
     state.date_range = cloneDeep(prop?.data?.info?.date_range)
     state.compare_type = cloneDeep(prop?.data?.info?.compare_type)
@@ -101,16 +106,13 @@ export default {
       {
         label: $t('$trend_index4'),
         prop: 'rk',
-        minWidth: '80',
-        sortable: 'custom',
-        fitColumn: true
+        sortable: prop.emptyReport ? '' : 'custom',
+        width: '80'
       },
       {
         label: $t('$shop_search_5'),
         prop: 'shop_title',
-        width: '140',
-        sortable: 'custom',
-        fitColumn: true,
+        minWidth: '140',
         render(h, scope) {
           if (scope.shop_url) {
             return h(
@@ -157,7 +159,7 @@ export default {
       {
         label: $t('$dashboard_mom_sale_num'),
         prop: 'num',
-        minWidth: '100',
+        width: '100',
         fitColumn: true,
         sortable: 'custom'
       },
@@ -165,7 +167,7 @@ export default {
         prop: 'sales_yoy_growth',
         fitColumn: true,
         sortable: 'custom',
-        minWidth: '140',
+        width: '140',
         headerRender(h, scope) {
           return h(
             <div class="render-header">
@@ -184,7 +186,7 @@ export default {
         prop: 'sales_share',
         fitColumn: true,
         sortable: 'custom',
-        minWidth: '140',
+        width: '140',
         headerRender(h, scope) {
           return h(
             <div class="render-header">
@@ -198,7 +200,7 @@ export default {
         prop: 'sales_share_yoy_growth',
         fitColumn: true,
         sortable: 'custom',
-        minWidth: '140',
+        width: '140',
         headerRender(h, scope) {
           return h(
             <div class="render-header">
@@ -222,7 +224,8 @@ export default {
       }
     ]
     return {
-      ...toRefs(state)
+      ...toRefs(state),
+      ...toRefs(defaultSort)
     }
   }
 }

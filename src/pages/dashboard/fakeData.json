@@ -8,44 +8,200 @@
       "report_title": "report1",
       "report_type": 1,
       "info": {
-        "shop_title": "店铺1",
-        "category_title": "类目1",
+        "shop_title": "ショップ売上指数",
+        "category_title": "モール売上指数",
         "market": "rakuten",
-        "date_range": "202101~202104/过去3个月",
+        "date_range": "過去13ヶ月",
         "date_type": "month"
       },
       "list": [
         {
-          "date": "202101",
-          "shop_sales": 10000,
-          "category_sales": 20000,
-          "shop_sales_share": 0.5,
-          "share_dod": 1.1,
-          "share_yoy": 1.2
-        },
-        {
-          "date": "202102",
-          "shop_sales": 8000,
-          "category_sales": 20000,
-          "shop_sales_share": 0.4,
-          "share_dod": 0.9,
-          "share_yoy": 0.2
-        },
-        {
-          "date": "202103",
-          "shop_sales": 12000,
-          "category_sales": 20000,
-          "shop_sales_share": 0.6,
-          "share_dod": 1.2,
-          "share_yoy": 1.2
-        },
-        {
-          "date": "202104",
-          "shop_sales": 12000,
-          "category_sales": 20000,
-          "shop_sales_share": 0.6,
+          "date": "202001",
+          "shop_sales": 279000,
+          "category_sales": 12842029000,
+          "shop_sales_share": 0,
           "share_dod": 0,
-          "share_yoy": 0.2
+          "share_yoy": 0.6818
+        },
+        {
+          "date": "202002",
+          "shop_sales": 345000,
+          "category_sales": 10299247000,
+          "shop_sales_share": 0,
+          "share_dod": 0.1237,
+          "share_yoy": 0
+        },
+        {
+          "date": "202003",
+          "shop_sales": 460000,
+          "category_sales": 8875027000,
+          "shop_sales_share": 0.001,
+          "share_dod": 0.1333,
+          "share_yoy": 0.2000
+        },
+        {
+          "date": "202004",
+          "shop_sales": 600000,
+          "category_sales": 9898741000,
+          "shop_sales_share": 0.001,
+          "share_dod": 0.1304,
+          "share_yoy": 0.2000
+        },
+        {
+          "date": "202005",
+          "shop_sales": 343000,
+          "category_sales": 9118498000,
+          "shop_sales_share": 0.000,
+          "share_dod": 0.0527,
+          "share_yoy": 0.07
+        },
+        {
+          "date": "202006",
+          "shop_sales": 685000,
+          "category_sales": 12842029000,
+          "shop_sales_share": 0.001,
+          "share_dod": 0.02,
+          "share_yoy": 0.08
+        },
+        {
+          "date": "202007",
+          "shop_sales": 321000,
+          "category_sales": 10299847000,
+          "shop_sales_share": 0.00,
+          "share_dod": 0.0469,
+          "share_yoy": 0.02
+        },
+        {
+          "date": "202008",
+          "shop_sales": 231000,
+          "category_sales": 9118498000,
+          "shop_sales_share": 0.00,
+          "share_dod": 0.0720,
+          "share_yoy": 0.05
+        },
+        {
+          "date": "202009",
+          "shop_sales": 143000,
+          "category_sales": 10386656000,
+          "shop_sales_share": 0.00,
+          "share_dod": 0.0619,
+          "share_yoy": 0.07
+        },
+        {
+          "date": "202010",
+          "shop_sales": 341000,
+          "category_sales": 8875027000,
+          "shop_sales_share": 0.00,
+          "share_dod": 0.2385,
+          "share_yoy": 0.02
+        },
+        {
+          "date": "202011",
+          "shop_sales": 324000,
+          "category_sales": 9898741000,
+          "shop_sales_share": 0.00,
+          "share_dod": 0.095,
+          "share_yoy": 0.08
+        },
+        {
+          "date": "202012",
+          "shop_sales": 42000,
+          "category_sales": 9880538000,
+          "shop_sales_share": 0.00,
+          "share_dod": 0.0130,
+          "share_yoy": 0.09
+        },
+        {
+          "date": "202101",
+          "shop_sales": 22000,
+          "category_sales": 10299847000,
+          "shop_sales_share": 0.00,
+          "share_dod": 0.0524,
+          "share_yoy": 0.03
+        }
+      ]
+    },
+    "msg": ""
+  },
+  "11": {
+    "success": true,
+    "code": 20000,
+    "message": "",
+    "data": {
+      "report_id": 10001,
+      "report_title": "report1",
+      "report_type": 1,
+      "info": {
+        "shop_title": "ショップ売上指数",
+        "category_title": "モール売上指数",
+        "market": "rakuten",
+        "date_range": "過去8週間",
+        "date_type": "week"
+      },
+      "list": [
+        {
+          "date": "2020年1週目",
+          "shop_sales": 29000,
+          "category_sales": 74898000,
+          "shop_sales_share": 0.0004,
+          "share_dod": 0,
+          "share_yoy": 0.0731
+        },
+        {
+          "date": "2020年2週目",
+          "shop_sales": 203000,
+          "category_sales": 139148000,
+          "shop_sales_share": 0.0015,
+          "share_dod": 0.0542,
+          "share_yoy": 0.0294
+        },
+        {
+          "date": "2020年3週目",
+          "shop_sales": 102000,
+          "category_sales": 135112000,
+          "shop_sales_share": 0.0008,
+          "share_dod": 0.0893,
+          "share_yoy": 0.0184
+        },
+        {
+          "date": "2020年4週目",
+          "shop_sales": 29000,
+          "category_sales": 152827000,
+          "shop_sales_share": 0.0002,
+          "share_dod": 0.0207,
+          "share_yoy": 0.0655
+        },
+        {
+          "date": "2020年5週目",
+          "shop_sales": 84000,
+          "category_sales": 1420200000,
+          "shop_sales_share": 0.0001,
+          "share_dod": 0.0389,
+          "share_yoy": 0.0285
+        },
+        {
+          "date": "2020年6週目",
+          "shop_sales": 80000,
+          "category_sales": 1377970000,
+          "shop_sales_share": 0.0001,
+          "share_dod": 0.0946,
+          "share_yoy": 0.0824
+        },
+        {
+          "date": "2020年7週目",
+          "shop_sales": 100000,
+          "category_sales": 1917526000,
+          "shop_sales_share": 0.0001,
+          "share_dod": 0.0129,
+          "share_yoy": 0.0118
+        },
+        {
+          "date": "2020年8週目",
+          "shop_sales": 38000,
+          "category_sales": 1395846000,
+          "shop_sales_share": 0.0000,
+          "share_dod": 0.0311,
+          "share_yoy": 0.0800
         }
       ]
     },
