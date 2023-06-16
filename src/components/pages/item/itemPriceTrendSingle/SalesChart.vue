@@ -1,10 +1,6 @@
 <template>
   <div class="chart-title">売上指数（日）</div>
-  <div
-    :id="salesChartId"
-    :style="{ minHeight: '400px' }"
-    @resize="resize"
-  ></div>
+  <div :id="salesChartId" :style="{ minHeight: '400px' }"></div>
 </template>
 
 <script>
@@ -63,6 +59,7 @@ export default defineComponent({
       yAxis: {
         data: [],
         position: 'left',
+        inverse: false,
         nameLocation: 'middle',
         nameGap: 40,
         nameRotate: 90,
@@ -78,6 +75,7 @@ export default defineComponent({
         }
       },
       xAxis: {
+        type: 'category',
         labels: {
           step: 1,
           rotation: -45,
@@ -93,14 +91,12 @@ export default defineComponent({
     const updateOption = () => {
       const updatedOption = getOption()
 
-      const salesData = state.sales
-        .map((value) => {
-          return {
-            date: value.date,
-            value: value.sales
-          }
-        })
-        .reverse()
+      const salesData = state.sales.map((value) => {
+        return {
+          date: value.date,
+          value: value.sales
+        }
+      })
       const series = [
         {
           name: '',
@@ -109,11 +105,9 @@ export default defineComponent({
       ]
 
       updatedOption.series = series
-      const dateArr = state.sales
-        .map((value) => {
-          return value.date
-        })
-        .reverse()
+      const dateArr = state.sales.map((value) => {
+        return value.date
+      })
       updatedOption.xAxis.data = dateArr
       const oriOption = getOption()
 
@@ -124,16 +118,6 @@ export default defineComponent({
       drawChart(dom)
     }
     onMounted(() => {
-      const oriOption = getOption()
-      const xAxis = oriOption.xAxis
-      const yAxis = oriOption.yAxis
-      oriOption.xAxis = yAxis
-      oriOption.yAxis = xAxis
-      oriOption.yAxis.splitNumber = 5
-      oriOption.xAxis.labels = {
-        step: 1,
-        rotation: -45
-      }
       mergeOption(option)
       updateOption()
     })
