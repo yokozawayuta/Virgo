@@ -560,16 +560,11 @@ export default {
         report_type: props.reportType
       }
 
-      if (state.authError) {
-        state.defaultCondition = {}
+      const res = await getReportConfig(params)
+      const { code, data = {} } = res.data || {}
+      if (code === 20000) {
+        state.defaultCondition = data
         setVisible('settingVisible', true)
-      } else {
-        const res = await getReportConfig(params)
-        const { code, data = {} } = res.data || {}
-        if (code === 20000) {
-          state.defaultCondition = data
-          setVisible('settingVisible', true)
-        }
       }
     }
 

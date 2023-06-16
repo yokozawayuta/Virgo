@@ -172,6 +172,21 @@ export default {
       if (!props.defaultCondition.platform_shop_code) {
         condition.platform_shop_code =
           shopOptionsList.value[condition.market][0].platform_shop_code
+      } else {
+        if (
+          !shopOptionsList.value[condition.market]
+            .map((item) => item.platform_shop_code)
+            .includes(props.defaultCondition.platform_shop_code)
+        ) {
+          condition.platform_shop_code = ''
+        }
+      }
+
+      if (
+        props.defaultCondition.cid_path &&
+        condition.cid_path !== props.defaultCondition.cid_path
+      ) {
+        condition.cid_path = ''
       }
     }
 
