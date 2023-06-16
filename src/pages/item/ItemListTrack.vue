@@ -1,70 +1,72 @@
 <template>
-  <div class="breadCrumb">
-    <template v-for="(item, index) in breadCrumb" :key="index">
-      <span class="split" v-if="index !== 0">></span>
-      <span
-        :class="index > 1 && index < breadCrumb.length - 1 ? 'blue' : ''"
-        @click="
-          index > 1 && index < breadCrumb.length - 1 ? changeFolder() : ''
-        "
-      >
-        {{ item }}
-      </span>
-    </template>
-  </div>
-  <div class="content">
-    <ResultFrame>
-      <ChartFrame
-        :chartId="chartId"
-        @resize="resize"
-        class="n-margin-bottom20"
-        :collapse="true"
-      >
-        <template #title>
-          <q-icon
-            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-          ></q-icon>
-        </template>
-        <template #btns>
-          <span @click.stop="showDialog2 = true" class="compare-item">
-            {{ $t('$wayOfCompareItems') }}
-          </span>
-          <div v-if="getAllAuthPro('CsvDownload')" class="margin-right20">
-            <NormalBtn
-              class="btn margin-right20"
-              label="XLS DL"
-              iconLeft="fas fa-download"
-              @click.stop="getItemData('download', 'xls')"
-            ></NormalBtn>
-            <NormalBtn
-              class="btn"
-              label="CSV DL"
-              iconLeft="fas fa-download"
-              @click.stop="getItemData('download', 'csv')"
-            ></NormalBtn>
-          </div>
-        </template>
-        <template #content>
-          <NTable
-            border
-            :tableName="tableName"
-            :defaultSort="defaultSort"
-            :tableData="tableData"
-            @changeSort="getItemData('order', $event)"
-          ></NTable>
-          <div class="pagination-content">
-            <el-pagination
-              background
-              layout="prev, pager, next"
-              :total="totalNum"
-              v-model:current-page="curPage"
-              :pageSize="pageSize"
-              class="b-justify-end q-mt-md"
-            />
-          </div>
-        </template>
-      </ChartFrame>
-    </ResultFrame>
+  <div class="item">
+    <div class="breadCrumb">
+      <template v-for="(item, index) in breadCrumb" :key="index">
+        <span class="split" v-if="index !== 0">></span>
+        <span
+          :class="index > 1 && index < breadCrumb.length - 1 ? 'blue' : ''"
+          @click="
+            index > 1 && index < breadCrumb.length - 1 ? changeFolder() : ''
+          "
+        >
+          {{ item }}
+        </span>
+      </template>
+    </div>
+    <div class="content">
+      <ResultFrame>
+        <ChartFrame
+          :chartId="chartId"
+          @resize="resize"
+          class="n-margin-bottom20"
+          :collapse="true"
+        >
+          <template #title>
+            <q-icon
+              name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
+            ></q-icon>
+          </template>
+          <template #btns>
+            <span @click.stop="showDialog2 = true" class="compare-item">
+              {{ $t('$wayOfCompareItems') }}
+            </span>
+            <div v-if="getAllAuthPro('CsvDownload')" class="margin-right20">
+              <NormalBtn
+                class="btn margin-right20"
+                label="XLS DL"
+                iconLeft="fas fa-download"
+                @click.stop="getItemData('download', 'xls')"
+              ></NormalBtn>
+              <NormalBtn
+                class="btn"
+                label="CSV DL"
+                iconLeft="fas fa-download"
+                @click.stop="getItemData('download', 'csv')"
+              ></NormalBtn>
+            </div>
+          </template>
+          <template #content>
+            <NTable
+              border
+              :tableName="tableName"
+              :defaultSort="defaultSort"
+              :tableData="tableData"
+              @changeSort="getItemData('order', $event)"
+            ></NTable>
+            <div class="pagination-content">
+              <el-pagination
+                background
+                layout="prev, pager, next"
+                :total="totalNum"
+                v-model:current-page="curPage"
+                :pageSize="pageSize"
+                class="b-justify-end q-mt-md"
+              />
+            </div>
+          </template>
+        </ChartFrame>
+      </ResultFrame>
+    </div>
   </div>
   <ItemCompare @compare="compare" @clearItems="clearItems"></ItemCompare>
 </template>
@@ -328,11 +330,20 @@ export default {
                   headerRender(h, scope) {
                     let str = ''
                     if (state.market === 'rakuten') {
-                      str = $t('$salesDescription7daysRakuten')
+                      str = $t('$salesDescription', {
+                        market: '楽天',
+                        date: '7'
+                      })
                     } else if (state.market === 'yahoo') {
-                      str = $t('$salesDescription7daysYahoo')
+                      str = $t('$salesDescription', {
+                        market: 'Yahoo',
+                        date: '7'
+                      })
                     } else {
-                      str = $t('$salesDescription7daysAmazon')
+                      str = $t('$salesDescription', {
+                        market: 'Amazon',
+                        date: '7'
+                      })
                     }
                     return (
                       <span>
@@ -365,11 +376,20 @@ export default {
                   headerRender(h, scope) {
                     let str = ''
                     if (state.market === 'rakuten') {
-                      str = $t('$salesDescription14daysRakuten')
+                      str = $t('$salesDescription', {
+                        market: '楽天',
+                        date: '14'
+                      })
                     } else if (state.market === 'yahoo') {
-                      str = $t('$salesDescription14daysYahoo')
+                      str = $t('$salesDescription', {
+                        market: 'Yahoo',
+                        date: '14'
+                      })
                     } else {
-                      str = $t('$salesDescription14daysAmazon')
+                      str = $t('$salesDescription', {
+                        market: 'Amazon',
+                        date: '14'
+                      })
                     }
                     return (
                       <span>
@@ -402,11 +422,20 @@ export default {
                   headerRender(h, scope) {
                     let str = ''
                     if (state.market === 'rakuten') {
-                      str = $t('$salesDescription30daysRakuten')
+                      str = $t('$salesDescription', {
+                        market: '楽天',
+                        date: '30'
+                      })
                     } else if (state.market === 'yahoo') {
-                      str = $t('$salesDescription30daysYahoo')
+                      str = $t('$salesDescription', {
+                        market: 'Yahoo',
+                        date: '30'
+                      })
                     } else {
-                      str = $t('$salesDescription30daysAmazon')
+                      str = $t('$salesDescription', {
+                        market: 'Amazon',
+                        date: '30'
+                      })
                     }
                     return (
                       <span>

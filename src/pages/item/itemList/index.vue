@@ -1,29 +1,31 @@
 <template>
-  <ItemBreadcrumbOld
-    :catalogTitle="catalogTitle"
-    :filterKeyword="filterKeywordRef"
-  />
-  <div class="b-flex">
-    <div class="tab2 active2">
-      <span>
-        <q-icon name="fas fa-cubes"></q-icon>
-        {{ $t('$itemAll') }}
-      </span>
-    </div>
-    <div v-if="market === 'amazon' && catalogId !== 0" class="tab2 link">
-      <span @click="linkTo('itemTrend')">
-        <q-icon name="fas fa-chart-line"></q-icon>
-        {{ $t('$trendItem') }}
-      </span>
-    </div>
-  </div>
-  <div class="main-box">
-    <Condition />
-    <ResultTable
-      v-if="market === 'rakuten' || market === 'yahoo'"
-      :filterKeywordRef="filterKeywordRef"
+  <div class="item">
+    <ItemBreadcrumbOld
+      :catalogTitle="catalogTitle"
+      :filterKeyword="filterKeywordRef"
     />
-    <ResultTableAmazon v-else :filterKeywordRef="filterKeywordRef" />
+    <div class="b-flex">
+      <div class="tab2 active2">
+        <span>
+          <q-icon name="fas fa-cubes"></q-icon>
+          {{ $t('$itemAll') }}
+        </span>
+      </div>
+      <div v-if="market === 'amazon' && catalogId !== 0" class="tab2 link">
+        <span @click="linkTo('itemTrend')">
+          <q-icon name="fas fa-chart-line"></q-icon>
+          {{ $t('$trendItem') }}
+        </span>
+      </div>
+    </div>
+    <div class="main-box">
+      <Condition />
+      <ResultTable
+        v-if="market === 'rakuten' || market === 'yahoo'"
+        :filterKeywordRef="filterKeywordRef"
+      />
+      <ResultTableAmazon v-else :filterKeywordRef="filterKeywordRef" />
+    </div>
   </div>
 </template>
 

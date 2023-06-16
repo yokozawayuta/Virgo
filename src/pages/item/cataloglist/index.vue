@@ -1,8 +1,10 @@
 <template>
-  <Breadcrumb :filterKeyword="filterKeyword" />
-  <div class="main-box">
-    <Condition icon="fas fa-sliders-h" />
-    <ResultTable ref="listRef" />
+  <div class="item">
+    <Breadcrumb :filterKeyword="filterKeyword" />
+    <div class="main-box item">
+      <Condition icon="fas fa-sliders-h" />
+      <ResultTable ref="listRef" />
+    </div>
   </div>
 </template>
 

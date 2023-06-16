@@ -1,42 +1,44 @@
 <template>
-  <ItemBreadCrumb :catalogTitle="catalogTitle" :catalogId="catalogId" />
-  <div class="b-flex">
-    <div class="tab2 link">
-      <span @click="linkTo('itemList')">
-        <q-icon name="fas fa-cubes"></q-icon>
-        {{ $t('$itemAll') }}
-      </span>
+  <div class="item">
+    <ItemBreadCrumb :catalogTitle="catalogTitle" :catalogId="catalogId" />
+    <div class="b-flex">
+      <div class="tab2 link">
+        <span @click="linkTo('itemList')">
+          <q-icon name="fas fa-cubes"></q-icon>
+          {{ $t('$itemAll') }}
+        </span>
+      </div>
+      <div class="tab2 active2">
+        <span>
+          <q-icon name="fas fa-chart-line"></q-icon>
+          {{ $t('$trendItem') }}
+        </span>
+      </div>
+      <div class="tab2 link">
+        <span @click="linkTo('itemTrack')">
+          <q-icon name="fas fa-cubes"></q-icon>
+          {{ $t('$trackItem') }}
+        </span>
+      </div>
     </div>
-    <div class="tab2 active2">
-      <span>
-        <q-icon name="fas fa-chart-line"></q-icon>
-        {{ $t('$trendItem') }}
-      </span>
+    <div class="main-box">
+      <Condition
+        icon="fas fa-sliders-h"
+        :conditionState="conditionState"
+        @update-start-month="updateStartMonth"
+        @update-end-month="updateEndMonth"
+        @update-start-date="updateStartDate"
+        @update-end-date="updateEndDate"
+        @update-report-type="updateReportType"
+        @get-result="getResult"
+      />
+      <Result
+        :isLoading="isLoading"
+        :reportType="conditionState.reportType"
+        :resultState="resultState"
+        @download="handleDownload"
+      />
     </div>
-    <div class="tab2 link">
-      <span @click="linkTo('itemTrack')">
-        <q-icon name="fas fa-cubes"></q-icon>
-        {{ $t('$trackItem') }}
-      </span>
-    </div>
-  </div>
-  <div class="main-box">
-    <Condition
-      icon="fas fa-sliders-h"
-      :conditionState="conditionState"
-      @update-start-month="updateStartMonth"
-      @update-end-month="updateEndMonth"
-      @update-start-date="updateStartDate"
-      @update-end-date="updateEndDate"
-      @update-report-type="updateReportType"
-      @get-result="getResult"
-    />
-    <Result
-      :isLoading="isLoading"
-      :reportType="conditionState.reportType"
-      :resultState="resultState"
-      @download="handleDownload"
-    />
   </div>
 </template>
 <script>
@@ -45,9 +47,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { getCatalogTrend, ITEM_URL } from 'src/api/item'
 import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
-import { getMonthsInRange } from 'src/util/date.js'
-import { NDownLoad } from 'src/util/download'
-import { numFormat } from 'src/util/numFormat'
+import { getMonthsInRange, NDownLoad, numFormat } from 'src/util/'
 
 import ItemBreadCrumb from 'src/components/pages/item/ItemBreadCrumb.vue'
 

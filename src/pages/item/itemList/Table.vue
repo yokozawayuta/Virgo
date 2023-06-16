@@ -126,7 +126,7 @@ import {
   NButton,
   NTable,
   ResultFrame,
-  ToolTip
+  Tooltip
 } from 'src/components/'
 import NSelect from 'src/components/form/NSelect'
 import {
@@ -397,11 +397,20 @@ export default defineComponent({
                     const messageFor7days = () => {
                       switch (state.market) {
                         case 'rakuten':
-                          return $t('$salesDescription7daysRakuten')
+                          return $t('$salesDescription', {
+                            market: '楽天',
+                            date: '7'
+                          })
                         case 'yahoo':
-                          return $t('$salesDescription7daysYahoo')
+                          return $t('$salesDescription', {
+                            market: 'Yahoo',
+                            date: '7'
+                          })
                         default:
-                          return $t('$salesDescription7daysAmazon')
+                          return $t('$salesDescription', {
+                            market: 'Amazon',
+                            date: '7'
+                          })
                       }
                     }
                     return (
@@ -409,7 +418,7 @@ export default defineComponent({
                       {},
                       [
                         h('span', {}, $t('$sales')),
-                        h(ToolTip, {
+                        h(Tooltip, {
                           msg: messageFor7days()
                         })
                       ]
@@ -446,11 +455,20 @@ export default defineComponent({
                     const messageFor14days = () => {
                       switch (state.market) {
                         case 'rakuten':
-                          return $t('$salesDescription14daysRakuten')
+                          return $t('$salesDescription', {
+                            market: '楽天',
+                            date: '14'
+                          })
                         case 'yahoo':
-                          return $t('$salesDescription14daysYahoo')
+                          return $t('$salesDescription', {
+                            market: 'Yahoo',
+                            date: '14'
+                          })
                         default:
-                          return $t('$salesDescription14daysAmazon')
+                          return $t('$salesDescription', {
+                            market: 'Amazon',
+                            date: '14'
+                          })
                       }
                     }
                     return (
@@ -458,7 +476,7 @@ export default defineComponent({
                       {},
                       [
                         h('span', {}, $t('$sales')),
-                        h(ToolTip, {
+                        h(Tooltip, {
                           msg: messageFor14days()
                         })
                       ]
@@ -495,16 +513,25 @@ export default defineComponent({
                     const messageFor30days = () => {
                       switch (state.market) {
                         case 'rakuten':
-                          return $t('$salesDescription30daysRakuten')
+                          return $t('$salesDescription', {
+                            market: '楽天',
+                            date: '30'
+                          })
                         case 'yahoo':
-                          return $t('$salesDescription30daysYahoo')
+                          return $t('$salesDescription', {
+                            market: 'Yahoo',
+                            date: '30'
+                          })
                         default:
-                          return $t('$salesDescription30daysAmazon')
+                          return $t('$salesDescription', {
+                            market: 'Amazon',
+                            date: '30'
+                          })
                       }
                     }
                     return h('span', {}, [
                       h('span', {}, $t('$sales')),
-                      h(ToolTip, {
+                      h(Tooltip, {
                         msg: messageFor30days()
                       })
                     ])
@@ -953,7 +980,7 @@ export default defineComponent({
       fetchItemData,
       getAllAuthPro,
       linkTo,
-      ToolTip,
+      Tooltip,
       defaultSort,
       compare,
       pickupItems,

@@ -1,13 +1,15 @@
 <template>
-  <Breadcrumb :catalogTitle="catalogTitle" />
-  <div class="main-box">
-    <Monthly :parentState="stateRef" />
-    <Daily :parentState="stateRef" />
+  <div class="item">
+    <Breadcrumb :catalogTitle="catalogTitle" />
+    <div class="main-box item">
+      <Monthly :parentState="stateRef" />
+      <Daily :parentState="stateRef" />
+    </div>
   </div>
 </template>
 
 <script>
-import { defineComponent, toRefs, reactive, ref } from 'vue'
+import { defineComponent, toRefs, reactive } from 'vue'
 import { useRoute } from 'vue-router'
 
 import Breadcrumb from 'src/components/pages/item/ItemBreadcrumbOld'
@@ -54,7 +56,7 @@ export default defineComponent({
       }
     }
     checkParams()
-    const stateRef = ref(state)
+    const stateRef = toRefs(state)
 
     return {
       stateRef,

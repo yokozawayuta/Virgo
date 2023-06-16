@@ -22,6 +22,8 @@ export default {
   $14days: '14日',
   $30days: '30日',
   $sales: '売上',
+  $salesDescription:
+    '{market}のランキング順位、レビュー数、価格、トレンドから算出した過去{date}日間の売上推定値です',
   $salesDescription7daysRakuten:
     '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去7日間の売上推定値です',
   $salesDescription7daysYahoo:
