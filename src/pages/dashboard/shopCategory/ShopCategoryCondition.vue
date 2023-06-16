@@ -80,7 +80,7 @@ export default {
   components: { WeekPicker, Category },
 
   props: ['defaultCondition', 'emptyReport'],
-  setup(prop, { emit }) {
+  setup(props, { emit }) {
     const initFlag = ref(false)
 
     const condition = reactive({
@@ -92,7 +92,7 @@ export default {
       fixed_date_start: '202304',
       fixed_date_end: '202306',
       cid_path: '',
-      ...prop.defaultCondition
+      ...props.defaultCondition
     })
     function formatter() {
       condition.report_title = condition.report_title.replace(/^\s*|\s*$/g, '')
@@ -150,13 +150,29 @@ export default {
       const res = await getNoticeShopList()
       if (res.data.code === 20000) {
         shopOptionsList.value = res.data.data
+        if (shopOptionsList.value.rakuten.length === 0) {
+          shopOptionsList.value.rakuten = [
+            { platform_shop_code: '', shop_title: '未追加' }
+          ]
+        }
+        if (shopOptionsList.value.yahoo.length === 0) {
+          shopOptionsList.value.yahoo = [
+            { platform_shop_code: '', shop_title: '未追加' }
+          ]
+        }
       }
     }
 
     function initCondition() {
-      condition.date_range = dateRangeOptionsList[condition.date_type][2].value
-      condition.platform_shop_code =
-        shopOptionsList.value[condition.market][0].platform_shop_code
+      if (!props.defaultCondition.date_range) {
+        condition.date_range =
+          dateRangeOptionsList[condition.date_type][2].value
+      }
+
+      if (!props.defaultCondition.platform_shop_code) {
+        condition.platform_shop_code =
+          shopOptionsList.value[condition.market][0].platform_shop_code
+      }
     }
 
     async function init() {

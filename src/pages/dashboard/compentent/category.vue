@@ -57,9 +57,15 @@ export default {
           market: prop.market
         }
         obj.list = await getData(params)
-        obj.cidPath = obj.list[0].cid_path
-        state.categoryList.push(obj)
-        changeCategoey(obj.cidPath, obj.list, 2)
+        if (obj.list.length === 0) {
+          obj.list.push({ cid_path: '', title: '未追加' })
+          obj.cidPath = obj.list[0].cid_path
+          state.categoryList.push(obj)
+        } else {
+          obj.cidPath = obj.list[0].cid_path
+          state.categoryList.push(obj)
+          changeCategoey(obj.cidPath, obj.list, 2)
+        }
       } else {
         state.categoryList = []
         const params = {
@@ -68,8 +74,16 @@ export default {
           market: prop.market,
           is_buy: 0
         }
-        const list = await getAllData(params)
-        getAllChildren(list, 1)
+        let list
+        try {
+          list = await getAllData(params)
+          getAllChildren(list, 1)
+        } catch {
+          emit('callback', '')
+          setTimeout(() => {
+            init()
+          }, 100)
+        }
       }
     }
     init()
