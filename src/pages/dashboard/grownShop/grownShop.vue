@@ -153,7 +153,7 @@ export default {
       {
         label: $t('$dashboard_mom_sale_num'),
         prop: 'num',
-        minWidth: '100',
+        width: '100',
         fitColumn: true,
         sortable: 'custom'
       },
@@ -161,7 +161,7 @@ export default {
         prop: 'sales_yoy_growth',
         fitColumn: true,
         sortable: 'custom',
-        minWidth: '140',
+        width: '140',
         headerRender(h, scope) {
           return h(
             <div class="render-header">
@@ -180,7 +180,7 @@ export default {
         prop: 'sales_share',
         fitColumn: true,
         sortable: 'custom',
-        minWidth: '140',
+        width: '140',
         headerRender(h, scope) {
           return h(
             <div class="render-header">
@@ -194,7 +194,7 @@ export default {
         prop: 'sales_share_yoy_growth',
         fitColumn: true,
         sortable: 'custom',
-        minWidth: '140',
+        width: '140',
         headerRender(h, scope) {
           return h(
             <div class="render-header">

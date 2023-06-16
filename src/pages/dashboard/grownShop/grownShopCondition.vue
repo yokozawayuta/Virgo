@@ -110,7 +110,6 @@ export default {
       condition.report_title = condition.report_title.replace(/^\s*|\s*$/g, '')
     }
     function getDateRange() {
-      condition.cid_path = ''
       getDateRangeApi({ market: condition.market || 'rakuten' }).then((res) => {
         if (res.data.code === 20000) {
           const startMonth = new Date(res.data.data.startMonth)
