@@ -66,6 +66,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import dayjs from 'dayjs'
 
+import { DASHBOARDURL, getDashboardTrackData } from 'src/api/dashboard'
 import { ITEM_URL, getItemTrackData, getItemInfo } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
 import {
@@ -136,10 +137,10 @@ breadCrumb().then((data) => {
 if (!['rakuten', 'yahoo'].includes(market)) {
   // redirect to
 }
-
+alert(state.more * 1 > 0)
 const { loading, curPage, pageSize, result, totalNum, fetchData } =
   usePagination({
-    apiFunc: getItemTrackData,
+    apiFunc: state.more * 1 > 0 ? getDashboardTrackData : getItemTrackData,
     params: getParams(),
     cancelMountedQuery: true
   })
@@ -219,7 +220,13 @@ function getData(type, info) {
       // delete params.page
       // delete params.pageSize
       params.dl_type = info
-      NDownLoad(params, ITEM_URL.GETTRACKDATA, info)
+      NDownLoad(
+        params,
+        state.more * 1 > 0
+          ? DASHBOARDURL.GETDASHBOARDTRACKDATA
+          : ITEM_URL.GETTRACKDATA,
+        info
+      )
       break
     case 'search':
       // apiとpageのparameterの違いを吸収
