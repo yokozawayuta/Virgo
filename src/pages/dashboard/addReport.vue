@@ -31,8 +31,8 @@
         <Report
           :reportType="item.reportType"
           :fakeDateType="item.fakeDateType"
-          v-for="(item, index) in reportList"
-          :key="index"
+          v-for="item in reportList"
+          :key="item.reportType"
           class="q-mb-md"
         ></Report>
       </div>

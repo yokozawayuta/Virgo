@@ -52,6 +52,7 @@
         >
           <div style="height: 100%">
             <Report
+              :key="item.reportId"
               :reportId="item.reportId"
               :reportType="item.reportType"
               :reportTitle="item.reportTitle"

@@ -15,7 +15,7 @@
   </p>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, watch } from 'vue'
 
 import { getChildrenList, getAllList } from 'src/api/genre.js'
 import { $t } from 'src/boot/i18n'
@@ -33,7 +33,14 @@ export default {
         $t('$shop_detail_52')
       ]
     })
+    watch(
+      () => prop.market,
+      (newVal, oldval) => {
+        init()
+      }
+    )
     async function init() {
+      state.categoryList = []
       if (prop.cidPath === '') {
         // 取一级类目
         const obj = {
@@ -94,12 +101,14 @@ export default {
           state.categoryList.push(obj)
         }
       } else {
-        const obj = {
-          cidPath: '',
-          list: [{ cid_path: '', title: 'All' }],
-          level: level + 1
+        if (cidPath !== '') {
+          const obj = {
+            cidPath: '',
+            list: [{ cid_path: '', title: 'All' }],
+            level: level + 1
+          }
+          state.categoryList.push(obj)
         }
-        state.categoryList.push(obj)
       }
       if (cidPath === '') {
         if (level > 1) {

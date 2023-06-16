@@ -101,16 +101,12 @@ export default {
       {
         label: $t('$trend_index4'),
         prop: 'rk',
-        minWidth: '80',
-        sortable: 'custom',
-        fitColumn: true
+        width: '80'
       },
       {
         label: $t('$shop_search_5'),
         prop: 'shop_title',
-        width: '140',
-        sortable: 'custom',
-        fitColumn: true,
+        minWidth: '140',
         render(h, scope) {
           if (scope.shop_url) {
             return h(
