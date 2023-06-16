@@ -16,7 +16,10 @@
     </div>
     <div class="chart-table-content">
       <div class="table-content">
-        <div :id="'shopCategoryChart' + reportId" style="height: 400px"></div>
+        <div
+          :id="'shopCategoryChart' + reportId"
+          style="height: 100%; min-height: 330px"
+        ></div>
       </div>
     </div>
   </div>
