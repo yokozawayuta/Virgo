@@ -21,7 +21,7 @@
         >
           <q-icon name="fas fa-download"></q-icon>CSV DL
         </NButton>
-        <AddShopDialog label="追迹" :checked="checked" @addSuccess="emitRefresh" class="addBtn"></AddShopDialog>
+        <AddShopDialog label="追跡" :checked="checked" @addSuccess="emitRefresh" class="addBtn"></AddShopDialog>
       </template>
       <template #content>
         <NTable
