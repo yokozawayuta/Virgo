@@ -26,7 +26,7 @@
     </p>
     <p class="condition">
       <span class="condition-title">{{ $t('$dashboard_month') }}</span>
-      <el-select v-model="date">
+      <el-select v-model="target_date">
         <el-option
           v-for="item in monthOption"
           :key="item.value"
@@ -57,17 +57,19 @@
     <p class="condition">
       <span class="condition-title">{{ $t('$dashboard_last_sales') }}</span>
       <el-input
-        v-model="sales_rise_start"
+        v-model="price_start"
         onkeyup="value=value.match(/^-?[0-9]\d*$/)||value.match(/-?/)"
         class="condition-input condition-input1"
         maxlength="50"
+        @change="changeCondition"
       ></el-input>
       <span class="b-m-30">~</span>
       <el-input
-        v-model="sales_rise_end"
+        v-model="price_end"
         onkeyup="value=value.match(/^-?[0-9]\d*$/)||value.match(/-?/)"
         class="condition-input condition-input1"
         maxlength="50"
+        @change="changeCondition"
       ></el-input>
     </p>
   </div>
@@ -86,8 +88,8 @@ export default {
   setup(prop, { emit }) {
     const condition = reactive({
       market: 'rakuten',
-      date: '',
-      cid_path: '1#0@1#100433@1#566224@',
+      target_date: '',
+      cid_path: '',
       sales_rise_start: '',
       sales_rise_end: '',
       compare_type: 'yoy',
@@ -96,12 +98,19 @@ export default {
     })
     const state = reactive({
       monthOption: [],
-      categoryList: []
+      categoryList: [],
+      price_start: condition.sales_rise_start
+        ? parseInt(condition.sales_rise_start / 1000)
+        : '',
+      price_end: condition.sales_rise_end
+        ? parseInt(condition.sales_rise_end / 1000)
+        : ''
     })
     function formatter() {
       condition.report_title = condition.report_title.replace(/^\s*|\s*$/g, '')
     }
     function getDateRange() {
+      condition.cid_path = ''
       getDateRangeApi({ market: condition.market || 'rakuten' }).then((res) => {
         if (res.data.code === 20000) {
           const startMonth = new Date(res.data.data.startMonth)
@@ -113,12 +122,18 @@ export default {
           arr.forEach((item) => {
             state.monthOption.push({ label: item, value: item })
           })
-          condition.date = $t('$dashboard_pre_month')
+          if (!condition.target_date) {
+            condition.target_date = '0000-00'
+          }
         }
       })
     }
     function getCategory(cid) {
       condition.cid_path = cid
+    }
+    function changeCondition() {
+      condition.sales_rise_start = state.price_start * 1000
+      condition.sales_rise_end = state.price_end * 1000
     }
     getDateRange()
     return {
@@ -127,7 +142,8 @@ export default {
       ...toRefs(state),
       formatter,
       getDateRange,
-      getCategory
+      getCategory,
+      changeCondition
     }
   }
 }
