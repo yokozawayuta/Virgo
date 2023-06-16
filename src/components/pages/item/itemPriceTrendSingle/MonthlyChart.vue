@@ -33,11 +33,10 @@ export default defineComponent({
   },
   setup(props, { emit }) {
     const state = reactive(props.resultState)
-    const { mergeOption, drawChart, getOption, setOption, resize, init } =
-      useChart({
-        type: 'bar',
-        id: 'monthly-trend-bar-chart'
-      })
+    const { mergeOption, drawChart, getOption, setOption, resize } = useChart({
+      type: 'bar',
+      id: 'monthly-trend-bar-chart'
+    })
 
     const option = {
       title: {
@@ -131,7 +130,7 @@ export default defineComponent({
         rotation: -45
       }
       mergeOption(option)
-      init()
+      updateOption()
     })
 
     return {

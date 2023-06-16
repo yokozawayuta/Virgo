@@ -24,19 +24,12 @@ export default defineComponent({
 
     const state = reactive(props.resultState)
 
-    const {
-      mergeOption,
-      drawChart,
-      init,
-      resize,
-      getOption,
-      setOption,
-      getMyChart
-    } = useChart({
-      type: 'bar',
-      id: salesChartId,
-      unitType: 'sales'
-    })
+    const { mergeOption, drawChart, resize, getOption, setOption, getMyChart } =
+      useChart({
+        type: 'bar',
+        id: salesChartId,
+        unitType: 'sales'
+      })
 
     const tooltipHtml = (params) => {
       const toolHtml = `
@@ -142,7 +135,7 @@ export default defineComponent({
         rotation: -45
       }
       mergeOption(option)
-      init()
+      updateOption()
     })
 
     watch(state, (_) => {

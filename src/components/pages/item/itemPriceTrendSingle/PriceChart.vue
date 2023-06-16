@@ -90,7 +90,6 @@ export default defineComponent({
       setOption(oriOption)
 
       const dom = document.getElementById('price-trend-line-chart')
-      console.log(dom)
       drawChart(dom)
     }
 
@@ -100,6 +99,7 @@ export default defineComponent({
 
     onMounted(() => {
       mergeOption(option)
+      updateOption()
     })
   }
 })

@@ -1,9 +1,10 @@
 <template>
   <ResultFrame>
     <DailyChart
-      v-if="conditionState.reportType === 1"
+      v-if="showingType === 1"
       :isLoading="isLoading"
       :resultState="resultState"
+      :showingType="showingType"
     />
     <DailyTable v-else :resultState="resultState" />
   </ResultFrame>
@@ -12,7 +13,7 @@
     @get-result="getResult"
   />
   <MonthlyChart
-    v-if="conditionState.reportType === 1"
+    v-if="showingType === 1"
     :isLoading="isLoading"
     :resultState="resultState"
   />
@@ -43,6 +44,10 @@ export default defineComponent({
   props: {
     isLoading: {
       type: Boolean,
+      require: true
+    },
+    showingType: {
+      type: Number,
       require: true
     },
     conditionState: {

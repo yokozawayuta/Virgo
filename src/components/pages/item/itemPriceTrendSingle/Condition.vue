@@ -71,7 +71,7 @@
             </el-row>
           </el-col>
           <el-col :span="6">
-            <el-image :src="itemState.itemImage" :fit="cover" :lazy="true" />
+            <el-image :src="itemState.itemImage" :lazy="true" />
           </el-col>
         </el-row>
       </el-col>

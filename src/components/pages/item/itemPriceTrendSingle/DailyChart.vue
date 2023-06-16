@@ -15,7 +15,14 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, watch, nextTick, reactive } from 'vue'
+import {
+  computed,
+  defineComponent,
+  onMounted,
+  watch,
+  nextTick,
+  reactive
+} from 'vue'
 
 import * as echarts from 'echarts'
 
@@ -39,6 +46,9 @@ export default defineComponent({
       type: Boolean,
       require: true
     },
+    showingType: {
+      require: true
+    },
     resultState: {
       require: true
     }
@@ -57,12 +67,18 @@ export default defineComponent({
       id: chartId
     })
 
+    const hasData = computed(() => {
+      return resultState.sales.length !== 0
+    })
+
     onMounted(() => {
       watch(resultState, () => {
         nextTick(() => {
           ids.forEach((id) => {
             const elem = document.getElementById(id)
-            echarts.init(elem).group = group
+            if (elem) {
+              echarts.init(elem).group = group
+            }
           })
           echarts.connect(group)
         })
@@ -71,6 +87,7 @@ export default defineComponent({
 
     return {
       chartId,
+      hasData,
       resize
     }
   }

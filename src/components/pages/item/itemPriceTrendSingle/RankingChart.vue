@@ -102,9 +102,6 @@ export default defineComponent({
           data: rankingData
         }
       })
-
-      console.log('----rank')
-      console.log(rankingState)
       updatedOption.series = rankingState
 
       const dateArr = state.sales.map((value) => {
@@ -123,6 +120,7 @@ export default defineComponent({
 
     onMounted(() => {
       mergeOption(option)
+      updateOption()
     })
 
     watch(state, (_) => {

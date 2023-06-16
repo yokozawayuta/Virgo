@@ -13,6 +13,7 @@
         :conditionState="conditionState"
         :resultState="resultState"
         :monthlyConditionState="monthlyConditionState"
+        :showingType="showingType"
         @get-result="getTrendSales"
       />
     </div>
@@ -58,6 +59,7 @@ export default defineComponent({
     const selectedTab = ref('')
     const currentBreadCrumb = ref([])
     const isLoading = ref(true)
+    const showingType = ref(1)
 
     const conditionState = reactive({
       market,
@@ -160,6 +162,7 @@ export default defineComponent({
         })
         resultState.monthly = salesData
       }
+      showingType.value = conditionState.reportType
       isLoading.value = false
     }
 
@@ -173,8 +176,6 @@ export default defineComponent({
       }
       const response = await getItemsTrendRank(params)
       resultState.categoryRanks = response.data.data.list[0].category_rank
-      console.log(resultState.categoryRanks)
-      console.log('ppppppppp')
     }
 
     onMounted(() => {
@@ -196,6 +197,7 @@ export default defineComponent({
       itemState,
       resultState,
       isLoading,
+      showingType,
       getTrendSales
     }
   }

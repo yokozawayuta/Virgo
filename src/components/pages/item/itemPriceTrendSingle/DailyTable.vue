@@ -11,9 +11,6 @@
 <script>
 import { computed, defineComponent } from 'vue'
 
-// import { numFormat } from 'src/util/numFormat'
-// import { $t } from 'src/boot/i18n'
-
 import NTable from 'src/components/NTable.vue'
 
 export default defineComponent({
@@ -30,6 +27,44 @@ export default defineComponent({
       const sales = props.resultState.sales
       const prices = props.resultState.prices
       const categoryRanks = props.resultState.categoryRanks
+
+      if (categoryRanks.length === 0) {
+        return {
+          data: [],
+          tableName: [
+            {
+              label: '日時',
+              prop: 'date'
+            },
+            {
+              label: '売上指数',
+              prop: 'sales'
+            },
+            {
+              label: '価格',
+              prop: 'price'
+            },
+            {
+              label: 'ジャンルランク',
+              children: [
+                {
+                  label: 'TOPジャンル',
+                  children: [
+                    {
+                      label: '',
+                      prop: 'genre_rank_0'
+                    }
+                  ]
+                },
+                {
+                  label: 'その他下層ジャンル',
+                  children: []
+                }
+              ]
+            }
+          ]
+        }
+      }
 
       // 下層ジャンルのヘッダー
       const allGenresHeader = categoryRanks
