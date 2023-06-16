@@ -14,7 +14,7 @@
             @click="
               linkTo('itemTrackFromItemList', {
                 Cpage: market,
-                unique_item_code: uniqueItemCode,
+                unique_item_codes: [uniqueItemCode],
                 type: 'price',
                 catalog_id: 0,
                 cid_path: ''

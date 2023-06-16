@@ -10,7 +10,7 @@
         {{ $t('$itemAll') }}
       </span>
     </div>
-    <div v-if="market === 'amazon'" class="tab2 link">
+    <div v-if="market === 'amazon' && catalogId !== 0" class="tab2 link">
       <span @click="linkTo('itemTrend')">
         <q-icon name="fas fa-chart-line"></q-icon>
         {{ $t('$trendItem') }}
@@ -86,7 +86,7 @@ export default defineComponent({
     const linkTo = (name) => {
       router.push({
         name,
-        query: { Cpage: state.market }
+        query: { Cpage: state.market, catalogId: state.catalogId }
       })
     }
 

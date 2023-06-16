@@ -540,19 +540,13 @@ export default defineComponent({
                   {
                     class: 'shop-operate',
                     onClick: () => {
-                      const myState = {
-                        Cpage: state.market,
-                        catalogId: state.catalogId,
-                        unique_item_code: scope.unique_item_code,
-                        platform_shop_code: ''
-                      }
                       const query = {
                         Cpage: state.market,
                         catalogId: state.catalogId,
                         unique_item_code: scope.unique_item_code,
                         platform_shop_code: ''
                       }
-                      linkTo('itemPriceTrend', myState, query)
+                      linkTo('itemPriceTrendSingle', query)
                     }
                   },
                   $t('$shop_operate')
@@ -842,8 +836,8 @@ export default defineComponent({
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
-    const linkTo = (name, state, query) => {
-      router.push({ name, state, query })
+    const linkTo = (name, query) => {
+      router.push({ name, query })
     }
 
     watch(
