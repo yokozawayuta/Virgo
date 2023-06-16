@@ -55,7 +55,7 @@ export default {
       {
         label: $t('$shopName'),
         prop: 'shop_title',
-        minWidth: '140',
+        width: '180',
         render(h, scope) {
           if (prop.emptyReport) {
             return <span>{scope.shop_title}</span>
@@ -87,7 +87,7 @@ export default {
       {
         label: $t('$itemName'),
         prop: 'item_title',
-        minWidth: '140',
+        width: '180',
         render(h, scope) {
           if (prop.emptyReport) {
             return <span>{scope.shop_title}</span>
@@ -105,7 +105,7 @@ export default {
       {
         label: $t('$category'),
         prop: 'category',
-        minWidth: '140',
+        minWidth: '280',
         render(h, scope) {
           if (scope?.category) {
             return h(
@@ -123,7 +123,7 @@ export default {
       },
       {
         label: $t('$dashboard_price_change'),
-        minWidth: '140',
+        wdth: '140',
         render(h, scope) {
           return h(
             <div class="title-change">

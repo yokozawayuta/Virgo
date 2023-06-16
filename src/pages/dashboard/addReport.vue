@@ -33,7 +33,7 @@
           :fackDateType="item.fackDateType"
           v-for="(item, index) in reportList"
           :key="index"
-          class="q-mb-xs"
+          class="q-mb-md"
         ></Report>
       </div>
     </el-col>
@@ -56,7 +56,7 @@ export default {
     const state = reactive({
       reportArr: [1, 2, 7, 8],
       reportList: [],
-     
+
       market: route.query.Cpage || 'rakuten',
       reportTypeList: [
         { label: $t('$dashboard_report_1'), type: 1 },
