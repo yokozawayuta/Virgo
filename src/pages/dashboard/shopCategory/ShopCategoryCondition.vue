@@ -43,7 +43,12 @@
       </el-select>
     </p>
 
-    <p v-if="date_range === 'fixed_date'">1231411</p>
+    <p v-if="date_range === 'fixed_date'">
+      <WeekPicker
+        v-model:dateStart="fixed_date_start"
+        v-model:dateEnd="fixed_date_end"
+      ></WeekPicker>
+    </p>
 
     <p class="condition">
       <span class="condition-title">集計データ</span>
@@ -56,13 +61,24 @@
     <p class="condition">
       <span class="condition-title">ジャンル</span>
     </p>
+    <Category
+      :cidPath="cid_path"
+      :market="market"
+      @callback="getCategory"
+    ></Category>
   </div>
 </template>
 <script>
 import { reactive, toRefs, toRaw, ref, watch } from 'vue'
 
 import { getNoticeShopList } from 'src/api/dashboard.js'
+
+import Category from '../compentent/category.vue'
+import WeekPicker from './WeekPicker'
 export default {
+  name: 'ShopCategoryCondition',
+  components: { WeekPicker, Category },
+
   props: ['defaultCondition', 'emptyReport'],
   setup(prop, { emit }) {
     const initFlag = ref(false)
@@ -73,6 +89,9 @@ export default {
       platform_shop_code: '',
       date_range: '',
       date_type: 'month',
+      fixed_date_start: '202304',
+      fixed_date_end: '202306',
+      cid_path: '',
       ...prop.defaultCondition
     })
     function formatter() {
@@ -151,12 +170,17 @@ export default {
 
     init()
 
+    function getCategory(cid) {
+      condition.cid_path = cid
+    }
+
     return {
       condition: toRaw(condition),
       ...toRefs(condition),
       formatter,
       dateRangeOptions,
-      shopOptions
+      shopOptions,
+      getCategory
     }
   }
 }

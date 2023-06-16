@@ -33,6 +33,19 @@ export function setReport(params) {
       errorHandle: 'errorParams'
     })
   }
+
+  if (params.report_type === 1) {
+    rules.push({
+      key: 'platform_shop_code',
+      rules: ['noEmpty'],
+      errorHandle: 'errorParams'
+    })
+
+    if (params.date_range !== 'fixed_date') {
+      delete params.fixed_date_start
+      delete params.fixed_date_end
+    }
+  }
   const validator = new Validator(rules, params)
   const result = validator.validate()
   if (!result) {
