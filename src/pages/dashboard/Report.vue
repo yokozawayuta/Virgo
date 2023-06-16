@@ -99,7 +99,6 @@
       :append-to-body="true"
       class="report-dialog"
     >
-      <text></text>
       <!-- put 《condition》 here!!!!!!!!!-->
       <ShopCategoryCondition
         v-if="reportType === 1"
@@ -297,7 +296,7 @@ import {
   TitleTrack,
   PriceTrack,
   TitleTrackCondition,
- GrownShop,
+  GrownShop,
   GrownShopCondition,
   ShopCategoryChart,
   ShopCategoryCondition
@@ -312,7 +311,7 @@ export default {
     NDialog,
     TitleTrack,
     PriceTrack,
-	GrownShop,
+    GrownShop,
     GrownShopCondition,
     TitleTrackCondition,
     ShopCategoryChart,
