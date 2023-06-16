@@ -72,11 +72,13 @@
     <div class="report-container-div">
       <!-- chart -->
       <TitleTrack
+        :key="reportType + key"
         v-if="reportType === 7 && Object.keys(data).length > 0"
         :emptyReport="emptyReport"
         :data="data"
       ></TitleTrack>
       <PriceTrack
+        :key="reportType + key"
         v-if="reportType === 8 && Object.keys(data).length > 0"
         :emptyReport="emptyReport"
         :data="data"
@@ -420,7 +422,7 @@ export default {
           setVisible('apiDialogVisiable', false)
           setVisible('confirmVisible', false)
           setVisible('copyVisiable', false)
-          setVisible('settingVisiable', false)
+          setVisible('settingVisible', false)
           setVisible('renameVisiable', false)
           // 刷新页面
           if (!emptyReport.value) {
@@ -435,7 +437,6 @@ export default {
                 break
               case 'set':
                 fetchReportData('search')
-                state.key++
                 break
             }
           }
@@ -466,6 +467,7 @@ export default {
           res = await getReportData(params)
           if (res.data.code === 20000) {
             state.data = res.data.data
+            state.key++
           }
           state.loading = false
           break
@@ -515,7 +517,8 @@ export default {
 
     async function fetchCondition() {
       const params = {
-        report_id: props.reportId
+        report_id: props.reportId,
+        report_type: props.reportType
       }
       const res = await getReportConfig(params)
       const { code, data = {} } = res.data || {}
