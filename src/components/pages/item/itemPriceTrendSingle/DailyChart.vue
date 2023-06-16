@@ -1,25 +1,23 @@
 <template>
-  <ChartFrame :chartId="chartId" @resize="resize" @download="download">
+  <ChartFrame :chartId="chartId" @resize="chartResize" @download="download">
     <template #title>
       <q-icon name="fas fa-list"></q-icon>
       {{ $t('$scale_bar4') }}
     </template>
     <template #content>
       <div v-loading="isLoading">
-        <SalesChart :resultState="resultState" />
-        <PriceChart :resultState="resultState" />
-        <RankingChart :resultState="resultState" />
+        <SalesChart :resultState="resultState" ref="salesChart" />
+        <PriceChart :resultState="resultState" ref="priceChart" />
+        <RankingChart :resultState="resultState" ref="rankingChart" />
       </div>
     </template>
   </ChartFrame>
 </template>
 
 <script>
-import { defineComponent, onMounted, watch, nextTick, reactive } from 'vue'
+import { defineComponent, onMounted, watch, nextTick, reactive, ref } from 'vue'
 
 import * as echarts from 'echarts'
-
-import { useChart } from 'src/util/chart'
 
 import ChartFrame from 'src/components/ChartFrame.vue'
 
@@ -57,9 +55,9 @@ export default defineComponent({
     ]
     const resultState = reactive(props.resultState)
 
-    const { resize } = useChart({
-      id: chartId
-    })
+    const salesChart = ref(null)
+    const priceChart = ref(null)
+    const rankingChart = ref(null)
 
     const download = (type) => {
       const params = {
@@ -67,6 +65,12 @@ export default defineComponent({
         isDay: true
       }
       emit('download', params)
+    }
+
+    const chartResize = () => {
+      salesChart.value.resize()
+      priceChart.value.resize()
+      rankingChart.value.resize()
     }
 
     onMounted(() => {
@@ -86,7 +90,10 @@ export default defineComponent({
     return {
       chartId,
       download,
-      resize
+      chartResize,
+      salesChart,
+      priceChart,
+      rankingChart
     }
   }
 })

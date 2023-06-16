@@ -20,7 +20,7 @@ export default defineComponent({
   setup(props, { emit }) {
     const state = reactive(props.resultState)
 
-    const { mergeOption, drawChart, getOption, setOption } = useChart({
+    const { mergeOption, drawChart, getOption, setOption, resize } = useChart({
       type: 'line',
       id: 'price-trend-line-chart'
     })
@@ -101,6 +101,10 @@ export default defineComponent({
       mergeOption(option)
       updateOption()
     })
+
+    return {
+      resize
+    }
   }
 })
 </script>
