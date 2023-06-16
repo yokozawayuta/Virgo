@@ -118,8 +118,7 @@ export default defineComponent({
           item_url: item.info.item_url,
           item_image: item.info.item_image,
           shop_title: item.info.shop_title,
-          // FIXME: there is no shop_url in response
-          shop_url: '',
+          shop_url: item.info.shop_url,
           ...sales
         })
       })
