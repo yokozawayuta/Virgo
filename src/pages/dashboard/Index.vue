@@ -291,6 +291,7 @@ export default {
     // 该元素放大缩小结束的事件
     function resizedEvent(index, newH, newW, newHPx, newWPx) {
       const item = layoutState.reportDom.get(index)
+      console.log(item)
       if (item?.resize) {
         item.resize()
       }

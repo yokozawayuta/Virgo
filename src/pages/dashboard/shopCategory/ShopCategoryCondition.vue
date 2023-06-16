@@ -61,6 +61,11 @@
     <p class="condition">
       <span class="condition-title">ジャンル</span>
     </p>
+    <Category
+      :cidPath="cid_path"
+      :market="market"
+      @callback="getCategory"
+    ></Category>
   </div>
 </template>
 <script>
@@ -68,10 +73,11 @@ import { reactive, toRefs, toRaw, ref, watch } from 'vue'
 
 import { getNoticeShopList } from 'src/api/dashboard.js'
 
+import Category from '../compentent/category.vue'
 import WeekPicker from './WeekPicker'
 export default {
   name: 'ShopCategoryCondition',
-  components: { WeekPicker },
+  components: { WeekPicker, Category },
 
   props: ['defaultCondition', 'emptyReport'],
   setup(prop, { emit }) {
@@ -85,6 +91,7 @@ export default {
       date_type: 'month',
       fixed_date_start: '202304',
       fixed_date_end: '202306',
+      cid_path: '',
       ...prop.defaultCondition
     })
     function formatter() {
@@ -163,12 +170,17 @@ export default {
 
     init()
 
+    function getCategory(cid) {
+      condition.cid_path = cid
+    }
+
     return {
       condition: toRaw(condition),
       ...toRefs(condition),
       formatter,
       dateRangeOptions,
-      shopOptions
+      shopOptions,
+      getCategory
     }
   }
 }

@@ -30,7 +30,7 @@
       <div>
         <Report
           :reportType="item.reportType"
-          :fackDateType="item.fackDateType"
+          :fakeDateType="item.fakeDateType"
           v-for="(item, index) in reportList"
           :key="index"
           class="q-mb-md"
@@ -84,13 +84,18 @@ export default {
       state.reportArr.forEach((item) => {
         const obj = {
           reportType: item,
-          fackDateType: ''
+          fakeDateType: ''
         }
         if (item === 3 || item === 1) {
-          obj.monthType = 'month'
-          state.reportList.push(obj)
-          obj.monthType = 'day'
-          state.reportList.push(obj)
+          state.reportList.push({
+            reportType: item,
+            fakeDateType: 'month'
+          })
+
+          state.reportList.push({
+            reportType: item,
+            fakeDateType: 'day'
+          })
         } else {
           state.reportList.push(obj)
         }

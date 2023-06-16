@@ -16,7 +16,7 @@
     </div>
     <div class="chart-table-content">
       <div class="table-content">
-        <div id="shopCategoryChart" style="height: 400px"></div>
+        <div :id="'shopCategoryChart' + reportId" style="height: 400px"></div>
       </div>
     </div>
   </div>
@@ -29,18 +29,20 @@ import { getShare, numFormat, addPercent } from 'src/util/index.js'
 export default {
   name: 'ShopCategoryChart',
   props: {
-    data: {}
+    data: {},
+    reportId: {}
   },
   setup(props, { emit }) {
     const state = reactive({
       market: props?.data?.info?.market || 'rakuten'
     })
 
-    const { mergeOption, init, getOption, setOption, getMyChart } = useChart({
-      type: 'line',
-      id: 'shopCategoryChart',
-      unitType: 'sales'
-    })
+    const { mergeOption, init, getOption, setOption, getMyChart, resize } =
+      useChart({
+        type: 'line',
+        id: 'shopCategoryChart' + props.reportId,
+        unitType: 'sales'
+      })
 
     const option = {
       tooltip: {
@@ -203,8 +205,10 @@ export default {
       const myChart = getMyChart()
       myChart.setOption(mergedOption)
     })
+
     return {
-      ...toRefs(state)
+      ...toRefs(state),
+      resize
     }
   }
 }

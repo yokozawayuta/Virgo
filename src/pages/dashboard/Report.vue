@@ -69,12 +69,15 @@
       </q-icon>
     </div>
 
-    <div class="report-container-div">
+    <div class="report-container-div" v-if="!authError">
       <!-- chart -->
       <ShopCategoryChart
+        :key="reportType + key"
         v-if="reportType === 1 && Object.keys(data).length > 0"
         :emptyReport="emptyReport"
         :data="data"
+        :reportId="reportId || reportType + (fakeDateType === 'day' ? '1' : '')"
+        ref="ref1Chart"
       ></ShopCategoryChart>
       <TitleTrack
         :key="reportType + key"
@@ -95,6 +98,13 @@
       ></GrownShop>
     </div>
 
+    <div
+      class="report-container-div b-flex b-align-center b-justify-center"
+      v-else
+    >
+      選択された設定が権限ありません。
+    </div>
+
     <el-dialog
       v-model="settingVisible"
       title="設定を変更"
@@ -103,6 +113,7 @@
     >
       <!-- put 《condition》 here!!!!!!!!!-->
       <ShopCategoryCondition
+        :key="reportType + 'Condition' + key"
         v-if="reportType === 1"
         :defaultCondition="defaultCondition"
         :emptyReport="emptyReport"
@@ -363,10 +374,12 @@ export default {
       data: {}, // ######
       loading: false, // #######
       ref1: null,
+      ref1Chart: null,
       ref2: null,
       ref7: null,
       ref8: null,
-      key: 1
+      key: 1,
+      authError: false
     })
 
     // dialog--start
@@ -487,6 +500,9 @@ export default {
             state.data = res.data.data
             state.key++
           }
+          if (res.data.code === 60001) {
+            state.authError = true
+          }
           state.loading = false
           break
       }
@@ -563,6 +579,11 @@ export default {
     }
 
     function resize() {
+      // console.log(state['ref' + props.reportType].resize())
+      if (state['ref' + props.reportType + 'Chart']) {
+        state['ref' + props.reportType + 'Chart'].resize()
+      }
+
       // #######
     }
     onMounted(() => {
