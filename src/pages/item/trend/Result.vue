@@ -1,6 +1,6 @@
 <template>
   <ResultFrame>
-    <ChartFrame chartId="mainTrendChartId" :resize="resize">
+    <ChartFrame chartId="mainTrendChartId" @resize="chartResize">
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
         {{ $t('$scale_bar4') }}
@@ -29,12 +29,21 @@
       </template>
       <template #content>
         <div v-loading="isLoading">
-          <SalesChart :chartId="mainChartId" :resultState="resultState" />
-          <RankingChart :chartId="mainChartId" :resultState="resultState" />
+          <SalesChart
+            :chartId="mainChartId"
+            :resultState="resultState"
+            ref="salesChart"
+          />
+          <RankingChart
+            :chartId="mainChartId"
+            :resultState="resultState"
+            ref="rankingChart"
+            v-if="initialMarket !== 'amazon'"
+          />
         </div>
       </template>
     </ChartFrame>
-    <ChartFrame chartId="mainTrendChartId" :resize="resize">
+    <ChartFrame chartId="mainTrendChartId2" :resize="resize">
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
         {{ $t('$trend_table6') }}
@@ -71,10 +80,10 @@
 </template>
 
 <script>
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, ref } from 'vue'
+import { useRoute } from 'vue-router'
 
 import store from 'src/store/index.js'
-import { useChart } from 'src/util/chart.js'
 
 import ChartFrame from 'src/components/ChartFrame.vue'
 import NButton from 'src/components/NButton'
@@ -110,11 +119,19 @@ export default defineComponent({
     }
   },
   setup(props, { emit }) {
+    const route = useRoute()
+    const initialMarket = route.query?.Cpage || 'rakuten'
+
+    const salesChart = ref(null)
+    const rankingChart = ref(null)
+
+    const chartResize = () => {
+      console.log(salesChart.value)
+      salesChart.value.resize()
+      rankingChart.value.resize()
+    }
+
     const mainChartId = computed(() => `trend-result-${props.reportType}`)
-    const { resize } = useChart({
-      type: 'bar',
-      id: 'mainTrendChartId'
-    })
 
     const emitDownload = (type) => {
       emit('download', type)
@@ -126,9 +143,10 @@ export default defineComponent({
 
     return {
       mainChartId,
-      resize,
       getAllAuthPro,
-      emitDownload
+      emitDownload,
+      chartResize,
+      initialMarket
     }
   }
 })
