@@ -20,6 +20,7 @@
           border
           :tableName="tableName"
           :tableData="tableData"
+          :defaultSort="defaultSort"
           class="max-table max-table1"
         >
           <template #empty>
@@ -64,6 +65,10 @@ export default {
         pageSize: 10
       }
     })
+    const defaultSort = reactive({
+      prop: 'rk',
+      order: 'ascending'
+    })
     state.market = cloneDeep(prop?.data?.info?.market)
     state.date_range = cloneDeep(prop?.data?.info?.date_range)
     state.compare_type = cloneDeep(prop?.data?.info?.compare_type)
@@ -101,6 +106,7 @@ export default {
       {
         label: $t('$trend_index4'),
         prop: 'rk',
+        sortable: prop.emptyReport ? '' : 'custom',
         width: '80'
       },
       {
@@ -218,7 +224,8 @@ export default {
       }
     ]
     return {
-      ...toRefs(state)
+      ...toRefs(state),
+      ...toRefs(defaultSort)
     }
   }
 }
