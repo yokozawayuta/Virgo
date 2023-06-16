@@ -26,7 +26,7 @@
     </p>
     <p class="condition">
       <span class="condition-title">{{ $t('$dashboard_month') }}</span>
-      <el-select v-model="target_date">
+      <el-select v-model="target_date" class="condition-select">
         <el-option
           v-for="item in monthOption"
           :key="item.value"
