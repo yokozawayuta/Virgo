@@ -12,7 +12,8 @@ export const DASHBOARDURL = {
   SETDASHBOARDLAYOUT: '/dashboard/set-dashboard-layout',
   LISTREPORT: '/dashboard/list-report',
   COPYREPORT: '/dashboard/copy-report',
-  GETNOTICESHOPLIST: 'dashboard/get-notice-shop-list'
+  GETNOTICESHOPLIST: '/dashboard/get-notice-shop-list',
+  GETDASHBOARDTRACKDATA: '/dashboard/get-dashboard-track-data'
 }
 
 export function setReport(params) {
@@ -66,4 +67,7 @@ export function copyReport(params) {
 
 export function getNoticeShopList(params) {
   return _post(DASHBOARDURL.GETNOTICESHOPLIST, params)
+}
+export function getDashboardTrackData(params) {
+  return _post(DASHBOARDURL.GETDASHBOARDTRACKDATA, params)
 }
