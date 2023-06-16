@@ -6,3 +6,4 @@ export { default as TitleTrackCondition } from './titleTrack/titleTrackCondition
 export { default as GrownShop } from './grownShop/grownShop.vue'
 export { default as GrownShopCondition } from './grownShop/grownShopCondition.vue'
 export { default as Report } from './Report.vue'
+export { default as Category } from './compentent/category.vue'
