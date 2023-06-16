@@ -9,7 +9,8 @@ export const DASHBOARDURL = {
   GETREPORTCONFIG: '/dashboard/get-report-config',
   SETDASHBOARDLAYOUT: '/dashboard/set-dashboard-layout',
   LISTREPORT: '/dashboard/list-report',
-  COPYREPORT: '/dashboard/copy-report'
+  COPYREPORT: '/dashboard/copy-report',
+  GETNOTICESHOPLIST: 'dashboard/get-notice-shop-list'
 }
 
 export function setReport(params) {
@@ -38,4 +39,8 @@ export function listReport(params) {
 
 export function copyReport(params) {
   return _post(DASHBOARDURL.COPYREPORT, params)
+}
+
+export function getNoticeShopList(params) {
+  return _post(DASHBOARDURL.GETNOTICESHOPLIST, params)
 }

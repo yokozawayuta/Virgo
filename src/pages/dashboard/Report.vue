@@ -71,6 +71,11 @@
 
     <div class="report-container-div">
       <!-- chart -->
+      <ShopCategoryChart
+        v-if="reportType === 1 && Object.keys(data).length > 0"
+        :emptyReport="emptyReport"
+        :data="data"
+      ></ShopCategoryChart>
       <TitleTrack
         v-if="reportType === 7 && Object.keys(data).length > 0"
         :emptyReport="emptyReport"
@@ -89,7 +94,14 @@
       :append-to-body="true"
       class="report-dialog"
     >
+      <text></text>
       <!-- put 《condition》 here!!!!!!!!!-->
+      <ShopCategoryCondition
+        v-if="reportType === 1"
+        :defaultCondition="defaultCondition"
+        :emptyReport="emptyReport"
+        ref="ref1"
+      ></ShopCategoryCondition>
       <TitleTrackCondition
         v-if="reportType === 7 || reportType === 8"
         :defaultCondition="defaultCondition"
@@ -272,7 +284,13 @@ import { NDownLoad } from 'src/util/index.js'
 
 import { NButton, NInput, NDialog } from 'src/components/index.js'
 
-import { TitleTrack, PriceTrack, TitleTrackCondition } from './dashboard.js'
+import {
+  TitleTrack,
+  PriceTrack,
+  TitleTrackCondition,
+  ShopCategoryChart,
+  ShopCategoryCondition
+} from './dashboard.js'
 import fakeData from './fakeData.json'
 
 export default {
@@ -283,7 +301,9 @@ export default {
     NDialog,
     TitleTrack,
     PriceTrack,
-    TitleTrackCondition
+    TitleTrackCondition,
+    ShopCategoryChart,
+    ShopCategoryCondition
   },
   emits: ['refresh'],
   props: {
@@ -296,6 +316,9 @@ export default {
     reportType: {
       required: true,
       default: 1
+    },
+    fakeDateType: {
+      default: ''
     }
   },
   setup(props, { emit }) {
@@ -498,7 +521,7 @@ export default {
       }
       state.copyReportTitle = state.reportTitleVal + 'のコピー'
       if (emptyReport.value) {
-        fetchFakeReportData(props.reportType)
+        fetchFakeReportData(props.reportType + props.fakeDateType)
       } else {
         fetchReportData('search')
       }

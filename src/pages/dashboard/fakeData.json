@@ -1,16 +1,55 @@
 {
   "1": {
+    "success": true,
     "code": 20000,
     "message": "",
-    "success": true,
     "data": {
-      "total_num": 100,
+      "report_id": 10001,
+      "report_title": "report1",
+      "report_type": 1,
       "info": {
+        "shop_title": "店铺1",
+        "category_title": "类目1",
         "market": "rakuten",
-        "date_range": "直近"
+        "date_range": "202101~202104/过去3个月",
+        "date_type": "month"
       },
-      "list": []
-    }
+      "list": [
+        {
+          "date": "202101",
+          "shop_sales": 10000,
+          "category_sales": 20000,
+          "shop_sales_share": 0.5,
+          "share_dod": 1.1,
+          "share_yoy": 1.2
+        },
+        {
+          "date": "202102",
+          "shop_sales": 8000,
+          "category_sales": 20000,
+          "shop_sales_share": 0.4,
+          "share_dod": 0.9,
+          "share_yoy": 0.2
+        },
+        {
+          "date": "202103",
+          "shop_sales": 12000,
+          "category_sales": 20000,
+          "shop_sales_share": 0.6,
+          "share_dod": 1.2,
+          "share_yoy": 1.2
+        },
+        {
+          "date": "202104",
+          "shop_sales": 12000,
+          "category_sales": 20000,
+          "shop_sales_share": 0.6,
+          "share_dod": 0,
+          "share_yoy": 0.2
+        }
+      ]
+    },
+    "msg": ""
   },
   "2": {
     "code": 20000,
