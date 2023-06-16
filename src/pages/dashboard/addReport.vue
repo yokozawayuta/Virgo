@@ -54,8 +54,9 @@ export default {
   setup() {
     const route = useRoute()
     const state = reactive({
-      reportArr: [2, 7, 8],
+      reportArr: [1, 2, 7, 8],
       reportList: [],
+     
       market: route.query.Cpage || 'rakuten',
       reportTypeList: [
         { label: $t('$dashboard_report_1'), type: 1 },
