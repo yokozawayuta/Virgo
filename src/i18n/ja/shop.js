@@ -20,7 +20,7 @@ const search = {
   $shop_search_9: '上昇指数',
   $shop_search_10: '上昇ショップ検索',
   $shop_search_11: 'リスト',
-  $shop_search_12: '追迹',
+  $shop_search_12: '追跡',
   $shop_search_13: '要注意!',
   $shop_search_14: '既に',
   $shop_search_15: '店舗が登録されており、',
@@ -69,7 +69,7 @@ const search = {
   $shop_search_55: '上昇検索'
 }
 const list = {
-  $shop_list_1: '壳上指数(千元)',
+  $shop_list_1: '売上指数(千円)',
   $shop_list_2: '追跡中から検索',
   $shop_list_3: '検索',
   $shop_list_4: 'ショップ名を入力',
