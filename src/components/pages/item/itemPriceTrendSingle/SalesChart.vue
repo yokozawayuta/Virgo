@@ -23,8 +23,7 @@ export default defineComponent({
     const { mergeOption, drawChart, resize, getOption, setOption, getMyChart } =
       useChart({
         type: 'bar',
-        id: salesChartId,
-        unitType: 'sales'
+        id: salesChartId
       })
 
     const tooltipHtml = (params) => {
@@ -51,7 +50,9 @@ export default defineComponent({
         bottom: '30px'
       },
       tooltip: {
-        confine: true,
+        axisPointer: {
+          type: 'shadow'
+        },
         formatter: function (params) {
           return tooltipHtml(params)
         }
@@ -60,6 +61,7 @@ export default defineComponent({
         data: [],
         position: 'left',
         inverse: false,
+        type: 'value',
         nameLocation: 'middle',
         nameGap: 40,
         nameRotate: 90,
@@ -76,6 +78,9 @@ export default defineComponent({
       },
       xAxis: {
         type: 'category',
+        splitLine: {
+          show: false
+        },
         labels: {
           step: 1,
           rotation: -45,
@@ -118,6 +123,7 @@ export default defineComponent({
       drawChart(dom)
     }
     onMounted(() => {
+      // setOption(option)
       mergeOption(option)
       updateOption()
     })

@@ -61,7 +61,10 @@ export default defineComponent({
         y: 'bottom'
       },
       tooltip: {
-        trigger: 'axis'
+        trigger: 'axis',
+        axisPointer: {
+          type: 'shadow'
+        }
       },
       yAxis: {
         data: [],

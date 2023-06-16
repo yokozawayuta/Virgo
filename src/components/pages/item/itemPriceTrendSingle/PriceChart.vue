@@ -1,10 +1,6 @@
 <template>
   <div class="chart-title">{{ $t('$price2') }}</div>
-  <div
-    id="price-trend-line-chart"
-    :style="{ minHeight: '400px' }"
-    @resize="resize"
-  ></div>
+  <div id="price-trend-line-chart" :style="{ minHeight: '400px' }"></div>
 </template>
 
 <script>
@@ -39,7 +35,10 @@ export default defineComponent({
         y: 'bottom'
       },
       tooltip: {
-        trigger: 'axis'
+        trigger: 'axis',
+        axisPointer: {
+          type: 'shadow'
+        }
       },
       yAxis: {
         data: [],
