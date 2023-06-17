@@ -31,6 +31,28 @@
         ></q-icon>
         {{ tableTitle }}
       </template>
+      <template #btns>
+        <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+          <NButton
+            colorType="white"
+            class="btn"
+            @click.stop="emitDownload('xls')"
+          >
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            XLS DL
+          </NButton>
+        </div>
+        <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
+          <NButton
+            colorType="white"
+            class="btn"
+            @click.stop="emitDownload('csv')"
+          >
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            CSV DL
+          </NButton>
+        </div>
+      </template>
       <template #content>
         <div class="item-table-content" v-loading="loading">
           <NTable
@@ -69,6 +91,7 @@ import dayjs from 'dayjs'
 import { DASHBOARDURL, getDashboardTrackData } from 'src/api/dashboard'
 import { ITEM_URL, getItemTrackData, getItemInfo } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 import {
   arrayToString,
   getAddDate,
@@ -80,6 +103,7 @@ import {
 
 import ChartFrame from 'src/components/ChartFrame.vue'
 import ConditionFrame from 'src/components/ConditionFrame.vue'
+import NButton from 'src/components/NButton.vue'
 import NTable from 'src/components/NTable.vue'
 import ResultFrame from 'src/components/ResultFrame.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
@@ -255,6 +279,9 @@ function selectedTrackType() {
     }) ?? state.typeList[0]
 
   return label
+}
+function getAllAuthPro(auth) {
+  return store.getters['example/getAllAuthPro'](auth)
 }
 </script>
 

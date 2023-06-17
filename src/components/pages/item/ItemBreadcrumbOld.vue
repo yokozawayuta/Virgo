@@ -55,6 +55,9 @@ export default defineComponent({
     },
     itemTitle: {
       default: '無名の商品'
+    },
+    track_type: {
+      default: 'price'
     }
   },
   setup(props) {

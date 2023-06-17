@@ -27,7 +27,7 @@
       </div>
       <div class="tab2 link" v-if="catalogId > 0" @click="linkTo('itemTrack')">
         <span>
-          <q-icon name="fas fa-cubes"></q-icon>
+          <q-icon name="fa fa-fw fa-eye"></q-icon>
           {{ $t('$trackItem') }}
         </span>
       </div>
