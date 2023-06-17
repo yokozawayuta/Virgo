@@ -40,11 +40,13 @@ import {
 import { getMonthsInRange } from 'src/util/date.js'
 import { NDownLoad } from 'src/util/download'
 
-import ConditionFrame from 'src/components/ConditionFrame'
-import DateRange from 'src/components/DateRange'
-import NButton from 'src/components/NButton'
-import ResultFrame from 'src/components/ResultFrame'
-import ItemChartMonthlySales from 'src/components/pages/item/ItemChartMonthlySales'
+import {
+  ConditionFrame,
+  DateRange,
+  NButton,
+  ResultFrame
+} from 'src/components/'
+import { ItemChartMonthlySales } from 'src/components/pages/item/'
 
 export default defineComponent({
   name: 'ItemRankTrendMonthlyTrend',
@@ -137,3 +139,18 @@ export default defineComponent({
   }
 })
 </script>
+<style scoped lang="scss">
+:deep(.margin_6) {
+  margin: 6px !important;
+}
+
+:deep(.el-form-item__label) {
+  align-items: center;
+  height: 44px;
+}
+
+:deep(.errorMsg) {
+  margin-bottom: 0;
+  margin-left: 6px;
+}
+</style>

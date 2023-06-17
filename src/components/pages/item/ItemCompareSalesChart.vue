@@ -1,7 +1,7 @@
 <template>
   <ResultFrame>
     <div class="q-mb-md">
-      <ChartFrame :chartId="chartId" @resize="resize" :collapse="true">
+      <ChartFrame :chartId="chartId" @resize="mResize" :collapse="true">
         <template #title>
           <q-icon name="fas fa-list"></q-icon>
           {{ $t('$splineChart') }}
@@ -29,9 +29,14 @@
           </div>
         </template>
         <template #content>
-          <!-- TODO: Chart -->
           <div v-loading="loading">
-            {{ result }}
+            <div class="chart-title">
+              {{ title }}
+            </div>
+            <div
+              :id="chartId + 'line'"
+              :style="{ height: '400px', minHeight: '400px' }"
+            ></div>
           </div>
         </template>
       </ChartFrame>
@@ -39,10 +44,13 @@
   </ResultFrame>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, watch, onMounted } from 'vue'
+import { defineComponent, reactive, toRefs, watch, inject } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
+import { useChart } from 'src/util/chart.js'
+import { numFormat } from 'src/util/numFormat.js'
 
 import { ResultFrame, ChartFrame, NButton } from 'src/components/'
 
@@ -55,40 +63,248 @@ export default defineComponent({
   },
   provides: [],
   props: {
-    loading: {},
-    result: {}
+    loading: {}
   },
   emits: ['download'],
   setup(prop, { emit }) {
     const route = useRoute()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
-      chartId: ''
+      title: $t('$monthly') + $t('$salesIndexUnitOfThousandYen'),
+      showNoData: false,
+      chartId: 'month',
+      result: inject('result'),
+      option: {
+        xAxis: { data: [], axisLabel: { rotate: 45 } },
+        series: [],
+        tooltip: {
+          trigger: 'axis',
+          axisPointer: {
+            type: 'shadow'
+          },
+          textStyle: {
+            color: 'black',
+            width: '200px'
+          },
+          borderWidth: 1,
+          borderColor: '#1c4b9e',
+          formatter: (params) => {
+            const date = params[0].axisValue
+            const html = params.reduce(
+              (html, { color, seriesName, data }) =>
+                `${html}
+                    <tr>
+                      <td style="color:${color}">
+                        ${seriesName}
+                      </td>
+                      <td align="right">
+                        ${numFormat(data / 1000)}${$t('$thousandYen')}
+                      </td>
+                    </tr>`,
+              ''
+            )
+            return `
+            <div style="color:black; font-weight:700; font-size: 12px;">
+              <div>${date}:</div>
+              <table>${html}</table>
+            </div>`
+          }
+        }
+      }
     })
+
+    const trim = (str, length) => {
+      if (str.length > length) {
+        const trimmedString = str.substr(0, length)
+        return trimmedString + '...'
+      } else {
+        return str
+      }
+    }
+
+    const generateChart = () => {
+      const dates = state.result?.dates
+      const list = state.result?.list
+      const topSum = state.result?.total_data.top_sum.trend
+
+      const myDate = []
+      dates?.forEach((i) => {
+        myDate.push(i)
+      })
+      state.option.xAxis.data = myDate
+
+      const all = []
+
+      list?.forEach((item) => {
+        const data = []
+        dates?.forEach((_, index) => {
+          data.push(item.trend[index].sales)
+        })
+
+        all.push({
+          name: trim(item.info.item_title, 20),
+          type: 'line',
+          data,
+          symbol: 'circle',
+          symbolSize: 10,
+          z: 999,
+          emphasis: {
+            itemStyle: {
+              borderColor: 'rgba(100, 100, 100, 0.3)',
+              borderWidth: 10,
+              shadowBlur: 10,
+              shadowColor: 'rgba(200, 200, 200, 0.1)',
+              shadowOffsetY: 5
+            }
+          }
+        })
+      })
+
+      const sum = topSum?.map((item) => item.sales)
+      all.push({
+        name: '合計',
+        type: 'bar',
+        data: sum,
+        symbol: 'circle',
+        symbolSize: 10,
+        z: 999,
+        itemStyle: {
+          color: 'rgba(63,144,237,0.2)'
+        },
+        emphasis: {
+          itemStyle: {
+            borderColor: 'rgba(100, 100, 100, 0.3)',
+            borderWidth: 0
+          }
+        }
+      })
+
+      state.option.series = all
+
+      setOption(lineBaseOption)
+      mergeOption(state.option)
+      const mergedOption = getOption()
+
+      mergedOption.legend = {
+        show: true,
+        bottom: '10'
+      }
+
+      mergedOption.grid.bottom = '50px'
+
+      mergedOption.yAxis = [
+        {
+          axisLabel: {
+            formatter: function (value) {
+              return value / 1000 + '千円'
+            },
+            color: '#000',
+            fontStyle: 'normal',
+            fontWeight: 'normal',
+            fontFamily: 'Helvetica',
+            fontSize: 11
+          }
+        }
+      ]
+
+      setOption(mergedOption)
+      init()
+    }
+
+    watch(
+      () => state.result,
+      () => {
+        if (state.result) {
+          generateChart()
+        }
+      }
+    )
+
+    const mResize = () => {
+      if (getMyChart()) {
+        resize()
+      }
+    }
 
     const emitDownload = (type) => {
       emit('download', type)
-    }
-
-    const resize = () => {
-      //
     }
 
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
 
-    watch(
-      () => prop.loading,
-      () => {}
-    )
+    const { mergeOption, init, resize, getOption, setOption, getMyChart } =
+      useChart({
+        type: 'line',
+        id: 'monthline',
+        unitType: 'sales'
+      })
 
-    onMounted(() => {
-      //
-    })
+    // for Reset
+    const lineBaseOption = {
+      xAxis: {
+        type: 'category',
+        axisLabel: {
+          color: '#000',
+          interval: 0,
+          formatter: function (value) {
+            if (value.length > 11) {
+              return value.slice(0, 11) + '...'
+            } else {
+              return value
+            }
+          }
+        }
+      },
+      yAxis: {
+        type: 'value',
+        splitLine: {
+          show: true
+        },
+        zlevel: 0,
+        axisLabel: {
+          color: '#000',
+          fontStyle: 'normal',
+          fontWeight: 'normal',
+          fontFamily: 'Helvetica',
+          fontSize: 10
+        }
+      },
+      series: [],
+      legend: { show: false },
+      grid: {
+        left: '2%',
+        right: '2%',
+        top: '5%',
+        bottom: '1%',
+        containLabel: true
+      },
+      graphic: [
+        {
+          type: 'image',
+          id: 'logo',
+          right: 'center',
+          bottom: '40%',
+          z: 3,
+          bounding: 'all',
+          style: {
+            image: new Image(),
+            width: 140,
+            height: 40
+          }
+        }
+      ],
+      tooltip: {
+        backgroundColor: 'rgba(235,235,235,0.8)',
+        borderColor: 'rgba(235,235,235,0.8)'
+      }
+    }
 
     return {
-      resize,
+      lineBaseOption,
+      mResize,
+      generateChart,
       emitDownload,
       getAllAuthPro,
       ...toRefs(state)

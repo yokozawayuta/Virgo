@@ -1,12 +1,38 @@
 <template>
-  <Breadcrumb :catalogId="catalogId" :catalogTitle="catalogTitle" />
-  <Condition v-if="market === 'rakuten' || market === 'yahoo'" />
-  <ConditionAmazon v-else />
-  <ResultTable
-    v-if="market === 'rakuten' || market === 'yahoo'"
-    :params="params"
+  <ItemBreadcrumbOld
+    :catalogId="catalogId"
+    :catalogTitle="catalogTitle"
+    v-if="isOld"
   />
-  <ResultTableAmazon v-else :params="params" />
+  <Suspense v-else>
+    <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
+    <template #fallback>
+      <p style="padding: 0 26px">Loading...</p>
+    </template>
+  </Suspense>
+  <div class="b-flex">
+    <div class="tab2 link" @click="linkTo('catalogList')">
+      <span>
+        <q-icon name="fas fa-cubes"></q-icon>
+        {{ $t('$allFolders') }}
+      </span>
+    </div>
+    <div class="tab2 active2">
+      <span>
+        <q-icon name="fas fa-chart-line"></q-icon>
+        {{ $t('$searchItem') }}
+      </span>
+    </div>
+  </div>
+  <div class="main-box item">
+    <Condition v-if="market === 'rakuten' || market === 'yahoo'" />
+    <ConditionAmazon v-else />
+    <ResultTable
+      v-if="market === 'rakuten' || market === 'yahoo'"
+      :params="params"
+    />
+    <ResultTableAmazon v-else :params="params" />
+  </div>
 </template>
 
 <script>
@@ -19,9 +45,9 @@ import {
   watch,
   onMounted
 } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 
-import Breadcrumb from 'src/components/pages/item/ItemBreadcrumbOld'
+import { ItemBreadcrumbOld, ItemBreadCrumb } from 'src/components/pages/item/'
 
 import Condition from 'src/pages/item/searchItem/Condition'
 import ConditionAmazon from 'src/pages/item/searchItem/ConditionAmazon'
@@ -31,7 +57,8 @@ import ResultTableAmazon from 'src/pages/item/searchItem/TableAmazon'
 export default defineComponent({
   name: 'SearchItem',
   components: {
-    Breadcrumb,
+    ItemBreadcrumbOld,
+    ItemBreadCrumb,
     Condition,
     ConditionAmazon,
     ResultTable,
@@ -46,6 +73,7 @@ export default defineComponent({
     'compareItems'
   ],
   setup() {
+    const router = useRouter()
     const route = useRoute()
     // provides
     const showDialogRef = ref(false)
@@ -90,7 +118,13 @@ export default defineComponent({
         : 'ALL',
       params: {}
     })
-
+    const linkTo = (name) => {
+      router.push({
+        name,
+        state: { catalogTitle: state.catalogTitle, catalogId: state.catalogId },
+        query: { Cpage: state.market, catalogId: state.catalogId }
+      })
+    }
     watch(
       () => compareItemsRef.value.length,
       () => {
@@ -108,9 +142,39 @@ export default defineComponent({
         compareItemsRef.value = status
       }
     })
+    // FIXME:
+    // 古いパンくずリストを使うかどうか
+    const isOld = true
+    const currentBreadCrumb = ref([])
     return {
+      linkTo,
+      isOld,
+      currentBreadCrumb,
       ...toRefs(state)
     }
   }
 })
 </script>
+<style scoped lang="scss">
+.main-box {
+  background: #fff;
+  border: 1px solid transparent;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+  margin-bottom: 40px;
+  padding: 0 20px 20px;
+}
+
+.tab2 {
+  &.active2 {
+    background: #fff;
+  }
+
+  &.link {
+    background: transparent;
+
+    &:hover {
+      background: #fff;
+    }
+  }
+}
+</style>

@@ -23,7 +23,12 @@
           </template>
         </NTable>
       </div>
-      <div class="dashboard-more" @click="emptyReport ? '' : goToItemTrack()">
+      <div
+        :class="
+          emptyReport ? 'dashboard-more' : 'dashboard-more shop-hover-underline'
+        "
+        @click="emptyReport ? '' : goToItemTrack()"
+      >
         {{ $t('$dashboard_more') }}
       </div>
     </div>
@@ -58,7 +63,7 @@ export default {
       {
         label: $t('$shopName'),
         prop: 'shop_title',
-        minWidth: '100',
+        width: '220',
         render(h, scope) {
           if (prop.emptyReport) {
             return <span>{scope.shop_title}</span>
@@ -90,7 +95,7 @@ export default {
       {
         label: $t('$category'),
         prop: 'category',
-        minWidth: '120',
+        width: '280',
         render(h, scope) {
           if (scope?.category) {
             return h(
@@ -130,6 +135,7 @@ export default {
                 <span>
                   <span class="blue">{$t('$dashboard_new')}:</span>
                   <HtmlText
+                    class="shop-hover-underline "
                     onClick={() => {
                       window.open(scope.item_url, '_blank')
                     }}

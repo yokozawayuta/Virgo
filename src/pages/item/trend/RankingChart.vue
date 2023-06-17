@@ -48,10 +48,11 @@ export default defineComponent({
       return dates
     })
 
-    const { mergeOption, getOption, setOption, init, drawChart } = useChart({
-      type: 'bar',
-      id: childChartId.value
-    })
+    const { mergeOption, getOption, setOption, init, drawChart, resize } =
+      useChart({
+        type: 'bar',
+        id: childChartId.value
+      })
 
     const isWeekend = (day) => {
       if (props.type === 'month') {
@@ -129,7 +130,8 @@ export default defineComponent({
     })
 
     return {
-      childChartId
+      childChartId,
+      resize
     }
   }
 })

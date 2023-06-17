@@ -1,42 +1,54 @@
 <template>
-  <ItemBreadCrumb :catalogTitle="catalogTitle" :catalogId="catalogId" />
-  <div class="b-flex">
-    <div class="tab2 link">
-      <span @click="linkTo('itemList')">
-        <q-icon name="fas fa-cubes"></q-icon>
-        {{ $t('$itemAll') }}
-      </span>
-    </div>
-    <div class="tab2 active2">
-      <span>
-        <q-icon name="fas fa-chart-line"></q-icon>
-        {{ $t('$trendItem') }}
-      </span>
-    </div>
-    <div class="tab2 link">
-      <span @click="linkTo('itemTrack')">
-        <q-icon name="fas fa-cubes"></q-icon>
-        {{ $t('$trackItem') }}
-      </span>
-    </div>
-  </div>
-  <div class="main-box">
-    <Condition
-      icon="fas fa-sliders-h"
-      :conditionState="conditionState"
-      @update-start-month="updateStartMonth"
-      @update-end-month="updateEndMonth"
-      @update-start-date="updateStartDate"
-      @update-end-date="updateEndDate"
-      @update-report-type="updateReportType"
-      @get-result="getResult"
+  <div class="item">
+    <ItemBreadcrumbOld
+      :catalogTitle="catalogTitle"
+      :catalogId="catalogId"
+      v-if="isOld"
     />
-    <Result
-      :isLoading="isLoading"
-      :reportType="conditionState.reportType"
-      :resultState="resultState"
-      @download="handleDownload"
-    />
+    <Suspense v-else>
+      <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
+      <template #fallback>
+        <p style="padding: 0 26px">Loading...</p>
+      </template>
+    </Suspense>
+    <div class="b-flex">
+      <div class="tab2 link" @click="linkTo('itemList')">
+        <span>
+          <q-icon name="fas fa-cubes"></q-icon>
+          {{ $t('$itemAll') }}
+        </span>
+      </div>
+      <div class="tab2 active2">
+        <span>
+          <q-icon name="fas fa-chart-line"></q-icon>
+          {{ $t('$trendItem') }}
+        </span>
+      </div>
+      <div class="tab2 link" @click="linkTo('track')">
+        <span>
+          <q-icon name="fa fa-fw fa-eye"></q-icon>
+          {{ $t('$trackItem') }}
+        </span>
+      </div>
+    </div>
+    <div class="main-box">
+      <Condition
+        icon="fas fa-sliders-h"
+        :conditionState="conditionState"
+        @update-start-month="updateStartMonth"
+        @update-end-month="updateEndMonth"
+        @update-start-date="updateStartDate"
+        @update-end-date="updateEndDate"
+        @update-report-type="updateReportType"
+        @get-result="getResult"
+      />
+      <Result
+        :isLoading="isLoading"
+        :reportType="conditionState.reportType"
+        :resultState="resultState"
+        @download="handleDownload"
+      />
+    </div>
   </div>
 </template>
 <script>
@@ -45,11 +57,9 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { getCatalogTrend, ITEM_URL } from 'src/api/item'
 import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
-import { getMonthsInRange } from 'src/util/date.js'
-import { NDownLoad } from 'src/util/download'
-import { numFormat } from 'src/util/numFormat'
+import { getMonthsInRange, NDownLoad, numFormat } from 'src/util/'
 
-import ItemBreadCrumb from 'src/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
+import { ItemBreadcrumbOld, ItemBreadCrumb } from 'src/components/pages/item/'
 
 import { initDate } from 'src/pages/shop/commonJs/date'
 
@@ -58,6 +68,7 @@ import Result from './Result.vue'
 
 export default defineComponent({
   components: {
+    ItemBreadcrumbOld,
     ItemBreadCrumb,
     Condition,
     Result
@@ -79,7 +90,9 @@ export default defineComponent({
 
     // 検索結果のloading
     const isLoading = ref(true)
-
+    // FIXME:
+    // 古いパンくずリストを使うかどうか
+    const isOld = true
     // 初期月に関するvalidateした結果を返す
     // FIXME: parameterによる制御を加える
     const setInitialMonth = () => {
@@ -152,6 +165,9 @@ export default defineComponent({
     const linkTo = (name) => {
       router.push({
         path: `/item/${name}`,
+        state: {
+          catalogTitle: catalogTitle.value
+        },
         query: {
           Cpage: initialMarket,
           catalogId: catalogId.value
@@ -250,6 +266,7 @@ export default defineComponent({
     }
 
     return {
+      isOld,
       catalogId,
       catalogTitle,
       linkTo,
@@ -274,5 +291,19 @@ export default defineComponent({
   border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
   padding: 0 20px 20px;
+}
+
+.tab2 {
+  &.active2 {
+    background: #fff;
+  }
+
+  &.link {
+    background: transparent;
+
+    &:hover {
+      background: #fff;
+    }
+  }
 }
 </style>

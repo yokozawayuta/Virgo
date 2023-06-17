@@ -202,10 +202,9 @@ export default defineComponent({
       mergedOption.grid.left = '30px'
       mergedOption.grid.bottom = '10px'
       mergedOption.grid.top = '40px'
-      mergedOption.xAxis.labels = {
-        step: 1,
-        rotation: -45
-      }
+      // not work
+      // mergedOption.xAxis.axisLabel.rotate = 45
+
       const isSaturday = (day) => new Date(day).getDay() === 6
       const isSunday = (day) => new Date(day).getDay() === 0
       mergedOption.xAxis.axisLabel.color = (day) =>

@@ -69,14 +69,24 @@
       </q-icon>
     </div>
 
-    <div class="report-container-div">
+    <div class="report-container-div" v-if="!authError">
       <!-- chart -->
+      <ShopCategoryChart
+        :key="reportType + key"
+        v-if="reportType === 1 && Object.keys(data).length > 0"
+        :emptyReport="emptyReport"
+        :data="data"
+        :reportId="reportId || reportType + (fakeDateType === 'day' ? '1' : '')"
+        ref="ref1Chart"
+      ></ShopCategoryChart>
       <TitleTrack
+        :key="reportType + key"
         v-if="reportType === 7 && Object.keys(data).length > 0"
         :emptyReport="emptyReport"
         :data="data"
       ></TitleTrack>
       <PriceTrack
+        :key="reportType + key"
         v-if="reportType === 8 && Object.keys(data).length > 0"
         :emptyReport="emptyReport"
         :data="data"
@@ -88,6 +98,13 @@
       ></GrownShop>
     </div>
 
+    <div
+      class="report-container-div b-flex b-align-center b-justify-center"
+      v-else
+    >
+      選択された設定が権限ありません。
+    </div>
+
     <el-dialog
       v-model="settingVisible"
       title="設定を変更"
@@ -95,6 +112,13 @@
       class="report-dialog"
     >
       <!-- put 《condition》 here!!!!!!!!!-->
+      <ShopCategoryCondition
+        :key="reportType + 'Condition' + key"
+        v-if="reportType === 1"
+        :defaultCondition="defaultCondition"
+        :emptyReport="emptyReport"
+        ref="ref1"
+      ></ShopCategoryCondition>
       <TitleTrackCondition
         v-if="reportType === 7 || reportType === 8"
         :defaultCondition="defaultCondition"
@@ -284,9 +308,11 @@ import { NButton, NInput, NDialog } from 'src/components/index.js'
 import {
   TitleTrack,
   PriceTrack,
+  TitleTrackCondition,
   GrownShop,
   GrownShopCondition,
-  TitleTrackCondition
+  ShopCategoryChart,
+  ShopCategoryCondition
 } from './dashboard.js'
 import fakeData from './fakeData.json'
 
@@ -300,7 +326,9 @@ export default {
     PriceTrack,
     GrownShop,
     GrownShopCondition,
-    TitleTrackCondition
+    TitleTrackCondition,
+    ShopCategoryChart,
+    ShopCategoryCondition
   },
   emits: ['refresh'],
   props: {
@@ -313,6 +341,9 @@ export default {
     reportType: {
       required: true,
       default: 1
+    },
+    fakeDateType: {
+      default: ''
     }
   },
   setup(props, { emit }) {
@@ -343,10 +374,12 @@ export default {
       data: {}, // ######
       loading: false, // #######
       ref1: null,
+      ref1Chart: null,
       ref2: null,
       ref7: null,
       ref8: null,
-      key: 1
+      key: 1,
+      authError: false
     })
 
     // dialog--start
@@ -420,7 +453,7 @@ export default {
           setVisible('apiDialogVisiable', false)
           setVisible('confirmVisible', false)
           setVisible('copyVisiable', false)
-          setVisible('settingVisiable', false)
+          setVisible('settingVisible', false)
           setVisible('renameVisiable', false)
           // 刷新页面
           if (!emptyReport.value) {
@@ -435,7 +468,6 @@ export default {
                 break
               case 'set':
                 fetchReportData('search')
-                state.key++
                 break
             }
           }
@@ -463,18 +495,27 @@ export default {
             report_type: props.reportType
           }
           state.loading = true
-          res = await getReportData(params)
-          if (res.data.code === 20000) {
-            state.data = res.data.data
+
+          try {
+            res = await getReportData(params)
+            if (res.data.code === 20000) {
+              state.data = res.data.data
+              state.key++
+            }
+          } catch {
+            if (res.data.code === 60001) {
+              state.authError = true
+            }
+          } finally {
+            state.loading = false
           }
-          state.loading = false
           break
       }
     }
 
     function fetchFakeReportData(type) {
       state.data = fakeData[type].data
-      if (type === 2) {
+      if (type * 1 === 2) {
         state.data.list = []
         for (let i = 1; i <= 100; i++) {
           state.data.list.push({
@@ -515,8 +556,10 @@ export default {
 
     async function fetchCondition() {
       const params = {
-        report_id: props.reportId
+        report_id: props.reportId,
+        report_type: props.reportType
       }
+
       const res = await getReportConfig(params)
       const { code, data = {} } = res.data || {}
       if (code === 20000) {
@@ -533,13 +576,20 @@ export default {
       }
       state.copyReportTitle = state.reportTitleVal + 'のコピー'
       if (emptyReport.value) {
-        fetchFakeReportData(props.reportType)
+        fetchFakeReportData(
+          props.reportType + (props.fakeDateType === 'day' ? '1' : '')
+        )
       } else {
         fetchReportData('search')
       }
     }
 
     function resize() {
+      // console.log(state['ref' + props.reportType].resize())
+      if (state['ref' + props.reportType + 'Chart']) {
+        state['ref' + props.reportType + 'Chart'].resize()
+      }
+
       // #######
     }
     onMounted(() => {

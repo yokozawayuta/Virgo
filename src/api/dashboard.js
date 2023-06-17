@@ -1,7 +1,7 @@
 import { _post } from 'boot/axios'
+import { ElMessage } from 'element-plus'
 
 import Validator from './validator'
-
 // import Validator from './validator'
 
 export const DASHBOARDURL = {
@@ -11,7 +11,9 @@ export const DASHBOARDURL = {
   GETREPORTCONFIG: '/dashboard/get-report-config',
   SETDASHBOARDLAYOUT: '/dashboard/set-dashboard-layout',
   LISTREPORT: '/dashboard/list-report',
-  COPYREPORT: '/dashboard/copy-report'
+  COPYREPORT: '/dashboard/copy-report',
+  GETNOTICESHOPLIST: '/dashboard/get-notice-shop-list',
+  GETDASHBOARDTRACKDATA: '/dashboard/get-dashboard-track-data'
 }
 
 export function setReport(params) {
@@ -30,6 +32,52 @@ export function setReport(params) {
       params: ['sales_rise_start', 'sales_rise_end'],
       errorHandle: 'errorParams'
     })
+  }
+
+  if (params.report_type === 1) {
+    rules.push({
+      key: 'platform_shop_code',
+      rules: ['noEmpty'],
+      errorHandle: () => {
+        ElMessage({
+          message: `変更できませんでした。<br/>
+        カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
+          type: 'error',
+          dangerouslyUseHTMLString: true
+        })
+      }
+    })
+    rules.push({
+      key: 'cid_path',
+      rules: ['noEmpty'],
+      errorHandle: () => {
+        ElMessage({
+          message: `変更できませんでした。<br/>
+        カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
+          type: 'error',
+          dangerouslyUseHTMLString: true
+        })
+      }
+    })
+
+    if (params.date_range !== 'fixed_date') {
+      delete params.fixed_date_start
+      delete params.fixed_date_end
+    } else {
+      rules.push({
+        key: 'fixed_date_start',
+        rules: ['endIsBiggerThanStart'],
+        params: ['fixed_date_start', 'fixed_date_end'],
+        errorHandle: () => {
+          ElMessage({
+            message: `変更できませんでした。<br/>
+          カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
+            type: 'error',
+            dangerouslyUseHTMLString: true
+          })
+        }
+      })
+    }
   }
   const validator = new Validator(rules, params)
   const result = validator.validate()
@@ -61,4 +109,11 @@ export function listReport(params) {
 
 export function copyReport(params) {
   return _post(DASHBOARDURL.COPYREPORT, params)
+}
+
+export function getNoticeShopList(params) {
+  return _post(DASHBOARDURL.GETNOTICESHOPLIST, params)
+}
+export function getDashboardTrackData(params) {
+  return _post(DASHBOARDURL.GETDASHBOARDTRACKDATA, params)
 }

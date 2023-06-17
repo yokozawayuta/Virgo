@@ -26,7 +26,7 @@ export default {
   $report_title1: '【価格追跡中リスト】',
   $report_title2: '【成長ショップ】',
   $dashboard_noData: 'No matching records found',
-  $dashboard_price_change: '価格变更',
+  $dashboard_price_change: '価格変更',
   $dashboard_date_type: '集計データ',
   $dashboard_type: '種類',
   $dashboard_mom: '前月シェア増減',
@@ -39,5 +39,6 @@ export default {
   $dashboard_month: '指定月',
   $dashboard_month_compure: '比較月',
   $dashboard_pre_month: '先月',
-  $dashboard_last_sales: '売上增减指数（千円）'
+  $dashboard_last_sales: '売上增减指数（千円）',
+  $dashboard_dateType: '集計データ'
 }

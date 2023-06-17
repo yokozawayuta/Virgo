@@ -1,0 +1,218 @@
+<template>
+  <div class="chart-table">
+    <div class="chart-table-title">
+      <span>
+        {{ $t('$dashboard_dateType') }}:
+        <span>{{ data.info.date_type === 'month' ? '月次' : '週次' }}</span>
+      </span>
+      <span>
+        {{ $t('$dashboard_date') }}:
+        <span>{{ data.info.date_range }}</span>
+      </span>
+      <span>
+        {{ $t('$market') }}:
+        <span>{{ market.replace(market[0], market[0].toUpperCase()) }}</span>
+      </span>
+    </div>
+    <div class="chart-table-content">
+      <div class="table-content">
+        <div
+          :id="'shopCategoryChart' + reportId"
+          style="height: 100%; min-height: 330px"
+        ></div>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+import { reactive, toRefs, onMounted } from 'vue'
+
+import { useChart } from 'src/util/chart.js'
+import { getShare, numFormat, addPercent } from 'src/util/index.js'
+export default {
+  name: 'ShopCategoryChart',
+  props: {
+    data: {},
+    reportId: {}
+  },
+  setup(props, { emit }) {
+    const state = reactive({
+      market: props?.data?.info?.market || 'rakuten'
+    })
+
+    const { mergeOption, init, getOption, setOption, getMyChart, resize } =
+      useChart({
+        type: 'line',
+        id: 'shopCategoryChart' + props.reportId,
+        unitType: 'sales'
+      })
+
+    const option = {
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: {
+          type: 'shadow',
+          shadowStyle: {
+            color: 'rgba(204, 214, 235, 0.25)'
+          }
+        },
+        confine: true,
+        formatter: function (params) {
+          let key1, key2
+          if (props.data.info.date_type === 'month') {
+            key1 = '当月シェア'
+            key2 = '前月シェア増減'
+          } else {
+            key1 = '週次シェア'
+            key2 = '前週シェア増減'
+          }
+          let categoryObj, categoryRow
+          if (params.length === 2) {
+            categoryObj = params[1]
+            categoryRow = ` <tr>
+            <td style="color:${categoryObj.color}">${
+              categoryObj.seriesName
+            }:</td>
+            <td class="bold-font">${numFormat(
+              categoryObj?.data?.value / 1000
+            )}千円<td>
+          </tr>`
+          }
+
+          const mainObj = params[0]
+
+          const html = `
+          <table class="tooltip-table">
+          <tr><td>${mainObj.data.date}<td></tr>
+          <tr>
+            <td style="color:${mainObj.color}">${mainObj.seriesName}:</td>
+            <td class="bold-font">${numFormat(
+              mainObj.data.value / 1000
+            )}千円<td>
+          </tr>
+         ${categoryRow}
+          <tr>
+            <td>${key1}: </td>
+            <td class="bold-font">${getShare(mainObj.data.share)}<td>
+          </tr>
+          <tr>
+            <td>${key2}: </td>
+            <td class="bold-font" style="color:${
+              mainObj.data.dod < 0
+                ? '#F47459'
+                : mainObj.data.dod > 0
+                ? '#5cb85c'
+                : 'black'
+            }">${addPercent(numFormat(mainObj.data.dod * 100, 2))}<td>
+          </tr>
+          <tr>
+            <td>前年シェア増減: </td>
+            <td class="bold-font" style="color:${
+              mainObj.data.yoy < 0
+                ? '#F47459'
+                : mainObj.data.yoy > 0
+                ? '#5cb85c'
+                : 'black'
+            }">${addPercent(numFormat(mainObj.data.yoy * 100, 2))}<td>
+          </tr>
+          </table>
+          `
+          return html
+        }
+      },
+      xAxis: { data: [] },
+      series: []
+    }
+
+    function geneData() {
+      const seriesData = []
+      const xAxisData = []
+
+      const list = props.data.list
+
+      const shopObj = {
+        name: props.data.info.shop_title + '（千円）',
+
+        type: 'bar',
+        yAxisIndex: '0',
+        data: [],
+        itemColor: 'red'
+      }
+      const categoryObj = {
+        name: props.data.info.category_title + '（千円）',
+
+        type: 'line',
+        yAxisIndex: '1',
+        data: []
+      }
+
+      list.forEach((item) => {
+        const data = {
+          date: item.date,
+          share: item.shop_sales_share,
+          yoy: item.share_yoy,
+          dod: item.share_dod,
+          value: item.shop_sales
+        }
+        shopObj.data.push(data)
+        const data2 = {
+          date: item.date,
+          share: item.shop_sales_share,
+          yoy: item.share_yoy,
+          dod: item.share_dod,
+          value: item.category_sales
+        }
+
+        categoryObj.data.push(data2)
+
+        xAxisData.push(item.date + '\n' + getShare(item.shop_sales_share))
+      })
+
+      seriesData.push(shopObj, categoryObj)
+
+      return {
+        seriesData,
+        xAxisData
+      }
+    }
+
+    onMounted(() => {
+      const { seriesData, xAxisData } = geneData()
+      option.series = seriesData
+      option.xAxis.data = xAxisData
+
+      mergeOption(option)
+      let mergedOption = getOption()
+      const yAxis = mergedOption.yAxis
+
+      mergedOption.yAxis = [yAxis, yAxis]
+      mergedOption.xAxis.axisLabel.formatter = (val) => val
+
+      mergedOption.series[0].itemStyle = {
+        normal: { color: '#84c4fc' }
+      }
+      mergedOption.series[1].itemStyle = {
+        normal: { color: '#fca48c' }
+      }
+      mergedOption.legend = {
+        show: true,
+        y: 'bottom'
+      }
+      mergedOption.grid.bottom = '30px'
+      setOption(mergedOption)
+
+      init()
+
+      mergedOption = getOption()
+      mergedOption.xAxis.axisLabel.rotate = 0
+      const myChart = getMyChart()
+      myChart.setOption(mergedOption)
+    })
+
+    return {
+      ...toRefs(state),
+      resize
+    }
+  }
+}
+</script>
