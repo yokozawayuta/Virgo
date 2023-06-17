@@ -118,6 +118,7 @@ export default defineComponent({
       return this.resultState.slice().reverse() // Create a shallow copy and reverse it
     }
   },
+  emits: ['download'],
   setup(props, { emit }) {
     const route = useRoute()
     const initialMarket = route.query?.Cpage || 'rakuten'
@@ -126,9 +127,10 @@ export default defineComponent({
     const rankingChart = ref(null)
 
     const chartResize = () => {
-      console.log(salesChart.value)
-      salesChart.value.resize()
-      rankingChart.value.resize()
+      // FIXME: value is null
+      // console.log(salesChart.value)
+      salesChart.value?.resize()
+      rankingChart.value?.resize()
     }
 
     const mainChartId = computed(() => `trend-result-${props.reportType}`)

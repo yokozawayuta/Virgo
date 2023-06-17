@@ -2,7 +2,7 @@
   <ResultFrame>
     <div class="b-flex b-justify-end">
       <el-form class="form" label-position="right" label-width="120px">
-        <el-form-item :label="$t('$destinationFolder')">
+        <el-form-item :label="$t('$noticeToFolder')">
           <NSelect
             v-model="catalog"
             :dataList="catalogList"
@@ -102,15 +102,19 @@ import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { numFormat } from 'src/util/numFormat'
 
-import ChartFrame from 'src/components/ChartFrame'
-import NButton from 'src/components/NButton'
-import NTable from 'src/components/NTable'
-import ResultFrame from 'src/components/ResultFrame'
-import ToolTip from 'src/components/Tooltip'
-import NSelect from 'src/components/form/NSelect'
-import ItemCompare from 'src/components/pages/item/ItemCompare'
-import ItemNoticeDialog from 'src/components/pages/item/ItemNoticeDialog'
-import ItemNoticePanel from 'src/components/pages/item/ItemNoticePanel'
+import {
+  ChartFrame,
+  NButton,
+  NTable,
+  ResultFrame,
+  Tooltip
+} from 'src/components/'
+import { NSelect } from 'src/components/form/'
+import {
+  ItemCompare,
+  ItemNoticeDialog,
+  ItemNoticePanel
+} from 'src/components/pages/item/'
 
 export default defineComponent({
   inheritAttrs: false,
@@ -335,11 +339,20 @@ export default defineComponent({
                     const oneWeek = () => {
                       switch (state.market) {
                         case 'rakuten':
-                          return $t('$salesDescription7daysRakuten')
+                          return $t('$salesDescription', {
+                            market: '楽天',
+                            date: '7'
+                          })
                         case 'yahoo':
-                          return $t('$salesDescription7daysYahoo')
+                          return $t('$salesDescription', {
+                            market: 'Yahoo',
+                            date: '7'
+                          })
                         default:
-                          return $t('$salesDescription7daysAmazon')
+                          return $t('$salesDescription', {
+                            market: 'Amazon',
+                            date: '7'
+                          })
                       }
                     }
                     return (
@@ -347,7 +360,7 @@ export default defineComponent({
                       {},
                       [
                         h('span', {}, $t('$sales')),
-                        h(ToolTip, {
+                        h(Tooltip, {
                           msg: oneWeek()
                         })
                       ]
@@ -384,11 +397,20 @@ export default defineComponent({
                     const twoWeeks = () => {
                       switch (state.market) {
                         case 'rakuten':
-                          return $t('$salesDescription14daysRakuten')
+                          return $t('$salesDescription', {
+                            market: '楽天',
+                            date: '14'
+                          })
                         case 'yahoo':
-                          return $t('$salesDescription14daysYahoo')
+                          return $t('$salesDescription', {
+                            market: 'Yahoo',
+                            date: '14'
+                          })
                         default:
-                          return $t('$salesDescription14daysAmazon')
+                          return $t('$salesDescription', {
+                            market: 'Amazon',
+                            date: '14'
+                          })
                       }
                     }
                     return (
@@ -396,7 +418,7 @@ export default defineComponent({
                       {},
                       [
                         h('span', {}, $t('$sales')),
-                        h(ToolTip, {
+                        h(Tooltip, {
                           msg: twoWeeks()
                         })
                       ]
@@ -433,16 +455,25 @@ export default defineComponent({
                     const oneMonth = () => {
                       switch (state.market) {
                         case 'rakuten':
-                          return $t('$salesDescription30daysRakuten')
+                          return $t('$salesDescription', {
+                            market: '楽天',
+                            date: '30'
+                          })
                         case 'yahoo':
-                          return $t('$salesDescription30daysYahoo')
+                          return $t('$salesDescription', {
+                            market: 'Yahoo',
+                            date: '30'
+                          })
                         default:
-                          return $t('$salesDescription30daysAmazon')
+                          return $t('$salesDescription', {
+                            market: 'Amazon',
+                            date: '30'
+                          })
                       }
                     }
                     return h('span', {}, [
                       h('span', {}, $t('$sales')),
-                      h(ToolTip, {
+                      h(Tooltip, {
                         msg: oneMonth()
                       })
                     ])

@@ -1,112 +1,158 @@
 <template>
-  <div class="breadCrumb">
-    <template v-for="(item, index) in breadCrumb" :key="index">
-      <span class="split" v-if="index !== 0">></span>
-      <span
-        :class="index > 1 && index < breadCrumb.length - 1 ? 'blue' : ''"
-        @click="
-          index > 1 && index < breadCrumb.length - 1 ? changeFolder() : ''
-        "
+  <div class="item">
+    <ItemBreadcrumbOld v-if="isOld" />
+    <Suspense v-else>
+      <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
+      <template #fallback>
+        <p style="padding: 0 26px">Loading...</p>
+      </template>
+    </Suspense>
+    <div class="b-flex">
+      <div
+        class="tab2"
+        :class="track_type === 'price' ? 'active2' : 'link'"
+        @click="linkTo('itemListTracks', {}, { catalogId: 0, type: 'price' })"
       >
-        {{ item }}
-      </span>
-    </template>
-  </div>
-  <div class="content">
-    <ResultFrame>
-      <ChartFrame
-        :chartId="chartId"
-        @resize="resize"
-        class="n-margin-bottom20"
-        :collapse="true"
+        <span>
+          <q-icon name="fas fa-cubes"></q-icon>
+          {{ $t('$itemListTrackPrice') }}
+        </span>
+      </div>
+      <div
+        class="tab2"
+        :class="track_type === 'title' ? 'active2' : 'link'"
+        @click="linkTo('itemListTracks', {}, { catalogId: 0, type: 'title' })"
       >
-        <template #title>
-          <q-icon
-            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-          ></q-icon>
-        </template>
-        <template #btns>
-          <span @click.stop="showDialog2 = true" class="compare-item">
-            {{ $t('$wayOfCompareItems') }}
-          </span>
-          <div v-if="getAllAuthPro('CsvDownload')" class="margin-right20">
-            <NormalBtn
-              class="btn margin-right20"
-              label="XLS DL"
-              iconLeft="fas fa-download"
-              @click.stop="getItemData('download', 'xls')"
-            ></NormalBtn>
-            <NormalBtn
-              class="btn"
-              label="CSV DL"
-              iconLeft="fas fa-download"
-              @click.stop="getItemData('download', 'csv')"
-            ></NormalBtn>
-          </div>
-        </template>
-        <template #content>
-          <NTable
-            border
-            :tableName="tableName"
-            :defaultSort="defaultSort"
-            :tableData="tableData"
-            @changeSort="getItemData('order', $event)"
-          ></NTable>
-          <div class="pagination-content">
-            <el-pagination
-              background
-              layout="prev, pager, next"
-              :total="totalNum"
-              v-model:current-page="curPage"
-              :pageSize="pageSize"
-              class="b-justify-end q-mt-md"
-            />
-          </div>
-        </template>
-      </ChartFrame>
-    </ResultFrame>
+        <span>
+          <q-icon name="fas fa-chart-line"></q-icon>
+          {{ $t('$itemListTrackPrice') }}
+        </span>
+      </div>
+    </div>
+    <div class="table-content">
+      <ResultFrame>
+        <ChartFrame
+          :chartId="chartId"
+          @resize="resize"
+          class="n-margin-bottom0"
+          :collapse="true"
+        >
+          <template #title>
+            <q-icon
+              name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
+            ></q-icon>
+          </template>
+          <template #btns>
+            <span @click.stop="openDescDialog()" class="compare-item">
+              {{ $t('$wayOfCompareItems') }}
+            </span>
+            <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+              <NButton
+                colorType="white"
+                class="btn"
+                @click.stop="getItemData('download', 'xls')"
+              >
+                <q-icon class="fas fa-download q-mr-xs"></q-icon>
+                XLS DL
+              </NButton>
+            </div>
+            <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
+              <NButton
+                colorType="white"
+                class="btn"
+                @click.stop="getItemData('download', 'csv')"
+              >
+                <q-icon class="fas fa-download q-mr-xs"></q-icon>
+                CSV DL
+              </NButton>
+            </div>
+          </template>
+          <template #content>
+            <NTable
+              border
+              :tableName="tableName"
+              :defaultSort="defaultSort"
+              :tableData="tableData"
+              @changeSort="getItemData('order', $event)"
+            ></NTable>
+            <div class="pagination-content">
+              <el-pagination
+                background
+                layout="prev, pager, next"
+                :total="totalNum"
+                v-model:current-page="curPage"
+                :pageSize="pageSize"
+                class="b-justify-end q-mt-md"
+              />
+            </div>
+          </template>
+        </ChartFrame>
+      </ResultFrame>
+    </div>
   </div>
   <ItemCompare @compare="compare" @clearItems="clearItems"></ItemCompare>
+  <ItemComparisonMethodDescriptionDialog />
+  <ItemNoticePanel v-if="tableData.length > 0" />
 </template>
 
 <script>
-import { reactive, toRefs, ref, watch, onMounted, provide } from 'vue'
+import { reactive, toRefs, ref, watch, onMounted, provide, inject } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
 import { ElMessage, ElTooltip } from 'element-plus'
 
-import { getItemList } from 'src/api/item'
+import { getItemList, ITEM_URL } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { NDownLoad } from 'src/util/download'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat'
+import { NDownLoad, getSmallImg, useMixPagination, numFormat } from 'src/util/'
 
-import ChartFrame from 'src/components/ChartFrame'
-import NTable from 'src/components/NTable'
-import NormalBtn from 'src/components/NormalBtn.vue'
-import ResultFrame from 'src/components/ResultFrame'
-import Tooltip from 'src/components/Tooltip.vue'
-import ItemCompare from 'src/components/pages/item/ItemCompare'
-import SetTrackItemBtn from 'src/components/pages/item/ItemSetTrackItemBtn.vue'
-// import ItemNoticePanel from 'src/components/pages/item/ItemNoticePanel' // not implement until bug solved
+import {
+  ChartFrame,
+  NTable,
+  NButton,
+  ResultFrame,
+  Tooltip
+} from 'src/components/'
+import {
+  ItemBreadCrumb,
+  ItemBreadcrumbOld,
+  ItemCompare,
+  ItemComparisonMethodDescriptionDialog,
+  ItemSetTrackItemBtn,
+  ItemNoticePanel
+} from 'src/components/pages/item/'
 
 export default {
-  components: { ResultFrame, ChartFrame, NormalBtn, NTable, ItemCompare },
+  components: {
+    ResultFrame,
+    ChartFrame,
+    NButton,
+    NTable,
+    ItemCompare,
+    ItemBreadCrumb,
+    ItemBreadcrumbOld,
+    ItemComparisonMethodDescriptionDialog,
+    ItemNoticePanel
+  },
   setup() {
     const router = useRouter()
     const route = useRoute()
     const resize = () => {
       //
     }
+    const showDialog2Ref = ref(false)
+    provide('showDialog2', showDialog2Ref)
+    const openDescDialog = () => {
+      showDialog2Ref.value = true
+    }
     const state = reactive({
       chartId: 'itemTrack',
       breadCrumb: [],
       market: route.query?.Cpage || 'rakuten',
       catalog: route.query?.catalog || 'price', // price, title
-      showDialog2: ref(false)
+      track_type: route.query?.type || 'price',
+      showDialog2: inject('showDialog2')
     })
     const params = reactive({
       market: route.query?.Cpage || 'rakuten',
@@ -128,7 +174,6 @@ export default {
     // item compare
     const pickupItems = ref([])
     provide('compareItems', pickupItems)
-    // const pickupItems = ref(inject('compareItems'))
     const checkInclude = (code) => {
       const arr = pickupItems.value || []
       return (
@@ -153,10 +198,10 @@ export default {
     function getNameList() {
       state.tableName = [
         {
-          minWidth: 75,
+          width: 80,
           prop: 'item_image',
           fixed: true,
-          render(h, scope, $index) {
+          render(h, scope) {
             const img = scope.item_image ? scope.item_image : ''
             const url = getSmallImg(state.market, img)
             return h('img', {
@@ -177,10 +222,9 @@ export default {
         },
         {
           label: $t('$itemName'),
-          minWidth: 240,
+          minWidth: 375,
           prop: 'item_title',
-          fixed: true,
-          render(h, scope, $index) {
+          render(h, scope) {
             return h(
               <div>
                 <a
@@ -201,34 +245,68 @@ export default {
         },
         {
           label: $t('$category'),
-          minWidth: 90,
+          minWidth: 210,
           prop: 'index',
-          fixed: true,
           render(h, scope) {
-            return h(
-              <div class="table-category">
-                {Object.keys(scope?.category)?.map((key, index) => (
-                  <span>
-                    {index > 0 ? <span class="red">»</span> : ''}
-                    <span
-                      class="table-title"
-                      onClick={() => {
-                        getItemData('category', key)
-                      }}
-                    >
-                      {scope?.category[key]}
-                    </span>
-                  </span>
-                ))}
-              </div>
-            )
+            const html = () => {
+              if (scope.category) {
+                return Object.keys(scope?.category)?.map((item, index) =>
+                  h('span', { key: index }, [
+                    index > 0 ? h('span', { class: 'red' }, ' » ') : '',
+                    h(
+                      'span',
+                      {
+                        class: 'table-title',
+                        onClick: () => {
+                          const query = () => {
+                            if (index === 0) {
+                              return {
+                                Cpage: state.market,
+                                lv1cid: item.replace('@', '').split('#')[2],
+                                page: 1,
+                                catalogId: 0
+                              }
+                            } else if (index === 1) {
+                              return {
+                                Cpage: state.market,
+                                lv2cid: item.replace('@', '').split('#')[3],
+                                page: 1,
+                                catalogId: 0
+                              }
+                            } else if (index === 2) {
+                              return {
+                                Cpage: state.market,
+                                lv3cid: item.replace('@', '').split('#')[4],
+                                page: 1,
+                                catalogId: 0
+                              }
+                            } else if (index === 3) {
+                              return {
+                                Cpage: state.market,
+                                lv4cid: item.replace('@', '').split('#')[5],
+                                page: 1,
+                                catalogId: 0
+                              }
+                            }
+                          }
+                          linkTo('itemListItem', {}, query())
+                        }
+                      },
+                      scope?.category[item]
+                    )
+                  ])
+                )
+              } else {
+                return ''
+              }
+            }
+            return h('div', { class: 'table-category' }, [h(html)])
           }
         },
         {
           label: $t('$shopName'),
-          minWidth: 240,
+          width: 100,
           prop: 'shop_title',
-          fixed: true,
           render(h, scope) {
             return h(
               <div>
@@ -241,16 +319,14 @@ export default {
         },
         {
           label: state.market === 'amazon' ? $t('$price3') : $t('$price2'),
-          minWidth: 60,
+          minWidth: 70,
           prop: 'price',
-          sortable: 'custom',
-          fixed: true
+          sortable: 'custom'
         },
         {
           label: $t('$freePostage'),
-          minWidth: 45,
+          minWidth: 30,
           prop: 'free_postage',
-          fixed: true,
           render(h, scope) {
             return h(
               <div>
@@ -270,9 +346,8 @@ export default {
         },
         {
           label: $t('$inventory'),
-          minWidth: 45,
+          minWidth: 30,
           prop: 'has_inventory',
-          fixed: true,
           render(h, scope) {
             return h(
               <div>
@@ -294,10 +369,8 @@ export default {
         },
         {
           label: $t('$point'),
-          minWidth: 45,
+          minWidth: 30,
           prop: 'point',
-          sortable: 'custom',
-          fixed: true,
           render(h, scope) {
             return h(
               <div>
@@ -312,12 +385,11 @@ export default {
         {
           label: $t('$lastSaleAll'),
           prop: 'last_total',
-          sortable: 'custom',
+          minWidth: 400,
           children: [
             {
               label: $t('$7days'),
               minWidth: 80,
-              sortable: 'custom',
               children: [
                 {
                   label: $t('$sales'),
@@ -328,11 +400,20 @@ export default {
                   headerRender(h, scope) {
                     let str = ''
                     if (state.market === 'rakuten') {
-                      str = $t('$salesDescription7daysRakuten')
+                      str = $t('$salesDescription', {
+                        market: '楽天',
+                        date: '7'
+                      })
                     } else if (state.market === 'yahoo') {
-                      str = $t('$salesDescription7daysYahoo')
+                      str = $t('$salesDescription', {
+                        market: 'Yahoo',
+                        date: '7'
+                      })
                     } else {
-                      str = $t('$salesDescription7daysAmazon')
+                      str = $t('$salesDescription', {
+                        market: 'Amazon',
+                        date: '7'
+                      })
                     }
                     return (
                       <span>
@@ -354,7 +435,6 @@ export default {
             {
               label: $t('$14days'),
               minWidth: 80,
-              sortable: 'custom',
               children: [
                 {
                   label: $t('$sales'),
@@ -365,11 +445,20 @@ export default {
                   headerRender(h, scope) {
                     let str = ''
                     if (state.market === 'rakuten') {
-                      str = $t('$salesDescription14daysRakuten')
+                      str = $t('$salesDescription', {
+                        market: '楽天',
+                        date: '14'
+                      })
                     } else if (state.market === 'yahoo') {
-                      str = $t('$salesDescription14daysYahoo')
+                      str = $t('$salesDescription', {
+                        market: 'Yahoo',
+                        date: '14'
+                      })
                     } else {
-                      str = $t('$salesDescription14daysAmazon')
+                      str = $t('$salesDescription', {
+                        market: 'Amazon',
+                        date: '14'
+                      })
                     }
                     return (
                       <span>
@@ -391,7 +480,6 @@ export default {
             {
               label: $t('$30days'),
               minWidth: 80,
-              sortable: 'custom',
               children: [
                 {
                   label: $t('$sales'),
@@ -402,11 +490,20 @@ export default {
                   headerRender(h, scope) {
                     let str = ''
                     if (state.market === 'rakuten') {
-                      str = $t('$salesDescription30daysRakuten')
+                      str = $t('$salesDescription', {
+                        market: '楽天',
+                        date: '30'
+                      })
                     } else if (state.market === 'yahoo') {
-                      str = $t('$salesDescription30daysYahoo')
+                      str = $t('$salesDescription', {
+                        market: 'Yahoo',
+                        date: '30'
+                      })
                     } else {
-                      str = $t('$salesDescription30daysAmazon')
+                      str = $t('$salesDescription', {
+                        market: 'Amazon',
+                        date: '30'
+                      })
                     }
                     return (
                       <span>
@@ -425,24 +522,23 @@ export default {
                 }
               ]
             }
-          ],
-          minWidth: 360
+          ]
         },
         {
           label: $t('$reviewNum2'),
-          minWidth: 60,
+          width: 60,
           prop: 'review_num',
           sortable: 'custom'
         },
         {
           label: $t('$evaluation'),
-          minWidth: 45,
+          width: 45,
           prop: 'review_rate',
           sortable: 'custom'
         },
         {
           label: $t('$addTime'),
-          minWidth: 90,
+          width: 90,
           prop: 'notice_date',
           sortable: 'custom'
         },
@@ -450,6 +546,7 @@ export default {
           label: $t('$track'),
           width: 90,
           prop: 'index',
+          fixed: 'right',
           render(h, scope) {
             const priceValue = () => {
               return scope.status?.price_track ? $t('$open') : $t('$close')
@@ -458,7 +555,7 @@ export default {
               return scope.status?.price_title ? $t('$open') : $t('$close')
             }
             return h('div', {}, [
-              h(SetTrackItemBtn, {
+              h(ItemSetTrackItemBtn, {
                 market: state.market,
                 unique_item_code: scope.unique_item_code,
                 track_type: 'price',
@@ -466,7 +563,7 @@ export default {
                 bool: scope.status?.price_track,
                 type: $t('$priceOmit')
               }),
-              h(SetTrackItemBtn, {
+              h(ItemSetTrackItemBtn, {
                 market: state.market,
                 unique_item_code: scope.unique_item_code,
                 track_type: 'title',
@@ -480,6 +577,7 @@ export default {
         {
           label: $t('$operate'),
           width: 60,
+          fixed: 'right',
           render(h, scope) {
             return h(
               ElTooltip,
@@ -528,7 +626,7 @@ export default {
         params.cid_path = info
       } else if (type === 'download') {
         params.dl_type = info
-        NDownLoad(params, '/item/get-item-list', info)
+        NDownLoad(params, ITEM_URL.GETITEMLIST, info)
         return
       }
       queryData(1, true)
@@ -587,9 +685,12 @@ export default {
       if (type === 'detail') {
         router.push({
           name: 'itemRankTrend',
-          query: { market: state.market, code }
-        }) // detail button
+          query: { Cpage: state.market, unique_item_code: code }
+        })
       }
+    }
+    const linkTo = (name, state, query) => {
+      router.push({ name, state, query })
     }
 
     function getAllAuthPro(auth) {
@@ -613,8 +714,14 @@ export default {
         pickupItems.value = status
       }
     })
-
+    // FIXME:
+    // 古いパンくずリストを使うかどうか
+    const isOld = true
+    const currentBreadCrumb = ref([])
     return {
+      openDescDialog,
+      isOld,
+      currentBreadCrumb,
       ...toRefs(state),
       params,
       loading,
@@ -632,6 +739,7 @@ export default {
       openSetDialog,
       changeFolder,
       goToPath,
+      linkTo,
       getAllAuthPro,
       resize,
       ElTooltip
@@ -645,11 +753,12 @@ export default {
   height: auto;
 }
 
-.content {
+.table-content {
   background: #fff;
-  border: 1px solid #ccc;
-  min-height: 500px;
-  padding: 20px;
+  border: 1px solid transparent;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+  margin-bottom: 40px;
+  padding: 0 20px 20px;
 }
 
 .blue {
@@ -689,5 +798,19 @@ export default {
 
 :deep(.el-table th .cell) {
   line-height: 110% !important;
+}
+
+.tab2 {
+  &.active2 {
+    background: #fff;
+  }
+
+  &.link {
+    background: transparent;
+
+    &:hover {
+      background: #fff;
+    }
+  }
 }
 </style>

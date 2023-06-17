@@ -49,20 +49,11 @@ export default defineComponent({
         market: state.market,
         item_url: trimmed(state.inputUrl),
         catalog_id: state.catalogId
+      }).then((res) => {
+        state.refresh = true
+        ElMessage.success('1' + $t('$itemTrackSuccess'))
+        state.inputUrl = ''
       })
-        .then((res) => {
-          state.refresh = true
-          ElMessage.success('1' + $t('$itemTrackSuccess'))
-          state.inputUrl = ''
-        })
-        .catch((res) => {
-          errorHandler(res)
-        })
-    }
-    const errorHandler = (res) => {
-      if (!res) {
-        ElMessage.error($t('$catchError'))
-      }
     }
     return {
       trimmed,

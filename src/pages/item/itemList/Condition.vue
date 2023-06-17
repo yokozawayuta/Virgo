@@ -29,7 +29,7 @@
 import { defineComponent, reactive, toRefs } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { ConditionFrame, NButton } from 'src/components/NButton'
+import { ConditionFrame, NButton } from 'src/components/'
 import { ItemFilterByWord, ItemNoticeByUrl } from 'src/components/pages/item/'
 
 export default defineComponent({
