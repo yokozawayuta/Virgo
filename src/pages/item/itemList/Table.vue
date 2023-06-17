@@ -183,6 +183,7 @@ export default defineComponent({
       catalog: '',
       catalogList: [],
       catalogId: route.query?.catalogId ? route.query.catalogId : 0,
+      catalogTitle: history.state.catalogTitle,
       market: route.query?.Cpage || 'rakuten',
       checkedName: [],
       unique_item_codes: [],
@@ -636,6 +637,7 @@ export default defineComponent({
                       const myState = {
                         Cpage: state.market,
                         catalogId: state.catalogId,
+                        catalogTitle: state.catalogTitle,
                         unique_item_code: scope.unique_item_code,
                         platform_shop_code: ''
                       }
@@ -771,7 +773,7 @@ export default defineComponent({
       if (state.checkedName.length > 0) {
         state.showMoveDialog = true
       } else {
-        ElMessage.error($t('$itemCheckboxIsEmpty'))
+        ElMessage.warning($t('$itemCheckboxIsEmpty'))
       }
     }
 
@@ -849,7 +851,7 @@ export default defineComponent({
       if (state.unique_item_codes.length > 0) {
         state.showDialog = true
       } else {
-        ElMessage.error($t('$itemCheckboxIsEmpty'))
+        ElMessage.warning($t('$itemCheckboxIsEmpty'))
       }
     }
 

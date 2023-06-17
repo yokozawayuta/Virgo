@@ -12,13 +12,23 @@
           <a
             class="text-white text-bold text-subtitle1"
             @click="
-              linkTo('itemTrackFromItemList', {
-                Cpage: market,
-                unique_item_codes: [uniqueItemCode],
-                type: 'price',
-                catalog_id: 0,
-                cid_path: ''
-              })
+              linkTo(
+                'itemTrackFromItemList',
+                {
+                  Cpage: market,
+                  unique_item_codes: [uniqueItemCode],
+                  type: 'price',
+                  catalog_id: catalogId,
+                  cid_path: ''
+                },
+                {
+                  Cpage: market,
+                  unique_item_codes: [uniqueItemCode],
+                  type: 'price',
+                  catalog_id: catalogId,
+                  cid_path: ''
+                }
+              )
             "
           >
             {{ $t('$linkToPriceTrackHistory') }}
@@ -229,9 +239,8 @@ export default defineComponent({
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
-    const linkTo = (name, param) => {
-      const mall = state.market !== 'rakuten' ? { Cpage: state.market } : {}
-      router.push({ name, state: param, query: { ...mall, ...param } })
+    const linkTo = (name, state, param) => {
+      router.push({ name, state, query: { ...param } })
     }
 
     watch(

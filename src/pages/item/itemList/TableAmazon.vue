@@ -76,7 +76,7 @@
     </ChartFrame>
     <div class="q-mt-md b-flex b-justify-end">
       <el-form class="form" label-position="right" label-width="120px">
-        <el-form-item :label="$t('$destinationFolder')">
+        <el-form-item :label="$t('$noticeToFolder')">
           <NSelect
             v-model="catalog"
             :dataList="catalogList"

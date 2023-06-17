@@ -1,6 +1,6 @@
 <template>
   <div class="item">
-    <div class="breadCrumb">
+    <div class="breadCrumb" v-if="isOld">
       <template v-for="(item, index) in breadCrumb" :key="index">
         <span class="split" v-if="index !== 0">></span>
         <span
@@ -13,6 +13,12 @@
         </span>
       </template>
     </div>
+    <Suspense v-else>
+      <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
+      <template #fallback>
+        <p style="padding: 0 26px">Loading...</p>
+      </template>
+    </Suspense>
     <div class="content">
       <ResultFrame>
         <ChartFrame
@@ -78,25 +84,34 @@ import { useRouter, useRoute } from 'vue-router'
 import dayjs from 'dayjs'
 import { ElMessage, ElTooltip } from 'element-plus'
 
-import { getItemList } from 'src/api/item'
+import { getItemList, ITEM_URL } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { NDownLoad } from 'src/util/download'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat'
+import { NDownLoad, getSmallImg, useMixPagination, numFormat } from 'src/util/'
 
-import ChartFrame from 'src/components/ChartFrame'
-import NTable from 'src/components/NTable'
-import NormalBtn from 'src/components/NormalBtn.vue'
-import ResultFrame from 'src/components/ResultFrame'
-import Tooltip from 'src/components/Tooltip.vue'
-import ItemCompare from 'src/components/pages/item/ItemCompare'
-import SetTrackItemBtn from 'src/components/pages/item/ItemSetTrackItemBtn.vue'
+import {
+  ChartFrame,
+  NTable,
+  NormalBtn,
+  ResultFrame,
+  Tooltip
+} from 'src/components/'
+import {
+  ItemBreadCrumb,
+  ItemCompare,
+  SetTrackItemBtn
+} from 'src/components/pages/item/'
 // import ItemNoticePanel from 'src/components/pages/item/ItemNoticePanel' // not implement until bug solved
 
 export default {
-  components: { ResultFrame, ChartFrame, NormalBtn, NTable, ItemCompare },
+  components: {
+    ResultFrame,
+    ChartFrame,
+    NormalBtn,
+    NTable,
+    ItemCompare,
+    ItemBreadCrumb
+  },
   setup() {
     const router = useRouter()
     const route = useRoute()
@@ -557,7 +572,7 @@ export default {
         params.cid_path = info
       } else if (type === 'download') {
         params.dl_type = info
-        NDownLoad(params, '/item/get-item-list', info)
+        NDownLoad(params, ITEM_URL.GETITEMLIST, info)
         return
       }
       queryData(1, true)
@@ -642,8 +657,13 @@ export default {
         pickupItems.value = status
       }
     })
-
+    // FIXME:
+    // 古いパンくずリストを使うかどうか
+    const isOld = true
+    const currentBreadCrumb = ref([])
     return {
+      isOld,
+      currentBreadCrumb,
       ...toRefs(state),
       params,
       loading,

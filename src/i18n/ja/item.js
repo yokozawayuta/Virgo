@@ -60,6 +60,7 @@ export default {
   $track: '追跡',
   $trackType: '追跡種類',
   $destinationFolder: '移動先フォルダ',
+  $noticeToFolder: '追跡先フォルダ',
   $change: '変更',
   $newFolder: '新規フォルダ',
   $have: '有',
@@ -139,5 +140,7 @@ export default {
   $report: 'レポート',
   $salesPeriod: '売上期間',
   $rankPeriod: 'ランク期間',
-  $ranking: 'ランキング'
+  $ranking: 'ランキング',
+  $emptyIsNotAllowed: '空白は許可されていません。',
+  $trackFromItemList: '価格調整履歴'
 }

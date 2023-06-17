@@ -137,7 +137,8 @@ breadCrumb().then((data) => {
 if (!['rakuten', 'yahoo'].includes(market)) {
   // redirect to
 }
-alert(state.more * 1 > 0)
+// TODO: パラメータが無い時もなるので、消しました。
+// alert(state.more * 1 > 0)
 const { loading, curPage, pageSize, result, totalNum, fetchData } =
   usePagination({
     apiFunc: state.more * 1 > 0 ? getDashboardTrackData : getItemTrackData,

@@ -1,5 +1,11 @@
 <template>
-  <ItemBreadcrumbOld />
+  <ItemBreadcrumbOld v-if="isOld" />
+  <Suspense v-else>
+    <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
+    <template #fallback>
+      <p style="padding: 0 26px">Loading...</p>
+    </template>
+  </Suspense>
   <Sales :uniqueItemCodes="uniqueItemCodes" @download="handleDownload" />
   <Ranking :uniqueItemCodes="uniqueItemCodes" />
   <ItemCompareResultTable @download="handleDownload" />
@@ -13,6 +19,7 @@ import { NDownLoad } from 'src/util/download'
 
 import {
   ItemBreadcrumbOld,
+  ItemBreadCrumb,
   ItemCompareResultTable
 } from 'src/components/pages/item/'
 
@@ -21,7 +28,13 @@ import Sales from 'src/pages/item/compare/Sales.vue'
 
 export default defineComponent({
   name: 'ItemCompareIndex',
-  components: { ItemBreadcrumbOld, Sales, Ranking, ItemCompareResultTable },
+  components: {
+    ItemBreadcrumbOld,
+    ItemBreadCrumb,
+    Sales,
+    Ranking,
+    ItemCompareResultTable
+  },
   provides: ['dateStart', 'dateEnd', 'result'],
   setup(_, { emit }) {
     const route = useRoute()
@@ -49,8 +62,13 @@ export default defineComponent({
       }
       NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, type)
     }
-
+    // FIXME:
+    // 古いパンくずリストを使うかどうか
+    const isOld = true
+    const currentBreadCrumb = ref([])
     return {
+      isOld,
+      currentBreadCrumb,
       handleDownload,
       ...toRefs(state)
     }

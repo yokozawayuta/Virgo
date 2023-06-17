@@ -1,7 +1,8 @@
 <template>
   <div>
-    test（※このページ使われてないのでパンくず置き場にする。
-    昔の書き方に直したものです。そのうち削除する。）
+    test（ ※このページ使われてないのでパンくず置き場にする。
+    昔の書き方に直したものです。 え、コレ使い方むずいな。
+    誰か使い方わかった人に教えてもらおう。）
     <Suspense>
       <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
       <template #fallback>
@@ -29,7 +30,7 @@ export default defineComponent({
   },
   setup() {
     const selectedTab = 'track'
-    const currentBreadCrumb = ref([])
+    const currentBreadCrumb = ref([]) // currentBreadCrumb is not iteratable.
     const changeBreadCrumb = (value) => {
       currentBreadCrumb.value = value
     }
@@ -43,7 +44,7 @@ export default defineComponent({
 
 /**
  *
- * 子コンポーネントに書いて、最低限動くやつ
+ * 子コンポーネントに書いて、最低限動く？やつ。
  *
  * */
 import { useRoute } from 'vue-router'
