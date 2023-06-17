@@ -72,7 +72,6 @@ import {
   arrayToString,
   getAddDate,
   NDownLoad,
-  toCamelize,
   usePagination
   // useMixPagination
 } from 'src/util'
@@ -154,7 +153,7 @@ function getParams() {
   const clid = uic ? undefined : catalogId
 
   return {
-    Cpage: toCamelize(market).replace(/^Rakuten$/, ''),
+    Cpage: market.toLowerCase().replace(/^rakuten$/, ''),
     date_start: state.dateStart,
     date_end: state.dateEnd,
     track_type: state.track_type,
@@ -221,6 +220,7 @@ function getData(type, info) {
       // apiとpageのparameterの違いを吸収
       delete params.market
 
+      console.log({ path: route.path, query: params })
       router.push({ path: route.path, query: params })
 
       state.selectedTrackType = selectedTrackType()

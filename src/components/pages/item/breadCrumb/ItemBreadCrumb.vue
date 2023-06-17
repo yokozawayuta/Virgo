@@ -17,7 +17,7 @@ import { ElMessage } from 'element-plus'
 
 import { getCatalogList, RESPONSE_CODE_SUCCESS } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
-import { arrayToString, toCamelize, generateURL } from 'src/util'
+import { arrayToString, toCamelize, generateURL, filterParams } from 'src/util'
 
 const route = useRoute()
 const props = defineProps(['currentBreadCrumb'])
@@ -30,7 +30,11 @@ const state = reactive({
     { linkName: toCamelize(market) },
     {
       linkName: $t('$itemAnalysis'),
-      routerParam: { path: '/item', query: {} }
+      routerParam: {
+        path: '',
+        name: 'catalogList', // FIXME: 商品分析のTOPはどこに飛ばせば？
+        query: filterParams({ Cpage: market })
+      }
     }
   ],
   breadCrumb: [],
@@ -45,7 +49,7 @@ watchEffect(() => {
           linkName: state.catalogInfo.catalog_title,
           routerParam: {
             path: '/item/catalogList',
-            query: { catalogId }
+            query: filterParams({ catalogId, Cpage: market })
           }
         }
       ]
@@ -53,7 +57,13 @@ watchEffect(() => {
         { linkName: $t('$all') }, // TODO: ALL == catalogListで冗長では？
         {
           linkName: $t('$gotoItemInCatalog'),
-          routerParam: { path: '', name: 'itemListItem', query: {} }
+          routerParam: {
+            path: '',
+            name: 'itemListItem',
+            query: filterParams({
+              Cpage: market
+            })
+          }
         }
       ]
 
@@ -61,7 +71,13 @@ watchEffect(() => {
     ...state.defaultBreadCrumb,
     {
       linkName: $t('$allFolders'),
-      routerParam: { path: '', name: 'catalogList', query: {} }
+      routerParam: {
+        path: '',
+        name: 'catalogList',
+        query: filterParams({
+          Cpage: market
+        })
+      }
     },
     ...catalogLink,
     ...props.currentBreadCrumb
