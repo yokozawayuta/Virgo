@@ -65,7 +65,7 @@ export default defineComponent({
   props: {
     loading: {}
   },
-  emits: ['download'],
+  emits: ['monthlySalesResult', 'download'],
   setup(prop, { emit }) {
     const route = useRoute()
     const state = reactive({
@@ -73,7 +73,7 @@ export default defineComponent({
       title: $t('$monthly') + $t('$salesIndexUnitOfThousandYen'),
       showNoData: false,
       chartId: 'month',
-      result: inject('result'),
+      result: inject('monthlySalesResult'),
       option: {
         xAxis: { data: [], axisLabel: { rotate: 45 } },
         series: [],

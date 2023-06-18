@@ -35,7 +35,7 @@ export default defineComponent({
     Ranking,
     ItemCompareResultTable
   },
-  provides: ['dateStart', 'dateEnd', 'result'],
+  provides: ['dateStart', 'dateEnd', 'monthlySalesResult', 'trendRankResult'],
   setup(_, { emit }) {
     const route = useRoute()
     const state = reactive({
@@ -46,10 +46,10 @@ export default defineComponent({
     provide('dateStart', dateStartRef)
     const dateEndRef = ref('')
     provide('dateEnd', dateEndRef)
-    const resultRef = ref('')
-    provide('result', resultRef)
-    const result2Ref = ref('')
-    provide('result2', result2Ref)
+    const monthlySalesResultRef = ref('')
+    provide('monthlySalesResult', monthlySalesResultRef)
+    const trendRankResultRef = ref('')
+    provide('trendRankResult', trendRankResultRef)
 
     const handleDownload = (type) => {
       const params = {

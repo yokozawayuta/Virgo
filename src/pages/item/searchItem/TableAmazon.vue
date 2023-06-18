@@ -281,8 +281,7 @@ export default defineComponent({
         },
         // price
         {
-          label:
-            route.query?.Cpage === 'amazon' ? $t('$price3') : $t('$price2'),
+          label: $t('$price3'),
           width: 70,
           prop: 'price',
           sortable: 'custom',
