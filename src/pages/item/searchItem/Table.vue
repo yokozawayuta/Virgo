@@ -259,8 +259,7 @@ export default defineComponent({
         },
         // price
         {
-          label:
-            route.query?.Cpage === 'amazon' ? $t('$price3') : $t('$price2'),
+          label: $t('$price2'),
           width: 70,
           prop: 'price',
           sortable: 'custom',
@@ -759,12 +758,14 @@ export default defineComponent({
         state.params.order_type = info.order === 'descending' ? 'desc' : 'asc'
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
-        mixParams.params = cloneDeep(state.params)
+        const data = cloneDeep(state.params)
+        mixParams.params = data
         queryData(1, true)
       } else if (type === 'download') {
         NDownLoad({ ...state.params, dl_type: info }, ITEM_URL.SEARCHITEM, info)
       } else if (type === 'search') {
-        mixParams.params = cloneDeep(state.params)
+        const data = cloneDeep(state.params)
+        mixParams.params = data
         queryData(1, true)
       }
     }
