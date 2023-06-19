@@ -92,6 +92,7 @@
         :data="data"
       ></PriceTrack>
       <GrownShop
+        :key="reportType + key"
         v-if="reportType === 2 && Object.keys(data).length > 0"
         :emptyReport="emptyReport"
         :data="data"
