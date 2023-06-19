@@ -22,6 +22,7 @@ export { default as ItemCompareRankingCondition } from './ItemCompareRankingCond
 export { default as ItemCompareResultTable } from './ItemCompareResultTable.vue'
 export { default as ItemCompareSalesChart } from './ItemCompareSalesChart.vue'
 export { default as ItemCompareSalesCondition } from './ItemCompareSalesCondition.vue'
+export { default as ItemDailyDetailTable } from './ItemDailyDetailTable.vue'
 
 // plan to replace
 export { default as ItemBreadcrumbOld } from './ItemBreadcrumbOld.vue'

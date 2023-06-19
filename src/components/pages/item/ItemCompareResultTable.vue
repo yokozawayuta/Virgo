@@ -47,14 +47,7 @@
   </ResultFrame>
 </template>
 <script>
-import {
-  defineComponent,
-  reactive,
-  toRefs,
-  watch,
-  onMounted,
-  inject
-} from 'vue'
+import { defineComponent, reactive, toRefs, watch, inject, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { ElTooltip } from 'element-plus'
@@ -84,9 +77,11 @@ export default defineComponent({
       market: route.query?.Cpage || 'rakuten',
       chartId: '',
       loading: false,
-      result: inject('result'),
+      result: inject('monthlySalesResult'),
       tableData: [],
-      tableName: []
+      tableName: [],
+      unique_item_codes: [],
+      checkedName: []
     })
 
     const resize = () => {
@@ -118,8 +113,7 @@ export default defineComponent({
           item_url: item.info.item_url,
           item_image: item.info.item_image,
           shop_title: item.info.shop_title,
-          // FIXME: there is no shop_url in response
-          shop_url: '',
+          shop_url: item.info.shop_url,
           ...sales
         })
       })
@@ -130,24 +124,6 @@ export default defineComponent({
       all.push(
         // checkbox
         {
-          headerRender(h) {
-            const vnode = h('div', [
-              h(
-                'span',
-                { style: 'display: inline-block; margin-bottom: 4px;' },
-                $t('$choose')
-              ),
-              h('input', {
-                type: 'checkbox',
-                onChange(event) {
-                  selectAllCheckBox(event.srcElement.checked)
-                },
-                class: 'all-check',
-                style: 'margin-right: 0px; transform: scale(1.4);'
-              })
-            ])
-            return vnode
-          },
           label: $t('$choose'),
           width: 50,
           fixed: true,
@@ -289,19 +265,13 @@ export default defineComponent({
     /**
      * checkbox
      * */
-    const selectAllCheckBox = (checked) => {
-      if (checked) {
-        checkAllCheckbox()
-      } else {
-        clearAllCheckbox()
-      }
-    }
     const selectEachCheckBox = (uniqueItemCode, name, checked) => {
       if (checked) {
         checkCheckbox(uniqueItemCode, name)
       } else {
         clearCheckbox(uniqueItemCode, name)
       }
+      // TODO: change Ranking Chart
     }
     const checkAllCheckbox = () => {
       state.unique_item_codes = []
@@ -314,18 +284,6 @@ export default defineComponent({
       const el = document.getElementsByClassName('each-check')
       for (const element of el) {
         element.checked = true
-      }
-    }
-    const clearAllCheckbox = () => {
-      state.unique_item_codes = []
-      state.checkedName = []
-      const el = document.getElementsByClassName('each-check')
-      for (const element of el) {
-        element.checked = false
-      }
-      const el2 = document.getElementsByClassName('all-check')
-      for (const element2 of el2) {
-        element2.checked = false
       }
     }
     const checkCheckbox = (uniqueItemCode, name) => {
@@ -355,14 +313,12 @@ export default defineComponent({
         if (state.result) {
           state.tableData = generateData()
           state.tableName = generateName()
+          nextTick(() => {
+            checkAllCheckbox()
+          })
         }
       }
     )
-
-    onMounted(() => {
-      //
-    })
-
     return {
       count,
       resize,

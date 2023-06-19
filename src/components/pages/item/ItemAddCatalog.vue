@@ -70,7 +70,7 @@ export default defineComponent({
     }
     const errorHandler = (res) => {
       if (!res) {
-        ElMessage.error($t('$catchError'))
+        ElMessage.warning($t('$emptyIsNotAllowed'))
       }
     }
     onMounted(() => {

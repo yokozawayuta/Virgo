@@ -11,13 +11,7 @@
             />
           </el-form-item>
           <div class="b-flex">
-            <NButton
-              id=""
-              type="default"
-              class=""
-              colorType="blue"
-              @click="emitSearch()"
-            >
+            <NButton type="default" colorType="blue" @click="emitSearch()">
               {{ $t('$searchItem') }}
             </NButton>
           </div>

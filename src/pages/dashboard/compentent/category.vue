@@ -19,6 +19,7 @@ import { reactive, toRefs, watch } from 'vue'
 
 import { getChildrenList, getAllList } from 'src/api/genre.js'
 import { $t } from 'src/boot/i18n'
+import { close, open } from 'src/util/loading'
 export default {
   props: ['cidPath', 'market'],
   setup(prop, { emit }) {
@@ -36,15 +37,12 @@ export default {
     watch(
       () => prop.market,
       (newVal, oldval) => {
-        emit('callback', '')
-        setTimeout(() => {
-          init()
-        }, 100)
+        init('')
       }
     )
-    async function init() {
+    async function init(cidPath = prop.cidPath) {
       state.categoryList = []
-      if (prop.cidPath === '') {
+      if (cidPath === '') {
         // 取一级类目
         const obj = {
           cidPath: '',
@@ -61,6 +59,7 @@ export default {
           obj.list.push({ cid_path: '', title: '未追加' })
           obj.cidPath = obj.list[0].cid_path
           state.categoryList.push(obj)
+          emit('callback', '')
         } else {
           obj.cidPath = obj.list[0].cid_path
           state.categoryList.push(obj)
@@ -70,7 +69,7 @@ export default {
         state.categoryList = []
         const params = {
           product_type: 'pro',
-          cid_path: prop.cidPath,
+          cid_path: cidPath,
           market: prop.market,
           is_buy: 0
         }
@@ -79,10 +78,7 @@ export default {
           list = await getAllData(params)
           getAllChildren(list, 1)
         } catch {
-          emit('callback', '')
-          setTimeout(() => {
-            init()
-          }, 100)
+          init('')
         }
       }
     }
@@ -168,28 +164,38 @@ export default {
       }
     }
     function getData(params) {
-      return getChildrenList(params).then((res) => {
-        if (res.data.code === 20000) {
-          const arr = []
-          res.data.data.children.forEach((item) => {
-            if (item.status.type === 0) {
-              arr.push(item)
-            }
-          })
-          return arr
-        } else {
-          return []
-        }
-      })
+      open('.el-overlay-dialog')
+      return getChildrenList(params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            const arr = []
+            res.data.data.children.forEach((item) => {
+              if (item.status.type === 0) {
+                arr.push(item)
+              }
+            })
+            return arr
+          } else {
+            return []
+          }
+        })
+        .finally(() => {
+          close()
+        })
     }
     function getAllData(params) {
-      return getAllList(params).then((res) => {
-        if (res.data.code === 20000) {
-          return res.data.data.list
-        } else {
-          return []
-        }
-      })
+      open('.el-overlay-dialog')
+      return getAllList(params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            return res.data.data.list
+          } else {
+            return []
+          }
+        })
+        .finally(() => {
+          close()
+        })
     }
     return {
       ...toRefs(state),

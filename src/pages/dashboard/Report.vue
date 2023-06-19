@@ -662,5 +662,6 @@ export default {
 }
 .report-container-div {
   height: calc(100% - 30px);
+  position: relative;
 }
 </style>

@@ -26,7 +26,7 @@
     </p>
     <p class="condition">
       <span class="condition-title">{{ $t('$dashboard_month') }}</span>
-      <el-select v-model="target_date">
+      <el-select v-model="target_date" class="condition-select">
         <el-option
           v-for="item in monthOption"
           :key="item.value"
@@ -98,6 +98,7 @@ export default {
     })
     const state = reactive({
       monthOption: [],
+      categoyRef: null,
       categoryList: [],
       price_start: condition.sales_rise_start
         ? parseInt(condition.sales_rise_start / 1000)
@@ -110,7 +111,6 @@ export default {
       condition.report_title = condition.report_title.replace(/^\s*|\s*$/g, '')
     }
     function getDateRange() {
-      condition.cid_path = ''
       getDateRangeApi({ market: condition.market || 'rakuten' }).then((res) => {
         if (res.data.code === 20000) {
           const startMonth = new Date(res.data.data.startMonth)

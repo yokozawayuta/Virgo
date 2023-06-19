@@ -1,15 +1,20 @@
 import { ElLoading } from 'element-plus'
-let loadingInstance = null
-function open() {
-  loadingInstance = ElLoading.service({
-    lock: true,
-    text: 'Loading',
-    background: 'rgba(0, 0, 0, 0)'
-  })
+const loadingInstance = []
+function open(className) {
+  loadingInstance.push(
+    ElLoading.service({
+      text: 'Loading',
+      background: 'rgba(0, 0, 0, 0)',
+      target: className || '.q-layout'
+    })
+  )
 }
 function close() {
-  if (loadingInstance) {
-    loadingInstance.close()
+  if (loadingInstance.length > 0) {
+    loadingInstance.shift().close()
   }
+  // if (loadingInstance) {
+  //   loadingInstance.close()
+  // }
 }
 export { close, open }
