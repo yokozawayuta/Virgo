@@ -98,6 +98,7 @@ export default {
     })
     const state = reactive({
       monthOption: [],
+      categoyRef: null,
       categoryList: [],
       price_start: condition.sales_rise_start
         ? parseInt(condition.sales_rise_start / 1000)
