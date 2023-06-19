@@ -8,10 +8,11 @@
   </Suspense>
   <Sales :uniqueItemCodes="uniqueItemCodes" @download="handleDownload" />
   <Ranking :uniqueItemCodes="uniqueItemCodes" />
+  {{ checkedUniqueItemCodesRef }}
   <ItemCompareResultTable @download="handleDownload" />
 </template>
 <script>
-import { defineComponent, reactive, toRefs, ref, provide } from 'vue'
+import { defineComponent, reactive, toRefs, ref, provide, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { ITEM_URL } from 'src/api/item.js'
@@ -50,6 +51,8 @@ export default defineComponent({
     provide('monthlySalesResult', monthlySalesResultRef)
     const trendRankResultRef = ref('')
     provide('trendRankResult', trendRankResultRef)
+    const checkedUniqueItemCodesRef = ref([])
+    provide('checkedUniqueItemCodes', checkedUniqueItemCodesRef)
 
     const handleDownload = (type) => {
       const params = {
@@ -62,11 +65,19 @@ export default defineComponent({
       }
       NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, type)
     }
+
+    watch(
+      () => checkedUniqueItemCodesRef.value?.length,
+      (newVal) => {
+        console.log(newVal)
+      }
+    )
     // FIXME:
     // 古いパンくずリストを使うかどうか
     const isOld = true
     const currentBreadCrumb = ref([])
     return {
+      checkedUniqueItemCodesRef,
       isOld,
       currentBreadCrumb,
       handleDownload,
