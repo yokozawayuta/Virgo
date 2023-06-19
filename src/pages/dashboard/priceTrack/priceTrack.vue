@@ -90,7 +90,7 @@ export default {
         width: '180',
         render(h, scope) {
           if (prop.emptyReport) {
-            return <span>{scope.shop_title}</span>
+            return <span>{scope.item_title}</span>
           } else {
             return (
               <div class="table-title">

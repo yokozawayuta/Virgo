@@ -2,10 +2,8 @@
   <div class="main-container" v-loading="reportsLoading">
     <el-row class="b-align-center b-justify-end q-mt-md q-mb-md">
       <template v-if="!noReports">
-        <span class="bold-font">編集モード</span>
-        <Tooltip
-          msg="編集モードをONにすると表示されるグラフのサイズ、位置を調節することが可能です。各グラフを選択すると、右下にかぎかっこが表示されます。ドラッグしながら調節後、編集モードをOFFにすると設定した位置が保存されます。"
-        ></Tooltip>
+        <span class="bold-font">{{ $t('$dashboard_index_1') }}</span>
+        <Tooltip :msg="$t('$dashboard_index_2')"></Tooltip>
 
         <div class="swtich-btn" @click="swtichBtn">
           <div class="swtich-btn-row" :style="{ marginLeft: marketLeftPX }">
@@ -20,7 +18,7 @@
         @click="() => linkTo('addchart')"
         class="q-ml-md"
       >
-        レポート設定
+        {{ $t('$dashboard_reportFrame_1') }}
       </NButton>
     </el-row>
 
@@ -71,19 +69,19 @@
 
     <div v-if="noReports" class="b-flex b-justify-center">
       <div class="no-report-info">
-        <strong>ダッシュボードで表示したいレポートは</strong>
+        <strong>{{ $t('$dashboard_index_3') }}</strong>
         <br />
         <strong>
-          右上の「レポート追加」ボタンをクリックし、作成してください。
+          {{ $t('$dashboard_index_4') }}
         </strong>
         <br />
         <br />
         <strong>
-          レポート作成の方法はヘルプセンターの以下リンクでご確認ください。
+          {{ $t('$dashboard_index_5') }}
         </strong>
         <br />
         <br />
-        <strong>【ヘルプセンター：ダッシュボード作成の方法】</strong>
+        <strong>{{ $t('$dashboard_index_6') }}</strong>
         <br />
         <strong>
           <a

@@ -63,7 +63,7 @@ export default {
         } else {
           obj.cidPath = obj.list[0].cid_path
           state.categoryList.push(obj)
-          changeCategoey(obj.cidPath, obj.list, 2)
+          changeCategoey(obj.cidPath, obj.list, 1)
         }
       } else {
         state.categoryList = []
@@ -85,12 +85,12 @@ export default {
     init()
     async function changeCategoey(cidPath, list, level) {
       let cid = ''
+      state.categoryList.splice(level, state.categoryList.length)
       if (state.categoryList.length === 5) {
         cid = cidPath
         emit('callback', cid)
         return
       }
-      state.categoryList.splice(level, state.categoryList.length)
       let isParent = true
       list.forEach((item) => {
         if (item.cid_path === cidPath) {
@@ -199,7 +199,8 @@ export default {
     }
     return {
       ...toRefs(state),
-      changeCategoey
+      changeCategoey,
+      init
     }
   }
 }
