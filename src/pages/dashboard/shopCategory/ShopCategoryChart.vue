@@ -3,7 +3,13 @@
     <div class="chart-table-title">
       <span>
         {{ $t('$dashboard_dateType') }}:
-        <span>{{ data.info.date_type === 'month' ? '月次' : '週次' }}</span>
+        <span>
+          {{
+            data.info.date_type === 'month'
+              ? $t('$dashboard_shopCategory_8')
+              : $t('$dashboard_shopCategory_9')
+          }}
+        </span>
       </span>
       <span>
         {{ $t('$dashboard_date') }}:
@@ -25,10 +31,15 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs, onMounted, ref } from 'vue'
 
+import { cloneDeep } from 'lodash'
+
+import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
 import { getShare, numFormat, addPercent } from 'src/util/index.js'
+
+import { calChartAxis } from './calChartAxis.js'
 export default {
   name: 'ShopCategoryChart',
   props: {
@@ -60,11 +71,11 @@ export default {
         formatter: function (params) {
           let key1, key2
           if (props.data.info.date_type === 'month') {
-            key1 = '当月シェア'
-            key2 = '前月シェア増減'
+            key1 = $t('$dashboard_shopCategory_17')
+            key2 = $t('$dashboard_shopCategory_18')
           } else {
-            key1 = '週次シェア'
-            key2 = '前週シェア増減'
+            key1 = $t('$dashboard_shopCategory_19')
+            key2 = $t('$dashboard_shopCategory_20')
           }
           let categoryObj, categoryRow
           if (params.length === 2) {
@@ -75,7 +86,7 @@ export default {
             }:</td>
             <td class="bold-font">${numFormat(
               categoryObj?.data?.value / 1000
-            )}千円<td>
+            )}${$t('$dashboard_shopCategory_21')}<td>
           </tr>`
           }
 
@@ -86,9 +97,9 @@ export default {
           <tr><td>${mainObj.data.date}<td></tr>
           <tr>
             <td style="color:${mainObj.color}">${mainObj.seriesName}:</td>
-            <td class="bold-font">${numFormat(
-              mainObj.data.value / 1000
-            )}千円<td>
+            <td class="bold-font">${numFormat(mainObj.data.value / 1000)}${$t(
+            '$dashboard_shopCategory_21'
+          )}<td>
           </tr>
          ${categoryRow}
           <tr>
@@ -103,17 +114,25 @@ export default {
                 : mainObj.data.dod > 0
                 ? '#5cb85c'
                 : 'black'
-            }">${addPercent(numFormat(mainObj.data.dod * 100, 2))}<td>
+            }">${
+            mainObj.data.dod * 1 === 0
+              ? '0%'
+              : addPercent(numFormat(mainObj.data.dod * 100, 2))
+          }<td>
           </tr>
           <tr>
-            <td>前年シェア増減: </td>
+            <td>${$t('$dashboard_shopCategory_22')}: </td>
             <td class="bold-font" style="color:${
               mainObj.data.yoy < 0
                 ? '#F47459'
                 : mainObj.data.yoy > 0
                 ? '#5cb85c'
                 : 'black'
-            }">${addPercent(numFormat(mainObj.data.yoy * 100, 2))}<td>
+            }">${
+            mainObj.data.yoy * 1 === 0
+              ? '0%'
+              : addPercent(numFormat(mainObj.data.yoy * 100, 2))
+          }<td>
           </tr>
           </table>
           `
@@ -124,6 +143,8 @@ export default {
       series: []
     }
 
+    const shopMax = ref(0)
+    const categoryMax = ref(0)
     function geneData() {
       const seriesData = []
       const xAxisData = []
@@ -131,7 +152,12 @@ export default {
       const list = props.data.list
 
       const shopObj = {
-        name: props.data.info.shop_title + '（千円）',
+        name:
+          props.data.info.shop_title +
+          $t('$dashboard_shopCategory_23') +
+          '（' +
+          $t('$dashboard_shopCategory_21') +
+          '）',
 
         type: 'bar',
         yAxisIndex: '0',
@@ -139,7 +165,12 @@ export default {
         itemColor: 'red'
       }
       const categoryObj = {
-        name: props.data.info.category_title + '（千円）',
+        name:
+          props.data.info.category_title +
+          $t('$dashboard_shopCategory_23') +
+          '（' +
+          $t('$dashboard_shopCategory_21') +
+          '）',
 
         type: 'line',
         yAxisIndex: '1',
@@ -154,6 +185,9 @@ export default {
           dod: item.share_dod,
           value: item.shop_sales
         }
+        if (item.shop_sales * 1 > shopMax.value) {
+          shopMax.value = item.shop_sales * 1
+        }
         shopObj.data.push(data)
         const data2 = {
           date: item.date,
@@ -162,7 +196,9 @@ export default {
           dod: item.share_dod,
           value: item.category_sales
         }
-
+        if (item.category_sales * 1 > categoryMax.value * 1) {
+          categoryMax.value = item.category_sales
+        }
         categoryObj.data.push(data2)
 
         xAxisData.push(item.date + '\n' + getShare(item.shop_sales_share))
@@ -185,7 +221,7 @@ export default {
       let mergedOption = getOption()
       const yAxis = mergedOption.yAxis
 
-      mergedOption.yAxis = [yAxis, yAxis]
+      mergedOption.yAxis = [cloneDeep(yAxis), cloneDeep(yAxis)]
       mergedOption.xAxis.axisLabel.formatter = (val) => val
 
       mergedOption.series[0].itemStyle = {
@@ -208,6 +244,27 @@ export default {
 
       mergedOption = getOption()
       mergedOption.xAxis.axisLabel.rotate = 0
+
+      const yAxisIntervalConfigArr = calChartAxis(
+        shopMax.value,
+        categoryMax.value
+      )
+      mergedOption.yAxis[0].min = 0
+      mergedOption.yAxis[0].max = yAxisIntervalConfigArr[0].max
+      mergedOption.yAxis[0].interval = yAxisIntervalConfigArr[0].interval
+      mergedOption.yAxis[1].min = 0
+      mergedOption.yAxis[1].max = yAxisIntervalConfigArr[1].max
+      mergedOption.yAxis[1].interval = yAxisIntervalConfigArr[1].interval
+
+      mergedOption.series[1].symbol = (value, params) => {
+        if (params.data.dod > 0) {
+          return 'circle'
+        } else {
+          return 'triangle'
+        }
+      }
+      mergedOption.series[1].symbolSize = 6
+
       const myChart = getMyChart()
       myChart.setOption(mergedOption)
     })

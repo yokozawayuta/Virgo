@@ -2,7 +2,7 @@
   <div class="report-condition">
     <p class="condition">
       <span class="condition-title">{{ $t('$dashboard_report_type') }}</span>
-      <span class="condition-title">ショップ·市場比較</span>
+      <span class="condition-title">{{ $t('$dashboard_report_1') }}</span>
     </p>
     <p class="condition">
       <span class="condition-title">{{ $t('$dashboard_report_title') }}</span>
@@ -21,7 +21,7 @@
       </el-select>
     </p>
     <p class="condition">
-      <span class="condition-title">ショップ</span>
+      <span class="condition-title">{{ $t('$dashboard_shopCategory_5') }}</span>
       <el-select v-model="platform_shop_code" class="condition-select">
         <el-option
           v-for="shop in shopOptions"
@@ -32,7 +32,7 @@
       </el-select>
     </p>
     <p class="condition">
-      <span class="condition-title">期間選択</span>
+      <span class="condition-title">{{ $t('$dashboard_shopCategory_6') }}</span>
       <el-select v-model="date_range" class="condition-select">
         <el-option
           v-for="dateRange in dateRangeOptions"
@@ -51,15 +51,17 @@
     </p>
 
     <p class="condition">
-      <span class="condition-title">集計データ</span>
+      <span class="condition-title">{{ $t('$dashboard_shopCategory_7') }}</span>
       <el-radio-group v-model="date_type">
-        <el-radio label="month">月次</el-radio>
-        <el-radio label="week">週次</el-radio>
+        <el-radio label="month">{{ $t('$dashboard_shopCategory_8') }}</el-radio>
+        <el-radio label="week">{{ $t('$dashboard_shopCategory_9') }}</el-radio>
       </el-radio-group>
     </p>
 
     <p class="condition">
-      <span class="condition-title">ジャンル</span>
+      <span class="condition-title">
+        {{ $t('$dashboard_shopCategory_10') }}
+      </span>
     </p>
     <Category
       :cidPath="cid_path"
@@ -72,6 +74,7 @@
 import { reactive, toRefs, toRaw, ref, watch } from 'vue'
 
 import { getNoticeShopList } from 'src/api/dashboard.js'
+import { $t } from 'src/boot/i18n'
 
 import Category from '../compentent/category.vue'
 import WeekPicker from './WeekPicker'
@@ -84,16 +87,20 @@ export default {
     const initFlag = ref(false)
 
     const condition = reactive({
-      market: 'rakuten',
-      report_title: '【ショップ·市場比較】',
-      platform_shop_code: '',
-      date_range: '',
-      date_type: props.fakeDateType === 'month' ? 'month' : 'week',
-      fixed_date_start: '202304',
-      fixed_date_end: '202306',
-      cid_path: '',
-      ...props.defaultCondition
+      market: props.defaultCondition?.market || 'rakuten',
+      report_title:
+        props.defaultCondition?.report_title ||
+        '【' + $t('$dashboard_report_1') + '】',
+      platform_shop_code: props.defaultCondition?.platform_shop_code || '',
+      date_range: props.defaultCondition?.date_range || '',
+      date_type:
+        props.defaultCondition?.date_type ||
+        (props.fakeDateType === 'month' ? 'month' : 'week'),
+      fixed_date_start: props.defaultCondition?.fixed_date_start || '',
+      fixed_date_end: props.defaultCondition?.fixed_date_end || '',
+      cid_path: props.defaultCondition?.cid_path || ''
     })
+
     function formatter() {
       condition.report_title = condition.report_title.replace(/^\s*|\s*$/g, '')
     }
@@ -101,25 +108,25 @@ export default {
     const dateRangeOptionsList = {
       month: [
         {
-          dateRangeTitle: '過去3ヶ月',
+          dateRangeTitle: $t('$dashboard_shopCategory_11'),
           value: 'last3m'
         },
         {
-          dateRangeTitle: '過去6ヶ月',
+          dateRangeTitle: $t('$dashboard_shopCategory_12'),
           value: 'last6m'
         },
         {
-          dateRangeTitle: '最大(過去13ヶ月)',
+          dateRangeTitle: $t('$dashboard_shopCategory_13'),
           value: 'last13m'
         }
       ],
       week: [
         {
-          dateRangeTitle: '過去8週間',
+          dateRangeTitle: $t('$dashboard_shopCategory_14'),
           value: 'last8w'
         },
         {
-          dateRangeTitle: 'カスタム',
+          dateRangeTitle: $t('$dashboard_shopCategory_15'),
           value: 'fixed_date'
         }
       ]
@@ -134,7 +141,15 @@ export default {
       [() => condition.date_type],
       () => {
         dateRangeOptions.value = dateRangeOptionsList[condition.date_type]
-        condition.date_range = dateRangeOptions.value[0].value
+        if (
+          dateRangeOptions.value
+            .map((item) => item.value)
+            .includes(props.defaultCondition.date_range)
+        ) {
+          condition.date_range = props.defaultCondition.date_range
+        } else {
+          condition.date_range = dateRangeOptions.value[0].value
+        }
       },
       {
         immediate: true
@@ -143,7 +158,16 @@ export default {
 
     watch([() => shopOptionsList.value, () => condition.market], () => {
       shopOptions.value = shopOptionsList.value[condition.market]
-      condition.platform_shop_code = shopOptions.value[0].platform_shop_code
+
+      if (
+        shopOptions.value
+          .map((item) => item.platform_shop_code)
+          .includes(props.defaultCondition.platform_shop_code)
+      ) {
+        condition.platform_shop_code = props.defaultCondition.platform_shop_code
+      } else {
+        condition.platform_shop_code = shopOptions.value[0].platform_shop_code
+      }
     })
 
     async function initOptions() {
@@ -152,12 +176,18 @@ export default {
         shopOptionsList.value = res.data.data
         if (shopOptionsList.value.rakuten.length === 0) {
           shopOptionsList.value.rakuten = [
-            { platform_shop_code: '', shop_title: '未追加' }
+            {
+              platform_shop_code: '',
+              shop_title: $t('$dashboard_shopCategory_16')
+            }
           ]
         }
         if (shopOptionsList.value.yahoo.length === 0) {
           shopOptionsList.value.yahoo = [
-            { platform_shop_code: '', shop_title: '未追加' }
+            {
+              platform_shop_code: '',
+              shop_title: $t('$dashboard_shopCategory_16')
+            }
           ]
         }
       }
