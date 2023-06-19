@@ -4,6 +4,20 @@
       <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
       {{ $t('$scale_bar4') }}
     </template>
+    <template #btns>
+      <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+        <NButton colorType="white" class="btn" @click.stop="download('xls')">
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          XLS DL
+        </NButton>
+      </div>
+      <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
+        <NButton colorType="white" class="btn" @click.stop="download('csv')">
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          CSV DL
+        </NButton>
+      </div>
+    </template>
     <template #content>
       <div class="chart-title">{{ $t('$price2') }}</div>
       <div id="monthly-trend-bar-chart" :style="{ minHeight: '400px' }"></div>
@@ -14,13 +28,16 @@
 <script>
 import { defineComponent, onMounted, reactive, watch } from 'vue'
 
+import store from 'src/store/index.js'
 import { useChart } from 'src/util/chart'
 
 import ChartFrame from 'src/components/ChartFrame.vue'
+import NButton from 'src/components/NButton.vue'
 
 export default defineComponent({
   components: {
-    ChartFrame
+    ChartFrame,
+    NButton
   },
   emits: ['download'],
   props: {
@@ -123,6 +140,10 @@ export default defineComponent({
       emit('download', params)
     }
 
+    const getAllAuthPro = (auth) => {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+
     watch(state, (_) => {
       updateOption()
     })
@@ -144,7 +165,8 @@ export default defineComponent({
 
     return {
       resize,
-      download
+      download,
+      getAllAuthPro
     }
   }
 })

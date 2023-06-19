@@ -11,6 +11,20 @@
         <RankingChart :resultState="resultState" ref="rankingChart" />
       </div>
     </template>
+    <template #btns>
+      <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+        <NButton colorType="white" class="btn" @click.stop="download('xls')">
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          XLS DL
+        </NButton>
+      </div>
+      <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
+        <NButton colorType="white" class="btn" @click.stop="download('csv')">
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          CSV DL
+        </NButton>
+      </div>
+    </template>
   </ChartFrame>
 </template>
 
@@ -19,7 +33,10 @@ import { defineComponent, onMounted, watch, nextTick, reactive, ref } from 'vue'
 
 import * as echarts from 'echarts'
 
+import store from 'src/store/index.js'
+
 import ChartFrame from 'src/components/ChartFrame.vue'
+import NButton from 'src/components/NButton.vue'
 
 import PriceChart from './PriceChart.vue'
 import RankingChart from './RankingChart.vue'
@@ -30,7 +47,8 @@ export default defineComponent({
     ChartFrame,
     SalesChart,
     RankingChart,
-    PriceChart
+    PriceChart,
+    NButton
   },
   emits: ['download'],
   props: {
@@ -73,6 +91,10 @@ export default defineComponent({
       rankingChart.value.resize()
     }
 
+    const getAllAuthPro = (auth) => {
+      return store.getters['example/getAllAuthPro']
+    }
+
     onMounted(() => {
       watch(resultState, () => {
         nextTick(() => {
@@ -93,7 +115,8 @@ export default defineComponent({
       chartResize,
       salesChart,
       priceChart,
-      rankingChart
+      rankingChart,
+      getAllAuthPro
     }
   }
 })
