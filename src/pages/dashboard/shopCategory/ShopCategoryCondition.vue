@@ -79,7 +79,7 @@ export default {
   name: 'ShopCategoryCondition',
   components: { WeekPicker, Category },
 
-  props: ['defaultCondition', 'emptyReport'],
+  props: ['defaultCondition', 'emptyReport', 'fakeDateType'],
   setup(props, { emit }) {
     const initFlag = ref(false)
 
@@ -88,7 +88,7 @@ export default {
       report_title: '【ショップ·市場比較】',
       platform_shop_code: '',
       date_range: '',
-      date_type: 'month',
+      date_type: props.fakeDateType === 'month' ? 'month' : 'week',
       fixed_date_start: '202304',
       fixed_date_end: '202306',
       cid_path: '',
@@ -165,8 +165,13 @@ export default {
 
     function initCondition() {
       if (!props.defaultCondition.date_range) {
-        condition.date_range =
-          dateRangeOptionsList[condition.date_type][2].value
+        if (props.fakeDateType === 'month') {
+          condition.date_range =
+            dateRangeOptionsList[condition.date_type][2].value
+        } else {
+          condition.date_range =
+            dateRangeOptionsList[condition.date_type][0].value
+        }
       }
 
       if (!props.defaultCondition.platform_shop_code) {

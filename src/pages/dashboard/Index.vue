@@ -161,9 +161,9 @@ export default {
       try {
         layoutState.layoutData = JSON.parse(data.layout) || []
         const reportsId = reports.value.map((item) => item.reportId)
-        layoutState.layoutData = layoutState.layoutData.filters((i) =>
-          reportsId.includes(i)
-        )
+        layoutState.layoutData = layoutState.layoutData.filter((item) => {
+          return reportsId.includes(item.i)
+        })
       } catch {
         layoutState.layoutData = []
       }
@@ -183,6 +183,10 @@ export default {
 
       nextTick(() => {
         layoutState.layoutDataLoaded = true
+        if (reports.value.length === 0) {
+          noReports.value = true
+        }
+
         recordLayout()
       })
     }

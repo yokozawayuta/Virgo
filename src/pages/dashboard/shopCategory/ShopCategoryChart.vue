@@ -196,7 +196,10 @@ export default {
       }
       mergedOption.legend = {
         show: true,
-        y: 'bottom'
+        y: 'bottom',
+        textStyle: {
+          fontWeight: 'bold'
+        }
       }
       mergedOption.grid.bottom = '30px'
       setOption(mergedOption)
