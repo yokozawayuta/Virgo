@@ -52,3 +52,12 @@ const linkToItemList = () => router.push({ path: '/item/itemList', query })
 const linkToTrend = () => router.push({ path: '/item/trend', query })
 const linkToTrack = () => router.push({ path: '/item/track', query })
 </script>
+<style scoped lang="scss">
+.tab-contents {
+  background: #fff;
+  border: 1px solid transparent;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+  margin-bottom: 40px;
+  padding: 0 20px 20px;
+}
+</style>

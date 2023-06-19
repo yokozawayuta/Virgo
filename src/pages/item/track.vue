@@ -3,7 +3,7 @@
     <item-bread-crumb :current-bread-crumb="currentBreadCrumb" />
 
     <template #fallback>
-      <p>Loading...</p>
+      <p style="padding: 0 26px">Loading...</p>
     </template>
   </Suspense>
 

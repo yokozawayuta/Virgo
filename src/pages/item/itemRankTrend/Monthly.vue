@@ -139,3 +139,18 @@ export default defineComponent({
   }
 })
 </script>
+<style scoped lang="scss">
+:deep(.margin_6) {
+  margin: 6px !important;
+}
+
+:deep(.el-form-item__label) {
+  align-items: center;
+  height: 44px;
+}
+
+:deep(.errorMsg) {
+  margin-bottom: 0;
+  margin-left: 6px;
+}
+</style>

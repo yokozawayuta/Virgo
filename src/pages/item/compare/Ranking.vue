@@ -28,12 +28,12 @@ import {
 } from 'src/components/pages/item/'
 
 export default defineComponent({
-  name: '',
+  name: 'ItemCompareRanking',
   components: {
     ItemCompareRankingCondition,
     ItemCompareRankingChart
   },
-  provides: ['month', 'dayStart', 'dayEnd', 'result'],
+  provides: ['month', 'dayStart', 'dayEnd', 'trendRankResult'],
   props: {
     uniqueItemCodes: {
       default: []
@@ -53,7 +53,7 @@ export default defineComponent({
       market: route.query?.Cpage || 'rakuten',
       loading: false,
       unique_item_codes: prop.uniqueItemCodes,
-      result: inject('result2')
+      result: inject('trendRankResult')
     })
     const fetchDailyData = () => {
       if (!dayStartRef.value) {

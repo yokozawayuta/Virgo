@@ -123,7 +123,7 @@
         <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$tag') }}
-            <ToolTip :msg="$t('$itemTooltipRakuten1')"></ToolTip>
+            <Tooltip :msg="$t('$itemTooltipRakuten1')" />
           </span>
         </el-col>
         <el-col :span="5">
@@ -160,7 +160,7 @@
         <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$inventory') }}
-            <ToolTip :msg="$t('$itemTooltipRakuten2')"></ToolTip>
+            <Tooltip :msg="$t('$itemTooltipRakuten2')" />
           </span>
         </el-col>
         <el-col :span="5">
@@ -229,11 +229,8 @@ import { ElMessage } from 'element-plus'
 
 import { getChildrenList } from 'src/api/genre.js'
 
-import ConditionFrame from 'src/components/ConditionFrame'
-import NButton from 'src/components/NButton'
-import NInput from 'src/components/NInput'
-import ToolTip from 'src/components/Tooltip'
-import NSelect from 'src/components/form/NSelect.vue'
+import { ConditionFrame, NButton, NInput, Tooltip } from 'src/components/'
+import { NSelect } from 'src/components/form/'
 
 export default defineComponent({
   name: 'FolderCondition',
@@ -242,7 +239,7 @@ export default defineComponent({
     NButton,
     NInput,
     NSelect,
-    ToolTip
+    Tooltip
   },
   injects: ['showDialog', 'checkedName', 'formSize'],
   setup(_, { emit }) {

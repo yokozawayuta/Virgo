@@ -1,29 +1,55 @@
 <template>
-  <ItemBreadcrumbOld
-    :catalogTitle="catalogTitle"
-    :filterKeyword="filterKeywordRef"
-  />
-  <div class="b-flex">
-    <div class="tab2 active2">
-      <span>
-        <q-icon name="fas fa-cubes"></q-icon>
-        {{ $t('$itemAll') }}
-      </span>
-    </div>
-    <div v-if="market === 'amazon'" class="tab2 link">
-      <span @click="linkTo('itemTrend')">
-        <q-icon name="fas fa-chart-line"></q-icon>
-        {{ $t('$trendItem') }}
-      </span>
-    </div>
-  </div>
-  <div class="main-box">
-    <Condition />
-    <ResultTable
-      v-if="market === 'rakuten' || market === 'yahoo'"
-      :filterKeywordRef="filterKeywordRef"
+  <div class="item">
+    <ItemBreadcrumbOld
+      :catalogTitle="catalogTitle"
+      :filterKeyword="filterKeywordRef"
+      v-if="isOld"
     />
-    <ResultTableAmazon v-else :filterKeywordRef="filterKeywordRef" />
+    <Suspense v-else>
+      <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
+      <template #fallback>
+        <p style="padding: 0 26px">Loading...</p>
+      </template>
+    </Suspense>
+
+    <div class="b-flex">
+      <div class="tab2 active2">
+        <span>
+          <q-icon name="fas fa-cubes"></q-icon>
+          {{ $t('$itemAll') }}
+        </span>
+      </div>
+      <div class="tab2 link" v-if="catalogId > 0" @click="linkTo('itemTrend')">
+        <span>
+          <q-icon name="fas fa-chart-line"></q-icon>
+          {{ $t('$trendItem') }}
+        </span>
+      </div>
+      <div class="tab2 link" v-if="catalogId > 0" @click="linkTo('itemTrack')">
+        <span>
+          <q-icon name="fa fa-fw fa-eye"></q-icon>
+          {{ $t('$trackItem') }}
+        </span>
+      </div>
+      <div
+        v-if="market === 'amazon' && catalogId !== 0"
+        class="tab2 link"
+        @click="linkTo('itemTrend')"
+      >
+        <span>
+          <q-icon name="fas fa-chart-line"></q-icon>
+          {{ $t('$trendItem') }}
+        </span>
+      </div>
+    </div>
+    <div class="main-box">
+      <Condition />
+      <ResultTable
+        v-if="market === 'rakuten' || market === 'yahoo'"
+        :filterKeywordRef="filterKeywordRef"
+      />
+      <ResultTableAmazon v-else :filterKeywordRef="filterKeywordRef" />
+    </div>
   </div>
 </template>
 
@@ -39,7 +65,7 @@ import {
 } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { ItemBreadcrumbOld } from 'src/components/pages/item/'
+import { ItemBreadcrumbOld, ItemBreadCrumb } from 'src/components/pages/item/'
 
 import Condition from 'src/pages/item/itemList/Condition'
 import ResultTable from 'src/pages/item/itemList/Table'
@@ -48,6 +74,7 @@ import ResultTableAmazon from 'src/pages/item/itemList/TableAmazon'
 export default defineComponent({
   components: {
     ItemBreadcrumbOld,
+    ItemBreadCrumb,
     Condition,
     ResultTable,
     ResultTableAmazon
@@ -75,18 +102,27 @@ export default defineComponent({
     provide('refresh', refreshRef)
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
-      catalogId: history.state.catalogId ? history.state.catalogId : 0,
-      catalogTitle: history.state.catalogName
-        ? history.state.catalogName
+      catalogId: null,
+      catalogTitle: history.state.catalogTitle
+        ? history.state.catalogTitle
         : 'ALL',
       isTop: route.path.indexOf('itemList') > -1
     })
     const filterKeywordRef = ref(history.state?.catalogName)
 
+    if (history.state.catalogId) {
+      state.catalogId = history.state.catalogId
+    } else if (route.query?.catalogId) {
+      state.catalogId = route.query.catalogId
+    } else {
+      state.catalogId = 0
+    }
+
     const linkTo = (name) => {
       router.push({
         name,
-        query: { Cpage: state.market }
+        state: { catalogTitle: state.catalogTitle, catalogId: state.catalogId },
+        query: { Cpage: state.market, catalogId: state.catalogId }
       })
     }
 
@@ -108,8 +144,13 @@ export default defineComponent({
         compareItemsRef.value = status
       }
     })
-
+    // FIXME:
+    // 古いパンくずリストを使うかどうか
+    const isOld = true
+    const currentBreadCrumb = ref([])
     return {
+      isOld,
+      currentBreadCrumb,
       linkTo,
       filterKeywordRef,
       ...toRefs(state)
@@ -123,10 +164,15 @@ export default defineComponent({
   background: #fff;
   border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+  margin-bottom: 40px;
   padding: 0 20px 20px;
 }
 
 .tab2 {
+  &.active2 {
+    background: #fff;
+  }
+
   &.link {
     background: transparent;
 

@@ -65,6 +65,7 @@ export default defineComponent({
     }
   },
   emits: ['download'],
+  injects: ['trendRankResult'],
   setup(prop, { emit }) {
     const route = useRoute()
     const state = reactive({
@@ -73,7 +74,7 @@ export default defineComponent({
       showNoData: false,
       chartId: 'rankline',
       styleHeight: { height: '400px', minHeight: '400px' },
-      result: inject('result2'),
+      result: inject('trendRankResult'),
       option: {
         xAxis: { data: [], axisLabel: { rotate: 45 } },
         series: []
@@ -91,11 +92,11 @@ export default defineComponent({
         symbolSizes.push('7')
       })
 
-      const myDate = []
+      const xAxisDate = []
       dates.forEach((item) => {
-        myDate.push(item)
+        xAxisDate.push(item)
       })
-      state.option.xAxis.data = myDate
+      state.option.xAxis.data = xAxisDate
 
       const all = []
 
@@ -162,13 +163,8 @@ export default defineComponent({
 
       const isSaturday = (day) => new Date(day).getDay() === 6
       const isSunday = (day) => new Date(day).getDay() === 0
-      if (isSunday()) {
-        mergedOption.xAxis.axisLabel.color = '#FF7113'
-      } else if (isSaturday()) {
-        mergedOption.xAxis.axisLabel.color = '#2B5FCB'
-      } else {
-        mergedOption.xAxis.axisLabel.color = '#666666'
-      }
+      mergedOption.xAxis.axisLabel.color = (day) =>
+        isSunday(day) ? '#FF7113' : isSaturday(day) ? '#2B5FCB' : '#666666'
 
       mergedOption.yAxis = [
         {

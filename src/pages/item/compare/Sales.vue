@@ -1,9 +1,6 @@
 <template>
   <ItemCompareSalesCondition @emitSearch="fetchMonthlyData" />
-  <ItemCompareSalesChart
-    :loading="loading"
-    @download="emitDownload"
-  />
+  <ItemCompareSalesChart :loading="loading" @download="emitDownload" />
 </template>
 <script>
 import {
@@ -31,7 +28,7 @@ export default defineComponent({
     ItemCompareSalesChart
   },
   provides: [],
-  injects: ['result', 'dateStart', 'dateEnd'],
+  injects: ['monthlySalesResult', 'dateStart', 'dateEnd'],
   props: {
     uniqueItemCodes: {
       default: []
@@ -44,7 +41,7 @@ export default defineComponent({
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
       loading: false,
-      result: inject('result'),
+      result: inject('monthlySalesResult'),
       chartKey: 0,
       unique_item_codes: prop.uniqueItemCodes,
       monthOption: [],
