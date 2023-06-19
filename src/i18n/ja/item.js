@@ -1,4 +1,7 @@
 export default {
+  $all: 'ALL',
+  $asinAnalysis: 'ASIN分析',
+  $asinList: 'ASIN一覧 ',
   $item: '商品',
   $itemAnalysis: '商品分析',
   $itemListTrackAll: '商品全閲覧',
@@ -22,6 +25,8 @@ export default {
   $14days: '14日',
   $30days: '30日',
   $sales: '売上',
+  $salesDescription:
+    '{market}のランキング順位、レビュー数、価格、トレンドから算出した過去{date}日間の売上推定値です',
   $salesDescription7daysRakuten:
     '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去7日間の売上推定値です',
   $salesDescription7daysYahoo:
@@ -58,6 +63,7 @@ export default {
   $track: '追跡',
   $trackType: '追跡種類',
   $destinationFolder: '移動先フォルダ',
+  $noticeToFolder: '追跡先フォルダ',
   $change: '変更',
   $newFolder: '新規フォルダ',
   $have: '有',
@@ -137,5 +143,7 @@ export default {
   $report: 'レポート',
   $salesPeriod: '売上期間',
   $rankPeriod: 'ランク期間',
-  $ranking: 'ランキング'
+  $ranking: 'ランキング',
+  $emptyIsNotAllowed: '空白は許可されていません。',
+  $trackFromItemList: '価格調整履歴'
 }

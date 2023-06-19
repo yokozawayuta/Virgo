@@ -31,6 +31,28 @@
         ></q-icon>
         {{ tableTitle }}
       </template>
+      <template #btns>
+        <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+          <NButton
+            colorType="white"
+            class="btn"
+            @click.stop="emitDownload('xls')"
+          >
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            XLS DL
+          </NButton>
+        </div>
+        <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
+          <NButton
+            colorType="white"
+            class="btn"
+            @click.stop="emitDownload('csv')"
+          >
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            CSV DL
+          </NButton>
+        </div>
+      </template>
       <template #content>
         <div class="item-table-content" v-loading="loading">
           <NTable
@@ -69,17 +91,18 @@ import dayjs from 'dayjs'
 import { DASHBOARDURL, getDashboardTrackData } from 'src/api/dashboard'
 import { ITEM_URL, getItemTrackData, getItemInfo } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 import {
   arrayToString,
   getAddDate,
   NDownLoad,
-  toCamelize,
   usePagination
   // useMixPagination
 } from 'src/util'
 
 import ChartFrame from 'src/components/ChartFrame.vue'
 import ConditionFrame from 'src/components/ConditionFrame.vue'
+import NButton from 'src/components/NButton.vue'
 import NTable from 'src/components/NTable.vue'
 import ResultFrame from 'src/components/ResultFrame.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
@@ -137,7 +160,8 @@ breadCrumb().then((data) => {
 if (!['rakuten', 'yahoo'].includes(market)) {
   // redirect to
 }
-alert(state.more * 1 > 0)
+// TODO: パラメータが無い時もなるので、消しました。
+// alert(state.more * 1 > 0)
 const { loading, curPage, pageSize, result, totalNum, fetchData } =
   usePagination({
     apiFunc: state.more * 1 > 0 ? getDashboardTrackData : getItemTrackData,
@@ -153,7 +177,7 @@ function nullOrArray(value) {
 function getParams() {
   const uic = nullOrArray(state.unique_item_codes)
   return {
-    Cpage: toCamelize(market).replace(/^Rakuten$/, ''),
+    Cpage: market.toLowerCase().replace(/^rakuten$/, ''),
     date_start: state.dateStart,
     date_end: state.dateEnd,
     track_type: state.track_type,
@@ -254,6 +278,9 @@ function selectedTrackType() {
     }) ?? state.typeList[0]
 
   return label
+}
+function getAllAuthPro(auth) {
+  return store.getters['example/getAllAuthPro'](auth)
 }
 </script>
 

@@ -3,8 +3,8 @@
     <el-form label-position="left">
       <el-form-item :label="$t('$report')">
         <el-radio-group v-model="condition.reportType">
-          <el-radio :label=1>{{ $t('$monthly') }}</el-radio>
-          <el-radio :label=2>{{ $t('$daily') }}</el-radio>
+          <el-radio :label="1">{{ $t('$monthly') }}</el-radio>
+          <el-radio :label="2">{{ $t('$daily') }}</el-radio>
         </el-radio-group>
       </el-form-item>
       <template v-if="condition.reportType == 1">
@@ -20,9 +20,15 @@
       </template>
       <template v-else>
         <el-form-item :label="$t('$logDate')">
-          <NDatePicker v-model="condition.startDate" @change="updateStartDate"></NDatePicker>
-           &nbsp;~&nbsp;
-          <NDatePicker v-model="condition.endDate" @change="updateEndDate"></NDatePicker>
+          <NDatePicker
+            v-model="condition.startDate"
+            @change="updateStartDate"
+          ></NDatePicker>
+          <span class="margin_6">~</span>
+          <NDatePicker
+            v-model="condition.endDate"
+            @change="updateEndDate"
+          ></NDatePicker>
         </el-form-item>
       </template>
       <el-row :gutter="10" class="btn-wrapper">
@@ -110,3 +116,19 @@ export default defineComponent({
   }
 })
 </script>
+<style scoped lang="scss">
+:deep(.el-form-item) {
+  margin-bottom: 10px;
+}
+
+:deep(.el-form-item__label) {
+  color: #333;
+  font-weight: bold;
+  height: 44px;
+  line-height: 44px;
+}
+
+:deep(.margin_6) {
+  margin: 6px !important;
+}
+</style>

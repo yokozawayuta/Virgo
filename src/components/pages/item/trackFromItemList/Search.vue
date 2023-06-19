@@ -31,6 +31,28 @@
         ></q-icon>
         {{ tableTitle }}
       </template>
+      <template #btns>
+        <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+          <NButton
+            colorType="white"
+            class="btn"
+            @click.stop="getItemData('download', 'xls')"
+          >
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            XLS DL
+          </NButton>
+        </div>
+        <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
+          <NButton
+            colorType="white"
+            class="btn"
+            @click.stop="getItemData('download', 'csv')"
+          >
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            CSV DL
+          </NButton>
+        </div>
+      </template>
       <template #content>
         <div class="item-table-content" v-loading="loading">
           <NTable
@@ -68,11 +90,11 @@ import dayjs from 'dayjs'
 
 import { ITEM_URL, getItemTrackData, getItemInfo } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 import {
   arrayToString,
   getAddDate,
   NDownLoad,
-  toCamelize,
   usePagination
   // useMixPagination
 } from 'src/util'
@@ -154,7 +176,7 @@ function getParams() {
   const clid = uic ? undefined : catalogId
 
   return {
-    Cpage: toCamelize(market).replace(/^Rakuten$/, ''),
+    Cpage: market.toLowerCase().replace(/^rakuten$/, ''),
     date_start: state.dateStart,
     date_end: state.dateEnd,
     track_type: state.track_type,
@@ -221,6 +243,7 @@ function getData(type, info) {
       // apiとpageのparameterの違いを吸収
       delete params.market
 
+      console.log({ path: route.path, query: params })
       router.push({ path: route.path, query: params })
 
       state.selectedTrackType = selectedTrackType()
@@ -242,6 +265,10 @@ function selectedTrackType() {
     }) ?? state.typeList[0]
 
   return label
+}
+
+function getAllAuthPro(auth) {
+  return store.getters['example/getAllAuthPro'](auth)
 }
 </script>
 
