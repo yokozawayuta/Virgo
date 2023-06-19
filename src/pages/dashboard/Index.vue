@@ -18,7 +18,7 @@
         @click="() => linkTo('addchart')"
         class="q-ml-md"
       >
-        {{ $t('$dashboard_reportFrame_1') }}
+        {{ $t('$dashboard_reportFrame_23') }}
       </NButton>
     </el-row>
 

@@ -20,7 +20,8 @@ const dashboard = {
   $dashboard_reportFrame_19: '変更完了しました。',
   $dashboard_reportFrame_20: 'レポート名が変更されました',
   $dashboard_reportFrame_21: '削除されました',
-  $dashboard_reportFrame_22: 'のコピー'
+  $dashboard_reportFrame_22: 'のコピー',
+  $dashboard_reportFrame_23: 'レポート追加'
 }
 
 const dashboard2 = {

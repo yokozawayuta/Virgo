@@ -257,7 +257,7 @@ export default {
       mergedOption.yAxis[1].interval = yAxisIntervalConfigArr[1].interval
 
       mergedOption.series[1].symbol = (value, params) => {
-        if (params.data.dod > 0) {
+        if (params.data.dod >= 0) {
           return 'circle'
         } else {
           return 'triangle'

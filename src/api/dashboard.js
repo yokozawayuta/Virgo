@@ -23,7 +23,13 @@ export function setReport(params) {
       key: 'report_title',
       rules: ['noEmpty'],
       params: ['report_title'],
-      errorHandle: 'errorParams'
+      errorHandle: () => {
+        ElMessage({
+          message: `レポート名を入力してください`,
+          type: 'error',
+          dangerouslyUseHTMLString: true
+        })
+      }
     }
   ]
   if (params.report_type === 2) {
@@ -115,7 +121,13 @@ export function copyReport(params) {
       key: 'report_title',
       rules: ['noEmpty'],
       params: ['report_title'],
-      errorHandle: 'errorParams'
+      errorHandle: () => {
+        ElMessage({
+          message: `レポート名を入力してください`,
+          type: 'error',
+          dangerouslyUseHTMLString: true
+        })
+      }
     }
   ]
   const validator = new Validator(rules, params)
@@ -139,7 +151,13 @@ export function updateReportTitle(params) {
       key: 'report_title',
       rules: ['noEmpty'],
       params: ['report_title'],
-      errorHandle: 'errorParams'
+      errorHandle: () => {
+        ElMessage({
+          message: `レポート名を入力してください`,
+          type: 'error',
+          dangerouslyUseHTMLString: true
+        })
+      }
     }
   ]
   const validator = new Validator(rules, params)
