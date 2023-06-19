@@ -52,6 +52,7 @@
     <Category
       :cidPath="condition.cid_path"
       :market="market"
+      ref="categoryRef"
       @callback="getCategory"
     ></Category>
     <p class="condition">
@@ -98,8 +99,7 @@ export default {
     })
     const state = reactive({
       monthOption: [],
-      categoyRef: null,
-      categoryList: [],
+      categoryRef: null,
       price_start: condition.sales_rise_start
         ? parseInt(condition.sales_rise_start / 1000)
         : '',
@@ -136,6 +136,18 @@ export default {
       condition.sales_rise_end = state.price_end * 1000
     }
     getDateRange()
+    function reset() {
+      condition.market = 'rakuten'
+      condition.target_date = '0000-00'
+      condition.cid_path = ''
+      condition.sales_rise_start = ''
+      condition.sales_rise_end = ''
+      condition.compare_type = 'yoy'
+      condition.report_title = $t('$report_title2')
+      state.price_start = ''
+      state.price_end = ''
+      state.categoryRef.init()
+    }
     return {
       condition: toRaw(condition),
       ...toRefs(condition),
@@ -143,7 +155,8 @@ export default {
       formatter,
       getDateRange,
       getCategory,
-      changeCondition
+      changeCondition,
+      reset
     }
   }
 }

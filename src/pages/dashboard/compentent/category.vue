@@ -199,7 +199,8 @@ export default {
     }
     return {
       ...toRefs(state),
-      changeCategoey
+      changeCategoey,
+      init
     }
   }
 }

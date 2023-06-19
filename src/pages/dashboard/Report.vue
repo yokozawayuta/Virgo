@@ -461,6 +461,9 @@ export default {
           setVisible('settingVisible', false)
           setVisible('renameVisible', false)
           // 刷新页面
+          if (emptyReport.value) {
+            state['ref' + props.reportType]?.reset()
+          }
           if (!emptyReport.value) {
             switch (type) {
               case 'copy':

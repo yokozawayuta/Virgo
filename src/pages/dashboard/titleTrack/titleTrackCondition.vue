@@ -41,10 +41,16 @@ export default {
     function formatter() {
       condition.report_title = condition.report_title.replace(/^\s*|\s*$/g, '')
     }
+    function reset() {
+      condition.market = 'rakuten'
+      condition.report_title =
+        prop.reportType === 7 ? $t('$report_title') : $t('$report_title1')
+    }
     return {
       condition: toRaw(condition),
       ...toRefs(condition),
-      formatter
+      formatter,
+      reset
     }
   }
 }
