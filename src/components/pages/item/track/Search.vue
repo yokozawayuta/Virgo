@@ -96,7 +96,6 @@ import {
   arrayToString,
   getAddDate,
   NDownLoad,
-  toCamelize,
   usePagination
   // useMixPagination
 } from 'src/util'
@@ -178,7 +177,7 @@ function nullOrArray(value) {
 function getParams() {
   const uic = nullOrArray(state.unique_item_codes)
   return {
-    Cpage: toCamelize(market).replace(/^Rakuten$/, ''),
+    Cpage: market.toLowerCase().replace(/^rakuten$/, ''),
     date_start: state.dateStart,
     date_end: state.dateEnd,
     track_type: state.track_type,
