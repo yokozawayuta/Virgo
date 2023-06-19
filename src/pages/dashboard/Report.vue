@@ -228,7 +228,7 @@
     </el-dialog>
 
     <NDialog
-      v-model="apiDialogVisiable"
+      v-model="apiDialogVisible"
       style="width: 360px"
       :show-close="false"
       top="30vh"
@@ -392,7 +392,7 @@ export default {
       renameVisible: false,
       copyVisible: false,
       deleteVisible: false,
-      apiDialogVisiable: false,
+      apiDialogVisible: false,
       apiDialogHeader: '',
       apiDialogMsg: '',
       apiDialogBtnFunc: null
@@ -455,11 +455,11 @@ export default {
             break
         }
         dialogState.apiDialogBtnFunc = () => {
-          setVisible('apiDialogVisiable', false)
+          setVisible('apiDialogVisible', false)
           setVisible('confirmVisible', false)
-          setVisible('copyVisiable', false)
+          setVisible('copyVisible', false)
           setVisible('settingVisible', false)
-          setVisible('renameVisiable', false)
+          setVisible('renameVisible', false)
           // 刷新页面
           if (!emptyReport.value) {
             switch (type) {
@@ -473,7 +473,7 @@ export default {
                 break
 
               case 'rename':
-                state.reportTitleVal = state.copyReportTitle
+                state.reportTitleVal = state.renameReportTitleVal
                 break
               case 'set':
                 fetchReportData('search')
@@ -481,7 +481,7 @@ export default {
             }
           }
         }
-        setVisible('apiDialogVisiable', true)
+        setVisible('apiDialogVisible', true)
       }
     }
 
@@ -555,11 +555,11 @@ export default {
         dialogState.apiDialogHeader = ''
         dialogState.apiDialogMsg = '削除されました'
         dialogState.apiDialogBtnFunc = () => {
-          setVisible('apiDialogVisiable', false)
+          setVisible('apiDialogVisible', false)
           emit('refresh', { type: 'delete', reportId: props.reportId })
         }
-        setVisible('apiDialogVisiable', true)
-        setVisible('deleteVisiable', true)
+        setVisible('apiDialogVisible', true)
+        setVisible('deleteVisible', true)
       }
     }
 
