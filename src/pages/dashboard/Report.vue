@@ -117,6 +117,7 @@
         v-if="reportType === 1"
         :defaultCondition="defaultCondition"
         :emptyReport="emptyReport"
+        :fakeDateType="fakeDateType"
         ref="ref1"
       ></ShopCategoryCondition>
       <TitleTrackCondition
@@ -177,7 +178,7 @@
       class="report-dialog"
     >
       <div class="blod-text">新規レポート名</div>
-      <NInput v-model="reportTitleVal" :maxlength="50"></NInput>
+      <NInput v-model="renameReportTitleVal" :maxlength="50"></NInput>
 
       <template #footer>
         <div class="b-flex b-justify-end">
@@ -299,7 +300,8 @@ import {
   deleteReport as deleteReportApi,
   getReportConfig,
   getReportData,
-  copyReport as copyReportApi
+  copyReport as copyReportApi,
+  updateReportTitle as renameReportApi
 } from 'src/api/dashboard.js'
 import { NDownLoad } from 'src/util/index.js'
 
@@ -370,6 +372,7 @@ export default {
     const state = reactive({
       copyReportTitle: '',
       reportTitleVal: '',
+      renameReportTitleVal: '',
       defaultCondition: {}, // ######
       data: {}, // ######
       loading: false, // #######
@@ -412,7 +415,7 @@ export default {
         case 'rename':
           params = {
             report_id: props.reportId,
-            report_title: state.reportTitleVal,
+            report_title: state.renameReportTitleVal,
             report_type: props.reportType
           }
           break
@@ -428,8 +431,10 @@ export default {
       let finalSetReportApi
       if (type === 'copy') {
         finalSetReportApi = copyReportApi
-      } else {
+      } else if (type === 'set') {
         finalSetReportApi = setReportApi
+      } else {
+        finalSetReportApi = renameReportApi
       }
 
       const res = await finalSetReportApi(params)
@@ -465,6 +470,10 @@ export default {
                   reportTitle: state.copyReportTitle,
                   reportType: props.reportType
                 })
+                break
+
+              case 'rename':
+                state.reportTitleVal = state.copyReportTitle
                 break
               case 'set':
                 fetchReportData('search')
@@ -574,6 +583,7 @@ export default {
       } else {
         state.reportTitleVal = props.reportTitle
       }
+      state.renameReportTitleVal = state.reportTitleVal
       state.copyReportTitle = state.reportTitleVal + 'のコピー'
       if (emptyReport.value) {
         fetchFakeReportData(

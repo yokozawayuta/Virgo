@@ -183,6 +183,10 @@ export default {
 
       nextTick(() => {
         layoutState.layoutDataLoaded = true
+        if (reports.value.length === 0) {
+          noReports.value = true
+        }
+
         recordLayout()
       })
     }

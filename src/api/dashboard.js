@@ -13,7 +13,8 @@ export const DASHBOARDURL = {
   LISTREPORT: '/dashboard/list-report',
   COPYREPORT: '/dashboard/copy-report',
   GETNOTICESHOPLIST: '/dashboard/get-notice-shop-list',
-  GETDASHBOARDTRACKDATA: '/dashboard/get-dashboard-track-data'
+  GETDASHBOARDTRACKDATA: '/dashboard/get-dashboard-track-data',
+  UPDATEREPORTTITLE: '/dashboard/update-title'
 }
 
 export function setReport(params) {
@@ -41,7 +42,7 @@ export function setReport(params) {
       errorHandle: () => {
         ElMessage({
           message: `変更できませんでした。<br/>
-        カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
+          カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
           type: 'error',
           dangerouslyUseHTMLString: true
         })
@@ -53,7 +54,7 @@ export function setReport(params) {
       errorHandle: () => {
         ElMessage({
           message: `変更できませんでした。<br/>
-        カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
+          カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
           type: 'error',
           dangerouslyUseHTMLString: true
         })
@@ -71,7 +72,7 @@ export function setReport(params) {
         errorHandle: () => {
           ElMessage({
             message: `変更できませんでした。<br/>
-          カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
+            カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
             type: 'error',
             dangerouslyUseHTMLString: true
           })
@@ -79,6 +80,7 @@ export function setReport(params) {
       })
     }
   }
+
   const validator = new Validator(rules, params)
   const result = validator.validate()
   if (!result) {
@@ -108,6 +110,19 @@ export function listReport(params) {
 }
 
 export function copyReport(params) {
+  const rules = [
+    {
+      key: 'report_title',
+      rules: ['noEmpty'],
+      params: ['report_title'],
+      errorHandle: 'errorParams'
+    }
+  ]
+  const validator = new Validator(rules, params)
+  const result = validator.validate()
+  if (!result) {
+    return Promise.reject() // need catch the error   like api().then().catch(()=>{ //do nothing //})
+  }
   return _post(DASHBOARDURL.COPYREPORT, params)
 }
 
@@ -116,4 +131,21 @@ export function getNoticeShopList(params) {
 }
 export function getDashboardTrackData(params) {
   return _post(DASHBOARDURL.GETDASHBOARDTRACKDATA, params)
+}
+
+export function updateReportTitle(params) {
+  const rules = [
+    {
+      key: 'report_title',
+      rules: ['noEmpty'],
+      params: ['report_title'],
+      errorHandle: 'errorParams'
+    }
+  ]
+  const validator = new Validator(rules, params)
+  const result = validator.validate()
+  if (!result) {
+    return Promise.reject() // need catch the error   like api().then().catch(()=>{ //do nothing //})
+  }
+  return _post(DASHBOARDURL.UPDATEREPORTTITLE, params)
 }
