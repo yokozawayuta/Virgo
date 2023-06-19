@@ -68,13 +68,15 @@
             </div>
           </template>
           <template #content>
-            <NTable
-              border
-              :tableName="tableName"
-              :defaultSort="defaultSort"
-              :tableData="tableData"
-              @changeSort="getItemData('order', $event)"
-            ></NTable>
+            <div class="table-content" v-loading="loading">
+              <NTable
+                border
+                :tableName="tableName"
+                :defaultSort="defaultSort"
+                :tableData="tableData"
+                @changeSort="getItemData('order', $event)"
+              ></NTable>
+            </div>
             <div class="pagination-content">
               <el-pagination
                 background
