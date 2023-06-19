@@ -1,4 +1,70 @@
+const dashboard = {
+  $dashboard_reportFrame_1: 'レポート設定',
+  $dashboard_reportFrame_2: '設定を変更',
+  $dashboard_reportFrame_3: '複製',
+  $dashboard_reportFrame_4: '名前を変更',
+  $dashboard_reportFrame_5: 'ダッシュボー',
+  $dashboard_reportFrame_6: 'ドから削除',
+  $dashboard_reportFrame_7: '選択された設定が権限ありません。',
+  $dashboard_reportFrame_8: '設定',
+  $dashboard_reportFrame_9: 'このレポートを複製',
+  $dashboard_reportFrame_10: '新規レポート名',
+  $dashboard_reportFrame_11: '複製する',
+  $dashboard_reportFrame_12: 'キャンセル',
+  $dashboard_reportFrame_13: 'このレポートの名前を変更',
+  $dashboard_reportFrame_14: 'レポート「{value} 」を削除しますか？',
+  $dashboard_reportFrame_15: 'このレポートを削除しようとしています',
+  $dashboard_reportFrame_16: 'この操作は元に戻せません',
+  $dashboard_reportFrame_17: 'レポートを削除',
+  $dashboard_reportFrame_18: '設定を保存しますか？',
+  $dashboard_reportFrame_19: '変更完了しました。',
+  $dashboard_reportFrame_20: 'レポート名が変更されました',
+  $dashboard_reportFrame_21: '削除されました',
+  $dashboard_reportFrame_22: 'のコピー'
+}
+
+const dashboard2 = {
+  $dashboard_index_1: '編集モード',
+  $dashboard_index_2:
+    '編集モードをONにすると表示されるグラフのサイズ、位置を調節することが可能です。各グラフを選択すると、右下にかぎかっこが表示されます。ドラッグしながら調節後、編集モードをOFFにすると設定した位置が保存されます。',
+  $dashboard_index_3: 'ダッシュボードで表示したいレポートは',
+  $dashboard_index_4:
+    '右上の「レポート追加」ボタンをクリックし、作成してください。',
+  $dashboard_index_5:
+    'レポート作成の方法はヘルプセンターの以下リンクでご確認ください。',
+  $dashboard_index_6: '【ヘルプセンター：ダッシュボード作成の方法】'
+}
+
+const dashboard3 = {
+  $dashboard_shopCategory_1: '週',
+  $dashboard_shopCategory_2: '年',
+  $dashboard_shopCategory_3: '今週',
+  $dashboard_shopCategory_4: '确定',
+  $dashboard_shopCategory_5: 'ショップ',
+  $dashboard_shopCategory_6: '期間選択',
+  $dashboard_shopCategory_7: '集計データ',
+  $dashboard_shopCategory_8: '月次',
+  $dashboard_shopCategory_9: '週次',
+  $dashboard_shopCategory_10: 'ジャンル',
+  $dashboard_shopCategory_11: '過去3ヶ月',
+  $dashboard_shopCategory_12: '過去6ヶ月',
+  $dashboard_shopCategory_13: '最大(過去13ヶ月)',
+  $dashboard_shopCategory_14: '過去8週間',
+  $dashboard_shopCategory_15: 'カスタム',
+  $dashboard_shopCategory_16: '未追加',
+  $dashboard_shopCategory_17: '当月シェア',
+  $dashboard_shopCategory_18: '前月シェア増減',
+  $dashboard_shopCategory_19: '週次シェア',
+  $dashboard_shopCategory_20: '前週シェア増減',
+  $dashboard_shopCategory_21: '千円',
+  $dashboard_shopCategory_22: '前年シェア増減',
+  $dashboard_shopCategory_23: '売上指数'
+}
+
 export default {
+  ...dashboard,
+  ...dashboard2,
+  ...dashboard3,
   $dashboard: 'ダッシュボードβ版',
   $dashboard_title: 'ダッシュボードで表示したいレポートは',
   $dashboard_title1:
