@@ -120,7 +120,7 @@ const routes = [
           {
             path: 'itemPriceTrendSingle',
             name: 'itemPriceTrendSingle',
-            component: () => import('pages/item/itemPriceTrendSingle/index.vue')
+            component: () => import('pages/item/itemPriceTrendSingle.vue')
           },
           {
             path: 'trackFromItemList/:id',
