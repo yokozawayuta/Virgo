@@ -6,14 +6,28 @@
       <p>Loading...</p>
     </template>
   </Suspense>
-
+  <div class="b-flex">
+    <div class="tab2 link" @click="linkTo('itemRankTrend')">
+      <span>
+        <q-icon name="fas fa-cubes"></q-icon>
+        {{ $t('$gotoItemDetail') }}
+      </span>
+    </div>
+    <div class="tab2 active2">
+      <span>
+        <q-icon name="fas fa-chart-line"></q-icon>
+        {{ $t('$trackFromItemList') }}
+      </span>
+    </div>
+  </div>
   <item-list-tab :selected-tab="selectedTab">
     <item-track-search @change-bread-crumb="changeBreadCrumb" />
   </item-list-tab>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, reactive } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 
 import ItemBreadCrumb from 'src/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
 import ItemListTab from 'src/components/pages/item/tab/ItemListTab.vue'
@@ -22,6 +36,8 @@ import ItemTrackSearch from 'src/components/pages/item/trackFromItemList/Search.
 const selectedTab = ''
 const currentBreadCrumb = ref([])
 
+const route = useRoute()
+const router = useRouter()
 /**
  * パンくずを変更する
  * @param {object[]} value
@@ -30,5 +46,62 @@ const changeBreadCrumb = (value) => {
   currentBreadCrumb.value = value
 }
 
-defineExpose(['selectedTab', 'currentBreadCrumb'])
+const state = reactive({
+  catalogTitle: '',
+  market: route.query?.Cpage || 'rakuten',
+  unique_item_codes: [],
+  platform_shop_code: '',
+  access_type: '',
+  catalogId: ''
+})
+const checkParams = async () => {
+  const query = route.query
+  if (query?.unique_item_code !== '') {
+    state.unique_item_codes = [query?.unique_item_code]
+  }
+  if (query?.catalogId !== '' && query?.catalogId !== undefined) {
+    state.catalogTitle = query?.catalogTitle
+  }
+  if (query?.platform_shop_code !== '') {
+    state.platform_shop_code = decodeURIComponent(query.platform_shop_code)
+    state.access_type = 'shop'
+  }
+}
+checkParams()
+const linkTo = (name) => {
+  // first aid (応急処置)
+  if (state.unique_item_codes[0] === undefined) {
+    state.unique_item_codes[0] = route.query.unique_item_codes[0]
+  }
+  // first aid (応急処置)
+  if (state.unique_item_codes[0]?.length < 3) {
+    state.unique_item_codes[0] = route.query.unique_item_codes
+  }
+  router.push({
+    name,
+    state: {},
+    query: {
+      Cpage: state.market,
+      catalogId: state.catalogId,
+      unique_item_code: state.unique_item_codes[0],
+      platform_shop_code: route.query?.platform_shop_code
+    }
+  })
+}
+defineExpose(['selectedTab', 'currentBreadCrumb', 'linkTo', 'checkParams'])
 </script>
+<style lang="scss" scoped>
+.tab2 {
+  &.active2 {
+    background: #fff;
+  }
+
+  &.link {
+    background: transparent;
+
+    &:hover {
+      background: #fff;
+    }
+  }
+}
+</style>

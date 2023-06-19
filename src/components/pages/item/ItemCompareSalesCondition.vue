@@ -1,7 +1,7 @@
 <template>
   <ConditionFrame icon="fas fa-sliders-h">
     <el-row :gutter="20">
-      <el-col :span="8">
+      <el-col :span="24">
         <el-form label-width="120px" label-position="left" class="shop-form">
           <el-form-item :label="$t('$salesPeriod')">
             <DateRange
@@ -11,13 +11,7 @@
             />
           </el-form-item>
           <div class="b-flex">
-            <NButton
-              id=""
-              type="default"
-              class=""
-              colorType="blue"
-              @click="emitSearch()"
-            >
+            <NButton type="default" colorType="blue" @click="emitSearch()">
               {{ $t('$searchItem') }}
             </NButton>
           </div>
@@ -91,3 +85,18 @@ export default defineComponent({
   }
 })
 </script>
+<style scoped lang="scss">
+:deep(.margin_6) {
+  margin: 6px !important;
+}
+
+:deep(.el-form-item__label) {
+  align-items: center;
+  height: 44px;
+}
+
+:deep(.errorMsg) {
+  margin-bottom: 0;
+  margin-left: 6px;
+}
+</style>

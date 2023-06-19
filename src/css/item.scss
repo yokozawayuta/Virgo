@@ -5,7 +5,7 @@
       color: var(--el-table-text-color);
 
       .category-split {
-        color:#FF8000;
+        color: #ff8000;
       }
       .diff {
         &-add {
@@ -19,10 +19,10 @@
 
       a {
         color: inherit;
-        &.link, &[href] {
+        &.link,
+        &[href] {
           color: #337ab7;
           &:hover {
-
             text-decoration: underline;
             cursor: pointer;
           }
@@ -75,6 +75,10 @@
         color: #ff0000;
       }
     }
+  }
+  .main {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
   }
 }
 

@@ -40,10 +40,11 @@ export default defineComponent({
       return series
     })
 
-    const { mergeOption, getOption, setOption, init, drawChart } = useChart({
-      type: 'bar',
-      id: childChartId.value
-    })
+    const { mergeOption, getOption, setOption, init, drawChart, resize } =
+      useChart({
+        type: 'bar',
+        id: childChartId.value
+      })
 
     // APIで返ってきたデータからdateの値だけを抽出したもの
     const dateData = computed(() => {
@@ -127,7 +128,8 @@ export default defineComponent({
     })
 
     return {
-      childChartId
+      childChartId,
+      resize
     }
   }
 })

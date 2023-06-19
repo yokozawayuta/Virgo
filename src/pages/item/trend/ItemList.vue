@@ -5,10 +5,20 @@
     :multipleSelect="false"
     border
     stripe
+    v-if="initialMarket !== 'amazon'"
+  ></NTable>
+  <NTable
+    :tableName="tableNameAmazon"
+    :tableData="resultState"
+    :multipleSelect="false"
+    border
+    stripe
+    v-if="initialMarket === 'amazon'"
   ></NTable>
 </template>
 <script>
 import { defineComponent } from 'vue'
+import { useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 
@@ -27,6 +37,9 @@ export default defineComponent({
     }
   },
   setup(props, { emit }) {
+    const route = useRoute()
+    const initialMarket = route.query?.Cpage || 'rakuten'
+
     const tableName = [
       {
         label: $t('$logDate'),
@@ -42,8 +55,21 @@ export default defineComponent({
       }
     ]
 
+    const tableNameAmazon = [
+      {
+        label: $t('$logDate'),
+        prop: 'date'
+      },
+      {
+        label: $t('$hotShop_table14'),
+        prop: 'salesFormatted'
+      }
+    ]
+
     return {
-      tableName
+      tableName,
+      tableNameAmazon,
+      initialMarket
     }
   }
 })
