@@ -526,9 +526,9 @@ export default {
             sales: 139000,
             sales_rise: 136000,
             num: 130,
-            sales_yoy_growth: 45.3333,
+            sales_rise_rate: 45.3333,
             sales_share: 0.12,
-            sales_share_yoy_growth: 5.65
+            sales_share_growth: 5.65
           })
         }
       }

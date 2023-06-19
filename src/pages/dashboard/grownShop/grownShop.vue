@@ -21,26 +21,52 @@
           :tableName="tableName"
           :tableData="tableData"
           :defaultSort="defaultSort"
+          @changeSort="changeSort($event)"
           class="max-table max-table1"
         >
           <template #empty>
             <span>{{ $t('$dashboard_noData') }}</span>
           </template>
         </NTable>
+      </div>
+      <div class="dashboard-pagination">
         <el-pagination
           background
           layout="prev, pager, next"
           :total="tableObj.totalNum"
           v-model:current-page="tableObj.curPage"
           :pageSize="tableObj.pageSize"
-          class="b-justify-end q-mt-md q-mb-md"
+          class="b-justify-end"
         />
       </div>
     </div>
   </div>
+  <!-- 成长要因 -->
+  <el-dialog
+    :title="dialogTitle"
+    class="growShop-dialog"
+    v-model="showDialog"
+    style="width: 60%"
+    :append-to-body="true"
+  >
+    <div>
+      <template v-for="(item, index) in breadCrumb" :key="index">
+        <span class="split" v-if="index !== 0">></span>
+        <span>
+          {{ item.title }}
+        </span>
+      </template>
+    </div>
+    <NTable
+      border
+      :tableName="dialogTableName"
+      :tableData="dialogTableData"
+      class="max-table max-table1"
+    ></NTable>
+  </el-dialog>
 </template>
 <script>
-import { computed, reactive, toRefs } from 'vue'
+import { computed, reactive, toRefs, ref } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
@@ -54,8 +80,27 @@ export default {
   props: ['data', 'emptyReport'],
   setup(prop, { emit }) {
     const state = reactive({
+      tableArr: [],
       tableData: [],
       tableName: [],
+      dialogTableName: [
+        {
+          label: $t('$dashboard_info'),
+          prop: 'info',
+          minWidth: '180'
+        },
+        {
+          label: $t('$dashboard_strategy'),
+          prop: 'data',
+          minWidth: '180'
+        }
+      ],
+      dialogTableData: [
+        { info: $t('$item'), data: '' },
+        { info: $t('$shop_list_31'), data: '' },
+        { info: $t('$dashboard_price_change'), data: '' },
+        { info: $t('$item') + $t('$point'), data: '' }
+      ],
       market: 'rakuten',
       compare_type: 'yoy',
       date_range: '',
@@ -63,22 +108,52 @@ export default {
         totalNum: 0,
         curPage: 1,
         pageSize: 10
-      }
+      },
+      showDialog: false,
+      dialogTitle: '',
+      shopCode: '',
+      breadCrumb: []
     })
-    const defaultSort = reactive({
+    const defaultSort = ref({
       prop: 'rk',
       order: 'ascending'
     })
+    state.tableArr = cloneDeep(prop.data.list)
     state.market = cloneDeep(prop?.data?.info?.market)
     state.date_range = cloneDeep(prop?.data?.info?.date_range)
     state.compare_type = cloneDeep(prop?.data?.info?.compare_type)
     state.tableObj.totalNum = cloneDeep(prop?.data?.list).length
     state.tableData = computed(() => {
-      const arr = formatter(
-        cloneDeep(prop.data.list).splice((state.tableObj.curPage - 1) * 10, 10)
+      let arr = cloneDeep(state.tableArr).splice(
+        (state.tableObj.curPage - 1) * 10,
+        10
       )
+      arr = formatter(arr)
       return arr
     })
+    function changeSort(info) {
+      console.log(info)
+      defaultSort.value.prop = info.prop
+      defaultSort.value.order = info.order
+      getData()
+    }
+    function getData() {
+      state.tableArr = cloneDeep(prop.data.list).sort(
+        sortBy(defaultSort.value.prop, defaultSort.value.order)
+      )
+    }
+    function sortBy(prop, order) {
+      if (order === 'descending') {
+        // 降序
+        return function (a, b) {
+          return b[prop] - a[prop]
+        }
+      } else {
+        return function (a, b) {
+          return a[prop] - b[prop]
+        }
+      }
+    }
     function formatter(data) {
       const arr = []
       data.forEach((item) => {
@@ -88,16 +163,16 @@ export default {
             ? '+' + numFormat(item.sales_rise / 1000)
             : numFormat(item.sales_rise / 1000)
         item.num = item.num ? numFormat(item.num) : ''
-        item.sales_yoy_growth =
-          item.sales_yoy_growth > 0
-            ? '+' + numFormat(item.sales_yoy_growth * 100, 2) + '%'
-            : numFormat(item.sales_yoy_growth * 100, 2) + '%'
+        item.sales_rise_rate =
+          item.sales_rise_rate > 0
+            ? '+' + numFormat(item.sales_rise_rate * 100, 2) + '%'
+            : numFormat(item.sales_rise_rate * 100, 2) + '%'
         item.sales_share =
           item.sales_share > 0 ? numFormat(item.sales_share * 100, 2) + '%' : ''
-        item.sales_share_yoy_growth =
-          item.sales_share_yoy_growth > 0
-            ? '+' + numFormat(item.sales_share_yoy_growth * 100, 2) + '%'
-            : numFormat(item.sales_share_yoy_growth * 100, 2) + '%'
+        item.sales_share_growth =
+          item.sales_share_growth > 0
+            ? '+' + numFormat(item.sales_share_growth * 100, 2) + '%'
+            : numFormat(item.sales_share_growth * 100, 2) + '%'
         arr.push(item)
       })
       return arr
@@ -164,7 +239,7 @@ export default {
         sortable: 'custom'
       },
       {
-        prop: 'sales_yoy_growth',
+        prop: 'sales_rise_rate',
         fitColumn: true,
         sortable: 'custom',
         width: '140',
@@ -197,7 +272,7 @@ export default {
         }
       },
       {
-        prop: 'sales_share_yoy_growth',
+        prop: 'sales_share_growth',
         fitColumn: true,
         sortable: 'custom',
         width: '140',
@@ -219,13 +294,30 @@ export default {
         prop: 'shop_title',
         width: '80',
         render(h, scope) {
-          return <i class="fas fa-share-square"></i>
+          return (
+            <i
+              class="fas fa-share-square"
+              onClick={() => openDialog(scope)}
+            ></i>
+          )
         }
       }
     ]
+    function openDialog(row) {
+      state.shopCode = row.code
+      state.dialogTitle = row.shop_title + '  ' + $t('$dashboard_growInfo')
+      state.breadCrumb = [
+        { title: $t('$Dashboard') },
+        { title: $t('$dashboard_report_2') },
+        { title: cloneDeep(prop?.data?.info.date_range).substring(0, 7) },
+        { title: $t('$dashboard_growInfo') }
+      ]
+      state.showDialog = true
+    }
     return {
       ...toRefs(state),
-      ...toRefs(defaultSort)
+      defaultSort,
+      changeSort
     }
   }
 }

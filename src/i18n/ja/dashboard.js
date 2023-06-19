@@ -40,5 +40,19 @@ export default {
   $dashboard_month_compure: '比較月',
   $dashboard_pre_month: '先月',
   $dashboard_last_sales: '売上增减指数（千円）',
-  $dashboard_dateType: '集計データ'
+  $dashboard_dateType: '集計データ',
+  $dashboard_growInfo: '成長要因',
+  $Dashboard: 'DashBoard',
+  $dashboard_info: '详细',
+  $dashboard_strategy: '施策一覧',
+  $dashboard_grow_title: 'イベント',
+  $dashboard_grow_title1:
+    '楽天イベント開催日は前年同月と比べて{value}日多いです。',
+  $dashboard_grow_title2: '{value}商品が前年同月比売上{value1}しました。',
+  $dashboard_grow_title3: '出稿件数は前年同月と比べて{value}%多いです。',
+  $dashboard_grow_title4: '価格変更した商品数は前年同月と比べて{value}%',
+  $dashboard_low: '少ないです',
+  $dashboard_lmore: '多いで',
+  $dashboard_grow_title5: 'ポイント変更した商品数は前年同月と比べて{value}%',
+  $dashboard_grow_title6: '商品調査'
 }

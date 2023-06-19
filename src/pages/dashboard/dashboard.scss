@@ -185,3 +185,41 @@ body {
   font-weight: bold;
   font-size: 19px;
 }
+.growShop-dialog {
+  border: 2px solid #999999;
+  .el-dialog__body {
+    z-index: 999;
+    padding: 10px;
+  }
+  .el-dialog__header {
+    height: 40px;
+    padding: 8px 8px 8px 16px;
+    background: #1062cb;
+    margin-right: 0;
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+  }
+  .el-dialog__footer {
+    padding-top: 0px;
+  }
+  .el-dialog__title {
+    font-size: 16px;
+    font-weight: 700;
+    color: white;
+  }
+  .el-dialog__headerbtn .el-dialog__close {
+    top: -13px;
+    color: white;
+  }
+}
+.dashboard-pagination {
+  height: 50px;
+  width: 100%;
+  padding: 5px 0px;
+  text-align: right;
+  border-top: 1px solid #ddd;
+  border-bottom-right-radius: 3px;
+  border-bottom-left-radius: 3px;
+}

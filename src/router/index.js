@@ -4,9 +4,11 @@ import {
   createWebHistory,
   createWebHashHistory
 } from 'vue-router'
-import routes from './routes'
-import store from 'src/store/index.js'
+
 import { getAllAuth } from 'src/api/base.js'
+import store from 'src/store/index.js'
+
+import routes from './routes'
 // import { open, close } from 'src/util/loading.js'
 /*
  * If not building with SSR mode, you can
@@ -20,8 +22,8 @@ import { getAllAuth } from 'src/api/base.js'
 const createHistory = process.env.SERVER
   ? createMemoryHistory
   : process.env.VUE_ROUTER_MODE === 'history'
-    ? createWebHistory
-    : createWebHashHistory
+  ? createWebHistory
+  : createWebHashHistory
 
 const Router = createRouter({
   scrollBehavior: () => ({ left: 0, top: 0 }),
@@ -46,13 +48,20 @@ Router.beforeEach((to, from, next) => {
     // close()
     next({ name: '404' })
   }
-  getAllAuth({ market: to.query.Cpage || 'rakuten' }).then(res => {
+  getAllAuth({ market: to.query.Cpage || 'rakuten' }).then((res) => {
     if (res.data.code === 20000) {
       store.commit('example/setAllAuth', res.data.data)
-      if (to.path.indexOf('/shop') > -1 && store.getters['example/getAllAuthPro']('ShopController')) {
+      if (
+        to.path.indexOf('/shop') > -1 &&
+        store.getters['example/getAllAuthPro']('ShopController')
+      ) {
         // close()
         next()
-      } else if (to.path.indexOf('/marketing') > -1 && store.getters['example/getAllAuthPro']('MarketingController') && !store.getters['example/getAllAuthPro']('MarketingInvisible')) {
+      } else if (
+        to.path.indexOf('/marketing') > -1 &&
+        store.getters['example/getAllAuthPro']('MarketingController') &&
+        !store.getters['example/getAllAuthPro']('MarketingInvisible')
+      ) {
         // close()
         next()
       } else {
