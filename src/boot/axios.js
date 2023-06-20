@@ -4,7 +4,9 @@ import { ElMessage } from 'element-plus'
 import JSEncrypt from 'jsencrypt'
 import { boot } from 'quasar/wrappers'
 
+import { DASHBOARDURL } from 'src/api/dashboard'
 import { $t } from 'src/boot/i18n'
+
 // 加密处理
 const PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
 MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCmn/bVx5f5H+ZmdE3+XnMldlvV
@@ -101,12 +103,22 @@ api.interceptors.response.use(
     if (err.response?.data) {
       const code = err.response.data.code
       if ((code + '').match(/^3[0-9]*/g)) {
-        // const url = encodeURI(window.location.href.replace(process.env.BASEURL, ''))
-        // window.location.href = `${process.env.BASEURL}?redirect_url=${url}`
+        const url = encodeURI(
+          window.location.href.replace(process.env.BASEURL, '')
+        )
+        window.location.href = `${process.env.BASEURL}?redirect_url=${url}`
       } else if ((code + '').match(/^4[0-9]*/g)) {
         ElMessage.error($t('$stat_params_error'))
       } else if ((code + '').match(/^6[0-9]*/g)) {
-        ElMessage.error(err.response.data.message)
+        console.log(err.response.config.url)
+        const excludeApi = [DASHBOARDURL.GETREPORTDATA]
+        if (!excludeApi.includes(err.response.config.url)) {
+          ElMessage({
+            message: err.response.data.message,
+            type: 'error',
+            dangerouslyUseHTMLString: true
+          })
+        }
       } else {
         ElMessage.error($t('$stat_network_error'))
       }

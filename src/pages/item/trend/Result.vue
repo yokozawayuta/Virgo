@@ -127,7 +127,7 @@ export default defineComponent({
     const rankingChart = ref(null)
 
     const chartResize = () => {
-      // FIXME: value is null
+      // FIXME: value is null -> fixed
       // console.log(salesChart.value)
       salesChart.value?.resize()
       rankingChart.value?.resize()
@@ -148,7 +148,9 @@ export default defineComponent({
       getAllAuthPro,
       emitDownload,
       chartResize,
-      initialMarket
+      initialMarket,
+      salesChart,
+      rankingChart
     }
   }
 })
