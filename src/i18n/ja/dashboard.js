@@ -121,7 +121,8 @@ export default {
   $dashboard_grow_title3: '出稿件数は前年同月と比べて{value}%多いです。',
   $dashboard_grow_title4: '価格変更した商品数は前年同月と比べて{value}%',
   $dashboard_low: '少ないです',
-  $dashboard_lmore: '多いで',
+  $dashboard_lmore: '多いです',
   $dashboard_grow_title5: 'ポイント変更した商品数は前年同月と比べて{value}%',
-  $dashboard_grow_title6: '商品調査'
+  $dashboard_grow_title6: '商品調査',
+  $dashboard_grow_title7: '戻る'
 }

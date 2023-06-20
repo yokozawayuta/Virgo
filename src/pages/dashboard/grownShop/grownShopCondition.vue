@@ -18,7 +18,7 @@
       <el-select
         v-model="market"
         class="condition-select"
-        @change="getDateRange"
+        @change="getDateRange(true)"
       >
         <el-option label="Rakuten" value="rakuten"></el-option>
         <el-option label="Yahoo" value="yahoo"></el-option>
@@ -89,7 +89,7 @@ export default {
   setup(prop, { emit }) {
     const condition = reactive({
       market: 'rakuten',
-      target_date: '',
+      target_date: '0000-00',
       cid_path: '',
       sales_rise_start: '',
       sales_rise_end: '',
@@ -110,7 +110,7 @@ export default {
     function formatter() {
       condition.report_title = condition.report_title.replace(/^\s*|\s*$/g, '')
     }
-    function getDateRange() {
+    function getDateRange(flage) {
       getDateRangeApi({ market: condition.market || 'rakuten' }).then((res) => {
         if (res.data.code === 20000) {
           const startMonth = new Date(res.data.data.startMonth)
@@ -122,7 +122,7 @@ export default {
           arr.forEach((item) => {
             state.monthOption.push({ label: item, value: item })
           })
-          if (!condition.target_date) {
+          if (flage) {
             condition.target_date = '0000-00'
           }
         }
@@ -135,7 +135,7 @@ export default {
       condition.sales_rise_start = state.price_start * 1000
       condition.sales_rise_end = state.price_end * 1000
     }
-    getDateRange()
+    getDateRange(false)
     function reset() {
       condition.market = 'rakuten'
       condition.target_date = '0000-00'

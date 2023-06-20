@@ -49,7 +49,7 @@
     style="width: 60%"
     :append-to-body="true"
   >
-    <div>
+    <div class="grown-info">
       <template v-for="(item, index) in breadCrumb" :key="index">
         <span class="split" v-if="index !== 0">></span>
         <span>
@@ -58,11 +58,32 @@
       </template>
     </div>
     <NTable
+      v-loading="dialogLoading"
       border
       :tableName="dialogTableName"
       :tableData="dialogTableData"
-      class="max-table max-table1"
+      class="max-table max-table2"
     ></NTable>
+    <div class="grown-btn">
+      <el-button @click="goToItemSearch">
+        {{ $t('$dashboard_grow_title6') }}
+      </el-button>
+      <AddShopDialogVue
+        class="is-add"
+        v-if="isNoticed * 1 < 1"
+        :label="$t('$track')"
+        :checked="[{ platform_shop_code: dialogData.platform_shop_code }]"
+        :key="dialogData.platform_shop_code"
+        :market="market"
+        @addSuccess="showDialog = false"
+      ></AddShopDialogVue>
+      <el-button class="is-add" v-else>
+        {{ $t('$shop_search_37') }}
+      </el-button>
+      <span class="go-back" @click="showDialog = false">
+        {{ $t('$dashboard_grow_title7') }}
+      </span>
+    </div>
   </el-dialog>
 </template>
 <script>
@@ -70,24 +91,27 @@ import { computed, reactive, toRefs, ref } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
+import { getShopRiseDetail } from 'src/api/dashboard'
 import { $t } from 'src/boot/i18n'
 import { numFormat } from 'src/util/numFormat'
 
 import NTable from 'src/components/NTable.vue'
 
+import AddShopDialogVue from '../../stat/component/addShopDialog.vue'
 export default {
-  components: { NTable },
+  components: { NTable, AddShopDialogVue },
   props: ['data', 'emptyReport'],
   setup(prop, { emit }) {
     const state = reactive({
       tableArr: [],
       tableData: [],
+      isNoticed: false,
       tableName: [],
       dialogTableName: [
         {
           label: $t('$dashboard_info'),
           prop: 'info',
-          minWidth: '180'
+          width: '180'
         },
         {
           label: $t('$dashboard_strategy'),
@@ -95,15 +119,18 @@ export default {
           minWidth: '180'
         }
       ],
-      dialogTableData: [
+      dialogDataArr: [
+        { info: $t('$dashboard_grow_title'), data: '' },
         { info: $t('$item'), data: '' },
         { info: $t('$shop_list_31'), data: '' },
         { info: $t('$dashboard_price_change'), data: '' },
         { info: $t('$item') + $t('$point'), data: '' }
       ],
+      dialogTableData: [],
       market: 'rakuten',
       compare_type: 'yoy',
       date_range: '',
+      target_date: '',
       tableObj: {
         totalNum: 0,
         curPage: 1,
@@ -111,8 +138,12 @@ export default {
       },
       showDialog: false,
       dialogTitle: '',
-      shopCode: '',
-      breadCrumb: []
+      dialogData: {
+        shop_title: '',
+        cid_path: ''
+      },
+      breadCrumb: [],
+      dialogLoading: true
     })
     const defaultSort = ref({
       prop: 'rk',
@@ -120,7 +151,9 @@ export default {
     })
     state.tableArr = cloneDeep(prop.data.list)
     state.market = cloneDeep(prop?.data?.info?.market)
+    state.dialogData.cid_path = cloneDeep(prop?.data?.info?.cid_path)
     state.date_range = cloneDeep(prop?.data?.info?.date_range)
+    state.target_date = cloneDeep(prop?.data?.info?.target_date)
     state.compare_type = cloneDeep(prop?.data?.info?.compare_type)
     state.tableObj.totalNum = cloneDeep(prop?.data?.list).length
     state.tableData = computed(() => {
@@ -294,17 +327,21 @@ export default {
         prop: 'shop_title',
         width: '80',
         render(h, scope) {
-          return (
-            <i
-              class="fas fa-share-square"
-              onClick={() => openDialog(scope)}
-            ></i>
-          )
+          if (prop.emptyReport) {
+            return <i class="fas fa-share-square"></i>
+          } else {
+            return (
+              <i
+                class="fas fa-share-square pointer"
+                onClick={() => openDialog(scope)}
+              ></i>
+            )
+          }
         }
       }
     ]
     function openDialog(row) {
-      state.shopCode = row.code
+      state.dialogData.shop_title = row.shop_title
       state.dialogTitle = row.shop_title + '  ' + $t('$dashboard_growInfo')
       state.breadCrumb = [
         { title: $t('$Dashboard') },
@@ -313,11 +350,191 @@ export default {
         { title: $t('$dashboard_growInfo') }
       ]
       state.showDialog = true
+      state.dialogLoading = true
+      getDialogData(row.platform_shop_code)
+    }
+    function getDialogData(code) {
+      state.dialogTableData = cloneDeep(state.dialogDataArr)
+      getShopRiseDetail({
+        platform_shop_code: code,
+        date: state.target_date,
+        date_type: state.compare_type === 'yoy' ? 'year' : 'month'
+      })
+        .then((res) => {
+          if (res?.data?.code === 20000) {
+            state.dialogData = {
+              shop_title: state.dialogData.shop_title,
+              ...res?.data?.data
+            }
+            const resp = {
+              compare_ads: state.dialogData?.compare_ads,
+              compare_point: state.dialogData.compare_point,
+              compare_price: state.dialogData.compare_price,
+              is_notice: state.dialogData.is_notice,
+              more_price: state.dialogData.more_price,
+              more_ads: state.dialogData.more_ads,
+              more_day: state.dialogData.more_day,
+              more_item: state.dialogData.more_item,
+              more_point: state.dialogData.more_point,
+              platform_shop_code: state.dialogData.platform_shop_code,
+              target_ads: state.dialogData.target_ads,
+              target_point: state.dialogData.target_point,
+              target_price: state.dialogData.target_price
+            }
+            state.isNoticed = resp.is_notice
+            let str = ''
+            if (state.compare_type === 'yoy') {
+              str = '前年同月'
+            } else {
+              str = '前月'
+            }
+            let dayTempStr = ''
+            if (resp.more_day > 0) {
+              dayTempStr =
+                $t('$rakuten') +
+                'イベント開催日は' +
+                str +
+                'と比べて' +
+                resp.more_day +
+                '日多いです。'
+            } else if (resp.more_day === 0) {
+              dayTempStr =
+                $t('$rakuten') + 'イベント開催日は' + str + 'と同じ日数です。'
+            } else {
+              dayTempStr =
+                $t('$rakuten') +
+                'イベント開催日は' +
+                str +
+                'と比べて' +
+                -resp.more_day +
+                '日少ないです。'
+            }
+            state.dialogTableData[0].data = dayTempStr
+
+            let itemTempStr = ''
+            if (resp.more_item > 0 || resp.more_item === '-') {
+              itemTempStr =
+                resp.more_item + '商品が' + str + '比売上UPしました。'
+            } else {
+              itemTempStr = str + '比売上UPした商品はありません。'
+            }
+            state.dialogTableData[1].data = itemTempStr
+
+            let adsTemp = ''
+            if (resp.more_ads > 0) {
+              if (resp.more_ads > 100) {
+                adsTemp =
+                  '出稿件数は' +
+                  str +
+                  'と比べて' +
+                  (resp.more_ads - 100) +
+                  '%多いです。'
+              } else if (resp.more_ads === 100) {
+                adsTemp = '出稿件数は' + str + 'と同じ件数です。'
+              } else {
+                adsTemp =
+                  '出稿件数は' +
+                  str +
+                  'と比べて' +
+                  (100 - resp.more_ads) +
+                  '%少ないです。'
+              }
+            } else {
+              adsTemp =
+                '出稿件数は' +
+                resp.target_ads +
+                '件です。（' +
+                str +
+                '出稿件数は' +
+                resp.compare_ads +
+                '件）'
+            }
+            state.dialogTableData[2].data = adsTemp
+
+            let priceTemp = ''
+            if (resp.more_price > 0) {
+              if (resp.more_price > 100) {
+                priceTemp =
+                  '価格変更した商品数は' +
+                  str +
+                  'と比べて' +
+                  (resp.more_price - 100) +
+                  '%多いです。'
+              } else if (resp.more_price === 100) {
+                priceTemp = '価格変更した商品数は' + str + 'と同じ件数です。'
+              } else {
+                priceTemp =
+                  '価格変更した商品数は' +
+                  str +
+                  'と比べて' +
+                  (100 - resp.morePrice) +
+                  '%少ないです。'
+              }
+            } else {
+              priceTemp =
+                '価格変更した商品数は' +
+                resp.target_price +
+                '商品です。（' +
+                str +
+                '価格変更した商品数は' +
+                resp.compare_price +
+                '商品）'
+            }
+            state.dialogTableData[3].data = priceTemp
+            let pointTemp = ''
+            if (resp.more_point > 0) {
+              if (resp.more_point > 100) {
+                pointTemp =
+                  'ポイント変更した商品数は' +
+                  str +
+                  'と比べて' +
+                  (res.more_point - 100) +
+                  '%多いです。'
+              } else if (res.more_point === 100) {
+                pointTemp =
+                  'ポイント変更した商品数は' + str + 'と同じ件数です。'
+              } else {
+                pointTemp =
+                  'ポイント変更した商品数は' +
+                  str +
+                  'と比べて' +
+                  (100 - res.more_point) +
+                  '%少ないです。'
+              }
+            } else {
+              pointTemp =
+                'ポイント変更した商品数は' +
+                resp.target_point +
+                '商品です。（' +
+                str +
+                'ポイント変更した商品数は' +
+                resp.compare_point +
+                '商品）'
+            }
+            state.dialogTableData[4].data = pointTemp
+          }
+        })
+        .finally(() => {
+          if (state.market === 'yahoo') {
+            state.dialogTableData.splice(0, 1)
+          }
+          state.dialogLoading = false
+        })
+    }
+    function goToItemSearch() {
+      window.open(
+        `${process.env.BASEURL}/v/item/search?Cpage=${
+          state.market
+        }&shop_title=${
+          state.dialogData.shop_title
+        }&cid_path=${encodeURIComponent(state.dialogData.cid_path)}`
+      )
     }
     return {
       ...toRefs(state),
       defaultSort,
-      changeSort
+      changeSort,
+      goToItemSearch
     }
   }
 }

@@ -14,7 +14,8 @@ export const DASHBOARDURL = {
   COPYREPORT: '/dashboard/copy-report',
   GETNOTICESHOPLIST: '/dashboard/get-notice-shop-list',
   GETDASHBOARDTRACKDATA: '/dashboard/get-dashboard-track-data',
-  UPDATEREPORTTITLE: '/dashboard/update-title'
+  UPDATEREPORTTITLE: '/dashboard/update-title',
+  GETSHOPRISEDETAIL: '/dashboard/get-shop-rise-detail'
 }
 
 export function setReport(params) {
@@ -167,6 +168,9 @@ export function getNoticeShopList(params) {
 }
 export function getDashboardTrackData(params) {
   return _post(DASHBOARDURL.GETDASHBOARDTRACKDATA, params)
+}
+export function getShopRiseDetail(params) {
+  return _post(DASHBOARDURL.GETSHOPRISEDETAIL, params)
 }
 
 export function updateReportTitle(params) {
