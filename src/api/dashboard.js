@@ -90,7 +90,7 @@ export function setReport(params) {
         rules: [
           (start, end) => {
             if (end * 1 && start * 1) {
-              if (end - start > 14) {
+              if (end - start > 13) {
                 return false
               } else {
                 return true
