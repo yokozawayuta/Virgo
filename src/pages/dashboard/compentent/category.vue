@@ -76,6 +76,19 @@ export default {
         try {
           list = await getAllData(params)
           getAllChildren(list, 1)
+          console.log(state.categoryList)
+          if (
+            state.categoryList.length < 5 &&
+            state.categoryList[state.categoryList.length - 1].cidPath !== ''
+          ) {
+            const obj = {
+              cidPath: '',
+              list: [],
+              level: state.categoryList.length + 1
+            }
+            obj.list.push({ cid_path: '', title: 'All' })
+            state.categoryList.push(obj)
+          }
         } catch {
           init('')
         }

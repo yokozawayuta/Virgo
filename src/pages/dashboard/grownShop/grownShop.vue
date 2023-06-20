@@ -466,7 +466,7 @@ export default {
                   '価格変更した商品数は' +
                   str +
                   'と比べて' +
-                  (100 - resp.morePrice) +
+                  (100 - resp.more_price) +
                   '%少ないです。'
               }
             } else {
