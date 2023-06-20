@@ -70,8 +70,7 @@ export default {
         const params = {
           product_type: 'pro',
           cid_path: cidPath,
-          market: prop.market,
-          is_buy: 0
+          market: prop.market
         }
         let list
         try {
@@ -141,9 +140,8 @@ export default {
         level
       }
       arr.forEach((item) => {
-        if (item.status.type === 0) {
-          obj.list.push(item)
-        }
+        item.title = geneTreeLabel(item.title, item.status)
+        obj.list.push(item)
       })
       if (obj.level > 1) {
         obj.list.unshift({ cid_path: '', title: 'All' })
@@ -170,9 +168,8 @@ export default {
           if (res.data.code === 20000) {
             const arr = []
             res.data.data.children.forEach((item) => {
-              if (item.status.type === 0) {
-                arr.push(item)
-              }
+              item.title = geneTreeLabel(item.title, item.status)
+              arr.push(item)
             })
             return arr
           } else {
@@ -196,6 +193,19 @@ export default {
         .finally(() => {
           close()
         })
+    }
+    function geneTreeLabel(label, status) {
+      if (status.type === 0) {
+        return label
+      } else if (status.type === 1) {
+        const timeArr = status.time.split('-')
+        const time = timeArr[0].slice(2, 5) + timeArr[1]
+        return label + '(' + time + $t('$condition26') + ')'
+      } else if (status.type === 2) {
+        const timeArr = status.time.split('-')
+        const time = timeArr[0].slice(2, 5) + timeArr[1]
+        return label + '(' + time + $t('$condition27') + ')'
+      }
     }
     return {
       ...toRefs(state),
