@@ -115,8 +115,7 @@
     >
       <!-- put 《condition》 here!!!!!!!!!-->
       <ShopCategoryCondition
-        :key="settingVisible"
-        v-if="reportType === 1"
+        v-if="reportType === 1 && settingVisible"
         :defaultCondition="defaultCondition"
         :emptyReport="emptyReport"
         :fakeDateType="fakeDateType"
@@ -522,6 +521,7 @@ export default {
           getReportData(params)
             .then((res) => {
               if (res.data.code === 20000) {
+                state.authError = false
                 state.data = res.data.data
                 state.key++
               }

@@ -40,7 +40,7 @@ const dashboard3 = {
   $dashboard_shopCategory_1: '週',
   $dashboard_shopCategory_2: '年',
   $dashboard_shopCategory_3: '今週',
-  $dashboard_shopCategory_4: '确定',
+  $dashboard_shopCategory_4: '確定',
   $dashboard_shopCategory_5: 'ショップ',
   $dashboard_shopCategory_6: '期間選択',
   $dashboard_shopCategory_7: '集計データ',

@@ -1,4 +1,5 @@
 import { _post } from 'boot/axios'
+import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 
 import Validator from './validator'
@@ -104,6 +105,69 @@ export function setReport(params) {
         errorHandle: () => {
           ElMessage({
             message: `14週間以上の選択はできません`,
+            type: 'error',
+            dangerouslyUseHTMLString: true
+          })
+        }
+      })
+
+      rules.push({
+        key: 'fixed_date_start',
+        rules: [
+          (start, end) => {
+            function getYearWeek(dateString) {
+              const da = dateString // 日期格式2015-12-30
+              // 当前日期
+              const date1 = new Date(
+                da.substring(0, 4),
+                parseInt(da.substring(5, 7)) - 1,
+                da.substring(8, 10)
+              )
+              // 1月1号
+              const date2 = new Date(da.substring(0, 4), 0, 1)
+              // 获取1月1号星期（以周一为第一天，0周一~6周日）
+              let dateWeekNum = date2.getDay() - 1
+              if (dateWeekNum < 0) {
+                dateWeekNum = 6
+              }
+              if (dateWeekNum < 4) {
+                // 前移日期
+                date2.setDate(date2.getDate() - dateWeekNum)
+              } else {
+                // 后移日期
+                date2.setDate(date2.getDate() + 7 - dateWeekNum)
+              }
+              const d = Math.round(
+                (date1.valueOf() - date2.valueOf()) / 86400000
+              )
+              if (d < 0) {
+                const date3 = date1.getFullYear() - 1 + '-12-31'
+                return getYearWeek(date3)
+              } else {
+                // 得到年数周数
+                const year = date1.getFullYear()
+                const week = Math.ceil((d + 1) / 7)
+                return { year, week }
+              }
+            }
+            const now = new Date()
+            let { week, year } = getYearWeek(dayjs(now).format('YYYY-MM-DD'))
+            if (week * 1 < 10) {
+              week = '0' + week * 1
+            }
+            const date = year + '' + week
+
+            if (start > date || end > date) {
+              return false
+            } else {
+              return true
+            }
+          }
+        ],
+        params: ['fixed_date_start', 'fixed_date_end'],
+        errorHandle: () => {
+          ElMessage({
+            message: `未来日の選択はできません`,
             type: 'error',
             dangerouslyUseHTMLString: true
           })
