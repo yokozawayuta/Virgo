@@ -500,7 +500,7 @@ export default {
 
     async function fetchReportData(type, info) {
       let params = null
-      let res = null
+
       switch (type) {
         case 'download':
           params = {
@@ -518,19 +518,22 @@ export default {
           }
           state.loading = true
 
-          try {
-            res = await getReportData(params)
-            if (res.data.code === 20000) {
-              state.data = res.data.data
-              state.key++
-            }
-          } catch {
-            if (res.data.code === 60001) {
-              state.authError = true
-            }
-          } finally {
-            state.loading = false
-          }
+          getReportData(params)
+            .then((res) => {
+              if (res.data.code === 20000) {
+                state.data = res.data.data
+                state.key++
+              }
+            })
+            .catch((res) => {
+              if (res.response.data.code === 60001) {
+                state.authError = true
+              }
+            })
+            .finally(() => {
+              state.loading = false
+            })
+
           break
       }
     }
