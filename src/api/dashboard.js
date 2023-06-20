@@ -77,8 +77,32 @@ export function setReport(params) {
         params: ['fixed_date_start', 'fixed_date_end'],
         errorHandle: () => {
           ElMessage({
-            message: `変更できませんでした。<br/>
-            カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
+            message: `選択日に誤りがあります。`,
+            type: 'error',
+            dangerouslyUseHTMLString: true
+          })
+        }
+      })
+
+      rules.push({
+        key: 'fixed_date_start',
+        rules: [
+          (start, end) => {
+            if (end * 1 && start * 1) {
+              if (end - start > 14) {
+                return false
+              } else {
+                return true
+              }
+            } else {
+              return false
+            }
+          }
+        ],
+        params: ['fixed_date_start', 'fixed_date_end'],
+        errorHandle: () => {
+          ElMessage({
+            message: `14週間以上の選択はできません`,
             type: 'error',
             dangerouslyUseHTMLString: true
           })
