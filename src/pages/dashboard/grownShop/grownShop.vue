@@ -15,7 +15,7 @@
       </span>
     </div>
     <div class="chart-table-content">
-      <div class="table-content" v-loading="loading">
+      <div class="table-content table-content1" v-loading="loading">
         <NTable
           border
           :tableName="tableName"
@@ -196,19 +196,19 @@ export default {
           item.sales_rise > 0
             ? '+' + numFormat(item.sales_rise / 1000)
             : numFormat(item.sales_rise / 1000)
-        item.num = item.num ? numFormat(item.num) : ''
+        item.num = numFormat(item.num)
         item.sales_rise_rate =
           item.sales_rise_rate > 0
             ? '+' + numFormat(item.sales_rise_rate * 100, 2) + '%'
             : numFormat(item.sales_rise_rate * 100, 2) + '%'
-        item.sales_share =
-          item.sales_share > 0 ? numFormat(item.sales_share * 100, 2) + '%' : ''
+        item.sales_share = numFormat(item.sales_share * 100, 2) + '%'
         item.sales_share_growth =
           item.sales_share_growth > 0
             ? '+' + numFormat(item.sales_share_growth * 100, 2) + '%'
             : numFormat(item.sales_share_growth * 100, 2) + '%'
         arr.push(item)
       })
+      console.log(arr)
       return arr
     }
     state.tableName = [
