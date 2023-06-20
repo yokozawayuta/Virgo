@@ -46,7 +46,7 @@
     :title="dialogTitle"
     class="growShop-dialog"
     v-model="showDialog"
-    style="width: 60%"
+    style="width: 800px"
     :append-to-body="true"
   >
     <div class="grown-info">
@@ -62,7 +62,7 @@
       border
       :tableName="dialogTableName"
       :tableData="dialogTableData"
-      class="max-table max-table2"
+      class="max-table2"
     ></NTable>
     <div class="grown-btn">
       <el-button @click="goToItemSearch">
@@ -116,6 +116,7 @@ export default {
         {
           label: $t('$dashboard_strategy'),
           prop: 'data',
+          align: 'left',
           minWidth: '180'
         }
       ],
@@ -248,7 +249,6 @@ export default {
       },
       {
         prop: 'sales_rise',
-        fitColumn: true,
         sortable: 'custom',
         minWidth: '160',
         headerRender(h, scope) {
@@ -268,12 +268,10 @@ export default {
         label: $t('$dashboard_mom_sale_num'),
         prop: 'num',
         minWidth: '100',
-        fitColumn: true,
         sortable: 'custom'
       },
       {
         prop: 'sales_rise_rate',
-        fitColumn: true,
         sortable: 'custom',
         minWidth: '140',
         headerRender(h, scope) {
@@ -292,7 +290,6 @@ export default {
       {
         label: $t('$dashboard_category_rise'),
         prop: 'sales_share',
-        fitColumn: true,
         sortable: 'custom',
         minWidth: '140',
         headerRender(h, scope) {
@@ -306,7 +303,6 @@ export default {
       },
       {
         prop: 'sales_share_growth',
-        fitColumn: true,
         sortable: 'custom',
         minWidth: '140',
         headerRender(h, scope) {
