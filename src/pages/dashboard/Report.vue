@@ -679,7 +679,7 @@ export default {
   }
 }
 .report-container-div {
-  height: calc(100% - 30px);
+  height: calc(100% - 50px);
   position: relative;
 }
 </style>
