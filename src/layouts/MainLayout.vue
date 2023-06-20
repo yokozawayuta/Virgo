@@ -183,7 +183,7 @@
         </a>
         <a
           :class="['navItem', tab === 'dashboard' ? 'navItemActive' : '']"
-          :href="url.url30"
+          :href="url.url130"
           v-if="checkAccess('dashboardVisiable')"
         >
           ダッシュボード新
@@ -296,7 +296,7 @@
         </a>
         <a
           :class="['navItem', tab === 'dashboard' ? 'navItemActive' : '']"
-          :href="url.url30"
+          :href="url.url130"
           v-if="checkAccess('yahooDashboardVisiable')"
         >
           ダッシュボード新

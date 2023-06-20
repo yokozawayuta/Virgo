@@ -78,6 +78,7 @@
         :data="data"
         :reportId="reportId || reportType + (fakeDateType === 'day' ? '1' : '')"
         ref="ref1Chart"
+        @refresh="() => key++"
       ></ShopCategoryChart>
       <TitleTrack
         :key="reportType + key"

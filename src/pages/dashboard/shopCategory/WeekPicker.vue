@@ -290,6 +290,9 @@ export default {
       const emitValue = 'update:date' + target
       emit(emitValue, value)
     }
+
+    update('Start')
+    update('End')
     return {
       ...toRefs(state),
       computeWeeks,

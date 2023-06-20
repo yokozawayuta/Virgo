@@ -51,12 +51,11 @@ export default {
       market: props?.data?.info?.market || 'rakuten'
     })
 
-    const { mergeOption, init, getOption, setOption, getMyChart, resize } =
-      useChart({
-        type: 'line',
-        id: 'shopCategoryChart' + props.reportId,
-        unitType: 'sales'
-      })
+    const { mergeOption, init, getOption, setOption, getMyChart } = useChart({
+      type: 'line',
+      id: 'shopCategoryChart' + props.reportId,
+      unitType: 'sales'
+    })
 
     const option = {
       tooltip: {
@@ -232,18 +231,19 @@ export default {
       }
       mergedOption.legend = {
         show: true,
-        y: 'bottom',
+        // y: 'bottom',
         textStyle: {
           fontWeight: 'bold'
-        }
+        },
+        bottom: '16px'
       }
-      mergedOption.grid.bottom = '30px'
+      mergedOption.grid.bottom = '50px'
       setOption(mergedOption)
 
       init()
 
       mergedOption = getOption()
-      mergedOption.xAxis.axisLabel.rotate = 0
+      // mergedOption.xAxis.axisLabel.rotate = 0
 
       const yAxisIntervalConfigArr = calChartAxis(
         shopMax.value,
@@ -268,6 +268,10 @@ export default {
       const myChart = getMyChart()
       myChart.setOption(mergedOption)
     })
+
+    function resize() {
+      emit('refresh')
+    }
 
     return {
       ...toRefs(state),
