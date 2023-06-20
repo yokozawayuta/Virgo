@@ -220,7 +220,7 @@ export default {
       {
         label: $t('$shop_search_5'),
         prop: 'shop_title',
-        minWidth: '140',
+        minWidth: '200',
         render(h, scope) {
           if (scope.shop_url) {
             return h(
@@ -242,7 +242,7 @@ export default {
       {
         label: $t('$shop_detail_4'),
         prop: 'sales',
-        width: '160',
+        minWidth: '160',
         sortable: 'custom',
         fitColumn: true
       },
@@ -250,7 +250,7 @@ export default {
         prop: 'sales_rise',
         fitColumn: true,
         sortable: 'custom',
-        width: '160',
+        minWidth: '160',
         headerRender(h, scope) {
           return h(
             <span class="render-header">
@@ -267,7 +267,7 @@ export default {
       {
         label: $t('$dashboard_mom_sale_num'),
         prop: 'num',
-        width: '100',
+        minWidth: '100',
         fitColumn: true,
         sortable: 'custom'
       },
@@ -275,7 +275,7 @@ export default {
         prop: 'sales_rise_rate',
         fitColumn: true,
         sortable: 'custom',
-        width: '140',
+        minWidth: '140',
         headerRender(h, scope) {
           return h(
             <div class="render-header">
@@ -294,7 +294,7 @@ export default {
         prop: 'sales_share',
         fitColumn: true,
         sortable: 'custom',
-        width: '140',
+        minWidth: '140',
         headerRender(h, scope) {
           return h(
             <div class="render-header">
@@ -308,7 +308,7 @@ export default {
         prop: 'sales_share_growth',
         fitColumn: true,
         sortable: 'custom',
-        width: '140',
+        minWidth: '140',
         headerRender(h, scope) {
           return h(
             <div class="render-header">
@@ -357,7 +357,10 @@ export default {
       state.dialogTableData = cloneDeep(state.dialogDataArr)
       getShopRiseDetail({
         platform_shop_code: code,
-        date: state.target_date,
+        date:
+          state.target_date === '0000-00'
+            ? cloneDeep(prop?.data?.info.date_range).substring(0, 7)
+            : state.target_date,
         date_type: state.compare_type === 'yoy' ? 'year' : 'month'
       })
         .then((res) => {
@@ -488,9 +491,9 @@ export default {
                   'ポイント変更した商品数は' +
                   str +
                   'と比べて' +
-                  (res.more_point - 100) +
+                  (resp.more_point - 100) +
                   '%多いです。'
-              } else if (res.more_point === 100) {
+              } else if (resp.more_point === 100) {
                 pointTemp =
                   'ポイント変更した商品数は' + str + 'と同じ件数です。'
               } else {
@@ -498,7 +501,7 @@ export default {
                   'ポイント変更した商品数は' +
                   str +
                   'と比べて' +
-                  (100 - res.more_point) +
+                  (100 - resp.more_point) +
                   '%少ないです。'
               }
             } else {

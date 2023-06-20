@@ -13,8 +13,5 @@ function close() {
   if (loadingInstance.length > 0) {
     loadingInstance.shift().close()
   }
-  // if (loadingInstance) {
-  //   loadingInstance.close()
-  // }
 }
 export { close, open }
