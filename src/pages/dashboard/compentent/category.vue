@@ -41,6 +41,7 @@ export default {
       }
     )
     async function init(cidPath = prop.cidPath) {
+      open('.el-overlay-dialog')
       state.categoryList = []
       if (cidPath === '') {
         // 取一级类目
@@ -93,9 +94,11 @@ export default {
           init('')
         }
       }
+      close()
     }
     init()
     async function changeCategoey(cidPath, list, level) {
+      open('.el-overlay-dialog')
       let cid = ''
       state.categoryList.splice(level, state.categoryList.length)
       if (state.categoryList.length === 5) {
@@ -144,6 +147,7 @@ export default {
       } else {
         cid = cidPath
       }
+      close()
       emit('callback', cid)
     }
     function getAllChildren(arr, level) {
@@ -175,37 +179,27 @@ export default {
       }
     }
     function getData(params) {
-      open('.el-overlay-dialog')
-      return getChildrenList(params)
-        .then((res) => {
-          if (res.data.code === 20000) {
-            const arr = []
-            res.data.data.children.forEach((item) => {
-              item.title = geneTreeLabel(item.title, item.status)
-              arr.push(item)
-            })
-            return arr
-          } else {
-            return []
-          }
-        })
-        .finally(() => {
-          close()
-        })
+      return getChildrenList(params).then((res) => {
+        if (res.data.code === 20000) {
+          const arr = []
+          res.data.data.children.forEach((item) => {
+            item.title = geneTreeLabel(item.title, item.status)
+            arr.push(item)
+          })
+          return arr
+        } else {
+          return []
+        }
+      })
     }
     function getAllData(params) {
-      open('.el-overlay-dialog')
-      return getAllList(params)
-        .then((res) => {
-          if (res.data.code === 20000) {
-            return res.data.data.list
-          } else {
-            return []
-          }
-        })
-        .finally(() => {
-          close()
-        })
+      return getAllList(params).then((res) => {
+        if (res.data.code === 20000) {
+          return res.data.data.list
+        } else {
+          return []
+        }
+      })
     }
     function geneTreeLabel(label, status) {
       if (status.type === 0) {

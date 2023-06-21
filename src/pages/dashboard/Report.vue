@@ -122,13 +122,13 @@
         ref="ref1"
       ></ShopCategoryCondition>
       <TitleTrackCondition
-        v-if="reportType === 7 || reportType === 8"
+        v-if="(reportType === 7 || reportType === 8) && settingVisible"
         :defaultCondition="defaultCondition"
         :reportType="reportType"
         :ref="'ref' + reportType"
       ></TitleTrackCondition>
       <GrownShopCondition
-        v-if="reportType === 2"
+        v-if="reportType === 2 && settingVisible"
         :defaultCondition="defaultCondition"
         :ref="'ref' + reportType"
       ></GrownShopCondition>
@@ -463,9 +463,6 @@ export default {
           setVisible('settingVisible', false)
           setVisible('renameVisible', false)
           // 刷新页面
-          if (emptyReport.value) {
-            state['ref' + props.reportType]?.reset()
-          }
           if (!emptyReport.value) {
             switch (type) {
               case 'copy':
