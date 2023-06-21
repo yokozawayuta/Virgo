@@ -156,7 +156,7 @@
       <template #footer>
         <div class="b-flex b-justify-end">
           <NButton
-            @click="() => setReport('copy')"
+            @click="() => debounceSetReport('copy')"
             colorType="blue"
             class="q-mr-xs"
           >
@@ -184,7 +184,7 @@
       <template #footer>
         <div class="b-flex b-justify-end">
           <NButton
-            @click="() => setReport('rename')"
+            @click="() => debounceSetReport('rename')"
             colorType="blue"
             class="q-mr-xs"
           >
@@ -281,7 +281,7 @@
           <NButton
             colorType="orange"
             style="width: 120px; color: black"
-            @click="() => setReport('set')"
+            @click="() => debounceSetReport('set')"
             class="q-ml-xs"
           >
             OK
@@ -294,6 +294,8 @@
 
 <script>
 import { computed, toRefs, reactive, onMounted } from 'vue'
+
+import { debounce } from 'quasar'
 
 import {
   setReport as setReportApi,
@@ -495,6 +497,10 @@ export default {
       }
     }
 
+    const debounceSetReport = debounce((type) => {
+      setReport(type)
+    }, 500)
+
     async function fetchReportData(type, info) {
       let params = null
 
@@ -631,7 +637,8 @@ export default {
       fetchReportData,
       deleteReport,
       fetchCondition,
-      resize
+      resize,
+      debounceSetReport
     }
   }
 }
