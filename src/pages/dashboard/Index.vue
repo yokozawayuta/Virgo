@@ -2,10 +2,8 @@
   <div class="main-container" v-loading="reportsLoading">
     <el-row class="b-align-center b-justify-end q-mt-md q-mb-md">
       <template v-if="!noReports">
-        <span class="bold-font">編集モード</span>
-        <Tooltip
-          msg="編集モードをONにすると表示されるグラフのサイズ、位置を調節することが可能です。各グラフを選択すると、右下にかぎかっこが表示されます。ドラッグしながら調節後、編集モードをOFFにすると設定した位置が保存されます。"
-        ></Tooltip>
+        <span class="bold-font">{{ $t('$dashboard_index_1') }}</span>
+        <Tooltip :msg="$t('$dashboard_index_2')"></Tooltip>
 
         <div class="swtich-btn" @click="swtichBtn">
           <div class="swtich-btn-row" :style="{ marginLeft: marketLeftPX }">
@@ -20,11 +18,11 @@
         @click="() => linkTo('addchart')"
         class="q-ml-md"
       >
-        レポート設定
+        {{ $t('$dashboard_reportFrame_23') }}
       </NButton>
     </el-row>
 
-    <div v-if="layoutDataLoaded && !noReports" style="padding: 0 1%">
+    <div v-if="layoutDataLoaded && !noReports">
       <grid-layout
         :layout="layoutData"
         :col-num="layoutConfig.collomn"
@@ -71,19 +69,19 @@
 
     <div v-if="noReports" class="b-flex b-justify-center">
       <div class="no-report-info">
-        <strong>ダッシュボードで表示したいレポートは</strong>
+        <strong>{{ $t('$dashboard_index_3') }}</strong>
         <br />
         <strong>
-          右上の「レポート追加」ボタンをクリックし、作成してください。
+          {{ $t('$dashboard_index_4') }}
         </strong>
         <br />
         <br />
         <strong>
-          レポート作成の方法はヘルプセンターの以下リンクでご確認ください。
+          {{ $t('$dashboard_index_5') }}
         </strong>
         <br />
         <br />
-        <strong>【ヘルプセンター：ダッシュボード作成の方法】</strong>
+        <strong>{{ $t('$dashboard_index_6') }}</strong>
         <br />
         <strong>
           <a
@@ -161,9 +159,9 @@ export default {
       try {
         layoutState.layoutData = JSON.parse(data.layout) || []
         const reportsId = reports.value.map((item) => item.reportId)
-        layoutState.layoutData = layoutState.layoutData.filters((i) =>
-          reportsId.includes(i)
-        )
+        layoutState.layoutData = layoutState.layoutData.filter((item) => {
+          return reportsId.includes(item.i)
+        })
       } catch {
         layoutState.layoutData = []
       }
@@ -183,6 +181,10 @@ export default {
 
       nextTick(() => {
         layoutState.layoutDataLoaded = true
+        if (reports.value.length === 0) {
+          noReports.value = true
+        }
+
         recordLayout()
       })
     }
@@ -220,7 +222,7 @@ export default {
         isResizeable: false, // 是否可改变大小
         isMirrored: false, // RTL/LTR 的转换 Boolean      非必填 默认为false
         vertical: true, // 垂直方向上 是否应该紧凑布局 Boolean 非必填 默认为true
-        margin: [10, 10], // 网格之间的边距
+        margin: [40, 40], // 网格之间的边距
         useCss: true // 是否使用css的transforms来排版 非必填 为false时 使用后采用定位方式来布局 默认为true
       },
       layoutDataLoaded: false,
@@ -362,7 +364,6 @@ export default {
   font-weight: bold;
 }
 .main-container {
-  padding: 0 5%;
   min-width: 1200px;
 }
 .no-report-info {

@@ -65,8 +65,8 @@ export default {
         { label: $t('$dashboard_report_4'), type: 4 },
         { label: $t('$dashboard_report_5'), type: 5 },
         { label: $t('$dashboard_report_6'), type: 6 },
-        { label: $t('$dashboard_report_7'), type: 7 },
-        { label: $t('$dashboard_report_8'), type: 8 }
+        { label: $t('$dashboard_report_10'), type: 7 },
+        { label: $t('$dashboard_report_9'), type: 8 }
       ],
       breadCrumb: [
         { title: $t('$dashboard') },

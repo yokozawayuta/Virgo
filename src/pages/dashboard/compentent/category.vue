@@ -19,6 +19,7 @@ import { reactive, toRefs, watch } from 'vue'
 
 import { getChildrenList, getAllList } from 'src/api/genre.js'
 import { $t } from 'src/boot/i18n'
+import { close, open } from 'src/util/loading'
 export default {
   props: ['cidPath', 'market'],
   setup(prop, { emit }) {
@@ -36,15 +37,13 @@ export default {
     watch(
       () => prop.market,
       (newVal, oldval) => {
-        emit('callback', '')
-        setTimeout(() => {
-          init()
-        }, 100)
+        init('')
       }
     )
-    async function init() {
+    async function init(cidPath = prop.cidPath) {
+      open('.el-overlay-dialog')
       state.categoryList = []
-      if (prop.cidPath === '') {
+      if (cidPath === '') {
         // 取一级类目
         const obj = {
           cidPath: '',
@@ -61,40 +60,57 @@ export default {
           obj.list.push({ cid_path: '', title: '未追加' })
           obj.cidPath = obj.list[0].cid_path
           state.categoryList.push(obj)
+          emit('callback', '')
         } else {
           obj.cidPath = obj.list[0].cid_path
           state.categoryList.push(obj)
-          changeCategoey(obj.cidPath, obj.list, 2)
+          changeCategoey(obj.cidPath, obj.list, 1)
         }
       } else {
         state.categoryList = []
         const params = {
           product_type: 'pro',
-          cid_path: prop.cidPath,
-          market: prop.market,
-          is_buy: 0
+          cid_path: cidPath,
+          market: prop.market
         }
         let list
         try {
           list = await getAllData(params)
           getAllChildren(list, 1)
+          console.log(state.categoryList)
+          if (
+            state.categoryList.length < 5 &&
+            state.categoryList[state.categoryList.length - 1].cidPath !== ''
+          ) {
+            const obj = {
+              cidPath: '',
+              list: [],
+              level: state.categoryList.length + 1
+            }
+            obj.list.push({ cid_path: '', title: 'All' })
+            state.categoryList.push(obj)
+          }
         } catch {
-          emit('callback', '')
-          setTimeout(() => {
-            init()
-          }, 100)
+          init('')
         }
       }
+      close()
     }
     init()
     async function changeCategoey(cidPath, list, level) {
+      open('.el-overlay-dialog')
       let cid = ''
+      state.categoryList.splice(level, state.categoryList.length)
       if (state.categoryList.length === 5) {
-        cid = cidPath
+        if (cidPath === '') {
+          cid = state.categoryList[level - 2].cidPath
+        } else {
+          cid = cidPath
+        }
+
         emit('callback', cid)
         return
       }
-      state.categoryList.splice(level, state.categoryList.length)
       let isParent = true
       list.forEach((item) => {
         if (item.cid_path === cidPath) {
@@ -136,6 +152,8 @@ export default {
       } else {
         cid = cidPath
       }
+      close()
+      console.log(cid)
       emit('callback', cid)
     }
     function getAllChildren(arr, level) {
@@ -145,9 +163,8 @@ export default {
         level
       }
       arr.forEach((item) => {
-        if (item.status.type === 0) {
-          obj.list.push(item)
-        }
+        item.title = geneTreeLabel(item.title, item.status)
+        obj.list.push(item)
       })
       if (obj.level > 1) {
         obj.list.unshift({ cid_path: '', title: 'All' })
@@ -172,9 +189,8 @@ export default {
         if (res.data.code === 20000) {
           const arr = []
           res.data.data.children.forEach((item) => {
-            if (item.status.type === 0) {
-              arr.push(item)
-            }
+            item.title = geneTreeLabel(item.title, item.status)
+            arr.push(item)
           })
           return arr
         } else {
@@ -191,9 +207,23 @@ export default {
         }
       })
     }
+    function geneTreeLabel(label, status) {
+      if (status.type === 0) {
+        return label
+      } else if (status.type === 1) {
+        const timeArr = status.time.split('-')
+        const time = timeArr[0].slice(2, 5) + timeArr[1]
+        return label + '(' + time + $t('$condition26') + ')'
+      } else if (status.type === 2) {
+        const timeArr = status.time.split('-')
+        const time = timeArr[0].slice(2, 5) + timeArr[1]
+        return label + '(' + time + $t('$condition27') + ')'
+      }
+    }
     return {
       ...toRefs(state),
-      changeCategoey
+      changeCategoey,
+      init
     }
   }
 }

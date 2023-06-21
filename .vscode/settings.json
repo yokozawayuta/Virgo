@@ -25,5 +25,6 @@
   "stylelint.snippet": ["css", "less", "postcss", "scss", "vue"],
   "css.validate": false,
   "less.validate": false,
-  "scss.validate": false
+  "scss.validate": false,
+  "cSpell.words": ["echarts"]
 }

@@ -5,7 +5,7 @@
         &lt;
       </span>
       <span @click="showDialog('Start')">
-        {{ weekStart }}週/{{ yearStart }}
+        {{ weekStart }}{{ $t('$dashboard_shopCategory_1') }}/{{ yearStart }}
       </span>
       <span class="week-change" @click="() => changeDate('Start', +1)">
         &gt;
@@ -14,12 +14,14 @@
     <div class="split">~</div>
     <div class="week">
       <span class="week-change" @click="() => changeDate('End', -1)">&lt;</span>
-      <span @click="showDialog('End')">{{ weekEnd }}週/{{ yearEnd }}</span>
+      <span @click="showDialog('End')">
+        {{ weekEnd }}{{ $t('$dashboard_shopCategory_1') }}/{{ yearEnd }}
+      </span>
       <span class="week-change" @click="() => changeDate('End', +1)">&gt;</span>
     </div>
 
     <el-dialog v-model="changeStartVisible" width="400px">
-      <span>年：</span>
+      <span>{{ $t('$dashboard_shopCategory_2') }}：</span>
 
       <div class="b-flex b-align-center">
         <span
@@ -36,7 +38,7 @@
           &gt;
         </span>
       </div>
-      <span>週：</span>
+      <span>{{ $t('$dashboard_shopCategory_1') }}：</span>
       <div class="b-flex b-align-center">
         <span
           class="dialog-week-change"
@@ -58,19 +60,19 @@
         style="width: 140px"
         @click="today('StartDialog')"
       >
-        今週
+        {{ $t('$dashboard_shopCategory_3') }}
       </div>
       <div
         class="dialog-btn"
         style="width: 160px; margin-left: 50px"
         @click="confirm('StartDialog')"
       >
-        确定
+        {{ $t('$dashboard_shopCategory_4') }}
       </div>
     </el-dialog>
 
     <el-dialog v-model="changeEndVisible" width="400px">
-      <span>年：</span>
+      <span>{{ $t('$dashboard_shopCategory_2') }}：</span>
 
       <div class="b-flex b-align-center">
         <span
@@ -87,7 +89,7 @@
           &gt;
         </span>
       </div>
-      <span>週：</span>
+      <span>{{ $t('$dashboard_shopCategory_1') }}：</span>
       <div class="b-flex b-align-center">
         <span
           class="dialog-week-change"
@@ -105,14 +107,14 @@
       </div>
 
       <div class="dialog-btn" style="width: 140px" @click="today('EndDialog')">
-        今週
+        {{ $t('$dashboard_shopCategory_3') }}
       </div>
       <div
         class="dialog-btn"
         style="width: 160px; margin-left: 50px"
         @click="confirm('EndDialog')"
       >
-        确定
+        {{ $t('$dashboard_shopCategory_4') }}
       </div>
     </el-dialog>
   </div>
@@ -288,6 +290,9 @@ export default {
       const emitValue = 'update:date' + target
       emit(emitValue, value)
     }
+
+    update('Start')
+    update('End')
     return {
       ...toRefs(state),
       computeWeeks,

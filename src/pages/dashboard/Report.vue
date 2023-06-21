@@ -8,7 +8,7 @@
         colorType="orange"
         @click="() => setVisible('settingVisible', true)"
       >
-        レポート設定
+        {{ $t('$dashboard_reportFrame_1') }}
       </NButton>
 
       <q-icon name="fas fa-cog" class="setting-icon" v-else>
@@ -20,7 +20,7 @@
               class="mqitem"
               @click="() => fetchCondition()"
             >
-              <span>設定を変更</span>
+              <span>{{ $t('$dashboard_reportFrame_2') }}</span>
             </q-item>
             <q-item
               clickable
@@ -28,7 +28,7 @@
               class="mqitem"
               @click="() => setVisible('copyVisible', true)"
             >
-              <span>複製</span>
+              <span>{{ $t('$dashboard_reportFrame_3') }}</span>
             </q-item>
             <q-item
               clickable
@@ -36,12 +36,13 @@
               class="mqitem"
               @click="() => setVisible('renameVisible', true)"
             >
-              <span>名前を変更</span>
+              <span>{{ $t('$dashboard_reportFrame_4') }}</span>
             </q-item>
             <q-item
               clickable
               v-close-popup
               class="mqitem"
+              v-if="!authError"
               @click="() => fetchReportData('download', 'xls')"
             >
               <span>XLS DL</span>
@@ -50,6 +51,7 @@
               clickable
               v-close-popup
               class="mqitem"
+              v-if="!authError"
               @click="() => fetchReportData('download', 'csv')"
             >
               <span>CSV DL</span>
@@ -60,9 +62,9 @@
               class="mqitem block-box"
               @click="() => setVisible('deleteVisible', true)"
             >
-              <span>ダッシュボー</span>
+              <span>{{ $t('$dashboard_reportFrame_5') }}</span>
               <br />
-              <span>ドから削除</span>
+              <span>{{ $t('$dashboard_reportFrame_6') }}</span>
             </q-item>
           </q-list>
         </q-menu>
@@ -78,6 +80,7 @@
         :data="data"
         :reportId="reportId || reportType + (fakeDateType === 'day' ? '1' : '')"
         ref="ref1Chart"
+        @refresh="() => key++"
       ></ShopCategoryChart>
       <TitleTrack
         :key="reportType + key"
@@ -92,6 +95,7 @@
         :data="data"
       ></PriceTrack>
       <GrownShop
+        :key="reportType + key"
         v-if="reportType === 2 && Object.keys(data).length > 0"
         :emptyReport="emptyReport"
         :data="data"
@@ -102,31 +106,31 @@
       class="report-container-div b-flex b-align-center b-justify-center"
       v-else
     >
-      選択された設定が権限ありません。
+      {{ $t('$dashboard_reportFrame_7') }}
     </div>
 
     <el-dialog
       v-model="settingVisible"
-      title="設定を変更"
+      :title="$t('$dashboard_reportFrame_2')"
       :append-to-body="true"
       class="report-dialog"
     >
       <!-- put 《condition》 here!!!!!!!!!-->
       <ShopCategoryCondition
-        :key="reportType + 'Condition' + key"
-        v-if="reportType === 1"
+        v-if="reportType === 1 && settingVisible"
         :defaultCondition="defaultCondition"
         :emptyReport="emptyReport"
+        :fakeDateType="fakeDateType"
         ref="ref1"
       ></ShopCategoryCondition>
       <TitleTrackCondition
-        v-if="reportType === 7 || reportType === 8"
+        v-if="(reportType === 7 || reportType === 8) && settingVisible"
         :defaultCondition="defaultCondition"
         :reportType="reportType"
         :ref="'ref' + reportType"
       ></TitleTrackCondition>
       <GrownShopCondition
-        v-if="reportType === 2"
+        v-if="reportType === 2 && settingVisible"
         :defaultCondition="defaultCondition"
         :ref="'ref' + reportType"
       ></GrownShopCondition>
@@ -136,7 +140,7 @@
             @click="() => setVisible('confirmVisible', true)"
             colorType="blue"
           >
-            設定
+            {{ $t('$dashboard_reportFrame_8') }}
           </NButton>
         </div>
       </template>
@@ -144,27 +148,27 @@
 
     <el-dialog
       v-model="copyVisible"
-      title="このレポートを複製"
+      :title="$t('$dashboard_reportFrame_9')"
       :append-to-body="true"
       class="report-dialog"
     >
-      <div class="blod-text">新規レポート名</div>
+      <div class="blod-text">{{ $t('$dashboard_reportFrame_10') }}</div>
       <NInput v-model="copyReportTitle"></NInput>
 
       <template #footer>
         <div class="b-flex b-justify-end">
           <NButton
-            @click="() => setReport('copy')"
+            @click="() => debounceSetReport('copy')"
             colorType="blue"
             class="q-mr-xs"
           >
-            複製する
+            {{ $t('$dashboard_reportFrame_11') }}
           </NButton>
           <NButton
             @click="() => setVisible('copyVisible', false)"
             colorType="white"
           >
-            キャンセル
+            {{ $t('$dashboard_reportFrame_12') }}
           </NButton>
         </div>
       </template>
@@ -172,27 +176,27 @@
 
     <el-dialog
       v-model="renameVisible"
-      title="このレポートの名前を変更"
+      :title="$t('$dashboard_reportFrame_13')"
       :append-to-body="true"
       class="report-dialog"
     >
-      <div class="blod-text">新規レポート名</div>
-      <NInput v-model="reportTitleVal" :maxlength="50"></NInput>
+      <div class="blod-text">{{ $t('$dashboard_reportFrame_10') }}</div>
+      <NInput v-model="renameReportTitleVal" :maxlength="50"></NInput>
 
       <template #footer>
         <div class="b-flex b-justify-end">
           <NButton
-            @click="() => setReport('rename')"
+            @click="() => debounceSetReport('rename')"
             colorType="blue"
             class="q-mr-xs"
           >
-            名前を変更
+            {{ $t('$dashboard_reportFrame_4') }}
           </NButton>
           <NButton
             @click="() => setVisible('renameVisible', false)"
             colorType="white"
           >
-            キャンセル
+            {{ $t('$dashboard_reportFrame_12') }}
           </NButton>
         </div>
       </template>
@@ -200,12 +204,12 @@
 
     <el-dialog
       v-model="deleteVisible"
-      :title="'レポート「' + reportTitleVal + '」を削除しますか？'"
+      :title="$t('$dashboard_reportFrame_14', { value: reportTitleVal })"
       :append-to-body="true"
       class="report-dialog"
     >
-      <div class="blod-text">このレポートを削除しようとしています</div>
-      <div class="blod-text">この操作は元に戻せません</div>
+      <div class="blod-text">{{ $t('$dashboard_reportFrame_15') }}</div>
+      <div class="blod-text">{{ $t('$dashboard_reportFrame_16') }}</div>
 
       <template #footer>
         <div class="b-flex b-justify-end">
@@ -214,20 +218,20 @@
             colorType="blue"
             class="q-mr-xs"
           >
-            レポートを削除
+            {{ $t('$dashboard_reportFrame_17') }}
           </NButton>
           <NButton
             @click="() => setVisible('deleteVisible', false)"
             colorType="white"
           >
-            キャンセル
+            {{ $t('$dashboard_reportFrame_12') }}
           </NButton>
         </div>
       </template>
     </el-dialog>
 
     <NDialog
-      v-model="apiDialogVisiable"
+      v-model="apiDialogVisible"
       style="width: 360px"
       :show-close="false"
       top="30vh"
@@ -266,7 +270,7 @@
       :close-on-click-modal="false"
       :close-on-press-escape="false"
     >
-      <div>設定を保存しますか？</div>
+      <div>{{ $t('$dashboard_reportFrame_18') }}</div>
       <template #footer>
         <div class="dialog-footer b-flex b-justify-center">
           <NButton
@@ -279,7 +283,7 @@
           <NButton
             colorType="orange"
             style="width: 120px; color: black"
-            @click="() => setReport('set')"
+            @click="() => debounceSetReport('set')"
             class="q-ml-xs"
           >
             OK
@@ -293,14 +297,18 @@
 <script>
 import { computed, toRefs, reactive, onMounted } from 'vue'
 
+import { debounce } from 'quasar'
+
 import {
   setReport as setReportApi,
   DASHBOARDURL,
   deleteReport as deleteReportApi,
   getReportConfig,
   getReportData,
-  copyReport as copyReportApi
+  copyReport as copyReportApi,
+  updateReportTitle as renameReportApi
 } from 'src/api/dashboard.js'
+import { $t } from 'src/boot/i18n'
 import { NDownLoad } from 'src/util/index.js'
 
 import { NButton, NInput, NDialog } from 'src/components/index.js'
@@ -348,14 +356,14 @@ export default {
   },
   setup(props, { emit }) {
     const type2TitleMap = {
-      1: '【ショップ・市場比較】',
-      2: '【成長ショップ】',
-      3: '【競合比較】',
-      4: '【ジャンル変動】',
-      5: '【最近のヒット商品】',
-      6: '【新ランク入り商品】',
-      7: '【改名追跡】',
-      8: '【価格追跡】'
+      1: '【 ' + $t('$dashboard_report_1') + '】',
+      2: '【 ' + $t('$dashboard_report_2') + '】',
+      3: '【 ' + $t('$dashboard_report_3') + '】',
+      4: '【 ' + $t('$dashboard_report_4') + '】',
+      5: '【 ' + $t('$dashboard_report_5') + '】',
+      6: '【 ' + $t('$dashboard_report_6') + '】',
+      7: '【 ' + $t('$dashboard_report_7') + '】',
+      8: '【 ' + $t('$dashboard_report_8') + '】'
     }
 
     // 如果传入reportId 就是有条件已生成的report 否则就是一个空report
@@ -370,6 +378,7 @@ export default {
     const state = reactive({
       copyReportTitle: '',
       reportTitleVal: '',
+      renameReportTitleVal: '',
       defaultCondition: {}, // ######
       data: {}, // ######
       loading: false, // #######
@@ -389,7 +398,7 @@ export default {
       renameVisible: false,
       copyVisible: false,
       deleteVisible: false,
-      apiDialogVisiable: false,
+      apiDialogVisible: false,
       apiDialogHeader: '',
       apiDialogMsg: '',
       apiDialogBtnFunc: null
@@ -412,7 +421,7 @@ export default {
         case 'rename':
           params = {
             report_id: props.reportId,
-            report_title: state.reportTitleVal,
+            report_title: state.renameReportTitleVal,
             report_type: props.reportType
           }
           break
@@ -428,8 +437,10 @@ export default {
       let finalSetReportApi
       if (type === 'copy') {
         finalSetReportApi = copyReportApi
-      } else {
+      } else if (type === 'set') {
         finalSetReportApi = setReportApi
+      } else {
+        finalSetReportApi = renameReportApi
       }
 
       const res = await finalSetReportApi(params)
@@ -438,23 +449,23 @@ export default {
         dialogState.apiDialogHeader = ''
         switch (type) {
           case 'copy':
-            dialogState.apiDialogMsg = '変更完了しました。'
+            dialogState.apiDialogMsg = $t('$dashboard_reportFrame_19')
             break
 
           case 'rename':
-            dialogState.apiDialogMsg = 'レポート名が変更されました'
+            dialogState.apiDialogMsg = $t('$dashboard_reportFrame_20')
             break
 
           case 'set':
-            dialogState.apiDialogMsg = '変更完了しました。'
+            dialogState.apiDialogMsg = $t('$dashboard_reportFrame_19')
             break
         }
         dialogState.apiDialogBtnFunc = () => {
-          setVisible('apiDialogVisiable', false)
+          setVisible('apiDialogVisible', false)
           setVisible('confirmVisible', false)
-          setVisible('copyVisiable', false)
+          setVisible('copyVisible', false)
           setVisible('settingVisible', false)
-          setVisible('renameVisiable', false)
+          setVisible('renameVisible', false)
           // 刷新页面
           if (!emptyReport.value) {
             switch (type) {
@@ -466,19 +477,35 @@ export default {
                   reportType: props.reportType
                 })
                 break
+
+              case 'rename':
+                state.reportTitleVal = state.renameReportTitleVal
+                state.renameReportTitleVal = state.reportTitleVal
+                state.copyReportTitle =
+                  state.reportTitleVal + $t('$dashboard_reportFrame_22')
+                break
               case 'set':
                 fetchReportData('search')
+                state.reportTitleVal =
+                  state['ref' + props.reportType].condition.report_title
+                state.renameReportTitleVal = state.reportTitleVal
+                state.copyReportTitle =
+                  state.reportTitleVal + $t('$dashboard_reportFrame_22')
                 break
             }
           }
         }
-        setVisible('apiDialogVisiable', true)
+        setVisible('apiDialogVisible', true)
       }
     }
 
+    const debounceSetReport = debounce((type) => {
+      setReport(type)
+    }, 500)
+
     async function fetchReportData(type, info) {
       let params = null
-      let res = null
+
       switch (type) {
         case 'download':
           params = {
@@ -496,19 +523,23 @@ export default {
           }
           state.loading = true
 
-          try {
-            res = await getReportData(params)
-            if (res.data.code === 20000) {
-              state.data = res.data.data
-              state.key++
-            }
-          } catch {
-            if (res.data.code === 60001) {
-              state.authError = true
-            }
-          } finally {
-            state.loading = false
-          }
+          getReportData(params)
+            .then((res) => {
+              if (res.data.code === 20000) {
+                state.authError = false
+                state.data = res.data.data
+                state.key++
+              }
+            })
+            .catch((res) => {
+              if (res.response.data.code === 60001) {
+                state.authError = true
+              }
+            })
+            .finally(() => {
+              state.loading = false
+            })
+
           break
       }
     }
@@ -526,9 +557,9 @@ export default {
             sales: 139000,
             sales_rise: 136000,
             num: 130,
-            sales_yoy_growth: 45.3333,
+            sales_rise_rate: 45.3333,
             sales_share: 0.12,
-            sales_share_yoy_growth: 5.65
+            sales_share_growth: 5.65
           })
         }
       }
@@ -544,13 +575,13 @@ export default {
 
       if (data.success) {
         dialogState.apiDialogHeader = ''
-        dialogState.apiDialogMsg = '削除されました'
+        dialogState.apiDialogMsg = $t('$dashboard_reportFrame_21')
         dialogState.apiDialogBtnFunc = () => {
-          setVisible('apiDialogVisiable', false)
+          setVisible('apiDialogVisible', false)
           emit('refresh', { type: 'delete', reportId: props.reportId })
         }
-        setVisible('apiDialogVisiable', true)
-        setVisible('deleteVisiable', true)
+        setVisible('apiDialogVisible', true)
+        setVisible('deleteVisible', true)
       }
     }
 
@@ -574,7 +605,9 @@ export default {
       } else {
         state.reportTitleVal = props.reportTitle
       }
-      state.copyReportTitle = state.reportTitleVal + 'のコピー'
+      state.renameReportTitleVal = state.reportTitleVal
+      state.copyReportTitle =
+        state.reportTitleVal + $t('$dashboard_reportFrame_22')
       if (emptyReport.value) {
         fetchFakeReportData(
           props.reportType + (props.fakeDateType === 'day' ? '1' : '')
@@ -606,7 +639,8 @@ export default {
       fetchReportData,
       deleteReport,
       fetchCondition,
-      resize
+      resize,
+      debounceSetReport
     }
   }
 }
@@ -651,6 +685,7 @@ export default {
   }
 }
 .report-container-div {
-  height: calc(100% - 30px);
+  height: calc(100% - 50px);
+  position: relative;
 }
 </style>

@@ -1,4 +1,5 @@
 import { _post } from 'boot/axios'
+import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 
 import Validator from './validator'
@@ -13,7 +14,9 @@ export const DASHBOARDURL = {
   LISTREPORT: '/dashboard/list-report',
   COPYREPORT: '/dashboard/copy-report',
   GETNOTICESHOPLIST: '/dashboard/get-notice-shop-list',
-  GETDASHBOARDTRACKDATA: '/dashboard/get-dashboard-track-data'
+  GETDASHBOARDTRACKDATA: '/dashboard/get-dashboard-track-data',
+  UPDATEREPORTTITLE: '/dashboard/update-title',
+  GETSHOPRISEDETAIL: '/dashboard/get-shop-rise-detail'
 }
 
 export function setReport(params) {
@@ -22,7 +25,13 @@ export function setReport(params) {
       key: 'report_title',
       rules: ['noEmpty'],
       params: ['report_title'],
-      errorHandle: 'errorParams'
+      errorHandle: () => {
+        ElMessage({
+          message: `レポート名を入力してください`,
+          type: 'error',
+          dangerouslyUseHTMLString: true
+        })
+      }
     }
   ]
   if (params.report_type === 2) {
@@ -31,6 +40,18 @@ export function setReport(params) {
       rules: ['endIsBiggerThanStart'],
       params: ['sales_rise_start', 'sales_rise_end'],
       errorHandle: 'errorParams'
+    })
+    rules.push({
+      key: 'cid_path',
+      rules: ['noEmpty'],
+      errorHandle: () => {
+        ElMessage({
+          message: `変更できませんでした。<br/>
+          カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
+          type: 'error',
+          dangerouslyUseHTMLString: true
+        })
+      }
     })
   }
 
@@ -41,7 +62,7 @@ export function setReport(params) {
       errorHandle: () => {
         ElMessage({
           message: `変更できませんでした。<br/>
-        カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
+          カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
           type: 'error',
           dangerouslyUseHTMLString: true
         })
@@ -53,7 +74,7 @@ export function setReport(params) {
       errorHandle: () => {
         ElMessage({
           message: `変更できませんでした。<br/>
-        カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
+          カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
           type: 'error',
           dangerouslyUseHTMLString: true
         })
@@ -70,8 +91,95 @@ export function setReport(params) {
         params: ['fixed_date_start', 'fixed_date_end'],
         errorHandle: () => {
           ElMessage({
-            message: `変更できませんでした。<br/>
-          カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
+            message: `選択日に誤りがあります。`,
+            type: 'error',
+            dangerouslyUseHTMLString: true
+          })
+        }
+      })
+
+      rules.push({
+        key: 'fixed_date_start',
+        rules: [
+          (start, end) => {
+            if (end * 1 && start * 1) {
+              if (end - start > 13) {
+                return false
+              } else {
+                return true
+              }
+            } else {
+              return false
+            }
+          }
+        ],
+        params: ['fixed_date_start', 'fixed_date_end'],
+        errorHandle: () => {
+          ElMessage({
+            message: `14週間以上の選択はできません`,
+            type: 'error',
+            dangerouslyUseHTMLString: true
+          })
+        }
+      })
+
+      rules.push({
+        key: 'fixed_date_start',
+        rules: [
+          (start, end) => {
+            function getYearWeek(dateString) {
+              const da = dateString // 日期格式2015-12-30
+              // 当前日期
+              const date1 = new Date(
+                da.substring(0, 4),
+                parseInt(da.substring(5, 7)) - 1,
+                da.substring(8, 10)
+              )
+              // 1月1号
+              const date2 = new Date(da.substring(0, 4), 0, 1)
+              // 获取1月1号星期（以周一为第一天，0周一~6周日）
+              let dateWeekNum = date2.getDay() - 1
+              if (dateWeekNum < 0) {
+                dateWeekNum = 6
+              }
+              if (dateWeekNum < 4) {
+                // 前移日期
+                date2.setDate(date2.getDate() - dateWeekNum)
+              } else {
+                // 后移日期
+                date2.setDate(date2.getDate() + 7 - dateWeekNum)
+              }
+              const d = Math.round(
+                (date1.valueOf() - date2.valueOf()) / 86400000
+              )
+              if (d < 0) {
+                const date3 = date1.getFullYear() - 1 + '-12-31'
+                return getYearWeek(date3)
+              } else {
+                // 得到年数周数
+                const year = date1.getFullYear()
+                const week = Math.ceil((d + 1) / 7)
+                return { year, week }
+              }
+            }
+            const now = new Date()
+            let { week, year } = getYearWeek(dayjs(now).format('YYYY-MM-DD'))
+            if (week * 1 < 10) {
+              week = '0' + week * 1
+            }
+            const date = year + '' + week
+
+            if (start > date || end > date) {
+              return false
+            } else {
+              return true
+            }
+          }
+        ],
+        params: ['fixed_date_start', 'fixed_date_end'],
+        errorHandle: () => {
+          ElMessage({
+            message: `未来日の選択はできません`,
             type: 'error',
             dangerouslyUseHTMLString: true
           })
@@ -79,6 +187,7 @@ export function setReport(params) {
       })
     }
   }
+
   const validator = new Validator(rules, params)
   const result = validator.validate()
   if (!result) {
@@ -108,6 +217,25 @@ export function listReport(params) {
 }
 
 export function copyReport(params) {
+  const rules = [
+    {
+      key: 'report_title',
+      rules: ['noEmpty'],
+      params: ['report_title'],
+      errorHandle: () => {
+        ElMessage({
+          message: `レポート名を入力してください`,
+          type: 'error',
+          dangerouslyUseHTMLString: true
+        })
+      }
+    }
+  ]
+  const validator = new Validator(rules, params)
+  const result = validator.validate()
+  if (!result) {
+    return Promise.reject() // need catch the error   like api().then().catch(()=>{ //do nothing //})
+  }
   return _post(DASHBOARDURL.COPYREPORT, params)
 }
 
@@ -116,4 +244,30 @@ export function getNoticeShopList(params) {
 }
 export function getDashboardTrackData(params) {
   return _post(DASHBOARDURL.GETDASHBOARDTRACKDATA, params)
+}
+export function getShopRiseDetail(params) {
+  return _post(DASHBOARDURL.GETSHOPRISEDETAIL, params)
+}
+
+export function updateReportTitle(params) {
+  const rules = [
+    {
+      key: 'report_title',
+      rules: ['noEmpty'],
+      params: ['report_title'],
+      errorHandle: () => {
+        ElMessage({
+          message: `レポート名を入力してください`,
+          type: 'error',
+          dangerouslyUseHTMLString: true
+        })
+      }
+    }
+  ]
+  const validator = new Validator(rules, params)
+  const result = validator.validate()
+  if (!result) {
+    return Promise.reject() // need catch the error   like api().then().catch(()=>{ //do nothing //})
+  }
+  return _post(DASHBOARDURL.UPDATEREPORTTITLE, params)
 }

@@ -29,8 +29,8 @@
 import { ref, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import ItemBreadCrumb from 'src/components/pages/item/ItemBreadCrumb.vue'
-import ItemListTab from 'src/components/pages/item/ItemListTab.vue'
+import ItemBreadCrumb from 'src/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
+import ItemListTab from 'src/components/pages/item/tab/ItemListTab.vue'
 import ItemTrackSearch from 'src/components/pages/item/trackFromItemList/Search.vue'
 
 const selectedTab = ''
