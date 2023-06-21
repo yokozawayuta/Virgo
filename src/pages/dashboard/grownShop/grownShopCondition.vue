@@ -62,7 +62,7 @@
         onkeyup="value=value.match(/^-?[0-9]\d*$/)||value.match(/-?/)"
         class="condition-input condition-input1"
         maxlength="50"
-        @change="changeCondition"
+        @change="changeCondition('start')"
       ></el-input>
       <span class="b-m-30">~</span>
       <el-input
@@ -70,7 +70,7 @@
         onkeyup="value=value.match(/^-?[0-9]\d*$/)||value.match(/-?/)"
         class="condition-input condition-input1"
         maxlength="50"
-        @change="changeCondition"
+        @change="changeCondition('end')"
       ></el-input>
     </p>
   </div>
@@ -87,6 +87,7 @@ export default {
   components: { Category },
   props: ['defaultCondition'],
   setup(prop, { emit }) {
+    console.log(prop.defaultCondition)
     const condition = reactive({
       market: 'rakuten',
       target_date: '0000-00',
@@ -131,9 +132,22 @@ export default {
     function getCategory(cid) {
       condition.cid_path = cid
     }
-    function changeCondition() {
-      condition.sales_rise_start = state.price_start * 1000
-      condition.sales_rise_end = state.price_end * 1000
+    function changeCondition(type) {
+      if (type === 'start') {
+        condition.sales_rise_start =
+          state.price_start > 0
+            ? state.price_start * 1000
+            : state.price_start === 0
+            ? 0
+            : ''
+      } else {
+        condition.sales_rise_end =
+          state.price_end > 0
+            ? state.price_end * 1000
+            : state.price_end === 0
+            ? 0
+            : ''
+      }
     }
     getDateRange(false)
     function reset() {

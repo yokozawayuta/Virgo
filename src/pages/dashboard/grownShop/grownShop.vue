@@ -15,7 +15,7 @@
       </span>
     </div>
     <div class="chart-table-content">
-      <div class="table-content" v-loading="loading">
+      <div class="table-content table-content1" v-loading="loading">
         <NTable
           border
           :tableName="tableName"
@@ -46,7 +46,7 @@
     :title="dialogTitle"
     class="growShop-dialog"
     v-model="showDialog"
-    style="width: 60%"
+    style="width: 800px"
     :append-to-body="true"
   >
     <div class="grown-info">
@@ -62,7 +62,7 @@
       border
       :tableName="dialogTableName"
       :tableData="dialogTableData"
-      class="max-table max-table2"
+      class="max-table2"
     ></NTable>
     <div class="grown-btn">
       <el-button @click="goToItemSearch">
@@ -116,6 +116,7 @@ export default {
         {
           label: $t('$dashboard_strategy'),
           prop: 'data',
+          align: 'left',
           minWidth: '180'
         }
       ],
@@ -195,19 +196,19 @@ export default {
           item.sales_rise > 0
             ? '+' + numFormat(item.sales_rise / 1000)
             : numFormat(item.sales_rise / 1000)
-        item.num = item.num ? numFormat(item.num) : ''
+        item.num = numFormat(item.num)
         item.sales_rise_rate =
           item.sales_rise_rate > 0
             ? '+' + numFormat(item.sales_rise_rate * 100, 2) + '%'
             : numFormat(item.sales_rise_rate * 100, 2) + '%'
-        item.sales_share =
-          item.sales_share > 0 ? numFormat(item.sales_share * 100, 2) + '%' : ''
+        item.sales_share = numFormat(item.sales_share * 100, 2) + '%'
         item.sales_share_growth =
           item.sales_share_growth > 0
             ? '+' + numFormat(item.sales_share_growth * 100, 2) + '%'
             : numFormat(item.sales_share_growth * 100, 2) + '%'
         arr.push(item)
       })
+      console.log(arr)
       return arr
     }
     state.tableName = [
@@ -248,7 +249,6 @@ export default {
       },
       {
         prop: 'sales_rise',
-        fitColumn: true,
         sortable: 'custom',
         minWidth: '160',
         headerRender(h, scope) {
@@ -268,12 +268,10 @@ export default {
         label: $t('$dashboard_mom_sale_num'),
         prop: 'num',
         minWidth: '100',
-        fitColumn: true,
         sortable: 'custom'
       },
       {
         prop: 'sales_rise_rate',
-        fitColumn: true,
         sortable: 'custom',
         minWidth: '140',
         headerRender(h, scope) {
@@ -292,7 +290,6 @@ export default {
       {
         label: $t('$dashboard_category_rise'),
         prop: 'sales_share',
-        fitColumn: true,
         sortable: 'custom',
         minWidth: '140',
         headerRender(h, scope) {
@@ -306,7 +303,6 @@ export default {
       },
       {
         prop: 'sales_share_growth',
-        fitColumn: true,
         sortable: 'custom',
         minWidth: '140',
         headerRender(h, scope) {
@@ -470,7 +466,7 @@ export default {
                   '価格変更した商品数は' +
                   str +
                   'と比べて' +
-                  (100 - resp.morePrice) +
+                  (100 - resp.more_price) +
                   '%少ないです。'
               }
             } else {
