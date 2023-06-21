@@ -53,19 +53,24 @@ Router.beforeEach((to, from, next) => {
       store.commit('example/setAllAuth', res.data.data)
       if (
         to.path.indexOf('/shop') > -1 &&
-        store.getters['example/getAllAuthPro']('ShopController')
+        !store.getters['example/getAllAuthPro']('ShopController')
       ) {
-        // close()
-        next()
+        next({ name: '404' })
       } else if (
         to.path.indexOf('/marketing') > -1 &&
-        store.getters['example/getAllAuthPro']('MarketingController') &&
-        !store.getters['example/getAllAuthPro']('MarketingInvisible')
+        !(
+          store.getters['example/getAllAuthPro']('MarketingController') &&
+          !store.getters['example/getAllAuthPro']('MarketingInvisible')
+        )
+      ) {
+        next({ name: '404' })
+      } else if (
+        to.path.indexOf('/dashboard') > -1 &&
+        store.getters['example/getAllAuthPro']('DashboardInvisiable')
       ) {
         // close()
-        next()
+        next({ name: '404' })
       } else {
-        // close()
         next()
       }
     } else {
