@@ -51,16 +51,34 @@ Router.beforeEach((to, from, next) => {
   getAllAuth({ market: to.query.Cpage || 'rakuten' }).then((res) => {
     if (res.data.code === 20000) {
       store.commit('example/setAllAuth', res.data.data)
+      const marketingInvisibleAuth = {
+        rakuten: 'MarketingInvisible',
+        yahoo: 'YahooMarketingInvisible',
+        amazon: 'AmazonMarketingInvisible'
+      }
+      const shopInvisibleAuth = {
+        rakuten: 'ShopInvisible',
+        yahoo: 'YahooShopInvisible',
+        amazon: 'AmazonShopInvisible'
+      }
+
       if (
         to.path.indexOf('/shop') > -1 &&
-        !store.getters['example/getAllAuthPro']('ShopController')
+        !(
+          store.getters['example/getAllAuthPro']('ShopController') &&
+          !store.getters['example/getAllAuthPro'](
+            shopInvisibleAuth[to.query.Cpage || 'rakuten']
+          )
+        )
       ) {
         next({ name: '404' })
       } else if (
         to.path.indexOf('/marketing') > -1 &&
         !(
           store.getters['example/getAllAuthPro']('MarketingController') &&
-          !store.getters['example/getAllAuthPro']('MarketingInvisible')
+          !store.getters['example/getAllAuthPro'](
+            marketingInvisibleAuth[to.query.Cpage || 'rakuten']
+          )
         )
       ) {
         next({ name: '404' })

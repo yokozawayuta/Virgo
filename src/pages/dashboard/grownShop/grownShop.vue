@@ -203,9 +203,8 @@ export default {
             : numFormat(item.sales_rise_rate * 100, 2) + '%'
         item.sales_share = numFormat(item.sales_share * 100, 2) + '%'
         item.sales_share_growth =
-          item.sales_share_growth > 0
-            ? '+' + numFormat(item.sales_share_growth * 100, 2) + '%'
-            : numFormat(item.sales_share_growth * 100, 2) + '%'
+          numFormat(item.sales_share_growth * 100, 2) + '%'
+
         arr.push(item)
       })
       console.log(arr)

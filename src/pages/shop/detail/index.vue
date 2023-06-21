@@ -1,20 +1,30 @@
 <template>
   <div class="shop-content">
     <div>
-      <div class="shop-breadCrumb ">
+      <div class="shop-breadCrumb">
         <template v-for="(item, index) in breadCrumb" :key="index">
-          <span class="split" v-if="index !== 0"> > </span>
-          <span :class="item.path ? 'shop-hover-underline' : ''" @click="item.path ? goToPath(item.path) : ''">{{ item.title }}</span>
+          <span class="split" v-if="index !== 0">></span>
+          <span
+            :class="item.path ? 'shop-hover-underline' : ''"
+            @click="item.path ? goToPath(item.path) : ''"
+          >
+            {{ item.title }}
+          </span>
         </template>
       </div>
       <div class="b-flex stat-tab-content">
-        <div v-for="item in tabList" :key="item.type" :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']" @click="switchTab(item.path)">
+        <div
+          v-for="item in tabList"
+          :key="item.type"
+          :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
+          @click="switchTab(item.path)"
+        >
           <i :class="item.icon"></i>
           {{ item.name }}
           <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
         </div>
       </div>
-      <div  class="shop-condition-content">
+      <div class="shop-condition-content">
         <ItemList v-if="tab === '1'"></ItemList>
         <ShopTrend v-if="tab === '2'"></ShopTrend>
         <ShopTrack v-if="tab === '3'"></ShopTrack>
@@ -28,47 +38,112 @@
   </div>
 </template>
 <script>
-import { useRouter } from 'vue-router'
 import { reactive, toRefs, watch } from 'vue'
+import { useRouter } from 'vue-router'
+
 import { $t } from 'boot/i18n.js'
-import ItemList from './ItemList.vue'
+
+import { getItemInfo } from 'src/api/item'
+import { getShopDetail, getShopTitle } from 'src/api/shop'
 import router from 'src/router/index.js'
-import ShopTrack from './shopTrack.vue'
+import store from 'src/store/index.js'
+import { filterParams } from 'src/util/diff'
+
+import ItemList from './ItemList.vue'
 import SalesTotal from './SalesTotal.vue'
-import TopItemList from './TopItemList.vue'
-import ShopTrend from './shopTrend/Index'
 import ShopAds from './ShopAds'
 import ShopDetail from './ShopDetail'
+import TopItemList from './TopItemList.vue'
 import CategoryAnalysis from './categoryAnalysis/Index'
-import { getShopDetail, getShopTitle } from 'src/api/shop'
-import { getItemInfo } from 'src/api/item'
-import { filterParams } from 'src/util/diff'
-import store from 'src/store/index.js'
+import ShopTrack from './shopTrack.vue'
+import ShopTrend from './shopTrend/Index'
+
 export default {
-  components: { ItemList, ShopTrack, SalesTotal, TopItemList, ShopTrend, ShopAds, ShopDetail, CategoryAnalysis },
+  components: {
+    ItemList,
+    ShopTrack,
+    SalesTotal,
+    TopItemList,
+    ShopTrend,
+    ShopAds,
+    ShopDetail,
+    CategoryAnalysis
+  },
   setup() {
+    const marketingInvisibleAuth = {
+      rakuten: 'MarketingInvisible',
+      yahoo: 'YahooMarketingInvisible',
+      amazon: 'AmazonMarketingInvisible'
+    }
     const route = useRouter()
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       shopName: '',
       tab: route.currentRoute.value.name || 'itemList',
-      platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
-      unique_item_code: route.currentRoute.value.query.unique_item_code ? decodeURIComponent(route.currentRoute.value.query.unique_item_code) : '',
+      platform_shop_code: route.currentRoute.value.query.platform_shop_code
+        ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code)
+        : '',
+      unique_item_code: route.currentRoute.value.query.unique_item_code
+        ? decodeURIComponent(route.currentRoute.value.query.unique_item_code)
+        : '',
       shopId: '',
       breadCrumb: [],
       type: '1',
       tabList: [
-        { type: '1', name: $t('$itemAll'), icon: 'fa fa-fw fa-cubes', path: 'itemList' },
-        { type: '2', name: $t('$ShopSituation'), icon: 'fas fa-chart-line', path: 'trend' },
-        { type: '3', name: $t('$shopAdd'), icon: 'fa fa-fw fa-eye', path: 'shopTrack' },
-        { type: '4', name: $t('$shopDetail'), icon: 'fa fa-fw fa-info-circle', path: 'shopDetail' },
-        { type: '5', name: $t('$structuralAnalysis'), icon: 'fa fa-fw fa-sitemap', path: 'salesTotal' },
-        { type: '6', name: $t('$categoryAnalysis'), icon: 'fa fa-fw fa-th', path: 'category' },
-        { type: '7', name: $t('$itemAdvertisement'), icon: 'fa fa-fw', path: 'topItemList' },
-        { type: '8', name: $t('$advertisementAnalysis'), icon: 'fa fa-fw', path: 'analysis' }
+        {
+          type: '1',
+          name: $t('$itemAll'),
+          icon: 'fa fa-fw fa-cubes',
+          path: 'itemList'
+        },
+        {
+          type: '2',
+          name: $t('$ShopSituation'),
+          icon: 'fas fa-chart-line',
+          path: 'trend'
+        },
+        {
+          type: '3',
+          name: $t('$shopAdd'),
+          icon: 'fa fa-fw fa-eye',
+          path: 'shopTrack'
+        },
+        {
+          type: '4',
+          name: $t('$shopDetail'),
+          icon: 'fa fa-fw fa-info-circle',
+          path: 'shopDetail'
+        },
+        {
+          type: '5',
+          name: $t('$structuralAnalysis'),
+          icon: 'fa fa-fw fa-sitemap',
+          path: 'salesTotal'
+        },
+        {
+          type: '6',
+          name: $t('$categoryAnalysis'),
+          icon: 'fa fa-fw fa-th',
+          path: 'category'
+        },
+        {
+          type: '7',
+          name: $t('$itemAdvertisement'),
+          icon: 'fa fa-fw',
+          path: 'topItemList'
+        },
+        {
+          type: '8',
+          name: $t('$advertisementAnalysis'),
+          icon: 'fa fa-fw',
+          path: 'analysis'
+        }
       ]
     })
-    if (getAllAuthPro('MarketingInvisible') || state.market === 'amazon') {
+    if (
+      getAllAuthPro(marketingInvisibleAuth[state.market]) ||
+      state.market === 'amazon'
+    ) {
       state.tabList.splice(6, 2)
     }
     if (state.market === 'amazon') {
@@ -79,7 +154,16 @@ export default {
       () => route.currentRoute.value.path,
       (newVal, oldval) => {
         state.breadCrumb = []
-        state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all'), path: 'shopList' })
+        state.breadCrumb.push(
+          {
+            title: state.market.replace(
+              state.market[0],
+              state.market[0].toUpperCase()
+            )
+          },
+          { title: $t('$shopAnalysis') },
+          { title: $t('$shop_all'), path: 'shopList' }
+        )
         if (route.currentRoute.value.path.indexOf('/itemList') > -1) {
           state.tab = '1'
           state.breadCrumb.push({ title: $t('$itemAll') })
@@ -108,13 +192,13 @@ export default {
           state.tab = '6'
           state.breadCrumb.push({ title: $t('$categoryAnalysis') })
         } else if (route.currentRoute.value.path.indexOf('/topItemList') > -1) {
-          if (getAllAuthPro('MarketingInvisible')) {
+          if (getAllAuthPro(marketingInvisibleAuth[state.market])) {
             router.push({ name: 'noAuth' })
           }
           state.tab = '7'
           state.breadCrumb.push({ title: $t('$itemAdvertisement') })
         } else if (route.currentRoute.value.path.indexOf('/analysis') > -1) {
-          if (getAllAuthPro('MarketingInvisible')) {
+          if (getAllAuthPro(marketingInvisibleAuth[state.market])) {
             router.push({ name: 'noAuth' })
           }
           state.tab = '8'
@@ -135,18 +219,24 @@ export default {
         platform_shop_code: state.platform_shop_code
       }
       if (state.tab > 6) {
-        getShopTitle(params).then(res => {
+        getShopTitle(params).then((res) => {
           if (res.data.code === 20000) {
-            state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'list' })
+            state.breadCrumb.splice(3, 0, {
+              title: res.data.data.shop_title,
+              path: 'list'
+            })
             if (state.unique_item_code) {
               getItemDetail()
             }
           }
         })
       } else {
-        getShopDetail(params).then(res => {
+        getShopDetail(params).then((res) => {
           if (res.data.code === 20000) {
-            state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'list' })
+            state.breadCrumb.splice(3, 0, {
+              title: res.data.data.shop_title,
+              path: 'list'
+            })
             if (state.unique_item_code) {
               getItemDetail()
             }
@@ -159,32 +249,59 @@ export default {
         market: state.market,
         unique_item_codes: [state.unique_item_code]
       }
-      getItemInfo(params).then(res => {
+      getItemInfo(params).then((res) => {
         if (res.data.code === 20000) {
           state.breadCrumb[4] = {
             title: $t('$shopAdd'),
             path: 'shopTrack'
           }
-          state.breadCrumb.splice(5, 0, { title: res.data.data.list[0].item_title })
+          state.breadCrumb.splice(5, 0, {
+            title: res.data.data.list[0].item_title
+          })
         }
       })
     }
     getShopInfo()
     function goToPath(type, code) {
       if (type === 'shopTrack') {
-        router.push({ name: 'shopTrack', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
-      } if (type === 'list') {
+        router.push({
+          name: 'shopTrack',
+          query: filterParams({
+            Cpage: state.market,
+            platform_shop_code: encodeURIComponent(state.platform_shop_code)
+          })
+        })
+      }
+      if (type === 'list') {
         if (state.tab * 1 > 6) {
-          router.push({ name: 'marketingList', query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
+          router.push({
+            name: 'marketingList',
+            query: filterParams({
+              Cpage: state.market,
+              platform_shop_code: encodeURIComponent(state.platform_shop_code)
+            })
+          })
         } else {
-          router.push({ name: 'shopList', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) } })
+          router.push({
+            name: 'shopList',
+            query: {
+              Cpage: state.market,
+              platform_shop_code: encodeURIComponent(state.platform_shop_code)
+            }
+          })
         }
       } else {
         router.push({ name: 'shopList', query: { Cpage: state.market } })
       }
     }
     function switchTab(path) {
-      router.push({ name: path, query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
+      router.push({
+        name: path,
+        query: filterParams({
+          Cpage: state.market,
+          platform_shop_code: encodeURIComponent(state.platform_shop_code)
+        })
+      })
     }
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
@@ -202,7 +319,7 @@ export default {
   min-height: 500px;
   background: #ffffff;
   border: 1px solid #cccccc;
-  padding:20px;
+  padding: 20px;
 }
 
 .mainBox {
