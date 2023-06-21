@@ -490,6 +490,8 @@ export default defineComponent({
         onChangeLv2Selector()
         state.categoryLv3 = `${split[0]}@${split[1]}@${split[2]}@${split[3]}@`
         onChangeLv3Selector()
+        state.categoryLv4 = `${split[0]}@${split[1]}@${split[2]}@${split[3]}@${split[4]}@`
+        onChangeLv4Selector()
       } else if (pathCount === 4) {
         state.isShowLv2 = true
         state.isShowLv3 = true
@@ -498,14 +500,19 @@ export default defineComponent({
         onChangeLv1Selector()
         state.categoryLv2 = `${split[0]}@${split[1]}@${split[2]}@`
         onChangeLv2Selector()
+        state.categoryLv3 = `${split[0]}@${split[1]}@${split[2]}@${split[3]}@`
+        onChangeLv3Selector()
       } else if (pathCount === 3) {
         state.isShowLv2 = true
         const split = cidPath.split('@')
         state.categoryLv1 = `${split[0]}@${split[1]}@`
         onChangeLv1Selector()
+        state.categoryLv2 = `${split[0]}@${split[1]}@${split[2]}@`
+        onChangeLv2Selector()
       } else if (pathCount === 2) {
         const split = cidPath.split('@')
         state.categoryLv1 = `${split[0]}@${split[1]}@`
+        onChangeLv1Selector()
       }
     }
 
