@@ -389,24 +389,19 @@ export default {
             }
             let dayTempStr = ''
             if (resp.more_day > 0) {
-              dayTempStr =
-                $t('$rakuten') +
-                'イベント開催日は' +
-                str +
-                'と比べて' +
-                resp.more_day +
-                '日多いです。'
+              dayTempStr = $t('$dashboard_grow_title1', {
+                value1: str,
+                value2: resp.more_day
+              })
             } else if (resp.more_day === 0) {
-              dayTempStr =
-                $t('$rakuten') + 'イベント開催日は' + str + 'と同じ日数です。'
+              dayTempStr = $t('$dashboard_grow_title12', {
+                value1: str
+              })
             } else {
-              dayTempStr =
-                $t('$rakuten') +
-                'イベント開催日は' +
-                str +
-                'と比べて' +
-                -resp.more_day +
-                '日少ないです。'
+              dayTempStr = $t('$dashboard_grow_title11', {
+                value1: str,
+                value2: resp.more_day
+              })
             }
             state.dialogTableData[0].data = dayTempStr
 

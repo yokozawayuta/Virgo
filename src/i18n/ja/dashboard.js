@@ -116,7 +116,10 @@ export default {
   $dashboard_strategy: '施策一覧',
   $dashboard_grow_title: 'イベント',
   $dashboard_grow_title1:
-    '楽天イベント開催日は前年同月と比べて{value}日多いです。',
+    '楽天イベント開催日は{value1}と比べて{value2}日多いです。',
+  $dashboard_grow_title11:
+    '楽天イベント開催日は{value1}と比べて{value2}日少ないです',
+  $dashboard_grow_title12: '楽天イベント開催日は{value1}と同じ日数です。',
   $dashboard_grow_title2: '{value}商品が前年同月比売上{value1}しました。',
   $dashboard_grow_title3: '出稿件数は前年同月と比べて{value}%多いです。',
   $dashboard_grow_title4: '価格変更した商品数は前年同月と比べて{value}%',

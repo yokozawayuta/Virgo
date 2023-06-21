@@ -1,4 +1,5 @@
 import { ElMessageBox } from 'element-plus'
+// 正常头部蓝色，按钮黄色的弹框
 function warnMessageBox(message1, title) {
   ElMessageBox.confirm(message1, title, {
     confirmButtonText: 'ok',
@@ -8,4 +9,15 @@ function warnMessageBox(message1, title) {
     center: true
   }).then(() => {})
 }
-export { warnMessageBox }
+// 正常头部蓝色，按钮黄色的弹框
+function messageBox(message1, title) {
+  ElMessageBox.confirm(message1, title, {
+    confirmButtonText: 'ok',
+    customClass: 'warning-dialog1',
+    showCancelButton: false,
+    showClose: false,
+    center: true,
+    dangerouslyUseHTMLString: true
+  }).then(() => {})
+}
+export { warnMessageBox, messageBox }

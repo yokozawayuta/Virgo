@@ -41,6 +41,18 @@ export function setReport(params) {
       params: ['sales_rise_start', 'sales_rise_end'],
       errorHandle: 'errorParams'
     })
+    rules.push({
+      key: 'cid_path',
+      rules: ['noEmpty'],
+      errorHandle: () => {
+        ElMessage({
+          message: `変更できませんでした。<br/>
+          カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
+          type: 'error',
+          dangerouslyUseHTMLString: true
+        })
+      }
+    })
   }
 
   if (params.report_type === 1) {
