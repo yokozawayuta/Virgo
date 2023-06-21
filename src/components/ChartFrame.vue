@@ -14,17 +14,19 @@
         </h4>
         <q-space />
 
-        <slot name="btns" v-if="getAllAuthEnt('CsvDownload')">
+        <slot name="btns">
           <NormalBtn
             class="btn"
             label="XLS DL"
             iconLeft="fas fa-download"
+            v-if="getAllAuthEnt('CsvDownload')"
             @click.stop="emitDownload('xls')"
           ></NormalBtn>
           <NormalBtn
             class="btn"
             label="CSV DL"
             iconLeft="fas fa-download"
+            v-if="getAllAuthEnt('CsvDownload')"
             @click.stop="emitDownload('csv')"
           ></NormalBtn>
         </slot>
@@ -39,10 +41,12 @@
   </div>
 </template>
 <script>
-import NormalBtn from './NormalBtn'
-import store from 'src/store/index.js'
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
+
+import store from 'src/store/index.js'
+
+import NormalBtn from './NormalBtn'
 export default {
   name: 'chartFrame',
   props: {

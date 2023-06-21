@@ -102,6 +102,11 @@ api.interceptors.response.use(
   },
   (err) => {
     if (err.response?.data) {
+      if (err.response.config.responseType === 'arraybuffer') {
+        const enc = new TextDecoder('utf-8')
+        err.response.data =
+          JSON.parse(enc.decode(new Uint8Array(err.response.data))) || {}
+      }
       const code = err.response.data.code
       if ((code + '').match(/^3[0-9]*/g)) {
         const url = encodeURI(
@@ -114,7 +119,7 @@ api.interceptors.response.use(
       } else if ((code + '').match(/^6[0-9]*/g)) {
         const excludeApi = [DASHBOARDURL.GETREPORTDATA]
         if (!excludeApi.includes(err.response.config.url)) {
-          messageBox('err.response.data.message')
+          messageBox(err.response.data.message)
           // ElMessage({
           //   message: err.response.data.message,
           //   type: 'error',

@@ -42,6 +42,7 @@
               clickable
               v-close-popup
               class="mqitem"
+              v-if="!authError"
               @click="() => fetchReportData('download', 'xls')"
             >
               <span>XLS DL</span>
@@ -50,6 +51,7 @@
               clickable
               v-close-popup
               class="mqitem"
+              v-if="!authError"
               @click="() => fetchReportData('download', 'csv')"
             >
               <span>CSV DL</span>

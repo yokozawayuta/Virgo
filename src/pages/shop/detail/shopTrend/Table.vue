@@ -4,7 +4,7 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-bar"></q-icon>
-          {{ type === 'month' ? $t('$shop_detail_31') :  $t('$shop_detail_30') }}
+          {{ type === 'month' ? $t('$shop_detail_31') : $t('$shop_detail_30') }}
         </div>
       </template>
       <template #content>
@@ -20,15 +20,19 @@
   </div>
 </template>
 <script>
+import { reactive, toRefs, watch } from 'vue'
+import { useRoute } from 'vue-router'
+
+import { cloneDeep } from 'lodash'
+
+import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
+import { numFormat } from 'src/util/numFormat.js'
+
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
-import { reactive, toRefs, watch } from 'vue'
-import { numFormat } from 'src/util/numFormat.js'
 import Tooltip from 'src/components/Tooltip'
-import { cloneDeep } from 'lodash'
-import { $t } from 'src/boot/i18n'
-import { useRoute } from 'vue-router'
-import store from 'src/store/index.js'
+
 export default {
   name: 'TrendTable',
   components: {
@@ -41,6 +45,11 @@ export default {
   },
   emits: ['download', 'jump'],
   setup(props, { emit }) {
+    const categorySearchAuth = {
+      rakuten: 'CategorySearch',
+      yahoo: 'YahooCategorySearch',
+      amazon: 'AmazonCategorySearch'
+    }
     const route = useRoute()
     const state = reactive({
       result: [],
@@ -75,19 +84,16 @@ export default {
         headerRender() {
           let msg = ''
           if (state.market === 'rakuten') {
-            msg =
-              $t('$shop_detail_38')
+            msg = $t('$shop_detail_38')
           } else if (state.market === 'yahoo') {
-            msg =
-               $t('$shop_detail_39')
+            msg = $t('$shop_detail_39')
           } else {
-            msg =
-               $t('$shop_detail_40')
+            msg = $t('$shop_detail_40')
           }
 
           return (
             <div>
-              { $t('$shop_detail_32')}
+              {$t('$shop_detail_32')}
               <Tooltip msg={msg}></Tooltip>
             </div>
           )
@@ -100,7 +106,7 @@ export default {
           const msg = $t('$shop_detail_41')
           return (
             <div>
-              { $t('$shop_detail_33')}
+              {$t('$shop_detail_33')}
               <Tooltip msg={msg}></Tooltip>
             </div>
           )
@@ -111,27 +117,40 @@ export default {
         label: $t('$shop_detail_42'),
         render(h, row) {
           return (
-                <div><img src='op-detail.png' class="b-pointer" onClick={() => emitJump(row.date)}></img></div>
+            <div>
+              <img
+                src="op-detail.png"
+                class="b-pointer"
+                onClick={() => emitJump(row.date)}
+              ></img>
+            </div>
           )
         },
         width: 100
-
       }
     ]
 
     function geneHeader() {
       state.tableName = cloneDeep(tableNameList)
-      if (state.market === 'amazon' || (!getAllAuthPro('Version20150605') && !getAllAuthPro('CategorySearch'))) {
+      if (
+        state.market === 'amazon' ||
+        (!getAllAuthPro('Version20150605') &&
+          !getAllAuthPro(categorySearchAuth[state.market]))
+      ) {
         state.tableName.splice(2, 2)
       }
     }
 
-    watch(() => props.data, () => {
-      geneData()
-      geneHeader()
-    }, {
-      immediate: true
-    })
+    watch(
+      () => props.data,
+      () => {
+        geneData()
+        geneHeader()
+      },
+      {
+        immediate: true
+      }
+    )
 
     function emitDownload(type) {
       emit('download', type)
