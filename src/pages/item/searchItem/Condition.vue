@@ -25,6 +25,18 @@
             :dataList="categoryListLv3"
             @change="onChangeLv3Selector"
           ></NSelect>
+          <NSelect
+            v-if="isShowLv4"
+            v-model="categoryLv4"
+            :dataList="categoryListLv4"
+            @change="onChangeLv4Selector"
+          ></NSelect>
+          <NSelect
+            v-if="isShowLv5"
+            v-model="categoryLv5"
+            :dataList="categoryListLv5"
+            @change="onChangeLv5Selector"
+          ></NSelect>
         </el-col>
         <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
@@ -251,6 +263,10 @@ export default defineComponent({
       categoryListLv2: [{ label: 'ALL', value: '' }],
       categoryLv3: '',
       categoryListLv3: [{ label: 'ALL', value: '' }],
+      categoryLv4: '',
+      categoryListLv4: [{ label: 'ALL', value: '' }],
+      categoryLv5: '',
+      categoryListLv5: [{ label: 'ALL', value: '' }],
       selectedCategory: '',
       jancode: '',
       shopName: '',
@@ -281,6 +297,8 @@ export default defineComponent({
       injectSearchParams: inject('searchParams'),
       isShowLv2: false,
       isShowLv3: false,
+      isShowLv4: false,
+      isShowLv5: false,
       defaultSelectorValue: { label: 'ALL', value: '' },
       formSize: inject('formSize')
     })
@@ -359,8 +377,12 @@ export default defineComponent({
             state.categoryListLv1 = selectorArray
           } else if (level === 'lv2') {
             state.categoryListLv2 = selectorArray
-          } else {
+          } else if (level === 'lv3') {
             state.categoryListLv3 = selectorArray
+          } else if (level === 'lv4') {
+            state.categoryListLv4 = selectorArray
+          } else {
+            state.categoryListLv5 = selectorArray
           }
         })
         .catch((res) => {
@@ -383,8 +405,12 @@ export default defineComponent({
         getGenre(state.market, state.categoryLv1, 'lv2')
       }
       state.isShowLv3 = false
+      state.isShowLv4 = false
+      state.isShowLv5 = false
       state.categoryLv2 = state.defaultSelectorValue
       state.categoryLv3 = state.defaultSelectorValue
+      state.categoryLv4 = state.defaultSelectorValue
+      state.categoryLv5 = state.defaultSelectorValue
       state.selectedCategory = state.categoryLv1
     }
     const onChangeLv2Selector = () => {
@@ -396,14 +422,96 @@ export default defineComponent({
         getGenre(state.market, state.categoryLv2, 'lv3')
         state.selectedCategory = state.categoryLv2
       }
+      state.isShowLv4 = false
+      state.isShowLv5 = false
       state.categoryLv3 = state.defaultSelectorValue
+      state.categoryLv4 = state.defaultSelectorValue
+      state.categoryLv5 = state.defaultSelectorValue
     }
     const onChangeLv3Selector = () => {
       if (state.categoryLv3 === '') {
+        state.isShowLv4 = false
         state.selectedCategory = state.categoryLv2
       } else {
+        state.isShowLv4 = true
+        getGenre(state.market, state.categoryLv3, 'lv4')
         state.selectedCategory = state.categoryLv3
       }
+      state.isShowLv5 = false
+      state.categoryLv4 = state.defaultSelectorValue
+      state.categoryLv5 = state.defaultSelectorValue
+    }
+    const onChangeLv4Selector = () => {
+      if (state.categoryLv4 === '') {
+        state.isShowLv5 = false
+        state.selectedCategory = state.categoryLv3
+      } else {
+        state.isShowLv5 = true
+        getGenre(state.market, state.categoryLv4, 'lv5')
+        state.selectedCategory = state.categoryLv4
+      }
+      state.categoryLv5 = state.defaultSelectorValue
+    }
+    const onChangeLv5Selector = () => {
+      if (state.categoryLv5 === '') {
+        state.selectedCategory = state.categoryLv4
+      } else {
+        state.selectedCategory = state.categoryLv5
+      }
+    }
+
+    const cidPath = route?.query?.cid_path
+    if (cidPath) {
+      const pathCount = (cidPath.match(/@/g) || []).length
+      if (pathCount === 6) {
+        state.isShowLv2 = true
+        state.isShowLv3 = true
+        state.isShowLv4 = true
+        state.isShowLv5 = true
+        const split = cidPath.split('@')
+        state.categoryLv1 = `${split[0]}@${split[1]}@`
+        onChangeLv1Selector()
+        state.categoryLv2 = `${split[0]}@${split[1]}@${split[2]}@`
+        onChangeLv2Selector()
+        state.categoryLv3 = `${split[0]}@${split[1]}@${split[2]}@${split[3]}@`
+        onChangeLv3Selector()
+        state.categoryLv4 = `${split[0]}@${split[1]}@${split[2]}@${split[3]}@${split[4]}@`
+        onChangeLv4Selector()
+        state.categoryLv5 = cidPath
+        onChangeLv5Selector()
+      } else if (pathCount === 5) {
+        state.isShowLv2 = true
+        state.isShowLv3 = true
+        state.isShowLv4 = true
+        const split = cidPath.split('@')
+        state.categoryLv1 = `${split[0]}@${split[1]}@`
+        onChangeLv1Selector()
+        state.categoryLv2 = `${split[0]}@${split[1]}@${split[2]}@`
+        onChangeLv2Selector()
+        state.categoryLv3 = `${split[0]}@${split[1]}@${split[2]}@${split[3]}@`
+        onChangeLv3Selector()
+      } else if (pathCount === 4) {
+        state.isShowLv2 = true
+        state.isShowLv3 = true
+        const split = cidPath.split('@')
+        state.categoryLv1 = `${split[0]}@${split[1]}@`
+        onChangeLv1Selector()
+        state.categoryLv2 = `${split[0]}@${split[1]}@${split[2]}@`
+        onChangeLv2Selector()
+      } else if (pathCount === 3) {
+        state.isShowLv2 = true
+        const split = cidPath.split('@')
+        state.categoryLv1 = `${split[0]}@${split[1]}@`
+        onChangeLv1Selector()
+      } else if (pathCount === 2) {
+        const split = cidPath.split('@')
+        state.categoryLv1 = `${split[0]}@${split[1]}@`
+      }
+    }
+
+    const shopTitle = route?.query?.shop_title
+    if (shopTitle) {
+      state.shopName = shopTitle
     }
 
     return {
@@ -411,6 +519,8 @@ export default defineComponent({
       onChangeLv1Selector,
       onChangeLv2Selector,
       onChangeLv3Selector,
+      onChangeLv4Selector,
+      onChangeLv5Selector,
       handleValidate,
       ...toRefs(state)
     }
