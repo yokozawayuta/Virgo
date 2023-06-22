@@ -228,7 +228,9 @@ export default defineComponent({
 
     function formatter(data) {
       data.forEach((item, index) => {
-        item.salesFormatted = numFormat(item.sales)
+        item.salesFormatted = item.sales
+          ? numFormat((item.sales * 1) / 1000)
+          : item.sales
       })
       return data
     }
