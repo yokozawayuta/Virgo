@@ -25,7 +25,7 @@
       >
         <span>
           <q-icon name="fas fa-chart-line"></q-icon>
-          {{ $t('$itemListTrackPrice') }}
+          {{ $t('$itemListTrackTitle') }}
         </span>
       </div>
     </div>
