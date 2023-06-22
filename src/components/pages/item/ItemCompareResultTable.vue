@@ -70,6 +70,7 @@ export default defineComponent({
   provides: [],
   props: {},
   emits: ['download'],
+  injnects: ['monthlySalesResult', 'checkedUniqueItemCodes'],
   setup(prop, { emit }) {
     const router = useRouter()
     const route = useRoute()
@@ -80,7 +81,7 @@ export default defineComponent({
       result: inject('monthlySalesResult'),
       tableData: [],
       tableName: [],
-      unique_item_codes: [],
+      unique_item_codes: inject('checkedUniqueItemCodes'),
       checkedName: []
     })
 

@@ -1,47 +1,90 @@
 <template>
-   <NormalBtn
+  <NormalBtn
     class="btn"
     :label="label"
     :iconLeft="iconLeft"
     @click.stop="addDialog"
   ></NormalBtn>
-  <el-dialog v-model="showDialog" :title="$t('$caution')" width="350px" :show-close="false" :append-to-body="true" class="dialog-content">
+  <el-dialog
+    v-model="showDialog"
+    :title="$t('$caution')"
+    width="350px"
+    :show-close="false"
+    :append-to-body="true"
+    class="dialog-content"
+  >
     <p>{{ $t('$stat_add_shop_title') }}</p>
-    <p>{{$t('$stat_add_shop_title1')}} <span class="red">{{ noticeNum}}</span>{{ $t('$stat_add_shop_title4') }}</p>
+    <p>
+      {{ $t('$stat_add_shop_title1') }}
+      <span class="red">{{ noticeNum }}</span>
+      {{ $t('$stat_add_shop_title4') }}
+    </p>
     <p>{{ $t('$stat_add_shop_title2') }}</p>
-    <p>{{$t('$stat_add_shop_title1')}} <span class="red">{{  totalNum - noticeNum}}</span>{{ $t('$stat_add_shop_title4') }}</p>
-    <p>{{$t('$stat_add_shop_title3')}} <span class="red">{{  shopNum}}</span>{{ $t('$stat_add_shop_title4') }}</p>
+    <p>
+      {{ $t('$stat_add_shop_title1') }}
+      <span class="red">{{ totalNum - noticeNum }}</span>
+      {{ $t('$stat_add_shop_title4') }}
+    </p>
+    <p>
+      {{ $t('$stat_add_shop_title3') }}
+      <span class="red">{{ shopNum }}</span>
+      {{ $t('$stat_add_shop_title4') }}
+    </p>
     <p>{{ $t('$stat_sure_add') }}</p>
     <span class="center">
-      <el-button @click="showDialog = false" class="popu-button">{{$t('$cancel2')}}</el-button>
-      <el-button @click="addShop" class="popu-button">{{$t('$confirm2')}}</el-button>
-      </span>
+      <el-button @click="showDialog = false" class="popu-button">
+        {{ $t('$cancel2') }}
+      </el-button>
+      <el-button @click="addShop" class="popu-button">
+        {{ $t('$confirm2') }}
+      </el-button>
+    </span>
   </el-dialog>
-  <el-dialog v-model="successDialog" width="350px" :title="$t('$warning')" :show-close="false" :append-to-body="true"  class="dialog-content success-dialog">
+  <el-dialog
+    v-model="successDialog"
+    width="350px"
+    :title="$t('$warning')"
+    :show-close="false"
+    :append-to-body="true"
+    class="dialog-content success-dialog"
+  >
     <p>{{ errText }}</p>
     <span class="center">
-      <el-button @click="callback" class="popu-button">{{$t('$confirm2')}}</el-button>
-      </span>
+      <el-button @click="callback" class="popu-button">
+        {{ $t('$confirm2') }}
+      </el-button>
+    </span>
   </el-dialog>
-  <el-dialog v-model="errorDialog" :title="$t('$warning')" width="350px" :show-close="false" :append-to-body="true"  class="dialog-content">
+  <el-dialog
+    v-model="errorDialog"
+    :title="$t('$warning')"
+    width="350px"
+    :show-close="false"
+    :append-to-body="true"
+    class="dialog-content"
+  >
     <p>{{ $t('$stat_add_item_title6') }}</p>
     <span class="center">
-      <el-button @click="errorDialog = false" class="popu-button">{{$t('$confirm2')}}</el-button>
-      </span>
+      <el-button @click="errorDialog = false" class="popu-button">
+        {{ $t('$confirm2') }}
+      </el-button>
+    </span>
   </el-dialog>
-
 </template>
 <script>
-import NormalBtn from 'src/components/NormalBtn'
-import { addNoticeShop, getNoticeInfo } from 'src/api/shop'
 import { defineComponent, reactive, toRefs, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { $t } from 'src/boot/i18n'
+
 import { ElMessage } from 'element-plus'
+
+import { addNoticeShop, getNoticeInfo } from 'src/api/shop'
+import { $t } from 'src/boot/i18n'
+
+import NormalBtn from 'src/components/NormalBtn'
 export default defineComponent({
   name: 'JanDialog',
   components: { NormalBtn },
-  props: ['label', 'iconLeft', 'checked'],
+  props: ['label', 'iconLeft', 'checked', 'market'],
   setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({
@@ -58,7 +101,7 @@ export default defineComponent({
       () => prop.checked,
       (newVal, oldVal) => {
         state.shopList = []
-        prop.checked.forEach(item => {
+        prop.checked.forEach((item) => {
           if (state.shopList.indexOf(item.platform_shop_code) < 0) {
             state.shopList.push(item.platform_shop_code)
           }
@@ -72,28 +115,41 @@ export default defineComponent({
     )
     function addShop() {
       const params = {
-        market: route.currentRoute.value.query?.Cpage || 'rakuten',
+        market: prop.market
+          ? prop.market
+          : route.currentRoute.value.query?.Cpage
+          ? route.currentRoute.value.query?.Cpage
+          : 'rakuten',
         platform_shop_codes: state.shopList
       }
-      if (params.platform_shop_codes?.length > state.totalNum - state.noticeNum) {
+      if (
+        params.platform_shop_codes?.length >
+        state.totalNum - state.noticeNum
+      ) {
         state.showDialog = false
         state.successDialog = true
         state.errText = $t('$stat_add_item_title7')
         return false
       }
-      addNoticeShop(params).then(res => {
-        if (res.data.code === 20000 && res.data.data.success) {
+      addNoticeShop(params).then((res) => {
+        if (res.data?.code === 20000 && res.data?.data?.success) {
           state.showDialog = false
           state.successDialog = true
           state.errText = $t('$stat_add_item_title5')
           getNotice()
         } else {
-          ElMessage.error(res.data.data.msg)
+          ElMessage.error(res.data?.data?.msg)
         }
       })
     }
     function getNotice() {
-      getNoticeInfo({ market: route.currentRoute.value.query?.Cpage || 'rakuten' }).then(res => {
+      getNoticeInfo({
+        market: prop.market
+          ? prop.market
+          : route.currentRoute.value.query?.Cpage
+          ? route.currentRoute.value.query?.Cpage
+          : 'rakuten'
+      }).then((res) => {
         if (res.data.code === 20000) {
           state.noticeNum = res.data.data.notice_shop_count
           state.totalNum = res.data.data.notice_shop_limit

@@ -9,16 +9,29 @@
       </template>
       <template #content>
         <template v-if="!showNoData">
-          <div class="chart-title">{{$t('$shop_detail_32')}}</div>
+          <div class="chart-title">{{ $t('$shop_detail_32') }}</div>
           <div
             :id="chartId + 'bar1'"
             :style="{ height: height + 'px', minHeight: '400px' }"
           ></div>
-          <div class="chart-title" v-if="market !== 'amazon' && (getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch'))">{{$t('$shop_detail_33')}}</div>
+          <div
+            class="chart-title"
+            v-if="
+              market !== 'amazon' &&
+              (getAllAuthPro('Version20150605') ||
+                getAllAuthPro(categorySearchAuth[market]))
+            "
+          >
+            {{ $t('$shop_detail_33') }}
+          </div>
           <div
             :id="chartId + 'bar2'"
             :style="{ height: height + 'px', minHeight: '400px' }"
-             v-if="market !== 'amazon' && (getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch'))"
+            v-if="
+              market !== 'amazon' &&
+              (getAllAuthPro('Version20150605') ||
+                getAllAuthPro(categorySearchAuth[market]))
+            "
           ></div>
         </template>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
@@ -27,13 +40,15 @@
   </div>
 </template>
 <script>
-import ChartFrame from 'src/components/ChartFrame'
 import { reactive, toRefs, onMounted, nextTick } from 'vue'
-import { numFormat } from 'src/util/numFormat.js'
-import { useChart } from 'src/util/chart.js'
 import { useRoute } from 'vue-router'
-import store from 'src/store/index.js'
+
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
+import { useChart } from 'src/util/chart.js'
+import { numFormat } from 'src/util/numFormat.js'
+
+import ChartFrame from 'src/components/ChartFrame'
 export default {
   name: 'Bar',
   components: {
@@ -45,6 +60,11 @@ export default {
   },
   emits: ['download', 'jump'],
   setup(props, { emit }) {
+    const categorySearchAuth = {
+      rakuten: 'CategorySearch',
+      yahoo: 'YahooCategorySearch',
+      amazon: 'AmazonCategorySearch'
+    }
     const route = useRoute()
     const state = reactive({
       showNoData: false,
@@ -79,10 +99,15 @@ export default {
           // confine: true,
           formatter: function (params) {
             let rakutenEventStr = ''
-            if (params.data.rakuten_event && params.data.rakuten_event.length > 0) {
+            if (
+              params.data.rakuten_event &&
+              params.data.rakuten_event.length > 0
+            ) {
               rakutenEventStr = `
-                          <div style="display:flex"><div>${$t('$shop_detail_10')}:</div><div>`
-              params.data.rakuten_event.forEach(item => {
+                          <div style="display:flex"><div>${$t(
+                            '$shop_detail_10'
+                          )}:</div><div>`
+              params.data.rakuten_event.forEach((item) => {
                 rakutenEventStr += `<div style="margin-left:30px">${params.data.rakuten_event}</div> `
               })
 
@@ -138,7 +163,10 @@ export default {
         itemStyle: {
           normal: {
             color: function (params) {
-              return (params.data.rakuten_event && params.data.rakuten_event.length > 0) ? '#ff7113' : 'rgb(13, 84, 172)'
+              return params.data.rakuten_event &&
+                params.data.rakuten_event.length > 0
+                ? '#ff7113'
+                : 'rgb(13, 84, 172)'
             }
           }
         }
@@ -165,7 +193,7 @@ export default {
         return isWeekend(value) ? '#ff7113' : '#666666'
       }
       oriOption.xAxis.axisLabel.fontSize = 11
-      oriOption.series.forEach(item => {
+      oriOption.series.forEach((item) => {
         item.barMinWidth = 1
       })
       useObj.setOption(oriOption)
@@ -223,7 +251,8 @@ export default {
       ...toRefs(state),
       resize,
       emitDownload,
-      getAllAuthPro
+      getAllAuthPro,
+      categorySearchAuth
     }
   }
 }

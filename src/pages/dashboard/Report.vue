@@ -42,6 +42,7 @@
               clickable
               v-close-popup
               class="mqitem"
+              v-if="!authError"
               @click="() => fetchReportData('download', 'xls')"
             >
               <span>XLS DL</span>
@@ -50,6 +51,7 @@
               clickable
               v-close-popup
               class="mqitem"
+              v-if="!authError"
               @click="() => fetchReportData('download', 'csv')"
             >
               <span>CSV DL</span>
@@ -78,6 +80,7 @@
         :data="data"
         :reportId="reportId || reportType + (fakeDateType === 'day' ? '1' : '')"
         ref="ref1Chart"
+        @refresh="() => key++"
       ></ShopCategoryChart>
       <TitleTrack
         :key="reportType + key"
@@ -114,21 +117,20 @@
     >
       <!-- put 《condition》 here!!!!!!!!!-->
       <ShopCategoryCondition
-        :key="settingVisible"
-        v-if="reportType === 1"
+        v-if="reportType === 1 && settingVisible"
         :defaultCondition="defaultCondition"
         :emptyReport="emptyReport"
         :fakeDateType="fakeDateType"
         ref="ref1"
       ></ShopCategoryCondition>
       <TitleTrackCondition
-        v-if="reportType === 7 || reportType === 8"
+        v-if="(reportType === 7 || reportType === 8) && settingVisible"
         :defaultCondition="defaultCondition"
         :reportType="reportType"
         :ref="'ref' + reportType"
       ></TitleTrackCondition>
       <GrownShopCondition
-        v-if="reportType === 2"
+        v-if="reportType === 2 && settingVisible"
         :defaultCondition="defaultCondition"
         :ref="'ref' + reportType"
       ></GrownShopCondition>
@@ -156,7 +158,7 @@
       <template #footer>
         <div class="b-flex b-justify-end">
           <NButton
-            @click="() => setReport('copy')"
+            @click="() => debounceSetReport('copy')"
             colorType="blue"
             class="q-mr-xs"
           >
@@ -184,7 +186,7 @@
       <template #footer>
         <div class="b-flex b-justify-end">
           <NButton
-            @click="() => setReport('rename')"
+            @click="() => debounceSetReport('rename')"
             colorType="blue"
             class="q-mr-xs"
           >
@@ -281,7 +283,7 @@
           <NButton
             colorType="orange"
             style="width: 120px; color: black"
-            @click="() => setReport('set')"
+            @click="() => debounceSetReport('set')"
             class="q-ml-xs"
           >
             OK
@@ -294,6 +296,8 @@
 
 <script>
 import { computed, toRefs, reactive, onMounted } from 'vue'
+
+import { debounce } from 'quasar'
 
 import {
   setReport as setReportApi,
@@ -463,9 +467,6 @@ export default {
           setVisible('settingVisible', false)
           setVisible('renameVisible', false)
           // 刷新页面
-          if (emptyReport.value) {
-            state['ref' + props.reportType]?.reset()
-          }
           if (!emptyReport.value) {
             switch (type) {
               case 'copy':
@@ -498,9 +499,13 @@ export default {
       }
     }
 
+    const debounceSetReport = debounce((type) => {
+      setReport(type)
+    }, 500)
+
     async function fetchReportData(type, info) {
       let params = null
-      let res = null
+
       switch (type) {
         case 'download':
           params = {
@@ -518,19 +523,23 @@ export default {
           }
           state.loading = true
 
-          try {
-            res = await getReportData(params)
-            if (res.data.code === 20000) {
-              state.data = res.data.data
-              state.key++
-            }
-          } catch {
-            if (res.data.code === 60001) {
-              state.authError = true
-            }
-          } finally {
-            state.loading = false
-          }
+          getReportData(params)
+            .then((res) => {
+              if (res.data.code === 20000) {
+                state.authError = false
+                state.data = res.data.data
+                state.key++
+              }
+            })
+            .catch((res) => {
+              if (res.response.data.code === 60001) {
+                state.authError = true
+              }
+            })
+            .finally(() => {
+              state.loading = false
+            })
+
           break
       }
     }
@@ -630,7 +639,8 @@ export default {
       fetchReportData,
       deleteReport,
       fetchCondition,
-      resize
+      resize,
+      debounceSetReport
     }
   }
 }
@@ -675,7 +685,7 @@ export default {
   }
 }
 .report-container-div {
-  height: calc(100% - 30px);
+  height: calc(100% - 50px);
   position: relative;
 }
 </style>

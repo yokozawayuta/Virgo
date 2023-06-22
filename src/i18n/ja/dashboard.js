@@ -20,7 +20,8 @@ const dashboard = {
   $dashboard_reportFrame_19: '変更完了しました。',
   $dashboard_reportFrame_20: 'レポート名が変更されました',
   $dashboard_reportFrame_21: '削除されました',
-  $dashboard_reportFrame_22: 'のコピー'
+  $dashboard_reportFrame_22: 'のコピー',
+  $dashboard_reportFrame_23: 'レポート追加'
 }
 
 const dashboard2 = {
@@ -39,7 +40,7 @@ const dashboard3 = {
   $dashboard_shopCategory_1: '週',
   $dashboard_shopCategory_2: '年',
   $dashboard_shopCategory_3: '今週',
-  $dashboard_shopCategory_4: '确定',
+  $dashboard_shopCategory_4: '確定',
   $dashboard_shopCategory_5: 'ショップ',
   $dashboard_shopCategory_6: '期間選択',
   $dashboard_shopCategory_7: '集計データ',
@@ -115,12 +116,16 @@ export default {
   $dashboard_strategy: '施策一覧',
   $dashboard_grow_title: 'イベント',
   $dashboard_grow_title1:
-    '楽天イベント開催日は前年同月と比べて{value}日多いです。',
+    '楽天イベント開催日は{value1}と比べて{value2}日多いです。',
+  $dashboard_grow_title11:
+    '楽天イベント開催日は{value1}と比べて{value2}日少ないです',
+  $dashboard_grow_title12: '楽天イベント開催日は{value1}と同じ日数です。',
   $dashboard_grow_title2: '{value}商品が前年同月比売上{value1}しました。',
   $dashboard_grow_title3: '出稿件数は前年同月と比べて{value}%多いです。',
   $dashboard_grow_title4: '価格変更した商品数は前年同月と比べて{value}%',
   $dashboard_low: '少ないです',
-  $dashboard_lmore: '多いで',
+  $dashboard_lmore: '多いです',
   $dashboard_grow_title5: 'ポイント変更した商品数は前年同月と比べて{value}%',
-  $dashboard_grow_title6: '商品調査'
+  $dashboard_grow_title6: '商品調査',
+  $dashboard_grow_title7: '戻る'
 }

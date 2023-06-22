@@ -1,11 +1,12 @@
 import { ElLoading } from 'element-plus'
 const loadingInstance = []
-function open(className) {
+function open(title) {
   loadingInstance.push(
     ElLoading.service({
+      lock: true,
       text: 'Loading',
       background: 'rgba(0, 0, 0, 0)',
-      target: className || '.q-layout'
+      target: title || '.q-layout'
     })
   )
 }

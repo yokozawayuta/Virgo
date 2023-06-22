@@ -18,11 +18,11 @@
         @click="() => linkTo('addchart')"
         class="q-ml-md"
       >
-        {{ $t('$dashboard_reportFrame_1') }}
+        {{ $t('$dashboard_reportFrame_23') }}
       </NButton>
     </el-row>
 
-    <div v-if="layoutDataLoaded && !noReports" style="padding: 0 1%">
+    <div v-if="layoutDataLoaded && !noReports">
       <grid-layout
         :layout="layoutData"
         :col-num="layoutConfig.collomn"
@@ -222,7 +222,7 @@ export default {
         isResizeable: false, // 是否可改变大小
         isMirrored: false, // RTL/LTR 的转换 Boolean      非必填 默认为false
         vertical: true, // 垂直方向上 是否应该紧凑布局 Boolean 非必填 默认为true
-        margin: [10, 10], // 网格之间的边距
+        margin: [40, 40], // 网格之间的边距
         useCss: true // 是否使用css的transforms来排版 非必填 为false时 使用后采用定位方式来布局 默认为true
       },
       layoutDataLoaded: false,
@@ -364,7 +364,6 @@ export default {
   font-weight: bold;
 }
 .main-container {
-  padding: 0 5%;
   min-width: 1200px;
 }
 .no-report-info {

@@ -1,10 +1,13 @@
 import axios from 'axios'
 // import router from 'src/router/index.js'
-import { ElMessage } from 'element-plus'
+// import { ElMessage } from 'element-plus'
 import JSEncrypt from 'jsencrypt'
 import { boot } from 'quasar/wrappers'
 
+import { DASHBOARDURL } from 'src/api/dashboard'
 import { $t } from 'src/boot/i18n'
+import { messageBox } from 'src/util/messagebox'
+
 // 加密处理
 const PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
 MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCmn/bVx5f5H+ZmdE3+XnMldlvV
@@ -99,16 +102,33 @@ api.interceptors.response.use(
   },
   (err) => {
     if (err.response?.data) {
+      if (err.response.config.responseType === 'arraybuffer') {
+        const enc = new TextDecoder('utf-8')
+        err.response.data =
+          JSON.parse(enc.decode(new Uint8Array(err.response.data))) || {}
+      }
       const code = err.response.data.code
       if ((code + '').match(/^3[0-9]*/g)) {
-        // const url = encodeURI(window.location.href.replace(process.env.BASEURL, ''))
-        // window.location.href = `${process.env.BASEURL}?redirect_url=${url}`
+        const url = encodeURI(
+          window.location.href.replace(process.env.BASEURL, '')
+        )
+        window.location.href = `${process.env.BASEURL}?redirect_url=${url}`
       } else if ((code + '').match(/^4[0-9]*/g)) {
-        ElMessage.error($t('$stat_params_error'))
+        // ElMessage.error($t('$stat_params_error'))
+        messageBox($t('$stat_params_error'))
       } else if ((code + '').match(/^6[0-9]*/g)) {
-        ElMessage.error(err.response.data.message)
+        const excludeApi = [DASHBOARDURL.GETREPORTDATA]
+        if (!excludeApi.includes(err.response.config.url)) {
+          messageBox(err.response.data.message)
+          // ElMessage({
+          //   message: err.response.data.message,
+          //   type: 'error',
+          //   dangerouslyUseHTMLString: true
+          // })
+        }
       } else {
-        ElMessage.error($t('$stat_network_error'))
+        messageBox($t('$stat_network_error'))
+        // ElMessage.error()
       }
     }
 

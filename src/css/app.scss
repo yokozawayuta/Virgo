@@ -564,3 +564,41 @@ a {
     font-weight: 700;
   }
 }
+
+.warning-dialog1.el-message-box {
+  border: 2px solid #999999;
+  .el-message-box__header {
+    height: 40px;
+    padding: 8px 8px 8px 16px;
+    background: #1062cb;
+    margin-right: 0;
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    .el-message-box__title {
+      font-size: 16px;
+      font-weight: 700;
+      color: white;
+    }
+    .el-message-box__headerbtn {
+      .el-message-box__close {
+        color: white;
+      }
+      top: 5px;
+    }
+  }
+  .el-message-box__container {
+    font-size: 14px;
+    color: black;
+  }
+  .el-message-box__btns {
+    justify-content: center;
+    .el-button {
+      background-color: #f0ad4e;
+      border-color: #eea236;
+      color: black;
+      width: 120px;
+    }
+  }
+}

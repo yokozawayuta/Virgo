@@ -125,6 +125,9 @@ body {
   width: 100%;
   height: calc(100% - 40px);
 }
+.table-content1 {
+  height: calc(100% - 50px);
+}
 .report-condition {
   width: 100%;
   display: flex;
@@ -169,7 +172,7 @@ body {
 }
 .max-table1 {
   .el-table {
-    max-height: 450px;
+    height: 100%;
     overflow-y: auto;
   }
 }
@@ -192,12 +195,12 @@ body {
     padding: 10px;
   }
   .el-dialog__header {
-    height: 40px;
+    height: 50px;
     padding: 8px 8px 8px 16px;
     background: #1062cb;
     margin-right: 0;
     color: white;
-    font-size: 16px;
+    font-size: 20px;
     font-weight: 700;
     display: flex;
   }
@@ -205,8 +208,9 @@ body {
     padding-top: 0px;
   }
   .el-dialog__title {
-    font-size: 16px;
-    font-weight: 700;
+    font-size: 20px;
+    line-height: 34px;
+    font-weight: 500;
     color: white;
   }
   .el-dialog__headerbtn .el-dialog__close {
@@ -222,4 +226,54 @@ body {
   border-top: 1px solid #ddd;
   border-bottom-right-radius: 3px;
   border-bottom-left-radius: 3px;
+}
+.grown-info {
+  margin: 10px 0;
+}
+.max-table2 {
+  .el-table__header-wrapper {
+    thead {
+      th {
+        background-color: #ddd;
+        padding: 5px 0;
+      }
+    }
+  }
+}
+.grown-btn {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0;
+  .el-button {
+    background-color: #f0ad4e;
+    color: #ffffff;
+  }
+  .el-button:hover {
+    background-color: #f0ad4e;
+    color: #ffffff;
+  }
+  .q-btn {
+    background-color: #f0ad4e !important;
+    color: #ffffff !important;
+    border: none !important;
+    margin-left: 20px;
+  }
+  .is-add {
+    background-color: #ddd;
+    color: black;
+  }
+  .is-add:hover {
+    background-color: #ddd;
+    color: black;
+  }
+  .go-back {
+    color: #1473cb;
+    margin-left: 20px;
+    cursor: pointer;
+  }
+}
+.pointer {
+  cursor: pointer;
 }
