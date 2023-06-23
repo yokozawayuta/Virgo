@@ -14,6 +14,7 @@ export default {
   $amountItem: '商品数',
   $sort: '並替',
   $delete3: '削除',
+  $move: '移動',
   $folderName: 'フォルダ名',
   $amountShop: 'ショップ数',
   $monthly: '月次',

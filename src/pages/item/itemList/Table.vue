@@ -326,7 +326,7 @@ export default defineComponent({
         },
         // ads
         {
-          label: '広告出稿',
+          label: $t('$advertise'),
           width: 45,
           prop: 'has_ads',
           render(h, scope) {
@@ -336,7 +336,7 @@ export default defineComponent({
                 {
                   class: scope.has_ads === true ? 'postage-yellow' : ''
                 },
-                scope.has_ads === true ? '有' : ''
+                scope.has_ads === true ? $t('$have') : ''
               )
             ])
           }
@@ -352,9 +352,11 @@ export default defineComponent({
                 'span',
                 {
                   class:
-                    scope.free_postage === '込' ? 'postage-red' : 'postage-blue'
+                    scope.free_postage === $t('$included')
+                      ? 'postage-red'
+                      : 'postage-blue'
                 },
-                scope.free_postage === '込'
+                scope.free_postage === $t('$included')
                   ? $t('$isFreePostage')
                   : $t('$notFreePostage')
               )
@@ -416,7 +418,7 @@ export default defineComponent({
                       switch (state.market) {
                         case 'rakuten':
                           return $t('$salesDescription', {
-                            market: '楽天',
+                            market: $t('$rakuten'),
                             date: '7'
                           })
                         case 'yahoo':
@@ -474,7 +476,7 @@ export default defineComponent({
                       switch (state.market) {
                         case 'rakuten':
                           return $t('$salesDescription', {
-                            market: '楽天',
+                            market: $t('$rakuten'),
                             date: '14'
                           })
                         case 'yahoo':
@@ -532,7 +534,7 @@ export default defineComponent({
                       switch (state.market) {
                         case 'rakuten':
                           return $t('$salesDescription', {
-                            market: '楽天',
+                            market: $t('$rakuten'),
                             date: '30'
                           })
                         case 'yahoo':
