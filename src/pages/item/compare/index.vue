@@ -8,7 +8,6 @@
   </Suspense>
   <Sales :uniqueItemCodes="uniqueItemCodes" @download="handleDownload" />
   <Ranking :uniqueItemCodes="uniqueItemCodes" />
-  {{ checkedUniqueItemCodesRef }}
   <ItemCompareResultTable @download="handleDownload" />
 </template>
 <script>
@@ -68,9 +67,7 @@ export default defineComponent({
 
     watch(
       () => checkedUniqueItemCodesRef.value?.length,
-      (newVal) => {
-        console.log(newVal)
-      }
+      () => {}
     )
     // FIXME:
     // 古いパンくずリストを使うかどうか

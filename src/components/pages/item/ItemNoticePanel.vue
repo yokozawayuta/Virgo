@@ -2,7 +2,7 @@
   <div class="notice-panel" id="panel" v-if="isShow">
     <div class="notice-header">
       {{ $t('$hint') }}
-      <i @click="deletePanel">×</i>
+      <i class="remove-notice-icon" @click="deletePanel">×</i>
     </div>
     <div class="notice-body">
       {{ $t('$hintDescription') }}
@@ -83,6 +83,16 @@ export default defineComponent({
 
   &-header {
     text-align: center;
+
+    .remove-notice-icon {
+      cursor: pointer;
+      float: right;
+      font-size: 14px;
+      font-style: normal;
+      position: absolute;
+      right: 10px;
+      top: 5px;
+    }
   }
 
   &-body {

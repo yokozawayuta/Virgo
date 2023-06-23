@@ -121,6 +121,7 @@ export default defineComponent({
 :deep(.input .el-input__wrapper) {
   border-radius: 5px 0 0 5px;
   border-right: 0;
-  width: 180px;
+  max-widt: 180px;
+  width: 100%;
 }
 </style>

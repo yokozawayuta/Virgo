@@ -633,7 +633,9 @@ export default defineComponent({
       )
     }
     const pushItems = (params) => {
-      pickupItems.value.push(params)
+      if (pickupItems.value?.length < 20) {
+        pickupItems.value.push(params)
+      }
     }
     const clearItems = () => {
       pickupItems.value = []
