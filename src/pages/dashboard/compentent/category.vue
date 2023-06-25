@@ -102,7 +102,12 @@ export default {
       let cid = ''
       state.categoryList.splice(level, state.categoryList.length)
       if (state.categoryList.length === 5) {
-        cid = cidPath
+        if (cidPath === '') {
+          cid = state.categoryList[level - 2].cidPath
+        } else {
+          cid = cidPath
+        }
+
         emit('callback', cid)
         return
       }
@@ -148,6 +153,7 @@ export default {
         cid = cidPath
       }
       close()
+      console.log(cid)
       emit('callback', cid)
     }
     function getAllChildren(arr, level) {
