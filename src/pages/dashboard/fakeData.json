@@ -522,5 +522,33 @@
         }
       ]
     }
+  },
+  "5": {
+    "code": 20000,
+    "message": "",
+    "success": true,
+    "data": {
+      "total_num": 100,
+      "info": {
+        "market": "rakuten",
+        "date_range": "2023/6/18~2023/6/24",
+        "date_type": "最近7日間"
+      },
+      "list": []
+    }
+  },
+  "6": {
+    "code": 20000,
+    "message": "",
+    "success": true,
+    "data": {
+      "total_num": 100,
+      "info": {
+        "market": "rakuten",
+        "date_range": "2023/6/18~2023/6/24",
+        "date_type": "最近7日間"
+      },
+      "list": []
+    }
   }
 }

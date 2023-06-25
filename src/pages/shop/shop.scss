@@ -103,6 +103,7 @@
 .table-title:hover {
   color: #23527c;
   text-decoration: underline;
+  cursor: pointer;
 }
 .red {
   color: #ff8000;
@@ -224,55 +225,55 @@
 //     color: #119200;
 //   }
 // }
-.option1{
-  background-color: #FFED97 ;
+.option1 {
+  background-color: #ffed97;
 }
-.option2{
-  background-color: #FFD1A4 ;
+.option2 {
+  background-color: #ffd1a4;
 }
-.option3{
-  background-color: #97CBFF ;
+.option3 {
+  background-color: #97cbff;
 }
-.option4{
-  background-color: #A6FFA6 ;
+.option4 {
+  background-color: #a6ffa6;
 }
-.option5{
-  background-color: #FFB5B5 ;
+.option5 {
+  background-color: #ffb5b5;
 }
-.delete-text{
-  text-decoration: line-through ;
+.delete-text {
+  text-decoration: line-through;
   color: green;
 }
-.add-text{
+.add-text {
   color: red;
 }
-.table-price{
-  i{
+.table-price {
+  i {
     font-size: 14px;
     margin-left: 2px;
     font-weight: bold;
   }
   .up-icon {
-    color: #FF0000;
+    color: #ff0000;
   }
   .down-icon {
-    color:#0000FF ;
+    color: #0000ff;
   }
 }
-.noPadding{
+.noPadding {
   margin: 0;
 }
-.isSuperdeal{
+.isSuperdeal {
   display: inline-block;
-  background-color:#FF0000 ;
+  background-color: #ff0000;
   color: white;
   padding: 2px 3px;
 }
-.b-margin-right20{
-  margin-right: 20px!important;
+.b-margin-right20 {
+  margin-right: 20px !important;
 }
-.shop-superDeal{
+.shop-superDeal {
   display: inline-block;
-  background-color:#FF0000 ;
+  background-color: #ff0000;
   color: white;
 }
