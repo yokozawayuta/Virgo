@@ -89,7 +89,7 @@
         :emptyReport="emptyReport"
         :data="data"
         :reportId="reportId || reportType + (fakeDateType === 'day' ? '1' : '')"
-        ref="ref2Chart"
+        ref="ref3Chart"
         @refresh="() => key++"
       ></ShopCompetitionDay>
       <TitleTrack
@@ -443,7 +443,7 @@ export default {
       loading: false, // #######
       ref1: null,
       ref1Chart: null,
-      ref2Chart: null,
+      ref3Chart: null,
       ref2: null,
       ref3: null,
       ref5: null,
