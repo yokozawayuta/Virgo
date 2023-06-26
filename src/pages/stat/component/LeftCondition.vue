@@ -2,7 +2,10 @@
   <div class="condition">
     <div>
       <p>
-        <q-icon name="fas fa-th"></q-icon>{{ $t('$condition4') }}<q-space /><el-select
+        <q-icon name="fas fa-th"></q-icon>
+        {{ $t('$condition4') }}
+        <q-space />
+        <el-select
           style="width: 110px"
           v-model="condition.market"
           v-if="authVisiableMap.get('amazontree').value"
@@ -44,16 +47,21 @@
       />
       <div @click="expandFunc" class="expand" v-if="treeOption.length > 0">
         <template v-if="!expand">
-          {{ $t('$condition7') }} <img src="../../../assets/img/down-circle.png" />
+          {{ $t('$condition7') }}
+          <img src="../../../assets/img/down-circle.png" />
         </template>
         <template v-else>
-          {{ $t('$condition8') }} <img src="../../../assets/img/up-circle.png" />
+          {{ $t('$condition8') }}
+          <img src="../../../assets/img/up-circle.png" />
         </template>
       </div>
     </div>
 
     <div v-if="authVisiableMap.get('date').value" class="q-mt-md">
-      <p><q-icon name="fas fa-calendar-alt"></q-icon>{{ $t('$condition9') }}</p>
+      <p>
+        <q-icon name="fas fa-calendar-alt"></q-icon>
+        {{ $t('$condition9') }}
+      </p>
       <DateRange
         :vertical="true"
         v-model:startMonth="condition.date_start"
@@ -138,8 +146,15 @@
     </div>
 
     <div v-if="authVisiableMap.get('age').value" class="q-mt-md">
-      <p>{{ $t('$condition13') }}<Tooltip :msg="$t('$condition14')"></Tooltip></p>
-      <el-select v-model="condition.age" placeholder=" " :disabled="ageDisabled">
+      <p>
+        {{ $t('$condition13') }}
+        <Tooltip :msg="$t('$condition14')"></Tooltip>
+      </p>
+      <el-select
+        v-model="condition.age"
+        placeholder=" "
+        :disabled="ageDisabled"
+      >
         <el-option :label="$t('$condition15')" :value="0" />
         <el-option :label="$t('$condition16')" :value="1" />
         <el-option :label="$t('$condition17')" :value="2" />
@@ -159,15 +174,22 @@
     </div>
 
     <!--  算法权限，后端返回 选项值？ -->
-    <div v-if="authVisiableMap.get('calculation').value && calculationMap.get(market).list.length > 1" class="q-mt-md">
+    <div
+      v-if="
+        authVisiableMap.get('calculation').value &&
+        calculationMap.get(market).list.length > 1
+      "
+      class="q-mt-md"
+    >
       <p>{{ $t('$condition25') }}</p>
       <el-radio-group v-model="condition.calculation">
         <el-radio
           :label="item.value"
           v-for="item in calculationMap.get(market).list"
           :key="item.value"
-          >{{ item.label }}</el-radio
         >
+          {{ item.label }}
+        </el-radio>
       </el-radio-group>
       <p>{{ calculationMap.get(market).tooltip }}</p>
     </div>
@@ -176,48 +198,68 @@
 
   <div class="condition" v-if="entTreeOption.length > 0">
     <div>
-      <p><q-icon name="fas fa-th"></q-icon>Enterprise</p>
+      <p>
+        <q-icon name="fas fa-th"></q-icon>
+        Enterprise
+      </p>
       <div
         v-for="item in entTreeOption"
         :key="item.cid_path"
         class="item"
         @click="jumpToEnt(item.cid_path)"
       >
-        <q-icon name="fas fa-caret-right"></q-icon>{{ item.label }}
+        <q-icon name="fas fa-caret-right"></q-icon>
+        {{ item.label }}
       </div>
     </div>
   </div>
   <div class="condition" v-if="proTreeOption.length > 0">
     <div>
-      <p><q-icon name="fas fa-th"></q-icon>Professional</p>
+      <p>
+        <q-icon name="fas fa-th"></q-icon>
+        Professional
+      </p>
       <div
         v-for="item in proTreeOption"
         :key="item.cid_path"
         class="item"
         @click="jumpToPro(item.cid_path)"
       >
-        <q-icon name="fas fa-caret-right"></q-icon>{{ item.label }}
+        <q-icon name="fas fa-caret-right"></q-icon>
+        {{ item.label }}
       </div>
     </div>
   </div>
 </template>
 <script>
-import Tooltip from 'src/components/Tooltip'
-import NInputWithBtn from 'src/components/NInputWithBtn'
-import DateRange from 'src/components/DateRange'
-import Tag from './Tag'
-import { toRefs, reactive, computed, onMounted, watch, nextTick, ref } from 'vue'
-import { searchShop, searchMaker, getTags } from 'src/api/stat.js'
-import { getMonthsInRange } from 'src/util/date.js'
+import {
+  toRefs,
+  reactive,
+  computed,
+  onMounted,
+  watch,
+  nextTick,
+  ref
+} from 'vue'
+import { useRouter } from 'vue-router'
+
 import {
   getChildrenList,
   searchCategory as searchCategoryApi,
   getAllList
 } from 'src/api/genre.js'
+import { searchShop, searchMaker, getTags } from 'src/api/stat.js'
+import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
-import { $t } from 'src/boot/i18n'
-import { useRouter } from 'vue-router'
+import { getMonthsInRange } from 'src/util/date.js'
+
+import DateRange from 'src/components/DateRange'
+import NInputWithBtn from 'src/components/NInputWithBtn'
+import Tooltip from 'src/components/Tooltip'
+
+import Tag from './Tag'
+
 export default {
   name: 'LeftCondition',
   components: {
@@ -245,15 +287,21 @@ export default {
 
     if (props.type === 'ent') {
       if (route.currentRoute.value.query.amazontree !== undefined) {
-        if (props.market === 'amazon' && route.currentRoute.value.query?.amazontree !== 1) {
+        if (
+          props.market === 'amazon' &&
+          route.currentRoute.value.query?.amazontree !== 1
+        ) {
           location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
           return
-        } else if (props.market === 'amazon' && !getAllAuthEnt('AmazonCategory')) {
+        } else if (
+          props.market === 'amazon' &&
+          !getAllAuthEnt('AmazonCategory')
+        ) {
           location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
           return
         }
       } else {
-        if ((props.market === 'amazon' && !getAllAuthEnt('AmazonCategory'))) {
+        if (props.market === 'amazon' && !getAllAuthEnt('AmazonCategory')) {
           location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
           return
         }
@@ -344,17 +392,21 @@ export default {
         if (authVisiableMap.get('date').value) {
           if (!condition.value.date_start) {
             if (state.monthOption.length >= 6 && props.type === 'pro') {
-              condition.value.date_start = state.monthOption[state.monthOption.length - 6]
+              condition.value.date_start =
+                state.monthOption[state.monthOption.length - 6]
             } else {
-              condition.value.date_start = state.monthOption[state.monthOption.length - 1]
+              condition.value.date_start =
+                state.monthOption[state.monthOption.length - 1]
             }
           }
           condition.value.date_end =
-            condition.value.date_end || state.monthOption[state.monthOption.length - 1]
+            condition.value.date_end ||
+            state.monthOption[state.monthOption.length - 1]
         }
         if (authVisiableMap.get('calculation').value) {
           condition.value.calculation =
-            condition.value.calculation || calculationMap.get(props.market).default
+            condition.value.calculation ||
+            calculationMap.get(props.market).default
         }
       } else {
         Object.keys(condition.value).forEach((key) => {
@@ -370,15 +422,19 @@ export default {
         if (authVisiableMap.get('date').value) {
           if (!condition.value.date_start) {
             if (state.monthOption.length >= 6) {
-              condition.value.date_start = state.monthOption[state.monthOption.length - 6]
+              condition.value.date_start =
+                state.monthOption[state.monthOption.length - 6]
             } else {
               condition.value.date_start = state.monthOption[0]
             }
           }
-          condition.value.date_end = state.monthOption[state.monthOption.length - 1]
+          condition.value.date_end =
+            state.monthOption[state.monthOption.length - 1]
         }
         if (authVisiableMap.get('calculation').value) {
-          condition.value.calculation = calculationMap.get(props.market).list[0].value
+          condition.value.calculation = calculationMap.get(
+            props.market
+          ).list[0].value
         }
       }
     }
@@ -400,14 +456,17 @@ export default {
 
     function correctDate() {
       const optionStartDate = new Date(state.monthOption[0])
-      const optionEndDate = new Date(state.monthOption[state.monthOption.length - 1])
+      const optionEndDate = new Date(
+        state.monthOption[state.monthOption.length - 1]
+      )
       if (condition.value.date_start) {
         const startDate = new Date(condition.value.date_start)
         if (startDate < optionStartDate) {
           condition.value.date_start = state.monthOption[0]
         }
         if (startDate > optionEndDate) {
-          condition.value.date_start = state.monthOption[state.monthOption.length - 1]
+          condition.value.date_start =
+            state.monthOption[state.monthOption.length - 1]
         }
       }
       if (condition.value.date_end) {
@@ -416,7 +475,8 @@ export default {
           condition.value.date_end = state.monthOption[0]
         }
         if (endDate > optionEndDate) {
-          condition.value.date_end = state.monthOption[state.monthOption.length - 1]
+          condition.value.date_end =
+            state.monthOption[state.monthOption.length - 1]
         }
       }
     }
@@ -459,12 +519,72 @@ export default {
       state.treeLoading = false
     }
 
+    async function initTreeAndDateByCid(cid) {
+      state.expandKeysArr = []
+      state.treeLoading = true
+
+      const params = {
+        market: condition.value.market,
+        product_type: props.type,
+        cid_path: cid
+      }
+      getAllList(params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            const data = res.data.data.list
+            data.forEach((item) => {
+              traverseTree(item)
+            })
+            state.treeOption = data
+
+            // state.expandKeysArr.forEach((key, index) => {
+            //   nextTick(() => {
+            //     setCurrentKey(key)
+            //     // const node = state.treeRef.getNode(key)
+            //     // node.data.children.forEach((item) => {
+            //     //   state.treeRef.append(item, node)
+            //     // })
+            //     // if (index === (state.expandKeysArr.length - 1)) {
+            //     //   setCurrentKey(key)
+            //     // }
+            //   })
+            // })
+            nextTick(() => {
+              const key = state.expandKeysArr[state.expandKeysArr.length - 1]
+              const node = state.treeRef.getNode(key)
+              node.data.children.forEach((item) => {
+                state.treeRef.append(item, node)
+              })
+              setCurrentKey(key)
+            })
+          } else {
+            state.treeOption = []
+          }
+          if (props.type === 'ent') {
+            const nodeData = state.treeRef.getNode(
+              state.expandKeysArr[state.expandKeysArr.length - 1]
+            )
+            const startDate = new Date(nodeData.date_start)
+            const endDate = new Date(nodeData.date_end)
+            state.monthOption = getMonthsInRange(startDate, endDate)
+            correctDate()
+          }
+        })
+        .finally(() => {
+          state.treeLoading = false
+        })
+    }
+
     async function initOption() {
       state.shopOptions = []
       state.makerOptions = []
       state.tags = []
       // 缺算法
-      await initTreeAndDate()
+      if (route.query?.cid_path) {
+        await initTreeAndDate(decodeURIComponent(route.query?.cid_path))
+      } else {
+        await initTreeAndDate()
+      }
     }
 
     const authVisiableMap = new Map([
@@ -493,11 +613,21 @@ export default {
       ],
       [
         'gender',
-        computed(() => ['rakuten'].includes(props.market) && ['ent'].includes(props.type) && getAllAuthEnt('AttributeGender'))
+        computed(
+          () =>
+            ['rakuten'].includes(props.market) &&
+            ['ent'].includes(props.type) &&
+            getAllAuthEnt('AttributeGender')
+        )
       ],
       [
         'age',
-        computed(() => ['rakuten'].includes(props.market) && ['ent'].includes(props.type) && getAllAuthEnt('AttributeAge'))
+        computed(
+          () =>
+            ['rakuten'].includes(props.market) &&
+            ['ent'].includes(props.type) &&
+            getAllAuthEnt('AttributeAge')
+        )
       ],
       ['maker', computed(() => ['ent'].includes(props.type))],
       [
@@ -508,12 +638,17 @@ export default {
             (props.market === 'rakuten'
               ? getAllAuthEnt('RakutenShopSearch')
               : props.market === 'yahoo'
-                ? getAllAuthEnt('YahooShopSearch')
-                : getAllAuthEnt('AmazonShopSearch'))
+              ? getAllAuthEnt('YahooShopSearch')
+              : getAllAuthEnt('AmazonShopSearch'))
         )
       ],
       ['date', computed(() => ['ent'].includes(props.type))],
-      ['price', computed(() => ['ent'].includes(props.type) && getAllAuthEnt('AttributePrice'))]
+      [
+        'price',
+        computed(
+          () => ['ent'].includes(props.type) && getAllAuthEnt('AttributePrice')
+        )
+      ]
     ])
 
     let calculationMap = null
@@ -765,53 +900,9 @@ export default {
 
       if (state.isTreeByName) {
         state.isTreeByName = false
-        state.expandKeysArr = []
-        state.InputBtnRef.clear()
-        getAllList(params)
-          .then((res) => {
-            if (res.data.code === 20000) {
-              const data = res.data.data.list
-              data.forEach((item) => {
-                traverseTree(item)
-              })
-              state.treeOption = data
 
-              // state.expandKeysArr.forEach((key, index) => {
-              //   nextTick(() => {
-              //     setCurrentKey(key)
-              //     // const node = state.treeRef.getNode(key)
-              //     // node.data.children.forEach((item) => {
-              //     //   state.treeRef.append(item, node)
-              //     // })
-              //     // if (index === (state.expandKeysArr.length - 1)) {
-              //     //   setCurrentKey(key)
-              //     // }
-              //   })
-              // })
-              nextTick(() => {
-                const key = state.expandKeysArr[state.expandKeysArr.length - 1]
-                const node = state.treeRef.getNode(key)
-                node.data.children.forEach((item) => {
-                  state.treeRef.append(item, node)
-                })
-                setCurrentKey(key)
-              })
-            } else {
-              state.treeOption = []
-            }
-            if (props.type === 'ent') {
-              const nodeData = state.treeRef.getNode(
-                state.expandKeysArr[state.expandKeysArr.length - 1]
-              )
-              const startDate = new Date(nodeData.date_start)
-              const endDate = new Date(nodeData.date_end)
-              state.monthOption = getMonthsInRange(startDate, endDate)
-              correctDate()
-            }
-          })
-          .finally(() => {
-            state.treeLoading = false
-          })
+        state.InputBtnRef.clear()
+        initTreeAndDateByCid(params.cid_path)
       } else {
         getChildrenList(params, data1.unique_key)
           .then((res) => {
@@ -880,7 +971,9 @@ export default {
       }
       state.parentArr.unshift({
         title: $t('$condition5'),
-        cid_path: getAllAuthEnt('AttributeAllCategory') ? '' : state.treeOption[0].cid_path,
+        cid_path: getAllAuthEnt('AttributeAllCategory')
+          ? ''
+          : state.treeOption[0].cid_path,
         unique_key: null
       })
       emit('search', state.parentArr)
@@ -897,10 +990,16 @@ export default {
     }
 
     function jumpToEnt(cid) {
-      router.push({ name: 'ent', query: { cid_path: cid, Cpage: props.market } })
+      router.push({
+        name: 'ent',
+        query: { cid_path: cid, Cpage: props.market }
+      })
     }
     function jumpToPro(cid) {
-      router.push({ name: 'stat', query: { cid_path: cid, Cpage: props.market } })
+      router.push({
+        name: 'stat',
+        query: { cid_path: cid, Cpage: props.market }
+      })
     }
 
     function getAllAuthEnt(auth) {
@@ -972,7 +1071,9 @@ export default {
       }
       state.parentArr.unshift({
         title: $t('$condition5'),
-        cid_path: getAllAuthEnt('AttributeAllCategory') ? '' : state.treeOption[0].cid_path,
+        cid_path: getAllAuthEnt('AttributeAllCategory')
+          ? ''
+          : state.treeOption[0].cid_path,
         unique_key: null
       })
       emit('search', state.parentArr)
@@ -1066,7 +1167,13 @@ export default {
       state.isTreeByName = false
       await initTreeAndDate()
       state.parentArr = []
-      state.parentArr.unshift({ title: $t('$condition5'), cid_path: getAllAuthEnt('AttributeAllCategory') ? '' : state.treeOption[0].cid_path, unique_key: null })
+      state.parentArr.unshift({
+        title: $t('$condition5'),
+        cid_path: getAllAuthEnt('AttributeAllCategory')
+          ? ''
+          : state.treeOption[0].cid_path,
+        unique_key: null
+      })
       emit('search', state.parentArr)
     }
 
@@ -1096,14 +1203,23 @@ export default {
     }
 
     const passValidate = computed(() => {
-      if (![undefined, ''].includes(condition.value.price_start) && !((condition.value.price_start + '').match(/^(-)?\d+(\.\d+)?$/g))) {
+      if (
+        ![undefined, ''].includes(condition.value.price_start) &&
+        !(condition.value.price_start + '').match(/^(-)?\d+(\.\d+)?$/g)
+      ) {
         return false
       }
-      if (![undefined, ''].includes(condition.value.price_end) && !((condition.value.price_end + '').match(/^(-)?\d+(\.\d+)?$/g))) {
+      if (
+        ![undefined, ''].includes(condition.value.price_end) &&
+        !(condition.value.price_end + '').match(/^(-)?\d+(\.\d+)?$/g)
+      ) {
         return false
       }
 
-      if (![undefined, ''].includes(condition.value.price_start) && ![undefined, ''].includes(condition.value.price_end)) {
+      if (
+        ![undefined, ''].includes(condition.value.price_start) &&
+        ![undefined, ''].includes(condition.value.price_end)
+      ) {
         if (condition.value.price_start * 1 > condition.value.price_end * 1) {
           return false
         } else {
@@ -1134,20 +1250,24 @@ export default {
     })
 
     const shopDisabled = ref(false)
-    watch(() => condition.value, () => {
-      if (condition.value.market === 'amazontree' && props.type === 'ent') {
-        if (condition.value.calculation === 'v1') {
-          shopDisabled.value = true
+    watch(
+      () => condition.value,
+      () => {
+        if (condition.value.market === 'amazontree' && props.type === 'ent') {
+          if (condition.value.calculation === 'v1') {
+            shopDisabled.value = true
+          } else {
+            shopDisabled.value = false
+          }
         } else {
           shopDisabled.value = false
         }
-      } else {
-        shopDisabled.value = false
+      },
+      {
+        immediate: true,
+        deep: true
       }
-    }, {
-      immediate: true,
-      deep: true
-    })
+    )
 
     return {
       ...toRefs(state),
@@ -1245,7 +1365,7 @@ export default {
     font-weight: bold;
     color: #0d54ac;
   }
-  :deep(.is-leaf){
+  :deep(.is-leaf) {
     visibility: hidden;
   }
 
@@ -1259,7 +1379,11 @@ export default {
     }
     padding-top: 3px;
   }
-  :deep(.el-tree--highlight-current .el-tree-node.is-current > .el-tree-node__content) {
+  :deep(
+      .el-tree--highlight-current
+        .el-tree-node.is-current
+        > .el-tree-node__content
+    ) {
     background: #f0f0f0;
     span {
       color: black;
@@ -1311,6 +1435,6 @@ export default {
   }
 }
 .errorMsg {
- text-align: center;
+  text-align: center;
 }
 </style>

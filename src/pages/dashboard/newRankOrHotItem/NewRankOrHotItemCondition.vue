@@ -98,7 +98,7 @@ export default {
   name: 'ShopCategoryCondition',
   components: { Category, Tooltip },
 
-  props: ['defaultCondition', 'emptyReport', 'reportType'],
+  props: ['defaultCondition', 'reportType'],
   setup(props, { emit }) {
     const initFlag = ref(false)
 

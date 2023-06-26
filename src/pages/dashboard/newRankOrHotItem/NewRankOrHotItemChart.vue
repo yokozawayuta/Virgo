@@ -52,7 +52,7 @@
 </template>
 <script>
 import { computed, reactive, toRefs, ref } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { useRouter } from 'vue-router'
 
 import { cloneDeep } from 'lodash'
 
@@ -67,7 +67,6 @@ export default {
   props: ['data', 'emptyReport', 'reportType'],
   setup(props, { emit }) {
     const router = useRouter()
-    const route = useRoute()
     const state = reactive({
       tableArr: [],
       tableData: [],
@@ -86,12 +85,12 @@ export default {
     state.tableArr = cloneDeep(props.data.list)
     state.tableObj.totalNum = state.tableArr.length
     state.tableData = computed(() => {
-      let arr = state.tableArr.slice(
+      const arr = state.tableArr.slice(
         (state.tableObj.curPage - 1) * 50,
         state.tableObj.curPage * 50
       )
-      arr = formatter(arr)
-      return arr
+      formatter(cloneDeep(arr))
+      return formatter(cloneDeep(arr))
     })
     const tableNameList = [
       {
@@ -271,7 +270,7 @@ export default {
 
       if (props.reportType === 5) {
         const params = {
-          Cpage: route.query?.Cpage || 'rakuten',
+          Cpage: props.data.info.market,
           unique_item_code: encodeURIComponent(row.unique_item_code),
           platform_shop_code: encodeURIComponent(row.platform_shop_code)
         }
@@ -282,7 +281,7 @@ export default {
         window.open(routeData.href, '_blank')
       } else {
         const params = {
-          Cpage: route.query?.Cpage || 'rakuten',
+          Cpage: props.data.info.market,
           shop_title: encodeURIComponent(state.dialogData.shop_title)
         }
         const routeData = router.resolve({

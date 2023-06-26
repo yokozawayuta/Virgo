@@ -110,6 +110,13 @@
         :data="data"
         :reportType="reportType"
       ></NewRankOrHotItemChart>
+
+      <CategoryGrowthChart
+        :key="reportType + key"
+        v-if="reportType === 4 && Object.keys(data).length > 0"
+        :emptyReport="emptyReport"
+        :data="data"
+      ></CategoryGrowthChart>
     </div>
 
     <div
@@ -149,8 +156,13 @@
         :defaultCondition="defaultCondition"
         :reportType="reportType"
         :ref="'ref' + reportType"
-        :emptyReport="emptyReport"
       ></NewRankOrHotItemCondition>
+
+      <CategoryGrowthCondition
+        v-if="reportType === 4 && settingVisible"
+        :defaultCondition="defaultCondition"
+        :ref="'ref' + reportType"
+      ></CategoryGrowthCondition>
 
       <template #footer>
         <div class="b-flex b-justify-center">
@@ -340,7 +352,9 @@ import {
   ShopCategoryChart,
   ShopCategoryCondition,
   NewRankOrHotItemCondition,
-  NewRankOrHotItemChart
+  NewRankOrHotItemChart,
+  CategoryGrowthChart,
+  CategoryGrowthCondition
 } from './dashboard.js'
 import fakeData from './fakeData.json'
 
@@ -358,7 +372,9 @@ export default {
     ShopCategoryChart,
     ShopCategoryCondition,
     NewRankOrHotItemCondition,
-    NewRankOrHotItemChart
+    NewRankOrHotItemChart,
+    CategoryGrowthChart,
+    CategoryGrowthCondition
   },
   emits: ['refresh'],
   props: {
@@ -408,6 +424,7 @@ export default {
       ref1Chart: null,
       ref2: null,
       ref5: null,
+      ref4: null,
       ref6: null,
       ref7: null,
       ref8: null,
@@ -637,6 +654,19 @@ export default {
             review_num: 1,
             review_rate: 4.3,
             rank_date: '2023-06-22'
+          })
+        }
+      }
+
+      if (type * 1 === 4) {
+        for (let i = 0; i < 50; i++) {
+          state.data.list.push({
+            rk: i + 1,
+            cid_path: '1#0@1#1001242',
+            cid_path_title: 'ウェブカメラ',
+            sales_growth: 51618000, // 单位 元
+            sales_growth_rate: 4.1427,
+            sales: 64078000 // 单位 元 & stat版可以查看
           })
         }
       }
