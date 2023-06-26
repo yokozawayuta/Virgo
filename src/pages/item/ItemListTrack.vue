@@ -98,7 +98,7 @@
 </template>
 
 <script>
-import { reactive, toRefs, ref, watch, onMounted, provide, inject } from 'vue'
+import { reactive, toRefs, ref, watch, onMounted, provide } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
@@ -154,7 +154,7 @@ export default {
       market: route.query?.Cpage || 'rakuten',
       catalog: route.query?.catalog || 'price', // price, title
       track_type: route.query?.type || 'price',
-      showDialog2: inject('showDialog2')
+      showDialog2: showDialog2Ref.value
     })
     const params = reactive({
       market: route.query?.Cpage || 'rakuten',
@@ -183,7 +183,9 @@ export default {
       )
     }
     const pushItems = (params) => {
-      pickupItems.value.push(params)
+      if (pickupItems.value?.length < 20) {
+        pickupItems.value.push(params)
+      }
     }
     const clearItems = () => {
       pickupItems.value = []

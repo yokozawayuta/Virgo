@@ -40,7 +40,7 @@ const Router = createRouter({
 Router.beforeEach((to, from, next) => {
   // open()
   if (to.meta.title) {
-    document.title = 'Nint-' + to.meta.title
+    document.title = to.meta.title + '- Nint'
   }
   store.commit('example/resetError')
   const market = ['rakuten', 'yahoo', 'amazon']

@@ -56,7 +56,7 @@ import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { numFormat } from 'src/util/'
 
-import { ChartFrame, NButton, NTable } from 'src/components/'
+import { ChartFrame, NButton, NTable, Tooltip } from 'src/components/'
 
 export default defineComponent({
   name: 'TitleTable',
@@ -114,8 +114,44 @@ export default defineComponent({
       const table = [{ label: $t('$logDate'), prop: 'date' }]
       data?.category_rank?.forEach((category, index) => {
         table.push({
-          label: category.cid_path_title,
-          prop: `cid_path_level${index}`
+          prop: `cid_path_level${index}`,
+          headerRender(h, scope) {
+            const rankMessage = () => {
+              if (index === 0) {
+                return $t('$dailyTotalRankingDescrioption')
+              } else if (index === 1) {
+                return $t('$dailyRankingDescrioption', {
+                  index: '一'
+                })
+              } else if (index === 2) {
+                return $t('$dailyRankingDescrioption', {
+                  index: '二'
+                })
+              } else if (index === 3) {
+                return $t('$dailyRankingDescrioption', {
+                  index: '三'
+                })
+              } else if (index === 4) {
+                return $t('$dailyRankingDescrioption', {
+                  index: '四'
+                })
+              } else if (index === 5) {
+                return $t('$dailyRankingDescrioption', {
+                  index: '五'
+                })
+              } else {
+                return $t('$dailyRankingDescrioption', {
+                  index
+                })
+              }
+            }
+            return h('div', {}, [
+              h('span', {}, category.cid_path_title),
+              h(Tooltip, {
+                msg: rankMessage()
+              })
+            ])
+          }
         })
       })
       table.push({ label: $t('$price2'), prop: 'price' })

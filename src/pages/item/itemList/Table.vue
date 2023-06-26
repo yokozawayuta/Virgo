@@ -324,6 +324,23 @@ export default defineComponent({
             return numFormat(scope.price)
           }
         },
+        // ads
+        {
+          label: $t('$advertise'),
+          width: 45,
+          prop: 'has_ads',
+          render(h, scope) {
+            return h('div', {}, [
+              h(
+                'span',
+                {
+                  class: scope.has_ads === true ? 'postage-yellow' : ''
+                },
+                scope.has_ads === true ? $t('$have') : ''
+              )
+            ])
+          }
+        },
         // fee
         {
           label: $t('$freePostage'),
@@ -335,9 +352,11 @@ export default defineComponent({
                 'span',
                 {
                   class:
-                    scope.free_postage === '込' ? 'postage-red' : 'postage-blue'
+                    scope.free_postage === $t('$included')
+                      ? 'postage-red'
+                      : 'postage-blue'
                 },
-                scope.free_postage === '込'
+                scope.free_postage === $t('$included')
                   ? $t('$isFreePostage')
                   : $t('$notFreePostage')
               )
@@ -399,7 +418,7 @@ export default defineComponent({
                       switch (state.market) {
                         case 'rakuten':
                           return $t('$salesDescription', {
-                            market: '楽天',
+                            market: $t('$rakuten'),
                             date: '7'
                           })
                         case 'yahoo':
@@ -457,7 +476,7 @@ export default defineComponent({
                       switch (state.market) {
                         case 'rakuten':
                           return $t('$salesDescription', {
-                            market: '楽天',
+                            market: $t('$rakuten'),
                             date: '14'
                           })
                         case 'yahoo':
@@ -515,7 +534,7 @@ export default defineComponent({
                       switch (state.market) {
                         case 'rakuten':
                           return $t('$salesDescription', {
-                            market: '楽天',
+                            market: $t('$rakuten'),
                             date: '30'
                           })
                         case 'yahoo':
@@ -707,7 +726,9 @@ export default defineComponent({
       )
     }
     const pushItems = (params) => {
-      pickupItems.value.push(params)
+      if (pickupItems.value?.length < 20) {
+        pickupItems.value.push(params)
+      }
     }
     const clearItems = () => {
       pickupItems.value = []
@@ -994,6 +1015,11 @@ export default defineComponent({
 })
 </script>
 <style lang="scss" scoped>
+:deep(.postage-yellow) {
+  background-color: #f0ad4e;
+  color: #fff;
+}
+
 .compare-item {
   height: auto;
 }
