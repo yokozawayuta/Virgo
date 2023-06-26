@@ -1,12 +1,6 @@
 <template>
   <div class="item">
-    <ItemBreadcrumbOld v-if="isOld" />
-    <Suspense v-else>
-      <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
-      <template #fallback>
-        <p style="padding: 0 26px">Loading...</p>
-      </template>
-    </Suspense>
+    <ItemBreadcrumbOld />
     <div class="b-flex">
       <div
         class="tab2"
@@ -117,7 +111,6 @@ import {
   Tooltip
 } from 'src/components/'
 import {
-  ItemBreadCrumb,
   ItemBreadcrumbOld,
   ItemCompare,
   ItemComparisonMethodDescriptionDialog,
@@ -132,7 +125,6 @@ export default {
     NButton,
     NTable,
     ItemCompare,
-    ItemBreadCrumb,
     ItemBreadcrumbOld,
     ItemComparisonMethodDescriptionDialog,
     ItemNoticePanel
@@ -718,14 +710,8 @@ export default {
         pickupItems.value = status
       }
     })
-    // FIXME:
-    // 古いパンくずリストを使うかどうか
-    const isOld = true
-    const currentBreadCrumb = ref([])
     return {
       openDescDialog,
-      isOld,
-      currentBreadCrumb,
       ...toRefs(state),
       params,
       loading,
