@@ -732,8 +732,12 @@ export default {
 
       // #######
     }
+
     onMounted(() => {
       init()
+      window.addEventListener('resize', () => {
+        resize()
+      })
     })
 
     return {
