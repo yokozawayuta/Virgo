@@ -277,3 +277,60 @@ body {
 .pointer {
   cursor: pointer;
 }
+.dashboard-bar-tootip {
+  max-width: 600px;
+  white-space: pre-line;
+  background: #ffffff;
+  color: black;
+  border: none;
+  font-size: 14px;
+  display: flex;
+  flex-flow: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  .title {
+    color: black;
+    font-size: 13px;
+    margin: 0;
+    padding: 0;
+  }
+  .tootip0 {
+    color: rgb(252, 164, 140);
+  }
+  .tootip1 {
+    color: rgb(84, 212, 220);
+  }
+  .tootip2 {
+    color: rgb(188, 172, 236);
+  }
+  .tootip3 {
+    color: rgb(244, 196, 140);
+  }
+  .tootip4 {
+    color: rgb(108, 236, 243);
+  }
+  p {
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    margin-bottom: 0px;
+    margin-bottom: 0px;
+    display: flex;
+    flex-flow: row nowrap;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+}
+.multiple-select {
+  width: 250px;
+  height: auto;
+  overflow-y: auto;
+}
+.dashboard-tootip {
+  cursor: default;
+  color: #000000;
+  font-size: 14px;
+  font-weight: 500;
+  fill: #000000;
+  margin-left: 30px;
+}

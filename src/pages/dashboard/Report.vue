@@ -72,6 +72,7 @@
     </div>
 
     <div class="report-container-div" v-if="!authError">
+      {{}}
       <!-- chart -->
       <ShopCategoryChart
         :key="reportType + key"
@@ -82,6 +83,15 @@
         ref="ref1Chart"
         @refresh="() => key++"
       ></ShopCategoryChart>
+      <ShopCompetitionDay
+        :key="reportType + key"
+        v-if="reportType === 3 && Object.keys(data).length > 0"
+        :emptyReport="emptyReport"
+        :data="data"
+        :reportId="reportId || reportType + (fakeDateType === 'day' ? '1' : '')"
+        ref="ref2Chart"
+        @refresh="() => key++"
+      ></ShopCompetitionDay>
       <TitleTrack
         :key="reportType + key"
         v-if="reportType === 7 && Object.keys(data).length > 0"
@@ -151,6 +161,14 @@
         :defaultCondition="defaultCondition"
         :ref="'ref' + reportType"
       ></GrownShopCondition>
+      <ShopCompetitionCondition
+        v-if="reportType === 3 && settingVisible"
+        :defaultCondition="defaultCondition"
+        :emptyReport="emptyReport"
+        :fakeDateType="fakeDateType"
+        :ref="'ref' + reportType"
+      ></ShopCompetitionCondition>
+
       <NewRankOrHotItemCondition
         v-if="(reportType === 5 || reportType === 6) && settingVisible"
         :defaultCondition="defaultCondition"
@@ -163,7 +181,6 @@
         :defaultCondition="defaultCondition"
         :ref="'ref' + reportType"
       ></CategoryGrowthCondition>
-
       <template #footer>
         <div class="b-flex b-justify-center">
           <NButton
@@ -357,6 +374,8 @@ import {
   CategoryGrowthCondition
 } from './dashboard.js'
 import fakeData from './fakeData.json'
+import ShopCompetitionCondition from './shopCompetition/shopCompetitionCondition.vue'
+import ShopCompetitionDay from './shopCompetition/shopCompetitionDay.vue'
 
 export default {
   name: 'Report',
@@ -371,6 +390,8 @@ export default {
     TitleTrackCondition,
     ShopCategoryChart,
     ShopCategoryCondition,
+    ShopCompetitionDay,
+    ShopCompetitionCondition,
     NewRankOrHotItemCondition,
     NewRankOrHotItemChart,
     CategoryGrowthChart,
@@ -422,7 +443,9 @@ export default {
       loading: false, // #######
       ref1: null,
       ref1Chart: null,
+      ref2Chart: null,
       ref2: null,
+      ref3: null,
       ref5: null,
       ref4: null,
       ref6: null,

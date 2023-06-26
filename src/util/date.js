@@ -8,7 +8,8 @@ function getMonthsInRange(startDate, endDate) {
 
   while (
     currentYear < new Date(endDate).getFullYear() ||
-      (currentYear === new Date(endDate).getFullYear() && currentMonth <= new Date(endDate).getMonth())
+    (currentYear === new Date(endDate).getFullYear() &&
+      currentMonth <= new Date(endDate).getMonth())
   ) {
     let date = new Date(currentYear, currentMonth)
     date = dayjs(date).format('YYYY-MM')
@@ -29,8 +30,10 @@ function getDateArray(length, type, unit = 0) {
   let month = now.getMonth() * 1 + 1
   let year = now.getFullYear()
   const arr = []
-  if (type === 'month') { // 月
-    if (unit > date) { // 本月不算第一个月
+  if (type === 'month') {
+    // 月
+    if (unit > date) {
+      // 本月不算第一个月
       month = month - 1
     }
     for (let i = 0; i < length; i++) {
@@ -45,11 +48,47 @@ function getDateArray(length, type, unit = 0) {
     }
   } else if (type === 'day') {
     for (let i = 0; i < length; i++) {
-      arr.push(dayjs(new Date().getTime() - unit * 3600 * 24 * 1000).format('YYYY-MM-DD'))
+      arr.push(
+        dayjs(new Date().getTime() - unit * 3600 * 24 * 1000).format(
+          'YYYY-MM-DD'
+        )
+      )
       unit = unit + 1
     }
   }
   return arr
+}
+// 获取最近n个月的开始日期和结束日期
+function getLastMonth(num, type) {
+  const now = new Date()
+  const month = now.getMonth() * 1 + 1
+  const year = now.getFullYear()
+  const lastYear = parseInt(num / 12)
+  const lastMonth = num % 12
+  let trueYear = 0
+  let trueMonth = 0
+  if (month - lastMonth < 0) {
+    trueYear = year - lastYear - 1
+    trueMonth = 12 + month - lastMonth
+  } else {
+    trueYear = year - lastYear
+    trueMonth = month - lastMonth
+  }
+  let day = 0
+  let endDate = ''
+  if (month === 1) {
+    day = 31
+    endDate = dayjs(year - 1 + '-12-31').format('YYYY-MM-DD')
+  } else {
+    day = new Date(year, month - 1, 0).getDate()
+    endDate = dayjs(year + '-' + (month - 1) + '-' + day).format('YYYY-MM-DD')
+  }
+  let startDate = dayjs(trueYear + '-' + trueMonth + '-01').format('YYYY-MM-DD')
+  if (type === 'month') {
+    startDate = dayjs(startDate).format('YYYY-MM')
+    endDate = dayjs(endDate).format('YYYY-MM')
+  }
+  return [startDate, endDate]
 }
 
 /**
@@ -84,8 +123,4 @@ const getAddDate = (date, period, number) => {
   return retDate
 }
 
-export {
-  getAddDate,
-  getMonthsInRange,
-  getDateArray
-}
+export { getAddDate, getMonthsInRange, getDateArray, getLastMonth }
