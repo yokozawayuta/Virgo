@@ -152,6 +152,7 @@ export default {
     })
     state.tableArr = cloneDeep(prop.data.list)
     state.market = cloneDeep(prop?.data?.info?.market)
+    console.log(prop?.data?.info?.cid_path, 46546)
     state.dialogData.cid_path = cloneDeep(prop?.data?.info?.cid_path)
     state.date_range = cloneDeep(prop?.data?.info?.date_range)
     state.target_date = cloneDeep(prop?.data?.info?.target_date)
@@ -362,6 +363,7 @@ export default {
           if (res?.data?.code === 20000) {
             state.dialogData = {
               shop_title: state.dialogData.shop_title,
+              cid_path: state.dialogData.cid_path,
               ...res?.data?.data
             }
             const resp = {
@@ -515,6 +517,7 @@ export default {
         })
     }
     function goToItemSearch() {
+      console.log()
       window.open(
         `${process.env.BASEURL}/v/item/search?Cpage=${
           state.market

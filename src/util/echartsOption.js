@@ -7,6 +7,7 @@ const iconType = [
   'path://M 8 6 L 13 16 3 16 Z',
   'path://M 3 6 L 13 6 8 16 Z'
 ]
+import { formatSalesUnit } from './numFormat'
 export const statScatterOption = function (data) {
   let setSeries = []
   if (data.length === 0) {
@@ -41,7 +42,8 @@ export const statScatterOption = function (data) {
       //   return item.name
       // }),
       pageButtonPosition: 'end',
-      textStyle: { // 图例文字的样式
+      textStyle: {
+        // 图例文字的样式
         color: '#333333',
         fontSize: 12,
         fontWeight: 'bold'
@@ -54,7 +56,7 @@ export const statScatterOption = function (data) {
       bottom: 40,
       formatter: function (name) {
         name = name.substr(0, name.length - 1)
-        return (name.length > 100 ? (name.slice(0, 100) + '...') : name)
+        return name.length > 100 ? name.slice(0, 100) + '...' : name
       },
       tooltip: {
         show: true,
@@ -120,7 +122,7 @@ export const statScatterOption = function (data) {
 }
 export const lineOption = function (data) {
   const seriesArr = []
-  data.forEach(item => {
+  data.forEach((item) => {
     seriesArr.push({
       name: item.title,
       type: 'line',
@@ -130,7 +132,9 @@ export const lineOption = function (data) {
   })
   const option = {
     legend: {
-      data: data.map(item => { return item.title })
+      data: data.map((item) => {
+        return item.title
+      })
     },
     grid: {
       left: '3%',
@@ -159,6 +163,195 @@ export const lineOption = function (data) {
       type: 'value'
     },
     color: colorArr,
+    series: seriesArr
+  }
+  return option
+}
+export const barOption = function (data) {
+  //   格式 data:[
+  //     {
+  //         "shop_title":"aaaaa",
+  //         "platform_shop_code":"aaaaaa",
+  //         "data":[
+  //              {
+  //                 "date":"2021-01-01 | 2021/01",
+  //                 "sales":10000000,
+  //                 "rakuten_event":[],
+  //             },
+  //              {
+  //                 "date":"2021-01-01 | 2021/01",
+  //                 "sales":10000000,
+  //                 "rakuten_event":[],
+  //             },
+  //         ]
+  //     }
+  // ]
+  const seriesData = data.map((item) => {
+    return {
+      name: item.shop_title,
+      type: 'bar',
+      maxBarWidth: '15',
+      data: item.data.map((item) => {
+        return item.sales
+      })
+    }
+  })
+  const option = {
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: {
+        type: 'line',
+        lineStyle: {
+          shadowColor: '#cccccc',
+          type: 'solid',
+          width: [40, 70, 80, 100, 100][data.length - 1],
+          color: 'rgba(204,214,235,0.25)'
+        }
+      },
+      formatter: function (param) {
+        let str = `<div class="dashboard-bar-tootip">
+        <p class="title">${param[0].name}</p>`
+        param.forEach((item, index) => {
+          str += `<p>
+          <span class="${'tootip' + index}">${item.seriesName}:</span>
+          <span>${formatSalesUnit(item.value, 0, true)}</span>
+          </p>`
+        })
+        str += `</div>`
+        return str
+      }
+    },
+
+    legend: {
+      data: data.map((item) => {
+        return item.shop_title
+      }),
+      bottom: 10,
+      icon: 'circle'
+    },
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '15%'
+    },
+    calculable: true,
+    xAxis: [
+      {
+        type: 'category',
+        data: data[0].data?.map((item) => {
+          return item.date
+        })
+      }
+    ],
+    yAxis: [
+      {
+        type: 'value',
+        show: false
+      }
+    ],
+    color: [
+      'rgb(252, 164, 140)',
+      'rgb(84, 212, 220)',
+      'rgb(188, 172, 236)',
+      'rgb(244, 196, 140)',
+      'rgb(108, 236, 243)'
+    ],
+    series: seriesData
+  }
+  return option
+}
+export const dashboardLineOption = function (data) {
+  //   格式 data:[
+  //     {
+  //         "shop_title":"aaaaa",
+  //         "platform_shop_code":"aaaaaa",
+  //         "data":[
+  //              {
+  //                 "date":"2021-01-01 | 2021/01",
+  //                 "sales":10000000,
+  //                 "rakuten_event":[],
+  //             },
+  //              {
+  //                 "date":"2021-01-01 | 2021/01",
+  //                 "sales":10000000,
+  //                 "rakuten_event":[],
+  //             },
+  //         ]
+  //     }
+  // ]
+  const seriesArr = []
+  data.forEach((item, index) => {
+    seriesArr.push({
+      name: item.shop_title,
+      type: 'line',
+      symbol: iconType[index],
+      symbolSize: 12,
+      data: item.data.map((items) => {
+        return items.sales
+      }),
+      smooth: true
+    })
+  })
+  const option = {
+    legend: {
+      data: data.map((item, index) => {
+        return {
+          name: item.shop_title,
+          icon: iconType[index]
+        }
+      }),
+      itemHeight: 11,
+      itemWidth: 11,
+      bottom: 10
+    },
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '10%',
+      containLabel: true
+    },
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: {
+        type: 'line',
+        lineStyle: {
+          shadowColor: '#cccccc',
+          type: 'solid',
+          width: 34,
+          color: 'rgba(204,214,235,0.25)'
+        }
+      },
+      formatter: function (param) {
+        let str = `<div class="dashboard-bar-tootip">
+        <p class="title">${param[0].name}</p>`
+        param.forEach((item, index) => {
+          str += `<p>
+          <span class="${'tootip' + index}">${item.seriesName}:</span>
+          <span>${formatSalesUnit(item.value, 0, true)}</span>
+          </p>`
+        })
+        str += `</div>`
+        return str
+      }
+    },
+    xAxis: {
+      type: 'category',
+      boundaryGap: false,
+      data: data[0].data?.map((item) => {
+        return item.date
+      })
+    },
+    yAxis: {
+      type: 'value',
+      show: false
+    },
+    color: [
+      'rgb(252, 164, 140)',
+      'rgb(84, 212, 220)',
+      'rgb(188, 172, 236)',
+      'rgb(244, 196, 140)',
+      'rgb(108, 236, 243)'
+    ],
     series: seriesArr
   }
   return option

@@ -548,8 +548,14 @@ export default defineComponent({
       state.shopName = shopTitle
     }
 
+    if (route.query?.item_keyword_like) {
+      state.itemIncludeKeyword = decodeURIComponent(
+        route.query.item_keyword_like
+      )
+    }
+
     onMounted(() => {
-      if (route.query?.shop_title || route.query?.cid_path) {
+      if (route?.query?.shop_title || route?.query?.item_keyword_like) {
         search()
       }
     })

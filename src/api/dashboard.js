@@ -191,6 +191,12 @@ export function setReport(params) {
   }
 
   if (params.report_type === 5 || params.report_type === 6) {
+    if (params.last_7_sales_start) {
+      params.last_7_sales_start = params.last_7_sales_start * 1000
+    }
+    if (params.last_7_sales_end) {
+      params.last_7_sales_end = params.last_7_sales_end * 1000
+    }
     if (params.report_type === 5) {
       rules.push({
         key: 'rate',
@@ -226,6 +232,12 @@ export function setReport(params) {
       params: ['price_start', 'price_end'],
       errorHandle: 'errorParams'
     })
+  }
+
+  if (params.report_type === 4) {
+    if (params.sales_start) {
+      params.sales_start = params.sales_start * 1000
+    }
   }
 
   const validator = new Validator(rules, params)

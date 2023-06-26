@@ -209,7 +209,7 @@
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
-          :href="url.url6"
+          :href="url.url36"
           v-if="checkAccess('itemVisiable')"
         >
           商品分析
@@ -303,7 +303,7 @@
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
-          :href="url.url16"
+          :href="url.url36"
           v-if="checkAccess('yahooItemVisiable')"
         >
           商品分析
@@ -368,7 +368,7 @@
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
-          :href="url.url22"
+          :href="url.url36"
           v-if="checkAccess('amazonItemVisiable')"
         >
           ASIN分析
@@ -620,7 +620,8 @@ export default {
       url100: `${process.env.BASEURL}/v/statPro?Cpage=${market.value}`,
       url101: `${process.env.BASEURL}/v/statEnt?Cpage=${market.value}`,
       url130: `${process.env.BASEURL}/v/dashboard?Cpage=${market.value}`,
-      url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`
+      url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`,
+      url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`
     }
 
     function logout() {

@@ -1,17 +1,31 @@
 <template>
   <div>
-    <el-select v-for="(item, index) in categoryList" :key="index" v-model="item.cidPath" @change="changeCategoey(item.cidPath, item.list, item.level)">
-      <el-option v-for="items in item.list" :key="items.cid_path" :label="items.title" :value="items.cid_path" :class="'option' + items.shopNum"></el-option>
+    <el-select
+      v-for="(item, index) in categoryList"
+      :key="index"
+      v-model="item.cidPath"
+      @change="changeCategoey(item.cidPath, item.list, item.level)"
+    >
+      <el-option
+        v-for="items in item.list"
+        :key="items.cid_path"
+        :label="items.title"
+        :value="items.cid_path"
+        :class="'option' + items.shopNum"
+      ></el-option>
     </el-select>
   </div>
 </template>
 <script>
-import { getShopScaleSales } from 'src/api/shop/shop.js'
 import { reactive, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
+
 import { cloneDeep } from 'lodash'
-import { getMonthsInRange } from 'src/util/date'
+
+import { getShopScaleSales } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
+import { getMonthsInRange } from 'src/util/date'
+
 import { getCompareShop } from 'src/pages/shop/list/compare/compare'
 // import { cloneDeep } from 'lodash'
 export default {
@@ -20,7 +34,12 @@ export default {
   setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({
-      market: route.currentRoute.value.query?.Cpage === 'amazon' ? 'amazontree' : route.currentRoute.value.query?.Cpage ? route.currentRoute.value.query?.Cpage : 'rakuten',
+      market:
+        route.currentRoute.value.query?.Cpage === 'amazon'
+          ? 'amazontree'
+          : route.currentRoute.value.query?.Cpage
+          ? route.currentRoute.value.query?.Cpage
+          : 'rakuten',
       categoryList: [],
       lastData: {},
       selectCategory: []
@@ -60,11 +79,17 @@ export default {
           const data = await getData(params)
           title = data.cid_path_title
           if (title !== 'all') {
-            state.selectCategory.push({ cid_path_title: data.cid_path_title, cid_path: params.cid_path })
+            state.selectCategory.push({
+              cid_path_title: data.cid_path_title,
+              cid_path: params.cid_path
+            })
           }
           if (data.list.length > 0) {
             const obj = {
-              cidPath: (i === (state.lastData.cid_paths.length - 1)) ? '' : state.lastData.cid_paths[i + 1],
+              cidPath:
+                i === state.lastData.cid_paths.length - 1
+                  ? ''
+                  : state.lastData.cid_paths[i + 1],
               list: [],
               level: i + 1
             }
@@ -77,7 +102,7 @@ export default {
     }
     function formatter(list) {
       const arr = []
-      list.forEach(item => {
+      list.forEach((item) => {
         const obj = {
           cid_path: item.cid_path,
           shopNum: 0,
@@ -88,7 +113,9 @@ export default {
         item.sales.forEach((items, index) => {
           if (items.sales > 0) {
             obj.shopNum++
-            str.push(prop.platform_shop_codes.indexOf(items.platform_shop_code) + 1)
+            str.push(
+              prop.platform_shop_codes.indexOf(items.platform_shop_code) + 1
+            )
           }
         })
         if (prop.platform_shop_codes.length > 1) {
@@ -102,16 +129,21 @@ export default {
     // 初始化
     init()
     function getData(params) {
-      return getShopScaleSales(params).then(res => {
-        if (res.data.code === 20000) {
-          if (res.data.data.list.length === 1 && res.data.data.list[0].cid_path === params.cid_path) {
-            res.data.data.list = []
+      return getShopScaleSales(params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            if (
+              res.data.data.list.length === 1 &&
+              res.data.data.list[0].cid_path === params.cid_path
+            ) {
+              res.data.data.list = []
+            }
+            return res.data.data
+          } else {
+            return []
           }
-          return res.data.data
-        } else {
-          return []
-        }
-      }).catch(() => {})
+        })
+        .catch(() => {})
     }
     async function changeCategoey(cidPath, list, level) {
       emit('callback', cidPath, '', false)
@@ -119,11 +151,14 @@ export default {
       state.selectCategory.splice(level - 1, state.selectCategory.length)
       let isParent = true
       let title = ''
-      list.forEach(item => {
+      list.forEach((item) => {
         if (item.cid_path === cidPath) {
           isParent = item.is_parent
           title = item.title
-          state.selectCategory.push({ cid_path_title: title, cid_path: cidPath })
+          state.selectCategory.push({
+            cid_path_title: title,
+            cid_path: cidPath
+          })
         }
       })
       if (isParent > 0) {

@@ -72,6 +72,7 @@
     </div>
 
     <div class="report-container-div" v-if="!authError">
+      {{}}
       <!-- chart -->
       <ShopCategoryChart
         :key="reportType + key"
@@ -82,6 +83,15 @@
         ref="ref1Chart"
         @refresh="() => key++"
       ></ShopCategoryChart>
+      <ShopCompetitionDay
+        :key="reportType + key"
+        v-if="reportType === 3 && Object.keys(data).length > 0"
+        :emptyReport="emptyReport"
+        :data="data"
+        :reportId="reportId || reportType + (fakeDateType === 'day' ? '1' : '')"
+        ref="ref2Chart"
+        @refresh="() => key++"
+      ></ShopCompetitionDay>
       <TitleTrack
         :key="reportType + key"
         v-if="reportType === 7 && Object.keys(data).length > 0"
@@ -110,6 +120,13 @@
         :data="data"
         :reportType="reportType"
       ></NewRankOrHotItemChart>
+
+      <CategoryGrowthChart
+        :key="reportType + key"
+        v-if="reportType === 4 && Object.keys(data).length > 0"
+        :emptyReport="emptyReport"
+        :data="data"
+      ></CategoryGrowthChart>
     </div>
 
     <div
@@ -144,14 +161,26 @@
         :defaultCondition="defaultCondition"
         :ref="'ref' + reportType"
       ></GrownShopCondition>
+      <ShopCompetitionCondition
+        v-if="reportType === 3 && settingVisible"
+        :defaultCondition="defaultCondition"
+        :emptyReport="emptyReport"
+        :fakeDateType="fakeDateType"
+        :ref="'ref' + reportType"
+      ></ShopCompetitionCondition>
+
       <NewRankOrHotItemCondition
         v-if="(reportType === 5 || reportType === 6) && settingVisible"
         :defaultCondition="defaultCondition"
         :reportType="reportType"
         :ref="'ref' + reportType"
-        :emptyReport="emptyReport"
       ></NewRankOrHotItemCondition>
 
+      <CategoryGrowthCondition
+        v-if="reportType === 4 && settingVisible"
+        :defaultCondition="defaultCondition"
+        :ref="'ref' + reportType"
+      ></CategoryGrowthCondition>
       <template #footer>
         <div class="b-flex b-justify-center">
           <NButton
@@ -340,9 +369,13 @@ import {
   ShopCategoryChart,
   ShopCategoryCondition,
   NewRankOrHotItemCondition,
-  NewRankOrHotItemChart
+  NewRankOrHotItemChart,
+  CategoryGrowthChart,
+  CategoryGrowthCondition
 } from './dashboard.js'
 import fakeData from './fakeData.json'
+import ShopCompetitionCondition from './shopCompetition/shopCompetitionCondition.vue'
+import ShopCompetitionDay from './shopCompetition/shopCompetitionDay.vue'
 
 export default {
   name: 'Report',
@@ -357,8 +390,12 @@ export default {
     TitleTrackCondition,
     ShopCategoryChart,
     ShopCategoryCondition,
+    ShopCompetitionDay,
+    ShopCompetitionCondition,
     NewRankOrHotItemCondition,
-    NewRankOrHotItemChart
+    NewRankOrHotItemChart,
+    CategoryGrowthChart,
+    CategoryGrowthCondition
   },
   emits: ['refresh'],
   props: {
@@ -406,8 +443,11 @@ export default {
       loading: false, // #######
       ref1: null,
       ref1Chart: null,
+      ref2Chart: null,
       ref2: null,
+      ref3: null,
       ref5: null,
+      ref4: null,
       ref6: null,
       ref7: null,
       ref8: null,
@@ -640,6 +680,19 @@ export default {
           })
         }
       }
+
+      if (type * 1 === 4) {
+        for (let i = 0; i < 50; i++) {
+          state.data.list.push({
+            rk: i + 1,
+            cid_path: '1#0@1#1001242',
+            cid_path_title: 'ウェブカメラ',
+            sales_growth: 51618000, // 单位 元
+            sales_growth_rate: 4.1427,
+            sales: 64078000 // 单位 元 & stat版可以查看
+          })
+        }
+      }
     }
 
     async function deleteReport() {
@@ -702,8 +755,12 @@ export default {
 
       // #######
     }
+
     onMounted(() => {
       init()
+      window.addEventListener('resize', () => {
+        resize()
+      })
     })
 
     return {
