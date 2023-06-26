@@ -59,7 +59,10 @@ const dashboard3 = {
   $dashboard_shopCategory_20: '前週シェア増減',
   $dashboard_shopCategory_21: '千円',
   $dashboard_shopCategory_22: '前年シェア増減',
-  $dashboard_shopCategory_23: '売上指数'
+  $dashboard_shopCategory_23: '売上指数',
+  $dashboard_shopCategory_24: '過去12ヶ月',
+  $dashboard_shopCategory_25: '最大(過去14ヶ月)',
+  $dashboard_shopCategory_26: '過去14日間'
 }
 
 export default {
@@ -94,6 +97,7 @@ export default {
   $report_title: '【改名追跡中リスト】',
   $report_title1: '【価格追跡中リスト】',
   $report_title2: '【成長ショップ】',
+  $report_title3: '【競合比較】',
   $dashboard_noData: 'No matching records found',
   $dashboard_price_change: '価格変更',
   $dashboard_date_type: '集計データ',
