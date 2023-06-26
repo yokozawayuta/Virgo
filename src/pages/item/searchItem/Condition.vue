@@ -233,7 +233,14 @@
 </template>
 
 <script>
-import { defineComponent, inject, reactive, toRefs, computed } from 'vue'
+import {
+  defineComponent,
+  inject,
+  reactive,
+  toRefs,
+  computed,
+  onMounted
+} from 'vue'
 import { useRoute } from 'vue-router'
 
 import { $t } from 'boot/i18n.js'
@@ -540,6 +547,12 @@ export default defineComponent({
     if (shopTitle) {
       state.shopName = shopTitle
     }
+
+    onMounted(() => {
+      if (route.query?.shop_title || route.query?.cid_path) {
+        search()
+      }
+    })
 
     return {
       search,
