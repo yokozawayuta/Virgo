@@ -127,8 +127,6 @@ export default defineComponent({
     const rankingChart = ref(null)
 
     const chartResize = () => {
-      // FIXME: value is null -> fixed
-      // console.log(salesChart.value)
       salesChart.value?.resize()
       rankingChart.value?.resize()
     }

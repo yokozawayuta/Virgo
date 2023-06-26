@@ -36,16 +36,18 @@
                 v-close-popup
                 :class="['mqitem', market === 'rakuten' ? 'marketActive' : '']"
               >
-                <a :href="onItemClick('rakuten')" class="noDecoration">
+                <span @click="onItemClick('rakuten')" class="noDecoration">
                   Rakuten
-                </a>
+                </span>
               </q-item>
               <q-item
                 clickable
                 v-close-popup
                 :class="['mqitem', market === 'yahoo' ? 'marketActive' : '']"
               >
-                <a :href="onItemClick('yahoo')" class="noDecoration">Yahoo</a>
+                <span @click="onItemClick('yahoo')" class="noDecoration">
+                  Yahoo
+                </span>
               </q-item>
 
               <q-item
@@ -53,7 +55,9 @@
                 v-close-popup
                 :class="['mqitem', market === 'amazon' ? 'marketActive' : '']"
               >
-                <a :href="onItemClick('amazon')" class="noDecoration">Amazon</a>
+                <span @click="onItemClick('amazon')" class="noDecoration">
+                  Amazon
+                </span>
               </q-item>
               <q-item
                 clickable
@@ -174,32 +178,20 @@
         >
           ランク分析
         </a>
-        <a
-          :class="['navItem', tab === 'B' ? 'navItemActive' : '']"
-          :href="url.url3"
-          v-if="checkAccess('dashboardVisiable')"
-        >
-          ダッシュボードβ版
-        </a>
+
         <a
           :class="['navItem', tab === 'dashboard' ? 'navItemActive' : '']"
           :href="url.url130"
-          v-if="checkAccess('dashboardVisiable')"
+          v-if="!getAllAuthPro('TopInvisible')"
         >
-          ダッシュボード新
+          ダッシュボードβ版
         </a>
-        <a
-          :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
-          :href="url.url4"
-          v-if="checkAccess('statVisiable')"
-        >
-          業種分析
-        </a>
+
         <a
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url100"
         >
-          業種分析（新）
+          業種分析
         </a>
         <a
           :class="['navItem', tab === 'analysis' ? 'navItemActive' : '']"
@@ -208,18 +200,12 @@
         >
           成長機会分析
         </a>
-        <a
-          :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
-          :href="url.url5"
-          v-if="checkAccess('shopVisiable')"
-        >
-          ショップ分析
-        </a>
+
         <a
           :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url35"
         >
-          ショップ分析(新)
+          ショップ分析
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
@@ -287,24 +273,17 @@
         >
           ランク分析
         </a>
+
         <a
-          :class="['navItem', tab === 'B' ? 'navItemActive' : '']"
-          :href="url.url13"
-          v-if="checkAccess('yahooDashboardVisiable')"
+          :class="['navItem', tab === 'dashboard' ? 'navItemActive' : '']"
+          :href="url.url130"
+          v-if="!getAllAuthPro('TopInvisible')"
         >
           ダッシュボードβ版
         </a>
         <a
-          :class="['navItem', tab === 'dashboard' ? 'navItemActive' : '']"
-          :href="url.url130"
-          v-if="checkAccess('yahooDashboardVisiable')"
-        >
-          ダッシュボード新
-        </a>
-        <a
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
-          :href="url.url14"
-          v-if="checkAccess('yahooStatVisiable')"
+          :href="url.url100"
         >
           業種分析
         </a>
@@ -315,18 +294,12 @@
         >
           成長機会分析
         </a>
-        <a
-          :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
-          :href="url.url15"
-          v-if="checkAccess('yahooShopVisiable')"
-        >
-          ショップ分析
-        </a>
+
         <a
           :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url35"
         >
-          ショップ分析(新)
+          ショップ分析
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
@@ -369,14 +342,13 @@
         <a
           :class="['navItem', tab === 'B' ? 'navItemActive' : '']"
           :href="url.url19"
-          v-if="checkAccess('amazonTopVisiable')"
+          v-if="!getAllAuthPro('TopInvisible')"
         >
           ダッシュボード
         </a>
         <a
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
-          :href="url.url20"
-          v-if="checkAccess('amazonStatVisiable')"
+          :href="url.url100"
         >
           業種分析
         </a>
@@ -387,18 +359,12 @@
         >
           成長機会分析
         </a>
-        <a
-          :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
-          :href="url.url21"
-          v-if="checkAccess('amazonShopVisiable')"
-        >
-          ショップ分析
-        </a>
+
         <a
           :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url35"
         >
-          ショップ分析(新)
+          ショップ分析
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
@@ -608,9 +574,6 @@ export default {
     // function getUrlWithoutQuery(url) {
     //   return url.split('?')[0]
     // }
-    function onItemClick(newMarket) {
-      return `${process.env.BASEURL}/dashboard?Cpage=${newMarket}`
-    }
 
     const url = {
       url1: `${process.env.BASEURL}/site/page?view=rule`,
@@ -655,6 +618,7 @@ export default {
       url33: `${process.env.BASEURL}/v/notification?Cpage=${market.value}`,
 
       url100: `${process.env.BASEURL}/v/statPro?Cpage=${market.value}`,
+      url101: `${process.env.BASEURL}/v/statEnt?Cpage=${market.value}`,
       url130: `${process.env.BASEURL}/v/dashboard?Cpage=${market.value}`,
       url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`
     }
@@ -731,6 +695,231 @@ export default {
       })
       gtm.enable(true)
     }
+
+    const getAllAuthPro = (auth) => {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+
+    const getAllAuthEnt = (auth) => {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
+
+    const authVisibleMap = {
+      rakuten: {
+        dashboard: !getAllAuthPro('TopInvisible'),
+        stat:
+          (getAllAuthPro('StatSimpleController') &&
+            !getAllAuthPro('StatSimpleInvisible')) ||
+          (getAllAuthPro('StatController') && !getAllAuthPro('StatInvisible')),
+        ent: getAllAuthEnt('RakutenPage'),
+        shop:
+          getAllAuthPro('ShopController') && !getAllAuthPro('ShopInvisible'),
+        item:
+          getAllAuthPro('ItemController') && !getAllAuthPro('ItemInvisible'),
+        person:
+          getAllAuthPro('PersonalController') &&
+          !getAllAuthPro('PersonalInvisible'),
+        share:
+          getAllAuthPro('ShareController') && !getAllAuthPro('ShareInvisible')
+      },
+      yahoo: {
+        dashboard: !getAllAuthPro('TopInvisible'),
+        stat:
+          (getAllAuthPro('StatSimpleController') &&
+            !getAllAuthPro('YahooStatSimpleInvisible')) ||
+          (getAllAuthPro('StatController') &&
+            !getAllAuthPro('YahooStatInvisible')),
+        ent: getAllAuthEnt('YahooPage'),
+        shop:
+          getAllAuthPro('ShopController') &&
+          !getAllAuthPro('YahooShopInvisible'),
+        item:
+          getAllAuthPro('ItemController') &&
+          !getAllAuthPro('YahooItemInvisible'),
+        person:
+          getAllAuthPro('PersonalController') &&
+          !getAllAuthPro('PersonalInvisible'),
+        share:
+          getAllAuthPro('ShareController') &&
+          !getAllAuthPro('YahooShareInvisible')
+      },
+      amazon: {
+        dashboard: !getAllAuthPro('TopInvisible'),
+        stat:
+          (getAllAuthPro('StatSimpleController') &&
+            !getAllAuthPro('AmazonStatSimpleInvisible')) ||
+          (getAllAuthPro('StatController') &&
+            !getAllAuthPro('AmazonStatInvisible')),
+        ent: getAllAuthEnt('AmazonPage'),
+        shop:
+          getAllAuthPro('ShopController') &&
+          !getAllAuthPro('AmazonShopInvisible'),
+        item:
+          getAllAuthPro('ItemController') &&
+          !getAllAuthPro('AmazonItemInvisible'),
+        person:
+          getAllAuthPro('PersonalController') &&
+          !getAllAuthPro('PersonalInvisible'),
+        share:
+          getAllAuthPro('ShareController') &&
+          !getAllAuthPro('AmazonShareInvisible')
+      }
+    }
+
+    function getDefaultPage(market) {
+      if (market === 'rakuten') {
+        if (authVisibleMap.rakuten.dashboard) {
+          router.push({ name: 'dashboard', query: { Cpage: 'rakuten' } })
+        } else if (authVisibleMap.rakuten.stat) {
+          window.location.href = url.url100.replace(
+            /Cpage=[a-zA-Z]+/g,
+            `Cpage=${market}`
+          )
+        } else if (authVisibleMap.rakuten.ent) {
+          window.location.href = url.url101.replace(
+            /Cpage=[a-zA-Z]+/g,
+            `Cpage=${market}`
+          )
+        } else if (authVisibleMap.rakuten.shop) {
+          router.push({ name: 'shopList', query: { Cpage: 'rakuten' } })
+        } else if (authVisibleMap.rakuten.item) {
+          router.push({ name: 'catalogList', query: { Cpage: 'rakuten' } })
+        } else if (authVisibleMap.rakuten.person) {
+          router.push({
+            name: 'personalInformation',
+            query: { Cpage: 'rakuten' }
+          })
+        } else if (authVisibleMap.rakuten.share) {
+          window.location.href = url.url2.replace(
+            /Cpage=[a-zA-Z]+/g,
+            `Cpage=${market}`
+          )
+        } else {
+          router.push({
+            name: '404'
+          })
+        }
+      } else if (market === 'yahoo') {
+        if (authVisibleMap.yahoo.dashboard) {
+          router.push({ name: 'dashboard', query: { Cpage: 'yahoo' } })
+        } else if (authVisibleMap.yahoo.stat) {
+          window.location.href = url.url100.replace(
+            /Cpage=[a-zA-Z]+/g,
+            `Cpage=${market}`
+          )
+        } else if (authVisibleMap.yahoo.ent) {
+          window.location.href = url.url101.replace(
+            /Cpage=[a-zA-Z]+/g,
+            `Cpage=${market}`
+          )
+        } else if (authVisibleMap.yahoo.shop) {
+          router.push({ name: 'shopList', query: { Cpage: 'yahoo' } })
+        } else if (authVisibleMap.yahoo.item) {
+          router.push({ name: 'catalogList', query: { Cpage: 'yahoo' } })
+        } else if (authVisibleMap.yahoo.person) {
+          router.push({
+            name: 'personalInformation',
+            query: { Cpage: 'yahoo' }
+          })
+        } else if (authVisibleMap.yahoo.share) {
+          window.location.href = url.url12.replace(
+            /Cpage=[a-zA-Z]+/g,
+            `Cpage=${market}`
+          )
+        } else {
+          router.push({
+            name: '404'
+          })
+        }
+      } else {
+        if (authVisibleMap.amazon.dashboard) {
+          window.location.href = url.url19
+        } else if (authVisibleMap.amazon.stat) {
+          window.location.href = url.url100.replace(
+            /Cpage=[a-zA-Z]+/g,
+            `Cpage=${market}`
+          )
+        } else if (authVisibleMap.amazon.ent) {
+          window.location.href = url.url101.replace(
+            /Cpage=[a-zA-Z]+/g,
+            `Cpage=${market}`
+          )
+        } else if (authVisibleMap.amazon.shop) {
+          router.push({ name: 'shopList', query: { Cpage: 'amazon' } })
+        } else if (authVisibleMap.amazon.item) {
+          router.push({ name: 'catalogList', query: { Cpage: 'amazon' } })
+        } else if (authVisibleMap.amazon.person) {
+          router.push({
+            name: 'personalInformation',
+            query: { Cpage: 'amazon' }
+          })
+        } else if (authVisibleMap.amazon.share) {
+          window.location.href = url.url18.replace(
+            /Cpage=[a-zA-Z]+/g,
+            `Cpage=${market}`
+          )
+        } else {
+          router.push({
+            name: '404'
+          })
+        }
+      }
+    }
+
+    function onItemClick(newMarket) {
+      market.value = newMarket
+      if (
+        route.path.indexOf('/dashboard') > -1 &&
+        authVisibleMap[newMarket].dashboard
+      ) {
+        if (newMarket === 'amazon') {
+          window.location.href = url.url19.replace(
+            /Cpage=[a-zA-Z]+/g,
+            `Cpage=${market.value}`
+          )
+        } else {
+          router.push({ name: 'dashboard', query: { Cpage: newMarket } })
+        }
+      } else if (
+        route.path.indexOf('/shop') > -1 &&
+        authVisibleMap[newMarket].shop
+      ) {
+        router.push({ name: 'shopList', query: { Cpage: newMarket } })
+      } else if (
+        route.path.indexOf('/item') > -1 &&
+        authVisibleMap[newMarket].item
+      ) {
+        router.push({ name: 'catalogList', query: { Cpage: newMarket } })
+      } else if (
+        route.path.indexOf('/statEnt') > -1 &&
+        authVisibleMap[newMarket].ent
+      ) {
+        window.location.href = url.url101.replace(
+          /Cpage=[a-zA-Z]+/g,
+          `Cpage=${market.value}`
+        )
+      } else if (
+        route.path.indexOf('/statPro') > -1 &&
+        authVisibleMap[newMarket].stat
+      ) {
+        window.location.href = url.url100.replace(
+          /Cpage=[a-zA-Z]+/g,
+          `Cpage=${market.value}`
+        )
+      } else if (
+        route.path.indexOf('/personal') > -1 &&
+        authVisibleMap[newMarket].person
+      ) {
+        router.push({
+          name: 'personalInformation',
+          query: { Cpage: newMarket }
+        })
+      } else {
+        getDefaultPage(newMarket)
+      }
+    }
+
+    // getDefaultPage(market.value)
     return {
       url,
       onItemClick,
@@ -745,7 +934,8 @@ export default {
       serviceTime,
       auth,
       error,
-      allAuthLoaded
+      allAuthLoaded,
+      getAllAuthPro
     }
   }
 }
@@ -841,6 +1031,9 @@ export default {
   background-color: rgba(13, 84, 172);
   color: #fff;
   a {
+    color: #fff;
+  }
+  span {
     color: #fff;
   }
 }
