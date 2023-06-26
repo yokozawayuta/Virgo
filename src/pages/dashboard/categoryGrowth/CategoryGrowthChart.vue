@@ -151,7 +151,7 @@ export default {
 
     function getTableName() {
       state.tableName = cloneDeep(tableNameList)
-      if (getAllAuthPro('statController')) {
+      if (getAllAuthPro('StatSimpleController')) {
         state.tableName.splice(2, 1)
       }
     }

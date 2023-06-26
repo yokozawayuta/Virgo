@@ -51,7 +51,7 @@
   </div>
 </template>
 <script>
-import { computed, reactive, toRefs, ref } from 'vue'
+import { computed, reactive, toRefs, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { cloneDeep } from 'lodash'
@@ -70,6 +70,7 @@ export default {
     const state = reactive({
       tableArr: [],
       tableData: [],
+      tableDataTmp: [],
       tableName: [],
 
       tableObj: {
@@ -84,7 +85,7 @@ export default {
     })
     state.tableArr = cloneDeep(props.data.list)
     state.tableObj.totalNum = state.tableArr.length
-    state.tableData = computed(() => {
+    state.tableDataTmp = computed(() => {
       const arr = state.tableArr.slice(
         (state.tableObj.curPage - 1) * 50,
         state.tableObj.curPage * 50
@@ -92,15 +93,27 @@ export default {
       formatter(cloneDeep(arr))
       return formatter(cloneDeep(arr))
     })
+
+    watch(
+      () => state.tableDataTmp,
+      () => {
+        setTimeout(() => {
+          state.tableData = state.tableDataTmp
+        }, 100)
+      },
+      {
+        immediate: true
+      }
+    )
     const tableNameList = [
       {
         label: $t('$market'),
         prop: 'market',
-        width: '70'
+        width: 70
       },
       {
         label: $t('$itemImg'),
-        width: '75',
+        width: 75,
         render(h, row) {
           return h(
             <img
@@ -133,35 +146,35 @@ export default {
       {
         label: 'ジャンル',
         prop: 'cid_name',
-        width: '80',
+        width: 80,
         fitColumn: true
       },
 
       {
         label: 'ショップ名',
         prop: 'shop_title',
-        width: '100',
+        width: 20,
         fitColumn: true
       },
 
       {
         label: 'ポイント',
         prop: 'point',
-        width: '80',
+        width: 80,
         fitColumn: true
       },
       {
         label: '価格',
         prop: 'price',
         sortable: 'custom',
-        width: '80',
+        width: 80,
         fitColumn: true
       },
       {
         prop: 'last_7_days_sales_index',
 
         sortable: 'custom',
-        width: '120',
+        width: 120,
         fitColumn: true,
         headerRender(h, row) {
           return (
@@ -179,27 +192,27 @@ export default {
         label: 'レビュー数',
         prop: 'review_num',
         sortable: 'custom',
-        width: '120',
+        width: 120,
         fitColumn: true
       },
       {
         label: 'ランク入り日付',
         prop: 'rank_date',
-        width: '120',
+        width: 120,
         fitColumn: true
       },
       {
         label: '商品評価',
         prop: 'review_rate',
         sortable: 'custom',
-        width: '120',
+        width: 120,
 
         fitColumn: true
       },
       {
         label: $t('$dashboard_look'),
         prop: 'shop_title',
-        width: '80',
+        width: 80,
         render(h, row) {
           if (props.emptyReport) {
             return <i class="fas fa-share-square"></i>
@@ -276,13 +289,13 @@ export default {
         }
         const routeData = router.resolve({
           query: { ...params },
-          name: 'shopItems'
+          name: 'itemRankTrend'
         })
         window.open(routeData.href, '_blank')
       } else {
         const params = {
           Cpage: props.data.info.market,
-          shop_title: encodeURIComponent(state.dialogData.shop_title)
+          item_keyword_like: encodeURIComponent(row.item_title)
         }
         const routeData = router.resolve({
           query: { ...params },
