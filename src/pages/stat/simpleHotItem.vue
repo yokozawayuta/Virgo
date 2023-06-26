@@ -1,21 +1,27 @@
 <template>
   <div class="mainBox">
-    <div  class="frame-title">
+    <div class="frame-title">
       <ConditionFrame icon="fas fa-sliders-h">
         <el-row>
           <el-col :span="3" style="min-width: 150px">
             <div class="search-condition">
-                <span class="title">{{ $t('$trend_index16') }}</span>
-                <DateRange
-                  :vertical="true"
-                  v-model:startMonth="dateStart"
-                  v-model:endMonth="dateEnd"
-                  :monthArr="monthOption"
-                />
-              </div>
+              <span class="title">{{ $t('$trend_index16') }}</span>
+              <DateRange
+                :vertical="true"
+                v-model:startMonth="dateStart"
+                v-model:endMonth="dateEnd"
+                :monthArr="monthOption"
+              />
+            </div>
           </el-col>
           <el-col :span="3" style="min-width: 150px">
-            <NStatSelect :title="$t('$stat_show_unit')" size="2" v-model="showType" :dataList="showList" Id="showListId" ></NStatSelect>
+            <NStatSelect
+              :title="$t('$stat_show_unit')"
+              size="2"
+              v-model="showType"
+              :dataList="showList"
+              Id="showListId"
+            ></NStatSelect>
           </el-col>
         </el-row>
         <div class="btn">
@@ -28,17 +34,22 @@
       <div>
         <el-row>
           <el-col :span="6" v-for="(item, index) in resultList" :key="index">
-            <Total  :title="item.title" :value="item.value"></Total>
+            <Total :title="item.title" :value="item.value"></Total>
           </el-col>
         </el-row>
       </div>
       <ChartFrame :chartId="chartId" @resize="resize" :collapse="true">
         <template #title>
-          <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
-          {{tableTitle }}
+          <q-icon
+            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
+          ></q-icon>
+          {{ tableTitle }}
         </template>
         <template #btns>
-          <div v-if="getAllAuthPro('CsvDownload')" class="margin-right20 down-right">
+          <div
+            v-if="getAllAuthPro('CsvDownload')"
+            class="margin-right20 down-right"
+          >
             <NormalBtn
               class="btn margin-right20"
               label="XLS DL"
@@ -51,12 +62,26 @@
               iconLeft="fas fa-download"
               @click.stop="getData('csv')"
             ></NormalBtn>
-            <addShopDialogVue  :label="$t('$track')" iconLeft="fa fa-search"  :checked="checked" @addSuccess="getData()"></addShopDialogVue>
+            <addShopDialogVue
+              :label="$t('$track')"
+              iconLeft="fa fa-search"
+              :checked="checked"
+              @addSuccess="getData()"
+            ></addShopDialogVue>
           </div>
         </template>
         <template #content>
-          <NTable v-if="tableData.length > 0" ref="tableRef" border :tableName="tableName" :tableData="tableData" @checkSelect="checkSelect"></NTable>
-          <div v-else style="padding:10px 0px 10px 10px; text-align:center">{{ $t('$stat_no_data') }}</div>
+          <NTable
+            v-if="tableData.length > 0"
+            ref="tableRef"
+            border
+            :tableName="tableName"
+            :tableData="tableData"
+            @checkSelect="checkSelect"
+          ></NTable>
+          <div v-else style="padding: 10px 0px 10px 10px; text-align: center">
+            {{ $t('$stat_no_data') }}
+          </div>
         </template>
       </ChartFrame>
     </ResultFrame>
@@ -65,28 +90,42 @@
   </div>
 </template>
 <script>
-import NormalBtn from 'src/components/NormalBtn'
-import DateRange from 'src/components/DateRange'
-import ConditionFrame from 'src/components/ConditionFrame.vue'
+import { reactive, ref, toRefs } from 'vue'
+import { useRouter } from 'vue-router'
+
+import { dayjs, ElMessage } from 'element-plus'
+
+import { getDateRange, getScaleData } from 'src/api/stat'
+import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
+import { getMonthsInRange } from 'src/util/date.js'
+import { NDownLoad } from 'src/util/download'
+import { numFormat } from 'src/util/numFormat'
+
 import ChartFrame from 'src/components/ChartFrame.vue'
+import ConditionFrame from 'src/components/ConditionFrame.vue'
+import DateRange from 'src/components/DateRange'
 import NStatSelect from 'src/components/NStatSelect.vue'
 import NTable from 'src/components/NTable.vue'
-import Tooltip from 'src/components/Tooltip.vue'
-import { reactive, ref, toRefs } from 'vue'
-import { getDateRange, getScaleData } from 'src/api/stat'
-import { dayjs, ElMessage } from 'element-plus'
-import { useRouter } from 'vue-router'
-import { getMonthsInRange } from 'src/util/date.js'
-import { $t } from 'src/boot/i18n'
-import { numFormat } from 'src/util/numFormat'
-import Total from './component/Total.vue'
+import NormalBtn from 'src/components/NormalBtn'
 import ResultFrame from 'src/components/ResultFrame'
-import store from 'src/store/index.js'
-import { NDownLoad } from 'src/util/download'
+import Tooltip from 'src/components/Tooltip.vue'
+
+import Total from './component/Total.vue'
 import addShopDialogVue from './component/addShopDialog.vue'
 export default {
   name: 'SimpleHotItem',
-  components: { DateRange, ConditionFrame, NTable, ChartFrame, NStatSelect, Total, ResultFrame, NormalBtn, addShopDialogVue },
+  components: {
+    DateRange,
+    ConditionFrame,
+    NTable,
+    ChartFrame,
+    NStatSelect,
+    Total,
+    ResultFrame,
+    NormalBtn,
+    addShopDialogVue
+  },
   props: ['condition'],
   setup(prop, { emit }) {
     const route = useRouter()
@@ -96,7 +135,10 @@ export default {
       tableTitle: '',
       dateEnd: '',
       showType: 'sales',
-      showList: [{ value: 'sales', label: $t('$stat_sale') }, { value: 'num', label: $t('$stat_sale_num') }],
+      showList: [
+        { value: 'sales', label: $t('$stat_sale') },
+        { value: 'num', label: $t('$stat_sale_num') }
+      ],
       resultList: [],
       monthOption: [],
       tableName: [],
@@ -104,7 +146,8 @@ export default {
       checked: [],
       market: route.currentRoute.value.query?.Cpage || 'rakuten'
     })
-    state.tableName = [ // 顺位 asin 商品名 店铺名 价格 销售额 销售量 销售额占比 销售量占比 评价数 评分 选择
+    state.tableName = [
+      // 顺位 asin 商品名 店铺名 价格 销售额 销售量 销售额占比 销售量占比 评价数 评分 选择
       {
         label: $t('$stat_rank'),
         width: 60,
@@ -127,8 +170,18 @@ export default {
           return (
             <div style="display:flex;flex-flow: column; alige-item: flex-start;justify-content:flex-start;">
               <div style="display:flex;flex-flow: row nowarp; alige-item: flex-start;justify-content:flex-start;">
-                <img src={scope.item_image} width="60" height="60"/>
-                <a style="margin-left: 20px;flex:1;width:0;" target='_blank' href={scope.item_url} title={scope?.title?.length > 100 ? scope.title : ''}> {scope?.title?.length > 100 ? scope?.title?.substring(0, 100) + '...' : scope.title}</a>
+                <img src={scope.item_image} width="60" height="60" />
+                <a
+                  style="margin-left: 20px;flex:1;width:0;"
+                  target="_blank"
+                  href={scope.item_url}
+                  title={scope?.title?.length > 100 ? scope.title : ''}
+                >
+                  {' '}
+                  {scope?.title?.length > 100
+                    ? scope?.title?.substring(0, 100) + '...'
+                    : scope.title}
+                </a>
               </div>
             </div>
           )
@@ -140,7 +193,16 @@ export default {
         render(h, scope) {
           return (
             <div class="maker-table">
-              <a target='_blank' href={scope.shop_url} title={scope?.shop_title?.length > 100 ? scope.shop_title : ''}> {scope?.shop_title?.length > 100 ? scope?.shop_title?.substring(0, 100) + '...' : scope.shop_title}</a>
+              <a
+                target="_blank"
+                href={scope.shop_url}
+                title={scope?.shop_title?.length > 100 ? scope.shop_title : ''}
+              >
+                {' '}
+                {scope?.shop_title?.length > 100
+                  ? scope?.shop_title?.substring(0, 100) + '...'
+                  : scope.shop_title}
+              </a>
             </div>
           )
         }
@@ -159,7 +221,7 @@ export default {
         headerRender(h, scope) {
           return (
             <div>
-              <span>{$t('$trend_table4') }</span>
+              <span>{$t('$trend_table4')}</span>
               <Tooltip msg={$t('$stat_sales_tootip')}></Tooltip>
             </div>
           )
@@ -215,25 +277,38 @@ export default {
         fitColumn: true,
         fixed: 'right',
         render(h, scope) {
-          if (scope.shop_noticeable > 0) { // 可追击
-            if (scope.shop_noticed > 0) { // 已追击
+          if (scope.shop_noticeable > 0) {
+            // 可追击
+            if (scope.shop_noticed > 0) {
+              // 已追击
               return (
-                <div >
-                  <span onClick={() => goToShop(scope.platform_shop_code)} class="shop-hover-underline">{$t('$hotShop_table20')}</span>
+                <div>
+                  <span
+                    onClick={() => goToShop(scope.platform_shop_code)}
+                    class="shop-hover-underline"
+                  >
+                    {$t('$hotShop_table20')}
+                  </span>
                 </div>
               )
-            } else { // 还未追击
+            } else {
+              // 还未追击
               return (
                 <div style="display:flex; flex-flow: row nowrap;align-item:center;">
-                  <input type='checkbox' checked={scope.shop_is_noticed} onChange={() => goToInfo(scope) }></input>
+                  <input
+                    type="checkbox"
+                    checked={scope.shop_is_noticed}
+                    onChange={() => goToInfo(scope)}
+                  ></input>
                   <span>{$t('$stat_shopAnalysis')}</span>
                 </div>
               )
             }
-          } else { // 不可追击
+          } else {
+            // 不可追击
             return (
               <div style="display:flex; flex-flow: row nowrap;align-item:center;overflow:hidden;">
-                <input type='checkbox' disabled={true} ></input>
+                <input type="checkbox" disabled={true}></input>
                 <span>{$t('$stat_shopAnalysis')}</span>
                 <Tooltip msg={$t('$stat_shopAnalysis_tootip')}></Tooltip>
               </div>
@@ -242,24 +317,56 @@ export default {
         }
       }
     ]
-    if (state.market === 'amazon' && !(getAllAuthPro('Version20150605') || getAllAuthPro('AmazonCategorySearch'))) {
+    if (
+      state.market === 'amazon' &&
+      !(
+        getAllAuthPro('Version20150605') ||
+        getAllAuthPro('AmazonCategorySearch')
+      )
+    ) {
       state.tableName.splice(7, 2)
     }
     if (state.market !== 'amazon') {
       state.tableName.splice(1, 1)
-      if (state.market === 'rakuten' && !(getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch'))) {
+      if (
+        state.market === 'rakuten' &&
+        !(getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch'))
+      ) {
         state.tableName.splice(6, 2)
       }
-      if (state.market === 'yahoo' && !(getAllAuthPro('Version20150605') || getAllAuthPro('YahooCategorySearch'))) {
+      if (
+        state.market === 'yahoo' &&
+        !(
+          getAllAuthPro('Version20150605') ||
+          getAllAuthPro('YahooCategorySearch')
+        )
+      ) {
         state.tableName.splice(6, 2)
       }
     }
     function getDate() {
-      getDateRange({ market: state.market === 'amazon' ? 'amazontree' : state.market }).then(res => {
+      getDateRange({
+        market: state.market === 'amazon' ? 'amazontree' : state.market
+      }).then((res) => {
         if (res.data.code === 20000) {
-          state.dateStart = new Date(res.data.data.endMonth).getFullYear() + ((new Date(res.data.data.endMonth).getMonth() - 1) >= 10 ? '-' + (new Date(res.data.data.endMonth).getMonth()) : '-0' + (new Date(res.data.data.endMonth).getMonth()))
+          state.dateStart =
+            new Date(res.data.data.endMonth).getFullYear() +
+            (new Date(res.data.data.endMonth).getMonth() - 1 >= 10
+              ? '-' + new Date(res.data.data.endMonth).getMonth()
+              : '-0' + new Date(res.data.data.endMonth).getMonth())
           state.dateEnd = dayjs(res.data.data.endMonth).format('YYYY-MM')
-          state.monthOption = getMonthsInRange(res.data.data.startMonth, res.data.data.endMonth)
+          state.monthOption = getMonthsInRange(
+            res.data.data.startMonth,
+            res.data.data.endMonth
+          )
+
+          const query = route.currentRoute.value.query
+          if (query?.date_start) {
+            state.dateStart = query.date_start
+          }
+          if (query?.date_end) {
+            state.dateEnd = query.date_end
+          }
           getData()
         } else {
           ElMessage.error(res.data.message)
@@ -267,7 +374,13 @@ export default {
       })
     }
     function goToShop(code) {
-      route.push({ name: 'shopList', query: { Cpage: state.market, platform_shop_code: encodeURIComponent(code) } })
+      route.push({
+        name: 'shopList',
+        query: {
+          Cpage: state.market,
+          platform_shop_code: encodeURIComponent(code)
+        }
+      })
     }
     function getData(downloadType) {
       if (downloadType) {
@@ -276,31 +389,62 @@ export default {
       }
       state.tableData = []
       state.checked = []
-      getScaleData(formatter(downloadType)).then(res => {
+      getScaleData(formatter(downloadType)).then((res) => {
         if (res.data.code === 20000) {
           if (res.data.data.list?.length > 0) {
             formatterData(res.data.data)
           }
-          if (getAllAuthPro('StatSimpleController')) { // 判断权限
+          if (getAllAuthPro('StatSimpleController')) {
+            // 判断权限
             state.resultList = [
-              { title: state.showType === 'sales' ? $t('$stat_item_top100_sales') : $t('$stat_item_top100_num'), value: 0 },
+              {
+                title:
+                  state.showType === 'sales'
+                    ? $t('$stat_item_top100_sales')
+                    : $t('$stat_item_top100_num'),
+                value: 0
+              },
               { title: $t('$stat_top100_price'), value: 0 }
             ]
             state.tableTitle = $t('$stat_item_table_simple')
-            state.resultList[0].value = res.data.data.summary.top_total ? numFormat(res.data.data.summary.top_total / 1000) : 0
-            state.resultList[1].value = res.data.data.summary.avg_price ? numFormat(res.data.data.summary.avg_price) : 0
+            state.resultList[0].value = res.data.data.summary.top_total
+              ? numFormat(res.data.data.summary.top_total / 1000)
+              : 0
+            state.resultList[1].value = res.data.data.summary.avg_price
+              ? numFormat(res.data.data.summary.avg_price)
+              : 0
           } else {
             state.resultList = [
-              { title: state.showType === 'sales' ? $t('$stat_category_total_sales') : $t('$stat_category_total_num'), value: 0 },
-              { title: state.showType === 'sales' ? $t('$stat_item_top100_sales') : $t('$stat_item_top100_num'), value: 0 },
+              {
+                title:
+                  state.showType === 'sales'
+                    ? $t('$stat_category_total_sales')
+                    : $t('$stat_category_total_num'),
+                value: 0
+              },
+              {
+                title:
+                  state.showType === 'sales'
+                    ? $t('$stat_item_top100_sales')
+                    : $t('$stat_item_top100_num'),
+                value: 0
+              },
               { title: $t('$stat_share'), value: 0 },
               { title: $t('$stat_average_price'), value: 0 }
             ]
             state.tableTitle = $t('$stat_item_table_stat')
-            state.resultList[0].value = res.data.data.summary.condition_total ? numFormat(res.data.data.summary.condition_total / 1000) : 0
-            state.resultList[1].value = res.data.data.summary.top_total ? numFormat(res.data.data.summary.top_total / 1000) : 0
-            state.resultList[2].value = res.data.data.summary.top_share ? numFormat(res.data.data.summary.top_share, 2) + '%' : '0%'
-            state.resultList[3].value = res.data.data.summary.avg_price ? numFormat(res.data.data.summary.avg_price) : 0
+            state.resultList[0].value = res.data.data.summary.condition_total
+              ? numFormat(res.data.data.summary.condition_total / 1000)
+              : 0
+            state.resultList[1].value = res.data.data.summary.top_total
+              ? numFormat(res.data.data.summary.top_total / 1000)
+              : 0
+            state.resultList[2].value = res.data.data.summary.top_share
+              ? numFormat(res.data.data.summary.top_share, 2) + '%'
+              : '0%'
+            state.resultList[3].value = res.data.data.summary.avg_price
+              ? numFormat(res.data.data.summary.avg_price)
+              : 0
           }
         } else {
           ElMessage.error(res.data.message)
@@ -329,7 +473,7 @@ export default {
       if (data?.list?.length > 0) {
         arr = arr.concat(data?.list)
       }
-      arr.forEach(item => {
+      arr.forEach((item) => {
         const obj = {
           index: item.index,
           asin: item.info.asin,
@@ -347,8 +491,12 @@ export default {
           price: numFormat(item.info.price),
           sales: numFormat(item.sales / 1000),
           num: numFormat(item.num),
-          sales_share: item.sales_share ? numFormat(item.sales_share * 100, 2) + '%' : item.sales_share,
-          num_share: item.num_share ? numFormat(item.num_share * 100, 2) + '%' : item.num_share,
+          sales_share: item.sales_share
+            ? numFormat(item.sales_share * 100, 2) + '%'
+            : item.sales_share,
+          num_share: item.num_share
+            ? numFormat(item.num_share * 100, 2) + '%'
+            : item.num_share,
           review_num: numFormat(item.info.review_num),
           review_rate: item.info.review_rate
         }
@@ -362,14 +510,14 @@ export default {
     function checkSelect(param) {
       if (param.length > 0) {
         state.checked = []
-        state.tableData.forEach(item => {
+        state.tableData.forEach((item) => {
           item.shop_is_noticed = 1
           if (item.shop_noticeable > 0 && item.shop_noticed < 1) {
             state.checked.push(item)
           }
         })
       } else {
-        state.tableData.forEach(item => {
+        state.tableData.forEach((item) => {
           item.shop_is_noticed = 0
         })
         state.checked = []
@@ -381,7 +529,7 @@ export default {
         if (item.unique_item_code === param.unique_item_code) {
           flag = false
           state.checked.splice(index, 1)
-          state.tableData.forEach(items => {
+          state.tableData.forEach((items) => {
             if (items.unique_item_code === param.unique_item_code) {
               items.shop_is_noticed = false
             }
@@ -410,30 +558,30 @@ export default {
 }
 </script>
 <style lang="scss" scoped>
-.search-condition{
+.search-condition {
   height: 150px;
   text-align: center;
-  .title{
+  .title {
     margin: 4px 0;
     color: rgba(0, 0, 0, 0.4);
     font-size: 12px;
     font-weight: 700;
   }
 }
-.el-col{
+.el-col {
   padding: 0 15px;
 }
-.btn{
+.btn {
   display: flex;
   flex-flow: row nowrap;
   align-items: center;
   justify-content: center;
-  span{
+  span {
     display: inline-block;
     height: 45px;
     padding: 9px 16px;
     cursor: pointer;
-    font-size:18px;
+    font-size: 18px;
     color: #ffffff;
     font-weight: 600;
     background: #46b8da;
@@ -442,7 +590,7 @@ export default {
     margin-right: 20px;
   }
 }
-.down-right{
+.down-right {
   display: flex;
   flex-flow: row nowrap;
   align-items: center;

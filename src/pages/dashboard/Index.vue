@@ -103,6 +103,7 @@ import {
   setDashboardLayout,
   listReport as listReportApi
 } from 'src/api/dashboard.js'
+import store from 'src/store/index.js'
 
 import { Tooltip, NButton } from 'src/components/index.js'
 
@@ -117,6 +118,13 @@ export default {
   setup() {
     const router = useRouter()
     const route = useRoute()
+    const getAllAuthPro = (auth) => {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+
+    if (getAllAuthPro('TopInvisible') || route.query.Cpage === 'amazon') {
+      router.push({ name: '404' })
+    }
     const reports = ref([])
     const editable = ref(false)
     const noReports = ref(false)

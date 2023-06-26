@@ -14,6 +14,7 @@ export default {
   $amountItem: '商品数',
   $sort: '並替',
   $delete3: '削除',
+  $move: '移動',
   $folderName: 'フォルダ名',
   $amountShop: 'ショップ数',
   $monthly: '月次',
@@ -45,6 +46,14 @@ export default {
     'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去30日間の売上推定値です',
   $salesDescription30daysAmazon:
     'Amazonのランキング順位、レビュー数、価格、トレンドから算出した過去30日間の売上推定値です',
+  $monthlyRankingDescrioption:
+    '該当商品がジャンル第{index}階層ランキングでランク入りした際の最高順位を確認することができます。',
+  $dailyRankingDescrioption:
+    '該当商品がジャンル第{index}階層ランキングでランク入りした際の順位を確認することができます。',
+  $monthlyTotalRankingDescrioption:
+    '該当商品が総合ランキングでランク入りした際の最高順位を確認することができます。',
+  $dailyTotalRankingDescrioption:
+    '該当商品が総合ランキングでランク入りした際の順位を確認することができます。',
   $itemOmit: '商',
   $detail: '詳細',
   $detailOmit: '詳',

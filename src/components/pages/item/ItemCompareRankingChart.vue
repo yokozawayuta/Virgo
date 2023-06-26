@@ -101,7 +101,7 @@ export default defineComponent({
 
       list?.forEach((item, index) => {
         const data = []
-        item?.category_rank[index].trend.forEach((i, _) => {
+        item?.category_rank[index]?.trend.forEach((i, _) => {
           const rank = i.rank === 0 ? 1005 : i.rank
           data.push(rank)
         })
@@ -155,10 +155,10 @@ export default defineComponent({
       }
 
       mergedOption.legend = {
-        show: true,
+        show: false,
         bottom: '10'
       }
-      mergedOption.grid.bottom = '40px'
+      mergedOption.grid.bottom = '10px'
 
       const isSaturday = (day) => new Date(day).getDay() === 6
       const isSunday = (day) => new Date(day).getDay() === 0

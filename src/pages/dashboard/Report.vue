@@ -110,6 +110,23 @@
         :emptyReport="emptyReport"
         :data="data"
       ></GrownShop>
+
+      <NewRankOrHotItemChart
+        :key="reportType + key"
+        v-if="
+          (reportType === 5 || reportType === 6) && Object.keys(data).length > 0
+        "
+        :emptyReport="emptyReport"
+        :data="data"
+        :reportType="reportType"
+      ></NewRankOrHotItemChart>
+
+      <CategoryGrowthChart
+        :key="reportType + key"
+        v-if="reportType === 4 && Object.keys(data).length > 0"
+        :emptyReport="emptyReport"
+        :data="data"
+      ></CategoryGrowthChart>
     </div>
 
     <div
@@ -151,6 +168,19 @@
         :fakeDateType="fakeDateType"
         :ref="'ref' + reportType"
       ></ShopCompetitionCondition>
+
+      <NewRankOrHotItemCondition
+        v-if="(reportType === 5 || reportType === 6) && settingVisible"
+        :defaultCondition="defaultCondition"
+        :reportType="reportType"
+        :ref="'ref' + reportType"
+      ></NewRankOrHotItemCondition>
+
+      <CategoryGrowthCondition
+        v-if="reportType === 4 && settingVisible"
+        :defaultCondition="defaultCondition"
+        :ref="'ref' + reportType"
+      ></CategoryGrowthCondition>
       <template #footer>
         <div class="b-flex b-justify-center">
           <NButton
@@ -337,7 +367,11 @@ import {
   GrownShop,
   GrownShopCondition,
   ShopCategoryChart,
-  ShopCategoryCondition
+  ShopCategoryCondition,
+  NewRankOrHotItemCondition,
+  NewRankOrHotItemChart,
+  CategoryGrowthChart,
+  CategoryGrowthCondition
 } from './dashboard.js'
 import fakeData from './fakeData.json'
 import ShopCompetitionCondition from './shopCompetition/shopCompetitionCondition.vue'
@@ -357,7 +391,11 @@ export default {
     ShopCategoryChart,
     ShopCategoryCondition,
     ShopCompetitionDay,
-    ShopCompetitionCondition
+    ShopCompetitionCondition,
+    NewRankOrHotItemCondition,
+    NewRankOrHotItemChart,
+    CategoryGrowthChart,
+    CategoryGrowthCondition
   },
   emits: ['refresh'],
   props: {
@@ -408,6 +446,9 @@ export default {
       ref2Chart: null,
       ref2: null,
       ref3: null,
+      ref5: null,
+      ref4: null,
+      ref6: null,
       ref7: null,
       ref8: null,
       key: 1,
@@ -583,6 +624,72 @@ export default {
             sales_rise_rate: 45.3333,
             sales_share: 0.12,
             sales_share_growth: 5.65
+          })
+        }
+      }
+
+      if (type * 1 === 5) {
+        for (let i = 0; i < 300; i++) {
+          state.data.list.push({
+            market: 'Rakuten',
+            unique_item_code: 'xx',
+            item_image: '~assets/img/sample_img_4@1x.png',
+            item_title:
+              'ノートパソコン 新品 Microsoft TFZ-00011 Surface Go 2 LTE m3 8GB 128GB プラチナ ノートpc ノート パソコン',
+            item_url: 'xx',
+            cid_path: 'xxx',
+            cid_name: 'ノートPC',
+            platform_shop_code: 'xx',
+            shop_title: 'shop' + i,
+            shop_url: 'xx',
+            free_postage: 'xx',
+            sold_out: 'xx',
+            point: '10',
+            price: 104184,
+            last_7_days_sales_index: 23094000,
+            last_7_days_sales_num: 'xx',
+            review_num: 1,
+            review_rate: 4,
+            rank_date: '2023-06-22'
+          })
+        }
+      }
+      if (type * 1 === 6) {
+        for (let i = 0; i < 300; i++) {
+          state.data.list.push({
+            market: 'Rakuten',
+            unique_item_code: 'xx',
+            item_image: '~assets/img/sample_img_4@1x.png',
+            item_title:
+              '進撃の巨人 アクリルピクチャースタンド Vol.2 02 ハンジ＆リヴァイ＆エルヴィン[カナリア]《03月予約》',
+            item_url: 'xx',
+            cid_path: 'xxx',
+            cid_name: 'その他',
+            platform_shop_code: 'xx',
+            shop_title: 'shop' + i,
+            shop_url: 'xx',
+            free_postage: 'xx',
+            sold_out: 'xx',
+            point: '1',
+            price: 1534,
+            last_7_days_sales_index: 456000,
+            last_7_days_sales_num: 'xx',
+            review_num: 1,
+            review_rate: 4.3,
+            rank_date: '2023-06-22'
+          })
+        }
+      }
+
+      if (type * 1 === 4) {
+        for (let i = 0; i < 50; i++) {
+          state.data.list.push({
+            rk: i + 1,
+            cid_path: '1#0@1#1001242',
+            cid_path_title: 'ウェブカメラ',
+            sales_growth: 51618000, // 单位 元
+            sales_growth_rate: 4.1427,
+            sales: 64078000 // 单位 元 & stat版可以查看
           })
         }
       }

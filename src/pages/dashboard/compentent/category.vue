@@ -1,17 +1,25 @@
 <template>
-  <p class="condition" v-for="(item, index) in categoryList" :key="index">
-    <span class="condition-title">{{ categoryNameList[index] }}</span>
-    <el-select
-      v-model="item.cidPath"
-      @change="changeCategoey(item.cidPath, item.list, item.level)"
-    >
-      <el-option
-        v-for="items in item.list"
-        :key="items.cid_path"
-        :label="items.title"
-        :value="items.cid_path"
-      ></el-option>
-    </el-select>
+  <p
+    class="condition"
+    v-for="(item, index) in categoryList"
+    :key="index"
+    :ref="'ref' + index"
+    style="display: block"
+  >
+    <template v-if="showLastLevel || index !== categoryList.length - 1">
+      <span class="condition-title">{{ categoryNameList[index] }}</span>
+      <el-select
+        v-model="item.cidPath"
+        @change="changeCategoey(item.cidPath, item.list, item.level)"
+      >
+        <el-option
+          v-for="items in item.list"
+          :key="items.cid_path"
+          :label="items.title"
+          :value="items.cid_path"
+        ></el-option>
+      </el-select>
+    </template>
   </p>
 </template>
 <script>
@@ -21,7 +29,13 @@ import { getChildrenList, getAllList } from 'src/api/genre.js'
 import { $t } from 'src/boot/i18n'
 import { close, open } from 'src/util/loading'
 export default {
-  props: ['cidPath', 'market'],
+  props: {
+    cidPath: {},
+    market: {},
+    showLastLevel: {
+      default: true
+    }
+  },
   setup(prop, { emit }) {
     const state = reactive({
       monthOption: [],
@@ -34,6 +48,7 @@ export default {
         $t('$shop_detail_52')
       ]
     })
+
     watch(
       () => prop.market,
       (newVal, oldval) => {
@@ -97,6 +112,7 @@ export default {
       close()
     }
     init()
+
     async function changeCategoey(cidPath, list, level) {
       open('.el-overlay-dialog')
       let cid = ''
@@ -220,6 +236,7 @@ export default {
         return label + '(' + time + $t('$condition27') + ')'
       }
     }
+
     return {
       ...toRefs(state),
       changeCategoey,

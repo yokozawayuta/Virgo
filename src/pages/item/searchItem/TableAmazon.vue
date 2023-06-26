@@ -338,7 +338,7 @@ export default defineComponent({
                   sortable: 'custom',
                   fitColumn: true,
                   render(h, scope) {
-                    return numFormat(scope.last_7_sales)
+                    return numFormat((scope.last_7_sales * 1) / 1000)
                   }
                 },
                 {
@@ -396,7 +396,7 @@ export default defineComponent({
                   sortable: 'custom',
                   fitColumn: true,
                   render(h, scope) {
-                    return numFormat(scope.last_14_sales)
+                    return numFormat((scope.last_14_sales * 1) / 1000)
                   }
                 },
                 {
@@ -450,7 +450,7 @@ export default defineComponent({
                   sortable: 'custom',
                   fitColumn: true,
                   render(_, scope) {
-                    return numFormat(scope.last_30_sales)
+                    return numFormat((scope.last_30_sales * 1) / 1000)
                   }
                 },
                 {
@@ -593,7 +593,9 @@ export default defineComponent({
       )
     }
     const pushItems = (params) => {
-      pickupItems.value.push(params)
+      if (pickupItems.value?.length < 20) {
+        pickupItems.value.push(params)
+      }
     }
     const clearItems = () => {
       pickupItems.value = []

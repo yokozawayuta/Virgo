@@ -368,9 +368,29 @@ export default defineComponent({
           const children = res.data.data.children
           const selectorArray = [{ label: 'ALL', value: '' }]
           Object.keys(children).forEach((key) => {
+            const type =
+              children[key]?.status?.type === 0
+                ? ''
+                : children[key]?.status?.type === 1
+                ? '(' + $t('$delete3') + ')'
+                : '(' + $t('$move') + ')'
+
             selectorArray.push({
-              label: children[key].title,
+              label: children[key].title + type,
               value: children[key].cid_path
+            })
+            selectorArray.sort((a, b) => {
+              const containsDeleteOrMoveA = /削除|移動/.test(a.label)
+              const containsDeleteOrMoveB = /削除|移動/.test(b.label)
+              if (containsDeleteOrMoveA && containsDeleteOrMoveB) {
+                return 0
+              } else if (containsDeleteOrMoveA && !containsDeleteOrMoveB) {
+                return 1
+              } else if (!containsDeleteOrMoveA && containsDeleteOrMoveB) {
+                return -1
+              } else {
+                return 0
+              }
             })
           })
           if (level === 'lv1') {

@@ -2,6 +2,8 @@ import { _post } from 'boot/axios'
 import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 
+import { messageBox } from 'src/util/messagebox'
+
 import Validator from './validator'
 // import Validator from './validator'
 
@@ -185,6 +187,56 @@ export function setReport(params) {
           })
         }
       })
+    }
+  }
+
+  if (params.report_type === 5 || params.report_type === 6) {
+    if (params.last_7_sales_start) {
+      params.last_7_sales_start = params.last_7_sales_start * 1000
+    }
+    if (params.last_7_sales_end) {
+      params.last_7_sales_end = params.last_7_sales_end * 1000
+    }
+    if (params.report_type === 5) {
+      rules.push({
+        key: 'rate',
+        rules: [
+          (rate) => {
+            if (rate * 1 <= 100) {
+              return false
+            } else {
+              return true
+            }
+          }
+        ],
+
+        errorHandle: () => {
+          messageBox(
+            '販売量倍率(%) は100％より大きい値で設定する必要があります。'
+          )
+        }
+      })
+    } else {
+      delete params.rate
+    }
+
+    rules.push({
+      key: '',
+      rules: ['endIsBiggerThanStart'],
+      params: ['last_7_sales_start', 'last_7_sales_end'],
+      errorHandle: 'errorParams'
+    })
+    rules.push({
+      key: '',
+      rules: ['endIsBiggerThanStart'],
+      params: ['price_start', 'price_end'],
+      errorHandle: 'errorParams'
+    })
+  }
+
+  if (params.report_type === 4) {
+    if (params.sales_start) {
+      params.sales_start = params.sales_start * 1000
     }
   }
 

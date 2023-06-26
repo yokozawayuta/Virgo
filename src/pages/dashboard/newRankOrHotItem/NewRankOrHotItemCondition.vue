@@ -1,0 +1,164 @@
+<template>
+  <div class="report-condition">
+    <p class="condition">
+      <span class="condition-title">{{ $t('$dashboard_report_type') }}</span>
+      <span class="condition-title">
+        {{ $t('$dashboard_report_' + reportType) }}
+      </span>
+    </p>
+    <p class="condition">
+      <span class="condition-title">{{ $t('$dashboard_report_title') }}</span>
+      <el-input
+        v-model="report_title"
+        @input="formatter(e)"
+        class="condition-input"
+        maxlength="50"
+      ></el-input>
+    </p>
+    <p class="condition">
+      <span class="condition-title">{{ $t('$market') }}</span>
+      <el-select v-model="market" class="condition-select">
+        <el-option label="Rakuten" value="rakuten"></el-option>
+        <el-option label="Yahoo" value="yahoo"></el-option>
+      </el-select>
+    </p>
+
+    <p class="condition">
+      <span class="condition-title">
+        {{ $t('$dashboard_shopCategory_10') }}
+      </span>
+    </p>
+    <Category
+      :cidPath="cid_path"
+      :market="market"
+      @callback="getCategory"
+    ></Category>
+
+    <p class="condition" v-if="reportType === 5">
+      <span class="condition-title">
+        販売量倍率(%)
+        <Tooltip
+          msg="最近7日間売上指数（千円）の前の7日間に対する販売量の倍率を設定できます"
+        ></Tooltip>
+      </span>
+      <el-input
+        v-model.number="rate"
+        @input="formatterNum('rate')"
+        class="condition-input condition-input2"
+      ></el-input>
+      %
+    </p>
+    <p class="condition">
+      <span class="condition-title">
+        最近7日間売上指
+        <br />
+        数（千円）
+        <Tooltip msg="抽出したい商品の売上指数の範囲を設定できます"></Tooltip>
+      </span>
+      <el-input
+        v-model.number="last_7_sales_start"
+        @input="formatterNum('last_7_sales_start')"
+        class="condition-input condition-input2"
+      ></el-input>
+      ~
+      <el-input
+        v-model.number="last_7_sales_end"
+        @input="formatterNum('last_7_sales_end')"
+        class="condition-input condition-input2"
+      ></el-input>
+    </p>
+    <p class="condition">
+      <span class="condition-title">
+        価格带
+        <Tooltip msg="抽出したい商品の価格帯の範囲を設定できます"></Tooltip>
+      </span>
+      <el-input
+        v-model.number="price_start"
+        @input="formatterNum('price_start')"
+        class="condition-input condition-input2"
+      ></el-input>
+      ~
+      <el-input
+        v-model.number="price_end"
+        @input="formatterNum('price_end')"
+        class="condition-input condition-input2"
+      ></el-input>
+    </p>
+  </div>
+</template>
+<script>
+import { reactive, toRefs, toRaw, ref } from 'vue'
+
+import { $t } from 'src/boot/i18n'
+
+import { Tooltip } from 'src/components/index.js'
+
+import Category from '../compentent/category.vue'
+export default {
+  name: 'ShopCategoryCondition',
+  components: { Category, Tooltip },
+
+  props: ['defaultCondition', 'reportType'],
+  setup(props, { emit }) {
+    const initFlag = ref(false)
+
+    const condition = reactive({
+      market: props.defaultCondition?.market || 'rakuten',
+      report_title:
+        props.defaultCondition?.report_title ||
+        '【' + $t('$dashboard_report_' + props.reportType) + '】',
+      cid_path: props.defaultCondition?.cid_path || '',
+      last_7_sales_start: props.defaultCondition?.last_7_sales_start || '',
+      last_7_sales_end: props.defaultCondition?.last_7_sales_end || '',
+      price_start: props.defaultCondition?.price_start || '',
+      price_end: props.defaultCondition?.price_end || '',
+      rate: props.defaultCondition?.rate || '100'
+    })
+
+    function formatter() {
+      condition.report_title = condition.report_title.replace(/^\s*|\s*$/g, '')
+    }
+
+    function formatterNum(key) {
+      condition[key] = (condition[key] + '').replace(/\D/g, '')
+    }
+
+    function initCondition() {
+      if (
+        props.defaultCondition.cid_path &&
+        condition.cid_path !== props.defaultCondition.cid_path
+      ) {
+        condition.cid_path = ''
+      }
+    }
+
+    async function init() {
+      setTimeout(() => {
+        initCondition()
+      }, 100)
+
+      initFlag.value = true
+    }
+
+    init()
+
+    function getCategory(cid) {
+      condition.cid_path = cid
+    }
+
+    return {
+      condition: toRaw(condition),
+      ...toRefs(condition),
+      formatter,
+
+      formatterNum,
+      getCategory
+    }
+  }
+}
+</script>
+<style lang="scss" scoped>
+:deep(.condition-input2) {
+  width: 170px !important;
+}
+</style>
