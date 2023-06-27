@@ -106,8 +106,9 @@ export default {
         props.defaultCondition?.report_title ||
         '【' + $t('$dashboard_report_' + props.reportType) + '】',
       cid_path: props.defaultCondition?.cid_path || '',
-      last_7_sales_start: props.defaultCondition?.last_7_sales_start || '',
-      last_7_sales_end: props.defaultCondition?.last_7_sales_end || '',
+      last_7_sales_start:
+        (props.defaultCondition?.last_7_sales_start / 1000) || '',
+      last_7_sales_end: (props.defaultCondition?.last_7_sales_end / 1000) || '',
       price_start: props.defaultCondition?.price_start || '',
       price_end: props.defaultCondition?.price_end || '',
       rate: props.defaultCondition?.rate || '100'

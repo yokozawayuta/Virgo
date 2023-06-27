@@ -42,6 +42,9 @@ const myDirective = {
   // 在绑定元素的父组件
   // 及他自己的所有子节点都挂载完成后调用
   mounted(el, binding, vnode, prevVnode) {
+    if (binding?.value?.cancel === true) {
+      return
+    }
     const scrollParent = binding?.value?.parent || window
     const uid = binding.instance._.uid
     const newDomId = uid + 'clone'
@@ -65,6 +68,9 @@ const myDirective = {
   beforeUnmount(el, binding, vnode, prevVnode) {},
   // 绑定元素的父组件卸载后调用
   unmounted(el, binding, vnode, prevVnode) {
+    if (binding?.value?.cancel === true) {
+      return
+    }
     const scrollParent = binding?.value?.parent || window
     const uid = binding.instance._.uid
     scrollParent.removeEventListener('scroll', fixFunObj[uid], true)

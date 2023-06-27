@@ -31,6 +31,7 @@
           @changeSort="changeSort($event)"
           class="max-table max-table1"
           :style="{ height: emptyReport ? '350px' : '100%' }"
+          :cancelSticky="true"
         >
           <template #empty>
             <span>{{ $t('$dashboard_noData') }}</span>
@@ -58,6 +59,8 @@ import { cloneDeep } from 'lodash'
 
 import imgURL from 'src/assets/img/sample_img_4@1x.png'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
+import { messageBox } from 'src/util/messagebox'
 import { numFormat } from 'src/util/numFormat'
 
 import NTable from 'src/components/NTable.vue'
@@ -128,6 +131,7 @@ export default {
         label: $t('$itemName'),
         prop: 'item_title',
         width: 'auto',
+        minWidth: 300,
         render(h, row) {
           if (props.emptyReport) {
             return <span class="table-title">{row.item_title}</span>
@@ -153,7 +157,7 @@ export default {
       {
         label: $t('$dashboard_newItem_1'),
         prop: 'shop_title',
-        width: 20,
+        width: 100,
         fitColumn: true
       },
 
@@ -219,7 +223,7 @@ export default {
           } else {
             return (
               <i
-                class="fas fa-share-square pointer"
+                class="fas fa-share-square pointer link-color"
                 onClick={() => linkTo(row)}
               ></i>
             )
@@ -276,15 +280,23 @@ export default {
       return arr
     }
 
+    const getAllAuthPro = (auth) => {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+
     function linkTo(row) {
       if (props.emptyReport) {
         return
       }
 
+      if (!getAllAuthPro('ItemController') || getAllAuthPro('ItemInvisible')) {
+        messageBox('noAuth')
+        return
+      }
       if (props.reportType === 5) {
         const params = {
           Cpage: props.data.info.market,
-          unique_item_code: encodeURIComponent(row.unique_item_code),
+          unique_item_code: row.unique_item_code,
           platform_shop_code: encodeURIComponent(row.platform_shop_code)
         }
         const routeData = router.resolve({

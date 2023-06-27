@@ -221,6 +221,19 @@ export function setReport(params) {
     }
 
     rules.push({
+      key: 'cid_path',
+      rules: ['noEmpty'],
+      errorHandle: () => {
+        ElMessage({
+          message: `変更できませんでした。<br/>
+          カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
+          type: 'error',
+          dangerouslyUseHTMLString: true
+        })
+      }
+    })
+
+    rules.push({
       key: '',
       rules: ['endIsBiggerThanStart'],
       params: ['last_7_sales_start', 'last_7_sales_end'],
@@ -238,6 +251,18 @@ export function setReport(params) {
     if (params.sales_start) {
       params.sales_start = params.sales_start * 1000
     }
+    rules.push({
+      key: 'cid_path',
+      rules: ['noEmpty'],
+      errorHandle: () => {
+        ElMessage({
+          message: `変更できませんでした。<br/>
+          カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
+          type: 'error',
+          dangerouslyUseHTMLString: true
+        })
+      }
+    })
   }
 
   const validator = new Validator(rules, params)
