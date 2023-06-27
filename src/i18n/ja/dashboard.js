@@ -65,10 +65,47 @@ const dashboard3 = {
   $dashboard_shopCategory_26: '過去14日間'
 }
 
+const dashboard4 = {
+  $dashboard_categoryGrowth_1: '順位',
+  $dashboard_categoryGrowth_2: '売上指数（千円）',
+  $dashboard_categoryGrowth_3: '前月シェア増減増減額（千円）',
+  $dashboard_categoryGrowth_4: '前年シェア増減増減額（千円）',
+  $dashboard_categoryGrowth_5: '成長率',
+  $dashboard_categoryGrowth_6: '縮小率',
+  $dashboard_categoryGrowth_7: '変動タイプ',
+  $dashboard_categoryGrowth_8: '成長',
+  $dashboard_categoryGrowth_9: '縮小',
+  $dashboard_categoryGrowth_10: '条件',
+  $dashboard_categoryGrowth_11: '第{value}階層のみ対象',
+  $dashboard_categoryGrowth_12: '全階層対象',
+  $dashboard_categoryGrowth_13: '下限規模（千円）'
+}
+
+const dashboard5 = {
+  $dashboard_newItem_1: 'ショップ名',
+  $dashboard_newItem_2: 'ポイント',
+  $dashboard_newItem_3: '価格',
+  $dashboard_newItem_4: '最近7日間',
+  $dashboard_newItem_5: '売上指数',
+  $dashboard_newItem_6: '（千円）',
+  $dashboard_newItem_7: 'レビュー数',
+  $dashboard_newItem_8: 'ランク入り日付',
+  $dashboard_newItem_9: '商品評価',
+  $dashboard_newItem_10: '販売量倍率(%)',
+  $dashboard_newItem_11:
+    '最近7日間売上指数（千円）の前の7日間に対する販売量の倍率を設定できます',
+  $dashboard_newItem_12: '最近7日間売上指',
+  $dashboard_newItem_13: ' 数（千円）',
+  $dashboard_newItem_14: '抽出したい商品の売上指数の範囲を設定できます',
+  $dashboard_newItem_15: '価格带',
+  $dashboard_newItem_16: '抽出したい商品の価格帯の範囲を設定できます'
+}
 export default {
   ...dashboard,
   ...dashboard2,
   ...dashboard3,
+  ...dashboard4,
+  ...dashboard5,
   $dashboard: 'ダッシュボードβ版',
   $dashboard_title: 'ダッシュボードで表示したいレポートは',
   $dashboard_title1:

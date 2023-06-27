@@ -94,18 +94,18 @@ export default {
     })
     const tableNameList = [
       {
-        label: '順位',
+        label: $t('$dashboard_categoryGrowth_1'),
         prop: 'rk',
         width: '70',
         sortable: 'custom'
       },
       {
-        label: 'ジャンル',
+        label: $t('$dashboard_shopCategory_10'),
         prop: 'cid_path_title',
         width: 'auto'
       },
       {
-        label: '売上指数（千円）',
+        label: $t('$dashboard_categoryGrowth_2'),
         prop: 'sales',
         width: '250',
         sortable: 'custom'
@@ -113,14 +113,17 @@ export default {
       {
         label:
           props.data.info.compare_type === 'mom'
-            ? '前月シェア増減増減額（千円）'
-            : '前年シェア増減増減額（千円）',
+            ? $t('$dashboard_categoryGrowth_3')
+            : $t('$dashboard_categoryGrowth_4'),
         prop: 'sales_growth',
         width: '250',
         sortable: 'custom'
       },
       {
-        label: props.data.info.is_increased * 1 ? '成長率' : '縮小率',
+        label:
+          props.data.info.is_increased * 1
+            ? $t('$dashboard_categoryGrowth_5')
+            : $t('$dashboard_categoryGrowth_6'),
         prop: 'sales_growth_rate',
         width: '200',
         sortable: 'custom'

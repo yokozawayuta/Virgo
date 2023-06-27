@@ -36,10 +36,8 @@
 
     <p class="condition" v-if="reportType === 5">
       <span class="condition-title">
-        販売量倍率(%)
-        <Tooltip
-          msg="最近7日間売上指数（千円）の前の7日間に対する販売量の倍率を設定できます"
-        ></Tooltip>
+        {{ $t('$dashboard_newItem_10') }}
+        <Tooltip :msg="$t('$dashboard_newItem_11')"></Tooltip>
       </span>
       <el-input
         v-model.number="rate"
@@ -50,10 +48,10 @@
     </p>
     <p class="condition">
       <span class="condition-title">
-        最近7日間売上指
+        {{ $t('$dashboard_newItem_12') }}
         <br />
-        数（千円）
-        <Tooltip msg="抽出したい商品の売上指数の範囲を設定できます"></Tooltip>
+        {{ $t('$dashboard_newItem_13') }}
+        <Tooltip :msg="$t('$dashboard_newItem_14')"></Tooltip>
       </span>
       <el-input
         v-model.number="last_7_sales_start"
@@ -69,8 +67,8 @@
     </p>
     <p class="condition">
       <span class="condition-title">
-        価格带
-        <Tooltip msg="抽出したい商品の価格帯の範囲を設定できます"></Tooltip>
+        {{ $t('$dashboard_newItem_15') }}
+        <Tooltip :msg="$t('$dashboard_newItem_16')"></Tooltip>
       </span>
       <el-input
         v-model.number="price_start"

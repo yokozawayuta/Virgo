@@ -144,27 +144,27 @@ export default {
       },
 
       {
-        label: 'ジャンル',
+        label: $t('$dashboard_shopCategory_10'),
         prop: 'cid_name',
         width: 80,
         fitColumn: true
       },
 
       {
-        label: 'ショップ名',
+        label: $t('$dashboard_newItem_1'),
         prop: 'shop_title',
         width: 20,
         fitColumn: true
       },
 
       {
-        label: 'ポイント',
+        label: $t('$dashboard_newItem_2'),
         prop: 'point',
         width: 80,
         fitColumn: true
       },
       {
-        label: '価格',
+        label: $t('$dashboard_newItem_3'),
         prop: 'price',
         sortable: 'custom',
         width: 80,
@@ -179,30 +179,30 @@ export default {
         headerRender(h, row) {
           return (
             <div>
-              <span>最近7日間</span>
+              <span>{$t('$dashboard_newItem_4')}</span>
               <br />
-              <span>売上指数</span>
+              <span>{$t('$dashboard_newItem_5')}</span>
               <br />
-              <span>（千円）</span>
+              <span>{$t('$dashboard_newItem_6')}</span>
             </div>
           )
         }
       },
       {
-        label: 'レビュー数',
+        label: $t('$dashboard_newItem_7'),
         prop: 'review_num',
         sortable: 'custom',
         width: 120,
         fitColumn: true
       },
       {
-        label: 'ランク入り日付',
+        label: $t('$dashboard_newItem_8'),
         prop: 'rank_date',
         width: 120,
         fitColumn: true
       },
       {
-        label: '商品評価',
+        label: $t('$dashboard_newItem_9'),
         prop: 'review_rate',
         sortable: 'custom',
         width: 120,
