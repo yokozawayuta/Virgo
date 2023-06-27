@@ -208,8 +208,8 @@ export default {
       const params = {
         Cpage: props.data.info.market,
         cid_path: encodeURIComponent(row.cid_path),
-        date_start: props.data.info.target_date,
-        date_end: props.data.info.target_date,
+        date_start: props.data.info.date_range,
+        date_end: props.data.info.date_range,
         type: '5'
       }
       const routeData = router.resolve({
