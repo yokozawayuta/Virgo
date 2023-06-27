@@ -781,7 +781,9 @@ export default {
     onMounted(() => {
       init()
       window.addEventListener('resize', () => {
-        resize()
+        setTimeout(() => {
+          resize()
+        }, 50)
       })
     })
 
