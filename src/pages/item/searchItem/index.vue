@@ -9,7 +9,7 @@
     </div>
     <div class="tab2 active2">
       <span>
-        <q-icon name="fas fa-chart-line"></q-icon>
+        <q-icon name="fas fa-search"></q-icon>
         {{ $t('$searchItem') }}
       </span>
     </div>
