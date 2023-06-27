@@ -75,6 +75,9 @@ export default defineComponent({
       endDate: dateEnd
     })
 
+    const thisYear = new Date(dayjs(dateStart).format('YYYY-MM'))
+    const lastTear = thisYear.setFullYear(thisYear.getFullYear() - 1)
+
     const monthlyConditionState = reactive({
       market,
       date_type: 'month',
@@ -83,8 +86,10 @@ export default defineComponent({
         : '',
       startDate: dayjs(dateStart).format('YYYY-MM'),
       endDate: dayjs(dateEnd).format('YYYY-MM'),
-      options: getMonthsInRange(dateStart, dateEnd)
+      options: getMonthsInRange(lastTear, dateEnd)
     })
+
+    console.log(lastTear)
 
     const itemState = reactive({
       itemTitle: '',
