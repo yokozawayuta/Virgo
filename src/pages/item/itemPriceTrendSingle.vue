@@ -89,8 +89,6 @@ export default defineComponent({
       options: getMonthsInRange(lastTear, dateEnd)
     })
 
-    console.log(lastTear)
-
     const itemState = reactive({
       itemTitle: '',
       itemImage: '',
@@ -156,7 +154,7 @@ export default defineComponent({
       const salesData = response.data.data.list[0].trend.map((value) => {
         return {
           date: value.date,
-          sales: value.sales / 1000,
+          sales: Math.round(value.sales / 1000),
           num: value.num
         }
       })
@@ -190,7 +188,7 @@ export default defineComponent({
         date_end: monthlyConditionState.endDate,
         dl_type: option
       }
-      NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, 'xls')
+      NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, option)
     }
 
     onMounted(() => {

@@ -44,7 +44,6 @@ export default defineComponent({
         data: [],
         position: 'left',
         nameLocation: 'middle',
-        nameRotate: 90,
         splitLine: {
           show: true
         },
@@ -53,13 +52,19 @@ export default defineComponent({
           fontStyle: 'normal',
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
-          fontSize: 11
+          fontSize: 11,
+          width: 100, // ラベルの幅を60ピクセルに指定
+          overflow: 'truncate'
         }
       },
       xAxis: {
-        labels: {
-          step: 1,
-          rotation: -45
+        axisLabel: {
+          fontSize: 11,
+          color: '#000',
+          fontStyle: 'normal',
+          fontWeight: 'normal',
+          fontFamily: 'Helvetica',
+          rotate: 30
         }
       },
       series: []

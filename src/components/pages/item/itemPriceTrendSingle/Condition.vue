@@ -35,7 +35,6 @@
           </el-row>
         </el-form>
       </el-col>
-      {{ itemState }}
       <el-col :span="14">
         <el-row align="middle">
           <el-col :span="18">
