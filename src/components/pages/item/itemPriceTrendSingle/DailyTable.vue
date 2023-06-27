@@ -55,6 +55,7 @@ export default defineComponent({
     const state = computed(() => {
       const sales = props.resultState.sales
       const prices = props.resultState.prices
+      const minPrices = props.resultState.minPrices
       const categoryRanks = props.resultState.categoryRanks
 
       if (categoryRanks.length === 0) {
@@ -72,6 +73,10 @@ export default defineComponent({
             {
               label: '価格',
               prop: 'price'
+            },
+            {
+              label: '最低価格',
+              prop: 'minPrice'
             },
             {
               label: 'ジャンルランク',
@@ -109,7 +114,8 @@ export default defineComponent({
       const result = sales.map((element, index) => {
         const data = {
           ...element,
-          price: prices[index].value
+          price: prices[index].value,
+          minPrice: minPrices[index].value
         }
 
         for (let i = 0; i < categoryRanks.length; i++) {
@@ -134,6 +140,10 @@ export default defineComponent({
         {
           label: '価格',
           prop: 'price'
+        },
+        {
+          label: '最低価格',
+          prop: 'minPrice'
         },
         {
           label: 'ジャンルランク',
