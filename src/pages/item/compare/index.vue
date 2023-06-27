@@ -5,7 +5,7 @@
   <ItemCompareResultTable @download="handleDownload" />
 </template>
 <script>
-import { defineComponent, reactive, toRefs, ref, provide, watch } from 'vue'
+import { defineComponent, reactive, toRefs, ref, provide } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { ITEM_URL } from 'src/api/item.js'
@@ -57,10 +57,6 @@ export default defineComponent({
       NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, type)
     }
 
-    watch(
-      () => checkedUniqueItemCodesRef.value?.length,
-      () => {}
-    )
     return {
       checkedUniqueItemCodesRef,
       handleDownload,

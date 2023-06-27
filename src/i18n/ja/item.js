@@ -21,6 +21,7 @@ export default {
   $daily: '日次',
   $thousandYen: '千円',
   $salesIndexUnitOfThousandYen: '売上指数(千円)',
+  $salesIndexUnitOfYen: '売上指数(円)',
   $lastSaleAll2: '直近売上指数(千円)',
   $7days: '7日',
   $14days: '14日',

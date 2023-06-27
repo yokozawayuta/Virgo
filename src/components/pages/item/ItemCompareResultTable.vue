@@ -82,7 +82,7 @@ export default defineComponent({
       tableData: [],
       tableName: [],
       unique_item_codes: inject('checkedUniqueItemCodes'),
-      checkedName: []
+      trendRankResult: inject('trendRankResult')
     })
 
     const resize = () => {
@@ -276,12 +276,10 @@ export default defineComponent({
     }
     const checkAllCheckbox = () => {
       state.unique_item_codes = []
-      state.checkedName = []
-
       for (const element of state.tableData) {
         state.unique_item_codes.push(element?.unique_item_code)
-        state.checkedName.push(element?.item_title)
       }
+
       const el = document.getElementsByClassName('each-check')
       for (const element of el) {
         element.checked = true
@@ -289,14 +287,12 @@ export default defineComponent({
     }
     const checkCheckbox = (uniqueItemCode, name) => {
       state.unique_item_codes.push(uniqueItemCode)
-      state.checkedName.push(name)
     }
     const clearCheckbox = (uniqueItemCode, name) => {
       const index = state.unique_item_codes.indexOf(uniqueItemCode)
       state.unique_item_codes.splice(index, 1)
-      const index2 = state.checkedName.indexOf(name)
-      state.checkedName.splice(index2, 1)
     }
+
     /**
      * end of checkbox
      * */

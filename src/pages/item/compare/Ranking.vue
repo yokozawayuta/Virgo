@@ -53,7 +53,8 @@ export default defineComponent({
       market: route.query?.Cpage || 'rakuten',
       loading: false,
       unique_item_codes: prop.uniqueItemCodes,
-      result: inject('trendRankResult')
+      result: inject('trendRankResult'),
+      checkedUniqueItemCodes: inject('checkedUniqueItemCodes')
     })
     const fetchDailyData = () => {
       if (!dayStartRef.value) {
@@ -63,9 +64,14 @@ export default defineComponent({
       if (state.result) {
         state.result.value = null
       }
+      const uic =
+        state.checkedUniqueItemCodes?.length !== 0 &&
+        state.checkedUniqueItemCodes?.length < state.unique_item_codes?.length
+          ? state.checkedUniqueItemCodes
+          : state.unique_item_codes
       const params = {
         market: state.market,
-        unique_item_codes: state.unique_item_codes,
+        unique_item_codes: uic,
         date_type: 'day',
         date_start: dayStartRef.value,
         date_end: dayEndRef.value

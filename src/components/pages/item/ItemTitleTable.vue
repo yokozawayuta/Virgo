@@ -4,7 +4,7 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-list"></q-icon>
-          {{ $t('$detail') }}
+          {{ $t('$addChangeName') }}
         </div>
       </template>
       <template #btns>
@@ -41,7 +41,6 @@
           stripe
           :tableName="tableName"
           :tableData="tableData"
-          :headerMethod="headerMethod"
           :arraySpanMethod="arraySpanMethod"
         >
           <template #empty>
@@ -220,16 +219,6 @@ export default defineComponent({
       })
     }
 
-    const headerMethod = ({ row, column, rowIndex, columnIndex }) => {
-      if (rowIndex === 0) {
-        if (columnIndex === 1) {
-          row[1].colSpan = 2
-        }
-        if (columnIndex === 2) {
-          return { display: 'none' }
-        }
-      }
-    }
     const arraySpanMethod = ({ row, column, rowIndex, columnIndex }) => {
       return [1, 1]
     }
@@ -255,7 +244,6 @@ export default defineComponent({
     return {
       tableData,
       linkTo,
-      headerMethod,
       arraySpanMethod,
       getAllAuthPro,
       emitDownload,

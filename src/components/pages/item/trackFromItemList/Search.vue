@@ -101,6 +101,7 @@ import {
 
 import ChartFrame from 'src/components/ChartFrame.vue'
 import ConditionFrame from 'src/components/ConditionFrame.vue'
+import NButton from 'src/components/NButton.vue'
 import NTable from 'src/components/NTable.vue'
 import ResultFrame from 'src/components/ResultFrame.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'

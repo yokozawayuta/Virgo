@@ -50,7 +50,7 @@ import { useRoute } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { useChart } from 'src/util/chart.js'
-import { numFormat } from 'src/util/numFormat.js'
+import { formatSalesUnit } from 'src/util/numFormat.js'
 
 import { ResultFrame, ChartFrame, NButton } from 'src/components/'
 
@@ -70,7 +70,7 @@ export default defineComponent({
     const route = useRoute()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
-      title: $t('$monthly') + $t('$salesIndexUnitOfThousandYen'),
+      title: $t('$monthly') + $t('$salesIndexUnitOfYen'),
       showNoData: false,
       chartId: 'month',
       result: inject('monthlySalesResult'),
@@ -98,7 +98,7 @@ export default defineComponent({
                         ${seriesName}
                       </td>
                       <td align="right">
-                        ${numFormat(data / 1000)}${$t('$thousandYen')}
+                        ${formatSalesUnit(data)}
                       </td>
                     </tr>`,
               ''
@@ -196,7 +196,7 @@ export default defineComponent({
         {
           axisLabel: {
             formatter: function (value) {
-              return value / 1000 + '千円'
+              return formatSalesUnit(value)
             },
             color: '#000',
             fontStyle: 'normal',

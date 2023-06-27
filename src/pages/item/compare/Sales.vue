@@ -3,15 +3,7 @@
   <ItemCompareSalesChart :loading="loading" @download="emitDownload" />
 </template>
 <script>
-import {
-  defineComponent,
-  reactive,
-  toRefs,
-  watch,
-  onMounted,
-  inject,
-  nextTick
-} from 'vue'
+import { defineComponent, reactive, toRefs, watch, inject, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { getItemsTrendSales, RESPONSE_CODE_SUCCESS } from 'src/api/item.js'
@@ -88,10 +80,6 @@ export default defineComponent({
         })
       }
     )
-
-    onMounted(() => {
-      //
-    })
 
     return {
       emitDownload,
