@@ -31,7 +31,7 @@ export default defineComponent({
         bottom: '30px'
       },
       legend: {
-        show: false,
+        show: true,
         y: 'bottom'
       },
       tooltip: {
@@ -71,10 +71,17 @@ export default defineComponent({
       const priceState = state.prices.map((value) => {
         return value.value
       })
+      const minPriceState = state.minPrices.map((value) => {
+        return value.value
+      })
       const series = [
         {
-          name: '',
+          name: '価格',
           data: priceState
+        },
+        {
+          name: '最低価格',
+          data: minPriceState
         }
       ]
 

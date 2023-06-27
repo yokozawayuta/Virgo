@@ -100,6 +100,7 @@ export default defineComponent({
     const resultState = reactive({
       sales: [],
       prices: [],
+      minPrices: [],
       monthly: [],
       categoryRanks: []
     })
@@ -109,7 +110,8 @@ export default defineComponent({
         market,
         unique_item_code: conditionState.unique_item_code,
         date_start: conditionState.startDate,
-        date_end: conditionState.endDate
+        date_end: conditionState.endDate,
+        with_sales: 1 // amazonの場合は常に1で取得
       }
       const { data } = await getItemTrendDetail(params)
       const info = data.data.info
@@ -123,6 +125,7 @@ export default defineComponent({
       itemState.updatedAt = info.updated_at
 
       resultState.prices = data.data.price
+      resultState.minPrices = data.data.min_price
 
       currentBreadCrumb.value = [
         { linkName: info.item_title },
