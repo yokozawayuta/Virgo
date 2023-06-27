@@ -46,7 +46,7 @@ export default defineComponent({
     NTable,
     ChartFrame
   },
-  emits: ['download'],
+  emits: ['downloadMonth'],
   props: {
     resultState: {
       require: true
@@ -75,11 +75,7 @@ export default defineComponent({
     })
 
     const download = (type) => {
-      const params = {
-        type,
-        isDay: false
-      }
-      emit('download', params)
+      emit('downloadMonth', type)
     }
 
     const getAllAuthPro = (auth) => {

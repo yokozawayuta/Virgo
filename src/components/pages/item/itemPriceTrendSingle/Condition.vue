@@ -35,6 +35,7 @@
           </el-row>
         </el-form>
       </el-col>
+      {{ itemState }}
       <el-col :span="14">
         <el-row align="middle">
           <el-col :span="18">
@@ -112,7 +113,7 @@ export default defineComponent({
     }
 
     const getResult = () => {
-      emit('get-result', 'day')
+      emit('get-result')
     }
     return {
       condition,

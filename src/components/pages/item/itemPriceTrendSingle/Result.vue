@@ -17,9 +17,13 @@
     v-if="showingType === 1"
     :isLoading="isLoading"
     :resultState="resultState"
-    @download="download"
+    @downloadMonth="downloadMonth"
   />
-  <MonthlyTable v-else :resultState="resultState" @download="download" />
+  <MonthlyTable
+    v-else
+    :resultState="resultState"
+    @downloadMonth="downloadMonth"
+  />
 </template>
 
 <script>
@@ -42,7 +46,7 @@ export default defineComponent({
     MonthlyCondition,
     MonthlyTable
   },
-  emits: ['get-result', 'download'],
+  emits: ['get-result', 'download', 'downloadMonth'],
   props: {
     isLoading: {
       type: Boolean,
@@ -63,17 +67,22 @@ export default defineComponent({
     }
   },
   setup(props, { emit }) {
-    const getResult = (data) => {
-      emit('get-result', data)
+    const getResult = () => {
+      emit('get-result')
     }
 
     const download = (type) => {
       emit('download', type)
     }
 
+    const downloadMonth = (option) => {
+      emit('downloadMonth', option)
+    }
+
     return {
       getResult,
-      download
+      download,
+      downloadMonth
     }
   }
 })

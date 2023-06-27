@@ -39,7 +39,7 @@ export default defineComponent({
     ChartFrame,
     NButton
   },
-  emits: ['download'],
+  emits: ['downloadMonth'],
   props: {
     isLoading: {
       type: Boolean,
@@ -133,11 +133,7 @@ export default defineComponent({
     }
 
     const download = (type) => {
-      const params = {
-        type,
-        isDay: false
-      }
-      emit('download', params)
+      emit('downloadMonth', type)
     }
 
     const getAllAuthPro = (auth) => {
