@@ -1,11 +1,5 @@
 <template>
-  <ItemBreadcrumbOld v-if="isOld" />
-  <Suspense v-else>
-    <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
-    <template #fallback>
-      <p style="padding: 0 26px">Loading...</p>
-    </template>
-  </Suspense>
+  <ItemBreadcrumbOld />
   <Sales :uniqueItemCodes="uniqueItemCodes" @download="handleDownload" />
   <Ranking :uniqueItemCodes="uniqueItemCodes" />
   <ItemCompareResultTable @download="handleDownload" />
@@ -19,7 +13,6 @@ import { NDownLoad } from 'src/util/download'
 
 import {
   ItemBreadcrumbOld,
-  ItemBreadCrumb,
   ItemCompareResultTable
 } from 'src/components/pages/item/'
 
@@ -30,7 +23,6 @@ export default defineComponent({
   name: 'ItemCompareIndex',
   components: {
     ItemBreadcrumbOld,
-    ItemBreadCrumb,
     Sales,
     Ranking,
     ItemCompareResultTable
@@ -69,14 +61,8 @@ export default defineComponent({
       () => checkedUniqueItemCodesRef.value?.length,
       () => {}
     )
-    // FIXME:
-    // 古いパンくずリストを使うかどうか
-    const isOld = true
-    const currentBreadCrumb = ref([])
     return {
       checkedUniqueItemCodesRef,
-      isOld,
-      currentBreadCrumb,
       handleDownload,
       ...toRefs(state)
     }

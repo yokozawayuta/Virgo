@@ -32,7 +32,7 @@ const state = reactive({
       linkName: $t('$itemAnalysis'),
       routerParam: {
         path: '',
-        name: 'catalogList', // FIXME: 商品分析のTOPはどこに飛ばせば？
+        name: 'catalogList',
         query: filterParams({ Cpage: market })
       }
     }
@@ -54,7 +54,7 @@ watchEffect(() => {
         }
       ]
     : [
-        { linkName: $t('$all') }, // TODO: ALL == catalogListで冗長では？
+        { linkName: $t('$all') },
         {
           linkName: $t('$gotoItemInCatalog'),
           routerParam: {
