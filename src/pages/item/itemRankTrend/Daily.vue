@@ -2,15 +2,15 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form label-width="120px" label-position="left" class="shop-form">
       <el-form-item :label="$t('$logDate')">
-        <NDatePicker v-model="dateStart"></NDatePicker>
+        <NDatePicker v-model="dateStart" />
         &nbsp;~&nbsp;
-        <NDatePicker v-model="dateEnd"></NDatePicker>
-      </el-form-item>
-      <div class="b-flex">
+        <div class="q-mr-md">
+          <NDatePicker v-model="dateEnd" />
+        </div>
         <NButton colorType="blue" @click="fetchDailyData()">
           {{ $t('$search') }}
         </NButton>
-      </div>
+      </el-form-item>
     </el-form>
   </ConditionFrame>
   <ResultFrame>
@@ -221,3 +221,13 @@ export default defineComponent({
   }
 })
 </script>
+<style scoped lang="scss">
+:deep(.el-form-item__label) {
+  align-items: center;
+  height: 44px;
+}
+
+:deep(.el-form-item) {
+  margin-bottom: 0;
+}
+</style>

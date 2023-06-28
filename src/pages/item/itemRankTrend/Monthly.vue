@@ -6,13 +6,12 @@
           v-model:startMonth="dateStart"
           v-model:endMonth="dateEnd"
           :monthArr="monthOption"
+          class="q-mr-md"
         />
-      </el-form-item>
-      <div class="b-flex">
         <NButton colorType="blue" @click.stop="fetchMonthlyData()">
           {{ $t('$search') }}
         </NButton>
-      </div>
+      </el-form-item>
     </el-form>
   </ConditionFrame>
   <ResultFrame>
@@ -152,5 +151,13 @@ export default defineComponent({
 :deep(.errorMsg) {
   margin-bottom: 0;
   margin-left: 6px;
+}
+
+:deep(.el-input__wrapper) {
+  width: 116px;
+}
+
+:deep(.el-form-item) {
+  margin-bottom: 0;
 }
 </style>

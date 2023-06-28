@@ -50,7 +50,7 @@ import { useRoute } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { useChart } from 'src/util/chart.js'
-import { formatSalesUnit, numFormat } from 'src/util/numFormat.js'
+import { numFormat } from 'src/util/numFormat.js'
 
 import { ResultFrame, ChartFrame, NButton } from 'src/components/'
 
@@ -94,17 +94,19 @@ export default defineComponent({
               (html, { color, seriesName, data }) =>
                 `${html}
                     <tr>
-                      <td style="color:${color}">
+                      <td style="color:${excludePaleBlue(color)}">
                         ${seriesName}
                       </td>
                       <td style="width:30px;">
                         &nbsp;
                       </td>
                       <td align="right">
-                        ${formatSalesUnit(
-                          data
-                        )} <span style="font-weight:normal; font-weight:8px; color:#666">
-                          (¥${numFormat(data)})</span>
+                        <span style="font-size:14px;">
+                        ${numFormat(data)}円</span>
+                      </td>
+                      <td align="left">
+                        <span style="font-weight:normal; font-size:8px; color:#666">
+                          (約${formatSalesUnitModify(data)} )</span>
                       </td>
                     </tr>`,
               ''
@@ -195,7 +197,8 @@ export default defineComponent({
         show: true,
         bottom: '10',
         textStyle: {
-          fontSize: 10
+          fontSize: 10,
+          fontWeight: 'bold'
         }
       }
 
@@ -207,14 +210,14 @@ export default defineComponent({
           name: $t('$monthly') + $t('$salesIndexUnitOfYen'),
           position: 'left',
           nameLocation: 'middle',
-          nameGap: 65,
+          nameGap: 50,
           nameRotate: 90,
           splitLine: {
             show: true
           },
           axisLabel: {
             formatter: function (value) {
-              return formatSalesUnit(value)
+              return formatSalesUnitModify(value)
             },
             color: '#000',
             fontStyle: 'normal',
@@ -323,7 +326,35 @@ export default defineComponent({
       }
     }
 
+    const excludePaleBlue = (color) => {
+      if (color === 'rgba(63,144,237,0.2)') {
+        return '#333333'
+      } else {
+        return color
+      }
+    }
+
+    function formatSalesUnitModify(item, decimals = 0, isAxisUnit = false) {
+      if (item >= 95000000) {
+        return numFormat(item / 100000000, decimals) + '億円'
+      } else if (item > 9500000) {
+        return numFormat(item / 10000000, decimals) + '千万円'
+      } else if (item > 950000) {
+        return numFormat(item / 1000000, decimals) + '百万円'
+      } else if (item > 95000) {
+        return numFormat(item / 100000, decimals) + '十万円'
+      } else if (item >= 9500) {
+        return numFormat(item / 1000, decimals) + '千円'
+      } else if (isAxisUnit) {
+        return numFormat(item, decimals) + '円'
+      } else {
+        return numFormat(item) + '円'
+      }
+    }
+
     return {
+      excludePaleBlue,
+      formatSalesUnitModify,
       lineBaseOption,
       mResize,
       generateChart,

@@ -140,6 +140,7 @@ export default {
   $catchError: 'サーバーとの通信に失敗しました',
   $simpleSuccess: '成功しました',
   $splineChart: '曲線グラフ',
+  $advertisement: '広告',
   $trackTypePrice: '価格',
   $trackTypeTitle: '改名',
   $newItemName: '新商品名',
@@ -158,5 +159,11 @@ export default {
   $trackFromItemList: '価格調整履歴',
   $itemNumber: '商品No',
   $compareCaption:
-    '※チェックボックスを操作すると、グラフを商品で絞り込むことができます。'
+    '※チェックボックスを操作すると、グラフを商品で絞り込むことができます。',
+  $externalLink: '外部リンク',
+  $itemRankTrendDescrition: '※本商品の各階層ごとの日次のランク推移です。',
+  $itemRankTrendCaption:
+    '※期間内に一度もランクインしなかった階層は表示されません。',
+  $with: 'あり',
+  $without: 'なし'
 }
