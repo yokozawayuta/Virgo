@@ -26,16 +26,20 @@
 import { defineComponent, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import { _post } from 'boot/axios'
 import dayjs from 'dayjs'
 
+import { CODE } from 'src/api/code.js'
 import {
   getItemsTrendSales,
   getItemTrendDetail,
   ITEM_URL
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 import { NDownLoad } from 'src/util'
 import { getMonthsInRange } from 'src/util/date.js'
+import { open, close } from 'src/util/loading'
 
 import ItemPriceTrendBreadCrumb from 'src/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
 import Condition from 'src/components/pages/item/itemPriceTrendSingle/Condition.vue'
@@ -57,7 +61,7 @@ export default defineComponent({
     console.log(router)
     const { dateStart, dateEnd } = initDate('amazon')
     const market = 'amazon'
-    const listOfAsin = []
+    const listOfAsin = ['listOfAsin']
 
     const selectedTab = ref('')
     const currentBreadCrumb = ref([])
@@ -93,7 +97,7 @@ export default defineComponent({
       itemTitle: '',
       itemImage: '',
       itemUrl: '',
-      rankAsin: '',
+      asin: '',
       price: 0,
       reviewNum: '',
       reviewRate: 0,
@@ -122,7 +126,7 @@ export default defineComponent({
       itemState.itemTitle = info.item_title
       itemState.itemImage = info.item_image
       itemState.itemUrl = info.item_url
-      itemState.rankAsin = info.rank_asin
+      itemState.rankAsin = info.asin
       itemState.price = info.price
       itemState.reviewNum = info.review_num
       itemState.reviewRate = info.review_rate
@@ -134,6 +138,7 @@ export default defineComponent({
       resultState.sales = data.data.sales_data
 
       isLoading.value = false
+      showingType.value = conditionState.reportType
 
       currentBreadCrumb.value = [
         { linkName: info.item_title },
@@ -159,7 +164,6 @@ export default defineComponent({
         }
       })
       resultState.monthly = salesData
-      showingType.value = conditionState.reportType
       isLoading.value = false
     }
 
@@ -179,7 +183,7 @@ export default defineComponent({
       NDownLoad(params, ITEM_URL.GETITEMTRENDDETAIL, option.type)
     }
 
-    const downloadMonth = (option) => {
+    const downloadMonth = async (option) => {
       const params = {
         market,
         unique_item_codes: [conditionState.unique_item_code],
@@ -188,7 +192,7 @@ export default defineComponent({
         date_end: monthlyConditionState.endDate,
         dl_type: option
       }
-      NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, option)
+      console.log(params)
     }
 
     onMounted(() => {

@@ -50,7 +50,7 @@
             </el-row>
             <el-row>
               <el-col>
-                <p>{{ $t('$asin') }}: {{ itemState.rankAsin }}</p>
+                <p>{{ $t('$asin') }}: {{ itemState.asin }}</p>
               </el-col>
             </el-row>
             <el-row>
