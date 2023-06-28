@@ -98,7 +98,8 @@ const dashboard5 = {
   $dashboard_newItem_13: ' 数（千円）',
   $dashboard_newItem_14: '抽出したい商品の売上指数の範囲を設定できます',
   $dashboard_newItem_15: '価格带',
-  $dashboard_newItem_16: '抽出したい商品の価格帯の範囲を設定できます'
+  $dashboard_newItem_16: '抽出したい商品の価格帯の範囲を設定できます',
+  $dashboard_newItem_17: '商品分析の権限がありません。'
 }
 export default {
   ...dashboard,
