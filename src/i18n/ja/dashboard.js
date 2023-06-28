@@ -98,7 +98,8 @@ const dashboard5 = {
   $dashboard_newItem_13: ' 数（千円）',
   $dashboard_newItem_14: '抽出したい商品の売上指数の範囲を設定できます',
   $dashboard_newItem_15: '価格带',
-  $dashboard_newItem_16: '抽出したい商品の価格帯の範囲を設定できます'
+  $dashboard_newItem_16: '抽出したい商品の価格帯の範囲を設定できます',
+  $dashboard_newItem_17: '商品分析の権限がありません。'
 }
 export default {
   ...dashboard,
@@ -168,5 +169,7 @@ export default {
   $dashboard_lmore: '多いです',
   $dashboard_grow_title5: 'ポイント変更した商品数は前年同月と比べて{value}%',
   $dashboard_grow_title6: '商品調査',
-  $dashboard_grow_title7: '戻る'
+  $dashboard_grow_title7: '戻る',
+  $dashboard_grow_title8: 'ジャンル一覧',
+  $dashboard_grow_title9: 'ショップ詳細データ'
 }

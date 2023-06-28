@@ -18,7 +18,8 @@ export const DASHBOARDURL = {
   GETNOTICESHOPLIST: '/dashboard/get-notice-shop-list',
   GETDASHBOARDTRACKDATA: '/dashboard/get-dashboard-track-data',
   UPDATEREPORTTITLE: '/dashboard/update-title',
-  GETSHOPRISEDETAIL: '/dashboard/get-shop-rise-detail'
+  GETSHOPRISEDETAIL: '/dashboard/get-shop-rise-detail',
+  GETCOMPETITIONMONTHDATA: '/dashboard/get-competition-month-data'
 }
 
 export function setReport(params) {
@@ -324,6 +325,23 @@ export function getDashboardTrackData(params) {
 }
 export function getShopRiseDetail(params) {
   return _post(DASHBOARDURL.GETSHOPRISEDETAIL, params)
+}
+export function getCompetitionMonthData(params) {
+  const rules = [
+    {
+      key: 'date_start',
+      rules: ['dateIsSameOrBefore'],
+      params: ['date_start', 'date_end'],
+      errorHandle: 'errorParams'
+    }
+  ]
+
+  const validator = new Validator(rules, params)
+  const result = validator.validate()
+  if (!result) {
+    return Promise.reject() // need catch the error   like api().then().catch(()=>{ //do nothing //})
+  }
+  return _post(DASHBOARDURL.GETCOMPETITIONMONTHDATA, params)
 }
 
 export function updateReportTitle(params) {

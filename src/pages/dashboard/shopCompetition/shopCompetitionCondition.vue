@@ -24,7 +24,12 @@
     </p>
     <p class="condition">
       <span class="condition-title">{{ $t('$condition11') }}</span>
-      <el-select class="multiple-select" v-model="platform_shop_codes" multiple>
+      <el-select
+        class="multiple-select"
+        v-model="shops"
+        @change="changeShops"
+        multiple
+      >
         <el-option
           v-for="item in selectList"
           :key="item.platform_shop_code"
@@ -77,6 +82,8 @@
 <script>
 import { reactive, toRefs, toRaw, computed, watch, nextTick } from 'vue'
 
+import { cloneDeep } from 'lodash'
+
 import { getNoticeShopList } from 'src/api/dashboard'
 import { $t } from 'src/boot/i18n'
 import { getLastMonth } from 'src/util'
@@ -106,8 +113,10 @@ export default {
       shopList: {},
       categoryRef: null,
       selectList: [],
+      shops: [],
       dateRangeOptions: []
     })
+    state.shops = cloneDeep(condition.platform_shop_codes)
     const dateRangeOptionsList = {
       month: [
         {
@@ -139,6 +148,14 @@ export default {
       ]
     }
     state.dateRangeOptions = dateRangeOptionsList[condition.date_type]
+    watch(
+      () => condition.market,
+      (newVal, oldVal) => {
+        condition.platform_shop_codes = []
+        state.shops = []
+        condition.cid_path = ''
+      }
+    )
     watch(
       () => condition.date_type,
       (newVal, oldVal) => {
@@ -192,6 +209,7 @@ export default {
             state.shopList.rakuten.forEach((item, index) => {
               if (index < 5) {
                 condition.platform_shop_codes.push(item.platform_shop_code)
+                state.shops.push(item.platform_shop_code)
               }
             })
           }
@@ -203,12 +221,20 @@ export default {
     function selectCategory() {
       if (condition.date_type === 'month') {
         nextTick(() => {
-          state.categoryRef.init()
+          // state.categoryRef.init()
         })
       }
     }
     function getCategory(cidPath) {
       condition.cid_path = cidPath
+    }
+    function changeShops(param) {
+      if (param.length <= 5) {
+        condition.platform_shop_codes = cloneDeep(state.shops)
+      } else {
+        state.shops = cloneDeep(condition.platform_shop_codes)
+        alert('最大5ショップまで追加できます。')
+      }
     }
     getShopList()
     return {
@@ -217,7 +243,8 @@ export default {
       ...toRefs(state),
       formatter,
       selectCategory,
-      getCategory
+      getCategory,
+      changeShops
     }
   }
 }

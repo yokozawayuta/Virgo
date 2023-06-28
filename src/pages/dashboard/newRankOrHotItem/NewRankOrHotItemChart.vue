@@ -290,7 +290,7 @@ export default {
       }
 
       if (!getAllAuthPro('ItemController') || getAllAuthPro('ItemInvisible')) {
-        messageBox('noAuth')
+        messageBox($t('$dashboard_newItem_17'))
         return
       }
       if (props.reportType === 5) {

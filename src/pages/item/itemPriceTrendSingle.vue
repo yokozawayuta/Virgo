@@ -6,7 +6,7 @@
       <Condition
         :conditionState="conditionState"
         :itemState="itemState"
-        @get-result="getTrendSales"
+        @get-result="getItemDetail"
       />
       <Result
         :isLoading="isLoading"
@@ -16,6 +16,7 @@
         :showingType="showingType"
         @get-result="getTrendSales"
         @download="download"
+        @downloadMonth="downloadMonth"
       />
     </div>
   </item-price-trend-tab>
@@ -29,7 +30,6 @@ import dayjs from 'dayjs'
 
 import {
   getItemsTrendSales,
-  getItemsTrendRank,
   getItemTrendDetail,
   ITEM_URL
 } from 'src/api/item.js'
@@ -57,7 +57,7 @@ export default defineComponent({
     console.log(router)
     const { dateStart, dateEnd } = initDate('amazon')
     const market = 'amazon'
-    const listOfAsin = []
+    const listOfAsin = ['listOfAsin']
 
     const selectedTab = ref('')
     const currentBreadCrumb = ref([])
@@ -75,6 +75,9 @@ export default defineComponent({
       endDate: dateEnd
     })
 
+    const thisYear = new Date(dayjs(dateStart).format('YYYY-MM'))
+    const lastTear = thisYear.setFullYear(thisYear.getFullYear() - 1)
+
     const monthlyConditionState = reactive({
       market,
       date_type: 'month',
@@ -83,14 +86,14 @@ export default defineComponent({
         : '',
       startDate: dayjs(dateStart).format('YYYY-MM'),
       endDate: dayjs(dateEnd).format('YYYY-MM'),
-      options: getMonthsInRange(dateStart, dateEnd)
+      options: getMonthsInRange(lastTear, dateEnd)
     })
 
     const itemState = reactive({
       itemTitle: '',
       itemImage: '',
       itemUrl: '',
-      rankAsin: '',
+      asin: '',
       price: 0,
       reviewNum: '',
       reviewRate: 0,
@@ -100,29 +103,38 @@ export default defineComponent({
     const resultState = reactive({
       sales: [],
       prices: [],
+      minPrices: [],
       monthly: [],
       categoryRanks: []
     })
 
     const getItemDetail = async () => {
+      isLoading.value = true
       const params = {
         market,
         unique_item_code: conditionState.unique_item_code,
         date_start: conditionState.startDate,
-        date_end: conditionState.endDate
+        date_end: conditionState.endDate,
+        with_sales: 1 // amazonの場合は常に1で取得
       }
       const { data } = await getItemTrendDetail(params)
       const info = data.data.info
       itemState.itemTitle = info.item_title
       itemState.itemImage = info.item_image
       itemState.itemUrl = info.item_url
-      itemState.rankAsin = info.rank_asin
+      itemState.rankAsin = info.asin
       itemState.price = info.price
       itemState.reviewNum = info.review_num
       itemState.reviewRate = info.review_rate
       itemState.updatedAt = info.updated_at
 
       resultState.prices = data.data.price
+      resultState.minPrices = data.data.min_price
+      resultState.categoryRanks = data.data.category_rank
+      resultState.sales = data.data.sales_data
+
+      isLoading.value = false
+      showingType.value = conditionState.reportType
 
       currentBreadCrumb.value = [
         { linkName: info.item_title },
@@ -130,87 +142,53 @@ export default defineComponent({
       ]
     }
 
-    const getTrendSales = async (dateType) => {
+    const getTrendSales = async () => {
       isLoading.value = true
       const params = {
         market,
         unique_item_codes: [conditionState.unique_item_code],
-        date_type: dateType,
-        date_start:
-          dateType === 'day'
-            ? conditionState.startDate
-            : monthlyConditionState.startDate,
-        date_end:
-          dateType === 'day'
-            ? conditionState.endDate
-            : monthlyConditionState.endDate
+        date_type: 'month',
+        date_start: monthlyConditionState.startDate,
+        date_end: monthlyConditionState.endDate
       }
       const response = await getItemsTrendSales(params)
-      if (dateType === 'day') {
-        const salesData = response.data.data.list[0].trend.map((value) => {
-          return {
-            date: value.date,
-            sales: value.sales,
-            num: value.num
-          }
-        })
-        resultState.sales = salesData
-      } else if (dateType === 'month') {
-        const salesData = response.data.data.list[0].trend.map((value) => {
-          return {
-            date: value.date,
-            sales: value.sales / 1000,
-            num: value.num
-          }
-        })
-        resultState.monthly = salesData
-      }
-      showingType.value = conditionState.reportType
+      const salesData = response.data.data.list[0].trend.map((value) => {
+        return {
+          date: value.date,
+          sales: Math.round(value.sales / 1000),
+          num: value.num
+        }
+      })
+      resultState.monthly = salesData
       isLoading.value = false
     }
 
-    const getTrendRank = async () => {
-      const params = {
-        market,
-        unique_item_codes: [conditionState.unique_item_code],
-        date_type: 'day',
-        date_start: conditionState.startDate,
-        date_end: conditionState.endDate
-      }
-      const response = await getItemsTrendRank(params)
-      resultState.categoryRanks = response.data.data.list[0].category_rank
-    }
-
     const download = async (option) => {
-      console.log('download', option)
       const params = {
         market,
-        unique_item_codes: [conditionState.unique_item_code],
-        date_type: option.isDay ? 'day' : 'month',
-        date_start: option.isDay
-          ? conditionState.startDate
-          : monthlyConditionState.startDate,
-        date_end: option.isDay
-          ? conditionState.endDate
-          : monthlyConditionState.endDate,
+        unique_item_code: conditionState.unique_item_code,
+        date_start: conditionState.startDate,
+        date_end: conditionState.endDate,
+        with_sales: 1, // amazonの場合は常に1で取得
         dl_type: option.type
       }
-      try {
-        // FIXME: 現在は仮のURL
-        // 上海にURL問い合わせ中
-        NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, option.type)
-      } catch (e) {
-        console.log(e)
+      NDownLoad(params, ITEM_URL.GETITEMTRENDDETAIL, option.type)
+    }
+
+    const downloadMonth = async (option) => {
+      const params = {
+        market,
+        unique_item_codes: [conditionState.unique_item_code],
+        date_type: 'month',
+        date_start: monthlyConditionState.startDate,
+        date_end: monthlyConditionState.endDate,
+        dl_type: option
       }
+      NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, option)
     }
 
     onMounted(() => {
-      Promise.all([
-        getItemDetail(),
-        getTrendSales('day'),
-        getTrendSales('month'),
-        getTrendRank()
-      ]).finally(() => {
+      Promise.all([getItemDetail(), getTrendSales()]).finally(() => {
         isLoading.value = false
       })
     })
@@ -225,7 +203,9 @@ export default defineComponent({
       isLoading,
       showingType,
       download,
-      getTrendSales
+      getItemDetail,
+      getTrendSales,
+      downloadMonth
     }
   }
 })

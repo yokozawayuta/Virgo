@@ -35,13 +35,6 @@ export default {
         $t('$shop_detail_52')
       ]
     })
-    const params = {
-      market: prop.market,
-      platform_shop_codes: prop.platform_shop_codes,
-      date_start: prop.dateStart,
-      date_end: prop.dateEnd,
-      cid_path: ''
-    }
     const condition = computed(() => {
       return {
         dateStart: prop.dateStart,
@@ -53,14 +46,21 @@ export default {
     watch(
       () => condition,
       (newVal, oldval) => {
-        init()
+        state.categoryList = []
+        init(true)
       },
       {
         deep: true
       }
     )
-    async function init() {
-      open('.el-overlay-dialog')
+    async function init(flag) {
+      let cidPath = ''
+      if (flag) {
+        cidPath = ''
+      } else {
+        cidPath = cloneDeep(prop.cidPath)
+      }
+      open('.main')
       state.categoryList = []
       if (prop.platform_shop_codes.length === 0) {
         const obj = {
@@ -76,14 +76,21 @@ export default {
         state.categoryList.push(obj)
       } else {
         state.categoryList = []
-        params.cid_path = prop.cidPath
+        const params = {
+          market: prop.market,
+          platform_shop_codes: prop.platform_shop_codes,
+          date_start: prop.dateStart,
+          date_end: prop.dateEnd,
+          cid_path: ''
+        }
+        params.cid_path = cidPath
         state.lastData = await getData(params)
         const obj = {
           cidPath: '',
           list: [],
           level: state.lastData?.cid_paths?.length
         }
-        if (prop.cidPath === '') {
+        if (cidPath === '') {
           if (state.lastData.list.length > 0) {
             obj.list = cloneDeep(state.lastData.list)
             obj.cidPath = obj.list[0].cid_path
@@ -103,14 +110,17 @@ export default {
             state.categoryList.push(obj)
           }
         } else {
+          const params = {
+            market: prop.market,
+            platform_shop_codes: prop.platform_shop_codes,
+            date_start: prop.dateStart,
+            date_end: prop.dateEnd,
+            cid_path: ''
+          }
           for (let i = 0; i < state.lastData.cid_paths.length; i++) {
             params.cid_path = state.lastData.cid_paths[i]
             const data = await getData(params)
-            state.selectCategory.push({
-              cid_path_title: data.cid_path_title,
-              cid_path: params.cid_path
-            })
-            if (data.list.length > 0) {
+            if (data.list?.length > 0) {
               const obj = {
                 cidPath:
                   i === state.lastData.cid_paths.length - 1
@@ -120,13 +130,33 @@ export default {
                 level: i + 1
               }
               obj.list = data.list
+              if (obj.level > 1) {
+                obj.list.unshift({
+                  cid_path: '',
+                  cid_path_title: 'all'
+                })
+              }
               state.categoryList.push(obj)
+            } else {
+              if (state.categoryList.length < 5) {
+                const obj = {
+                  cidPath: '',
+                  list: [],
+                  level: i + 1
+                }
+                obj.list.unshift({
+                  cid_path: '',
+                  cid_path_title: '条件に一致するカテゴリがありません。'
+                })
+                state.categoryList.push(obj)
+              }
             }
           }
         }
       }
       close()
     }
+    init()
     function getData(params) {
       return getShopScaleSales(params)
         .then((res) => {
@@ -137,6 +167,7 @@ export default {
             ) {
               res.data.data.list = []
             }
+            res.data.data.list = formatter(res.data.data.list)
             return res.data.data
           } else {
             return []
@@ -145,7 +176,7 @@ export default {
         .catch(() => {})
     }
     async function changeCategoey(cidPath, list, level) {
-      open('.el-overlay-dialog')
+      open('.main')
       let cid = ''
       state.categoryList?.splice(level, state.categoryList.length)
       if (state.categoryList?.length === 5) {
@@ -155,6 +186,7 @@ export default {
         } else {
           cid = cidPath
         }
+        close()
         emit('callback', cid)
         return
       }
@@ -171,6 +203,13 @@ export default {
             cidPath: '',
             list: [],
             level: level + 1
+          }
+          const params = {
+            market: prop.market,
+            platform_shop_codes: prop.platform_shop_codes,
+            date_start: prop.dateStart,
+            date_end: prop.dateEnd,
+            cid_path: ''
           }
           params.cid_path = cidPath
           state.lastData = await getData(params)
@@ -206,6 +245,23 @@ export default {
       }
       close()
       emit('callback', cidPath, true)
+    }
+    function formatter(arr) {
+      const list = []
+      arr.forEach((item) => {
+        if (item.sales.length === prop.platform_shop_codes.length) {
+          let flag = true
+          item.sales.forEach((items) => {
+            if (items.sales * 1 < 1) {
+              flag = false
+            }
+          })
+          if (flag) {
+            list.push(item)
+          }
+        }
+      })
+      return list
     }
     return {
       ...toRefs(state),
