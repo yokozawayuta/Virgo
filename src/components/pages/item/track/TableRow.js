@@ -57,7 +57,6 @@ class TableRow {
 
   categoryList(category) {
     return Object.keys(category || {})?.map((cid, i) => {
-      // TODO: categoryIdに一定の規則性があるならutilとかにロジック書くべきでは？
       // const categoryId = cid.replaceAll('@', '').split('#').slice(-1)[0]
       const categoryName = category[cid]
       const href = generateURL({

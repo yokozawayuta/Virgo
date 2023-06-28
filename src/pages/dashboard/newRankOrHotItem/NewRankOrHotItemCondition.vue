@@ -36,10 +36,8 @@
 
     <p class="condition" v-if="reportType === 5">
       <span class="condition-title">
-        販売量倍率(%)
-        <Tooltip
-          msg="最近7日間売上指数（千円）の前の7日間に対する販売量の倍率を設定できます"
-        ></Tooltip>
+        {{ $t('$dashboard_newItem_10') }}
+        <Tooltip :msg="$t('$dashboard_newItem_11')"></Tooltip>
       </span>
       <el-input
         v-model.number="rate"
@@ -50,10 +48,10 @@
     </p>
     <p class="condition">
       <span class="condition-title">
-        最近7日間売上指
+        {{ $t('$dashboard_newItem_12') }}
         <br />
-        数（千円）
-        <Tooltip msg="抽出したい商品の売上指数の範囲を設定できます"></Tooltip>
+        {{ $t('$dashboard_newItem_13') }}
+        <Tooltip :msg="$t('$dashboard_newItem_14')"></Tooltip>
       </span>
       <el-input
         v-model.number="last_7_sales_start"
@@ -69,8 +67,8 @@
     </p>
     <p class="condition">
       <span class="condition-title">
-        価格带
-        <Tooltip msg="抽出したい商品の価格帯の範囲を設定できます"></Tooltip>
+        {{ $t('$dashboard_newItem_15') }}
+        <Tooltip :msg="$t('$dashboard_newItem_16')"></Tooltip>
       </span>
       <el-input
         v-model.number="price_start"
@@ -108,8 +106,9 @@ export default {
         props.defaultCondition?.report_title ||
         '【' + $t('$dashboard_report_' + props.reportType) + '】',
       cid_path: props.defaultCondition?.cid_path || '',
-      last_7_sales_start: props.defaultCondition?.last_7_sales_start || '',
-      last_7_sales_end: props.defaultCondition?.last_7_sales_end || '',
+      last_7_sales_start:
+        (props.defaultCondition?.last_7_sales_start / 1000) || '',
+      last_7_sales_end: (props.defaultCondition?.last_7_sales_end / 1000) || '',
       price_start: props.defaultCondition?.price_start || '',
       price_end: props.defaultCondition?.price_end || '',
       rate: props.defaultCondition?.rate || '100'

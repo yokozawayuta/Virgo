@@ -1,16 +1,6 @@
 <template>
   <div class="item">
-    <ItemBreadcrumbOld
-      :catalogTitle="catalogTitle"
-      :itemTitle="itemTitle"
-      v-if="isOld"
-    />
-    <Suspense v-else>
-      <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
-      <template #fallback>
-        <p style="padding: 0 26px">Loading...</p>
-      </template>
-    </Suspense>
+    <ItemBreadcrumbOld :catalogTitle="catalogTitle" :itemTitle="itemTitle" />
     <div class="b-flex">
       <div class="tab2 active2">
         <span>
@@ -33,12 +23,12 @@
 </template>
 
 <script>
-import { defineComponent, toRefs, reactive, ref } from 'vue'
+import { defineComponent, toRefs, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import { getItemInfo } from 'src/api/item'
 
-import { ItemBreadcrumbOld, ItemBreadCrumb } from 'src/components/pages/item/'
+import { ItemBreadcrumbOld } from 'src/components/pages/item/'
 
 import Daily from 'src/pages/item/itemRankTrend/Daily'
 import Monthly from 'src/pages/item/itemRankTrend/Monthly'
@@ -47,7 +37,6 @@ export default defineComponent({
   name: 'itemRankTrendindex',
   components: {
     ItemBreadcrumbOld,
-    ItemBreadCrumb,
     Monthly,
     Daily
   },
@@ -104,13 +93,7 @@ export default defineComponent({
         }
       })
     }
-    // FIXME:
-    // 古いパンくずリストを使うかどうか
-    const isOld = true
-    const currentBreadCrumb = ref([])
     return {
-      isOld,
-      currentBreadCrumb,
       stateRef,
       linkTo,
       checkParams,

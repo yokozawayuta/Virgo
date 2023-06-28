@@ -344,6 +344,7 @@
 <script>
 import { computed, toRefs, reactive, onMounted } from 'vue'
 
+import dayjs from 'dayjs'
 import { debounce } from 'quasar'
 
 import {
@@ -629,6 +630,16 @@ export default {
       }
 
       if (type * 1 === 5) {
+        const lastDay = new Date().setDate(new Date().getDate() - 1)
+        const last7Day = new Date().setDate(new Date().getDate() - 7)
+        const rkDate = dayjs(
+          new Date().setDate(new Date().getDate() - 3)
+        ).format('YYYY-MM-DD')
+        state.data.info.date_range =
+          dayjs(last7Day).format('YYYY/M/DD') +
+          '~' +
+          dayjs(lastDay).format('YYYY/M/DD')
+        state.data.list = []
         for (let i = 0; i < 300; i++) {
           state.data.list.push({
             market: 'Rakuten',
@@ -650,11 +661,21 @@ export default {
             last_7_days_sales_num: 'xx',
             review_num: 1,
             review_rate: 4,
-            rank_date: '2023-06-22'
+            rank_date: rkDate
           })
         }
       }
       if (type * 1 === 6) {
+        const lastDay = new Date().setDate(new Date().getDate() - 1)
+        const last7Day = new Date().setDate(new Date().getDate() - 7)
+        const rkDate = dayjs(
+          new Date().setDate(new Date().getDate() - 3)
+        ).format('YYYY-MM-DD')
+        state.data.info.date_range =
+          dayjs(last7Day).format('YYYY/M/DD') +
+          '~' +
+          dayjs(lastDay).format('YYYY/M/DD')
+        state.data.list = []
         for (let i = 0; i < 300; i++) {
           state.data.list.push({
             market: 'Rakuten',
@@ -676,12 +697,13 @@ export default {
             last_7_days_sales_num: 'xx',
             review_num: 1,
             review_rate: 4.3,
-            rank_date: '2023-06-22'
+            rank_date: rkDate
           })
         }
       }
 
       if (type * 1 === 4) {
+        state.data.list = []
         for (let i = 0; i < 50; i++) {
           state.data.list.push({
             rk: i + 1,
@@ -759,7 +781,9 @@ export default {
     onMounted(() => {
       init()
       window.addEventListener('resize', () => {
-        resize()
+        setTimeout(() => {
+          resize()
+        }, 50)
       })
     })
 

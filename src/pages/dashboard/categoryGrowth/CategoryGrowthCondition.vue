@@ -47,10 +47,16 @@
     </p>
 
     <p class="condition">
-      <span class="condition-title">変動タイプ</span>
+      <span class="condition-title">
+        {{ $t('$dashboard_categoryGrowth_7') }}
+      </span>
       <el-radio-group v-model="is_increased" class="ml-4">
-        <el-radio label="1" size="large" class="condition-title">成長</el-radio>
-        <el-radio label="0" size="large" class="condition-title">縮小</el-radio>
+        <el-radio label="1" size="large" class="condition-title">
+          {{ $t('$dashboard_categoryGrowth_8') }}
+        </el-radio>
+        <el-radio label="0" size="large" class="condition-title">
+          {{ $t('$dashboard_categoryGrowth_9') }}
+        </el-radio>
       </el-radio-group>
     </p>
 
@@ -68,19 +74,23 @@
     ></Category>
 
     <p class="condition">
-      <span class="condition-title">条件</span>
+      <span class="condition-title">
+        {{ $t('$dashboard_categoryGrowth_10') }}
+      </span>
       <el-radio-group v-model="is_leaf" class="ml-4">
         <el-radio label="0" size="large" class="condition-title">
-          第{{ level }}階層のみ対象
+          {{ $t('$dashboard_categoryGrowth_11', { value: level }) }}
         </el-radio>
         <el-radio label="1" size="large" class="condition-title">
-          全階層対象
+          {{ $t('$dashboard_categoryGrowth_12') }}
         </el-radio>
       </el-radio-group>
     </p>
 
     <p class="condition">
-      <span class="condition-title">下限規模（千円）</span>
+      <span class="condition-title">
+        {{ $t('$dashboard_categoryGrowth_13') }}
+      </span>
       <el-input
         v-model.number="sales_start"
         @input="formatterNum('sales_start')"

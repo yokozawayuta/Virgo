@@ -84,7 +84,7 @@ export default defineComponent({
       })
     const generateChart = () => {
       const hasAds = []
-      prop.data.ads_count?.forEach((item) => {
+      prop.data.ad_count?.forEach((item) => {
         hasAds.push(item.value)
       })
 
@@ -105,7 +105,7 @@ export default defineComponent({
         }) || []
 
       const symbolSizes = []
-      prop.data.ads_count?.forEach((item, index) => {
+      prop.data.ad_count?.forEach((item, index) => {
         if (prop.data.title_change[index].value === 1 && item.value === 1) {
           symbolSizes.push('20')
         } else if (

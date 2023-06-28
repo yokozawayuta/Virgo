@@ -156,12 +156,6 @@ state.tableName = tableRow.getTable(state.track_type)
 breadCrumb().then((data) => {
   emit('change-bread-crumb', data)
 })
-// TODO: rakuten/yahoo以外はどうするの？
-if (!['rakuten', 'yahoo'].includes(market)) {
-  // redirect to
-}
-// TODO: パラメータが無い時もなるので、消しました。
-// alert(state.more * 1 > 0)
 const { loading, curPage, pageSize, result, totalNum, fetchData } =
   usePagination({
     apiFunc: state.more * 1 > 0 ? getDashboardTrackData : getItemTrackData,
@@ -238,11 +232,6 @@ function getData(type, info) {
 
   switch (type) {
     case 'download':
-      /**
-       * TODO: downloadするのにpage系parameterあって平気？
-       */
-      // delete params.page
-      // delete params.pageSize
       params.dl_type = info
       NDownLoad(
         params,

@@ -1,25 +1,39 @@
 <template>
-  <ItemBreadcrumbOld v-if="isOld" />
-  <Suspense v-else>
-    <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
-    <template #fallback>
-      <p style="padding: 0 26px">Loading...</p>
-    </template>
-  </Suspense>
-  <Sales :uniqueItemCodes="uniqueItemCodes" @download="handleDownload" />
-  <Ranking :uniqueItemCodes="uniqueItemCodes" />
-  <ItemCompareResultTable @download="handleDownload" />
+  <ItemBreadcrumbOld />
+  <div class="main-box item">
+    <Sales
+      :loading="loading"
+      @download="handleDownload"
+      @emitSearch="fetchMonthlyData"
+    />
+    <Ranking
+      :uniqueItemCodes="uniqueItemCodes"
+      :loading="loading2"
+      @emitSearch="fetchDailyData"
+    />
+    <ItemCompareResultTable
+      @download="handleDownload"
+      @emitSearch="fetchData"
+    />
+  </div>
 </template>
 <script>
 import { defineComponent, reactive, toRefs, ref, provide, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { ITEM_URL } from 'src/api/item.js'
+// import { ITEM_URL } from 'src/api/item.js'
+import { cloneDeep } from 'lodash'
+
+import {
+  getItemsTrendRank,
+  getItemsTrendSales,
+  ITEM_URL,
+  RESPONSE_CODE_SUCCESS
+} from 'src/api/item.js'
 import { NDownLoad } from 'src/util/download'
 
 import {
   ItemBreadcrumbOld,
-  ItemBreadCrumb,
   ItemCompareResultTable
 } from 'src/components/pages/item/'
 
@@ -30,7 +44,6 @@ export default defineComponent({
   name: 'ItemCompareIndex',
   components: {
     ItemBreadcrumbOld,
-    ItemBreadCrumb,
     Sales,
     Ranking,
     ItemCompareResultTable
@@ -40,7 +53,9 @@ export default defineComponent({
     const route = useRoute()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
-      uniqueItemCodes: history.state.uniqueItemCodes
+      uniqueItemCodes: history.state.uniqueItemCodes,
+      loading: false,
+      loading2: false
     })
     const dateStartRef = ref('')
     provide('dateStart', dateStartRef)
@@ -53,11 +68,17 @@ export default defineComponent({
     const checkedUniqueItemCodesRef = ref([])
     provide('checkedUniqueItemCodes', checkedUniqueItemCodesRef)
 
+    const dayStartRef = ref('')
+    provide('dayStart', dayStartRef)
+    const dayEndRef = ref('')
+    provide('dayEnd', dayEndRef)
+
     const handleDownload = (type) => {
       const params = {
         market: state.market,
         unique_item_codes: state.uniqueItemCodes,
         date_type: 'month',
+        chartKey: 0,
         date_start: dateStartRef.value,
         date_end: dateEndRef.value,
         dl_type: type
@@ -65,21 +86,102 @@ export default defineComponent({
       NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, type)
     }
 
+    const fetchDailyData = () => {
+      if (!dayStartRef.value) {
+        return
+      }
+      state.loading2 = true
+      if (state.result) {
+        state.result.value = null
+      }
+      const checked = cloneDeep(checkedUniqueItemCodesRef.value)
+      const uic =
+        checked?.length !== 0 && checked?.length < state.uniqueItemCodes?.length
+          ? checked
+          : state.uniqueItemCodes
+
+      const params = {
+        market: state.market,
+        unique_item_codes: uic,
+        date_type: 'day',
+        date_start: dayStartRef.value,
+        date_end: dayEndRef.value
+      }
+      getItemsTrendRank(params)
+        .then((res) => {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
+            state.chartKey++
+            trendRankResultRef.value = res.data.data
+          }
+        })
+        .finally(() => {
+          state.loading2 = false
+        })
+    }
+
+    const fetchMonthlyData = () => {
+      if (!dayStartRef.value || !dayEndRef.value || !state.uniqueItemCodes) {
+        return
+      }
+      const checked = cloneDeep(checkedUniqueItemCodesRef.value)
+      const uic =
+        checked?.length !== 0 && checked?.length < state.uniqueItemCodes?.length
+          ? checked
+          : state.uniqueItemCodes
+
+      const params = {
+        market: state.market,
+        unique_item_codes: uic,
+        date_type: 'month',
+        date_start: dateStartRef.value,
+        date_end: dateEndRef.value
+      }
+      state.loading = true
+      if (monthlySalesResultRef.value) {
+        monthlySalesResultRef.value = null
+      }
+      getItemsTrendSales(params)
+        .then((res) => {
+          if (res.data.code === RESPONSE_CODE_SUCCESS) {
+            state.chartKey++
+            monthlySalesResultRef.value = res.data.data
+          }
+        })
+        .finally(() => {
+          state.loading = false
+        })
+    }
+
+    const fetchData = () => {
+      fetchDailyData()
+      fetchMonthlyData()
+    }
+
     watch(
-      () => checkedUniqueItemCodesRef.value?.length,
-      () => {}
+      () => dayStartRef.value,
+      () => {
+        if (dayStartRef.value) {
+          fetchDailyData()
+        }
+      }
     )
-    // FIXME:
-    // 古いパンくずリストを使うかどうか
-    const isOld = true
-    const currentBreadCrumb = ref([])
+
     return {
-      checkedUniqueItemCodesRef,
-      isOld,
-      currentBreadCrumb,
       handleDownload,
+      fetchData,
+      fetchDailyData,
+      fetchMonthlyData,
       ...toRefs(state)
     }
   }
 })
 </script>
+<style scoped lang="scss">
+.main-box {
+  background: #fff;
+  border: 1px solid transparent;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+  margin-bottom: 40px;
+  padding: 0 20px 20px;
+}
+</style>

@@ -1,15 +1,5 @@
 <template>
-  <ItemBreadcrumbOld
-    :catalogId="catalogId"
-    :catalogTitle="catalogTitle"
-    v-if="isOld"
-  />
-  <Suspense v-else>
-    <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
-    <template #fallback>
-      <p style="padding: 0 26px">Loading...</p>
-    </template>
-  </Suspense>
+  <ItemBreadcrumbOld :catalogId="catalogId" :catalogTitle="catalogTitle" />
   <div class="b-flex">
     <div class="tab2 link" @click="linkTo('catalogList')">
       <span>
@@ -19,7 +9,7 @@
     </div>
     <div class="tab2 active2">
       <span>
-        <q-icon name="fas fa-chart-line"></q-icon>
+        <q-icon name="fas fa-search"></q-icon>
         {{ $t('$searchItem') }}
       </span>
     </div>
@@ -47,7 +37,7 @@ import {
 } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { ItemBreadcrumbOld, ItemBreadCrumb } from 'src/components/pages/item/'
+import { ItemBreadcrumbOld } from 'src/components/pages/item/'
 
 import Condition from 'src/pages/item/searchItem/Condition'
 import ConditionAmazon from 'src/pages/item/searchItem/ConditionAmazon'
@@ -58,7 +48,6 @@ export default defineComponent({
   name: 'SearchItem',
   components: {
     ItemBreadcrumbOld,
-    ItemBreadCrumb,
     Condition,
     ConditionAmazon,
     ResultTable,
@@ -142,14 +131,8 @@ export default defineComponent({
         compareItemsRef.value = status
       }
     })
-    // FIXME:
-    // 古いパンくずリストを使うかどうか
-    const isOld = true
-    const currentBreadCrumb = ref([])
     return {
       linkTo,
-      isOld,
-      currentBreadCrumb,
       ...toRefs(state)
     }
   }

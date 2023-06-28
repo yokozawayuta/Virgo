@@ -1,12 +1,6 @@
 <template>
   <div class="item">
-    <ItemBreadcrumbOld v-if="isOld" />
-    <Suspense v-else>
-      <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
-      <template #fallback>
-        <p style="padding: 0 26px">Loading...</p>
-      </template>
-    </Suspense>
+    <ItemBreadcrumbOld />
     <div class="b-flex">
       <div
         class="tab2"
@@ -29,7 +23,7 @@
         </span>
       </div>
     </div>
-    <div class="table-content">
+    <div class="main-box">
       <ResultFrame>
         <ChartFrame
           :chartId="chartId"
@@ -117,7 +111,6 @@ import {
   Tooltip
 } from 'src/components/'
 import {
-  ItemBreadCrumb,
   ItemBreadcrumbOld,
   ItemCompare,
   ItemComparisonMethodDescriptionDialog,
@@ -132,7 +125,6 @@ export default {
     NButton,
     NTable,
     ItemCompare,
-    ItemBreadCrumb,
     ItemBreadcrumbOld,
     ItemComparisonMethodDescriptionDialog,
     ItemNoticePanel
@@ -718,14 +710,8 @@ export default {
         pickupItems.value = status
       }
     })
-    // FIXME:
-    // 古いパンくずリストを使うかどうか
-    const isOld = true
-    const currentBreadCrumb = ref([])
     return {
       openDescDialog,
-      isOld,
-      currentBreadCrumb,
       ...toRefs(state),
       params,
       loading,
@@ -753,16 +739,21 @@ export default {
 </script>
 
 <style scoped lang="scss">
+:deep(.title) {
+  align-items: center;
+  display: flex;
+  flex-flow: row nowrap;
+}
+
 .compare-item {
   height: auto;
 }
 
-.table-content {
+.main-box {
   background: #fff;
-  border: 1px solid transparent;
-  box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
   margin-bottom: 40px;
   padding: 0 20px 20px;
+  border: 1px solid transparent;
 }
 
 .blue {
