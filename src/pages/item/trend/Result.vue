@@ -43,39 +43,41 @@
         </div>
       </template>
     </ChartFrame>
-    <ChartFrame chartId="mainTrendChartId2" :resize="resize">
-      <template #title>
-        <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$trend_table6') }}
-      </template>
-      <template #btns>
-        <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
-          <NButton
-            colorType="white"
-            class="btn"
-            @click.stop="emitDownload('xls')"
-          >
-            <q-icon class="fas fa-download q-mr-xs"></q-icon>
-            XLS DL
-          </NButton>
-        </div>
-        <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
-          <NButton
-            colorType="white"
-            class="btn"
-            @click.stop="emitDownload('csv')"
-          >
-            <q-icon class="fas fa-download q-mr-xs"></q-icon>
-            CSV DL
-          </NButton>
-        </div>
-      </template>
-      <template #content>
-        <div v-loading="isLoading">
-          <ItemList :resultState="resultStateRev" :isLoading="isLoading" />
-        </div>
-      </template>
-    </ChartFrame>
+    <div class="q-mt-md">
+      <ChartFrame chartId="mainTrendChartId2" :resize="resize">
+        <template #title>
+          <q-icon name="fas fa-list"></q-icon>
+          {{ $t('$trend_table6') }}
+        </template>
+        <template #btns>
+          <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+            <NButton
+              colorType="white"
+              class="btn"
+              @click.stop="emitDownload('xls')"
+            >
+              <q-icon class="fas fa-download q-mr-xs"></q-icon>
+              XLS DL
+            </NButton>
+          </div>
+          <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
+            <NButton
+              colorType="white"
+              class="btn"
+              @click.stop="emitDownload('csv')"
+            >
+              <q-icon class="fas fa-download q-mr-xs"></q-icon>
+              CSV DL
+            </NButton>
+          </div>
+        </template>
+        <template #content>
+          <div v-loading="isLoading">
+            <ItemList :resultState="resultStateRev" :isLoading="isLoading" />
+          </div>
+        </template>
+      </ChartFrame>
+    </div>
   </ResultFrame>
 </template>
 
