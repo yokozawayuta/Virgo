@@ -154,7 +154,6 @@ export default {
           }
         }
       }
-
       close()
     }
     init()
@@ -187,6 +186,7 @@ export default {
         } else {
           cid = cidPath
         }
+        close()
         emit('callback', cid)
         return
       }

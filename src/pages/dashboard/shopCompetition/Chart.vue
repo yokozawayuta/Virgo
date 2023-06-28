@@ -33,8 +33,9 @@
 <script>
 import { reactive, toRefs, onMounted, nextTick } from 'vue'
 
+import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
-import { numFormat, formatSalesUnit } from 'src/util/numFormat.js'
+import { numFormat } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
 export default {
@@ -66,7 +67,7 @@ export default {
           param.forEach((item, index) => {
             str += `<p>
             <span class="${'tootip' + index}">${item.seriesName}:</span>
-            <span>${formatSalesUnit(item.value, 2, true)}</span>
+            <span>${numFormat(item.value / 1000)}${$t('$kunit')}</span>
             </p>`
           })
           str += `</div>`

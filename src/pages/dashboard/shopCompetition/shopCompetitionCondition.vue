@@ -24,7 +24,12 @@
     </p>
     <p class="condition">
       <span class="condition-title">{{ $t('$condition11') }}</span>
-      <el-select class="multiple-select" v-model="platform_shop_codes" multiple>
+      <el-select
+        class="multiple-select"
+        v-model="platform_shop_codes"
+        @change="changeShops"
+        multiple
+      >
         <el-option
           v-for="item in selectList"
           :key="item.platform_shop_code"
@@ -217,6 +222,9 @@ export default {
     function getCategory(cidPath) {
       condition.cid_path = cidPath
     }
+    function changeShops(param) {
+      console.log(param)
+    }
     getShopList()
     return {
       condition: toRaw(condition),
@@ -224,7 +232,8 @@ export default {
       ...toRefs(state),
       formatter,
       selectCategory,
-      getCategory
+      getCategory,
+      changeShops
     }
   }
 }

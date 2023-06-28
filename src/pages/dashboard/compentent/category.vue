@@ -56,7 +56,7 @@ export default {
       }
     )
     async function init(cidPath = prop.cidPath) {
-      open('.el-overlay-dialog')
+      open('.main')
       state.categoryList = []
       if (cidPath === '') {
         // 取一级类目
@@ -114,7 +114,7 @@ export default {
     init()
 
     async function changeCategoey(cidPath, list, level) {
-      open('.el-overlay-dialog')
+      open('.main')
       let cid = ''
       state.categoryList.splice(level, state.categoryList.length)
       if (state.categoryList.length === 5) {
@@ -123,7 +123,7 @@ export default {
         } else {
           cid = cidPath
         }
-
+        close()
         emit('callback', cid)
         return
       }
