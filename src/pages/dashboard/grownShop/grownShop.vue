@@ -23,6 +23,7 @@
           :defaultSort="defaultSort"
           @changeSort="changeSort($event)"
           class="max-table max-table1"
+          :cancelSticky="true"
         >
           <template #empty>
             <span>{{ $t('$dashboard_noData') }}</span>
@@ -328,7 +329,7 @@ export default {
           } else {
             return (
               <i
-                class="fas fa-share-square pointer"
+                class="fas fa-share-square pointer link-color"
                 onClick={() => openDialog(scope)}
               ></i>
             )
