@@ -150,6 +150,8 @@ const compareShop = {
   $shop_compareShop_4: 'をクリックするとジャンル別のトレンド・施策へ遷移します',
   $shop_compareShop_5:
     '※グラフをクリックすると下層ジャンルのグラフを表示します。',
+  $shop_compareShop_58: '※グラフをクリックしたら詳細を確認することが出来ます',
+  $shop_compareShop_59: '※モールイベント開催時は背景色が黄色で表示されます',
   $shop_compareShop_6: 'ジャンル',
   $shop_compareShop_7: '比較店舗売上平均値',
   $shop_compareShop_8: '千円',

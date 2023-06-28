@@ -20,10 +20,10 @@
         style="width: 100%; height: 100%; min-height: 400px"
       ></div>
       <em v-if="!emptyReport && date_type === 'month'" class="dashboard-tootip">
-        ※グラフをクリックしたら詳細を確認することが出来ます
+        {{ $t('$shop_compareShop_58') }}
       </em>
       <em v-if="!emptyReport && date_type !== 'month'" class="dashboard-tootip">
-        ※モールイベント開催時は背景色が黄色で表示されます
+        {{ $t('$shop_compareShop_59') }}
       </em>
     </div>
   </div>
@@ -46,12 +46,16 @@ export default {
       date_type: 'month',
       tableData: [],
       tableName: [],
-      market: 'rakuten'
+      market: 'rakuten',
+      cid_level: 1,
+      date_range_value: 'last3m'
     })
     const tableData = cloneDeep(prop?.data?.list)
     state.market = cloneDeep(prop?.data?.info?.market)
     state.date_range = cloneDeep(prop?.data?.info?.date_range)
     state.date_type = cloneDeep(prop?.data?.info?.date_type)
+    state.cid_level = cloneDeep(prop?.data?.info?.cid_level)
+    state.date_range_value = cloneDeep(prop?.data?.info?.date_range_value)
     if (state.date_type === 'day') {
       tableData.forEach((item) => {
         item.data.forEach((items) => {
@@ -66,6 +70,13 @@ export default {
       const chart1 = echarts.init(
         document.getElementById('shopCompetitionChart' + prop.reportId)
       )
+      chart1.on('click', (params) => {
+        if (state.date_type === 'month' && !prop.emptyReport) {
+          window.open(
+            `${process.env.BASEURL}/dashboard/shopCategoryCompare?report_id=${prop.reportId}&date=${params.name}&cid_level=${state.cid_level}&date_range_value=${state.date_range_value}&Cpage=${state.market}`
+          )
+        }
+      })
       chart1.setOption(state.trackBarOption)
     })
     function resize() {
