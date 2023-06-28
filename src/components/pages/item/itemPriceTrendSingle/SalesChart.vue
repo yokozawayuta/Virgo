@@ -35,7 +35,7 @@ export default defineComponent({
           <p>${params[0].data.date}</p>
         </div>
         <div>
-          <p>${$t('$trend_table4')}:${numFormat(params[0].data.value)}円</p>
+          <p>${$t('$sales')}:${numFormat(params[0].data.value)}円</p>
         </div>
       </div>
       `

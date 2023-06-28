@@ -70,8 +70,12 @@
               </el-col>
             </el-row>
           </el-col>
-          <el-col :span="6">
-            <el-image :src="itemState.itemImage" :lazy="true" />
+          <el-col :span="6" xs>
+            <el-image
+              class="item-image"
+              :src="itemState.itemImage"
+              :lazy="true"
+            />
           </el-col>
         </el-row>
       </el-col>
@@ -123,3 +127,9 @@ export default defineComponent({
   }
 })
 </script>
+
+<style>
+.item-image {
+  height: 150px;
+}
+</style>
