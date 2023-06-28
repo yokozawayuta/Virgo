@@ -1,4 +1,12 @@
 <template>
+  <div class="shop-breadCrumb1">
+    <template v-for="(item, index) in state.breadCrumb1" :key="index">
+      <span class="split" v-if="index !== 0">></span>
+      <span>
+        {{ item.title }}
+      </span>
+    </template>
+  </div>
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="item-form" label-position="left" label-width="70px">
       <el-form-item :label="$t('$trackType')" v-if="!state.more">
@@ -125,6 +133,16 @@ const market = arrayToString(route.query.Cpage) || 'rakuten'
 const catalogId = Number(arrayToString(route.query.catalogId) || '0')
 
 const state = reactive({
+  breadCrumb1: [
+    { title: market.replace(market[0], market[0].toUpperCase()) },
+    { title: $t('$dashboard') },
+    {
+      title:
+        route.query.type === 'title'
+          ? $t('$trackTypeTitle')
+          : $t('$trackTypePrice')
+    }
+  ],
   market,
   catalogId,
   typeList: [

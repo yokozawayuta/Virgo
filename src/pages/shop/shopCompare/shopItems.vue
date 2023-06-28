@@ -1,4 +1,15 @@
 <template>
+  <div class="shop-breadCrumb1" v-if="isDashboard">
+    <template v-for="(item, index) in breadCrumb" :key="index">
+      <span class="split" v-if="index !== 0">></span>
+      <span
+        :class="item.path ? 'shop-hover-underline' : ''"
+        @click="item.path ? goToPath(item.path, 'back') : ''"
+      >
+        {{ item.title }}
+      </span>
+    </template>
+  </div>
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form
       class="shop-form"
@@ -131,6 +142,13 @@ export default {
   setup() {
     const route = useRoute()
     const state = reactive({
+      breadCrumb: [
+        { title: $t('$Dashboard') },
+        { title: $t('$dashboard_report_3') },
+        { title: $t('$dashboard_grow_title8'), path: 'shopCategoryCompare' },
+        { title: $t('$dashboard_grow_title9') }
+      ],
+      isDashboard: false,
       market: route.query?.Cpage || 'rakuten',
       showDialog: false,
       checkAll: true,
@@ -145,6 +163,11 @@ export default {
       date: route.query.date || '',
       conditionLoading: false
     })
+    if (route.path.indexOf('/dashboard') > -1) {
+      state.isDashboard = true
+    } else {
+      state.isDashboard = false
+    }
     if (route.query?.date_range) {
       state.monthList = computed(() => {
         let arr = []
@@ -157,16 +180,40 @@ export default {
         } else {
           arr = getDateArray(14, 'month', 32)
         }
-        return arr.reverse()
+        const newArr = []
+        arr.reverse().forEach((item) => {
+          newArr.push({ value: item, label: item })
+        })
+        return newArr
       })
+      if (
+        new Date(route.query?.date).getTime() >
+          new Date(
+            state.monthList[state.monthList.length - 1].value
+          ).getTime() ||
+        new Date(route.query?.date).getTime() <
+          new Date(state.monthList[0].value).getTime()
+      ) {
+        state.date = state.monthList[state.monthList.length - 1].value
+      } else {
+        state.date = route.query?.date
+      }
     } else {
       const monthRange = getCompareShop('shop-dateRange').monthRange
       const arr = getMonthsInRange(monthRange.start, monthRange.end)
       arr.forEach((item) => {
         state.monthList.push({ value: item, label: item })
       })
-      if (!state.date) {
-        state.date = arr[arr.length - 1]
+      if (
+        !state.date ||
+        new Date(route.query?.date).getTime() >
+          new Date(
+            state.monthList[state.monthList.length - 1].value
+          ).getTime() ||
+        new Date(route.query?.date).getTime() <
+          new Date(state.monthList[0].value).getTime()
+      ) {
+        state.date = arr[arr.length - 1].value
       }
     }
     if (route.query?.shopList) {
@@ -456,20 +503,36 @@ export default {
       })
       return data
     }
-    function goToPath(code) {
-      console.log(route.query)
+    function goToPath(code, type) {
       if (route.path.indexOf('/dashboard') > -1) {
-        router.push({
-          name: 'shopCompetitionItem',
-          query: {
-            Cpage: route.query.Cpage || 'rakuten',
-            cid_path: encodeURIComponent(code),
-            shops: route.query.shops,
-            shopList: route.query.shopList,
-            date: route.query.date,
-            date_range: route.query.date_range
-          }
-        })
+        if (type === 'back') {
+          router.push({
+            name: code,
+            query: {
+              Cpage: route.query.Cpage || 'rakuten',
+              date: route.query.date,
+              date_range: route.query.date_range,
+              cid_level: route.query.cid_level,
+              report_id: route.query.report_id,
+              category_title: route.query.category_title
+            }
+          })
+        } else {
+          router.push({
+            name: 'shopCompetitionItem',
+            query: {
+              Cpage: route.query.Cpage || 'rakuten',
+              cid_path: encodeURIComponent(code),
+              shops: route.query.shops,
+              shopList: route.query.shopList,
+              date: route.query.date,
+              date_range: route.query.date_range,
+              cid_level: route.query.cid_level,
+              report_id: route.query.report_id,
+              category_title: route.query.category_title
+            }
+          })
+        }
       } else {
         router.push({
           name: 'shopItems',
@@ -530,7 +593,8 @@ export default {
       getData,
       getCategory,
       handleCheckAllChange,
-      headerMethod
+      headerMethod,
+      goToPath
     }
   }
 }

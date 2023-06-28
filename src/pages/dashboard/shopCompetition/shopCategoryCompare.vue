@@ -1,5 +1,13 @@
 <template>
   <div class="main-box">
+    <div class="shop-breadCrumb1">
+      <template v-for="(item, index) in breadCrumb" :key="index">
+        <span class="split" v-if="index !== 0">></span>
+        <span>
+          {{ item.title }}
+        </span>
+      </template>
+    </div>
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" class="shop-form">
         <el-form-item :label="$t('$shop_compareShop_13')">
@@ -68,6 +76,12 @@ export default {
     const route = useRoute()
     const state = reactive({
       dateStart: '',
+      breadCrumb: [
+        { title: $t('$Dashboard') },
+        { title: $t('$dashboard_report_3') },
+        { title: $t('$dashboard_grow_title8') },
+        { title: route.query.category_title }
+      ],
       chartKey: 0,
       dateEnd: '',
       result: null,
@@ -86,17 +100,28 @@ export default {
     })
     state.monthOption = computed(() => {
       let arr = []
-      if (route.query?.date_range_value === 'last3m') {
+      if (route.query?.date_range === 'last3m') {
         arr = getDateArray(3, 'month', 32)
-      } else if (route.query?.date_range_value === 'last6m') {
+      } else if (route.query?.date_range === 'last6m') {
         arr = getDateArray(6, 'month', 32)
-      } else if (route.query?.date_range_value === 'last12m') {
+      } else if (route.query?.date_range === 'last12m') {
         arr = getDateArray(12, 'month', 32)
       } else {
         arr = getDateArray(14, 'month', 32)
       }
       return arr.reverse()
     })
+    if (
+      new Date(route.query?.date).getTime() >
+        new Date(state.monthOption[state.monthOption.length - 1]).getTime() ||
+      new Date(route.query?.date).getTime() <
+        new Date(state.monthOption[0]).getTime()
+    ) {
+      state.dateStart = state.dateEnd =
+        state.monthOption[state.monthOption.length - 1]
+    } else {
+      state.dateStart = state.dateEnd = route.query?.date
+    }
     state.levelList = computed(() => {
       const arr = []
       if (route.query?.cid_level > 0) {
@@ -106,7 +131,6 @@ export default {
       }
       return arr
     })
-    state.dateStart = state.dateEnd = route.query?.date
     state.cidLevel = route.query?.cid_level * 1
     function getData() {
       state.loading = true
@@ -150,7 +174,10 @@ export default {
           shops: encodeURIComponent(JSON.stringify([shopCode])),
           shopList: encodeURIComponent(JSON.stringify(state.result.shops)),
           date: state.dateEnd,
-          date_range: route.query?.date_range_value
+          date_range: route.query?.date_range,
+          report_id: route.query.report_id,
+          category_title: route.query.category_title,
+          cid_level: route.query.cid_level
         }
       })
     }

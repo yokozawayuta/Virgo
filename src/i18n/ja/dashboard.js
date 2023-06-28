@@ -169,5 +169,7 @@ export default {
   $dashboard_lmore: '多いです',
   $dashboard_grow_title5: 'ポイント変更した商品数は前年同月と比べて{value}%',
   $dashboard_grow_title6: '商品調査',
-  $dashboard_grow_title7: '戻る'
+  $dashboard_grow_title7: '戻る',
+  $dashboard_grow_title8: 'ジャンル一覧',
+  $dashboard_grow_title9: 'ショップ詳細データ'
 }

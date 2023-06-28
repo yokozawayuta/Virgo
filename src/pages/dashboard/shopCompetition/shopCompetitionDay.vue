@@ -48,7 +48,8 @@ export default {
       tableName: [],
       market: 'rakuten',
       cid_level: 1,
-      date_range_value: 'last3m'
+      date_range_value: 'last3m',
+      category_title: ''
     })
     const tableData = cloneDeep(prop?.data?.list)
     state.market = cloneDeep(prop?.data?.info?.market)
@@ -56,6 +57,7 @@ export default {
     state.date_type = cloneDeep(prop?.data?.info?.date_type)
     state.cid_level = cloneDeep(prop?.data?.info?.cid_level)
     state.date_range_value = cloneDeep(prop?.data?.info?.date_range_value)
+    state.category_title = cloneDeep(prop?.data?.info?.category_title)
     if (state.date_type === 'day') {
       tableData.forEach((item) => {
         item.data.forEach((items) => {
@@ -73,7 +75,7 @@ export default {
       chart1.on('click', (params) => {
         if (state.date_type === 'month' && !prop.emptyReport) {
           window.open(
-            `${process.env.BASEURL}/dashboard/shopCategoryCompare?report_id=${prop.reportId}&date=${params.name}&cid_level=${state.cid_level}&date_range_value=${state.date_range_value}&Cpage=${state.market}`
+            `${process.env.BASEURL}/dashboard/shopCategoryCompare?report_id=${prop.reportId}&date=${params.name}&cid_level=${state.cid_level}&date_range=${state.date_range_value}&Cpage=${state.market}&category_title=${state.category_title}`
           )
         }
       })
