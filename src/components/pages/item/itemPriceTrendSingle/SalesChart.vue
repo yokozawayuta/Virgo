@@ -8,6 +8,7 @@ import { defineComponent, onMounted, reactive, watch } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
+import { numFormat } from 'src/util/numFormat.js'
 
 export default defineComponent({
   props: {
@@ -28,12 +29,13 @@ export default defineComponent({
 
     const tooltipHtml = (params) => {
       const toolHtml = `
+
       <div style="font-size:10px; font-weight: 700; color:#000">
         <div>
-          <p>${params.data.date}</p>
+          <p>${params[0].data.date}</p>
         </div>
         <div>
-          <p>${$t('$trend_table4')}:${params.data.value}</p>
+          <p>${$t('$sales')}:${numFormat(params[0].data.value)}円</p>
         </div>
       </div>
       `
@@ -50,6 +52,7 @@ export default defineComponent({
         bottom: '30px'
       },
       tooltip: {
+        trigger: 'axis',
         axisPointer: {
           type: 'shadow'
         },
@@ -64,7 +67,6 @@ export default defineComponent({
         type: 'value',
         nameLocation: 'middle',
         nameGap: 40,
-        nameRotate: 90,
         splitLine: {
           show: true
         },
@@ -73,7 +75,17 @@ export default defineComponent({
           fontStyle: 'normal',
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
-          fontSize: 11
+          fontSize: 11,
+          width: 50,
+          overflow: 'truncate',
+          formatter: function (value) {
+            if (value >= 1000) {
+              // 1000以上の場合は"k"単位で表示
+              return (value / 1000).toFixed(0) + 'k'
+            } else {
+              return value
+            }
+          }
         }
       },
       xAxis: {
@@ -81,14 +93,14 @@ export default defineComponent({
         splitLine: {
           show: false
         },
-        labels: {
-          step: 1,
-          rotation: -45,
+        axisLabel: {
+          fontSize: 11,
           color: '#000',
           fontStyle: 'normal',
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
-          fontSize: 11
+          rotate: 45
+          // align: ''
         }
       },
       series: []

@@ -50,7 +50,7 @@
             </el-row>
             <el-row>
               <el-col>
-                <p>{{ $t('$asin') }}: {{ itemState.rankAsin }}</p>
+                <p>{{ $t('$asin') }}: {{ itemState.asin }}</p>
               </el-col>
             </el-row>
             <el-row>
@@ -70,8 +70,12 @@
               </el-col>
             </el-row>
           </el-col>
-          <el-col :span="6">
-            <el-image :src="itemState.itemImage" :lazy="true" />
+          <el-col :span="6" xs>
+            <el-image
+              class="item-image"
+              :src="itemState.itemImage"
+              :lazy="true"
+            />
           </el-col>
         </el-row>
       </el-col>
@@ -112,7 +116,7 @@ export default defineComponent({
     }
 
     const getResult = () => {
-      emit('get-result', 'day')
+      emit('get-result')
     }
     return {
       condition,
@@ -123,3 +127,9 @@ export default defineComponent({
   }
 })
 </script>
+
+<style>
+.item-image {
+  height: 150px;
+}
+</style>

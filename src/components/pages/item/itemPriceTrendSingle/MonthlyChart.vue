@@ -19,7 +19,7 @@
       </div>
     </template>
     <template #content>
-      <div class="chart-title">{{ $t('$price2') }}</div>
+      <div class="chart-title">売上指数（月）</div>
       <div id="monthly-trend-bar-chart" :style="{ minHeight: '400px' }"></div>
     </template>
   </ChartFrame>
@@ -28,8 +28,10 @@
 <script>
 import { defineComponent, onMounted, reactive, watch } from 'vue'
 
+import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { useChart } from 'src/util/chart'
+import { useChart } from 'src/util/chart.js'
+import { numFormat } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame.vue'
 import NButton from 'src/components/NButton.vue'
@@ -39,7 +41,7 @@ export default defineComponent({
     ChartFrame,
     NButton
   },
-  emits: ['download'],
+  emits: ['downloadMonth'],
   props: {
     isLoading: {
       type: Boolean,
@@ -56,6 +58,23 @@ export default defineComponent({
       id: 'monthly-trend-bar-chart'
     })
 
+    const tooltipHtml = (params) => {
+      const toolHtml = `
+
+      <div style="font-size:10px; font-weight: 700; color:#000">
+        <div>
+          <p>${params[0].data.date}</p>
+        </div>
+        <div>
+          <p>${$t('$trend_table4')}:${numFormat(params[0].data.value)}${$t(
+        '$kunit'
+      )}</p>
+        </div>
+      </div>
+      `
+      return toolHtml
+    }
+
     const option = {
       title: {
         text: '',
@@ -71,7 +90,10 @@ export default defineComponent({
         y: 'bottom'
       },
       tooltip: {
-        trigger: 'axis'
+        trigger: 'axis',
+        formatter: function (params) {
+          return tooltipHtml(params)
+        }
       },
       yAxis: {
         data: [],
@@ -133,11 +155,7 @@ export default defineComponent({
     }
 
     const download = (type) => {
-      const params = {
-        type,
-        isDay: false
-      }
-      emit('download', params)
+      emit('downloadMonth', type)
     }
 
     const getAllAuthPro = (auth) => {
