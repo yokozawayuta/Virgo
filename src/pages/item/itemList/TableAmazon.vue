@@ -242,13 +242,23 @@ export default defineComponent({
                 ? scope?.item_title?.substring(0, 100) + '...'
                 : scope.item_title
             return h(
-              'a',
+              ElTooltip,
               {
-                href: scope.item_url,
-                target: '_blank',
-                title: trimmed
+                content: $t('$externalLink'),
+                effect: 'light',
+                offset: 1
               },
-              trimmed
+              () => [
+                h(
+                  'a',
+                  {
+                    href: scope.item_url,
+                    target: '_blank',
+                    title: trimmed
+                  },
+                  trimmed
+                )
+              ]
             )
           }
         },

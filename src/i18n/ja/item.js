@@ -20,6 +20,11 @@ export default {
   $monthly: '月次',
   $daily: '日次',
   $thousandYen: '千円',
+  $tenThousandYen: '万円',
+  $millionYen: '百万円',
+  $oneHundredThousandYen: '十万円',
+  $tenMillionYen: '千万円',
+  $oneHundredMillionYen: '億円',
   $salesIndexUnitOfThousandYen: '売上指数(千円)',
   $salesIndexUnitOfYen: '売上指数(円)',
   $lastSaleAll2: '直近売上指数(千円)',
@@ -165,5 +170,7 @@ export default {
   $itemRankTrendCaption:
     '※期間内に一度もランクインしなかった階層は表示されません。',
   $with: 'あり',
-  $without: 'なし'
+  $without: 'なし',
+  $about: '約',
+  $sum: '合計'
 }

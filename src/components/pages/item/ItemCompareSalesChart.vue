@@ -106,7 +106,8 @@ export default defineComponent({
                       </td>
                       <td align="left">
                         <span style="font-weight:normal; font-size:8px; color:#666">
-                          (約${formatSalesUnitModify(data)} )</span>
+                          (${$t('$about')}${formatSalesUnitModify(data)})
+                        </span>
                       </td>
                     </tr>`,
               ''
@@ -336,19 +337,23 @@ export default defineComponent({
 
     function formatSalesUnitModify(item, decimals = 0, isAxisUnit = false) {
       if (item >= 95000000) {
-        return numFormat(item / 100000000, decimals) + '億円'
+        return (
+          numFormat(item / 100000000, decimals) + $t('$oneHundredMillionYen')
+        )
       } else if (item > 9500000) {
-        return numFormat(item / 10000000, decimals) + '千万円'
+        return numFormat(item / 10000000, decimals) + $t('$tenMillionYen')
       } else if (item > 950000) {
-        return numFormat(item / 1000000, decimals) + '百万円'
+        return numFormat(item / 1000000, decimals) + $t('$millionYen')
       } else if (item > 95000) {
-        return numFormat(item / 100000, decimals) + '十万円'
+        return numFormat(item / 100000, decimals) + $t('$oneHundredThousandYen')
       } else if (item >= 9500) {
-        return numFormat(item / 1000, decimals) + '千円'
+        return numFormat(item / 10000, decimals) + $t('$tenThousandYen')
+      } else if (item >= 950) {
+        return numFormat(item / 1000, decimals) + $t('$thousandYen')
       } else if (isAxisUnit) {
-        return numFormat(item, decimals) + '円'
+        return numFormat(item, decimals) + $t('$yen')
       } else {
-        return numFormat(item) + '円'
+        return numFormat(item) + $t('$yen')
       }
     }
 

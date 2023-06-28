@@ -227,13 +227,23 @@ export default defineComponent({
                 ? scope?.item_title?.substring(0, 100) + '...'
                 : scope.item_title
             return h(
-              'a',
+              ElTooltip,
               {
-                href: scope.item_url,
-                target: '_blank',
-                title: trimmed
+                content: $t('$externalLink'),
+                effect: 'light',
+                offset: 1
               },
-              trimmed
+              () => [
+                h(
+                  'a',
+                  {
+                    href: scope.item_url,
+                    target: '_blank',
+                    title: trimmed
+                  },
+                  trimmed
+                )
+              ]
             )
           }
         },
@@ -304,13 +314,23 @@ export default defineComponent({
           width: 100,
           prop: 'shop_title',
           render(h, scope) {
-            return h('div', {}, [
-              h(
-                'a',
-                { target: '_blank', href: scope.shop_url },
-                scope.shop_title
-              )
-            ])
+            return h(
+              ElTooltip,
+              {
+                content: $t('$externalLink'),
+                effect: 'light',
+                offset: 1
+              },
+              () => [
+                h('div', {}, [
+                  h(
+                    'a',
+                    { target: '_blank', href: scope.shop_url },
+                    scope.shop_title
+                  )
+                ])
+              ]
+            )
           }
         },
         // price

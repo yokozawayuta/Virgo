@@ -155,7 +155,7 @@ state.tableName = tableRow.getTable(state.track_type)
 breadCrumb().then((data) => {
   emit('change-bread-crumb', data)
 })
-// TODO: rakuten/yahoo以外はどうするの？
+
 if (!['rakuten', 'yahoo'].includes(market)) {
   // redirect to
 }
@@ -232,9 +232,6 @@ function getData(type, info) {
 
   switch (type) {
     case 'download':
-      /**
-       * TODO: downloadするのにpage系parameterあって平気？
-       */
       // delete params.page
       // delete params.pageSize
       params.dl_type = info
@@ -244,7 +241,7 @@ function getData(type, info) {
       // apiとpageのparameterの違いを吸収
       delete params.market
 
-      console.log({ path: route.path, query: params })
+      // console.log({ path: route.path, query: params })
       router.push({ path: route.path, query: params })
 
       state.selectedTrackType = selectedTrackType()
