@@ -534,6 +534,31 @@ const routes = [
         component: () => import('pages/dashboard/addReport.vue')
       },
       {
+        path: '/dashboard/shopCategoryCompare',
+        name: 'shopCategoryCompare',
+        meta: {
+          title: $t('$dashboard')
+        },
+        component: () =>
+          import('pages/dashboard/shopCompetition/shopCategoryCompare.vue')
+      },
+      {
+        path: '/dashboard/shopCompetitionItem',
+        name: 'shopCompetitionItem',
+        meta: {
+          title: $t('$dashboard')
+        },
+        component: () => import('pages/shop/shopCompare/shopItems.vue')
+      },
+      {
+        path: '/dashboard/trackTitlePrice',
+        name: 'trackTitlePrice',
+        meta: {
+          title: $t('$dashboard')
+        },
+        component: () => import('pages/item/track.vue')
+      },
+      {
         path: 'test',
         component: () => import('pages/dashboard/Index.vue')
         // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')

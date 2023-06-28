@@ -1,20 +1,9 @@
 <template>
-  <ItemCompareSalesCondition @emitSearch="fetchMonthlyData" />
+  <ItemCompareSalesCondition @emitSearch="emitSearch" />
   <ItemCompareSalesChart :loading="loading" @download="emitDownload" />
 </template>
 <script>
-import {
-  defineComponent,
-  reactive,
-  toRefs,
-  watch,
-  onMounted,
-  inject,
-  nextTick
-} from 'vue'
-import { useRoute } from 'vue-router'
-
-import { getItemsTrendSales, RESPONSE_CODE_SUCCESS } from 'src/api/item.js'
+import { defineComponent, reactive, toRefs, watch, inject, nextTick } from 'vue'
 
 import {
   ItemCompareSalesChart,
@@ -28,52 +17,28 @@ export default defineComponent({
     ItemCompareSalesChart
   },
   provides: [],
-  injects: ['monthlySalesResult', 'dateStart', 'dateEnd'],
+  injects: [
+    'monthlySalesResult',
+    'dateStart',
+    'dateEnd',
+    'checkedUniqueItemCodes'
+  ],
   props: {
-    uniqueItemCodes: {
-      default: []
+    loading: {
+      default: false
     }
   },
-  emits: ['download'],
-  setup(prop, { emit }) {
-    const route = useRoute()
-
+  emits: ['download', 'emitSearch'],
+  setup(_, { emit }) {
     const state = reactive({
-      market: route.query?.Cpage || 'rakuten',
-      loading: false,
       result: inject('monthlySalesResult'),
-      chartKey: 0,
-      unique_item_codes: prop.uniqueItemCodes,
-      monthOption: [],
       dateStart: inject('dateStart'),
-      dateEnd: inject('dateEnd')
+      dateEnd: inject('dateEnd'),
+      checkerUniqueItemCodes: inject('checkedUniqueItemCodes')
     })
 
-    const fetchMonthlyData = () => {
-      if (!state.dateStart || !state.dateEnd || !state.unique_item_codes) {
-        return
-      }
-      const params = {
-        market: state.market,
-        unique_item_codes: state.unique_item_codes,
-        date_type: 'month',
-        date_start: state.dateStart,
-        date_end: state.dateEnd
-      }
-      state.loading = true
-      if (state.result) {
-        state.result = null
-      }
-      getItemsTrendSales(params)
-        .then((res) => {
-          if (res.data.code === RESPONSE_CODE_SUCCESS) {
-            state.chartKey++
-            state.result = res.data.data
-          }
-        })
-        .finally(() => {
-          state.loading = false
-        })
+    const emitSearch = () => {
+      emit('emitSearch')
     }
 
     const emitDownload = (type) => {
@@ -84,18 +49,14 @@ export default defineComponent({
       () => state.dateEnd,
       () => {
         nextTick(() => {
-          fetchMonthlyData()
+          emitSearch()
         })
       }
     )
 
-    onMounted(() => {
-      //
-    })
-
     return {
       emitDownload,
-      fetchMonthlyData,
+      emitSearch,
       ...toRefs(state)
     }
   }

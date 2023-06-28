@@ -23,7 +23,7 @@
         </span>
       </div>
     </div>
-    <div class="table-content">
+    <div class="main-box">
       <ResultFrame>
         <ChartFrame
           :chartId="chartId"
@@ -739,16 +739,21 @@ export default {
 </script>
 
 <style scoped lang="scss">
+:deep(.title) {
+  align-items: center;
+  display: flex;
+  flex-flow: row nowrap;
+}
+
 .compare-item {
   height: auto;
 }
 
-.table-content {
+.main-box {
   background: #fff;
-  border: 1px solid transparent;
-  box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
   margin-bottom: 40px;
   padding: 0 20px 20px;
+  border: 1px solid transparent;
 }
 
 .blue {

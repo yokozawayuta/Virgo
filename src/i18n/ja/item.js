@@ -21,6 +21,7 @@ export default {
   $daily: '日次',
   $thousandYen: '千円',
   $salesIndexUnitOfThousandYen: '売上指数(千円)',
+  $salesIndexUnitOfYen: '売上指数(円)',
   $lastSaleAll2: '直近売上指数(千円)',
   $7days: '7日',
   $14days: '14日',
@@ -154,5 +155,8 @@ export default {
   $rankPeriod: 'ランク期間',
   $ranking: 'ランキング',
   $emptyIsNotAllowed: '空白は許可されていません。',
-  $trackFromItemList: '価格調整履歴'
+  $trackFromItemList: '価格調整履歴',
+  $itemNumber: '商品No',
+  $compareCaption:
+    '※チェックボックスを操作すると、グラフを商品で絞り込むことができます。'
 }

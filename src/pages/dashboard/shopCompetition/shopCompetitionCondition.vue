@@ -140,6 +140,13 @@ export default {
     }
     state.dateRangeOptions = dateRangeOptionsList[condition.date_type]
     watch(
+      () => condition.market,
+      (newVal, oldVal) => {
+        condition.platform_shop_codes = []
+        condition.cid_path = ''
+      }
+    )
+    watch(
       () => condition.date_type,
       (newVal, oldVal) => {
         if (newVal === 'month') {
@@ -203,7 +210,7 @@ export default {
     function selectCategory() {
       if (condition.date_type === 'month') {
         nextTick(() => {
-          state.categoryRef.init()
+          // state.categoryRef.init()
         })
       }
     }

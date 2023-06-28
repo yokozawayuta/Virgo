@@ -10,7 +10,7 @@
       </div>
       <div class="tab2 link" @click="linkTo('searchItem')">
         <span>
-          <q-icon name="fas fa-chart-line"></q-icon>
+          <q-icon name="fas fa-search"></q-icon>
           {{ $t('$searchItem') }}
         </span>
       </div>

@@ -31,9 +31,7 @@
       </template>
       <template #content>
         <template v-if="!showNoData">
-          <div class="chart-title">
-            {{ title }}
-          </div>
+          <div class="chart-title">{{ title }}</div>
           <div
             :id="chartId + 'line'"
             :style="{ height: '400px', minHeight: '400px' }"
@@ -51,7 +49,7 @@ import { useRoute } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { useChart } from 'src/util/chart.js'
-import { numFormat } from 'src/util/numFormat.js'
+import { formatSalesUnit } from 'src/util/numFormat.js'
 
 import { ChartFrame, NButton } from 'src/components/'
 
@@ -69,7 +67,7 @@ export default defineComponent({
     const route = useRoute()
     const state = reactive({
       market: route.query.Cpage || 'rakuten',
-      title: $t('$monthly') + $t('$salesIndexUnitOfThousandYen'),
+      title: $t('$monthly') + $t('$salesIndexUnitOfYen'),
       showNoData: false,
       chartId: 'month',
       option: {
@@ -96,7 +94,7 @@ export default defineComponent({
                         ${seriesName}
                       </td>
                       <td align="right">
-                        ${numFormat(data / 1000)}${$t('$thousandYen')}
+                        ${formatSalesUnit(data)}
                       </td>
                     </tr>`,
               ''
@@ -151,11 +149,9 @@ export default defineComponent({
           }
         })
       })
-
       const sum = arrays[0].map((_, i) =>
         arrays.reduce((total, element) => total + element[i], 0)
       )
-
       state.option.series.push({
         name: '合計',
         type: 'bar',

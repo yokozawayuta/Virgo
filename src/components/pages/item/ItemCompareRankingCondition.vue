@@ -17,7 +17,7 @@
               colorType="blue"
               @click="emitSearch()"
             >
-              {{ $t('$searchItem') }}
+              {{ $t('$search') }}
             </NButton>
           </el-form-item>
         </el-form>
@@ -126,5 +126,10 @@ export default defineComponent({
   font-weight: bold;
   height: 44px;
   justify-content: flex-start;
+  padding-left: 10px;
+}
+
+:deep(.el-form-item) {
+  margin-bottom: 0;
 }
 </style>

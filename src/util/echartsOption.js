@@ -1,4 +1,6 @@
 // 散点图
+import { $t } from 'src/boot/i18n'
+
 import { colorArr } from './chart'
 const iconType = [
   'path://M 8 6 C 14.66 6 14.66 16 8 16 C 1.3399999999999999 16 1.3399999999999999 6 8 6 Z',
@@ -186,13 +188,13 @@ export const barOption = function (data) {
   //         ]
   //     }
   // ]
-  const seriesData = data.map((item) => {
+  const seriesData = data.map((item, index) => {
     return {
       name: item.shop_title,
       type: 'bar',
       maxBarWidth: '15',
-      data: item.data.map((item) => {
-        return item.sales
+      data: item.data.map((items) => {
+        return { value: items.sales, rakuten_event: items.rakuten_event }
       })
     }
   })
@@ -217,6 +219,11 @@ export const barOption = function (data) {
           <span>${formatSalesUnit(item.value, 0, true)}</span>
           </p>`
         })
+        if (param[0].data?.rakuten_event?.length > 0) {
+          str += `<p><span>${$t('$dashboard_grow_title')}:</span><span>${
+            param[0].data?.rakuten_event[0]
+          }</span></p>`
+        }
         str += `</div>`
         return str
       }
@@ -258,6 +265,7 @@ export const barOption = function (data) {
     ],
     series: seriesData
   }
+
   return option
 }
 export const dashboardLineOption = function (data) {
