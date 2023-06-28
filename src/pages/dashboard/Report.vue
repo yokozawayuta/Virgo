@@ -508,59 +508,63 @@ export default {
         finalSetReportApi = renameReportApi
       }
 
-      const res = await finalSetReportApi(params)
-      const { code, data = {} } = res.data || {}
-      if (code === 20000) {
-        dialogState.apiDialogHeader = ''
-        switch (type) {
-          case 'copy':
-            dialogState.apiDialogMsg = $t('$dashboard_reportFrame_19')
-            break
+      try {
+        const res = await finalSetReportApi(params)
+        const { code, data = {} } = res.data || {}
+        if (code === 20000) {
+          dialogState.apiDialogHeader = ''
+          switch (type) {
+            case 'copy':
+              dialogState.apiDialogMsg = $t('$dashboard_reportFrame_19')
+              break
 
-          case 'rename':
-            dialogState.apiDialogMsg = $t('$dashboard_reportFrame_20')
-            break
+            case 'rename':
+              dialogState.apiDialogMsg = $t('$dashboard_reportFrame_20')
+              break
 
-          case 'set':
-            dialogState.apiDialogMsg = $t('$dashboard_reportFrame_19')
-            break
-        }
-        dialogState.apiDialogBtnFunc = () => {
-          setVisible('apiDialogVisible', false)
-          setVisible('confirmVisible', false)
-          setVisible('copyVisible', false)
-          setVisible('settingVisible', false)
-          setVisible('renameVisible', false)
-          // 刷新页面
-          if (!emptyReport.value) {
-            switch (type) {
-              case 'copy':
-                emit('refresh', {
-                  type: 'copy',
-                  reportId: data.report_id,
-                  reportTitle: state.copyReportTitle,
-                  reportType: props.reportType
-                })
-                break
+            case 'set':
+              dialogState.apiDialogMsg = $t('$dashboard_reportFrame_19')
+              break
+          }
+          dialogState.apiDialogBtnFunc = () => {
+            setVisible('apiDialogVisible', false)
+            setVisible('confirmVisible', false)
+            setVisible('copyVisible', false)
+            setVisible('settingVisible', false)
+            setVisible('renameVisible', false)
+            // 刷新页面
+            if (!emptyReport.value) {
+              switch (type) {
+                case 'copy':
+                  emit('refresh', {
+                    type: 'copy',
+                    reportId: data.report_id,
+                    reportTitle: state.copyReportTitle,
+                    reportType: props.reportType
+                  })
+                  break
 
-              case 'rename':
-                state.reportTitleVal = state.renameReportTitleVal
-                state.renameReportTitleVal = state.reportTitleVal
-                state.copyReportTitle =
-                  state.reportTitleVal + $t('$dashboard_reportFrame_22')
-                break
-              case 'set':
-                fetchReportData('search')
-                state.reportTitleVal =
-                  state['ref' + props.reportType].condition.report_title
-                state.renameReportTitleVal = state.reportTitleVal
-                state.copyReportTitle =
-                  state.reportTitleVal + $t('$dashboard_reportFrame_22')
-                break
+                case 'rename':
+                  state.reportTitleVal = state.renameReportTitleVal
+                  state.renameReportTitleVal = state.reportTitleVal
+                  state.copyReportTitle =
+                    state.reportTitleVal + $t('$dashboard_reportFrame_22')
+                  break
+                case 'set':
+                  fetchReportData('search')
+                  state.reportTitleVal =
+                    state['ref' + props.reportType].condition.report_title
+                  state.renameReportTitleVal = state.reportTitleVal
+                  state.copyReportTitle =
+                    state.reportTitleVal + $t('$dashboard_reportFrame_22')
+                  break
+              }
             }
           }
+          setVisible('apiDialogVisible', true)
         }
-        setVisible('apiDialogVisible', true)
+      } catch {
+        setVisible('confirmVisible', false)
       }
     }
 
