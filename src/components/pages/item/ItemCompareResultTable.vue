@@ -1,11 +1,6 @@
 <template>
-  <ResultFrame>
-    <ChartFrame
-      :chartId="chartId"
-      @resize="resize"
-      :collapse="false"
-      class="q-mb-lg"
-    >
+  <div v-loading="loading" class="main q-mt-md">
+    <ChartFrame :chartId="chartId" @resize="resize" :collapse="false">
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
         {{ $t('$detail') }}
@@ -44,7 +39,10 @@
         </div>
       </template>
     </ChartFrame>
-  </ResultFrame>
+  </div>
+  <p class="q-mt-xs caption">
+    {{ $t('$compareCaption') }}
+  </p>
 </template>
 <script>
 import { defineComponent, reactive, toRefs, watch, inject, nextTick } from 'vue'
@@ -57,21 +55,20 @@ import store from 'src/store/index.js'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { numFormat } from 'src/util/numFormat'
 
-import { ResultFrame, ChartFrame, NButton, NTable } from 'src/components/'
+import { ChartFrame, NButton, NTable } from 'src/components/'
 
 export default defineComponent({
   name: 'CompareResult',
   components: {
-    ResultFrame,
     ChartFrame,
     NTable,
     NButton
   },
   provides: [],
   props: {},
-  emits: ['download'],
+  emits: ['download', 'emitSearch'],
   injnects: ['monthlySalesResult', 'checkedUniqueItemCodes'],
-  setup(prop, { emit }) {
+  setup(_, { emit }) {
     const router = useRouter()
     const route = useRoute()
     const state = reactive({
@@ -110,7 +107,7 @@ export default defineComponent({
         })
         all.push({
           unique_item_code: item.info.unique_item_code,
-          item_title: item.info.shop_title,
+          item_title: item.info.item_title,
           item_url: item.info.item_url,
           item_image: item.info.item_image,
           shop_title: item.info.shop_title,
@@ -148,7 +145,7 @@ export default defineComponent({
         // operation
         {
           label: $t('$operate'),
-          width: 70,
+          width: 60,
           fixed: true,
           render(h, scope) {
             return h(
@@ -181,8 +178,8 @@ export default defineComponent({
         },
         // shop name
         {
-          label: '商品No',
-          width: 100,
+          label: $t('$itemNumber'),
+          width: 70,
           fixed: true,
           prop: 'shop_url',
           render(h, scope) {
@@ -191,6 +188,7 @@ export default defineComponent({
         },
         // image
         {
+          label: $t('$itemImg'),
           width: 80,
           fixed: true,
           prop: 'item_image',
@@ -207,7 +205,7 @@ export default defineComponent({
         {
           label: $t('$itemName'),
           width: 'auto',
-          minWidth: 375,
+          minWidth: 300,
           fixed: true,
           prop: 'item_title',
           render(h, scope) {
@@ -263,16 +261,14 @@ export default defineComponent({
       return all
     }
 
-    /**
-     * checkbox
-     * */
     const selectEachCheckBox = (uniqueItemCode, name, checked) => {
       if (checked) {
-        checkCheckbox(uniqueItemCode, name)
+        state.unique_item_codes.push(uniqueItemCode)
       } else {
-        clearCheckbox(uniqueItemCode, name)
+        const index = state.unique_item_codes.indexOf(uniqueItemCode)
+        state.unique_item_codes.splice(index, 1)
       }
-      // TODO: change Ranking Chart
+      emitSearch()
     }
     const checkAllCheckbox = () => {
       state.unique_item_codes = []
@@ -285,17 +281,6 @@ export default defineComponent({
         element.checked = true
       }
     }
-    const checkCheckbox = (uniqueItemCode, name) => {
-      state.unique_item_codes.push(uniqueItemCode)
-    }
-    const clearCheckbox = (uniqueItemCode, name) => {
-      const index = state.unique_item_codes.indexOf(uniqueItemCode)
-      state.unique_item_codes.splice(index, 1)
-    }
-
-    /**
-     * end of checkbox
-     * */
 
     let i = 0
     const count = () => {
@@ -304,23 +289,35 @@ export default defineComponent({
     const linkTo = (name, query) => {
       router.push({ name, query })
     }
+
+    const emitSearch = () => {
+      emit('emitSearch')
+    }
+
+    let setted = false
     watch(
       () => state.result,
       () => {
         if (state.result) {
-          state.tableData = generateData()
-          state.tableName = generateName()
-          nextTick(() => {
-            checkAllCheckbox()
-          })
+          i = 0
+          if (!setted) {
+            state.tableData = generateData()
+            state.tableName = generateName()
+            nextTick(() => {
+              checkAllCheckbox()
+            })
+          }
+          setted = true
         }
       }
     )
+
     return {
       count,
       resize,
       generateData,
       emitDownload,
+      emitSearch,
       getAllAuthPro,
       ...toRefs(state)
     }
@@ -334,5 +331,11 @@ export default defineComponent({
   max-width: 60px;
   vertical-align: middle;
   width: auto;
+}
+
+.caption {
+  color: #666;
+  font-size: 12px;
+  margin-bottom: 0;
 }
 </style>

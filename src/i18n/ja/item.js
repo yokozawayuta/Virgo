@@ -155,5 +155,8 @@ export default {
   $rankPeriod: 'ランク期間',
   $ranking: 'ランキング',
   $emptyIsNotAllowed: '空白は許可されていません。',
-  $trackFromItemList: '価格調整履歴'
+  $trackFromItemList: '価格調整履歴',
+  $itemNumber: '商品No',
+  $compareCaption:
+    '※チェックボックスを操作すると、グラフを商品で絞り込むことができます。'
 }

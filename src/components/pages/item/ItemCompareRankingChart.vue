@@ -4,6 +4,7 @@
     @resize="mResize"
     @download="emitDownload"
     :collapse="true"
+    class="q-mb-lg"
   >
     <template #title>
       <q-icon name="fas fa-list"></q-icon>
@@ -72,7 +73,7 @@ export default defineComponent({
       title: $t('$daily') + $t('$ranking'),
       showNoData: false,
       chartId: 'rankline',
-      styleHeight: { height: '400px', minHeight: '400px' },
+      styleHeight: { height: 'auto', minHeight: '550px' },
       result: inject('trendRankResult'),
       option: {
         xAxis: { data: [], axisLabel: { rotate: 45 } },
@@ -100,29 +101,33 @@ export default defineComponent({
       const all = []
 
       list?.forEach((item, index) => {
-        const data = []
-        item?.category_rank[index]?.trend.forEach((i, _) => {
-          const rank = i.rank === 0 ? 1005 : i.rank
-          data.push(rank)
-        })
-        all.push({
-          name: list[index].info.compare_title,
-          data,
-          type: 'line',
-          z: 999,
-          symbol: symbols[index],
-          symbolSize: (_, param) => {
-            return symbolSizes[param.dataIndex]
-          },
-          emphasis: {
-            itemStyle: {
-              borderColor: 'rgba(100, 100, 100, 0.3)',
-              borderWidth: 10,
-              shadowBlur: 10,
-              shadowColor: 'rgba(200, 200, 200, 0.1)',
-              shadowOffsetY: 5
+        item?.category_rank.forEach((i, index2) => {
+          const data = []
+          i.trend.forEach((item3, index3) => {
+            const rank = item3.rank === 0 ? 1005 : item3.rank
+            data.push(rank)
+          })
+
+          all.push({
+            name:
+              list[index].info.compare_title + '...(' + i.cid_path_title + ')',
+            data,
+            type: 'line',
+            z: 999,
+            symbol: symbols[index],
+            symbolSize: (_, param) => {
+              return symbolSizes[param.dataIndex]
+            },
+            emphasis: {
+              itemStyle: {
+                borderColor: 'rgba(100, 100, 100, 0.3)',
+                borderWidth: 10,
+                shadowBlur: 10,
+                shadowColor: 'rgba(200, 200, 200, 0.1)',
+                shadowOffsetY: 5
+              }
             }
-          }
+          })
         })
       })
 
@@ -143,9 +148,9 @@ export default defineComponent({
           const date = params[0].axisValue
           let html = `<div style="color:black; font-weight:700; font-size: 12px;"><div>${date}:</div><table>`
           params.forEach((item) => {
-            html += `<tr><td style="color:${item.color}">${
-              item.seriesName
-            }</td><td align="right">${
+            html += `<tr><td style="color:${item.color}">${item.seriesName}</td>
+            <td style="width:30px">&nbsp;</td>
+            <td align="right">${
               item.data <= 1000 ? `${item.data}位` : '圏外'
             }</td></tr>`
           })
@@ -154,11 +159,34 @@ export default defineComponent({
         }
       }
 
-      mergedOption.legend = {
-        show: false,
-        bottom: '10'
+      const normalLegend = {
+        show: true,
+        bottom: '10',
+        textStyle: {
+          fontSize: 10,
+          fontWeight: 'bold'
+        }
       }
-      mergedOption.grid.bottom = '10px'
+      const noLegend = {
+        show: false
+      }
+
+      mergedOption.legend =
+        state.option.series?.length > 29 ? noLegend : normalLegend
+
+      mergedOption.grid.bottom =
+        state.option.series?.length > 29
+          ? '10px'
+          : state.option.series?.length > 9
+          ? '170px'
+          : '90px'
+
+      state.styleHeight =
+        state.option.series?.length > 29
+          ? { height: 'auto', minHeight: '550px' }
+          : state.option.series?.length > 9
+          ? { height: 'auto', minHeight: '550px' }
+          : { height: '400px', minHeight: '400px' }
 
       const isSaturday = (day) => new Date(day).getDay() === 6
       const isSunday = (day) => new Date(day).getDay() === 0
@@ -171,7 +199,7 @@ export default defineComponent({
           inverse: true,
           min: 1,
           max: 1000,
-          name: 'ランキング',
+          name: $t('$daily') + $t('$ranking'),
           position: 'left',
           nameLocation: 'middle',
           nameGap: 40,
@@ -237,6 +265,10 @@ export default defineComponent({
         type: 'category',
         axisLabel: {
           color: '#000',
+          fontStyle: 'normal',
+          fontWeight: 'normal',
+          fontFamily: 'Helvetica',
+          fontSize: 10,
           interval: 0,
           formatter: function (value) {
             if (value.length > 11) {
@@ -262,7 +294,7 @@ export default defineComponent({
         }
       },
       series: [],
-      legend: { show: false },
+      legend: { show: true },
       grid: {
         left: '2%',
         right: '2%',

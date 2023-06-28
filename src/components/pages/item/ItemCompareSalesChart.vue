@@ -50,7 +50,7 @@ import { useRoute } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { useChart } from 'src/util/chart.js'
-import { formatSalesUnit } from 'src/util/numFormat.js'
+import { formatSalesUnit, numFormat } from 'src/util/numFormat.js'
 
 import { ResultFrame, ChartFrame, NButton } from 'src/components/'
 
@@ -87,7 +87,7 @@ export default defineComponent({
             width: '200px'
           },
           borderWidth: 1,
-          borderColor: '#1c4b9e',
+          borderColor: '#fff',
           formatter: (params) => {
             const date = params[0].axisValue
             const html = params.reduce(
@@ -97,8 +97,14 @@ export default defineComponent({
                       <td style="color:${color}">
                         ${seriesName}
                       </td>
+                      <td style="width:30px;">
+                        &nbsp;
+                      </td>
                       <td align="right">
-                        ${formatSalesUnit(data)}
+                        ${formatSalesUnit(
+                          data
+                        )} <span style="font-weight:normal; font-weight:8px; color:#666">
+                          (¥${numFormat(data)})</span>
                       </td>
                     </tr>`,
               ''
@@ -187,13 +193,25 @@ export default defineComponent({
 
       mergedOption.legend = {
         show: true,
-        bottom: '10'
+        bottom: '10',
+        textStyle: {
+          fontSize: 10
+        }
       }
 
-      mergedOption.grid.bottom = '50px'
+      mergedOption.grid.bottom = '60px'
 
       mergedOption.yAxis = [
         {
+          type: 'value',
+          name: $t('$monthly') + $t('$salesIndexUnitOfYen'),
+          position: 'left',
+          nameLocation: 'middle',
+          nameGap: 65,
+          nameRotate: 90,
+          splitLine: {
+            show: true
+          },
           axisLabel: {
             formatter: function (value) {
               return formatSalesUnit(value)
@@ -202,7 +220,7 @@ export default defineComponent({
             fontStyle: 'normal',
             fontWeight: 'normal',
             fontFamily: 'Helvetica',
-            fontSize: 11
+            fontSize: 10
           }
         }
       ]
@@ -247,6 +265,10 @@ export default defineComponent({
         type: 'category',
         axisLabel: {
           color: '#000',
+          fontStyle: 'normal',
+          fontWeight: 'normal',
+          fontFamily: 'Helvetica',
+          fontSize: 10,
           interval: 0,
           formatter: function (value) {
             if (value.length > 11) {
@@ -296,7 +318,7 @@ export default defineComponent({
         }
       ],
       tooltip: {
-        backgroundColor: 'rgba(235,235,235,0.8)',
+        backgroundColor: '#fff',
         borderColor: 'rgba(235,235,235,0.8)'
       }
     }

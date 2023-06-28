@@ -8,13 +8,12 @@
               v-model:startMonth="dateStart"
               v-model:endMonth="dateEnd"
               :monthArr="monthOption"
+              class="q-mr-md"
             />
-          </el-form-item>
-          <div class="b-flex">
             <NButton type="default" colorType="blue" @click="emitSearch()">
-              {{ $t('$searchItem') }}
+              {{ $t('$search') }}
             </NButton>
-          </div>
+          </el-form-item>
         </el-form>
       </el-col>
     </el-row>
@@ -90,6 +89,10 @@ export default defineComponent({
   margin: 6px !important;
 }
 
+:deep(.el-form-item) {
+  margin-bottom: 0;
+}
+
 :deep(.el-form-item__label) {
   align-items: center;
   height: 44px;
@@ -98,5 +101,9 @@ export default defineComponent({
 :deep(.errorMsg) {
   margin-bottom: 0;
   margin-left: 6px;
+}
+
+:deep(.el-input__wrapper) {
+  width: 116px;
 }
 </style>
