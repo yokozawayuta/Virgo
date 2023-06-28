@@ -2,6 +2,7 @@ import { ElLoading } from 'element-plus'
 let loadingInstance = null
 let num = 0
 function open(title) {
+  console.log(1)
   if (num === 0) {
     loadingInstance = ElLoading.service({
       lock: true,
@@ -14,6 +15,7 @@ function open(title) {
 }
 function close() {
   num--
+  console.log(2)
   if (num === 0) {
     loadingInstance.close()
   }

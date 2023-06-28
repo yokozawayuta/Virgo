@@ -75,7 +75,7 @@ export default {
       chart1.on('click', (params) => {
         if (state.date_type === 'month' && !prop.emptyReport) {
           window.open(
-            `${process.env.BASEURL}/dashboard/shopCategoryCompare?report_id=${prop.reportId}&date=${params.name}&cid_level=${state.cid_level}&date_range=${state.date_range_value}&Cpage=${state.market}&category_title=${state.category_title}`
+            `${process.env.BASEURL}/v/dashboard/shopCategoryCompare?report_id=${prop.reportId}&date=${params.name}&cid_level=${state.cid_level}&date_range=${state.date_range_value}&Cpage=${state.market}&category_title=${state.category_title}`
           )
         }
       })

@@ -26,7 +26,7 @@
       <span class="condition-title">{{ $t('$condition11') }}</span>
       <el-select
         class="multiple-select"
-        v-model="platform_shop_codes"
+        v-model="shops"
         @change="changeShops"
         multiple
       >
@@ -82,6 +82,8 @@
 <script>
 import { reactive, toRefs, toRaw, computed, watch, nextTick } from 'vue'
 
+import { cloneDeep } from 'lodash'
+
 import { getNoticeShopList } from 'src/api/dashboard'
 import { $t } from 'src/boot/i18n'
 import { getLastMonth } from 'src/util'
@@ -111,8 +113,10 @@ export default {
       shopList: {},
       categoryRef: null,
       selectList: [],
+      shops: [],
       dateRangeOptions: []
     })
+    state.shops = cloneDeep(condition.platform_shop_codes)
     const dateRangeOptionsList = {
       month: [
         {
@@ -148,6 +152,7 @@ export default {
       () => condition.market,
       (newVal, oldVal) => {
         condition.platform_shop_codes = []
+        state.shops = []
         condition.cid_path = ''
       }
     )
@@ -204,6 +209,7 @@ export default {
             state.shopList.rakuten.forEach((item, index) => {
               if (index < 5) {
                 condition.platform_shop_codes.push(item.platform_shop_code)
+                state.shops.push(item.platform_shop_code)
               }
             })
           }
@@ -223,7 +229,12 @@ export default {
       condition.cid_path = cidPath
     }
     function changeShops(param) {
-      console.log(param)
+      if (param.length <= 5) {
+        condition.platform_shop_codes = cloneDeep(state.shops)
+      } else {
+        state.shops = cloneDeep(condition.platform_shop_codes)
+        alert('最大5ショップまで追加できます。')
+      }
     }
     getShopList()
     return {
