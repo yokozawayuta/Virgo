@@ -569,7 +569,7 @@ export default defineComponent({
                     onClick: () => {
                       const query = {
                         Cpage: state.market,
-                        catalogId: state.catalogId,
+                        catalogId,
                         unique_item_code: scope.unique_item_code,
                         platform_shop_code: ''
                       }
@@ -804,6 +804,8 @@ export default defineComponent({
       state.showDialog = false
     }
 
+    const catalogId = route.query?.catalogId
+
     const params = reactive({
       market: route.query?.Cpage,
       catalog_id: route.query?.catalogId,
@@ -895,6 +897,7 @@ export default defineComponent({
     return {
       resize,
       emitDownload,
+      catalogId,
       loading,
       curPage,
       pageSize,

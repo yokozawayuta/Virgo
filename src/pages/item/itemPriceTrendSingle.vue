@@ -26,20 +26,16 @@
 import { defineComponent, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { _post } from 'boot/axios'
 import dayjs from 'dayjs'
 
-import { CODE } from 'src/api/code.js'
 import {
   getItemsTrendSales,
   getItemTrendDetail,
   ITEM_URL
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
 import { NDownLoad } from 'src/util'
 import { getMonthsInRange } from 'src/util/date.js'
-import { open, close } from 'src/util/loading'
 
 import ItemPriceTrendBreadCrumb from 'src/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
 import Condition from 'src/components/pages/item/itemPriceTrendSingle/Condition.vue'
@@ -171,12 +167,8 @@ export default defineComponent({
       const params = {
         market,
         unique_item_code: conditionState.unique_item_code,
-        date_start: option.isDay
-          ? conditionState.startDate
-          : monthlyConditionState.startDate,
-        date_end: option.isDay
-          ? conditionState.endDate
-          : monthlyConditionState.endDate,
+        date_start: conditionState.startDate,
+        date_end: conditionState.endDate,
         with_sales: 1, // amazonの場合は常に1で取得
         dl_type: option.type
       }
@@ -192,7 +184,7 @@ export default defineComponent({
         date_end: monthlyConditionState.endDate,
         dl_type: option
       }
-      console.log(params)
+      NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, option)
     }
 
     onMounted(() => {
