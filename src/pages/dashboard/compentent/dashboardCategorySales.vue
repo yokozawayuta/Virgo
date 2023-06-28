@@ -168,6 +168,7 @@ export default {
             ) {
               res.data.data.list = []
             }
+            res.data.data.list = formatter(res.data.data.list)
             return res.data.data
           } else {
             return []
@@ -244,6 +245,23 @@ export default {
       }
       close()
       emit('callback', cidPath, true)
+    }
+    function formatter(arr) {
+      const list = []
+      arr.forEach((item) => {
+        if (item.sales.length === prop.platform_shop_codes.length) {
+          let flag = true
+          item.sales.forEach((items) => {
+            if (items.sales * 1 < 1) {
+              flag = false
+            }
+          })
+          if (flag) {
+            list.push(item)
+          }
+        }
+      })
+      return list
     }
     return {
       ...toRefs(state),

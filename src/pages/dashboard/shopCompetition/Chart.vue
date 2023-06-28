@@ -66,7 +66,7 @@ export default {
           param.forEach((item, index) => {
             str += `<p>
             <span class="${'tootip' + index}">${item.seriesName}:</span>
-            <span>${formatSalesUnit(item.value, 0, true)}</span>
+            <span>${formatSalesUnit(item.value, 2, true)}</span>
             </p>`
           })
           str += `</div>`

@@ -556,7 +556,7 @@ const routes = [
         meta: {
           title: $t('$dashboard')
         },
-        component: () => import('pages/item/track.vue')
+        component: () => import('components/pages/item/track/Search.vue')
       },
       {
         path: 'test',
