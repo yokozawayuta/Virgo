@@ -158,6 +158,13 @@ body {
     .condition-select {
       width: 250px;
     }
+    .datepicker {
+      .el-date-editor {
+        margin: 10px 0;
+        width: 210px;
+        height: 34px;
+      }
+    }
   }
 }
 .max-table {
@@ -278,7 +285,7 @@ body {
   cursor: pointer;
 }
 .dashboard-bar-tootip {
-  width: 400px;
+  width: auto;
   white-space: pre-line;
   color: black;
   border: none;
@@ -332,4 +339,7 @@ body {
   font-weight: 500;
   fill: #000000;
   margin-left: 30px;
+}
+.b-margin30 {
+  margin: 0 30px;
 }

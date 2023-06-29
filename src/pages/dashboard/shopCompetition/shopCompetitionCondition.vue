@@ -28,6 +28,7 @@
         class="multiple-select"
         v-model="shops"
         @change="changeShops"
+        @mouseleave="init"
         multiple
       >
         <el-option
@@ -49,17 +50,17 @@
         ></el-option>
       </el-select>
     </p>
+    <p class="condition" v-if="date_range === 'fixed_date'">
+      <NDatePicker v-model="fixed_date_start" :clearable="false"></NDatePicker>
+      <span class="b-margin30">〜</span>
+      <NDatePicker v-model="fixed_date_end" :clearable="false"></NDatePicker>
+    </p>
     <p class="condition">
       <span class="condition-title">{{ $t('$dashboard_shopCategory_7') }}</span>
       <el-radio-group v-model="date_type" @change="selectCategory">
         <el-radio label="month">{{ $t('$dashboard_shopCategory_8') }}</el-radio>
         <el-radio label="day">{{ $t('$daily') }}</el-radio>
       </el-radio-group>
-    </p>
-    <p class="condition" v-if="date_range === 'fixed_date'">
-      <NDatePicker v-model="fixed_date_start" :clearable="false"></NDatePicker>
-      <span class="b-margin10">〜</span>
-      <NDatePicker v-model="fixed_date_end" :clearable="false"></NDatePicker>
     </p>
     <p class="condition" v-if="date_type === 'month'">
       <span class="condition-title">
@@ -102,11 +103,11 @@ export default {
       market: 'rakuten',
       report_title: $t('$report_title3'),
       platform_shop_codes: [],
-      cid_path: '',
       date_range: prop.fakeDateType === 'month' ? 'last3m' : 'last14d',
       date_type: prop.fakeDateType === 'month' ? 'month' : 'day',
       fixed_date_start: '',
       fixed_date_end: '',
+      cid_path: '',
       ...prop.defaultCondition
     })
     const state = reactive({
@@ -114,6 +115,7 @@ export default {
       categoryRef: null,
       selectList: [],
       shops: [],
+      selectShopCode: [],
       dateRangeOptions: []
     })
     state.shops = cloneDeep(condition.platform_shop_codes)
@@ -230,10 +232,20 @@ export default {
     }
     function changeShops(param) {
       if (param.length <= 5) {
-        condition.platform_shop_codes = cloneDeep(state.shops)
+        state.selectShopCode = cloneDeep(state.shops)
       } else {
-        state.shops = cloneDeep(condition.platform_shop_codes)
+        state.shops = cloneDeep(state.selectShopCode)
         alert('最大5ショップまで追加できます。')
+      }
+    }
+    function init() {
+      if (condition.date_type === 'month') {
+        if (condition.platform_shop_codes.join(',') !== state.shops.join(',')) {
+          condition.platform_shop_codes = cloneDeep(state.selectShopCode)
+          nextTick(() => {
+            state.categoryRef.init()
+          })
+        }
       }
     }
     getShopList()
@@ -244,7 +256,8 @@ export default {
       formatter,
       selectCategory,
       getCategory,
-      changeShops
+      changeShops,
+      init
     }
   }
 }

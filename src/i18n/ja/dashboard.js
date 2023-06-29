@@ -171,5 +171,6 @@ export default {
   $dashboard_grow_title6: '商品調査',
   $dashboard_grow_title7: '戻る',
   $dashboard_grow_title8: 'ジャンル一覧',
-  $dashboard_grow_title9: 'ショップ詳細データ'
+  $dashboard_grow_title9: 'ショップ詳細データ',
+  $dashboard_grow_title10: '競合比較 売上一覽'
 }
