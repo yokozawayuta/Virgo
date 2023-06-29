@@ -19,7 +19,16 @@
         </el-select>
       </p>
 
-      <h6 @click="clickAll">{{ $t('$condition5') }}</h6>
+      <h6 @click="clickAll">
+        {{ $t('$condition5') }}
+      </h6>
+      <el-switch
+        v-model="filterTreeLabel"
+        size="small"
+        active-text="不显示删除类目"
+        inactive-text="显示删除类目"
+      />
+
       <NInputWithBtn
         :buttonLabel="$t('$condition6')"
         class="btnInput"
@@ -30,7 +39,7 @@
       <el-tree
         id="tree"
         ref="treeRef"
-        :class="['tree']"
+        :class="['tree', filterTreeLabel ? 'needHidden' : '']"
         :data="treeOption"
         :props="defaultProps"
         :highlight-current="true"
@@ -327,12 +336,23 @@ export default {
       proTreeOption: [],
       conditionFinish: false,
       amazontreeOptions: [],
-      parentArr: []
+      parentArr: [],
+      filterTreeLabel: true
     })
+    const customNodeClass = (data, node) => {
+      if (
+        data.label.includes($t('$condition26')) ||
+        data.label.includes($t('$condition27'))
+      ) {
+        return 'is-hidden'
+      }
+      return null
+    }
     const defaultProps = {
       children: 'children',
       label: 'label',
-      isLeaf: 'isLeaf'
+      isLeaf: 'isLeaf',
+      class: customNodeClass
     }
 
     function expandFunc() {
@@ -1297,7 +1317,8 @@ export default {
       setTreeHeightAuto,
       passValidate,
       ageDisabled,
-      shopDisabled
+      shopDisabled,
+      customNodeClass
     }
   }
 }
@@ -1351,33 +1372,95 @@ export default {
     color: #0d54ac;
   }
 
-  :deep(.el-tree-node__expand-icon:before) {
-    content: '+';
-    font-size: 15px;
-    font-style: normal;
-    font-weight: bold;
-    color: #0d54ac;
+  :deep(.el-tree-node) {
+    position: relative;
+    padding-left: 16px;
   }
-  :deep(.expanded:before) {
-    content: '-';
-    font-size: 15px;
-    font-style: normal;
-    font-weight: bold;
-    color: #0d54ac;
+
+  :deep(.el-tree-node__children) {
+    // padding-left: 16px;
   }
+
+  :deep(.el-tree-node :last-child:before) {
+    height: 38px;
+  }
+
+  :deep(.el-tree > .el-tree-node:before) {
+    border-left: none;
+  }
+
+  :deep(.el-tree > .el-tree-node:after) {
+    border-top: none;
+  }
+
+  :deep(.el-tree-node:before) {
+    content: '';
+    left: 10px;
+    position: absolute;
+    right: auto;
+    border-width: 1px;
+  }
+
+  :deep(.el-tree-node:after) {
+    content: '';
+    left: 10px;
+    position: absolute;
+    right: auto;
+    border-width: 1px;
+  }
+
+  :deep(.el-tree-node:before) {
+    border-left: 1px dashed #ddd;
+    bottom: 0px;
+    height: 100%;
+    top: -26px;
+    width: 1px;
+  }
+
+  :deep(.el-tree-node:after) {
+    border-top: 1px dashed #ddd;
+    height: 20px;
+    top: 12px;
+    width: 10px;
+  }
+
+  :deep(.el-tree-node__content) {
+    padding-left: 0 !important;
+  }
+  :deep(.el-tree) {
+    margin-left: -14px;
+  }
+
+  // :deep(.el-tree-node__expand-icon:before) {
+  //   content: '+';
+  //   font-size: 15px;
+  //   font-style: normal;
+  //   font-weight: bold;
+  //   color: #0d54ac;
+  // }
+  // :deep(.expanded:before) {
+  //   content: '-';
+  //   font-size: 15px;
+  //   font-style: normal;
+  //   font-weight: bold;
+  //   color: #0d54ac;
+  // }
   :deep(.is-leaf) {
     visibility: hidden;
+    padding: 0 3px;
+    width: 0px;
   }
 
-  :deep(.el-tree-node__expand-icon.expanded) {
-    transform: unset;
-  }
+  // :deep(.el-tree-node__expand-icon.expanded) {
+  //   transform: unset;
+  // }
 
   :deep(.el-tree-node__expand-icon) {
-    svg {
-      display: none;
-    }
-    padding-top: 3px;
+    // svg {
+    //   display: none;
+    // }
+    // padding-top: 3px;
+    color: #0d54ac;
   }
   :deep(
       .el-tree--highlight-current
@@ -1436,5 +1519,9 @@ export default {
 }
 .errorMsg {
   text-align: center;
+}
+
+:deep(.needHidden .is-hidden) {
+  display: none;
 }
 </style>
