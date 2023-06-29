@@ -172,5 +172,10 @@ export default {
   $dashboard_grow_title7: '戻る',
   $dashboard_grow_title8: 'ジャンル一覧',
   $dashboard_grow_title9: 'ショップ詳細データ',
-  $dashboard_grow_title10: '競合比較 売上一覽'
+  $dashboard_grow_title10: '競合比較 売上一覽',
+  $dashboard_grow_title13: '顺位',
+  $dashboard_grow_title14: '施策一覽',
+  $dashboard_grow_title16: '施策タイプ',
+  $dashboard_grow_title15:
+    '※赤字のショップは広告分析が未導入のショップとなります。広告分析を未導入のショップについて、検索結果は価格変更情報、改名情報、ポイント変倍情報のみを表示いたします。'
 }

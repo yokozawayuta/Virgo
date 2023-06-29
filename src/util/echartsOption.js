@@ -1,7 +1,11 @@
 // 散点图
+import dayjs from 'dayjs'
+
 import { $t } from 'src/boot/i18n'
 
 import { colorArr } from './chart'
+import { formatSalesUnit, numFormat } from './numFormat'
+
 const iconType = [
   'path://M 8 6 C 14.66 6 14.66 16 8 16 C 1.3399999999999999 16 1.3399999999999999 6 8 6 Z',
   'path://M 8 6 L 13 11 8 16 3 11 Z',
@@ -9,7 +13,6 @@ const iconType = [
   'path://M 8 6 L 13 16 3 16 Z',
   'path://M 3 6 L 13 6 8 16 Z'
 ]
-import { numFormat } from './numFormat'
 export const statScatterOption = function (data) {
   let setSeries = []
   if (data.length === 0) {
@@ -77,7 +80,7 @@ export const statScatterOption = function (data) {
       }
     },
     grid: {
-      left: 100,
+      left: 20,
       right: 30,
       top: 20,
       bottom: 360 - 16 * (setSeries.length > 13 ? 0 : 13 - setSeries.length)
@@ -199,7 +202,8 @@ export const barOption = function (data) {
         return {
           value: items.sales,
           rakuten_event: items.rakuten_event,
-          strategy: items.strategy
+          strategy: items.strategy,
+          date: items.date
         }
       })
     }
@@ -243,7 +247,7 @@ export const barOption = function (data) {
       icon: 'circle'
     },
     grid: {
-      left: '3%',
+      left: '5%',
       right: '4%',
       bottom: '15%'
     },
@@ -252,14 +256,21 @@ export const barOption = function (data) {
       {
         type: 'category',
         data: data[0].data?.map((item) => {
-          return item.date
+          return dayjs(item.date).format('MM/DD')
         })
       }
     ],
     yAxis: [
       {
         type: 'value',
-        show: false
+        show: true,
+        axisLabel: {
+          formatter: function (value) {
+            let data = formatSalesUnit(value, 2, true)
+            data = data.replace('.00', '')
+            return data
+          }
+        }
       }
     ],
     color: [
@@ -319,7 +330,7 @@ export const dashboardLineOption = function (data) {
       bottom: 10
     },
     grid: {
-      left: '3%',
+      left: '5%',
       right: '4%',
       bottom: '10%',
       containLabel: true
@@ -350,14 +361,20 @@ export const dashboardLineOption = function (data) {
     },
     xAxis: {
       type: 'category',
-      boundaryGap: false,
       data: data[0].data?.map((item) => {
         return item.date
       })
     },
     yAxis: {
       type: 'value',
-      show: false
+      show: true,
+      axisLabel: {
+        formatter: function (value) {
+          let data = formatSalesUnit(value, 2, true)
+          data = data.replace('.00', '')
+          return data
+        }
+      }
     },
     color: [
       'rgb(252, 164, 140)',

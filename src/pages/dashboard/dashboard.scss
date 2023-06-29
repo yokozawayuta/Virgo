@@ -241,7 +241,7 @@ body {
   .el-table__header-wrapper {
     thead {
       th {
-        background-color: #ddd;
+        background-color: #e2e2e2;
         padding: 5px 0;
       }
     }
@@ -342,4 +342,20 @@ body {
 }
 .b-margin30 {
   margin: 0 30px;
+}
+.b-m5 {
+  margin: 0 5px;
+}
+.btn-track {
+  display: inline-block;
+  width: 60px;
+  height: 25px;
+  color: white;
+  background: #f4b66b;
+  border: none;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
 }

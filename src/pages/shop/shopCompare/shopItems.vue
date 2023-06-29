@@ -36,7 +36,7 @@
         >
           ALL
         </el-checkbox>
-        <el-checkbox-group v-model="shops">
+        <el-checkbox-group v-model="shops" @change="changeShops">
           <el-checkbox
             v-for="item in shopList"
             :key="item.platform_shop_code"
@@ -228,6 +228,13 @@ export default {
       }
     }
     state.checkAll = state.shops.length === state.shopList.length
+    function changeShops() {
+      if (state.shops.length === state.shopList.length) {
+        state.checkAll = true
+      } else {
+        state.checkAll = false
+      }
+    }
     const params = reactive({
       cid_path: state.cidPath,
       platform_shop_codes: state.shops,
@@ -594,7 +601,8 @@ export default {
       getCategory,
       handleCheckAllChange,
       headerMethod,
-      goToPath
+      goToPath,
+      changeShops
     }
   }
 }
