@@ -104,9 +104,13 @@ export default defineComponent({
     })
 
     const fetchDailyData = () => {
+      const uic =
+        state.platform_shop_code !== ''
+          ? decodeURIComponent(route?.query?.unique_item_code)
+          : state.unique_item_codes[0]
       const params = {
         market: state.market,
-        unique_item_code: state.unique_item_codes[0],
+        unique_item_code: uic,
         date_start: state.dateStart,
         date_end: state.dateEnd
       }
@@ -132,48 +136,54 @@ export default defineComponent({
       if (state.result2) {
         state.result2 = null
       }
-      // FIXME: from_shop_analysis
-      // if (state.platform_shop_code !== '') {
-      //   const forShopParams = {
-      //     market: state.market,
-      //     date_start: state.dateStart,
-      //     date_end: state.dateEnd,
-      //     platform_shop_code: [state.platform_shop_code],
-      //     track_type: 'title'
-      //   }
-      //   getShopTrackData(forShopParams)
-      //     .then((res) => {
-      //       if (res.data.code === RESPONSE_CODE_SUCCESS) {
-      //         state.chartKey++
-      //         state.result2 = res.data.data
-      //       }
-      //     })
-      //     .finally(() => {
-      //       state.loading2 = false
-      //     })
-      // } else {
-      const forItemParams = {
-        market: state.market,
-        unique_item_code: state.unique_item_codes[0],
-        date_start: state.dateStart,
-        date_end: state.dateEnd,
-        catalog_id: state.catalog_id,
-        track_type: 'title',
-        page: 1,
-        page_size: 100
+
+      if (state.platform_shop_code !== '') {
+        const uic = decodeURIComponent(route?.query?.unique_item_code)
+
+        const params = {
+          market: state.market,
+          unique_item_code: uic,
+          date_start: state.dateStart,
+          date_end: state.dateEnd,
+          catalog_id: 0,
+          track_type: 'title',
+          page: 1,
+          page_size: 100
+        }
+
+        getItemTrackData(params)
+          .then((res) => {
+            if (res.data.code === RESPONSE_CODE_SUCCESS) {
+              state.chartKey++
+              state.result2 = res.data.data
+            }
+          })
+          .finally(() => {
+            state.loading2 = false
+          })
+      } else {
+        const params = {
+          market: state.market,
+          unique_item_code: state.unique_item_codes[0],
+          date_start: state.dateStart,
+          date_end: state.dateEnd,
+          catalog_id: state.catalog_id,
+          track_type: 'title',
+          page: 1,
+          page_size: 100
+        }
+        getItemTrackData(params)
+          .then((res) => {
+            if (res.data.code === RESPONSE_CODE_SUCCESS) {
+              state.chartKey++
+              const filtered = filterFunction(res.data.data)
+              state.result2 = filtered
+            }
+          })
+          .finally(() => {
+            state.loading2 = false
+          })
       }
-      getItemTrackData(forItemParams)
-        .then((res) => {
-          if (res.data.code === RESPONSE_CODE_SUCCESS) {
-            state.chartKey++
-            const filtered = filterFunction(res.data.data)
-            state.result2 = filtered
-          }
-        })
-        .finally(() => {
-          state.loading2 = false
-        })
-      // }
     }
 
     const filterFunction = (data) => {

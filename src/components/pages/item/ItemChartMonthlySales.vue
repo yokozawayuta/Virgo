@@ -201,7 +201,7 @@ export default defineComponent({
           name: $t('$monthly') + $t('$salesIndexUnitOfYen'),
           position: 'left',
           nameLocation: 'middle',
-          nameGap: 50,
+          nameGap: 60,
           nameRotate: 90,
           splitLine: {
             show: true
@@ -297,7 +297,7 @@ export default defineComponent({
         }
       },
       grid: {
-        left: '2%',
+        left: '2.5%',
         right: '2%',
         top: '5%',
         bottom: '1%',

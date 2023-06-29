@@ -70,6 +70,9 @@ export default defineComponent({
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
       unique_item_codes: prop.parentState.unique_item_codes,
+      platform_shop_code: route.query?.platform_shop_code
+        ? route.query.platform_shop_code
+        : '',
       dateStart: '',
       dateEnd: '',
       loading: false,
@@ -88,9 +91,14 @@ export default defineComponent({
     }
 
     const fetchMonthlyData = () => {
+      const uic =
+        state.platform_shop_code !== ''
+          ? [decodeURIComponent(route?.query?.unique_item_code)]
+          : state.unique_item_codes
+
       const params = {
         market: state.market,
-        unique_item_codes: state.unique_item_codes,
+        unique_item_codes: uic,
         date_type: 'month',
         date_start: state.dateStart,
         date_end: state.dateEnd
