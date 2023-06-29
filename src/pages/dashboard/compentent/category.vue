@@ -105,6 +105,7 @@ export default {
             obj.list.push({ cid_path: '', title: 'All' })
             state.categoryList.push(obj)
           }
+          emit('callback', cidPath)
         } catch {
           init('')
         }

@@ -39,6 +39,16 @@ export function setReport(params) {
   ]
   if (params.report_type === 2) {
     rules.push({
+      key: 'sales_rise_start',
+      rules: ['maxNumber'],
+      errorHandle: 'errorMax'
+    })
+    rules.push({
+      key: 'sales_rise_end',
+      rules: ['maxNumber'],
+      errorHandle: 'errorMax'
+    })
+    rules.push({
       key: 'platform_shop_codes',
       rules: ['endIsBiggerThanStart'],
       params: ['sales_rise_start', 'sales_rise_end'],
@@ -276,6 +286,7 @@ export function setReport(params) {
     if (params.last_7_sales_end) {
       params.last_7_sales_end = params.last_7_sales_end * 1000
     }
+
     if (params.report_type === 5) {
       rules.push({
         key: 'rate',
@@ -295,6 +306,12 @@ export function setReport(params) {
           )
         }
       })
+
+      rules.push({
+        key: 'rate',
+        rules: ['maxNumber'],
+        errorHandle: 'errorMax'
+      })
     } else {
       delete params.rate
     }
@@ -313,10 +330,31 @@ export function setReport(params) {
     })
 
     rules.push({
+      key: 'last_7_sales_start',
+      rules: ['maxNumber'],
+      errorHandle: 'errorMax'
+    })
+    rules.push({
+      key: 'last_7_sales_end',
+      rules: ['maxNumber'],
+      errorHandle: 'errorMax'
+    })
+    rules.push({
       key: '',
       rules: ['endIsBiggerThanStart'],
       params: ['last_7_sales_start', 'last_7_sales_end'],
       errorHandle: 'errorParams'
+    })
+
+    rules.push({
+      key: 'price_start',
+      rules: ['maxNumber'],
+      errorHandle: 'errorMax'
+    })
+    rules.push({
+      key: 'price_end',
+      rules: ['maxNumber'],
+      errorHandle: 'errorMax'
     })
     rules.push({
       key: '',
@@ -330,6 +368,11 @@ export function setReport(params) {
     if (params.sales_start) {
       params.sales_start = params.sales_start * 1000
     }
+    rules.push({
+      key: 'sales_start',
+      rules: ['maxNumber'],
+      errorHandle: 'errorMax'
+    })
     rules.push({
       key: 'cid_path',
       rules: ['noEmpty'],
