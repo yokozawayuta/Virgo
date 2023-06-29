@@ -30,7 +30,10 @@
         >
           &lt;
         </span>
-        <el-input v-model.number="yearStartDialog"></el-input>
+        <el-input
+          v-model.number="yearStartDialog"
+          :max="99999999999000"
+        ></el-input>
         <span
           class="dialog-week-change"
           @click="() => changeNum('yearStartDialog', +1)"
@@ -46,7 +49,10 @@
         >
           &lt;
         </span>
-        <el-input v-model.number="weekStartDialog"></el-input>
+        <el-input
+          v-model.number="weekStartDialog"
+          :max="99999999999000"
+        ></el-input>
         <span
           class="dialog-week-change"
           @click="() => changeNum('weekStartDialog', +1)"
@@ -81,7 +87,10 @@
         >
           &lt;
         </span>
-        <el-input v-model.number="yearEndDialog"></el-input>
+        <el-input
+          v-model.number="yearEndDialog"
+          :max="99999999999000"
+        ></el-input>
         <span
           class="dialog-week-change"
           @click="() => changeNum('yearEndDialog', +1)"
@@ -97,7 +106,10 @@
         >
           &lt;
         </span>
-        <el-input v-model.number="weekEndDialog"></el-input>
+        <el-input
+          v-model.number="weekEndDialog"
+          :max="99999999999000"
+        ></el-input>
         <span
           class="dialog-week-change"
           @click="() => changeNum('weekEndDialog', +1)"
