@@ -25,6 +25,7 @@
       <div class="table-content table-content1">
         <NTable
           border
+          ref="tableRef"
           :tableName="tableName"
           :tableData="tableData"
           :defaultSort="defaultSort"
@@ -46,6 +47,7 @@
           v-model:current-page="tableObj.curPage"
           :pageSize="tableObj.pageSize"
           class="b-justify-end"
+          @click="scrollIntoView"
         />
       </div>
     </div>
@@ -219,10 +221,16 @@ export default {
       window.open(routeData.href, '_blank')
     }
 
+    const tableRef = ref(null)
+    function scrollIntoView() {
+      tableRef.value.scrollToTop()
+    }
     return {
       ...toRefs(state),
       defaultSort,
-      changeSort
+      changeSort,
+      scrollIntoView,
+      tableRef
     }
   }
 }

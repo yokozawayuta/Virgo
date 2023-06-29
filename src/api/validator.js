@@ -15,7 +15,7 @@ class ValidatorRules {
 
   endIsBiggerThanStart(start, end) {
     if ((start || start === 0) && (end || end === 0)) {
-      if (start > end) {
+      if (start * 1 > end * 1) {
         return false
       } else {
         return true
@@ -50,6 +50,15 @@ class ValidatorRules {
       return true
     }
   }
+
+  maxNumber(value) {
+    const max = 2 ** 31
+    if (value * 1 <= max) {
+      return true
+    } else {
+      return false
+    }
+  }
 }
 
 class ErrorHandle {
@@ -63,6 +72,10 @@ class ErrorHandle {
 
   errorDayMustInTwoMonth() {
     ElMessage.error('param is error')
+  }
+
+  errorMax() {
+    ElMessage.error('文字数制限を超えています。')
   }
 }
 

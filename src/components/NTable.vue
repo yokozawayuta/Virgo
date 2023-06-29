@@ -235,6 +235,10 @@ export default defineComponent({
         deep: true
       }
     )
+
+    function scrollToTop() {
+      TableRef.value.setScrollTop(0)
+    }
     return {
       TableRef,
       columnList,
@@ -243,7 +247,8 @@ export default defineComponent({
       changeSort,
       clearSelection,
       toggleAllSelection,
-      getSelectionRows
+      getSelectionRows,
+      scrollToTop
     }
   }
 })
