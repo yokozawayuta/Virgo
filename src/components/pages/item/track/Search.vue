@@ -1,5 +1,5 @@
 <template>
-  <div class="shop-breadCrumb1">
+  <div class="shop-breadCrumb1" v-if="state.more">
     <template v-for="(item, index) in state.breadCrumb1" :key="index">
       <span class="split" v-if="index !== 0">></span>
       <span>

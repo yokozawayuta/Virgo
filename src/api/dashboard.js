@@ -57,7 +57,85 @@ export function setReport(params) {
       }
     })
   }
-
+  if (params.report_type === 3 && params.date_type === 'month') {
+    rules.push({
+      key: 'cid_path',
+      rules: ['noEmpty'],
+      errorHandle: () => {
+        ElMessage({
+          message: `ジャンルを選択してください`,
+          type: 'error',
+          dangerouslyUseHTMLString: true
+        })
+      }
+    })
+  }
+  if (params.report_type === 3 && params.date_type === 'day') {
+    rules.push({
+      key: 'platform_shop_codes',
+      rules: ['noEmpty'],
+      errorHandle: () => {
+        ElMessage({
+          message: `比較するショップを選択してください。`,
+          type: 'error',
+          dangerouslyUseHTMLString: true
+        })
+      }
+    })
+    if (params.date_range === 'fixed_date') {
+      rules.push({
+        key: 'fixed_date_start',
+        rules: [
+          (start, end) => {
+            if (end && start) {
+              if (
+                new Date(end).getTime() - new Date(start).getTime() >
+                13 * 24 * 3600 * 1000
+              ) {
+                return false
+              } else {
+                return true
+              }
+            } else {
+              return false
+            }
+          }
+        ],
+        params: ['fixed_date_start', 'fixed_date_end'],
+        errorHandle: () => {
+          ElMessage({
+            message: `14週間以上の選択はできません`,
+            type: 'error',
+            dangerouslyUseHTMLString: true
+          })
+        }
+      })
+      rules.push({
+        key: 'fixed_date_start',
+        rules: [
+          (start, end) => {
+            if (end && start) {
+              if (new Date(end).getTime() < new Date(start).getTime()) {
+                return false
+              } else {
+                return true
+              }
+            } else {
+              return false
+            }
+          }
+        ],
+        params: ['fixed_date_start', 'fixed_date_end'],
+        errorHandle: () => {
+          ElMessage({
+            message: `選択日に誤りがあります。`,
+            type: 'error',
+            dangerouslyUseHTMLString: true
+          })
+        }
+      })
+    }
+  }
   if (params.report_type === 1) {
     rules.push({
       key: 'platform_shop_code',
