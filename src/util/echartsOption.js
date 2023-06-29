@@ -9,7 +9,7 @@ const iconType = [
   'path://M 8 6 L 13 16 3 16 Z',
   'path://M 3 6 L 13 6 8 16 Z'
 ]
-import { formatSalesUnit } from './numFormat'
+import { numFormat } from './numFormat'
 export const statScatterOption = function (data) {
   let setSeries = []
   if (data.length === 0) {
@@ -179,11 +179,13 @@ export const barOption = function (data) {
   //                 "date":"2021-01-01 | 2021/01",
   //                 "sales":10000000,
   //                 "rakuten_event":[],
+  //                 "strategy": "広告、価格、改名変更あり"
   //             },
   //              {
   //                 "date":"2021-01-01 | 2021/01",
   //                 "sales":10000000,
   //                 "rakuten_event":[],
+  //                 "strategy": "広告、価格、改名変更あり"
   //             },
   //         ]
   //     }
@@ -194,7 +196,11 @@ export const barOption = function (data) {
       type: 'bar',
       maxBarWidth: '15',
       data: item.data.map((items) => {
-        return { value: items.sales, rakuten_event: items.rakuten_event }
+        return {
+          value: items.sales,
+          rakuten_event: items.rakuten_event,
+          strategy: items.strategy
+        }
       })
     }
   })
@@ -216,7 +222,7 @@ export const barOption = function (data) {
         param.forEach((item, index) => {
           str += `<p>
           <span class="${'tootip' + index}">${item.seriesName}:</span>
-          <span>${formatSalesUnit(item.value, 0, true)}</span>
+          <span>${numFormat(item.value / 1000)}${$t('$kunit')}</span>
           </p>`
         })
         if (param[0].data?.rakuten_event?.length > 0) {
@@ -335,7 +341,7 @@ export const dashboardLineOption = function (data) {
         param.forEach((item, index) => {
           str += `<p>
           <span class="${'tootip' + index}">${item.seriesName}:</span>
-          <span>${formatSalesUnit(item.value, 0, true)}</span>
+          <span>${numFormat(item.value / 1000)}${$t('$kunit')}</span>
           </p>`
         })
         str += `</div>`

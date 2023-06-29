@@ -39,8 +39,7 @@ export default {
       return {
         dateStart: prop.dateStart,
         dateEnd: prop.dateEnd,
-        market: prop.market,
-        platform_shop_codes: prop.platform_shop_codes
+        market: prop.market
       }
     })
     watch(
@@ -85,6 +84,21 @@ export default {
         }
         params.cid_path = cidPath
         state.lastData = await getData(params)
+        if (!state.lastData?.cid_paths) {
+          const obj = {
+            cidPath: '',
+            list: [],
+            level: 1
+          }
+          obj.list.push({
+            cid_path: '',
+            cid_path_title: '条件に一致するカテゴリがありません。'
+          })
+          obj.cidPath = obj.list[0].cid_path
+          state.categoryList.push(obj)
+          close()
+          return
+        }
         const obj = {
           cidPath: '',
           list: [],
@@ -173,7 +187,9 @@ export default {
             return []
           }
         })
-        .catch(() => {})
+        .catch(() => {
+          close()
+        })
     }
     async function changeCategoey(cidPath, list, level) {
       open('.main')

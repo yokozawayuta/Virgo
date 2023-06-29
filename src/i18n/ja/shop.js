@@ -145,7 +145,9 @@ const list = {
 }
 const compareShop = {
   $shop_compareShop_1: '競合ジャンル 売上指数(千円)',
+  $shop_compareShop_60: '競合ジャンル 売上指数(百万円)',
   $shop_compareShop_2: '売上指数（{value}千円）',
+  $shop_compareShop_61: '売上指数（{value}百万円）',
   $shop_compareShop_3: '施策',
   $shop_compareShop_4: 'をクリックするとジャンル別のトレンド・施策へ遷移します',
   $shop_compareShop_5:

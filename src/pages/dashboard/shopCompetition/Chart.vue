@@ -4,7 +4,7 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
-          {{ $t('$shop_compareShop_1') }}
+          {{ $t('$shop_compareShop_60') }}
         </div>
       </template>
       <template #content>
@@ -12,8 +12,8 @@
           <div class="chart-title">
             {{ searchCategory }}
             {{
-              $t('$shop_compareShop_2', {
-                value: numFormat(data.summary?.sales / 1000)
+              $t('$shop_compareShop_61', {
+                value: numFormat(data.summary?.sales / 1000000)
               })
             }}
           </div>
