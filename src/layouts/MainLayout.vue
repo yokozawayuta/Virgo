@@ -1,7 +1,7 @@
 <template>
   <q-layout
     view="hhh lpr fff"
-    style="min-width: 1000px"
+    style="min-width: 1300px"
     v-if="Object.keys(auth).length > 0 && allAuthLoaded"
   >
     <!-- header -->
@@ -249,7 +249,7 @@
           SEO分析
         </a>
         <a
-          :class="['navItem', tab === 'J' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
           :href="url.url11"
           v-if="checkAccess('personalVisiable')"
         >
@@ -315,7 +315,7 @@
           通知設定
         </a>
         <a
-          :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
           :href="url.url17"
           v-if="checkAccess('yahooPersonalVisiable')"
         >
@@ -380,7 +380,7 @@
           通知設定
         </a>
         <a
-          :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
+          :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
           :href="url.url23"
           v-if="checkAccess('amazonPersonalVisiable')"
         >
@@ -544,20 +544,22 @@ export default {
     }
     getDate()
     if (route.path.indexOf('notification') > -1) {
-      tab.value = 'notification'
+      tab.value = 'analysis'
+    } else if (route.path.indexOf('/dashboard') > -1) {
+      tab.value = 'dashboard'
     } else if (
-      route.path.indexOf('stat') > -1 ||
-      route.path.indexOf('ent') > -1
+      route.path.indexOf('statEnt') > -1 ||
+      route.path.indexOf('statPro') > -1
     ) {
       tab.value = 'stat'
     } else if (route.path.indexOf('item') > -1) {
       tab.value = 'item'
-    } else if (route.path.indexOf('/shop') > -1) {
+    } else if (route.path.indexOf('/shop/') > -1) {
       tab.value = 'shop'
     } else if (route.path.indexOf('/marketing') > -1) {
       tab.value = 'shop'
-    } else if (route.path.indexOf('/dashboard') > -1) {
-      tab.value = 'dashboard'
+    } else {
+      tab.value = 'person'
     }
     const alert = ref(false)
     const form = ref(null)
