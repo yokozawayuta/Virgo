@@ -100,7 +100,15 @@
   <ItemCompare />
 </template>
 <script>
-import { defineComponent, reactive, toRefs, inject, ref, watch } from 'vue'
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  inject,
+  ref,
+  watch,
+  toRaw
+} from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
@@ -118,8 +126,7 @@ import {
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { getSmallImg, useMixPagination, numFormat } from 'src/util/'
-import { NDownLoad } from 'src/util/download'
+import { getSmallImg, useMixPagination, numFormat, NDownLoad } from 'src/util/'
 
 import {
   ChartFrame,
@@ -710,7 +717,8 @@ export default defineComponent({
                   selectAllCheckBox(event.srcElement.checked)
                 },
                 class: 'all-check',
-                style: 'margin-right: 0px; transform: scale(1.4);'
+                style: 'margin-right: 0px; transform: scale(1.4);',
+                name: 'checkbox'
               })
             ])
             return vnode
@@ -730,7 +738,8 @@ export default defineComponent({
               },
               value: scope.item_code,
               class: 'each-check',
-              style: 'transform: scale(1.4);'
+              style: 'transform: scale(1.4);',
+              name: 'checkbox'
             })
             return vnode
           }
@@ -891,7 +900,32 @@ export default defineComponent({
 
     const openDialog = () => {
       if (state.unique_item_codes.length > 0) {
-        state.showDialog = true
+        const today = dayjs()
+        const thirtyDaysAgo = today.subtract(30, 'day')
+        const raw = toRaw(tableData)
+        let count = 0
+        state.unique_item_codes.forEach((item, index) => {
+          raw.value.forEach((item2, index2) => {
+            if (item2?.unique_item_code === item) {
+              const noticeDate = new Date(item2.notice_date)
+              if (thirtyDaysAgo < noticeDate) {
+                count++
+              }
+            }
+          })
+        })
+        if (count > 0) {
+          const title = state.catalogTitle ? state.catalogTitle : 'ALL'
+          ElMessage.error(
+            $t('$deleteCatalogError', {
+              catalog: title,
+              count
+            })
+          )
+          clearAllCheckbox()
+        } else {
+          state.showDialog = true
+        }
       } else {
         ElMessage.warning($t('$itemCheckboxIsEmpty'))
       }

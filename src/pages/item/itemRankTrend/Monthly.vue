@@ -1,7 +1,7 @@
 <template>
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form label-width="120px" label-position="left">
-      <el-form-item :label="$t('$selectPeriod')" class="shop-form">
+      <el-form-item :label="$t('$salesPeriod')" class="shop-form">
         <DateRange
           v-model:startMonth="dateStart"
           v-model:endMonth="dateEnd"

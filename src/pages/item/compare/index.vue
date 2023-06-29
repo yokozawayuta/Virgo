@@ -21,7 +21,6 @@
 import { defineComponent, reactive, toRefs, ref, provide, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-// import { ITEM_URL } from 'src/api/item.js'
 import { cloneDeep } from 'lodash'
 
 import {

@@ -144,8 +144,7 @@ export default defineComponent({
         // catalogTitle
         {
           label: $t('$folderName'),
-          width: 'auto',
-          minWidth: 160,
+          width: 375,
           prop: 'catalog_title',
           render(h, scope) {
             const props = `${scope.catalog_id} ${scope.catalog_title}`
@@ -160,13 +159,13 @@ export default defineComponent({
         // countItem
         {
           label: $t('$amountItem'),
-          width: 70,
+          minWidth: 70,
           prop: 'item_count'
         },
         // countShop
         {
           label: $t('$amountShop'),
-          width: 90,
+          minWidth: 90,
           prop: 'shop_count'
         },
         // averagePrice
@@ -241,6 +240,7 @@ export default defineComponent({
         {
           label: $t('$operation'),
           width: 180,
+          fixed: 'right',
           render(h, scope) {
             return h('div', { class: 'text-center aj_addBorderLeft' }, [
               h(
@@ -360,7 +360,7 @@ export default defineComponent({
             return vnode
           },
           label: $t('$choose'),
-
+          fixed: 'right',
           width: 90,
           render(h, scope) {
             const vnode = h('input', {

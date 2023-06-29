@@ -298,6 +298,7 @@ export default defineComponent({
   border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
   padding: 0 20px 20px;
+  margin-bottom: 40px;
 }
 
 .tab2 {

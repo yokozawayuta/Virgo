@@ -31,7 +31,7 @@ import { ElMessage } from 'element-plus'
 
 import { addCatalog, RESPONSE_CODE_SUCCESS } from 'src/api/item'
 
-import NInputWithBtn from 'src/components/NInputWithBtn'
+import NInputWithBtn from 'src/components/NInputWithBtn.vue'
 
 export default defineComponent({
   name: 'AddFolderForm',
