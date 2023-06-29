@@ -150,35 +150,33 @@ export default {
       {
         label: $t('$dashboard_shopCategory_10'),
         prop: 'cid_name',
-        width: 80,
-        fitColumn: true
+        width: 120
       },
 
       {
         label: $t('$dashboard_newItem_1'),
         prop: 'shop_title',
-        width: 100,
-        fitColumn: true
+        width: 120
       },
 
       {
         label: $t('$dashboard_newItem_2'),
         prop: 'point',
-        width: 80,
+        width: 70,
         fitColumn: true
       },
       {
         label: $t('$dashboard_newItem_3'),
         prop: 'price',
         sortable: 'custom',
-        width: 80,
+        width: 70,
         fitColumn: true
       },
       {
         prop: 'last_7_days_sales_index',
 
         sortable: 'custom',
-        width: 120,
+        width: 110,
         fitColumn: true,
         headerRender(h, row) {
           return (
@@ -196,27 +194,27 @@ export default {
         label: $t('$dashboard_newItem_7'),
         prop: 'review_num',
         sortable: 'custom',
-        width: 120,
+        width: 110,
         fitColumn: true
       },
       {
         label: $t('$dashboard_newItem_8'),
         prop: 'rank_date',
-        width: 120,
+        width: 110,
         fitColumn: true
       },
       {
         label: $t('$dashboard_newItem_9'),
         prop: 'review_rate',
         sortable: 'custom',
-        width: 120,
+        width: 100,
 
         fitColumn: true
       },
       {
         label: $t('$dashboard_look'),
         prop: 'shop_title',
-        width: 80,
+        width: 50,
         render(h, row) {
           if (props.emptyReport) {
             return <i class="fas fa-share-square"></i>
