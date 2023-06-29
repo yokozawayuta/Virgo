@@ -103,7 +103,9 @@ export default defineComponent({
                       </td>
                       <td align="right">
                         <span style="font-weight:normal; font-size:8px; color:#666">
-                          (${$t('$about')}${formatSalesUnitModify(data)})
+                          (${
+                            data > 0 ? $t('$about') : ''
+                          }${formatSalesUnitModify(data)})
                         </span>
                       </td>
                     </tr>`,
