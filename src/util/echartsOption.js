@@ -193,12 +193,18 @@ export const barOption = function (data) {
   //         ]
   //     }
   // ]
+  const rakutenArr = []
   const seriesData = data.map((item, index) => {
     return {
       name: item.shop_title,
       type: 'bar',
       maxBarWidth: '15',
       data: item.data.map((items) => {
+        if (items.rakuten_event.length > 0) {
+          rakutenArr.push('rgba(253,252,231)')
+        } else {
+          rakutenArr.push('')
+        }
         return {
           value: items.sales,
           rakuten_event: items.rakuten_event,
@@ -254,7 +260,15 @@ export const barOption = function (data) {
         type: 'category',
         data: data[0].data?.map((item) => {
           return dayjs(item.date).format('MM/DD')
-        })
+        }),
+        splitArea: {
+          show: true,
+          interval: 0,
+          areaStyle: {
+            color: rakutenArr // 这里重点，用于设置颜色的数组，
+            // （有了这个属性，那我们完全可以自己在根据某些条件来生成这样一个数组）
+          }
+        }
       }
     ],
     yAxis: [

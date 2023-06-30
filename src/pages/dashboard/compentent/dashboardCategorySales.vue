@@ -187,7 +187,7 @@ export default {
             if (obj.level > 1) {
               obj.list.unshift({
                 cid_path: '',
-                cid_path_title: 'all'
+                cid_path_title: 'ALL'
               })
             }
             state.categoryList.push(obj)
@@ -196,7 +196,7 @@ export default {
             obj.list = cloneDeep(state.lastData.list)
             obj.list.unshift({
               cid_path: '',
-              cid_path_title: 'all'
+              cid_path_title: 'All'
             })
             obj.cidPath = ''
           } else {
