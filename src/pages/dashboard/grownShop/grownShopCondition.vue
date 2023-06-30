@@ -102,10 +102,10 @@ export default {
       monthOption: [],
       categoryRef: null,
       price_start: condition.sales_rise_start
-        ? parseInt(condition.sales_rise_start / 1000)
+        ? Math.round(condition.sales_rise_start / 1000)
         : '',
       price_end: condition.sales_rise_end
-        ? parseInt(condition.sales_rise_end / 1000)
+        ? Math.round(condition.sales_rise_end / 1000)
         : ''
     })
     function formatter() {
@@ -136,14 +136,14 @@ export default {
       if (type === 'start') {
         condition.sales_rise_start =
           state.price_start > 0
-            ? state.price_start * 1000
+            ? state.price_start * 1000 - 500
             : state.price_start === 0
             ? 0
             : ''
       } else {
         condition.sales_rise_end =
           state.price_end > 0
-            ? state.price_end * 1000
+            ? state.price_end * 1000 + 499
             : state.price_end === 0
             ? 0
             : ''

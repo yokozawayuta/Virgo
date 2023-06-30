@@ -59,7 +59,7 @@ export default {
       } else {
         cidPath = cloneDeep(prop.cidPath)
       }
-      open('.main')
+      open()
       state.categoryList = []
       if (prop.platform_shop_codes.length === 0) {
         const obj = {
@@ -192,7 +192,7 @@ export default {
         })
     }
     async function changeCategoey(cidPath, list, level) {
-      open('.main')
+      open()
       let cid = ''
       state.categoryList?.splice(level, state.categoryList.length)
       if (state.categoryList?.length === 5) {

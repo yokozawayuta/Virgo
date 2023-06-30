@@ -126,7 +126,8 @@ export default {
       compare_type: props.defaultCondition?.compare_type || 'mom',
       is_increased: props.defaultCondition?.is_increased || '1',
       is_leaf: props.defaultCondition?.is_leaf || '1',
-      sales_start: props.defaultCondition?.sales_start / 1000 || '10000'
+      sales_start:
+        Math.round(props.defaultCondition?.sales_start / 1000) || '10000'
     })
 
     const monthOption = ref([])
