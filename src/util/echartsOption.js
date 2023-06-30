@@ -212,12 +212,9 @@ export const barOption = function (data) {
     tooltip: {
       trigger: 'axis',
       axisPointer: {
-        type: 'line',
+        type: 'shadow',
         lineStyle: {
-          shadowColor: '#cccccc',
-          type: 'solid',
-          width: [40, 70, 80, 100, 100][data.length - 1],
-          color: 'rgba(204,214,235,0.25)'
+          shadowColor: '#cccccc'
         }
       },
       formatter: function (param) {
@@ -285,7 +282,7 @@ export const barOption = function (data) {
 
   return option
 }
-export const dashboardLineOption = function (data) {
+export const dashboardLineOption = function (data, categoryTitle) {
   //   格式 data:[
   //     {
   //         "shop_title":"aaaaa",
@@ -338,17 +335,19 @@ export const dashboardLineOption = function (data) {
     tooltip: {
       trigger: 'axis',
       axisPointer: {
-        type: 'line',
+        type: 'shadow',
         lineStyle: {
-          shadowColor: '#cccccc',
-          type: 'solid',
-          width: 34,
-          color: 'rgba(204,214,235,0.25)'
+          shadowColor: '#cccccc'
         }
       },
       formatter: function (param) {
         let str = `<div class="dashboard-bar-tootip">
-        <p class="title">${param[0].name}</p>`
+        <p class="title">${param[0].name}</p>
+        <p class="title">
+        <span class="main-red">${$t('$category')}:</span>
+        <span>${categoryTitle}</span>
+        </p>
+        `
         param.forEach((item, index) => {
           str += `<p>
           <span class="${'tootip' + index}">${item.seriesName}:</span>
