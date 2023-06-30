@@ -220,7 +220,7 @@ export default {
         minWidth: '300',
         align: 'left',
         render(h, scope) {
-          if (scope.ad_type === 'title') {
+          if (params.ad_type === 'title') {
             return h(
               <div>
                 <strong>
@@ -359,6 +359,7 @@ export default {
         })
         item.ad_detail = '<span>' + item.ad_detail + '</span>'
       })
+      console.log(data)
       return data
     }
     function formatter(data) {
