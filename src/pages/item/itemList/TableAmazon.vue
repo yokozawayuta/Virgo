@@ -548,18 +548,18 @@ export default defineComponent({
           prop: 'shop_fba_count',
           sortable: 'custom'
         },
-        // update_date
+        // updated_at
         {
           label: $t('$updateTime'),
           minWidth: 40,
-          prop: 'update_date',
+          prop: 'updated_at',
           sortable: 'custom',
           render(h, scope) {
             return h(
               'span',
               { style: 'word-break: break-all' },
-              scope?.update_date
-                ? dayjs(scope.update_date).format('YYYY-MM-DD')
+              scope?.updated_at
+                ? dayjs(scope.updated_at).format('YYYY-MM-DD')
                 : '-'
             )
           }
