@@ -144,7 +144,7 @@ export default {
             // 则之前取得是第五级或者五级以上的类目 则主动保存  主要是为了省一次接口调用
             state.lastData.cid_paths.pop() // 删除最后一个
           } else {
-            state.lastData = state.lastData.slice(0, 5)
+            state.lastData.cid_paths = state.lastData.cid_paths.slice(0, 5)
           }
           // 父类不可能存在取空
           for (let i = 0; i < state.lastData.cid_paths.length; i++) {
