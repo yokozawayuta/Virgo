@@ -137,15 +137,15 @@ export default {
         condition.sales_rise_start =
           state.price_start * 1 > 0
             ? state.price_start * 1000 - 500
-            : state.price_start * 1 === 0
+            : state.price_start === '0'
             ? 0
             : ''
       } else {
         condition.sales_rise_end =
           state.price_end * 1 > 0
             ? state.price_end * 1000 + 499
-            : state.price_end * 1 === 0
-            ? 0
+            : state.price_end === '0'
+            ? 499
             : ''
       }
     }
