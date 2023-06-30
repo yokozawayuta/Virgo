@@ -97,6 +97,26 @@ export default {
         }
         params.cid_path = cidPath
         state.lastData = await getData(params)
+        if (state.lastData.has_auth * 1 < 1) {
+          close()
+          if (params.cid_path === '') {
+            const obj = {
+              cidPath: '',
+              list: [],
+              level: 1
+            }
+            obj.list.push({
+              cid_path: '',
+              cid_path_title: $t('$dashboard_grow_title17')
+            })
+            obj.cidPath = obj.list[0].cid_path
+            state.categoryList.push(obj)
+            return
+          } else {
+            init(true)
+            return
+          }
+        }
         if (
           !state.lastData?.cid_paths ||
           (cidPath === '' && state.lastData.list.length === 0)
@@ -150,6 +170,11 @@ export default {
           for (let i = 0; i < state.lastData.cid_paths.length; i++) {
             params.cid_path = state.lastData.cid_paths[i]
             const data = await getData(params)
+            if (data.has_auth * 1 < 1) {
+              close()
+              init(true)
+              return
+            }
             const obj = {
               cidPath:
                 i === state.lastData.cid_paths.length - 1
@@ -185,7 +210,6 @@ export default {
         close()
       }
     }
-    init()
     function getData(params) {
       return getShopCrossCategory(params)
         .then((res) => {

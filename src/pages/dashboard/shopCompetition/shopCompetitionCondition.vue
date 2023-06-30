@@ -64,7 +64,7 @@
     </p>
     <p class="condition">
       <span class="condition-title">{{ $t('$dashboard_shopCategory_7') }}</span>
-      <el-radio-group v-model="date_type" @change="selectCategory">
+      <el-radio-group v-model="date_type">
         <el-radio label="month">{{ $t('$dashboard_shopCategory_8') }}</el-radio>
         <el-radio label="day">{{ $t('$daily') }}</el-radio>
       </el-radio-group>
@@ -232,13 +232,6 @@ export default {
         }
       })
     }
-    function selectCategory() {
-      if (condition.date_type === 'month') {
-        nextTick(() => {
-          // state.categoryRef.init()
-        })
-      }
-    }
     function getCategory(cidPath) {
       condition.cid_path = cidPath
     }
@@ -263,7 +256,6 @@ export default {
       ...toRefs(condition),
       ...toRefs(state),
       formatter,
-      selectCategory,
       getCategory,
       changeShops
     }
