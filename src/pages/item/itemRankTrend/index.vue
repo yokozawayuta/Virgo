@@ -70,10 +70,15 @@ export default defineComponent({
       if (history.state?.catalogTitle !== '') {
         state.catalogTitle = history.state?.catalogTitle
       }
-      if (query?.unique_item_code !== '') {
+      if (query?.unique_item_code !== '' && query?.platform_shop_code === '') {
+        const uic =
+          state.platform_shop_code !== ''
+            ? [decodeURIComponent(query?.unique_item_code)]
+            : query?.unique_item_code
+
         const res = await getItemInfo({
           market: route.query?.Cpage || 'rakuten',
-          unique_item_codes: [query.unique_item_code]
+          unique_item_codes: [uic]
         })
         state.itemTitle = res.data.data.list[0].item_title
       }

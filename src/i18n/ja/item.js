@@ -20,6 +20,11 @@ export default {
   $monthly: '月次',
   $daily: '日次',
   $thousandYen: '千円',
+  $tenThousandYen: '万円',
+  $oneHundredThousandYen: '0万円',
+  $millionYen: '00万円',
+  $tenMillionYen: '000万円',
+  $oneHundredMillionYen: '億円',
   $salesIndexUnitOfThousandYen: '売上指数(千円)',
   $salesIndexUnitOfYen: '売上指数(円)',
   $lastSaleAll2: '直近売上指数(千円)',
@@ -140,6 +145,7 @@ export default {
   $catchError: 'サーバーとの通信に失敗しました',
   $simpleSuccess: '成功しました',
   $splineChart: '曲線グラフ',
+  $advertisement: '広告',
   $trackTypePrice: '価格',
   $trackTypeTitle: '改名',
   $newItemName: '新商品名',
@@ -158,5 +164,15 @@ export default {
   $trackFromItemList: '価格調整履歴',
   $itemNumber: '商品No',
   $compareCaption:
-    '※チェックボックスを操作すると、グラフを商品で絞り込むことができます。'
+    '※チェックボックスを操作すると、グラフを商品で絞り込むことができます。',
+  $externalLink: '外部リンク',
+  $itemRankTrendDescrition: '※本商品の各階層ごとの日次のランク推移です。',
+  $itemRankTrendCaption:
+    '※期間内に一度もランクインしなかった階層は表示されません。',
+  $with: 'あり',
+  $without: 'なし',
+  $about: '約',
+  $sum: '合計',
+  $deleteCatalogError:
+    'フォルダ【{catalog}】のうち、{count}商品は30日以上経過していないため削除できません。'
 }

@@ -258,7 +258,8 @@
         </el-col>
       </el-row>
       <el-row :gutter="10" class="q-mb-sm items-center">
-        <el-col :span="24">
+        <el-col :span="11"></el-col>
+        <el-col :span="2">
           <NButton
             id="amazon"
             type="default"
@@ -269,6 +270,7 @@
             {{ $t('$searchItem') }}
           </NButton>
         </el-col>
+        <el-col :span="11"></el-col>
       </el-row>
     </div>
   </ConditionFrame>
@@ -418,14 +420,22 @@ export default defineComponent({
           const children = res.data.data.children
           const selectorArray = [{ label: 'ALL', value: '' }]
           Object.keys(children).forEach((key) => {
+            const type =
+              children[key]?.status?.type === 0
+                ? ''
+                : children[key]?.status?.type === 1
+                ? '(' + $t('$delete3') + ')'
+                : '(' + $t('$move') + ')'
+
             selectorArray.push({
-              label: children[key].title,
+              label: children[key].title + type,
               value: children[key].cid_path
             })
           })
           if (level === 'lv1') {
             state.categoryListLv1 = selectorArray
           } else if (level === 'lv2') {
+            // long name on the back
             selectorArray.sort((a, b) => {
               if (a.label === 'ALL' && b.label === 'ALL') {
                 return 0
@@ -437,6 +447,20 @@ export default defineComponent({
                 return 1
               }
               return a.label.length - b.label.length
+            })
+            // deleted genre
+            selectorArray.sort((a, b) => {
+              const containsDeleteOrMoveA = /削除|移動/.test(a.label)
+              const containsDeleteOrMoveB = /削除|移動/.test(b.label)
+              if (containsDeleteOrMoveA && containsDeleteOrMoveB) {
+                return 0
+              } else if (containsDeleteOrMoveA && !containsDeleteOrMoveB) {
+                return 1
+              } else if (!containsDeleteOrMoveA && containsDeleteOrMoveB) {
+                return -1
+              } else {
+                return 0
+              }
             })
             state.categoryListLv2 = selectorArray
           } else if (level === 'lv3') {

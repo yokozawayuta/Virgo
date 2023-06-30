@@ -559,6 +559,15 @@ const routes = [
         component: () => import('components/pages/item/track/Search.vue')
       },
       {
+        path: '/dashboard/shopStrategy',
+        name: 'shopStrategy',
+        meta: {
+          title: $t('$dashboard')
+        },
+        component: () =>
+          import('pages/dashboard/shopCompetition/shopStrategy.vue')
+      },
+      {
         path: 'test',
         component: () => import('pages/dashboard/Index.vue')
         // component: () => import('pages/shop/shopCompare/categoryCompare/Index.vue')

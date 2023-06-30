@@ -76,7 +76,7 @@
     </ChartFrame>
     <div class="q-mt-md b-flex b-justify-end">
       <el-form class="form" label-position="right" label-width="120px">
-        <el-form-item :label="$t('$noticeToFolder')">
+        <el-form-item :label="$t('$destinationFolder')">
           <NSelect
             v-model="catalog"
             :dataList="catalogList"
@@ -100,7 +100,15 @@
   <ItemCompare />
 </template>
 <script>
-import { defineComponent, reactive, toRefs, inject, ref, watch } from 'vue'
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  inject,
+  ref,
+  watch,
+  toRaw
+} from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
@@ -118,10 +126,7 @@ import {
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { NDownLoad } from 'src/util/download'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat'
+import { NDownLoad, getSmallImg, useMixPagination, numFormat } from 'src/util/'
 
 import {
   ChartFrame,
@@ -137,7 +142,7 @@ import {
   ItemConfirmDialog,
   ItemDeleteItemDialog,
   ItemNoticePanel
-} from 'src/components/pages/item/ItemNoticePanel'
+} from 'src/components/pages/item/'
 
 export default defineComponent({
   name: 'ItemList',
@@ -183,6 +188,7 @@ export default defineComponent({
       chartId: 'itemList',
       catalog: '',
       catalogList: [],
+      catalogTitle: history.state.catalogTitle,
       market: route.query?.Cpage || 'rakuten',
       checkedName: [],
       unique_item_codes: [],
@@ -242,13 +248,23 @@ export default defineComponent({
                 ? scope?.item_title?.substring(0, 100) + '...'
                 : scope.item_title
             return h(
-              'a',
+              ElTooltip,
               {
-                href: scope.item_url,
-                target: '_blank',
-                title: trimmed
+                content: $t('$externalLink'),
+                effect: 'light',
+                offset: 1
               },
-              trimmed
+              () => [
+                h(
+                  'a',
+                  {
+                    href: scope.item_url,
+                    target: '_blank',
+                    title: trimmed
+                  },
+                  trimmed
+                )
+              ]
             )
           }
         },
@@ -532,6 +548,22 @@ export default defineComponent({
           prop: 'shop_fba_count',
           sortable: 'custom'
         },
+        // update_date
+        {
+          label: $t('$updateTime'),
+          minWidth: 40,
+          prop: 'update_date',
+          sortable: 'custom',
+          render(h, scope) {
+            return h(
+              'span',
+              { style: 'word-break: break-all' },
+              scope?.update_date
+                ? dayjs(scope.update_date).format('YYYY-MM-DD')
+                : '-'
+            )
+          }
+        },
         // date
         {
           label: $t('$addTime'),
@@ -689,6 +721,7 @@ export default defineComponent({
                 label: item.catalog_title
               })
             }
+            state.catalogList.reverse()
             state.catalog = state.catalogList[0].value
           }
         })
@@ -777,7 +810,32 @@ export default defineComponent({
 
     const openDialog = () => {
       if (state.unique_item_codes.length > 0) {
-        state.showDialog = true
+        const today = dayjs()
+        const thirtyDaysAgo = today.subtract(30, 'day')
+        const raw = toRaw(tableData)
+        let count = 0
+        state.unique_item_codes.forEach((item, index) => {
+          raw.value.forEach((item2, index2) => {
+            if (item2?.unique_item_code === item) {
+              const noticeDate = new Date(item2.notice_date)
+              if (thirtyDaysAgo < noticeDate) {
+                count++
+              }
+            }
+          })
+        })
+        if (count > 0) {
+          const title = state.catalogTitle ? state.catalogTitle : 'ALL'
+          ElMessage.error(
+            $t('$deleteCatalogError', {
+              catalog: title,
+              count
+            })
+          )
+          clearAllCheckbox()
+        } else {
+          state.showDialog = true
+        }
       } else {
         ElMessage.error($t('$itemCheckboxIsEmpty'))
       }

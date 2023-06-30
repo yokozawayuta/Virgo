@@ -27,29 +27,111 @@
       </em>
     </div>
   </div>
+  <el-dialog
+    :title="$t('$dashboard_grow_title10')"
+    class="growShop-dialog"
+    v-model="showDialog"
+    style="width: 800px"
+    :append-to-body="true"
+  >
+    <div class="grown-info">
+      <template v-for="(item, index) in breadCrumb" :key="index">
+        <span v-if="index !== 0" class="split b-m5">></span>
+        <span>
+          {{ item.title }}
+        </span>
+      </template>
+    </div>
+    <NTable
+      border
+      :tableName="dialogTableName"
+      :tableData="dialogArr"
+      class="max-table2"
+    ></NTable>
+  </el-dialog>
 </template>
 <script>
 import { onMounted, reactive, toRefs } from 'vue'
 
-import dayjs from 'dayjs'
 import * as echarts from 'echarts'
 import { cloneDeep } from 'lodash'
 
+import { $t } from 'src/boot/i18n'
+import { numFormat } from 'src/util'
 import { barOption, dashboardLineOption } from 'src/util/echartsOption'
 
+import NTable from 'src/components/NTable.vue'
 export default {
+  components: { NTable },
   props: ['data', 'emptyReport', 'reportId'],
   setup(prop, { emit }) {
     const state = reactive({
       trackBarOption: null,
       date_range: '',
       date_type: 'month',
-      tableData: [],
-      tableName: [],
       market: 'rakuten',
       cid_level: 1,
       date_range_value: 'last3m',
-      category_title: ''
+      category_title: '',
+      showDialog: false,
+      dialogDate: '',
+      breadCrumb: [
+        { title: $t('$dashboard_report_3') },
+        { title: '' },
+        { title: $t('$scale_bar2') }
+      ],
+      dialogArr: [],
+      dialogTableName: [
+        {
+          label: $t('$dashboard_grow_title13'),
+          prop: 'rk',
+          width: '80'
+        },
+        {
+          label: $t('$shopName'),
+          prop: 'shop_title',
+          align: 'left',
+          minWidth: '180'
+        },
+        {
+          label: $t('$trend_table4'),
+          prop: 'sales',
+          align: 'left',
+          minWidth: '140'
+        },
+        {
+          label: $t('$dashboard_grow_title14'),
+          prop: 'strategy',
+          align: 'left',
+          minWidth: '180'
+        },
+        {
+          label: $t('$dashboard_look'),
+          prop: 'data',
+          width: '100',
+          render(h, scope) {
+            return (
+              <span
+                class="btn-track"
+                onClick={() => {
+                  window.open(
+                    `${
+                      process.env.BASEURL
+                    }/v/dashboard/shopStrategy?report_id=${
+                      prop.reportId
+                    }&platform_shop_codes=${encodeURIComponent(
+                      scope.platform_shop_code
+                    )}&date=${state.dialogDate}&Cpage=${state.market}`,
+                    '_blank'
+                  )
+                }}
+              >
+                {$t('$shop_compareShop_3')}
+              </span>
+            )
+          }
+        }
+      ]
     })
     const tableData = cloneDeep(prop?.data?.list)
     state.market = cloneDeep(prop?.data?.info?.market)
@@ -59,11 +141,6 @@ export default {
     state.date_range_value = cloneDeep(prop?.data?.info?.date_range_value)
     state.category_title = cloneDeep(prop?.data?.info?.category_title)
     if (state.date_type === 'day') {
-      tableData.forEach((item) => {
-        item.data.forEach((items) => {
-          items.date = dayjs(items.date).format('MM/DD')
-        })
-      })
       state.trackBarOption = barOption(tableData)
     } else {
       state.trackBarOption = dashboardLineOption(tableData)
@@ -77,12 +154,45 @@ export default {
           window.open(
             `${process.env.BASEURL}/v/dashboard/shopCategoryCompare?report_id=${prop.reportId}&date=${params.name}&cid_level=${state.cid_level}&date_range=${state.date_range_value}&Cpage=${state.market}&category_title=${state.category_title}`
           )
+        } else if (state.date_type === 'day' && !prop.emptyReport) {
+          openDialog(params.data.date)
         }
       })
       chart1.setOption(state.trackBarOption)
     })
     function resize() {
       emit('refresh')
+    }
+    function openDialog(date) {
+      state.dialogDate = date
+      state.dialogArr = []
+      state.breadCrumb[1].title = date
+      console.log(tableData)
+      tableData.forEach((item) => {
+        const obj = {
+          strategy: '',
+          sales: '',
+          shop_title: item.shop_title,
+          platform_shop_code: item.platform_shop_code,
+          rk: 0
+        }
+        item.data.forEach((items) => {
+          if (items.date === date) {
+            obj.strategy = items.strategy
+            obj.sales = items.sales
+          }
+        })
+        state.dialogArr.push(obj)
+      })
+      state.dialogArr.sort(function (a, b) {
+        return b.sales - a.sales
+      })
+      state.dialogArr.forEach((item, index) => {
+        item.rk = index + 1
+        item.sales = numFormat(item.sales / 1000)
+      })
+      console.log(state.dialogArr)
+      state.showDialog = true
     }
     return {
       ...toRefs(state),

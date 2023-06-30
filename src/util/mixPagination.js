@@ -1,5 +1,6 @@
-import { cloneDeep } from 'lodash'
 import { reactive, onMounted, watch, toRefs, ref, toRaw } from 'vue'
+
+import { cloneDeep } from 'lodash'
 /*
     option = {
         apiFunc,
@@ -33,7 +34,7 @@ function useMixPagination(options) {
     if (
       step &&
       totalData.value.length > 0 &&
-      parseInt(((curPage - 1) / step) + 1) === oldPage.value &&
+      parseInt((curPage - 1) / step + 1) === oldPage.value &&
       !isFocus
     ) {
       // 假分页
@@ -58,7 +59,7 @@ function useMixPagination(options) {
       }
       options
         .apiFunc({
-          page: parseInt(((curPage - 1) / step) + 1),
+          page: parseInt((curPage - 1) / step + 1),
           page_size: handlePageSize,
           ...toRaw(options.params)
         })
@@ -72,7 +73,10 @@ function useMixPagination(options) {
               state.curPage = curPage
             } else {
               // 如果总数减少，默认去最后一页
-              if (state.curPage !== parseInt(resData.total_num / state.pageSize) + 1) {
+              if (
+                state.curPage !==
+                parseInt(resData.total_num / state.pageSize) + 1
+              ) {
                 isTotalLessFlag = true
               }
               state.curPage = parseInt(resData.total_num / state.pageSize) + 1
@@ -94,8 +98,7 @@ function useMixPagination(options) {
             oldPage.value = resData.cur_page
           }
         })
-        .catch(() => {
-        })
+        .catch(() => {})
         .finally(() => {
           state.loading = false
         })

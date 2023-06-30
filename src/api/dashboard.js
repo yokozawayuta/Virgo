@@ -19,7 +19,8 @@ export const DASHBOARDURL = {
   GETDASHBOARDTRACKDATA: '/dashboard/get-dashboard-track-data',
   UPDATEREPORTTITLE: '/dashboard/update-title',
   GETSHOPRISEDETAIL: '/dashboard/get-shop-rise-detail',
-  GETCOMPETITIONMONTHDATA: '/dashboard/get-competition-month-data'
+  GETCOMPETITIONMONTHDATA: '/dashboard/get-competition-month-data',
+  GETSHOPSTRATEGYDATA: '/dashboard/get-shop-strategy-data'
 }
 
 export function setReport(params) {
@@ -446,6 +447,9 @@ export function getDashboardTrackData(params) {
 }
 export function getShopRiseDetail(params) {
   return _post(DASHBOARDURL.GETSHOPRISEDETAIL, params)
+}
+export function getShopStrategyData(params) {
+  return _post(DASHBOARDURL.GETSHOPSTRATEGYDATA, params)
 }
 export function getCompetitionMonthData(params) {
   const rules = [

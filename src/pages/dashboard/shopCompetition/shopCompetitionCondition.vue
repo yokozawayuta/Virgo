@@ -28,7 +28,6 @@
         class="multiple-select"
         v-model="shops"
         @change="changeShops"
-        @mouseleave="init"
         multiple
       >
         <el-option
@@ -232,22 +231,28 @@ export default {
     }
     function changeShops(param) {
       if (param.length <= 5) {
-        state.selectShopCode = cloneDeep(state.shops)
+        condition.platform_shop_codes = cloneDeep(state.shops)
       } else {
-        state.shops = cloneDeep(state.selectShopCode)
+        state.shops = cloneDeep(condition.platform_shop_codes)
         alert('最大5ショップまで追加できます。')
       }
-    }
-    function init() {
       if (condition.date_type === 'month') {
-        if (condition.platform_shop_codes.join(',') !== state.shops.join(',')) {
-          condition.platform_shop_codes = cloneDeep(state.selectShopCode)
-          nextTick(() => {
-            state.categoryRef.init()
-          })
-        }
+        nextTick(() => {
+          state.categoryRef.init()
+        })
       }
     }
+    // function init() {
+    //   alert(123123)
+    //   if (condition.date_type === 'month') {
+    //     if (condition.platform_shop_codes.join(',') !== state.shops.join(',')) {
+    //       condition.platform_shop_codes = cloneDeep(state.selectShopCode)
+    //       nextTick(() => {
+    //         state.categoryRef.init()
+    //       })
+    //     }
+    //   }
+    // }
     getShopList()
     return {
       condition: toRaw(condition),
@@ -256,8 +261,7 @@ export default {
       formatter,
       selectCategory,
       getCategory,
-      changeShops,
-      init
+      changeShops
     }
   }
 }

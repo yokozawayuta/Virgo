@@ -31,7 +31,7 @@
   </div>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, computed, watch } from 'vue'
+import { defineComponent, reactive, toRefs, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
@@ -63,14 +63,8 @@ export default defineComponent({
   setup(props) {
     const router = useRouter()
     const route = useRoute()
-    const market = computed(() => {
-      return (
-        route.query?.Cpage?.replace(
-          route.query?.Cpage?.[0],
-          route.query?.Cpage?.[0].toUpperCase()
-        ) || 'Rakuten'
-      )
-    })
+    const market = route.query?.Cpage || 'Rakuten'
+
     const linkTo = (name, param) => {
       const market = route.query?.Cpage || 'rakuten'
       router.push({ name, query: { ...param, Cpage: market } })

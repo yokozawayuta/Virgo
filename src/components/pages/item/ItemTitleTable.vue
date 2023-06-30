@@ -59,6 +59,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import dayjs from 'dayjs'
 import diffMatchPatch from 'diff_match_patch'
+import { ElTooltip } from 'element-plus'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -128,7 +129,7 @@ export default defineComponent({
         prop: 'item_title',
         width: 'auto',
         minWidth: 300,
-        render: (_h, scope) => {
+        render: (h, scope) => {
           if (scope?.pre_title == null && scope?.item_title == null) return ''
           const preTitle = scope.pre_title ?? scope.item_title
           const itemTitle = scope.item_title ?? scope.pre_title
@@ -139,7 +140,15 @@ export default defineComponent({
               if (diff === 1) return <span class="diff-add">{text}</span>
               return ''
             })
-            return externalTableLink(scope.item_url, <>{html}</>)
+            return h(
+              ElTooltip,
+              {
+                content: $t('$externalLink'),
+                effect: 'light',
+                offset: 1
+              },
+              () => [h(externalTableLink(scope.item_url, <>{html}</>))]
+            )
           } catch (ex) {
             console.warn(ex)
           }
