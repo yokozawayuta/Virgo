@@ -52,15 +52,8 @@ class ValidatorRules {
   }
 
   maxNumber(value) {
-    if (value * 1 <= 999999999999999) {
-      return true
-    } else {
-      return false
-    }
-  }
-
-  maxTounsandNumber(value) {
-    if (value * 1 <= 999999999999) {
+    const max = 2 ** 31
+    if (value * 1 <= max) {
       return true
     } else {
       return false

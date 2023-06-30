@@ -93,7 +93,7 @@
       </span>
       <el-input
         v-model.number="sales_start"
-        :max="99999999999"
+        :max="2 ** 31"
         @input="formatterNum('sales_start')"
         class="condition-input condition-input2"
       ></el-input>

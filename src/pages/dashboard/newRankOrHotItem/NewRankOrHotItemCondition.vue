@@ -41,7 +41,7 @@
       </span>
       <el-input
         v-model.number="rate"
-        :max="99999999999000"
+        :max="2 ** 31"
         @input="formatterNum('rate')"
         class="condition-input condition-input2"
       ></el-input>
@@ -56,14 +56,14 @@
       </span>
       <el-input
         v-model.number="last_7_sales_start"
-        :max="99999999999"
+        :max="2 ** 31"
         @input="formatterNum('last_7_sales_start')"
         class="condition-input condition-input2"
       ></el-input>
       ~
       <el-input
         v-model.number="last_7_sales_end"
-        :max="99999999999"
+        :max="2 ** 31"
         @input="formatterNum('last_7_sales_end')"
         class="condition-input condition-input2"
       ></el-input>
@@ -75,14 +75,14 @@
       </span>
       <el-input
         v-model.number="price_start"
-        :max="99999999999000"
+        :max="2 ** 31"
         @input="formatterNum('price_start')"
         class="condition-input condition-input2"
       ></el-input>
       ~
       <el-input
         v-model.number="price_end"
-        :max="99999999999000"
+        :max="2 ** 31"
         @input="formatterNum('price_end')"
         class="condition-input condition-input2"
       ></el-input>
