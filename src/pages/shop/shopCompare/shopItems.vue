@@ -186,6 +186,7 @@ export default {
         }
         const res = await getReportConfig(param)
         state.market = res.data.data.market
+        params.market = state.market
         state.date_range = res.data.data.date_range
         state.monthList = []
         let arr = []
