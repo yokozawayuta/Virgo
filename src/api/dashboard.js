@@ -281,10 +281,10 @@ export function setReport(params) {
   }
 
   if (params.report_type === 5 || params.report_type === 6) {
-    if (params.last_7_sales_start) {
+    if (params.last_7_sales_start * 1) {
       params.last_7_sales_start = params.last_7_sales_start * 1000 - 500
     }
-    if (params.last_7_sales_end) {
+    if (params.last_7_sales_end * 1) {
       params.last_7_sales_end = params.last_7_sales_end * 1000 + 499
     }
 
@@ -366,7 +366,7 @@ export function setReport(params) {
   }
 
   if (params.report_type === 4) {
-    if (params.sales_start) {
+    if (params.sales_start * 1) {
       params.sales_start = params.sales_start * 1000 - 500
     }
     rules.push({
