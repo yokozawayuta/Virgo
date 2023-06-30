@@ -41,7 +41,8 @@ export default defineComponent({
     }
   },
   injects: ['showDialog', 'refresh'],
-  setup(prop) {
+  emits: ['reset'],
+  setup(prop, { emit }) {
     const route = useRoute()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
@@ -79,6 +80,7 @@ export default defineComponent({
     }
     const hideDialog = () => {
       state.isShow = !state.isShow
+      emit('reset')
     }
     return {
       delCatalog,

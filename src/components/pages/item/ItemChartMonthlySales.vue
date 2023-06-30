@@ -49,7 +49,7 @@ import { useRoute } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { useChart } from 'src/util/chart.js'
-import { formatSalesUnit } from 'src/util/numFormat.js'
+import { numFormat } from 'src/util/numFormat.js'
 
 import { ChartFrame, NButton } from 'src/components/'
 
@@ -83,18 +83,30 @@ export default defineComponent({
             width: '200px'
           },
           borderWidth: 1,
-          borderColor: '#1c4b9e',
+          borderColor: '#fff',
+          backgroundColor: '#fff',
           formatter: (params) => {
             const date = params[0].axisValue
             const html = params.reduce(
               (html, { color, seriesName, data }) =>
                 `${html}
                     <tr>
-                      <td style="color:${color}">
-                        ${seriesName}
+                      <td style="color:${excludePaleBlue(color)}">
+                        ${trim(seriesName, 20)}
+                      </td>
+                      <td style="width:30px;">
+                        &nbsp;
                       </td>
                       <td align="right">
-                        ${formatSalesUnit(data)}
+                        <span style="font-size:14px;">
+                        ${numFormat(data)}円</span>
+                      </td>
+                      <td align="right">
+                        <span style="font-weight:normal; font-size:8px; color:#666">
+                          (${
+                            data > 0 ? $t('$about') : ''
+                          }${formatSalesUnitModify(data)})
+                        </span>
                       </td>
                     </tr>`,
               ''
@@ -153,7 +165,7 @@ export default defineComponent({
         arrays.reduce((total, element) => total + element[i], 0)
       )
       state.option.series.push({
-        name: '合計',
+        name: $t('$sum'),
         type: 'bar',
         data: sum,
         symbol: 'circle',
@@ -170,15 +182,42 @@ export default defineComponent({
         }
       })
 
+      setOption(lineBaseOption)
       mergeOption(state.option)
       const mergedOption = getOption()
 
       mergedOption.legend = {
         show: true,
-        bottom: '10'
+        bottom: '10',
+        textStyle: {
+          fontWeight: 'bold'
+        }
       }
 
       mergedOption.grid.bottom = '50px'
+      mergedOption.yAxis = [
+        {
+          type: 'value',
+          name: $t('$monthly') + $t('$salesIndexUnitOfYen'),
+          position: 'left',
+          nameLocation: 'middle',
+          nameGap: 60,
+          nameRotate: 90,
+          splitLine: {
+            show: true
+          },
+          axisLabel: {
+            formatter: function (value) {
+              return formatSalesUnitModify(value)
+            },
+            color: '#000',
+            fontStyle: 'normal',
+            fontWeight: 'normal',
+            fontFamily: 'Helvetica',
+            fontSize: 11
+          }
+        }
+      ]
       setOption(mergedOption)
 
       init()
@@ -216,7 +255,109 @@ export default defineComponent({
         unitType: 'sales'
       })
 
+    // for Reset
+    const lineBaseOption = {
+      xAxis: {
+        type: 'category',
+        axisLabel: {
+          color: '#000',
+          fontStyle: 'normal',
+          fontWeight: 'normal',
+          fontFamily: 'Helvetica',
+          fontSize: 12,
+          interval: 0,
+          formatter: function (value) {
+            if (value.length > 11) {
+              return value.slice(0, 11) + '...'
+            } else {
+              return value
+            }
+          }
+        }
+      },
+      yAxis: {
+        type: 'value',
+        splitLine: {
+          show: true
+        },
+        zlevel: 0,
+        axisLabel: {
+          color: '#000',
+          fontStyle: 'normal',
+          fontWeight: 'normal',
+          fontFamily: 'Helvetica',
+          fontSize: 10
+        }
+      },
+      series: [],
+      legend: {
+        show: false,
+        textStyle: {
+          fontWeight: 'bold'
+        }
+      },
+      grid: {
+        left: '2.5%',
+        right: '2%',
+        top: '5%',
+        bottom: '1%',
+        containLabel: true
+      },
+      graphic: [
+        {
+          type: 'image',
+          id: 'logo',
+          right: 'center',
+          bottom: '40%',
+          z: 3,
+          bounding: 'all',
+          style: {
+            image: new Image(),
+            width: 140,
+            height: 40
+          }
+        }
+      ],
+      tooltip: {
+        backgroundColor: '#fff',
+        borderColor: 'rgba(235,235,235,0.8)'
+      }
+    }
+
+    const excludePaleBlue = (color) => {
+      if (color === 'rgba(63,144,237,0.2)') {
+        return '#333333'
+      } else {
+        return color
+      }
+    }
+
+    function formatSalesUnitModify(item, decimals = 0, isAxisUnit = false) {
+      if (item >= 95000000) {
+        return (
+          numFormat(item / 100000000, decimals) + $t('$oneHundredMillionYen')
+        )
+      } else if (item > 9500000) {
+        return numFormat(item / 10000000, decimals) + $t('$tenMillionYen')
+      } else if (item > 950000) {
+        return numFormat(item / 1000000, decimals) + $t('$millionYen')
+      } else if (item > 95000) {
+        return numFormat(item / 100000, decimals) + $t('$oneHundredThousandYen')
+      } else if (item >= 9500) {
+        return numFormat(item / 10000, decimals) + $t('$tenThousandYen')
+      } else if (item >= 950) {
+        return numFormat(item / 1000, decimals) + $t('$thousandYen')
+      } else if (isAxisUnit) {
+        return numFormat(item, decimals) + $t('$yen')
+      } else {
+        return numFormat(item) + $t('$yen')
+      }
+    }
+
     return {
+      excludePaleBlue,
+      formatSalesUnitModify,
+      lineBaseOption,
       mResize,
       emitDownload,
       getAllAuthPro,

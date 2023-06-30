@@ -4,30 +4,31 @@
       :content="$t('$renameCatalog')"
       effect="light"
       :offset="Number(1)"
+      v-if="isToggle"
     >
       <q-icon
         name="fas fa-edit"
         style="color: #007de4; vertical-align: 0.03em"
         @click="openForm"
-        v-if="isToggle"
       ></q-icon>
     </ElTooltip>
-    <div class="n-input-wrapper" v-if="!isToggle">
-      <el-input v-model="modelValue" ref="elInput" class="input" clearable>
-        <template v-for="(_, name) in $slots" v-slot:[name]>
-          <slot :name="name"></slot>
-        </template>
-      </el-input>
+    <div class="n-input-wrapper" v-else>
+      <el-input
+        v-model="modelValue"
+        ref="elInput"
+        class="input"
+        clearable
+        @change="onChange(e)"
+        @keyup="onKeyup"
+      ></el-input>
       <el-button @click="handleClick" class="btn">
-        <slot name="button">
-          {{ $t('$change') }}
-        </slot>
+        {{ $t('$change') }}
       </el-button>
     </div>
   </span>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, inject, watch } from 'vue'
+import { defineComponent, reactive, toRefs, inject } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { $t } from 'boot/i18n.js'
@@ -37,6 +38,7 @@ import { renameCatalog, RESPONSE_CODE_SUCCESS } from 'src/api/item.js'
 
 export default defineComponent({
   name: 'RenameForm',
+  components: { ElTooltip },
   setup() {
     const route = useRoute()
     const state = reactive({
@@ -80,24 +82,35 @@ export default defineComponent({
         ElMessage.error($t('$catchError'))
       }
     }
-    watch(
-      () => state.modelValue,
-      (newVal) => {
-        if (newVal === '') {
-          state.isToggle = true
-          const id = state.props.getAttribute('name').split(' ')[0]
-          const element = document.getElementById(id)
-          element.style.display = 'inline'
-        }
+
+    const onChange = (e) => {
+      if (state.modelValue === '') {
+        state.isToggle = true
+        const id = state.props.getAttribute('name').split(' ')[0]
+        const element = document.getElementById(id)
+        element.style.display = 'inline'
       }
-    )
+    }
+
+    const onKeyup = (e) => {
+      if (e.key === 'Escape') {
+        state.isToggle = true
+        const id = state.props.getAttribute('name').split(' ')[0]
+        const element = document.getElementById(id)
+        element.style.display = 'inline'
+      } else if (e.key === 'Enter') {
+        handleClick()
+      }
+    }
+
     return {
+      onChange,
+      onKeyup,
       openForm,
       handleClick,
       ...toRefs(state)
     }
-  },
-  components: { ElTooltip }
+  }
 })
 </script>
 <style scoped lang="scss">
@@ -121,7 +134,6 @@ export default defineComponent({
 :deep(.input .el-input__wrapper) {
   border-radius: 5px 0 0 5px;
   border-right: 0;
-  max-widt: 180px;
-  width: 100%;
+  width: 300px;
 }
 </style>

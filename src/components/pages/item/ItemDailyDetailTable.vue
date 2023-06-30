@@ -46,6 +46,9 @@
         </NTable>
       </template>
     </ChartFrame>
+    <p class="q-mt-xs caption">
+      {{ $t('$itemRankTrendCaption') }}
+    </p>
   </div>
 </template>
 <script>
@@ -190,3 +193,10 @@ export default defineComponent({
   }
 })
 </script>
+<style lang="scss" scoped>
+.caption {
+  color: #666;
+  font-size: 12px;
+  margin-bottom: 0;
+}
+</style>

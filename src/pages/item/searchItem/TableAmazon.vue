@@ -168,7 +168,7 @@ export default defineComponent({
         // asin
         {
           label: $t('$asin'),
-          width: 90,
+          width: 120,
           prop: 'asin',
           render(h, scope) {
             return h('div', {}, [
@@ -218,20 +218,30 @@ export default defineComponent({
                 ? scope?.item_title?.substring(0, 100) + '...'
                 : scope.item_title
             return h(
-              'a',
+              ElTooltip,
               {
-                href: scope.item_url,
-                target: '_blank',
-                title: trimmed
+                content: $t('$externalLink'),
+                effect: 'light',
+                offset: 1
               },
-              trimmed
+              () => [
+                h(
+                  'a',
+                  {
+                    href: scope.item_url,
+                    target: '_blank',
+                    title: trimmed
+                  },
+                  trimmed
+                )
+              ]
             )
           }
         },
         // genre
         {
           label: $t('$category'),
-          width: 210,
+          minWidth: 210,
           prop: 'index',
           render(h, scope) {
             const html = () => {
@@ -258,7 +268,7 @@ export default defineComponent({
         // brand
         {
           label: $t('$brand'),
-          width: 90,
+          minWidth: 90,
           prop: 'brand_title',
           render(h, scope) {
             const trimmed = () => {
@@ -471,7 +481,7 @@ export default defineComponent({
         // review
         {
           label: $t('$reviewNum2'),
-          width: 60,
+          width: 65,
           prop: 'review_num',
           sortable: 'custom',
           render(_, scope) {
