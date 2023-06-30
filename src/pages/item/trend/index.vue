@@ -24,7 +24,11 @@
           {{ $t('$trendItem') }}
         </span>
       </div>
-      <div class="tab2 link" @click="linkTo('track')">
+      <div
+        v-if="market !== 'amazon'"
+        class="tab2 link"
+        @click="linkTo('track')"
+      >
         <span>
           <q-icon name="fa fa-fw fa-eye"></q-icon>
           {{ $t('$trackItem') }}
@@ -52,7 +56,7 @@
   </div>
 </template>
 <script>
-import { defineComponent, ref, reactive, onMounted } from 'vue'
+import { defineComponent, ref, reactive, onMounted, toRefs } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { getCatalogTrend, ITEM_URL } from 'src/api/item'
@@ -281,7 +285,8 @@ export default defineComponent({
       updateEndDate,
       updateReportType,
       getResult,
-      handleDownload
+      handleDownload,
+      ...toRefs(conditionState)
     }
   }
 })
@@ -293,6 +298,7 @@ export default defineComponent({
   border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
   padding: 0 20px 20px;
+  margin-bottom: 40px;
 }
 
 .tab2 {

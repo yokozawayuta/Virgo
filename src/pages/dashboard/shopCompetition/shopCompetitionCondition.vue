@@ -224,6 +224,9 @@ export default {
               }
             })
           }
+          nextTick(() => {
+            state.categoryRef.init()
+          })
         } else {
           state.shopList = {}
         }

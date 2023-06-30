@@ -19,26 +19,24 @@
           {{ $t('$itemAll') }}
         </span>
       </div>
-      <div class="tab2 link" v-if="catalogId > 0" @click="linkTo('itemTrend')">
-        <span>
-          <q-icon name="fas fa-chart-line"></q-icon>
-          {{ $t('$trendItem') }}
-        </span>
-      </div>
-      <div class="tab2 link" v-if="catalogId > 0" @click="linkTo('itemTrack')">
-        <span>
-          <q-icon name="fa fa-fw fa-eye"></q-icon>
-          {{ $t('$trackItem') }}
-        </span>
-      </div>
       <div
-        v-if="market === 'amazon' && catalogId !== 0"
+        v-if="catalogId !== '0' && catalogId !== ''"
         class="tab2 link"
         @click="linkTo('itemTrend')"
       >
         <span>
           <q-icon name="fas fa-chart-line"></q-icon>
           {{ $t('$trendItem') }}
+        </span>
+      </div>
+      <div
+        v-if="catalogId > 0 && market !== 'amazon'"
+        class="tab2 link"
+        @click="linkTo('itemTrack')"
+      >
+        <span>
+          <q-icon name="fa fa-fw fa-eye"></q-icon>
+          {{ $t('$trackItem') }}
         </span>
       </div>
     </div>

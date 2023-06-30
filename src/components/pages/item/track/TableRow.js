@@ -1,9 +1,9 @@
 import dayjs from 'dayjs'
 import diffMatchPatch from 'diff_match_patch'
+import { ElTooltip } from 'element-plus'
 
 import { $t } from 'src/boot/i18n'
 import { getSmallImg, numFormat, generateURL, arrayToString } from 'src/util'
-
 const dmp = new diffMatchPatch.diff_match_patch() // eslint-disable-line new-cap
 
 class TableRow {
@@ -85,8 +85,17 @@ class TableRow {
       label: $t('$shopName'),
       width: 'auto',
       maxWidth: 200,
-      render: (_h, scope) =>
-        this.externalTableLink(scope.shop_url, scope.shop_title)
+      render: (h, scope) => {
+        return h(
+          ElTooltip,
+          {
+            content: $t('$externalLink'),
+            effect: 'light',
+            offset: 1
+          },
+          () => [h(this.externalTableLink(scope.shop_url, scope.shop_title))]
+        )
+      }
     }
   }
 
@@ -111,8 +120,17 @@ class TableRow {
       label: $t('$itemName'),
       width: 'auto',
       minWidth: 300,
-      render: (_h, scope) =>
-        this.externalTableLink(scope.item_url, scope.item_title)
+      render: (h, scope) => {
+        return h(
+          ElTooltip,
+          {
+            content: $t('$externalLink'),
+            effect: 'light',
+            offset: 1
+          },
+          () => [h(this.externalTableLink(scope.item_url, scope.item_title))]
+        )
+      }
     }
   }
 
@@ -121,7 +139,7 @@ class TableRow {
       label: $t('$newItemName'),
       width: 'auto',
       minWidth: 300,
-      render: (_h, scope) => {
+      render: (h, scope) => {
         if (scope?.pre_title == null && scope?.after_title == null) return ''
         const preTitle = scope.pre_title ?? scope.after_title
         const itemTitle = scope.after_title ?? scope.pre_title
@@ -132,7 +150,15 @@ class TableRow {
             if (diff === 1) return <span class="diff-add">{text}</span>
             return ''
           })
-          return this.externalTableLink(scope.item_url, <>{html}</>)
+          return h(
+            ElTooltip,
+            {
+              content: $t('$externalLink'),
+              effect: 'light',
+              offset: 1
+            },
+            () => [h(this.externalTableLink(scope.item_url, <>{html}</>))]
+          )
         } catch (ex) {
           console.warn(ex)
         }

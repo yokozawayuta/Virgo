@@ -1,43 +1,44 @@
 <template>
-  <div>
-    <ChartFrame :chartId="chartId" @resize="mResize" @download="emitDownload">
-      <template #title>
-        <div class="title">
-          <q-icon name="fas fa-chart-line"></q-icon>
-          {{ $t('$splineChart') }}
-        </div>
+  <ChartFrame :chartId="chartId" @resize="mResize" @download="emitDownload">
+    <template #title>
+      <div class="title">
+        <q-icon name="fas fa-chart-line"></q-icon>
+        {{ $t('$splineChart') }}
+      </div>
+    </template>
+    <template #btns>
+      <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+        <NButton
+          colorType="white"
+          class="btn"
+          @click.stop="emitDownload('xls')"
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          XLS DL
+        </NButton>
+      </div>
+      <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
+        <NButton
+          colorType="white"
+          class="btn"
+          @click.stop="emitDownload('csv')"
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          CSV DL
+        </NButton>
+      </div>
+    </template>
+    <template #content>
+      <template v-if="!showNoData">
+        <div class="q-pt-sm"></div>
+        <div :id="chartId + 'line'" :style="styleHeight"></div>
       </template>
-      <template #btns>
-        <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
-          <NButton
-            colorType="white"
-            class="btn"
-            @click.stop="emitDownload('xls')"
-          >
-            <q-icon class="fas fa-download q-mr-xs"></q-icon>
-            XLS DL
-          </NButton>
-        </div>
-        <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
-          <NButton
-            colorType="white"
-            class="btn"
-            @click.stop="emitDownload('csv')"
-          >
-            <q-icon class="fas fa-download q-mr-xs"></q-icon>
-            CSV DL
-          </NButton>
-        </div>
-      </template>
-      <template #content>
-        <template v-if="!showNoData">
-          <div class="q-pt-sm"></div>
-          <div :id="chartId + 'line'" :style="styleHeight"></div>
-        </template>
-        <div v-else class="showNoData">{{ $t('$noData') }}</div>
-      </template>
-    </ChartFrame>
-  </div>
+      <div v-else class="showNoData">{{ $t('$noData') }}</div>
+    </template>
+  </ChartFrame>
+  <p class="q-mt-xs caption">
+    {{ $t('$itemRankTrendDescrition') }} {{ $t('$itemRankTrendCaption') }}
+  </p>
 </template>
 <script>
 import { defineComponent, reactive, toRefs, nextTick, onMounted } from 'vue'
@@ -84,7 +85,6 @@ export default defineComponent({
     const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
 
     const generateChart = () => {
-      console.log(prop.data)
       const hasAds = []
       prop.data.ad_count?.forEach((item) => {
         hasAds.push(item.value)
@@ -159,6 +159,7 @@ export default defineComponent({
         state.option.xAxis.data.push(item)
       })
 
+      setOption(lineBaseOption)
       mergeOption(state.option)
       const mergedOption = getOption()
       mergedOption.tooltip = {
@@ -171,40 +172,51 @@ export default defineComponent({
         },
         formatter: (params) => {
           const date = params[0].axisValue
-          const ads = hasAds[params[0].dataIndex] === 1 ? 'あり' : 'なし'
-          const rename = hasRename[params[0].dataIndex] === 1 ? 'あり' : 'なし'
+          const ads =
+            hasAds[params[0].dataIndex] === 1 ? $t('$with') : $t('$without')
+          const rename =
+            hasRename[params[0].dataIndex] === 1 ? $t('$with') : $t('$without')
           const inventory =
-            hasInventory[params[0].dataIndex] === 1 ? 'あり' : 'なし'
+            hasInventory[params[0].dataIndex] === 1
+              ? $t('$with')
+              : $t('$without')
 
           let html = `<div style="color:black; font-weight:700; font-size: 12px;"><div>${date}:</div><table>`
           params.forEach((item) => {
             html += `<tr><td style="color:${item.color}">${
               item.seriesName
             }</td><td align="right">${
-              item.data <= 1000 ? `${item.data}位` : '圏外'
+              item.data <= 1000 ? `${item.data}位` : $t('$outOfRange')
             }</td></tr>`
           })
           if (hasAds[params[0].dataIndex] === 1) {
-            html += `<tr><td style="font-weight: bold;">広告</td><td align="right">${ads}</td></tr>`
+            html += `<tr><td style="font-weight: bold;">
+              ${$t('$advertisement')}
+            </td><td align="right">${ads}</td></tr>`
           }
           if (hasRename[params[0].dataIndex] === 1) {
-            html += `<tr><td style="font-weight: bold;">改名</td><td align="right">${rename}</td></tr>`
+            html += `<tr><td style="font-weight: bold;">
+              ${$t('$trackTypeTitle')}
+              </td><td align="right">${rename}</td></tr>`
           }
           if (hasInventory[params[0].dataIndex] === 0) {
-            html += `<tr><td style="font-weight: bold;">在庫</td><td align="right">${inventory}</td></tr>`
+            html += `<tr><td style="font-weight: bold;">
+              ${$t('$inventory')}
+              </td><td align="right">${inventory}</td></tr>`
           }
           html += '</table></div>'
           return html
         }
       }
       mergedOption.legend = {
-        top: '0'
+        top: '0',
+        textStyle: {
+          fontWeight: 'bold'
+        }
       }
       mergedOption.grid.left = '30px'
       mergedOption.grid.bottom = '10px'
       mergedOption.grid.top = '40px'
-      // not work
-      // mergedOption.xAxis.axisLabel.rotate = 45
 
       const isSaturday = (day) => new Date(day).getDay() === 6
       const isSunday = (day) => new Date(day).getDay() === 0
@@ -217,7 +229,7 @@ export default defineComponent({
           inverse: true,
           min: 1,
           max: 1000,
-          name: 'ランキング',
+          name: $t('$daily') + $t('$ranking'),
           position: 'left',
           nameLocation: 'middle',
           nameGap: 40,
@@ -269,7 +281,77 @@ export default defineComponent({
       return store.getters['example/getAllAuthPro'](auth)
     }
 
+    // for Reset
+    const lineBaseOption = {
+      xAxis: {
+        type: 'category',
+        axisLabel: {
+          color: '#000',
+          fontStyle: 'normal',
+          fontWeight: 'normal',
+          fontFamily: 'Helvetica',
+          fontSize: 12,
+          interval: 0,
+          formatter: function (value) {
+            if (value.length > 11) {
+              return value.slice(0, 11) + '...'
+            } else {
+              return value
+            }
+          }
+        }
+      },
+      yAxis: {
+        type: 'value',
+        splitLine: {
+          show: true
+        },
+        zlevel: 0,
+        axisLabel: {
+          color: '#000',
+          fontStyle: 'normal',
+          fontWeight: 'normal',
+          fontFamily: 'Helvetica',
+          fontSize: 10
+        }
+      },
+      series: [],
+      legend: {
+        show: false,
+        textStyle: {
+          fontWeight: 'bold'
+        }
+      },
+      grid: {
+        left: '2%',
+        right: '2%',
+        top: '5%',
+        bottom: '1%',
+        containLabel: true
+      },
+      graphic: [
+        {
+          type: 'image',
+          id: 'logo',
+          right: 'center',
+          bottom: '40%',
+          z: 3,
+          bounding: 'all',
+          style: {
+            image: new Image(),
+            width: 140,
+            height: 40
+          }
+        }
+      ],
+      tooltip: {
+        backgroundColor: '#fff',
+        borderColor: 'rgba(235,235,235,0.8)'
+      }
+    }
+
     return {
+      lineBaseOption,
       getAllAuthPro,
       mResize,
       emitDownload,
@@ -282,5 +364,11 @@ export default defineComponent({
 .showNoData {
   line-height: 60px;
   text-align: center;
+}
+
+.caption {
+  color: #666;
+  font-size: 12px;
+  margin-bottom: 0;
 }
 </style>

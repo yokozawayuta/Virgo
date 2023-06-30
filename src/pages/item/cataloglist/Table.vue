@@ -59,16 +59,30 @@
       </template>
     </ChartFrame>
   </ResultFrame>
-  <ItemDeleteCatalogDialog :checked="checked" :checkedName="checkedName" />
+  <ItemDeleteCatalogDialog
+    :checked="checked"
+    :checkedName="checkedName"
+    @reset="clearAllCheckbox"
+  />
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, watch, inject, computed } from 'vue'
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  watch,
+  inject,
+  computed,
+  nextTick
+} from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
+import dayjs from 'dayjs'
 import { ElMessage, ElTooltip } from 'element-plus'
 
 import {
+  getItemList,
   getCatalogList,
   orderCatalog,
   RESPONSE_CODE_SUCCESS
@@ -130,8 +144,7 @@ export default defineComponent({
         // catalogTitle
         {
           label: $t('$folderName'),
-          width: 'auto',
-          minWidth: 160,
+          width: 375,
           prop: 'catalog_title',
           render(h, scope) {
             const props = `${scope.catalog_id} ${scope.catalog_title}`
@@ -146,13 +159,13 @@ export default defineComponent({
         // countItem
         {
           label: $t('$amountItem'),
-          width: 70,
+          minWidth: 70,
           prop: 'item_count'
         },
         // countShop
         {
           label: $t('$amountShop'),
-          width: 90,
+          minWidth: 90,
           prop: 'shop_count'
         },
         // averagePrice
@@ -227,6 +240,7 @@ export default defineComponent({
         {
           label: $t('$operation'),
           width: 180,
+          fixed: 'right',
           render(h, scope) {
             return h('div', { class: 'text-center aj_addBorderLeft' }, [
               h(
@@ -346,7 +360,7 @@ export default defineComponent({
             return vnode
           },
           label: $t('$choose'),
-
+          fixed: 'right',
           width: 90,
           render(h, scope) {
             const vnode = h('input', {
@@ -489,7 +503,70 @@ export default defineComponent({
     }
     const openDialog = () => {
       if (state.checked.length > 0) {
-        state.showDialog = true
+        const today = dayjs()
+        const thirtyDaysAgo = today.subtract(30, 'day')
+
+        const errorID = []
+        const errorName = []
+        let nextStep = 0
+        state.checked.forEach((item, index) => {
+          const params = {
+            market: state.market,
+            catalog_id: item
+          }
+          getItemList(params).then((res) => {
+            if (res.data.code === RESPONSE_CODE_SUCCESS) {
+              const list = res.data.data.list
+              let count = 0
+              list.forEach((item2, index2) => {
+                const noticeDate = new Date(item2.notice_date)
+                if (thirtyDaysAgo < noticeDate) {
+                  count++
+                }
+              })
+              if (count > 0) {
+                ElMessage.error(
+                  $t('$deleteCatalogError', {
+                    catalog: state.checkedName[index],
+                    count
+                  })
+                )
+                errorID.push(state.checked[index])
+                errorName.push(state.checkedName[index])
+                nextTick(() => {
+                  if (errorID?.length > 0) {
+                    errorID.forEach((string) => {
+                      state.checked = state.checked.filter(
+                        (item) => item !== string
+                      )
+                    })
+                  }
+                  if (errorName?.length > 0) {
+                    errorName.forEach((string) => {
+                      state.checkedName = state.checkedName.filter(
+                        (item) => item !== string
+                      )
+                    })
+                  }
+                  nextTick(() => {
+                    if (state.checked?.length > 0) {
+                      nextStep++
+                    } else {
+                      clearAllCheckbox()
+                    }
+                  })
+                })
+              } else {
+                state.showDialog = true
+              }
+            }
+          })
+        })
+        nextTick(() => {
+          if (nextStep > 0) {
+            state.showDialog = true
+          }
+        })
       } else {
         ElMessage.error($t('$checkboxIsEmpty'))
       }
@@ -569,6 +646,7 @@ export default defineComponent({
       linkTo,
       NButton,
       ItemRenameCatalog,
+      clearAllCheckbox,
       ...toRefs(state)
     }
   }
@@ -588,5 +666,9 @@ export default defineComponent({
 .btn.active {
   background-color: #337ab7;
   color: #fff;
+}
+
+:deep(.el-message) {
+  z-index: 2004 !important;
 }
 </style>

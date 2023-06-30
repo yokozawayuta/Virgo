@@ -222,20 +222,30 @@ export default {
           prop: 'item_title',
           render(h, scope) {
             return h(
-              <div>
-                <a
-                  target="_blank"
-                  href={scope.item_url}
-                  title={
-                    scope?.item_title?.length > 100 ? scope.item_title : ''
-                  }
-                >
-                  {' '}
-                  {scope?.item_title?.length > 100
-                    ? scope?.item_title?.substring(0, 100) + '...'
-                    : scope.item_title}
-                </a>
-              </div>
+              ElTooltip,
+              {
+                content: $t('$externalLink'),
+                effect: 'light',
+                offset: 1
+              },
+              () => [
+                h(
+                  <div>
+                    <a
+                      target="_blank"
+                      href={scope.item_url}
+                      title={
+                        scope?.item_title?.length > 100 ? scope.item_title : ''
+                      }
+                    >
+                      {' '}
+                      {scope?.item_title?.length > 100
+                        ? scope?.item_title?.substring(0, 100) + '...'
+                        : scope.item_title}
+                    </a>
+                  </div>
+                )
+              ]
             )
           }
         },
@@ -301,15 +311,25 @@ export default {
         },
         {
           label: $t('$shopName'),
-          width: 100,
+          minWidth: 100,
           prop: 'shop_title',
           render(h, scope) {
             return h(
-              <div>
-                <a href={scope.shop_url} target="_blank">
-                  {scope.shop_title}
-                </a>
-              </div>
+              ElTooltip,
+              {
+                content: $t('$externalLink'),
+                effect: 'light',
+                offset: 1
+              },
+              () => [
+                h(
+                  <div>
+                    <a href={scope.shop_url} target="_blank">
+                      {scope.shop_title}
+                    </a>
+                  </div>
+                )
+              ]
             )
           }
         },

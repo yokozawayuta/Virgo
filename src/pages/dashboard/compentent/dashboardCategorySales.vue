@@ -86,7 +86,7 @@ export default {
         state.categoryList.push(obj)
       } else {
         // 开始调用接口
-        open('.main')
+        open()
         state.categoryList = []
         const params = {
           market: prop.market,
@@ -99,7 +99,7 @@ export default {
         state.lastData = await getData(params)
         if (
           !state.lastData?.cid_paths ||
-          (cidPath === '' && state.lastData.length === 0)
+          (cidPath === '' && state.lastData.list.length === 0)
         ) {
           // 传入的cid_path 没有权限，或者与店铺不相关了 或者初始化时接口返回类目为空
           const obj = {
@@ -206,7 +206,7 @@ export default {
         })
     }
     async function changeCategoey(cidPath, list, level) {
-      open('.main')
+      open()
       let cid = ''
       state.categoryList?.splice(level, state.categoryList.length)
       if (state.categoryList?.length === 5) {

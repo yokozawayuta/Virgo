@@ -150,7 +150,7 @@ export default {
   $dashboard_month: '指定月',
   $dashboard_month_compure: '比較月',
   $dashboard_pre_month: '先月',
-  $dashboard_last_sales: '売上增减指数（千円）',
+  $dashboard_last_sales: '売上増減指数（千円）',
   $dashboard_dateType: '集計データ',
   $dashboard_growInfo: '成長要因',
   $Dashboard: 'DashBoard',

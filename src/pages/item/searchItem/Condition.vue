@@ -216,7 +216,8 @@
         </el-col>
       </el-row>
       <el-row :gutter="10" class="q-mb-sm items-center">
-        <el-col :span="24">
+        <el-col :span="11"></el-col>
+        <el-col :span="2">
           <NButton
             id="rakuten_yahoo"
             type="default"
@@ -227,6 +228,7 @@
             {{ $t('$searchItem') }}
           </NButton>
         </el-col>
+        <el-col :span="11"></el-col>
       </el-row>
     </div>
   </ConditionFrame>
