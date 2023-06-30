@@ -25,6 +25,7 @@
     <p class="condition">
       <span class="condition-title">{{ $t('$condition11') }}</span>
       <el-select
+        v-if="selectList?.length > 0"
         class="multiple-select"
         v-model="shops"
         @change="changeShops"
@@ -37,6 +38,13 @@
           :value="item.platform_shop_code"
         />
       </el-select>
+      <el-input
+        v-else
+        v-model="noShop"
+        disabled
+        class="condition-input"
+        maxlength="50"
+      ></el-input>
     </p>
     <p class="condition">
       <span class="condition-title">{{ $t('$dashboard_shopCategory_6') }}</span>
@@ -56,7 +64,7 @@
     </p>
     <p class="condition">
       <span class="condition-title">{{ $t('$dashboard_shopCategory_7') }}</span>
-      <el-radio-group v-model="date_type" @change="selectCategory">
+      <el-radio-group v-model="date_type">
         <el-radio label="month">{{ $t('$dashboard_shopCategory_8') }}</el-radio>
         <el-radio label="day">{{ $t('$daily') }}</el-radio>
       </el-radio-group>
@@ -70,6 +78,7 @@
     <DashboardCategorySales
       v-if="date_type === 'month'"
       ref="categoryRef"
+      :date_range="date_range"
       :cidPath="cid_path"
       :market="market"
       :dateEnd="fixed_date_end"
@@ -106,6 +115,7 @@ export default {
       date_type: prop.fakeDateType === 'month' ? 'month' : 'day',
       fixed_date_start: '',
       fixed_date_end: '',
+      noShop: '未追加',
       cid_path: '',
       ...prop.defaultCondition
     })
@@ -214,27 +224,25 @@ export default {
               }
             })
           }
+          nextTick(() => {
+            state.categoryRef.init()
+          })
         } else {
           state.shopList = {}
         }
       })
-    }
-    function selectCategory() {
-      if (condition.date_type === 'month') {
-        nextTick(() => {
-          // state.categoryRef.init()
-        })
-      }
     }
     function getCategory(cidPath) {
       condition.cid_path = cidPath
     }
     function changeShops(param) {
       if (param.length <= 5) {
+        condition.cid_path = ''
         condition.platform_shop_codes = cloneDeep(state.shops)
       } else {
         state.shops = cloneDeep(condition.platform_shop_codes)
         alert('最大5ショップまで追加できます。')
+        return
       }
       if (condition.date_type === 'month') {
         nextTick(() => {
@@ -242,24 +250,12 @@ export default {
         })
       }
     }
-    // function init() {
-    //   alert(123123)
-    //   if (condition.date_type === 'month') {
-    //     if (condition.platform_shop_codes.join(',') !== state.shops.join(',')) {
-    //       condition.platform_shop_codes = cloneDeep(state.selectShopCode)
-    //       nextTick(() => {
-    //         state.categoryRef.init()
-    //       })
-    //     }
-    //   }
-    // }
     getShopList()
     return {
       condition: toRaw(condition),
       ...toRefs(condition),
       ...toRefs(state),
       formatter,
-      selectCategory,
       getCategory,
       changeShops
     }

@@ -19,6 +19,9 @@
     >
       <el-form-item prop="Col.prop" :label="$t('$category')">
         <CategoryCascadeSales
+          :date_end="report_id ? date : ''"
+          :date_start="report_id ? date : ''"
+          v-if="showCategoey"
           :cidPath="cidPath"
           :platform_shop_codes="
             shopList.map((item) => {
@@ -107,6 +110,7 @@
 import { computed, reactive, toRefs, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { getReportConfig } from 'src/api/dashboard.js'
 import { getCompareShopItems } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
@@ -161,50 +165,58 @@ export default {
         ? JSON.parse(decodeURIComponent(route.query.shops))
         : [],
       date: route.query.date || '',
-      conditionLoading: false
+      conditionLoading: false,
+      date_range: '',
+      showCategoey: false,
+      report_id: ''
     })
-    if (route.path.indexOf('/dashboard') > -1) {
-      state.isDashboard = true
-    } else {
-      state.isDashboard = false
-    }
-    if (route.query?.date_range) {
-      state.monthList = computed(() => {
+    async function init() {
+      state.report_id = route.query.report_id
+      if (route.path.indexOf('/dashboard') > -1) {
+        state.isDashboard = true
+      } else {
+        state.isDashboard = false
+      }
+      if (route.query.report_id) {
+        // dashboard 初始化
+        const param = {
+          report_id: route.query.report_id,
+          report_type: 3
+        }
+        const res = await getReportConfig(param)
+        state.date_range = res.data.data.date_range
+        state.monthList = []
         let arr = []
-        if (route.query?.date_range === 'last3m') {
+        if (state.date_range === 'last3m') {
           arr = getDateArray(3, 'month', 32)
-        } else if (route.query?.date_range === 'last6m') {
+        } else if (state.date_range === 'last6m') {
           arr = getDateArray(6, 'month', 32)
-        } else if (route.query?.date_range === 'last12m') {
+        } else if (state.date_range === 'last12m') {
           arr = getDateArray(12, 'month', 32)
         } else {
           arr = getDateArray(14, 'month', 32)
         }
-        const newArr = []
         arr.reverse().forEach((item) => {
-          newArr.push({ value: item, label: item })
+          state.monthList.push({ value: item, label: item })
         })
-        return newArr
-      })
-      if (
-        new Date(route.query?.date).getTime() >
-          new Date(
-            state.monthList[state.monthList.length - 1].value
-          ).getTime() ||
-        new Date(route.query?.date).getTime() <
-          new Date(state.monthList[0].value).getTime()
-      ) {
-        state.date = state.monthList[state.monthList.length - 1].value
+        state.shopList = res.data.data.shops
+        state.shops = JSON.parse(decodeURIComponent(route.query.shops))
       } else {
-        state.date = route.query?.date
+        // shop初始化
+        const monthRange = getCompareShop('shop-dateRange').monthRange
+        const arr = getMonthsInRange(monthRange.start, monthRange.end)
+        arr.forEach((item) => {
+          state.monthList.push({ value: item, label: item })
+        })
+        state.shopList = getCompareShop(state.market + 'NewShopIds')
+        if (state.shops.length < 1) {
+          state.shopList.forEach((item) => {
+            state.shops.push(item.platform_shop_code)
+          })
+        }
       }
-    } else {
-      const monthRange = getCompareShop('shop-dateRange').monthRange
-      const arr = getMonthsInRange(monthRange.start, monthRange.end)
-      arr.forEach((item) => {
-        state.monthList.push({ value: item, label: item })
-      })
       if (
+        // 日期校验
         !state.date ||
         new Date(route.query?.date).getTime() >
           new Date(
@@ -213,21 +225,12 @@ export default {
         new Date(route.query?.date).getTime() <
           new Date(state.monthList[0].value).getTime()
       ) {
-        state.date = arr[arr.length - 1].value
+        state.date = state.monthList[state.monthList.length - 1].value
       }
+      state.checkAll = state.shops.length === state.shopList.length
+      state.showCategoey = true
     }
-    if (route.query?.shopList) {
-      state.shopList = JSON.parse(decodeURIComponent(route.query?.shopList))
-      state.shops = JSON.parse(decodeURIComponent(route.query.shops))
-    } else {
-      state.shopList = getCompareShop(state.market + 'NewShopIds')
-      if (state.shops.length < 1) {
-        state.shopList.forEach((item) => {
-          state.shops.push(item.platform_shop_code)
-        })
-      }
-    }
-    state.checkAll = state.shops.length === state.shopList.length
+    init()
     function changeShops() {
       if (state.shops.length === state.shopList.length) {
         state.checkAll = true
@@ -518,10 +521,7 @@ export default {
             query: {
               Cpage: route.query.Cpage || 'rakuten',
               date: route.query.date,
-              date_range: route.query.date_range,
-              cid_level: route.query.cid_level,
-              report_id: route.query.report_id,
-              category_title: route.query.category_title
+              report_id: route.query.report_id
             }
           })
         } else {
@@ -531,12 +531,8 @@ export default {
               Cpage: route.query.Cpage || 'rakuten',
               cid_path: encodeURIComponent(code),
               shops: route.query.shops,
-              shopList: route.query.shopList,
               date: route.query.date,
-              date_range: route.query.date_range,
-              cid_level: route.query.cid_level,
-              report_id: route.query.report_id,
-              category_title: route.query.category_title
+              report_id: route.query.report_id
             }
           })
         }

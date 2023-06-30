@@ -20,7 +20,8 @@ export const DASHBOARDURL = {
   UPDATEREPORTTITLE: '/dashboard/update-title',
   GETSHOPRISEDETAIL: '/dashboard/get-shop-rise-detail',
   GETCOMPETITIONMONTHDATA: '/dashboard/get-competition-month-data',
-  GETSHOPSTRATEGYDATA: '/dashboard/get-shop-strategy-data'
+  GETSHOPSTRATEGYDATA: '/dashboard/get-shop-strategy-data',
+  GETSHOPCROSSCATEGORY: '/dashboard/get-shop-cross-category'
 }
 
 export function setReport(params) {
@@ -467,6 +468,23 @@ export function getCompetitionMonthData(params) {
     return Promise.reject() // need catch the error   like api().then().catch(()=>{ //do nothing //})
   }
   return _post(DASHBOARDURL.GETCOMPETITIONMONTHDATA, params)
+}
+export function getShopCrossCategory(params) {
+  const rules = [
+    {
+      key: 'date_start',
+      rules: ['dateIsSameOrBefore'],
+      params: ['date_start', 'date_end'],
+      errorHandle: 'errorParams'
+    }
+  ]
+
+  const validator = new Validator(rules, params)
+  const result = validator.validate()
+  if (!result) {
+    return Promise.reject() // need catch the error   like api().then().catch(()=>{ //do nothing //})
+  }
+  return _post(DASHBOARDURL.GETSHOPCROSSCATEGORY, params)
 }
 
 export function updateReportTitle(params) {
