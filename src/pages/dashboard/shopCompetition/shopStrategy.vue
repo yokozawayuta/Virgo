@@ -414,8 +414,11 @@ export default {
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {
       if (row[0].level === 1) {
-        row[3].colSpan = 2
-        row[4].colSpan = 0
+        row[3].colSpan = 0
+        row[4].colSpan = 2
+        if (columnIndex === 3) {
+          return { display: 'none' }
+        }
       }
     }
     return {

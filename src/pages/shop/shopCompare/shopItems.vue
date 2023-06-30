@@ -21,6 +21,7 @@
         <CategoryCascadeSales
           :date_end="report_id ? date : ''"
           :date_start="report_id ? date : ''"
+          :market="market"
           v-if="showCategoey"
           :cidPath="cidPath"
           :platform_shop_codes="
