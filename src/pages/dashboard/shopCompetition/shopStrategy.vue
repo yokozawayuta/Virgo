@@ -325,7 +325,6 @@ export default {
       if (state.date) {
         arr.push({ title: route.query.date })
       }
-      console.log(resData.value?.rakuten_event)
       if (resData.value?.rakuten_event?.length > 0) {
         arr.push({
           title: resData.value?.rakuten_event?.join(','),
@@ -359,7 +358,6 @@ export default {
         })
         item.ad_detail = '<span>' + item.ad_detail + '</span>'
       })
-      console.log(data)
       return data
     }
     function formatter(data) {
