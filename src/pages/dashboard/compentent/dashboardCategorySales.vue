@@ -107,7 +107,7 @@ export default {
             }
             obj.list.push({
               cid_path: '',
-              cid_path_title: $t('$dashboard_grow_title17')
+              cid_path_title: $t('$dashboard_shopCategory_16')
             })
             obj.cidPath = obj.list[0].cid_path
             state.categoryList.push(obj)

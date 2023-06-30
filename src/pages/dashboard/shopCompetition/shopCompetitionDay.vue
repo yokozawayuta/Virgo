@@ -151,7 +151,7 @@ export default {
       chart1.on('click', (params) => {
         if (state.date_type === 'month' && !prop.emptyReport) {
           window.open(
-            `${process.env.BASEURL}/v/dashboard/shopCategoryCompare?report_id=${prop.reportId}&date=${params.name}&Cpage=${state.market}`
+            `${process.env.BASEURL}/v/dashboard/shopCategoryCompare?report_id=${prop.reportId}&date=${params.name}`
           )
         } else if (state.date_type === 'day' && !prop.emptyReport) {
           openDialog(params.data.date)

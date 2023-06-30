@@ -236,7 +236,8 @@
       "info": {
         "market": "rakuten",
         "date_range": "過去14日間(2021/01/05~2021/01/18)",
-        "date_type": "day"
+        "date_type": "day",
+        "category_title": "simple"
       },
       "list": [
         {
@@ -424,7 +425,8 @@
       "info": {
         "market": "rakuten",
         "date_range": "2020/10~2020/12",
-        "date_type": "month"
+        "date_type": "month",
+        "category_title": "simple"
       },
       "list": [
         {
