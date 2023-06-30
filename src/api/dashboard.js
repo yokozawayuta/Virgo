@@ -285,7 +285,7 @@ export function setReport(params) {
     if (params.last_7_sales_start * 1) {
       params.last_7_sales_start = params.last_7_sales_start * 1000 - 500
     }
-    if (['', null, undefined].includes(params.last_7_sales_end)) {
+    if (!['', null, undefined].includes(params.last_7_sales_end)) {
       params.last_7_sales_end = params.last_7_sales_end * 1000 + 499
     }
 

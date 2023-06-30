@@ -101,12 +101,14 @@ export default {
     const state = reactive({
       monthOption: [],
       categoryRef: null,
-      price_start: condition.sales_rise_start
-        ? Math.round(condition.sales_rise_start / 1000)
-        : '',
-      price_end: condition.sales_rise_end
-        ? Math.round(condition.sales_rise_end / 1000)
-        : ''
+      price_start:
+        condition.sales_rise_start !== ''
+          ? Math.round(condition.sales_rise_start / 1000)
+          : '',
+      price_end:
+        condition.sales_rise_end !== ''
+          ? Math.round(condition.sales_rise_end / 1000)
+          : ''
     })
     function formatter() {
       condition.report_title = condition.report_title.replace(/^\s*|\s*$/g, '')
