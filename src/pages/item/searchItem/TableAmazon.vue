@@ -543,7 +543,8 @@ export default defineComponent({
                         unique_item_code: scope.unique_item_code,
                         platform_shop_code: ''
                       }
-                      linkTo('itemPriceTrendSingle', myState, query)
+                      // linkTo('itemPriceTrendSingle', myState, query)
+                      linkTo('itemPriceTrend', myState, query)
                     }
                   },
                   $t('$shop_operate')
@@ -654,6 +655,7 @@ export default defineComponent({
                 label: item.catalog_title
               })
             }
+            state.catalogList.reverse()
             state.catalog = state.catalogList[0].value
           }
         })

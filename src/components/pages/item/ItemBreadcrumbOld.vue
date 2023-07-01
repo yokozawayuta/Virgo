@@ -140,26 +140,33 @@ export default defineComponent({
           break
 
         case '/item/itemList':
-          state.data.push(
-            {
-              style: { cursor: 'pointer', color: '#337ab7' },
-              linkName: 'catalogList',
-              linkParam: {},
-              title: $t('$allFolders') // フォルダ一覧
-            },
-            {
+          state.data.push({
+            style: { cursor: 'pointer', color: '#337ab7' },
+            linkName: 'catalogList',
+            linkParam: {},
+            title: $t('$allFolders') // フォルダ一覧
+          })
+          if (props.catalogTitle !== 'ALL') {
+            state.data.push({
               style: { cursor: 'pointer', color: '#337ab7' },
               linkName: 'catalogList',
               linkParam: { catalogName: props.catalogTitle },
               title: props.catalogTitle // フォルダの名前
-            },
-            {
-              style: { cursor: 'unset', color: '#333' },
-              linkName: '',
-              linkParam: { catalogId: props.catalogId },
-              title: $t('$itemAll') // 商品一覧
-            }
-          )
+            })
+          } else {
+            state.data.push({
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: {},
+              title: 'ALL' // フォルダの名前
+            })
+          }
+          state.data.push({
+            style: { cursor: 'unset', color: '#333' },
+            linkName: '',
+            linkParam: { catalogId: props.catalogId },
+            title: $t('$itemAll') // 商品一覧
+          })
           // filter by Keyword
           if (props.filterKeyword !== '') {
             state.data.push({
