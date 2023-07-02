@@ -414,38 +414,38 @@ export default {
             {
               label: $t('$7days'),
               minWidth: 80,
+              headerRender(h, scope) {
+                let str = ''
+                if (state.market === 'rakuten') {
+                  str = $t('$salesDescription', {
+                    market: '楽天',
+                    date: '7'
+                  })
+                } else if (state.market === 'yahoo') {
+                  str = $t('$salesDescription', {
+                    market: 'Yahoo',
+                    date: '7'
+                  })
+                } else {
+                  str = $t('$salesDescription', {
+                    market: 'Amazon',
+                    date: '7'
+                  })
+                }
+                return (
+                  <span>
+                    <span>{$t('$7days')}</span>
+                    <Tooltip msg={str}></Tooltip>
+                  </span>
+                )
+              },
               children: [
                 {
                   label: $t('$sales'),
                   prop: 'last_7_sales',
                   sortable: 'custom',
-                  width: 105,
-                  fitColumn: true,
-                  headerRender(h, scope) {
-                    let str = ''
-                    if (state.market === 'rakuten') {
-                      str = $t('$salesDescription', {
-                        market: '楽天',
-                        date: '7'
-                      })
-                    } else if (state.market === 'yahoo') {
-                      str = $t('$salesDescription', {
-                        market: 'Yahoo',
-                        date: '7'
-                      })
-                    } else {
-                      str = $t('$salesDescription', {
-                        market: 'Amazon',
-                        date: '7'
-                      })
-                    }
-                    return (
-                      <span>
-                        <span>{$t('$sales')}</span>
-                        <Tooltip msg={str}></Tooltip>
-                      </span>
-                    )
-                  }
+                  width: 70,
+                  fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
@@ -459,38 +459,38 @@ export default {
             {
               label: $t('$14days'),
               minWidth: 80,
+              headerRender(h, scope) {
+                let str = ''
+                if (state.market === 'rakuten') {
+                  str = $t('$salesDescription', {
+                    market: '楽天',
+                    date: '14'
+                  })
+                } else if (state.market === 'yahoo') {
+                  str = $t('$salesDescription', {
+                    market: 'Yahoo',
+                    date: '14'
+                  })
+                } else {
+                  str = $t('$salesDescription', {
+                    market: 'Amazon',
+                    date: '14'
+                  })
+                }
+                return (
+                  <span>
+                    <span>{$t('$14days')}</span>
+                    <Tooltip msg={str}></Tooltip>
+                  </span>
+                )
+              },
               children: [
                 {
                   label: $t('$sales'),
                   prop: 'last_14_sales',
-                  width: 105,
+                  width: 70,
                   sortable: 'custom',
-                  fitColumn: true,
-                  headerRender(h, scope) {
-                    let str = ''
-                    if (state.market === 'rakuten') {
-                      str = $t('$salesDescription', {
-                        market: '楽天',
-                        date: '14'
-                      })
-                    } else if (state.market === 'yahoo') {
-                      str = $t('$salesDescription', {
-                        market: 'Yahoo',
-                        date: '14'
-                      })
-                    } else {
-                      str = $t('$salesDescription', {
-                        market: 'Amazon',
-                        date: '14'
-                      })
-                    }
-                    return (
-                      <span>
-                        <span>{$t('$sales')}</span>
-                        <Tooltip msg={str}></Tooltip>
-                      </span>
-                    )
-                  }
+                  fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
@@ -504,38 +504,38 @@ export default {
             {
               label: $t('$30days'),
               minWidth: 80,
+              headerRender(h, scope) {
+                let str = ''
+                if (state.market === 'rakuten') {
+                  str = $t('$salesDescription', {
+                    market: '楽天',
+                    date: '30'
+                  })
+                } else if (state.market === 'yahoo') {
+                  str = $t('$salesDescription', {
+                    market: 'Yahoo',
+                    date: '30'
+                  })
+                } else {
+                  str = $t('$salesDescription', {
+                    market: 'Amazon',
+                    date: '30'
+                  })
+                }
+                return (
+                  <span>
+                    <span>{$t('$30days')}</span>
+                    <Tooltip msg={str}></Tooltip>
+                  </span>
+                )
+              },
               children: [
                 {
                   label: $t('$sales'),
                   prop: 'last_30_sales',
-                  width: 105,
+                  width: 70,
                   sortable: 'custom',
-                  fitColumn: true,
-                  headerRender(h, scope) {
-                    let str = ''
-                    if (state.market === 'rakuten') {
-                      str = $t('$salesDescription', {
-                        market: '楽天',
-                        date: '30'
-                      })
-                    } else if (state.market === 'yahoo') {
-                      str = $t('$salesDescription', {
-                        market: 'Yahoo',
-                        date: '30'
-                      })
-                    } else {
-                      str = $t('$salesDescription', {
-                        market: 'Amazon',
-                        date: '30'
-                      })
-                    }
-                    return (
-                      <span>
-                        <span>{$t('$sales')}</span>
-                        <Tooltip msg={str}></Tooltip>
-                      </span>
-                    )
-                  }
+                  fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
