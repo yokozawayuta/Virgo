@@ -2,6 +2,7 @@ export default {
   $all: 'ALL',
   $asinAnalysis: 'ASIN分析',
   $asinList: 'ASIN一覧 ',
+  $asinAll: 'ASIN全体',
   $item: '商品',
   $itemAnalysis: '商品分析',
   $itemListTrackAll: '商品全閲覧',

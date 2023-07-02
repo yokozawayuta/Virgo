@@ -1,0 +1,121 @@
+<template>
+  <div class="chart-title">{{ $t('$price2') }}</div>
+  <div id="price-trend-line-chart" :style="{ minHeight: '400px' }"></div>
+</template>
+
+<script>
+import { defineComponent, onMounted, reactive, watch } from 'vue'
+
+import { useChart } from 'src/util/chart.js'
+export default defineComponent({
+  props: {
+    resultState: {
+      require: true
+    }
+  },
+  setup(props, { emit }) {
+    const state = reactive(props.resultState)
+
+    const { mergeOption, drawChart, getOption, setOption, resize } = useChart({
+      type: 'line',
+      id: 'price-trend-line-chart'
+    })
+    const option = {
+      title: {
+        text: '',
+        left: 'center'
+      },
+      grid: {
+        top: '40px',
+        left: '30px',
+        bottom: '30px'
+      },
+      legend: {
+        show: true,
+        y: 'bottom'
+      },
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: {
+          type: 'shadow'
+        }
+      },
+      yAxis: {
+        data: [],
+        position: 'left',
+        nameLocation: 'middle',
+        splitLine: {
+          show: true
+        },
+        axisLabel: {
+          color: '#000',
+          fontStyle: 'normal',
+          fontWeight: 'normal',
+          fontFamily: 'Helvetica',
+          fontSize: 11,
+          width: 100, // ラベルの幅を60ピクセルに指定
+          overflow: 'truncate'
+        }
+      },
+      xAxis: {
+        axisLabel: {
+          fontSize: 11,
+          color: '#000',
+          fontStyle: 'normal',
+          fontWeight: 'normal',
+          fontFamily: 'Helvetica',
+          rotate: 30
+        }
+      },
+      series: []
+    }
+
+    const updateOption = () => {
+      const updatedOption = getOption()
+
+      const priceState = state.prices.map((value) => {
+        return value.value
+      })
+      const minPriceState = state.minPrices.map((value) => {
+        return value.value
+      })
+      const series = [
+        {
+          name: '価格',
+          data: priceState
+        },
+        {
+          name: '最低価格',
+          data: minPriceState
+        }
+      ]
+
+      updatedOption.series = series
+      const dateArr = state.sales.map((value) => {
+        return value.date
+      })
+      updatedOption.xAxis.data = dateArr
+      const oriOption = getOption()
+
+      mergeOption(updatedOption)
+      setOption(oriOption)
+
+      const dom = document.getElementById('price-trend-line-chart')
+      drawChart(dom)
+    }
+
+    watch(state, (_) => {
+      updateOption()
+    })
+
+    onMounted(() => {
+      mergeOption(option)
+      updateOption()
+    })
+
+    return {
+      resize
+    }
+  }
+})
+</script>

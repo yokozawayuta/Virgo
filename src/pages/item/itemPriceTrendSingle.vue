@@ -24,11 +24,12 @@
 
 <script>
 import { defineComponent, onMounted, reactive, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
 
 import {
+  getItemsTrendPrice,
   getItemsTrendSales,
   getItemTrendDetail,
   ITEM_URL
@@ -42,6 +43,7 @@ import Condition from 'src/components/pages/item/itemPriceTrendSingle/Condition.
 import Result from 'src/components/pages/item/itemPriceTrendSingle/Result.vue'
 import ItemPriceTrendTab from 'src/components/pages/item/tab/ItemPriceTrendTab.vue'
 
+// FIXME: use shop,but current page is item
 import { initDate } from 'src/pages/shop/commonJs/date'
 
 export default defineComponent({
@@ -53,12 +55,11 @@ export default defineComponent({
   },
   setup(props, { emit }) {
     const route = useRoute()
-    const router = useRouter()
-    console.log(router)
+
     const { dateStart, dateEnd } = initDate('amazon')
     const market = 'amazon'
-    const listOfAsin = ['listOfAsin']
 
+    const listOfAsin = ref([])
     const selectedTab = ref('')
     const currentBreadCrumb = ref([])
     const isLoading = ref(true)
@@ -108,6 +109,25 @@ export default defineComponent({
       categoryRanks: []
     })
 
+    const getItemsAsin = async () => {
+      const params = {
+        market,
+        unique_item_codes: [conditionState.unique_item_code],
+        date_start: conditionState.startDate,
+        date_end: conditionState.endDate
+      }
+      isLoading.value = true
+      const { data } = await getItemsTrendPrice(params)
+
+      listOfAsin.value = data.data.list.map((list) => {
+        return {
+          unique_item_code: list.unique_item_code,
+          asin: list.asin
+        }
+      })
+      isLoading.value = false
+    }
+
     const getItemDetail = async () => {
       isLoading.value = true
       const params = {
@@ -117,16 +137,18 @@ export default defineComponent({
         date_end: conditionState.endDate,
         with_sales: 1 // amazonの場合は常に1で取得
       }
+
       const { data } = await getItemTrendDetail(params)
       const info = data.data.info
       itemState.itemTitle = info.item_title
       itemState.itemImage = info.item_image
       itemState.itemUrl = info.item_url
-      itemState.rankAsin = info.asin
+      itemState.asin = info.asin
       itemState.price = info.price
       itemState.reviewNum = info.review_num
       itemState.reviewRate = info.review_rate
       itemState.updatedAt = info.updated_at
+      selectedTab.value = info.asin
 
       resultState.prices = data.data.price
       resultState.minPrices = data.data.min_price
@@ -188,9 +210,11 @@ export default defineComponent({
     }
 
     onMounted(() => {
-      Promise.all([getItemDetail(), getTrendSales()]).finally(() => {
-        isLoading.value = false
-      })
+      Promise.all([getItemsAsin(), getItemDetail(), getTrendSales()]).finally(
+        () => {
+          isLoading.value = false
+        }
+      )
     })
     return {
       conditionState,
