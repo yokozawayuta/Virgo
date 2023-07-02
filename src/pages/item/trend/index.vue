@@ -94,11 +94,10 @@ export default defineComponent({
 
     // 検索結果のloading
     const isLoading = ref(true)
-    // FIXME:
-    // 古いパンくずリストを使うかどうか
+
     const isOld = true
     // 初期月に関するvalidateした結果を返す
-    // FIXME: parameterによる制御を加える
+    // parameter not support
     const setInitialMonth = () => {
       let startMonth = ''
       let endMonth = ''
@@ -118,7 +117,7 @@ export default defineComponent({
     }
 
     // 初期値に関するvalidate結果を返す
-    // FIXME: parameterによる制御を加える
+    // parameter not support
     const setInitialDate = () => {
       const { dateStart, dateEnd } = initDate()
       conditionState.startDate = dateStart
@@ -140,10 +139,6 @@ export default defineComponent({
         const { data } = await getDateRangeApi({
           market: 'rakuten'
         })
-        const { code } = data
-        if (code !== 20000) {
-          // FIXME: error処理をかく
-        }
         const { startMonth, endMonth } = data.data
         const startMonthDate = new Date(startMonth)
         const endMonthDate = new Date(endMonth)
@@ -152,7 +147,7 @@ export default defineComponent({
           endMonthDate
         )
       } catch (e) {
-        // FIXME: error処理をかく
+        //
       }
     }
 
@@ -205,7 +200,6 @@ export default defineComponent({
     }
 
     // 通信で結果を取得
-    // FIXME: 通信処理をかく
     const getResult = async () => {
       // 検索を行うときはisLiadingをtrueにすることでloding画面を出す
       isLoading.value = true
@@ -297,8 +291,8 @@ export default defineComponent({
   background: white;
   border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
-  padding: 0 20px 20px;
   margin-bottom: 40px;
+  padding: 0 20px 20px;
 }
 
 .tab2 {

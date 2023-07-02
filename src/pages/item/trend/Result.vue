@@ -123,6 +123,9 @@ export default defineComponent({
   emits: ['download'],
   setup(props, { emit }) {
     const route = useRoute()
+    const resize = () => {
+      //
+    }
     const initialMarket = route.query?.Cpage || 'rakuten'
 
     const salesChart = ref(null)
@@ -144,6 +147,7 @@ export default defineComponent({
     }
 
     return {
+      resize,
       mainChartId,
       getAllAuthPro,
       emitDownload,
