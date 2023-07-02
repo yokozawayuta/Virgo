@@ -30,7 +30,7 @@ import { getCompareShop } from 'src/pages/shop/list/compare/compare'
 // import { cloneDeep } from 'lodash'
 export default {
   name: 'CategoryCascadeSales',
-  props: ['cidPath', 'platform_shop_codes'],
+  props: ['cidPath', 'platform_shop_codes', 'date_start', 'date_end', 'market'],
   setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({
@@ -44,6 +44,12 @@ export default {
       lastData: {},
       selectCategory: []
     })
+    if (prop.market) {
+      state.market = cloneDeep(prop.market)
+      if (state.market === 'amazon') {
+        state.market = 'amazontree'
+      }
+    }
     const params = {
       market: state.market,
       platform_shop_codes: prop.platform_shop_codes,
@@ -51,10 +57,16 @@ export default {
       date_end: '',
       cid_path: ''
     }
-    const monthRange = getCompareShop('shop-dateRange').monthRange
-    const arr = getMonthsInRange(monthRange.start, monthRange.end)
-    params.date_start = arr[0]
-    params.date_end = arr[arr.length - 1]
+    if (prop.date_start && prop.date_end) {
+      params.date_start = cloneDeep(prop.date_start)
+      params.date_end = cloneDeep(prop.date_end)
+    } else {
+      const monthRange = getCompareShop('shop-dateRange').monthRange
+      const arr = getMonthsInRange(monthRange.start, monthRange.end)
+      params.date_start = arr[0]
+      params.date_end = arr[arr.length - 1]
+    }
+
     async function init() {
       let title = ''
       state.categoryList = []

@@ -150,7 +150,7 @@ export default {
   $dashboard_month: '指定月',
   $dashboard_month_compure: '比較月',
   $dashboard_pre_month: '先月',
-  $dashboard_last_sales: '売上增减指数（千円）',
+  $dashboard_last_sales: '売上増減指数（千円）',
   $dashboard_dateType: '集計データ',
   $dashboard_growInfo: '成長要因',
   $Dashboard: 'DashBoard',
@@ -177,5 +177,8 @@ export default {
   $dashboard_grow_title14: '施策一覽',
   $dashboard_grow_title16: '施策タイプ',
   $dashboard_grow_title15:
-    '※赤字のショップは広告分析が未導入のショップとなります。広告分析を未導入のショップについて、検索結果は価格変更情報、改名情報、ポイント変倍情報のみを表示いたします。'
+    '※赤字のショップは広告分析が未導入のショップとなります。広告分析を未導入のショップについて、検索結果は価格変更情報、改名情報、ポイント変倍情報のみを表示いたします。',
+  $dashboard_grow_title17: '条件に一致するカテゴリがありません。',
+  $dashboard_grow_title18: 'ショップ施策一覽',
+  $dashboard_grow_title19: '商品施策一覽'
 }

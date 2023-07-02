@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="b-mb20">
     <ChartFrame @resize="resize" @download="emitDownload">
       <template #title>
         <div class="title">
@@ -8,24 +8,24 @@
         </div>
       </template>
       <template #content>
-        <template v-if="!showNoData">
-          <div class="chart-title">
-            {{ searchCategory }}
-            {{
-              $t('$shop_compareShop_61', {
-                value: numFormat(data.summary?.sales / 1000000)
-              })
-            }}
-          </div>
-          <div
-            :id="chartId + 'bar'"
-            :style="{ height: height + 'px', minHeight: '400px' }"
-          ></div>
-          <div class="tip">{{ $t('$shop_compareShop_58') }}</div>
-          <div class="margin-collapse"></div>
-        </template>
-        <div v-else class="showNoData">{{ $t('$noData') }}</div>
+        <div class="chart-title">
+          {{ searchCategory }}
+          {{
+            $t('$shop_compareShop_61', {
+              value: data?.summary?.sales
+                ? numFormat(data?.summary?.sales / 1000000)
+                : 0
+            })
+          }}
+        </div>
+        <div
+          :id="chartId + 'bar'"
+          :style="{ height: height + 'px', minHeight: '400px' }"
+        ></div>
+        <div class="tip">{{ $t('$shop_compareShop_58') }}</div>
+        <div class="margin-collapse"></div>
       </template>
+      <div class="margin-collapse"></div>
     </ChartFrame>
   </div>
 </template>
@@ -145,7 +145,7 @@ export default {
     }
 
     onMounted(() => {
-      if (!props.data) {
+      if (!props.data || props.data.list.length === 0) {
         state.showNoData = true
       } else {
         state.showNoData = false
@@ -296,5 +296,6 @@ export default {
   margin: 10px 30px;
   font-weight: 700;
   font-size: 10px;
+  height: 30px;
 }
 </style>

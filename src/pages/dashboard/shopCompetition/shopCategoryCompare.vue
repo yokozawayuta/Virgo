@@ -45,10 +45,10 @@
   </div>
 </template>
 <script>
-import { computed, reactive, toRefs } from 'vue'
+import { reactive, toRefs } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { getCompetitionMonthData } from 'src/api/dashboard'
+import { getCompetitionMonthData, getReportConfig } from 'src/api/dashboard'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import { getDateArray } from 'src/util'
@@ -75,21 +75,23 @@ export default {
   setup() {
     const route = useRoute()
     const state = reactive({
-      dateStart: '',
       breadCrumb: [
         { title: $t('$Dashboard') },
         { title: $t('$dashboard_report_3') },
         { title: $t('$dashboard_grow_title8') },
-        { title: route.query.category_title }
+        { title: '' }
       ],
+      dateStart: '',
       chartKey: 0,
       dateEnd: '',
       result: null,
+      cid_level: 0,
       cidLevel: '',
+      levelList: [],
       loading: false,
       monthOption: [],
       searchCategory: '',
-      levelList: [],
+      date_range: '',
       categoryNameList: [
         $t('$shop_detail_48'),
         $t('$shop_detail_49'),
@@ -98,40 +100,6 @@ export default {
         $t('$shop_detail_52')
       ]
     })
-    state.monthOption = computed(() => {
-      let arr = []
-      if (route.query?.date_range === 'last3m') {
-        arr = getDateArray(3, 'month', 32)
-      } else if (route.query?.date_range === 'last6m') {
-        arr = getDateArray(6, 'month', 32)
-      } else if (route.query?.date_range === 'last12m') {
-        arr = getDateArray(12, 'month', 32)
-      } else {
-        arr = getDateArray(14, 'month', 32)
-      }
-      return arr.reverse()
-    })
-    if (
-      new Date(route.query?.date).getTime() >
-        new Date(state.monthOption[state.monthOption.length - 1]).getTime() ||
-      new Date(route.query?.date).getTime() <
-        new Date(state.monthOption[0]).getTime()
-    ) {
-      state.dateStart = state.dateEnd =
-        state.monthOption[state.monthOption.length - 1]
-    } else {
-      state.dateStart = state.dateEnd = route.query?.date
-    }
-    state.levelList = computed(() => {
-      const arr = []
-      if (route.query?.cid_level > 0) {
-        for (let i = 0; i < route.query?.cid_level; i++) {
-          arr.push({ value: i + 1, label: state.categoryNameList[i] })
-        }
-      }
-      return arr
-    })
-    state.cidLevel = route.query?.cid_level * 1
     function getData() {
       state.loading = true
       const params = {
@@ -145,7 +113,8 @@ export default {
           if (res.data.code === 20000) {
             state.chartKey++
             state.result = res.data.data
-            state.searchCategory = res.data.data.summary.category_title
+          } else {
+            state.result = []
           }
         })
         .catch(() => {})
@@ -164,7 +133,43 @@ export default {
       }
       NDownLoad(params, '/dashboard/get-competition-month-data', type)
     }
-    getData()
+    async function init() {
+      const param = {
+        report_id: route.query.report_id,
+        report_type: 3
+      }
+      const res = await getReportConfig(param)
+      state.date_range = res.data.data.date_range
+      state.cid_level = res.data.data.cid_level
+      state.cidLevel = state.cid_level * 1
+      state.levelList = []
+      for (let i = 0; i < state.cid_level; i++) {
+        state.levelList.push({ value: i + 1, label: state.categoryNameList[i] })
+      }
+      if (state.date_range === 'last3m') {
+        state.monthOption = getDateArray(3, 'month', 32).reverse()
+      } else if (state.date_range === 'last6m') {
+        state.monthOption = getDateArray(6, 'month', 32).reverse()
+      } else if (state.date_range === 'last12m') {
+        state.monthOption = getDateArray(12, 'month', 32).reverse()
+      } else {
+        state.monthOption = getDateArray(14, 'month', 32).reverse()
+      }
+      if (
+        new Date(route.query?.date).getTime() >
+          new Date(state.monthOption[state.monthOption.length - 1]).getTime() ||
+        new Date(route.query?.date).getTime() <
+          new Date(state.monthOption[0]).getTime()
+      ) {
+        state.dateStart = state.dateEnd = state.monthOption[0]
+      } else {
+        state.dateStart = state.dateEnd = route.query?.date
+      }
+      state.searchCategory = res.data.data.category_title
+      state.breadCrumb[3].title = res.data.data.category_title
+      getData()
+    }
+    init()
     function goToItem(cidPath, shopCode) {
       router.push({
         name: 'shopCompetitionItem',
@@ -172,12 +177,8 @@ export default {
           Cpage: route.query.Cpage || 'rakuten',
           cid_path: encodeURIComponent(cidPath),
           shops: encodeURIComponent(JSON.stringify([shopCode])),
-          shopList: encodeURIComponent(JSON.stringify(state.result.shops)),
           date: state.dateEnd,
-          date_range: route.query?.date_range,
-          report_id: route.query.report_id,
-          category_title: route.query.category_title,
-          cid_level: route.query.cid_level
+          report_id: route.query.report_id
         }
       })
     }

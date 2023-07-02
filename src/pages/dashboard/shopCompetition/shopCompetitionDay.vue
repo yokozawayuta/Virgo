@@ -70,8 +70,6 @@ export default {
       date_range: '',
       date_type: 'month',
       market: 'rakuten',
-      cid_level: 1,
-      date_range_value: 'last3m',
       category_title: '',
       showDialog: false,
       dialogDate: '',
@@ -137,13 +135,14 @@ export default {
     state.market = cloneDeep(prop?.data?.info?.market)
     state.date_range = cloneDeep(prop?.data?.info?.date_range)
     state.date_type = cloneDeep(prop?.data?.info?.date_type)
-    state.cid_level = cloneDeep(prop?.data?.info?.cid_level)
-    state.date_range_value = cloneDeep(prop?.data?.info?.date_range_value)
     state.category_title = cloneDeep(prop?.data?.info?.category_title)
     if (state.date_type === 'day') {
       state.trackBarOption = barOption(tableData)
     } else {
-      state.trackBarOption = dashboardLineOption(tableData)
+      state.trackBarOption = dashboardLineOption(
+        tableData,
+        state.category_title
+      )
     }
     onMounted(() => {
       const chart1 = echarts.init(
@@ -152,7 +151,7 @@ export default {
       chart1.on('click', (params) => {
         if (state.date_type === 'month' && !prop.emptyReport) {
           window.open(
-            `${process.env.BASEURL}/v/dashboard/shopCategoryCompare?report_id=${prop.reportId}&date=${params.name}&cid_level=${state.cid_level}&date_range=${state.date_range_value}&Cpage=${state.market}&category_title=${state.category_title}`
+            `${process.env.BASEURL}/v/dashboard/shopCategoryCompare?report_id=${prop.reportId}&date=${params.name}`
           )
         } else if (state.date_type === 'day' && !prop.emptyReport) {
           openDialog(params.data.date)
@@ -191,7 +190,6 @@ export default {
         item.rk = index + 1
         item.sales = numFormat(item.sales / 1000)
       })
-      console.log(state.dialogArr)
       state.showDialog = true
     }
     return {

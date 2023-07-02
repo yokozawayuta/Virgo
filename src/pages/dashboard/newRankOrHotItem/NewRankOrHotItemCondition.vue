@@ -90,7 +90,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, toRaw, ref } from 'vue'
+import { reactive, toRefs, toRaw, ref, computed } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 
@@ -104,19 +104,24 @@ export default {
   props: ['defaultCondition', 'reportType'],
   setup(props, { emit }) {
     const initFlag = ref(false)
-
+    const isEmpty = computed(
+      () => Object.keys(props.defaultCondition).length === 0
+    )
     const condition = reactive({
-      market: props.defaultCondition?.market || 'rakuten',
-      report_title:
-        props.defaultCondition?.report_title ||
-        '【' + $t('$dashboard_report_' + props.reportType) + '】',
-      cid_path: props.defaultCondition?.cid_path || '',
-      last_7_sales_start:
-        props.defaultCondition?.last_7_sales_start / 1000 || '',
-      last_7_sales_end: props.defaultCondition?.last_7_sales_end / 1000 || '',
-      price_start: props.defaultCondition?.price_start || '',
-      price_end: props.defaultCondition?.price_end || '',
-      rate: props.defaultCondition?.rate || '100'
+      market: isEmpty.value ? 'rakuten' : props.defaultCondition?.market,
+      report_title: isEmpty.value
+        ? '【' + $t('$dashboard_report_' + props.reportType) + '】'
+        : props.defaultCondition?.report_title,
+      cid_path: isEmpty.value ? '' : props.defaultCondition?.cid_path,
+      last_7_sales_start: isEmpty.value
+        ? ''
+        : Math.round((props.defaultCondition?.last_7_sales_start || 0) / 1000),
+      last_7_sales_end: isEmpty.value
+        ? ''
+        : Math.round((props.defaultCondition?.last_7_sales_end || 0) / 1000),
+      price_start: isEmpty.value ? '' : props.defaultCondition?.price_start,
+      price_end: isEmpty.value ? '' : props.defaultCondition?.price_end,
+      rate: isEmpty.value ? '100' : props.defaultCondition?.rate
     })
 
     function formatter() {

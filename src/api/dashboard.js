@@ -20,7 +20,8 @@ export const DASHBOARDURL = {
   UPDATEREPORTTITLE: '/dashboard/update-title',
   GETSHOPRISEDETAIL: '/dashboard/get-shop-rise-detail',
   GETCOMPETITIONMONTHDATA: '/dashboard/get-competition-month-data',
-  GETSHOPSTRATEGYDATA: '/dashboard/get-shop-strategy-data'
+  GETSHOPSTRATEGYDATA: '/dashboard/get-shop-strategy-data',
+  GETSHOPCROSSCATEGORY: '/dashboard/get-shop-cross-category'
 }
 
 export function setReport(params) {
@@ -281,11 +282,11 @@ export function setReport(params) {
   }
 
   if (params.report_type === 5 || params.report_type === 6) {
-    if (params.last_7_sales_start) {
-      params.last_7_sales_start = params.last_7_sales_start * 1000
+    if (params.last_7_sales_start * 1) {
+      params.last_7_sales_start = params.last_7_sales_start * 1000 - 500
     }
-    if (params.last_7_sales_end) {
-      params.last_7_sales_end = params.last_7_sales_end * 1000
+    if (!['', null, undefined].includes(params.last_7_sales_end)) {
+      params.last_7_sales_end = params.last_7_sales_end * 1000 + 499
     }
 
     if (params.report_type === 5) {
@@ -366,8 +367,8 @@ export function setReport(params) {
   }
 
   if (params.report_type === 4) {
-    if (params.sales_start) {
-      params.sales_start = params.sales_start * 1000
+    if (params.sales_start * 1) {
+      params.sales_start = params.sales_start * 1000 - 500
     }
     rules.push({
       key: 'sales_start',
@@ -467,6 +468,23 @@ export function getCompetitionMonthData(params) {
     return Promise.reject() // need catch the error   like api().then().catch(()=>{ //do nothing //})
   }
   return _post(DASHBOARDURL.GETCOMPETITIONMONTHDATA, params)
+}
+export function getShopCrossCategory(params) {
+  const rules = [
+    {
+      key: 'date_start',
+      rules: ['dateIsSameOrBefore'],
+      params: ['date_start', 'date_end'],
+      errorHandle: 'errorParams'
+    }
+  ]
+
+  const validator = new Validator(rules, params)
+  const result = validator.validate()
+  if (!result) {
+    return Promise.reject() // need catch the error   like api().then().catch(()=>{ //do nothing //})
+  }
+  return _post(DASHBOARDURL.GETSHOPCROSSCATEGORY, params)
 }
 
 export function updateReportTitle(params) {

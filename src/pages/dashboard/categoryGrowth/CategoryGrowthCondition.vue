@@ -101,7 +101,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, toRaw, ref } from 'vue'
+import { reactive, toRefs, toRaw, ref, computed } from 'vue'
 
 import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
@@ -116,17 +116,25 @@ export default {
   setup(props, { emit }) {
     const initFlag = ref(false)
 
+    const isEmpty = computed(
+      () => Object.keys(props.defaultCondition).length === 0
+    )
+
     const condition = reactive({
-      market: props.defaultCondition?.market || 'rakuten',
-      report_title:
-        props.defaultCondition?.report_title ||
-        '【' + $t('$dashboard_report_4') + '】',
-      cid_path: props.defaultCondition?.cid_path || '',
-      target_date: props.defaultCondition?.target_date || '',
-      compare_type: props.defaultCondition?.compare_type || 'mom',
-      is_increased: props.defaultCondition?.is_increased || '1',
-      is_leaf: props.defaultCondition?.is_leaf || '1',
-      sales_start: props.defaultCondition?.sales_start / 1000 || '10000'
+      market: isEmpty.value ? 'rakuten' : props.defaultCondition?.market,
+      report_title: isEmpty.value
+        ? '【' + $t('$dashboard_report_4') + '】'
+        : props.defaultCondition?.report_title,
+      cid_path: isEmpty.value ? '' : props.defaultCondition?.cid_path,
+      target_date: isEmpty.value ? '' : props.defaultCondition?.target_date,
+      compare_type: isEmpty.value
+        ? 'mom'
+        : props.defaultCondition?.compare_type,
+      is_increased: isEmpty.value ? '1' : props.defaultCondition?.is_increased,
+      is_leaf: isEmpty.value ? '1' : props.defaultCondition?.is_leaf,
+      sales_start: isEmpty.value
+        ? '10000'
+        : Math.round((props.defaultCondition?.sales_start || 0) / 1000)
     })
 
     const monthOption = ref([])
