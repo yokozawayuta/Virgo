@@ -110,6 +110,7 @@
           <div class="table-content" v-loading="loading">
             <NTable
               border
+              v-if="!loading"
               :tableName="tableName1"
               :tableData="tableData1"
               :headerMethod="headerMethod"
@@ -254,9 +255,9 @@ export default {
       },
       {
         label: $t('$itemName'),
-        wdth: 70,
+        width: 80,
         render(h, scope) {
-          return <img src={scope.item_image} width="60" height="60" />
+          return <img src={scope.item_image} width="70" height="70" />
         }
       },
       {
@@ -429,7 +430,7 @@ export default {
         row[3].colSpan = 0
         row[4].colSpan = 2
         if (columnIndex === 3) {
-          return { display: 'none' }
+          return { display: 'none', width: '70px' }
         }
       }
     }
