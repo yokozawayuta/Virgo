@@ -387,6 +387,7 @@ export default {
         params1.date = params.date = state.date
         params1.platform_shop_codes = params.platform_shop_codes = state.shops
         params1.ad_type = params.ad_type = state.ad_type
+        params1.dl_type = params.dl_type = ''
         queryData(1, true)
         queryData1(1, true)
       } else if (type === 'download') {
