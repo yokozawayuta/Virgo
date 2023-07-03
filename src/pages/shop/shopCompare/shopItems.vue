@@ -19,8 +19,8 @@
     >
       <el-form-item prop="Col.prop" :label="$t('$category')">
         <CategoryCascadeSales
-          :date_end="report_id ? date : ''"
-          :date_start="report_id ? date : ''"
+          :date_end="report_id ? monthList[monthList.length - 1].value : ''"
+          :date_start="report_id ? monthList[0].value : ''"
           :market="market"
           v-if="showCategoey"
           :cidPath="cidPath"

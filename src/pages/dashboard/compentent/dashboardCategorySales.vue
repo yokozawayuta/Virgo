@@ -192,20 +192,22 @@ export default {
             }
             state.categoryList.push(obj)
           }
-          if (state.lastData.list?.length > 0) {
-            obj.list = cloneDeep(state.lastData.list)
-            obj.list.unshift({
-              cid_path: '',
-              cid_path_title: 'All'
-            })
-            obj.cidPath = ''
-          } else {
-            obj.list.unshift({
-              cid_path: '',
-              cid_path_title: '条件に一致するカテゴリがありません。'
-            })
+          if (state.categoryList.length < 5) {
+            if (state.lastData.list?.length > 0) {
+              obj.list = cloneDeep(state.lastData.list)
+              obj.list.unshift({
+                cid_path: '',
+                cid_path_title: 'All'
+              })
+              obj.cidPath = ''
+            } else {
+              obj.list.unshift({
+                cid_path: '',
+                cid_path_title: '条件に一致するカテゴリがありません。'
+              })
+            }
+            state.categoryList.push(obj)
           }
-          state.categoryList.push(obj)
         }
         close()
       }
