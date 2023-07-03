@@ -368,3 +368,10 @@ body {
   font-weight: 500;
   cursor: pointer;
 }
+#shopId {
+  .main-red {
+    .el-checkbox__label {
+      color: #ff0000 !important;
+    }
+  }
+}

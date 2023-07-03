@@ -9,7 +9,12 @@
       </template>
     </div>
     <ConditionFrame icon="fas fa-sliders-h">
-      <el-form label-width="120px" label-position="left" class="shop-form">
+      <el-form
+        label-width="120px"
+        label-position="left"
+        class="shop-form"
+        id="shopId"
+      >
         <el-form-item :label="$t('$logDate')">
           <NDatePicker
             :disabled-date="disabledDate"
