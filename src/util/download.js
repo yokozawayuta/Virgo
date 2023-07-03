@@ -1,13 +1,35 @@
 import { _post } from 'boot/axios'
 
 import { CODE } from 'src/api/code.js'
-import { isSupported } from 'src/api/makerGrowth'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 
 import { open, close } from './loading'
 
 const download = require('downloadjs')
+export function isSupported(responseType) {
+  if (typeof XMLHttpRequest === 'undefined') {
+    return false
+  }
+  const xhr = new XMLHttpRequest()
+  xhr.open('GET', '/')
+  try {
+    xhr.responseType = responseType.toLowerCase()
+  } catch (e) {
+    return false
+  }
+  const x = xhr.responseType === responseType.toLowerCase()
+  // response type support detected, move on..
+  if (x) {
+    if (window[responseType]) {
+      return x
+    } else {
+      return false
+    }
+  } else {
+    return x
+  }
+}
 
 function NDownLoad(params, url, type) {
   open()
