@@ -313,6 +313,13 @@ export default defineComponent({
                                 page: 1,
                                 catalogId: 0
                               }
+                            } else if (index === 4) {
+                              return {
+                                Cpage: state.market,
+                                lv5cid: item.replace('@', '').split('#')[6],
+                                page: 1,
+                                catalogId: 0
+                              }
                             }
                           }
                           linkTo('itemListItem', {}, query())
@@ -350,41 +357,41 @@ export default defineComponent({
             {
               label: $t('$7days'),
               width: 80,
+              headerRender(h, _) {
+                const messageFor7days = () => {
+                  switch (state.market) {
+                    case 'rakuten':
+                      return $t('$salesDescription', {
+                        market: '楽天',
+                        date: '7'
+                      })
+                    case 'yahoo':
+                      return $t('$salesDescription', {
+                        market: 'Yahoo',
+                        date: '7'
+                      })
+                    default:
+                      return $t('$salesDescription', {
+                        market: 'Amazon',
+                        date: '7'
+                      })
+                  }
+                }
+                return (
+                  'span',
+                  {},
+                  [
+                    h('span', {}, $t('$7days')),
+                    h(Tooltip, {
+                      msg: messageFor7days()
+                    })
+                  ]
+                )
+              },
               children: [
                 {
-                  headerRender(h, _) {
-                    const messageFor7days = () => {
-                      switch (state.market) {
-                        case 'rakuten':
-                          return $t('$salesDescription', {
-                            market: '楽天',
-                            date: '7'
-                          })
-                        case 'yahoo':
-                          return $t('$salesDescription', {
-                            market: 'Yahoo',
-                            date: '7'
-                          })
-                        default:
-                          return $t('$salesDescription', {
-                            market: 'Amazon',
-                            date: '7'
-                          })
-                      }
-                    }
-                    return (
-                      'span',
-                      {},
-                      [
-                        h('span', {}, $t('$sales')),
-                        h(Tooltip, {
-                          msg: messageFor7days()
-                        })
-                      ]
-                    )
-                  },
                   label: $t('$sales'),
-                  width: 90,
+                  width: 70,
                   prop: 'last_7_sales',
                   sortable: 'custom',
                   fitColumn: true,
@@ -408,41 +415,41 @@ export default defineComponent({
             {
               label: $t('$14days'),
               width: 80,
+              headerRender(h, _) {
+                const messageFor14days = () => {
+                  switch (state.market) {
+                    case 'rakuten':
+                      return $t('$salesDescription', {
+                        market: '楽天',
+                        date: '14'
+                      })
+                    case 'yahoo':
+                      return $t('$salesDescription', {
+                        market: 'Yahoo',
+                        date: '14'
+                      })
+                    default:
+                      return $t('$salesDescription', {
+                        market: 'Amazon',
+                        date: '14'
+                      })
+                  }
+                }
+                return (
+                  'span',
+                  {},
+                  [
+                    h('span', {}, $t('$14days')),
+                    h(Tooltip, {
+                      msg: messageFor14days()
+                    })
+                  ]
+                )
+              },
               children: [
                 {
-                  headerRender(h, _) {
-                    const messageFor14days = () => {
-                      switch (state.market) {
-                        case 'rakuten':
-                          return $t('$salesDescription', {
-                            market: '楽天',
-                            date: '14'
-                          })
-                        case 'yahoo':
-                          return $t('$salesDescription', {
-                            market: 'Yahoo',
-                            date: '14'
-                          })
-                        default:
-                          return $t('$salesDescription', {
-                            market: 'Amazon',
-                            date: '14'
-                          })
-                      }
-                    }
-                    return (
-                      'span',
-                      {},
-                      [
-                        h('span', {}, $t('$sales')),
-                        h(Tooltip, {
-                          msg: messageFor14days()
-                        })
-                      ]
-                    )
-                  },
                   label: $t('$sales'),
-                  width: 90,
+                  width: 70,
                   prop: 'last_14_sales',
                   sortable: 'custom',
                   fitColumn: true,
@@ -466,37 +473,37 @@ export default defineComponent({
             {
               label: $t('$30days'),
               width: 80,
+              headerRender(h, _) {
+                const messageFor30days = () => {
+                  switch (state.market) {
+                    case 'rakuten':
+                      return $t('$salesDescription', {
+                        market: '楽天',
+                        date: '30'
+                      })
+                    case 'yahoo':
+                      return $t('$salesDescription', {
+                        market: 'Yahoo',
+                        date: '30'
+                      })
+                    default:
+                      return $t('$salesDescription', {
+                        market: 'Amazon',
+                        date: '30'
+                      })
+                  }
+                }
+                return h('span', {}, [
+                  h('span', {}, $t('$30days')),
+                  h(Tooltip, {
+                    msg: messageFor30days()
+                  })
+                ])
+              },
               children: [
                 {
-                  headerRender(h, _) {
-                    const messageFor30days = () => {
-                      switch (state.market) {
-                        case 'rakuten':
-                          return $t('$salesDescription', {
-                            market: '楽天',
-                            date: '30'
-                          })
-                        case 'yahoo':
-                          return $t('$salesDescription', {
-                            market: 'Yahoo',
-                            date: '30'
-                          })
-                        default:
-                          return $t('$salesDescription', {
-                            market: 'Amazon',
-                            date: '30'
-                          })
-                      }
-                    }
-                    return h('span', {}, [
-                      h('span', {}, $t('$sales')),
-                      h(Tooltip, {
-                        msg: messageFor30days()
-                      })
-                    ])
-                  },
                   label: $t('$sales'),
-                  width: 90,
+                  width: 70,
                   prop: 'last_30_sales',
                   sortable: 'custom',
                   fitColumn: true,
@@ -548,18 +555,18 @@ export default defineComponent({
           prop: 'shop_fba_count',
           sortable: 'custom'
         },
-        // update_date
+        // updated_at
         {
           label: $t('$updateTime'),
           minWidth: 40,
-          prop: 'update_date',
+          prop: 'updated_at',
           sortable: 'custom',
           render(h, scope) {
             return h(
               'span',
               { style: 'word-break: break-all' },
-              scope?.update_date
-                ? dayjs(scope.update_date).format('YYYY-MM-DD')
+              scope?.updated_at
+                ? dayjs(scope.updated_at).format('YYYY-MM-DD')
                 : '-'
             )
           }
@@ -605,7 +612,8 @@ export default defineComponent({
                         unique_item_code: scope.unique_item_code,
                         platform_shop_code: ''
                       }
-                      linkTo('itemPriceTrendSingle', query)
+                      // linkTo('itemPriceTrendSingle',{}, query)
+                      linkTo('itemPriceTrend', {}, query)
                     }
                   },
                   $t('$shop_operate')
@@ -894,6 +902,12 @@ export default defineComponent({
             data.item_url.includes(prop.filterKeywordRef)
         )
         return filtered
+      } else if (route.query?.lv5cid) {
+        const filtered = data.filter((data) =>
+          JSON.stringify(data.category).includes(route.query?.lv5cid)
+        )
+        ElMessage.success($t('$filteredByCategoryLv5'))
+        return filtered
       } else if (route.query?.lv4cid) {
         const filtered = data.filter((data) =>
           JSON.stringify(data.category).includes(route.query?.lv4cid)
@@ -925,8 +939,8 @@ export default defineComponent({
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
-    const linkTo = (name, query) => {
-      router.push({ name, query })
+    const linkTo = (name, state, query) => {
+      router.push({ name, state, query })
     }
 
     watch(

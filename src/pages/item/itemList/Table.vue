@@ -299,6 +299,13 @@ export default defineComponent({
                                 page: 1,
                                 catalogId: 0
                               }
+                            } else if (index === 4) {
+                              return {
+                                Cpage: state.market,
+                                lv5cid: item.replace('@', '').split('#')[6],
+                                page: 1,
+                                catalogId: 0
+                              }
                             }
                           }
                           linkTo('itemListItem', {}, query())
@@ -437,42 +444,42 @@ export default defineComponent({
             // 1week
             {
               label: $t('$7days'),
+              headerRender(h, _) {
+                const messageFor7days = () => {
+                  switch (state.market) {
+                    case 'rakuten':
+                      return $t('$salesDescription', {
+                        market: $t('$rakuten'),
+                        date: '7'
+                      })
+                    case 'yahoo':
+                      return $t('$salesDescription', {
+                        market: 'Yahoo',
+                        date: '7'
+                      })
+                    default:
+                      return $t('$salesDescription', {
+                        market: 'Amazon',
+                        date: '7'
+                      })
+                  }
+                }
+                return (
+                  'span',
+                  {},
+                  [
+                    h('span', {}, $t('$7days')),
+                    h(Tooltip, {
+                      msg: messageFor7days()
+                    })
+                  ]
+                )
+              },
               width: 80,
               children: [
                 {
-                  headerRender(h, _) {
-                    const messageFor7days = () => {
-                      switch (state.market) {
-                        case 'rakuten':
-                          return $t('$salesDescription', {
-                            market: $t('$rakuten'),
-                            date: '7'
-                          })
-                        case 'yahoo':
-                          return $t('$salesDescription', {
-                            market: 'Yahoo',
-                            date: '7'
-                          })
-                        default:
-                          return $t('$salesDescription', {
-                            market: 'Amazon',
-                            date: '7'
-                          })
-                      }
-                    }
-                    return (
-                      'span',
-                      {},
-                      [
-                        h('span', {}, $t('$sales')),
-                        h(Tooltip, {
-                          msg: messageFor7days()
-                        })
-                      ]
-                    )
-                  },
                   label: $t('$sales'),
-                  width: 90,
+                  width: 70,
                   prop: 'last_7_sales',
                   sortable: 'custom',
                   fitColumn: true,
@@ -496,41 +503,41 @@ export default defineComponent({
             {
               label: $t('$14days'),
               width: 80,
+              headerRender(h, _) {
+                const messageFor14days = () => {
+                  switch (state.market) {
+                    case 'rakuten':
+                      return $t('$salesDescription', {
+                        market: $t('$rakuten'),
+                        date: '14'
+                      })
+                    case 'yahoo':
+                      return $t('$salesDescription', {
+                        market: 'Yahoo',
+                        date: '14'
+                      })
+                    default:
+                      return $t('$salesDescription', {
+                        market: 'Amazon',
+                        date: '14'
+                      })
+                  }
+                }
+                return (
+                  'span',
+                  {},
+                  [
+                    h('span', {}, $t('$14days')),
+                    h(Tooltip, {
+                      msg: messageFor14days()
+                    })
+                  ]
+                )
+              },
               children: [
                 {
-                  headerRender(h, _) {
-                    const messageFor14days = () => {
-                      switch (state.market) {
-                        case 'rakuten':
-                          return $t('$salesDescription', {
-                            market: $t('$rakuten'),
-                            date: '14'
-                          })
-                        case 'yahoo':
-                          return $t('$salesDescription', {
-                            market: 'Yahoo',
-                            date: '14'
-                          })
-                        default:
-                          return $t('$salesDescription', {
-                            market: 'Amazon',
-                            date: '14'
-                          })
-                      }
-                    }
-                    return (
-                      'span',
-                      {},
-                      [
-                        h('span', {}, $t('$sales')),
-                        h(Tooltip, {
-                          msg: messageFor14days()
-                        })
-                      ]
-                    )
-                  },
                   label: $t('$sales'),
-                  width: 90,
+                  width: 70,
                   prop: 'last_14_sales',
                   sortable: 'custom',
                   fitColumn: true,
@@ -554,37 +561,37 @@ export default defineComponent({
             {
               label: $t('$30days'),
               width: 80,
+              headerRender(h, _) {
+                const messageFor30days = () => {
+                  switch (state.market) {
+                    case 'rakuten':
+                      return $t('$salesDescription', {
+                        market: $t('$rakuten'),
+                        date: '30'
+                      })
+                    case 'yahoo':
+                      return $t('$salesDescription', {
+                        market: 'Yahoo',
+                        date: '30'
+                      })
+                    default:
+                      return $t('$salesDescription', {
+                        market: 'Amazon',
+                        date: '30'
+                      })
+                  }
+                }
+                return h('span', {}, [
+                  h('span', {}, $t('$30days')),
+                  h(Tooltip, {
+                    msg: messageFor30days()
+                  })
+                ])
+              },
               children: [
                 {
-                  headerRender(h, _) {
-                    const messageFor30days = () => {
-                      switch (state.market) {
-                        case 'rakuten':
-                          return $t('$salesDescription', {
-                            market: $t('$rakuten'),
-                            date: '30'
-                          })
-                        case 'yahoo':
-                          return $t('$salesDescription', {
-                            market: 'Yahoo',
-                            date: '30'
-                          })
-                        default:
-                          return $t('$salesDescription', {
-                            market: 'Amazon',
-                            date: '30'
-                          })
-                      }
-                    }
-                    return h('span', {}, [
-                      h('span', {}, $t('$sales')),
-                      h(Tooltip, {
-                        msg: messageFor30days()
-                      })
-                    ])
-                  },
                   label: $t('$sales'),
-                  width: 90,
+                  width: 70,
                   prop: 'last_30_sales',
                   sortable: 'custom',
                   fitColumn: true,
@@ -982,6 +989,12 @@ export default defineComponent({
             data.item_url.includes(prop.filterKeywordRef)
         )
         return filtered
+      } else if (route.query?.lv5cid) {
+        const filtered = data.filter((data) =>
+          JSON.stringify(data.category).includes(route.query?.lv5cid)
+        )
+        ElMessage.success($t('$filteredByCategoryLv5'))
+        return filtered
       } else if (route.query?.lv4cid) {
         const filtered = data.filter((data) =>
           JSON.stringify(data.category).includes(route.query?.lv4cid)
@@ -1070,11 +1083,6 @@ export default defineComponent({
 })
 </script>
 <style lang="scss" scoped>
-:deep(.postage-yellow) {
-  background-color: #f0ad4e;
-  color: #fff;
-}
-
 .compare-item {
   height: auto;
 }
@@ -1084,12 +1092,13 @@ export default defineComponent({
   line-height: 250%;
 }
 
-:deep(.el-table th.el-table__cell) {
+:deep(.el-table th .cell) {
+  line-height: 120% !important;
   padding: 4px 0;
 }
 
-:deep(.el-table th .cell) {
-  line-height: 120% !important;
+:deep(.el-table td.el-table__cell) {
+  padding: 2px 0;
 }
 
 :deep(.el-pagination) {
@@ -1113,5 +1122,27 @@ export default defineComponent({
   max-width: 60px;
   vertical-align: middle;
   width: auto;
+}
+
+:deep(.postage-blue) {
+  display: inline-block;
+  padding: 0 2px;
+}
+
+:deep(.postage-green) {
+  display: inline-block;
+  padding: 0 2px;
+}
+
+:deep(.postage-red) {
+  display: inline-block;
+  padding: 0 2px;
+}
+
+:deep(.postage-yellow) {
+  background-color: #f0ad4e;
+  color: #fff;
+  display: inline-block;
+  padding: 0 2px;
 }
 </style>

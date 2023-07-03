@@ -65,6 +65,7 @@
             <div class="table-content" v-loading="loading">
               <NTable
                 border
+                stripe
                 :tableName="tableName"
                 :defaultSort="defaultSort"
                 :tableData="tableData"
@@ -293,6 +294,13 @@ export default {
                                 page: 1,
                                 catalogId: 0
                               }
+                            } else if (index === 4) {
+                              return {
+                                Cpage: state.market,
+                                lv5cid: item.replace('@', '').split('#')[6],
+                                page: 1,
+                                catalogId: 0
+                              }
                             }
                           }
                           linkTo('itemListItem', {}, query())
@@ -406,38 +414,38 @@ export default {
             {
               label: $t('$7days'),
               minWidth: 80,
+              headerRender(h, scope) {
+                let str = ''
+                if (state.market === 'rakuten') {
+                  str = $t('$salesDescription', {
+                    market: '楽天',
+                    date: '7'
+                  })
+                } else if (state.market === 'yahoo') {
+                  str = $t('$salesDescription', {
+                    market: 'Yahoo',
+                    date: '7'
+                  })
+                } else {
+                  str = $t('$salesDescription', {
+                    market: 'Amazon',
+                    date: '7'
+                  })
+                }
+                return (
+                  <span>
+                    <span>{$t('$7days')}</span>
+                    <Tooltip msg={str}></Tooltip>
+                  </span>
+                )
+              },
               children: [
                 {
                   label: $t('$sales'),
                   prop: 'last_7_sales',
                   sortable: 'custom',
-                  width: 105,
-                  fitColumn: true,
-                  headerRender(h, scope) {
-                    let str = ''
-                    if (state.market === 'rakuten') {
-                      str = $t('$salesDescription', {
-                        market: '楽天',
-                        date: '7'
-                      })
-                    } else if (state.market === 'yahoo') {
-                      str = $t('$salesDescription', {
-                        market: 'Yahoo',
-                        date: '7'
-                      })
-                    } else {
-                      str = $t('$salesDescription', {
-                        market: 'Amazon',
-                        date: '7'
-                      })
-                    }
-                    return (
-                      <span>
-                        <span>{$t('$sales')}</span>
-                        <Tooltip msg={str}></Tooltip>
-                      </span>
-                    )
-                  }
+                  width: 70,
+                  fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
@@ -451,38 +459,38 @@ export default {
             {
               label: $t('$14days'),
               minWidth: 80,
+              headerRender(h, scope) {
+                let str = ''
+                if (state.market === 'rakuten') {
+                  str = $t('$salesDescription', {
+                    market: '楽天',
+                    date: '14'
+                  })
+                } else if (state.market === 'yahoo') {
+                  str = $t('$salesDescription', {
+                    market: 'Yahoo',
+                    date: '14'
+                  })
+                } else {
+                  str = $t('$salesDescription', {
+                    market: 'Amazon',
+                    date: '14'
+                  })
+                }
+                return (
+                  <span>
+                    <span>{$t('$14days')}</span>
+                    <Tooltip msg={str}></Tooltip>
+                  </span>
+                )
+              },
               children: [
                 {
                   label: $t('$sales'),
                   prop: 'last_14_sales',
-                  width: 105,
+                  width: 70,
                   sortable: 'custom',
-                  fitColumn: true,
-                  headerRender(h, scope) {
-                    let str = ''
-                    if (state.market === 'rakuten') {
-                      str = $t('$salesDescription', {
-                        market: '楽天',
-                        date: '14'
-                      })
-                    } else if (state.market === 'yahoo') {
-                      str = $t('$salesDescription', {
-                        market: 'Yahoo',
-                        date: '14'
-                      })
-                    } else {
-                      str = $t('$salesDescription', {
-                        market: 'Amazon',
-                        date: '14'
-                      })
-                    }
-                    return (
-                      <span>
-                        <span>{$t('$sales')}</span>
-                        <Tooltip msg={str}></Tooltip>
-                      </span>
-                    )
-                  }
+                  fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
@@ -496,38 +504,38 @@ export default {
             {
               label: $t('$30days'),
               minWidth: 80,
+              headerRender(h, scope) {
+                let str = ''
+                if (state.market === 'rakuten') {
+                  str = $t('$salesDescription', {
+                    market: '楽天',
+                    date: '30'
+                  })
+                } else if (state.market === 'yahoo') {
+                  str = $t('$salesDescription', {
+                    market: 'Yahoo',
+                    date: '30'
+                  })
+                } else {
+                  str = $t('$salesDescription', {
+                    market: 'Amazon',
+                    date: '30'
+                  })
+                }
+                return (
+                  <span>
+                    <span>{$t('$30days')}</span>
+                    <Tooltip msg={str}></Tooltip>
+                  </span>
+                )
+              },
               children: [
                 {
                   label: $t('$sales'),
                   prop: 'last_30_sales',
-                  width: 105,
+                  width: 70,
                   sortable: 'custom',
-                  fitColumn: true,
-                  headerRender(h, scope) {
-                    let str = ''
-                    if (state.market === 'rakuten') {
-                      str = $t('$salesDescription', {
-                        market: '楽天',
-                        date: '30'
-                      })
-                    } else if (state.market === 'yahoo') {
-                      str = $t('$salesDescription', {
-                        market: 'Yahoo',
-                        date: '30'
-                      })
-                    } else {
-                      str = $t('$salesDescription', {
-                        market: 'Amazon',
-                        date: '30'
-                      })
-                    }
-                    return (
-                      <span>
-                        <span>{$t('$sales')}</span>
-                        <Tooltip msg={str}></Tooltip>
-                      </span>
-                    )
-                  }
+                  fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
@@ -815,6 +823,10 @@ export default {
   line-height: 110% !important;
 }
 
+:deep(.el-table td.el-table__cell) {
+  padding: 2px 0;
+}
+
 .tab2 {
   &.active2 {
     background: #fff;
@@ -827,5 +839,24 @@ export default {
       background: #fff;
     }
   }
+}
+
+:deep(.el-table .cell) {
+  line-height: 1.4286;
+}
+
+:deep(.postage-blue) {
+  display: inline-block;
+  padding: 0 2px;
+}
+
+:deep(.postage-green) {
+  display: inline-block;
+  padding: 0 2px;
+}
+
+:deep(.postage-red) {
+  display: inline-block;
+  padding: 0 2px;
 }
 </style>
