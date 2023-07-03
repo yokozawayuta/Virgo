@@ -192,7 +192,10 @@ export default {
             }
             state.categoryList.push(obj)
           }
-          if (state.lastData.list?.length > 0) {
+          if (
+            state.lastData.list?.length > 0 &&
+            state.categoryList.length < 5
+          ) {
             obj.list = cloneDeep(state.lastData.list)
             obj.list.unshift({
               cid_path: '',
