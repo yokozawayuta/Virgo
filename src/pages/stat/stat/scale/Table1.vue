@@ -2,52 +2,61 @@
   <div>
     <ChartFrame @download="emitDownload">
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>{{ $t('$trend_table6') }}
+        <q-icon name="fas fa-list"></q-icon>
+        {{ $t('$trend_table6') }}
       </template>
 
       <template #content>
         <NTable :tableName="tableName" :tableData="result">
-         <template #empty>
+          <template #empty>
             <div style="color: #000">
-              {{$t('$scale_table9')}}
+              {{ $t('$scale_table9') }}
             </div>
           </template>
         </NTable>
       </template>
 
-       <template #btns v-if="$store.getters['example/getAllAuthPro']('CsvDownload') && showDlall">
-
-          <NormalBtn
-            class="btn"
-            label="XLS DL"
-            iconLeft="fas fa-download"
-            @click.stop="emitDownload('xls')"
-          ></NormalBtn>
-          <NormalBtn
-            class="btn"
-            label="CSV DL"
-            iconLeft="fas fa-download"
-            @click.stop="emitDownload('csv')"
-          ></NormalBtn>
-           <NormalBtn
-            class="btn"
-            label="XLS ALL"
-            iconLeft="fas fa-download"
-            @click.stop="emitDownload('xls_all')"
-          ></NormalBtn>
+      <template
+        #btns
+        v-if="
+          !$store.getters['example/getAllAuthPro']('CsvDownloadForbidden') &&
+          showDlall
+        "
+      >
+        <NormalBtn
+          class="btn"
+          label="XLS DL"
+          iconLeft="fas fa-download"
+          @click.stop="emitDownload('xls')"
+        ></NormalBtn>
+        <NormalBtn
+          class="btn"
+          label="CSV DL"
+          iconLeft="fas fa-download"
+          @click.stop="emitDownload('csv')"
+        ></NormalBtn>
+        <NormalBtn
+          class="btn"
+          label="XLS ALL"
+          iconLeft="fas fa-download"
+          @click.stop="emitDownload('xls_all')"
+        ></NormalBtn>
       </template>
     </ChartFrame>
   </div>
 </template>
 <script>
+import { reactive, toRefs, nextTick } from 'vue'
+
+import { cloneDeep } from 'lodash'
+
+import { $t } from 'src/boot/i18n'
+import { numFormat, getShare } from 'src/util/numFormat.js'
+
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
-import { reactive, toRefs, nextTick } from 'vue'
-import { numFormat, getShare } from 'src/util/numFormat.js'
-import Tooltip from 'src/components/Tooltip'
-import { cloneDeep } from 'lodash'
-import { $t } from 'src/boot/i18n'
 import NormalBtn from 'src/components/NormalBtn'
+import Tooltip from 'src/components/Tooltip'
 export default {
   name: 'Table1',
   components: {
@@ -82,7 +91,10 @@ export default {
             props.showType === 'sales'
               ? numFormat(item[props.showType] / 1000)
               : numFormat(item[props.showType]),
-          [props.showType + '_share']: getShare(item[props.showType + '_share'], '-')
+          [props.showType + '_share']: getShare(
+            item[props.showType + '_share'],
+            '-'
+          )
         }
         state.result.push(dataObj)
       })
@@ -97,8 +109,8 @@ export default {
                 ? $t('$scale_table7')
                 : $t('$scale_table2')
               : props.title === 'all'
-                ? $t('$scale_table9')
-                : $t('$scale_table3'),
+              ? $t('$scale_table9')
+              : $t('$scale_table3'),
           children: [
             {
               label: $t('$trend_table7'),
@@ -178,7 +190,7 @@ export default {
 }
 </script>
 <style scoped lang="scss">
-.btn{
-  margin-right: 8px
+.btn {
+  margin-right: 8px;
 }
 </style>

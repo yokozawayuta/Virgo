@@ -96,7 +96,11 @@ export default {
       ) {
         return store.getters['example/getAllAuthEnt'](auth)
       } else {
-        return store.getters['example/getAllAuthPro'](auth)
+        if (auth === 'CsvDownload') {
+          return !store.getters['example/getAllAuthPro']('CsvDownloadForbidden')
+        } else {
+          return store.getters['example/getAllAuthPro'](auth)
+        }
       }
     }
 

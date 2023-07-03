@@ -23,7 +23,7 @@
         <span @click.stop="showDialog2 = true" class="compare-item">
           {{ $t('$wayOfCompareItems') }}
         </span>
-        <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+        <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
           <NButton
             colorType="white"
             class="btn"
@@ -33,7 +33,7 @@
             XLS DL
           </NButton>
         </div>
-        <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+        <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
           <NButton
             colorType="white"
             class="btn"

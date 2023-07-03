@@ -6,7 +6,7 @@
         {{ $t('$scale_bar4') }}
       </template>
       <template #btns>
-        <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+        <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
           <NButton
             colorType="white"
             class="btn"
@@ -16,7 +16,7 @@
             XLS DL
           </NButton>
         </div>
-        <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
+        <div class="q-mr-md" v-if="!getAllAuthPro('CsvDownloadForbidden')">
           <NButton
             colorType="white"
             class="btn"
@@ -50,7 +50,7 @@
           {{ $t('$trend_table6') }}
         </template>
         <template #btns>
-          <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+          <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
             <NButton
               colorType="white"
               class="btn"
@@ -60,7 +60,7 @@
               XLS DL
             </NButton>
           </div>
-          <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
+          <div class="q-mr-md" v-if="!getAllAuthPro('CsvDownloadForbidden')">
             <NButton
               colorType="white"
               class="btn"

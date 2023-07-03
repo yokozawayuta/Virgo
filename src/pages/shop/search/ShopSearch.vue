@@ -100,7 +100,7 @@
                 v-if="
                   (getAllAuthPro('Version20150605') ||
                     getAllAuthPro(categorySearchAuth[condition.market])) &&
-                  getAllAuthPro('CsvDownload')
+                  !getAllAuthPro('CsvDownloadForbidden')
                 "
               >
                 <q-icon name="fas fa-download"></q-icon>
@@ -113,7 +113,7 @@
                 v-if="
                   (getAllAuthPro('Version20150605') ||
                     getAllAuthPro(categorySearchAuth[condition.market])) &&
-                  getAllAuthPro('CsvDownload')
+                  !getAllAuthPro('CsvDownloadForbidden')
                 "
               >
                 <q-icon name="fas fa-download"></q-icon>

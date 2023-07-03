@@ -42,7 +42,7 @@
               clickable
               v-close-popup
               class="mqitem"
-              v-if="!authError && getAllAuthPro('CsvDownload')"
+              v-if="!authError && !getAllAuthPro('CsvDownloadForbidden')"
               @click="() => fetchReportData('download', 'xls')"
             >
               <span>XLS DL</span>
@@ -51,7 +51,7 @@
               clickable
               v-close-popup
               class="mqitem"
-              v-if="!authError && getAllAuthPro('CsvDownload')"
+              v-if="!authError && !getAllAuthPro('CsvDownloadForbidden')"
               @click="() => fetchReportData('download', 'csv')"
             >
               <span>CSV DL</span>
