@@ -19,7 +19,8 @@
         </el-form-item>
       </template>
       <template v-else>
-        <el-form-item :label="$t('$logDate')">
+        <!-- <el-form-item :label="$t('$logDate')"> -->
+        <el-form-item :label="$t('$selectPeriod')">
           <NDatePicker
             v-model="condition.startDate"
             @change="updateStartDate"
@@ -130,5 +131,9 @@ export default defineComponent({
 
 :deep(.margin_6) {
   margin: 6px !important;
+}
+
+:deep(.el-input__wrapper) {
+  width: 116px;
 }
 </style>

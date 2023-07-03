@@ -351,6 +351,9 @@ body {
 }
 .main-red {
   color: #ff0000;
+  .el-checkbox__label {
+    color: #ff0000;
+  }
 }
 .btn-track {
   display: inline-block;

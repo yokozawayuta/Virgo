@@ -12,7 +12,9 @@
           {{ searchCategory }}
           {{
             $t('$shop_compareShop_61', {
-              value: numFormat(data?.summary?.sales / 1000000)
+              value: data?.summary?.sales
+                ? numFormat(data?.summary?.sales / 1000000)
+                : 0
             })
           }}
         </div>

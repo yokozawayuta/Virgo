@@ -33,6 +33,7 @@
               v-for="item in shopList"
               :key="item.platform_shop_code"
               :label="item.platform_shop_code"
+              :class="item.marketing_noticed * 1 < 1 ? 'main-red' : ''"
             >
               {{ item.shop_title }}
             </el-checkbox>
@@ -64,15 +65,15 @@
           <q-icon
             name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
           ></q-icon>
-          {{ $t('$trend_table6') }}
+          {{ $t('$dashboard_grow_title18') }}
         </template>
         <template #content>
           <div class="table-content" v-loading="loading">
-            <NTable
-              border
-              :tableName="tableName"
-              :tableData="tableData"
-            ></NTable>
+            <NTable border :tableName="tableName" :tableData="tableData">
+              <template #empty>
+                {{ $t('$scale_table9') }}
+              </template>
+            </NTable>
           </div>
           <div class=".shop-pagination-contentt">
             <el-pagination
@@ -98,7 +99,7 @@
           <q-icon
             name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
           ></q-icon>
-          {{ $t('$trend_table6') }}
+          {{ $t('$dashboard_grow_title19') }}
         </template>
         <template #content>
           <div class="table-content" v-loading="loading">
@@ -107,7 +108,11 @@
               :tableName="tableName1"
               :tableData="tableData1"
               :headerMethod="headerMethod"
-            ></NTable>
+            >
+              <template #empty>
+                {{ $t('$scale_table9') }}
+              </template>
+            </NTable>
           </div>
           <div class=".shop-pagination-contentt">
             <el-pagination
@@ -226,13 +231,13 @@ export default {
                 <strong>
                   新：
                   <HtmlText
-                    text={getHtml(scope.pre_title, scope.after_title, 'pre')}
+                    text={getHtml(scope.pre_title, scope.after_title, 'new')}
                   ></HtmlText>
                 </strong>
                 <p>
                   旧：
                   <HtmlText
-                    text={getHtml(scope.pre_title, scope.after_title, 'new')}
+                    text={getHtml(scope.pre_title, scope.after_title, 'pre')}
                   ></HtmlText>
                 </p>
               </div>
@@ -379,12 +384,14 @@ export default {
         queryData(1, true)
         queryData1(1, true)
       } else if (type === 'download') {
+        params.dl_type = dltype
         NDownLoad(
           { ...params, require: 'shop' },
           '/dashboard/get-shop-strategy-data',
           dltype
         )
       } else if (type === 'download1') {
+        params.dl_type = dltype
         NDownLoad(
           { ...params, require: 'item' },
           '/dashboard/get-shop-strategy-data',
@@ -414,8 +421,11 @@ export default {
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {
       if (row[0].level === 1) {
-        row[3].colSpan = 2
-        row[4].colSpan = 0
+        row[3].colSpan = 0
+        row[4].colSpan = 2
+        if (columnIndex === 3) {
+          return { display: 'none' }
+        }
       }
     }
     return {

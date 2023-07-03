@@ -21,6 +21,7 @@
         <CategoryCascadeSales
           :date_end="report_id ? date : ''"
           :date_start="report_id ? date : ''"
+          :market="market"
           v-if="showCategoey"
           :cidPath="cidPath"
           :platform_shop_codes="
@@ -184,6 +185,8 @@ export default {
           report_type: 3
         }
         const res = await getReportConfig(param)
+        state.market = res.data.data.market
+        params.market = state.market
         state.date_range = res.data.data.date_range
         state.monthList = []
         let arr = []
@@ -229,6 +232,7 @@ export default {
       }
       state.checkAll = state.shops.length === state.shopList.length
       state.showCategoey = true
+      queryData(1, true)
     }
     init()
     function changeShops() {
@@ -460,7 +464,8 @@ export default {
       step: 10,
       apiFunc: getCompareShopItems,
       params,
-      resultFunc: formatter
+      resultFunc: formatter,
+      cancelMountedQuery: true
     })
     function getData(type, info) {
       if (type === 'order') {
