@@ -357,6 +357,7 @@ import {
   updateReportTitle as renameReportApi
 } from 'src/api/dashboard.js'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 import { NDownLoad } from 'src/util/index.js'
 
 import { NButton, NInput, NDialog } from 'src/components/index.js'
@@ -791,6 +792,10 @@ export default {
       })
     })
 
+    const getAllAuthPro = (auth) => {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+
     return {
       ...toRefs(state),
       ...toRefs(dialogState),
@@ -802,7 +807,8 @@ export default {
       deleteReport,
       fetchCondition,
       resize,
-      debounceSetReport
+      debounceSetReport,
+      getAllAuthPro
     }
   }
 }
