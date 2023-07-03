@@ -15,7 +15,7 @@
           v-fit-column
         >
           <template #empty>
-            <span class="textBlack">{{ $t('$noData') }} </span>
+            <span class="textBlack">{{ $t('$noData') }}</span>
           </template>
 
           <el-table-column
@@ -29,7 +29,9 @@
               <br />
               <span>{{ $t('$noticeRankp2') }}</span>
               <ToolTip
-                :msg="tab === 'maker' ? $t('$noticeRankTip') : $t('$noticeRankTip2')"
+                :msg="
+                  tab === 'maker' ? $t('$noticeRankTip') : $t('$noticeRankTip2')
+                "
               ></ToolTip>
             </template>
           </el-table-column>
@@ -122,7 +124,9 @@
                   class="middle"
                   v-else-if="scoped.row.category_growth_rate === 'middle'"
                 />
-                <span v-else-if="scoped.row.category_growth_rate === '-'">-</span>
+                <span v-else-if="scoped.row.category_growth_rate === '-'">
+                  -
+                </span>
                 <span
                   v-else-if="scoped.row.category_growth_rate !== ''"
                   :class="
@@ -132,8 +136,13 @@
                       ? 'down'
                       : ''
                   "
-                  >{{(scoped.row.category_growth_rate * 1 > 0 ? '+' : '') + numFormat(scoped.row.category_growth_rate, 2) + '%' }}</span
                 >
+                  {{
+                    (scoped.row.category_growth_rate * 1 > 0 ? '+' : '') +
+                    numFormat(scoped.row.category_growth_rate, 2) +
+                    '%'
+                  }}
+                </span>
                 <span v-else></span>
               </template>
             </el-table-column>
@@ -169,8 +178,13 @@
                       ? 'down'
                       : ''
                   "
-                  >{{(scoped.row.growth_rate * 1 > 0 ? '+' : '') + numFormat(scoped.row.growth_rate, 2) + '%' }}</span
                 >
+                  {{
+                    (scoped.row.growth_rate * 1 > 0 ? '+' : '') +
+                    numFormat(scoped.row.growth_rate, 2) +
+                    '%'
+                  }}
+                </span>
                 <span v-else></span>
               </template>
             </el-table-column>
@@ -216,9 +230,9 @@
               </template>
 
               <template #default="scoped">
-                <span v-if="!isNaN(scoped.row.chance_loss)" class="bold">{{
-                  numFormat(scoped.row.chance_loss)
-                }}</span>
+                <span v-if="!isNaN(scoped.row.chance_loss)" class="bold">
+                  {{ numFormat(scoped.row.chance_loss) }}
+                </span>
                 <span v-else>{{ scoped.row.chance_loss }}</span>
               </template>
             </el-table-column>
@@ -247,7 +261,10 @@
                 "
                 @click="jump('hotShop', scoped.row)"
                 v-if="
-                  !(['amazon', 'amazontree'].includes(market) && calculation === 'origin')
+                  !(
+                    ['amazon', 'amazontree'].includes(market) &&
+                    calculation === 'origin'
+                  )
                 "
               ></NormalBtn>
               <NormalBtn
@@ -257,7 +274,10 @@
                     : $t('$hotJan')
                 "
                 :disabled="
-                  !(['all', 'jump'].includes(handleFlag(scoped.row)) && auth?.hasHotItem)
+                  !(
+                    ['all', 'jump'].includes(handleFlag(scoped.row)) &&
+                    auth?.hasHotItem
+                  )
                 "
                 @click="jump('hotJan', scoped.row)"
               ></NormalBtn>
@@ -279,21 +299,36 @@
     </template>
   </ChartFrame>
 
-  <NDialog v-model="dialogVisible" width="800px" :show-close="true" align-center>
+  <NDialog
+    v-model="dialogVisible"
+    width="800px"
+    :show-close="true"
+    align-center
+  >
     <template #header>
       <div>{{ $t('$chanceLossTipTableTitle') }}</div>
     </template>
     <p class="black">{{ $t('$chanceLossTipTableText') }}</p>
     <table class="chanceLossTip" cellpadding="0" cellspacing="0">
       <tr>
-        <td class="col1 bold center bgGrey">{{ $t('$chanceLossTipTableTh1') }}</td>
-        <td class="col2 bold center bgGrey">{{ $t('$chanceLossTipTableTh2') }}</td>
-        <td class="col3 bold center bgGrey">{{ $t('$chanceLossTipTableTh3') }}</td>
-        <td class="col4 bold center bgGrey">{{ $t('$chanceLossTipTableTh4') }}</td>
+        <td class="col1 bold center bgGrey">
+          {{ $t('$chanceLossTipTableTh1') }}
+        </td>
+        <td class="col2 bold center bgGrey">
+          {{ $t('$chanceLossTipTableTh2') }}
+        </td>
+        <td class="col3 bold center bgGrey">
+          {{ $t('$chanceLossTipTableTh3') }}
+        </td>
+        <td class="col4 bold center bgGrey">
+          {{ $t('$chanceLossTipTableTh4') }}
+        </td>
       </tr>
 
       <tr>
-        <td rowspan="4" class="col1 bold">{{ $t('$chanceLossTipTableTd11') }}</td>
+        <td rowspan="4" class="col1 bold">
+          {{ $t('$chanceLossTipTableTd11') }}
+        </td>
         <td class="center col2 bold">
           {{
             tab === 'maker'
@@ -339,10 +374,16 @@
       </tr>
 
       <tr>
-        <td rowspan="3" class="col1 bold">{{ $t('$chanceLossTipTableTd51') }}</td>
-        <td class="col2 center bold top">{{ $t('$chanceLossTipTableTd52') }}</td>
+        <td rowspan="3" class="col1 bold">
+          {{ $t('$chanceLossTipTableTd51') }}
+        </td>
+        <td class="col2 center bold top">
+          {{ $t('$chanceLossTipTableTd52') }}
+        </td>
         <td class="col3">{{ $t('$chanceLossTipTableTd53') }}</td>
-        <td rowspan="3" class="center col4">{{ $t('$chanceLossTipTableTd54') }}</td>
+        <td rowspan="3" class="center col4">
+          {{ $t('$chanceLossTipTableTd54') }}
+        </td>
       </tr>
 
       <tr>
@@ -371,11 +412,13 @@
 
 <script>
 import { defineComponent, reactive, toRefs } from 'vue'
-import ChartFrame from 'src/components/ChartFrame'
-import ToolTip from 'src/components/Tooltip'
-import NormalBtn from 'src/components/NormalBtn'
+
 import { numFormat } from 'src/util/numFormat.js'
+
+import ChartFrame from 'src/components/ChartFrame'
 import NDialog from 'src/components/NDialog'
+import NormalBtn from 'src/components/NormalBtn'
+import ToolTip from 'src/components/Tooltip'
 export default defineComponent({
   name: 'DetailTable',
   components: {
@@ -413,18 +456,7 @@ export default defineComponent({
     }
 
     function jump(type, row) {
-      let cid = ''
-      if (props.market === 'amazon') {
-        cid = '1'
-        const oriCidArr = row.cid.split('_')
-        for (let i = 0; i < oriCidArr.length - 1; i++) {
-          cid += '/'
-          cid += oriCidArr[i]
-        }
-        cid = cid + '_' + oriCidArr[oriCidArr.length - 1]
-      } else {
-        cid = row.level + '_' + row.cid
-      }
+      const cid = row.cid_path
 
       emit('jump', type, cid)
     }

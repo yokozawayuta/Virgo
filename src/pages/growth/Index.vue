@@ -1,12 +1,15 @@
 <template>
   <div class="breadCrumb">
     <template v-for="(item, index) in breadCrumb" :key="index">
-      <span class="split" v-if="index !== 0"> > </span>
+      <span class="split" v-if="index !== 0">></span>
       <span>{{ item }}</span>
     </template>
   </div>
   <div class="b-flex">
-    <div :class="[tab === 'maker' ? 'tab-active' : '', 'tab']" @click="switchTab('maker')">
+    <div
+      :class="[tab === 'maker' ? 'tab-active' : '', 'tab']"
+      @click="switchTab('maker')"
+    >
       <q-icon name="factory"></q-icon>
       {{ $t('$makerGrowthLoss') }}
     </div>
@@ -38,16 +41,20 @@
 
 <script>
 import { defineComponent, reactive, toRefs, computed } from 'vue'
+import { useRouter } from 'vue-router'
+
+import { $t } from 'boot/i18n.js'
+import { ElMessage } from 'element-plus'
+
+import { CODE } from 'src/api/code.js'
+import { getData, MAKERGROWTH_URL } from 'src/api/makerGrowth.js'
+import router from 'src/router/index.js'
+import store from 'src/store/index.js'
+import { NDownLoad } from 'src/util/download'
+
 import Condition from './Condition'
 import Result from './Result'
-import { getData, dlData, isSupported, dlDataByHref } from 'src/api/makerGrowth.js'
-import { $t } from 'boot/i18n.js'
-import store from 'src/store/index.js'
-import { CODE } from 'src/api/code.js'
-import { ElMessage } from 'element-plus'
-import { useRouter } from 'vue-router'
-import router from 'src/router/index.js'
-const download = require('downloadjs')
+
 export default defineComponent({
   name: 'Index',
   components: {
@@ -74,6 +81,13 @@ export default defineComponent({
       tab: route.currentRoute.value.name === 'shopGrowth' ? 'shop' : 'maker'
     })
 
+    function reGenMarketValue(params) {
+      if (params.market === 'amazon' && params.amazontree === 1) {
+        params.market = 'amazontree'
+      }
+      delete params.amazontree
+      return params
+    }
     function handleSearch(condition, level, snapShot) {
       state.loading = true
       state.condition = condition
@@ -85,7 +99,8 @@ export default defineComponent({
       }
       geneBreadCrumb()
       geneCategoryColumns()
-      getData(condition).then((res) => {
+
+      getData(reGenMarketValue(condition)).then((res) => {
         if (res.data.code === 20000) {
           state.result = res.data.data
         } else if (
@@ -104,9 +119,12 @@ export default defineComponent({
     async function handleSearchNext(cids) {
       Object.assign(state.conditionRef.condition, state.snapShot.condition)
       Object.assign(state.conditionRef.options, state.snapShot.options)
-      Object.assign(state.conditionRef.categoryRef.state, state.snapShot.categoryState)
+      Object.assign(
+        state.conditionRef.categoryRef.state,
+        state.snapShot.categoryState
+      )
       let i = 1
-      if (state.condition.cid * 1 === 0) {
+      if (state.condition.cid_path * 1 === 0) {
         i = 0
       }
 
@@ -118,9 +136,12 @@ export default defineComponent({
     async function handleChartSearchNext(cids) {
       Object.assign(state.conditionRef.condition, state.snapShot.condition)
       Object.assign(state.conditionRef.options, state.snapShot.options)
-      Object.assign(state.conditionRef.categoryRef.state, state.snapShot.categoryState)
+      Object.assign(
+        state.conditionRef.categoryRef.state,
+        state.snapShot.categoryState
+      )
       let i = 1
-      if (state.condition.cid * 1 === 0) {
+      if (state.condition.cid_path * 1 === 0) {
         i = 0
       }
 
@@ -198,7 +219,9 @@ export default defineComponent({
       const condition = state.snapShot.condition
       const category = state.snapShot.categoryState.category
       state.breadCrumb = []
-      state.breadCrumb.push(condition.market.replace(/^\S/, (s) => s.toUpperCase()))
+      state.breadCrumb.push(
+        condition.market.replace(/^\S/, (s) => s.toUpperCase())
+      )
       state.breadCrumb.push($t('$growthAnalysis'))
 
       if (state.tab === 'maker') {
@@ -217,74 +240,31 @@ export default defineComponent({
     }
 
     function handleDownload(type) {
-      const params = { ...state.condition, is_xls: type === 'xls' ? 1 : 0 }
-
-      if (!isSupported('ArrayBuffer') || !isSupported('Blob')) {
-        dlDataByHref(params)
-      } else {
-        dlData(params).then((resp) => {
-          try {
-            let data = {}
-            const res = resp.data
-            const enc = new TextDecoder('utf-8')
-            data = JSON.parse(enc.decode(new Uint8Array(res))) || {}
-            if (data?.code) {
-              if (
-                data.code === CODE.DATE_NO_AUTH ||
-                data.code === CODE.CID_NO_AUTH ||
-                data.code === CODE.PARAMSERROR
-              ) {
-                store.commit('example/setError', $t('$paramsInValid'))
-              } else if (data.code === CODE.DL_NO_AUTH) {
-                store.commit('example/setError', data.message)
-              }
-              return
-            }
-          } catch {
-            const arrayBufferView = new Uint8Array(resp.data)
-            if (type === 'csv') {
-              download(
-                new Blob([resp.data], { type: 'text/csv;charset=utf-8' }),
-                new Date().getTime() + '.csv'
-              )
-            } else if (type === 'xls') {
-              const result = new Blob([arrayBufferView], {
-                type: 'application/vnd.ms-excel;charset=utf-8'
-              })
-              download(result, new Date().getTime() + '.xlsx')
-            }
-          }
-        })
-      }
+      const params = { ...state.condition, dl_type: type }
+      NDownLoad(reGenMarketValue(params), MAKERGROWTH_URL.GETDATA, type)
     }
 
     function handleJump(type, cid) {
       const typeMap = {
         price: 7,
         hotJan: 3,
-        hotShop: 5
-      }
-      const action = {
-        rakuten: 'index',
-        yahoo: 'yahooindex',
-        amazon: 'amazonindex',
-        amazontree: 'amazonindex'
+        hotShop: 4
       }
 
-      let query = `AttributeForm[cid]=${cid}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
-      if (state.condition.market === 'amazon') {
-        query += '&amazontree=0'
-        query = query + '&AttributeForm[calculation]=' + state.condition.calculation
+      const params = {
+        cid_path: cid,
+        date_start: state.condition.after_start_month,
+        date_end: state.condition.after_end_month,
+        type: typeMap[type],
+        calculation: state.condition.calculation,
+        market: state.condition.market
       }
-      if (state.condition.market === 'amazontree') {
-        query += '&amazontree=1'
-        query = query + '&AttributeForm[calculation]=' + state.condition.calculation
-      }
-      window.open(
-        `${process.env.BASEURL}/statPro/attribute/${
-          action[state.condition.market]
-        }?${query}`
-      )
+
+      const routeData = router.resolve({
+        query: { ...params },
+        name: 'ent'
+      })
+      window.open(routeData.href, '_blank')
     }
 
     function switchTab(newTab) {

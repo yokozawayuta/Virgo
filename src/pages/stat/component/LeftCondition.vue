@@ -440,14 +440,13 @@ export default {
           condition.value.age = 0
         }
         if (authVisiableMap.get('date').value) {
-          if (!condition.value.date_start) {
-            if (state.monthOption.length >= 6) {
-              condition.value.date_start =
-                state.monthOption[state.monthOption.length - 6]
-            } else {
-              condition.value.date_start = state.monthOption[0]
-            }
+          if (state.monthOption.length >= 6) {
+            condition.value.date_start =
+              state.monthOption[state.monthOption.length - 6]
+          } else {
+            condition.value.date_start = state.monthOption[0]
           }
+
           condition.value.date_end =
             state.monthOption[state.monthOption.length - 1]
         }
@@ -739,13 +738,13 @@ export default {
       }
 
       if (getAllAuthEnt('AmazonCategory') && props.market === 'amazon') {
-        condition.value.market = 'amazontree'
+        condition.value.market = condition.value.market || 'amazontree'
       } else {
-        condition.value.market = props.market
+        condition.value.market = condition.value.market || props.market
       }
 
       if (props.type === 'pro' && props.market === 'amazon') {
-        condition.value.market = 'amazontree'
+        condition.value.market = condition.value.market || 'amazontree'
       }
     }
     getAmazontreeOption()
