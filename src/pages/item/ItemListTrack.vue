@@ -779,9 +779,9 @@ export default {
 
 .main-box {
   background: #fff;
+  border: 1px solid transparent;
   margin-bottom: 40px;
   padding: 0 20px 20px;
-  border: 1px solid transparent;
 }
 
 .blue {

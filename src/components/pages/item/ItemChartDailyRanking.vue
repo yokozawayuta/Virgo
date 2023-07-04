@@ -220,8 +220,15 @@ export default defineComponent({
 
       const isSaturday = (day) => new Date(day).getDay() === 6
       const isSunday = (day) => new Date(day).getDay() === 0
-      mergedOption.xAxis.axisLabel.color = (day) =>
-        isSunday(day) ? '#FF7113' : isSaturday(day) ? '#2B5FCB' : '#666666'
+      mergedOption.xAxis.axisLabel.color = (day) => {
+        if (isSunday(day)) {
+          return '#FF7113'
+        } else if (isSaturday(day)) {
+          return '#2B5FCB'
+        } else {
+          return '#666666'
+        }
+      }
 
       mergedOption.yAxis = [
         {

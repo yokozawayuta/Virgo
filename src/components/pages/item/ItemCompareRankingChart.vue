@@ -174,24 +174,39 @@ export default defineComponent({
       mergedOption.legend =
         state.option.series?.length > 29 ? noLegend : normalLegend
 
-      mergedOption.grid.bottom =
-        state.option.series?.length > 29
-          ? '10px'
-          : state.option.series?.length > 9
-          ? '170px'
-          : '90px'
+      const bottomMargin = () => {
+        if (state.option.series?.length > 29) {
+          return '10px'
+        } else if (state.option.series?.length > 9) {
+          return '170px'
+        } else {
+          return '90px'
+        }
+      }
+      mergedOption.grid.bottom = bottomMargin()
 
-      state.styleHeight =
-        state.option.series?.length > 29
-          ? { height: 'auto', minHeight: '550px' }
-          : state.option.series?.length > 9
-          ? { height: 'auto', minHeight: '550px' }
-          : { height: '400px', minHeight: '400px' }
+      const fitHeight = () => {
+        if (state.option.series?.length > 29) {
+          return { height: 'auto', minHeight: '550px' }
+        } else if (state.option.series?.length > 9) {
+          return { height: 'auto', minHeight: '550px' }
+        } else {
+          return { height: '400px', minHeight: '400px' }
+        }
+      }
+      state.styleHeight = fitHeight()
 
       const isSaturday = (day) => new Date(day).getDay() === 6
       const isSunday = (day) => new Date(day).getDay() === 0
-      mergedOption.xAxis.axisLabel.color = (day) =>
-        isSunday(day) ? '#FF7113' : isSaturday(day) ? '#2B5FCB' : '#666666'
+      mergedOption.xAxis.axisLabel.color = (day) => {
+        if (isSunday(day)) {
+          return '#FF7113'
+        } else if (isSaturday(day)) {
+          return '#2B5FCB'
+        } else {
+          return '#666666'
+        }
+      }
 
       mergedOption.yAxis = [
         {
