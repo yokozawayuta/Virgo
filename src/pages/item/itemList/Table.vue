@@ -316,7 +316,7 @@ export default defineComponent({
                   ])
                 )
               } else {
-                return ''
+                return {}
               }
             }
             return h('div', { class: 'table-category' }, [h(html)])
@@ -1023,6 +1023,7 @@ export default defineComponent({
         return data
       }
     }
+
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
