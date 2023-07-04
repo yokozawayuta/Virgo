@@ -37,10 +37,9 @@ import store from 'src/store/index.js'
 
 import ChartFrame from 'src/components/ChartFrame.vue'
 import NButton from 'src/components/NButton.vue'
-
-import PriceChart from './PriceChart.vue'
-import RankingChart from './RankingChart.vue'
-import SalesChart from './SalesChart.vue'
+import PriceChart from 'src/components/pages/item/itemPriceTrend/Daily/Chart/PriceChart.vue'
+import RankingChart from 'src/components/pages/item/itemPriceTrend/Daily/Chart/RankingChart.vue'
+import SalesChart from 'src/components/pages/item/itemPriceTrend/Daily/Chart/SalesChart.vue'
 
 export default defineComponent({
   components: {

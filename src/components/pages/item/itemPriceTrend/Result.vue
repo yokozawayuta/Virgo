@@ -30,12 +30,11 @@
 import { defineComponent } from 'vue'
 
 import ResultFrame from 'src/components/ResultFrame.vue'
-
-import DailyChart from './DailyChart.vue'
-import DailyTable from './DailyTable.vue'
-import MonthlyChart from './MonthlyChart.vue'
-import MonthlyCondition from './MonthlyCondition.vue'
-import MonthlyTable from './MonthlyTable.vue'
+import DailyChart from 'src/components/pages/item/itemPriceTrend/Daily/DailyChart.vue'
+import DailyTable from 'src/components/pages/item/itemPriceTrend/Daily/DailyTable.vue'
+import MonthlyChart from 'src/components/pages/item/itemPriceTrend/Monthly/MonthlyChart.vue'
+import MonthlyCondition from 'src/components/pages/item/itemPriceTrend/Monthly/MonthlyCondition.vue'
+import MonthlyTable from 'src/components/pages/item/itemPriceTrend/Monthly/MonthlyTable.vue'
 
 export default defineComponent({
   components: {
