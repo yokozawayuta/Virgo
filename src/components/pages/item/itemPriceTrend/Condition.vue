@@ -1,7 +1,7 @@
 <template>
   <ConditionFrame>
     <el-row>
-      <el-col :span="10">
+      <el-col :span="6">
         <el-form label-position="left">
           <el-form-item :label="$t('$logDate')">
             <NDatePicker
@@ -35,29 +35,54 @@
           </el-row>
         </el-form>
       </el-col>
-      <el-col :span="5">
+      <el-col :span="8">
         <el-row align="middle">
           <el-col :span="18">
-            <el-row>
-              <el-col>
-                <p>{{ $t('$asinList') }}: {{ itemState.asin }}</p>
-              </el-col>
-            </el-row>
+            <div>
+              <span>{{ $t('$asinList') }}:</span>
+            </div>
+
+            <div class="asin-list">
+              <a
+                class="asin-link"
+                :href="list.item_url"
+                target="_blank"
+                v-bind:key="list.asin"
+                v-for="list in listOfAsin.slice(0, 20)"
+              >
+                {{ list.asin }}
+              </a>
+            </div>
+
+            <div v-if="listOfAsin.length > 20">
+              <el-button
+                class="open-more-dialog"
+                text
+                @click="showMoreAsinDialog"
+              >
+                MORE
+              </el-button>
+            </div>
           </el-col>
         </el-row>
       </el-col>
-      <el-col :span="9">
-        <el-row align="middle">
-          <el-col :span="18">
-            <el-row>
-              <el-col>
-                <p>{{ $t('$asin') }}: {{ itemState.asin }}</p>
-              </el-col>
-            </el-row>
-          </el-col>
-        </el-row>
+      <el-col :span="10">
+        <Top10PieChart :asinList="listOfAsin" />
       </el-col>
     </el-row>
+
+    <el-dialog v-model="dialogMoreAsinVisible" close-on-click-modal="false">
+      <div class="asin-more-dialog-body">
+        <a
+          :href="list.item_url"
+          target="_blank"
+          v-bind:key="list.asin"
+          v-for="list in listOfAsin.slice(20)"
+        >
+          {{ list.asin }}
+        </a>
+      </div>
+    </el-dialog>
   </ConditionFrame>
 </template>
 
@@ -67,24 +92,29 @@ import { defineComponent, reactive } from 'vue'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
+import Top10PieChart from 'src/components/pages/item/itemPriceTrend/Top10PieChart.vue'
 
 export default defineComponent({
+  data() {
+    return {
+      dialogMoreAsinVisible: false
+    }
+  },
   components: {
     ConditionFrame,
     NButton,
-    NDatePicker
+    NDatePicker,
+    Top10PieChart
   },
   emits: ['get-result'],
   props: {
-    conditionState: {
-      require: true
-    },
-    itemState: {
-      require: true
-    }
+    listOfAsin: { require: true },
+    conditionState: { require: true },
+    itemState: { require: true }
   },
   setup(props, { emit }) {
-    const condition = reactive(props.conditionState)
+    const state = reactive(props)
+    const condition = state.conditionState
 
     const updateStartDate = (date) => {
       condition.startDate = date
@@ -96,18 +126,50 @@ export default defineComponent({
     const getResult = () => {
       emit('get-result')
     }
+
     return {
       condition,
       updateStartDate,
       updateEndDate,
       getResult
     }
+  },
+  methods: {
+    showMoreAsinDialog() {
+      this.dialogMoreAsinVisible = true
+    }
   }
 })
 </script>
 
-<style>
-.item-image {
-  height: 150px;
+<style scoped lang="scss">
+.asin-more-dialog-body {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(4, 1fr);
+
+  a:hover {
+    text-decoration: underline;
+  }
+}
+
+.asin-link {
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.asin-list {
+  display: grid;
+  gap: 2px 10px;
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 5px;
+}
+
+.open-more-dialog {
+  color: #337ab7;
+  height: auto !important;
+  padding: 0 !important;
+  text-decoration: none;
 }
 </style>

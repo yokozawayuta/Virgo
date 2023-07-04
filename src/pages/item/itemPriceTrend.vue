@@ -1,9 +1,13 @@
 <template>
   <item-price-trend-bread-crumb :current-bread-crumb="currentBreadCrumb" />
 
-  <item-price-trend-tab :selected-tab="selectedTab" :list-of-asin="listOfAsin">
+  <item-price-trend-tab
+    :selected-tab="selectedTab"
+    :list-of-asin="listOfAsin.slice(0, 10)"
+  >
     <div class="main-box">
       <Condition
+        :listOfAsin="listOfAsin"
         :conditionState="conditionState"
         :itemState="itemState"
         @get-result="getItemDetail"
@@ -28,13 +32,13 @@ import { useRoute } from 'vue-router'
 import dayjs from 'dayjs'
 
 import {
-  getItemsTrendPrice,
+  getRelationAsins,
   getItemsTrendSales,
   getItemTrendDetail,
   ITEM_URL
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
-import { NDownLoad, arrayToString } from 'src/util'
+import { NDownLoad, arrayToString, getAddDate } from 'src/util'
 import { getMonthsInRange } from 'src/util/date.js'
 
 import ItemPriceTrendBreadCrumb from 'src/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
@@ -109,21 +113,31 @@ export default defineComponent({
     })
 
     const getItemsAsin = async () => {
+      const toDay = new Date()
+      const last30Day = getAddDate(toDay, 'day', -30)
       const params = {
-        market,
-        unique_item_codes: [conditionState.unique_item_code],
-        date_start: conditionState.startDate,
-        date_end: conditionState.endDate
+        unique_item_code: conditionState.unique_item_code,
+        date_type: 'day',
+        date_start: dayjs(last30Day).format('YYYY-MM-DD'),
+        date_end: dayjs(toDay).format('YYYY-MM-DD')
       }
       isLoading.value = true
-      const { data } = await getItemsTrendPrice(params)
 
-      listOfAsin.value = data.data.list.map((list) => {
-        return {
-          unique_item_code: list.unique_item_code,
-          asin: list.asin
+      const {
+        data: { data }
+      } = await getRelationAsins(params)
+
+      listOfAsin.value = [...data.top10, ...data.top11_20, ...data.other].map(
+        (list) => {
+          return {
+            unique_item_code: list.unique_item_code,
+            asin: list.asin,
+            item_url: list.item_url,
+            sales: list.sales || 0
+          }
         }
-      })
+      )
+
       isLoading.value = false
     }
 
