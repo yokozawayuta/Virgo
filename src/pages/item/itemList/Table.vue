@@ -316,7 +316,7 @@ export default defineComponent({
                   ])
                 )
               } else {
-                return {}
+                return ''
               }
             }
             return h('div', { class: 'table-category' }, [h(html)])
