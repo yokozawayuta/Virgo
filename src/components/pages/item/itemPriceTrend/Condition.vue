@@ -109,8 +109,7 @@ export default defineComponent({
   emits: ['get-result'],
   props: {
     listOfAsin: { require: true },
-    conditionState: { require: true },
-    itemState: { require: true }
+    conditionState: { require: true }
   },
   setup(props, { emit }) {
     const state = reactive(props)

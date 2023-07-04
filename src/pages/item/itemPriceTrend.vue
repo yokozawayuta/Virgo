@@ -9,7 +9,6 @@
       <Condition
         :listOfAsin="listOfAsin"
         :conditionState="conditionState"
-        :itemState="itemState"
         @get-result="getItemDetail"
       />
       <Result
@@ -93,17 +92,6 @@ export default defineComponent({
       options: getMonthsInRange(lastTear, dateEnd)
     })
 
-    const itemState = reactive({
-      itemTitle: '',
-      itemImage: '',
-      itemUrl: '',
-      asin: '',
-      price: 0,
-      reviewNum: '',
-      reviewRate: 0,
-      updatedAt: ''
-    })
-
     const resultState = reactive({
       sales: [],
       prices: [],
@@ -153,18 +141,9 @@ export default defineComponent({
 
       const { data } = await getItemTrendDetail(params)
       const info = data.data.info
-      itemState.itemTitle = info.item_title
-      itemState.itemImage = info.item_image
-      itemState.itemUrl = info.item_url
-      itemState.asin = info.asin
-      itemState.price = info.price
-      itemState.reviewNum = info.review_num
-      itemState.reviewRate = info.review_rate
-      itemState.updatedAt = info.updated_at
 
       resultState.prices = data.data.price
       resultState.minPrices = data.data.min_price
-      resultState.categoryRanks = data.data.category_rank
       resultState.sales = data.data.sales_data
 
       isLoading.value = false
@@ -234,7 +213,6 @@ export default defineComponent({
       listOfAsin,
       selectedTab,
       monthlyConditionState,
-      itemState,
       resultState,
       isLoading,
       showingType,

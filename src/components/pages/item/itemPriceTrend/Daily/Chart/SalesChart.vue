@@ -1,16 +1,48 @@
 <template>
-  <div class="chart-title">売上指数（日）</div>
-  <div :id="salesChartId" :style="{ minHeight: '400px' }"></div>
+  <ChartFrame id="daily-sales-chart" @resize="chartResize" @download="download">
+    <template #title>
+      <q-icon name="fas fa-list"></q-icon>
+      {{ $t('$scale_bar4') }}
+    </template>
+    <template #content>
+      <div v-loading="isLoading">
+        <div class="chart-title">売上指数（日）</div>
+        <div :id="salesChartId" :style="{ minHeight: '400px' }"></div>
+      </div>
+    </template>
+    <template #btns>
+      <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+        <NButton colorType="white" class="btn" @click.stop="download('xls')">
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          XLS DL
+        </NButton>
+      </div>
+      <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
+        <NButton colorType="white" class="btn" @click.stop="download('csv')">
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          CSV DL
+        </NButton>
+      </div>
+    </template>
+  </ChartFrame>
 </template>
 
 <script>
 import { defineComponent, onMounted, reactive, watch } from 'vue'
 
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
 
+import ChartFrame from 'src/components/ChartFrame.vue'
+import NButton from 'src/components/NButton.vue'
+
 export default defineComponent({
+  components: {
+    NButton,
+    ChartFrame
+  },
   props: {
     resultState: {
       require: true
@@ -143,10 +175,16 @@ export default defineComponent({
     watch(state, (_) => {
       updateOption()
     })
+
+    const getAllAuthPro = (auth) => {
+      return store.getters['example/getAllAuthPro']
+    }
+
     return {
-      salesChartId,
+      getAllAuthPro,
       getMyChart,
-      resize
+      resize,
+      salesChartId
     }
   }
 })

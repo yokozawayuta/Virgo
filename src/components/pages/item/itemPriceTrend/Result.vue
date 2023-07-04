@@ -8,22 +8,23 @@
       @download="download"
     />
     <DailyTable v-else :resultState="resultState" @download="download" />
+
+    <MonthlyCondition
+      :monthlyConditionState="monthlyConditionState"
+      @get-result="getResult"
+    />
+    <MonthlyChart
+      v-if="showingType === 1"
+      :isLoading="isLoading"
+      :resultState="resultState"
+      @downloadMonth="downloadMonth"
+    />
+    <MonthlyTable
+      v-else
+      :resultState="resultState"
+      @downloadMonth="downloadMonth"
+    />
   </ResultFrame>
-  <MonthlyCondition
-    :monthlyConditionState="monthlyConditionState"
-    @get-result="getResult"
-  />
-  <MonthlyChart
-    v-if="showingType === 1"
-    :isLoading="isLoading"
-    :resultState="resultState"
-    @downloadMonth="downloadMonth"
-  />
-  <MonthlyTable
-    v-else
-    :resultState="resultState"
-    @downloadMonth="downloadMonth"
-  />
 </template>
 
 <script>
@@ -38,12 +39,12 @@ import MonthlyTable from 'src/components/pages/item/itemPriceTrend/Monthly/Month
 
 export default defineComponent({
   components: {
-    ResultFrame,
     DailyChart,
     DailyTable,
     MonthlyChart,
     MonthlyCondition,
-    MonthlyTable
+    MonthlyTable,
+    ResultFrame
   },
   emits: ['get-result', 'download', 'downloadMonth'],
   props: {
