@@ -1,60 +1,88 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload" :collapse="true">
+    <ChartFrame
+      :chartId="chartId"
+      @resize="resize"
+      @download="emitDownload"
+      :collapse="true"
+    >
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-bar"></q-icon>
-          {{$t('$scale_bar1')}}
+          {{ $t('$scale_bar1') }}
           <div>
-            <Tooltip
-              class="tooltip"
-              :msg="$t('$trend_line2')"
-            ></Tooltip>
+            <Tooltip class="tooltip" :msg="$t('$trend_line2')"></Tooltip>
           </div>
         </div>
       </template>
       <template #content>
-        <div class="total" v-if="showType === 'num'">  {{ $t('$scale_bar7', {value:formatNumUnit(data.summary.condition_total, 2)}) }}</div>
-        <div class="total" v-else> {{ $t('$scale_bar6', {value:formatSalesUnit(data.summary.condition_total, 2)}) }}</div>
-        <div :id="chartId + 'bar'" :style="{height: height + 'px', minHeight: '400px'}" v-if="!showNoData"></div>
+        <div class="total" v-if="showType === 'num'">
+          {{
+            $t('$scale_bar7', {
+              value: formatNumUnit(data.summary.condition_total, 2)
+            })
+          }}
+        </div>
+        <div class="total" v-else>
+          {{
+            $t('$scale_bar6', {
+              value: formatSalesUnit(data.summary.condition_total, 2)
+            })
+          }}
+        </div>
+        <div
+          :id="chartId + 'bar'"
+          :style="{ height: height + 'px', minHeight: '400px' }"
+          v-if="!showNoData"
+        ></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
         <div class="b-flex b-justify-center">
-          <NLegend :legend="legend" :legendToggleSelect="legendToggleSelect"> </NLegend>
+          <NLegend
+            :legend="legend"
+            :legendToggleSelect="legendToggleSelect"
+          ></NLegend>
         </div>
       </template>
-       <template #btns v-if="$store.getters['example/getAllAuthPro']('CsvDownload') && showDlall">
-
-          <NormalBtn
-            class="btn"
-            label="XLS DL"
-            iconLeft="fas fa-download"
-            @click.stop="emitDownload('xls')"
-          ></NormalBtn>
-          <NormalBtn
-            class="btn"
-            label="CSV DL"
-            iconLeft="fas fa-download"
-            @click.stop="emitDownload('csv')"
-          ></NormalBtn>
-            <NormalBtn
-            class="btn"
-            label="XLS ALL"
-            iconLeft="fas fa-download"
-            @click.stop="emitDownload('xls_all')"
-          ></NormalBtn>
+      <template
+        #btns
+        v-if="
+          $store.getters['example/getAllAuthEnt']('CsvDownload') && showDlall
+        "
+      >
+        <NormalBtn
+          class="btn"
+          label="XLS DL"
+          iconLeft="fas fa-download"
+          @click.stop="emitDownload('xls')"
+        ></NormalBtn>
+        <NormalBtn
+          class="btn"
+          label="CSV DL"
+          iconLeft="fas fa-download"
+          @click.stop="emitDownload('csv')"
+        ></NormalBtn>
+        <NormalBtn
+          class="btn"
+          label="XLS ALL"
+          iconLeft="fas fa-download"
+          @click.stop="emitDownload('xls_all')"
+        ></NormalBtn>
       </template>
     </ChartFrame>
   </div>
 </template>
 <script>
-import ChartFrame from 'src/components/ChartFrame'
-import NLegend from 'src/components/NLegend'
-import Tooltip from 'src/components/Tooltip'
 import { reactive, toRefs, onMounted } from 'vue'
+
+import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
 import { formatNumUnit, formatSalesUnit } from 'src/util/numFormat.js'
-import { $t } from 'src/boot/i18n'
+
+import ChartFrame from 'src/components/ChartFrame'
+import NLegend from 'src/components/NLegend'
 import NormalBtn from 'src/components/NormalBtn'
+import Tooltip from 'src/components/Tooltip'
+
 export default {
   name: 'Bar1',
   components: {
@@ -64,11 +92,9 @@ export default {
     NormalBtn
   },
   props: {
-    data: {
-    },
+    data: {},
     segmentType: {},
-    showType: {
-    },
+    showType: {},
     showDlall: {
       default: false
     }
@@ -82,11 +108,12 @@ export default {
       height: 400
     })
 
-    const { getMyChart, mergeOption, init, legendToggleSelect, resize } = useChart({
-      type: 'bar',
-      id: state.chartId + 'bar',
-      unitType: props.showType
-    })
+    const { getMyChart, mergeOption, init, legendToggleSelect, resize } =
+      useChart({
+        type: 'bar',
+        id: state.chartId + 'bar',
+        unitType: props.showType
+      })
 
     const option = {
       tooltip: {
@@ -102,7 +129,9 @@ export default {
                            }</div>
                         </div>`
           const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' + data + '</div>'
+            '<div style="font-size:10px; font-weight: 700; color:#000">' +
+            data +
+            '</div>'
           return html
         }
       },
@@ -117,7 +146,8 @@ export default {
 
       const list = props.data.list
 
-      const label = props.showType === 'sales' ? $t('$scale_bar2') : $t('$scale_bar3')
+      const label =
+        props.showType === 'sales' ? $t('$scale_bar2') : $t('$scale_bar3')
       legend.push({
         title: label,
         name: label,
@@ -154,7 +184,10 @@ export default {
       init()
       const myChart = getMyChart()
       myChart.on('click', function (params) {
-        emit('research', { segmentType: props.segmentType, info: params.data.info })
+        emit('research', {
+          segmentType: props.segmentType,
+          info: params.data.info
+        })
       })
     })
     return {
@@ -185,9 +218,9 @@ export default {
   padding-top: 12px;
   text-align: center;
   font-weight: 600;
-  font-size:16px
+  font-size: 16px;
 }
-.btn{
-  margin-right: 8px
+.btn {
+  margin-right: 8px;
 }
 </style>

@@ -119,7 +119,7 @@ export default {
         }
         if (
           !state.lastData?.cid_paths ||
-          (cidPath === '' && state.lastData.list.length === 0)
+          (!cidPath && state.lastData.list.length === 0)
         ) {
           // 传入的cid_path 没有权限，或者与店铺不相关了 或者初始化时接口返回类目为空
           const obj = {
@@ -192,20 +192,22 @@ export default {
             }
             state.categoryList.push(obj)
           }
-          if (state.lastData.list?.length > 0) {
-            obj.list = cloneDeep(state.lastData.list)
-            obj.list.unshift({
-              cid_path: '',
-              cid_path_title: 'All'
-            })
-            obj.cidPath = ''
-          } else {
-            obj.list.unshift({
-              cid_path: '',
-              cid_path_title: '条件に一致するカテゴリがありません。'
-            })
+          if (state.categoryList.length < 5) {
+            if (state.lastData.list?.length > 0) {
+              obj.list = cloneDeep(state.lastData.list)
+              obj.list.unshift({
+                cid_path: '',
+                cid_path_title: 'All'
+              })
+              obj.cidPath = ''
+            } else {
+              obj.list.unshift({
+                cid_path: '',
+                cid_path_title: '条件に一致するカテゴリがありません。'
+              })
+            }
+            state.categoryList.push(obj)
           }
-          state.categoryList.push(obj)
         }
         close()
       }

@@ -21,7 +21,9 @@
               v-model="noticeId"
               :class="[noticeOption.length === 0 ? 'placeholder' : '']"
               :placeholder="
-                noticeOption.length === 0 ? $t('$pleaseAddMaker') : $t('$pleaseChoose')
+                noticeOption.length === 0
+                  ? $t('$pleaseAddMaker')
+                  : $t('$pleaseChoose')
               "
             >
               <el-option
@@ -29,7 +31,9 @@
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
-                :disabled="tab === 'shop' && item.value.split('_')[0] !== market"
+                :disabled="
+                  tab === 'shop' && item.value.split('_')[0] !== market
+                "
                 @click="handleClick(item.label)"
               />
               <div class="addBtn">
@@ -38,7 +42,9 @@
                   :label="tab === 'maker' ? $t('$addMaker') : $t('$addShop')"
                   class="blueBtn"
                   @click="addNotice"
-                  :disabled="managerAuth !== 'manager' && noticeOption.length >= limit"
+                  :disabled="
+                    managerAuth !== 'manager' && noticeOption.length >= limit
+                  "
                 ></NormalBtn>
               </div>
 
@@ -74,7 +80,9 @@
                   :value="item.value"
                 />
               </el-select>
-              <div class="label" v-if="amazontreeShow">{{ $t('$amazontree') }}</div>
+              <div class="label" v-if="amazontreeShow">
+                {{ $t('$amazontree') }}
+              </div>
               <el-select
                 v-model="amazontree"
                 @change="initCondition(true)"
@@ -130,12 +138,12 @@
                 {{ $t('$showLevel1') }}
               </el-checkbox>
               <el-radio-group v-model="showLevelNum" class="ml-4">
-                <el-radio :label="2" :disabled="!isShowLevel">{{
-                  $t('$show2Level')
-                }}</el-radio>
-                <el-radio :label="3" :disabled="!isShowLevel">{{
-                  $t('$show3Level')
-                }}</el-radio>
+                <el-radio :label="2" :disabled="!isShowLevel">
+                  {{ $t('$show2Level') }}
+                </el-radio>
+                <el-radio :label="3" :disabled="!isShowLevel">
+                  {{ $t('$show3Level') }}
+                </el-radio>
               </el-radio-group>
             </div>
           </el-col>
@@ -168,19 +176,31 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, nextTick, watch, computed } from 'vue'
-import ConditionFrame from 'src/components/ConditionFrame'
-import NormalBtn from 'src/components/NormalBtn'
-import DateRange from 'src/components/DateRange'
-import Category from 'src/components/Category'
-import AddMaker from './AddMaker'
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  nextTick,
+  watch,
+  computed
+} from 'vue'
+
+import { $t } from 'boot/i18n.js'
+import { cloneDeep } from 'lodash'
+
 import {
   getChildCategories,
   getInitCondition as makerGetInitCondition
 } from 'src/api/makerGrowth.js'
 import { getInitCondition as shopGetInitCondition } from 'src/api/shopGrowth.js'
-import { $t } from 'boot/i18n.js'
-import { cloneDeep } from 'lodash'
+
+import Category from 'src/components/Category'
+import ConditionFrame from 'src/components/ConditionFrame'
+import DateRange from 'src/components/DateRange'
+import NormalBtn from 'src/components/NormalBtn'
+
+import AddMaker from './AddMaker'
+
 export default defineComponent({
   name: 'Condition',
   components: {
@@ -297,7 +317,10 @@ export default defineComponent({
       ) {
         state.validate = false
       }
-      if (condition.afterDate.startMonth === '' || condition.afterDate.endMonth === '') {
+      if (
+        condition.afterDate.startMonth === '' ||
+        condition.afterDate.endMonth === ''
+      ) {
         state.validate = false
       }
       if (Object.keys(condition.category).length === 0) {
@@ -540,7 +563,7 @@ export default defineComponent({
     function emitSearch() {
       function formatCondition() {
         const params = {
-          cid: condition.category.value,
+          cid_path: condition.category.value,
           is_parent: condition.category.isParent,
           before_start_month: condition.beforeDate.startMonth,
           before_end_month: condition.beforeDate.endMonth,
@@ -553,14 +576,14 @@ export default defineComponent({
             condition.isShowLevel === false && condition.category.value === '0'
               ? 1
               : condition.isShowLevel === false
-                ? 2
-                : condition.showLevelNum,
+              ? 2
+              : condition.showLevelNum,
           limit: condition.maxItems
         }
         if (props.tab === 'maker') {
           params.mkname = condition.noticeName
         } else {
-          params.shop_id = condition.noticeId
+          params.platform_shop_code = condition.noticeId
         }
         return params
       }
@@ -575,7 +598,12 @@ export default defineComponent({
         return result
       }
       if (state.validate) {
-        emit('search', formatCondition(), condition.category.level, geneSnapshot())
+        emit(
+          'search',
+          formatCondition(),
+          condition.category.level,
+          geneSnapshot()
+        )
       }
     }
 

@@ -6,10 +6,7 @@ const MAKERGROWTH_URL = {
   SAVENOTICEMAKER: '/growth/save-notice-maker',
   GETMAKER: '/growth/get-maker',
   GETDATA: '/growth/get-data',
-  GETINITCONDITION: '/growth/get-init-condition',
-  DLDATA: '/api/growth/dl-data',
-  DLDATA2: '/growth/dl-data',
-  ERRORURL: `${process.env.BASEURL}/v/error`
+  GETINITCONDITION: '/growth/get-init-condition'
 }
 
 // market为amazon时特殊处理其值
@@ -46,56 +43,4 @@ export function getInitCondition(params) {
   params = reGenMarketValue(params)
   params.type = 'maker'
   return _post(MAKERGROWTH_URL.GETINITCONDITION, params)
-}
-
-export function dlDataByHref(params) {
-  params = reGenMarketValue(params)
-  if (params.mkname) {
-    params.mkname = encodeURIComponent(params.mkname)
-  }
-
-  let query = ''
-  Object.keys(params).forEach((key) => {
-    query += 'data[' + key + ']=' + params[key] + '&'
-  })
-
-  query += 'data[error_url]=' + MAKERGROWTH_URL.ERRORURL
-  window.open(`${process.env.BASEURL}${MAKERGROWTH_URL.DLDATA}?${query}`)
-}
-
-export function isSupported(responseType) {
-  if (typeof XMLHttpRequest === 'undefined') {
-    return false
-  }
-  const xhr = new XMLHttpRequest()
-  xhr.open('GET', '/')
-  try {
-    xhr.responseType = responseType.toLowerCase()
-  } catch (e) {
-    return false
-  }
-  const x = xhr.responseType === responseType.toLowerCase()
-  // response type support detected, move on..
-  if (x) {
-    if (window[responseType]) {
-      return x
-    } else {
-      return false
-    }
-  } else {
-    return x
-  }
-}
-
-export function dlData(params) {
-  params = reGenMarketValue(params)
-  const paramsTmp = cloneDeep(params)
-  if (paramsTmp.shop_id) {
-    paramsTmp.shop_id = paramsTmp.shop_id.split('_')[1]
-  }
-  return _post(MAKERGROWTH_URL.DLDATA2, paramsTmp, {
-    headers: { 'X-Requested-With': 'XMLHttpRequest' },
-    responseType: 'arraybuffer',
-    timeout: 180000
-  })
 }

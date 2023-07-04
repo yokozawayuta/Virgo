@@ -1,25 +1,43 @@
 <template>
   <ChartFrame>
     <template #title>
-      <q-icon name="fas fa-list"></q-icon>&nbsp;{{$t('$shop_search_47')}}({{
-        resData.notice_shop_count
-      }}/{{ resData.notice_shop_limit }})
+      <q-icon name="fas fa-list"></q-icon>
+      &nbsp;{{ $t('$shop_search_47') }}({{ resData.notice_shop_count }}/{{
+        resData.notice_shop_limit
+      }})
     </template>
     <template #btns>
-      <NButton colorType="white" class="btn-margin-left" @click.stop="showOrder">
-         {{$t('$shop_list_19')}}
+      <NButton
+        colorType="white"
+        class="btn-margin-left"
+        @click.stop="showOrder"
+      >
+        {{ $t('$shop_list_19') }}
       </NButton>
-      <NButton colorType="white" class="btn-margin-left" @click="hanldeDownload('xls')" v-if="getAllAuthPro('CsvDownload')">
-        <q-icon name="fas fa-download"></q-icon>XLS DL
+      <NButton
+        colorType="white"
+        class="btn-margin-left"
+        @click="hanldeDownload('xls')"
+        v-if="!getAllAuthPro('CsvDownloadForbidden')"
+      >
+        <q-icon name="fas fa-download"></q-icon>
+        XLS DL
       </NButton>
-      <NButton colorType="white" class="btn-margin-left" @click="hanldeDownload('csv')" v-if="getAllAuthPro('CsvDownload')">
-        <q-icon name="fas fa-download"></q-icon>CSV DL
+      <NButton
+        colorType="white"
+        class="btn-margin-left"
+        @click="hanldeDownload('csv')"
+        v-if="!getAllAuthPro('CsvDownloadForbidden')"
+      >
+        <q-icon name="fas fa-download"></q-icon>
+        CSV DL
       </NButton>
       <NButton
         colorType="white"
         class="btn-margin-left btn-margin-left2"
         @click="emitDelete"
-        >{{$t('$shop_list_18')}}
+      >
+        {{ $t('$shop_list_18') }}
       </NButton>
     </template>
 
@@ -49,23 +67,30 @@
   </ChartFrame>
 </template>
 <script>
+import { reactive, toRefs } from 'vue'
+import { useRoute } from 'vue-router'
+
+import { cloneDeep } from 'lodash'
+import { QTooltip } from 'quasar'
+
+import { noticeShopList, SHOP_URL } from 'src/api/shop.js'
+import { $t } from 'src/boot/i18n'
+import router from 'src/router/index.js'
+import store from 'src/store/index.js'
+import { NDownLoad } from 'src/util/download'
+import { useMixPagination } from 'src/util/mixPagination.js'
+
+import { numFormat } from 'src/util/numFormat.js'
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
 import ToolTip from 'src/components/Tooltip'
-import { noticeShopList, SHOP_URL } from 'src/api/shop.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat.js'
+
 import NButton from 'src/components/NButton'
+
 import { colorExplosive } from '../commonJs/colorExplosive.js'
-import { NDownLoad } from 'src/util/download'
-import { reactive, toRefs } from 'vue'
+
 import Chart from './Chart'
-import { useRoute } from 'vue-router'
-import { cloneDeep } from 'lodash'
-import { QTooltip } from 'quasar'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
-import { $t } from 'src/boot/i18n'
+
 export default {
   name: 'NoticeShopTable',
   components: {
@@ -110,7 +135,7 @@ export default {
                   P
                 </span>
                 <QTooltip class="bg-pink text-black" max-width="300px">
-                 {$t('$shop_list_43')}
+                  {$t('$shop_list_43')}
                 </QTooltip>
               </span>
             )
@@ -119,7 +144,9 @@ export default {
             <div style="width: 100%; display: flex; align-items: center; white-space: break-spaces;">
               <div style="display: block;width: 80%;">
                 {paypay}
-                <a href={row.shop_url} target="_blank">{row.shop_title}</a>
+                <a href={row.shop_url} target="_blank">
+                  {row.shop_title}
+                </a>
               </div>
               <NButton
                 colorType="orange"
@@ -152,11 +179,9 @@ export default {
         headerRender() {
           let msg = ''
           if (state.market === 'rakuten') {
-            msg =
-              $t('$shop_list_46')
+            msg = $t('$shop_list_46')
           } else if (state.market === 'yahoo') {
-            msg =
-              $t('$shop_list_47')
+            msg = $t('$shop_list_47')
           }
 
           return (
@@ -170,7 +195,9 @@ export default {
         },
         render(h, row) {
           return (
-            <div class={colorExplosive(row.explosive_index)}>{row.explosive_index}</div>
+            <div class={colorExplosive(row.explosive_index)}>
+              {row.explosive_index}
+            </div>
           )
         }
       },
@@ -211,18 +238,15 @@ export default {
                 headerRender() {
                   let msg = ''
                   if (state.market === 'rakuten') {
-                    msg =
-                      $t('$shop_list_55', { value: 7 })
+                    msg = $t('$shop_list_55', { value: 7 })
                   } else if (state.market === 'yahoo') {
-                    msg =
-                       $t('$shop_list_56', { value: 7 })
+                    msg = $t('$shop_list_56', { value: 7 })
                   } else if (state.market === 'amazon') {
-                    msg =
-                       $t('$shop_list_57', { value: 7 })
+                    msg = $t('$shop_list_57', { value: 7 })
                   }
                   return (
                     <span>
-                      <span>{ $t('$shop_list_58')}</span>
+                      <span>{$t('$shop_list_58')}</span>
                       <ToolTip msg={msg}></ToolTip>
                     </span>
                   )
@@ -242,18 +266,15 @@ export default {
                 headerRender() {
                   let msg = ''
                   if (state.market === 'rakuten') {
-                    msg =
-                       $t('$shop_list_55', { value: 14 })
+                    msg = $t('$shop_list_55', { value: 14 })
                   } else if (state.market === 'yahoo') {
-                    msg =
-                      $t('$shop_list_56', { value: 14 })
+                    msg = $t('$shop_list_56', { value: 14 })
                   } else if (state.market === 'amazon') {
-                    msg =
-                      $t('$shop_list_57', { value: 14 })
+                    msg = $t('$shop_list_57', { value: 14 })
                   }
                   return (
                     <span>
-                      <span>{ $t('$shop_list_58')}</span>
+                      <span>{$t('$shop_list_58')}</span>
                       <ToolTip msg={msg}></ToolTip>
                     </span>
                   )
@@ -273,18 +294,15 @@ export default {
                 headerRender() {
                   let msg = ''
                   if (state.market === 'rakuten') {
-                    msg =
-                       $t('$shop_list_55', { value: 30 })
+                    msg = $t('$shop_list_55', { value: 30 })
                   } else if (state.market === 'yahoo') {
-                    msg =
-                      $t('$shop_list_56', { value: 30 })
+                    msg = $t('$shop_list_56', { value: 30 })
                   } else if (state.market === 'amazon') {
-                    msg =
-                      $t('$shop_list_57', { value: 30 })
+                    msg = $t('$shop_list_57', { value: 30 })
                   }
                   return (
                     <span>
-                      <span>{ $t('$shop_list_58')}</span>
+                      <span>{$t('$shop_list_58')}</span>
                       <ToolTip msg={msg}></ToolTip>
                     </span>
                   )
@@ -296,7 +314,12 @@ export default {
         ],
         width: 300
       },
-      { label: $t('$shop_list_61'), prop: 'notice_date', width: 100, sortable: 'custom' },
+      {
+        label: $t('$shop_list_61'),
+        prop: 'notice_date',
+        width: 100,
+        sortable: 'custom'
+      },
       {
         width: 200,
         headerRender() {
@@ -360,20 +383,13 @@ export default {
       return result
     }
 
-    const {
-      loading,
-      result,
-      queryData,
-      curPage,
-      pageSize,
-      totalNum,
-      resData
-    } = useMixPagination({
-      step: 10,
-      apiFunc: noticeShopList,
-      params: conditionState,
-      resultFunc
-    })
+    const { loading, result, queryData, curPage, pageSize, totalNum, resData } =
+      useMixPagination({
+        step: 10,
+        apiFunc: noticeShopList,
+        params: conditionState,
+        resultFunc
+      })
 
     function hanldeDownload(type) {
       const params = {
@@ -433,7 +449,11 @@ export default {
     }
 
     function emitOrder(shopCode, actionType) {
-      emit('order', { platform_shop_code: shopCode, action_type: actionType, curPage })
+      emit('order', {
+        platform_shop_code: shopCode,
+        action_type: actionType,
+        curPage
+      })
     }
 
     function emitDelete() {
@@ -454,7 +474,13 @@ export default {
     }
 
     function jumpToDetail(e, row) {
-      router.push({ name: 'itemList', query: { platform_shop_code: encodeURIComponent(row.platform_shop_code), Cpage: state.market } })
+      router.push({
+        name: 'itemList',
+        query: {
+          platform_shop_code: encodeURIComponent(row.platform_shop_code),
+          Cpage: state.market
+        }
+      })
       e.stopPropagation()
       // todo
     }
@@ -464,7 +490,7 @@ export default {
     }
 
     function setMixParams(params) {
-      Object.keys(params).forEach(key => {
+      Object.keys(params).forEach((key) => {
         conditionState[key] = params[key]
       })
     }

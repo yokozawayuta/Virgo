@@ -289,7 +289,19 @@ export default {
         return
       }
 
-      if (!getAllAuthPro('ItemController') || getAllAuthPro('ItemInvisible')) {
+      if (
+        props.data.info.market === 'rakuten' &&
+        (!getAllAuthPro('ItemController') || getAllAuthPro('ItemInvisible'))
+      ) {
+        messageBox($t('$dashboard_newItem_17'))
+        return
+      }
+
+      if (
+        props.data.info.market === 'yahoo' &&
+        (!getAllAuthPro('ItemController') ||
+          getAllAuthPro('YahooItemInvisible'))
+      ) {
         messageBox($t('$dashboard_newItem_17'))
         return
       }

@@ -80,8 +80,8 @@ export const statScatterOption = function (data) {
       }
     },
     grid: {
-      left: 20,
-      right: 30,
+      left: 50,
+      right: 50,
       top: 20,
       bottom: 360 - 16 * (setSeries.length > 13 ? 0 : 13 - setSeries.length)
     },
@@ -250,9 +250,10 @@ export const barOption = function (data) {
       icon: 'circle'
     },
     grid: {
-      left: '5%',
+      left: '3%',
       right: '4%',
-      bottom: '15%'
+      bottom: '10%',
+      containLabel: true
     },
     calculable: true,
     xAxis: [

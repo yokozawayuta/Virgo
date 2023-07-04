@@ -7,7 +7,15 @@
       </span>
       <span>
         {{ $t('$dashboard_date') }}:
-        <span>{{ date_range }}</span>
+        <span>
+          {{
+            date_type === 'day'
+              ? date_range_value === 'fixed_date'
+                ? $t('$dashboard_grow_title20', { value: date_range })
+                : $t('$dashboard_grow_title21', { value: date_range })
+              : date_range
+          }}
+        </span>
       </span>
       <span>
         {{ $t('$market') }}:
@@ -68,6 +76,7 @@ export default {
     const state = reactive({
       trackBarOption: null,
       date_range: '',
+      date_range_value: '',
       date_type: 'month',
       market: 'rakuten',
       category_title: '',
@@ -134,6 +143,7 @@ export default {
     const tableData = cloneDeep(prop?.data?.list)
     state.market = cloneDeep(prop?.data?.info?.market)
     state.date_range = cloneDeep(prop?.data?.info?.date_range)
+    state.date_range_value = cloneDeep(prop?.data?.info?.date_range_value)
     state.date_type = cloneDeep(prop?.data?.info?.date_type)
     state.category_title = cloneDeep(prop?.data?.info?.category_title)
     if (state.date_type === 'day') {

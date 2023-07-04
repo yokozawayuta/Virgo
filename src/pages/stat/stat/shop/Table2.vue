@@ -2,26 +2,34 @@
   <div>
     <ChartFrame @download="emitDownload">
       <template #title>
-        <q-icon name="fas fa-list"></q-icon> {{$t('$hotShop_table12')}}
+        <q-icon name="fas fa-list"></q-icon>
+        {{ $t('$hotShop_table12') }}
       </template>
       <template #btns>
         <NButton
           colorType="white"
           class="q-mr-xs"
           @click="emitDownload('xls')"
-           v-if="getAllAuthPro('CsvDownload')"
+          v-if="!getAllAuthPro('CsvDownloadForbidden')"
         >
-          <q-icon name="fas fa-download"></q-icon>XLS DL
+          <q-icon name="fas fa-download"></q-icon>
+          XLS DL
         </NButton>
         <NButton
           colorType="white"
           class="q-mr-xs"
           @click="emitDownload('csv')"
-           v-if="getAllAuthPro('CsvDownload')"
+          v-if="!getAllAuthPro('CsvDownloadForbidden')"
         >
-          <q-icon name="fas fa-download"></q-icon>CSV DL
+          <q-icon name="fas fa-download"></q-icon>
+          CSV DL
         </NButton>
-        <AddShopDialog label="追跡" :checked="checked" @addSuccess="emitRefresh" class="addBtn"></AddShopDialog>
+        <AddShopDialog
+          label="追跡"
+          :checked="checked"
+          @addSuccess="emitRefresh"
+          class="addBtn"
+        ></AddShopDialog>
       </template>
       <template #content>
         <NTable
@@ -30,30 +38,33 @@
           :header-cell-style="{ background: '#f5f7fa' }"
           border
         >
-         <template #empty>
+          <template #empty>
             <div style="color: #000">
-              {{$t('$scale_table9')}}
+              {{ $t('$scale_table9') }}
             </div>
           </template>
-
         </NTable>
       </template>
     </ChartFrame>
   </div>
 </template>
 <script>
-import ChartFrame from 'src/components/ChartFrame'
-import NTable from 'src/components/NTable'
 import { reactive, toRefs, nextTick } from 'vue'
-import { numFormat, getShare } from 'src/util/numFormat.js'
-import { cloneDeep } from 'lodash'
-import Tooltip from 'src/components/Tooltip'
-import NButton from 'src/components/NButton'
-import { ElCheckbox } from 'element-plus'
-import { $t } from 'src/boot/i18n'
 import { useRoute } from 'vue-router'
+
+import { ElCheckbox } from 'element-plus'
+import { cloneDeep } from 'lodash'
+
+import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
+import { numFormat, getShare } from 'src/util/numFormat.js'
+
+import ChartFrame from 'src/components/ChartFrame'
+import NButton from 'src/components/NButton'
+import NTable from 'src/components/NTable'
+import Tooltip from 'src/components/Tooltip'
+
 import AddShopDialog from '../../component/addShopDialog'
 export default {
   name: 'Table1',
@@ -109,7 +120,9 @@ export default {
     nextTick(() => {
       state.tableName = [
         {
-          label: props.isSimple ? $t('$hotShop_table2') : $t('$hotShop_table13'),
+          label: props.isSimple
+            ? $t('$hotShop_table2')
+            : $t('$hotShop_table13'),
           width: 100,
           prop: 'index'
         },
@@ -161,35 +174,47 @@ export default {
           width: 200,
           headerRender() {
             return (
-            <div>
-              <input
-                type="checkbox"
-                checked={state.checkedAll}
-                onChange={(e) => toggleRowAllSelection(e.currentTarget.checked)}
-              ></input>
-              {$t('$hotShop_table19')}
-            </div>)
+              <div>
+                <input
+                  type="checkbox"
+                  checked={state.checkedAll}
+                  onChange={(e) =>
+                    toggleRowAllSelection(e.currentTarget.checked)
+                  }
+                ></input>
+                {$t('$hotShop_table19')}
+              </div>
+            )
           },
           render(h, row) {
             if (row.shop_noticed) {
-              return (<span class="b-pointer" onClick={() => jumpToShopList(row.platform_shop_code)}>{$t('$hotShop_table20')}</span>)
+              return (
+                <span
+                  class="b-pointer"
+                  onClick={() => jumpToShopList(row.platform_shop_code)}
+                >
+                  {$t('$hotShop_table20')}
+                </span>
+              )
             } else if (row.shop_noticeable) {
               return (
                 <div style="display:flex; flex-flow: row nowrap;align-item:center; justify-content: center;">
-                <input
-                  type="checkbox"
-                  checked={row.is_checked}
-                  onChange={(e) => toggleRowSelection(row, e.currentTarget.checked)}
-                ></input>
-                {$t('$hotShop_table21')}
-              </div>
+                  <input
+                    type="checkbox"
+                    checked={row.is_checked}
+                    onChange={(e) =>
+                      toggleRowSelection(row, e.currentTarget.checked)
+                    }
+                  ></input>
+                  {$t('$hotShop_table21')}
+                </div>
               )
             } else {
               return (
-              <div style="display:flex;align-items: center;justify-content: center;">
-                <ElCheckbox disabled>{$t('$hotShop_table21')}</ElCheckbox>
-                <Tooltip msg={$t('$hotShop_table22')}></Tooltip>
-              </div>
+                <div style="display:flex;align-items: center;justify-content: center;">
+                  <ElCheckbox disabled>{$t('$hotShop_table21')}</ElCheckbox>
+                  <Tooltip msg={$t('$hotShop_table22')}></Tooltip>
+                </div>
               )
             }
           }
@@ -210,13 +235,23 @@ export default {
     function toggleRowSelection(row, value) {
       if (value) {
         row.is_checked = true
-        if (!state.checked.some(e => e.platform_shop_code === row.platform_shop_code)) {
+        if (
+          !state.checked.some(
+            (e) => e.platform_shop_code === row.platform_shop_code
+          )
+        ) {
           state.checked.push(row)
         }
       } else {
         row.is_checked = false
-        if (state.checked.some(e => e.platform_shop_code === row.platform_shop_code)) {
-          const index = state.checked.findIndex(e => e.platform_shop_code === row.platform_shop_code)
+        if (
+          state.checked.some(
+            (e) => e.platform_shop_code === row.platform_shop_code
+          )
+        ) {
+          const index = state.checked.findIndex(
+            (e) => e.platform_shop_code === row.platform_shop_code
+          )
           state.checked.splice(index, 1)
         }
       }
@@ -232,8 +267,12 @@ export default {
       if (value) {
         state.result.forEach((item) => {
           item.is_checked = true
-          if (item.shop_noticeable && !item.shop_noticed &&
-            !state.checked.some((e) => e.platform_shop_code === item.platform_shop_code)
+          if (
+            item.shop_noticeable &&
+            !item.shop_noticed &&
+            !state.checked.some(
+              (e) => e.platform_shop_code === item.platform_shop_code
+            )
           ) {
             state.checked.push(item)
           }
@@ -275,8 +314,8 @@ export default {
 }
 </script>
 <style lang="scss" scoped>
-:deep( .q-btn){
+:deep(.q-btn) {
   border-radius: 5px;
-  margin-right: 5px
+  margin-right: 5px;
 }
 </style>

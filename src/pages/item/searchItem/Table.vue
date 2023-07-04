@@ -21,7 +21,7 @@
         <q-icon name="fas fa-list"></q-icon>
       </template>
       <template #btns>
-        <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+        <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
           <NButton
             colorType="white"
             class="btn"
@@ -31,7 +31,7 @@
             XLS DL
           </NButton>
         </div>
-        <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
+        <div class="q-mr-md" v-if="!getAllAuthPro('CsvDownloadForbidden')">
           <NButton
             colorType="white"
             class="btn"
