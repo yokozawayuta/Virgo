@@ -57,7 +57,7 @@ export default defineComponent({
       const delParams = {
         market: state.market,
         catalog_ids: checkedArray,
-        is_force: 1
+        is_force: 0
       }
       deleteCatalog(delParams)
         .then((res) => {

@@ -73,16 +73,16 @@ import {
   toRefs,
   watch,
   inject,
-  computed,
-  nextTick
+  computed
+  // nextTick
 } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import dayjs from 'dayjs'
+// import dayjs from 'dayjs'
 import { ElMessage, ElTooltip } from 'element-plus'
 
 import {
-  getItemList,
+  // getItemList,
   getCatalogList,
   orderCatalog,
   RESPONSE_CODE_SUCCESS
@@ -503,70 +503,70 @@ export default defineComponent({
     }
     const openDialog = () => {
       if (state.checked.length > 0) {
-        const today = dayjs()
-        const thirtyDaysAgo = today.subtract(30, 'day')
+        //   const today = dayjs()
+        //   const thirtyDaysAgo = today.subtract(30, 'day')
 
-        const errorID = []
-        const errorName = []
-        let nextStep = 0
-        state.checked.forEach((item, index) => {
-          const params = {
-            market: state.market,
-            catalog_id: item
-          }
-          getItemList(params).then((res) => {
-            if (res.data.code === RESPONSE_CODE_SUCCESS) {
-              const list = res.data.data.list
-              let count = 0
-              list.forEach((item2, index2) => {
-                const noticeDate = new Date(item2.notice_date)
-                if (thirtyDaysAgo < noticeDate) {
-                  count++
-                }
-              })
-              if (count > 0) {
-                ElMessage.error(
-                  $t('$deleteCatalogError', {
-                    catalog: state.checkedName[index],
-                    count
-                  })
-                )
-                errorID.push(state.checked[index])
-                errorName.push(state.checkedName[index])
-                nextTick(() => {
-                  if (errorID?.length > 0) {
-                    errorID.forEach((string) => {
-                      state.checked = state.checked.filter(
-                        (item) => item !== string
-                      )
-                    })
-                  }
-                  if (errorName?.length > 0) {
-                    errorName.forEach((string) => {
-                      state.checkedName = state.checkedName.filter(
-                        (item) => item !== string
-                      )
-                    })
-                  }
-                  nextTick(() => {
-                    if (state.checked?.length > 0) {
-                      nextStep++
-                    } else {
-                      clearAllCheckbox()
-                    }
-                  })
-                })
-              } else {
-                state.showDialog = true
-              }
-            }
-          })
-        })
-        nextTick(() => {
-          if (nextStep > 0) {
-            state.showDialog = true
-          }
-        })
+        //   const errorID = []
+        //   const errorName = []
+        //   let nextStep = 0
+        //   state.checked.forEach((item, index) => {
+        //     const params = {
+        //       market: state.market,
+        //       catalog_id: item
+        //     }
+        //     getItemList(params).then((res) => {
+        //       if (res.data.code === RESPONSE_CODE_SUCCESS) {
+        //         const list = res.data.data.list
+        //         let count = 0
+        //         list.forEach((item2, index2) => {
+        //           const noticeDate = new Date(item2.notice_date)
+        //           if (thirtyDaysAgo < noticeDate) {
+        //             count++
+        //           }
+        //         })
+        //         if (count > 0) {
+        //           ElMessage.error(
+        //             $t('$deleteCatalogError', {
+        //               catalog: state.checkedName[index],
+        //               count
+        //             })
+        //           )
+        //           errorID.push(state.checked[index])
+        //           errorName.push(state.checkedName[index])
+        //           nextTick(() => {
+        //             if (errorID?.length > 0) {
+        //               errorID.forEach((string) => {
+        //                 state.checked = state.checked.filter(
+        //                   (item) => item !== string
+        //                 )
+        //               })
+        //             }
+        //             if (errorName?.length > 0) {
+        //               errorName.forEach((string) => {
+        //                 state.checkedName = state.checkedName.filter(
+        //                   (item) => item !== string
+        //                 )
+        //               })
+        //             }
+        //             nextTick(() => {
+        //               if (state.checked?.length > 0) {
+        //                 nextStep++
+        //               } else {
+        //                 clearAllCheckbox()
+        //               }
+        //             })
+        //           })
+        //         } else {
+        //           state.showDialog = true
+        //         }
+        //       }
+        //     })
+        //   })
+        //   nextTick(() => {
+        //     if (nextStep > 0) {
+        state.showDialog = true
+        //   }
+        // })
       } else {
         ElMessage.error($t('$checkboxIsEmpty'))
       }
