@@ -223,6 +223,22 @@ export default {
                 state.shops.push(item.platform_shop_code)
               }
             })
+          } else {
+            const arr = cloneDeep(condition.platform_shop_codes)
+            condition.platform_shop_codes = []
+            state.shops = []
+            arr.forEach((item) => {
+              let flag = false
+              state.shopList[condition.market].forEach((items) => {
+                if (item === items.platform_shop_code) {
+                  flag = true
+                }
+              })
+              if (flag) {
+                condition.platform_shop_codes.push(item)
+                state.shops.push(item)
+              }
+            })
           }
           if (condition.date_type === 'month') {
             nextTick(() => {
