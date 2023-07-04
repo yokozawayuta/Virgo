@@ -434,7 +434,7 @@ export default {
                 }
                 return (
                   <span>
-                    <span>{$t('$7days')}</span>
+                    <span style="line-height: 20px">{$t('$7days')}</span>
                     <Tooltip msg={str}></Tooltip>
                   </span>
                 )
@@ -479,7 +479,7 @@ export default {
                 }
                 return (
                   <span>
-                    <span>{$t('$14days')}</span>
+                    <span style="line-height: 20px">{$t('$14days')}</span>
                     <Tooltip msg={str}></Tooltip>
                   </span>
                 )
@@ -524,7 +524,7 @@ export default {
                 }
                 return (
                   <span>
-                    <span>{$t('$30days')}</span>
+                    <span style="line-height: 20px">{$t('$30days')}</span>
                     <Tooltip msg={str}></Tooltip>
                   </span>
                 )

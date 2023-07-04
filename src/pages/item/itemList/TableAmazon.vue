@@ -381,7 +381,7 @@ export default defineComponent({
                   'span',
                   {},
                   [
-                    h('span', {}, $t('$7days')),
+                    h('span', { style: 'line-height:20px;' }, $t('$7days')),
                     h(Tooltip, {
                       msg: messageFor7days()
                     })
@@ -439,7 +439,7 @@ export default defineComponent({
                   'span',
                   {},
                   [
-                    h('span', {}, $t('$14days')),
+                    h('span', { style: 'line-height:20px;' }, $t('$14days')),
                     h(Tooltip, {
                       msg: messageFor14days()
                     })
@@ -494,7 +494,7 @@ export default defineComponent({
                   }
                 }
                 return h('span', {}, [
-                  h('span', {}, $t('$30days')),
+                  h('span', { style: 'line-height:20px;' }, $t('$30days')),
                   h(Tooltip, {
                     msg: messageFor30days()
                   })
