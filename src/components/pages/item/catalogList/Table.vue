@@ -67,22 +67,12 @@
 </template>
 
 <script>
-import {
-  defineComponent,
-  reactive,
-  toRefs,
-  watch,
-  inject,
-  computed
-  // nextTick
-} from 'vue'
+import { defineComponent, reactive, toRefs, watch, inject, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-// import dayjs from 'dayjs'
 import { ElMessage, ElTooltip } from 'element-plus'
 
 import {
-  // getItemList,
   getCatalogList,
   orderCatalog,
   RESPONSE_CODE_SUCCESS
@@ -92,10 +82,8 @@ import store from 'src/store/index.js'
 import { getSmallImg, useMixPagination, numFormat } from 'src/util/'
 
 import { ChartFrame, NButton, NTable, ResultFrame } from 'src/components/'
-import {
-  ItemDeleteCatalogDialog,
-  ItemRenameCatalog
-} from 'src/components/pages/item/'
+import ItemDeleteCatalogDialog from 'src/components/pages/item/catalogList/partials/ItemDeleteCatalogDialog.vue'
+import ItemRenameCatalog from 'src/components/pages/item/catalogList/partials/ItemRenameCatalog.vue'
 
 export default defineComponent({
   name: 'CatalogListTable',

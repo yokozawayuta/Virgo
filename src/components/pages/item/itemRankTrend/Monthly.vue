@@ -45,7 +45,7 @@ import {
   NButton,
   ResultFrame
 } from 'src/components/'
-import { ItemChartMonthlySales } from 'src/components/pages/item/'
+import ItemChartMonthlySales from 'src/components/pages/item/itemRankTrend/partials/ItemChartMonthlySales.vue'
 
 export default defineComponent({
   name: 'ItemRankTrendMonthlyTrend',

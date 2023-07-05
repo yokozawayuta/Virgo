@@ -64,11 +64,10 @@ import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
 import { getMonthsInRange, NDownLoad, numFormat } from 'src/util/'
 
 import { ItemBreadcrumbOld, ItemBreadCrumb } from 'src/components/pages/item/'
+import Condition from 'src/components/pages/item/trend/Condition.vue'
+import Result from 'src/components/pages/item/trend/Result.vue'
 
 import { initDate } from 'src/pages/shop/commonJs/date'
-
-import Condition from './Condition'
-import Result from './Result.vue'
 
 export default defineComponent({
   components: {

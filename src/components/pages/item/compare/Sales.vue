@@ -5,10 +5,8 @@
 <script>
 import { defineComponent, reactive, toRefs, watch, inject, nextTick } from 'vue'
 
-import {
-  ItemCompareSalesChart,
-  ItemCompareSalesCondition
-} from 'src/components/pages/item/'
+import ItemCompareSalesChart from 'src/components/pages/item/compare/partials/ItemCompareSalesChart.vue'
+import ItemCompareSalesCondition from 'src/components/pages/item/compare/partials/ItemCompareSalesCondition.vue'
 
 export default defineComponent({
   name: '',

@@ -9,10 +9,8 @@ import { useRoute } from 'vue-router'
 import { ITEM_URL } from 'src/api/item.js'
 import { NDownLoad } from 'src/util/download'
 
-import {
-  ItemCompareRankingChart,
-  ItemCompareRankingCondition
-} from 'src/components/pages/item/'
+import ItemCompareRankingChart from 'src/components/pages/item/compare/partials/ItemCompareRankingChart.vue'
+import ItemCompareRankingCondition from 'src/components/pages/item/compare/partials/ItemCompareRankingCondition.vue'
 
 export default defineComponent({
   name: 'ItemCompareRanking',

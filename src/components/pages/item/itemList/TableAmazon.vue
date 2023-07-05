@@ -139,10 +139,10 @@ import NSelect from 'src/components/form/NSelect'
 import {
   ItemCompare,
   ItemComparisonMethodDescriptionDialog,
-  ItemConfirmDialog,
-  ItemDeleteItemDialog,
   ItemNoticePanel
 } from 'src/components/pages/item/'
+import ItemConfirmDialog from 'src/components/pages/item/itemList/partials/ItemConfirmDialog.vue'
+import ItemDeleteItemDialog from 'src/components/pages/item/itemList/partials/ItemDeleteItemDialog.vue'
 
 export default defineComponent({
   name: 'ItemList',
