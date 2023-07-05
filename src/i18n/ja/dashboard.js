@@ -154,7 +154,7 @@ export default {
   $dashboard_dateType: '集計データ',
   $dashboard_growInfo: '成長要因',
   $Dashboard: 'DashBoard',
-  $dashboard_info: '详细',
+  $dashboard_info: '詳細',
   $dashboard_strategy: '施策一覧',
   $dashboard_grow_title: 'イベント',
   $dashboard_grow_title1:
