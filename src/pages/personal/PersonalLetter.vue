@@ -22,6 +22,7 @@
 
 <script>
 import { ref } from 'vue'
+
 import { getLetter } from 'src/api/personalInformation.js'
 
 export default {

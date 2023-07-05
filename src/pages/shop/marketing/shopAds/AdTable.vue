@@ -7,7 +7,12 @@
         </div>
       </template>
       <template #content>
-        <NTable :tableName="tableName" :tableData="result" border :arraySpanMethod="spanMethod">
+        <NTable
+          :tableName="tableName"
+          :tableData="result"
+          border
+          :arraySpanMethod="spanMethod"
+        >
           <template #empty>
             <div style="color: #000">
               {{ $t('$scale_table9') }}
@@ -19,11 +24,13 @@
   </div>
 </template>
 <script>
+import { reactive, toRefs, watch } from 'vue'
+
+import { $t } from 'src/boot/i18n'
+import { numFormat } from 'src/util/numFormat.js'
+
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
-import { reactive, toRefs, watch } from 'vue'
-import { numFormat } from 'src/util/numFormat.js'
-import { $t } from 'src/boot/i18n'
 export default {
   name: 'AdTable',
   components: {
@@ -47,12 +54,16 @@ export default {
         return
       }
       const dataTmp = []
-      props.data?.list.forEach(item => {
+      props.data?.list.forEach((item) => {
         item.sales = numFormat(item.sales / 1000)
         item.hot_item_num = numFormat(item.hot_item_num)
         let flag = false
-        item.ads.forEach(ad => {
-          dataTmp.push({ ...item, ...ad, rowSpan: !flag ? item.ads.length : '' })
+        item.ads.forEach((ad) => {
+          dataTmp.push({
+            ...item,
+            ...ad,
+            rowSpan: !flag ? item.ads.length : ''
+          })
           flag = true
         })
       })
@@ -85,7 +96,11 @@ export default {
         prop: 'ad_page',
         render(h, row) {
           if (row.ad_page) {
-            return (<a href={row.ad_page} target="_blank">{ $t('$shop_marketing_6')}</a>)
+            return (
+              <a href={row.ad_page} target="_blank">
+                {$t('$shop_marketing_6')}
+              </a>
+            )
           } else {
             return ''
           }
@@ -96,7 +111,11 @@ export default {
         prop: 'shop_page',
         render(h, row) {
           if (row.shop_page) {
-            return (<a href={row.shop_page} target="_blank">{ $t('$shop_marketing_6')}</a>)
+            return (
+              <a href={row.shop_page} target="_blank">
+                {$t('$shop_marketing_6')}
+              </a>
+            )
           } else {
             return ''
           }
@@ -149,7 +168,11 @@ export default {
         prop: 'ad_page',
         render(h, row) {
           if (row.ad_page) {
-            return (<a href={row.ad_page} target="_blank">{ $t('$shop_marketing_6')}</a>)
+            return (
+              <a href={row.ad_page} target="_blank">
+                {$t('$shop_marketing_6')}
+              </a>
+            )
           } else {
             return ''
           }
@@ -158,7 +181,8 @@ export default {
       {
         label: $t('$shop_marketing_18'),
         prop: 'cpc_text'
-      }, {
+      },
+      {
         label: $t('$shop_marketing_19'),
         prop: 'cpc_img'
       }

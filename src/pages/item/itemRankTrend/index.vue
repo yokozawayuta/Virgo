@@ -38,7 +38,7 @@ import Daily from 'src/pages/item/itemRankTrend/Daily'
 import Monthly from 'src/pages/item/itemRankTrend/Monthly'
 
 export default defineComponent({
-  name: 'itemRankTrendindex',
+  name: 'itemRankTrendIndex',
   components: {
     ItemBreadcrumbOld,
     Monthly,
@@ -90,14 +90,25 @@ export default defineComponent({
     }
     checkParams()
     const stateRef = toRefs(state)
+
+    const checkEncoded = (code) => {
+      const regex = /[@:]/
+      if (regex.test(code)) {
+        return code
+      } else {
+        return decodeURIComponent(code)
+      }
+    }
+
     const linkTo = (name) => {
+      const uic = checkEncoded(route.query?.unique_item_code)
       router.push({
         name,
         state: {},
         query: {
           Cpage: state.market,
           catalogId: state.catalogId,
-          unique_item_codes: route.query?.unique_item_code,
+          unique_item_codes: uic,
           type: 'price',
           cid_path: ''
         }

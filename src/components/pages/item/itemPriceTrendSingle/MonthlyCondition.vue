@@ -75,12 +75,12 @@ export default defineComponent({
 <style lang="scss" scoped>
 .month-condition {
   // width: 100%;
-  padding: 15px;
   background-color: #fafafa;
-  box-shadow: 0 0 4px rgb(0 0 0 / 8%) inset;
   border: solid 1px #eee;
   border-radius: 4px;
-  margin-top: 10px;
+  box-shadow: 0 0 4px rgb(0 0 0 / 8%) inset;
   margin-bottom: 10px;
+  margin-top: 10px;
+  padding: 15px;
 }
 </style>

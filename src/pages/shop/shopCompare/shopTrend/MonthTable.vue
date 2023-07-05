@@ -20,15 +20,18 @@
   </div>
 </template>
 <script>
-import ChartFrame from 'src/components/ChartFrame'
-import NTable from 'src/components/NTable'
 import { reactive, toRefs, watch } from 'vue'
-import { numFormat } from 'src/util/numFormat.js'
-import { cloneDeep } from 'lodash'
-import { $t } from 'src/boot/i18n'
-import NButton from 'src/components/NButton'
 import { useRoute } from 'vue-router'
+
+import { cloneDeep } from 'lodash'
+
+import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
+import { numFormat } from 'src/util/numFormat.js'
+
+import ChartFrame from 'src/components/ChartFrame'
+import NButton from 'src/components/NButton'
+import NTable from 'src/components/NTable'
 export default {
   name: 'TrendTable',
   components: {
@@ -53,13 +56,13 @@ export default {
       if (list.length === 0) {
         return
       }
-      list.forEach(shop => {
+      list.forEach((shop) => {
         const shopDetail = {
           platform_shop_code: shop.platform_shop_code,
           shop_url: shop.shop_url,
           shop_title: shop.shop_title
         }
-        shop.trend.forEach(trend => {
+        shop.trend.forEach((trend) => {
           shopDetail[trend.date] = numFormat(trend.sales / 1000)
         })
         state.result.push(shopDetail)
@@ -73,7 +76,12 @@ export default {
         render(h, row) {
           return (
             <div>
-                <NButton colorType="white" onClick={() => jump(row.platform_shop_code)}>{$t('$shop_compareShop_21')}</NButton>
+              <NButton
+                colorType="white"
+                onClick={() => jump(row.platform_shop_code)}
+              >
+                {$t('$shop_compareShop_21')}
+              </NButton>
             </div>
           )
         },
@@ -87,7 +95,9 @@ export default {
         render(h, row) {
           return h(
             <div>
-              <a href={row.shop_url} target="_blank">{row.shop_title}</a>
+              <a href={row.shop_url} target="_blank">
+                {row.shop_title}
+              </a>
             </div>
           )
         }
@@ -96,7 +106,7 @@ export default {
 
     function geneHeader() {
       const arrObj = {}
-      props.data?.dates?.forEach(item => {
+      props.data?.dates?.forEach((item) => {
         const year = item.substring(0, 4)
         const month = item.substring(5, 7)
         if (arrObj[year]) {
@@ -106,12 +116,12 @@ export default {
         }
       })
       state.tableName = cloneDeep(tableNameList)
-      Object.keys(arrObj).forEach(year => {
+      Object.keys(arrObj).forEach((year) => {
         const obj = {
           label: year,
           children: []
         }
-        arrObj[year].forEach(month => {
+        arrObj[year].forEach((month) => {
           obj.children.push({
             label: month + $t('$shop_compareShop_24'),
             width: 100,
@@ -140,7 +150,10 @@ export default {
 
     function jump(platformShopCode) {
       const routeData = router.resolve({
-        query: { platform_shop_code: encodeURIComponent(platformShopCode), Cpage: state.market },
+        query: {
+          platform_shop_code: encodeURIComponent(platformShopCode),
+          Cpage: state.market
+        },
         name: 'itemList'
       })
       window.open(routeData.href, '_blank')

@@ -247,8 +247,6 @@ import {
   SHOP_URL
 } from 'src/api/shop.js'
 import { $t } from 'src/boot/i18n'
-
-// import { open, close } from 'src/util/loading.js'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 import { NDownLoad } from 'src/util/download'

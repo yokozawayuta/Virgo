@@ -1,7 +1,7 @@
 import { _post } from 'boot/axios'
 import { cloneDeep } from 'lodash'
 
-const MAKERGROWTH_URL = {
+export const MAKERGROWTH_URL = {
   GETCHILDCATEGORIES: '/growth/get-category-infos',
   SAVENOTICEMAKER: '/growth/save-notice-maker',
   GETMAKER: '/growth/get-maker',

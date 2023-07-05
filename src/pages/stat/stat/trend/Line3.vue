@@ -4,27 +4,36 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
-          {{isTg ? $t('$maker3'):$t('$trend_line8')}}
+          {{ isTg ? $t('$maker3') : $t('$trend_line8') }}
         </div>
       </template>
       <template #content>
-        <div v-if="isTg" class="total">{{$t('$maker4')}}</div>
-        <div :id="chartId + 'line3'" style="height: 400px" v-if="!showNoData"></div>
+        <div v-if="isTg" class="total">{{ $t('$maker4') }}</div>
+        <div
+          :id="chartId + 'line3'"
+          style="height: 400px"
+          v-if="!showNoData"
+        ></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
         <div class="b-flex b-justify-center">
-          <NLegend :legend="legend" :legendToggleSelect="legendToggleSelect"> </NLegend>
+          <NLegend
+            :legend="legend"
+            :legendToggleSelect="legendToggleSelect"
+          ></NLegend>
         </div>
       </template>
     </ChartFrame>
   </div>
 </template>
 <script>
-import ChartFrame from 'src/components/ChartFrame'
-import NLegend from 'src/components/NLegend'
 import { reactive, toRefs, onMounted } from 'vue'
+
+import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
 import { numFormat, addPercent, getXox } from 'src/util/numFormat.js'
-import { $t } from 'src/boot/i18n'
+
+import ChartFrame from 'src/components/ChartFrame'
+import NLegend from 'src/components/NLegend'
 export default {
   name: 'Line3',
   components: {
@@ -68,7 +77,13 @@ export default {
           params.forEach((item) => {
             data =
               data +
-              `<tr><td style="color:${item.color}">${item.seriesName}</td><td>:</td><td style="padding-left:20px">${$t('$trend_line9')}${item.data.sales_dod}</td><td style="padding-left:20px">${$t('$trend_line10')}${item.data.sales_yoy}</td></tr>`
+              `<tr><td style="color:${item.color}">${
+                item.seriesName
+              }</td><td>:</td><td style="padding-left:20px">${$t(
+                '$trend_line9'
+              )}${item.data.sales_dod}</td><td style="padding-left:20px">${$t(
+                '$trend_line10'
+              )}${item.data.sales_yoy}</td></tr>`
           })
           data = data + '</table>'
           const html =
@@ -138,7 +153,7 @@ export default {
       setOption(mergedOption)
       init()
       const myChart = getMyChart()
-      state.legend.forEach(item => {
+      state.legend.forEach((item) => {
         if (!item.isActive) {
           myChart.dispatchAction({
             type: 'legendToggleSelect',

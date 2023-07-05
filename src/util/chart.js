@@ -1,10 +1,13 @@
-import { cloneDeep } from 'lodash'
-import * as echarts from 'echarts'
 import { nextTick } from 'vue'
-/* eslint-disable camelcase */
-import { formatSalesUnit, formatNumUnit } from './numFormat'
-import { getRotate } from 'src/util/chartsRotate.js'
+
+import * as echarts from 'echarts'
+import { cloneDeep } from 'lodash'
 import tinycolor from 'tinycolor2'
+
+import { getRotate } from 'src/util/chartsRotate.js'
+
+import { formatSalesUnit, formatNumUnit } from './numFormat'
+/* eslint-disable camelcase */
 /*
     options = {
        type:  'line'||'bar'||"pie",
@@ -186,7 +189,11 @@ const createColors = function (pre_colorBases, pre_color_step) {
   ) {
     for (k = 0, len = pre_colorBases.length; k < len; k++) {
       base = pre_colorBases[k]
-      colors.push(tinycolor(base).lighten(i * colorStpVal).toString())
+      colors.push(
+        tinycolor(base)
+          .lighten(i * colorStpVal)
+          .toString()
+      )
     }
   }
   for (
@@ -196,7 +203,11 @@ const createColors = function (pre_colorBases, pre_color_step) {
   ) {
     for (m = 0, len1 = pre_colorBases.length; m < len1; m++) {
       base = pre_colorBases[m]
-      colors.push(tinycolor(base).darken(i * colorStpVal).toString())
+      colors.push(
+        tinycolor(base)
+          .darken(i * colorStpVal)
+          .toString()
+      )
     }
   }
   const temp = []
@@ -363,7 +374,6 @@ function useChart(options) {
             }
           },
           item
-
         )
       })
     }
@@ -412,7 +422,6 @@ function useChart(options) {
     return myChart
   }
   return {
-
     baseOption,
     mergeOption,
     drawChart,
@@ -425,4 +434,11 @@ function useChart(options) {
   }
 }
 
-export { useChart, colorArr, formatSalesUnit, formatNumUnit, barBaseOption, PieBaseOption }
+export {
+  useChart,
+  colorArr,
+  formatSalesUnit,
+  formatNumUnit,
+  barBaseOption,
+  PieBaseOption
+}

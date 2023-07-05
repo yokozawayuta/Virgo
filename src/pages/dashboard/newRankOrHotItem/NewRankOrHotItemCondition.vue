@@ -113,12 +113,17 @@ export default {
         ? '【' + $t('$dashboard_report_' + props.reportType) + '】'
         : props.defaultCondition?.report_title,
       cid_path: isEmpty.value ? '' : props.defaultCondition?.cid_path,
-      last_7_sales_start: isEmpty.value
-        ? ''
-        : Math.round((props.defaultCondition?.last_7_sales_start || 0) / 1000),
-      last_7_sales_end: isEmpty.value
-        ? ''
-        : Math.round((props.defaultCondition?.last_7_sales_end || 0) / 1000),
+      last_7_sales_start:
+        isEmpty.value ||
+        isNaN(Number(props.defaultCondition?.last_7_sales_start))
+          ? ''
+          : Math.round(
+              (props.defaultCondition?.last_7_sales_start || 0) / 1000
+            ),
+      last_7_sales_end:
+        isEmpty.value || isNaN(Number(props.defaultCondition?.last_7_sales_end))
+          ? ''
+          : Math.round((props.defaultCondition?.last_7_sales_end || 0) / 1000),
       price_start: isEmpty.value ? '' : props.defaultCondition?.price_start,
       price_end: isEmpty.value ? '' : props.defaultCondition?.price_end,
       rate: isEmpty.value ? '100' : props.defaultCondition?.rate

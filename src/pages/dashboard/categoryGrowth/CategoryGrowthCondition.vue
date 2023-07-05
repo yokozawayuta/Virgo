@@ -101,7 +101,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, toRaw, ref, computed } from 'vue'
+import { reactive, toRefs, toRaw, ref, computed, watch } from 'vue'
 
 import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
@@ -132,16 +132,17 @@ export default {
         : props.defaultCondition?.compare_type,
       is_increased: isEmpty.value ? '1' : props.defaultCondition?.is_increased,
       is_leaf: isEmpty.value ? '1' : props.defaultCondition?.is_leaf,
-      sales_start: isEmpty.value
-        ? '10000'
-        : Math.round((props.defaultCondition?.sales_start || 0) / 1000)
+      sales_start:
+        isEmpty.value || isNaN(Number(props.defaultCondition?.sales_start))
+          ? '10000'
+          : Math.round((props.defaultCondition?.sales_start || 0) / 1000)
     })
 
     const monthOption = ref([])
     const level = ref('二')
     const categoryRef = ref(null)
 
-    function getDateRange(flage) {
+    function getDateRange() {
       getDateRangeApi({ market: condition.market || 'rakuten' }).then((res) => {
         if (res.data.code === 20000) {
           const startMonth = new Date(res.data.data.startMonth)
@@ -202,6 +203,15 @@ export default {
       }
       level.value = map[categoryRef.value.categoryList.length]
     }
+
+    watch(
+      () => condition.market,
+      () => {
+        getDateRange()
+        condition.target_date = '0000-00'
+      }
+    )
+
     return {
       condition: toRaw(condition),
       ...toRefs(condition),

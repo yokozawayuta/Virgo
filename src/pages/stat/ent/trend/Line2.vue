@@ -1,39 +1,55 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload" :collapse="true">
+    <ChartFrame
+      :chartId="chartId"
+      @resize="resize"
+      @download="emitDownload"
+      :collapse="true"
+    >
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
-          {{$t('$trend_line3')}}
+          {{ $t('$trend_line3') }}
           <div>
-            <Tooltip
-              class="tooltip"
-              :msg="$t('$trend_line2')"
-            ></Tooltip>
+            <Tooltip class="tooltip" :msg="$t('$trend_line2')"></Tooltip>
           </div>
         </div>
       </template>
       <template #content>
-        <div :id="chartId + 'line2'" style="height: 400px" v-if="!showNoData"></div>
+        <div
+          :id="chartId + 'line2'"
+          style="height: 400px"
+          v-if="!showNoData"
+        ></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
         <div class="b-flex b-justify-center">
-          <NLegend :legend="legend" :legendToggleSelect="legendToggleSelect"> </NLegend>
+          <NLegend
+            :legend="legend"
+            :legendToggleSelect="legendToggleSelect"
+          ></NLegend>
         </div>
         <p>
-          {{$t('$trend_line4')}}
+          {{ $t('$trend_line4') }}
         </p>
       </template>
     </ChartFrame>
   </div>
 </template>
 <script>
-import ChartFrame from 'src/components/ChartFrame'
-import Tooltip from 'src/components/Tooltip'
-import NLegend from 'src/components/NLegend'
 import { reactive, toRefs, onMounted } from 'vue'
-import { useChart } from 'src/util/chart.js'
-import { numFormat, getXox, addPercent, getUpOrDown } from 'src/util/numFormat.js'
+
 import { $t } from 'src/boot/i18n'
+import { useChart } from 'src/util/chart.js'
+import {
+  numFormat,
+  getXox,
+  addPercent,
+  getUpOrDown
+} from 'src/util/numFormat.js'
+
+import ChartFrame from 'src/components/ChartFrame'
+import NLegend from 'src/components/NLegend'
+import Tooltip from 'src/components/Tooltip'
 export default {
   name: 'Line2',
   components: {
@@ -75,7 +91,9 @@ export default {
           const title = `<div>${params.name}</div>`
           let data = `<table>
                         <tr>
-                          <td style="color:${params.color}">${params.seriesName}</td>
+                          <td style="color:${params.color}">${
+            params.seriesName
+          }</td>
                           <td style="margin-left:30px">${$t('$trend_line5')}:
                           <span class="${params.data.valueSign}">
                             ${params.data.yoy}
@@ -143,15 +161,19 @@ export default {
           const avgTrend = avg.trend
           trendArr.push({
             value: getXox(trendData[props.showType + '_yoy'], 0),
-            yoy: addPercent(numFormat(getXox(trendData[props.showType + '_yoy'], 0), 2)),
+            yoy: addPercent(
+              numFormat(getXox(trendData[props.showType + '_yoy'], 0), 2)
+            ),
             valueSign: getUpOrDown(trendData[props.showType + '_yoy']),
-            avg: addPercent(numFormat(getXox(avgTrend[date][props.showType + '_yoy'], 0), 2)),
+            avg: addPercent(
+              numFormat(getXox(avgTrend[date][props.showType + '_yoy'], 0), 2)
+            ),
             avgSign: getUpOrDown(avgTrend[date][props.showType + '_yoy']),
             diff: addPercent(
               numFormat(
                 getXox(trendData[props.showType + '_yoy'], 0) -
-                  getXox(avgTrend[date][props.showType + '_yoy'], 0)
-                , 2
+                  getXox(avgTrend[date][props.showType + '_yoy'], 0),
+                2
               )
             ),
             diffSign: getUpOrDown(
@@ -181,7 +203,9 @@ export default {
       avg.trend.forEach((trendData) => {
         trendArr.push({
           value: getXox(trendData[props.showType + '_yoy'], 0),
-          yoy: addPercent(numFormat(getXox(trendData[props.showType + '_yoy'], 0), 2))
+          yoy: addPercent(
+            numFormat(getXox(trendData[props.showType + '_yoy'], 0), 2)
+          )
         })
       })
       seriesData.push({
@@ -221,7 +245,7 @@ export default {
       setOption(mergedOption)
       init()
       const myChart = getMyChart()
-      state.legend.forEach(item => {
+      state.legend.forEach((item) => {
         if (!item.isActive) {
           myChart.dispatchAction({
             type: 'legendToggleSelect',

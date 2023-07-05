@@ -82,7 +82,6 @@ import { numFormat } from 'src/util/numFormat.js'
 import ChartFrame from 'src/components/ChartFrame'
 import NButton from 'src/components/NButton'
 import NTable from 'src/components/NTable'
-
 import ToolTip from 'src/components/Tooltip'
 
 import { colorExplosive } from '../commonJs/colorExplosive.js'

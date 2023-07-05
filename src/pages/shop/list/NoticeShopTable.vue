@@ -79,16 +79,14 @@ import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 import { NDownLoad } from 'src/util/download'
 import { useMixPagination } from 'src/util/mixPagination.js'
-
 import { numFormat } from 'src/util/numFormat.js'
+
 import ChartFrame from 'src/components/ChartFrame'
+import NButton from 'src/components/NButton'
 import NTable from 'src/components/NTable'
 import ToolTip from 'src/components/Tooltip'
 
-import NButton from 'src/components/NButton'
-
 import { colorExplosive } from '../commonJs/colorExplosive.js'
-
 import Chart from './Chart'
 
 export default {

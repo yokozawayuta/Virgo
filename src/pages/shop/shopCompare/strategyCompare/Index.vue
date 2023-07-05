@@ -3,16 +3,25 @@
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" class="shop-form">
         <el-form-item :label="$t('$shop_compareShop_13')">
-           <DateRange
+          <DateRange
             v-model:startMonth="dateStart"
             v-model:endMonth="dateEnd"
             :monthArr="monthOption"
           />
         </el-form-item>
         <el-form-item label="ジャンル">
-          <CategoryCascadeSales :cidPath="cid_path" @callback="getCategory" :platform_shop_codes="platform_shop_codes" ref="categoryRef"></CategoryCascadeSales>
+          <CategoryCascadeSales
+            :cidPath="cid_path"
+            @callback="getCategory"
+            :platform_shop_codes="platform_shop_codes"
+            ref="categoryRef"
+          ></CategoryCascadeSales>
         </el-form-item>
-        <div class="b-flex"><NButton colorType="blue" @click="fakeSearch">{{$t('$shop_compareShop_15')}}</NButton></div>
+        <div class="b-flex">
+          <NButton colorType="blue" @click="fakeSearch">
+            {{ $t('$shop_compareShop_15') }}
+          </NButton>
+        </div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
@@ -25,29 +34,31 @@
           :category="categoryTitle"
         ></ChartTable>
         <div class="q-mt-md">
-            <MonthTable :data="result" @download="handleDownload"></MonthTable>
+          <MonthTable :data="result" @download="handleDownload"></MonthTable>
         </div>
-
       </div>
     </ResultFrame>
   </div>
 </template>
 <script>
-import ConditionFrame from 'src/components/ConditionFrame'
-import ResultFrame from 'src/components/ResultFrame'
-import { useRoute } from 'vue-router'
 import { reactive, toRefs } from 'vue'
+import { useRoute } from 'vue-router'
+
 import { getStrategyCompare, SHOP_URL } from 'src/api/shop.js'
-import DateRange from 'src/components/DateRange'
-import ChartTable from './ChartTable'
-import NButton from 'src/components/NButton'
-import { NDownLoad } from 'src/util/download'
-import MonthTable from '../shopTrend/MonthTable'
-import { getMonthsInRange } from 'src/util/date.js'
-import CategoryCascadeSales from 'src/components/categorySales'
-import { getCompareShop } from '../../list/compare/compare'
 import router from 'src/router/index.js'
+import { getMonthsInRange } from 'src/util/date.js'
+import { NDownLoad } from 'src/util/download'
+
+import ConditionFrame from 'src/components/ConditionFrame'
+import DateRange from 'src/components/DateRange'
+import NButton from 'src/components/NButton'
+import ResultFrame from 'src/components/ResultFrame'
+import CategoryCascadeSales from 'src/components/categorySales'
+
 import { getShopMonth } from '../../commonJs/date.js'
+import { getCompareShop } from '../../list/compare/compare'
+import MonthTable from '../shopTrend/MonthTable'
+import ChartTable from './ChartTable'
 export default {
   name: 'Index',
   components: {
@@ -75,8 +86,10 @@ export default {
       categoryRef: null
     })
 
-    const result = getCompareShop((route.query?.Cpage || 'rakuten') + 'NewShopIds')
-    result.forEach(item => {
+    const result = getCompareShop(
+      (route.query?.Cpage || 'rakuten') + 'NewShopIds'
+    )
+    result.forEach((item) => {
       state.platform_shop_codes.push(item.platform_shop_code)
     })
 
