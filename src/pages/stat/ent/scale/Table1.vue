@@ -2,19 +2,30 @@
   <div>
     <ChartFrame @download="emitDownload" :collapse="true">
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>{{$t('$scale_table1')}}
+        <q-icon name="fas fa-list"></q-icon>
+        {{ $t('$scale_table1') }}
       </template>
 
       <template #content>
-        <NTable :tableName="tableName" :tableData="result" border  :header-cell-style="{ background: '#f5f7fa' }">
+        <NTable
+          :tableName="tableName"
+          :tableData="result"
+          border
+          :header-cell-style="{ background: '#f5f7fa' }"
+        >
           <template #empty>
             <div style="color: #000">
-              {{$t('$scale_table9')}}
+              {{ $t('$scale_table9') }}
             </div>
           </template>
         </NTable>
       </template>
-        <template #btns v-if="$store.getters['example/getAllAuthPro']('CsvDownload') && showDlall">
+      <template
+        #btns
+        v-if="
+          $store.getters['example/getAllAuthEnt']('CsvDownload') && showDlall
+        "
+      >
         <NormalBtn
           class="btn"
           label="XLS DL"
@@ -27,7 +38,7 @@
           iconLeft="fas fa-download"
           @click.stop="emitDownload('csv')"
         ></NormalBtn>
-          <NormalBtn
+        <NormalBtn
           class="btn"
           label="XLS ALL"
           iconLeft="fas fa-download"
@@ -38,12 +49,15 @@
   </div>
 </template>
 <script>
+import { reactive, toRefs, nextTick } from 'vue'
+
+import { cloneDeep } from 'lodash'
+
+import { $t } from 'src/boot/i18n'
+import { numFormat, getShare } from 'src/util/numFormat.js'
+
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
-import { reactive, toRefs, nextTick } from 'vue'
-import { numFormat, getShare } from 'src/util/numFormat.js'
-import { cloneDeep } from 'lodash'
-import { $t } from 'src/boot/i18n'
 import NormalBtn from 'src/components/NormalBtn'
 export default {
   name: 'Table1',
@@ -87,37 +101,47 @@ export default {
       dataTmp.forEach((item, index) => {
         const dataObj = {
           title: item.title,
-          [props.showType]: props.showType === 'sales' ? numFormat(item[props.showType] / 1000) : numFormat(item[props.showType]),
+          [props.showType]:
+            props.showType === 'sales'
+              ? numFormat(item[props.showType] / 1000)
+              : numFormat(item[props.showType]),
           [props.showType + '_o']: item[props.showType],
-          [props.showType + '_share']: getShare(item[props.showType + '_share'], '-'),
+          [props.showType + '_share']: getShare(
+            item[props.showType + '_share'],
+            '-'
+          ),
           [props.showType + '_share_o']: item[props.showType + '_share']
         }
         state.result.push(dataObj)
       })
     }
     nextTick(() => {
-      state.tableName = [{
-        label: '',
-        width: 'auto',
-        prop: 'title',
-        minWidth: 400,
-        render(h, row) {
-          return <div style="font-weight:700">{row.title}</div>
+      state.tableName = [
+        {
+          label: '',
+          width: 'auto',
+          prop: 'title',
+          minWidth: 400,
+          render(h, row) {
+            return <div style="font-weight:700">{row.title}</div>
+          }
+        },
+        {
+          label:
+            props.showType === 'sales'
+              ? $t('$trend_table4')
+              : $t('$trend_table5'),
+          width: 400,
+          fitColumn: true,
+          prop: props.showType
+        },
+        {
+          label: $t('$trend_table3'),
+          width: 400,
+          fitColumn: true,
+          prop: props.showType + '_share'
         }
-      },
-      {
-        label: props.showType === 'sales' ? $t('$trend_table4') : $t('$trend_table5'),
-        width: 400,
-        fitColumn: true,
-        prop: props.showType
-      },
-      {
-        label: $t('$trend_table3'),
-        width: 400,
-        fitColumn: true,
-        prop: props.showType + '_share'
-
-      }]
+      ]
       geneData()
     })
 
@@ -133,7 +157,7 @@ export default {
 }
 </script>
 <style scoped lang="scss">
-.btn{
-  margin-right: 8px
+.btn {
+  margin-right: 8px;
 }
 </style>

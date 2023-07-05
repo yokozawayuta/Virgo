@@ -4,7 +4,7 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-bar"></q-icon>
-          {{$t('$scale_bar4')}}
+          {{ $t('$scale_bar4') }}
         </div>
       </template>
       <template #content>
@@ -23,8 +23,8 @@
               })
             }}
           </div>
-         </template>
-         <template v-else>
+        </template>
+        <template v-else>
           <div class="total" v-if="showType === 'sales'">
             {{
               $t('$maker1', {
@@ -34,38 +34,53 @@
             }}
           </div>
         </template>
-        <div :id="chartId + 'bar'" :style="{height: height + 'px', minHeight: '400px'}"  v-if="!showNoData"></div>
+        <div
+          :id="chartId + 'bar'"
+          :style="{ height: height + 'px', minHeight: '400px' }"
+          v-if="!showNoData"
+        ></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
       </template>
-       <template #btns v-if="$store.getters['example/getAllAuthPro']('CsvDownload') && showDlall">
-
-          <NormalBtn
-            class="btn"
-            label="XLS DL"
-            iconLeft="fas fa-download"
-            @click.stop="emitDownload('xls')"
-          ></NormalBtn>
-          <NormalBtn
-            class="btn"
-            label="CSV DL"
-            iconLeft="fas fa-download"
-            @click.stop="emitDownload('csv')"
-          ></NormalBtn>
-           <NormalBtn
-            class="btn"
-            label="XLS ALL"
-            iconLeft="fas fa-download"
-            @click.stop="emitDownload('xls_all')"
-          ></NormalBtn>
+      <template
+        #btns
+        v-if="
+          !$store.getters['example/getAllAuthPro']('CsvDownloadForbidden') &&
+          showDlall
+        "
+      >
+        <NormalBtn
+          class="btn"
+          label="XLS DL"
+          iconLeft="fas fa-download"
+          @click.stop="emitDownload('xls')"
+        ></NormalBtn>
+        <NormalBtn
+          class="btn"
+          label="CSV DL"
+          iconLeft="fas fa-download"
+          @click.stop="emitDownload('csv')"
+        ></NormalBtn>
+        <NormalBtn
+          class="btn"
+          label="XLS ALL"
+          iconLeft="fas fa-download"
+          @click.stop="emitDownload('xls_all')"
+        ></NormalBtn>
       </template>
     </ChartFrame>
   </div>
 </template>
 <script>
-import ChartFrame from 'src/components/ChartFrame'
 import { reactive, toRefs, onMounted } from 'vue'
+
 import { useChart, colorArr } from 'src/util/chart.js'
-import { formatNumUnit, formatSalesUnit, numFormat } from 'src/util/numFormat.js'
+import {
+  formatNumUnit,
+  formatSalesUnit,
+  numFormat
+} from 'src/util/numFormat.js'
+
+import ChartFrame from 'src/components/ChartFrame'
 import NormalBtn from 'src/components/NormalBtn'
 // import { $t } from 'src/boot/i18n'
 export default {
@@ -75,11 +90,9 @@ export default {
     NormalBtn
   },
   props: {
-    data: {
-    },
+    data: {},
     segmentType: {},
-    showType: {
-    },
+    showType: {},
     isTg: {},
     showDlall: { default: false }
   },
@@ -120,7 +133,9 @@ export default {
                            }</div>
                         </div>`
           const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' + data + '</div>'
+            '<div style="font-size:10px; font-weight: 700; color:#000">' +
+            data +
+            '</div>'
           return html
         }
       },
@@ -171,7 +186,10 @@ export default {
       init()
       const myChart = getMyChart()
       myChart.on('click', function (params) {
-        emit('research', { segmentType: props.segmentType, info: params.data.info })
+        emit('research', {
+          segmentType: props.segmentType,
+          info: params.data.info
+        })
       })
     })
     return {
@@ -204,7 +222,7 @@ export default {
   text-align: center;
   font-weight: 600;
 }
-.btn{
-  margin-right: 8px
+.btn {
+  margin-right: 8px;
 }
 </style>

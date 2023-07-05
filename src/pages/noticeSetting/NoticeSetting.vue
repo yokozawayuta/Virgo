@@ -1,7 +1,9 @@
 <template>
   <div class="title">
     <q-icon name="fas fa-sliders-h"></q-icon>
-    <span class="noticeSettingTitle">&nbsp;&nbsp;{{ $t('$noticeSettingTitle') }}</span>
+    <span class="noticeSettingTitle">
+      &nbsp;&nbsp;{{ $t('$noticeSettingTitle') }}
+    </span>
   </div>
   <div class="b-flex b-flex-direction-column b-align-center">
     <el-row
@@ -12,9 +14,9 @@
       <el-checkbox
         v-model="email.isChecked"
         @change="(value) => handleChange(value, index)"
-      ></el-checkbox
-      >&nbsp;{{ $t('$noticeSettingEmail') + (index + 1)
-      }}<NInput
+      ></el-checkbox>
+      &nbsp;{{ $t('$noticeSettingEmail') + (index + 1) }}
+      <NInput
         v-model="email.email"
         :validate="validate"
         :required="email.isChecked"
@@ -25,14 +27,16 @@
       ></NInput>
     </el-row>
     <div class="marginTop">
-      <span
-        ><a
+      <span>
+        <a
           href="https://www.nint-holdings.co.jp/policy/privacy-policy/"
           class="link"
           target="_blank"
-          >{{ $t('$noticeSettingPolicyP1') }}</a
-        >{{ $t('$noticeSettingPolicyP2') }}</span
-      >
+        >
+          {{ $t('$noticeSettingPolicyP1') }}
+        </a>
+        {{ $t('$noticeSettingPolicyP2') }}
+      </span>
     </div>
     <div class="q-mt-md">
       <NormalBtn
@@ -46,12 +50,15 @@
 </template>
 <script>
 import { reactive, computed, ref } from 'vue'
+
+import { $t } from 'boot/i18n.js'
+import { ElMessage } from 'element-plus'
+import { debounce } from 'quasar'
+
+import { getChannel, setChannel } from 'src/api/noticeSetting.js'
+
 import NInput from 'src/components/NInput'
 import NormalBtn from 'src/components/NormalBtn'
-import { getChannel, setChannel } from 'src/api/noticeSetting.js'
-import { ElMessage } from 'element-plus'
-import { $t } from 'boot/i18n.js'
-import { debounce } from 'quasar'
 export default {
   name: 'NoticeSetting',
   components: {
@@ -82,11 +89,13 @@ export default {
           reject($t('$emailEmpty'))
         } else if (reg.test(value)) {
           let isDuplicate = 0
-          emails.filter((i) => i.email !== '').forEach(email => {
-            if (email.email === value) {
-              isDuplicate++
-            }
-          })
+          emails
+            .filter((i) => i.email !== '')
+            .forEach((email) => {
+              if (email.email === value) {
+                isDuplicate++
+              }
+            })
           if (isDuplicate > 1) {
             reject($t('$emailDuplicate'))
           } else {
@@ -181,7 +190,9 @@ export default {
       }
     }
 
-    const debounceSaveFunc = debounce(() => { setTimeout(saveFunc, 300) }, 500)
+    const debounceSaveFunc = debounce(() => {
+      setTimeout(saveFunc, 300)
+    }, 500)
 
     return {
       emails,

@@ -363,6 +363,15 @@ export default defineComponent({
     const handleValidate = ($event) => {
       // console.log($event)
     }
+    const checkGenreType = (type) => {
+      if (type === 0) {
+        return ''
+      } else if (type === 1) {
+        return '(' + $t('$delete3') + ')'
+      } else {
+        return '(' + $t('$move') + ')'
+      }
+    }
 
     const getGenre = (market, cid, level) => {
       const genreParams = {
@@ -377,12 +386,7 @@ export default defineComponent({
           const children = res.data.data.children
           const selectorArray = [{ label: 'ALL', value: '' }]
           Object.keys(children).forEach((key) => {
-            const type =
-              children[key]?.status?.type === 0
-                ? ''
-                : children[key]?.status?.type === 1
-                ? '(' + $t('$delete3') + ')'
-                : '(' + $t('$move') + ')'
+            const type = checkGenreType(children[key]?.status?.type)
 
             selectorArray.push({
               label: children[key].title + type,

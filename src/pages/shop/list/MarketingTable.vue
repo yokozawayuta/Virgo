@@ -2,25 +2,43 @@
   <div>
     <ChartFrame>
       <template #title>
-        <q-icon name="fas fa-list"></q-icon> {{$t('$shop_search_47')}}({{
-          resData.notice_shop_count
-        }}/{{ resData.notice_shop_limit }})
+        <q-icon name="fas fa-list"></q-icon>
+        {{ $t('$shop_search_47') }}({{ resData.notice_shop_count }}/{{
+          resData.notice_shop_limit
+        }})
       </template>
       <template #btns>
-        <NButton colorType="white" class="btn-margin-left" @click.stop="showOrder">
-          {{$t('$shop_list_19')}}
+        <NButton
+          colorType="white"
+          class="btn-margin-left"
+          @click.stop="showOrder"
+        >
+          {{ $t('$shop_list_19') }}
         </NButton>
-        <NButton colorType="white" class="btn-margin-left" @click="hanldeDownload('xls')" v-if="getAllAuthPro('CsvDownload')">
-          <q-icon name="fas fa-download"></q-icon>XLS DL
+        <NButton
+          colorType="white"
+          class="btn-margin-left"
+          @click="hanldeDownload('xls')"
+          v-if="!getAllAuthPro('CsvDownloadForbidden')"
+        >
+          <q-icon name="fas fa-download"></q-icon>
+          XLS DL
         </NButton>
-        <NButton colorType="white" class="btn-margin-left" @click="hanldeDownload('csv')" v-if="getAllAuthPro('CsvDownload')">
-          <q-icon name="fas fa-download"></q-icon>CSV DL
+        <NButton
+          colorType="white"
+          class="btn-margin-left"
+          @click="hanldeDownload('csv')"
+          v-if="!getAllAuthPro('CsvDownloadForbidden')"
+        >
+          <q-icon name="fas fa-download"></q-icon>
+          CSV DL
         </NButton>
         <NButton
           colorType="white"
           class="btn-margin-left btn-margin-left2"
           @click="emitDelete"
-          >{{$t('$shop_list_18')}}
+        >
+          {{ $t('$shop_list_18') }}
         </NButton>
       </template>
       <template #content>
@@ -48,21 +66,26 @@
   </div>
 </template>
 <script>
-import ChartFrame from 'src/components/ChartFrame'
-import NTable from 'src/components/NTable'
-import { noticeShopList, MARKETING_URL } from 'src/api/marketing.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat.js'
-import NButton from 'src/components/NButton'
-import { colorExplosive } from '../commonJs/colorExplosive.js'
-import { useRoute } from 'vue-router'
 import { reactive, toRefs } from 'vue'
+import { useRoute } from 'vue-router'
+
 import { cloneDeep } from 'lodash'
-import { NDownLoad } from 'src/util/download'
-import ToolTip from 'src/components/Tooltip'
+
+import { noticeShopList, MARKETING_URL } from 'src/api/marketing.js'
+import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
-import { $t } from 'src/boot/i18n'
+import { NDownLoad } from 'src/util/download'
+import { useMixPagination } from 'src/util/mixPagination.js'
+import { numFormat } from 'src/util/numFormat.js'
+
+import ChartFrame from 'src/components/ChartFrame'
+import NButton from 'src/components/NButton'
+import NTable from 'src/components/NTable'
+import ToolTip from 'src/components/Tooltip'
+
+import { colorExplosive } from '../commonJs/colorExplosive.js'
+
 export default {
   name: 'MarkeingTable',
   components: {
@@ -87,7 +110,7 @@ export default {
     })
 
     function setMixParams(params) {
-      Object.keys(params).forEach(key => {
+      Object.keys(params).forEach((key) => {
         state.mixParams[key] = params[key]
       })
     }
@@ -100,7 +123,9 @@ export default {
         render(h, row) {
           return h(
             <div>
-              <a href={row.shop_url} target="_blank">{row.shop_title}</a>
+              <a href={row.shop_url} target="_blank">
+                {row.shop_title}
+              </a>
             </div>
           )
         }
@@ -117,8 +142,8 @@ export default {
           }
           return (
             <div>
-              <span>{ $t('$shop_list_21')}</span>
-              <ToolTip msg={ msg }></ToolTip>
+              <span>{$t('$shop_list_21')}</span>
+              <ToolTip msg={msg}></ToolTip>
             </div>
           )
         },
@@ -131,13 +156,15 @@ export default {
                 style="width: 100px;height: 28px!important;"
                 onClick={(e) => emitNoticeShop(e, row)}
               >
-                { $t('$shop_list_23')}
+                {$t('$shop_list_23')}
               </NButton>
             )
           }
           return (
             <div class="b-flex b-align-center b-flex-direction-column">
-              <div class={colorExplosive(row.explosive_index)}>{row.explosive_index}</div>
+              <div class={colorExplosive(row.explosive_index)}>
+                {row.explosive_index}
+              </div>
               {noNoticeBtn}
             </div>
           )
@@ -148,11 +175,11 @@ export default {
         headerRender() {
           return (
             <div>
-              <span>{ $t('$shop_list_24')}</span>
+              <span>{$t('$shop_list_24')}</span>
               <br />
-              <span>{ $t('$shop_list_25')}</span>
+              <span>{$t('$shop_list_25')}</span>
               <br />
-              <span>{ $t('$shop_list_26')}</span>
+              <span>{$t('$shop_list_26')}</span>
             </div>
           )
         },
@@ -164,9 +191,9 @@ export default {
         headerRender() {
           return (
             <div>
-              <span>{ $t('$shop_list_27')}</span>
+              <span>{$t('$shop_list_27')}</span>
               <br />
-              <span>{ $t('$shop_list_28')}</span>
+              <span>{$t('$shop_list_28')}</span>
             </div>
           )
         },
@@ -353,8 +380,11 @@ export default {
           } else {
             return (
               <div style="display: flex;justify-content: center;">
-                <NButton colorType="white" onClick={(e) => jumpToDetail(e, row)}>
-                   {$t('$shop_list_42')}
+                <NButton
+                  colorType="white"
+                  onClick={(e) => jumpToDetail(e, row)}
+                >
+                  {$t('$shop_list_42')}
                 </NButton>
               </div>
             )
@@ -395,20 +425,13 @@ export default {
       return result
     }
 
-    const {
-      loading,
-      result,
-      queryData,
-      curPage,
-      pageSize,
-      totalNum,
-      resData
-    } = useMixPagination({
-      step: 10,
-      apiFunc: noticeShopList,
-      params: state.mixParams,
-      resultFunc
-    })
+    const { loading, result, queryData, curPage, pageSize, totalNum, resData } =
+      useMixPagination({
+        step: 10,
+        apiFunc: noticeShopList,
+        params: state.mixParams,
+        resultFunc
+      })
 
     function hanldeDownload(type) {
       const params = {
@@ -468,7 +491,11 @@ export default {
     }
 
     function emitOrder(shopCode, actionType) {
-      emit('order', { platform_shop_code: shopCode, action_type: actionType, curPage })
+      emit('order', {
+        platform_shop_code: shopCode,
+        action_type: actionType,
+        curPage
+      })
     }
 
     function emitDelete() {
@@ -476,7 +503,13 @@ export default {
       emit('delete', shopIds)
     }
     function jumpToDetail(e, row) {
-      router.push({ name: 'topItemList', query: { platform_shop_code: encodeURIComponent(row.platform_shop_code), Cpage: state.market } })
+      router.push({
+        name: 'topItemList',
+        query: {
+          platform_shop_code: encodeURIComponent(row.platform_shop_code),
+          Cpage: state.market
+        }
+      })
       // todo
     }
 

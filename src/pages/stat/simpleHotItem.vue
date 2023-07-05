@@ -47,7 +47,7 @@
         </template>
         <template #btns>
           <div
-            v-if="getAllAuthPro('CsvDownload')"
+            v-if="!getAllAuthPro('CsvDownloadForbidden')"
             class="margin-right20 down-right"
           >
             <NormalBtn

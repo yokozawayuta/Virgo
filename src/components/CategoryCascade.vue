@@ -1,14 +1,25 @@
 <template>
   <div>
-    <el-select v-for="(item, index) in categoryList" :key="index" v-model="item.cidPath" @change="changeCategoey(item.cidPath, item.list, item.level)">
-      <el-option v-for="items in item.list" :key="items.cid_path" :label="items.title" :value="items.cid_path" ></el-option>
+    <el-select
+      v-for="(item, index) in categoryList"
+      :key="index"
+      v-model="item.cidPath"
+      @change="changeCategoey(item.cidPath, item.list, item.level)"
+    >
+      <el-option
+        v-for="items in item.list"
+        :key="items.cid_path"
+        :label="items.title"
+        :value="items.cid_path"
+      ></el-option>
     </el-select>
   </div>
 </template>
 <script>
-import { getChildrenList, getAllList } from 'src/api/genre.js'
 import { reactive, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
+
+import { getChildrenList, getAllList } from 'src/api/genre.js'
 // import { cloneDeep } from 'lodash'
 export default {
   name: 'nssb',
@@ -16,12 +27,18 @@ export default {
   setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({
-      market: route.currentRoute.value.query?.Cpage === 'amazon' ? 'amazontree' : route.currentRoute.value.query?.Cpage ? route.currentRoute.value.query?.Cpage : 'rakuten',
+      market:
+        route.currentRoute.value.query?.Cpage === 'amazon'
+          ? 'amazontree'
+          : route.currentRoute.value.query?.Cpage
+          ? route.currentRoute.value.query?.Cpage
+          : 'rakuten',
       categoryList: []
     })
     // const arr = prop.cidPath?.length > 0 ? cloneDeep(prop.cidPath).split('@') : []
     async function init() {
-      if (prop.cidPath === '') { // 取一级类目
+      if (prop.cidPath === '') {
+        // 取一级类目
         const obj = {
           cidPath: '',
           list: [],
@@ -53,7 +70,7 @@ export default {
         list: [],
         level
       }
-      arr.forEach(item => {
+      arr.forEach((item) => {
         if (item.status.type === 0) {
           obj.list.push(item)
         }
@@ -63,7 +80,7 @@ export default {
       // })
       obj.list.unshift({ cid_path: '', title: 'All' })
       let flag = false
-      arr.forEach(item => {
+      arr.forEach((item) => {
         if (item.is_checked) {
           flag = true
           obj.cidPath = item.cid_path
@@ -79,10 +96,10 @@ export default {
     }
     init()
     function getData(params) {
-      return getChildrenList(params).then(res => {
+      return getChildrenList(params).then((res) => {
         if (res.data.code === 20000) {
           const arr = []
-          res.data.data.children.forEach(item => {
+          res.data.data.children.forEach((item) => {
             if (item.status.type === 0) {
               arr.push(item)
             }
@@ -94,7 +111,7 @@ export default {
       })
     }
     function getAllData(params) {
-      return getAllList(params).then(res => {
+      return getAllList(params).then((res) => {
         if (res.data.code === 20000) {
           return res.data.data.list
         } else {
@@ -106,7 +123,7 @@ export default {
       emit('callback', cidPath, false)
       state.categoryList.splice(level, state.categoryList.length)
       let isParent = true
-      list.forEach(item => {
+      list.forEach((item) => {
         if (item.cid_path === cidPath) {
           isParent = item.is_parent
         }

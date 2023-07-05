@@ -154,7 +154,7 @@ export default {
   $dashboard_dateType: '集計データ',
   $dashboard_growInfo: '成長要因',
   $Dashboard: 'DashBoard',
-  $dashboard_info: '详细',
+  $dashboard_info: '詳細',
   $dashboard_strategy: '施策一覧',
   $dashboard_grow_title: 'イベント',
   $dashboard_grow_title1:
@@ -180,5 +180,7 @@ export default {
     '※赤字のショップは広告分析が未導入のショップとなります。広告分析を未導入のショップについて、検索結果は価格変更情報、改名情報、ポイント変倍情報のみを表示いたします。',
   $dashboard_grow_title17: '条件に一致するカテゴリがありません。',
   $dashboard_grow_title18: 'ショップ施策一覽',
-  $dashboard_grow_title19: '商品施策一覽'
+  $dashboard_grow_title19: '商品施策一覽',
+  $dashboard_grow_title20: 'カスタム({value})',
+  $dashboard_grow_title21: '過去14日間({value})'
 }

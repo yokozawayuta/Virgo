@@ -256,6 +256,7 @@ body {
   .el-button {
     background-color: #f0ad4e;
     color: #ffffff;
+    border-radius: 8px !important;
   }
   .el-button:hover {
     background-color: #f0ad4e;
@@ -367,4 +368,11 @@ body {
   font-size: 16px;
   font-weight: 500;
   cursor: pointer;
+}
+#shopId {
+  .main-red {
+    .el-checkbox__label {
+      color: #ff0000 !important;
+    }
+  }
 }

@@ -337,6 +337,11 @@ const routes = [
             component: () => import('src/pages/shop/ItemChangeNameOrPrice.vue')
           },
           {
+            path: 'shopItemDetail',
+            name: 'shopItemDetail',
+            component: () => import('src/pages/shop/shopItemDetail.vue')
+          },
+          {
             path: 'detail',
             name: 'detail',
             redirect: { name: 'error' },

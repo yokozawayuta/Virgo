@@ -1,12 +1,19 @@
 <template>
-<DayTrend ref="dayRef"  :dataShowType="dataShowType" @changeDataShowType="changeDataShowType"></DayTrend>
-<MonthTrend :dataShowType="dataShowType" @changeDataShowType="changeDataShowType"></MonthTrend>
-
+  <DayTrend
+    ref="dayRef"
+    :dataShowType="dataShowType"
+    @changeDataShowType="changeDataShowType"
+  ></DayTrend>
+  <MonthTrend
+    :dataShowType="dataShowType"
+    @changeDataShowType="changeDataShowType"
+  ></MonthTrend>
 </template>
 <script>
-import MonthTrend from './MonthTrend'
-import DayTrend from './DayTrend'
 import { ref } from 'vue'
+
+import DayTrend from './DayTrend'
+import MonthTrend from './MonthTrend'
 export default {
   name: 'Index',
   components: {

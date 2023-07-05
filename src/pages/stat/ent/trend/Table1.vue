@@ -2,30 +2,39 @@
   <div>
     <ChartFrame @download="emitDownload" :collapse="true">
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>{{$t('$trend_table1')}}
+        <q-icon name="fas fa-list"></q-icon>
+        {{ $t('$trend_table1') }}
       </template>
 
       <template #content>
         <NTable :tableName="tableName" :tableData="result">
-           <template #empty>
+          <template #empty>
             <div style="color: #000">
-              {{$t('$scale_table9')}}
+              {{ $t('$scale_table9') }}
             </div>
           </template>
         </NTable>
-
       </template>
     </ChartFrame>
   </div>
 </template>
 <script>
+import { reactive, toRefs, nextTick } from 'vue'
+
+import { cloneDeep } from 'lodash'
+import { QIcon } from 'quasar'
+
+import { $t } from 'src/boot/i18n'
+import {
+  numFormat,
+  getXox,
+  addPercent,
+  getUpOrDown,
+  getShare
+} from 'src/util/numFormat.js'
+
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
-import { reactive, toRefs, nextTick } from 'vue'
-import { numFormat, getXox, addPercent, getUpOrDown, getShare } from 'src/util/numFormat.js'
-import { QIcon } from 'quasar'
-import { cloneDeep } from 'lodash'
-import { $t } from 'src/boot/i18n'
 export default {
   name: 'Table1',
   components: {
@@ -105,16 +114,20 @@ export default {
         }
         const trend = item.trend
         trend.forEach((trendData, date) => {
-          trendObj[trendData.date + '_' + props.showType] = props.showType === 'sales' ? numFormat(
-            trendData[props.showType] / 1000
-          ) : numFormat(
-            trendData[props.showType]
+          trendObj[trendData.date + '_' + props.showType] =
+            props.showType === 'sales'
+              ? numFormat(trendData[props.showType] / 1000)
+              : numFormat(trendData[props.showType])
+          trendObj[trendData.date + '_' + props.showType + '_share'] = getShare(
+            trendData[props.showType + '_' + 'share']
           )
-          trendObj[trendData.date + '_' + props.showType + '_share'] = getShare(trendData[props.showType + '_' + 'share'])
-          trendObj[trendData.date + '_' + props.showType + '_dod'] =
-           addPercent(numFormat(getXox(trendData[props.showType + '_' + 'dod'], '-'), 2), false)
+          trendObj[trendData.date + '_' + props.showType + '_dod'] = addPercent(
+            numFormat(getXox(trendData[props.showType + '_' + 'dod'], '-'), 2),
+            false
+          )
 
-          trendObj[trendData.date + '_' + props.showType + '_dod_sign'] = getUpOrDown(trendData[props.showType + '_' + 'dod'])
+          trendObj[trendData.date + '_' + props.showType + '_dod_sign'] =
+            getUpOrDown(trendData[props.showType + '_' + 'dod'])
           if (!xAxisHasGened) {
             geneDate.push(trendData.date)
           }
@@ -123,16 +136,20 @@ export default {
         xAxisHasGened = true
 
         const total = item.total
-        trendObj['total' + '_' + props.showType] = props.showType === 'sales' ? numFormat(
-          total[props.showType] / 1000
-        ) : numFormat(total[props.showType])
-        trendObj['total' + '_' + props.showType + '_share'] = getShare(total[props.showType + '_' + 'share'])
+        trendObj['total' + '_' + props.showType] =
+          props.showType === 'sales'
+            ? numFormat(total[props.showType] / 1000)
+            : numFormat(total[props.showType])
+        trendObj['total' + '_' + props.showType + '_share'] = getShare(
+          total[props.showType + '_' + 'share']
+        )
         state.result.push(trendObj)
       })
     }
 
     function geneHeader() {
-      const label = props.showType === 'sales' ? $t('$trend_table4') : $t('$trend_table5')
+      const label =
+        props.showType === 'sales' ? $t('$trend_table4') : $t('$trend_table5')
       geneDate.forEach((date, index) => {
         const header = {
           label: date,
@@ -150,19 +167,27 @@ export default {
               render(h, row) {
                 if (index > 0) {
                   return (
-                  <div style="display:flex; justify-content: flex-end">
-                    {row[date + '_' + props.showType + '_share']}
-                    <span class={row[date + '_' + props.showType + '_dod_sign']} style="margin-left: 10px; white-space: nowrap;">
-                       <QIcon name={'fas fa-arrow-' + row[date + '_' + props.showType + '_dod_sign']}></QIcon>
-                      {row[date + '_' + props.showType + '_dod']}
-                    </span>
-                  </div>
+                    <div style="display:flex; justify-content: flex-end">
+                      {row[date + '_' + props.showType + '_share']}
+                      <span
+                        class={row[date + '_' + props.showType + '_dod_sign']}
+                        style="margin-left: 10px; white-space: nowrap;"
+                      >
+                        <QIcon
+                          name={
+                            'fas fa-arrow-' +
+                            row[date + '_' + props.showType + '_dod_sign']
+                          }
+                        ></QIcon>
+                        {row[date + '_' + props.showType + '_dod']}
+                      </span>
+                    </div>
                   )
                 } else {
                   return (
-                  <div style="display:flex; justify-content: flex-end">
-                    {row[date + '_' + props.showType + '_share']}
-                  </div>
+                    <div style="display:flex; justify-content: flex-end">
+                      {row[date + '_' + props.showType + '_share']}
+                    </div>
                   )
                 }
               }

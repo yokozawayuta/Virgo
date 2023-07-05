@@ -15,14 +15,17 @@
   </div>
 </template>
 <script>
-import { defineComponent, ref, onMounted } from 'vue'
-
+import { defineComponent, ref, onMounted, reactive } from 'vue'
+import { useRoute } from 'vue-router'
 export default defineComponent({
   name: 'MyNoticePanel',
   setup(_) {
+    const route = useRoute()
     const isShow = ref(true)
     const status = localStorage.getItem('searchHint')
-
+    const state = reactive({
+      market: route?.query.Cpage || 'rakuten'
+    })
     const deletePanel = () => {
       isShow.value = false
     }
@@ -40,7 +43,11 @@ export default defineComponent({
       const y = clientRect.top
       const target = document.getElementById('panel')
       target.style.top = `${y - 0}px`
-      target.style.left = `${x - 30}px`
+      if (state.market === 'rakuten' || state.market === 'yahoo') {
+        target.style.left = `${x - 30}px`
+      } else {
+        target.style.left = `${x + 80}px`
+      }
     })
     return {
       isShow,
@@ -53,7 +60,7 @@ export default defineComponent({
 <style scoped lang="scss">
 .notice {
   &-panel {
-    animation: notice-show 1s ease-in-out;
+    animation: notice-show 0.75s ease-in-out;
     background: rgb(75 75 75);
     border-radius: 10px;
     color: white;

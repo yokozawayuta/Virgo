@@ -1,6 +1,10 @@
 <template>
   <div class="item">
-    <ItemBreadcrumbOld :catalogTitle="catalogTitle" :itemTitle="itemTitle" />
+    <ItemBreadcrumbOld
+      :catalogTitle="catalogTitle"
+      :itemTitle="itemTitle"
+      v-if="!form"
+    />
     <div class="b-flex">
       <div class="tab2 active2">
         <span>
@@ -34,7 +38,7 @@ import Daily from 'src/pages/item/itemRankTrend/Daily'
 import Monthly from 'src/pages/item/itemRankTrend/Monthly'
 
 export default defineComponent({
-  name: 'itemRankTrendindex',
+  name: 'itemRankTrendIndex',
   components: {
     ItemBreadcrumbOld,
     Monthly,
@@ -45,6 +49,7 @@ export default defineComponent({
     const router = useRouter()
     const state = reactive({
       catalogTitle: '',
+      form: route.query?.form || '',
       market: route.query?.Cpage || 'rakuten',
       unique_item_codes: [],
       platform_shop_code: '',
@@ -85,14 +90,25 @@ export default defineComponent({
     }
     checkParams()
     const stateRef = toRefs(state)
+
+    const checkEncoded = (code) => {
+      const regex = /[@:]/
+      if (regex.test(code)) {
+        return code
+      } else {
+        return decodeURIComponent(code)
+      }
+    }
+
     const linkTo = (name) => {
+      const uic = checkEncoded(route.query?.unique_item_code)
       router.push({
         name,
         state: {},
         query: {
           Cpage: state.market,
           catalogId: state.catalogId,
-          unique_item_codes: route.query?.unique_item_code,
+          unique_item_codes: uic,
           type: 'price',
           cid_path: ''
         }

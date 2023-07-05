@@ -80,8 +80,8 @@ export const statScatterOption = function (data) {
       }
     },
     grid: {
-      left: 20,
-      right: 30,
+      left: 50,
+      right: 50,
       top: 20,
       bottom: 360 - 16 * (setSeries.length > 13 ? 0 : 13 - setSeries.length)
     },
@@ -246,31 +246,30 @@ export const barOption = function (data) {
       data: data.map((item) => {
         return item.shop_title
       }),
-      bottom: 10,
+      bottom: '3%',
       icon: 'circle'
     },
     grid: {
-      left: '5%',
+      left: '3%',
       right: '4%',
-      bottom: '15%'
+      bottom: '15%',
+      containLabel: true
     },
     calculable: true,
-    xAxis: [
-      {
-        type: 'category',
-        data: data[0].data?.map((item) => {
-          return dayjs(item.date).format('MM/DD')
-        }),
-        splitArea: {
-          show: true,
-          interval: 0,
-          areaStyle: {
-            color: rakutenArr // 这里重点，用于设置颜色的数组，
-            // （有了这个属性，那我们完全可以自己在根据某些条件来生成这样一个数组）
-          }
+    xAxis: {
+      type: 'category',
+      data: data[0].data?.map((item) => {
+        return dayjs(item.date).format('MM/DD')
+      }),
+      splitArea: {
+        show: true,
+        interval: 0,
+        areaStyle: {
+          color: rakutenArr // 这里重点，用于设置颜色的数组，
+          // （有了这个属性，那我们完全可以自己在根据某些条件来生成这样一个数组）
         }
       }
-    ],
+    },
     yAxis: [
       {
         type: 'value',

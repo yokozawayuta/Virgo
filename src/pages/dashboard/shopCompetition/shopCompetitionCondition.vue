@@ -64,7 +64,7 @@
     </p>
     <p class="condition">
       <span class="condition-title">{{ $t('$dashboard_shopCategory_7') }}</span>
-      <el-radio-group v-model="date_type">
+      <el-radio-group v-model="date_type" @change="changeDateType">
         <el-radio label="month">{{ $t('$dashboard_shopCategory_8') }}</el-radio>
         <el-radio label="day">{{ $t('$daily') }}</el-radio>
       </el-radio-group>
@@ -223,10 +223,28 @@ export default {
                 state.shops.push(item.platform_shop_code)
               }
             })
+          } else {
+            const arr = cloneDeep(condition.platform_shop_codes)
+            condition.platform_shop_codes = []
+            state.shops = []
+            arr.forEach((item) => {
+              let flag = false
+              state.shopList[condition.market].forEach((items) => {
+                if (item === items.platform_shop_code) {
+                  flag = true
+                }
+              })
+              if (flag) {
+                condition.platform_shop_codes.push(item)
+                state.shops.push(item)
+              }
+            })
           }
-          nextTick(() => {
-            state.categoryRef.init()
-          })
+          if (condition.date_type === 'month') {
+            nextTick(() => {
+              state.categoryRef.init()
+            })
+          }
         } else {
           state.shopList = {}
         }
@@ -237,7 +255,6 @@ export default {
     }
     function changeShops(param) {
       if (param.length <= 5) {
-        condition.cid_path = ''
         condition.platform_shop_codes = cloneDeep(state.shops)
       } else {
         state.shops = cloneDeep(condition.platform_shop_codes)
@@ -246,18 +263,26 @@ export default {
       }
       if (condition.date_type === 'month') {
         nextTick(() => {
-          state.categoryRef.init()
+          state.categoryRef.init(true)
         })
       }
     }
     getShopList()
+    function changeDateType() {
+      if (condition.date_type === 'month') {
+        nextTick(() => {
+          state.categoryRef.init(true) // cid_path制空
+        })
+      }
+    }
     return {
       condition: toRaw(condition),
       ...toRefs(condition),
       ...toRefs(state),
       formatter,
       getCategory,
-      changeShops
+      changeShops,
+      changeDateType
     }
   }
 }

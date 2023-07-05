@@ -3,19 +3,37 @@
     <div class="left-content">
       <p class="category-search">
         <i class="fa fa-fw fa-search"></i>
-        {{$t('$stat_show_category')}}
+        {{ $t('$stat_show_category') }}
       </p>
-      <LeftCondition :market="market" type="pro" v-model="condition" ref="conditionRef" @search="searchData"></LeftCondition>
+      <LeftCondition
+        :market="market"
+        type="pro"
+        v-model="condition"
+        ref="conditionRef"
+        @search="searchData"
+      ></LeftCondition>
     </div>
     <div class="right-content">
-      <div class="stat-breadCrumb ">
+      <div class="stat-breadCrumb">
         <template v-for="(item, index) in breadCrumb" :key="index">
-          <span class="split" v-if="index !== 0"> > </span>
-          <span :class="index > 1 && index < breadCrumb.length - 1 ? 'blue' : ''" @click="index > 1 && index < breadCrumb.length - 1 ? changeCid(item) : ''">{{ item.title }}</span>
+          <span class="split" v-if="index !== 0">></span>
+          <span
+            :class="index > 1 && index < breadCrumb.length - 1 ? 'blue' : ''"
+            @click="
+              index > 1 && index < breadCrumb.length - 1 ? changeCid(item) : ''
+            "
+          >
+            {{ item.title }}
+          </span>
         </template>
       </div>
       <div class="b-flex stat-tab-content">
-        <div v-for="item in tabList" :key="item.type" :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']" @click="switchTab(item.type)">
+        <div
+          v-for="item in tabList"
+          :key="item.type"
+          :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
+          @click="switchTab(item.type)"
+        >
           <i :class="item.icon"></i>
           {{ item.name }}
           <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
@@ -23,36 +41,79 @@
       </div>
       <div class="tab-content" v-if="tabList.length > 0">
         <template v-if="isTagGroup">
-          <MakerScale v-if="tab === '1' && !isTag" :condition="condition" @research="handleResearch" ref="scaleRef" :isSimple="isSimple"></MakerScale>
-          <MakerTrend v-if="tab === '2' && !isTag" :condition="condition" :isSimple="isSimple" ref="trendRef"></MakerTrend>
+          <MakerScale
+            v-if="tab === '1' && !isTag"
+            :condition="condition"
+            @research="handleResearch"
+            ref="scaleRef"
+            :isSimple="isSimple"
+          ></MakerScale>
+          <MakerTrend
+            v-if="tab === '2' && !isTag"
+            :condition="condition"
+            :isSimple="isSimple"
+            ref="trendRef"
+          ></MakerTrend>
         </template>
         <template v-else>
-          <Scale v-if="tab === '1' && !isTag && !isSimple" :condition="condition" @research="handleResearch" ref="scaleRef" :isSimple="isSimple"></Scale>
-          <Trend v-if="tab === '2' && !isTag" :condition="condition" :isSimple="isSimple" ref="trendRef"></Trend>
+          <Scale
+            v-if="tab === '1' && !isTag && !isSimple"
+            :condition="condition"
+            @research="handleResearch"
+            ref="scaleRef"
+            :isSimple="isSimple"
+          ></Scale>
+          <Trend
+            v-if="tab === '2' && !isTag"
+            :condition="condition"
+            :isSimple="isSimple"
+            ref="trendRef"
+          ></Trend>
         </template>
-        <HotShop v-if="tab === '4'" :condition="condition" :isTag="isTag" :isSimple="isSimple" ref="hotShopRef"></HotShop>
-        <SimpleHotItem v-if="tab === '5'" :condition="condition" system="pro" ref="hotItemRef"></SimpleHotItem>
+        <HotShop
+          v-if="tab === '4'"
+          :condition="condition"
+          :isTag="isTag"
+          :isSimple="isSimple"
+          ref="hotShopRef"
+        ></HotShop>
+        <SimpleHotItem
+          v-if="tab === '5'"
+          :condition="condition"
+          system="pro"
+          ref="hotItemRef"
+        ></SimpleHotItem>
       </div>
     </div>
   </div>
 </template>
 <script>
-
 import { reactive, toRefs, computed, nextTick } from 'vue'
-import LeftCondition from '../component/LeftCondition.vue'
-import Tooltip from 'src/components/Tooltip.vue'
 import { useRouter } from 'vue-router'
-import { $t } from 'src/boot/i18n'
-import Trend from './trend/TrendIndex'
-import HotShop from './shop/ShopIndex'
-import Scale from './scale/ScaleIndex'
-import MakerScale from './scale/MakerScaleIndex'
-import MakerTrend from './trend/MakerTrendIndex'
 
-import SimpleHotItem from '../simpleHotItem.vue'
+import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
+
+import Tooltip from 'src/components/Tooltip.vue'
+
+import LeftCondition from '../component/LeftCondition.vue'
+import SimpleHotItem from '../simpleHotItem.vue'
+import MakerScale from './scale/MakerScaleIndex'
+import Scale from './scale/ScaleIndex'
+import HotShop from './shop/ShopIndex'
+import MakerTrend from './trend/MakerTrendIndex'
+import Trend from './trend/TrendIndex'
 export default {
-  components: { LeftCondition, Tooltip, Trend, HotShop, Scale, MakerScale, MakerTrend, SimpleHotItem },
+  components: {
+    LeftCondition,
+    Tooltip,
+    Trend,
+    HotShop,
+    Scale,
+    MakerScale,
+    MakerTrend,
+    SimpleHotItem
+  },
   setup() {
     const route = useRouter()
     const state = reactive({
@@ -65,25 +126,36 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tab: route.currentRoute.value.query?.type || '1',
       tabList: [],
-      condition: {
-      }
+      condition: {}
     })
-    const isSimple = store.getters['example/getAllAuthPro']('StatSimpleController')
-    state.tabList.forEach(item => {
+    const isSimple = store.getters['example/getAllAuthPro'](
+      'StatSimpleController'
+    )
+    state.tabList.forEach((item) => {
       if (item.type === state.tab) {
         state.breadCrumb.push({ title: item.name })
       }
     })
     state.condition.product_type = 'pro'
     if (route.currentRoute.value.query?.cid_path) {
-      state.condition.cid_path = decodeURIComponent(route.currentRoute.value.query.cid_path)
+      state.condition.cid_path = decodeURIComponent(
+        route.currentRoute.value.query.cid_path
+      )
     }
 
     function getCategoryListArr(arr) {
       if (arr?.length > 0) {
         state.breadCrumb = []
-        state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$stat_stat') })
-        state.tabList.forEach(item => {
+        state.breadCrumb.push(
+          {
+            title: state.market.replace(
+              state.market[0],
+              state.market[0].toUpperCase()
+            )
+          },
+          { title: $t('$stat_stat') }
+        )
+        state.tabList.forEach((item) => {
           if (item.type === state.tab) {
             if (state.tab === '3') {
               state.breadCrumb.push({ title: $t('$stat_hot_item') })
@@ -94,10 +166,11 @@ export default {
         })
         state.breadCrumb.splice(2, 0, ...arr)
       } else {
-        state.tabList.forEach(item => {
+        state.tabList.forEach((item) => {
           if (item.type === state.tab) {
             if (state.tab === '3') {
-              state.breadCrumb[state.breadCrumb.length - 1].title = $t('$stat_hot_item')
+              state.breadCrumb[state.breadCrumb.length - 1].title =
+                $t('$stat_hot_item')
             } else {
               state.breadCrumb[state.breadCrumb.length - 1].title = item.name
             }
@@ -108,7 +181,10 @@ export default {
     function switchTab(type) {
       state.tab = type
       searchData()
-      route.push({ name: 'stat', query: { type: state.tab, Cpage: state.market } })
+      route.push({
+        name: 'stat',
+        query: { type: state.tab, Cpage: state.market }
+      })
     }
     function handleResearch(params) {
       if (params.segmentType === 'category') {
@@ -128,18 +204,34 @@ export default {
 
     function searchData(categoryArr) {
       if (isTagGroup.value) {
-        state.tabList = [{ type: '1', name: $t('$maker6'), icon: 'far fa-dot-circle' },
+        state.tabList = [
+          { type: '1', name: $t('$maker6'), icon: 'far fa-dot-circle' },
           { type: '2', name: $t('$maker7'), icon: 'fas fa-chart-line' },
           { type: '5', name: $t('$stat_hotItem'), icon: 'fas fa-cube' },
-          { type: '4', name: $t('$stat_hotShop'), icon: 'fas fa-shopping-cart' }]
+          { type: '4', name: $t('$stat_hotShop'), icon: 'fas fa-shopping-cart' }
+        ]
       } else if (isTag.value) {
-        state.tabList = [{ type: '5', name: $t('$stat_hotItem'), icon: 'fas fa-cube', tootip: true, msg: $t('$stat_hotItem_tootip') },
-          { type: '4', name: $t('$stat_hotShop'), icon: 'fas fa-shopping-cart' }]
+        state.tabList = [
+          {
+            type: '5',
+            name: $t('$stat_hotItem'),
+            icon: 'fas fa-cube',
+            tootip: true,
+            msg: $t('$stat_hotItem_tootip')
+          },
+          { type: '4', name: $t('$stat_hotShop'), icon: 'fas fa-shopping-cart' }
+        ]
       } else {
-        state.tabList = [{ type: '1', name: $t('$stat_shopScale'), icon: 'far fa-dot-circle' },
-          { type: '2', name: $t('$stat_shopSituation'), icon: 'fas fa-chart-line' },
+        state.tabList = [
+          { type: '1', name: $t('$stat_shopScale'), icon: 'far fa-dot-circle' },
+          {
+            type: '2',
+            name: $t('$stat_shopSituation'),
+            icon: 'fas fa-chart-line'
+          },
           { type: '5', name: $t('$stat_hotItem'), icon: 'fas fa-cube' },
-          { type: '4', name: $t('$stat_hotShop'), icon: 'fas fa-shopping-cart' }]
+          { type: '4', name: $t('$stat_hotShop'), icon: 'fas fa-shopping-cart' }
+        ]
         if (isSimple) {
           state.tabList.splice(0, 1)
           if (state.tab === '1') {
@@ -193,11 +285,21 @@ export default {
       state.condition.cid_path = param.cid_path
       state.conditionRef.setCurrentKey(param.unique_key)
       if (param.unique_key) {
-        state.conditionRef.handleNodeClick(state.conditionRef.getCurrentNode(param.unique_key).data, state.conditionRef.getCurrentNode(param.unique_key))
+        state.conditionRef.handleNodeClick(
+          state.conditionRef.getCurrentNode(param.unique_key).data,
+          state.conditionRef.getCurrentNode(param.unique_key)
+        )
       } else {
         searchData([param])
       }
-      route.push({ name: 'stat', query: { type: state.tab, Cpage: state.market, cid_path: param.cid_path } })
+      route.push({
+        name: 'stat',
+        query: {
+          type: state.tab,
+          Cpage: state.market,
+          cid_path: param.cid_path
+        }
+      })
     }
     return {
       ...toRefs(state),
@@ -213,16 +315,16 @@ export default {
 }
 </script>
 <style scoped lang="scss">
-.content{
+.content {
   display: flex;
   flex-flow: row nowrap;
   align-items: stretch;
   justify-content: center;
 
   .left-content {
-    width: 285px ;
+    width: 285px;
     margin: 0 15px 0 0;
-    .category-search{
+    .category-search {
       color: #777;
       font-size: 18px;
       margin: 26px 0 10px 0;
@@ -230,21 +332,21 @@ export default {
   }
   .right-content {
     width: 0;
-    flex:1;
+    flex: 1;
     min-height: 766px;
   }
 }
-.tab-content{
+.tab-content {
   min-height: 666px;
   background: #ffffff;
   box-shadow: 0 2px 3px rgba(0, 0, 0, 0.15);
-  padding:20px;
+  padding: 20px;
 }
-.blue{
+.blue {
   color: #337ab7;
   text-decoration: none;
 }
-.blue:hover{
+.blue:hover {
   text-decoration: underline;
 }
 </style>

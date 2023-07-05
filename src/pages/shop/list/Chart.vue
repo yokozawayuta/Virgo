@@ -2,10 +2,11 @@
   <div ref="chartDom" class="chart-size"></div>
 </template>
 <script>
-import { useChart } from 'src/util/chart.js'
 import { ref, onMounted } from 'vue'
-import { numFormat } from 'src/util/numFormat.js'
+
 import { $t } from 'src/boot/i18n'
+import { useChart } from 'src/util/chart.js'
+import { numFormat } from 'src/util/numFormat.js'
 export default {
   name: 'Chart',
   props: {
@@ -24,19 +25,18 @@ export default {
         // trigger: 'axis',
         confine: true,
         formatter: function (params) {
-          const data = `<div style="font-weight: 700; text-align:left">${params.data.date}:</div>
+          const data = `<div style="font-weight: 700; text-align:left">${
+            params.data.date
+          }:</div>
                         <div style="display:flex">
                            <div>${$t('$shop_list_1')}: &nbsp;</div>
-                           <div>${
-                             numFormat(params.data.value / 1000)
-                           }</div>
+                           <div>${numFormat(params.data.value / 1000)}</div>
                         </div>`
           const html =
             '<div style="font-size:10px; color:#000;">' + data + '</div>'
           return html
         },
-        backgroundColor: 'rgba(255,255,255,0.8)'// 通过设置rgba调节背景颜色与透明度
-
+        backgroundColor: 'rgba(255,255,255,0.8)' // 通过设置rgba调节背景颜色与透明度
       },
       series: []
     }
@@ -75,8 +75,7 @@ export default {
       oriOption.xAxis.inverse = false
       setOption(oriOption)
       init()
-    }
-    )
+    })
 
     return {
       chartDom

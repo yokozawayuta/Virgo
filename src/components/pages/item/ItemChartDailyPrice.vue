@@ -8,7 +8,7 @@
         </div>
       </template>
       <template #btns>
-        <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+        <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
           <NButton
             colorType="white"
             class="btn"
@@ -18,7 +18,7 @@
             XLS DL
           </NButton>
         </div>
-        <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
+        <div class="q-mr-md" v-if="!getAllAuthPro('CsvDownloadForbidden')">
           <NButton
             colorType="white"
             class="btn"
@@ -286,9 +286,15 @@ export default defineComponent({
       }
       const isSaturday = (day) => new Date(day).getDay() === 6
       const isSunday = (day) => new Date(day).getDay() === 0
-      mergedOption.xAxis.axisLabel.color = (day) =>
-        isSunday(day) ? '#FF7113' : isSaturday(day) ? '#2B5FCB' : '#666666'
-
+      mergedOption.xAxis.axisLabel.color = (day) => {
+        if (isSunday(day)) {
+          return '#FF7113'
+        } else if (isSaturday(day)) {
+          return '#2B5FCB'
+        } else {
+          return '#666666'
+        }
+      }
       setOption(mergedOption)
 
       init()

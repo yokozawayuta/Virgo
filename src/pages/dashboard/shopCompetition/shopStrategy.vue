@@ -9,7 +9,12 @@
       </template>
     </div>
     <ConditionFrame icon="fas fa-sliders-h">
-      <el-form label-width="120px" label-position="left" class="shop-form">
+      <el-form
+        label-width="120px"
+        label-position="left"
+        class="shop-form"
+        id="shopId"
+      >
         <el-form-item :label="$t('$logDate')">
           <NDatePicker
             :disabled-date="disabledDate"
@@ -105,6 +110,7 @@
           <div class="table-content" v-loading="loading">
             <NTable
               border
+              v-if="!loading"
               :tableName="tableName1"
               :tableData="tableData1"
               :headerMethod="headerMethod"
@@ -249,9 +255,9 @@ export default {
       },
       {
         label: $t('$itemName'),
-        wdth: 70,
+        width: 80,
         render(h, scope) {
-          return <img src={scope.item_image} width="60" height="60" />
+          return <img src={scope.item_image} width="70" height="70" />
         }
       },
       {
@@ -381,6 +387,7 @@ export default {
         params1.date = params.date = state.date
         params1.platform_shop_codes = params.platform_shop_codes = state.shops
         params1.ad_type = params.ad_type = state.ad_type
+        params1.dl_type = params.dl_type = ''
         queryData(1, true)
         queryData1(1, true)
       } else if (type === 'download') {
@@ -424,7 +431,7 @@ export default {
         row[3].colSpan = 0
         row[4].colSpan = 2
         if (columnIndex === 3) {
-          return { display: 'none' }
+          return { display: 'none', width: '70px' }
         }
       }
     }

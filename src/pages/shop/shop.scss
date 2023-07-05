@@ -15,6 +15,9 @@
   padding: 8px 0px;
   margin: 0 0 0px 0;
   margin-bottom: 20px;
+  .split {
+    margin: 0 5px;
+  }
 }
 .shop-breadCrumb1 {
   padding: 8px 0px;
@@ -146,8 +149,8 @@
   font-size: 12px;
   background: #fff;
   color: #000;
+  top: 20%;
   border-radius: 3px;
-  top: 200px;
   box-shadow: 0 0 3px #ccc;
   .el-dialog__header {
     font-weight: bold;

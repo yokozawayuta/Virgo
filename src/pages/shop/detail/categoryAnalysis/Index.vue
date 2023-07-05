@@ -15,33 +15,52 @@
               v-for="item in levelOptions"
               :key="item.value"
               :label="item.value"
-              >{{ item.label }}</el-radio
             >
+              {{ item.label }}
+            </el-radio>
           </el-radio-group>
         </el-form-item>
-        <div class="b-flex"><NButton colorType="blue" @click.stop="clickSearch">{{$t('$shop_detail_2')}}</NButton></div>
+        <div class="b-flex">
+          <NButton colorType="blue" @click.stop="clickSearch">
+            {{ $t('$shop_detail_2') }}
+          </NButton>
+        </div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
-      <Pie :data="data" @search="chartSearch" v-if="searchLevel <=3" @download="handleDownload"></Pie>
-      <CategoryTable :data="data" :searchLevel="searchLevel" v-else @download="handleDownload"></CategoryTable>
+      <Pie
+        :data="data"
+        @search="chartSearch"
+        v-if="searchLevel <= 3"
+        @download="handleDownload"
+      ></Pie>
+      <CategoryTable
+        :data="data"
+        :searchLevel="searchLevel"
+        v-else
+        @download="handleDownload"
+      ></CategoryTable>
     </ResultFrame>
   </div>
 </template>
 <script>
 import { reactive, toRefs, onMounted } from 'vue'
-import { getCategorySales, SHOP_URL } from 'src/api/shop'
-import NButton from 'src/components/NButton'
-import Pie from './Pie'
-import DateRange from 'src/components/DateRange'
-import { getMonthsInRange } from 'src/util/date.js'
-import ConditionFrame from 'src/components/ConditionFrame'
-import ResultFrame from 'src/components/ResultFrame'
 import { useRoute } from 'vue-router'
-import CategoryTable from './CategoryTable'
-import { NDownLoad } from 'src/util/download'
-import { getCompareShop } from '../../list/compare/compare'
+
+import { getCategorySales, SHOP_URL } from 'src/api/shop'
 import { $t } from 'src/boot/i18n'
+import { getMonthsInRange } from 'src/util/date.js'
+import { NDownLoad } from 'src/util/download'
+
+import ConditionFrame from 'src/components/ConditionFrame'
+import DateRange from 'src/components/DateRange'
+import NButton from 'src/components/NButton'
+import ResultFrame from 'src/components/ResultFrame'
+
+import { getCompareShop } from '../../list/compare/compare'
+import CategoryTable from './CategoryTable'
+import Pie from './Pie'
+
 export default {
   name: 'Index',
   components: {
@@ -88,7 +107,6 @@ export default {
       market: route.query?.Cpage || 'rakuten',
       searchLevel: 1,
       cidPath: ''
-
     })
 
     let mixParams = {}
@@ -104,11 +122,13 @@ export default {
 
     function search(params) {
       state.searchLevel = params.cid_level
-      getCategorySales(params).then((res) => {
-        if (res.data.code === 20000) {
-          state.data = res.data.data
-        }
-      }).catch(() => {})
+      getCategorySales(params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            state.data = res.data.data
+          }
+        })
+        .catch(() => {})
     }
 
     function clickSearch() {
@@ -168,7 +188,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-  :deep(.el-radio ){
-    margin-right:2px
-  }
+:deep(.el-radio) {
+  margin-right: 2px;
+}
 </style>

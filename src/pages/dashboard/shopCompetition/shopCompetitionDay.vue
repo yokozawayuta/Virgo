@@ -7,7 +7,15 @@
       </span>
       <span>
         {{ $t('$dashboard_date') }}:
-        <span>{{ date_range }}</span>
+        <span>
+          {{
+            date_type === 'day'
+              ? date_range_value === 'fixed_date'
+                ? $t('$dashboard_grow_title20', { value: date_range })
+                : $t('$dashboard_grow_title21', { value: date_range })
+              : date_range
+          }}
+        </span>
       </span>
       <span>
         {{ $t('$market') }}:
@@ -17,7 +25,7 @@
     <div class="chart-table-content">
       <div
         :id="'shopCompetitionChart' + reportId"
-        style="width: 100%; height: 100%; min-height: 400px"
+        style="width: 100%; height: 100%"
       ></div>
       <em v-if="!emptyReport && date_type === 'month'" class="dashboard-tootip">
         {{ $t('$shop_compareShop_58') }}
@@ -58,6 +66,7 @@ import { cloneDeep } from 'lodash'
 
 import { $t } from 'src/boot/i18n'
 import { numFormat } from 'src/util'
+import { getRotate } from 'src/util/chartsRotate'
 import { barOption, dashboardLineOption } from 'src/util/echartsOption'
 
 import NTable from 'src/components/NTable.vue'
@@ -68,6 +77,7 @@ export default {
     const state = reactive({
       trackBarOption: null,
       date_range: '',
+      date_range_value: '',
       date_type: 'month',
       market: 'rakuten',
       category_title: '',
@@ -134,6 +144,7 @@ export default {
     const tableData = cloneDeep(prop?.data?.list)
     state.market = cloneDeep(prop?.data?.info?.market)
     state.date_range = cloneDeep(prop?.data?.info?.date_range)
+    state.date_range_value = cloneDeep(prop?.data?.info?.date_range_value)
     state.date_type = cloneDeep(prop?.data?.info?.date_type)
     state.category_title = cloneDeep(prop?.data?.info?.category_title)
     if (state.date_type === 'day') {
@@ -146,7 +157,9 @@ export default {
     }
     onMounted(() => {
       const chart1 = echarts.init(
-        document.getElementById('shopCompetitionChart' + prop.reportId)
+        document.getElementById('shopCompetitionChart' + prop.reportId),
+        null,
+        { renderer: 'svg' }
       )
       chart1.on('click', (params) => {
         if (state.date_type === 'month' && !prop.emptyReport) {
@@ -157,6 +170,10 @@ export default {
           openDialog(params.data.date)
         }
       })
+      console.log(state.trackBarOption)
+      state.trackBarOption.xAxis.axisLabel = {
+        rotate: getRotate(state.trackBarOption.xAxis.data, chart1)
+      }
       chart1.setOption(state.trackBarOption)
     })
     function resize() {
@@ -166,7 +183,6 @@ export default {
       state.dialogDate = date
       state.dialogArr = []
       state.breadCrumb[1].title = date
-      console.log(tableData)
       tableData.forEach((item) => {
         const obj = {
           strategy: '',

@@ -23,7 +23,7 @@
         <span @click.stop="showDialog2 = true" class="compare-item">
           {{ $t('$wayOfCompareItems') }}
         </span>
-        <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+        <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
           <NButton
             colorType="white"
             class="btn"
@@ -33,7 +33,7 @@
             XLS DL
           </NButton>
         </div>
-        <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+        <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
           <NButton
             colorType="white"
             class="btn"
@@ -276,35 +276,35 @@ export default defineComponent({
                                 Cpage: state.market,
                                 lv1cid: item.replace('@', '').split('#')[2],
                                 page: 1,
-                                catalogId: 0
+                                catalogId: state.catalogId
                               }
                             } else if (index === 1) {
                               return {
                                 Cpage: state.market,
                                 lv2cid: item.replace('@', '').split('#')[3],
                                 page: 1,
-                                catalogId: 0
+                                catalogId: state.catalogId
                               }
                             } else if (index === 2) {
                               return {
                                 Cpage: state.market,
                                 lv3cid: item.replace('@', '').split('#')[4],
                                 page: 1,
-                                catalogId: 0
+                                catalogId: state.catalogId
                               }
                             } else if (index === 3) {
                               return {
                                 Cpage: state.market,
                                 lv4cid: item.replace('@', '').split('#')[5],
                                 page: 1,
-                                catalogId: 0
+                                catalogId: state.catalogId
                               }
                             } else if (index === 4) {
                               return {
                                 Cpage: state.market,
                                 lv5cid: item.replace('@', '').split('#')[6],
                                 page: 1,
-                                catalogId: 0
+                                catalogId: state.catalogId
                               }
                             }
                           }
@@ -315,8 +315,6 @@ export default defineComponent({
                     )
                   ])
                 )
-              } else {
-                return ''
               }
             }
             return h('div', { class: 'table-category' }, [h(html)])
@@ -468,7 +466,7 @@ export default defineComponent({
                   'span',
                   {},
                   [
-                    h('span', {}, $t('$7days')),
+                    h('span', { style: 'line-height:20px;' }, $t('$7days')),
                     h(Tooltip, {
                       msg: messageFor7days()
                     })
@@ -527,7 +525,7 @@ export default defineComponent({
                   'span',
                   {},
                   [
-                    h('span', {}, $t('$14days')),
+                    h('span', { style: 'line-height:20px;' }, $t('$14days')),
                     h(Tooltip, {
                       msg: messageFor14days()
                     })
@@ -582,7 +580,7 @@ export default defineComponent({
                   }
                 }
                 return h('span', {}, [
-                  h('span', {}, $t('$30days')),
+                  h('span', { style: 'line-height:20px;' }, $t('$30days')),
                   h(Tooltip, {
                     msg: messageFor30days()
                   })
@@ -980,6 +978,7 @@ export default defineComponent({
       }
       queryData(1, true)
     }
+
     const resultFunction = (data) => {
       // filter word
       if (prop.filterKeywordRef !== '') {
@@ -989,40 +988,32 @@ export default defineComponent({
             data.item_url.includes(prop.filterKeywordRef)
         )
         return filtered
-      } else if (route.query?.lv5cid) {
-        const filtered = data.filter((data) =>
-          JSON.stringify(data.category).includes(route.query?.lv5cid)
-        )
-        ElMessage.success($t('$filteredByCategoryLv5'))
-        return filtered
-      } else if (route.query?.lv4cid) {
-        const filtered = data.filter((data) =>
-          JSON.stringify(data.category).includes(route.query?.lv4cid)
-        )
-        ElMessage.success($t('$filteredByCategoryLv4'))
-        return filtered
-      } else if (route.query?.lv3cid) {
-        const filtered = data.filter((data) =>
-          JSON.stringify(data.category).includes(route.query?.lv3cid)
-        )
-        ElMessage.success($t('$filteredByCategoryLv3'))
-        return filtered
-      } else if (route.query?.lv2cid) {
-        const filtered = data.filter((data) =>
-          JSON.stringify(data.category).includes(route.query?.lv2cid)
-        )
-        ElMessage.success($t('$filteredByCategoryLv2'))
-        return filtered
-      } else if (route.query?.lv1cid) {
-        const filtered = data.filter((data) =>
-          JSON.stringify(data.category).includes(route.query?.lv1cid)
-        )
-        ElMessage.success($t('$filteredByCategoryLv1'))
-        return filtered
       } else {
+        const lvCid = ['lv5cid', 'lv4cid', 'lv3cid', 'lv2cid', 'lv1cid']
+        const lvMessages = [
+          '$filteredByCategoryLv5',
+          '$filteredByCategoryLv4',
+          '$filteredByCategoryLv3',
+          '$filteredByCategoryLv2',
+          '$filteredByCategoryLv1'
+        ]
+
+        for (let i = 0; i < lvCid.length; i++) {
+          if (route.query[lvCid[i]]) {
+            const filtered = data.filter((data) =>
+              JSON.stringify(data.category).includes(
+                String(route.query[lvCid[i]])
+              )
+            )
+            ElMessage.success($t(lvMessages[i]))
+            return filtered
+          }
+        }
+
         return data
       }
     }
+
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }

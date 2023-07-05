@@ -1,100 +1,219 @@
 <template>
   <div class="mainBox">
-    <div  class="frame-title">
+    <div class="frame-title">
       <ConditionFrame icon="fas fa-sliders-h">
         <div class="conditon-header">
           <el-row>
             <el-col :span="4">
               <div class="search-condition">
                 <span class="title">{{ $t('$stat_min') }}</span>
-                <el-input v-model="priceStart"  @input="changePriceMin" :placeholder="$t('$stat_priceStart_placeholder')"></el-input>
+                <el-input
+                  v-model="priceStart"
+                  @input="changePriceMin"
+                  :placeholder="$t('$stat_priceStart_placeholder')"
+                ></el-input>
                 <span class="title">{{ $t('$stat_max') }}</span>
-                <el-input v-model="priceEnd" :disabled="priceMaxDisabled" @input="changePriceMax" :placeholder="$t('$stat_priceEnd_placeholder')"></el-input>
+                <el-input
+                  v-model="priceEnd"
+                  :disabled="priceMaxDisabled"
+                  @input="changePriceMax"
+                  :placeholder="$t('$stat_priceEnd_placeholder')"
+                ></el-input>
               </div>
             </el-col>
             <el-col :span="4">
-              <NStatSelect :title="$t('$stat_maker_num')" size="4" v-model="makerNum" :dataList="makerList" Id="makerListId"></NStatSelect>
+              <NStatSelect
+                :title="$t('$stat_maker_num')"
+                size="4"
+                v-model="makerNum"
+                :dataList="makerList"
+                Id="makerListId"
+              ></NStatSelect>
             </el-col>
             <el-col :span="4">
-              <NStatSelect :title="$t('$stat_show_unit')" size="2" v-model="showType" :dataList="showList" Id="showListId"></NStatSelect>
+              <NStatSelect
+                :title="$t('$stat_show_unit')"
+                size="2"
+                v-model="showType"
+                :dataList="showList"
+                Id="showListId"
+              ></NStatSelect>
             </el-col>
-            <el-col :span="4" style="min-width:160px">
-              <NStatSelect :title="$t('$stat_cut_way')" size="4" v-model="cutType" :dataList="cutList" Id="cutListId"></NStatSelect>
+            <el-col :span="4" style="min-width: 160px">
+              <NStatSelect
+                :title="$t('$stat_cut_way')"
+                size="4"
+                v-model="cutType"
+                :dataList="cutList"
+                Id="cutListId"
+              ></NStatSelect>
             </el-col>
             <el-col :span="4">
-              <NStatSelect :title="$t('$stat_cut_num')" size="4" v-model="differNum" :dataList="differList" :disabled="differNumDisabled" Id="differListId"></NStatSelect>
+              <NStatSelect
+                :title="$t('$stat_cut_num')"
+                size="4"
+                v-model="differNum"
+                :dataList="differList"
+                :disabled="differNumDisabled"
+                Id="differListId"
+              ></NStatSelect>
             </el-col>
             <el-col :span="4">
               <div class="search-condition">
                 <span class="title">{{ $t('$stat_money_scope') }}</span>
-                <el-input v-model="differPrice" :disabled="differPriceDisabled" @input="changeDifferPrice" :placeholder="$t('$stat_differPrice_placeholder')"></el-input>
-                <NStatSelect :title="$t('$stat_statistics_value')" size="2" v-model="otherPrice" :dataList="priceList" Id="priceListId"></NStatSelect>
+                <el-input
+                  v-model="differPrice"
+                  :disabled="differPriceDisabled"
+                  @input="changeDifferPrice"
+                  :placeholder="$t('$stat_differPrice_placeholder')"
+                ></el-input>
+                <NStatSelect
+                  :title="$t('$stat_statistics_value')"
+                  size="2"
+                  v-model="otherPrice"
+                  :dataList="priceList"
+                  Id="priceListId"
+                ></NStatSelect>
               </div>
             </el-col>
             <el-col :span="4">
-              <NStatSelect :title="$t('$stat_other')" size="2" v-model="otherMaker" :dataList="priceList" Id="priceListId1"></NStatSelect>
+              <NStatSelect
+                :title="$t('$stat_other')"
+                size="2"
+                v-model="otherMaker"
+                :dataList="priceList"
+                Id="priceListId1"
+              ></NStatSelect>
             </el-col>
           </el-row>
           <div class="btn">
-            <span @click="reset">{{$t('$stat_reset')}}</span>
+            <span @click="reset">{{ $t('$stat_reset') }}</span>
             <span @click="getData('')">{{ $t('$stat_search_data') }}</span>
           </div>
         </div>
       </ConditionFrame>
     </div>
     <ResultFrame>
-      <ChartFrame :chartId="chartId" @resize="resize" @download="getData" class="n-margin-bottom20"  :collapse="true">
+      <ChartFrame
+        :chartId="chartId"
+        @resize="resize"
+        @download="getData"
+        class="n-margin-bottom20"
+        :collapse="true"
+      >
         <template #title>
-          <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+          <q-icon
+            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
+          ></q-icon>
           {{ $t('$stat_shopPrice') }}
         </template>
         <template #content>
           <!-- <charts :options='lineCompareOption'  height='660px' style='width: 100%;' v-if="!showNoData"></charts> -->
-          <div id="guer"  v-if="tableData.length > 0" style="height: 700px"></div>
+          <div
+            id="guer"
+            v-if="tableData.length > 0"
+            style="height: 700px"
+          ></div>
           <div v-else style="height: 700px"></div>
           <!-- <div v-else class="showNoData">{{ $t('$noData') }}</div> -->
         </template>
       </ChartFrame>
-      <ChartFrame :chartId="chartId" @resize="resize" @download="getData" class="n-margin-bottom20"  :collapse="true">
+      <ChartFrame
+        :chartId="chartId"
+        @resize="resize"
+        @download="getData"
+        class="n-margin-bottom20"
+        :collapse="true"
+      >
         <template #title>
-          <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+          <q-icon
+            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
+          ></q-icon>
           {{ $t('$stat_category_price_table') }}
         </template>
         <template #content>
-          <NTable show-summary border :tableName="tableName" :tableData="tableData" :summary-method="getSummaries"></NTable>
+          <NTable
+            show-summary
+            border
+            :tableName="tableName"
+            :tableData="tableData"
+            :summary-method="getSummaries"
+          ></NTable>
         </template>
       </ChartFrame>
     </ResultFrame>
-    <el-dialog v-model="showDialog" :title="$t('$stat_route_change')" width="600px" close-on-click-modal="false">
+    <el-dialog
+      v-model="showDialog"
+      :title="$t('$stat_route_change')"
+      width="600px"
+      close-on-click-modal="false"
+    >
       <div class="router-content">
-        <span @click="goTo('3')" v-if="(market === 'rakuten' && getAllAuthEnt('RakutenProduct')) || (market === 'yahoo' && getAllAuthEnt('YahooProduct'))">{{ market === 'amazon' ? $t('$stat_asinHotItem') : $t('$stat_janHotItem') }}</span>
-        <span @click="goTo('5')" v-if="(market==='rakuten' ?  getAllAuthEnt('RakutenHotItem') : market==='yahoo' ? getAllAuthEnt('YahooHotItem') : getAllAuthEnt('AmazonHotItem'))">{{ $t('$stat_hotItem') }}</span>
-        <span @click="goTo('4')" v-if="(market==='rakuten' ?  getAllAuthEnt('RakutenShopSearch') : market==='yahoo' ? getAllAuthEnt('YahooShopSearch') : getAllAuthEnt('AmazonShopSearch'))">{{ $t('$stat_hotShop') }}</span>
+        <span
+          @click="goTo('3')"
+          v-if="
+            (market === 'rakuten' && getAllAuthEnt('RakutenProduct')) ||
+            (market === 'yahoo' && getAllAuthEnt('YahooProduct'))
+          "
+        >
+          {{
+            market === 'amazon'
+              ? $t('$stat_asinHotItem')
+              : $t('$stat_janHotItem')
+          }}
+        </span>
+        <span
+          @click="goTo('5')"
+          v-if="
+            market === 'rakuten'
+              ? getAllAuthEnt('RakutenHotItem')
+              : market === 'yahoo'
+              ? getAllAuthEnt('YahooHotItem')
+              : getAllAuthEnt('AmazonHotItem')
+          "
+        >
+          {{ $t('$stat_hotItem') }}
+        </span>
+        <span
+          @click="goTo('4')"
+          v-if="
+            market === 'rakuten'
+              ? getAllAuthEnt('RakutenShopSearch')
+              : market === 'yahoo'
+              ? getAllAuthEnt('YahooShopSearch')
+              : getAllAuthEnt('AmazonShopSearch')
+          "
+        >
+          {{ $t('$stat_hotShop') }}
+        </span>
       </div>
     </el-dialog>
   </div>
 </template>
 <script>
+import { nextTick, reactive, toRefs, watch } from 'vue'
+import { useRouter } from 'vue-router'
+
+import { ElMessage } from 'element-plus'
 import Highcharts from 'highcharts'
-import Xrange from 'highcharts/modules/xrange'
 import Exporting from 'highcharts/modules/exporting'
 import Oldie from 'highcharts/modules/oldie'
 import Variwide from 'highcharts/modules/variwide'
-import ResultFrame from 'src/components/ResultFrame'
+import Xrange from 'highcharts/modules/xrange'
+
+import { getDefaultMaxPrice, getPriceDifferData } from 'src/api/stat.js'
+import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
+import { colorArr } from 'src/util/chart'
+import { NDownLoad } from 'src/util/download'
+import { warnMessageBox } from 'src/util/messagebox'
+import { numFormat } from 'src/util/numFormat'
+
 import ChartFrame from 'src/components/ChartFrame'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NStatSelect from 'src/components/NStatSelect'
 import NTable from 'src/components/NTable'
-import { nextTick, reactive, toRefs, watch } from 'vue'
-import { ElMessage } from 'element-plus'
-import { getDefaultMaxPrice, getPriceDifferData } from 'src/api/stat.js'
-import { $t } from 'src/boot/i18n'
-import { useRouter } from 'vue-router'
-import { numFormat } from 'src/util/numFormat'
-import { warnMessageBox } from 'src/util/messagebox'
-import { NDownLoad } from 'src/util/download'
-import { colorArr } from 'src/util/chart'
-import store from 'src/store/index.js'
+import ResultFrame from 'src/components/ResultFrame'
 Xrange(Highcharts)
 Exporting(Highcharts)
 Oldie(Highcharts)
@@ -119,7 +238,10 @@ export default {
       makerNum: 10,
       makerList: [],
       showType: 'sales',
-      showList: [{ value: 'sales', label: $t('$stat_sale') }, { value: 'num', label: $t('$stat_sale_num') }],
+      showList: [
+        { value: 'sales', label: $t('$stat_sale') },
+        { value: 'num', label: $t('$stat_sale_num') }
+      ],
       cutType: '0',
       cutList: [
         { label: $t('$stat_cut_auto_calculate'), value: '0' },
@@ -131,7 +253,10 @@ export default {
       differList: [],
       differPrice: '',
       otherPrice: 0,
-      priceList: [{ label: $t('$stat_include'), value: 1 }, { label: $t('$stat_not_include'), value: 0 }],
+      priceList: [
+        { label: $t('$stat_include'), value: 1 },
+        { label: $t('$stat_not_include'), value: 0 }
+      ],
       otherMaker: 0,
       priceMaxDisabled: false,
       differNumDisabled: false,
@@ -144,11 +269,14 @@ export default {
       state.differList.push({ value: i, label: i + $t('$stat_cut') })
     }
     function getDefault() {
-      getDefaultMaxPrice(formatter()).then(res => {
+      getDefaultMaxPrice(formatter()).then((res) => {
         if (res.data.code === 20000) {
           state.defaultPrice = res.data.data.max_price * 1
           state.priceEnd = res.data.data.max_price * 1
-          state.differPrice = Math.floor(state.priceEnd ? (state.priceEnd / 1000) : 0) * 100 > 100 ? Math.floor(state.priceEnd ? (state.priceEnd / 1000) : 0) * 100 : 100
+          state.differPrice =
+            Math.floor(state.priceEnd ? state.priceEnd / 1000 : 0) * 100 > 100
+              ? Math.floor(state.priceEnd ? state.priceEnd / 1000 : 0) * 100
+              : 100
           getData()
         } else {
           ElMessage.error(res.data.message)
@@ -165,26 +293,38 @@ export default {
         return warnMessageBox($t('$stat_messageError'), $t('$stat_warn_title'))
       }
       if (state.priceStart * 1 > state.priceEnd * 1) {
-        return warnMessageBox($t('$stat_priceEnd_placeholder1'), $t('$stat_warn_title'))
+        return warnMessageBox(
+          $t('$stat_priceEnd_placeholder1'),
+          $t('$stat_warn_title')
+        )
       }
       if (state.differPrice * 1 >= state.priceEnd * 1 - state.priceStart * 1) {
-        return warnMessageBox($t('$stat_differPrice_error'), $t('$stat_warn_title'))
+        return warnMessageBox(
+          $t('$stat_differPrice_error'),
+          $t('$stat_warn_title')
+        )
       }
       if (downloadType) {
-        NDownLoad(formatter(downloadType), '/stat/get-price-differ-data', downloadType)
+        NDownLoad(
+          formatter(downloadType),
+          '/stat/get-price-differ-data',
+          downloadType
+        )
       } else {
-        getPriceDifferData(formatter()).then(res => {
+        getPriceDifferData(formatter()).then((res) => {
           state.tableData = []
           if (res.data.code === 20000) {
             if (res.data.data.list?.length > 0) {
-              res.data.data.list.forEach(item => {
+              res.data.data.list.forEach((item) => {
                 const obj = {
                   maker_name: item.maker_name,
                   total: 0
                 }
                 item.data.forEach((items, index) => {
-                  obj['data' + index] = state.showType === 'sales' ? items.sales : items.num
-                  obj.total += state.showType === 'sales' ? items.sales * 1 : items.num * 1
+                  obj['data' + index] =
+                    state.showType === 'sales' ? items.sales : items.num
+                  obj.total +=
+                    state.showType === 'sales' ? items.sales * 1 : items.num * 1
                 })
                 state.tableData.push(obj)
               })
@@ -202,8 +342,20 @@ export default {
     function formatterTableName(data) {
       state.tableName = [
         {
-          label: state.showType === 'sales' ? $t('$stat_maker') + '/' + $t('$stat_sale') + '(' + $t('$stat_thousand_money') + ')'
-            : $t('$stat_maker') + '/' + $t('$stat_sale_num') + '(' + $t('$stat_num') + ')',
+          label:
+            state.showType === 'sales'
+              ? $t('$stat_maker') +
+                '/' +
+                $t('$stat_sale') +
+                '(' +
+                $t('$stat_thousand_money') +
+                ')'
+              : $t('$stat_maker') +
+                '/' +
+                $t('$stat_sale_num') +
+                '(' +
+                $t('$stat_num') +
+                ')',
           width: 'auto',
           minWidth: 400,
           prop: 'maker_name'
@@ -219,9 +371,15 @@ export default {
             prop: 'data' + index,
             render(h, scope) {
               return (
-              <div>
-                <span>{numFormat(state.showType === 'sales' ? (scope['data' + index] / 1000) : scope['data' + index])}</span>
-              </div>
+                <div>
+                  <span>
+                    {numFormat(
+                      state.showType === 'sales'
+                        ? scope['data' + index] / 1000
+                        : scope['data' + index]
+                    )}
+                  </span>
+                </div>
               )
             }
           })
@@ -234,7 +392,13 @@ export default {
           render(h, scope) {
             return (
               <div>
-                <span>{numFormat(state.showType === 'sales' ? (scope.total / 1000) : scope.total)}</span>
+                <span>
+                  {numFormat(
+                    state.showType === 'sales'
+                      ? scope.total / 1000
+                      : scope.total
+                  )}
+                </span>
               </div>
             )
           }
@@ -248,7 +412,8 @@ export default {
       state.showType = 'sales'
       state.cutType = '0'
       state.differNum = 10
-      state.differPrice = parseInt(state.priceEnd ? numFormat(state.priceEnd / 1000) : 0) * 100
+      state.differPrice =
+        parseInt(state.priceEnd ? numFormat(state.priceEnd / 1000) : 0) * 100
       state.otherPrice = 0
       state.otherMaker = 0
     }
@@ -280,36 +445,75 @@ export default {
     function watchPriceEnd() {
       if (state.otherPrice * 1 > 0) {
         if (state.priceStart > 0) {
-          state.priceEnd = (state.priceStart * 1 + (state.differNum - 2) * state.differPrice) * 1
+          state.priceEnd =
+            (state.priceStart * 1 + (state.differNum - 2) * state.differPrice) *
+            1
         } else {
-          state.priceEnd = (state.priceStart * 1 + (state.differNum - 1) * state.differPrice) * 1
+          state.priceEnd =
+            (state.priceStart * 1 + (state.differNum - 1) * state.differPrice) *
+            1
         }
       } else {
-        state.priceEnd = (state.priceStart * 1 + state.differNum * state.differPrice * 1) * 1
+        state.priceEnd =
+          (state.priceStart * 1 + state.differNum * state.differPrice * 1) * 1
       }
     }
     // 改变金额
     function watchDifferPrice() {
       if (state.otherPrice * 1 > 0) {
         if (state.priceStart > 0) {
-          state.differPrice = Math.floor((state.priceEnd - state.priceStart) / (state.differNum - 2) / 100) * 100
+          state.differPrice =
+            Math.floor(
+              (state.priceEnd - state.priceStart) / (state.differNum - 2) / 100
+            ) * 100
         } else {
-          state.differPrice = Math.floor((state.priceEnd - state.priceStart) / (state.differNum - 1) / 100) * 100
+          state.differPrice =
+            Math.floor(
+              (state.priceEnd - state.priceStart) / (state.differNum - 1) / 100
+            ) * 100
         }
       } else {
-        state.differPrice = Math.floor((state.priceEnd - state.priceStart) / state.differNum / 100) * 100
+        state.differPrice =
+          Math.floor(
+            (state.priceEnd - state.priceStart) / state.differNum / 100
+          ) * 100
       }
     }
     // 改变分割数
     function watchDifferNum() {
       if (state.otherPrice * 1 > 0) {
         if (state.priceStart > 0) {
-          state.differNum = Math.ceil((state.priceEnd - state.priceStart) / (state.differPrice * 1)) + 2 > 10 ? 10 : Math.ceil((state.priceEnd - state.priceStart) / (state.differPrice * 1)) + 2
+          state.differNum =
+            Math.ceil(
+              (state.priceEnd - state.priceStart) / (state.differPrice * 1)
+            ) +
+              2 >
+            10
+              ? 10
+              : Math.ceil(
+                  (state.priceEnd - state.priceStart) / (state.differPrice * 1)
+                ) + 2
         } else {
-          state.differNum = Math.ceil((state.priceEnd - state.priceStart) / (state.differPrice * 1)) + 1 > 10 ? 10 : Math.ceil((state.priceEnd - state.priceStart) / (state.differPrice * 1)) + 1
+          state.differNum =
+            Math.ceil(
+              (state.priceEnd - state.priceStart) / (state.differPrice * 1)
+            ) +
+              1 >
+            10
+              ? 10
+              : Math.ceil(
+                  (state.priceEnd - state.priceStart) / (state.differPrice * 1)
+                ) + 1
         }
       } else {
-        state.differNum = Math.ceil((state.priceEnd - state.priceStart) / (state.differPrice * 1)) > 10 ? 10 : Math.ceil((state.priceEnd - state.priceStart) / (state.differPrice * 1))
+        state.differNum =
+          Math.ceil(
+            (state.priceEnd - state.priceStart) / (state.differPrice * 1)
+          ) > 10
+            ? 10
+            : Math.ceil(
+                (state.priceEnd - state.priceStart) / (state.differPrice * 1)
+              )
         if (state.differNum < 2) {
           state.differNum = 2
         }
@@ -328,7 +532,8 @@ export default {
       state.priceStart = state.priceStart.replace(/\D/g, '')
       if (state.cutType === '1') {
         watchPriceEnd()
-      } else if (state.cutType === '2') { // 分割数指定
+      } else if (state.cutType === '2') {
+        // 分割数指定
         watchDifferPrice()
       } else if (state.cutType === '3') {
         watchDifferNum()
@@ -345,21 +550,25 @@ export default {
     watch(
       () => state.cutType,
       (newVal, oldVal) => {
-        if (state.cutType === '0') { // 不计算
+        if (state.cutType === '0') {
+          // 不计算
           state.priceMaxDisabled = false
           state.differNumDisabled = false
           state.differPriceDisabled = false
-        } else if (state.cutType === '1') { // 最大值计算
+        } else if (state.cutType === '1') {
+          // 最大值计算
           state.priceMaxDisabled = true
           state.differNumDisabled = false
           state.differPriceDisabled = false
           watchPriceEnd()
-        } else if (state.cutType === '2') { // 分割数指定
+        } else if (state.cutType === '2') {
+          // 分割数指定
           state.priceMaxDisabled = false
           state.differNumDisabled = false
           state.differPriceDisabled = true
           watchDifferPrice()
-        } else if (state.cutType === '3') { // 金额指定
+        } else if (state.cutType === '3') {
+          // 金额指定
           state.priceMaxDisabled = false
           state.differNumDisabled = true
           state.differPriceDisabled = false
@@ -382,23 +591,27 @@ export default {
         if (!values.every((value) => isNaN(value))) {
           // 可以求和的列
           if (state.showType === 'sales') {
-            sumDic[column.property] = numFormat(values.reduce((prev, curr) => {
-              const value = Number(curr)
-              if (!isNaN(value)) {
-                return prev + curr
-              } else {
-                return prev
-              }
-            }, 0) / 1000)
+            sumDic[column.property] = numFormat(
+              values.reduce((prev, curr) => {
+                const value = Number(curr)
+                if (!isNaN(value)) {
+                  return prev + curr
+                } else {
+                  return prev
+                }
+              }, 0) / 1000
+            )
           } else {
-            sumDic[column.property] = numFormat(values.reduce((prev, curr) => {
-              const value = Number(curr)
-              if (!isNaN(value)) {
-                return prev + curr
-              } else {
-                return prev
-              }
-            }, 0))
+            sumDic[column.property] = numFormat(
+              values.reduce((prev, curr) => {
+                const value = Number(curr)
+                if (!isNaN(value)) {
+                  return prev + curr
+                } else {
+                  return prev
+                }
+              }, 0)
+            )
           }
         } else {
           // 无法求和的列
@@ -410,9 +623,11 @@ export default {
     watch(
       () => state.differNum,
       (newVal, oldVal) => {
-        if (state.cutType === '1') { // 最大值计算
+        if (state.cutType === '1') {
+          // 最大值计算
           watchPriceEnd()
-        } else if (state.cutType === '2') { // 分割数指定
+        } else if (state.cutType === '2') {
+          // 分割数指定
           watchDifferPrice()
         }
       }
@@ -422,9 +637,11 @@ export default {
       (newVal, oldVal) => {
         if (state.cutType === '1') {
           watchPriceEnd()
-        } else if (state.cutType === '2') { // 分割数指定
+        } else if (state.cutType === '2') {
+          // 分割数指定
           watchDifferPrice()
-        } else if (state.cutType === '3') { // 金额指定
+        } else if (state.cutType === '3') {
+          // 金额指定
           watchDifferNum()
         }
       }
@@ -434,25 +651,60 @@ export default {
       let total = 0
       const seriesData = []
       const totalArr = []
-      data.forEach(item => {
+      data.forEach((item) => {
         total += state.showType === 'sales' ? item.sales * 1 : item.num * 1
         item.data.forEach((items, index) => {
-          totalArr[index] = (totalArr[index] ? totalArr[index] : 0) + (state.showType === 'sales' ? items.sales * 1 : items.num * 1)
+          totalArr[index] =
+            (totalArr[index] ? totalArr[index] : 0) +
+            (state.showType === 'sales' ? items.sales * 1 : items.num * 1)
         })
       })
       if (total > 100000000) {
-        texts = state.showType === 'sales' ? $t('$stat_item_million_total', { value: numFormat(total / 1000000, 2) }) : $t('$stat_item_thousand_total', { value: numFormat(total / 1000000, 2) })
+        texts =
+          state.showType === 'sales'
+            ? $t('$stat_item_million_total', {
+                value: numFormat(total / 1000000, 2)
+              })
+            : $t('$stat_item_thousand_total', {
+                value: numFormat(total / 1000000, 2)
+              })
       } else if (total > 100000) {
-        texts = state.showType === 'sales' ? $t('$stat_item_thousand_total', { value: numFormat(total / 1000000, 2) }) : $t('$stat_item_thousand_num', { value: numFormat(total / 1000000, 2) })
+        texts =
+          state.showType === 'sales'
+            ? $t('$stat_item_thousand_total', {
+                value: numFormat(total / 1000000, 2)
+              })
+            : $t('$stat_item_thousand_num', {
+                value: numFormat(total / 1000000, 2)
+              })
       } else {
-        texts = state.showType === 'sales' ? $t('$stat_item_total', { value: numFormat(total) }) : $t('$stat_item_num_total', { value: numFormat(total) })
+        texts =
+          state.showType === 'sales'
+            ? $t('$stat_item_total', { value: numFormat(total) })
+            : $t('$stat_item_num_total', { value: numFormat(total) })
       }
 
       data.forEach((item, index1) => {
         const mayData = []
         item.data.forEach((items, index) => {
           const price = items.min_price + '-' + items.max_price
-          mayData.push([price + '(' + (numFormat(totalArr[index] / total * 100, 2) * 1) + '%)', totalArr[index] > 0 ? numFormat((state.showType === 'sales' ? items.sales * 1 : items.num * 1) / totalArr[index] * 100, 2) * 1 : 0, numFormat(totalArr[index] / total * 100, 2) * 1])
+          mayData.push([
+            price +
+              '(' +
+              numFormat((totalArr[index] / total) * 100, 2) * 1 +
+              '%)',
+            totalArr[index] > 0
+              ? numFormat(
+                  ((state.showType === 'sales'
+                    ? items.sales * 1
+                    : items.num * 1) /
+                    totalArr[index]) *
+                    100,
+                  2
+                ) * 1
+              : 0,
+            numFormat((totalArr[index] / total) * 100, 2) * 1
+          ])
         })
         seriesData.unshift({
           name: item.maker_name,
@@ -462,7 +714,12 @@ export default {
             format: '{point.y:.2f}%'
           },
           tooltip: {
-            pointFormat: "<span style='color:" + colorArr[index1] + "'><i class='fa fa-fw fa-circle'></i></span>" + item.maker_name + '： <b>{point.y:.2f}%</b><br>'
+            pointFormat:
+              "<span style='color:" +
+              colorArr[index1] +
+              "'><i class='fa fa-fw fa-circle'></i></span>" +
+              item.maker_name +
+              '： <b>{point.y:.2f}%</b><br>'
           },
           color: colorArr[index1]
         })
@@ -484,8 +741,9 @@ export default {
           shared: true,
           useHTML: true, // 是否使用HTML编辑提示信息
           headerFormat: '<small>{point.key}</small><table></br>',
-          pointFormat: '<tr></tr><tr><td style="color: {series.color}">{series.name}: </td>' +
-          '<td style="text-align: right"><b>{point.y}</b></td></tr>',
+          pointFormat:
+            '<tr></tr><tr><td style="color: {series.color}">{series.name}: </td>' +
+            '<td style="text-align: right"><b>{point.y}</b></td></tr>',
           footerFormat: '</table>',
           valueDecimals: 2 // 数据值保留小数位数
         },
@@ -533,7 +791,12 @@ export default {
     }
     function goTo(type) {
       state.showDialog = false
-      emit('changeTab', { tab: type, maker_title: state.makerName, minPrice: state.minPrice, maxPrice: state.maxPrice })
+      emit('changeTab', {
+        tab: type,
+        maker_title: state.makerName,
+        minPrice: state.minPrice,
+        maxPrice: state.maxPrice
+      })
     }
     function getAllAuthEnt(auth) {
       return store.getters['example/getAllAuthEnt'](auth)
@@ -555,7 +818,7 @@ export default {
 </script>
 <style scoped lang="scss">
 .mainBox {
-  :deep(.main){
+  :deep(.main) {
     width: 100%;
     padding: 0px;
   }
@@ -567,21 +830,21 @@ export default {
 :deep(.el-input.is-disabled .el-input__inner) {
   -webkit-text-fill-color: black !important;
 }
-.frame-title{
-  :deep(.main){
+.frame-title {
+  :deep(.main) {
     width: calc(100% - 30px);
-    margin: 0 15px!important;
+    margin: 0 15px !important;
   }
   margin-bottom: 30px;
 }
 .el-col {
-  padding:0 15px;
-  font-size:12px;
+  padding: 0 15px;
+  font-size: 12px;
 }
-.search-condition{
+.search-condition {
   height: 150px;
   text-align: center;
-  .title{
+  .title {
     margin: 4px 0;
     color: rgba(0, 0, 0, 0.4);
     font-size: 12px;
@@ -593,10 +856,10 @@ export default {
     margin-bottom: 10px;
     border: 1px solid #ccc;
     border-radius: 4px;
-    color:#555;
+    color: #555;
     font-size: 14px;
     overflow-y: scroll;
-    option{
+    option {
       padding: 4px 10px;
       color: #666;
       text-shadow: none;
@@ -607,31 +870,31 @@ export default {
     border-color: #66afe9;
   }
 }
-.btn{
+.btn {
   display: flex;
   flex-flow: row nowrap;
   align-items: center;
   justify-content: center;
-  span{
+  span {
     display: inline-block;
     height: 45px;
     padding: 10px 16px;
     cursor: pointer;
-    font-size:18px;
+    font-size: 18px;
     color: black;
     background: #ffffff;
     border-radius: 6px;
   }
-  span:first-child{
+  span:first-child {
     border: 1px solid #46b8da;
     margin-right: 20px;
   }
-  span:last-child{
+  span:last-child {
     background: #46b8da;
     color: #ffffff;
   }
 }
-.conditon-header{
+.conditon-header {
   padding: 45px 15px 15px 15px;
 }
 :deep(.el-dialog__header) {
@@ -641,21 +904,21 @@ export default {
   margin-right: 0;
   height: 67px;
   line-height: 67px;
-  .el-dialog__title{
+  .el-dialog__title {
     color: white;
     font-size: 30px;
   }
-  .el-dialog__headerbtn .el-dialog__close{
+  .el-dialog__headerbtn .el-dialog__close {
     color: white;
     font-size: 28px;
   }
 }
-.router-content{
+.router-content {
   display: flex;
   flex-flow: row nowrap;
   color: #fff;
   justify-content: flex-start;
-  span{
+  span {
     cursor: pointer;
     display: inline-block;
     padding: 6px 12px 7px 12px;
