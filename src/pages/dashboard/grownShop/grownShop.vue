@@ -52,7 +52,7 @@
   >
     <div class="grown-info">
       <template v-for="(item, index) in breadCrumb" :key="index">
-        <span class="split" v-if="index !== 0">></span>
+        <span class="split b-m5" v-if="index !== 0">></span>
         <span>
           {{ item.title }}
         </span>

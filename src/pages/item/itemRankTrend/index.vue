@@ -1,6 +1,10 @@
 <template>
   <div class="item">
-    <ItemBreadcrumbOld :catalogTitle="catalogTitle" :itemTitle="itemTitle" />
+    <ItemBreadcrumbOld
+      :catalogTitle="catalogTitle"
+      :itemTitle="itemTitle"
+      v-if="!form"
+    />
     <div class="b-flex">
       <div class="tab2 active2">
         <span>
@@ -45,6 +49,7 @@ export default defineComponent({
     const router = useRouter()
     const state = reactive({
       catalogTitle: '',
+      form: route.query?.form || '',
       market: route.query?.Cpage || 'rakuten',
       unique_item_codes: [],
       platform_shop_code: '',

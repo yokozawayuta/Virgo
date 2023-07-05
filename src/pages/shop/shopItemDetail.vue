@@ -1,0 +1,106 @@
+// 店铺分析商品详细一览
+<template>
+  <div class="shop-content" @touchmove.prevent>
+    <div class="shop-breadCrumb">
+      <template v-for="(item, index) in breadCrumb" :key="index">
+        <span class="split" v-if="index !== 0">></span>
+        <span
+          :class="item.path ? 'shop-hover-underline' : ''"
+          @click="item.path ? goToPath(item.path) : ''"
+        >
+          {{ item.title }}
+        </span>
+      </template>
+    </div>
+    <itemRankTrend></itemRankTrend>
+  </div>
+</template>
+<script>
+import { reactive, toRefs } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+
+import { $t } from 'src/boot/i18n'
+
+import itemRankTrend from 'src/pages/item/itemRankTrend/index'
+export default {
+  components: { itemRankTrend },
+  setup() {
+    const route = useRoute()
+    const router = useRouter()
+    const state = reactive({
+      breadCrumb: [
+        {
+          title:
+            route.query.Cpage.replace(
+              route.query.Cpage[0],
+              route.query.Cpage[0].toUpperCase()
+            ) || 'Rakuten'
+        },
+        { title: $t('$shopAnalysis') },
+        { title: $t('$shop_all'), path: 'list' },
+        { title: '' },
+        { title: $t('$shop_tableName35') },
+        { title: '' },
+        { title: $t('$gotoItemDetail') }
+      ]
+    })
+    console.log(route.query.type_local)
+    if (route.query.type_local) {
+      state.breadCrumb.splice(3, 0, {
+        title:
+          route.query.type_local === 'title'
+            ? $t('$shop_change_name')
+            : $t('$price2')
+      })
+      state.breadCrumb[4].title = decodeURIComponent(route.query.shop_title)
+      state.breadCrumb[4].path = 'shopList'
+      state.breadCrumb[5].title = decodeURIComponent(route.query.item_title)
+      state.breadCrumb[5].path = 'itemList'
+    } else {
+      state.breadCrumb[3].title = decodeURIComponent(route.query.shop_title)
+      state.breadCrumb[3].path = 'shopList'
+      state.breadCrumb[4].path = 'item'
+      state.breadCrumb[5].title = decodeURIComponent(route.query.item_title)
+      state.breadCrumb[5].path = 'itemList'
+    }
+    function goToPath(path) {
+      if (path === 'list') {
+        router.push({ name: 'shopList' })
+      } else if (path === 'shopList') {
+        router.push({
+          name: 'shopList',
+          query: {
+            platform_shop_code: route.query.platform_shop_code,
+            Cpage: route.query.Cpage
+          }
+        })
+      } else if (path === 'itemList') {
+        router.push({
+          name: 'itemList',
+          query: {
+            platform_shop_code: decodeURIComponent(
+              route.query.platform_shop_code
+            ),
+            item_code: decodeURIComponent(route.query.item_code),
+            Cpage: route.query.Cpage
+          }
+        })
+      } else if (path === 'item') {
+        router.push({
+          name: 'itemList',
+          query: {
+            platform_shop_code: decodeURIComponent(
+              route.query.platform_shop_code
+            ),
+            Cpage: route.query.Cpage
+          }
+        })
+      }
+    }
+    return {
+      ...toRefs(state),
+      goToPath
+    }
+  }
+}
+</script>

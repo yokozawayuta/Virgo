@@ -56,7 +56,7 @@
                 </el-col>
                 <el-col :span="12">
                   <span>{{ $t('$updateTime') }}:</span>
-                  <span>{{ resData?.info?.update_date }}</span>
+                  <span>{{ resData?.info?.updated_at }}</span>
                 </el-col>
               </el-row>
               <el-row>
@@ -72,7 +72,7 @@
               <el-row>
                 <el-col :span="12">
                   <span>{{ $t('$visitors') }}</span>
-                  <span>{{ resData?.info?.fba_count }}</span>
+                  <span>{{ resData?.info?.shop_count }}</span>
                 </el-col>
                 <el-col :span="12">
                   <span>{{ $t('$fba') + $t('$visitors') }}</span>
@@ -145,7 +145,7 @@
 </template>
 <script>
 import { nextTick, reactive, toRefs } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
 import * as echarts from 'echarts'
@@ -178,18 +178,18 @@ export default {
     NRadio
   },
   setup() {
-    const route = useRouter()
+    const route = useRoute()
     const state = reactive({
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      platformShopCode: route.currentRoute.value.query.platform_shop_code
-        ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code)
+      market: route.query?.Cpage || 'rakuten',
+      platformShopCode: route.query.platform_shop_code
+        ? decodeURIComponent(route.query.platform_shop_code)
         : '',
-      uniqueItemCode: route.currentRoute.value.query.unique_item_code
-        ? decodeURIComponent(route.currentRoute.value.query.unique_item_code)
+      uniqueItemCode: route.query.unique_item_code
+        ? decodeURIComponent(route.query.unique_item_code)
         : '',
-      dateStart: route.currentRoute.value.query?.date_start || '',
-      dateEnd: route.currentRoute.value.query?.date_end || '',
-      type: route.currentRoute.value.query?.type || 'chart',
+      dateStart: route.query?.date_start || '',
+      dateEnd: route.query?.date_end || '',
+      type: route.query?.type || 'chart',
       tableName: [],
       tableData: [],
       resData: {},
@@ -254,10 +254,13 @@ export default {
       }
       getShopDetail(params).then((res) => {
         if (res.data.code === 20000) {
-          state.breadCrumb.push({
-            title: res.data.data.shop_title,
-            path: 'list'
-          })
+          state.breadCrumb.push(
+            {
+              title: res.data.data.shop_title,
+              path: 'list'
+            },
+            { title: $t('$shop_tableName35'), path: 'itemList' }
+          )
           getItemDetail()
         }
       })
@@ -265,19 +268,18 @@ export default {
     function getItemDetail() {
       const params = {
         market: state.market,
-        unique_item_codes: [state.unique_item_code]
+        unique_item_codes: [state.uniqueItemCode]
       }
       getItemInfo(params).then((res) => {
         if (res.data.code === 20000) {
           state.breadCrumb.push(
-            { title: $t('$shopAdd') },
+            { title: res.data.data.list[0].item_title },
             { title: $t('$shop_tableName27') }
           )
         }
       })
     }
     getShopInfo()
-
     const params = reactive({
       market: state.market,
       date_start: state.dateStart,
@@ -337,6 +339,20 @@ export default {
         .then((res) => {
           if (res.data.code === 20000) {
             state.resData = res.data.data.list[0]
+            state.resData.info.price = numFormat(state.resData.info.price)
+            state.resData.info.review_num = numFormat(
+              state.resData.info.review_num
+            )
+            state.resData.info.shop_count =
+              state.resData?.info?.shop_count === null ||
+              state.resData?.info?.shop_count === ''
+                ? '--'
+                : state.resData?.info?.shop_count
+            state.resData.info.shop_fba_count =
+              state.resData?.info?.shop_fba_count === null ||
+              state.resData?.info?.shop_fba_count === ''
+                ? '--'
+                : state.resData?.info?.shop_fba_count
             state.loading = false
             getTableName(res.data.data.list[0])
             formatter(res.data.data.list[0])
@@ -352,6 +368,11 @@ export default {
               priceArr[0].xData.push(item.date)
             })
             state.lineCompareOption1 = lineOption(priceArr)
+            state.lineCompareOption1.title = {
+              text: 'ショップ価格動向',
+              x: 'center',
+              y: 'top'
+            }
             state.lineCompareOption1.legend.data = []
             state.lineCompareOption1.tooltip.formatter = function (params) {
               const data = `<div>
@@ -368,34 +389,76 @@ export default {
               return html
             }
             const categoryList = []
-            res.data.data.list[0].category_rank.forEach((item, index) => {
-              categoryList.push({
-                title: item.cid_path_title,
-                xData: [],
-                value: []
+            if (res.data.data.list[0].category_rank.length === 0) {
+              state.lineCompareOption2 = null
+            } else {
+              res.data.data.list[0].category_rank.forEach((item, index) => {
+                categoryList.push({
+                  title: item.cid_path_title,
+                  xData: [],
+                  value: []
+                })
+                item.trend.forEach((items) => {
+                  categoryList[index].value.push(items.rank)
+                  categoryList[index].xData.push(items.date)
+                })
               })
-              item.trend.forEach((items) => {
-                categoryList[index].value.push(items.rank)
-                categoryList[index].xData.push(items.date)
-              })
-            })
-            state.lineCompareOption2 = lineOption(categoryList)
-            state.lineCompareOption2.legend = {
-              bottom: '20'
+              state.lineCompareOption2 = lineOption(categoryList)
+              state.lineCompareOption2.tooltip.position = function (
+                point,
+                params,
+                dom,
+                rect,
+                size
+              ) {
+                // 鼠标坐标和提示框位置的参考坐标系是：以外层div的左上角那一点为原点，x轴向右，y轴向下
+                // 提示框位置
+                let x = 0 // x坐标位置
+                let y = 0 // y坐标位置
+
+                // 当前鼠标位置
+                const pointX = point[0]
+                const pointY = point[1]
+
+                // 外层div大小
+                const viewWidth = size.viewSize[0]
+                // 提示框大小
+                const boxWidth = size.contentSize[0]
+                const boxHeight = size.contentSize[1]
+
+                // boxWidth > pointX 说明鼠标左边放不下提示框
+                if (viewWidth - pointX > boxWidth) {
+                  x = pointX + 20
+                } else {
+                  // 左边放的下
+                  x = pointX - boxWidth - 10
+                }
+
+                // boxHeight > pointY 说明鼠标上边放不下提示框
+                if (boxHeight > pointY) {
+                  y = 5
+                } else {
+                  // 上边放得下
+                  y = pointY - boxHeight
+                }
+
+                return [x, y]
+              }
+              state.lineCompareOption2.title = {
+                text: 'ランク',
+                x: 'center',
+                y: 'top'
+              }
+              state.lineCompareOption2.legend = {
+                bottom: '10'
+              }
+              state.lineCompareOption2.grid = {
+                left: '3%',
+                right: '4%',
+                bottom: '20%',
+                containLabel: true
+              }
             }
-            state.lineCompareOption2.gril = {
-              bottom: '20%'
-            }
-            // state.lineCompareOption2.tooltip.formatter = function (param) {
-            //   const data = `<div>
-            //             <div>${params.name}</div>
-            //             <div>${numFormat(params.data.value / 1000000, 2) + $t('$shop_tableName18')} ${params.data.price > 0 ? numFormat(params.data.price) + '(' + $t('$price2') + ')' : ''} </div>
-            //         </div>
-            //         `
-            //   const html =
-            //     '<div style="font-size:10px; font-weight: 700; color:#000">' + data + '</div>'
-            //   return html
-            // }
             nextTick(() => {
               const myChart1 = echarts.init(document.getElementById('line1'))
               const myChart2 = echarts.init(document.getElementById('line2'))
@@ -468,6 +531,21 @@ export default {
             cid_path: encodeURIComponent(code),
             date: params.date,
             type: params.date_type
+          })
+        })
+      } else if (path === 'list') {
+        router.push({
+          name: 'shopList',
+          query: filterParams({
+            Cpage: state.market,
+            platform_shop_code: encodeURIComponent(state.platformShopCode)
+          })
+        })
+      } else if (path === 'shopList') {
+        router.push({
+          name: path,
+          query: filterParams({
+            Cpage: state.market
           })
         })
       } else {

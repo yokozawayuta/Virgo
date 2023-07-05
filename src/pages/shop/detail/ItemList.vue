@@ -196,16 +196,18 @@ export default {
         render(h, scope) {
           return (
             <div class="table-title">
-              <a target="_blank" href={scope.item_url}>
-                {' '}
-                {scope.item_title}
-              </a>
+              <a
+                target="_blank"
+                href={scope.item_url}
+                v-html={scope.item_title}
+              ></a>
             </div>
           )
         }
       },
       {
         label: $t('$asin'),
+        prop: 'asin',
         minWidth: 80,
         fitColumn: true
       },
@@ -539,7 +541,7 @@ export default {
             <span
               class="shop-operate"
               onClick={() => {
-                goToPath('itemDetail', scope.unique_item_code)
+                goToPath('itemDetail', scope)
               }}
             >
               {$t('$shop_operate')}
@@ -582,7 +584,6 @@ export default {
     function formatter(data) {
       data.forEach((item, index) => {
         item.item_image = getSmallImg(state.market, item.item_image)
-        item.price = numFormat(item.price)
         item.last_30_sales = item.last_30_sales
           ? numFormat((item.last_30_sales * 1) / 1000)
           : item.last_30_sales
@@ -641,17 +642,20 @@ export default {
             name: 'amazonDetail',
             query: {
               Cpage: state.market,
-              unique_item_code: encodeURIComponent(code),
+              unique_item_code: encodeURIComponent(code.unique_item_code),
               platform_shop_code: encodeURIComponent(state.platform_shop_code)
             }
           })
         } else {
           router.push({
-            name: 'itemRankTrend',
+            name: 'shopItemDetail',
             query: {
               Cpage: state.market,
-              unique_item_code: encodeURIComponent(code),
+              unique_item_code: encodeURIComponent(code.unique_item_code),
               platform_shop_code: encodeURIComponent(state.platform_shop_code),
+              item_title: encodeURIComponent(code.item_title),
+              shop_title: encodeURIComponent(code.shop_title),
+              item_code: code.item_code,
               form: 'shop'
             }
           })
