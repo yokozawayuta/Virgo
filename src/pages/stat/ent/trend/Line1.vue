@@ -1,37 +1,50 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload" :collapse="true">
+    <ChartFrame
+      :chartId="chartId"
+      @resize="resize"
+      @download="emitDownload"
+      :collapse="true"
+    >
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
-          {{$t('$trend_line1')}}
+          {{ $t('$trend_line1') }}
           <div>
-            <Tooltip
-              class="tooltip"
-              :msg="$t('$trend_line2')"
-            ></Tooltip>
+            <Tooltip class="tooltip" :msg="$t('$trend_line2')"></Tooltip>
           </div>
         </div>
       </template>
       <template #content>
-        <div :id="chartId + 'line1'" style="height: 300px" v-if="!showNoData"></div>
+        <div
+          :id="chartId + 'line1'"
+          style="height: 300px"
+          v-if="!showNoData"
+        ></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
         <div class="b-flex b-justify-center">
-          <NLegend :legend="legend" :legendToggleSelect="legendToggleSelect"> </NLegend>
+          <NLegend
+            :legend="legend"
+            :legendToggleSelect="legendToggleSelect"
+          ></NLegend>
         </div>
       </template>
     </ChartFrame>
   </div>
 </template>
 <script>
-import ChartFrame from 'src/components/ChartFrame'
-import Tooltip from 'src/components/Tooltip'
-import NLegend from 'src/components/NLegend'
 import { reactive, toRefs, onMounted } from 'vue'
+
+import { cloneDeep } from 'lodash'
+
+import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
-import { $t } from 'src/boot/i18n'
-import { cloneDeep } from 'lodash'
+
+import ChartFrame from 'src/components/ChartFrame'
+import NLegend from 'src/components/NLegend'
+import Tooltip from 'src/components/Tooltip'
+
 export default {
   name: 'Line1',
   components: {
@@ -52,11 +65,12 @@ export default {
       legend: []
     })
 
-    const { mergeOption, init, legendToggleSelect, resize, getMyChart } = useChart({
-      type: 'line',
-      id: state.chartId + 'line1',
-      unitType: props.showType
-    })
+    const { mergeOption, init, legendToggleSelect, resize, getMyChart } =
+      useChart({
+        type: 'line',
+        id: state.chartId + 'line1',
+        unitType: props.showType
+      })
 
     const option = {
       tooltip: {
@@ -134,7 +148,7 @@ export default {
       mergeOption(option)
       init()
       const myChart = getMyChart()
-      state.legend.forEach(item => {
+      state.legend.forEach((item) => {
         if (!item.isActive) {
           myChart.dispatchAction({
             type: 'legendToggleSelect',

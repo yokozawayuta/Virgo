@@ -1,6 +1,11 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload" :collapse="true">
+    <ChartFrame
+      :chartId="chartId"
+      @resize="resize"
+      @download="emitDownload"
+      :collapse="true"
+    >
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-bar"></q-icon>
@@ -9,27 +14,44 @@
       </template>
       <template #content>
         <div class="total" v-if="showType === 'num'">
-         {{ $t('$trend_bar2', {value:numFormat(data.summary.condition_total)}) }}
+          {{
+            $t('$trend_bar2', {
+              value: numFormat(data.summary.condition_total)
+            })
+          }}
         </div>
         <div class="total" v-else>
-        {{ $t('$trend_bar3', {value:numFormat(data.summary.condition_total /1000)}) }}
+          {{
+            $t('$trend_bar3', {
+              value: numFormat(data.summary.condition_total / 1000)
+            })
+          }}
         </div>
-        <div :id="chartId + 'bar'" :style="{height: height + 'px', minHeight: '400px'}"  v-if="!showNoData"></div>
+        <div
+          :id="chartId + 'bar'"
+          :style="{ height: height + 'px', minHeight: '400px' }"
+          v-if="!showNoData"
+        ></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
         <div class="b-flex b-justify-center">
-          <NLegend :legend="legend" :legendToggleSelect="legendToggleSelect"> </NLegend>
+          <NLegend
+            :legend="legend"
+            :legendToggleSelect="legendToggleSelect"
+          ></NLegend>
         </div>
       </template>
     </ChartFrame>
   </div>
 </template>
 <script>
-import ChartFrame from 'src/components/ChartFrame'
-import NLegend from 'src/components/NLegend'
 import { reactive, toRefs, onMounted } from 'vue'
+
+import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
-import { $t } from 'src/boot/i18n'
+
+import ChartFrame from 'src/components/ChartFrame'
+import NLegend from 'src/components/NLegend'
 export default {
   name: 'Bar1',
   components: {
@@ -65,12 +87,15 @@ export default {
                            <div>${params.name}:</div>
                            <div style="margin-left:30px">${
                              props.showType === 'sales'
-                               ? numFormat(params.data / 1000) + $t('$trend_bar4')
+                               ? numFormat(params.data / 1000) +
+                                 $t('$trend_bar4')
                                : numFormat(params.data) + $t('$trend_bar5')
                            }</div>
                         </div>`
           const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' + data + '</div>'
+            '<div style="font-size:10px; font-weight: 700; color:#000">' +
+            data +
+            '</div>'
           return html
         }
       },
@@ -84,7 +109,8 @@ export default {
       const yAxisData = []
 
       const trend = props.data.total_data.condition_sum.trend
-      const label = props.showType === 'sales' ? $t('$trend_bar6') : $t('$trend_bar7')
+      const label =
+        props.showType === 'sales' ? $t('$trend_bar6') : $t('$trend_bar7')
       legend.push({
         title: label,
         name: label,
@@ -138,6 +164,6 @@ export default {
   padding-top: 20px;
   text-align: center;
   font-weight: 600;
-  font-size: 16px
+  font-size: 16px;
 }
 </style>

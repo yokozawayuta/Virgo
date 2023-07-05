@@ -4,13 +4,26 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-pie"></q-icon>
-          {{$t('$shop_detail_43')}}
+          {{ $t('$shop_detail_43') }}
         </div>
       </template>
       <template #content>
         <template v-if="Object.keys(data).length > 0">
-          <PieChart :data="data" showType="sales" ref="salesRef" @search="emitSearch" :key="chartKey"></PieChart>
-          <PieChart :data="data" showType="hot_item_num" ref="hotItemNumRef" @search="emitSearch" v-if="market !== 'amazon'" :key="chartKey"></PieChart>
+          <PieChart
+            :data="data"
+            showType="sales"
+            ref="salesRef"
+            @search="emitSearch"
+            :key="chartKey"
+          ></PieChart>
+          <PieChart
+            :data="data"
+            showType="hot_item_num"
+            ref="hotItemNumRef"
+            @search="emitSearch"
+            v-if="market !== 'amazon'"
+            :key="chartKey"
+          ></PieChart>
         </template>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
       </template>
@@ -18,10 +31,13 @@
   </div>
 </template>
 <script>
-import ChartFrame from 'src/components/ChartFrame'
 import { reactive, toRefs, watch } from 'vue'
-import PieChart from './PieChart'
 import { useRoute } from 'vue-router'
+
+import ChartFrame from 'src/components/ChartFrame'
+
+import PieChart from './PieChart'
+
 export default {
   name: 'Pie',
   components: {
@@ -29,8 +45,7 @@ export default {
     PieChart
   },
   props: {
-    data: {
-    }
+    data: {}
   },
   emits: ['download', 'search'],
   setup(props, { emit }) {
@@ -56,9 +71,13 @@ export default {
       emit('search', params)
     }
 
-    watch(() => props.data, () => {
-      state.chartKey++
-    }, { deep: true })
+    watch(
+      () => props.data,
+      () => {
+        state.chartKey++
+      },
+      { deep: true }
+    )
     return {
       ...toRefs(state),
       resize,
@@ -68,6 +87,4 @@ export default {
   }
 }
 </script>
-<style scoped lang="scss">
-
-</style>
+<style scoped lang="scss"></style>

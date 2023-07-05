@@ -1,4 +1,5 @@
 import { _post } from 'boot/axios'
+
 import { close, open } from 'src/util/loading'
 
 export const STAT_URL = {

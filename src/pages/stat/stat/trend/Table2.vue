@@ -1,13 +1,22 @@
 <template>
   <div>
     <ChartFrame @download="emitDownload">
-      <template #title> <q-icon name="fas fa-list"></q-icon>{{$t('$trend_table6')}}</template>
+      <template #title>
+        <q-icon name="fas fa-list"></q-icon>
+        {{ $t('$trend_table6') }}
+      </template>
 
       <template #content>
-        <NTable :tableName="tableName" :tableData="result" @changeSort="handleSort" :defaultSort="defaultSort" v-if="finish">
-         <template #empty>
+        <NTable
+          :tableName="tableName"
+          :tableData="result"
+          @changeSort="handleSort"
+          :defaultSort="defaultSort"
+          v-if="finish"
+        >
+          <template #empty>
             <div style="color: #000">
-              {{$t('$scale_table9')}}
+              {{ $t('$scale_table9') }}
             </div>
           </template>
         </NTable>
@@ -16,13 +25,22 @@
   </div>
 </template>
 <script>
+import { reactive, toRefs, nextTick } from 'vue'
+
+import { cloneDeep } from 'lodash'
+import { QIcon } from 'quasar'
+
+import { $t } from 'src/boot/i18n'
+import {
+  numFormat,
+  getXox,
+  addPercent,
+  getUpOrDown,
+  getShare
+} from 'src/util/numFormat.js'
+
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
-import { reactive, toRefs, nextTick } from 'vue'
-import { numFormat, getXox, addPercent, getUpOrDown, getShare } from 'src/util/numFormat.js'
-import { QIcon } from 'quasar'
-import { cloneDeep } from 'lodash'
-import { $t } from 'src/boot/i18n'
 export default {
   name: 'Table1',
   components: {
@@ -96,16 +114,26 @@ export default {
         }
         const trend = item.trend
         trend.forEach((trendData, date) => {
-          trendObj[trendData.date + '_' + props.showType] = (props.showType === 'sales'
-            ? numFormat(trendData[props.showType] / 1000)
-            : numFormat(trendData[props.showType]))
-          trendObj[trendData.date + '_' + props.showType + '_o'] = trendData[props.showType] * 1
-          trendObj[trendData.date + '_' + props.showType + '_share_o'] = trendData[props.showType + '_' + 'share']
-          trendObj[trendData.date + '_' + props.showType + '_dod_o'] = trendData[props.showType + '_' + 'dod']
-          trendObj[trendData.date + '_' + props.showType + '_share'] = getShare(trendData[props.showType + '_' + 'share'], '-')
-          trendObj[trendData.date + '_' + props.showType + '_dod'] =
-            addPercent(numFormat(getXox(trendData[props.showType + '_' + 'dod'], '-'), 2), false)
-          trendObj[trendData.date + '_' + props.showType + '_dod_sign'] = getUpOrDown(trendData[props.showType + '_' + 'dod'])
+          trendObj[trendData.date + '_' + props.showType] =
+            props.showType === 'sales'
+              ? numFormat(trendData[props.showType] / 1000)
+              : numFormat(trendData[props.showType])
+          trendObj[trendData.date + '_' + props.showType + '_o'] =
+            trendData[props.showType] * 1
+          trendObj[trendData.date + '_' + props.showType + '_share_o'] =
+            trendData[props.showType + '_' + 'share']
+          trendObj[trendData.date + '_' + props.showType + '_dod_o'] =
+            trendData[props.showType + '_' + 'dod']
+          trendObj[trendData.date + '_' + props.showType + '_share'] = getShare(
+            trendData[props.showType + '_' + 'share'],
+            '-'
+          )
+          trendObj[trendData.date + '_' + props.showType + '_dod'] = addPercent(
+            numFormat(getXox(trendData[props.showType + '_' + 'dod'], '-'), 2),
+            false
+          )
+          trendObj[trendData.date + '_' + props.showType + '_dod_sign'] =
+            getUpOrDown(trendData[props.showType + '_' + 'dod'])
           if (!xAxisHasGened) {
             geneDate.push(trendData.date)
           }
@@ -114,14 +142,20 @@ export default {
         xAxisHasGened = true
 
         const total = item.total
-        trendObj['total' + '_' + props.showType] = props.showType === 'sales' ? numFormat(total[props.showType] / 1000) : numFormat(total[props.showType])
-        trendObj['total' + '_' + props.showType + '_share'] = getShare(total[props.showType + '_' + 'share'])
+        trendObj['total' + '_' + props.showType] =
+          props.showType === 'sales'
+            ? numFormat(total[props.showType] / 1000)
+            : numFormat(total[props.showType])
+        trendObj['total' + '_' + props.showType + '_share'] = getShare(
+          total[props.showType + '_' + 'share']
+        )
         state.result.push(trendObj)
       })
     }
 
     function geneHeader() {
-      const label = props.showType === 'sales' ? $t('$trend_table4') : $t('$trend_table8')
+      const label =
+        props.showType === 'sales' ? $t('$trend_table4') : $t('$trend_table8')
       geneDate.forEach((date, index) => {
         const header = {
           label: date,
@@ -158,7 +192,8 @@ export default {
                 <div class={row[date + '_' + props.showType + '_dod_sign']}>
                   <QIcon
                     name={
-                      'fas fa-arrow-' + row[date + '_' + props.showType + '_dod_sign']
+                      'fas fa-arrow-' +
+                      row[date + '_' + props.showType + '_dod_sign']
                     }
                   ></QIcon>
                   {row[date + '_' + props.showType + '_dod']}
@@ -175,7 +210,9 @@ export default {
       })
 
       state.tableName = [...tableName1, ...tableName2, ...tableName3]
-      state.tableName = [{ label: $t('$trend_table10'), children: state.tableName }]
+      state.tableName = [
+        { label: $t('$trend_table10'), children: state.tableName }
+      ]
     }
 
     nextTick(() => {
@@ -195,7 +232,8 @@ export default {
       function compareFunc(a, b) {
         if (a[propo] === null || a[propo] === '-') {
           return order === 'ascending' ? 1 : -1
-        } if (b[propo] === null || b[propo] === '-') {
+        }
+        if (b[propo] === null || b[propo] === '-') {
           return order === 'ascending' ? -1 : 1
         }
         if (a[propo] > b[propo]) {
@@ -207,7 +245,9 @@ export default {
         }
       }
       state.result.sort(compareFunc)
-      nextTick(() => { state.finish = true })
+      nextTick(() => {
+        state.finish = true
+      })
     }
     return {
       ...toRefs(state),

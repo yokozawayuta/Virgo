@@ -4,32 +4,41 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
-           {{$t('$trend_line11')}}
+          {{ $t('$trend_line11') }}
         </div>
       </template>
       <template #content>
         <div class="total" v-if="!isTg">
           {{ showType === 'sales' ? $t('$trend_line12') : $t('$trend_line13') }}
         </div>
-         <div class="total" v-else>
-          {{  $t('$maker5') }}
+        <div class="total" v-else>
+          {{ $t('$maker5') }}
         </div>
-        <div :id="chartId + 'line4'" style="height: 400px" v-if="!showNoData"></div>
+        <div
+          :id="chartId + 'line4'"
+          style="height: 400px"
+          v-if="!showNoData"
+        ></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
         <div class="b-flex b-justify-center">
-          <NLegend :legend="legend" :legendToggleSelect="legendToggleSelect"> </NLegend>
+          <NLegend
+            :legend="legend"
+            :legendToggleSelect="legendToggleSelect"
+          ></NLegend>
         </div>
       </template>
     </ChartFrame>
   </div>
 </template>
 <script>
-import ChartFrame from 'src/components/ChartFrame'
-import NLegend from 'src/components/NLegend'
 import { reactive, toRefs, onMounted } from 'vue'
+
+import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
 import { numFormat, addPercent, getXox } from 'src/util/numFormat.js'
-import { $t } from 'src/boot/i18n'
+
+import ChartFrame from 'src/components/ChartFrame'
+import NLegend from 'src/components/NLegend'
 export default {
   name: 'Line4',
   components: {
@@ -48,11 +57,12 @@ export default {
       legend: []
     })
 
-    const { mergeOption, init, legendToggleSelect, resize, getMyChart } = useChart({
-      type: 'line',
-      id: state.chartId + 'line4',
-      unitType: props.showType === 'sales' ? 'sales' : 'num'
-    })
+    const { mergeOption, init, legendToggleSelect, resize, getMyChart } =
+      useChart({
+        type: 'line',
+        id: state.chartId + 'line4',
+        unitType: props.showType === 'sales' ? 'sales' : 'num'
+      })
 
     const option = {
       tooltip: {
@@ -64,7 +74,9 @@ export default {
             if (state.legend[index].isActive) {
               data =
                 data +
-                `<tr><td style="color:${item.color}">${item.seriesName}</td><td><span style="margin-right:20px">:</span>${
+                `<tr><td style="color:${item.color}">${
+                  item.seriesName
+                }</td><td><span style="margin-right:20px">:</span>${
                   props.showType === 'sales'
                     ? numFormat(item.data.value / 1000) + $t('$trend_bar4')
                     : numFormat(item.data.value) + $t('$trend_bar5')
@@ -140,7 +152,7 @@ export default {
       mergeOption(option)
       init()
       const myChart = getMyChart()
-      state.legend.forEach(item => {
+      state.legend.forEach((item) => {
         if (!item.isActive) {
           myChart.dispatchAction({
             type: 'legendToggleSelect',

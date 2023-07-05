@@ -1,9 +1,19 @@
 <template>
   <div>
-    <el-row v-for="(option, index) in categoryOptions" :key="index" style="display:inline-block">
-      <el-select  v-model="category[index]" value-key="value" class="autoWidth-select">
+    <el-row
+      v-for="(option, index) in categoryOptions"
+      :key="index"
+      style="display: inline-block"
+    >
+      <el-select
+        v-model="category[index]"
+        value-key="value"
+        class="autoWidth-select"
+      >
         <template #prefix>
-          {{(option.find(s => s.value === category[index].value) || {}).label}}
+          {{
+            (option.find((s) => s.value === category[index].value) || {}).label
+          }}
         </template>
 
         <el-option
@@ -12,11 +22,14 @@
           :label="item.label"
           :value="item"
           :disabled="item.disabled"
-          @click="throttleHandleClick(item.disabled, item.value, index, item.isParent)"
+          @click="
+            throttleHandleClick(item.disabled, item.value, index, item.isParent)
+          "
         />
       </el-select>
       <div
-        class="b-flex b-align-center" style="display:inline-block"
+        class="b-flex b-align-center"
+        style="display: inline-block"
         v-if="loading && index === categoryOptions.length - 1"
       >
         <img src="~assets/img/loading.gif" style="height: 15px; width: 15px" />
@@ -26,6 +39,7 @@
 </template>
 <script>
 import { reactive, toRefs } from 'vue'
+
 import { getChildrenList as getCategoryApi } from 'src/api/genre.js'
 import { $t } from 'src/boot/i18n'
 export default {
@@ -44,23 +58,25 @@ export default {
       emit('update:modelValue', {})
       state.category = []
       state.categoryOptions = []
-      return getCategoryApi({ market: props.market === 'amazon' ? 'amazontree' : props.market, product_type: 'all' })
-        .then((res) => {
-          if (res.data?.code === 20000) {
-            res.data.data.children.unshift({
-              cid_path: all0(),
-              title: 'All',
-              is_parent: false,
-              status: {
-                type: 0,
-                time: ''
-              },
-              children: []
-            })
-            geneOption(res.data.data.children)
-            emit('update:modelValue', formatCategoryResult())
-          }
-        })
+      return getCategoryApi({
+        market: props.market === 'amazon' ? 'amazontree' : props.market,
+        product_type: 'all'
+      }).then((res) => {
+        if (res.data?.code === 20000) {
+          res.data.data.children.unshift({
+            cid_path: all0(),
+            title: 'All',
+            is_parent: false,
+            status: {
+              type: 0,
+              time: ''
+            },
+            children: []
+          })
+          geneOption(res.data.data.children)
+          emit('update:modelValue', formatCategoryResult())
+        }
+      })
     }
 
     function debounce(fn, delay, immediate) {
@@ -141,7 +157,11 @@ export default {
         const item = state.categoryOptions[state.categoryOptions.length - 1][i]
         if (item.value === cidPath) {
           state.category[state.category.length - 1] = item
-          await handleClick(item.disabled, item.value, state.category.length - 1)
+          await handleClick(
+            item.disabled,
+            item.value,
+            state.category.length - 1
+          )
           break
         }
       }
@@ -227,27 +247,26 @@ export default {
   }
 }
 </script>
-<style>
-</style>
+<style></style>
 <style scoped lang="scss">
 .autoWidth-select {
   min-width: 200px;
 }
-:deep(.autoWidth-select .el-input__prefix){
-    position: relative;
-    left: 0px;
-    box-sizing: border-box;
-    border: 1px solid #ffffff00;
-    height: 32px;
-    line-height: 32px;
-    visibility: hidden;
-    min-width:142px
+:deep(.autoWidth-select .el-input__prefix) {
+  position: relative;
+  left: 0px;
+  box-sizing: border-box;
+  border: 1px solid #ffffff00;
+  height: 32px;
+  line-height: 32px;
+  visibility: hidden;
+  min-width: 142px;
 }
-:deep(.autoWidth-select input){
+:deep(.autoWidth-select input) {
   position: absolute;
-  left:20px
+  left: 20px;
 }
-:deep(.autoWidth-select .el-input){
-  width: unset !important
+:deep(.autoWidth-select .el-input) {
+  width: unset !important;
 }
 </style>

@@ -1,4 +1,5 @@
 import { _post } from 'boot/axios'
+
 import Validator from '../validator'
 
 export const SHOP_URL = {
@@ -43,7 +44,6 @@ export function getTrackData(params) {
       params: ['date_start', 'date_end'],
       errorHandle: 'errorParams'
     }
-
   ]
   const validator = new Validator(rules, params)
   const result = validator.validate()
@@ -61,7 +61,6 @@ export function getTrack(params) {
       params: ['date_start', 'date_end'],
       errorHandle: 'errorParams'
     }
-
   ]
   const validator = new Validator(rules, params)
   const result = validator.validate()
@@ -87,7 +86,6 @@ export function getAnalysisItemAd(params) {
       params: ['date_start', 'date_end'],
       errorHandle: 'errorParams'
     }
-
   ]
   const validator = new Validator(rules, params)
   const result = validator.validate()
@@ -105,7 +103,6 @@ export function getAnalysisItemDetail(params) {
       params: ['date_start', 'date_end'],
       errorHandle: 'errorParams'
     }
-
   ]
   const validator = new Validator(rules, params)
   const result = validator.validate()
@@ -131,7 +128,6 @@ export function getShopScaleSales(params) {
       params: ['date_start', 'date_end'],
       errorHandle: 'errorParams'
     }
-
   ]
   const validator = new Validator(rules, params)
   const result = validator.validate()
@@ -157,7 +153,6 @@ export function getAmazonItemTrend(params) {
       params: ['date_start', 'date_end'],
       errorHandle: 'errorParams'
     }
-
   ]
   const validator = new Validator(rules, params)
   const result = validator.validate()

@@ -1,14 +1,26 @@
 <template>
-  <div id="selectItem" class="flex-container select-container" v-drag  v-show="visiable">
+  <div
+    id="selectItem"
+    class="flex-container select-container"
+    v-drag
+    v-show="visiable"
+  >
     <div class="item-ul-container item-ul-container1" ref="imgRef">
       <ul
-        class="bul item-bul flex-container1 compare-item-ul "
+        class="bul item-bul flex-container1 compare-item-ul"
         :max="itemNumberMax"
         id="compare-shop-ul"
       >
-        <div class="item-show" v-for="(item, index) in itemData" :key="item.unique_item_code">
-          <img width="60" height="60"  class="img-item" :src="item.item_image"/>
-          <i class="ic-close icon-delete-img" @click="deleteShop(item.unique_item_code)"></i>
+        <div
+          class="item-show"
+          v-for="(item, index) in itemData"
+          :key="item.unique_item_code"
+        >
+          <img width="60" height="60" class="img-item" :src="item.item_image" />
+          <i
+            class="ic-close icon-delete-img"
+            @click="deleteShop(item.unique_item_code)"
+          ></i>
           <span>{{ index + 1 }}</span>
         </div>
       </ul>
@@ -17,7 +29,6 @@
       <NButton
         id="compare-shop-btn"
         type="submit"
-
         colorType="green"
         @click="emitCompare"
       >
@@ -42,11 +53,15 @@
   </div>
 </template>
 <script>
-import NButton from 'src/components/NButton'
 import { reactive, toRefs, onMounted, nextTick } from 'vue'
-import { ElMessage } from 'element-plus'
-import { $t } from 'src/boot/i18n'
 import { useRoute } from 'vue-router'
+
+import { ElMessage } from 'element-plus'
+
+import { $t } from 'src/boot/i18n'
+
+import NButton from 'src/components/NButton'
+
 import { getCompareShop } from './compare.js'
 export default {
   name: 'Compare',
@@ -87,7 +102,8 @@ export default {
         state.imgRef.scrollLeft += step
       }
       nextTick(() => {
-        state.imgRef.scrollLeft = document.getElementById('compare-shop-ul').scrollWidth
+        state.imgRef.scrollLeft =
+          document.getElementById('compare-shop-ul').scrollWidth
       })
       nav.addEventListener('mousedown', function (event) {
         event.preventDefault()
@@ -96,7 +112,8 @@ export default {
         scrollLeft = state.imgRef.scrollLeft
       })
       nav.addEventListener('mousemove', function (event) {
-        if (flag) { // 判断是否是鼠标按下滚动元素区域
+        if (flag) {
+          // 判断是否是鼠标按下滚动元素区域
           const moveX = event.clientX // 获取移动的x轴
           const scrollX = moveX - downX
           event.stopPropagation()
@@ -131,7 +148,9 @@ export default {
     }
 
     function deleteShop(itemId) {
-      state.itemData = state.itemData.filter(item => item.unique_item_code !== itemId)
+      state.itemData = state.itemData.filter(
+        (item) => item.unique_item_code !== itemId
+      )
       if (state.itemData.length === 0) {
         close()
       }
@@ -141,11 +160,18 @@ export default {
     function addItem(item) {
       open()
       if (state.itemData.length >= props.itemNumberMax) {
-        ElMessage({ message: $t('$compare_info4', { value: props.itemNumberMax }), type: 'warning' })
+        ElMessage({
+          message: $t('$compare_info4', { value: props.itemNumberMax }),
+          type: 'warning'
+        })
         return
       }
 
-      if (state.itemData.some(item1 => item1.unique_item_code === item.unique_item_code)) {
+      if (
+        state.itemData.some(
+          (item1) => item1.unique_item_code === item.unique_item_code
+        )
+      ) {
         ElMessage({ message: $t('$compare_info3'), type: 'warning' })
         return
       }
@@ -163,7 +189,8 @@ export default {
       const key = market + 'NewItemIds'
       document.cookie = `${key}=${value}; expires=Thu, 18 Dec 2043 12:00:00 GMT; path=/; secure: true`
       nextTick(() => {
-        state.imgRef.scrollLeft = document.getElementById('compare-shop-ul').scrollWidth
+        state.imgRef.scrollLeft =
+          document.getElementById('compare-shop-ul').scrollWidth
       })
     }
 

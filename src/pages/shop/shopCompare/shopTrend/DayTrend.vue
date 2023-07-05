@@ -7,7 +7,11 @@
           &nbsp;~&nbsp;
           <NDatePicker v-model="dateEnd"></NDatePicker>
         </el-form-item>
-        <div class="b-flex"><NButton colorType="blue" @click.stop ="getData">{{$t('$shop_compareShop_15')}}</NButton></div>
+        <div class="b-flex">
+          <NButton colorType="blue" @click.stop="getData">
+            {{ $t('$shop_compareShop_15') }}
+          </NButton>
+        </div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
@@ -23,18 +27,20 @@
   </div>
 </template>
 <script>
-import ConditionFrame from 'src/components/ConditionFrame'
-import ResultFrame from 'src/components/ResultFrame'
-import { useRoute } from 'vue-router'
 import { reactive, toRefs, onMounted } from 'vue'
-import NDatePicker from 'src/components/form/NDatePicker'
+import { useRoute } from 'vue-router'
+
 import { getShopTrendSales, SHOP_URL } from 'src/api/shop.js'
-import Chart from './Chart'
-import NButton from 'src/components/NButton'
 import { NDownLoad } from 'src/util/download'
+
+import ConditionFrame from 'src/components/ConditionFrame'
+import NButton from 'src/components/NButton'
+import ResultFrame from 'src/components/ResultFrame'
+import NDatePicker from 'src/components/form/NDatePicker'
 
 import { disabledDate, initDate } from '../../commonJs/date.js'
 import { getCompareShop } from '../../list/compare/compare'
+import Chart from './Chart'
 export default {
   name: 'Index',
   components: {
@@ -54,8 +60,10 @@ export default {
       platform_shop_codes: []
     })
 
-    const result = getCompareShop((route.query?.Cpage || 'rakuten') + 'NewShopIds')
-    result.forEach(item => {
+    const result = getCompareShop(
+      (route.query?.Cpage || 'rakuten') + 'NewShopIds'
+    )
+    result.forEach((item) => {
       state.platform_shop_codes.push(item.platform_shop_code)
     })
 
@@ -79,8 +87,7 @@ export default {
             state.result = res.data.data
           }
         })
-        .catch(() => {
-        })
+        .catch(() => {})
         .finally(() => {
           state.loading = false
         })

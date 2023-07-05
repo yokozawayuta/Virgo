@@ -77,17 +77,21 @@
   </ResultFrame>
 </template>
 <script>
+import { reactive, toRefs, ref, watch, computed } from 'vue'
+
+import { getScaleData, STAT_URL } from 'src/api/stat.js'
+import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
+import { NDownLoad } from 'src/util/download'
+
 import ConditionFrame from 'src/components/ConditionFrame'
-import ResultFrame from 'src/components/ResultFrame'
 import NStatSelect from 'src/components/NStatSelect'
+import ResultFrame from 'src/components/ResultFrame'
+
 import Bar1 from './Bar1.vue'
 import Pie1 from './Pie1.vue'
 import Table1 from './Table1.vue'
-import { getScaleData, STAT_URL } from 'src/api/stat.js'
-import { reactive, toRefs, ref, watch, computed } from 'vue'
-import { NDownLoad } from 'src/util/download'
-import { $t } from 'src/boot/i18n'
-import store from 'src/store/index.js'
+
 export default {
   name: 'TrendIndex',
   components: {

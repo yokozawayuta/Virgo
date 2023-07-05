@@ -2,17 +2,35 @@
   <div class="conditon-header">
     <el-row>
       <el-col :span="3" style="min-width: 150px">
-        <NStatSelect :title="$t('$stat_show_unit')" size="2" v-model="showType" :dataList="showList" Id="showListId"></NStatSelect>
+        <NStatSelect
+          :title="$t('$stat_show_unit')"
+          size="2"
+          v-model="showType"
+          :dataList="showList"
+          Id="showListId"
+        ></NStatSelect>
       </el-col>
       <el-col :span="3" class="stat-rank" style="min-width: 150px">
-        <NStatSelect :title="$t('$stat_rank')" size="4"  v-model="sortType" :dataList="sortList" Id="showSortId"></NStatSelect>
+        <NStatSelect
+          :title="$t('$stat_rank')"
+          size="4"
+          v-model="sortType"
+          :dataList="sortList"
+          Id="showSortId"
+        ></NStatSelect>
       </el-col>
       <el-col :span="10">
         <div class="search-condition">
-          <span class="title">{{$t('$stat_search_key')}}</span>
+          <span class="title">{{ $t('$stat_search_key') }}</span>
           <div class="keyWord">
-            <el-input v-model="keyword.key" :placeholder="placeholder" @input="changeValue"></el-input>
-            <span class="search-key" @click="openDialog">{{ $t('$stat_search_btn') }}</span>
+            <el-input
+              v-model="keyword.key"
+              :placeholder="placeholder"
+              @input="changeValue"
+            ></el-input>
+            <span class="search-key" @click="openDialog">
+              {{ $t('$stat_search_btn') }}
+            </span>
           </div>
         </div>
       </el-col>
@@ -21,41 +39,74 @@
       <span @click="search">{{ $t('$stat_search') }}</span>
     </div>
   </div>
-  <n-dialog v-model="showKey" width="600px" :show-close="true" align-center id="notice" >
-      <template #header>
-        <div >{{ $t('$stat_search_btn') }}</div>
-      </template>
-      <div>
-        <div class='key-dialog' >
-          <div class="key-input">
-            <span>{{$t('$stat_key_like')}}</span>
-            <el-input v-model='keywordLike' :placeholder='$t("$stat_key_like_placholder")' class='search-select'></el-input>
-          </div>
-          <div class="key-input">
-            <span>{{$t('$stat_key_all')}}</span>
-            <el-input v-model='keywordAll' :placeholder='$t("$stat_key_all_placholder")' class='search-select'></el-input>
-          </div>
-          <div class="key-input">
-            <span>{{$t('$stat_key_or')}}</span>
-            <el-input v-model='keywordOr' :placeholder='$t("$stat_key_or_placholder")' class='search-select'></el-input>
-          </div>
-          <div class="key-input">
-            <span>{{$t('$stat_key_not')}}</span>
-            <el-input v-model='keywordNot' :placeholder='$t("$stat_key_not_placholder")' class='search-select'></el-input>
-          </div>
-          <span class="keyword-btn" @click="getKeyWord">{{$t('$stat_sure')}}</span>
-          <div class="key-content">
-            <span v-for="(item, index) in keywordList" :key="index" class="keyList"><span @click="setKeyWord(item)">{{ item.key }}</span> <i class="fas fa-times" @click="deleteKey(index)"></i></span>
-          </div>
+  <n-dialog
+    v-model="showKey"
+    width="600px"
+    :show-close="true"
+    align-center
+    id="notice"
+  >
+    <template #header>
+      <div>{{ $t('$stat_search_btn') }}</div>
+    </template>
+    <div>
+      <div class="key-dialog">
+        <div class="key-input">
+          <span>{{ $t('$stat_key_like') }}</span>
+          <el-input
+            v-model="keywordLike"
+            :placeholder="$t('$stat_key_like_placholder')"
+            class="search-select"
+          ></el-input>
+        </div>
+        <div class="key-input">
+          <span>{{ $t('$stat_key_all') }}</span>
+          <el-input
+            v-model="keywordAll"
+            :placeholder="$t('$stat_key_all_placholder')"
+            class="search-select"
+          ></el-input>
+        </div>
+        <div class="key-input">
+          <span>{{ $t('$stat_key_or') }}</span>
+          <el-input
+            v-model="keywordOr"
+            :placeholder="$t('$stat_key_or_placholder')"
+            class="search-select"
+          ></el-input>
+        </div>
+        <div class="key-input">
+          <span>{{ $t('$stat_key_not') }}</span>
+          <el-input
+            v-model="keywordNot"
+            :placeholder="$t('$stat_key_not_placholder')"
+            class="search-select"
+          ></el-input>
+        </div>
+        <span class="keyword-btn" @click="getKeyWord">
+          {{ $t('$stat_sure') }}
+        </span>
+        <div class="key-content">
+          <span
+            v-for="(item, index) in keywordList"
+            :key="index"
+            class="keyList"
+          >
+            <span @click="setKeyWord(item)">{{ item.key }}</span>
+            <i class="fas fa-times" @click="deleteKey(index)"></i>
+          </span>
         </div>
       </div>
-    </n-dialog>
+    </div>
+  </n-dialog>
 </template>
 <script>
-import NStatSelect from 'src/components/NStatSelect'
-import NDialog from 'src/components/NDialog.vue'
 import { reactive, toRefs } from 'vue'
+
 import { $t } from 'src/boot/i18n'
+
+import NDialog from 'src/components/NDialog.vue'
+import NStatSelect from 'src/components/NStatSelect'
 export default {
   components: { NStatSelect, NDialog },
   name: 'ItemCondition',
@@ -63,9 +114,16 @@ export default {
   setup(prop, { emit }) {
     const state = reactive({
       showType: 'sales',
-      showList: [{ value: 'sales', label: $t('$stat_sale') }, { value: 'num', label: $t('$stat_sale_num') }],
+      showList: [
+        { value: 'sales', label: $t('$stat_sale') },
+        { value: 'num', label: $t('$stat_sale_num') }
+      ],
       sortType: 'total',
-      sortList: [{ value: 'first_month', label: $t('$stat_first_month') }, { value: 'last_month', label: $t('$stat_last_month') }, { value: 'total', label: $t('$stat_total') }],
+      sortList: [
+        { value: 'first_month', label: $t('$stat_first_month') },
+        { value: 'last_month', label: $t('$stat_last_month') },
+        { value: 'total', label: $t('$stat_total') }
+      ],
       keyword: {
         key: '',
         value: {
@@ -166,19 +224,19 @@ export default {
 }
 </script>
 <style scoped lang="scss">
-.conditon-header{
+.conditon-header {
   padding: 45px 15px 15px 15px;
-  .el-col{
+  .el-col {
     padding: 0 15px;
   }
 }
-.search-condition{
+.search-condition {
   height: 150px;
   display: flex;
   flex-flow: column;
   align-items: flex-start;
   justify-content: flex-start;
-  .title{
+  .title {
     margin: 4px 0;
     display: inline-block;
     width: 100%;
@@ -187,7 +245,7 @@ export default {
     font-size: 12px;
     font-weight: 700;
   }
-  .keyWord{
+  .keyWord {
     height: 34px;
     margin-top: 20px;
     display: flex;
@@ -195,12 +253,12 @@ export default {
     align-items: center;
     justify-content: flex-start;
     width: 100%;
-    .el-input{
+    .el-input {
       min-width: 285px;
       margin-right: 30px;
     }
   }
-  .search-key{
+  .search-key {
     display: inline-block;
     padding: 6px 12px 7px 12px;
     font-weight: normal;
@@ -215,7 +273,7 @@ export default {
     font-size: 14px;
     line-height: 1.42857;
     border-radius: 4px;
-    background: #F0F0F0;
+    background: #f0f0f0;
   }
   .select {
     width: 100%;
@@ -223,10 +281,10 @@ export default {
     margin-bottom: 10px;
     border: 1px solid #ccc;
     border-radius: 4px;
-    color:#555;
+    color: #555;
     font-size: 14px;
     overflow-y: scroll;
-    option{
+    option {
       padding: 4px 10px;
       color: #666;
       text-shadow: none;
@@ -242,14 +300,14 @@ export default {
   flex-flow: column;
   align-items: flex-end;
   justify-content: flex-start;
-  .key-input{
+  .key-input {
     display: flex;
     flex-flow: row nowrap;
     align-items: center;
     justify-content: flex-start;
     width: 100%;
     margin-bottom: 20px;
-    span{
+    span {
       display: inline-block;
       height: 34px;
       line-height: 34px;
@@ -262,13 +320,13 @@ export default {
       border: 1px solid #ccc;
       border-radius: 4px 0 0 4px;
     }
-    .search-select{
+    .search-select {
       width: calc(100% - 205px);
       margin-left: -2px;
       border-radius: 0px 4 4 0px;
     }
   }
-  .keyword-btn{
+  .keyword-btn {
     display: block;
     width: 54px;
     font-size: 14px;
@@ -283,39 +341,39 @@ export default {
     margin-bottom: 20px;
   }
 }
-.key-content{
+.key-content {
   width: 100%;
   display: flex;
-  flex-flow:row wrap;
+  flex-flow: row wrap;
   align-items: center;
   justify-content: flex-start;
 }
 .keyList {
   display: block;
   margin-bottom: 6px;
-  background: #E6E6E6 ;
+  background: #e6e6e6;
   margin-right: 6px;
   border-radius: 6px;
   padding: 0 10px 0 15px;
   cursor: pointer;
   min-height: 26px;
   line-height: 26px;
-  i{
+  i {
     font-size: 12px;
     margin-left: 15px;
   }
 }
-.btn{
+.btn {
   display: flex;
   flex-flow: row nowrap;
   align-items: center;
   justify-content: center;
-  span{
+  span {
     display: inline-block;
     height: 45px;
     padding: 9px 16px;
     cursor: pointer;
-    font-size:18px;
+    font-size: 18px;
     color: #ffffff;
     background: #46b8da;
     border-radius: 6px;

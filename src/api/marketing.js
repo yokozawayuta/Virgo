@@ -1,4 +1,5 @@
 import { _post } from 'boot/axios'
+
 import Validator from './validator'
 export const MARKETING_URL = {
   NOTICESHOPLIST: '/marketing/get-notice-shop-list',
@@ -10,7 +11,6 @@ export const MARKETING_URL = {
   SEARCHSHOP: '/marketing/search-shop',
   SHOPADDETAIL: '/marketing/notice-shop-ad-detail',
   SHOPITEMADDETAIL: '/marketing/notice-shop-item-ad-detail'
-
 }
 export function noticeShopList(params) {
   return _post(MARKETING_URL.NOTICESHOPLIST, params)
@@ -60,7 +60,6 @@ export function searchShop(params) {
       params: ['explosive_index_start', 'explosive_index_end'],
       errorHandle: 'errorParams'
     }
-
   ]
   const validator = new Validator(rules, params)
   const result = validator.validate()
@@ -78,7 +77,6 @@ export function noticeShopAdDetail(params) {
       params: ['date_start', 'date_end'],
       errorHandle: 'errorParams'
     }
-
   ]
   const validator = new Validator(rules, params)
   const result = validator.validate()

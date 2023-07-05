@@ -1,9 +1,9 @@
-import { boot } from 'quasar/wrappers'
+import VueGridLayout from 'vue-grid-layout'
+
 import 'element-plus/dist/index.css'
 import ElementPlus from 'element-plus'
 import ja from 'element-plus/es/locale/lang/ja'
-
-import VueGridLayout from 'vue-grid-layout'
+import { boot } from 'quasar/wrappers'
 
 export default boot(({ app }) => {
   // something to do
