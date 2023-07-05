@@ -132,9 +132,10 @@ export default {
         : props.defaultCondition?.compare_type,
       is_increased: isEmpty.value ? '1' : props.defaultCondition?.is_increased,
       is_leaf: isEmpty.value ? '1' : props.defaultCondition?.is_leaf,
-      sales_start: isEmpty.value
-        ? '10000'
-        : Math.round((props.defaultCondition?.sales_start || 0) / 1000)
+      sales_start:
+        isEmpty.value || isNaN(Number(props.defaultCondition?.sales_start))
+          ? '10000'
+          : Math.round((props.defaultCondition?.sales_start || 0) / 1000)
     })
 
     const monthOption = ref([])
