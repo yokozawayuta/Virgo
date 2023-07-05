@@ -639,15 +639,30 @@ export default {
         params.cid_path = code
         queryData(1, true)
       } else if (type === 'detail') {
-        router.push({
-          name: 'itemRankTrend',
-          query: {
-            Cpage: state.market,
-            unique_item_code: encodeURIComponent(code.unique_item_code),
-            platform_shop_code: encodeURIComponent(code.platform_shop_code),
-            form: 'shop'
-          }
-        })
+        if (state.market === 'amazon') {
+          router.push({
+            name: 'amazonDetail',
+            query: {
+              Cpage: state.market,
+              unique_item_code: encodeURIComponent(code),
+              platform_shop_code: encodeURIComponent(state.platform_shop_code)
+            }
+          })
+        } else {
+          router.push({
+            name: 'shopItemDetail',
+            query: {
+              Cpage: state.market,
+              unique_item_code: encodeURIComponent(code.unique_item_code),
+              platform_shop_code: encodeURIComponent(code.platform_shop_code),
+              item_title: code.item_title,
+              shop_title: code.shop_title,
+              type_local: state.type,
+              item_code: code.item_code,
+              form: 'shop'
+            }
+          })
+        }
       } else {
         router.push({
           name: 'index',
