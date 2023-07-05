@@ -11,7 +11,7 @@
 
     <MonthlyCondition
       :monthlyConditionState="monthlyConditionState"
-      @get-result="getResult"
+      @get-result-month="getResultMonth"
     />
     <MonthlyChart
       v-if="showingType === 1"
@@ -46,7 +46,7 @@ export default defineComponent({
     MonthlyTable,
     ResultFrame
   },
-  emits: ['get-result', 'download', 'downloadMonth'],
+  emits: ['get-result-month', 'download', 'downloadMonth'],
   props: {
     isLoading: {
       type: Boolean,
@@ -67,8 +67,8 @@ export default defineComponent({
     }
   },
   setup(props, { emit }) {
-    const getResult = () => {
-      emit('get-result')
+    const getResultMonth = () => {
+      emit('get-result-month')
     }
 
     const download = (type) => {
@@ -80,7 +80,7 @@ export default defineComponent({
     }
 
     return {
-      getResult,
+      getResultMonth,
       download,
       downloadMonth
     }

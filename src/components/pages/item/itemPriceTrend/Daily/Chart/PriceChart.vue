@@ -2,7 +2,7 @@
   <ChartFrame id="daily-price-chart" @resize="chartResize" @download="download">
     <template #title>
       <q-icon name="fas fa-list"></q-icon>
-      {{ $t('$scale_bar4') }}
+      {{ $t('$price2') }}
     </template>
     <template #content>
       <div v-loading="isLoading">
@@ -36,6 +36,7 @@
 import { defineComponent, onMounted, reactive, watch } from 'vue'
 
 import store from 'src/store/index.js'
+import { numFormat } from 'src/util'
 import { useChart } from 'src/util/chart.js'
 
 import ChartFrame from 'src/components/ChartFrame.vue'
@@ -58,6 +59,34 @@ export default defineComponent({
       type: 'line',
       id: 'price-trend-line-chart'
     })
+    const tooltipHtml = (data) => {
+      const tooltipBody = data
+        .map((item) => {
+          return `
+                      <div>
+                        <span class="tooltip-series-name" style="color:${
+                          item.color
+                        };">
+                          ${item.marker}${item.seriesName}:
+                        </span>
+                        <span>${numFormat(item.value)}</span>
+                      </div>
+                    `
+        })
+        .join('')
+      return `
+        <div class="tooltip">
+          <div class="tooltip-box">
+            <div class="tooltip-box">
+              <div class="tooltip-header">${data[0].axisValueLabel}</div>
+              <div class="tooltip-body">
+                ${tooltipBody}
+              </div>
+            </div>
+          </div>
+        </div>`
+    }
+
     const option = {
       title: {
         text: '',
@@ -66,17 +95,21 @@ export default defineComponent({
       grid: {
         top: '40px',
         left: '30px',
-        bottom: '30px'
+        bottom: '30px',
+        height: '70%'
       },
       legend: {
         show: true,
-        y: 'bottom'
+        bottom: '0'
       },
       tooltip: {
         trigger: 'axis',
         axisPointer: {
           type: 'shadow'
-        }
+        },
+        backgroundColor: 'rgba(255 255 255 / 0.95)',
+        borderColor: 'rgba(255 255 255 / 0.95)',
+        formatter: tooltipHtml
       },
       yAxis: {
         data: [],
@@ -110,29 +143,18 @@ export default defineComponent({
 
     const updateOption = () => {
       const updatedOption = getOption()
+      if (!state.prices?.list?.length) return
 
-      const priceState = state.prices.map((value) => {
-        return value.value
-      })
-      const minPriceState = state.minPrices.map((value) => {
-        return value.value
-      })
-      const series = [
-        {
-          name: '価格',
-          data: priceState
-        },
-        {
-          name: '最低価格',
-          data: minPriceState
+      const series = state.prices.list?.map((item) => {
+        return {
+          name: item.asin,
+          data: item.price.map((price) => price.value)
         }
-      ]
+      })
 
       updatedOption.series = series
-      const dateArr = state.sales.map((value) => {
-        return value.date
-      })
-      updatedOption.xAxis.data = dateArr
+
+      updatedOption.xAxis.data = state.prices.dates || []
       const oriOption = getOption()
 
       mergeOption(updatedOption)
@@ -162,3 +184,27 @@ export default defineComponent({
   }
 })
 </script>
+
+<style scoped lang="scss">
+#daily-price-chart {
+  margin: 10px auto;
+}
+
+:deep(.tooltip) {
+  font-size: 12px;
+
+  .tooltip-header {
+    font-size: 14px;
+  }
+
+  .tooltip-body {
+    div {
+      line-height: 1.2;
+    }
+
+    .tooltip-series-name {
+      font-weight: bold;
+    }
+  }
+}
+</style>

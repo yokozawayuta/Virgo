@@ -60,16 +60,16 @@ export default defineComponent({
       })
 
     const tooltipHtml = (params) => {
+      const { date, value } = params[0].data
       const toolHtml = `
-
-      <div style="font-size:10px; font-weight: 700; color:#000">
-        <div>
-          <p>${params[0].data.date}</p>
+        <div style="font-size:10px; font-weight: 700; color:#000">
+          <div>
+            <p>${date}</p>
+          </div>
+          <div>
+            <p>${$t('$sales')}:${numFormat(value)}${$t('$yen')}</p>
+          </div>
         </div>
-        <div>
-          <p>${$t('$sales')}:${numFormat(params[0].data.value)}円</p>
-        </div>
-      </div>
       `
       return toolHtml
     }

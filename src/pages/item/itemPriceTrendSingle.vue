@@ -38,7 +38,7 @@ import {
   ITEM_URL
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
-import { NDownLoad, getAddDate } from 'src/util'
+import { NDownLoad, getAddDate, arrayToString } from 'src/util'
 import { getMonthsInRange } from 'src/util/date.js'
 
 import ItemPriceTrendBreadCrumb from 'src/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
@@ -68,29 +68,29 @@ export default defineComponent({
     const isLoading = ref(true)
     const showingType = ref(1)
 
+    const uic = decodeURIComponent(
+      arrayToString(route.query?.unique_item_code) || ''
+    )
+
     const conditionState = reactive({
       market,
       date_type: 'day',
       reportType: 1,
-      unique_item_code: route.query?.unique_item_code
-        ? decodeURIComponent(route.query?.unique_item_code)
-        : '',
+      unique_item_code: uic,
       startDate: dateStart,
       endDate: dateEnd
     })
 
     const thisYear = new Date(dayjs(dateStart).format('YYYY-MM'))
-    const lastTear = thisYear.setFullYear(thisYear.getFullYear() - 1)
+    const lastYear = getAddDate(thisYear, 'year', -1)
 
     const monthlyConditionState = reactive({
       market,
       date_type: 'month',
-      unique_item_code: route.query?.unique_item_code
-        ? decodeURIComponent(route.query?.unique_item_code)
-        : '',
-      startDate: dayjs(dateStart).format('YYYY-MM'),
-      endDate: dayjs(dateEnd).format('YYYY-MM'),
-      options: getMonthsInRange(lastTear, dateEnd)
+      unique_item_code: uic,
+      startDate: dayjs(lastYear).format('YYYY-MM'),
+      endDate: dayjs(thisYear).format('YYYY-MM'),
+      options: getMonthsInRange(lastYear, dateEnd)
     })
 
     const itemState = reactive({

@@ -4,9 +4,7 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, watch, nextTick, reactive, ref } from 'vue'
-
-import * as echarts from 'echarts'
+import { defineComponent, ref } from 'vue'
 
 import PriceChart from 'src/components/pages/item/itemPriceTrend/Daily/Chart/PriceChart.vue'
 import SalesChart from 'src/components/pages/item/itemPriceTrend/Daily/Chart/SalesChart.vue'
@@ -30,10 +28,6 @@ export default defineComponent({
     }
   },
   setup(props, { emit }) {
-    const group = 'group-item-price-trend-single'
-    const ids = ['price-trend-line-chart', 'sales-trend-line-chart']
-    const resultState = reactive(props.resultState)
-
     const salesChart = ref(null)
     const priceChart = ref(null)
     const rankingChart = ref(null)
@@ -51,20 +45,6 @@ export default defineComponent({
       priceChart.value.resize()
       rankingChart.value.resize()
     }
-
-    onMounted(() => {
-      watch(resultState, () => {
-        nextTick(() => {
-          ids.forEach((id) => {
-            const elem = document.getElementById(id)
-            if (elem) {
-              echarts.init(elem).group = group
-            }
-          })
-          echarts.connect(group)
-        })
-      })
-    })
 
     return {
       download,
