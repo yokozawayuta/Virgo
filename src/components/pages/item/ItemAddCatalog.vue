@@ -49,7 +49,7 @@ export default defineComponent({
       refresh: inject('refresh')
     })
     const market = computed(() => {
-      return route.query.Cpage ? route.query.Cpage : 'rakuten'
+      return route.query.Cpage ? String(route.query.Cpage) : 'rakuten'
     })
     const addCatalogAndRefresh = () => {
       const params = {
