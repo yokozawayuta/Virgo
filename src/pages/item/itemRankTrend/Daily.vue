@@ -3,7 +3,7 @@
     <el-form label-width="120px" label-position="left" class="shop-form">
       <el-form-item :label="$t('$rankPeriod')">
         <NDatePicker v-model="dateStart" />
-        &nbsp;~&nbsp;
+        &nbsp;〜&nbsp;
         <div class="q-mr-md">
           <NDatePicker v-model="dateEnd" />
         </div>

@@ -17,7 +17,7 @@
           <el-form class="shop-form" label-position="left">
             <el-form-item :label="$t('$logDate')">
               <NDatePicker v-model="dateStart"></NDatePicker>
-              &nbsp;~&nbsp;
+              &nbsp;〜&nbsp;
               <NDatePicker v-model="dateEnd"></NDatePicker>
             </el-form-item>
             <el-form-item :label="$t('$shop_detail_34')">

@@ -69,7 +69,9 @@
 .el-input__wrapper {
   border: 1px solid transparent;
 }
-
+.el-table th .cell {
+  line-height: 16px !important;
+}
 .el-table.r-table td:not(.leave-alone) .cell {
   display: inline-block;
   white-space: nowrap;

@@ -4,7 +4,7 @@
       <el-form label-width="120px" label-position="left" class="shop-form">
         <el-form-item :label="$t('$shop_detail_1')">
           <NDatePicker v-model="dateStart"></NDatePicker>
-          &nbsp;~&nbsp;
+          &nbsp;〜&nbsp;
           <NDatePicker v-model="dateEnd"></NDatePicker>
         </el-form-item>
         <el-form-item :label="$t('$shop_detail_34')">

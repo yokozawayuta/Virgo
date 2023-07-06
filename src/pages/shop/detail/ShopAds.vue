@@ -4,7 +4,7 @@
       <el-form label-width="120px" label-position="left" class="shop-form">
         <el-form-item :label="$t('$shop_detail_1')">
           <NDatePicker v-model="dateStart"></NDatePicker>
-          ~
+          〜
           <NDatePicker v-model="dateEnd"></NDatePicker>
         </el-form-item>
         <div class="b-flex">
@@ -96,8 +96,7 @@ export default {
       {
         label: $t('$shop_detail_1'),
         prop: 'date',
-        width: 'auto',
-        minWidth: 150
+        width: 120
       },
       {
         width: 150,
@@ -126,7 +125,7 @@ export default {
             </div>
           )
         },
-        width: 150,
+        width: 120,
         render(h, row) {
           if (row.explosive_index >= 2) {
             return (
@@ -156,7 +155,7 @@ export default {
       {
         label: $t('$shop_detail_10'),
         prop: 'date',
-        width: 150,
+        minWidth: 150,
         fitColumn: true,
         render(h, row) {
           if (row.rakuten_event && row.rakuten_event.length > 0) {
@@ -176,7 +175,7 @@ export default {
       {
         label: $t('$shop_detail_11'),
         prop: 'date',
-        width: 150,
+        minWidth: 150,
         fitColumn: true,
         render(h, row) {
           const result = []
@@ -196,7 +195,7 @@ export default {
       {
         label: $t('$shop_detail_12'),
         prop: 'date',
-        width: 150,
+        minWidth: 150,
         fitColumn: true,
         render(h, row) {
           const result = []
@@ -292,7 +291,7 @@ export default {
       {
         label: $t('$shop_detail_19'),
         prop: 'shop_point',
-        width: 150
+        width: 140
       },
       {
         label: $t('$shop_detail_20'),

@@ -2,10 +2,11 @@ const shopCompare = {
   $compare_close: '閉じる',
   $compare_move: 'ドラッグしてツールバーを移動する',
   $compare_btn: '比較',
-  $compare_info1: '注意:このショップも追加済みです',
+  $compare_info1: '注意: このショップは追加済みです',
   $compare_info3: '注意：この商品は追加されています',
   $compare_info2: '注意:ショップは最大{value}社まで追加できます',
-  $compare_info4: '最大20商品比較できます'
+  $compare_info4: '最大20商品比較できます',
+  $compare_info5: '※最大60日間を選択できます。'
 }
 
 const search = {

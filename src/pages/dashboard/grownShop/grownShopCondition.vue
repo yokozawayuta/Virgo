@@ -64,7 +64,7 @@
         maxlength="50"
         @change="changeCondition('start')"
       ></el-input>
-      <span class="b-m-30">~</span>
+      <span class="b-m-30">〜</span>
       <el-input
         v-model="price_end"
         onkeyup="value=value.match(/^-?[0-9]\d*$/)||value.match(/-?/)"

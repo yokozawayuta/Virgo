@@ -110,7 +110,6 @@
           <div class="table-content" v-loading="loading">
             <NTable
               border
-              v-if="!loading"
               :tableName="tableName1"
               :tableData="tableData1"
               :headerMethod="headerMethod"
@@ -249,7 +248,11 @@ export default {
               </div>
             )
           } else {
-            return <div v-html={scope.ad_detail}></div>
+            return (
+              <div>
+                <div v-html={scope.ad_detail}></div>
+              </div>
+            )
           }
         }
       },

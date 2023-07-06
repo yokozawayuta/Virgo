@@ -123,6 +123,7 @@ export default {
       {
         label: $t('$shop_list_20'),
         width: 'auto',
+        fixed: true,
         minWidth: 300,
         render(h, row) {
           let paypay = ''
@@ -142,9 +143,12 @@ export default {
             <div style="width: 100%; display: flex; align-items: center; white-space: break-spaces;">
               <div style="display: block;width: 80%;">
                 {paypay}
-                <a href={row.shop_url} target="_blank">
-                  {row.shop_title}
-                </a>
+                <a
+                  class="shop-hover-underline"
+                  href={row.shop_url}
+                  target="_blank"
+                  v-html={row.shop_title}
+                ></a>
               </div>
               <NButton
                 colorType="orange"
@@ -340,7 +344,8 @@ export default {
       },
       {
         label: $t('$shop_list_41'),
-        width: 100,
+        width: 80,
+        fixed: 'right',
         render(h, row) {
           return (
             <div style="display: flex;justify-content: center;">
@@ -351,7 +356,7 @@ export default {
           )
         }
       },
-      { width: 100, type: 'selection', selectable }
+      { width: 70, fixed: 'right', type: 'selection', selectable }
     ]
 
     function getTableName() {

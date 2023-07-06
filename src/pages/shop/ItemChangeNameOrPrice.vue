@@ -204,10 +204,11 @@ export default {
           render(h, scope) {
             return (
               <div class="table-title">
-                <a target="_blank" href={scope.shop_url}>
-                  {' '}
-                  {scope.shop_title}
-                </a>
+                <a
+                  target="_blank"
+                  href={scope.shop_url}
+                  v-html={scope.shop_title}
+                ></a>
               </div>
             )
           }
@@ -229,15 +230,16 @@ export default {
         },
         {
           label: $t('$itemName'),
-          minWidth: 330,
+          minWidth: 310,
           fixed: true,
           render(h, scope) {
             return (
               <div class="table-title">
-                <a target="_blank" href={scope.item_url}>
-                  {' '}
-                  {scope.item_title}
-                </a>
+                <a
+                  target="_blank"
+                  href={scope.item_url}
+                  v-html={scope.item_title}
+                ></a>
               </div>
             )
           }
@@ -334,7 +336,6 @@ export default {
         {
           label: $t('$lastSaleAll'),
           prop: 'last_total',
-          sortable: 'custom',
           children: [
             {
               label: $t('$7days'),
@@ -687,6 +688,12 @@ export default {
         }
       })
     }
+    function goToCompare() {
+      router.push({
+        name: 'shopItemCompare',
+        query: { type: params.track_type }
+      })
+    }
     return {
       ...toRefs(state),
       loading,
@@ -700,7 +707,8 @@ export default {
       getData,
       goToPath,
       headerMethod,
-      getAllAuthPro
+      getAllAuthPro,
+      goToCompare
     }
   }
 }

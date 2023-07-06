@@ -60,7 +60,7 @@
         @input="formatterNum('last_7_sales_start')"
         class="condition-input condition-input2"
       ></el-input>
-      ~
+      〜
       <el-input
         v-model.number="last_7_sales_end"
         :max="2 ** 31"
@@ -79,7 +79,7 @@
         @input="formatterNum('price_start')"
         class="condition-input condition-input2"
       ></el-input>
-      ~
+      〜
       <el-input
         v-model.number="price_end"
         :max="2 ** 31"

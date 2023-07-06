@@ -95,9 +95,12 @@ export default {
         render(h, row) {
           return h(
             <div>
-              <a href={row.shop_url} target="_blank">
-                {row.shop_title}
-              </a>
+              <a
+                class="shop-hover-underline"
+                href={row.shop_url}
+                target="_blank"
+                v-html={row.shop_title}
+              ></a>
             </div>
           )
         }

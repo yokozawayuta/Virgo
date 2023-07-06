@@ -11,7 +11,7 @@
         &gt;
       </span>
     </div>
-    <div class="split">~</div>
+    <div class="split">〜</div>
     <div class="week">
       <span class="week-change" @click="() => changeDate('End', -1)">&lt;</span>
       <span @click="showDialog('End')">

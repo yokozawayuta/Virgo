@@ -119,19 +119,22 @@ export default {
       {
         label: $t('$shop_list_20'),
         width: 'auto',
-        minWidth: 300,
+        fixed: true,
+        minWidth: 250,
         render(h, row) {
           return h(
             <div>
-              <a href={row.shop_url} target="_blank">
-                {row.shop_title}
-              </a>
+              <a
+                href={row.shop_url}
+                target="_blank"
+                v-html={row.shop_title}
+              ></a>
             </div>
           )
         }
       },
       {
-        width: 150,
+        width: 120,
         children: [],
         headerRender() {
           let msg = ''
@@ -363,7 +366,8 @@ export default {
       },
       {
         label: $t('$shop_list_41'),
-        width: 150,
+        width: 80,
+        fixed: 'right',
         render(h, row) {
           if (!row.marketing_flag) {
             return (
@@ -391,7 +395,7 @@ export default {
           }
         }
       },
-      { width: 100, type: 'selection', selectable }
+      { width: 70, fixed: 'right', type: 'selection', selectable }
     ]
 
     function getTableName() {

@@ -4,7 +4,7 @@
       <el-form label-width="120px" label-position="left" class="shop-form">
         <el-form-item :label="$t('$shop_compareShop_20')">
           <NDatePicker v-model="dateStart"></NDatePicker>
-          &nbsp;~&nbsp;
+          &nbsp;〜&nbsp;
           <NDatePicker v-model="dateEnd"></NDatePicker>
         </el-form-item>
         <div class="b-flex">
@@ -14,6 +14,7 @@
         </div>
       </el-form>
     </ConditionFrame>
+    <div class="date-tootip">{{ $t('$compare_info5') }}</div>
     <ResultFrame>
       <div v-loading="loading">
         <Chart
@@ -119,4 +120,8 @@ export default {
   }
 }
 </script>
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.date-tootip {
+  margin-left: 10px;
+}
+</style>

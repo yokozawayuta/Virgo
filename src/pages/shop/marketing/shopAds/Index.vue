@@ -30,7 +30,7 @@
 
         <el-form-item :label="$t('$shop_marketing_14')">
           <NDatePicker v-model="dateStart"></NDatePicker>
-          &nbsp;~&nbsp;
+          &nbsp;〜&nbsp;
           <NDatePicker v-model="dateEnd"></NDatePicker>
         </el-form-item>
         <div class="b-flex">

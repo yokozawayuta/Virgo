@@ -169,6 +169,7 @@ export default {
       // img 商品名 category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
       {
         label: $t('$itemName'),
+        fixed: true,
         width: 70,
         render(h, scope) {
           return <img src={scope.item_image} width="60" height="60" />
@@ -177,14 +178,16 @@ export default {
       {
         label: $t('$itemName'),
         width: 'auto',
+        fixed: true,
         minWidth: 300,
         render(h, scope) {
           return (
             <div class="table-title">
-              <a target="_blank" href={scope.item_url}>
-                {' '}
-                {scope.item_title}
-              </a>
+              <a
+                target="_blank"
+                href={scope.item_url}
+                v-html={scope.item_title}
+              ></a>
             </div>
           )
         }
@@ -319,6 +322,7 @@ export default {
       {
         prop: 'shop_count',
         width: 180,
+        fixed: 'right',
         label: $t('$shop_item_ads'),
         fitColumn: true,
         render(h, scope) {
@@ -346,6 +350,7 @@ export default {
       {
         label: $t('$operate'),
         width: 100,
+        fixed: 'right',
         render(h, scope) {
           return h(
             <div>
@@ -476,16 +481,15 @@ export default {
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {
-      if (row[0].level === 1) {
-        row[0].colSpan = 0
-        row[1].colSpan = 2
-        row[5].colSpan = 0
-        row[6].colSpan = 0
-        row[7].colSpan = 3
-        if (columnIndex === 0 || columnIndex === 5 || columnIndex === 6) {
-          return { display: 'none' }
-        }
-      }
+      nextTick(() => {
+        const x =
+          document.getElementsByClassName('el-table__header')[0].rows[0].cells
+        x[0].colSpan = 2
+        x[1].style.display = 'none'
+        x[5].colSpan = 3
+        x[6].style.display = 'none'
+        x[7].style.display = 'none'
+      })
     }
     return {
       ...toRefs(state),

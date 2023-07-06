@@ -123,7 +123,7 @@
             @focus="handleValidate(price1)"
             :style="`width:${formSize * 1}px`"
           ></NInput>
-          <span class="q-ml-xs q-mr-xs">~</span>
+          <span class="q-ml-xs q-mr-xs">〜</span>
           <NInput
             v-model="price2"
             class="userInput"
@@ -145,7 +145,7 @@
             @focus="handleValidate(sale1)"
             :style="`width:${formSize * 1}px`"
           ></NInput>
-          <span class="q-ml-xs q-mr-xs">~</span>
+          <span class="q-ml-xs q-mr-xs">〜</span>
           <NInput
             v-model="sale2"
             class="userInput"
@@ -167,7 +167,7 @@
             @focus="handleValidate(review1)"
             :style="`width:${formSize * 1}px`"
           ></NInput>
-          <span class="q-ml-xs q-mr-xs">~</span>
+          <span class="q-ml-xs q-mr-xs">〜</span>
           <NInput
             v-model="review2"
             class="userInput"
@@ -189,7 +189,7 @@
             @focus="handleValidate(reviewRate1)"
             :style="`width:${formSize * 1}px`"
           ></NInput>
-          <span class="q-ml-xs q-mr-xs">~</span>
+          <span class="q-ml-xs q-mr-xs">〜</span>
           <NInput
             v-model="reviewRate2"
             class="userInput"
@@ -211,7 +211,7 @@
             @focus="handleValidate(shopCount1)"
             :style="`width:${formSize * 1}px`"
           ></NInput>
-          <span class="q-ml-xs q-mr-xs">~</span>
+          <span class="q-ml-xs q-mr-xs">〜</span>
           <NInput
             v-model="shopCount2"
             class="userInput"
@@ -233,7 +233,7 @@
             @focus="handleValidate(shopFbaCount1)"
             :style="`width:${formSize * 1}px`"
           ></NInput>
-          <span class="q-ml-xs q-mr-xs">~</span>
+          <span class="q-ml-xs q-mr-xs">〜</span>
           <NInput
             v-model="shopFbaCount2"
             class="userInput"
