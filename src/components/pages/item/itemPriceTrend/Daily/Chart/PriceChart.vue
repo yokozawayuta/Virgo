@@ -47,10 +47,10 @@ export default defineComponent({
     ChartFrame,
     NButton
   },
+  emits: ['download'],
   props: {
-    resultState: {
-      require: true
-    }
+    resultState: { require: true },
+    chartResize: { require: true }
   },
   setup(props, { emit }) {
     const state = reactive(props.resultState)
@@ -125,7 +125,11 @@ export default defineComponent({
           fontFamily: 'Helvetica',
           fontSize: 11,
           width: 100, // ラベルの幅を60ピクセルに指定
-          overflow: 'truncate'
+          overflow: 'truncate',
+          formatter: function (value) {
+            // 1000以上の場合は"k"単位で表示
+            return value >= 1000 ? `${(value / 1000).toFixed(0)}k` : value
+          }
         }
       },
       xAxis: {
@@ -145,12 +149,10 @@ export default defineComponent({
       const updatedOption = getOption()
       if (!state.prices?.list?.length) return
 
-      const series = state.prices.list?.map((item) => {
-        return {
-          name: item.asin,
-          data: item.price.map((price) => price.value)
-        }
-      })
+      const series = state.prices.list?.map((item) => ({
+        name: item.asin,
+        data: item.price.map((price) => price.value)
+      }))
 
       updatedOption.series = series
 
@@ -173,11 +175,12 @@ export default defineComponent({
       updateOption()
     })
 
-    const getAllAuthPro = (auth) => {
-      return store.getters['example/getAllAuthPro']
-    }
+    const download = (type) => emit('download', type)
+
+    const getAllAuthPro = (auth) => store.getters['example/getAllAuthPro'](auth)
 
     return {
+      download,
       getAllAuthPro,
       resize
     }

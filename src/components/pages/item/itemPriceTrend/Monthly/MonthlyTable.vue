@@ -21,7 +21,7 @@
     <template #content>
       <NTable
         :tableName="tableName"
-        :tableData="state"
+        :tableData="state.data"
         :multipleSelect="false"
         border
         stripe
@@ -31,7 +31,7 @@
 </template>
 
 <script>
-import { computed, defineComponent } from 'vue'
+import { reactive, defineComponent, onMounted, watch } from 'vue'
 
 import { ChartFrame } from 'src/components'
 import store from 'src/store/index.js'
@@ -48,39 +48,29 @@ export default defineComponent({
   },
   emits: ['downloadMonth'],
   props: {
-    resultState: {
-      require: true
-    }
+    resultState: { require: true }
   },
   setup(props, { emit }) {
     const tableName = [
-      {
-        label: '月別',
-        prop: 'date'
-      },
-      {
-        label: '売上指数（千円）',
-        prop: 'sales'
-      }
+      { label: '月別', prop: 'date' },
+      { label: '売上指数（千円）', prop: 'sales' }
     ]
 
-    const state = computed(() => {
-      const data = props.resultState.monthly.map((value) => {
-        return {
+    const state = reactive({ data: [] })
+
+    const createTableData = () => {
+      state.data =
+        props.resultState?.monthly.map((value) => ({
           date: value.date,
           sales: numFormat(value.sales)
-        }
-      })
-      return data
-    })
-
-    const download = (type) => {
-      emit('downloadMonth', type)
+        })) ?? []
     }
 
-    const getAllAuthPro = (auth) => {
-      return store.getters['example/getAllAuthPro'](auth)
-    }
+    const download = (type) => emit('downloadMonth', type)
+    const getAllAuthPro = (auth) => store.getters['example/getAllAuthPro'](auth)
+
+    watch(() => props.resultState.monthly, createTableData)
+    onMounted(createTableData)
 
     return {
       tableName,

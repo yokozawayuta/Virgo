@@ -1,29 +1,30 @@
 <template>
-  <item-price-trend-bread-crumb :current-bread-crumb="currentBreadCrumb" />
+  <div v-loading="isLoadingAll">
+    <ItemPriceTrendBreadCrumb :current-bread-crumb="currentBreadCrumb" />
 
-  <item-price-trend-tab
-    :selected-tab="selectedTab"
-    :list-of-asin="listOfAsin.slice(0, 10)"
-  >
-    <div class="main-box">
-      <Condition
-        :listOfAsin="listOfAsin"
-        :conditionState="conditionState"
-        @get-result="getDailyResult"
-      />
-      <Result
-        :isLoading="isLoading"
-        :conditionState="conditionState"
-        :resultState="resultState"
-        :monthlyConditionState="monthlyConditionState"
-        :showingType="showingType"
-        @get-result-month="getMonthlyTrendSales"
-        @get-result-sales="getSales"
-        @download="download"
-        @downloadMonth="downloadMonth"
-      />
-    </div>
-  </item-price-trend-tab>
+    <ItemPriceTrendTab :selectedTab="selectedTab" :listOfAsin="top10Asin">
+      <div class="main-box">
+        <Condition
+          :top10Asin="top10Asin"
+          :listOfAsin="listOfAsin"
+          :conditionState="conditionState"
+          @get-result="getDailyResult"
+        />
+        <Result
+          :isLoading="isLoading"
+          :conditionState="conditionState"
+          :resultState="resultState"
+          :monthlyConditionState="monthlyConditionState"
+          :showingType="showingType"
+          @get-result-month="getMonthlyTrendSales"
+          @get-result-sales="getSales"
+          @download="download"
+          @downloadMonth="downloadMonth"
+          @downloadSeller="downloadSeller"
+        />
+      </div>
+    </ItemPriceTrendTab>
+  </div>
 </template>
 <script>
 import { defineComponent, onMounted, reactive, ref } from 'vue'
@@ -66,9 +67,11 @@ export default defineComponent({
     const market = 'amazon'
 
     const listOfAsin = ref([])
+    const top10Asin = ref([])
+    const isLoadingAll = ref(false)
     const selectedTab = ref('itemPriceTrend')
     const currentBreadCrumb = ref([])
-    const isLoading = ref(true)
+    const isLoading = ref(false)
     const showingType = ref(1)
 
     const uic = decodeURIComponent(
@@ -85,10 +88,11 @@ export default defineComponent({
       sort_type: 'last_30_sales',
       order_type: 'desc'
     })
-    console.log({ dateStart, dateEnd })
 
     const thisYear = new Date(dayjs(dateStart).format('YYYY-MM'))
     const lastYear = getAddDate(thisYear, 'year', -1)
+    const toDay = new Date()
+    const last30Day = getAddDate(toDay, 'day', -30)
 
     const monthlyConditionState = reactive({
       market,
@@ -102,40 +106,39 @@ export default defineComponent({
     const resultState = reactive({
       sales: [],
       prices: [],
-      minPrices: [],
       monthly: [],
-      categoryRanks: []
+      seller: {}
     })
 
     const getItemsAsin = async () => {
-      const toDay = new Date()
-      const last30Day = getAddDate(toDay, 'day', -30)
       const params = {
         unique_item_code: conditionState.unique_item_code,
         date_type: 'day',
         date_start: dayjs(last30Day).format('YYYY-MM-DD'),
         date_end: dayjs(toDay).format('YYYY-MM-DD')
       }
-      isLoading.value = true
 
       const {
         data: { data }
       } = await getRelationAsins(params)
 
-      listOfAsin.value = [...data.top10, ...data.top11_20, ...data.other].map(
-        (list) => {
-          return {
-            unique_item_code: list.unique_item_code,
-            asin: list.asin,
-            item_url: list.item_url,
-            sales: list.sales || 0
-          }
+      const normalizeAsinList = (list) => {
+        return {
+          unique_item_code: list.unique_item_code,
+          asin: list.asin,
+          item_url: list.item_url,
+          sales: list.sales || 0
         }
-      )
+      }
 
-      const uicList = listOfAsin.value
-        .map((item) => item.unique_item_code)
-        .slice(0, 20)
+      listOfAsin.value = [...data.top10, ...data.top11_20, ...data.other].map(
+        normalizeAsinList
+      )
+      top10Asin.value = data.top10.map(normalizeAsinList)
+
+      const uicList = [...data.top10, ...data.top11_20].map(
+        (item) => item.unique_item_code
+      )
       const trendPriceParams = {
         market,
         unique_item_codes: uicList,
@@ -145,12 +148,9 @@ export default defineComponent({
       const { data: res } = await getItemsTrendPrice(trendPriceParams)
 
       resultState.prices = res.data
-
-      isLoading.value = false
     }
 
     const getItemDetail = async () => {
-      isLoading.value = true
       const params = {
         market,
         unique_item_code: conditionState.unique_item_code,
@@ -162,7 +162,6 @@ export default defineComponent({
       const { data } = await getItemTrendDetail(params)
       const info = data.data.info
 
-      isLoading.value = false
       showingType.value = conditionState.reportType
 
       currentBreadCrumb.value = [
@@ -172,7 +171,6 @@ export default defineComponent({
     }
 
     const getTrendSales = async () => {
-      isLoading.value = true
       const params = {
         market,
         unique_item_code: conditionState.unique_item_code,
@@ -185,13 +183,14 @@ export default defineComponent({
       const { data } = await getAsinGroupTrendSales(params)
 
       resultState.sales = data.data.trend
-
-      isLoading.value = false
     }
 
-    const getDailyResult = () => {
+    const getDailyResult = async () => {
       showingType.value = conditionState.reportType
-      return Promise.all([getItemsAsin(), getTrendSales()])
+      isLoading.value = true
+
+      await Promise.all([getItemsAsin(), getTrendSales()])
+      isLoading.value = false
     }
 
     const getMonthlyTrendSales = async () => {
@@ -203,9 +202,9 @@ export default defineComponent({
         date_start: monthlyConditionState.startDate,
         date_end: monthlyConditionState.endDate
       }
-      console.log({ params })
-      const response = await getItemsTrendSales(params)
-      const salesData = response.data.data.list[0].trend.map((value) => {
+
+      const { data } = await getItemsTrendSales(params)
+      const salesData = data.data.list[0].trend.map((value) => {
         return {
           date: value.date,
           sales: Math.round(value.sales / 1000),
@@ -253,27 +252,42 @@ export default defineComponent({
       NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, option)
     }
 
-    onMounted(() => {
-      Promise.all([
+    const downloadSeller = async (option) => {
+      const params = {
+        unique_item_code: conditionState.unique_item_code,
+        sort_type: conditionState.sort_type,
+        order_type: conditionState.order_type,
+        dl_type: option
+      }
+      NDownLoad(params, ITEM_URL.GET_AMAZON_SHOP_SALES, option)
+    }
+
+    onMounted(async () => {
+      isLoadingAll.value = true
+      await Promise.all([
         getItemDetail(),
         getDailyResult(),
         getMonthlyTrendSales(),
         getSales()
-      ]).finally(() => {
-        isLoading.value = false
-      })
+      ])
+
+      isLoading.value = false
+      isLoadingAll.value = false
     })
+
     return {
+      isLoadingAll,
       conditionState,
       currentBreadCrumb,
       download,
       downloadMonth,
+      downloadSeller,
       getDailyResult,
-      getItemDetail,
       getMonthlyTrendSales,
       getSales,
       isLoading,
       listOfAsin,
+      top10Asin,
       monthlyConditionState,
       resultState,
       selectedTab,

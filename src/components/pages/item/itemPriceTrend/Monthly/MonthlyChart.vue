@@ -26,7 +26,7 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive, watch } from 'vue'
+import { defineComponent, onMounted, watch } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -47,39 +47,31 @@ export default defineComponent({
       type: Boolean,
       require: true
     },
-    resultState: {
-      require: true
-    }
+    resultState: { require: true }
   },
   setup(props, { emit }) {
-    const state = reactive(props.resultState)
     const { mergeOption, drawChart, getOption, setOption, resize } = useChart({
       type: 'bar',
       id: 'monthly-trend-bar-chart'
     })
 
     const tooltipHtml = (params) => {
+      const value = `${numFormat(params[0].data.value)}${$t('$kunit')}`
       const toolHtml = `
-
-      <div style="font-size:10px; font-weight: 700; color:#000">
-        <div>
-          <p>${params[0].data.date}</p>
+        <div style="font-size:10px; font-weight: 700; color:#000">
+          <div>
+            <p>${params[0].data.date}</p>
+          </div>
+          <div>
+            <p>${$t('$trend_table4')}:${value}</p>
+          </div>
         </div>
-        <div>
-          <p>${$t('$trend_table4')}:${numFormat(params[0].data.value)}${$t(
-        '$kunit'
-      )}</p>
-        </div>
-      </div>
       `
       return toolHtml
     }
 
     const option = {
-      title: {
-        text: '',
-        left: 'center'
-      },
+      title: { text: '', left: 'center' },
       grid: {
         top: '40px',
         left: '30px',
@@ -91,30 +83,38 @@ export default defineComponent({
       },
       tooltip: {
         trigger: 'axis',
-        formatter: function (params) {
-          return tooltipHtml(params)
-        }
+        formatter: tooltipHtml
       },
       yAxis: {
         data: [],
         position: 'left',
+        inverse: false,
+        type: 'value',
         nameLocation: 'middle',
         nameRotate: 90,
-        splitLine: {
-          show: true
-        },
+        splitLine: { show: true },
         axisLabel: {
           color: '#000',
           fontStyle: 'normal',
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
-          fontSize: 11
+          fontSize: 11,
+          formatter: function (value) {
+            // 1000以上の場合は"k"単位で表示
+            return value >= 1000 ? `${(value / 1000).toFixed(0)}k` : value
+          }
         }
       },
       xAxis: {
+        type: 'category',
+        splitLine: { show: false },
+        axisLabel: {
+          fontSize: '12px',
+          fontFamily: 'sans-serif'
+        },
         labels: {
           step: 1,
-          rotation: -45
+          rotation: 90
         }
       },
       series: []
@@ -123,27 +123,13 @@ export default defineComponent({
     const updateOption = () => {
       const updatedOption = getOption()
 
-      const salesData = state.monthly
-        .map((value) => {
-          return {
-            date: value.date,
-            value: value.sales
-          }
-        })
-        .reverse()
-      const series = [
-        {
-          name: '',
-          data: salesData
-        }
-      ]
+      const salesData = props.resultState.monthly.map((value) => ({
+        date: value.date,
+        value: value.sales
+      }))
 
-      updatedOption.series = series
-      const dateArr = state.monthly
-        .map((value) => {
-          return value.date
-        })
-        .reverse()
+      updatedOption.series = [{ name: '', data: salesData }]
+      const dateArr = props.resultState.monthly.map((value) => value.date)
       updatedOption.xAxis.data = dateArr
       const oriOption = getOption()
 
@@ -154,32 +140,21 @@ export default defineComponent({
       drawChart(dom)
     }
 
-    const download = (type) => {
-      emit('downloadMonth', type)
-    }
-
-    const getAllAuthPro = (auth) => {
-      return store.getters['example/getAllAuthPro'](auth)
-    }
-
-    watch(state, (_) => {
-      updateOption()
-    })
-
     onMounted(() => {
-      const oriOption = getOption()
-      const xAxis = oriOption.xAxis
-      const yAxis = oriOption.yAxis
-      oriOption.xAxis = yAxis
-      oriOption.yAxis = xAxis
-      oriOption.yAxis.splitNumber = 5
-      oriOption.xAxis.labels = {
-        step: 1,
-        rotation: -45
-      }
       mergeOption(option)
       updateOption()
     })
+
+    watch(
+      () => props.resultState.monthly,
+      (_) => {
+        updateOption()
+      }
+    )
+
+    const download = (type) => emit('downloadMonth', type)
+
+    const getAllAuthPro = (auth) => store.getters['example/getAllAuthPro'](auth)
 
     return {
       resize,

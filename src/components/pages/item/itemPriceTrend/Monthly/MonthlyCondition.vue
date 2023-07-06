@@ -43,24 +43,17 @@ export default defineComponent({
   },
   emits: ['get-result-month'],
   props: {
-    monthlyConditionState: {
-      require: true
-    }
+    monthlyConditionState: { require: true }
   },
   setup(props, { emit }) {
     const condition = reactive(props.monthlyConditionState)
 
     const getResult = () => {
-      emit('get-result-month', 'month')
+      emit('get-result-month')
     }
 
-    const updateStartMonth = (date) => {
-      condition.startDate = date
-    }
-
-    const updateEndMonth = (date) => {
-      condition.endDate = date
-    }
+    const updateStartMonth = (date) => (condition.startDate = date)
+    const updateEndMonth = (date) => (condition.endDate = date)
 
     return {
       condition,

@@ -1,28 +1,27 @@
 <template>
-  <item-price-trend-bread-crumb :current-bread-crumb="currentBreadCrumb" />
+  <div v-loading="isLoadingAll">
+    <ItemPriceTrendBreadCrumb :current-bread-crumb="currentBreadCrumb" />
 
-  <item-price-trend-tab
-    :selected-tab="selectedTab"
-    :list-of-asin="listOfAsin.slice(0, 10)"
-  >
-    <div class="main-box">
-      <Condition
-        :conditionState="conditionState"
-        :itemState="itemState"
-        @get-result="getItemDetail"
-      />
-      <Result
-        :isLoading="isLoading"
-        :conditionState="conditionState"
-        :resultState="resultState"
-        :monthlyConditionState="monthlyConditionState"
-        :showingType="showingType"
-        @get-result="getTrendSales"
-        @download="download"
-        @downloadMonth="downloadMonth"
-      />
-    </div>
-  </item-price-trend-tab>
+    <ItemPriceTrendTab :selectedTab="selectedTab" :listOfAsin="listOfAsin" >
+      <div class="main-box">
+        <Condition
+          :conditionState="conditionState"
+          :itemState="itemState"
+          @get-result="getItemDetail"
+        />
+        <Result
+          :isLoading="isLoading"
+          :conditionState="conditionState"
+          :resultState="resultState"
+          :monthlyConditionState="monthlyConditionState"
+          :showingType="showingType"
+          @get-result="getTrendSales"
+          @download="download"
+          @downloadMonth="downloadMonth"
+        />
+      </div>
+    </ItemPriceTrendTab>
+  </div>
 </template>
 
 <script>
@@ -32,13 +31,13 @@ import { useRoute } from 'vue-router'
 import dayjs from 'dayjs'
 
 import {
-  getRelationAsins,
   getItemsTrendSales,
   getItemTrendDetail,
+  getRelationAsins,
   ITEM_URL
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
-import { NDownLoad, getAddDate, arrayToString } from 'src/util'
+import { NDownLoad, arrayToString, getAddDate } from 'src/util'
 import { getMonthsInRange } from 'src/util/date.js'
 
 import ItemPriceTrendBreadCrumb from 'src/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
@@ -63,9 +62,10 @@ export default defineComponent({
     const market = 'amazon'
 
     const listOfAsin = ref([])
+    const isLoadingAll = ref(false)
     const selectedTab = ref('')
     const currentBreadCrumb = ref([])
-    const isLoading = ref(true)
+    const isLoading = ref(false)
     const showingType = ref(1)
 
     const uic = decodeURIComponent(
@@ -121,24 +121,19 @@ export default defineComponent({
         date_start: dayjs(last30Day).format('YYYY-MM-DD'),
         date_end: dayjs(toDay).format('YYYY-MM-DD')
       }
-      isLoading.value = true
 
       const {
         data: { data }
       } = await getRelationAsins(params)
 
-      listOfAsin.value = [...data.top10, ...data.top11_20, ...data.other].map(
-        (list) => {
-          return {
-            unique_item_code: list.unique_item_code,
-            asin: list.asin,
-            item_url: list.item_url,
-            sales: list.sales || 0
-          }
+      listOfAsin.value = data.top10.map((list) => {
+        return {
+          unique_item_code: list.unique_item_code,
+          asin: list.asin,
+          item_url: list.item_url,
+          sales: list.sales || 0
         }
-      )
-
-      isLoading.value = false
+      })
     }
 
     const getItemDetail = async () => {
@@ -168,13 +163,13 @@ export default defineComponent({
       resultState.categoryRanks = data.data.category_rank
       resultState.sales = data.data.sales_data
 
-      isLoading.value = false
       showingType.value = conditionState.reportType
 
       currentBreadCrumb.value = [
         { linkName: info.item_title },
         { linkName: $t('$gotoItemDetail') }
       ]
+      isLoading.value = false
     }
 
     const getTrendSales = async () => {
@@ -223,9 +218,10 @@ export default defineComponent({
     }
 
     onMounted(() => {
+      isLoadingAll.value = true
       Promise.all([getItemsAsin(), getItemDetail(), getTrendSales()]).finally(
         () => {
-          isLoading.value = false
+          isLoadingAll.value = false
         }
       )
     })
@@ -238,6 +234,7 @@ export default defineComponent({
       itemState,
       resultState,
       isLoading,
+      isLoadingAll,
       showingType,
       download,
       getItemDetail,

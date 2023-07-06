@@ -4,7 +4,7 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive, watch } from 'vue'
+import { defineComponent, onMounted, watch } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import { numFormat } from 'src/util'
@@ -16,7 +16,6 @@ export default defineComponent({
   },
   setup(props, { emit }) {
     const asinTop10ChartId = 'asin-top-10-pie-chart'
-    const state = reactive(props)
     const { resize, setOption, drawChart, getMyChart } = useChart({
       type: 'pie',
       id: asinTop10ChartId
@@ -71,9 +70,12 @@ export default defineComponent({
       updateOption()
     })
 
-    watch(state, () => {
-      updateOption()
-    })
+    watch(
+      () => props.asinList,
+      () => {
+        updateOption()
+      }
+    )
 
     return {
       asinTop10ChartId,

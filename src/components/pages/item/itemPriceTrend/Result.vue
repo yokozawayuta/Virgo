@@ -1,28 +1,35 @@
 <template>
   <ResultFrame>
-    <DailyChart
-      v-if="showingType === 1"
-      :isLoading="isLoading"
-      :resultState="resultState"
-      :showingType="showingType"
-      @download="download"
-    />
-    <DailyTable v-else :resultState="resultState" @download="download" />
+    <div v-loading="isLoading">
+      <DailyChart
+        v-if="showingType === 1"
+        :resultState="resultState"
+        :showingType="showingType"
+        @download="download"
+      />
+      <DailyTable v-else :resultState="resultState" @download="download" />
+    </div>
 
     <MonthlyCondition
       :monthlyConditionState="monthlyConditionState"
       @get-result-month="getResultMonth"
     />
-    <MonthlyChart
-      v-if="showingType === 1"
-      :isLoading="isLoading"
+    <div v-loading="isLoading">
+      <MonthlyChart
+        v-if="showingType === 1"
+        :resultState="resultState"
+        @downloadMonth="downloadMonth"
+      />
+      <MonthlyTable
+        v-else
+        :resultState="resultState"
+        @downloadMonth="downloadMonth"
+      />
+    </div>
+    <SellerSales
       :resultState="resultState"
-      @downloadMonth="downloadMonth"
-    />
-    <MonthlyTable
-      v-else
-      :resultState="resultState"
-      @downloadMonth="downloadMonth"
+      @get-result-sales="getResultSales"
+      @downloadSeller="downloadSeller"
     />
   </ResultFrame>
 </template>
@@ -36,7 +43,7 @@ import DailyTable from 'src/components/pages/item/itemPriceTrend/Daily/DailyTabl
 import MonthlyChart from 'src/components/pages/item/itemPriceTrend/Monthly/MonthlyChart.vue'
 import MonthlyCondition from 'src/components/pages/item/itemPriceTrend/Monthly/MonthlyCondition.vue'
 import MonthlyTable from 'src/components/pages/item/itemPriceTrend/Monthly/MonthlyTable.vue'
-
+import SellerSales from 'src/components/pages/item/itemPriceTrend/SellerSales.vue'
 export default defineComponent({
   components: {
     DailyChart,
@@ -44,9 +51,16 @@ export default defineComponent({
     MonthlyChart,
     MonthlyCondition,
     MonthlyTable,
-    ResultFrame
+    ResultFrame,
+    SellerSales
   },
-  emits: ['get-result-month', 'download', 'downloadMonth'],
+  emits: [
+    'get-result-month',
+    'get-result-sales',
+    'download',
+    'downloadMonth',
+    'downloadSeller'
+  ],
   props: {
     isLoading: {
       type: Boolean,
@@ -56,33 +70,23 @@ export default defineComponent({
       type: Number,
       require: true
     },
-    conditionState: {
-      require: true
-    },
-    resultState: {
-      require: true
-    },
-    monthlyConditionState: {
-      require: true
-    }
+    conditionState: { require: true },
+    resultState: { require: true },
+    monthlyConditionState: { require: true }
   },
   setup(props, { emit }) {
-    const getResultMonth = () => {
-      emit('get-result-month')
-    }
-
-    const download = (type) => {
-      emit('download', type)
-    }
-
-    const downloadMonth = (option) => {
-      emit('downloadMonth', option)
-    }
+    const getResultMonth = () => emit('get-result-month')
+    const getResultSales = () => emit('get-result-sales')
+    const download = (type) => emit('download', type)
+    const downloadMonth = (option) => emit('downloadMonth', option)
+    const downloadSeller = () => emit('downloadSeller')
 
     return {
       getResultMonth,
+      getResultSales,
       download,
-      downloadMonth
+      downloadMonth,
+      downloadSeller
     }
   }
 })

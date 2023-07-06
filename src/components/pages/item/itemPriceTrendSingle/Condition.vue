@@ -120,9 +120,9 @@ export default defineComponent({
     }
     return {
       condition,
-      updateStartDate,
+      getResult,
       updateEndDate,
-      getResult
+      updateStartDate
     }
   }
 })

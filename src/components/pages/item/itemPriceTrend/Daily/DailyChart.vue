@@ -1,6 +1,16 @@
 <template>
-  <SalesChart :resultState="resultState" ref="salesChart" />
-  <PriceChart :resultState="resultState" ref="priceChart" />
+  <SalesChart
+    :resultState="resultState"
+    ref="salesChart"
+    :chartResize="chartResize"
+    @download="download"
+  />
+  <PriceChart
+    :resultState="resultState"
+    ref="priceChart"
+    :chartResize="chartResize"
+    @download="download"
+  />
 </template>
 
 <script>
@@ -16,42 +26,24 @@ export default defineComponent({
   },
   emits: ['download'],
   props: {
-    isLoading: {
-      type: Boolean,
-      require: true
-    },
-    showingType: {
-      require: true
-    },
-    resultState: {
-      require: true
-    }
+    resultState: { require: true }
   },
   setup(props, { emit }) {
     const salesChart = ref(null)
     const priceChart = ref(null)
-    const rankingChart = ref(null)
 
-    const download = (type) => {
-      const params = {
-        type,
-        isDay: true
-      }
-      emit('download', params)
-    }
+    const download = (type) => emit('download', { type })
 
     const chartResize = () => {
       salesChart.value.resize()
       priceChart.value.resize()
-      rankingChart.value.resize()
     }
 
     return {
       download,
       chartResize,
       salesChart,
-      priceChart,
-      rankingChart
+      priceChart
     }
   }
 })

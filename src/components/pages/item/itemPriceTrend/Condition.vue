@@ -67,7 +67,7 @@
         </el-row>
       </el-col>
       <el-col :span="10">
-        <Top10PieChart :asinList="listOfAsin" />
+        <Top10PieChart :asinList="top10Asin" />
       </el-col>
     </el-row>
 
@@ -87,7 +87,7 @@
 </template>
 
 <script>
-import { defineComponent, reactive } from 'vue'
+import { defineComponent, reactive, ref } from 'vue'
 
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton.vue'
@@ -95,11 +95,6 @@ import NDatePicker from 'src/components/form/NDatePicker.vue'
 import Top10PieChart from 'src/components/pages/item/itemPriceTrend/Top10PieChart.vue'
 
 export default defineComponent({
-  data() {
-    return {
-      dialogMoreAsinVisible: false
-    }
-  },
   components: {
     ConditionFrame,
     NButton,
@@ -108,12 +103,13 @@ export default defineComponent({
   },
   emits: ['get-result'],
   props: {
+    top10Asin: { require: true },
     listOfAsin: { require: true },
     conditionState: { require: true }
   },
   setup(props, { emit }) {
-    const state = reactive(props)
-    const condition = state.conditionState
+    const dialogMoreAsinVisible = ref(false)
+    const condition = reactive(props.conditionState)
 
     const updateStartDate = (date) => {
       condition.startDate = date
@@ -126,16 +122,17 @@ export default defineComponent({
       emit('get-result')
     }
 
+    const showMoreAsinDialog = () => {
+      dialogMoreAsinVisible.value = true
+    }
+
     return {
       condition,
-      updateStartDate,
+      dialogMoreAsinVisible,
+      getResult,
+      showMoreAsinDialog,
       updateEndDate,
-      getResult
-    }
-  },
-  methods: {
-    showMoreAsinDialog() {
-      this.dialogMoreAsinVisible = true
+      updateStartDate
     }
   }
 })

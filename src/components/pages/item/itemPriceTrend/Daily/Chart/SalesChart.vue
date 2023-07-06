@@ -43,10 +43,10 @@ export default defineComponent({
     NButton,
     ChartFrame
   },
+  emits: ['download'],
   props: {
-    resultState: {
-      require: true
-    }
+    resultState: { require: true },
+    chartResize: { require: true }
   },
   setup(props, { emit }) {
     const salesChartId = 'sales-trend-line-chart'
@@ -74,10 +74,7 @@ export default defineComponent({
       return toolHtml
     }
     const option = {
-      title: {
-        text: '',
-        left: 'center'
-      },
+      title: { text: '', left: 'center' },
       grid: {
         top: '40px',
         left: '30px',
@@ -85,12 +82,8 @@ export default defineComponent({
       },
       tooltip: {
         trigger: 'axis',
-        axisPointer: {
-          type: 'shadow'
-        },
-        formatter: function (params) {
-          return tooltipHtml(params)
-        }
+        axisPointer: { type: 'shadow' },
+        formatter: tooltipHtml
       },
       yAxis: {
         data: [],
@@ -99,9 +92,7 @@ export default defineComponent({
         type: 'value',
         nameLocation: 'middle',
         nameGap: 40,
-        splitLine: {
-          show: true
-        },
+        splitLine: { show: true },
         axisLabel: {
           color: '#000',
           fontStyle: 'normal',
@@ -111,20 +102,14 @@ export default defineComponent({
           width: 50,
           overflow: 'truncate',
           formatter: function (value) {
-            if (value >= 1000) {
-              // 1000以上の場合は"k"単位で表示
-              return (value / 1000).toFixed(0) + 'k'
-            } else {
-              return value
-            }
+            // 1000以上の場合は"k"単位で表示
+            return value >= 1000 ? `${(value / 1000).toFixed(0)}k` : value
           }
         }
       },
       xAxis: {
         type: 'category',
-        splitLine: {
-          show: false
-        },
+        splitLine: { show: false },
         axisLabel: {
           fontSize: 11,
           color: '#000',
@@ -140,23 +125,13 @@ export default defineComponent({
     const updateOption = () => {
       const updatedOption = getOption()
 
-      const salesData = state.sales.map((value) => {
-        return {
-          date: value.date,
-          value: value.sales
-        }
-      })
-      const series = [
-        {
-          name: '',
-          data: salesData
-        }
-      ]
+      const salesData = state.sales.map((value) => ({
+        date: value.date,
+        value: value.sales
+      }))
 
-      updatedOption.series = series
-      const dateArr = state.sales.map((value) => {
-        return value.date
-      })
+      updatedOption.series = [{ name: '', data: salesData }]
+      const dateArr = state.sales.map((value) => value.date)
       updatedOption.xAxis.data = dateArr
       const oriOption = getOption()
 
@@ -166,6 +141,7 @@ export default defineComponent({
       const dom = document.getElementById('sales-trend-line-chart')
       drawChart(dom)
     }
+
     onMounted(() => {
       // setOption(option)
       mergeOption(option)
@@ -176,11 +152,12 @@ export default defineComponent({
       updateOption()
     })
 
-    const getAllAuthPro = (auth) => {
-      return store.getters['example/getAllAuthPro']
-    }
+    const download = (type) => emit('download', type)
+
+    const getAllAuthPro = (auth) => store.getters['example/getAllAuthPro'](auth)
 
     return {
+      download,
       getAllAuthPro,
       getMyChart,
       resize,
