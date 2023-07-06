@@ -101,7 +101,7 @@
 </template>
 <script>
 import { computed, reactive, toRefs, ref, nextTick } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 
 import { getItemList } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
@@ -136,23 +136,23 @@ export default {
     ItemCompare
   },
   setup() {
-    const route = useRouter()
+    const route = useRoute()
     const state = reactive({
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      market: route.query?.Cpage || 'rakuten',
       showDialog: false,
       compareRef: null,
       conditionLoading: false,
-      platform_shop_code: route.currentRoute.value.query.platform_shop_code
-        ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code)
+      platform_shop_code: route.query.platform_shop_code
+        ? decodeURIComponent(route.query.platform_shop_code)
         : '',
-      cidPath: route.currentRoute.value.query.cid_path
-        ? decodeURIComponent(route.currentRoute.value.query.cid_path)
+      cidPath: route.query.cid_path
+        ? decodeURIComponent(route.query.cid_path)
         : '',
-      itemCode: route.currentRoute.value.query.item_code
-        ? decodeURIComponent(route.currentRoute.value.query.item_code)
+      itemCode: route.query.item_code
+        ? decodeURIComponent(route.query.item_code)
         : '',
-      itemTitle: route.currentRoute.value.query.item_title
-        ? decodeURIComponent(route.currentRoute.value.query.item_title)
+      itemTitle: route.query.item_title
+        ? decodeURIComponent(route.query.item_title)
         : '',
       showCategory: true
     })
@@ -164,8 +164,8 @@ export default {
         ? [state.platform_shop_code]
         : [],
       market: state.market,
-      sort_type: route.currentRoute.value.query?.sort_type || 'last_30_sales',
-      order_type: route.currentRoute.value.query?.order_type || 'desc'
+      sort_type: route.query?.sort_type || 'last_30_sales',
+      order_type: route.query?.order_type || 'desc'
     })
     const defaultSort = ref({
       prop: params.sort_type,
@@ -712,6 +712,15 @@ export default {
         }
       })
     }
+    function goToCompare() {
+      router.push({
+        name: 'shopItemCompare',
+        query: {
+          platform_shop_code: route.query.platform_shop_code,
+          Cpage: route.query.Cpage
+        }
+      })
+    }
     return {
       ...toRefs(state),
       getAllAuthPro,
@@ -725,7 +734,8 @@ export default {
       defaultSort,
       getData,
       getCategory,
-      headerMethod
+      headerMethod,
+      goToCompare
     }
   }
 }

@@ -327,6 +327,11 @@ const routes = [
             component: () => import('pages/shop/list/Index.vue')
           },
           {
+            path: 'shopItemCompare',
+            name: 'shopItemCompare',
+            component: () => import('pages/shop/shopItemCompare.vue')
+          },
+          {
             path: 'search',
             name: 'shopSearch',
             component: () => import('pages/shop/search/ShopSearch.vue')

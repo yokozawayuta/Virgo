@@ -53,23 +53,36 @@
                 getAllAuthPro(categorySearchAuth[condition.market])
               "
             >
-              <el-col :span="12">
+              <el-col :span="24">
                 <el-form-item
                   :label="$t('$shop_search_43')"
                   prop="last_30_sales"
                 >
-                  <el-input v-model="condition.last_30_sales_start"></el-input>
-                  &nbsp;~&nbsp;
-                  <el-input v-model="condition.last_30_sales_end"></el-input>
+                  <el-input
+                    v-model="condition.last_30_sales_start"
+                    @input="formatterNum('last_30_sales_start')"
+                  ></el-input>
+                  &nbsp;〜&nbsp;
+                  <el-input
+                    v-model="condition.last_30_sales_end"
+                    @input="formatterNum('last_30_sales_end')"
+                  ></el-input>
                 </el-form-item>
               </el-col>
             </el-row>
-
-            <el-form-item :label="$t('$shop_search_44')" prop="price">
-              <el-input v-model="condition.price_start"></el-input>
-              &nbsp;~&nbsp;
-              <el-input v-model="condition.price_end"></el-input>
-            </el-form-item>
+            <el-row>
+              <el-form-item :label="$t('$shop_search_44')" prop="price">
+                <el-input
+                  v-model="condition.price_start"
+                  @input="formatterNum('price_start')"
+                ></el-input>
+                &nbsp;〜&nbsp;
+                <el-input
+                  v-model="condition.price_end"
+                  @input="formatterNum('price_end')"
+                ></el-input>
+              </el-form-item>
+            </el-row>
 
             <div class="b-flex b-justify-center">
               <NButton colorType="green" @click="getData">
@@ -397,9 +410,12 @@ export default {
         render(h, row) {
           return h(
             <div>
-              <a href={row.shop_url} target="_blank">
-                {row.shop_title}
-              </a>
+              <a
+                href={row.shop_url}
+                class="shop-hover-underline"
+                target="_blank"
+                v-html={row.shop_title}
+              ></a>
             </div>
           )
         }
@@ -429,14 +445,17 @@ export default {
       },
       {
         label: '',
-        width: 'auto',
+        minWidth: '320',
 
         render(h, row) {
           return h(
             <div>
-              <a href={row.item_url} target="_blank">
-                {row.item_title}
-              </a>
+              <a
+                href={row.item_url}
+                class="shop-hover-underline"
+                target="_blank"
+                v-html={row.item_title}
+              ></a>
             </div>
           )
         },
@@ -444,7 +463,7 @@ export default {
       },
       {
         label: $t('$shop_search_26'),
-        width: 280,
+        width: 200,
         render(h, row) {
           const arr = []
           row.cid_path_title?.forEach((item, index) => {
@@ -476,17 +495,18 @@ export default {
         fitColumn: true
       },
       {
-        width: 150,
+        width: 100,
         prop: 'hot_item_sales',
         fitColumn: true
       },
       {
-        width: 100,
+        width: 90,
         headerRender() {
           return (
-            <div>
+            <div class="table-checkbox-header">
               {$t('$shop_search_54')}
               <input
+                class="table-checkbox "
                 type="checkbox"
                 checked={state.checkedAll}
                 onChange={(e) => toggleRowAllSelection(e.currentTarget.checked)}
@@ -503,6 +523,7 @@ export default {
               <div style="display:flex; flex-flow: row nowrap;align-item:center; justify-content: center;">
                 <input
                   type="checkbox"
+                  class="table-checkbox"
                   checked={row.is_checked}
                   onChange={(e) =>
                     toggleRowSelection(row, e.currentTarget.checked)
@@ -513,7 +534,11 @@ export default {
           } else {
             return (
               <div style="display:flex; flex-flow: row nowrap;align-item:center;overflow:hidden;">
-                <input type="checkbox" disabled={true}></input>
+                <input
+                  type="checkbox"
+                  disabled={true}
+                  class="table-checkbox"
+                ></input>
                 <Tooltip msg={$t('$stat_shopAnalysis_tootip')}></Tooltip>
               </div>
             )
@@ -796,6 +821,9 @@ export default {
       const element = document.getElementById('searchTable' + 'Frame')
       element.scrollIntoView()
     }
+    function formatterNum(key) {
+      state.condition[key] = (state.condition[key] + '').replace(/\D/g, '')
+    }
     return {
       ...toRefs(state),
       ...toRefs(apiDialogState),
@@ -817,7 +845,8 @@ export default {
       goToPath,
       getAllAuthPro,
       scrollIntoView,
-      categorySearchAuth
+      categorySearchAuth,
+      formatterNum
     }
   }
 }

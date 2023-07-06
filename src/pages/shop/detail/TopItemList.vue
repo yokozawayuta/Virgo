@@ -224,10 +224,11 @@ export default {
         render(h, scope) {
           return (
             <div class="table-title">
-              <a target="_blank" href={scope.item_url}>
-                {' '}
-                {scope.item_title}
-              </a>
+              <a
+                target="_blank"
+                href={scope.item_url}
+                v-html={scope.item_title}
+              ></a>
             </div>
           )
         }

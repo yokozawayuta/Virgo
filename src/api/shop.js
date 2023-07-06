@@ -1,7 +1,9 @@
 import { _post } from 'boot/axios'
+import { ElMessage } from 'element-plus'
+
+import { $t } from 'src/boot/i18n'
 
 import Validator from './validator'
-
 export const SHOP_URL = {
   NOTICESHOPLIST: '/shop/get-notice-shop-list',
   ODERSHOP: '/shop/order-shop',
@@ -52,7 +54,13 @@ export function getShopTrendSales(params) {
       key: 'date_start',
       rules: ['dayRangInTwoMonth'],
       params: ['date_start', 'date_end'],
-      errorHandle: 'errorParams'
+      errorHandle: () => {
+        ElMessage({
+          message: $t('$compare_info5'),
+          type: 'error',
+          dangerouslyUseHTMLString: true
+        })
+      }
     })
   }
 
@@ -107,7 +115,13 @@ export function getStrategyCompare(params) {
       key: 'date_start',
       rules: ['dateIsSameOrBefore'],
       params: ['date_start', 'date_end'],
-      errorHandle: 'errorParams'
+      errorHandle: () => {
+        ElMessage({
+          message: $t('$errorMsg'),
+          type: 'error',
+          dangerouslyUseHTMLString: true
+        })
+      }
     }
   ]
   const validator = new Validator(rules, params)

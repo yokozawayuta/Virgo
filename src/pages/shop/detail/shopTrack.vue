@@ -212,10 +212,11 @@ export default {
             render(h, scope) {
               return (
                 <div class="table-title">
-                  <a target="_blank" href={scope.item_url}>
-                    {' '}
-                    {scope.item_title}
-                  </a>
+                  <a
+                    target="_blank"
+                    href={scope.item_url}
+                    v-html={scope.item_title}
+                  ></a>
                 </div>
               )
             }
@@ -292,7 +293,7 @@ export default {
           {
             label: $t('$AdjustDate'),
             prop: 'update_date',
-            width: 200
+            width: 120
           }
         ]
       } else if (params.track_type === 'title') {
@@ -313,7 +314,6 @@ export default {
               return (
                 <div class="table-title">
                   <a target="_blank" href={scope.item_url}>
-                    {' '}
                     <HtmlText
                       text={getHtml(scope.pre_title, scope.after_title, 'new')}
                     ></HtmlText>
@@ -379,13 +379,14 @@ export default {
           },
           {
             label: $t('$shop_now_item_price'),
-            width: 150,
+            width: 100,
+            fitColumn: true,
             prop: 'price'
           },
           {
             label: $t('$AdjustDate'),
             prop: 'update_date',
-            width: 200
+            width: 120
           }
         ]
       } else {
@@ -405,10 +406,11 @@ export default {
             render(h, scope) {
               return (
                 <div class="table-title">
-                  <a target="_blank" href={scope.item_url}>
-                    {' '}
-                    {scope.item_title}
-                  </a>
+                  <a
+                    target="_blank"
+                    href={scope.item_url}
+                    v-html={scope.item_title}
+                  ></a>
                 </div>
               )
             }

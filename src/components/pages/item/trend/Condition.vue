@@ -25,7 +25,7 @@
             v-model="condition.startDate"
             @change="updateStartDate"
           ></NDatePicker>
-          <span class="margin_6">~</span>
+          <span class="margin_6">〜</span>
           <NDatePicker
             v-model="condition.endDate"
             @change="updateEndDate"

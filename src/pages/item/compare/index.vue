@@ -1,5 +1,5 @@
 <template>
-  <ItemBreadcrumbOld />
+  <ItemBreadcrumbOld v-if="!isShop" />
   <div class="main-box item">
     <Sales
       :loading="loading"
@@ -32,10 +32,11 @@ import {
 import { NDownLoad } from 'src/util/download'
 
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
-import Ranking from 'src/components/pages/item/compare/Ranking.vue'
-import Sales from 'src/components/pages/item/compare/Sales.vue'
 import ItemCompareResultTable from 'src/components/pages/item/compare/partials/ItemCompareResultTable.vue'
 
+import Ranking from 'src/pages/item/compare/Ranking.vue'
+import Sales from 'src/pages/item/compare/Sales.vue'
+import { getCompareShop } from 'src/pages/shop/list/compare/compare.js'
 export default defineComponent({
   name: 'ItemCompareIndex',
   components: {
@@ -51,7 +52,8 @@ export default defineComponent({
       market: route.query?.Cpage || 'rakuten',
       uniqueItemCodes: history.state.uniqueItemCodes,
       loading: false,
-      loading2: false
+      loading2: false,
+      isShop: route.path.indexOf('/shop/') > -1
     })
     const dateStartRef = ref('')
     provide('dateStart', dateStartRef)
@@ -91,10 +93,21 @@ export default defineComponent({
         state.result.value = null
       }
       const checked = cloneDeep(checkedUniqueItemCodesRef.value)
-      const uic =
-        checked?.length !== 0 && checked?.length < state.uniqueItemCodes?.length
-          ? checked
-          : state.uniqueItemCodes
+      let uic = []
+      if (state.isShop) {
+        const itemData = getCompareShop(
+          (route.query.Cpage || 'rakuten') + 'NewItemIds'
+        )
+        uic = itemData.map((item) => {
+          return item.unique_item_code
+        })
+      } else {
+        uic =
+          checked?.length !== 0 &&
+          checked?.length < state.uniqueItemCodes?.length
+            ? checked
+            : state.uniqueItemCodes
+      }
 
       const params = {
         market: state.market,
@@ -120,10 +133,21 @@ export default defineComponent({
         return
       }
       const checked = cloneDeep(checkedUniqueItemCodesRef.value)
-      const uic =
-        checked?.length !== 0 && checked?.length < state.uniqueItemCodes?.length
-          ? checked
-          : state.uniqueItemCodes
+      let uic = []
+      if (state.isShop) {
+        const itemData = getCompareShop(
+          (route.query.Cpage || 'rakuten') + 'NewItemIds'
+        )
+        uic = itemData.map((item) => {
+          return item.unique_item_code
+        })
+      } else {
+        uic =
+          checked?.length !== 0 &&
+          checked?.length < state.uniqueItemCodes?.length
+            ? checked
+            : state.uniqueItemCodes
+      }
 
       const params = {
         market: state.market,
@@ -136,6 +160,7 @@ export default defineComponent({
       if (monthlySalesResultRef.value) {
         monthlySalesResultRef.value = null
       }
+      console.log(params)
       getItemsTrendSales(params)
         .then((res) => {
           if (res.data.code === RESPONSE_CODE_SUCCESS) {

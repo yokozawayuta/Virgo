@@ -8,7 +8,7 @@
               v-model="condition.startDate"
               @change="updateStartDate"
             ></NDatePicker>
-            &nbsp;~&nbsp;
+            &nbsp;〜&nbsp;
             <NDatePicker
               v-model="condition.endDate"
               @change="updateEndDate"

@@ -137,7 +137,7 @@
                 prop="explosive_index"
               >
                 <el-input v-model="condition.explosive_index_start"></el-input>
-                &nbsp;~&nbsp;
+                &nbsp;〜&nbsp;
                 <el-input v-model="condition.explosive_index_end"></el-input>
               </el-form-item>
             </el-row>
@@ -759,14 +759,17 @@ export default {
     const tableNameList = [
       {
         label: $t('$shop_search_25'),
-        width: 'auto',
         minWidth: 150,
+        fixed: true,
         render(h, row) {
           return h(
             <div>
-              <a href={row.shop_url} target="_blank">
-                {row.shop_title}
-              </a>
+              <a
+                href={row.shop_url}
+                class="shop-hover-underline"
+                target="_blank"
+                v-html={row.shop_title}
+              ></a>
             </div>
           )
         }
@@ -779,17 +782,17 @@ export default {
       },
       {
         label: $t('$shop_search_27'),
-        width: 150,
+        width: 120,
         prop: 'region'
       },
       {
         label: $t('$shop_search_28'),
-        width: 150,
+        width: 100,
         prop: 'date'
       },
       {
         label: $t('$shop_search_29'),
-        width: 150,
+        width: 120,
         render(h, row) {
           return (
             <div class={colorExplosive(row.explosive_index)}>
@@ -840,21 +843,22 @@ export default {
       },
       {
         label: $t('$shop_search_33'),
-        width: 150,
+        width: 120,
         prop: 'title_change_count'
       },
       {
         label: $t('$shop_search_34'),
-        width: 150,
+        width: 120,
         prop: 'price_change_count'
       },
       {
-        width: 150,
+        width: 120,
         prop: 'point_change_count',
         label: $t('$shop_search_35')
       },
       {
         width: 100,
+        fixed: 'right',
         headerRender() {
           return (
             <div>

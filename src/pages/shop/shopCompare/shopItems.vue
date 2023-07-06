@@ -171,6 +171,33 @@ export default {
       showCategoey: false,
       report_id: ''
     })
+    const params = reactive({
+      cid_path: state.cidPath,
+      platform_shop_codes: state.shops,
+      market: state.market,
+      date: state.date,
+      sort_type: route.query?.item_title || 'sales_total',
+      order_type: route.query?.order_type || 'desc'
+    })
+    const defaultSort = ref({
+      prop: params.sort_type,
+      order: params.order_type === 'desc' ? 'descending' : 'ascending'
+    })
+    const {
+      loading,
+      curPage,
+      pageSize,
+      result: tableData,
+      totalNum,
+      resData,
+      queryData
+    } = useMixPagination({
+      step: 10,
+      apiFunc: getCompareShopItems,
+      params,
+      resultFunc: formatter,
+      cancelMountedQuery: true
+    })
     async function init() {
       state.report_id = route.query.report_id
       if (route.path.indexOf('/dashboard') > -1) {
@@ -229,6 +256,7 @@ export default {
           new Date(state.monthList[0].value).getTime()
       ) {
         state.date = state.monthList[state.monthList.length - 1].value
+        params.date = state.date
       }
       state.checkAll = state.shops.length === state.shopList.length
       state.showCategoey = true
@@ -242,18 +270,6 @@ export default {
         state.checkAll = false
       }
     }
-    const params = reactive({
-      cid_path: state.cidPath,
-      platform_shop_codes: state.shops,
-      market: state.market,
-      date: state.date,
-      sort_type: route.query?.item_title || 'sales_total',
-      order_type: route.query?.order_type || 'desc'
-    })
-    const defaultSort = ref({
-      prop: params.sort_type,
-      order: params.order_type === 'desc' ? 'descending' : 'ascending'
-    })
     state.tableName = [
       // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
       {
@@ -270,9 +286,11 @@ export default {
         render(h, scope) {
           return (
             <div class="table-title">
-              <a target="_blank" href={scope.item_url}>
-                {scope.item_title}
-              </a>
+              <a
+                target="_blank"
+                href={scope.item_url}
+                v-html={scope.item_title}
+              ></a>
             </div>
           )
         }
@@ -309,9 +327,11 @@ export default {
         render(h, scope) {
           return (
             <div class="table-title">
-              <a target="_blank" href={scope.shop_url}>
-                {scope.shop_title}
-              </a>
+              <a
+                target="_blank"
+                href={scope.shop_url}
+                v-html={scope.shop_title}
+              ></a>
             </div>
           )
         }
@@ -452,21 +472,6 @@ export default {
         }
       }
     ]
-    const {
-      loading,
-      curPage,
-      pageSize,
-      result: tableData,
-      totalNum,
-      resData,
-      queryData
-    } = useMixPagination({
-      step: 10,
-      apiFunc: getCompareShopItems,
-      params,
-      resultFunc: formatter,
-      cancelMountedQuery: true
-    })
     function getData(type, info) {
       if (type === 'order') {
         params.sort_type = info.prop

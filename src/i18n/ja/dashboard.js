@@ -182,5 +182,6 @@ export default {
   $dashboard_grow_title18: 'ショップ施策一覽',
   $dashboard_grow_title19: '商品施策一覽',
   $dashboard_grow_title20: 'カスタム({value})',
-  $dashboard_grow_title21: '過去14日間({value})'
+  $dashboard_grow_title21: '過去14日間({value})',
+  $dashboard_grow_title22: '单位(千円)'
 }

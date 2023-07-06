@@ -254,7 +254,10 @@ export default {
             const { seriesData } = geneData(res.data.data.list)
             option.series = cloneDeep(seriesData)
             option.series[0].data.splice(0, 1) // 去掉other
-            option1.series = seriesData
+            option1.series = cloneDeep(seriesData)
+            const dataArr = option1.series[0].data.splice(0, 1)
+            option1.series[0].data.unshift(dataArr[0])
+            option1.series[0].data.reverse()
             if (state.market === 'amazon') {
               option.title.text = $t('$stat_item_million_total', {
                 value: numFormat(res.data.data.total_sales / 1000000, 2)

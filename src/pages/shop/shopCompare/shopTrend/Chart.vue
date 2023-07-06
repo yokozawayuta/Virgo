@@ -31,6 +31,7 @@
 import { reactive, toRefs, onMounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
 
@@ -75,7 +76,10 @@ export default {
                       </tr>`
           })
           html += ' </table>'
-          html = `<div>${date}:</div>` + html
+          html =
+            `<div class="tootip-day"><span>${date}:</span><span>${$t(
+              '$dashboard_grow_title22'
+            )}</span></div>` + html
           html = `<div style="color:black; font-weight:700; font-size: 12px;">${html}</div>`
           return html
         }
@@ -120,9 +124,9 @@ export default {
 
       const mergedOption = getOption()
 
-      mergedOption.series[option.series.length - 1].itemStyle = {
-        normal: { color: '#7cb5ec80' }
-      }
+      // mergedOption.series[option.series.length - 1].itemStyle = {
+      //   normal: { color: '#7cb5ec80' }
+      // }
       mergedOption.legend = {
         show: true,
         y: 'bottom'

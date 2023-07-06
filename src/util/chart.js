@@ -259,7 +259,7 @@ const colorBases_ec = [
   '#a73dba',
   '#808080'
 ]
-const COLOR_STEP1 = 4
+const COLOR_STEP1 = 6
 // const COLOR_STEP2 = 8
 const colorArr = createColors(colorBases_ec, COLOR_STEP1)
 // const colorArr = createColors(colorArr1, COLOR_STEP2)

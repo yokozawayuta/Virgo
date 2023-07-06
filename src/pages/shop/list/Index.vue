@@ -12,9 +12,8 @@
 
     <div class="main-box" v-loading="loading">
       <ConditionFrame icon="fas fa-sliders-h">
-        <el-row>
-          <el-col
-            :span="8"
+        <div class="shop-title-search">
+          <div
             class="min-width"
             v-if="
               getAllAuthPro('ServicePackAdmin') ||
@@ -25,34 +24,36 @@
             <NInputWithBtn
               v-model="condition.shop_title"
               :buttonLabel="$t('$shop_list_3')"
+              @keyup.enter="handlefilterNoticeShop"
               @click="handlefilterNoticeShop"
               style="width: 248px"
               :placeholder="$t('$shop_list_4')"
             ></NInputWithBtn>
-          </el-col>
-          <el-col :span="8" class="min-width">
+          </div>
+          <div class="min-width">
             <span class="label">{{ $t('$shop_list_5') }}</span>
             <NInputWithBtn
               v-model="shopUrl"
               :buttonLabel="$t('$shop_list_6')"
               @click="showAddNoticeShopDialog"
+              @keyup.enter="showAddNoticeShopDialog"
               style="width: 248px"
               :placeholder="$t('$shop_list_7')"
             ></NInputWithBtn>
-          </el-col>
-          <el-col :span="8" class="b-flex">
+          </div>
+          <NButton
+            colorType="green"
+            class="btn-margin-right"
+            style="width: 149px"
+            v-if="!getAllAuthPro(searchAuth[condition.market])"
+          >
+            <a @click="gotoShopSeach('shop')">
+              <q-icon name="fas fa-search"></q-icon>
+              {{ $t('$shop_list_8') }}
+            </a>
+          </NButton>
+          <div class="b-flex">
             <template v-if="activeTab === 'shop'">
-              <NButton
-                colorType="green"
-                class="btn-margin-right"
-                style="width: 149px"
-                v-if="!getAllAuthPro(searchAuth[condition.market])"
-              >
-                <a @click="gotoShopSeach('shop')">
-                  <q-icon name="fas fa-search"></q-icon>
-                  {{ $t('$shop_list_8') }}
-                </a>
-              </NButton>
               <NButton
                 class="btn-margin-left"
                 v-if="condition.market !== 'amazon'"
@@ -80,8 +81,8 @@
                 </a>
               </NButton>
             </template>
-          </el-col>
-        </el-row>
+          </div>
+        </div>
       </ConditionFrame>
       <ResultFrame>
         <div class="b-flex">
@@ -679,5 +680,14 @@ export default {
   width: 100%;
   display: flex;
   justify-content: center;
+}
+.shop-title-search {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: flex-end;
+  justify-content: flex-start;
+  div {
+    margin-top: 10px;
+  }
 }
 </style>
