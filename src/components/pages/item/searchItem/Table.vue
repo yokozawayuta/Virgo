@@ -82,7 +82,15 @@
   <ItemCompare />
 </template>
 <script>
-import { defineComponent, inject, reactive, toRefs, watch, ref } from 'vue'
+import {
+  defineComponent,
+  inject,
+  reactive,
+  toRefs,
+  watch,
+  ref,
+  computed
+} from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { ElMessage, ElTooltip } from 'element-plus'
@@ -172,6 +180,14 @@ export default defineComponent({
       tableName: []
     })
     // end of state
+
+    // stat or statSimple
+    const statSimpleController = computed(() =>
+      store.getters['example/getAuth']('StatSimpleController')
+    )
+    if (!statSimpleController.value) {
+      store.commit('example/setError', $t('$permissionDenied'))
+    }
 
     state.tableName.push(
       // image
@@ -335,7 +351,11 @@ export default defineComponent({
               )
             ])
           }
-        },
+        }
+      )
+    }
+    if (state.market === 'rakuten' && statSimpleController.value) {
+      state.tableName.push(
         // stock
         {
           label: $t('$inventory'),
@@ -573,7 +593,7 @@ export default defineComponent({
         prop: 'review_rate',
         sortable: 'custom',
         render(_, scope) {
-          return numFormat(scope.review_rate)
+          return numFormat(scope.review_rate, 2)
         }
       },
       // track_count
@@ -882,6 +902,7 @@ export default defineComponent({
       compare,
       pickupItems,
       clearItems,
+      statSimpleController,
       ...toRefs(state)
     }
   }

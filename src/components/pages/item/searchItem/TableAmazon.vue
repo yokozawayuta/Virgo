@@ -169,7 +169,7 @@ export default defineComponent({
         // asin
         {
           label: $t('$asin'),
-          width: 110,
+          width: 120,
           fixed: true,
           prop: 'asin',
           render(h, scope) {
@@ -247,7 +247,7 @@ export default defineComponent({
         // genre
         {
           label: $t('$category'),
-          minWidth: 190,
+          minWidth: 180,
           prop: 'index',
           render(h, scope) {
             const html = () => {
@@ -485,7 +485,7 @@ export default defineComponent({
         // review
         {
           label: $t('$reviewNum2'),
-          width: 50,
+          width: 60,
           prop: 'review_num',
           sortable: 'custom',
           render(_, scope) {
@@ -499,7 +499,7 @@ export default defineComponent({
           prop: 'review_rate',
           sortable: 'custom',
           render(_, scope) {
-            return numFormat(scope.review_rate)
+            return numFormat(scope.review_rate, 2)
           }
         },
         // seller

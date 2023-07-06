@@ -57,6 +57,15 @@ export default defineComponent({
       itemTitle: 'Loading...'
     })
 
+    const checkEncoded = (code) => {
+      const regex = /[@:]/
+      if (regex.test(code)) {
+        return code
+      } else {
+        return decodeURIComponent(code)
+      }
+    }
+
     const checkParams = async () => {
       const query = route.query
       if (query?.unique_item_code !== '') {
@@ -85,19 +94,17 @@ export default defineComponent({
           unique_item_codes: [uic]
         })
         state.itemTitle = res.data.data.list[0].item_title
+      } else if (query?.unique_item_code !== '') {
+        const uic = checkEncoded(query.unique_item_code)
+        const res = await getItemInfo({
+          market: route.query?.Cpage || 'rakuten',
+          unique_item_codes: [uic]
+        })
+        state.itemTitle = res.data.data.list[0].item_title
       }
     }
     checkParams()
     const stateRef = toRefs(state)
-
-    const checkEncoded = (code) => {
-      const regex = /[@:]/
-      if (regex.test(code)) {
-        return code
-      } else {
-        return decodeURIComponent(code)
-      }
-    }
 
     const linkTo = (name) => {
       const uic = checkEncoded(route.query?.unique_item_code)

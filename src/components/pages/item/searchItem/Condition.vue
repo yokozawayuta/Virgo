@@ -169,13 +169,13 @@
             :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
-        <el-col :span="4">
+        <el-col :span="4" v-if="statSimpleController">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$inventory') }}
             <Tooltip :msg="$t('$itemTooltipRakuten2')" />
           </span>
         </el-col>
-        <el-col :span="5">
+        <el-col :span="5" v-if="statSimpleController">
           <NSelect
             v-model="inventory"
             :dataList="inventoryList"
@@ -249,6 +249,7 @@ import { $t } from 'boot/i18n.js'
 import { ElMessage } from 'element-plus'
 
 import { getChildrenList } from 'src/api/genre.js'
+import store from 'src/store/index.js'
 
 import { ConditionFrame, NButton, NInput, Tooltip } from 'src/components/'
 import { NSelect } from 'src/components/form/'
@@ -363,15 +364,6 @@ export default defineComponent({
     const handleValidate = ($event) => {
       //
     }
-    const checkGenreType = (type) => {
-      if (type === 0) {
-        return ''
-      } else if (type === 1) {
-        return '(' + $t('$delete3') + ')'
-      } else {
-        return '(' + $t('$move') + ')'
-      }
-    }
 
     const getGenre = (market, cid, level) => {
       const genreParams = {
@@ -386,25 +378,12 @@ export default defineComponent({
           const children = res.data.data.children
           const selectorArray = [{ label: 'ALL', value: '' }]
           Object.keys(children).forEach((key) => {
-            const type = checkGenreType(children[key]?.status?.type)
-
-            selectorArray.push({
-              label: children[key].title + type,
-              value: children[key].cid_path
-            })
-            selectorArray.sort((a, b) => {
-              const containsDeleteOrMoveA = /削除|移動/.test(a.label)
-              const containsDeleteOrMoveB = /削除|移動/.test(b.label)
-              if (containsDeleteOrMoveA && containsDeleteOrMoveB) {
-                return 0
-              } else if (containsDeleteOrMoveA && !containsDeleteOrMoveB) {
-                return 1
-              } else if (!containsDeleteOrMoveA && containsDeleteOrMoveB) {
-                return -1
-              } else {
-                return 0
-              }
-            })
+            if (children[key]?.status?.type === 0) {
+              selectorArray.push({
+                label: children[key].title,
+                value: children[key].cid_path
+              })
+            }
           })
           if (level === 'lv1') {
             state.categoryListLv1 = selectorArray
@@ -560,6 +539,14 @@ export default defineComponent({
       )
     }
 
+    // stat or statSimple
+    const statSimpleController = computed(() =>
+      store.getters['example/getAuth']('StatSimpleController')
+    )
+    if (!statSimpleController.value) {
+      store.commit('example/setError', $t('$permissionDenied'))
+    }
+
     onMounted(() => {
       if (route?.query?.shop_title || route?.query?.item_keyword_like) {
         search()
@@ -574,6 +561,7 @@ export default defineComponent({
       onChangeLv4Selector,
       onChangeLv5Selector,
       handleValidate,
+      statSimpleController,
       ...toRefs(state)
     }
   }

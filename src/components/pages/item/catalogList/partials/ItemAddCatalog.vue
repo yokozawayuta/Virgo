@@ -37,7 +37,6 @@ export default defineComponent({
     const state = reactive({
       folderNameRef: '',
       init: '',
-      btnRef: null,
       refresh: inject('refresh'),
       market: route.query?.Cpage || 'rakuten',
       catalogId: route.query?.catalogId ? String(route.query.catalogId) : '0'
@@ -69,7 +68,6 @@ export default defineComponent({
       }
       addCatalog(params)
         .then((res) => {
-          state.btnRef.clear()
           if (res.data.code === RESPONSE_CODE_SUCCESS) {
             ElMessage.success($t('$added2'))
             state.refresh = true

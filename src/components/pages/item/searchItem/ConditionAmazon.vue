@@ -409,16 +409,6 @@ export default defineComponent({
     }
     const AMAZONTREE = 'amazontree'
 
-    const checkGenreType = (type) => {
-      if (type === 0) {
-        return ''
-      } else if (type === 1) {
-        return '(' + $t('$delete3') + ')'
-      } else {
-        return '(' + $t('$move') + ')'
-      }
-    }
-
     const getGenre = (_, cid, level) => {
       const genreParams = {
         market: AMAZONTREE,
@@ -431,12 +421,12 @@ export default defineComponent({
           const children = res.data.data.children
           const selectorArray = [{ label: 'ALL', value: '' }]
           Object.keys(children).forEach((key) => {
-            const type = checkGenreType(children[key]?.status?.type)
-
-            selectorArray.push({
-              label: children[key].title + type,
-              value: children[key].cid_path
-            })
+            if (children[key]?.status?.type === 0) {
+              selectorArray.push({
+                label: children[key].title,
+                value: children[key].cid_path
+              })
+            }
           })
           if (level === 'lv1') {
             state.categoryListLv1 = selectorArray
@@ -454,20 +444,7 @@ export default defineComponent({
               }
               return a.label.length - b.label.length
             })
-            // deleted genre
-            selectorArray.sort((a, b) => {
-              const containsDeleteOrMoveA = /削除|移動/.test(a.label)
-              const containsDeleteOrMoveB = /削除|移動/.test(b.label)
-              if (containsDeleteOrMoveA && containsDeleteOrMoveB) {
-                return 0
-              } else if (containsDeleteOrMoveA && !containsDeleteOrMoveB) {
-                return 1
-              } else if (!containsDeleteOrMoveA && containsDeleteOrMoveB) {
-                return -1
-              } else {
-                return 0
-              }
-            })
+
             state.categoryListLv2 = selectorArray
           } else if (level === 'lv3') {
             state.categoryListLv3 = selectorArray
