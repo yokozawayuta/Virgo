@@ -220,12 +220,12 @@ export default {
         },
         {
           label: $t('$itemName'),
-          minWidth: 375,
+          minWidth: 210,
           prop: 'item_title',
           render(h, scope) {
             const trimmed =
-              scope?.item_title?.length > 100
-                ? scope.item_title.substring(0, 100) + '...'
+              scope?.item_title?.length > 70
+                ? scope.item_title.substring(0, 70) + '...'
                 : scope.item_title
 
             return h(
@@ -255,7 +255,7 @@ export default {
         },
         {
           label: $t('$category'),
-          minWidth: 210,
+          minWidth: 145,
           prop: 'index',
           render(h, scope) {
             const html = () => {
@@ -322,7 +322,7 @@ export default {
         },
         {
           label: $t('$shopName'),
-          minWidth: 100,
+          minWidth: 80,
           prop: 'shop_title',
           render(h, scope) {
             return h(
@@ -570,7 +570,7 @@ export default {
         },
         {
           label: $t('$track'),
-          width: 90,
+          width: 80,
           prop: 'index',
           fixed: 'right',
           render(h, scope) {
@@ -602,7 +602,7 @@ export default {
         },
         {
           label: $t('$operate'),
-          width: 60,
+          width: 55,
           fixed: 'right',
           render(h, scope) {
             return h(
@@ -827,7 +827,7 @@ export default {
 }
 
 :deep(.el-table td.el-table__cell) {
-  padding: 2px 0;
+  // padding: 2px 0;
 }
 
 .tab2 {

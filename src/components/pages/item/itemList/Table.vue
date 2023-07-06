@@ -231,12 +231,12 @@ export default defineComponent({
       // itemTitle
       {
         label: $t('$itemName'),
-        minWidth: 375,
+        minWidth: 170,
         prop: 'item_title',
         render(h, scope) {
           const trimmed =
-            scope?.item_title?.length > 100
-              ? scope?.item_title?.substring(0, 100) + '...'
+            scope?.item_title?.length > 70
+              ? scope?.item_title?.substring(0, 70) + '...'
               : scope.item_title
           return h(
             ElTooltip,
@@ -267,7 +267,7 @@ export default defineComponent({
       // genre
       {
         label: $t('$category'),
-        width: 210,
+        minWidth: 120,
         prop: 'index',
         render(h, scope) {
           const html = () => {
@@ -333,7 +333,7 @@ export default defineComponent({
       // shop name
       {
         label: $t('$shopName'),
-        width: 100,
+        minWidth: 60,
         prop: 'shop_title',
         render(h, scope) {
           return h(
@@ -501,7 +501,7 @@ export default defineComponent({
               },
               {
                 label: $t('$quantity'),
-                width: 65,
+                width: 70,
                 prop: 'last_7_num',
                 sortable: 'custom',
                 fitColumn: true,
@@ -559,7 +559,7 @@ export default defineComponent({
               },
               {
                 label: $t('$quantity'),
-                width: 65,
+                width: 70,
                 prop: 'last_14_num',
                 sortable: 'custom',
                 fitColumn: true,
@@ -613,7 +613,7 @@ export default defineComponent({
               },
               {
                 label: $t('$quantity'),
-                width: 65,
+                width: 70,
                 prop: 'last_30_num',
                 sortable: 'custom',
                 fitColumn: true,
@@ -654,7 +654,7 @@ export default defineComponent({
       // tracking switch
       {
         label: $t('$track'),
-        width: 90,
+        width: 80,
         prop: 'index',
         fixed: 'right',
         render(h, scope) {
@@ -681,7 +681,7 @@ export default defineComponent({
       // operation
       {
         label: $t('$operate'),
-        width: 70,
+        width: 55,
         fixed: 'right',
         render(h, scope) {
           return h(
@@ -743,7 +743,7 @@ export default defineComponent({
           return vnode
         },
         label: $t('$choose'),
-        width: 50,
+        width: 30,
         fixed: 'right',
         render(h, scope) {
           const vnode = h('input', {
@@ -1101,7 +1101,7 @@ export default defineComponent({
 }
 
 :deep(.el-table td.el-table__cell) {
-  padding: 2px 0;
+  // padding: 2px 0;
 }
 
 :deep(.el-pagination) {

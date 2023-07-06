@@ -242,12 +242,12 @@ export default defineComponent({
         // itemTitle
         {
           label: $t('$itemName'),
-          minWidth: 240,
+          minWidth: 270,
           prop: 'item_title',
           render(h, scope) {
             const trimmed =
-              scope?.item_title?.length > 100
-                ? scope?.item_title?.substring(0, 100) + '...'
+              scope?.item_title?.length > 70
+                ? scope?.item_title?.substring(0, 70) + '...'
                 : scope.item_title
             return h(
               ElTooltip,
@@ -277,7 +277,7 @@ export default defineComponent({
         // genre
         {
           label: $t('$category'),
-          minWidth: 200,
+          minWidth: 220,
           prop: 'index',
           render(h, scope) {
             const html = () => {
@@ -419,7 +419,7 @@ export default defineComponent({
                 },
                 {
                   label: $t('$quantity'),
-                  width: 65,
+                  width: 50,
                   prop: 'last_7_num',
                   sortable: 'custom',
                   fitColumn: true,
@@ -477,7 +477,7 @@ export default defineComponent({
                 },
                 {
                   label: $t('$quantity'),
-                  width: 65,
+                  width: 50,
                   prop: 'last_14_num',
                   sortable: 'custom',
                   fitColumn: true,
@@ -531,7 +531,7 @@ export default defineComponent({
                 },
                 {
                   label: $t('$quantity'),
-                  width: 65,
+                  width: 50,
                   prop: 'last_30_num',
                   sortable: 'custom',
                   fitColumn: true,
@@ -606,7 +606,7 @@ export default defineComponent({
         // operation
         {
           label: $t('$operate'),
-          width: 60,
+          width: 55,
           fixed: 'right',
           render(h, scope) {
             return h(
@@ -661,7 +661,7 @@ export default defineComponent({
             return vnode
           },
           label: $t('$choose'),
-          width: 50,
+          width: 30,
           fixed: 'right',
           render(h, scope) {
             const vnode = h('input', {

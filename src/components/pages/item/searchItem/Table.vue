@@ -202,12 +202,12 @@ export default defineComponent({
       {
         label: $t('$itemName'),
         width: 'auto',
-        minWidth: 375,
+        minWidth: 210,
         prop: 'item_title',
         render(h, scope) {
           const trimmed =
-            scope?.item_title?.length > 100
-              ? scope.item_title.substring(0, 100) + '...'
+            scope?.item_title?.length > 70
+              ? scope.item_title.substring(0, 70) + '...'
               : scope.item_title
 
           return h(
@@ -238,7 +238,7 @@ export default defineComponent({
       // shop name
       {
         label: $t('$shopName'),
-        minWidth: 100,
+        minWidth: 70,
         prop: 'shop_url',
         render(h, scope) {
           return h(
@@ -264,7 +264,7 @@ export default defineComponent({
       // genre
       {
         label: $t('$category'),
-        minWidth: 210,
+        minWidth: 100,
         prop: 'index',
         render(h, scope) {
           const html = () => {
@@ -386,42 +386,42 @@ export default defineComponent({
           // 1week
           {
             label: $t('$7days'),
+            headerRender(h, _) {
+              const oneWeek = () => {
+                switch (state.market) {
+                  case 'rakuten':
+                    return $t('$salesDescription', {
+                      market: '楽天',
+                      date: '7'
+                    })
+                  case 'yahoo':
+                    return $t('$salesDescription', {
+                      market: 'Yahoo',
+                      date: '7'
+                    })
+                  default:
+                    return $t('$salesDescription', {
+                      market: 'Amazon',
+                      date: '7'
+                    })
+                }
+              }
+              return (
+                'span',
+                {},
+                [
+                  h('span', {}, $t('$7days')),
+                  h(Tooltip, {
+                    msg: oneWeek()
+                  })
+                ]
+              )
+            },
             width: 80,
             children: [
               {
-                headerRender(h, _) {
-                  const oneWeek = () => {
-                    switch (state.market) {
-                      case 'rakuten':
-                        return $t('$salesDescription', {
-                          market: '楽天',
-                          date: '7'
-                        })
-                      case 'yahoo':
-                        return $t('$salesDescription', {
-                          market: 'Yahoo',
-                          date: '7'
-                        })
-                      default:
-                        return $t('$salesDescription', {
-                          market: 'Amazon',
-                          date: '7'
-                        })
-                    }
-                  }
-                  return (
-                    'span',
-                    {},
-                    [
-                      h('span', {}, $t('$sales')),
-                      h(Tooltip, {
-                        msg: oneWeek()
-                      })
-                    ]
-                  )
-                },
                 label: $t('$sales'),
-                width: 90,
+                width: 70,
                 prop: 'last_7_sales',
                 sortable: 'custom',
                 fitColumn: true,
@@ -431,7 +431,7 @@ export default defineComponent({
               },
               {
                 label: $t('$quantity'),
-                width: 65,
+                width: 70,
                 prop: 'last_7_num',
                 sortable: 'custom',
                 fitColumn: true,
@@ -445,41 +445,41 @@ export default defineComponent({
           {
             label: $t('$14days'),
             width: 80,
+            headerRender(h, _) {
+              const twoWeeks = () => {
+                switch (state.market) {
+                  case 'rakuten':
+                    return $t('$salesDescription', {
+                      market: '楽天',
+                      date: '14'
+                    })
+                  case 'yahoo':
+                    return $t('$salesDescription', {
+                      market: 'Yahoo',
+                      date: '14'
+                    })
+                  default:
+                    return $t('$salesDescription', {
+                      market: 'Amazon',
+                      date: '14'
+                    })
+                }
+              }
+              return (
+                'span',
+                {},
+                [
+                  h('span', {}, $t('$14days')),
+                  h(Tooltip, {
+                    msg: twoWeeks()
+                  })
+                ]
+              )
+            },
             children: [
               {
-                headerRender(h, _) {
-                  const twoWeeks = () => {
-                    switch (state.market) {
-                      case 'rakuten':
-                        return $t('$salesDescription', {
-                          market: '楽天',
-                          date: '14'
-                        })
-                      case 'yahoo':
-                        return $t('$salesDescription', {
-                          market: 'Yahoo',
-                          date: '14'
-                        })
-                      default:
-                        return $t('$salesDescription', {
-                          market: 'Amazon',
-                          date: '14'
-                        })
-                    }
-                  }
-                  return (
-                    'span',
-                    {},
-                    [
-                      h('span', {}, $t('$sales')),
-                      h(Tooltip, {
-                        msg: twoWeeks()
-                      })
-                    ]
-                  )
-                },
                 label: $t('$sales'),
-                width: 90,
+                width: 70,
                 prop: 'last_14_sales',
                 sortable: 'custom',
                 fitColumn: true,
@@ -489,7 +489,7 @@ export default defineComponent({
               },
               {
                 label: $t('$quantity'),
-                width: 65,
+                width: 70,
                 prop: 'last_14_num',
                 sortable: 'custom',
                 fitColumn: true,
@@ -502,38 +502,38 @@ export default defineComponent({
           // 1month
           {
             label: $t('$30days'),
+            headerRender(h, _) {
+              const oneMonth = () => {
+                switch (state.market) {
+                  case 'rakuten':
+                    return $t('$salesDescription', {
+                      market: '楽天',
+                      date: '30'
+                    })
+                  case 'yahoo':
+                    return $t('$salesDescription', {
+                      market: 'Yahoo',
+                      date: '30'
+                    })
+                  default:
+                    return $t('$salesDescription', {
+                      market: 'Amazon',
+                      date: '30'
+                    })
+                }
+              }
+              return h('span', {}, [
+                h('span', {}, $t('$30days')),
+                h(Tooltip, {
+                  msg: oneMonth()
+                })
+              ])
+            },
             width: 80,
             children: [
               {
-                headerRender(h, _) {
-                  const oneMonth = () => {
-                    switch (state.market) {
-                      case 'rakuten':
-                        return $t('$salesDescription', {
-                          market: '楽天',
-                          date: '30'
-                        })
-                      case 'yahoo':
-                        return $t('$salesDescription', {
-                          market: 'Yahoo',
-                          date: '30'
-                        })
-                      default:
-                        return $t('$salesDescription', {
-                          market: 'Amazon',
-                          date: '30'
-                        })
-                    }
-                  }
-                  return h('span', {}, [
-                    h('span', {}, $t('$sales')),
-                    h(Tooltip, {
-                      msg: oneMonth()
-                    })
-                  ])
-                },
                 label: $t('$sales'),
-                width: 90,
+                width: 70,
                 prop: 'last_30_sales',
                 sortable: 'custom',
                 fitColumn: true,
@@ -543,7 +543,7 @@ export default defineComponent({
               },
               {
                 label: $t('$quantity'),
-                width: 65,
+                width: 70,
                 prop: 'last_30_num',
                 sortable: 'custom',
                 fitColumn: true,
@@ -585,7 +585,7 @@ export default defineComponent({
       // operation
       {
         label: $t('$operate'),
-        width: 70,
+        width: 55,
         fixed: 'right',
         render(h, scope) {
           return h(
@@ -644,7 +644,7 @@ export default defineComponent({
           return vnode
         },
         label: $t('$choose'),
-        width: 50,
+        width: 30,
         fixed: 'right',
         render(h, scope) {
           const vnode = h('input', {
