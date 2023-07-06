@@ -1,13 +1,25 @@
 <template>
   <div id="dialog">
-    <el-dialog v-model="showDialog" :title="$t('$stat_item_history')" width="700px" :show-close="false">
-      <NTable :tableName="tableName" :tableData="tableData" border stripe ></NTable>
+    <el-dialog
+      v-model="showDialog"
+      :title="$t('$stat_item_history')"
+      width="700px"
+      :show-close="false"
+    >
+      <NTable
+        :tableName="tableName"
+        :tableData="tableData"
+        border
+        stripe
+      ></NTable>
     </el-dialog>
   </div>
 </template>
 <script>
 import { defineComponent, reactive, toRefs } from 'vue'
+
 import { $t } from 'src/boot/i18n'
+
 import NTable from './NTable.vue'
 
 export default defineComponent({
@@ -75,10 +87,10 @@ export default defineComponent({
     background: #3346ba;
     margin-right: 0;
     color: white;
-   text-align: center;
+    text-align: center;
   }
   :deep(.el-dialog__footer) {
-    padding-top:0px;
+    padding-top: 0px;
   }
   :deep(.el-dialog__title) {
     font-size: 18px;

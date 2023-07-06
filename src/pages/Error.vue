@@ -11,6 +11,7 @@
 </template>
 <script>
 import { computed } from 'vue'
+
 import store from 'src/store/index.js'
 export default {
   name: 'Error',

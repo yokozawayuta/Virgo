@@ -1,4 +1,5 @@
 import { _post } from 'boot/axios'
+
 import Validator from './validator'
 
 export const SHOP_URL = {
@@ -33,7 +34,6 @@ export function addNoticeShop(params) {
 
 export function getShopTrendSales(params) {
   const rules = [
-
     {
       key: 'platform_shop_codes',
       rules: ['noEmptyArr'],
@@ -45,18 +45,15 @@ export function getShopTrendSales(params) {
       params: ['date_start', 'date_end'],
       errorHandle: 'errorParams'
     }
-
   ]
 
   if (params.date_type === 'day') {
-    rules.push(
-      {
-        key: 'date_start',
-        rules: ['dayRangInTwoMonth'],
-        params: ['date_start', 'date_end'],
-        errorHandle: 'errorParams'
-      }
-    )
+    rules.push({
+      key: 'date_start',
+      rules: ['dayRangInTwoMonth'],
+      params: ['date_start', 'date_end'],
+      errorHandle: 'errorParams'
+    })
   }
 
   const validator = new Validator(rules, params)
@@ -77,7 +74,6 @@ export function searchShop(params) {
   }
 
   const rules = [
-
     {
       key: 'price_start',
       rules: ['endIsBiggerThanStart'],
@@ -90,7 +86,6 @@ export function searchShop(params) {
       params: ['last_30_sales_start', 'last_30_sales_end'],
       errorHandle: 'errorParams'
     }
-
   ]
   const validator = new Validator(rules, params)
   const result = validator.validate()
@@ -103,7 +98,6 @@ export function searchShop(params) {
 
 export function getStrategyCompare(params) {
   const rules = [
-
     {
       key: 'platform_shop_codes',
       rules: ['noEmptyArr'],
@@ -115,7 +109,6 @@ export function getStrategyCompare(params) {
       params: ['date_start', 'date_end'],
       errorHandle: 'errorParams'
     }
-
   ]
   const validator = new Validator(rules, params)
   const result = validator.validate()
@@ -136,7 +129,6 @@ export async function getShopTitle(params) {
 }
 export function getCategorySales(params) {
   const rules = [
-
     {
       key: 'platform_shop_code',
       rules: ['noEmpty'],
@@ -148,7 +140,6 @@ export function getCategorySales(params) {
       params: ['date_start', 'date_end'],
       errorHandle: 'errorParams'
     }
-
   ]
   const validator = new Validator(rules, params)
   const result = validator.validate()

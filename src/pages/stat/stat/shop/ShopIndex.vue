@@ -1,14 +1,15 @@
 <template>
   <ConditionFrame>
     <el-row>
-       <el-col :span="3" style="min-width: 150px">
-        <p class="dateRange">{{$t('$trend_index16')}}</p>
+      <el-col :span="3" style="min-width: 150px">
+        <p class="dateRange">{{ $t('$trend_index16') }}</p>
         <DateRange
           :vertical="true"
           v-model:startMonth="date_start"
           v-model:endMonth="date_end"
           :monthArr="monthOption"
-      /></el-col>
+        />
+      </el-col>
 
       <el-col :span="3" style="min-width: 150px">
         <NStatSelect
@@ -17,34 +18,58 @@
           :size="3"
           :title="$t('$trend_index17')"
           Id="showType"
-        ></NStatSelect
-      ></el-col>
+        ></NStatSelect>
+      </el-col>
     </el-row>
     <div class="search-btn">
       <span @click="getData">{{ $t('$search') }}</span>
     </div>
   </ConditionFrame>
-  <ResultFrame >
-    <el-row  v-if="finish && !loading">
+  <ResultFrame>
+    <el-row v-if="finish && !loading">
       <el-col :span="6" v-if="!isSimple">
         <Total
-          :title="dataShowType === 'sales' ? $t('$hotShop_index8') : $t('$hotShop_index16')"
-          :value="dataShowType === 'sales' ? numFormat(data.summary.category_total/1000) : numFormat(data.summary.category_total)"
+          :title="
+            dataShowType === 'sales'
+              ? $t('$hotShop_index8')
+              : $t('$hotShop_index16')
+          "
+          :value="
+            dataShowType === 'sales'
+              ? numFormat(data.summary.category_total / 1000)
+              : numFormat(data.summary.category_total)
+          "
         ></Total>
       </el-col>
 
       <el-col :span="6">
-        <Total :title="dataShowType === 'sales' ? $t('$hotShop_index9') : $t('$hotShop_index12')" :value="dataShowType === 'sales' ? numFormat(data.summary.top_total/1000) :  numFormat(data.summary.top_total)"></Total>
+        <Total
+          :title="
+            dataShowType === 'sales'
+              ? $t('$hotShop_index9')
+              : $t('$hotShop_index12')
+          "
+          :value="
+            dataShowType === 'sales'
+              ? numFormat(data.summary.top_total / 1000)
+              : numFormat(data.summary.top_total)
+          "
+        ></Total>
       </el-col>
 
       <el-col :span="6" v-if="!isSimple">
-        <Total :title="$t('$hotShop_index4')" :value="getShare(data.summary.top_share)"></Total>
+        <Total
+          :title="$t('$hotShop_index4')"
+          :value="getShare(data.summary.top_share)"
+        ></Total>
       </el-col>
 
       <el-col :span="6">
-        <Total :title="isSimple ? $t('$hotShop_index10'):$t('$hotShop_index11')" :value="numFormat(data.summary.avg_price)"></Total>
+        <Total
+          :title="isSimple ? $t('$hotShop_index10') : $t('$hotShop_index11')"
+          :value="numFormat(data.summary.avg_price)"
+        ></Total>
       </el-col>
-
     </el-row>
 
     <Table2
@@ -54,24 +79,31 @@
       @download="handleDownload"
       :isTag="isTag"
       :isSimple="isSimple"
-      :market ="condition.market"
+      :market="condition.market"
       @refresh="getData"
     ></Table2>
   </ResultFrame>
 </template>
 <script>
-import ConditionFrame from 'src/components/ConditionFrame'
-import ResultFrame from 'src/components/ResultFrame'
-import NStatSelect from 'src/components/NStatSelect'
-import DateRange from 'src/components/DateRange'
-import Table2 from './Table2'
-import { getMonthsInRange } from 'src/util/date.js'
-import { getTrendData, getDateRange as getDateRangeApi, STAT_URL } from 'src/api/stat.js'
 import { reactive, toRefs } from 'vue'
+
+import {
+  getTrendData,
+  getDateRange as getDateRangeApi,
+  STAT_URL
+} from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
-import Total from '../../component/Total'
+import { getMonthsInRange } from 'src/util/date.js'
 import { NDownLoad } from 'src/util/download'
 import { numFormat, getShare } from 'src/util/numFormat.js'
+
+import ConditionFrame from 'src/components/ConditionFrame'
+import DateRange from 'src/components/DateRange'
+import NStatSelect from 'src/components/NStatSelect'
+import ResultFrame from 'src/components/ResultFrame'
+
+import Total from '../../component/Total'
+import Table2 from './Table2'
 export default {
   name: 'TrendIndex',
   components: {
@@ -145,11 +177,15 @@ export default {
           const endMonth = new Date(res.data.data.endMonth)
           state.monthOption = getMonthsInRange(startMonth, endMonth)
           if (state.monthOption.length >= 2) {
-            conditionState.date_start = state.monthOption[state.monthOption.length - 2]
-            conditionState.date_end = state.monthOption[state.monthOption.length - 1]
+            conditionState.date_start =
+              state.monthOption[state.monthOption.length - 2]
+            conditionState.date_end =
+              state.monthOption[state.monthOption.length - 1]
           } else if (state.monthOption.length >= 1) {
-            conditionState.date_start = state.monthOption[state.monthOption.length - 1]
-            conditionState.date_end = state.monthOption[state.monthOption.length - 1]
+            conditionState.date_start =
+              state.monthOption[state.monthOption.length - 1]
+            conditionState.date_end =
+              state.monthOption[state.monthOption.length - 1]
           }
           state.conditionFinish = true
         }
@@ -190,7 +226,7 @@ export default {
   margin-bottom: 0px;
   color: rgba(0, 0, 0, 0.4);
 }
-.el-col{
+.el-col {
   padding: 0 15px;
 }
 </style>

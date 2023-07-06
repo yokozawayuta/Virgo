@@ -3,40 +3,60 @@
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" class="shop-form">
         <el-form-item :label="$t('$shop_compareShop_13')">
-           <DateRange
+          <DateRange
             v-model:startMonth="dateStart"
             v-model:endMonth="dateEnd"
             :monthArr="monthOption"
           />
         </el-form-item>
-         <el-form-item :label="$t('$shop_compareShop_14')">
-          <CategorySales :cidPath="cid_path" @callback="getCategory" :platform_shop_codes="platform_shop_codes" date_start="2022-01" date_end="2022-10"></CategorySales>
+        <el-form-item :label="$t('$shop_compareShop_14')">
+          <CategorySales
+            :cidPath="cid_path"
+            @callback="getCategory"
+            :platform_shop_codes="platform_shop_codes"
+            date_start="2022-01"
+            date_end="2022-10"
+          ></CategorySales>
         </el-form-item>
-        <div class="b-flex"><NButton colorType="blue" @click="fakeSearch">{{$t('$shop_compareShop_15')}}</NButton></div>
+        <div class="b-flex">
+          <NButton colorType="blue" @click="fakeSearch">
+            {{ $t('$shop_compareShop_15') }}
+          </NButton>
+        </div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
       <div v-loading="loading">
-        <Chart :data="result" :searchCategory="searchCategory" @jumpToStrategy="jumpToStrategy" @next="searchNext" :key="chartKey" @download="handleDownload"></Chart>
+        <Chart
+          :data="result"
+          :searchCategory="searchCategory"
+          @jumpToStrategy="jumpToStrategy"
+          @next="searchNext"
+          :key="chartKey"
+          @download="handleDownload"
+        ></Chart>
       </div>
     </ResultFrame>
   </div>
 </template>
 <script>
-import ConditionFrame from 'src/components/ConditionFrame'
-import ResultFrame from 'src/components/ResultFrame'
-import { useRoute } from 'vue-router'
 import { reactive, toRefs } from 'vue'
+import { useRoute } from 'vue-router'
+
 import { SHOP_URL, getShopScaleSales } from 'src/api/shop/shop.js'
-import DateRange from 'src/components/DateRange'
-import Chart from './Chart'
-import NButton from 'src/components/NButton'
-import { NDownLoad } from 'src/util/download'
-import { getMonthsInRange } from 'src/util/date.js'
-import CategorySales from 'src/components/categorySales'
-import { getCompareShop } from '../../list/compare/compare'
 import router from 'src/router/index.js'
+import { getMonthsInRange } from 'src/util/date.js'
+import { NDownLoad } from 'src/util/download'
+
+import ConditionFrame from 'src/components/ConditionFrame'
+import DateRange from 'src/components/DateRange'
+import NButton from 'src/components/NButton'
+import ResultFrame from 'src/components/ResultFrame'
+import CategorySales from 'src/components/categorySales'
+
 import { getShopMonth } from '../../commonJs/date.js'
+import { getCompareShop } from '../../list/compare/compare'
+import Chart from './Chart'
 export default {
   name: 'Index',
   components: {
@@ -61,8 +81,10 @@ export default {
       categoryRef: null,
       platform_shop_codes: []
     })
-    const result = getCompareShop((route.query?.Cpage || 'rakuten') + 'NewShopIds')
-    result.forEach(item => {
+    const result = getCompareShop(
+      (route.query?.Cpage || 'rakuten') + 'NewShopIds'
+    )
+    result.forEach((item) => {
       state.platform_shop_codes.push(item.platform_shop_code)
     })
 
@@ -89,7 +111,10 @@ export default {
           if (res.data.code === 20000) {
             state.chartKey++
             state.result = res.data.data
-            state.searchCategory = state.searchCategoryTmp.replace(/\((.+)\)/, '')
+            state.searchCategory = state.searchCategoryTmp.replace(
+              /\((.+)\)/,
+              ''
+            )
           }
         })
         .catch(() => {})

@@ -1,7 +1,10 @@
 <template>
   <div class="tags">
     <div>
-      <p class="title"><q-icon name="fas fa-caret-down"></q-icon>{{$t('$condition1')}}</p>
+      <p class="title">
+        <q-icon name="fas fa-caret-down"></q-icon>
+        {{ $t('$condition1') }}
+      </p>
     </div>
 
     <div v-for="tagGroup in tags" :key="tagGroup.tg_id" class="tagGroup">
@@ -17,17 +20,24 @@
           v-if="tagGroup.tags[i - 1]"
           @click="emitTag({ type: 'tag_id', value: tagGroup.tags[i - 1]?.id })"
         >
-          <q-icon name="fas fa-caret-right"></q-icon>{{ tagGroup.tags[i - 1].title }}
+          <q-icon name="fas fa-caret-right"></q-icon>
+          {{ tagGroup.tags[i - 1].title }}
         </div>
       </div>
       <div class="showAll" @click="showDialog(tagGroup.tg_id)">
-        {{$t('$condition2')}} <q-icon name="fas fa-caret-square-right"></q-icon>
+        {{ $t('$condition2') }}
+        <q-icon name="fas fa-caret-square-right"></q-icon>
       </div>
     </div>
   </div>
-  <NDialog v-model="dialogVisible" width="30%" align-center @close="closeDialog">
+  <NDialog
+    v-model="dialogVisible"
+    width="30%"
+    align-center
+    @close="closeDialog"
+  >
     <template #header>
-      <div class="dialogTitle">{{$t('$condition3')}}</div>
+      <div class="dialogTitle">{{ $t('$condition3') }}</div>
     </template>
     <div class="dialogContent">
       <el-input style="" v-model="detailInput"></el-input>
@@ -40,14 +50,16 @@
         :key="item.id"
         @click="emitTag({ type: 'tag_id', value: item.id })"
       >
-        <q-icon name="fas fa-caret-right"></q-icon>{{ item.title }}
+        <q-icon name="fas fa-caret-right"></q-icon>
+        {{ item.title }}
       </div>
     </div>
   </NDialog>
 </template>
 <script>
-import NDialog from 'src/components/NDialog'
 import { reactive, toRefs, computed } from 'vue'
+
+import NDialog from 'src/components/NDialog'
 
 export default {
   name: 'Tag',

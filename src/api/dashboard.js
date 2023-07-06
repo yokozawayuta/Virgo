@@ -54,7 +54,13 @@ export function setReport(params) {
       key: 'platform_shop_codes',
       rules: ['endIsBiggerThanStart'],
       params: ['sales_rise_start', 'sales_rise_end'],
-      errorHandle: 'errorParams'
+      errorHandle: () => {
+        ElMessage({
+          message: `金額が不正です。`,
+          type: 'error',
+          dangerouslyUseHTMLString: true
+        })
+      }
     })
     rules.push({
       key: 'cid_path',

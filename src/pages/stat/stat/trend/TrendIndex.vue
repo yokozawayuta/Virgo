@@ -2,13 +2,14 @@
   <ConditionFrame>
     <el-row>
       <el-col :span="3" style="min-width: 150px">
-        <p class="dateRange">{{$t('$trend_index16')}}</p>
+        <p class="dateRange">{{ $t('$trend_index16') }}</p>
         <DateRange
           :vertical="true"
           v-model:startMonth="date_start"
           v-model:endMonth="date_end"
           :monthArr="monthOption"
-      /></el-col>
+        />
+      </el-col>
 
       <el-col :span="3" v-if="!isSimple" style="min-width: 150px">
         <NStatSelect
@@ -17,32 +18,58 @@
           :size="3"
           :title="$t('$trend_index17')"
           Id="showType"
-        ></NStatSelect
-      ></el-col>
+        ></NStatSelect>
+      </el-col>
     </el-row>
     <div class="search-btn">
       <span @click="getData">{{ $t('$search') }}</span>
     </div>
   </ConditionFrame>
-  <ResultFrame >
-    <Line3 v-if="isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" class="q-mt-md"></Line3>
-    <Line4 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" class="q-mt-md"></Line4>
-    <Table2 v-if="!isSimple && finish && !loading" :data="data" :showType="dataShowType" @download="handleDownload" class="q-mt-md"></Table2>
+  <ResultFrame>
+    <Line3
+      v-if="isSimple && finish && !loading"
+      :data="data"
+      :showType="dataShowType"
+      @download="handleDownload"
+      class="q-mt-md"
+    ></Line3>
+    <Line4
+      v-if="!isSimple && finish && !loading"
+      :data="data"
+      :showType="dataShowType"
+      @download="handleDownload"
+      class="q-mt-md"
+    ></Line4>
+    <Table2
+      v-if="!isSimple && finish && !loading"
+      :data="data"
+      :showType="dataShowType"
+      @download="handleDownload"
+      class="q-mt-md"
+    ></Table2>
   </ResultFrame>
 </template>
 <script>
+import { reactive, toRefs } from 'vue'
+
+import {
+  getTrendData,
+  getDateRange as getDateRangeApi,
+  STAT_URL
+} from 'src/api/stat.js'
+import { $t } from 'src/boot/i18n'
+import { getMonthsInRange } from 'src/util/date.js'
+import { NDownLoad } from 'src/util/download'
+
 import ConditionFrame from 'src/components/ConditionFrame'
-import ResultFrame from 'src/components/ResultFrame'
-import NStatSelect from 'src/components/NStatSelect'
 import DateRange from 'src/components/DateRange'
+import NStatSelect from 'src/components/NStatSelect'
+import ResultFrame from 'src/components/ResultFrame'
+
 import Line3 from './Line3'
 import Line4 from './Line4'
 import Table2 from './Table2'
-import { getMonthsInRange } from 'src/util/date.js'
-import { getTrendData, getDateRange as getDateRangeApi, STAT_URL } from 'src/api/stat.js'
-import { reactive, toRefs } from 'vue'
-import { NDownLoad } from 'src/util/download'
-import { $t } from 'src/boot/i18n'
+
 export default {
   name: 'TrendIndex',
   components: {
@@ -54,7 +81,7 @@ export default {
     Line4,
     Table2
   },
-  props: { condition: {}, isSimple: { } },
+  props: { condition: {}, isSimple: {} },
   setup(props) {
     const showType = [
       {
@@ -109,17 +136,23 @@ export default {
     }
 
     async function getDateRange() {
-      await getDateRangeApi({ market: props.condition?.market || 'rakuten' }).then((res) => {
+      await getDateRangeApi({
+        market: props.condition?.market || 'rakuten'
+      }).then((res) => {
         if (res.data.code === 20000) {
           const startMonth = new Date(res.data.data.startMonth)
           const endMonth = new Date(res.data.data.endMonth)
           state.monthOption = getMonthsInRange(startMonth, endMonth)
           if (state.monthOption.length >= 2) {
-            conditionState.date_start = state.monthOption[state.monthOption.length - 2]
-            conditionState.date_end = state.monthOption[state.monthOption.length - 1]
+            conditionState.date_start =
+              state.monthOption[state.monthOption.length - 2]
+            conditionState.date_end =
+              state.monthOption[state.monthOption.length - 1]
           } else if (state.monthOption.length >= 1) {
-            conditionState.date_start = state.monthOption[state.monthOption.length - 1]
-            conditionState.date_end = state.monthOption[state.monthOption.length - 1]
+            conditionState.date_start =
+              state.monthOption[state.monthOption.length - 1]
+            conditionState.date_end =
+              state.monthOption[state.monthOption.length - 1]
           }
           state.conditionFinish = true
         }
@@ -132,7 +165,8 @@ export default {
 
         date_start: conditionState.date_start,
         date_end: conditionState.date_end,
-        show_type: conditionState.show_type === 'num' ? 'hot_item_num' : 'sales',
+        show_type:
+          conditionState.show_type === 'num' ? 'hot_item_num' : 'sales',
         dl_type: type
       }
       if (conditionState.segment_type === 'maker') {
@@ -166,7 +200,7 @@ export default {
   margin-bottom: 0px;
   color: rgba(0, 0, 0, 0.4);
 }
-.el-col{
+.el-col {
   padding: 0 15px;
 }
 </style>

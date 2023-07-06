@@ -304,27 +304,26 @@ import {
   MARKETING_URL
 } from 'src/api/marketing.js'
 import { $t } from 'src/boot/i18n'
+import router from 'src/router/index.js'
+import store from 'src/store/index.js'
 import { getMonthsInRange } from 'src/util/date.js'
 import { NDownLoad } from 'src/util/download'
 import { useMixPagination } from 'src/util/mixPagination.js'
-
 import { numFormat } from 'src/util/numFormat.js'
+
 import ChartFrame from 'src/components/ChartFrame'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
+import NDialog from 'src/components/NDialog'
 import NTable from 'src/components/NTable'
 import ResultFrame from 'src/components/ResultFrame'
-
 import Tooltip from 'src/components/Tooltip'
-import NDialog from 'src/components/NDialog'
 
 import { colorExplosive } from '../commonJs/colorExplosive.js'
 import AdIcon from '../component/adIcon/AdIcon.vue'
 import RakutenPlanIcon from '../component/rakutenPlanIcon/RakutenPlanIcon'
 
 // import { open, close } from 'src/util/loading.js'
-import router from 'src/router/index.js'
-import store from 'src/store/index.js'
 export default {
   name: 'MarketingSearch',
   components: {

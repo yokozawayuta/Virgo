@@ -1,15 +1,29 @@
 <template>
-   <div class="shop-breadCrumb ">
+  <div class="shop-breadCrumb">
     <template v-for="(item, index) in breadCrumb" :key="index">
-      <span class="split" v-if="index !== 0"> > </span>
-      <span :class="item.path ? 'shop-hover-underline' : ''" @click="item.path ? goToPath(item.path) : ''">{{ item.title }}</span>
+      <span class="split" v-if="index !== 0">></span>
+      <span
+        :class="item.path ? 'shop-hover-underline' : ''"
+        @click="item.path ? goToPath(item.path) : ''"
+      >
+        {{ item.title }}
+      </span>
     </template>
   </div>
   <ConditionFrame icon="fas fa-sliders-h">
-    <div >
-      <el-form class="shop-form" label-position="left" label-width="180px" v-loading="conditionLoading">
+    <div>
+      <el-form
+        class="shop-form"
+        label-position="left"
+        label-width="180px"
+        v-loading="conditionLoading"
+      >
         <el-form-item prop="Col.prop" :label="$t('$category')">
-          <CategoryCascade :cidPath="cidPath"  @callback="getCategory" v-if="showCategory"></CategoryCascade>
+          <CategoryCascade
+            :cidPath="cidPath"
+            @callback="getCategory"
+            v-if="showCategory"
+          ></CategoryCascade>
         </el-form-item>
         <el-row>
           <el-col :span="8">
@@ -18,35 +32,62 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item prop="Col.prop" :label="$t('$itemExcludeKeyword')" >
+            <el-form-item prop="Col.prop" :label="$t('$itemExcludeKeyword')">
               <el-input v-model="itemKeywordCut" class="shop-input"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
-        <el-form-item prop="Col.prop" :label="market==='amazon' ? $t('$shop_item_codes_amazon') : $t('$shop_item_codes')">
+        <el-form-item
+          prop="Col.prop"
+          :label="
+            market === 'amazon'
+              ? $t('$shop_item_codes_amazon')
+              : $t('$shop_item_codes')
+          "
+        >
           <el-input v-model="itemCode" class="shop-input"></el-input>
         </el-form-item>
-        <el-form-item  :label="$t('$logDate')" v-if="dateType === 'day'">
+        <el-form-item :label="$t('$logDate')" v-if="dateType === 'day'">
           <NDatePicker v-model="date" :clearable="false"></NDatePicker>
         </el-form-item>
-        <el-form-item  :label="$t('$condition9')" v-else>
-          <NSelect v-model="date" :dataList="monthList" class="select-Width1"></NSelect>
+        <el-form-item :label="$t('$condition9')" v-else>
+          <NSelect
+            v-model="date"
+            :dataList="monthList"
+            class="select-Width1"
+          ></NSelect>
         </el-form-item>
-        <span @click="getData('search','')" class="shop-search">{{$t('$search')}}</span>
+        <span @click="getData('search', '')" class="shop-search">
+          {{ $t('$search') }}
+        </span>
       </el-form>
     </div>
   </ConditionFrame>
   <div class="margin-collapse"></div>
   <ResultFrame>
-    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20" @download="getData('download', $event)"  :collapse="true">
+    <ChartFrame
+      :chartId="chartId"
+      @resize="resize"
+      class="n-margin-bottom20"
+      @download="getData('download', $event)"
+      :collapse="true"
+    >
       <template #title>
-        <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+        <q-icon
+          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
+        ></q-icon>
         {{ tableTitle }}
       </template>
       <template #content>
-        <div class="table-content"  v-loading="loading">
-          <NTable border :tableName="tableName" :tableData="tableData" :headerMethod="headerMethod" @changeSort="getData('order', $event)" :defaultSort="defaultSort">
-          </NTable>
+        <div class="table-content" v-loading="loading">
+          <NTable
+            border
+            :tableName="tableName"
+            :tableData="tableData"
+            :headerMethod="headerMethod"
+            @changeSort="getData('order', $event)"
+            :defaultSort="defaultSort"
+          ></NTable>
         </div>
         <div class=".shop-pagination-contentt">
           <el-pagination
@@ -65,41 +106,64 @@
 </template>
 <script>
 import { computed, reactive, toRefs, ref, nextTick } from 'vue'
-import CategoryCascade from 'src/components/CategoryCascade.vue'
-import ConditionFrame from 'src/components/ConditionFrame'
-import ResultFrame from 'src/components/ResultFrame'
-import ChartFrame from 'src/components/ChartFrame'
-import NDatePicker from 'src/components/form/NDatePicker.vue'
-import NTable from 'src/components/NTable'
-import Tooltip from 'src/components/Tooltip.vue'
-import NSelect from 'src/components/form/NSelect.vue'
-import store from 'src/store/index.js'
-import { getTrendDetail } from 'src/api/shop/shop.js'
-import { getSmallImg } from 'src/util/getSmallImg.js'
-import { numFormat } from 'src/util/numFormat'
-import { useMixPagination } from 'src/util/mixPagination.js'
 import { useRouter } from 'vue-router'
-import { $t } from 'src/boot/i18n'
-import { NDownLoad } from 'src/util/download'
-import { getMonthsInRange } from 'src/util/date'
-import router from 'src/router/index.js'
-import { filterParams } from 'src/util/diff'
+
 import dayjs from 'dayjs'
-import { getCompareShop } from '../list/compare/compare'
+
 import { getShopDetail } from 'src/api/shop'
+import { getTrendDetail } from 'src/api/shop/shop.js'
+import { $t } from 'src/boot/i18n'
+import router from 'src/router/index.js'
+import store from 'src/store/index.js'
+import { getMonthsInRange } from 'src/util/date'
+import { filterParams } from 'src/util/diff'
+import { NDownLoad } from 'src/util/download'
+import { getSmallImg } from 'src/util/getSmallImg.js'
+import { useMixPagination } from 'src/util/mixPagination.js'
+import { numFormat } from 'src/util/numFormat'
+
+import CategoryCascade from 'src/components/CategoryCascade.vue'
+import ChartFrame from 'src/components/ChartFrame'
+import ConditionFrame from 'src/components/ConditionFrame'
+import NTable from 'src/components/NTable'
+import ResultFrame from 'src/components/ResultFrame'
+import Tooltip from 'src/components/Tooltip.vue'
+import NDatePicker from 'src/components/form/NDatePicker.vue'
+import NSelect from 'src/components/form/NSelect.vue'
+
+import { getCompareShop } from '../list/compare/compare'
+
 export default {
-  components: { ConditionFrame, ResultFrame, ChartFrame, NTable, NDatePicker, CategoryCascade, NSelect },
+  components: {
+    ConditionFrame,
+    ResultFrame,
+    ChartFrame,
+    NTable,
+    NDatePicker,
+    CategoryCascade,
+    NSelect
+  },
   setup() {
     const route = useRouter()
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      platform_shop_code: route.currentRoute.value.query.platform_shop_code ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code) : '',
-      cidPath: route.currentRoute.value.query.cid_path ? decodeURIComponent(route.currentRoute.value.query.cid_path) : '',
+      platform_shop_code: route.currentRoute.value.query.platform_shop_code
+        ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code)
+        : '',
+      cidPath: route.currentRoute.value.query.cid_path
+        ? decodeURIComponent(route.currentRoute.value.query.cid_path)
+        : '',
       date: route.currentRoute.value.query?.date || '',
       dateType: route.currentRoute.value.query?.type || 'day',
-      itemKeywordLike: route.currentRoute.value.query?.item_keyword_like ? decodeURIComponent(route.currentRoute.value.query?.item_keyword_like) : '',
-      itemKeywordCut: route.currentRoute.value.query?.item_keyword_cut ? decodeURIComponent(route.currentRoute.value.query?.item_keyword_cut) : '',
-      itemCode: route.currentRoute.value.query?.item_code ? decodeURIComponent(route.currentRoute.value.query?.item_code) : '',
+      itemKeywordLike: route.currentRoute.value.query?.item_keyword_like
+        ? decodeURIComponent(route.currentRoute.value.query?.item_keyword_like)
+        : '',
+      itemKeywordCut: route.currentRoute.value.query?.item_keyword_cut
+        ? decodeURIComponent(route.currentRoute.value.query?.item_keyword_cut)
+        : '',
+      itemCode: route.currentRoute.value.query?.item_code
+        ? decodeURIComponent(route.currentRoute.value.query?.item_code)
+        : '',
       tableName: [],
       showCategory: true,
       monthList: [],
@@ -112,9 +176,12 @@ export default {
         market: state.market,
         platform_shop_code: state.platform_shop_code
       }
-      getShopDetail(params).then(res => {
+      getShopDetail(params).then((res) => {
         if (res.data.code === 20000) {
-          state.breadCrumb.splice(3, 0, { title: res.data.data.shop_title, path: 'shopList' })
+          state.breadCrumb.splice(3, 0, {
+            title: res.data.data.shop_title,
+            path: 'shopList'
+          })
         }
       })
     }
@@ -122,15 +189,27 @@ export default {
     if (state.dateType === 'month') {
       const monthRange = getCompareShop('shop-dateRange').monthRange
       const arr = getMonthsInRange(monthRange.start, monthRange.end)
-      arr.forEach(item => {
+      arr.forEach((item) => {
         state.monthList.push({ value: item, label: item })
       })
-      if (!state.date || new Date(state.date).getTime() < new Date(monthRange.start).getTime() || new Date(state.date).getTime() > new Date(monthRange.end).getTime()) {
+      if (
+        !state.date ||
+        new Date(state.date).getTime() < new Date(monthRange.start).getTime() ||
+        new Date(state.date).getTime() > new Date(monthRange.end).getTime()
+      ) {
         state.date = monthRange.end
       }
     } else {
-      if (!state.date || new Date(state.date).getTime() < new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() || new Date(state.date).getTime() > new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()) {
-        state.date = dayjs(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).format('YYYY-MM-DD')
+      if (
+        !state.date ||
+        new Date(state.date).getTime() <
+          new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() ||
+        new Date(state.date).getTime() >
+          new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()
+      ) {
+        state.date = dayjs(
+          new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)
+        ).format('YYYY-MM-DD')
       }
     }
 
@@ -139,21 +218,43 @@ export default {
       cid_path: state.cidPath,
       date: state.date,
       date_type: state.dateType,
-      platform_shop_codes: state.platform_shop_code ? [state.platform_shop_code] : [],
+      platform_shop_codes: state.platform_shop_code
+        ? [state.platform_shop_code]
+        : [],
       item_keyword_like: state.itemKeywordLike,
       item_keyword_cut: state.itemKeywordCut,
       item_code: state.itemCode,
-      sort_type: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : state.market === 'amazon' ? 'price' : 'lv0rank',
+      sort_type:
+        route.currentRoute.value.query?.type === 'month'
+          ? 'sales_total'
+          : state.market === 'amazon'
+          ? 'price'
+          : 'lv0rank',
       order_type: 'desc'
     })
-    state.breadCrumb.push({ title: state.market.replace(state.market[0], state.market[0].toUpperCase()) }, { title: $t('$shopAnalysis') }, { title: $t('$shop_all'), path: 'shopList' }, { title: $t('$ShopSituation'), path: 'trend' })
+    state.breadCrumb.push(
+      {
+        title: state.market.replace(
+          state.market[0],
+          state.market[0].toUpperCase()
+        )
+      },
+      { title: $t('$shopAnalysis') },
+      { title: $t('$shop_all'), path: 'shopList' },
+      { title: $t('$ShopSituation'), path: 'trend' }
+    )
     if (params.date_type === 'day') {
       state.breadCrumb.push({ title: $t('$shop_tableName19') })
     } else {
       state.breadCrumb.push({ title: $t('$shop_tableName20') })
     }
     const defaultSort = ref({
-      prop: route.currentRoute.value.query?.type === 'month' ? 'sales_total' : state.market === 'amazon' ? 'price' : 'lv0rank',
+      prop:
+        route.currentRoute.value.query?.type === 'month'
+          ? 'sales_total'
+          : state.market === 'amazon'
+          ? 'price'
+          : 'lv0rank',
       order: 'descending'
     })
     getTableName()
@@ -167,7 +268,8 @@ export default {
     }
     function getTableName() {
       if (params.date_type === 'day') {
-        if (state.market === 'amazon') { // asin img 商品名  category
+        if (state.market === 'amazon') {
+          // asin img 商品名  category
           state.tableName = [
             {
               label: $t('$asin'),
@@ -179,9 +281,7 @@ export default {
               label: $t('$itemName'),
               width: 70,
               render(h, scope) {
-                return (
-                  <img src={scope.item_image} width="60" height="60"/>
-                )
+                return <img src={scope.item_image} width="60" height="60" />
               }
             },
             {
@@ -191,7 +291,10 @@ export default {
               render(h, scope) {
                 return (
                   <div class="table-title">
-                    <a target='_blank' href={scope.item_url} > {scope.item_title}</a>
+                    <a target="_blank" href={scope.item_url}>
+                      {' '}
+                      {scope.item_title}
+                    </a>
                   </div>
                 )
               }
@@ -201,7 +304,24 @@ export default {
               width: 280,
               render(h, scope) {
                 return h(
-                  <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
+                  <div class="table-category">
+                    {scope?.category
+                      ? Object.keys(scope?.category)?.map((item, index) => (
+                          <span>
+                            {' '}
+                            {index > 0 ? <span class="red">»</span> : ''}{' '}
+                            <span
+                              class="table-title"
+                              onClick={() => {
+                                goToPath('goBack', item)
+                              }}
+                            >
+                              {scope?.category[item]}
+                            </span>
+                          </span>
+                        ))
+                      : ''}
+                  </div>
                 )
               }
             },
@@ -213,15 +333,14 @@ export default {
               sortable: true
             }
           ]
-        } else { // img 商品名  category price point 1v0 1v1 1v2 1v3
+        } else {
+          // img 商品名  category price point 1v0 1v1 1v2 1v3
           state.tableName = [
             {
               label: $t('$itemName'),
               width: 70,
               render(h, scope) {
-                return (
-                 <img src={scope.item_image} width="60" height="60"/>
-                )
+                return <img src={scope.item_image} width="60" height="60" />
               }
             },
             {
@@ -231,7 +350,10 @@ export default {
               render(h, scope) {
                 return (
                   <div class="table-title">
-                    <a target='_blank' href={scope.item_url} > {scope.item_title}</a>
+                    <a target="_blank" href={scope.item_url}>
+                      {' '}
+                      {scope.item_title}
+                    </a>
                   </div>
                 )
               }
@@ -241,7 +363,24 @@ export default {
               width: 280,
               render(h, scope) {
                 return h(
-                  <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
+                  <div class="table-category">
+                    {scope?.category
+                      ? Object.keys(scope?.category)?.map((item, index) => (
+                          <span>
+                            {' '}
+                            {index > 0 ? <span class="red">»</span> : ''}{' '}
+                            <span
+                              class="table-title"
+                              onClick={() => {
+                                goToPath('goBack', item)
+                              }}
+                            >
+                              {scope?.category[item]}
+                            </span>
+                          </span>
+                        ))
+                      : ''}
+                  </div>
                 )
               }
             },
@@ -260,7 +399,12 @@ export default {
               fitColumn: true,
               render(h, scope) {
                 return h(
-                  <div> <span>{scope.point !== '' ? scope.point + $t('$pointUnit') : ''}</span></div>
+                  <div>
+                    {' '}
+                    <span>
+                      {scope.point !== '' ? scope.point + $t('$pointUnit') : ''}
+                    </span>
+                  </div>
                 )
               }
             },
@@ -272,8 +416,8 @@ export default {
               headerRender(h, scope) {
                 return (
                   <span>
-                  <span>{$t('$shop_1v0_rank')}</span>
-                  <Tooltip msg={$t('$shop_1v0_rank_tooltip')}></Tooltip>
+                    <span>{$t('$shop_1v0_rank')}</span>
+                    <Tooltip msg={$t('$shop_1v0_rank_tooltip')}></Tooltip>
                   </span>
                 )
               }
@@ -286,8 +430,8 @@ export default {
               headerRender(h, scope) {
                 return (
                   <span>
-                  <span>{$t('$shop_1v1_rank')}</span>
-                  <Tooltip msg={$t('$shop_1v1_rank_tooltip')}></Tooltip>
+                    <span>{$t('$shop_1v1_rank')}</span>
+                    <Tooltip msg={$t('$shop_1v1_rank_tooltip')}></Tooltip>
                   </span>
                 )
               }
@@ -300,8 +444,8 @@ export default {
               headerRender(h, scope) {
                 return (
                   <span>
-                  <span>{$t('$shop_1v2_rank')}</span>
-                  <Tooltip msg={$t('$shop_1v2_rank_tooltip')}></Tooltip>
+                    <span>{$t('$shop_1v2_rank')}</span>
+                    <Tooltip msg={$t('$shop_1v2_rank_tooltip')}></Tooltip>
                   </span>
                 )
               }
@@ -313,17 +457,18 @@ export default {
               fitColumn: true,
               headerRender(h, scope) {
                 return (
-                <span>
-                <span>{$t('$shop_1v3_rank')}</span>
-                <Tooltip msg={$t('$shop_1v3_rank_tooltip')}></Tooltip>
-                </span>
+                  <span>
+                    <span>{$t('$shop_1v3_rank')}</span>
+                    <Tooltip msg={$t('$shop_1v3_rank_tooltip')}></Tooltip>
+                  </span>
                 )
               }
             }
           ]
         }
       } else {
-        if (state.market === 'amazon') { // ASIN,商品名 ， ジャンル， 平均価格（円），売上指数（千円）, 月販売量(個)
+        if (state.market === 'amazon') {
+          // ASIN,商品名 ， ジャンル， 平均価格（円），売上指数（千円）, 月販売量(個)
           state.tableName = [
             {
               label: $t('$asin'),
@@ -335,9 +480,7 @@ export default {
               label: $t('$itemName'),
               width: 70,
               render(h, scope) {
-                return (
-                  <img src={scope.item_image} width="60" height="60"/>
-                )
+                return <img src={scope.item_image} width="60" height="60" />
               }
             },
             {
@@ -347,7 +490,10 @@ export default {
               render(h, scope) {
                 return (
                   <div class="table-title">
-                    <a target='_blank' href={scope.item_url} > {scope.item_title}</a>
+                    <a target="_blank" href={scope.item_url}>
+                      {' '}
+                      {scope.item_title}
+                    </a>
                   </div>
                 )
               }
@@ -357,7 +503,24 @@ export default {
               width: 280,
               render(h, scope) {
                 return h(
-                  <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
+                  <div class="table-category">
+                    {scope?.category
+                      ? Object.keys(scope?.category)?.map((item, index) => (
+                          <span>
+                            {' '}
+                            {index > 0 ? <span class="red">»</span> : ''}{' '}
+                            <span
+                              class="table-title"
+                              onClick={() => {
+                                goToPath('goBack', item)
+                              }}
+                            >
+                              {scope?.category[item]}
+                            </span>
+                          </span>
+                        ))
+                      : ''}
+                  </div>
                 )
               }
             },
@@ -389,9 +552,7 @@ export default {
               label: $t('$itemName'),
               minWidth: 70,
               render(h, scope) {
-                return (
-                  <img src={scope.item_image} width="60" height="60"/>
-                )
+                return <img src={scope.item_image} width="60" height="60" />
               }
             },
             {
@@ -401,7 +562,10 @@ export default {
               render(h, scope) {
                 return (
                   <div class="table-title">
-                    <a target='_blank' href={scope.item_url} > {scope.item_title}</a>
+                    <a target="_blank" href={scope.item_url}>
+                      {' '}
+                      {scope.item_title}
+                    </a>
                   </div>
                 )
               }
@@ -411,7 +575,24 @@ export default {
               width: 280,
               render(h, scope) {
                 return h(
-                  <div class="table-category">{ scope?.category ? Object.keys(scope?.category)?.map((item, index) => <span> {index > 0 ? <span class="red">»</span> : ''} <span class="table-title" onClick={() => { goToPath('goBack', item) }}>{scope?.category[item]}</span></span>) : '' }</div>
+                  <div class="table-category">
+                    {scope?.category
+                      ? Object.keys(scope?.category)?.map((item, index) => (
+                          <span>
+                            {' '}
+                            {index > 0 ? <span class="red">»</span> : ''}{' '}
+                            <span
+                              class="table-title"
+                              onClick={() => {
+                                goToPath('goBack', item)
+                              }}
+                            >
+                              {scope?.category[item]}
+                            </span>
+                          </span>
+                        ))
+                      : ''}
+                  </div>
                 )
               }
             },
@@ -430,7 +611,12 @@ export default {
               fitColumn: true,
               render(h, scope) {
                 return h(
-                  <div> <span>{scope.point !== '' ? scope.point + $t('$pointUnit') : ''}</span></div>
+                  <div>
+                    {' '}
+                    <span>
+                      {scope.point !== '' ? scope.point + $t('$pointUnit') : ''}
+                    </span>
+                  </div>
                 )
               }
             },
@@ -442,8 +628,8 @@ export default {
               headerRender(h, scope) {
                 return (
                   <span>
-                  <span>{$t('$shop_1v0_rank_best')}</span>
-                  <Tooltip msg={$t('$shop_1v0_rank_tooltip')}></Tooltip>
+                    <span>{$t('$shop_1v0_rank_best')}</span>
+                    <Tooltip msg={$t('$shop_1v0_rank_tooltip')}></Tooltip>
                   </span>
                 )
               }
@@ -456,8 +642,8 @@ export default {
               headerRender(h, scope) {
                 return (
                   <span>
-                  <span>{$t('$shop_1v1_rank_best')}</span>
-                  <Tooltip msg={$t('$shop_1v1_rank_tooltip')}></Tooltip>
+                    <span>{$t('$shop_1v1_rank_best')}</span>
+                    <Tooltip msg={$t('$shop_1v1_rank_tooltip')}></Tooltip>
                   </span>
                 )
               }
@@ -470,8 +656,8 @@ export default {
               headerRender(h, scope) {
                 return (
                   <span>
-                  <span>{$t('$shop_1v2_rank_best')}</span>
-                  <Tooltip msg={$t('$shop_1v2_rank_tooltip')}></Tooltip>
+                    <span>{$t('$shop_1v2_rank_best')}</span>
+                    <Tooltip msg={$t('$shop_1v2_rank_tooltip')}></Tooltip>
                   </span>
                 )
               }
@@ -483,10 +669,10 @@ export default {
               fitColumn: true,
               headerRender(h, scope) {
                 return (
-                <span>
-                <span>{$t('$shop_1v3_rank_best')}</span>
-                <Tooltip msg={$t('$shop_1v3_rank_tooltip')}></Tooltip>
-                </span>
+                  <span>
+                    <span>{$t('$shop_1v3_rank_best')}</span>
+                    <Tooltip msg={$t('$shop_1v3_rank_tooltip')}></Tooltip>
+                  </span>
                 )
               }
             },
@@ -498,10 +684,10 @@ export default {
               fitColumn: true,
               headerRender(h, scope) {
                 return (
-                <span>
-                <span>{$t('$hotShop_table14')}</span>
-                <Tooltip msg={$t('$stat_sales_tootip')}></Tooltip>
-                </span>
+                  <span>
+                    <span>{$t('$hotShop_table14')}</span>
+                    <Tooltip msg={$t('$stat_sales_tootip')}></Tooltip>
+                  </span>
                 )
               }
             },
@@ -519,7 +705,15 @@ export default {
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
     }
-    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
+    const {
+      loading,
+      curPage,
+      pageSize,
+      result: tableData,
+      totalNum,
+      resData,
+      queryData
+    } = useMixPagination({
       step: 10,
       apiFunc: getTrendDetail,
       params,
@@ -550,10 +744,19 @@ export default {
         defaultSort.value.order = info.order
         queryData(1, true)
       } else if (type === 'search') {
-        if (params.cid_path === state.cidPath && params.date === state.date && params.date_type === state.dateType && params.item_code === state.itemCode && params.item_keyword_like === state.itemKeywordLike &&
-        params.item_keyword_cut === state.itemKeywordCut) { // 页面条件不变
+        if (
+          params.cid_path === state.cidPath &&
+          params.date === state.date &&
+          params.date_type === state.dateType &&
+          params.item_code === state.itemCode &&
+          params.item_keyword_like === state.itemKeywordLike &&
+          params.item_keyword_cut === state.itemKeywordCut
+        ) {
+          // 页面条件不变
           loading.value = true
-          setTimeout(() => { loading.value = false }, 1000)
+          setTimeout(() => {
+            loading.value = false
+          }, 1000)
         } else {
           params.cid_path = state.cidPath
           params.date = state.date
@@ -584,7 +787,14 @@ export default {
     const tableTitle = computed(() => {
       const length = tableData.value.length || 0
       if (length > 0) {
-        return $t('$shop_table_title', { value: totalNum.value, value1: (curPage.value - 1) * pageSize.value + 1, value2: curPage.value * pageSize.value > totalNum.value ? totalNum.value : curPage.value * pageSize.value })
+        return $t('$shop_table_title', {
+          value: totalNum.value,
+          value1: (curPage.value - 1) * pageSize.value + 1,
+          value2:
+            curPage.value * pageSize.value > totalNum.value
+              ? totalNum.value
+              : curPage.value * pageSize.value
+        })
       } else {
         return ''
       }
@@ -619,7 +829,13 @@ export default {
 
         queryData(1, true)
       } else {
-        router.push({ name: path, query: filterParams({ Cpage: state.market, platform_shop_code: encodeURIComponent(state.platform_shop_code) }) })
+        router.push({
+          name: path,
+          query: filterParams({
+            Cpage: state.market,
+            platform_shop_code: encodeURIComponent(state.platform_shop_code)
+          })
+        })
       }
     }
     return {

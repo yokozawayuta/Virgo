@@ -4,13 +4,18 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
-          {{$t('$shop_compareShop_16')}}
+          {{ $t('$shop_compareShop_16') }}
         </div>
       </template>
       <template #content>
         <template v-if="!showNoData">
           <div class="chart-title">
-            {{ type === 'day' ? $t('$shop_compareShop_18') : $t('$shop_compareShop_19') }} {{$t('$shop_compareShop_17')}}
+            {{
+              type === 'day'
+                ? $t('$shop_compareShop_18')
+                : $t('$shop_compareShop_19')
+            }}
+            {{ $t('$shop_compareShop_17') }}
           </div>
           <div
             :id="chartId + 'line'"
@@ -23,11 +28,13 @@
   </div>
 </template>
 <script>
-import ChartFrame from 'src/components/ChartFrame'
 import { reactive, toRefs, onMounted, nextTick } from 'vue'
-import { numFormat } from 'src/util/numFormat.js'
-import { useChart } from 'src/util/chart.js'
 import { useRoute } from 'vue-router'
+
+import { useChart } from 'src/util/chart.js'
+import { numFormat } from 'src/util/numFormat.js'
+
+import ChartFrame from 'src/components/ChartFrame'
 export default {
   name: 'LineChart',
   components: {
@@ -47,11 +54,12 @@ export default {
       market: route.query.Cpage || 'rakuten'
     })
 
-    const { mergeOption, init, resize, getOption, setOption, getMyChart } = useChart({
-      type: 'line',
-      id: state.chartId + 'line',
-      unitType: 'sales'
-    })
+    const { mergeOption, init, resize, getOption, setOption, getMyChart } =
+      useChart({
+        type: 'line',
+        id: state.chartId + 'line',
+        unitType: 'sales'
+      })
 
     const option = {
       tooltip: {
