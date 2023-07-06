@@ -1,29 +1,26 @@
 <template>
   <div class="grid-content">
     <span class="label">{{ $t('$addFolder') }}</span>
-    <NInputWithBtn
-      v-model="folderNameRef"
-      :buttonLabel="$t('$add')"
-      @click="addCatalogAndRefresh"
-      placeholder=""
-      ref="btnRef"
-      id="addCatalogInput"
-      class="calc-width"
-      :initValue="init"
-      clearable
-    ></NInputWithBtn>
+
+    <div class="n-input-wrapper calc-width">
+      <el-input
+        v-model="folderNameRef"
+        v-bind="$attrs"
+        @keyup="onKeyup"
+        @focus="onFocus"
+        class="input"
+        clearable
+        id="addCatalogInput"
+        placeholder=""
+      ></el-input>
+      <el-button class="btn" @click="addCatalogAndRefresh">
+        {{ $t('$add') }}
+      </el-button>
+    </div>
   </div>
 </template>
 <script>
-import {
-  defineComponent,
-  reactive,
-  computed,
-  toRefs,
-  onMounted,
-  watch,
-  inject
-} from 'vue'
+import { defineComponent, reactive, toRefs, inject } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import { $t } from 'boot/i18n.js'
@@ -31,13 +28,9 @@ import { ElMessage } from 'element-plus'
 
 import { addCatalog, RESPONSE_CODE_SUCCESS } from 'src/api/item'
 
-import NInputWithBtn from 'src/components/NInputWithBtn.vue'
-
 export default defineComponent({
   name: 'AddFolderForm',
-  components: {
-    NInputWithBtn
-  },
+  components: {},
   setup() {
     const router = useRouter()
     const route = useRoute()
@@ -45,24 +38,50 @@ export default defineComponent({
       folderNameRef: '',
       init: '',
       btnRef: null,
-      isFocus: false,
-      refresh: inject('refresh')
+      refresh: inject('refresh'),
+      market: route.query?.Cpage || 'rakuten',
+      catalogId: route.query?.catalogId ? String(route.query.catalogId) : '0'
     })
-    const market = computed(() => {
-      return route.query.Cpage ? String(route.query.Cpage) : 'rakuten'
-    })
+    // const market = computed(() => {
+    //   return route.query.Cpage ? String(route.query.Cpage) : 'rakuten'
+    // })
+
+    const onKeyup = (e) => {
+      if (e.key === 'Enter') {
+        addCatalogAndRefresh()
+      }
+    }
+
+    const onFocus = () => {
+      if (route.query.catalogName) {
+        router.push({
+          name: 'catalogList',
+          query: {
+            Cpage: state.market,
+            catalogId: state.catalogId
+          }
+        })
+        ElMessage.success($t('$removeFilter'))
+      }
+    }
+
     const addCatalogAndRefresh = () => {
       const params = {
-        market: market.value,
+        market: state.market,
         catalog_title: state.folderNameRef
       }
+      console.log(params)
       addCatalog(params)
         .then((res) => {
+          console.log(res.data.data)
           state.btnRef.clear()
           if (res.data.code === RESPONSE_CODE_SUCCESS) {
             ElMessage.success($t('$added2'))
             state.refresh = true
           }
+
+          state.folderNameRef = ''
+          document.getElementById('addCatalogInput').value = ''
         })
         .catch((res) => {
           errorHandler(res)
@@ -73,30 +92,10 @@ export default defineComponent({
         ElMessage.warning($t('$emptyIsNotAllowed'))
       }
     }
-    onMounted(() => {
-      // el-input
-      const element =
-        document.getElementById('addCatalogInput').firstElementChild
-          .firstElementChild.firstElementChild
-      // focus in
-      element.addEventListener('focus', function () {
-        state.isFocus = true
-      })
-      // focus out
-      element.addEventListener('blur', function () {
-        state.isFocus = false
-      })
-    })
-    watch(
-      () => state.isFocus,
-      (newVal) => {
-        if (newVal && route.query.catalogName) {
-          router.push('catalogList', { Cpage: state.market })
-          ElMessage.success($t('$removeFilter'))
-        }
-      }
-    )
+
     return {
+      onKeyup,
+      onFocus,
       ...toRefs(state),
       addCatalogAndRefresh
     }
@@ -111,5 +110,27 @@ export default defineComponent({
 
 .calc-width {
   width: calc(100% - 110px);
+}
+
+.n-input-wrapper {
+  align-items: center;
+  display: inline-flex;
+  text-align: left;
+}
+
+.btn {
+  background-color: #337ab7;
+  border-color: #2e6da4;
+  border-left: 0;
+  border-radius: 0 5px 5px 0 !important;
+  color: #fff;
+  height: 34px !important;
+  margin-left: 0;
+  padding: 7px 12px !important;
+}
+
+:deep(.input .el-input__wrapper) {
+  border-radius: 5px 0 0 5px;
+  border-right: 0;
 }
 </style>

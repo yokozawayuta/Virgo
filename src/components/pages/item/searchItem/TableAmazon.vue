@@ -169,6 +169,7 @@ export default defineComponent({
         {
           label: $t('$asin'),
           width: 120,
+          fixed: true,
           prop: 'asin',
           render(h, scope) {
             return h('div', {}, [

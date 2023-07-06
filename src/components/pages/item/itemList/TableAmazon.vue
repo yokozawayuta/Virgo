@@ -321,6 +321,20 @@ export default defineComponent({
                                 page: 1,
                                 catalogId: state.catalogId
                               }
+                            } else if (index === 5) {
+                              return {
+                                Cpage: state.market,
+                                lv6cid: item.replace('@', '').split('#')[7],
+                                page: 1,
+                                catalogId: state.catalogId
+                              }
+                            } else if (index === 6) {
+                              return {
+                                Cpage: state.market,
+                                lv7cid: item.replace('@', '').split('#')[8],
+                                page: 1,
+                                catalogId: state.catalogId
+                              }
                             }
                           }
                           linkTo('itemListItem', {}, query())
