@@ -23,7 +23,7 @@ export { default as ItemSetTrackItemBtn } from './ItemSetTrackItemBtn.vue'
 // export { default as ItemCompareSalesChart } from './ItemCompareSalesChart.vue'
 // export { default as ItemCompareSalesCondition } from './ItemCompareSalesCondition.vue'
 // export { default as ItemDailyDetailTable } from './ItemDailyDetailTable.vue'
-
+export { default as Vhtml } from './Vhtml.vue'
 // plan to replace
 export { default as ItemBreadcrumbOld } from './ItemBreadcrumbOld.vue'
 export { default as RenderOld } from './RenderOld.vue'

@@ -59,7 +59,6 @@ export default defineComponent({
         item_url: trimmed(state.inputUrl),
         catalog_id: state.catalogId
       }).then((res) => {
-        console.log(res.data.data)
         if (res.data.data.success) {
           state.refresh = true
           ElMessage.success('1' + $t('$itemTrackSuccess'))

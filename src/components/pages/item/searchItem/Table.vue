@@ -113,7 +113,8 @@ import { NSelect } from 'src/components/form/'
 import {
   ItemCompare,
   ItemNoticeDialog,
-  ItemNoticePanel
+  ItemNoticePanel,
+  Vhtml
 } from 'src/components/pages/item/'
 
 export default defineComponent({
@@ -206,24 +207,29 @@ export default defineComponent({
         render(h, scope) {
           const trimmed =
             scope?.item_title?.length > 100
-              ? scope?.item_title?.substring(0, 100) + '...'
+              ? scope.item_title.substring(0, 100) + '...'
               : scope.item_title
+
           return h(
             ElTooltip,
             {
-              content: $t('$externalLink'),
+              content: scope.item_title + ' (' + $t('$externalLink') + ')',
               effect: 'light',
-              offset: 1
+              offset: 1,
+              'popper-class': 'tooltip'
             },
             () => [
               h(
                 'a',
                 {
                   href: scope.item_url,
-                  target: '_blank',
-                  title: trimmed
+                  target: '_blank'
                 },
-                trimmed
+                [
+                  h(Vhtml, {
+                    msg: trimmed
+                  })
+                ]
               )
             ]
           )
@@ -240,15 +246,16 @@ export default defineComponent({
             {
               content: $t('$externalLink'),
               effect: 'light',
-              offset: 1
+              offset: 1,
+              'popper-class': 'tooltip'
             },
             () => [
               h('div', {}, [
-                h(
-                  'a',
-                  { target: '_blank', href: scope.shop_url },
-                  scope.shop_title
-                )
+                h('a', { target: '_blank', href: scope.shop_url }, [
+                  h(Vhtml, {
+                    msg: scope.shop_title
+                  })
+                ])
               ])
             ]
           )
@@ -586,7 +593,8 @@ export default defineComponent({
             {
               content: $t('$gotoItemDetail'),
               effect: 'light',
-              offset: 1
+              offset: 1,
+              'popper-class': 'tooltip'
             },
             () => [
               h(
@@ -819,6 +827,14 @@ export default defineComponent({
       }
     }
 
+    function insertLineBreaks(text, length) {
+      let result = ''
+      for (let i = 0; i < text.length; i += length) {
+        result += text.slice(i, i + length) + '\n'
+      }
+      return result
+    }
+
     const resultFunction = (data) => {
       return data
     }
@@ -849,6 +865,7 @@ export default defineComponent({
     )
 
     return {
+      insertLineBreaks,
       resize,
       emitDownload,
       loading,

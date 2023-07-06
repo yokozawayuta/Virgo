@@ -241,7 +241,6 @@ function getData(type, info) {
       // apiとpageのparameterの違いを吸収
       delete params.market
 
-      // console.log({ path: route.path, query: params })
       router.push({ path: route.path, query: params })
 
       state.selectedTrackType = selectedTrackType()

@@ -361,7 +361,7 @@ export default defineComponent({
     }
 
     const handleValidate = ($event) => {
-      // console.log($event)
+      //
     }
     const checkGenreType = (type) => {
       if (type === 0) {

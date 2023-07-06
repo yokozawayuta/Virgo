@@ -145,7 +145,8 @@ export default defineComponent({
               {
                 content: $t('$externalLink'),
                 effect: 'light',
-                offset: 1
+                offset: 1,
+                'popper-class': 'tooltip'
               },
               () => [h(externalTableLink(scope.item_url, <>{html}</>))]
             )

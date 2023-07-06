@@ -42,9 +42,6 @@ export default defineComponent({
       market: route.query?.Cpage || 'rakuten',
       catalogId: route.query?.catalogId ? String(route.query.catalogId) : '0'
     })
-    // const market = computed(() => {
-    //   return route.query.Cpage ? String(route.query.Cpage) : 'rakuten'
-    // })
 
     const onKeyup = (e) => {
       if (e.key === 'Enter') {
@@ -70,10 +67,8 @@ export default defineComponent({
         market: state.market,
         catalog_title: state.folderNameRef
       }
-      console.log(params)
       addCatalog(params)
         .then((res) => {
-          console.log(res.data.data)
           state.btnRef.clear()
           if (res.data.code === RESPONSE_CODE_SUCCESS) {
             ElMessage.success($t('$added2'))

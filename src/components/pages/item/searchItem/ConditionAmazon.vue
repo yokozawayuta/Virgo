@@ -405,7 +405,7 @@ export default defineComponent({
     }
 
     const handleValidate = ($event) => {
-      // console.log($event)
+      //
     }
     const AMAZONTREE = 'amazontree'
 

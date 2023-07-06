@@ -140,7 +140,8 @@ import {
   ItemCompare,
   ItemComparisonMethodDescriptionDialog,
   ItemSetTrackItemBtn,
-  ItemNoticePanel
+  ItemNoticePanel,
+  Vhtml
 } from 'src/components/pages/item/'
 import ItemConfirmDialog from 'src/components/pages/item/itemList/partials/ItemConfirmDialog.vue'
 import ItemDeleteItemDialog from 'src/components/pages/item/itemList/partials/ItemDeleteItemDialog.vue'
@@ -240,9 +241,10 @@ export default defineComponent({
           return h(
             ElTooltip,
             {
-              content: $t('$externalLink'),
+              content: scope.item_title + '(' + $t('$externalLink') + ')',
               effect: 'light',
-              offset: 1
+              offset: 1,
+              'popper-class': 'tooltip'
             },
             () => [
               h(
@@ -252,7 +254,11 @@ export default defineComponent({
                   target: '_blank',
                   title: trimmed
                 },
-                trimmed
+                [
+                  h(Vhtml, {
+                    msg: trimmed
+                  })
+                ]
               )
             ]
           )
@@ -335,15 +341,16 @@ export default defineComponent({
             {
               content: $t('$externalLink'),
               effect: 'light',
-              offset: 1
+              offset: 1,
+              'popper-class': 'tooltip'
             },
             () => [
               h('div', {}, [
-                h(
-                  'a',
-                  { target: '_blank', href: scope.shop_url },
-                  scope.shop_title
-                )
+                h('a', { target: '_blank', href: scope.shop_url }, [
+                  h(Vhtml, {
+                    msg: scope.shop_title
+                  })
+                ])
               ])
             ]
           )
@@ -684,7 +691,7 @@ export default defineComponent({
               effect: 'light',
               offset: 1,
               transition: '',
-              class: 'tooltip'
+              'popper-class': 'tooltip'
             },
             () => [
               h(

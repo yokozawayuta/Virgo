@@ -139,7 +139,8 @@ import NSelect from 'src/components/form/NSelect'
 import {
   ItemCompare,
   ItemComparisonMethodDescriptionDialog,
-  ItemNoticePanel
+  ItemNoticePanel,
+  Vhtml
 } from 'src/components/pages/item/'
 import ItemConfirmDialog from 'src/components/pages/item/itemList/partials/ItemConfirmDialog.vue'
 import ItemDeleteItemDialog from 'src/components/pages/item/itemList/partials/ItemDeleteItemDialog.vue'
@@ -251,19 +252,23 @@ export default defineComponent({
             return h(
               ElTooltip,
               {
-                content: $t('$externalLink'),
+                content: scope.item_title + ' (' + $t('$externalLink') + ')',
                 effect: 'light',
-                offset: 1
+                offset: 1,
+                'popper-class': 'tooltip'
               },
               () => [
                 h(
                   'a',
                   {
                     href: scope.item_url,
-                    target: '_blank',
-                    title: trimmed
+                    target: '_blank'
                   },
-                  trimmed
+                  [
+                    h(Vhtml, {
+                      msg: trimmed
+                    })
+                  ]
                 )
               ]
             )
@@ -611,7 +616,7 @@ export default defineComponent({
                 effect: 'light',
                 offset: 1,
                 transition: '',
-                class: 'tooltip'
+                'popper-class': 'tooltip'
               },
               () => [
                 h(

@@ -237,7 +237,8 @@ export default defineComponent({
                   content: $t('$gotoItemInCatalog'),
                   effect: 'light',
                   offset: 1,
-                  transition: ''
+                  transition: '',
+                  'popper-class': 'tooltip'
                 },
                 () => [
                   h(
@@ -270,7 +271,8 @@ export default defineComponent({
                   content: $t('$gotoItemTrend'),
                   effect: 'light',
                   offset: 1,
-                  transition: ''
+                  transition: '',
+                  'popper-class': 'tooltip'
                 },
                 () => [
                   h(
@@ -300,7 +302,8 @@ export default defineComponent({
                   content: $t('$gotoItemTrack'),
                   effect: 'light',
                   offset: 1,
-                  transition: ''
+                  transition: '',
+                  'popper-class': 'tooltip'
                 },
                 () => [
                   h(
