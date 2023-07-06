@@ -78,7 +78,6 @@ export default defineComponent({
 
       state.tableName = tableName
       state.data = tableData
-      console.log(tableData)
     }
 
     const download = (type) => {
