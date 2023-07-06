@@ -59,10 +59,8 @@ import { defineComponent, reactive, toRefs } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import { ConditionFrame, NButton } from 'src/components/'
-import {
-  ItemAddCatalog,
-  ItemFilterCatalogByWord
-} from 'src/components/pages/item/'
+import ItemAddCatalog from 'src/components/pages/item/catalogList/partials/ItemAddCatalog.vue'
+import ItemFilterCatalogByWord from 'src/components/pages/item/catalogList/partials/ItemFilterCatalogByWord.vue'
 
 export default defineComponent({
   name: 'FolderCondition',

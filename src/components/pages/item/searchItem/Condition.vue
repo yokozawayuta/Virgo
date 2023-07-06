@@ -38,8 +38,6 @@
             @change="onChangeLv5Selector"
           ></NSelect>
         </el-col>
-      </el-row>
-      <el-row :gutter="0" class="q-mb-sm items-center">
         <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$jancode') }}
@@ -54,34 +52,36 @@
           ></NInput>
         </el-col>
       </el-row>
+
       <el-row :gutter="0" class="q-mb-sm items-center">
         <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
-            {{ $t('$asin') }}
+            {{ $t('$shopName') }}
           </span>
         </el-col>
         <el-col :span="11">
           <NInput
-            v-model="asin"
+            v-model="shopName"
             class="userInput"
-            @focus="handleValidate(asin)"
+            @focus="handleValidate(shopName)"
             :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
         <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
-            {{ $t('$brand') }}
+            {{ $t('$shopNameExcludeKeyword') }}
           </span>
         </el-col>
         <el-col :span="5">
           <NInput
-            v-model="brand"
+            v-model="shopNameExcludeKeyword"
             class="userInput"
-            @focus="handleValidate(brand)"
+            @focus="handleValidate(shopNameExcludeKeyword)"
             :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
       </el-row>
+
       <el-row :gutter="0" class="q-mb-sm items-center">
         <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
@@ -110,6 +110,7 @@
           ></NInput>
         </el-col>
       </el-row>
+
       <el-row :gutter="0" class="q-mb-sm items-center">
         <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
@@ -131,7 +132,22 @@
             :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
+        <el-col :span="4">
+          <span class="text-weight-bold q-mr-md">
+            {{ $t('$tag') }}
+            <Tooltip :msg="$t('$itemTooltipRakuten1')" />
+          </span>
+        </el-col>
+        <el-col :span="5">
+          <NInput
+            v-model="tag"
+            class="userInput"
+            @focus="handleValidate(tag)"
+            :style="`width:${formSize * 1}px`"
+          ></NInput>
+        </el-col>
       </el-row>
+
       <el-row :gutter="0" class="q-mb-sm items-center">
         <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
@@ -152,6 +168,19 @@
             @focus="handleValidate(sale2)"
             :style="`width:${formSize * 1}px`"
           ></NInput>
+        </el-col>
+        <el-col :span="4" v-if="statSimpleController">
+          <span class="text-weight-bold q-mr-md">
+            {{ $t('$inventory') }}
+            <Tooltip :msg="$t('$itemTooltipRakuten2')" />
+          </span>
+        </el-col>
+        <el-col :span="5" v-if="statSimpleController">
+          <NSelect
+            v-model="inventory"
+            :dataList="inventoryList"
+            class="small"
+          ></NSelect>
         </el-col>
       </el-row>
       <el-row :gutter="0" class="q-mb-md items-center">
@@ -175,85 +204,14 @@
             :style="`width:${formSize * 1}px`"
           ></NInput>
         </el-col>
-      </el-row>
-      <el-row :gutter="0" class="q-mb-md items-center">
         <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
-            {{ $t('$evaluation') }}
+            {{ $t('$advertise') }}
           </span>
         </el-col>
-        <el-col :span="11" class="row items-center">
-          <NInput
-            v-model="reviewRate1"
-            class="userInput"
-            @focus="handleValidate(reviewRate1)"
-            :style="`width:${formSize * 1}px`"
-          ></NInput>
-          <span class="q-ml-xs q-mr-xs">〜</span>
-          <NInput
-            v-model="reviewRate2"
-            class="userInput"
-            @focus="handleValidate(reviewRate2)"
-            :style="`width:${formSize * 1}px`"
-          ></NInput>
-        </el-col>
-      </el-row>
-      <el-row :gutter="0" class="q-mb-md items-center">
-        <el-col :span="4">
-          <span class="text-weight-bold q-mr-md">
-            {{ $t('$visitors') }}
-          </span>
-        </el-col>
-        <el-col :span="11" class="row items-center">
-          <NInput
-            v-model="shopCount1"
-            class="userInput"
-            @focus="handleValidate(shopCount1)"
-            :style="`width:${formSize * 1}px`"
-          ></NInput>
-          <span class="q-ml-xs q-mr-xs">〜</span>
-          <NInput
-            v-model="shopCount2"
-            class="userInput"
-            @focus="handleValidate(shopCount2)"
-            :style="`width:${formSize * 1}px`"
-          ></NInput>
-        </el-col>
-      </el-row>
-      <el-row :gutter="0" class="q-mb-md items-center">
-        <el-col :span="4">
-          <span class="text-weight-bold q-mr-md">
-            {{ $t('$fba') + $t('$visitors') }}
-          </span>
-        </el-col>
-        <el-col :span="11" class="row items-center">
-          <NInput
-            v-model="shopFbaCount1"
-            class="userInput"
-            @focus="handleValidate(shopFbaCount1)"
-            :style="`width:${formSize * 1}px`"
-          ></NInput>
-          <span class="q-ml-xs q-mr-xs">〜</span>
-          <NInput
-            v-model="shopFbaCount2"
-            class="userInput"
-            @focus="handleValidate(shopFbaCount2)"
-            :style="`width:${formSize * 1}px`"
-          ></NInput>
-        </el-col>
-      </el-row>
-      <el-row :gutter="0" class="q-mb-md items-center">
-        <el-col :span="4">
-          <span class="text-weight-bold q-mr-md">
-            {{ $t('$excludeAmazonRetail') }}
-          </span>
-        </el-col>
-        <el-col :span="11" class="row items-center">
+        <el-col :span="5">
           <div class="small">
-            <NSelect
-              v-model="excludeAmazonRetail"
-              :dataList="excludeAmazonRetailList"
-            ></NSelect>
+            <NSelect v-model="advertise" :dataList="advertiseList"></NSelect>
           </div>
         </el-col>
       </el-row>
@@ -261,7 +219,7 @@
         <el-col :span="11"></el-col>
         <el-col :span="2">
           <NButton
-            id="amazon"
+            id="rakuten_yahoo"
             type="default"
             class="row justify-center"
             colorType="green"
@@ -291,21 +249,21 @@ import { $t } from 'boot/i18n.js'
 import { ElMessage } from 'element-plus'
 
 import { getChildrenList } from 'src/api/genre.js'
+import store from 'src/store/index.js'
 
-import ConditionFrame from 'src/components/ConditionFrame'
-import NButton from 'src/components/NButton'
-import NInput from 'src/components/NInput'
-import NSelect from 'src/components/form/NSelect.vue'
+import { ConditionFrame, NButton, NInput, Tooltip } from 'src/components/'
+import { NSelect } from 'src/components/form/'
 
 export default defineComponent({
   name: 'FolderCondition',
   components: {
     ConditionFrame,
-    NSelect,
     NButton,
-    NInput
+    NInput,
+    NSelect,
+    Tooltip
   },
-  injects: ['showDialog', 'checkedName', 'formSize', 'searchParams'],
+  injects: ['showDialog', 'checkedName', 'formSize'],
   setup(_, { emit }) {
     const route = useRoute()
     const state = reactive({
@@ -321,28 +279,30 @@ export default defineComponent({
       categoryListLv5: [{ label: 'ALL', value: '' }],
       selectedCategory: '',
       jancode: '',
-      asin: '',
-      brand: '',
+      shopName: '',
+      shopNameExcludeKeyword: '',
       itemIncludeKeyword: '',
       itemExcludeKeyword: '',
       price1: null,
       price2: null,
+      tag: '',
       sale1: null,
       sale2: null,
+      inventory: '',
+      inventoryList: [
+        { label: '指定なし', value: '' },
+        { label: '有り', value: 1 },
+        { label: '無し', value: 0 }
+      ],
       review1: null,
       review2: null,
-      reviewRate1: null,
-      reviewRate2: null,
-      shopCount1: null,
-      shopCount2: null,
-      shopFbaCount1: null,
-      shopFbaCount2: null,
-      excludeAmazonRetail: '',
-      excludeAmazonRetailList: [
+      advertise: '',
+      advertiseList: [
         { label: '指定なし', value: '' },
-        { label: '直販のみ', value: 1 },
-        { label: '直販以外', value: 0 }
+        { label: '有り', value: 1 },
+        { label: '無し', value: 0 }
       ],
+      //
       market: route.query?.Cpage || 'rakuten',
       injectSearchParams: inject('searchParams'),
       isShowLv2: false,
@@ -357,9 +317,8 @@ export default defineComponent({
       return {
         market: state.market,
         cid_path: state.selectedCategory,
-        jan: state.jancode,
-        asin: state.asin,
-        tag_keyword_like: state.brand,
+        shop_keyword_like: state.shopName,
+        shop_keyword_cut: state.shopNameExcludeKeyword,
         item_keyword_like: state.itemIncludeKeyword,
         item_keyword_cut: state.itemExcludeKeyword,
         price_start: minNumber(state.price1),
@@ -368,14 +327,12 @@ export default defineComponent({
         last_30_sales_end: maxNumber(state.sale2 * 1000),
         review_num_start: minNumber(state.review1),
         review_num_end: maxNumber(state.review2),
-        review_rate_start: minNumber(state.reviewRate1 * 100),
-        review_rate_end: maxNumber(state.reviewRate2 * 100),
-        shop_count_start: minNumber(state.shopCount1),
-        shop_count_end: maxNumber(state.shopCount2),
-        shop_fba_count_start: minNumber(state.shopFbaCount1),
-        shop_fba_count_end: maxNumber(state.shopFbaCount2),
-        amazon_self:
-          state.excludeAmazonRetail === '' ? null : state.excludeAmazonRetail,
+        tag_keyword_like: state.tag,
+        has_inventory: state.inventory !== '' ? Number(state.inventory) : null, // [0,1] or null
+        has_ads: state.advertise !== '' ? Number(state.advertise) : null, // [0,1] or null
+        jan: state.jancode,
+        sort_type: 'last_30_sales',
+        order_type: 'desc', // asc
         dl_type: '' // ["xls", "csv"]
       }
     })
@@ -405,69 +362,32 @@ export default defineComponent({
     }
 
     const handleValidate = ($event) => {
-      // console.log($event)
-    }
-    const AMAZONTREE = 'amazontree'
-
-    const checkGenreType = (type) => {
-      if (type === 0) {
-        return ''
-      } else if (type === 1) {
-        return '(' + $t('$delete3') + ')'
-      } else {
-        return '(' + $t('$move') + ')'
-      }
+      //
     }
 
-    const getGenre = (_, cid, level) => {
+    const getGenre = (market, cid, level) => {
       const genreParams = {
-        market: AMAZONTREE,
+        market: state.market,
         product_type: 'pro',
         cid_path: ''
       }
+      genreParams.market = market
       genreParams.cid_path = cid
       getChildrenList(genreParams)
         .then((res) => {
           const children = res.data.data.children
           const selectorArray = [{ label: 'ALL', value: '' }]
           Object.keys(children).forEach((key) => {
-            const type = checkGenreType(children[key]?.status?.type)
-
-            selectorArray.push({
-              label: children[key].title + type,
-              value: children[key].cid_path
-            })
+            if (children[key]?.status?.type === 0) {
+              selectorArray.push({
+                label: children[key].title,
+                value: children[key].cid_path
+              })
+            }
           })
           if (level === 'lv1') {
             state.categoryListLv1 = selectorArray
           } else if (level === 'lv2') {
-            // long name on the back
-            selectorArray.sort((a, b) => {
-              if (a.label === 'ALL' && b.label === 'ALL') {
-                return 0
-              }
-              if (a.label === 'ALL') {
-                return -1
-              }
-              if (b.label === 'ALL') {
-                return 1
-              }
-              return a.label.length - b.label.length
-            })
-            // deleted genre
-            selectorArray.sort((a, b) => {
-              const containsDeleteOrMoveA = /削除|移動/.test(a.label)
-              const containsDeleteOrMoveB = /削除|移動/.test(b.label)
-              if (containsDeleteOrMoveA && containsDeleteOrMoveB) {
-                return 0
-              } else if (containsDeleteOrMoveA && !containsDeleteOrMoveB) {
-                return 1
-              } else if (!containsDeleteOrMoveA && containsDeleteOrMoveB) {
-                return -1
-              } else {
-                return 0
-              }
-            })
             state.categoryListLv2 = selectorArray
           } else if (level === 'lv3') {
             state.categoryListLv3 = selectorArray
@@ -487,14 +407,14 @@ export default defineComponent({
       }
     }
     // init
-    getGenre(AMAZONTREE, '', 'lv1')
+    getGenre(state.market, '', 'lv1')
 
     const onChangeLv1Selector = () => {
       if (state.categoryLv1 === '') {
         state.isShowLv2 = false
       } else {
         state.isShowLv2 = true
-        getGenre(AMAZONTREE, state.categoryLv1, 'lv2')
+        getGenre(state.market, state.categoryLv1, 'lv2')
       }
       state.isShowLv3 = false
       state.isShowLv4 = false
@@ -511,7 +431,7 @@ export default defineComponent({
         state.selectedCategory = state.categoryLv1
       } else {
         state.isShowLv3 = true
-        getGenre(AMAZONTREE, state.categoryLv2, 'lv3')
+        getGenre(state.market, state.categoryLv2, 'lv3')
         state.selectedCategory = state.categoryLv2
       }
       state.isShowLv4 = false
@@ -526,7 +446,7 @@ export default defineComponent({
         state.selectedCategory = state.categoryLv2
       } else {
         state.isShowLv4 = true
-        getGenre(AMAZONTREE, state.categoryLv3, 'lv4')
+        getGenre(state.market, state.categoryLv3, 'lv4')
         state.selectedCategory = state.categoryLv3
       }
       state.isShowLv5 = false
@@ -539,7 +459,7 @@ export default defineComponent({
         state.selectedCategory = state.categoryLv3
       } else {
         state.isShowLv5 = true
-        getGenre(AMAZONTREE, state.categoryLv4, 'lv5')
+        getGenre(state.market, state.categoryLv4, 'lv5')
         state.selectedCategory = state.categoryLv4
       }
       state.categoryLv5 = state.defaultSelectorValue
@@ -608,14 +528,32 @@ export default defineComponent({
       }
     }
 
+    const shopTitle = route?.query?.shop_title
+    if (shopTitle) {
+      state.shopName = shopTitle
+    }
+
+    if (route.query?.item_keyword_like) {
+      state.itemIncludeKeyword = decodeURIComponent(
+        route.query.item_keyword_like
+      )
+    }
+
+    // stat or statSimple
+    const statSimpleController = computed(() =>
+      store.getters['example/getAuth']('StatSimpleController')
+    )
+    if (!statSimpleController.value) {
+      store.commit('example/setError', $t('$permissionDenied'))
+    }
+
     onMounted(() => {
-      if (route.query?.cid_path) {
+      if (route?.query?.shop_title || route?.query?.item_keyword_like) {
         search()
       }
     })
 
     return {
-      params,
       search,
       onChangeLv1Selector,
       onChangeLv2Selector,
@@ -623,6 +561,7 @@ export default defineComponent({
       onChangeLv4Selector,
       onChangeLv5Selector,
       handleValidate,
+      statSimpleController,
       ...toRefs(state)
     }
   }

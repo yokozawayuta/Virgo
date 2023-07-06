@@ -38,11 +38,10 @@ import {
 import { useRouter, useRoute } from 'vue-router'
 
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
-
-import Condition from 'src/pages/item/searchItem/Condition'
-import ConditionAmazon from 'src/pages/item/searchItem/ConditionAmazon'
-import ResultTable from 'src/pages/item/searchItem/Table'
-import ResultTableAmazon from 'src/pages/item/searchItem/TableAmazon'
+import Condition from 'src/components/pages/item/searchItem/Condition.vue'
+import ConditionAmazon from 'src/components/pages/item/searchItem/ConditionAmazon.vue'
+import ResultTable from 'src/components/pages/item/searchItem/Table.vue'
+import ResultTableAmazon from 'src/components/pages/item/searchItem/TableAmazon.vue'
 
 export default defineComponent({
   name: 'SearchItem',

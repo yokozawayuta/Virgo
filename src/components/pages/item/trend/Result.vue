@@ -90,10 +90,9 @@ import store from 'src/store/index.js'
 import ChartFrame from 'src/components/ChartFrame.vue'
 import NButton from 'src/components/NButton'
 import ResultFrame from 'src/components/ResultFrame'
-
-import ItemList from './ItemList.vue'
-import RankingChart from './RankingChart.vue'
-import SalesChart from './SalesChart.vue'
+import ItemList from 'src/components/pages/item/trend/partials/ItemList.vue'
+import RankingChart from 'src/components/pages/item/trend/partials/RankingChart.vue'
+import SalesChart from 'src/components/pages/item/trend/partials/SalesChart.vue'
 
 export default defineComponent({
   components: {

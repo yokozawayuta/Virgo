@@ -56,6 +56,7 @@ import { getSmallImg } from 'src/util/getSmallImg.js'
 import { numFormat } from 'src/util/numFormat'
 
 import { ChartFrame, NButton, NTable } from 'src/components/'
+import { Vhtml } from 'src/components/pages/item/'
 
 export default defineComponent({
   name: 'CompareResult',
@@ -153,7 +154,8 @@ export default defineComponent({
               {
                 content: $t('$gotoItemDetail'),
                 effect: 'light',
-                offset: 1
+                offset: 1,
+                'popper-class': 'tooltip'
               },
               () => [
                 h(
@@ -176,7 +178,7 @@ export default defineComponent({
             )
           }
         },
-        // shop name
+        // item No.
         {
           label: $t('$itemNumber'),
           width: 70,
@@ -216,9 +218,10 @@ export default defineComponent({
             return h(
               ElTooltip,
               {
-                content: $t('$externalLink'),
+                content: scope.item_title + ' (' + $t('$externalLink') + ')',
                 effect: 'light',
-                offset: 1
+                offset: 1,
+                'popper-class': 'tooltip'
               },
               () => [
                 h(
@@ -228,7 +231,11 @@ export default defineComponent({
                     target: '_blank',
                     title: trimmed
                   },
-                  trimmed
+                  [
+                    h(Vhtml, {
+                      msg: trimmed
+                    })
+                  ]
                 )
               ]
             )
@@ -246,14 +253,17 @@ export default defineComponent({
               {
                 content: $t('$externalLink'),
                 effect: 'light',
-                offset: 1
+                offset: 1,
+                'popper-class': 'tooltip'
               },
               () => [
                 h('div', {}, [
                   h(
                     'a',
                     { target: '_blank', href: scope.shop_url },
-                    scope.shop_title
+                    h(Vhtml, {
+                      msg: scope.shop_title
+                    })
                   )
                 ])
               ]

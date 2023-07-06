@@ -126,7 +126,7 @@ import {
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { getSmallImg, useMixPagination, numFormat, NDownLoad } from 'src/util/'
+import { NDownLoad, getSmallImg, useMixPagination, numFormat } from 'src/util/'
 
 import {
   ChartFrame,
@@ -139,11 +139,11 @@ import NSelect from 'src/components/form/NSelect'
 import {
   ItemCompare,
   ItemComparisonMethodDescriptionDialog,
-  ItemConfirmDialog,
-  ItemDeleteItemDialog,
   ItemNoticePanel,
-  ItemSetTrackItemBtn
+  Vhtml
 } from 'src/components/pages/item/'
+import ItemConfirmDialog from 'src/components/pages/item/itemList/partials/ItemConfirmDialog.vue'
+import ItemDeleteItemDialog from 'src/components/pages/item/itemList/partials/ItemDeleteItemDialog.vue'
 
 export default defineComponent({
   name: 'ItemList',
@@ -199,11 +199,27 @@ export default defineComponent({
       showMoveDialog: inject('showDialog3'),
       refresh: inject('refresh'),
       tableName: [
+        // asin
+        {
+          label: $t('$asin'),
+          width: 120,
+          prop: 'asin',
+          render(h, scope) {
+            return h('div', {}, [
+              h(
+                'span',
+                {
+                  class: 'asin'
+                },
+                scope.asin
+              )
+            ])
+          }
+        },
         // image
         {
           width: 80,
           prop: 'item_image',
-          fixed: true,
           render(h, scope) {
             const img = scope.item_image ? scope.item_image : ''
             const url = getSmallImg(state.market, img)
@@ -226,29 +242,33 @@ export default defineComponent({
         // itemTitle
         {
           label: $t('$itemName'),
-          minWidth: 375,
+          minWidth: 270,
           prop: 'item_title',
           render(h, scope) {
             const trimmed =
-              scope?.item_title?.length > 100
-                ? scope?.item_title?.substring(0, 100) + '...'
+              scope?.item_title?.length > 70
+                ? scope?.item_title?.substring(0, 70) + '...'
                 : scope.item_title
             return h(
               ElTooltip,
               {
-                content: $t('$externalLink'),
+                content: scope.item_title + ' (' + $t('$externalLink') + ')',
                 effect: 'light',
-                offset: 1
+                offset: 1,
+                'popper-class': 'tooltip'
               },
               () => [
                 h(
                   'a',
                   {
                     href: scope.item_url,
-                    target: '_blank',
-                    title: trimmed
+                    target: '_blank'
                   },
-                  trimmed
+                  [
+                    h(Vhtml, {
+                      msg: trimmed
+                    })
+                  ]
                 )
               ]
             )
@@ -257,7 +277,7 @@ export default defineComponent({
         // genre
         {
           label: $t('$category'),
-          width: 210,
+          minWidth: 220,
           prop: 'index',
           render(h, scope) {
             const html = () => {
@@ -306,6 +326,20 @@ export default defineComponent({
                                 page: 1,
                                 catalogId: state.catalogId
                               }
+                            } else if (index === 5) {
+                              return {
+                                Cpage: state.market,
+                                lv6cid: item.replace('@', '').split('#')[7],
+                                page: 1,
+                                catalogId: state.catalogId
+                              }
+                            } else if (index === 6) {
+                              return {
+                                Cpage: state.market,
+                                lv7cid: item.replace('@', '').split('#')[8],
+                                page: 1,
+                                catalogId: state.catalogId
+                              }
                             }
                           }
                           linkTo('itemListItem', {}, query())
@@ -320,117 +354,15 @@ export default defineComponent({
             return h('div', { class: 'table-category' }, [h(html)])
           }
         },
-        // shop name
-        {
-          label: $t('$shopName'),
-          width: 100,
-          prop: 'shop_title',
-          render(h, scope) {
-            return h(
-              ElTooltip,
-              {
-                content: $t('$externalLink'),
-                effect: 'light',
-                offset: 1
-              },
-              () => [
-                h('div', {}, [
-                  h(
-                    'a',
-                    { target: '_blank', href: scope.shop_url },
-                    scope.shop_title
-                  )
-                ])
-              ]
-            )
-          }
-        },
         // price
         {
           label:
             route.query?.Cpage === 'amazon' ? $t('$price3') : $t('$price2'),
-          width: 70,
-          prop: 'price',
+          minWidth: 80,
+          prop: 'avg_price',
           sortable: 'custom',
           render(_, scope) {
-            return numFormat(scope.price)
-          }
-        },
-        // ads
-        {
-          label: $t('$advertise'),
-          width: 45,
-          prop: 'has_ads',
-          render(h, scope) {
-            return h('div', {}, [
-              h(
-                'span',
-                {
-                  class: scope.has_ads === true ? 'postage-yellow' : ''
-                },
-                scope.has_ads === true ? $t('$have') : ''
-              )
-            ])
-          }
-        },
-        // fee
-        {
-          label: $t('$freePostage'),
-          minWidth: 30,
-          prop: 'free_postage',
-          render(h, scope) {
-            return h('div', {}, [
-              h(
-                'span',
-                {
-                  class:
-                    scope.free_postage === $t('$included')
-                      ? 'postage-red'
-                      : 'postage-blue'
-                },
-                scope.free_postage === $t('$included')
-                  ? $t('$isFreePostage')
-                  : $t('$notFreePostage')
-              )
-            ])
-          }
-        },
-        // stock
-        {
-          label: $t('$inventory'),
-          minWidth: 30,
-          prop: 'has_inventory',
-          render(h, scope) {
-            return h('div', {}, [
-              h(
-                'span',
-                {
-                  class:
-                    scope.has_inventory === true
-                      ? 'postage-green'
-                      : 'postage-red'
-                },
-                scope.has_inventory === true
-                  ? $t('$isInventory')
-                  : $t('$notInventory')
-              )
-            ])
-          }
-        },
-        // point
-        {
-          label: $t('$point'),
-          minWidth: 30,
-          prop: 'point',
-          sortable: 'custom',
-          render(h, scope) {
-            return h('div', {}, [
-              h(
-                'span',
-                {},
-                scope.point !== '' ? scope.point + $t('$pointUnit') : ''
-              )
-            ])
+            return numFormat(scope.avg_price)
           }
         },
         // sales
@@ -442,12 +374,13 @@ export default defineComponent({
             // 1week
             {
               label: $t('$7days'),
+              width: 80,
               headerRender(h, _) {
                 const messageFor7days = () => {
                   switch (state.market) {
                     case 'rakuten':
                       return $t('$salesDescription', {
-                        market: $t('$rakuten'),
+                        market: '楽天',
                         date: '7'
                       })
                     case 'yahoo':
@@ -473,7 +406,6 @@ export default defineComponent({
                   ]
                 )
               },
-              width: 80,
               children: [
                 {
                   label: $t('$sales'),
@@ -487,7 +419,7 @@ export default defineComponent({
                 },
                 {
                   label: $t('$quantity'),
-                  width: 65,
+                  width: 50,
                   prop: 'last_7_num',
                   sortable: 'custom',
                   fitColumn: true,
@@ -506,7 +438,7 @@ export default defineComponent({
                   switch (state.market) {
                     case 'rakuten':
                       return $t('$salesDescription', {
-                        market: $t('$rakuten'),
+                        market: '楽天',
                         date: '14'
                       })
                     case 'yahoo':
@@ -545,7 +477,7 @@ export default defineComponent({
                 },
                 {
                   label: $t('$quantity'),
-                  width: 65,
+                  width: 50,
                   prop: 'last_14_num',
                   sortable: 'custom',
                   fitColumn: true,
@@ -564,7 +496,7 @@ export default defineComponent({
                   switch (state.market) {
                     case 'rakuten':
                       return $t('$salesDescription', {
-                        market: $t('$rakuten'),
+                        market: '楽天',
                         date: '30'
                       })
                     case 'yahoo':
@@ -599,7 +531,7 @@ export default defineComponent({
                 },
                 {
                   label: $t('$quantity'),
-                  width: 65,
+                  width: 50,
                   prop: 'last_30_num',
                   sortable: 'custom',
                   fitColumn: true,
@@ -623,51 +555,58 @@ export default defineComponent({
         // rating
         {
           label: $t('$evaluation'),
-          width: 45,
+          width: 40,
           prop: 'review_rate',
           sortable: 'custom'
+        },
+        // seller
+        {
+          label: $t('$visitors'),
+          minWidth: 40,
+          prop: 'shop_count',
+          sortable: 'custom'
+        },
+        // FBA seller
+        {
+          label: $t('$fba') + $t('$visitors'),
+          minWidth: 40,
+          prop: 'shop_fba_count',
+          sortable: 'custom'
+        },
+        // updated_at
+        {
+          label: $t('$updateTime'),
+          minWidth: 40,
+          prop: 'updated_at',
+          sortable: 'custom',
+          render(h, scope) {
+            return h(
+              'span',
+              { style: 'word-break: break-all' },
+              scope?.updated_at
+                ? dayjs(scope.updated_at).format('YYYY-MM-DD')
+                : '-'
+            )
+          }
         },
         // date
         {
           label: $t('$addTime'),
-          width: 90,
+          minWidth: 40,
           prop: 'notice_date',
           sortable: 'custom',
           render(h, scope) {
-            return dayjs(scope.notice_date).format('YYYY-MM-DD')
-          }
-        },
-        // tracking switch
-        {
-          label: $t('$track'),
-          width: 90,
-          prop: 'index',
-          fixed: 'right',
-          render(h, scope) {
-            return h('div', {}, [
-              h(ItemSetTrackItemBtn, {
-                market: state.market,
-                unique_item_code: scope.unique_item_code,
-                track_type: 'price',
-                value: scope.status?.price_track ? $t('$open') : $t('$close'),
-                bool: scope.status?.price_track,
-                type: $t('$priceOmit')
-              }),
-              h(ItemSetTrackItemBtn, {
-                market: state.market,
-                unique_item_code: scope.unique_item_code,
-                track_type: 'title',
-                value: scope.status?.price_title ? $t('$open') : $t('$close'),
-                bool: scope.status?.title_track,
-                type: $t('$nameOmit')
-              })
-            ])
+            return h(
+              'span',
+              { style: 'word-break: break-all' },
+              dayjs(scope.notice_date).format('YYYY-MM-DD')
+            )
           }
         },
         // operation
         {
           label: $t('$operate'),
-          width: 70,
+          width: 55,
           fixed: 'right',
           render(h, scope) {
             return h(
@@ -677,7 +616,7 @@ export default defineComponent({
                 effect: 'light',
                 offset: 1,
                 transition: '',
-                class: 'tooltip'
+                'popper-class': 'tooltip'
               },
               () => [
                 h(
@@ -685,20 +624,14 @@ export default defineComponent({
                   {
                     class: 'shop-operate',
                     onClick: () => {
-                      const myState = {
-                        Cpage: state.market,
-                        catalogId: state.catalogId,
-                        catalogTitle: state.catalogTitle,
-                        unique_item_code: scope.unique_item_code,
-                        platform_shop_code: ''
-                      }
                       const query = {
                         Cpage: state.market,
-                        catalogId: state.catalogId,
+                        catalogId,
                         unique_item_code: scope.unique_item_code,
                         platform_shop_code: ''
                       }
-                      linkTo('itemRankTrend', myState, query)
+                      // linkTo('itemPriceTrendSingle',{}, query)
+                      linkTo('itemPriceTrend', {}, query)
                     }
                   },
                   $t('$shop_operate')
@@ -722,14 +655,13 @@ export default defineComponent({
                   selectAllCheckBox(event.srcElement.checked)
                 },
                 class: 'all-check',
-                style: 'margin-right: 0px; transform: scale(1.4);',
-                name: 'checkbox'
+                style: 'margin-right: 0px; transform: scale(1.4);'
               })
             ])
             return vnode
           },
           label: $t('$choose'),
-          width: 50,
+          width: 30,
           fixed: 'right',
           render(h, scope) {
             const vnode = h('input', {
@@ -743,8 +675,7 @@ export default defineComponent({
               },
               value: scope.item_code,
               class: 'each-check',
-              style: 'transform: scale(1.4);',
-              name: 'checkbox'
+              style: 'transform: scale(1.4);'
             })
             return vnode
           }
@@ -829,7 +760,7 @@ export default defineComponent({
       if (state.checkedName.length > 0) {
         state.showMoveDialog = true
       } else {
-        ElMessage.warning($t('$itemCheckboxIsEmpty'))
+        ElMessage.error($t('$itemCheckboxIsEmpty'))
       }
     }
 
@@ -932,7 +863,7 @@ export default defineComponent({
           state.showDialog = true
         }
       } else {
-        ElMessage.warning($t('$itemCheckboxIsEmpty'))
+        ElMessage.error($t('$itemCheckboxIsEmpty'))
       }
     }
 
@@ -957,8 +888,10 @@ export default defineComponent({
       state.showDialog = false
     }
 
+    const catalogId = route.query?.catalogId
+
     const params = reactive({
-      market: route.query?.Cpage || 'rakuten',
+      market: route.query?.Cpage,
       catalog_id: route.query?.catalogId,
       track_type: route.query?.type ? route.query?.type : '',
       sort_type: 'last_30_sales',
@@ -1047,6 +980,7 @@ export default defineComponent({
     return {
       resize,
       emitDownload,
+      catalogId,
       loading,
       curPage,
       pageSize,
@@ -1083,13 +1017,12 @@ export default defineComponent({
   line-height: 250%;
 }
 
-:deep(.el-table th .cell) {
-  line-height: 120% !important;
+:deep(.el-table th.el-table__cell) {
   padding: 4px 0;
 }
 
-:deep(.el-table td.el-table__cell) {
-  padding: 2px 0;
+:deep(.el-table th .cell) {
+  line-height: 120% !important;
 }
 
 :deep(.el-pagination) {
@@ -1113,27 +1046,5 @@ export default defineComponent({
   max-width: 60px;
   vertical-align: middle;
   width: auto;
-}
-
-:deep(.postage-blue) {
-  display: inline-block;
-  padding: 0 2px;
-}
-
-:deep(.postage-green) {
-  display: inline-block;
-  padding: 0 2px;
-}
-
-:deep(.postage-red) {
-  display: inline-block;
-  padding: 0 2px;
-}
-
-:deep(.postage-yellow) {
-  background-color: #f0ad4e;
-  color: #fff;
-  display: inline-block;
-  padding: 0 2px;
 }
 </style>

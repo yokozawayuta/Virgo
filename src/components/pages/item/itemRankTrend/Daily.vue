@@ -56,12 +56,10 @@ import { NDownLoad } from 'src/util/download'
 
 import { ConditionFrame, NButton, ResultFrame } from 'src/components/'
 import NDatePicker from 'src/components/form/NDatePicker'
-import {
-  ItemChartDailyPrice,
-  ItemChartDailyRanking,
-  ItemDailyDetailTable,
-  ItemTitleTable
-} from 'src/components/pages/item/'
+import ItemChartDailyPrice from 'src/components/pages/item/itemRankTrend/partials/ItemChartDailyPrice.vue'
+import ItemChartDailyRanking from 'src/components/pages/item/itemRankTrend/partials/ItemChartDailyRanking.vue'
+import ItemDailyDetailTable from 'src/components/pages/item/itemRankTrend/partials/ItemDailyDetailTable.vue'
+import ItemTitleTable from 'src/components/pages/item/itemRankTrend/partials/ItemTitleTable.vue'
 
 import { initDate } from 'src/pages/shop/commonJs/date.js'
 

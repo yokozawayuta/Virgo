@@ -31,10 +31,8 @@ import {
 } from 'src/api/item.js'
 import { NDownLoad } from 'src/util/download'
 
-import {
-  ItemBreadcrumbOld,
-  ItemCompareResultTable
-} from 'src/components/pages/item/'
+import { ItemBreadcrumbOld } from 'src/components/pages/item/'
+import ItemCompareResultTable from 'src/components/pages/item/compare/partials/ItemCompareResultTable.vue'
 
 import Ranking from 'src/pages/item/compare/Ranking.vue'
 import Sales from 'src/pages/item/compare/Sales.vue'

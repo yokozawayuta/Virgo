@@ -176,5 +176,6 @@ export default {
   $about: '約',
   $sum: '合計',
   $deleteCatalogError:
-    'フォルダ【{catalog}】のうち、{count}商品は30日以上経過していないため削除できません。'
+    'フォルダ【{catalog}】のうち、{count}商品は30日以上経過していないため削除できません。',
+  $alreadyTracked: 'この商品は既に追加されています。'
 }

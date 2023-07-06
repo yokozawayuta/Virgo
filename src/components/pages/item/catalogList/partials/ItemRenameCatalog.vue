@@ -5,6 +5,7 @@
       effect="light"
       :offset="Number(1)"
       v-if="isToggle"
+      popper-class="tooltip"
     >
       <q-icon
         name="fas fa-edit"

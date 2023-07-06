@@ -89,3 +89,13 @@
 .category-split {
   color: #ff8000;
 }
+
+.el-popper.tooltip span {
+  display: block !important;
+  font-size: 11px;
+  max-width: 200px !important;
+}
+
+.el-popper.tooltip .el-popper__arrow {
+  display: none !important;
+}

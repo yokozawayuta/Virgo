@@ -1,28 +1,27 @@
 <template>
   <div class="grid-content">
     <span class="label">{{ $t('$searchFolder') }}</span>
-    <NInputWithBtn
-      v-model="filterWordRef"
-      :buttonLabel="$t('$search')"
-      @click="handleFilterFolder('catalogList')"
-      placeholder=""
-      :initValue="queryParam"
-      class="calc-width"
-      clearable
-    ></NInputWithBtn>
+    <div class="n-input-wrapper calc-width">
+      <el-input
+        v-model="filterWordRef"
+        @keyup="onKeyup"
+        class="input"
+        clearable
+        placeholder=""
+      ></el-input>
+      <el-button class="btn" @click="handleFilterFolder('catalogList')">
+        {{ $t('$search') }}
+      </el-button>
+    </div>
   </div>
 </template>
 <script>
 import { defineComponent, reactive, toRefs, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { NInputWithBtn } from 'src/components/'
-
 export default defineComponent({
   name: 'FilterForm',
-  components: {
-    NInputWithBtn
-  },
+  components: {},
   setup() {
     const router = useRouter()
     const route = useRoute()
@@ -31,14 +30,23 @@ export default defineComponent({
       queryParam: route.query.catalogName,
       filterWordRef: ''
     })
+
     if (state.queryParam) {
       state.filterWordRef = state.queryParam
     }
+
     const urlParams = computed(() => {
       return state.market === 'rakuten'
         ? { catalogName: state.filterWordRef }
         : { Cpage: state.market, catalogName: state.filterWordRef }
     })
+
+    const onKeyup = (e) => {
+      if (e.key === 'Enter') {
+        handleFilterFolder()
+      }
+    }
+
     const handleFilterFolder = (name) => {
       const filterKeyWord = state.filterWordRef ? state.filterWordRef : ''
       router.push({
@@ -47,7 +55,9 @@ export default defineComponent({
         query: urlParams.value
       })
     }
+
     return {
+      onKeyup,
       handleFilterFolder,
       ...toRefs(state)
     }
@@ -62,5 +72,27 @@ export default defineComponent({
 
 .calc-width {
   width: calc(100% - 110px);
+}
+
+.n-input-wrapper {
+  align-items: center;
+  display: inline-flex;
+  text-align: left;
+}
+
+.btn {
+  background-color: #337ab7;
+  border-color: #2e6da4;
+  border-left: 0;
+  border-radius: 0 5px 5px 0 !important;
+  color: #fff;
+  height: 34px !important;
+  margin-left: 0;
+  padding: 7px 12px !important;
+}
+
+:deep(.input .el-input__wrapper) {
+  border-radius: 5px 0 0 5px;
+  border-right: 0;
 }
 </style>

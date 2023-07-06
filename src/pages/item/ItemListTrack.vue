@@ -116,7 +116,8 @@ import {
   ItemCompare,
   ItemComparisonMethodDescriptionDialog,
   ItemSetTrackItemBtn,
-  ItemNoticePanel
+  ItemNoticePanel,
+  Vhtml
 } from 'src/components/pages/item/'
 
 export default {
@@ -219,32 +220,34 @@ export default {
         },
         {
           label: $t('$itemName'),
-          minWidth: 375,
+          minWidth: 210,
           prop: 'item_title',
           render(h, scope) {
+            const trimmed =
+              scope?.item_title?.length > 70
+                ? scope.item_title.substring(0, 70) + '...'
+                : scope.item_title
+
             return h(
               ElTooltip,
               {
-                content: $t('$externalLink'),
+                content: scope.item_title + ' (' + $t('$externalLink') + ')',
                 effect: 'light',
-                offset: 1
+                offset: 1,
+                'popper-class': 'tooltip'
               },
               () => [
                 h(
-                  <div>
-                    <a
-                      target="_blank"
-                      href={scope.item_url}
-                      title={
-                        scope?.item_title?.length > 100 ? scope.item_title : ''
-                      }
-                    >
-                      {' '}
-                      {scope?.item_title?.length > 100
-                        ? scope?.item_title?.substring(0, 100) + '...'
-                        : scope.item_title}
-                    </a>
-                  </div>
+                  'a',
+                  {
+                    href: scope.item_url,
+                    target: '_blank'
+                  },
+                  [
+                    h(Vhtml, {
+                      msg: trimmed
+                    })
+                  ]
                 )
               ]
             )
@@ -252,7 +255,7 @@ export default {
         },
         {
           label: $t('$category'),
-          minWidth: 210,
+          minWidth: 145,
           prop: 'index',
           render(h, scope) {
             const html = () => {
@@ -319,7 +322,7 @@ export default {
         },
         {
           label: $t('$shopName'),
-          minWidth: 100,
+          minWidth: 80,
           prop: 'shop_title',
           render(h, scope) {
             return h(
@@ -327,16 +330,17 @@ export default {
               {
                 content: $t('$externalLink'),
                 effect: 'light',
-                offset: 1
+                offset: 1,
+                'popper-class': 'tooltip'
               },
               () => [
-                h(
-                  <div>
-                    <a href={scope.shop_url} target="_blank">
-                      {scope.shop_title}
-                    </a>
-                  </div>
-                )
+                h('div', {}, [
+                  h('a', { target: '_blank', href: scope.shop_url }, [
+                    h(Vhtml, {
+                      msg: scope.shop_title
+                    })
+                  ])
+                ])
               ]
             )
           }
@@ -352,20 +356,18 @@ export default {
           minWidth: 30,
           prop: 'free_postage',
           render(h, scope) {
-            return h(
-              <div>
-                {' '}
-                <span
-                  class={
-                    scope.free_postage === '込' ? 'postage-red' : 'postage-blue'
-                  }
-                >
-                  {scope.free_postage === '込'
-                    ? $t('$isFreePostage')
-                    : $t('$notFreePostage')}
-                </span>
-              </div>
-            )
+            return h('div', {}, [
+              h(
+                'span',
+                {
+                  class:
+                    scope.free_postage === true ? 'postage-red' : 'postage-blue'
+                },
+                scope.free_postage === true
+                  ? $t('$isFreePostage')
+                  : $t('$notFreePostage')
+              )
+            ])
           }
         },
         {
@@ -568,7 +570,7 @@ export default {
         },
         {
           label: $t('$track'),
-          width: 90,
+          width: 80,
           prop: 'index',
           fixed: 'right',
           render(h, scope) {
@@ -600,7 +602,7 @@ export default {
         },
         {
           label: $t('$operate'),
-          width: 60,
+          width: 55,
           fixed: 'right',
           render(h, scope) {
             return h(
@@ -608,7 +610,8 @@ export default {
               {
                 content: $t('$gotoItemDetail'),
                 effect: 'light',
-                offset: 1
+                offset: 1,
+                'popper-class': 'tooltip'
               },
               () => [
                 h(
@@ -824,7 +827,7 @@ export default {
 }
 
 :deep(.el-table td.el-table__cell) {
-  padding: 2px 0;
+  // padding: 2px 0;
 }
 
 .tab2 {
