@@ -5,6 +5,7 @@
       <el-input
         v-model="filterWordRef"
         @keyup="onKeyup"
+        @change="onChange"
         class="input"
         clearable
         placeholder=""
@@ -41,9 +42,15 @@ export default defineComponent({
         : { Cpage: state.market, catalogName: state.filterWordRef }
     })
 
+    const onChange = () => {
+      if (state.filterWordRef === '') {
+        handleFilterFolder('catalogList')
+      }
+    }
+
     const onKeyup = (e) => {
       if (e.key === 'Enter') {
-        handleFilterFolder()
+        handleFilterFolder('catalogList')
       }
     }
 
@@ -57,6 +64,7 @@ export default defineComponent({
     }
 
     return {
+      onChange,
       onKeyup,
       handleFilterFolder,
       ...toRefs(state)

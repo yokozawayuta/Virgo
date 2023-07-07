@@ -71,6 +71,7 @@
 }
 .el-table th .cell {
   line-height: 16px !important;
+  overflow: visible;
 }
 .el-table.r-table td:not(.leave-alone) .cell {
   display: inline-block;
