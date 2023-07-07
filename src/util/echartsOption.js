@@ -80,10 +80,11 @@ export const statScatterOption = function (data) {
       }
     },
     grid: {
-      left: 50,
-      right: 50,
+      left: '3%',
+      right: '5%',
       top: 20,
-      bottom: 360 - 16 * (setSeries.length > 13 ? 0 : 13 - setSeries.length)
+      bottom: 360 - 16 * (setSeries.length > 13 ? 0 : 13 - setSeries.length),
+      containLabel: true
     },
     tooltip: {
       position: 'top',

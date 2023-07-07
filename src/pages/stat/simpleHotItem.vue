@@ -16,6 +16,7 @@
           </el-col>
           <el-col :span="3" style="min-width: 150px">
             <NStatSelect
+              class="select-sales"
               :title="$t('$stat_show_unit')"
               size="2"
               v-model="showType"
@@ -32,7 +33,7 @@
     <ResultFrame>
       <!-- <CategoryList :categoryNum="categoryNum" class="stat-chartFrame"></CategoryList> -->
       <div>
-        <el-row>
+        <el-row v-if="tableData.length > 0">
           <el-col :span="6" v-for="(item, index) in resultList" :key="index">
             <Total :title="item.title" :value="item.value"></Total>
           </el-col>
@@ -463,6 +464,8 @@ export default {
         date_end: state.dateEnd, // 结束日期
         segment_type: 'item',
         show_type: state.showType,
+        tag_group_id: prop.condition?.tag_group_id,
+        tag_id: prop.condition?.tag_id,
         sort_type: state.sortType,
         dl_type: download // 下载方式
       }
@@ -595,5 +598,8 @@ export default {
   flex-flow: row nowrap;
   align-items: center;
   justify-content: flex-end;
+}
+.select-sales {
+  min-height: 93px !important;
 }
 </style>

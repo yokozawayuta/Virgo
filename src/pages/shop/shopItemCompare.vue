@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="shop-breadCrumb">
+    <div class="shop-breadCrumb shop-breadCrumb1">
       <template v-for="(item, index) in breadCrumb" :key="index">
         <span class="split" v-if="index !== 0">></span>
         <span
@@ -10,8 +10,8 @@
           {{ item.title }}
         </span>
       </template>
-      <ItemCompare></ItemCompare>
     </div>
+    <ItemCompare></ItemCompare>
   </div>
 </template>
 <script>

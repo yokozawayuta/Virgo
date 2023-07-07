@@ -196,6 +196,11 @@ export default {
                 keywordList.unshift(state.keyword)
               }
             }
+            keywordList.forEach((item, index) => {
+              if (item === '') {
+                keywordList.splice(index, 1)
+              }
+            })
             localStorage.setItem('keyWordList', JSON.stringify(keywordList))
           }
         } else {

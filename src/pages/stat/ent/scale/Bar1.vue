@@ -160,10 +160,11 @@ export default {
       })
       seriesData.push({
         name: label,
+        barCategoryGap: 40,
         data
       })
 
-      state.height = list.length * 25
+      state.height = list.length * 28
       return {
         legend,
         seriesData,
