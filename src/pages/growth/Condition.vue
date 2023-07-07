@@ -438,32 +438,32 @@ export default defineComponent({
         if (auth.AmazonCalculationBeta) {
           resultArr.push({
             label: $t('$amazonCalculation3'),
-            value: 'beta'
+            value: 'v3'
           })
         }
         if (auth.AmazonCalculationFormal) {
           resultArr.push({
             label: $t('$amazonCalculation2'),
-            value: 'formal'
+            value: 'v2'
           })
         }
         if (auth.AmazonCalculationOrigin) {
           resultArr.push({
             label: $t('$amazonCalculation1'),
-            value: 'origin'
+            value: 'v1'
           })
         }
         options.calculationOption = resultArr
 
-        let result = 'beta'
+        let result = 'v3'
         if (auth.AmazonCalculationBetaDefault) {
-          result = 'beta'
+          result = 'v3'
         }
         if (auth.AmazonCalculationFormalDefault) {
-          result = 'formal'
+          result = 'v2'
         }
         if (auth.AmazonCalculationOriginDefault) {
-          result = 'origin'
+          result = 'v1'
         }
 
         // amazon 旧算法，没有shop成长损失功能，在marketOPtion 删除
