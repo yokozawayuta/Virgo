@@ -247,7 +247,7 @@ export default defineComponent({
         // genre
         {
           label: $t('$category'),
-          minWidth: 180,
+          minWidth: 170,
           prop: 'index',
           render(h, scope) {
             const html = () => {
@@ -272,7 +272,7 @@ export default defineComponent({
         // brand
         {
           label: $t('$brand'),
-          minWidth: 90,
+          minWidth: 80,
           prop: 'brand_title',
           render(h, scope) {
             const trimmed = () => {
@@ -296,7 +296,7 @@ export default defineComponent({
         // price
         {
           label: $t('$price3'),
-          width: 70,
+          width: 90,
           prop: 'price',
           sortable: 'custom',
           render(_, scope) {

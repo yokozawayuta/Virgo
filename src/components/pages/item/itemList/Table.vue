@@ -267,7 +267,7 @@ export default defineComponent({
       // genre
       {
         label: $t('$category'),
-        minWidth: 120,
+        minWidth: 110,
         prop: 'index',
         render(h, scope) {
           const html = () => {
@@ -333,7 +333,7 @@ export default defineComponent({
       // shop name
       {
         label: $t('$shopName'),
-        minWidth: 60,
+        minWidth: 50,
         prop: 'shop_title',
         render(h, scope) {
           return h(
@@ -359,7 +359,7 @@ export default defineComponent({
       // price
       {
         label: route.query?.Cpage === 'amazon' ? $t('$price3') : $t('$price2'),
-        width: 70,
+        width: 90,
         prop: 'price',
         sortable: 'custom',
         render(_, scope) {
