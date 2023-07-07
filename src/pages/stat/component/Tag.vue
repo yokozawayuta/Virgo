@@ -32,7 +32,7 @@
   </div>
   <NDialog
     v-model="dialogVisible"
-    width="30%"
+    width="688px"
     align-center
     @close="closeDialog"
   >
@@ -48,7 +48,7 @@
         class="item"
         v-for="item in detailTag"
         :key="item.id"
-        @click="emitTag({ type: 'tag_id', value: item.id })"
+        @click="selectTag(item.id)"
       >
         <q-icon name="fas fa-caret-right"></q-icon>
         {{ item.title }}
@@ -120,13 +120,18 @@ export default {
     function emitTag(params) {
       emit('getTags', params)
     }
+    function selectTag(id) {
+      closeDialog()
+      emitTag({ type: 'tag_id', value: id })
+    }
     return {
       ...toRefs(state),
       detailTag,
       search,
       closeDialog,
       emitTag,
-      showDialog
+      showDialog,
+      selectTag
     }
   }
 }
@@ -200,11 +205,18 @@ p {
 .detailList {
   max-height: 500px;
   overflow-y: auto;
+  display: flex;
+  flex-flow: row wrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+
   .item {
-    width: 30%;
+    width: 33%;
     display: inline-block;
     color: #0d54ac;
+    font-size: 13px;
     cursor: pointer;
+    margin-bottom: 10px;
     &:hover {
       text-decoration: underline;
     }

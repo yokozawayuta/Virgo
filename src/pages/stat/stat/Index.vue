@@ -10,7 +10,7 @@
         type="pro"
         v-model="condition"
         ref="conditionRef"
-        @search="searchData"
+        @search="getReload"
       ></LeftCondition>
     </div>
     <div class="right-content">
@@ -201,7 +201,14 @@ export default {
       }
       state.scaleRef.getData()
     }
-
+    function getReload($event) {
+      if (isTagGroup.value) {
+        state.tab = '1'
+      } else if (isTag.value) {
+        state.tab = '5'
+      }
+      searchData($event)
+    }
     function searchData(categoryArr) {
       if (isTagGroup.value) {
         state.tabList = [
@@ -246,7 +253,7 @@ export default {
         })
       } else if (state.tab === '1') {
         nextTick(async () => {
-          if (state.scaleRef.conditionFinish) {
+          if (state.scaleRef?.conditionFinish) {
             state.scaleRef.getData()
           } else {
             await state.scaleRef.getDateRange()
@@ -255,7 +262,7 @@ export default {
         })
       } else if (state.tab === '2') {
         nextTick(async () => {
-          if (state.trendRef.conditionFinish) {
+          if (state.trendRef?.conditionFinish) {
             state.trendRef.getData()
           } else {
             await state.trendRef.getDateRange()
@@ -264,7 +271,7 @@ export default {
         })
       } else if (state.tab === '4') {
         nextTick(async () => {
-          if (state.hotShopRef.conditionFinish) {
+          if (state.hotShopRef?.conditionFinish) {
             state.hotShopRef.getData()
           } else {
             await state.hotShopRef.getDateRange()
@@ -306,6 +313,7 @@ export default {
       switchTab,
       handleResearch,
       searchData,
+      getReload,
       isTag,
       isTagGroup,
       isSimple,

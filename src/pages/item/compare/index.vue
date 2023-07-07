@@ -131,24 +131,27 @@ export default defineComponent({
     }
 
     const fetchMonthlyData = () => {
-      if (!dayStartRef.value || !dayEndRef.value || !state.uniqueItemCodes) {
-        return
-      }
-      const checked = cloneDeep(checkedUniqueItemCodesRef.value)
       let uic = []
-      if (state.isShop) {
+      if (!state.isShop) {
+        if (!dayStartRef.value || !dayEndRef.value || !state.uniqueItemCodes) {
+          return
+        }
+        const checked = cloneDeep(checkedUniqueItemCodesRef.value)
+        uic =
+          checked?.length !== 0 &&
+          checked?.length < state.uniqueItemCodes?.length
+            ? checked
+            : state.uniqueItemCodes
+      } else {
         const itemData = getCompareShop(
           (route.query.Cpage || 'rakuten') + 'NewItemIds'
         )
         uic = itemData.map((item) => {
           return item.unique_item_code
         })
-      } else {
-        uic =
-          checked?.length !== 0 &&
-          checked?.length < state.uniqueItemCodes?.length
-            ? checked
-            : state.uniqueItemCodes
+        if (!dayStartRef.value || !dayEndRef.value || !uic) {
+          return
+        }
       }
 
       const params = {
@@ -162,7 +165,6 @@ export default defineComponent({
       if (monthlySalesResultRef.value) {
         monthlySalesResultRef.value = null
       }
-      console.log(params)
       getItemsTrendSales(params)
         .then((res) => {
           if (res.data.code === RESPONSE_CODE_SUCCESS) {

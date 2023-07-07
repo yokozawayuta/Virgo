@@ -22,11 +22,12 @@
       <h6 @click="clickAll">
         {{ $t('$condition5') }}
       </h6>
+      {{ $t('$stat_add_item_title18') }}
       <el-switch
         v-model="filterTreeLabel"
         size="small"
-        active-text="不显示删除类目"
-        inactive-text="显示删除类目"
+        active-text=""
+        inactive-text=""
       />
 
       <NInputWithBtn
@@ -39,7 +40,7 @@
       <el-tree
         id="tree"
         ref="treeRef"
-        :class="['tree', filterTreeLabel ? 'needHidden' : '']"
+        :class="['tree', filterTreeLabel ? '' : 'needHidden']"
         :data="treeOption"
         :props="defaultProps"
         :highlight-current="true"
@@ -154,25 +155,6 @@
       <div class="errorMsg" v-if="!passValidate">{{ $t('$condition34') }}</div>
     </div>
 
-    <div v-if="authVisiableMap.get('age').value" class="q-mt-md">
-      <p>
-        {{ $t('$condition13') }}
-        <Tooltip :msg="$t('$condition14')"></Tooltip>
-      </p>
-      <el-select
-        v-model="condition.age"
-        placeholder=" "
-        :disabled="ageDisabled"
-      >
-        <el-option :label="$t('$condition15')" :value="0" />
-        <el-option :label="$t('$condition16')" :value="1" />
-        <el-option :label="$t('$condition17')" :value="2" />
-        <el-option :label="$t('$condition18')" :value="3" />
-        <el-option :label="$t('$condition19')" :value="4" />
-        <el-option :label="$t('$condition20')" :value="5" />
-      </el-select>
-    </div>
-
     <div v-if="authVisiableMap.get('gender').value" class="q-mt-md">
       <p>{{ $t('$condition21') }}</p>
       <el-select v-model="condition.gender" placeholder=" ">
@@ -265,14 +247,12 @@ import { getMonthsInRange } from 'src/util/date.js'
 
 import DateRange from 'src/components/DateRange'
 import NInputWithBtn from 'src/components/NInputWithBtn'
-import Tooltip from 'src/components/Tooltip'
 
 import Tag from './Tag'
 
 export default {
   name: 'LeftCondition',
   components: {
-    Tooltip,
     NInputWithBtn,
     DateRange,
     Tag
@@ -337,7 +317,7 @@ export default {
       conditionFinish: false,
       amazontreeOptions: [],
       parentArr: [],
-      filterTreeLabel: true
+      filterTreeLabel: false
     })
     const customNodeClass = (data, node) => {
       if (
@@ -406,9 +386,6 @@ export default {
         if (authVisiableMap.get('gender').value) {
           condition.value.gender = condition.value.gender || 0
         }
-        if (authVisiableMap.get('age').value) {
-          condition.value.age = condition.value.age || 0
-        }
         if (authVisiableMap.get('date').value) {
           if (!condition.value.date_start) {
             if (state.monthOption.length >= 6 && props.type === 'pro') {
@@ -436,9 +413,7 @@ export default {
         if (authVisiableMap.get('gender').value) {
           condition.value.gender = 0
         }
-        if (authVisiableMap.get('age').value) {
-          condition.value.age = 0
-        }
+
         if (authVisiableMap.get('date').value) {
           if (state.monthOption.length >= 6) {
             condition.value.date_start =
@@ -637,15 +612,6 @@ export default {
             ['rakuten'].includes(props.market) &&
             ['ent'].includes(props.type) &&
             getAllAuthEnt('AttributeGender')
-        )
-      ],
-      [
-        'age',
-        computed(
-          () =>
-            ['rakuten'].includes(props.market) &&
-            ['ent'].includes(props.type) &&
-            getAllAuthEnt('AttributeAge')
         )
       ],
       ['maker', computed(() => ['ent'].includes(props.type))],
@@ -1369,6 +1335,7 @@ export default {
 
   :deep(.el-tree-node__label) {
     color: #0d54ac;
+    font-size: 12px;
   }
 
   :deep(.el-tree-node) {
@@ -1460,6 +1427,7 @@ export default {
     // }
     // padding-top: 3px;
     color: #0d54ac;
+    padding: 2px 4px;
   }
   :deep(
       .el-tree--highlight-current
@@ -1511,6 +1479,7 @@ export default {
 }
 .item {
   color: #0d54ac;
+  font-size: 12px;
   cursor: pointer;
   &:hover {
     text-decoration: underline;
