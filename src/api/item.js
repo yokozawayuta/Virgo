@@ -32,7 +32,7 @@ export async function getCatalogList(params) {
 export async function getItemList(params) {
   const res = await _post(ITEM_URL.GETITEMLIST, params)
   if (res.data.code === RESPONSE_CODE_SUCCESS) {
-    // console.log(res.data.data)
+    //
   }
   return res
 }
@@ -110,6 +110,12 @@ export async function noticeItemByUrl(params) {
       rules: ['noEmpty'],
       params: ['item_url'],
       errorHandle: 'errorParams'
+    },
+    {
+      key: 'item_url',
+      rules: ['isUrl'],
+      params: ['item_url'],
+      errorHandle: 'errorUrl'
     }
   ]
   const validator = new Validator(rules, params)

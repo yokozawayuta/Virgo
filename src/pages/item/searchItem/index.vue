@@ -101,7 +101,6 @@ export default defineComponent({
       order_type: 'desc', // asc
       dl_type: '' // ["xls", "csv"]
     })
-
     provide('searchParams', searchParamsRef)
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
@@ -141,11 +140,11 @@ export default defineComponent({
 
     const child = ref(null)
     const search = () => {
-      child.value.queryData(1, true)
+      child.value.fetchItemData('search', searchParamsRef.value)
     }
     const childAmazon = ref(null)
     const searchAmazon = () => {
-      childAmazon.value.queryData(1, true)
+      childAmazon.value.fetchItemData('search', searchParamsRef.value)
     }
     return {
       child,

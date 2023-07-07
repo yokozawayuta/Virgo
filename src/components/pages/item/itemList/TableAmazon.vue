@@ -107,7 +107,8 @@ import {
   inject,
   ref,
   watch,
-  toRaw
+  toRaw,
+  nextTick
 } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
@@ -562,21 +563,21 @@ export default defineComponent({
         // seller
         {
           label: $t('$visitors'),
-          minWidth: 40,
+          minWidth: 50,
           prop: 'shop_count',
           sortable: 'custom'
         },
         // FBA seller
         {
           label: $t('$fba') + $t('$visitors'),
-          minWidth: 40,
+          minWidth: 50,
           prop: 'shop_fba_count',
           sortable: 'custom'
         },
         // updated_at
         {
           label: $t('$updateTime'),
-          minWidth: 40,
+          minWidth: 50,
           prop: 'updated_at',
           sortable: 'custom',
           render(h, scope) {
@@ -592,7 +593,7 @@ export default defineComponent({
         // date
         {
           label: $t('$addTime'),
-          minWidth: 40,
+          minWidth: 50,
           prop: 'notice_date',
           sortable: 'custom',
           render(h, scope) {
@@ -899,7 +900,10 @@ export default defineComponent({
     })
 
     const fetchItemData = (type, info) => {
-      if (type === 'order') {
+      alert('umm')
+      if (type === 'search') {
+        alert('search')
+      } else if (type === 'order') {
         params.sort_type = info.prop
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'
         defaultSort.value.prop = info.prop
@@ -909,7 +913,10 @@ export default defineComponent({
       } else if (type === 'download') {
         NDownLoad({ ...params, dl_type: info }, ITEM_URL.GETITEMLIST, info)
       }
-      queryData(1, true)
+      nextTick(() => {
+        alert('next')
+        queryData(1, true)
+      })
     }
 
     const resultFunction = (data) => {

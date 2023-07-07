@@ -627,8 +627,13 @@ export default defineComponent({
       }
     }
 
+    const asin = route?.query?.asin
+    if (asin) {
+      state.asin = asin
+    }
+
     onMounted(() => {
-      if (route.query?.cid_path) {
+      if (route.query?.cid_path || route?.query?.asin) {
         search()
       }
     })

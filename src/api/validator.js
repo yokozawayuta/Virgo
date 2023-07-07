@@ -59,6 +59,11 @@ class ValidatorRules {
       return false
     }
   }
+
+  isUrl(url) {
+    const pattern = /^https?:\/\/.*$/
+    return pattern.test(url)
+  }
 }
 
 class ErrorHandle {
@@ -76,6 +81,10 @@ class ErrorHandle {
 
   errorMax() {
     ElMessage.error('文字数制限を超えています。')
+  }
+
+  errorUrl() {
+    ElMessage.error('正しいURLではありません')
   }
 }
 

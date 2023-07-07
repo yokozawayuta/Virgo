@@ -19,7 +19,7 @@
 </template>
 <script>
 import { defineComponent, reactive, toRefs, inject } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
@@ -31,6 +31,7 @@ export default defineComponent({
   components: {},
   setup() {
     const route = useRoute()
+    const router = useRouter()
     const state = reactive({
       refresh: inject('refresh'),
       market: route.query?.Cpage || 'rakuten',
@@ -54,6 +55,27 @@ export default defineComponent({
     }
 
     const addItemByURL = () => {
+      const asinPattern = /^[A-Z0-9]{10}$/
+      const pattern = /^https?:\/\/.*$/
+      const isUrl = pattern.test(state.inputUrl)
+      const isAsin = asinPattern.test(state.inputUrl)
+      if (isUrl) {
+        doNoticeItemByUrl()
+      } else if (isAsin && route.query?.Cpage === 'amazon') {
+        ElMessage.success($t('$searchByAsin'))
+        router.push({
+          name: 'searchItem',
+          state: {},
+          query: {
+            Cpage: 'amazon',
+            asin: state.inputUrl,
+            catalogId: state.catalogId
+          }
+        })
+      }
+    }
+
+    const doNoticeItemByUrl = () => {
       noticeItemByUrl({
         market: state.market,
         item_url: trimmed(state.inputUrl),
@@ -63,16 +85,28 @@ export default defineComponent({
           state.refresh = true
           ElMessage.success('1' + $t('$itemTrackSuccess'))
         } else {
+          // FIXME: 30日売上がない商品の場合もしくは既に存在する事を判別してエラーを出す
           ElMessage.error($t('$alreadyTracked'))
         }
         state.inputUrl = ''
         document.getElementById('inputUrl').value = ''
       })
     }
+
+    const linkTo = (name) => {
+      router.push({
+        name,
+        state: { catalogTitle: state.catalogTitle, catalogId: state.catalogId },
+        query: { Cpage: state.market, catalogId: state.catalogId }
+      })
+    }
+
     return {
+      linkTo,
       onKeyup,
       trimmed,
       addItemByURL,
+      doNoticeItemByUrl,
       ...toRefs(state)
     }
   }
