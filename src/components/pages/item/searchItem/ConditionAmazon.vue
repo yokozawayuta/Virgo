@@ -305,6 +305,7 @@ export default defineComponent({
     NButton,
     NInput
   },
+  emits: ['searchAmazon'],
   injects: ['showDialog', 'checkedName', 'formSize', 'searchParams'],
   setup(_, { emit }) {
     const route = useRoute()
@@ -382,6 +383,7 @@ export default defineComponent({
 
     const search = () => {
       state.injectSearchParams = params.value
+      emit('searchAmazon')
     }
 
     const minNumberHundred = (val) => {

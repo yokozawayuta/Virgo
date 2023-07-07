@@ -263,6 +263,7 @@ export default defineComponent({
     NSelect,
     Tooltip
   },
+  emits: ['search'],
   injects: ['showDialog', 'checkedName', 'formSize'],
   setup(_, { emit }) {
     const route = useRoute()
@@ -339,6 +340,7 @@ export default defineComponent({
 
     const search = () => {
       state.injectSearchParams = params.value
+      emit('search')
     }
 
     const minNumberThousand = (val) => {

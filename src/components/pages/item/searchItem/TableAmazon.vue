@@ -82,7 +82,7 @@
   <ItemCompare @compare="compare" @clearItems="clearItems"></ItemCompare>
 </template>
 <script>
-import { defineComponent, inject, reactive, toRefs, watch, ref } from 'vue'
+import { defineComponent, inject, reactive, toRefs, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import { ElMessage, ElTooltip } from 'element-plus'
@@ -784,13 +784,6 @@ export default defineComponent({
       resData,
       queryData
     } = useMixPagination(mixParams)
-
-    watch(
-      () => state.params,
-      () => {
-        fetchItemData('search', '')
-      }
-    )
 
     return {
       resize,

@@ -82,15 +82,7 @@
   <ItemCompare />
 </template>
 <script>
-import {
-  defineComponent,
-  inject,
-  reactive,
-  toRefs,
-  watch,
-  ref,
-  computed
-} from 'vue'
+import { defineComponent, inject, reactive, toRefs, ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { ElMessage, ElTooltip } from 'element-plus'
@@ -876,13 +868,6 @@ export default defineComponent({
       resData,
       queryData
     } = useMixPagination(mixParams)
-
-    watch(
-      () => state.params,
-      () => {
-        fetchItemData('search', '')
-      }
-    )
 
     return {
       insertLineBreaks,
