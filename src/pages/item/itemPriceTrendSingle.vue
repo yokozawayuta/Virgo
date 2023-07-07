@@ -1,40 +1,43 @@
 <template>
-  <item-price-trend-bread-crumb :current-bread-crumb="currentBreadCrumb" />
+  <div v-loading="isLoadingAll">
+    <ItemPriceTrendBreadCrumb :current-bread-crumb="currentBreadCrumb" />
 
-  <item-price-trend-tab :selected-tab="selectedTab" :list-of-asin="listOfAsin">
-    <div class="main-box">
-      <Condition
-        :conditionState="conditionState"
-        :itemState="itemState"
-        @get-result="getItemDetail"
-      />
-      <Result
-        :isLoading="isLoading"
-        :conditionState="conditionState"
-        :resultState="resultState"
-        :monthlyConditionState="monthlyConditionState"
-        :showingType="showingType"
-        @get-result="getTrendSales"
-        @download="download"
-        @downloadMonth="downloadMonth"
-      />
-    </div>
-  </item-price-trend-tab>
+    <ItemPriceTrendTab :selectedTab="selectedTab" :listOfAsin="listOfAsin" >
+      <div class="main-box">
+        <Condition
+          :conditionState="conditionState"
+          :itemState="itemState"
+          @get-result="getItemDetail"
+        />
+        <Result
+          :isLoading="isLoading"
+          :conditionState="conditionState"
+          :resultState="resultState"
+          :monthlyConditionState="monthlyConditionState"
+          :showingType="showingType"
+          @get-result="getTrendSales"
+          @download="download"
+          @downloadMonth="downloadMonth"
+        />
+      </div>
+    </ItemPriceTrendTab>
+  </div>
 </template>
 
 <script>
 import { defineComponent, onMounted, reactive, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
 
 import {
   getItemsTrendSales,
   getItemTrendDetail,
+  getRelationAsins,
   ITEM_URL
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
-import { NDownLoad } from 'src/util'
+import { NDownLoad, arrayToString, getAddDate } from 'src/util'
 import { getMonthsInRange } from 'src/util/date.js'
 
 import ItemPriceTrendBreadCrumb from 'src/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
@@ -42,6 +45,7 @@ import Condition from 'src/components/pages/item/itemPriceTrendSingle/Condition.
 import Result from 'src/components/pages/item/itemPriceTrendSingle/Result.vue'
 import ItemPriceTrendTab from 'src/components/pages/item/tab/ItemPriceTrendTab.vue'
 
+// FIXME: use shop,but current page is item
 import { initDate } from 'src/pages/shop/commonJs/date'
 
 export default defineComponent({
@@ -53,40 +57,40 @@ export default defineComponent({
   },
   setup(props, { emit }) {
     const route = useRoute()
-    const router = useRouter()
-    console.log(router)
+
     const { dateStart, dateEnd } = initDate('amazon')
     const market = 'amazon'
-    const listOfAsin = ['listOfAsin']
 
+    const listOfAsin = ref([])
+    const isLoadingAll = ref(false)
     const selectedTab = ref('')
     const currentBreadCrumb = ref([])
-    const isLoading = ref(true)
+    const isLoading = ref(false)
     const showingType = ref(1)
+
+    const uic = decodeURIComponent(
+      arrayToString(route.query?.unique_item_code) || ''
+    )
 
     const conditionState = reactive({
       market,
       date_type: 'day',
       reportType: 1,
-      unique_item_code: route.query?.unique_item_code
-        ? decodeURIComponent(route.query?.unique_item_code)
-        : '',
+      unique_item_code: uic,
       startDate: dateStart,
       endDate: dateEnd
     })
 
     const thisYear = new Date(dayjs(dateStart).format('YYYY-MM'))
-    const lastTear = thisYear.setFullYear(thisYear.getFullYear() - 1)
+    const lastYear = getAddDate(thisYear, 'year', -1)
 
     const monthlyConditionState = reactive({
       market,
       date_type: 'month',
-      unique_item_code: route.query?.unique_item_code
-        ? decodeURIComponent(route.query?.unique_item_code)
-        : '',
-      startDate: dayjs(dateStart).format('YYYY-MM'),
-      endDate: dayjs(dateEnd).format('YYYY-MM'),
-      options: getMonthsInRange(lastTear, dateEnd)
+      unique_item_code: uic,
+      startDate: dayjs(lastYear).format('YYYY-MM'),
+      endDate: dayjs(thisYear).format('YYYY-MM'),
+      options: getMonthsInRange(lastYear, dateEnd)
     })
 
     const itemState = reactive({
@@ -108,6 +112,30 @@ export default defineComponent({
       categoryRanks: []
     })
 
+    const getItemsAsin = async () => {
+      const toDay = new Date()
+      const last30Day = getAddDate(toDay, 'day', -30)
+      const params = {
+        unique_item_code: conditionState.unique_item_code,
+        date_type: 'day',
+        date_start: dayjs(last30Day).format('YYYY-MM-DD'),
+        date_end: dayjs(toDay).format('YYYY-MM-DD')
+      }
+
+      const {
+        data: { data }
+      } = await getRelationAsins(params)
+
+      listOfAsin.value = data.top10.map((list) => {
+        return {
+          unique_item_code: list.unique_item_code,
+          asin: list.asin,
+          item_url: list.item_url,
+          sales: list.sales || 0
+        }
+      })
+    }
+
     const getItemDetail = async () => {
       isLoading.value = true
       const params = {
@@ -117,29 +145,31 @@ export default defineComponent({
         date_end: conditionState.endDate,
         with_sales: 1 // amazonの場合は常に1で取得
       }
+
       const { data } = await getItemTrendDetail(params)
       const info = data.data.info
       itemState.itemTitle = info.item_title
       itemState.itemImage = info.item_image
       itemState.itemUrl = info.item_url
-      itemState.rankAsin = info.asin
+      itemState.asin = info.asin
       itemState.price = info.price
       itemState.reviewNum = info.review_num
       itemState.reviewRate = info.review_rate
       itemState.updatedAt = info.updated_at
+      selectedTab.value = info.asin
 
       resultState.prices = data.data.price
       resultState.minPrices = data.data.min_price
       resultState.categoryRanks = data.data.category_rank
       resultState.sales = data.data.sales_data
 
-      isLoading.value = false
       showingType.value = conditionState.reportType
 
       currentBreadCrumb.value = [
         { linkName: info.item_title },
         { linkName: $t('$gotoItemDetail') }
       ]
+      isLoading.value = false
     }
 
     const getTrendSales = async () => {
@@ -188,9 +218,12 @@ export default defineComponent({
     }
 
     onMounted(() => {
-      Promise.all([getItemDetail(), getTrendSales()]).finally(() => {
-        isLoading.value = false
-      })
+      isLoadingAll.value = true
+      Promise.all([getItemsAsin(), getItemDetail(), getTrendSales()]).finally(
+        () => {
+          isLoadingAll.value = false
+        }
+      )
     })
     return {
       conditionState,
@@ -201,6 +234,7 @@ export default defineComponent({
       itemState,
       resultState,
       isLoading,
+      isLoadingAll,
       showingType,
       download,
       getItemDetail,
