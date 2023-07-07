@@ -31,13 +31,11 @@ import {
 } from 'src/api/item.js'
 import { NDownLoad } from 'src/util/download'
 
-import {
-  ItemBreadcrumbOld,
-  ItemCompareResultTable
-} from 'src/components/pages/item/'
+import { ItemBreadcrumbOld } from 'src/components/pages/item/'
+import Ranking from 'src/components/pages/item/compare/Ranking.vue'
+import Sales from 'src/components/pages/item/compare/Sales.vue'
+import ItemCompareResultTable from 'src/components/pages/item/compare/partials/ItemCompareResultTable.vue'
 
-import Ranking from 'src/pages/item/compare/Ranking.vue'
-import Sales from 'src/pages/item/compare/Sales.vue'
 import { getCompareShop } from 'src/pages/shop/list/compare/compare.js'
 export default defineComponent({
   name: 'ItemCompareIndex',

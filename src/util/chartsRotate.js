@@ -9,8 +9,8 @@ function computedTextWidth(text, fontSize = 14) {
     document.body.appendChild(span)
   }
   span.style.fontSize = `${fontSize}px`
-  text = text.replace(/\r\n/g, '<br>')
-  text = text.replace(/\n/g, '<br>')
+  text = text?.replace(/\r\n/g, '<br>')
+  text = text?.replace(/\n/g, '<br>')
   span.innerHTML = text
   return span.offsetWidth
 }

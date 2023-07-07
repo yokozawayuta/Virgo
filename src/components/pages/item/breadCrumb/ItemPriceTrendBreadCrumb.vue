@@ -38,7 +38,6 @@ const state = reactive({
 })
 
 const catalogId = route.query?.catalogId || 0
-console.log(catalogId)
 
 onMounted(async () => {
   try {

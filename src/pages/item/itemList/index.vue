@@ -64,10 +64,9 @@ import {
 import { useRouter, useRoute } from 'vue-router'
 
 import { ItemBreadcrumbOld, ItemBreadCrumb } from 'src/components/pages/item/'
-
-import Condition from 'src/pages/item/itemList/Condition'
-import ResultTable from 'src/pages/item/itemList/Table'
-import ResultTableAmazon from 'src/pages/item/itemList/TableAmazon'
+import Condition from 'src/components/pages/item/itemList/Condition.vue'
+import ResultTable from 'src/components/pages/item/itemList/Table.vue'
+import ResultTableAmazon from 'src/components/pages/item/itemList/TableAmazon.vue'
 
 export default defineComponent({
   components: {

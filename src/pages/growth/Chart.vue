@@ -106,7 +106,7 @@ export default defineComponent({
                 '<br/>' +
                 tar.seriesName +
                 ' : ' +
-                numFormat(tar.value)
+                numFormat(tar.value / 1000)
               )
             }
           },
@@ -136,7 +136,7 @@ export default defineComponent({
             type: 'value',
             axisLabel: {
               formatter: function (value, index) {
-                return numFormat(value) + $t('$kunit')
+                return numFormat(value / 1000) + $t('$kunit')
               }
             }
           },

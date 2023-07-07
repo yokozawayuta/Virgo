@@ -141,7 +141,16 @@ export default defineComponent({
         state.snapShot.categoryState
       )
       let i = 1
-      if (state.condition.cid_path * 1 === 0) {
+      function all0() {
+        const map = {
+          rakuten: '1#0@',
+          yahoo: '2#0@',
+          amazon: state.condition.amazontree ? '3#0@' : '0'
+        }
+        return map[state.condition.market]
+      }
+
+      if (state.condition.cid_path === all0()) {
         i = 0
       }
 

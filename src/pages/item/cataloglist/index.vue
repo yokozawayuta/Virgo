@@ -27,9 +27,8 @@ import { defineComponent, ref, provide, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
-
-import Condition from './Condition'
-import ResultTable from './Table'
+import Condition from 'src/components/pages/item/catalogList/Condition.vue'
+import ResultTable from 'src/components/pages/item/catalogList/Table.vue'
 
 export default defineComponent({
   name: 'ItemCatalogListIndex',

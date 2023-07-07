@@ -2,6 +2,10 @@ export default {
   $all: 'ALL',
   $asinAnalysis: 'ASIN分析',
   $asinList: 'ASIN一覧 ',
+  $asinAll: 'ASIN全体',
+  $asinTop10Share: '直近30日間top10子ASINシェア',
+  $asinSalesUnit: '売上指数',
+  $asinSalesShare: 'シェア',
   $item: '商品',
   $itemAnalysis: '商品分析',
   $itemListTrackAll: '商品全閲覧',
@@ -153,6 +157,10 @@ export default {
   $newItemName: '新商品名',
   $oldItemName: '旧商品名',
   $selectPeriod: '期間選択',
+  $sellerSales: '出品者売上',
+  $last_7_sales: '最近7日 売上指数（千円）',
+  $last_14_sales: '最近14日 売上指数（千円）',
+  $last_30_sales: '最近30日 売上指数（千円）',
   $yen: '円',
   $multiple: '倍',
   $nowDisplayAndMax: '現在表示中/追跡上限',
@@ -176,5 +184,6 @@ export default {
   $about: '約',
   $sum: '合計',
   $deleteCatalogError:
-    'フォルダ【{catalog}】のうち、{count}商品は30日以上経過していないため削除できません。'
+    'フォルダ【{catalog}】のうち、{count}商品は30日以上経過していないため削除できません。',
+  $alreadyTracked: 'この商品は既に追加されています。'
 }
