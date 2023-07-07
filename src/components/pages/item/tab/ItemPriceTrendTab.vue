@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="b-flex stat-tab-content" v-if="props.selectedTab">
+    <div class="b-flex stat-tab-content" v-if="selectedTab">
       <div
         :class="{
           'stat-tab': true,
@@ -8,17 +8,18 @@
         }"
         @click="linkToItemPriceTrend"
       >
-        <i class="fa fa-fw fa-cubes" />
-        {{ $t('$itemAll') }}
+        {{ $t('$asinAll') }}
       </div>
       <div
-        v-for="asin in listOfAsin"
-        v-bind:key="asin"
-        :class="{ 'stat-tab': true, 'stat-tab-active': selectedTab === asin }"
-        @click="linkToAsin(asin)"
+        v-for="list in listOfAsin"
+        v-bind:key="list.asin"
+        :class="{
+          'stat-tab': true,
+          'stat-tab-active': selectedTab === list.asin
+        }"
+        @click="selectedTab !== list.asin && linkToAsin(list.unique_item_code)"
       >
-        <i class="fa fa-w fa-chart-line" />
-        {{ asin }}
+        {{ list.asin }}
       </div>
     </div>
     <div class="tab-contents">
@@ -33,16 +34,23 @@ import { useRoute, useRouter } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 const router = useRouter()
 const route = useRoute()
-const props = defineProps(['selectedTab', 'listOfAsin'])
-const selectedTab = props.selectedTab || ''
-const listOfAsin = props.listOfAsin || []
-const { query } = route
+defineProps(['selectedTab', 'listOfAsin'])
 
 const linkToItemPriceTrend = () => {
+  const query = {
+    Cpage: route.query.Cpage,
+    catalogId: route.query.catalogId,
+    unique_item_code: route.query.unique_item_code
+  }
   router.push({ path: '/item/itemPriceTrend', query })
 }
-const linkToAsin = (asin) => {
-  // FIXME: 実際にはasinをuniq_item_codeに変える必要がある
-  router.push({ path: '/item/itemPriceTrendSingle', query })
+const linkToAsin = (itemCode) => {
+  router.push({
+    path: '/item/itemPriceTrendSingle',
+    query: {
+      ...route.query,
+      unique_item_code: itemCode
+    }
+  })
 }
 </script>
