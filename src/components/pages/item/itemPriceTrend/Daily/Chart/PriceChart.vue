@@ -5,15 +5,8 @@
       {{ $t('$price2') }}
     </template>
     <template #content>
-      <div v-loading="isLoading">
-        <div v-loading="isLoading">
-          <div class="chart-title">{{ $t('$price2') }}</div>
-          <div
-            id="price-trend-line-chart"
-            :style="{ minHeight: '400px' }"
-          ></div>
-        </div>
-      </div>
+      <div class="chart-title">{{ $t('$price2') }}</div>
+      <div id="price-trend-line-chart" :style="{ minHeight: '400px' }"></div>
     </template>
     <template #btns>
       <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
