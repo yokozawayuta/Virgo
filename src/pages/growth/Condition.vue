@@ -32,7 +32,8 @@
                 :label="item.label"
                 :value="item.value"
                 :disabled="
-                  tab === 'shop' && item.value.split('_')[0] !== market
+                  tab === 'shop' &&
+                  item.value.split('#:@')[0] !== marketMap[market]
                 "
                 @click="handleClick(item.label)"
               />
@@ -348,6 +349,12 @@ export default defineComponent({
       }
     }
 
+    const marketMap = {
+      rakuten: '1',
+      yahoo: '2',
+      amazon: '3'
+    }
+
     function getFirstAllowedNoticeOption() {
       let value = '',
         label = ''
@@ -359,7 +366,7 @@ export default defineComponent({
         } else {
           for (let i = 0; i < options.noticeOption.length; i++) {
             const item = options.noticeOption[i]
-            if (item.value.split('_')[0] === condition.market) {
+            if (item.value.split('#:@')[0] === marketMap[condition.market]) {
               value = item.value
               label = item.label
               break
@@ -455,7 +462,7 @@ export default defineComponent({
         }
         options.calculationOption = resultArr
 
-        let result = 'v3'
+        let result = 'v2'
         if (auth.AmazonCalculationBetaDefault) {
           result = 'v3'
         }
@@ -634,7 +641,8 @@ export default defineComponent({
       handleUpdateNotice,
       emitSearch,
       handleClick,
-      initCondition
+      initCondition,
+      marketMap
     }
   }
 })

@@ -82,15 +82,7 @@
   <ItemCompare />
 </template>
 <script>
-import {
-  defineComponent,
-  inject,
-  reactive,
-  toRefs,
-  watch,
-  ref,
-  computed
-} from 'vue'
+import { defineComponent, inject, reactive, toRefs, ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { ElMessage, ElTooltip } from 'element-plus'
@@ -254,7 +246,7 @@ export default defineComponent({
       // shop name
       {
         label: $t('$shopName'),
-        minWidth: 70,
+        minWidth: 60,
         prop: 'shop_url',
         render(h, scope) {
           return h(
@@ -280,7 +272,7 @@ export default defineComponent({
       // genre
       {
         label: $t('$category'),
-        minWidth: 100,
+        minWidth: 90,
         prop: 'index',
         render(h, scope) {
           const html = () => {
@@ -305,7 +297,7 @@ export default defineComponent({
       // price
       {
         label: $t('$price2'),
-        width: 70,
+        width: 90,
         prop: 'price',
         sortable: 'custom',
         render(_, scope) {
@@ -335,7 +327,7 @@ export default defineComponent({
         // fee
         {
           label: $t('$freePostage'),
-          minWidth: 45,
+          width: 30,
           prop: 'free_postage',
           render(h, scope) {
             return h('div', {}, [
@@ -359,7 +351,7 @@ export default defineComponent({
         // stock
         {
           label: $t('$inventory'),
-          width: 45,
+          width: 30,
           prop: 'has_inventory',
           render(h, scope) {
             return h('div', {}, [
@@ -876,13 +868,6 @@ export default defineComponent({
       resData,
       queryData
     } = useMixPagination(mixParams)
-
-    watch(
-      () => state.params,
-      () => {
-        fetchItemData('search', '')
-      }
-    )
 
     return {
       insertLineBreaks,

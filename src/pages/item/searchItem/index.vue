@@ -15,13 +15,17 @@
     </div>
   </div>
   <div class="main-box item">
-    <Condition v-if="market === 'rakuten' || market === 'yahoo'" />
-    <ConditionAmazon v-else />
+    <Condition
+      v-if="market === 'rakuten' || market === 'yahoo'"
+      @search="search"
+    />
+    <ConditionAmazon v-else @searchAmazon="searchAmazon" />
     <ResultTable
       v-if="market === 'rakuten' || market === 'yahoo'"
       :params="params"
+      ref="child"
     />
-    <ResultTableAmazon v-else :params="params" />
+    <ResultTableAmazon v-else :params="params" ref="childAmazon" />
   </div>
 </template>
 
@@ -60,7 +64,7 @@ export default defineComponent({
     'formSize',
     'compareItems'
   ],
-  setup() {
+  setup(prop, { emit }) {
     const router = useRouter()
     const route = useRoute()
     // provides
@@ -106,6 +110,7 @@ export default defineComponent({
         : 'ALL',
       params: {}
     })
+
     const linkTo = (name) => {
       router.push({
         name,
@@ -113,6 +118,7 @@ export default defineComponent({
         query: { Cpage: state.market, catalogId: state.catalogId }
       })
     }
+
     watch(
       () => compareItemsRef.value.length,
       () => {
@@ -122,6 +128,7 @@ export default defineComponent({
         )
       }
     )
+
     onMounted(() => {
       const status = JSON.parse(
         localStorage.getItem('item-compareItems') || '[]'
@@ -130,7 +137,20 @@ export default defineComponent({
         compareItemsRef.value = status
       }
     })
+
+    const child = ref(null)
+    const search = () => {
+      child.value.fetchItemData('search', searchParamsRef.value)
+    }
+    const childAmazon = ref(null)
+    const searchAmazon = () => {
+      childAmazon.value.fetchItemData('search', searchParamsRef.value)
+    }
     return {
+      child,
+      search,
+      childAmazon,
+      searchAmazon,
       linkTo,
       ...toRefs(state)
     }

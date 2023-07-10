@@ -263,6 +263,7 @@ export default defineComponent({
     NSelect,
     Tooltip
   },
+  emits: ['search'],
   injects: ['showDialog', 'checkedName', 'formSize'],
   setup(_, { emit }) {
     const route = useRoute()
@@ -323,8 +324,8 @@ export default defineComponent({
         item_keyword_cut: state.itemExcludeKeyword,
         price_start: minNumber(state.price1),
         price_end: maxNumber(state.price2),
-        last_30_sales_start: minNumber(state.sale1 * 1000),
-        last_30_sales_end: maxNumber(state.sale2 * 1000),
+        last_30_sales_start: minNumberThousand(state.sale1),
+        last_30_sales_end: maxNumberThousand(state.sale2),
         review_num_start: minNumber(state.review1),
         review_num_end: maxNumber(state.review2),
         tag_keyword_like: state.tag,
@@ -339,6 +340,27 @@ export default defineComponent({
 
     const search = () => {
       state.injectSearchParams = params.value
+      emit('search')
+    }
+
+    const minNumberThousand = (val) => {
+      if (val === null) {
+        return null
+      } else if (val !== '') {
+        return Number(val * 1000)
+      } else {
+        return Number(0)
+      }
+    }
+
+    const maxNumberThousand = (val) => {
+      if (val === null) {
+        return null
+      } else if (val !== '') {
+        return Number(val * 1000)
+      } else {
+        return Number(999999999)
+      }
     }
 
     const minNumber = (val) => {

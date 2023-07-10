@@ -7,14 +7,14 @@
   </div>
   <div class="b-flex">
     <div
-      :class="[tab === 'maker' ? 'tab-active' : '', 'tab']"
+      :class="[tab === 'maker' ? 'active' : '', 'tab']"
       @click="switchTab('maker')"
     >
       <q-icon name="factory"></q-icon>
       {{ $t('$makerGrowthLoss') }}
     </div>
     <div
-      :class="[tab === 'shop' ? 'tab-active' : '', 'tab']"
+      :class="[tab === 'shop' ? 'active' : '', 'tab']"
       @click="switchTab('shop')"
       v-if="shopAnalysisVisiable"
     >
@@ -325,5 +325,8 @@ export default defineComponent({
   border-top: 2px solid #0f55ad;
   color: #0f55ad;
   border-bottom: 0;
+  i {
+    color: #0f55ad;
+  }
 }
 </style>
