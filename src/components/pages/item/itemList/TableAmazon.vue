@@ -199,6 +199,7 @@ export default defineComponent({
       showDialog2: inject('showDialog2'),
       showMoveDialog: inject('showDialog3'),
       refresh: inject('refresh'),
+      ngList: inject('ngList'),
       tableName: [
         // asin
         {
@@ -919,8 +920,15 @@ export default defineComponent({
         queryData(1, true)
       })
     }
-
+    const generateNgList = (data) => {
+      data.forEach((item) => {
+        state.ngList.push(item.item_url)
+      })
+    }
     const resultFunction = (data) => {
+      nextTick(() => {
+        generateNgList(data)
+      })
       // filter word
       if (prop.filterKeywordRef !== '') {
         const filtered = data.filter(
