@@ -266,6 +266,8 @@ export default defineComponent({
       })
 
     // for Reset
+    const img = new Image()
+    img.src = require('src/assets/img/graph_backtile_logo-plane-glay.png')
     const lineBaseOption = {
       xAxis: {
         type: 'category',
@@ -317,7 +319,7 @@ export default defineComponent({
           z: 3,
           bounding: 'all',
           style: {
-            image: new Image(),
+            image: img,
             width: 140,
             height: 40
           }

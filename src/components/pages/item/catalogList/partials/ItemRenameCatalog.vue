@@ -19,7 +19,6 @@
         ref="elInput"
         class="input"
         clearable
-        @change="onChange(e)"
         @keyup="onKeyup"
       ></el-input>
       <el-button @click="handleClick" class="btn">
@@ -84,28 +83,25 @@ export default defineComponent({
       }
     }
 
-    const onChange = (e) => {
-      if (state.modelValue === '') {
-        state.isToggle = true
-        const id = state.props.getAttribute('name').split(' ')[0]
-        const element = document.getElementById(id)
-        element.style.display = 'inline'
-      }
-    }
-
     const onKeyup = (e) => {
       if (e.key === 'Escape') {
         state.isToggle = true
         const id = state.props.getAttribute('name').split(' ')[0]
         const element = document.getElementById(id)
         element.style.display = 'inline'
+      } else if (e.key === 'Backspace') {
+        if (state.modelValue === '') {
+          state.isToggle = true
+          const id = state.props.getAttribute('name').split(' ')[0]
+          const element = document.getElementById(id)
+          element.style.display = 'inline'
+        }
       } else if (e.key === 'Enter') {
         handleClick()
       }
     }
 
     return {
-      onChange,
       onKeyup,
       openForm,
       handleClick,

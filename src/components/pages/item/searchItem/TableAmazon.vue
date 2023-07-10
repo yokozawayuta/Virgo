@@ -82,7 +82,7 @@
   <ItemCompare @compare="compare" @clearItems="clearItems"></ItemCompare>
 </template>
 <script>
-import { defineComponent, inject, reactive, toRefs, watch, ref } from 'vue'
+import { defineComponent, inject, reactive, toRefs, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import { ElMessage, ElTooltip } from 'element-plus'
@@ -247,7 +247,7 @@ export default defineComponent({
         // genre
         {
           label: $t('$category'),
-          minWidth: 180,
+          minWidth: 170,
           prop: 'index',
           render(h, scope) {
             const html = () => {
@@ -272,7 +272,7 @@ export default defineComponent({
         // brand
         {
           label: $t('$brand'),
-          minWidth: 90,
+          minWidth: 80,
           prop: 'brand_title',
           render(h, scope) {
             const trimmed = () => {
@@ -296,7 +296,7 @@ export default defineComponent({
         // price
         {
           label: $t('$price3'),
-          width: 70,
+          width: 90,
           prop: 'price',
           sortable: 'custom',
           render(_, scope) {
@@ -661,7 +661,13 @@ export default defineComponent({
               })
             }
             state.catalogList.reverse()
-            state.catalog = state.catalogList[0].value
+
+            const catalog = route?.query?.catalogId
+            if (catalog) {
+              state.catalog = catalog
+            } else {
+              state.catalog = state.catalogList[0].value
+            }
           }
         })
         .catch((res) => {
@@ -784,13 +790,6 @@ export default defineComponent({
       resData,
       queryData
     } = useMixPagination(mixParams)
-
-    watch(
-      () => state.params,
-      () => {
-        fetchItemData('search', '')
-      }
-    )
 
     return {
       resize,
