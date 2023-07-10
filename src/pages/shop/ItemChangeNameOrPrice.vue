@@ -341,29 +341,29 @@ export default {
               label: $t('$7days'),
               width: 100,
               prop: 'last_7',
+              headerRender(h, scope) {
+                return (
+                  <span class="flex-container">
+                    <span>{$t('$7days')}</span>
+                    <Tooltip
+                      msg={
+                        state.market === 'rakuten'
+                          ? $t('$salesDescription7daysRakuten')
+                          : state.market === 'yahoo'
+                          ? $t('$salesDescription7daysYahoo')
+                          : $t('$salesDescription7daysAmazon')
+                      }
+                    ></Tooltip>
+                  </span>
+                )
+              },
               children: [
                 {
                   label: $t('$sales'),
                   prop: 'last_7_sales',
                   sortable: 'custom',
-                  width: 100,
-                  fitColumn: true,
-                  headerRender(h, scope) {
-                    return (
-                      <span>
-                        <span>{$t('$sales')}</span>
-                        <Tooltip
-                          msg={
-                            state.market === 'rakuten'
-                              ? $t('$salesDescription7daysRakuten')
-                              : state.market === 'yahoo'
-                              ? $t('$salesDescription7daysYahoo')
-                              : $t('$salesDescription7daysAmazon')
-                          }
-                        ></Tooltip>
-                      </span>
-                    )
-                  }
+                  width: 70,
+                  fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
@@ -378,29 +378,29 @@ export default {
               label: $t('$14days'),
               width: 60,
               prop: 'last_14',
+              headerRender(h, scope) {
+                return (
+                  <span class="flex-container">
+                    <span>{$t('$14days')}</span>
+                    <Tooltip
+                      msg={
+                        state.market === 'rakuten'
+                          ? $t('$salesDescription14daysRakuten')
+                          : state.market === 'yahoo'
+                          ? $t('$salesDescription14daysYahoo')
+                          : $t('$salesDescription14daysAmazon')
+                      }
+                    ></Tooltip>
+                  </span>
+                )
+              },
               children: [
                 {
                   label: $t('$sales'),
                   prop: 'last_14_sales',
-                  width: 100,
+                  width: 70,
                   sortable: 'custom',
-                  fitColumn: true,
-                  headerRender(h, scope) {
-                    return (
-                      <span>
-                        <span>{$t('$sales')}</span>
-                        <Tooltip
-                          msg={
-                            state.market === 'rakuten'
-                              ? $t('$salesDescription14daysRakuten')
-                              : state.market === 'yahoo'
-                              ? $t('$salesDescription14daysYahoo')
-                              : $t('$salesDescription14daysAmazon')
-                          }
-                        ></Tooltip>
-                      </span>
-                    )
-                  }
+                  fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
@@ -415,29 +415,29 @@ export default {
               label: $t('$30days'),
               width: 100,
               prop: 'last_30',
+              headerRender(h, scope) {
+                return (
+                  <span class="flex-container">
+                    <span>{$t('$30days')}</span>
+                    <Tooltip
+                      msg={
+                        state.market === 'rakuten'
+                          ? $t('$salesDescription30daysRakuten')
+                          : state.market === 'yahoo'
+                          ? $t('$salesDescription30daysYahoo')
+                          : $t('$salesDescription30daysAmazon')
+                      }
+                    ></Tooltip>
+                  </span>
+                )
+              },
               children: [
                 {
                   label: $t('$sales'),
                   prop: 'last_30_sales',
                   width: 100,
                   sortable: 'custom',
-                  fitColumn: true,
-                  headerRender(h, scope) {
-                    return (
-                      <span>
-                        <span>{$t('$sales')}</span>
-                        <Tooltip
-                          msg={
-                            state.market === 'rakuten'
-                              ? $t('$salesDescription30daysRakuten')
-                              : state.market === 'yahoo'
-                              ? $t('$salesDescription30daysYahoo')
-                              : $t('$salesDescription30daysAmazon')
-                          }
-                        ></Tooltip>
-                      </span>
-                    )
-                  }
+                  fitColumn: true
                 },
                 {
                   label: $t('$quantity'),

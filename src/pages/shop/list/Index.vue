@@ -45,7 +45,10 @@
             colorType="green"
             class="btn-margin-right"
             style="width: 149px"
-            v-if="!getAllAuthPro(searchAuth[condition.market])"
+            v-if="
+              !getAllAuthPro(searchAuth[condition.market]) &&
+              activeTab === 'shop'
+            "
           >
             <a @click="gotoShopSeach('shop')">
               <q-icon name="fas fa-search"></q-icon>

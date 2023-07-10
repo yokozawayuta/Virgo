@@ -3,6 +3,7 @@ import { ElMessage } from 'element-plus'
 
 import router from 'src/router/index.js'
 class ValidatorRules {
+  // 传入的日期必须都有值, 结束日期比开始日期大
   dateIsSameOrBefore(dateStart, dateEnd, param) {
     dateStart = new Date(dateStart).getTime()
     dateEnd = new Date(dateEnd).getTime()
@@ -13,6 +14,7 @@ class ValidatorRules {
     }
   }
 
+  // 有且仅有当两个值都存在时 且 前者比后者大时才返回false
   endIsBiggerThanStart(start, end) {
     if ((start || start === 0) && (end || end === 0)) {
       if (start * 1 > end * 1) {
@@ -25,6 +27,7 @@ class ValidatorRules {
     }
   }
 
+  // 判断数组不能为空
   noEmptyArr(value, param) {
     if (value !== undefined && Array.isArray(value) && value.length >= 0) {
       return true
@@ -33,6 +36,7 @@ class ValidatorRules {
     }
   }
 
+  // 参数不能为空
   noEmpty(value, param) {
     if (value !== undefined && value !== '' && value !== null) {
       return true
@@ -41,6 +45,7 @@ class ValidatorRules {
     }
   }
 
+  // 日期间隔必须小于等于60天
   dayRangInTwoMonth(dateStart, dateEnd) {
     const date1 = dayjs(dateEnd)
     const diffDay = date1.diff(dateStart, 'day') + 1
@@ -51,6 +56,18 @@ class ValidatorRules {
     }
   }
 
+  // 日期间隔必须小于等于14天
+  dayRangIn14Day(dateStart, dateEnd) {
+    const date1 = dayjs(dateEnd)
+    const diffDay = date1.diff(dateStart, 'day') + 1
+    if (diffDay > 14) {
+      return false
+    } else {
+      return true
+    }
+  }
+
+  // 参数必须小于2的31次方
   maxNumber(value) {
     const max = 2 ** 31
     if (value * 1 <= max) {
@@ -60,6 +77,7 @@ class ValidatorRules {
     }
   }
 
+  // url格式是否正确
   isUrl(url) {
     const pattern = /^https?:\/\/.*$/
     return pattern.test(url)
