@@ -26,7 +26,8 @@ export default defineComponent({
   },
   emits: ['download'],
   props: {
-    resultState: { require: true }
+    resultState: { require: true },
+    showingType: { require: 1 }
   },
   setup(props, { emit }) {
     const salesChart = ref(null)

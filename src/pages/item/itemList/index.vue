@@ -97,6 +97,8 @@ export default defineComponent({
     provide('compareItems', compareItemsRef)
     const refreshRef = ref(false)
     provide('refresh', refreshRef)
+    const ngListRef = ref([])
+    provide('ngList', ngListRef)
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
       catalogId: null,
@@ -146,6 +148,7 @@ export default defineComponent({
     const isOld = true
     const currentBreadCrumb = ref([])
     return {
+      ngListRef,
       isOld,
       currentBreadCrumb,
       linkTo,
