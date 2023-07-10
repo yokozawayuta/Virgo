@@ -780,6 +780,7 @@ export default defineComponent({
           if (res.data.code === RESPONSE_CODE_SUCCESS) {
             ElMessage.success($t('$moved'))
           }
+          queryData(curPage.value, true)
         })
         .catch((res) => {
           errorHandler(res)
