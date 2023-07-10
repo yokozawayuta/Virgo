@@ -56,14 +56,18 @@ class ValidatorRules {
     }
   }
 
-  // 日期间隔必须小于等于14天
+  // 日期间隔必须小于等于14天 且必传
   dayRangIn14Day(dateStart, dateEnd) {
-    const date1 = dayjs(dateEnd)
-    const diffDay = date1.diff(dateStart, 'day') + 1
-    if (diffDay > 14) {
-      return false
+    if (dateStart && dateEnd) {
+      const date1 = dayjs(dateEnd)
+      const diffDay = date1.diff(dateStart, 'day') + 1
+      if (diffDay > 14) {
+        return false
+      } else {
+        return true
+      }
     } else {
-      return true
+      return false
     }
   }
 

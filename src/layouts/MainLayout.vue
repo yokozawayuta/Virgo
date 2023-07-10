@@ -182,7 +182,7 @@
         <a
           :class="['navItem', tab === 'dashboard' ? 'navItemActive' : '']"
           :href="url.url130"
-          v-if="!getAllAuthPro('TopInvisible')"
+          v-if="authVisibleMap.rakuten.dashboard"
         >
           ダッシュボードβ版
         </a>
@@ -190,6 +190,7 @@
         <a
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url100"
+          v-if="authVisibleMap.rakuten.stat || authVisibleMap.rakuten.ent"
         >
           業種分析
         </a>
@@ -204,13 +205,14 @@
         <a
           :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url35"
+          v-if="authVisibleMap.rakuten.shop"
         >
           ショップ分析
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
           :href="url.url36"
-          v-if="checkAccess('itemVisiable')"
+          v-if="authVisibleMap.rakuten.item"
         >
           商品分析
         </a>
@@ -277,13 +279,14 @@
         <a
           :class="['navItem', tab === 'dashboard' ? 'navItemActive' : '']"
           :href="url.url130"
-          v-if="!getAllAuthPro('TopInvisible')"
+          v-if="authVisibleMap.yahoo.dashboard"
         >
           ダッシュボードβ版
         </a>
         <a
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url100"
+          v-if="authVisibleMap.yahoo.stat || authVisibleMap.yahoo.ent"
         >
           業種分析
         </a>
@@ -298,13 +301,14 @@
         <a
           :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url35"
+          v-if="authVisibleMap.yahoo.shop"
         >
           ショップ分析
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
           :href="url.url36"
-          v-if="checkAccess('yahooItemVisiable')"
+          v-if="authVisibleMap.yahoo.item"
         >
           商品分析
         </a>
@@ -342,13 +346,14 @@
         <a
           :class="['navItem', tab === 'B' ? 'navItemActive' : '']"
           :href="url.url19"
-          v-if="!getAllAuthPro('TopInvisible')"
+          v-if="authVisibleMap.amazon.dashboard"
         >
           ダッシュボード
         </a>
         <a
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url100"
+          v-if="authVisibleMap.amazon.stat || authVisibleMap.amazon.ent"
         >
           業種分析
         </a>
@@ -363,13 +368,14 @@
         <a
           :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
           :href="url.url35"
+          v-if="authVisibleMap.amazon.shop"
         >
           ショップ分析
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
           :href="url.url36"
-          v-if="checkAccess('amazonItemVisiable')"
+          v-if="authVisibleMap.amazon.item"
         >
           ASIN分析
         </a>
@@ -772,22 +778,28 @@ export default {
     function getDefaultPage(market) {
       if (market === 'rakuten') {
         if (authVisibleMap.rakuten.dashboard) {
+          tab.value = 'dashboard'
           router.push({ name: 'dashboard', query: { Cpage: 'rakuten' } })
         } else if (authVisibleMap.rakuten.stat) {
+          tab.value = 'stat'
           window.location.href = url.url100.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
         } else if (authVisibleMap.rakuten.ent) {
+          tab.value = 'stat'
           window.location.href = url.url101.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
         } else if (authVisibleMap.rakuten.shop) {
+          tab.value = 'shop'
           router.push({ name: 'shopList', query: { Cpage: 'rakuten' } })
         } else if (authVisibleMap.rakuten.item) {
+          tab.value = 'item'
           router.push({ name: 'catalogList', query: { Cpage: 'rakuten' } })
         } else if (authVisibleMap.rakuten.person) {
+          tab.value = 'person'
           router.push({
             name: 'personalInformation',
             query: { Cpage: 'rakuten' }
@@ -804,22 +816,28 @@ export default {
         }
       } else if (market === 'yahoo') {
         if (authVisibleMap.yahoo.dashboard) {
+          tab.value = 'dashboard'
           router.push({ name: 'dashboard', query: { Cpage: 'yahoo' } })
         } else if (authVisibleMap.yahoo.stat) {
+          tab.value = 'stat'
           window.location.href = url.url100.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
         } else if (authVisibleMap.yahoo.ent) {
+          tab.value = 'stat'
           window.location.href = url.url101.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
         } else if (authVisibleMap.yahoo.shop) {
+          tab.value = 'shop'
           router.push({ name: 'shopList', query: { Cpage: 'yahoo' } })
         } else if (authVisibleMap.yahoo.item) {
+          tab.value = 'item'
           router.push({ name: 'catalogList', query: { Cpage: 'yahoo' } })
         } else if (authVisibleMap.yahoo.person) {
+          tab.value = 'person'
           router.push({
             name: 'personalInformation',
             query: { Cpage: 'yahoo' }
@@ -836,22 +854,28 @@ export default {
         }
       } else {
         if (authVisibleMap.amazon.dashboard) {
+          tab.value = 'dashboard'
           window.location.href = url.url19
         } else if (authVisibleMap.amazon.stat) {
+          tab.value = 'stat'
           window.location.href = url.url100.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
         } else if (authVisibleMap.amazon.ent) {
+          tab.value = 'stat'
           window.location.href = url.url101.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
         } else if (authVisibleMap.amazon.shop) {
+          tab.value = 'shop'
           router.push({ name: 'shopList', query: { Cpage: 'amazon' } })
         } else if (authVisibleMap.amazon.item) {
+          tab.value = 'item'
           router.push({ name: 'catalogList', query: { Cpage: 'amazon' } })
         } else if (authVisibleMap.amazon.person) {
+          tab.value = 'person'
           router.push({
             name: 'personalInformation',
             query: { Cpage: 'amazon' }
@@ -921,8 +945,6 @@ export default {
         getDefaultPage(newMarket)
       }
     }
-
-    // getDefaultPage(market.value)
     return {
       url,
       onItemClick,
@@ -938,7 +960,8 @@ export default {
       auth,
       error,
       allAuthLoaded,
-      getAllAuthPro
+      getAllAuthPro,
+      authVisibleMap
     }
   }
 }
