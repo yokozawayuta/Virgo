@@ -528,22 +528,24 @@ export default {
       }
     }
     getTableName()
-    state.breadCrumb.push(
-      {
-        title: state.market.replace(
-          state.market[0],
-          state.market[0].toUpperCase()
-        )
-      },
-      { title: $t('$stat_shopAnalysis') },
-      { title: $t('$shop_all') },
-      {
-        title:
-          params.track_type === 'price'
-            ? $t('$trend_index9')
-            : $t('$shop_change_name')
-      }
-    )
+    state.breadCrumb = computed(() => {
+      return [
+        {
+          title: state.market.replace(
+            state.market[0],
+            state.market[0].toUpperCase()
+          )
+        },
+        { title: $t('$stat_shopAnalysis') },
+        { title: $t('$shop_all') },
+        {
+          title:
+            params.track_type === 'price'
+              ? $t('$trend_index9')
+              : $t('$shop_change_name')
+        }
+      ]
+    })
     const {
       loading,
       curPage,
@@ -608,6 +610,7 @@ export default {
           // 页面条件不变
           loading.value = true
           setTimeout(() => {
+            curPage.value = 1
             loading.value = false
           }, 1000)
         } else {

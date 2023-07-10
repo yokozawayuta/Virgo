@@ -98,7 +98,7 @@ export default {
     NDatePicker,
     ItemCompare
   },
-  setup() {
+  setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
@@ -492,6 +492,7 @@ export default {
           // 页面条件不变
           loading.value = true
           setTimeout(() => {
+            curPage.value = 1
             loading.value = false
           }, 1000)
         } else {
@@ -508,19 +509,15 @@ export default {
           params.track_type = state.type
           getTableName()
           queryData(1, true)
-          // router.push({
-          //   name: 'shopTrack',
-          //   query: filterParams({
-          //     Cpage: state.market,
-          //     cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-          //     platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-          //     type: params.track_type,
-          //     date: state.date,
-          //     date_start: params.date_start,
-          //     date_end: params.date_end,
-          //     unique_item_code: params.unique_item_codes ? encodeURIComponent(params.unique_item_codes) : ''
-          //   })
-          // })
+          if (params.track_type === 'title') {
+            emit('changeBreadCrumb', 3, $t('$shop_change_name'))
+          } else if (params.track_type === 'rank') {
+            emit('changeBreadCrumb', 3, $t('$shop_rank'))
+          } else if (params.track_type === 'new_item') {
+            emit('changeBreadCrumb', 3, $t('$shop_new_item'))
+          } else {
+            emit('changeBreadCrumb', 3, $t('$price2'))
+          }
         }
       }
     }
