@@ -70,7 +70,7 @@
               </el-col>
             </el-row>
           </el-col>
-          <el-col :span="6" xs>
+          <el-col :span="6">
             <el-image
               class="item-image"
               :src="itemState.itemImage"

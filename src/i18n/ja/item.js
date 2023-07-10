@@ -186,5 +186,7 @@ export default {
   $deleteCatalogError:
     'フォルダ【{catalog}】のうち、{count}商品は30日以上経過していないため削除できません。',
   $alreadyTracked: 'この商品は既に追加されています。',
-  $searchByAsin: 'ASINで検索します。'
+  $searchByAsin: 'ASINで検索します。',
+  $noSalesInLastThirtyDays:
+    'この商品はデータベースにありません。直近の売上が少ないなどが原因として挙げられます。暫く経ってから再度お試し下さい。'
 }

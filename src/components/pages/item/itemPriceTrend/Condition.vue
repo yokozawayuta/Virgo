@@ -71,7 +71,7 @@
       </el-col>
     </el-row>
 
-    <el-dialog v-model="dialogMoreAsinVisible" close-on-click-modal="false">
+    <el-dialog v-model="dialogMoreAsinVisible" :close-on-click-modal="false">
       <div class="asin-more-dialog-body">
         <a
           :href="list.item_url"

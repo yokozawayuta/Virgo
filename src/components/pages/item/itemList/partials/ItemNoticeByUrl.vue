@@ -40,7 +40,8 @@ export default defineComponent({
       placeholder:
         route.query?.Cpage === 'amazon'
           ? $t('$inputUrlOrAsin')
-          : $t('$inputUrl')
+          : $t('$inputUrl'),
+      ngList: inject('ngList')
     })
     const trimmed = (input) => {
       let url = input.split('?')[0]
@@ -81,15 +82,16 @@ export default defineComponent({
         item_url: trimmed(state.inputUrl),
         catalog_id: state.catalogId
       }).then((res) => {
-        if (res.data.data.success) {
+        if (state.ngList.includes(state.inputUrl)) {
+          ElMessage.error($t('$alreadyTracked'))
+        } else if (res.data.data.failure) {
+          ElMessage.error($t('$noSalesInLastThirtyDays'))
+        } else if (res.data.data.success) {
           state.refresh = true
           ElMessage.success('1' + $t('$itemTrackSuccess'))
-        } else {
-          // FIXME: 30日売上がない商品の場合もしくは既に存在する事を判別してエラーを出す
-          ElMessage.error($t('$alreadyTracked'))
+          state.inputUrl = ''
+          document.getElementById('inputUrl').value = ''
         }
-        state.inputUrl = ''
-        document.getElementById('inputUrl').value = ''
       })
     }
 
