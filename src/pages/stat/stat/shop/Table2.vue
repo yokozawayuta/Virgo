@@ -123,13 +123,15 @@ export default {
           label: props.isSimple
             ? $t('$hotShop_table2')
             : $t('$hotShop_table13'),
-          width: 100,
+          width: 60,
+          fixed: true,
           prop: 'index'
         },
         {
           label: $t('$hotShop_table3'),
           width: 'auto',
           minWidth: 300,
+          fixed: true,
           prop: 'shop',
           render(h, row) {
             return <a href={row.shop_url}>{row.shop_title}</a>
@@ -142,13 +144,13 @@ export default {
         },
         {
           label: $t('$trend_index9'),
-          width: 100,
+          width: 90,
           fitColumn: true,
           prop: 'price'
         },
         {
           label: $t('$hotShop_table14'),
-          width: 150,
+          width: 130,
           fitColumn: true,
           prop: 'sales'
         },
@@ -166,12 +168,13 @@ export default {
         },
         {
           label: $t('$hotShop_table17'),
-          width: 150,
+          width: 130,
           fitColumn: true,
           prop: 'num_share'
         },
         {
-          width: 200,
+          width: 150,
+          fixed: 'right',
           headerRender() {
             return (
               <div>
@@ -189,12 +192,14 @@ export default {
           render(h, row) {
             if (row.shop_noticed) {
               return (
-                <span
-                  class="b-pointer"
-                  onClick={() => jumpToShopList(row.platform_shop_code)}
-                >
-                  {$t('$hotShop_table20')}
-                </span>
+                <div>
+                  <span
+                    class="b-pointer"
+                    onClick={() => jumpToShopList(row.platform_shop_code)}
+                  >
+                    {$t('$hotShop_table20')}
+                  </span>
+                </div>
               )
             } else if (row.shop_noticeable) {
               return (

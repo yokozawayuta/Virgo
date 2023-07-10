@@ -7,14 +7,14 @@
   </div>
   <div class="b-flex">
     <div
-      :class="[tab === 'maker' ? 'tab-active' : '', 'tab']"
+      :class="[tab === 'maker' ? 'active' : '', 'tab']"
       @click="switchTab('maker')"
     >
       <q-icon name="factory"></q-icon>
       {{ $t('$makerGrowthLoss') }}
     </div>
     <div
-      :class="[tab === 'shop' ? 'tab-active' : '', 'tab']"
+      :class="[tab === 'shop' ? 'active' : '', 'tab']"
       @click="switchTab('shop')"
       v-if="shopAnalysisVisiable"
     >
@@ -141,7 +141,16 @@ export default defineComponent({
         state.snapShot.categoryState
       )
       let i = 1
-      if (state.condition.cid_path * 1 === 0) {
+      function all0() {
+        const map = {
+          rakuten: '1#0@',
+          yahoo: '2#0@',
+          amazon: state.condition.amazontree ? '3#0@' : '0'
+        }
+        return map[state.condition.market]
+      }
+
+      if (state.condition.cid_path === all0()) {
         i = 0
       }
 
@@ -316,5 +325,8 @@ export default defineComponent({
   border-top: 2px solid #0f55ad;
   color: #0f55ad;
   border-bottom: 0;
+  i {
+    color: #0f55ad;
+  }
 }
 </style>

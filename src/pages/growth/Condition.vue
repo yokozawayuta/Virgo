@@ -32,7 +32,8 @@
                 :label="item.label"
                 :value="item.value"
                 :disabled="
-                  tab === 'shop' && item.value.split('_')[0] !== market
+                  tab === 'shop' &&
+                  item.value.split('#:@')[0] !== marketMap[market]
                 "
                 @click="handleClick(item.label)"
               />
@@ -348,6 +349,12 @@ export default defineComponent({
       }
     }
 
+    const marketMap = {
+      rakuten: '1',
+      yahoo: '2',
+      amazon: '3'
+    }
+
     function getFirstAllowedNoticeOption() {
       let value = '',
         label = ''
@@ -359,7 +366,7 @@ export default defineComponent({
         } else {
           for (let i = 0; i < options.noticeOption.length; i++) {
             const item = options.noticeOption[i]
-            if (item.value.split('_')[0] === condition.market) {
+            if (item.value.split('#:@')[0] === marketMap[condition.market]) {
               value = item.value
               label = item.label
               break
@@ -438,32 +445,32 @@ export default defineComponent({
         if (auth.AmazonCalculationBeta) {
           resultArr.push({
             label: $t('$amazonCalculation3'),
-            value: 'beta'
+            value: 'v3'
           })
         }
         if (auth.AmazonCalculationFormal) {
           resultArr.push({
             label: $t('$amazonCalculation2'),
-            value: 'formal'
+            value: 'v2'
           })
         }
         if (auth.AmazonCalculationOrigin) {
           resultArr.push({
             label: $t('$amazonCalculation1'),
-            value: 'origin'
+            value: 'v1'
           })
         }
         options.calculationOption = resultArr
 
-        let result = 'beta'
+        let result = 'v2'
         if (auth.AmazonCalculationBetaDefault) {
-          result = 'beta'
+          result = 'v3'
         }
         if (auth.AmazonCalculationFormalDefault) {
-          result = 'formal'
+          result = 'v2'
         }
         if (auth.AmazonCalculationOriginDefault) {
-          result = 'origin'
+          result = 'v1'
         }
 
         // amazon 旧算法，没有shop成长损失功能，在marketOPtion 删除
@@ -634,7 +641,8 @@ export default defineComponent({
       handleUpdateNotice,
       emitSearch,
       handleClick,
-      initCondition
+      initCondition,
+      marketMap
     }
   }
 })

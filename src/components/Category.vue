@@ -51,7 +51,6 @@ export default {
       return props
         .getCategoryApi({
           market: props.market,
-          cid_path: '0',
           amazontree: props.amazontree
         })
         .then((res) => {
@@ -73,7 +72,16 @@ export default {
       state.categoryOptions.splice(index + 1, deleteNum)
       state.category.splice(index + 1, deleteNum)
       emit('update:modelValue', formatCategoryResult())
-      if (pid !== '0') {
+      function all0() {
+        const map = {
+          rakuten: '1#0@',
+          yahoo: '2#0@',
+          amazon: props.amazontree ? '3#0@' : '0'
+        }
+        return map[props.market]
+      }
+
+      if (pid !== all0()) {
         if (
           state.category.length >= 2 &&
           pid === state.category[state.category.length - 2].value

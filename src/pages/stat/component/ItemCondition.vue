@@ -13,7 +13,7 @@
       <el-col :span="3" class="stat-rank" style="min-width: 150px">
         <NStatSelect
           :title="$t('$stat_rank')"
-          size="4"
+          size="3"
           v-model="sortType"
           :dataList="sortList"
           Id="showSortId"
@@ -204,11 +204,21 @@ export default {
     }
     function deleteKey(index) {
       state.keywordList.splice(index, 1)
+      state.keywordList.forEach((item, index) => {
+        if (item === '') {
+          state.keywordList.splice(index, 1)
+        }
+      })
       localStorage.setItem('keyWordList', JSON.stringify(state.keywordList))
     }
     function openDialog() {
       state.showKey = true
       state.keywordList = JSON.parse(localStorage.getItem('keyWordList'))
+      state.keywordList.forEach((item, index) => {
+        if (item === '') {
+          state.keywordList.splice(index, 1)
+        }
+      })
     }
     return {
       ...toRefs(state),

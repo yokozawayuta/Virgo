@@ -18,6 +18,10 @@ export const ITEM_URL = {
   DELETEITEMS: 'item/delete-items',
   NOTICEITEMBYURL: 'item/notice-item-by-url',
   NOTICEITEMS: 'item/notice-items',
+  GET_AMAZON_SHOP_SALES: 'item/get-amazon-shop-sales',
+  GET_ASIN_GROUP_TREND_SALES: 'item/get-asin-group-trend-sales',
+  GET_RELATION_ASINS: 'item/get-relation-asins',
+  GET_ITEMS_TREND_PRICE: 'item/get-items-trend-price',
   GETITEMSTRENDSALES: 'item/get-items-trend-sales',
   GETITEMSTRENDRANK: 'item/get-items-trend-rank',
   GETITEMTRENDDETAIL: 'item/get-item-trend-detail',
@@ -129,6 +133,26 @@ export async function noticeItemByUrl(params) {
 
 export async function noticeItems(params) {
   const res = await _post(ITEM_URL.NOTICEITEMS, params)
+  return res
+}
+
+export async function getAmazonShopSales(params) {
+  const res = await _post(ITEM_URL.GET_AMAZON_SHOP_SALES, params)
+  return res
+}
+
+export async function getAsinGroupTrendSales(params) {
+  const res = await _post(ITEM_URL.GET_ASIN_GROUP_TREND_SALES, params)
+  return res
+}
+
+export async function getRelationAsins(params) {
+  const res = await _post(ITEM_URL.GET_RELATION_ASINS, params)
+  return res
+}
+
+export async function getItemsTrendPrice(params) {
+  const res = await _post(ITEM_URL.GET_ITEMS_TREND_PRICE, params)
   return res
 }
 

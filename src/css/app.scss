@@ -401,11 +401,12 @@ a {
   width: 150px;
   border: 1px solid #ccc;
   padding: 5px;
-  height: 30px;
+  height: 34px;
   line-height: 20px;
   margin: 5px;
   text-align: center;
-  border-radius: 5px;
+  border-radius: 8px;
+  border: 1px solid #95abd0;
   cursor: pointer;
 }
 .add-btn:hover {

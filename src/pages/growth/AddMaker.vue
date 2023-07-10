@@ -375,10 +375,8 @@ export default defineComponent({
           state.searchResult = res.data.data
           if (props.tab !== 'maker') {
             state.searchResult.forEach((item) => {
-              item.platform_shop_code = item.id
-              item.shop_title = item.name
-              delete item.id
-              delete item.name
+              item.id = item.platform_shop_code
+              item.name = item.shop_title
             })
           }
         }

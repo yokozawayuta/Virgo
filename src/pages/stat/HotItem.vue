@@ -207,6 +207,11 @@ export default {
                 keywordList.unshift(state.keyword)
               }
             }
+            keywordList.forEach((item, index) => {
+              if (item === '') {
+                keywordList.splice(index, 1)
+              }
+            })
             localStorage.setItem('keyWordList', JSON.stringify(keywordList))
           }
         } else {
@@ -397,15 +402,18 @@ export default {
               )
             } else {
               return (
+                // <div>
+                //   <span
+                //     onClick={() => {
+                //       janRef.value.openDialog()
+                //     }}
+                //     style="color:#337ab7;cursor: pointer;"
+                //   >
+                //     {scope.jan}
+                //   </span>
+                // </div>
                 <div>
-                  <span
-                    onClick={() => {
-                      janRef.value.openDialog()
-                    }}
-                    style="color:#337ab7;cursor: pointer;"
-                  >
-                    {scope.jan}
-                  </span>
+                  <span>{scope.jan}</span>
                 </div>
               )
             }
@@ -462,7 +470,6 @@ export default {
           label: $t('$stat_sale_first_month'),
           width: 120,
           prop: 'first_date',
-          fixed: true,
           render(h, scope) {
             if (scope?.maker_title === $t('$stat_all')) {
               return (
@@ -495,7 +502,6 @@ export default {
               ? $t('$stat_jan_salesNum_table')
               : $t('$stat_jan_salesNum_table1'),
           width: 320,
-          fixed: true,
           align: 'left',
           children: getChildren(dates)
         }
