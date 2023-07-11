@@ -269,7 +269,7 @@ export default {
     modelValue: {}
   },
 
-  emits: ['search'],
+  emits: ['search', 'addTagBreadcrumb'],
   setup(props, { emit }) {
     // 如果是亚马逊amazon 网状结构，跳回老的ec
     const route = useRouter()
@@ -965,13 +965,26 @@ export default {
     }
 
     function handleGetTag(params) {
+      let breadCrumbParams = {}
       if (params.type === 'tag_group_id') {
+        breadCrumbParams = [
+          { type: 'tagGroup', tgId: params.tgId, tgLabel: params.tgLabel }
+        ]
         delete condition.value.tag_id
       } else {
         delete condition.value.tag_group_id
+        breadCrumbParams = [
+          {
+            type: 'tagGroup',
+            tgId: params.tgId,
+            tgLabel: params.tgLabel
+          },
+          { type: 'tag', tId: params.tId, tLabel: params.tLabel }
+        ]
       }
       condition.value[params.type] = params.value
       emit('search')
+      emit('addTagBreadcrumb', breadCrumbParams)
     }
 
     function jumpToEnt(cid) {

@@ -170,7 +170,6 @@ export default {
           openDialog(params.data.date)
         }
       })
-      console.log(state.trackBarOption)
       state.trackBarOption.xAxis.axisLabel = {
         rotate: getRotate(state.trackBarOption.xAxis.data, chart1)
       }

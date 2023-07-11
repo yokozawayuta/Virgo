@@ -153,7 +153,6 @@ export default {
     })
     state.tableArr = cloneDeep(prop.data.list)
     state.market = cloneDeep(prop?.data?.info?.market)
-    console.log(prop?.data?.info?.cid_path, 46546)
     state.dialogData.cid_path = cloneDeep(prop?.data?.info?.cid_path)
     state.date_range = cloneDeep(prop?.data?.info?.date_range)
     state.target_date = cloneDeep(prop?.data?.info?.target_date)
@@ -168,7 +167,6 @@ export default {
       return arr
     })
     function changeSort(info) {
-      console.log(info)
       defaultSort.value.prop = info.prop
       defaultSort.value.order = info.order
       getData()
@@ -209,7 +207,6 @@ export default {
 
         arr.push(item)
       })
-      console.log(arr)
       return arr
     }
     state.tableName = [
@@ -518,7 +515,6 @@ export default {
         })
     }
     function goToItemSearch() {
-      console.log()
       window.open(
         `${process.env.BASEURL}/v/item/search?Cpage=${
           state.market

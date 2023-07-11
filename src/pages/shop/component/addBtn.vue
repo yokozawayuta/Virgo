@@ -21,7 +21,6 @@ import { noticeShopItem } from 'src/api/shop/shop'
 export default {
   props: ['value', 'unique_item_code', 'type', 'market', 'platform_shop_code'],
   setup(prop, { emit }) {
-    console.log(123)
     const isOpen = ref(1)
     isOpen.value = prop.value * 1 > 0
     function changeSelect(value) {

@@ -92,7 +92,7 @@ export default {
         try {
           list = await getAllData(params)
           getAllChildren(list, 1)
-          console.log(state.categoryList)
+
           if (
             state.categoryList.length < 5 &&
             state.categoryList[state.categoryList.length - 1].cidPath !== ''
@@ -170,7 +170,6 @@ export default {
         cid = cidPath
       }
       close()
-      console.log(cid)
       emit('callback', cid)
     }
     function getAllChildren(arr, level) {
