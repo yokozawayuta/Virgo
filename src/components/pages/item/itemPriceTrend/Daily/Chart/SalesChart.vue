@@ -5,10 +5,8 @@
       {{ $t('$scale_bar4') }}
     </template>
     <template #content>
-      <div v-loading="isLoading">
-        <div class="chart-title">売上指数（日）</div>
-        <div :id="salesChartId" :style="{ minHeight: '400px' }"></div>
-      </div>
+      <div class="chart-title">売上指数（日）</div>
+      <div :id="salesChartId" :style="{ minHeight: '400px' }"></div>
     </template>
     <template #btns>
       <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">

@@ -107,7 +107,8 @@ import {
   inject,
   ref,
   watch,
-  toRaw
+  toRaw,
+  nextTick
 } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
@@ -199,6 +200,7 @@ export default defineComponent({
       showDialog2: inject('showDialog2'),
       showMoveDialog: inject('showDialog3'),
       refresh: inject('refresh'),
+      ngList: inject('ngList'),
       tableName: []
     })
     // end of state
@@ -992,7 +994,15 @@ export default defineComponent({
       queryData(1, true)
     }
 
+    const generateNgList = (data) => {
+      data.forEach((item) => {
+        state.ngList.push(item.item_url)
+      })
+    }
     const resultFunction = (data) => {
+      nextTick(() => {
+        generateNgList(data)
+      })
       // filter word
       if (prop.filterKeywordRef !== '') {
         const filtered = data.filter(
@@ -1042,6 +1052,7 @@ export default defineComponent({
         }
       }
     )
+
     const {
       loading,
       curPage,
@@ -1058,6 +1069,7 @@ export default defineComponent({
     })
 
     return {
+      generateNgList,
       resize,
       emitDownload,
       loading,
