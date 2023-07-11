@@ -206,7 +206,7 @@ export default defineComponent({
           name: $t('$point') + '(' + $t('$multiple') + ')',
           type: 'value',
           min: 0,
-          max: 12,
+          max: 20,
           position: 'right',
           nameLocation: 'middle',
           nameGap: 30,
