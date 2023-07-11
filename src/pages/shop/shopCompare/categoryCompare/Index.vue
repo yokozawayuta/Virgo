@@ -14,8 +14,6 @@
             :cidPath="cid_path"
             @callback="getCategory"
             :platform_shop_codes="platform_shop_codes"
-            date_start="2022-01"
-            date_end="2022-10"
           ></CategorySales>
         </el-form-item>
         <div class="b-flex">

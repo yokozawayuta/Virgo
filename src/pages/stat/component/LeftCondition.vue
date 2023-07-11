@@ -44,7 +44,6 @@
         :data="treeOption"
         :props="defaultProps"
         :highlight-current="true"
-        :expand-on-click-node="false"
         :accordion="!isTreeByName"
         lazy
         node-key="unique_key"

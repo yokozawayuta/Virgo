@@ -371,7 +371,6 @@ export default {
   font-weight: bold;
 }
 .main-container {
-  min-width: 1200px;
 }
 .no-report-info {
   text-align: center;

@@ -1,7 +1,6 @@
 <template>
   <q-layout
     view="hhh lpr fff"
-    style="min-width: 1300px"
     v-if="Object.keys(auth).length > 0 && allAuthLoaded"
   >
     <!-- header -->
