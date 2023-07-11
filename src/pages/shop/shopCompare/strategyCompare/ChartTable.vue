@@ -234,7 +234,7 @@ export default {
       const mergedOption = getOption()
 
       mergedOption.series[option.series.length - 1].itemStyle = {
-        normal: { color: '#7cb5ec80' }
+        normal: { color: 'rgb(252, 164, 140)' }
       }
       mergedOption.legend = {
         show: true,
@@ -690,7 +690,7 @@ export default {
 
         const routeData = router.resolve({
           query: { ...params },
-          name: 'AnalysisShopAd'
+          name: 'analysisShopAd'
         })
         window.open(routeData.href, '_blank')
       }

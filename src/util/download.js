@@ -1,4 +1,6 @@
 import { _post } from 'boot/axios'
+import Papa from 'papaparse'
+import XLSX from 'xlsx'
 
 import { CODE } from 'src/api/code.js'
 import { $t } from 'src/boot/i18n'
@@ -91,4 +93,60 @@ function NDownLoad(params, url, type) {
       })
   }
 }
+
+// oriData = [
+//   [header1,header2,header3,header4],
+//   [value1,value2,value3,value4],
+//   [value1,value2,value3,value4],
+//   [value1,value2,value3,value4],
+// ]
+function downloadExcle(oriData, fileName, sheetName = 'Sheet1') {
+  if (!fileName) {
+    const date = new Date().toLocaleDateString()
+    fileName = date + '.xlsx'
+  } else {
+    fileName = fileName + '.xlsx'
+  } // 文件名称
+
+  // 数据，一定注意需要时二维数组
+  const wsName = sheetName // Excel第一个sheet的名称
+  const wb = XLSX.utils.book_new()
+  const ws = XLSX.utils.aoa_to_sheet(oriData)
+  for (const item in ws) {
+    if (ws[item].v) {
+      ws[item].s = {
+        font: { sz: 14, bold: true, color: { rgb: 'FFFFAA00' } },
+        fill: { bgColor: { indexed: 64 }, fgColor: { rgb: 'FFFF00' } }
+      }
+    }
+  }
+  XLSX.utils.book_append_sheet(wb, ws, wsName)
+  XLSX.utils.sheet_to_csv() // 将数据添加到工作薄
+  XLSX.writeFile(wb, fileName) // 导出Excel
+}
+
+function downloadCsv(oriData, fileName) {
+  const csv = Papa.unparse(oriData)
+  // 定义文件内容，类型必须为Blob 否则createObjectURL会报错
+  const content = new Blob([csv])
+  // 生成url对象
+  const urlObject = window.URL || window.webkitURL || window
+  const url = urlObject.createObjectURL(content)
+  // 生成<a></a>DOM元素
+  const el = document.createElement('a')
+  // 链接赋值
+  el.href = url
+  if (!fileName) {
+    const date = new Date().toLocaleDateString()
+    fileName = date
+  }
+  el.download = fileName + '.csv'
+  // 必须点击否则不会下载
+  el.click()
+  // 移除链接释放资源
+  urlObject.revokeObjectURL(url)
+}
+
+export { downloadExcle, downloadCsv }
+
 export { NDownLoad }

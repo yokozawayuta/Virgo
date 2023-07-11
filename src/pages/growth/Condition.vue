@@ -569,6 +569,15 @@ export default defineComponent({
 
     function emitSearch() {
       function formatCondition() {
+        function all0() {
+          const map = {
+            rakuten: '1#0@',
+            yahoo: '2#0@',
+            amazon: condition.amazontree ? '3#0@' : '0'
+          }
+          return map[condition.market]
+        }
+
         const params = {
           cid_path: condition.category.value,
           is_parent: condition.category.isParent,
@@ -580,7 +589,8 @@ export default defineComponent({
           calculation: condition.calculation,
           amazontree: condition.amazontree,
           show_level:
-            condition.isShowLevel === false && condition.category.value === '0'
+            condition.isShowLevel === false &&
+            condition.category.value === all0()
               ? 1
               : condition.isShowLevel === false
               ? 2

@@ -11,6 +11,7 @@
         v-model="condition"
         ref="conditionRef"
         @search="getReload"
+        @addTagBreadcrumb="addTagBreadcrumb"
       ></LeftCondition>
     </div>
     <div class="right-content">
@@ -20,7 +21,9 @@
           <span
             :class="index > 1 && index < breadCrumb.length - 1 ? 'blue' : ''"
             @click="
-              index > 1 && index < breadCrumb.length - 1 ? changeCid(item) : ''
+              index > 1 && index < breadCrumb.length - 1
+                ? clickBreadcrumb(item)
+                : ''
             "
           >
             {{ item.title }}
@@ -131,11 +134,7 @@ export default {
     const isSimple = store.getters['example/getAllAuthPro'](
       'StatSimpleController'
     )
-    state.tabList.forEach((item) => {
-      if (item.type === state.tab) {
-        state.breadCrumb.push({ title: item.name })
-      }
-    })
+
     state.condition.product_type = 'pro'
     if (route.currentRoute.value.query?.cid_path) {
       state.condition.cid_path = decodeURIComponent(
@@ -145,8 +144,7 @@ export default {
 
     function getCategoryListArr(arr) {
       if (arr?.length > 0) {
-        state.breadCrumb = []
-        state.breadCrumb.push(
+        state.breadCrumb = [
           {
             title: state.market.replace(
               state.market[0],
@@ -154,26 +152,17 @@ export default {
             )
           },
           { title: $t('$stat_stat') }
-        )
+        ]
+        state.breadCrumb.push(...arr)
         state.tabList.forEach((item) => {
           if (item.type === state.tab) {
-            if (state.tab === '3') {
-              state.breadCrumb.push({ title: $t('$stat_hot_item') })
-            } else {
-              state.breadCrumb.push({ title: item.name })
-            }
+            state.breadCrumb.push({ title: item.name })
           }
         })
-        state.breadCrumb.splice(2, 0, ...arr)
       } else {
         state.tabList.forEach((item) => {
           if (item.type === state.tab) {
-            if (state.tab === '3') {
-              state.breadCrumb[state.breadCrumb.length - 1].title =
-                $t('$stat_hot_item')
-            } else {
-              state.breadCrumb[state.breadCrumb.length - 1].title = item.name
-            }
+            state.breadCrumb[state.breadCrumb.length - 1].title = item.name
           }
         })
       }
@@ -308,6 +297,41 @@ export default {
         }
       })
     }
+
+    function clickBreadcrumbTag(param) {
+      if (param.type !== 'tag') {
+        state.condition.tag_group_id = param.tgId
+        delete state.condition.tag_id
+        searchData()
+        const index = state.breadCrumb.length - 2
+        state.breadCrumb.splice(index, 1)
+      }
+    }
+
+    function clickBreadcrumb(param) {
+      if (['tag', 'tagGroup'].includes(param.type)) {
+        clickBreadcrumbTag(param)
+      } else {
+        changeCid(param)
+      }
+    }
+
+    function addTagBreadcrumb(arr) {
+      state.breadCrumb = state.breadCrumb.filter((item) => {
+        return !['tagGroup', 'tag'].includes(item.type)
+      })
+
+      const index = state.breadCrumb.length - 1
+      const tmpArr = []
+      arr.forEach((item) => {
+        if (item.type === 'tagGroup') {
+          tmpArr.push({ ...item, title: item.tgLabel })
+        } else {
+          tmpArr.push({ ...item, title: item.tLabel })
+        }
+      })
+      state.breadCrumb.splice(index, 0, ...tmpArr)
+    }
     return {
       ...toRefs(state),
       switchTab,
@@ -317,7 +341,9 @@ export default {
       isTag,
       isTagGroup,
       isSimple,
-      changeCid
+      changeCid,
+      addTagBreadcrumb,
+      clickBreadcrumb
     }
   }
 }
@@ -356,5 +382,6 @@ export default {
 }
 .blue:hover {
   text-decoration: underline;
+  cursor: pointer;
 }
 </style>

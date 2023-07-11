@@ -87,7 +87,6 @@ export default {
   components: { Category },
   props: ['defaultCondition'],
   setup(prop, { emit }) {
-    console.log(prop.defaultCondition)
     const condition = reactive({
       market: 'rakuten',
       target_date: '0000-00',

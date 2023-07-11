@@ -27,7 +27,10 @@
       <div class="shop-condition-content">
         <ItemList v-if="tab === '1'"></ItemList>
         <ShopTrend v-if="tab === '2'"></ShopTrend>
-        <ShopTrack v-if="tab === '3'"></ShopTrack>
+        <ShopTrack
+          v-if="tab === '3'"
+          @changeBreadCrumb="changeBreadCrumb"
+        ></ShopTrack>
         <ShopDetail v-if="tab === '4'"></ShopDetail>
         <SalesTotal v-if="tab === '5'"></SalesTotal>
         <CategoryAnalysis v-if="tab === '6'"></CategoryAnalysis>
@@ -306,10 +309,16 @@ export default {
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
     }
+    function changeBreadCrumb(type, title) {
+      if (type === 3) {
+        state.breadCrumb[5].title = title
+      }
+    }
     return {
       ...toRefs(state),
       goToPath,
-      switchTab
+      switchTab,
+      changeBreadCrumb
     }
   }
 }

@@ -247,7 +247,7 @@ export default defineComponent({
     })
     const params = ref({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      catalog: '',
+      catalog_id: '',
       sort_type: '',
       order_type: '',
       title: ''
@@ -666,7 +666,7 @@ export default defineComponent({
             if (state.catelog?.child?.length > 0) {
               state.catelog2 = state.catelog.child[0].key
             }
-            params.value.catalog =
+            params.value.catalog_id =
               state.catelog?.child?.length > 0
                 ? state.catelog2
                 : state.catelog.key
@@ -698,7 +698,7 @@ export default defineComponent({
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
       } else if (type === 'catelog') {
-        params.value.catalog =
+        params.value.catalog_id =
           state.catelog?.child?.length > 0 ? state.catelog2 : state.catelog.key
       }
       state.selectData = []

@@ -62,6 +62,7 @@ import { cloneDeep } from 'lodash'
 import imgURL from 'src/assets/img/sample_img_4@1x.png'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
+import { getSmallImg } from 'src/util/index.js'
 import { messageBox } from 'src/util/messagebox'
 import { numFormat } from 'src/util/numFormat'
 
@@ -234,7 +235,6 @@ export default {
 
     function getTableName() {
       state.tableName = cloneDeep(tableNameList)
-      console.log(props.reportType)
       if (props.reportType === 5) {
         state.tableName.splice(9, 1)
       } else {
@@ -275,6 +275,7 @@ export default {
         item.review_num = numFormat(item.review_num)
         // item.review_rate = numFormat(item.review_rate, 2)
         item.point = item.point + '倍'
+        item.item_image = getSmallImg(props.data.info.market, item.item_image)
         arr.push(item)
       })
       return arr
