@@ -53,7 +53,11 @@
               align="right"
             >
               <template #default="scoped">
-                {{ numFormat(scoped.row.category_sales_before / 1000) }}
+                {{
+                  scoped.row.category_sales_before !== ''
+                    ? numFormat(scoped.row.category_sales_before / 1000)
+                    : ''
+                }}
               </template>
             </el-table-column>
 
@@ -65,7 +69,11 @@
               align="right"
             >
               <template #default="scoped">
-                {{ numFormat(scoped.row.category_sales_after / 1000) }}
+                {{
+                  scoped.row.category_sales_after !== ''
+                    ? numFormat(scoped.row.category_sales_after / 1000)
+                    : ''
+                }}
               </template>
             </el-table-column>
           </el-table-column>
@@ -80,7 +88,11 @@
               align="right"
             >
               <template #default="scoped">
-                {{ numFormat(scoped.row.sales_before / 1000) }}
+                {{
+                  scoped.row.sales_before !== ''
+                    ? numFormat(scoped.row.sales_before / 1000)
+                    : ''
+                }}
               </template>
             </el-table-column>
             <el-table-column
@@ -91,7 +103,11 @@
               align="right"
             >
               <template #default="scoped">
-                {{ numFormat(scoped.row.sales_after / 1000) }}
+                {{
+                  scoped.row.sales_after !== ''
+                    ? numFormat(scoped.row.sales_after / 1000)
+                    : ''
+                }}
               </template>
             </el-table-column>
           </el-table-column>
@@ -231,7 +247,11 @@
 
               <template #default="scoped">
                 <span v-if="!isNaN(scoped.row.chance_loss)" class="bold">
-                  {{ numFormat(scoped.row.chance_loss) }}
+                  {{
+                    scoped.row.chance_loss !== ''
+                      ? numFormat(scoped.row.chance_loss / 1000)
+                      : ''
+                  }}
                 </span>
                 <span v-else>{{ scoped.row.chance_loss }}</span>
               </template>

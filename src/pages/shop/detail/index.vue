@@ -310,7 +310,6 @@ export default {
       return store.getters['example/getAllAuthPro'](auth)
     }
     function changeBreadCrumb(type, title) {
-      console.log(type, title)
       if (type === 3) {
         state.breadCrumb[5].title = title
       }

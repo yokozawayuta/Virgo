@@ -463,14 +463,16 @@ export default defineComponent({
         options.calculationOption = resultArr
 
         let result = 'v2'
-        if (auth.AmazonCalculationBetaDefault) {
-          result = 'v3'
-        }
-        if (auth.AmazonCalculationFormalDefault) {
-          result = 'v2'
-        }
-        if (auth.AmazonCalculationOriginDefault) {
-          result = 'v1'
+        if (condition.market === 'amazon') {
+          if (auth.AmazonCalculationBetaDefault) {
+            result = 'v3'
+          }
+          if (auth.AmazonCalculationFormalDefault) {
+            result = 'v2'
+          }
+          if (auth.AmazonCalculationOriginDefault) {
+            result = 'v1'
+          }
         }
 
         // amazon 旧算法，没有shop成长损失功能，在marketOPtion 删除
@@ -569,6 +571,15 @@ export default defineComponent({
 
     function emitSearch() {
       function formatCondition() {
+        function all0() {
+          const map = {
+            rakuten: '1#0@',
+            yahoo: '2#0@',
+            amazon: condition.amazontree ? '3#0@' : '0'
+          }
+          return map[condition.market]
+        }
+
         const params = {
           cid_path: condition.category.value,
           is_parent: condition.category.isParent,
@@ -580,7 +591,8 @@ export default defineComponent({
           calculation: condition.calculation,
           amazontree: condition.amazontree,
           show_level:
-            condition.isShowLevel === false && condition.category.value === '0'
+            condition.isShowLevel === false &&
+            condition.category.value === all0()
               ? 1
               : condition.isShowLevel === false
               ? 2

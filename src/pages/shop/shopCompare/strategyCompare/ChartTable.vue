@@ -690,7 +690,7 @@ export default {
 
         const routeData = router.resolve({
           query: { ...params },
-          name: 'AnalysisShopAd'
+          name: 'analysisShopAd'
         })
         window.open(routeData.href, '_blank')
       }

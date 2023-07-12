@@ -10,7 +10,14 @@
     <div v-for="tagGroup in tags" :key="tagGroup.tg_id" class="tagGroup">
       <p
         class="groupTitle"
-        @click="emitTag({ type: 'tag_group_id', value: tagGroup.tg_id })"
+        @click="
+          emitTag({
+            type: 'tag_group_id',
+            value: tagGroup.tg_id,
+            tgId: tagGroup.tg_id,
+            tgLabel: tagGroup.tg_title
+          })
+        "
       >
         {{ tagGroup.tg_title }}
       </p>
@@ -18,7 +25,16 @@
       <div v-for="i in 5" :key="i" class="list">
         <div
           v-if="tagGroup.tags[i - 1]"
-          @click="emitTag({ type: 'tag_id', value: tagGroup.tags[i - 1]?.id })"
+          @click="
+            emitTag({
+              type: 'tag_id',
+              value: tagGroup.tags[i - 1]?.id,
+              tId: tagGroup.tags[i - 1]?.id,
+              tgId: tagGroup.tg_id,
+              tgLabel: tagGroup.tg_title,
+              tLabel: tagGroup.tags[i - 1].title
+            })
+          "
         >
           <q-icon name="fas fa-caret-right"></q-icon>
           {{ tagGroup.tags[i - 1].title }}
@@ -48,7 +64,7 @@
         class="item"
         v-for="item in detailTag"
         :key="item.id"
-        @click="selectTag(item.id)"
+        @click="selectTag(item.id, item.title)"
       >
         <q-icon name="fas fa-caret-right"></q-icon>
         {{ item.title }}
@@ -120,9 +136,17 @@ export default {
     function emitTag(params) {
       emit('getTags', params)
     }
-    function selectTag(id) {
+    function selectTag(id, title) {
+      const arr = props.tags.filter((item) => item.tg_id === state.checkedGroup)
       closeDialog()
-      emitTag({ type: 'tag_id', value: id })
+      emitTag({
+        type: 'tag_id',
+        value: id,
+        tId: id,
+        tLabel: title,
+        tgLabel: arr?.[0]?.tg_title,
+        tgId: arr?.[0]?.tg_id
+      })
     }
     return {
       ...toRefs(state),

@@ -41,11 +41,10 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { getStrategyCompare, SHOP_URL } from 'src/api/shop.js'
-import router from 'src/router/index.js'
 import { getMonthsInRange } from 'src/util/date.js'
 import { NDownLoad } from 'src/util/download'
 
@@ -85,6 +84,7 @@ export default {
       searchedCid: '',
       categoryRef: null
     })
+    const categoryRef = ref(null)
 
     const result = getCompareShop(
       (route.query?.Cpage || 'rakuten') + 'NewShopIds'
@@ -97,7 +97,7 @@ export default {
       state.cid_path = category
       state.categoryTitleTmp = title
       if (isInit) {
-        getData()
+        fakeSearch()
       }
     }
     function getData() {
@@ -128,18 +128,17 @@ export default {
     }
 
     function fakeSearch() {
-      router.push({
-        name: 'strategyCompare',
-        query: {
-          Cpage: route.query?.Cpage || 'rakuten',
-          date_start: state.dateStart,
-          date_end: state.dateEnd,
-          cid_path: encodeURIComponent(state.cid_path),
-          key: Math.random()
-        }
-      })
+      changeBreadcrumb()
+      getData()
+    }
+    function changeBreadcrumb() {
+      emit('changeBreadcrumb', categoryRef.value.selectCategory)
     }
 
+    async function resetBreadcrumb(item) {
+      await categoryRef.value.changeCategoeyByLevel(item.cid, item.level)
+      fakeSearch()
+    }
     function initCondition() {
       if (route.query.date_start) {
         state.dateStart = route.query.date_start
@@ -183,12 +182,18 @@ export default {
     }
     geneMonthOption()
 
+    function getCid() {
+      return state.cid_path
+    }
     return {
       ...toRefs(state),
       getData,
       handleDownload,
       getCategory,
-      fakeSearch
+      fakeSearch,
+      categoryRef,
+      resetBreadcrumb,
+      getCid
       // initData
     }
   }

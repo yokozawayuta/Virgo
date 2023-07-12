@@ -11,11 +11,10 @@
         </el-form-item>
         <el-form-item :label="$t('$shop_compareShop_14')">
           <CategorySales
+            ref="categoryRef"
             :cidPath="cid_path"
             @callback="getCategory"
             :platform_shop_codes="platform_shop_codes"
-            date_start="2022-01"
-            date_end="2022-10"
           ></CategorySales>
         </el-form-item>
         <div class="b-flex">
@@ -40,7 +39,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { SHOP_URL, getShopScaleSales } from 'src/api/shop/shop.js'
@@ -67,7 +66,7 @@ export default {
     DateRange,
     CategorySales
   },
-  setup() {
+  setup(props, { emit }) {
     const route = useRoute()
     const state = reactive({
       dateStart: '',
@@ -81,6 +80,7 @@ export default {
       categoryRef: null,
       platform_shop_codes: []
     })
+    const categoryRef = ref(null)
     const result = getCompareShop(
       (route.query?.Cpage || 'rakuten') + 'NewShopIds'
     )
@@ -92,7 +92,7 @@ export default {
       state.cid_path = category
       state.searchCategoryTmp = title
       if (isInit) {
-        getData()
+        fakeSearch()
       }
     }
     function getData() {
@@ -124,16 +124,17 @@ export default {
     }
 
     function fakeSearch() {
-      router.push({
-        name: 'categoryCompare',
-        query: {
-          Cpage: route.query?.Cpage || 'rakuten',
-          date_start: state.dateStart,
-          date_end: state.dateEnd,
-          cid_path: encodeURIComponent(state.cid_path),
-          key: Math.random()
-        }
-      })
+      changeBreadcrumb()
+      getData()
+    }
+
+    function changeBreadcrumb() {
+      emit('changeBreadcrumb', categoryRef.value.selectCategory)
+    }
+
+    async function resetBreadcrumb(item) {
+      await categoryRef.value.changeCategoeyByLevel(item.cid, item.level)
+      fakeSearch()
     }
 
     function initCondition() {
@@ -198,7 +199,9 @@ export default {
       }
       router.push({ name: 'categoryCompare', query: { ...params } })
     }
-
+    function getCid() {
+      return state.cid_path
+    }
     return {
       ...toRefs(state),
       getData,
@@ -206,7 +209,10 @@ export default {
       getCategory,
       jumpToStrategy,
       searchNext,
-      fakeSearch
+      fakeSearch,
+      categoryRef,
+      resetBreadcrumb,
+      getCid
       // initData
     }
   }

@@ -46,8 +46,6 @@
           <NTable
             :tableName="tableName"
             :tableData="result"
-            :multipleSelect="false"
-            @checkSelect="handleChecked"
             :headerMethod="headerStyle"
             v-loading="loading"
             border
@@ -59,6 +57,7 @@
             v-model:current-page="curPage"
             :pageSize="pageSize"
             class="b-justify-end q-mt-md"
+            @current-change="clearAllCheckbox"
           />
         </div>
       </template>
@@ -69,12 +68,14 @@
 import { reactive, toRefs } from 'vue'
 import { useRoute } from 'vue-router'
 
+import dayjs from 'dayjs'
 import { cloneDeep } from 'lodash'
 
 import { noticeShopList, MARKETING_URL } from 'src/api/marketing.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
+import { getAddDate } from 'src/util/date.js'
 import { NDownLoad } from 'src/util/download'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { numFormat } from 'src/util/numFormat.js'
@@ -366,8 +367,7 @@ export default {
       },
       {
         label: $t('$shop_list_41'),
-        width: 80,
-        fitColumn: true,
+        width: 105,
         fixed: 'right',
         render(h, row) {
           if (!row.marketing_flag) {
@@ -396,7 +396,56 @@ export default {
           }
         }
       },
-      { width: 70, fixed: 'right', type: 'selection', selectable }
+      // selector Checkbox
+      {
+        headerRender(h) {
+          const vnode = h('div', [
+            h('input', {
+              type: 'checkbox',
+              onChange(event) {
+                selectAllCheckBox(event.srcElement.checked)
+              },
+              class: 'all-check',
+              style:
+                'margin-right: 4px; vertical-align: -0.06em; transform: scale(1.4);'
+            }),
+            h('span', $t('$choose'))
+          ])
+          return vnode
+        },
+        label: $t('$choose'),
+        fixed: 'right',
+        width: 90,
+        render(h, scope) {
+          if (selectable(scope)) {
+            const vnode = h('input', {
+              type: 'checkbox',
+              onChange(event) {
+                selectEachCheckBox(
+                  scope.platform_shop_code,
+                  event.srcElement.checked
+                )
+              },
+              class: 'each-check',
+              style: 'transform: scale(1.4);'
+            })
+            return vnode
+          } else {
+            return (
+              <div>
+                <input type="checkbox" disabled={true} />
+                <ToolTip
+                  msg={
+                    dayjs(
+                      getAddDate(new Date(scope.notice_date), 'month', +1)
+                    ).format('YYYY-MM-DD') + 'より変更可'
+                  }
+                ></ToolTip>
+              </div>
+            )
+          }
+        }
+      }
     ]
 
     function getTableName() {
@@ -446,8 +495,49 @@ export default {
       NDownLoad(params, MARKETING_URL.NOTICESHOPLIST, type)
     }
 
-    function handleChecked(result) {
-      state.checked = result
+    const selectAllCheckBox = (checked) => {
+      if (checked) {
+        checkAllCheckbox()
+      } else {
+        clearAllCheckbox()
+      }
+    }
+    const selectEachCheckBox = (id, checked) => {
+      if (checked) {
+        checkCheckbox(id)
+      } else {
+        clearCheckbox(id)
+      }
+    }
+    const checkAllCheckbox = () => {
+      state.checked = []
+
+      for (const element of result.value) {
+        state.checked.push(element?.platform_shop_code)
+      }
+      const el = document.getElementsByClassName('each-check')
+      for (const element of el) {
+        element.checked = true
+      }
+    }
+    const clearAllCheckbox = () => {
+      console.log(111)
+      state.checked = []
+      const el = document.getElementsByClassName('each-check')
+      for (const element of el) {
+        element.checked = false
+      }
+      const el2 = document.getElementsByClassName('all-check')
+      for (const element2 of el2) {
+        element2.checked = false
+      }
+    }
+    const checkCheckbox = (id) => {
+      state.checked.push(id)
+    }
+    const clearCheckbox = (id) => {
+      const index = state.checked.indexOf(id)
+      state.checked.splice(index, 1)
     }
 
     function showOrder() {
@@ -504,7 +594,7 @@ export default {
     }
 
     function emitDelete() {
-      const shopIds = state.checked.map((i) => i.platform_shop_code)
+      const shopIds = state.checked
       emit('delete', shopIds)
     }
     function jumpToDetail(e, row) {
@@ -544,10 +634,11 @@ export default {
       hanldeDownload,
       emitDelete,
       showOrder,
-      handleChecked,
+
       queryData,
       getAllAuthPro,
-      setMixParams
+      setMixParams,
+      clearAllCheckbox
     }
   }
 }

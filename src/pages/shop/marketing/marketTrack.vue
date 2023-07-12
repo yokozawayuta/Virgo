@@ -1,11 +1,6 @@
 <template>
   <ConditionFrame icon="fas fa-sliders-h">
-    <el-form
-      class="shop-form"
-      label-position="left"
-      label-width="70px"
-      v-loading="conditionLoading"
-    >
+    <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$category')">
         <CategoryCascadeSales
           :cidPath="cidPath"
@@ -120,7 +115,6 @@ export default {
         { label: $t('$point'), value: 'point' }
       ],
       showCategory: true,
-      conditionLoading: false,
       date: route.currentRoute.value.query?.date || '',
       dateStart: route.currentRoute.value.query?.date_start
         ? route.currentRoute.value.query?.date_start
@@ -640,11 +634,9 @@ export default {
       }
     }
     function getCategory(category, title, flag) {
-      if (!flag) {
-        state.conditionLoading = true
-      } else {
-        state.cidPath = category
-        state.conditionLoading = false
+      state.cidPath = category
+      if (flag) {
+        getData('search', '')
       }
     }
     const tableTitle = computed(() => {

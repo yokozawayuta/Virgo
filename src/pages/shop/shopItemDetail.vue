@@ -44,7 +44,7 @@ export default {
         { title: $t('$gotoItemDetail') }
       ]
     })
-    console.log(route.query.type_local)
+
     if (route.query.type_local) {
       state.breadCrumb.splice(3, 0, {
         title:

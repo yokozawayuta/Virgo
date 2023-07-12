@@ -72,19 +72,19 @@ export default {
           type: '1',
           name: $t('$itemAdvertisement'),
           icon: 'fa fa-fw fa-cubes',
-          path: 'AnalysisItemList'
+          path: 'analysisItemList'
         },
         {
           type: '2',
           name: $t('$shop_tableName9'),
           icon: 'fas fa-chart-line',
-          path: 'AnalysisShopAd'
+          path: 'analysisShopAd'
         },
         {
           type: '3',
           name: $t('$shop_item_ads'),
           icon: 'fa fa-fw fa-eye',
-          path: 'AnalysisItemAd'
+          path: 'analysisItemAd'
         },
         {
           type: '4',
@@ -113,20 +113,20 @@ export default {
           { title: $t('$shopAnalysis') },
           { title: $t('$shop_all'), path: 'shopList' }
         )
-        if (route.currentRoute.value.path.indexOf('/AnalysisItemList') > -1) {
+        if (route.currentRoute.value.path.indexOf('/analysisItemList') > -1) {
           state.tab = '1'
           state.breadCrumb.push({
             title: state.date + '  ' + $t('$itemAdvertisement')
           })
         } else if (
-          route.currentRoute.value.path.indexOf('/AnalysisShopAd') > -1
+          route.currentRoute.value.path.indexOf('/analysisShopAd') > -1
         ) {
           state.tab = '2'
           state.breadCrumb.push({
             title: state.date + '  ' + $t('$shop_tableName9')
           })
         } else if (
-          route.currentRoute.value.path.indexOf('/AnalysisItemAd') > -1
+          route.currentRoute.value.path.indexOf('/analysisItemAd') > -1
         ) {
           state.tab = '3'
           state.breadCrumb.push({
@@ -156,7 +156,7 @@ export default {
           })
           state.breadCrumb.splice(4, 0, {
             title: $t('$advertisementAnalysis'),
-            path: 'AnalysisItemList'
+            path: 'analysisItemList'
           })
           if (state.unique_item_code) {
             getItemDetail()
@@ -187,7 +187,7 @@ export default {
             platform_shop_code: encodeURIComponent(state.platform_shop_code)
           })
         })
-      } else if (path === 'AnalysisItemList') {
+      } else if (path === 'analysisItemList') {
         router.push({
           name: 'analysis',
           query: filterParams({

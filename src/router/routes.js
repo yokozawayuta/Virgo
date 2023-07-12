@@ -438,21 +438,21 @@ const routes = [
           {
             path: 'marketing',
             name: 'marketing',
-            redirect: { name: 'AnalysisItemList' },
+            redirect: { name: 'analysisItemList' },
             children: [
               {
-                path: 'AnalysisItemList',
-                name: 'AnalysisItemList',
+                path: 'analysisItemList',
+                name: 'analysisItemList',
                 component: () => import('pages/shop/marketing/index.vue')
               },
               {
-                path: 'AnalysisShopAd',
-                name: 'AnalysisShopAd',
+                path: 'analysisShopAd',
+                name: 'analysisShopAd',
                 component: () => import('pages/shop/marketing/index.vue')
               },
               {
-                path: 'AnalysisItemAd',
-                name: 'AnalysisItemAd',
+                path: 'analysisItemAd',
+                name: 'analysisItemAd',
                 component: () => import('pages/shop/marketing/index.vue')
               },
               {

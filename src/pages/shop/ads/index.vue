@@ -107,7 +107,7 @@ export default {
             { title: $t('$advertisementAnalysis'), path: 'analysis' },
             {
               title: state.date + $t('$itemAdvertisement'),
-              path: 'AnalysisItemList'
+              path: 'analysisItemList'
             }
           )
         } else {
@@ -160,7 +160,7 @@ export default {
           if (state.from !== '') {
             state.breadCrumb.splice(6, 0, {
               title: res.data.data.list[0].item_title,
-              path: 'AnalysisItemList',
+              path: 'analysisItemList',
               unique_item_code: state.unique_item_code
             })
           } else {
@@ -186,9 +186,9 @@ export default {
           name: 'marketingList',
           query: filterParams({ Cpage: state.market })
         })
-      } else if (param.path === 'AnalysisItemList') {
+      } else if (param.path === 'analysisItemList') {
         router.push({
-          name: 'AnalysisItemList',
+          name: 'analysisItemList',
           query: filterParams({
             Cpage: state.market,
             platform_shop_code: encodeURIComponent(state.platform_shop_code),

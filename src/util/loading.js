@@ -1,6 +1,5 @@
 let num = 0
 function open() {
-  console.log(1)
   if (num === 0) {
     createLoading()
   }
@@ -8,7 +7,6 @@ function open() {
 }
 function close() {
   num--
-  console.log(2)
   if (num === 0) {
     deleteLoading()
   }

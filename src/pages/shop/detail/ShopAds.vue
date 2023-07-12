@@ -386,7 +386,7 @@ export default {
         platform_shop_code: encodeURIComponent(state.platform_shop_code)
       }
       router.push({
-        name: 'AnalysisItemList',
+        name: 'analysisItemList',
         query: filterParams({ ...params })
       })
     }
@@ -400,12 +400,12 @@ export default {
       }
       if (type === 'shop') {
         router.push({
-          name: 'AnalysisShopAd',
+          name: 'analysisShopAd',
           query: filterParams({ ...params })
         })
       } else {
         router.push({
-          name: 'AnalysisItemAd',
+          name: 'analysisItemAd',
           query: filterParams({ ...params })
         })
       }
