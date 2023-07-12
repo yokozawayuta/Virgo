@@ -355,7 +355,7 @@
           target="_blank"
           v-if="authVisibleMap.amazon.share"
         >
-          ランク分析1
+          ランク分析
         </a>
         <a
           :class="['navItem']"
