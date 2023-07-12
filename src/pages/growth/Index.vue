@@ -117,6 +117,7 @@ export default defineComponent({
     }
 
     async function handleSearchNext(cids) {
+      state.loading = true
       Object.assign(state.conditionRef.condition, state.snapShot.condition)
       Object.assign(state.conditionRef.options, state.snapShot.options)
       Object.assign(
@@ -142,6 +143,7 @@ export default defineComponent({
       return map[state.condition.market]
     }
     async function handleChartSearchNext(cids) {
+      state.loading = true
       Object.assign(state.conditionRef.condition, state.snapShot.condition)
       Object.assign(state.conditionRef.options, state.snapShot.options)
       Object.assign(
