@@ -93,7 +93,8 @@ export default {
           if (title !== 'all') {
             state.selectCategory.push({
               cid_path_title: data.cid_path_title,
-              cid_path: params.cid_path
+              cid_path: params.cid_path,
+              level: i
             })
           }
           if (data.list.length > 0) {
@@ -169,7 +170,8 @@ export default {
           title = item.title
           state.selectCategory.push({
             cid_path_title: title,
-            cid_path: cidPath
+            cid_path: cidPath,
+            level
           })
         }
       })
@@ -192,11 +194,16 @@ export default {
       if (cidPath === '' && state.categoryList.length > 1) {
         cidPath = state.categoryList[state.categoryList.length - 2].cidPath
       }
-      emit('callback', cidPath, title, true)
+      emit('callback', cidPath, title, false)
+    }
+
+    async function changeCategoeyByLevel(cid, level) {
+      await changeCategoey(cid, state.categoryList[level - 1].list, level)
     }
     return {
       ...toRefs(state),
-      changeCategoey
+      changeCategoey,
+      changeCategoeyByLevel
     }
   }
 }
