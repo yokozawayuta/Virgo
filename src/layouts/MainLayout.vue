@@ -927,12 +927,12 @@ export default {
         route.path.indexOf('/statEnt') > -1 &&
         authVisibleMap[newMarket].ent
       ) {
-        router.push({ name: 'statEnt', query: { Cpage: newMarket } })
+        router.push({ name: 'ent', query: { Cpage: newMarket } })
       } else if (
         route.path.indexOf('/statPro') > -1 &&
         authVisibleMap[newMarket].stat
       ) {
-        router.push({ name: 'statPro', query: { Cpage: newMarket } })
+        router.push({ name: 'stat', query: { Cpage: newMarket } })
       } else if (
         route.path.indexOf('/personal') > -1 &&
         authVisibleMap[newMarket].person
