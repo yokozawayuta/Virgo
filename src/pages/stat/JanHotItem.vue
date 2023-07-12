@@ -248,11 +248,14 @@ export default {
               )
             } else {
               return (
-                <div class="maker-table">
+                // <div class="maker-table">
+                //   <span>{scope.maker_title}</span>
+                //   <span onClick={() => openDialog(scope)} class="btn-maker">
+                //     {$t('$stat_update_maker')}
+                //   </span>
+                // </div>
+                <div>
                   <span>{scope.maker_title}</span>
-                  <span onClick={() => openDialog(scope)} class="btn-maker">
-                    {$t('$stat_update_maker')}
-                  </span>
                 </div>
               )
             }
@@ -337,7 +340,7 @@ export default {
           item_image: item.info.item_image,
           title: item.title ? item.title.substring(0, 200) : '',
           maker_title: item.info.maker_title,
-          jan: item.info.jan || '--',
+          jan: item.info.jan && item.info.jan !== '0' ? item.info.jan : '--',
           first_log_month: item.info.first_date
         }
         item.trend.push(item.total)
@@ -477,10 +480,10 @@ export default {
       state.lineCompareOption = statScatterOption(arr)
       state.showcharts = true
     }
-    function openDialog(marketObj) {
-      state.makerObj = marketObj
-      makerRef.value.openDialog()
-    }
+    // function openDialog(marketObj) {
+    //   state.makerObj = marketObj
+    //   makerRef.value.openDialog()
+    // }
     function getAllAuthEnt(auth) {
       return store.getters['example/getAllAuthEnt'](auth)
     }
