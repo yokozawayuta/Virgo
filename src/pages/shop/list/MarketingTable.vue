@@ -367,6 +367,7 @@ export default {
       {
         label: $t('$shop_list_41'),
         width: 80,
+        fitColumn: true,
         fixed: 'right',
         render(h, row) {
           if (!row.marketing_flag) {
