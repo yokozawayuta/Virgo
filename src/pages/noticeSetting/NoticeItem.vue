@@ -723,6 +723,7 @@ export default defineComponent({
         item.rk = (curPage.value - 1) * pageSize.value + index + 1
         item.item_image = getSmallImg(state.market, item.item_image)
         item.price = numFormat(item.price)
+        item.avg_price = numFormat(item?.avg_price)
         item.last_30_sales = item.last_30_sales
           ? numFormat((item.last_30_sales * 1) / 1000)
           : item.last_30_sales

@@ -355,7 +355,7 @@
           target="_blank"
           v-if="authVisibleMap.amazon.share"
         >
-          ランク分析
+          ランク分析1
         </a>
         <a
           :class="['navItem']"
@@ -588,41 +588,42 @@ export default {
     // function getUrlWithoutQuery(url) {
     //   return url.split('?')[0]
     // }
+    const url = computed(() => {
+      return {
+        url1: `${process.env.BASEURL}/site/page?view=rule`,
 
-    const url = {
-      url1: `${process.env.BASEURL}/site/page?view=rule`,
+        url2: `${process.env.BASEURL}/share?market=0`,
 
-      url2: `${process.env.BASEURL}/share?market=0`,
+        url7: `${process.env.BASEURL}/history`,
+        url8: `${process.env.BASEURL}/brand`,
+        url9: `${process.env.BASEURL}/edc`,
+        url10: `${process.env.BASEURL}/rank`,
 
-      url7: `${process.env.BASEURL}/history`,
-      url8: `${process.env.BASEURL}/brand`,
-      url9: `${process.env.BASEURL}/edc`,
-      url10: `${process.env.BASEURL}/rank`,
+        url12: `${process.env.BASEURL}/share?market=1`,
 
-      url12: `${process.env.BASEURL}/share?market=1`,
+        url18: `${process.env.BASEURL}/share?market=2`,
+        url19: `${process.env.BASEURL}/top?Cpage=amazon`,
 
-      url18: `${process.env.BASEURL}/share?market=2`,
-      url19: `${process.env.BASEURL}/top?Cpage=amazon`,
+        url25: `${process.env.BASEURL}/report/index`,
 
-      url25: `${process.env.BASEURL}/report/index`,
+        url26: `${process.env.BASEURL}/personal/recommand?Cpage=${market.value}`,
+        url27: `${process.env.BASEURL}/personal/priceSimulation?Cpage=${market.value}`,
+        url28: `${process.env.BASEURL}/personal/addPriceSimulation?Cpage=${market.value}`,
+        url29: `${process.env.BASEURL}/site/casestudy?Cpage=${market.value}`,
+        url30: `${process.env.BASEURL}/news/notice?Cpage=${market.value}`,
 
-      url26: `${process.env.BASEURL}/personal/recommand?Cpage=${market.value}`,
-      url27: `${process.env.BASEURL}/personal/priceSimulation?Cpage=${market.value}`,
-      url28: `${process.env.BASEURL}/personal/addPriceSimulation?Cpage=${market.value}`,
-      url29: `${process.env.BASEURL}/site/casestudy?Cpage=${market.value}`,
-      url30: `${process.env.BASEURL}/news/notice?Cpage=${market.value}`,
+        url31: `${process.env.BASEURL}/site/logout`,
 
-      url31: `${process.env.BASEURL}/site/logout`,
-
-      url32: `${process.env.BASEURL}/v/growth/maker?Cpage=${market.value}`,
-      url33: `${process.env.BASEURL}/v/notification?Cpage=${market.value}`,
-      url23: `${process.env.BASEURL}/v/personal?Cpage==${market.value}`,
-      url100: `${process.env.BASEURL}/v/statPro?Cpage=${market.value}`,
-      url101: `${process.env.BASEURL}/v/statEnt?Cpage=${market.value}`,
-      url130: `${process.env.BASEURL}/v/dashboard?Cpage=${market.value}`,
-      url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`,
-      url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`
-    }
+        url32: `${process.env.BASEURL}/v/growth/maker?Cpage=${market.value}`,
+        url33: `${process.env.BASEURL}/v/notification?Cpage=${market.value}`,
+        url23: `${process.env.BASEURL}/v/personal?Cpage==${market.value}`,
+        url100: `${process.env.BASEURL}/v/statPro?Cpage=${market.value}`,
+        url101: `${process.env.BASEURL}/v/statEnt?Cpage=${market.value}`,
+        url130: `${process.env.BASEURL}/v/dashboard?Cpage=${market.value}`,
+        url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`,
+        url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`
+      }
+    })
 
     function logout() {
       form.value.submit()
@@ -764,12 +765,12 @@ export default {
         if (authVisibleMap.rakuten.dashboard) {
           router.push({ name: 'dashboard', query: { Cpage: 'rakuten' } })
         } else if (authVisibleMap.rakuten.stat) {
-          window.location.href = url.url100.replace(
+          window.location.href = url.value.url100.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
         } else if (authVisibleMap.rakuten.ent) {
-          window.location.href = url.url101.replace(
+          window.location.href = url.value.url101.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
@@ -783,7 +784,7 @@ export default {
             query: { Cpage: 'rakuten' }
           })
         } else if (authVisibleMap.rakuten.share) {
-          window.location.href = url.url2.replace(
+          window.location.href = url.value.url2.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
@@ -809,12 +810,12 @@ export default {
         if (authVisibleMap.yahoo.dashboard) {
           router.push({ name: 'dashboard', query: { Cpage: 'yahoo' } })
         } else if (authVisibleMap.yahoo.stat) {
-          window.location.href = url.url100.replace(
+          window.location.href = url.value.url100.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
         } else if (authVisibleMap.yahoo.ent) {
-          window.location.href = url.url101.replace(
+          window.location.href = url.value.url101.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
@@ -828,7 +829,7 @@ export default {
             query: { Cpage: 'yahoo' }
           })
         } else if (authVisibleMap.yahoo.share) {
-          window.location.href = url.url12.replace(
+          window.location.href = url.value.url12.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
@@ -852,14 +853,14 @@ export default {
         }
       } else {
         if (authVisibleMap.amazon.dashboard) {
-          window.location.href = url.url19
+          window.location.href = url.value.url19
         } else if (authVisibleMap.amazon.stat) {
-          window.location.href = url.url100.replace(
+          window.location.href = url.value.url100.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
         } else if (authVisibleMap.amazon.ent) {
-          window.location.href = url.url101.replace(
+          window.location.href = url.value.url101.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
@@ -873,7 +874,7 @@ export default {
             query: { Cpage: 'amazon' }
           })
         } else if (authVisibleMap.amazon.share) {
-          window.location.href = url.url18.replace(
+          window.location.href = url.value.url18.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
@@ -905,7 +906,7 @@ export default {
         authVisibleMap[newMarket].dashboard
       ) {
         if (newMarket === 'amazon') {
-          window.location.href = url.url19.replace(
+          window.location.href = url.value.url19.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market.value}`
           )
