@@ -552,7 +552,7 @@ export default defineComponent({
             )
           }
         },
-        { label: $t('$updateTime'), prop: 'update_date', width: 120 },
+        { label: $t('$updateTime'), prop: 'updated_at', width: 120 },
         {
           label: $t('$addTime'),
           prop: 'notice_date',
@@ -745,9 +745,9 @@ export default defineComponent({
         item.add_date = item.add_date
           ? dayjs(item.add_date).format('YYYY-MM-DD')
           : ''
-        item.update_date = item.update_date
-          ? dayjs(item.update_date).format('YYYY-MM-DD')
-          : '1970-01-01'
+        item.updated_at = item.updated_at
+          ? dayjs(item.updated_at).format('YYYY-MM-DD')
+          : ''
         item.status.notificationTitle = item.status?.notification
           ? item.status?.notification?.trigger_type === 'price_num'
             ? item.status?.notification?.lower + $t('$minPrice')
