@@ -545,8 +545,9 @@ export default {
       state.isOrderStatus = !state.isOrderStatus
       if (state.isOrderStatus) {
         state.tableName.unshift({
-          label: $t('$shop_list_20'),
+          label: '',
           width: 50,
+          fixed: true,
           render(h, row) {
             return (
               <div>
@@ -573,10 +574,8 @@ export default {
         })
         state.headerStyle = function ({ row, rowIndex, columnIndex }) {
           if (rowIndex === 0) {
-            row[0].colSpan = 2
-            row[1].colSpan = 0
-            if (columnIndex === 1) {
-              return { display: 'none' }
+            if (columnIndex === 0) {
+              return { borderRight: '0px !important' }
             }
           }
         }

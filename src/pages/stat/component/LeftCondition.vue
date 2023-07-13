@@ -40,7 +40,10 @@
       <el-tree
         id="tree"
         ref="treeRef"
-        :class="['tree', filterTreeLabel ? '' : 'needHidden']"
+        :class="[
+          type === 'ent' ? 'tree' : '',
+          filterTreeLabel ? '' : 'needHidden'
+        ]"
         :data="treeOption"
         :props="defaultProps"
         :highlight-current="true"
@@ -54,7 +57,11 @@
         @node-click="handleNodeClick"
         v-loading="treeLoading"
       />
-      <div @click="expandFunc" class="expand" v-if="treeOption.length > 0">
+      <div
+        @click="expandFunc"
+        class="expand"
+        v-if="treeOption.length > 0 && type !== 'pro'"
+      >
         <template v-if="!expand">
           {{ $t('$condition7') }}
           <img src="../../../assets/img/down-circle.png" />
@@ -642,12 +649,15 @@ export default {
       let aDefault = ''
       if (getAllAuthEnt('AmazonCalculationOrigin')) {
         alist.push({ label: $t('$condition28'), value: 'v1' })
+        aDefault = 'v1'
       }
       if (getAllAuthEnt('AmazonCalculationFormal')) {
         alist.push({ label: $t('$condition29'), value: 'v2' })
+        aDefault = 'v2'
       }
       if (getAllAuthEnt('AmazonCalculationBeta')) {
         alist.push({ label: $t('$condition30'), value: 'v3' })
+        aDefault = 'v3'
       }
       if (getAllAuthEnt('AmazonCalculationOriginDefault')) {
         aDefault = 'v1'
@@ -664,9 +674,11 @@ export default {
 
       if (getAllAuthEnt('RakutenCalculationV2')) {
         rlist.push({ label: $t('$condition32'), value: 'v2' })
+        rDefault = 'v2'
       }
       if (getAllAuthEnt('RakutenCalculationV1')) {
         rlist.push({ label: $t('$condition31'), value: 'v1' })
+        rDefault = 'v1'
       }
       if (getAllAuthEnt('RakutenCalculationV1Default')) {
         rDefault = 'v1'

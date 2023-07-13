@@ -1,6 +1,6 @@
 import { _post } from 'boot/axios'
 import Papa from 'papaparse'
-import XLSX from 'xlsx'
+import * as XLSX from 'xlsx'
 
 import { CODE } from 'src/api/code.js'
 import { $t } from 'src/boot/i18n'

@@ -45,7 +45,10 @@
               v-if="!authError && !getAllAuthPro('CsvDownloadForbidden')"
               @click="() => fetchReportData('download', 'xls')"
             >
-              <span>XLS DL</span>
+              <div class="b-flex b-align-center">
+                <q-icon name="fas fa-download" style="font-size: 13px"></q-icon>
+                <span>&nbsp;XLS DL</span>
+              </div>
             </q-item>
             <q-item
               clickable
@@ -54,7 +57,10 @@
               v-if="!authError && !getAllAuthPro('CsvDownloadForbidden')"
               @click="() => fetchReportData('download', 'csv')"
             >
-              <span>CSV DL</span>
+              <div class="b-flex b-align-center">
+                <q-icon name="fas fa-download" style="font-size: 13px"></q-icon>
+                <span>&nbsp;CSV DL</span>
+              </div>
             </q-item>
             <q-item
               clickable
