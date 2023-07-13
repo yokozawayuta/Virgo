@@ -721,7 +721,7 @@ export default {
       }
 
       if (props.type === 'pro' && props.market === 'amazon') {
-        condition.value.market = condition.value.market || 'amazontree'
+        condition.value.market = 'amazontree'
       }
     }
     getAmazontreeOption()
