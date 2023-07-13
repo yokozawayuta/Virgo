@@ -78,6 +78,7 @@ import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 import { getAddDate } from 'src/util/date.js'
+import { setShopSession } from 'src/util/diff.js'
 import { NDownLoad } from 'src/util/download'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { numFormat } from 'src/util/numFormat.js'
@@ -524,6 +525,7 @@ export default {
     }
 
     function jumpToDetail(e, row) {
+      setShopSession(row.platform_shop_code, row.shop_title)
       router.push({
         name: 'itemList',
         query: {

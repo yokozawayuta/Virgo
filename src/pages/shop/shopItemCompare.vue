@@ -18,8 +18,10 @@
 import { reactive, toRefs } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { getShopDetail } from 'src/api/shop'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
+import { getShopSession } from 'src/util'
 
 import ItemCompare from 'src/pages/item/compare/index.vue'
 
@@ -29,6 +31,9 @@ export default {
     const route = useRoute()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
+      platform_shop_code: route.query.platform_shop_code
+        ? decodeURIComponent(route.query.platform_shop_code)
+        : '',
       breadCrumb: []
     })
     state.breadCrumb.push(
@@ -37,11 +42,37 @@ export default {
       { title: $t('$shop_all'), path: 'shopList' },
       { title: $t('$pastData') }
     )
-    if (route.query.platform_shop_code) {
-      state.breadCrumb.splice(2, 0, [
-        { title: '店铺名称', path: 'list' },
-        { title: $t('$shop_tableName35'), path: 'itemList' }
-      ])
+    if (state.platform_shop_code) {
+      if (getShopSession(state.platform_shop_code)) {
+        state.breadCrumb.splice(
+          3,
+          0,
+          {
+            title: getShopSession(state.platform_shop_code),
+            path: 'list'
+          },
+          { title: $t('$shop_tableName35'), path: 'itemList' }
+        )
+        console.log(state.breadCrumb)
+      } else {
+        const params = {
+          market: state.market,
+          platform_shop_code: state.platform_shop_code
+        }
+        getShopDetail(params).then((res) => {
+          if (res.data.code === 20000) {
+            state.breadCrumb.splice(
+              3,
+              0,
+              {
+                title: res.data.data.shop_title,
+                path: 'list'
+              },
+              { title: $t('$shop_tableName35'), path: 'itemList' }
+            )
+          }
+        })
+      }
     }
     if (route.query.type) {
       state.breadCrumb.splice(3, 0, {
@@ -56,9 +87,7 @@ export default {
         router.push({
           name: 'shopList',
           query: {
-            platform_shop_code: encodeURIComponent(
-              route.query.platform_shop_code
-            )
+            platform_shop_code: encodeURIComponent(state.platform_shop_code)
           }
         })
       }
