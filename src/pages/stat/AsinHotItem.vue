@@ -263,11 +263,14 @@ export default {
               )
             } else {
               return (
-                <div class="maker-table">
+                // <div class="maker-table">
+                //   <span>{scope.maker_title}</span>
+                //   <span onClick={() => openDialog(scope)} class="btn-maker">
+                //     {$t('$stat_update_maker')}
+                //   </span>
+                // </div>
+                <div>
                   <span>{scope.maker_title}</span>
-                  <span onClick={() => openDialog(scope)} class="btn-maker">
-                    {$t('$stat_update_maker')}
-                  </span>
                 </div>
               )
             }
@@ -343,15 +346,18 @@ export default {
               )
             } else {
               return (
+                // <div>
+                //   <span
+                //     onClick={() => {
+                //       janRef.value.openDialog()
+                //     }}
+                //     style="color:#337ab7;cursor: pointer;"
+                //   >
+                //     {scope.jan}
+                //   </span>
+                // </div>
                 <div>
-                  <span
-                    onClick={() => {
-                      janRef.value.openDialog()
-                    }}
-                    style="color:#337ab7;cursor: pointer;"
-                  >
-                    {scope.jan}
-                  </span>
+                  <span>{scope.jan}</span>
                 </div>
               )
             }
@@ -392,8 +398,9 @@ export default {
           item_image: item.info.item_image,
           title: item.title?.substring(0, 200),
           maker_title: item.info.maker_title,
-          jan: item.info.jan || '--',
-          asin: item.info.asin,
+          jan: item.info.jan && item.info.jan !== '0' ? item.info.jan : '--',
+          asin:
+            item.info.asin && item.info.asin !== '0' ? item.info.asin : '--',
           brand_name: item.info.brand_name,
           first_date: item.info.first_date
         }
@@ -553,10 +560,10 @@ export default {
       state.lineCompareOption = statScatterOption(arr)
       state.showcharts = true
     }
-    function openDialog(marketObj) {
-      state.makerObj = marketObj
-      makerRef.value.openDialog()
-    }
+    // function openDialog(marketObj) {
+    //   state.makerObj = marketObj
+    //   makerRef.value.openDialog()
+    // }
     return {
       ...toRefs(state),
       janRef,

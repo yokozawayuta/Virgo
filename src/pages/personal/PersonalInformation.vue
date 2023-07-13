@@ -135,7 +135,7 @@ export default {
   border: 1px solid #cccccc;
   padding: 15px 15px 15px 15px;
   line-height: 1.42857;
-  font-family: 'Noto Sans', sans-serif;
+  font-family: 'Noto Sans';
   font-size: 13px;
   background-color: #fafafa;
 }

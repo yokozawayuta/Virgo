@@ -5,6 +5,7 @@
       :key="index"
       v-model="item.cidPath"
       @change="changeCategoey(item.cidPath, item.list, item.level)"
+      :disabled="disabled"
     >
       <el-option
         v-for="items in item.list"
@@ -42,7 +43,8 @@ export default {
           : 'rakuten',
       categoryList: [],
       lastData: {},
-      selectCategory: []
+      selectCategory: [],
+      disabled: false
     })
     if (prop.market) {
       state.market = cloneDeep(prop.market)
@@ -68,6 +70,7 @@ export default {
     }
 
     async function init() {
+      state.disabled = true
       let title = ''
       state.categoryList = []
       params.cid_path = prop.cidPath
@@ -84,6 +87,7 @@ export default {
           obj.list = formatter(list)
           state.categoryList.push(obj)
         }
+        state.disabled = false
         emit('callback', '', 'ALL', true)
       } else {
         for (let i = 0; i < state.lastData.cid_paths.length; i++) {
@@ -93,7 +97,8 @@ export default {
           if (title !== 'all') {
             state.selectCategory.push({
               cid_path_title: data.cid_path_title,
-              cid_path: params.cid_path
+              cid_path: params.cid_path,
+              level: i
             })
           }
           if (data.list.length > 0) {
@@ -109,6 +114,7 @@ export default {
             state.categoryList.push(obj)
           }
         }
+        state.disabled = false
         emit('callback', params.cid_path, title, true)
       }
     }
@@ -158,6 +164,7 @@ export default {
         .catch(() => {})
     }
     async function changeCategoey(cidPath, list, level) {
+      state.disabled = true
       emit('callback', cidPath, '', false)
       state.categoryList.splice(level, state.categoryList.length)
       state.selectCategory.splice(level - 1, state.selectCategory.length)
@@ -169,7 +176,8 @@ export default {
           title = item.title
           state.selectCategory.push({
             cid_path_title: title,
-            cid_path: cidPath
+            cid_path: cidPath,
+            level
           })
         }
       })
@@ -192,11 +200,17 @@ export default {
       if (cidPath === '' && state.categoryList.length > 1) {
         cidPath = state.categoryList[state.categoryList.length - 2].cidPath
       }
-      emit('callback', cidPath, title, true)
+      state.disabled = false
+      emit('callback', cidPath, title, false)
+    }
+
+    async function changeCategoeyByLevel(cid, level) {
+      await changeCategoey(cid, state.categoryList[level - 1].list, level)
     }
     return {
       ...toRefs(state),
-      changeCategoey
+      changeCategoey,
+      changeCategoeyByLevel
     }
   }
 }

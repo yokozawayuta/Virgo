@@ -40,7 +40,10 @@
       <el-tree
         id="tree"
         ref="treeRef"
-        :class="['tree', filterTreeLabel ? '' : 'needHidden']"
+        :class="[
+          type === 'ent' ? 'tree' : '',
+          filterTreeLabel ? '' : 'needHidden'
+        ]"
         :data="treeOption"
         :props="defaultProps"
         :highlight-current="true"
@@ -54,7 +57,11 @@
         @node-click="handleNodeClick"
         v-loading="treeLoading"
       />
-      <div @click="expandFunc" class="expand" v-if="treeOption.length > 0">
+      <div
+        @click="expandFunc"
+        class="expand"
+        v-if="treeOption.length > 0 && type !== 'pro'"
+      >
         <template v-if="!expand">
           {{ $t('$condition7') }}
           <img src="../../../assets/img/down-circle.png" />
@@ -277,7 +284,7 @@ export default {
       if (route.currentRoute.value.query.amazontree !== undefined) {
         if (
           props.market === 'amazon' &&
-          route.currentRoute.value.query?.amazontree !== 1
+          route.currentRoute.value.query?.amazontree * 1 !== 1
         ) {
           location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
           return
@@ -484,32 +491,36 @@ export default {
       state.treeLoading = true
       delete condition.value.cid_path
       state.expandKeysArr = []
-      const res = await getChildrenList(params)
+      try {
+        const res = await getChildrenList(params)
 
-      if (res.data.code === 20000) {
-        const data = res.data.data.children
-        data.forEach((item) => {
-          item.label = geneTreeLabel(item.title, item.status)
-          item.isLeaf = !(item.is_parent * 1)
-        })
-        state.treeOption = data
+        if (res.data.code === 20000) {
+          const data = res.data.data.children
+          data.forEach((item) => {
+            item.label = geneTreeLabel(item.title, item.status)
+            item.isLeaf = !(item.is_parent * 1)
+          })
+          state.treeOption = data
 
-        if (props.type === 'ent') {
-          const startDate = new Date(res.data.data.children[0].date_start)
-          const endDate = new Date(res.data.data.children[0].date_end)
-          state.monthOption = getMonthsInRange(startDate, endDate)
-          correctDate()
+          if (props.type === 'ent') {
+            const startDate = new Date(res.data.data.children[0].date_start)
+            const endDate = new Date(res.data.data.children[0].date_end)
+            state.monthOption = getMonthsInRange(startDate, endDate)
+            correctDate()
+          }
+
+          if (!getAllAuthEnt('AttributeAllCategory') && props.type === 'ent') {
+            condition.value.cid_path = data[0].cid_path
+            const startDate = new Date(res.data.data.children[0].date_start)
+            const endDate = new Date(res.data.data.children[0].date_end)
+            state.monthOption = getMonthsInRange(startDate, endDate)
+            correctDate()
+          }
         }
-
-        if (!getAllAuthEnt('AttributeAllCategory') && props.type === 'ent') {
-          condition.value.cid_path = data[0].cid_path
-          const startDate = new Date(res.data.data.children[0].date_start)
-          const endDate = new Date(res.data.data.children[0].date_end)
-          state.monthOption = getMonthsInRange(startDate, endDate)
-          correctDate()
-        }
+      } catch (e) {
+      } finally {
+        state.treeLoading = false
       }
-      state.treeLoading = false
     }
 
     async function initTreeAndDateByCid(cid) {
@@ -642,12 +653,15 @@ export default {
       let aDefault = ''
       if (getAllAuthEnt('AmazonCalculationOrigin')) {
         alist.push({ label: $t('$condition28'), value: 'v1' })
+        aDefault = 'v1'
       }
       if (getAllAuthEnt('AmazonCalculationFormal')) {
         alist.push({ label: $t('$condition29'), value: 'v2' })
+        aDefault = 'v2'
       }
       if (getAllAuthEnt('AmazonCalculationBeta')) {
         alist.push({ label: $t('$condition30'), value: 'v3' })
+        aDefault = 'v3'
       }
       if (getAllAuthEnt('AmazonCalculationOriginDefault')) {
         aDefault = 'v1'
@@ -664,9 +678,11 @@ export default {
 
       if (getAllAuthEnt('RakutenCalculationV2')) {
         rlist.push({ label: $t('$condition32'), value: 'v2' })
+        rDefault = 'v2'
       }
       if (getAllAuthEnt('RakutenCalculationV1')) {
         rlist.push({ label: $t('$condition31'), value: 'v1' })
+        rDefault = 'v1'
       }
       if (getAllAuthEnt('RakutenCalculationV1Default')) {
         rDefault = 'v1'
@@ -703,13 +719,13 @@ export default {
       }
 
       if (getAllAuthEnt('AmazonCategory') && props.market === 'amazon') {
-        condition.value.market = condition.value.market || 'amazontree'
+        condition.value.market = 'amazontree'
       } else {
-        condition.value.market = condition.value.market || props.market
+        condition.value.market = props.market
       }
 
       if (props.type === 'pro' && props.market === 'amazon') {
-        condition.value.market = condition.value.market || 'amazontree'
+        condition.value.market = 'amazontree'
       }
     }
     getAmazontreeOption()
@@ -1011,50 +1027,68 @@ export default {
       }
       state.treeLoading = true
       state.expandKeysArr = []
-      const res = await getAllList(params)
+      try {
+        const res = await getAllList(params)
 
-      if (res.data.code === 20000) {
-        const data = res.data.data.list
-        data.forEach((item) => {
-          traverseTree(item)
-        })
-        state.treeOption = data
-        state.expandKeysArr.forEach((key, index) => {
-          nextTick(() => {
-            const node = state.treeRef.getNode(key)
-            node.data.children.forEach((item) => {
-              state.treeRef.append(item, node)
-            })
-            if (index === state.expandKeysArr.length - 1) {
-              getAllParent(getCurrentNode(key))
-              setCurrentKey(key)
-            }
+        if (res.data.code === 20000) {
+          const data = res.data.data.list
+          data.forEach((item) => {
+            traverseTree(item)
           })
-        })
-      } else {
-        state.treeOption = []
-      }
-      if (props.type === 'ent') {
-        await new Promise((resolve, reject) => {
-          setTimeout(() => {
-            const nodeData = state.treeRef.getNode(
-              state.expandKeysArr[state.expandKeysArr.length - 1]
-            )
-            const startDate = new Date(nodeData.data.date_start)
-            const endDate = new Date(nodeData.data.date_end)
-            state.monthOption = getMonthsInRange(startDate, endDate)
-            correctDate()
+          state.treeOption = data
+          state.expandKeysArr.forEach((key, index) => {
+            nextTick(() => {
+              const node = state.treeRef.getNode(key)
+              node.data.children.forEach((item) => {
+                state.treeRef.append(item, node)
+              })
+              if (index === state.expandKeysArr.length - 1) {
+                getAllParent(getCurrentNode(key))
+                setCurrentKey(key)
+              }
+            })
+          })
+        } else {
+          state.treeOption = []
+        }
+        if (props.type === 'ent') {
+          await new Promise((resolve, reject) => {
+            setTimeout(() => {
+              const nodeData = state.treeRef.getNode(
+                state.expandKeysArr[state.expandKeysArr.length - 1]
+              )
+              const startDate = new Date(nodeData.data.date_start)
+              const endDate = new Date(nodeData.data.date_end)
+              state.monthOption = getMonthsInRange(startDate, endDate)
+              correctDate()
 
-            resolve()
-          }, 100)
-        })
+              resolve()
+            }, 100)
+          })
+        }
+
+        state.InputBtnRef.clear()
+      } catch (e) {
+      } finally {
+        state.treeLoading = false
       }
-      state.InputBtnRef.clear()
-      state.treeLoading = false
     }
     onMounted(async () => {
       if (condition.value.cid_path) {
         await initTreeByCid(condition.value.cid_path)
+        if (props.market === 'rakuten' && props.type === 'pro') {
+          getTags({ cid_path: condition.value.cid_path })
+            .then((res) => {
+              if (res.data.code === 20000) {
+                state.tags = res.data.data.list
+              }
+            })
+            .catch(() => {
+              state.tags = []
+            })
+        } else {
+          state.tags = []
+        }
       } else {
         await initOption()
       }

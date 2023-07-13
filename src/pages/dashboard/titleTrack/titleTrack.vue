@@ -64,7 +64,7 @@ export default {
       {
         label: $t('$shopName'),
         prop: 'shop_title',
-        width: '220',
+        width: '140',
         render(h, scope) {
           if (prop.emptyReport) {
             return <span>{scope.shop_title}</span>
@@ -96,7 +96,7 @@ export default {
       {
         label: $t('$category'),
         prop: 'category',
-        width: '280',
+        width: '200',
         render(h, scope) {
           if (scope?.category) {
             return h(
@@ -115,7 +115,7 @@ export default {
       {
         label: $t('$dashboard_title_change'),
         align: 'left',
-        minWidth: '140',
+        minWidth: '200',
         render(h, scope) {
           if (prop.emptyReport) {
             return h(

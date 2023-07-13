@@ -155,7 +155,7 @@ import { getShopDetail } from 'src/api/shop'
 import { getAmazonItemTrend } from 'src/api/shop/shop'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
-import { filterParams } from 'src/util/diff'
+import { filterParams, getShopSession } from 'src/util/diff'
 import { lineOption } from 'src/util/echartsOption'
 import { numFormat } from 'src/util/numFormat'
 
@@ -252,32 +252,49 @@ export default {
         market: state.market,
         platform_shop_code: state.platformShopCode
       }
-      getShopDetail(params).then((res) => {
-        if (res.data.code === 20000) {
-          state.breadCrumb.push(
-            {
-              title: res.data.data.shop_title,
-              path: 'list'
-            },
-            { title: $t('$shop_tableName35'), path: 'itemList' }
-          )
-          getItemDetail()
-        }
-      })
+      if (getShopSession(state.platformShopCode)) {
+        state.breadCrumb.push(
+          {
+            title: getShopSession(state.platformShopCode),
+            path: 'list'
+          },
+          { title: $t('$shop_tableName35'), path: 'itemList' }
+        )
+      } else {
+        getShopDetail(params).then((res) => {
+          if (res.data.code === 20000) {
+            state.breadCrumb.push(
+              {
+                title: res.data.data.shop_title,
+                path: 'list'
+              },
+              { title: $t('$shop_tableName35'), path: 'itemList' }
+            )
+          }
+        })
+      }
+      getItemDetail()
     }
     function getItemDetail() {
       const params = {
         market: state.market,
         unique_item_codes: [state.uniqueItemCode]
       }
-      getItemInfo(params).then((res) => {
-        if (res.data.code === 20000) {
-          state.breadCrumb.push(
-            { title: res.data.data.list[0].item_title },
-            { title: $t('$shop_tableName27') }
-          )
-        }
-      })
+      if (getShopSession(state.platformShopCode)) {
+        state.breadCrumb.push(
+          { title: getShopSession(state.platformShopCode) },
+          { title: $t('$shop_tableName27') }
+        )
+      } else {
+        getItemInfo(params).then((res) => {
+          if (res.data.code === 20000) {
+            state.breadCrumb.push(
+              { title: res.data.data.list[0].item_title },
+              { title: $t('$shop_tableName27') }
+            )
+          }
+        })
+      }
     }
     getShopInfo()
     const params = reactive({

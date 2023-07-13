@@ -50,7 +50,7 @@ import { getItemInfo } from 'src/api/item'
 import { getShopDetail, getShopTitle } from 'src/api/shop'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
-import { filterParams } from 'src/util/diff'
+import { filterParams, getShopSession } from 'src/util/diff'
 
 import ItemList from './ItemList.vue'
 import SalesTotal from './SalesTotal.vue'
@@ -221,30 +221,40 @@ export default {
         market: state.market,
         platform_shop_code: state.platform_shop_code
       }
-      if (state.tab > 6) {
-        getShopTitle(params).then((res) => {
-          if (res.data.code === 20000) {
-            state.breadCrumb.splice(3, 0, {
-              title: res.data.data.shop_title,
-              path: 'list'
-            })
-            if (state.unique_item_code) {
-              getItemDetail()
-            }
-          }
+      if (getShopSession(state.platform_shop_code)) {
+        state.breadCrumb.splice(3, 0, {
+          title: getShopSession(state.platform_shop_code),
+          path: 'list'
         })
+        if (state.unique_item_code) {
+          getItemDetail()
+        }
       } else {
-        getShopDetail(params).then((res) => {
-          if (res.data.code === 20000) {
-            state.breadCrumb.splice(3, 0, {
-              title: res.data.data.shop_title,
-              path: 'list'
-            })
-            if (state.unique_item_code) {
-              getItemDetail()
+        if (state.tab > 6) {
+          getShopTitle(params).then((res) => {
+            if (res.data.code === 20000) {
+              state.breadCrumb.splice(3, 0, {
+                title: res.data.data.shop_title,
+                path: 'list'
+              })
+              if (state.unique_item_code) {
+                getItemDetail()
+              }
             }
-          }
-        })
+          })
+        } else {
+          getShopDetail(params).then((res) => {
+            if (res.data.code === 20000) {
+              state.breadCrumb.splice(3, 0, {
+                title: res.data.data.shop_title,
+                path: 'list'
+              })
+              if (state.unique_item_code) {
+                getItemDetail()
+              }
+            }
+          })
+        }
       }
     }
     function getItemDetail() {
@@ -252,17 +262,27 @@ export default {
         market: state.market,
         unique_item_codes: [state.unique_item_code]
       }
-      getItemInfo(params).then((res) => {
-        if (res.data.code === 20000) {
-          state.breadCrumb[4] = {
-            title: $t('$shopAdd'),
-            path: 'shopTrack'
-          }
-          state.breadCrumb.splice(5, 0, {
-            title: res.data.data.list[0].item_title
-          })
+      if (getShopSession(state.unique_item_code)) {
+        state.breadCrumb[4] = {
+          title: $t('$shopAdd'),
+          path: 'shopTrack'
         }
-      })
+        state.breadCrumb.splice(5, 0, {
+          title: getShopSession(state.unique_item_code)
+        })
+      } else {
+        getItemInfo(params).then((res) => {
+          if (res.data.code === 20000) {
+            state.breadCrumb[4] = {
+              title: $t('$shopAdd'),
+              path: 'shopTrack'
+            }
+            state.breadCrumb.splice(5, 0, {
+              title: res.data.data.list[0].item_title
+            })
+          }
+        })
+      }
     }
     getShopInfo()
     function goToPath(type, code) {

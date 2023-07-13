@@ -247,7 +247,11 @@
 
               <template #default="scoped">
                 <span v-if="!isNaN(scoped.row.chance_loss)" class="bold">
-                  {{ numFormat(scoped.row.chance_loss) }}
+                  {{
+                    scoped.row.chance_loss !== ''
+                      ? numFormat(scoped.row.chance_loss / 1000)
+                      : ''
+                  }}
                 </span>
                 <span v-else>{{ scoped.row.chance_loss }}</span>
               </template>

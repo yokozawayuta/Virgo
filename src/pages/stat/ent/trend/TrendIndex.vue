@@ -86,7 +86,7 @@
   </ResultFrame>
 </template>
 <script>
-import { reactive, toRefs, ref, watch, computed } from 'vue'
+import { reactive, toRefs, ref, watch } from 'vue'
 
 import { getTrendData, STAT_URL } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
@@ -152,13 +152,13 @@ export default {
         label: $t('$trend_index6')
       }
     ])
-    if (props.condition.market === 'rakuten' && getAllAuthEnt('AttributeAge')) {
-      segment.value.push({
-        value: 'age',
-        label: $t('$trend_index7'),
-        disabled: computed(() => ageDisabled.value)
-      })
-    }
+    // if (props.condition.market === 'rakuten' && getAllAuthEnt('AttributeAge')) {
+    //   segment.value.push({
+    //     value: 'age',
+    //     label: $t('$trend_index7'),
+    //     disabled: computed(() => ageDisabled.value)
+    //   })
+    // }
     if (
       props.condition.market === 'rakuten' &&
       getAllAuthEnt('AttributeGender')

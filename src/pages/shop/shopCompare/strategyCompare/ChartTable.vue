@@ -39,7 +39,10 @@
           {{ $t('$shop_compareShop_33') }}
         </p>
         <p>{{ $t('$shop_compareShop_31') }}</p>
-        <div class="dialog-footer" style="margin-bottom: 1.75em">
+        <div
+          class="dialog-footer b-flex b-justify-center"
+          style="margin-bottom: 1.75em"
+        >
           <NButton
             colorType="orange"
             style="width: 120px; color: black"
@@ -811,7 +814,7 @@ export default {
   font-size: 12px;
   line-height: 17px;
   color: #131523;
-  padding-left: 5px;
+  /* padding-left: 5px; */
 }
 #chartTable .bg1 {
   background: #eff3fa;

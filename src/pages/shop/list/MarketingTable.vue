@@ -76,6 +76,7 @@ import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 import { getAddDate } from 'src/util/date.js'
+import { setShopSession } from 'src/util/diff.js'
 import { NDownLoad } from 'src/util/download'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { numFormat } from 'src/util/numFormat.js'
@@ -544,8 +545,9 @@ export default {
       state.isOrderStatus = !state.isOrderStatus
       if (state.isOrderStatus) {
         state.tableName.unshift({
-          label: $t('$shop_list_20'),
+          label: '',
           width: 50,
+          fixed: true,
           render(h, row) {
             return (
               <div>
@@ -572,10 +574,8 @@ export default {
         })
         state.headerStyle = function ({ row, rowIndex, columnIndex }) {
           if (rowIndex === 0) {
-            row[0].colSpan = 2
-            row[1].colSpan = 0
-            if (columnIndex === 1) {
-              return { display: 'none' }
+            if (columnIndex === 0) {
+              return { borderRight: '0px !important' }
             }
           }
         }
@@ -598,6 +598,7 @@ export default {
       emit('delete', shopIds)
     }
     function jumpToDetail(e, row) {
+      setShopSession(row.platform_shop_code, row.shop_title)
       router.push({
         name: 'topItemList',
         query: {

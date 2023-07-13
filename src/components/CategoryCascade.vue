@@ -47,7 +47,12 @@ export default {
         const params = {
           product_type: prop.type,
           cid_path: '',
-          market: state.market
+          market:
+            state.market === 'amazon'
+              ? 'amazontree'
+              : state.market
+              ? state.market
+              : 'rakuten'
         }
         obj.list = await getData(params)
         obj.list.unshift({ cid_path: '', title: 'All' })
@@ -138,7 +143,12 @@ export default {
           const params = {
             product_type: prop.type,
             cid_path: cidPath,
-            market: state.market
+            market:
+              state.market === 'amazon'
+                ? 'amazontree'
+                : state.market
+                ? state.market
+                : 'rakuten'
           }
           obj.list = await getData(params)
           obj.list.unshift({ cid_path: '', title: 'All' })

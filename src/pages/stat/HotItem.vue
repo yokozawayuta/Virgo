@@ -548,8 +548,9 @@ export default {
           platform_shop_code: item.info.platform_shop_code,
           item_url: item.info.item_url,
           maker_title: item.info.maker_title,
-          jan: item.info.jan || '--',
-          asin: item.info.asin,
+          jan: item.info.jan && item.info.jan !== '0' ? item.info.jan : '--',
+          asin:
+            item.info.asin && item.info.asin !== '0' ? item.info.asin : '--',
           brand_name: item.info.brand_name,
           first_date: item.info.first_date
         }

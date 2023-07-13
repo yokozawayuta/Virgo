@@ -462,15 +462,17 @@ export default defineComponent({
         }
         options.calculationOption = resultArr
 
-        let result = 'v2'
-        if (auth.AmazonCalculationBetaDefault) {
-          result = 'v3'
-        }
-        if (auth.AmazonCalculationFormalDefault) {
-          result = 'v2'
-        }
-        if (auth.AmazonCalculationOriginDefault) {
-          result = 'v1'
+        let result = 'v1'
+        if (condition.market === 'amazon') {
+          if (auth.AmazonCalculationBetaDefault) {
+            result = 'v3'
+          }
+          if (auth.AmazonCalculationFormalDefault) {
+            result = 'v2'
+          }
+          if (auth.AmazonCalculationOriginDefault) {
+            result = 'v1'
+          }
         }
 
         // amazon 旧算法，没有shop成长损失功能，在marketOPtion 删除

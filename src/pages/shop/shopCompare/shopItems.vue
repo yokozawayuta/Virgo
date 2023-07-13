@@ -11,12 +11,7 @@
     </template>
   </div>
   <ConditionFrame icon="fas fa-sliders-h">
-    <el-form
-      class="shop-form"
-      label-position="left"
-      label-width="70px"
-      v-loading="conditionLoading"
-    >
+    <el-form class="shop-form" label-position="left" label-width="70px">
       <el-form-item prop="Col.prop" :label="$t('$category')">
         <CategoryCascadeSales
           :date_end="report_id ? monthList[monthList.length - 1].value : ''"
@@ -30,6 +25,7 @@
             })
           "
           @callback="getCategory"
+          ref="categoryRef"
         ></CategoryCascadeSales>
       </el-form-item>
       <el-form-item prop="Col.prop" :label="$t('$condition11')">
@@ -144,7 +140,7 @@ export default {
     CategoryCascadeSales,
     NSelect
   },
-  setup() {
+  setup(props, { emit }) {
     const route = useRoute()
     const state = reactive({
       breadCrumb: [
@@ -166,7 +162,6 @@ export default {
         ? JSON.parse(decodeURIComponent(route.query.shops))
         : [],
       date: route.query.date || '',
-      conditionLoading: false,
       date_range: '',
       showCategoey: false,
       report_id: ''
@@ -472,6 +467,7 @@ export default {
         }
       }
     ]
+
     function getData(type, info) {
       if (type === 'order') {
         params.sort_type = info.prop
@@ -486,6 +482,7 @@ export default {
           info
         )
       } else if (type === 'search') {
+        changeBreadcrumb()
         if (state.shops.length === 0) {
           state.shopList.forEach((item) => {
             state.shops.push(item.platform_shop_code)
@@ -554,11 +551,9 @@ export default {
       }
     }
     function getCategory(category, title, flag) {
-      if (!flag) {
-        state.conditionLoading = true
-      } else {
-        state.cidPath = category
-        state.conditionLoading = false
+      state.cidPath = category
+      if (flag) {
+        getData('search', '')
       }
     }
     const tableTitle = computed(() => {
@@ -593,6 +588,20 @@ export default {
         })
       }
     }
+
+    const categoryRef = ref(null)
+    function changeBreadcrumb() {
+      emit('changeBreadcrumb', categoryRef.value.selectCategory)
+    }
+
+    async function resetBreadcrumb(item) {
+      await categoryRef.value.changeCategoeyByLevel(item.cid, item.level)
+      getData('search', '')
+    }
+
+    function getCid() {
+      return state.cidPath
+    }
     return {
       ...toRefs(state),
       loading,
@@ -608,7 +617,10 @@ export default {
       handleCheckAllChange,
       headerMethod,
       goToPath,
-      changeShops
+      changeShops,
+      resetBreadcrumb,
+      categoryRef,
+      getCid
     }
   }
 }

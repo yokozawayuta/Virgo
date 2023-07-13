@@ -1,8 +1,5 @@
 <template>
-  <q-layout
-    view="hhh lpr fff"
-    v-if="Object.keys(auth).length > 0 && allAuthLoaded"
-  >
+  <q-layout view="hhh lpr fff" v-if="load">
     <!-- header -->
     <q-header class="header">
       <q-toolbar
@@ -170,10 +167,10 @@
       </q-toolbar>
       <div class="nav" v-if="market === 'rakuten'">
         <a
-          :class="['navItem', tab === 'A' ? 'navItemActive' : '']"
+          :class="['navItem']"
           :href="url.url2"
           target="_blank"
-          v-if="checkAccess('shareVisiable')"
+          v-if="authVisibleMap.rakuten.share"
         >
           ランク分析
         </a>
@@ -189,14 +186,23 @@
         <a
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url100"
-          v-if="authVisibleMap.rakuten.stat || authVisibleMap.rakuten.ent"
+          v-if="authVisibleMap.rakuten.stat"
         >
           業種分析
         </a>
+
+        <a
+          :class="['navItem', tab === 'ent' ? 'navItemActive' : '']"
+          :href="url.url101"
+          v-if="!authVisibleMap.rakuten.stat && authVisibleMap.rakuten.ent"
+        >
+          業種分析
+        </a>
+
         <a
           :class="['navItem', tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
-          v-if="checkAccess('analysisVisiable')"
+          v-if="authVisibleMap.rakuten.analysis"
         >
           成長機会分析
         </a>
@@ -218,6 +224,7 @@
         <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
+          v-if="authVisibleMap.rakuten.notification"
         >
           通知設定
         </a>
@@ -251,14 +258,14 @@
         </a>
         <a
           :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
-          :href="url.url11"
-          v-if="checkAccess('personalVisiable')"
+          :href="url.url13"
+          v-if="authVisibleMap.rakuten.person"
         >
           アカウント
         </a>
         <a
-          :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
-          href="https://cs-support.nint.jp/knowledge"
+          :class="['navItem']"
+          href="https://www.nint.jp/cs-support/"
           target="_blank"
         >
           ヘルプセンター
@@ -267,10 +274,10 @@
 
       <div class="nav" v-else-if="market === 'yahoo'">
         <a
-          :class="['navItem', tab === 'A' ? 'navItemActive' : '']"
+          :class="['navItem']"
           :href="url.url12"
           target="_blank"
-          v-if="checkAccess('yahooShareVisiable')"
+          v-if="authVisibleMap.yahoo.share"
         >
           ランク分析
         </a>
@@ -285,14 +292,21 @@
         <a
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url100"
-          v-if="authVisibleMap.yahoo.stat || authVisibleMap.yahoo.ent"
+          v-if="authVisibleMap.yahoo.stat"
+        >
+          業種分析
+        </a>
+        <a
+          :class="['navItem', tab === 'ent' ? 'navItemActive' : '']"
+          :href="url.url101"
+          v-if="!authVisibleMap.yahoo.stat && authVisibleMap.yahoo.ent"
         >
           業種分析
         </a>
         <a
           :class="['navItem', tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
-          v-if="checkAccess('analysisVisiable')"
+          v-if="authVisibleMap.yahoo.analysis"
         >
           成長機会分析
         </a>
@@ -314,19 +328,20 @@
         <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
+          v-if="authVisibleMap.yahoo.notification"
         >
           通知設定
         </a>
         <a
           :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
-          :href="url.url17"
-          v-if="checkAccess('yahooPersonalVisiable')"
+          :href="url.url14"
+          v-if="authVisibleMap.yahoo.person"
         >
           アカウント
         </a>
         <a
-          :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
-          href="https://cs-support.nint.jp/knowledge"
+          :class="['navItem']"
+          href="https://www.nint.jp/cs-support/"
           target="_blank"
         >
           ヘルプセンター
@@ -335,15 +350,15 @@
 
       <div class="nav" v-else-if="market === 'amazon'">
         <a
-          :class="['navItem', tab === 'A' ? 'navItemActive' : '']"
+          :class="['navItem']"
           :href="url.url18"
           target="_blank"
-          v-if="checkAccess('amazonShareVisiable')"
+          v-if="authVisibleMap.amazon.share"
         >
           ランク分析
         </a>
         <a
-          :class="['navItem', tab === 'B' ? 'navItemActive' : '']"
+          :class="['navItem']"
           :href="url.url19"
           v-if="authVisibleMap.amazon.dashboard"
         >
@@ -352,14 +367,23 @@
         <a
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url100"
-          v-if="authVisibleMap.amazon.stat || authVisibleMap.amazon.ent"
+          v-if="authVisibleMap.amazon.stat"
         >
           業種分析
         </a>
+
+        <a
+          :class="['navItem', tab === 'ent' ? 'navItemActive' : '']"
+          :href="url.url101"
+          v-if="!authVisibleMap.amazon.stat && authVisibleMap.amazon.ent"
+        >
+          業種分析
+        </a>
+
         <a
           :class="['navItem', tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
-          v-if="checkAccess('analysisVisiable')"
+          v-if="authVisibleMap.amazon.analysis"
         >
           成長機会分析
         </a>
@@ -381,19 +405,20 @@
         <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
+          v-if="authVisibleMap.amazon.notification"
         >
           通知設定
         </a>
         <a
           :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
-          :href="url.url23"
-          v-if="checkAccess('amazonPersonalVisiable')"
+          :href="url.url15"
+          v-if="authVisibleMap.amazon.person"
         >
           アカウント
         </a>
         <a
-          :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
-          href="https://cs-support.nint.jp/knowledge"
+          :class="['navItem']"
+          href="https://www.nint.jp/cs-support/"
           target="_blank"
         >
           ヘルプセンター
@@ -507,10 +532,10 @@ import { ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { useGtm } from '@gtm-support/vue-gtm'
-import { $t } from 'boot/i18n.js'
 
 import { getAuth, getAllAuth } from 'src/api/base.js'
 import { getDateRange } from 'src/api/shop/shop.js'
+// import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 
@@ -548,24 +573,7 @@ export default {
       })
     }
     getDate()
-    if (route.path.indexOf('notification') > -1) {
-      tab.value = 'analysis'
-    } else if (route.path.indexOf('/dashboard') > -1) {
-      tab.value = 'dashboard'
-    } else if (
-      route.path.indexOf('statEnt') > -1 ||
-      route.path.indexOf('statPro') > -1
-    ) {
-      tab.value = 'stat'
-    } else if (route.path.indexOf('item') > -1) {
-      tab.value = 'item'
-    } else if (route.path.indexOf('/shop/') > -1) {
-      tab.value = 'shop'
-    } else if (route.path.indexOf('/marketing') > -1) {
-      tab.value = 'shop'
-    } else {
-      tab.value = 'person'
-    }
+
     const alert = ref(false)
     const form = ref(null)
     const market = ref(route.query.Cpage || 'rakuten')
@@ -581,55 +589,46 @@ export default {
     // function getUrlWithoutQuery(url) {
     //   return url.split('?')[0]
     // }
+    const url = computed(() => {
+      return {
+        url1: `${process.env.BASEURL}/site/page?view=rule`,
 
-    const url = {
-      url1: `${process.env.BASEURL}/site/page?view=rule`,
+        url2: `${process.env.BASEURL}/share?market=0`,
 
-      url2: `${process.env.BASEURL}/share?market=0`,
-      url3: `${process.env.BASEURL}/dashboard`,
-      url4: `${process.env.BASEURL}/stat`,
-      url5: `${process.env.BASEURL}/shop`,
-      url6: `${process.env.BASEURL}/item`,
-      url7: `${process.env.BASEURL}/history`,
-      url8: `${process.env.BASEURL}/brand`,
-      url9: `${process.env.BASEURL}/edc`,
-      url10: `${process.env.BASEURL}/rank`,
-      url11: `${process.env.BASEURL}/v/personal`,
+        url7: `${process.env.BASEURL}/history`,
+        url8: `${process.env.BASEURL}/brand`,
+        url9: `${process.env.BASEURL}/edc`,
+        url10: `${process.env.BASEURL}/rank`,
 
-      url12: `${process.env.BASEURL}/share?market=1`,
-      url13: `${process.env.BASEURL}/dashboard?Cpage=yahoo`,
-      url14: `${process.env.BASEURL}/yahoo/stat`,
-      url15: `${process.env.BASEURL}/yahoo/shop`,
-      url16: `${process.env.BASEURL}/yahoo/item`,
-      url17: `${process.env.BASEURL}/v/personal?Cpage=yahoo`,
+        url12: `${process.env.BASEURL}/share?market=1`,
 
-      url18: `${process.env.BASEURL}/share?market=2`,
-      url19: `${process.env.BASEURL}/top?Cpage=amazon`,
-      url20: `${process.env.BASEURL}/amazon/stat`,
-      url21: `${process.env.BASEURL}/amazon/shop`,
-      url22: `${process.env.BASEURL}/amazon/item`,
-      url23: `${process.env.BASEURL}/v/personal?Cpage=amazon`,
+        url18: `${process.env.BASEURL}/share?market=2`,
+        url19: `${process.env.BASEURL}/top?Cpage=amazon`,
 
-      url24: `${process.env.BASEURL}/attributeAll/index`,
-      url25: `${process.env.BASEURL}/report/index`,
+        url15: `${process.env.BASEURL}/personal?Cpage=amazon`,
+        url14: `${process.env.BASEURL}/personal?Cpage=yahoo`,
+        url13: `${process.env.BASEURL}/personal`,
 
-      url26: `${process.env.BASEURL}/personal/recommand?Cpage=${market.value}`,
-      url27: `${process.env.BASEURL}/personal/priceSimulation?Cpage=${market.value}`,
-      url28: `${process.env.BASEURL}/personal/addPriceSimulation?Cpage=${market.value}`,
-      url29: `${process.env.BASEURL}/site/casestudy?Cpage=${market.value}`,
-      url30: `${process.env.BASEURL}/news/notice?Cpage=${market.value}`,
+        url25: `${process.env.BASEURL}/report/index`,
 
-      url31: `${process.env.BASEURL}/site/logout`,
+        url26: `${process.env.BASEURL}/personal/recommand?Cpage=${market.value}`,
+        url27: `${process.env.BASEURL}/personal/priceSimulation?Cpage=${market.value}`,
+        url28: `${process.env.BASEURL}/personal/addPriceSimulation?Cpage=${market.value}`,
+        url29: `${process.env.BASEURL}/site/casestudy?Cpage=${market.value}`,
+        url30: `${process.env.BASEURL}/news/notice?Cpage=${market.value}`,
 
-      url32: `${process.env.BASEURL}/v?Cpage=${market.value}`,
-      url33: `${process.env.BASEURL}/v/notification?Cpage=${market.value}`,
+        url31: `${process.env.BASEURL}/site/logout`,
 
-      url100: `${process.env.BASEURL}/v/statPro?Cpage=${market.value}`,
-      url101: `${process.env.BASEURL}/v/statEnt?Cpage=${market.value}`,
-      url130: `${process.env.BASEURL}/v/dashboard?Cpage=${market.value}`,
-      url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`,
-      url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`
-    }
+        url32: `${process.env.BASEURL}/v/growth/maker?Cpage=${market.value}`,
+        url33: `${process.env.BASEURL}/v/notification?Cpage=${market.value}`,
+        url23: `${process.env.BASEURL}/v/personal?Cpage==${market.value}`,
+        url100: `${process.env.BASEURL}/v/statPro?Cpage=${market.value}`,
+        url101: `${process.env.BASEURL}/v/statEnt?Cpage=${market.value}`,
+        url130: `${process.env.BASEURL}/v/dashboard?Cpage=${market.value}`,
+        url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`,
+        url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`
+      }
+    })
 
     function logout() {
       form.value.submit()
@@ -638,6 +637,10 @@ export default {
     const auth = ref({})
     const serviceTime = ref('')
     const username = ref('')
+
+    const load = ref(false)
+    const allAuthLoaded = ref(false)
+    const authLoaded = ref(false)
     getAuth({ market: market.value }).then((res) => {
       if (res.data.code === 20000) {
         auth.value = res.data.data.auth
@@ -655,10 +658,9 @@ export default {
           store.commit('example/setErrorExpired')
         }
         setGtm(res.data.data.info.userName)
+        authLoaded.value = true
       }
     })
-
-    const allAuthLoaded = ref(false)
     getAllAuth({ market: market.value }).then((res) => {
       if (res.data.code === 20000) {
         store.commit('example/setAllAuth', res.data.data)
@@ -671,29 +673,6 @@ export default {
     }
 
     const error = computed(() => store.getters['example/getError'])
-    watch(
-      [() => route, () => auth.value],
-      () => {
-        if (
-          route.name === 'makerGrowth' &&
-          Object.keys(auth.value).length !== 0 &&
-          !checkAccess('analysisVisiable')
-        ) {
-          store.commit('example/setError', $t('$permissionDenied'))
-        }
-        if (
-          route.name === 'shopGrowth' &&
-          Object.keys(auth.value).length !== 0 &&
-          !checkAccess('shopAnalysisVisiable')
-        ) {
-          store.commit('example/setError', $t('$permissionDenied'))
-        }
-      },
-      {
-        deep: true,
-        immediate: true
-      }
-    )
 
     function setGtm(userName) {
       const gtm = useGtm()
@@ -728,7 +707,11 @@ export default {
           getAllAuthPro('PersonalController') &&
           !getAllAuthPro('PersonalInvisible'),
         share:
-          getAllAuthPro('ShareController') && !getAllAuthPro('ShareInvisible')
+          getAllAuthPro('ShareController') && !getAllAuthPro('ShareInvisible'),
+        analysis: getAllAuthEnt('RakutenPage'),
+        notification:
+          getAllAuthPro('StatSimpleController') &&
+          !getAllAuthPro('StatSimpleInvisible')
       },
       yahoo: {
         dashboard: !getAllAuthPro('TopInvisible'),
@@ -749,7 +732,11 @@ export default {
           !getAllAuthPro('PersonalInvisible'),
         share:
           getAllAuthPro('ShareController') &&
-          !getAllAuthPro('YahooShareInvisible')
+          !getAllAuthPro('YahooShareInvisible'),
+        analysis: getAllAuthEnt('YahooPage'),
+        notification:
+          getAllAuthPro('StatSimpleController') &&
+          !getAllAuthPro('YahooStatSimpleInvisible')
       },
       amazon: {
         dashboard: !getAllAuthPro('TopInvisible'),
@@ -770,44 +757,55 @@ export default {
           !getAllAuthPro('PersonalInvisible'),
         share:
           getAllAuthPro('ShareController') &&
-          !getAllAuthPro('AmazonShareInvisible')
+          !getAllAuthPro('AmazonShareInvisible'),
+        analysis: getAllAuthEnt('AmazonPage'),
+        notification:
+          getAllAuthPro('StatSimpleController') &&
+          !getAllAuthPro('AmazonStatSimpleInvisible')
       }
     }
 
     function getDefaultPage(market) {
       if (market === 'rakuten') {
         if (authVisibleMap.rakuten.dashboard) {
-          tab.value = 'dashboard'
           router.push({ name: 'dashboard', query: { Cpage: 'rakuten' } })
         } else if (authVisibleMap.rakuten.stat) {
-          tab.value = 'stat'
-          window.location.href = url.url100.replace(
+          window.location.href = url.value.url100.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
         } else if (authVisibleMap.rakuten.ent) {
-          tab.value = 'stat'
-          window.location.href = url.url101.replace(
+          window.location.href = url.value.url101.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
         } else if (authVisibleMap.rakuten.shop) {
-          tab.value = 'shop'
           router.push({ name: 'shopList', query: { Cpage: 'rakuten' } })
         } else if (authVisibleMap.rakuten.item) {
-          tab.value = 'item'
           router.push({ name: 'catalogList', query: { Cpage: 'rakuten' } })
         } else if (authVisibleMap.rakuten.person) {
-          tab.value = 'person'
           router.push({
             name: 'personalInformation',
             query: { Cpage: 'rakuten' }
           })
         } else if (authVisibleMap.rakuten.share) {
-          window.location.href = url.url2.replace(
+          window.location.href = url.value.url2.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
+        } else if (authVisibleMap.rakuten.analysis) {
+          router.push({
+            name: 'makerGrowth',
+            query: { Cpage: 'rakuten' }
+          })
+        } else if (
+          route.path.indexOf('/notification/') > -1 &&
+          authVisibleMap.rakuten.notification
+        ) {
+          router.push({
+            name: 'log',
+            query: { Cpage: 'rakuten' }
+          })
         } else {
           router.push({
             name: '404'
@@ -815,37 +813,44 @@ export default {
         }
       } else if (market === 'yahoo') {
         if (authVisibleMap.yahoo.dashboard) {
-          tab.value = 'dashboard'
           router.push({ name: 'dashboard', query: { Cpage: 'yahoo' } })
         } else if (authVisibleMap.yahoo.stat) {
-          tab.value = 'stat'
-          window.location.href = url.url100.replace(
+          window.location.href = url.value.url100.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
         } else if (authVisibleMap.yahoo.ent) {
-          tab.value = 'stat'
-          window.location.href = url.url101.replace(
+          window.location.href = url.value.url101.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
         } else if (authVisibleMap.yahoo.shop) {
-          tab.value = 'shop'
           router.push({ name: 'shopList', query: { Cpage: 'yahoo' } })
         } else if (authVisibleMap.yahoo.item) {
-          tab.value = 'item'
           router.push({ name: 'catalogList', query: { Cpage: 'yahoo' } })
         } else if (authVisibleMap.yahoo.person) {
-          tab.value = 'person'
           router.push({
             name: 'personalInformation',
             query: { Cpage: 'yahoo' }
           })
         } else if (authVisibleMap.yahoo.share) {
-          window.location.href = url.url12.replace(
+          window.location.href = url.value.url12.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
+        } else if (authVisibleMap.yahoo.analysis) {
+          router.push({
+            name: 'makerGrowth',
+            query: { Cpage: 'yahoo' }
+          })
+        } else if (
+          route.path.indexOf('/notification/') > -1 &&
+          authVisibleMap.yahoo.notification
+        ) {
+          router.push({
+            name: 'log',
+            query: { Cpage: 'yahoo' }
+          })
         } else {
           router.push({
             name: '404'
@@ -853,37 +858,44 @@ export default {
         }
       } else {
         if (authVisibleMap.amazon.dashboard) {
-          tab.value = 'dashboard'
-          window.location.href = url.url19
+          window.location.href = url.value.url19
         } else if (authVisibleMap.amazon.stat) {
-          tab.value = 'stat'
-          window.location.href = url.url100.replace(
+          window.location.href = url.value.url100.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
         } else if (authVisibleMap.amazon.ent) {
-          tab.value = 'stat'
-          window.location.href = url.url101.replace(
+          window.location.href = url.value.url101.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
         } else if (authVisibleMap.amazon.shop) {
-          tab.value = 'shop'
           router.push({ name: 'shopList', query: { Cpage: 'amazon' } })
         } else if (authVisibleMap.amazon.item) {
-          tab.value = 'item'
           router.push({ name: 'catalogList', query: { Cpage: 'amazon' } })
         } else if (authVisibleMap.amazon.person) {
-          tab.value = 'person'
           router.push({
             name: 'personalInformation',
             query: { Cpage: 'amazon' }
           })
         } else if (authVisibleMap.amazon.share) {
-          window.location.href = url.url18.replace(
+          window.location.href = url.value.url18.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
+        } else if (authVisibleMap.amazon.analysis) {
+          router.push({
+            name: 'makerGrowth',
+            query: { Cpage: 'amazon' }
+          })
+        } else if (
+          route.path.indexOf('/notification/') > -1 &&
+          authVisibleMap.amazon.notification
+        ) {
+          router.push({
+            name: 'log',
+            query: { amazon: 'yahoo' }
+          })
         } else {
           router.push({
             name: '404'
@@ -899,7 +911,7 @@ export default {
         authVisibleMap[newMarket].dashboard
       ) {
         if (newMarket === 'amazon') {
-          window.location.href = url.url19.replace(
+          window.location.href = url.value.url19.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market.value}`
           )
@@ -907,12 +919,12 @@ export default {
           router.push({ name: 'dashboard', query: { Cpage: newMarket } })
         }
       } else if (
-        route.path.indexOf('/shop') > -1 &&
+        route.path.indexOf('/shop/') > -1 &&
         authVisibleMap[newMarket].shop
       ) {
         router.push({ name: 'shopList', query: { Cpage: newMarket } })
       } else if (
-        route.path.indexOf('/item') > -1 &&
+        route.path.indexOf('/item/') > -1 &&
         authVisibleMap[newMarket].item
       ) {
         router.push({ name: 'catalogList', query: { Cpage: newMarket } })
@@ -920,17 +932,17 @@ export default {
         route.path.indexOf('/statEnt') > -1 &&
         authVisibleMap[newMarket].ent
       ) {
-        window.location.href = url.url101.replace(
+        window.location.href = url.value.url101.replace(
           /Cpage=[a-zA-Z]+/g,
-          `Cpage=${market.value}`
+          `Cpage=${newMarket}`
         )
       } else if (
         route.path.indexOf('/statPro') > -1 &&
         authVisibleMap[newMarket].stat
       ) {
-        window.location.href = url.url100.replace(
+        window.location.href = url.value.url100.replace(
           /Cpage=[a-zA-Z]+/g,
-          `Cpage=${market.value}`
+          `Cpage=${newMarket}`
         )
       } else if (
         route.path.indexOf('/personal') > -1 &&
@@ -940,10 +952,119 @@ export default {
           name: 'personalInformation',
           query: { Cpage: newMarket }
         })
+      } else if (
+        route.path.indexOf('/growth/') > -1 &&
+        authVisibleMap[newMarket].analysis
+      ) {
+        router.push({
+          name: 'makerGrowth',
+          query: { Cpage: newMarket }
+        })
+      } else if (
+        route.path.indexOf('/notification/') > -1 &&
+        authVisibleMap[newMarket].notification
+      ) {
+        router.push({
+          name: 'log',
+          query: { Cpage: newMarket }
+        })
       } else {
         getDefaultPage(newMarket)
       }
+      getActiveTab()
     }
+
+    // function checkEnterAuth(newMarket) {
+    //   market.value = newMarket
+    //   if (
+    //     route.path.indexOf('/dashboard') > -1 &&
+    //     authVisibleMap[newMarket].dashboard
+    //   ) {
+    //     if (newMarket === 'amazon') {
+    //       window.location.href = url.value.url19.replace(
+    //         /Cpage=[a-zA-Z]+/g,
+    //         `Cpage=${market.value}`
+    //       )
+    //     } else {
+    //       return true
+    //     }
+    //   } else if (
+    //     route.path.indexOf('/shop/') > -1 &&
+    //     authVisibleMap[newMarket].shop
+    //   ) {
+    //     return true
+    //   } else if (
+    //     route.path.indexOf('/item/') > -1 &&
+    //     authVisibleMap[newMarket].item
+    //   ) {
+    //     return true
+    //   } else if (
+    //     route.path.indexOf('/statEnt') > -1 &&
+    //     authVisibleMap[newMarket].ent
+    //   ) {
+    //     return true
+    //   } else if (
+    //     route.path.indexOf('/statPro') > -1 &&
+    //     authVisibleMap[newMarket].stat
+    //   ) {
+    //     return true
+    //   } else if (
+    //     route.path.indexOf('/personal') > -1 &&
+    //     authVisibleMap[newMarket].person
+    //   ) {
+    //     return true
+    //   } else if (
+    //     route.path.indexOf('/growth/') > -1 &&
+    //     authVisibleMap[newMarket].analysis
+    //   ) {
+    //     return true
+    //   } else if (
+    //     route.path.indexOf('/notification/') > -1 &&
+    //     authVisibleMap[newMarket].notification
+    //   ) {
+    //     return true
+    //   } else {
+    //     return false
+    //   }
+    // }
+
+    function getActiveTab() {
+      if (route.path.indexOf('/dashboard') > -1) {
+        tab.value = 'dashboard'
+      } else if (route.path.indexOf('/shop/') > -1) {
+        tab.value = 'shop'
+      } else if (route.path.indexOf('/item/') > -1) {
+        tab.value = 'item'
+      } else if (route.path.indexOf('/statEnt') > -1) {
+        tab.value = 'ent'
+      } else if (route.path.indexOf('/statPro') > -1) {
+        tab.value = 'stat'
+      } else if (route.path.indexOf('/personal') > -1) {
+        tab.value = 'person'
+      } else if (route.path.indexOf('/growth/') > -1) {
+        tab.value = 'analysis'
+      } else if (route.path.indexOf('/notification/') > -1) {
+        tab.value = 'notification'
+      }
+    }
+
+    watch(
+      [() => authLoaded.value, () => allAuthLoaded.value, () => route.fullPath],
+      ([new1, new2]) => {
+        if (new1 && new2) {
+          // if (checkEnterAuth(market.value)) {
+          load.value = true
+          getActiveTab()
+          // } else {
+          //   store.commit('example/setError', $t('$permissionDenied'))
+          // }
+        }
+      },
+      {
+        immediate: true
+      }
+    )
+
     return {
       url,
       onItemClick,
@@ -957,6 +1078,7 @@ export default {
       username,
       serviceTime,
       auth,
+      load,
       error,
       allAuthLoaded,
       getAllAuthPro,

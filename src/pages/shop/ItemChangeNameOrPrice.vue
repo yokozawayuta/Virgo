@@ -114,6 +114,7 @@ import { getItemListTrack } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
+import { setShopSession } from 'src/util'
 import { NDownLoad } from 'src/util/download'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
@@ -643,12 +644,14 @@ export default {
         params.cid_path = code
         queryData(1, true)
       } else if (type === 'detail') {
+        setShopSession(code.unique_item_code, code.item_title)
+        setShopSession(code.platform_shop_code, code.shop_title)
         if (state.market === 'amazon') {
           router.push({
             name: 'amazonDetail',
             query: {
               Cpage: state.market,
-              unique_item_code: encodeURIComponent(code),
+              unique_item_code: encodeURIComponent(code.unique_item_code),
               platform_shop_code: encodeURIComponent(state.platform_shop_code)
             }
           })
@@ -659,8 +662,6 @@ export default {
               Cpage: state.market,
               unique_item_code: encodeURIComponent(code.unique_item_code),
               platform_shop_code: encodeURIComponent(code.platform_shop_code),
-              item_title: code.item_title,
-              shop_title: code.shop_title,
               type_local: state.type,
               item_code: code.item_code,
               form: 'shop'

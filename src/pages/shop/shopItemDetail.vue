@@ -19,7 +19,10 @@
 import { reactive, toRefs } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import { getItemInfo } from 'src/api/item'
+import { getShopDetail } from 'src/api/shop'
 import { $t } from 'src/boot/i18n'
+import { getShopSession } from 'src/util'
 
 import itemRankTrend from 'src/pages/item/itemRankTrend/index'
 export default {
@@ -28,6 +31,8 @@ export default {
     const route = useRoute()
     const router = useRouter()
     const state = reactive({
+      platform_shop_code: decodeURIComponent(route.query.platform_shop_code),
+      unique_item_code: decodeURIComponent(route.query.unique_item_code),
       breadCrumb: [
         {
           title:
@@ -44,7 +49,6 @@ export default {
         { title: $t('$gotoItemDetail') }
       ]
     })
-
     if (route.query.type_local) {
       state.breadCrumb.splice(3, 0, {
         title:
@@ -52,16 +56,38 @@ export default {
             ? $t('$shop_change_name')
             : $t('$price2')
       })
-      state.breadCrumb[4].title = decodeURIComponent(route.query.shop_title)
+      state.breadCrumb[4].title = getShopSession(state.platform_shop_code)
       state.breadCrumb[4].path = 'shopList'
-      state.breadCrumb[5].title = decodeURIComponent(route.query.item_title)
+      state.breadCrumb[5].title = getShopSession(state.unique_item_code)
       state.breadCrumb[5].path = 'itemList'
     } else {
-      state.breadCrumb[3].title = decodeURIComponent(route.query.shop_title)
+      state.breadCrumb[3].title = getShopSession(state.platform_shop_code)
       state.breadCrumb[3].path = 'shopList'
       state.breadCrumb[4].path = 'item'
-      state.breadCrumb[5].title = decodeURIComponent(route.query.item_title)
+      state.breadCrumb[5].title = getShopSession(state.unique_item_code)
       state.breadCrumb[5].path = 'itemList'
+    }
+    if (!getShopSession(state.platform_shop_code)) {
+      const params = {
+        market: state.market,
+        platform_shop_code: state.platform_shop_code
+      }
+      getShopDetail(params).then((res) => {
+        if (res.data.code === 20000) {
+          state.breadCrumb[4].title = res.data.data.shop_title
+        }
+      })
+    }
+    if (!getShopSession(state.unique_item_code)) {
+      const params = {
+        market: state.market,
+        platform_shop_code: state.platform_shop_code
+      }
+      getItemInfo(params).then((res) => {
+        if (res.data.code === 20000) {
+          state.breadCrumb[5].title = res.data.data.item_title
+        }
+      })
     }
     function goToPath(path) {
       if (path === 'list') {

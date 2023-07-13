@@ -288,7 +288,7 @@ export default defineComponent({
           fixed: true,
           width: 'auto',
           minWidth: 400,
-          render(h, scope, $index) {
+          render(h, scope) {
             return h(
               <div style="text-align:left">
                 <span style="color: black">
@@ -301,7 +301,6 @@ export default defineComponent({
                     scope?.item_title?.length > 100 ? scope.item_title : ''
                   }
                 >
-                  {' '}
                   {scope?.item_title?.length > 100
                     ? scope?.item_title?.substring(0, 100) + '...'
                     : scope.item_title}
@@ -310,7 +309,7 @@ export default defineComponent({
             )
           }
         },
-        { label: $t('$asin'), prop: 'item_code', width: 100, fitColumn: true },
+        { label: $t('$asin'), prop: 'asin', width: 100, fitColumn: true },
         {
           label: $t('$category'),
           width: 250,
@@ -349,9 +348,9 @@ export default defineComponent({
         },
         {
           label: state.market === 'amazon' ? $t('$price3') : $t('$price2'),
-          prop: 'price',
+          prop: state.market === 'amazon' ? 'avg_price' : 'price',
           width: 100,
-          sortable: 'custom',
+          sortable: state.market === 'amazon' ? '' : 'custom',
           fitColumn: true
         },
         {
@@ -553,7 +552,7 @@ export default defineComponent({
             )
           }
         },
-        { label: $t('$updateTime'), prop: 'update_date', width: 120 },
+        { label: $t('$updateTime'), prop: 'updated_at', width: 120 },
         {
           label: $t('$addTime'),
           prop: 'notice_date',
@@ -597,7 +596,20 @@ export default defineComponent({
                 <span
                   style="display:inline-block; width:72px; height:29px; border:1px solid #ccc; cursor:pointer; border-radius:5px; fontSize:12px; line-height:29px;"
                   onClick={() => {
-                    window.open(scope.track_url, '_blank')
+                    window.open(
+                      state.market === 'amazon'
+                        ? `https://ec-test.nint.jp/v/item/itemPriceTrend?Cpage=${
+                            state.market
+                          }&catalogId=&unique_item_code=${encodeURIComponent(
+                            scope.unique_item_code
+                          )}&type=price`
+                        : `https://ec-test.nint.jp/v/item/itemRankTrend?Cpage=${
+                            state.market
+                          }&catalogId=&unique_item_code=${encodeURIComponent(
+                            scope.unique_item_code
+                          )}&type=price`,
+                      '_blank'
+                    )
                   }}
                 >
                   {$t('$itemDetail')}
@@ -705,25 +717,13 @@ export default defineComponent({
       state.showCancle = true
       queryData(1, true)
     }
-    const {
-      loading,
-      curPage,
-      pageSize,
-      result: tableData,
-      totalNum,
-      resData,
-      queryData
-    } = useMixPagination({
-      step: 10,
-      apiFunc: getItemList,
-      params: params.value,
-      resultFunc: formatter
-    })
+
     function formatter(data) {
       data.forEach((item, index) => {
         item.rk = (curPage.value - 1) * pageSize.value + index + 1
-        item.item_img = getSmallImg(state.market, item.item_img)
+        item.item_image = getSmallImg(state.market, item.item_image)
         item.price = numFormat(item.price)
+        item.avg_price = numFormat(item?.avg_price)
         item.last_30_sales = item.last_30_sales
           ? numFormat((item.last_30_sales * 1) / 1000)
           : item.last_30_sales
@@ -745,17 +745,16 @@ export default defineComponent({
         item.add_date = item.add_date
           ? dayjs(item.add_date).format('YYYY-MM-DD')
           : ''
-        item.update_date = item.update_date
-          ? dayjs(item.update_date).format('YYYY-MM-DD')
-          : '1970-01-01'
-        item.status.notificationTitle =
-          item.status.notification_type === 'price_num'
-            ? item.status.notification + $t('$minPrice')
-            : item.status.notification_type === 'price_rate'
-            ? $t('$beforeDayPrice') +
-              item.status.notification +
+        item.updated_at = item.updated_at
+          ? dayjs(item.updated_at).format('YYYY-MM-DD')
+          : ''
+        item.status.notificationTitle = item.status?.notification
+          ? item.status?.notification?.trigger_type === 'price_num'
+            ? item.status?.notification?.lower + $t('$minPrice')
+            : $t('$beforeDayPrice') +
+              item.status?.notification?.lower +
               $t('$minPercent')
-            : $t('$close')
+          : $t('$close')
         item.status.price_track = item.status.price_track
           ? $t('$open')
           : $t('$close')
@@ -765,6 +764,20 @@ export default defineComponent({
       })
       return data
     }
+    const {
+      loading,
+      curPage,
+      pageSize,
+      result: tableData,
+      totalNum,
+      resData,
+      queryData
+    } = useMixPagination({
+      step: 10,
+      apiFunc: getItemList,
+      params: params.value,
+      resultFunc: formatter
+    })
     watch(
       () => pageSize.value,
       (newVal, oldVal) => {
@@ -790,7 +803,7 @@ export default defineComponent({
       state.selectData = data
       state.showCancle = true
       state.selectData.forEach((item) => {
-        if (item.status.notification !== '') {
+        if (item.status.notification) {
           state.showCancle = false
         }
       })
@@ -815,19 +828,19 @@ export default defineComponent({
     }
     function openSetDialog() {
       state.dialogShow = true
-      state.notice = state.selectData[0].status.notification_type
-        ? state.selectData[0].status.notification_type
+      state.notice = state.selectData[0].status.notification
+        ? state.selectData[0].status.notification.trigger_type
         : 'price_num'
       if (
         state.selectData.length === 1 &&
-        state.selectData[0].status.notification_type === 'price_num'
+        state.selectData[0].status?.notification?.trigger_type === 'price_num'
       ) {
-        state.price = state.selectData[0].status.notification
+        state.price = state.selectData[0].status.notification.lower
       } else if (
         state.selectData.length === 1 &&
-        state.selectData[0].status.notification_type === 'price_rate'
+        state.selectData[0].status?.notification?.trigger_type === 'price_rate'
       ) {
-        state.percent = state.selectData[0].status.notification
+        state.percent = state.selectData[0].status.notification.lower
       } else {
         state.notice = 'price_num'
         state.price = ''
