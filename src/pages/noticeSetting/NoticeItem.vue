@@ -350,7 +350,7 @@ export default defineComponent({
           label: state.market === 'amazon' ? $t('$price3') : $t('$price2'),
           prop: state.market === 'amazon' ? 'avg_price' : 'price',
           width: 100,
-          sortable: 'custom',
+          sortable: state.market === 'amazon' ? '' : 'custom',
           fitColumn: true
         },
         {

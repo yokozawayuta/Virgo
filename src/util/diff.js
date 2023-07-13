@@ -9,16 +9,18 @@ export const getHtml = function (text1, text, type) {
   if (text1 && text) {
     const diffResults = diffText(text1, text)
     let str = '<span>'
-    if (type === 'pre') { // 旧名
-      diffResults.forEach(item => {
+    if (type === 'pre') {
+      // 旧名
+      diffResults.forEach((item) => {
         if (item[0] === -1) {
           str += `<span class="delete-text">${item[1]}</span>`
         } else if (item[0] === 0) {
           str += `<span>${item[1]}</span>`
         }
       })
-    } else { // 新名
-      diffResults.forEach(item => {
+    } else {
+      // 新名
+      diffResults.forEach((item) => {
         if (item[0] === 1) {
           str += `<span class="add-text">${item[1]}</span>`
         } else if (item[0] === 0) {
@@ -39,9 +41,45 @@ export function filterParams(obj) {
      * QUESTION: Isn't this better?
      * if (obj[key] != null && `${obj[key]}`.trim().length) {
      */
-    if ((obj[key] === 0 || obj[key] === false || obj[key]) && obj[key].toString().replace(/(^\s*)|(\s*$)/g, '') !== '') {
+    if (
+      (obj[key] === 0 || obj[key] === false || obj[key]) &&
+      obj[key].toString().replace(/(^\s*)|(\s*$)/g, '') !== ''
+    ) {
       _newPar[key] = obj[key]
     }
   }
   return _newPar
+}
+export function getShopSession(key) {
+  const result = sessionStorage.getItem('shopCode')
+  let str = ''
+  if (result) {
+    const arr = JSON.parse(result)
+    arr.forEach((item) => {
+      if (item[0] === key) {
+        str = item[1]
+      }
+    })
+  }
+  return str
+}
+export function setShopSession(key, data) {
+  if (data && key) {
+    const result = sessionStorage.getItem('shopCode')
+    let obj = []
+    let flag = true
+    if (result) {
+      obj = JSON.parse(result)
+      obj.forEach((item) => {
+        if (item[0] === key) {
+          item[1] = data
+          flag = false
+        }
+      })
+    }
+    if (flag) {
+      obj.push([key, data])
+    }
+    sessionStorage.setItem('shopCode', JSON.stringify(obj))
+  }
 }

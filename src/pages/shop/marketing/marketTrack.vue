@@ -77,7 +77,7 @@ import { getTrack } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
-import { getHtml } from 'src/util/diff'
+import { getHtml, setShopSession } from 'src/util/diff'
 import { NDownLoad } from 'src/util/download'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
@@ -230,7 +230,7 @@ export default {
                 <span
                   class="shop-hover-underline"
                   onClick={() => {
-                    goToPath('confirm', scope.unique_item_code)
+                    goToPath('confirm', scope)
                   }}
                 >
                   {$t('$confirmItem')}
@@ -331,7 +331,7 @@ export default {
                 <span
                   class="shop-hover-underline"
                   onClick={() => {
-                    goToPath('confirm', scope.unique_item_code)
+                    goToPath('confirm', scope)
                   }}
                 >
                   {$t('$confirmItem')}
@@ -425,7 +425,7 @@ export default {
                 <span
                   class="shop-hover-underline"
                   onClick={() => {
-                    goToPath('confirm', scope.unique_item_code)
+                    goToPath('confirm', scope)
                   }}
                 >
                   {$t('$confirmItem')}
@@ -665,6 +665,7 @@ export default {
     }
     function goToPath(type, code) {
       if (type === 'confirm') {
+        setShopSession(code.unique_item_code, code.item_title)
         router.push({
           name: 'marketTrack',
           query: {
@@ -672,7 +673,7 @@ export default {
             date: state.date,
             platform_shop_code: encodeURIComponent(state.platform_shop_code),
             type: params.track_type,
-            unique_item_code: encodeURIComponent(code),
+            unique_item_code: encodeURIComponent(code.unique_item_code),
             date_start: params.date_start,
             date_end: params.date_end,
             cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : ''
@@ -686,19 +687,6 @@ export default {
           state.showCategory = true
         })
         queryData(1, true)
-        // router.push({
-        //   name: 'marketTrack',
-        //   query: {
-        //     Cpage: state.market,
-        //     date: state.date,
-        //     cid_path: encodeURIComponent(code),
-        //     platform_shop_code: encodeURIComponent(state.platform_shop_code),
-        //     type: params.track_type,
-        //     date_start: params.date_start,
-        //     date_end: params.date_end,
-        //     unique_item_code: params.unique_item_codes ? encodeURIComponent(params.unique_item_codes) : ''
-        //   }
-        // })
       }
     }
     return {

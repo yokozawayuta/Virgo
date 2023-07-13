@@ -84,7 +84,7 @@ import { useRouter } from 'vue-router'
 import { getAnalysisItemList } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
-import { filterParams } from 'src/util/diff'
+import { filterParams, setShopSession } from 'src/util/diff'
 import { NDownLoad } from 'src/util/download'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
@@ -274,9 +274,7 @@ export default {
           return h(
             <span
               class="shop-hover-underline"
-              onClick={() =>
-                goToPath('itemAdd', scope.unique_item_code, 'title')
-              }
+              onClick={() => goToPath('itemAdd', scope, 'title')}
             >
               {scope.title_change_count}
             </span>
@@ -292,9 +290,7 @@ export default {
           return h(
             <span
               class="shop-hover-underline"
-              onClick={() =>
-                goToPath('itemAdd', scope.unique_item_code, 'price')
-              }
+              onClick={() => goToPath('itemAdd', scope, 'price')}
             >
               {scope.price_change_count}
             </span>
@@ -310,9 +306,7 @@ export default {
           return h(
             <span
               class="shop-hover-underline"
-              onClick={() =>
-                goToPath('itemAdd', scope.unique_item_code, 'point')
-              }
+              onClick={() => goToPath('itemAdd', scope, 'point')}
             >
               {scope.point_change_count}
             </span>
@@ -365,7 +359,7 @@ export default {
               <span
                 class="shop-operate b-marginLeft5"
                 onClick={() => {
-                  goToPath('itemAdd', scope.unique_item_code)
+                  goToPath('itemAdd', scope)
                 }}
               >
                 {$t('$shop_add')}
@@ -466,11 +460,12 @@ export default {
         type === 'adsAnalysis' ||
         type === 'itemAdd'
       ) {
+        setShopSession(code.unique_item_code, code.item_title)
         router.push({
           name: type,
           query: filterParams({
             Cpage: state.market,
-            unique_item_code: encodeURIComponent(code),
+            unique_item_code: encodeURIComponent(code.unique_item_code),
             platform_shop_code: encodeURIComponent(state.platform_shop_code),
             ad_type: type === 'itemAds' ? adType : '',
             date: state.date,

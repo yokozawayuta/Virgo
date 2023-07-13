@@ -25,7 +25,7 @@
     <div class="chart-table-content">
       <div
         :id="'shopCompetitionChart' + reportId"
-        style="width: 100%; height: 100%"
+        style="width: 100%; height: 100%; min-height: 350px"
       ></div>
       <em v-if="!emptyReport && date_type === 'month'" class="dashboard-tootip">
         {{ $t('$shop_compareShop_58') }}

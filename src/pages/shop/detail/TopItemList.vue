@@ -100,7 +100,7 @@ import { getTopItemList } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import { getMonthsInRange } from 'src/util/date'
-import { filterParams } from 'src/util/diff'
+import { filterParams, setShopSession } from 'src/util/diff'
 import { NDownLoad } from 'src/util/download'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
@@ -446,7 +446,7 @@ export default {
                       onClick={() =>
                         goToPath(
                           'itemAds',
-                          scope.unique_item_code,
+                          scope,
                           item.main_type + '-' + item.ads_type
                         )
                       }
@@ -467,7 +467,7 @@ export default {
               <span
                 class="shop-operate"
                 onClick={() => {
-                  goToPath('adsAnalysis', scope.unique_item_code)
+                  goToPath('adsAnalysis', scope)
                 }}
               >
                 {$t('$shop_ads')}
@@ -475,7 +475,7 @@ export default {
               <span
                 class="shop-operate b-marginLeft5"
                 onClick={() => {
-                  goToPath('itemAdd', scope.unique_item_code)
+                  goToPath('itemAdd', scope)
                 }}
               >
                 {$t('$shop_add')}
@@ -597,11 +597,12 @@ export default {
         type === 'itemAdd' ||
         type === 'adsAnalysis'
       ) {
+        setShopSession(code.unique_item_code, code.item_title)
         router.push({
           name: type,
           query: filterParams({
             Cpage: state.market,
-            unique_item_code: encodeURIComponent(code),
+            unique_item_code: encodeURIComponent(code.unique_item_code),
             platform_shop_code: encodeURIComponent(state.platform_shop_code),
             ad_type: adType || ''
           })
@@ -625,6 +626,15 @@ export default {
     function startMove() {
       document.body.style.overflow = 'auto'
     }
+    function goToCompare() {
+      router.push({
+        name: 'shopItemCompare',
+        query: {
+          platform_shop_code: route.query.platform_shop_code,
+          Cpage: route.query.Cpage
+        }
+      })
+    }
     return {
       ...toRefs(state),
       loading,
@@ -639,7 +649,8 @@ export default {
       headerMethod,
       getData,
       stopMove,
-      startMove
+      startMove,
+      goToCompare
     }
   }
 }
