@@ -19,7 +19,11 @@
         <template v-for="(item, index) in breadCrumb" :key="index">
           <span class="split" v-if="index !== 0">></span>
           <span
-            :class="index > 1 && index < breadCrumb.length - 1 ? 'blue' : ''"
+            :class="
+              index > 1 && index < breadCrumb.length - 1 && item.type !== 'tag'
+                ? 'blue'
+                : ''
+            "
             @click="
               index > 1 && index < breadCrumb.length - 1
                 ? clickBreadcrumb(item)

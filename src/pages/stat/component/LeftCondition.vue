@@ -1061,12 +1061,26 @@ export default {
           }, 100)
         })
       }
+
       state.InputBtnRef.clear()
       state.treeLoading = false
     }
     onMounted(async () => {
       if (condition.value.cid_path) {
         await initTreeByCid(condition.value.cid_path)
+        if (props.market === 'rakuten' && props.type === 'pro') {
+          getTags({ cid_path: condition.value.cid_path })
+            .then((res) => {
+              if (res.data.code === 20000) {
+                state.tags = res.data.data.list
+              }
+            })
+            .catch(() => {
+              state.tags = []
+            })
+        } else {
+          state.tags = []
+        }
       } else {
         await initOption()
       }

@@ -268,7 +268,10 @@ export default defineComponent({
         date_end: state.condition.after_end_month,
         type: typeMap[type],
         calculation: state.condition.calculation,
-        market: state.condition.market
+        market:
+          state.condition.market === 'amazontree'
+            ? 'amazon'
+            : state.condition.market
       }
 
       const routeData = router.resolve({
