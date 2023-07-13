@@ -715,9 +715,9 @@ export default {
       }
 
       if (getAllAuthEnt('AmazonCategory') && props.market === 'amazon') {
-        condition.value.market = condition.value.market || 'amazontree'
+        condition.value.market = 'amazontree'
       } else {
-        condition.value.market = condition.value.market || props.market
+        condition.value.market = props.market
       }
 
       if (props.type === 'pro' && props.market === 'amazon') {
