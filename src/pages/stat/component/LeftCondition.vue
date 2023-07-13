@@ -642,12 +642,15 @@ export default {
       let aDefault = ''
       if (getAllAuthEnt('AmazonCalculationOrigin')) {
         alist.push({ label: $t('$condition28'), value: 'v1' })
+        aDefault = 'v1'
       }
       if (getAllAuthEnt('AmazonCalculationFormal')) {
         alist.push({ label: $t('$condition29'), value: 'v2' })
+        aDefault = 'v2'
       }
       if (getAllAuthEnt('AmazonCalculationBeta')) {
         alist.push({ label: $t('$condition30'), value: 'v3' })
+        aDefault = 'v3'
       }
       if (getAllAuthEnt('AmazonCalculationOriginDefault')) {
         aDefault = 'v1'
@@ -664,9 +667,11 @@ export default {
 
       if (getAllAuthEnt('RakutenCalculationV2')) {
         rlist.push({ label: $t('$condition32'), value: 'v2' })
+        rDefault = 'v2'
       }
       if (getAllAuthEnt('RakutenCalculationV1')) {
         rlist.push({ label: $t('$condition31'), value: 'v1' })
+        rDefault = 'v1'
       }
       if (getAllAuthEnt('RakutenCalculationV1Default')) {
         rDefault = 'v1'
