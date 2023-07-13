@@ -271,7 +271,8 @@ export default defineComponent({
         market:
           state.condition.market === 'amazontree'
             ? 'amazon'
-            : state.condition.market
+            : state.condition.market,
+        amazontree: state.condition.market === 'amazontree' ? 1 : 0
       }
 
       const routeData = router.resolve({
