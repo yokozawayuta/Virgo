@@ -123,6 +123,14 @@ const chartId = ''
 const market = arrayToString(route.query.Cpage) || 'rakuten'
 const catalogId = 0
 
+const checkEncoded = (code) => {
+  const regex = /[@:]/
+  if (regex.test(code)) {
+    return code
+  } else {
+    return decodeURIComponent(code)
+  }
+}
 const state = reactive({
   market,
   catalogId,
@@ -140,7 +148,7 @@ const state = reactive({
   dateEnd:
     arrayToString(route.query.date_end) ||
     dayjs(getAddDate(now, 'day', -2)).format(dateFormat),
-  unique_item_codes: route.query.unique_item_codes,
+  unique_item_codes: checkEncoded(route.query.unique_item_codes),
   cid_path: arrayToString(route.query.cid_path),
   more: !!arrayToString(route.query.more),
   itemName: '',
