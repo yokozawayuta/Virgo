@@ -284,7 +284,7 @@ export default {
       if (route.currentRoute.value.query.amazontree !== undefined) {
         if (
           props.market === 'amazon' &&
-          route.currentRoute.value.query?.amazontree !== 1
+          route.currentRoute.value.query?.amazontree * 1 !== 1
         ) {
           location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
           return
