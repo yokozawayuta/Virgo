@@ -932,12 +932,18 @@ export default {
         route.path.indexOf('/statEnt') > -1 &&
         authVisibleMap[newMarket].ent
       ) {
-        router.push({ name: 'ent', query: { Cpage: newMarket } })
+        window.location.href = url.value.url101.replace(
+          /Cpage=[a-zA-Z]+/g,
+          `Cpage=${newMarket}`
+        )
       } else if (
         route.path.indexOf('/statPro') > -1 &&
         authVisibleMap[newMarket].stat
       ) {
-        router.push({ name: 'stat', query: { Cpage: newMarket } })
+        window.location.href = url.value.url100.replace(
+          /Cpage=[a-zA-Z]+/g,
+          `Cpage=${newMarket}`
+        )
       } else if (
         route.path.indexOf('/personal') > -1 &&
         authVisibleMap[newMarket].person
