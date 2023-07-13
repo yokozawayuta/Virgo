@@ -311,9 +311,9 @@ export default defineComponent({
             h(
               'span',
               {
-                class: scope.has_ads ? 'postage-red' : 'postage-blue'
+                class: scope.has_ads ? 'postage-yellow' : ''
               },
-              scope.has_ads ? $t('$have') : $t('$none')
+              scope.has_ads ? $t('$have') : ''
             )
           ])
         }
