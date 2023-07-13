@@ -177,9 +177,6 @@ export default defineComponent({
     const statSimpleController = computed(() =>
       store.getters['example/getAuth']('StatSimpleController')
     )
-    if (!statSimpleController.value) {
-      store.commit('example/setError', $t('$permissionDenied'))
-    }
 
     state.tableName.push(
       // image

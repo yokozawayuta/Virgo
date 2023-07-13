@@ -390,7 +390,7 @@ export default defineComponent({
     const getGenre = (market, cid, level) => {
       const genreParams = {
         market: state.market,
-        product_type: 'pro',
+        product_type: 'all',
         cid_path: ''
       }
       genreParams.market = market
@@ -561,13 +561,10 @@ export default defineComponent({
       )
     }
 
-    // stat or statSimple
+    // stat(Old) or statSimple(New)
     const statSimpleController = computed(() =>
-      store.getters['example/getAuth']('StatSimpleController')
+      store.getters['example/getAllAuthPro']('StatSimpleController')
     )
-    if (!statSimpleController.value) {
-      store.commit('example/setError', $t('$permissionDenied'))
-    }
 
     onMounted(() => {
       if (route?.query?.shop_title || route?.query?.item_keyword_like) {
