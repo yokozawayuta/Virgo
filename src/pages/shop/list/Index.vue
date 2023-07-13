@@ -690,7 +690,8 @@ export default {
   align-items: flex-end;
   justify-content: flex-start;
   div {
-    margin-top: 10px;
+    margin-top: 2px;
+    margin-bottom: 2px;
   }
 }
 </style>

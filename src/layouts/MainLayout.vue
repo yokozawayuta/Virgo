@@ -535,7 +535,7 @@ import { useGtm } from '@gtm-support/vue-gtm'
 
 import { getAuth, getAllAuth } from 'src/api/base.js'
 import { getDateRange } from 'src/api/shop/shop.js'
-import { $t } from 'src/boot/i18n'
+// import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 
@@ -964,59 +964,59 @@ export default {
       getActiveTab()
     }
 
-    function checkEnterAuth(newMarket) {
-      market.value = newMarket
-      if (
-        route.path.indexOf('/dashboard') > -1 &&
-        authVisibleMap[newMarket].dashboard
-      ) {
-        if (newMarket === 'amazon') {
-          window.location.href = url.value.url19.replace(
-            /Cpage=[a-zA-Z]+/g,
-            `Cpage=${market.value}`
-          )
-        } else {
-          return true
-        }
-      } else if (
-        route.path.indexOf('/shop/') > -1 &&
-        authVisibleMap[newMarket].shop
-      ) {
-        return true
-      } else if (
-        route.path.indexOf('/item/') > -1 &&
-        authVisibleMap[newMarket].item
-      ) {
-        return true
-      } else if (
-        route.path.indexOf('/statEnt') > -1 &&
-        authVisibleMap[newMarket].ent
-      ) {
-        return true
-      } else if (
-        route.path.indexOf('/statPro') > -1 &&
-        authVisibleMap[newMarket].stat
-      ) {
-        return true
-      } else if (
-        route.path.indexOf('/personal') > -1 &&
-        authVisibleMap[newMarket].person
-      ) {
-        return true
-      } else if (
-        route.path.indexOf('/growth/') > -1 &&
-        authVisibleMap[newMarket].analysis
-      ) {
-        return true
-      } else if (
-        route.path.indexOf('/notification/') > -1 &&
-        authVisibleMap[newMarket].notification
-      ) {
-        return true
-      } else {
-        return false
-      }
-    }
+    // function checkEnterAuth(newMarket) {
+    //   market.value = newMarket
+    //   if (
+    //     route.path.indexOf('/dashboard') > -1 &&
+    //     authVisibleMap[newMarket].dashboard
+    //   ) {
+    //     if (newMarket === 'amazon') {
+    //       window.location.href = url.value.url19.replace(
+    //         /Cpage=[a-zA-Z]+/g,
+    //         `Cpage=${market.value}`
+    //       )
+    //     } else {
+    //       return true
+    //     }
+    //   } else if (
+    //     route.path.indexOf('/shop/') > -1 &&
+    //     authVisibleMap[newMarket].shop
+    //   ) {
+    //     return true
+    //   } else if (
+    //     route.path.indexOf('/item/') > -1 &&
+    //     authVisibleMap[newMarket].item
+    //   ) {
+    //     return true
+    //   } else if (
+    //     route.path.indexOf('/statEnt') > -1 &&
+    //     authVisibleMap[newMarket].ent
+    //   ) {
+    //     return true
+    //   } else if (
+    //     route.path.indexOf('/statPro') > -1 &&
+    //     authVisibleMap[newMarket].stat
+    //   ) {
+    //     return true
+    //   } else if (
+    //     route.path.indexOf('/personal') > -1 &&
+    //     authVisibleMap[newMarket].person
+    //   ) {
+    //     return true
+    //   } else if (
+    //     route.path.indexOf('/growth/') > -1 &&
+    //     authVisibleMap[newMarket].analysis
+    //   ) {
+    //     return true
+    //   } else if (
+    //     route.path.indexOf('/notification/') > -1 &&
+    //     authVisibleMap[newMarket].notification
+    //   ) {
+    //     return true
+    //   } else {
+    //     return false
+    //   }
+    // }
 
     function getActiveTab() {
       if (route.path.indexOf('/dashboard') > -1) {
@@ -1042,12 +1042,12 @@ export default {
       [() => authLoaded.value, () => allAuthLoaded.value, () => route.fullPath],
       ([new1, new2]) => {
         if (new1 && new2) {
-          if (checkEnterAuth(market.value)) {
-            load.value = true
-            getActiveTab()
-          } else {
-            store.commit('example/setError', $t('$permissionDenied'))
-          }
+          // if (checkEnterAuth(market.value)) {
+          load.value = true
+          getActiveTab()
+          // } else {
+          //   store.commit('example/setError', $t('$permissionDenied'))
+          // }
         }
       },
       {
