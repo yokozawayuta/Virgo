@@ -258,14 +258,14 @@
         </a>
         <a
           :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
-          :href="url.url23"
+          :href="url.url13"
           v-if="authVisibleMap.rakuten.person"
         >
           アカウント
         </a>
         <a
           :class="['navItem']"
-          href="https://cs-support.nint.jp/knowledge"
+          href="https://www.nint.jp/cs-support/"
           target="_blank"
         >
           ヘルプセンター
@@ -334,14 +334,14 @@
         </a>
         <a
           :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
-          :href="url.url23"
+          :href="url.url14"
           v-if="authVisibleMap.yahoo.person"
         >
           アカウント
         </a>
         <a
           :class="['navItem']"
-          href="https://cs-support.nint.jp/knowledge"
+          href="https://www.nint.jp/cs-support/"
           target="_blank"
         >
           ヘルプセンター
@@ -411,14 +411,14 @@
         </a>
         <a
           :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
-          :href="url.url23"
+          :href="url.url15"
           v-if="authVisibleMap.amazon.person"
         >
           アカウント
         </a>
         <a
           :class="['navItem']"
-          href="https://cs-support.nint.jp/knowledge"
+          href="https://www.nint.jp/cs-support/"
           target="_blank"
         >
           ヘルプセンター
@@ -604,6 +604,10 @@ export default {
 
         url18: `${process.env.BASEURL}/share?market=2`,
         url19: `${process.env.BASEURL}/top?Cpage=amazon`,
+
+        url15: `${process.env.BASEURL}/personal?Cpage=amazon`,
+        url14: `${process.env.BASEURL}/personal?Cpage=yahoo`,
+        url13: `${process.env.BASEURL}/personal`,
 
         url25: `${process.env.BASEURL}/report/index`,
 
