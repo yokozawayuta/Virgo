@@ -462,7 +462,7 @@ export default defineComponent({
         }
         options.calculationOption = resultArr
 
-        let result = 'v2'
+        let result = 'v1'
         if (condition.market === 'amazon') {
           if (auth.AmazonCalculationBetaDefault) {
             result = 'v3'

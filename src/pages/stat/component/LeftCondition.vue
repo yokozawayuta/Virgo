@@ -491,32 +491,36 @@ export default {
       state.treeLoading = true
       delete condition.value.cid_path
       state.expandKeysArr = []
-      const res = await getChildrenList(params)
+      try {
+        const res = await getChildrenList(params)
 
-      if (res.data.code === 20000) {
-        const data = res.data.data.children
-        data.forEach((item) => {
-          item.label = geneTreeLabel(item.title, item.status)
-          item.isLeaf = !(item.is_parent * 1)
-        })
-        state.treeOption = data
+        if (res.data.code === 20000) {
+          const data = res.data.data.children
+          data.forEach((item) => {
+            item.label = geneTreeLabel(item.title, item.status)
+            item.isLeaf = !(item.is_parent * 1)
+          })
+          state.treeOption = data
 
-        if (props.type === 'ent') {
-          const startDate = new Date(res.data.data.children[0].date_start)
-          const endDate = new Date(res.data.data.children[0].date_end)
-          state.monthOption = getMonthsInRange(startDate, endDate)
-          correctDate()
+          if (props.type === 'ent') {
+            const startDate = new Date(res.data.data.children[0].date_start)
+            const endDate = new Date(res.data.data.children[0].date_end)
+            state.monthOption = getMonthsInRange(startDate, endDate)
+            correctDate()
+          }
+
+          if (!getAllAuthEnt('AttributeAllCategory') && props.type === 'ent') {
+            condition.value.cid_path = data[0].cid_path
+            const startDate = new Date(res.data.data.children[0].date_start)
+            const endDate = new Date(res.data.data.children[0].date_end)
+            state.monthOption = getMonthsInRange(startDate, endDate)
+            correctDate()
+          }
         }
-
-        if (!getAllAuthEnt('AttributeAllCategory') && props.type === 'ent') {
-          condition.value.cid_path = data[0].cid_path
-          const startDate = new Date(res.data.data.children[0].date_start)
-          const endDate = new Date(res.data.data.children[0].date_end)
-          state.monthOption = getMonthsInRange(startDate, endDate)
-          correctDate()
-        }
+      } catch (e) {
+      } finally {
+        state.treeLoading = false
       }
-      state.treeLoading = false
     }
 
     async function initTreeAndDateByCid(cid) {
@@ -1023,47 +1027,51 @@ export default {
       }
       state.treeLoading = true
       state.expandKeysArr = []
-      const res = await getAllList(params)
+      try {
+        const res = await getAllList(params)
 
-      if (res.data.code === 20000) {
-        const data = res.data.data.list
-        data.forEach((item) => {
-          traverseTree(item)
-        })
-        state.treeOption = data
-        state.expandKeysArr.forEach((key, index) => {
-          nextTick(() => {
-            const node = state.treeRef.getNode(key)
-            node.data.children.forEach((item) => {
-              state.treeRef.append(item, node)
-            })
-            if (index === state.expandKeysArr.length - 1) {
-              getAllParent(getCurrentNode(key))
-              setCurrentKey(key)
-            }
+        if (res.data.code === 20000) {
+          const data = res.data.data.list
+          data.forEach((item) => {
+            traverseTree(item)
           })
-        })
-      } else {
-        state.treeOption = []
-      }
-      if (props.type === 'ent') {
-        await new Promise((resolve, reject) => {
-          setTimeout(() => {
-            const nodeData = state.treeRef.getNode(
-              state.expandKeysArr[state.expandKeysArr.length - 1]
-            )
-            const startDate = new Date(nodeData.data.date_start)
-            const endDate = new Date(nodeData.data.date_end)
-            state.monthOption = getMonthsInRange(startDate, endDate)
-            correctDate()
+          state.treeOption = data
+          state.expandKeysArr.forEach((key, index) => {
+            nextTick(() => {
+              const node = state.treeRef.getNode(key)
+              node.data.children.forEach((item) => {
+                state.treeRef.append(item, node)
+              })
+              if (index === state.expandKeysArr.length - 1) {
+                getAllParent(getCurrentNode(key))
+                setCurrentKey(key)
+              }
+            })
+          })
+        } else {
+          state.treeOption = []
+        }
+        if (props.type === 'ent') {
+          await new Promise((resolve, reject) => {
+            setTimeout(() => {
+              const nodeData = state.treeRef.getNode(
+                state.expandKeysArr[state.expandKeysArr.length - 1]
+              )
+              const startDate = new Date(nodeData.data.date_start)
+              const endDate = new Date(nodeData.data.date_end)
+              state.monthOption = getMonthsInRange(startDate, endDate)
+              correctDate()
 
-            resolve()
-          }, 100)
-        })
-      }
+              resolve()
+            }, 100)
+          })
+        }
 
-      state.InputBtnRef.clear()
-      state.treeLoading = false
+        state.InputBtnRef.clear()
+      } catch (e) {
+      } finally {
+        state.treeLoading = false
+      }
     }
     onMounted(async () => {
       if (condition.value.cid_path) {
