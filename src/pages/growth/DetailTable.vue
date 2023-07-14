@@ -283,7 +283,7 @@
                 v-if="
                   !(
                     ['amazon', 'amazontree'].includes(market) &&
-                    calculation === 'origin'
+                    calculation === 'v1'
                   )
                 "
               ></NormalBtn>
