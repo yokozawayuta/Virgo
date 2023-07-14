@@ -76,7 +76,7 @@ export default {
         const map = {
           rakuten: '1#0@',
           yahoo: '2#0@',
-          amazon: props.amazontree ? '3#0@' : '0'
+          amazon: props.amazontree ? '3#0@' : 0
         }
         return map[props.market]
       }

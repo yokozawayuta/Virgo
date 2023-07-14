@@ -676,9 +676,13 @@ export default defineComponent({
     })
 
     function clickMarket() {
-      initCondition(true)
-      geneAmazontreeOption(state.auth)
-      geneCalculationOption(state.auth)
+      Promise.all([initCondition(true)]).then(() => {
+        geneAmazontreeOption(state.auth)
+        geneCalculationOption(state.auth)
+        nextTick(() => {
+          emitSearch()
+        })
+      })
     }
     return {
       condition,
