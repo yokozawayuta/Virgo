@@ -419,7 +419,10 @@ export default defineComponent({
       }
 
       // amazon 旧算法，没有shop成长损失功能，在marketOPtion 删除
-      if (props.tab === 'shop') {
+      if (
+        props.tab === 'shop' &&
+        (condition.market === 'amazon' || condition.market === 'amazontree')
+      ) {
         if (resultArr.length === 1 && resultArr[0].value === 'v1') {
           let index = -1
           options.marketOption.forEach((item, index2) => {
