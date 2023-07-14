@@ -54,7 +54,7 @@ export default defineComponent({
 .select {
   width: 100%;
   height: auto;
-  min-height: 93px;
+  min-height: 97px;
   margin-bottom: 10px;
   border: 1px solid #ccc;
   border-radius: 4px;
