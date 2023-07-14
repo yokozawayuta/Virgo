@@ -718,7 +718,7 @@ export default {
         state.amazontreeOptions.push({ label: 'New', value: 'amazontree' })
       }
 
-      if (getAllAuthEnt('AmazonCategory') && props.market === 'amazon') {
+      if (props.market === 'amazon') {
         condition.value.market = 'amazontree'
       } else {
         condition.value.market = props.market
