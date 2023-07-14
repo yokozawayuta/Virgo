@@ -596,6 +596,9 @@ export default defineComponent({
             state.loading = false
           })
         })
+        .finally(() => {
+          state.loading = false
+        })
     }
 
     function emitSearch() {
@@ -604,9 +607,11 @@ export default defineComponent({
           const map = {
             rakuten: '1#0@',
             yahoo: '2#0@',
-            amazon: condition.amazontree ? '3#0@' : '0'
+            amazon: condition.amazontree ? '3#0@' : 0
           }
-          return map[condition.market]
+          return map[
+            condition.market === 'amazontree' ? 'amazon' : condition.market
+          ]
         }
 
         const params = {

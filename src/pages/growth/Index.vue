@@ -138,9 +138,13 @@ export default defineComponent({
       const map = {
         rakuten: '1#0@',
         yahoo: '2#0@',
-        amazon: state.condition.amazontree ? '3#0@' : '0'
+        amazon: state.snapShot.condition.amazontree ? '3#0@' : 0
       }
-      return map[state.condition.market]
+      return map[
+        state.condition.market === 'amazontree'
+          ? 'amazon'
+          : state.condition.market
+      ]
     }
     async function handleChartSearchNext(cids) {
       state.loading = true
