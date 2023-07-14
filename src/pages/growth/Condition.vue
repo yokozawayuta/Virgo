@@ -592,7 +592,7 @@ export default defineComponent({
           }
         })
         .then(() => {
-          return state.categoryRef.init().then(() => {
+          return state.categoryRef.init().finally(() => {
             state.loading = false
           })
         })
