@@ -1,0 +1,196 @@
+<template>
+  <div>
+    <ChartFrame @download="emitDownload">
+      <template #title>
+        <q-icon name="fas fa-list"></q-icon>
+        {{ $t('$trend_table6') }}
+      </template>
+
+      <template #content>
+        <NTable :tableName="tableName" :tableData="result">
+          <template #empty>
+            <div style="color: #000">
+              {{ $t('$scale_table9') }}
+            </div>
+          </template>
+        </NTable>
+      </template>
+
+      <template
+        #btns
+        v-if="
+          !$store.getters['example/getAllAuthPro']('CsvDownloadForbidden') &&
+          showDlall
+        "
+      >
+        <NormalBtn
+          class="btn"
+          label="XLS DL"
+          iconLeft="fas fa-download"
+          @click.stop="emitDownload('xls')"
+        ></NormalBtn>
+        <NormalBtn
+          class="btn"
+          label="CSV DL"
+          iconLeft="fas fa-download"
+          @click.stop="emitDownload('csv')"
+        ></NormalBtn>
+        <NormalBtn
+          class="btn"
+          label="XLS ALL"
+          iconLeft="fas fa-download"
+          @click.stop="emitDownload('xls_all')"
+        ></NormalBtn>
+      </template>
+    </ChartFrame>
+  </div>
+</template>
+<script>
+import { reactive, toRefs, nextTick } from 'vue'
+
+import { cloneDeep } from 'lodash'
+
+import { $t } from 'src/boot/i18n'
+import { numFormat, getShare } from 'src/util/numFormat.js'
+
+import ChartFrame from 'src/components/ChartFrame'
+import NTable from 'src/components/NTable'
+import NormalBtn from 'src/components/NormalBtn'
+import Tooltip from 'src/components/Tooltip'
+export default {
+  name: 'Table1',
+  components: {
+    ChartFrame,
+    NTable,
+    NormalBtn
+  },
+  props: {
+    data: {},
+    showType: {},
+    isTg: {},
+    title: {},
+    market: {},
+    showDlall: { default: false }
+  },
+  emits: ['download'],
+  setup(props, { emit }) {
+    const state = reactive({
+      result: [],
+      tableName: []
+    })
+
+    function geneData() {
+      const dataTmp = cloneDeep(props.data.list)
+      if (dataTmp.length === 0) {
+        return
+      }
+      dataTmp.forEach((item, index) => {
+        const dataObj = {
+          title: item.title,
+          [props.showType]:
+            props.showType === 'sales'
+              ? numFormat(item[props.showType] / 1000)
+              : numFormat(item[props.showType]),
+          [props.showType + '_share']: getShare(
+            item[props.showType + '_share'],
+            '-'
+          )
+        }
+        state.result.push(dataObj)
+      })
+    }
+
+    nextTick(() => {
+      state.tableName = [
+        {
+          label:
+            props.showType === 'sales'
+              ? props.title === 'all'
+                ? $t('$scale_table7')
+                : $t('$scale_table2')
+              : props.title === 'all'
+              ? $t('$scale_table9')
+              : $t('$scale_table3'),
+          children: [
+            {
+              label: $t('$trend_table7'),
+              width: 'auto',
+              minWidth: 300,
+              prop: 'title',
+              render(h, row) {
+                return <div style="font-weight:700">{row.title}</div>
+              }
+            },
+            {
+              label: '',
+              width: 400,
+              headerRender() {
+                if (props.market === 'rakuten') {
+                  if (props.showType === 'sales') {
+                    return (
+                      <div>
+                        {$t('$hotShop_table14')}
+                        <Tooltip msg={$t('$scale_table4')}></Tooltip>
+                      </div>
+                    )
+                  } else {
+                    return (
+                      <div>
+                        {$t('$trend_table8')}
+                        <Tooltip msg={$t('$scale_table5')}></Tooltip>
+                      </div>
+                    )
+                  }
+                } else {
+                  if (props.showType === 'sales') {
+                    return <div>{$t('$hotShop_table14')}</div>
+                  } else {
+                    return <div>{$t('$trend_table8')}</div>
+                  }
+                }
+              },
+              fitColumn: true,
+              prop: props.showType
+            },
+            {
+              label: '',
+              width: 400,
+              headerRender() {
+                if (props.market === 'rakuten') {
+                  return (
+                    <div>
+                      {$t('$trend_table3')}
+                      <Tooltip msg={$t('$scale_table6')}></Tooltip>
+                    </div>
+                  )
+                } else {
+                  return <div>{$t('$trend_table3')}</div>
+                }
+              },
+              fitColumn: true,
+              prop: props.showType + '_share'
+            }
+          ]
+        }
+      ]
+      if (props.isTg) {
+        state.tableName[0].label = $t('$maker2')
+      }
+      geneData()
+    })
+    function emitDownload(type) {
+      emit('download', type)
+    }
+
+    return {
+      ...toRefs(state),
+      emitDownload
+    }
+  }
+}
+</script>
+<style scoped lang="scss">
+.btn {
+  margin-right: 8px;
+}
+</style>

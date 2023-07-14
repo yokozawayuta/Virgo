@@ -162,9 +162,11 @@ export default {
       }
       params.segment_type = 'tag'
       if (conditionState.segment_type === 'maker') {
+        alert(1)
         params.sort_type = conditionState.sort_type
       }
       if (conditionState.segment_type === 'price_segment') {
+        alert(2)
         params.price_segment_num = conditionState.price_segment_num
       }
 
