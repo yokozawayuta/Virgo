@@ -18,6 +18,7 @@
 <script>
 import { defineComponent, reactive, toRefs } from 'vue'
 
+import { getJanInfo } from 'src/api/stat'
 import { $t } from 'src/boot/i18n'
 
 import NTable from './NTable.vue'
@@ -25,7 +26,7 @@ import NTable from './NTable.vue'
 export default defineComponent({
   name: 'JanDialog',
   components: { NTable },
-  setup() {
+  setup(prop, { emit }) {
     const state = reactive({
       showDialog: false,
       tableName: [
@@ -44,29 +45,19 @@ export default defineComponent({
           label: $t('$stat_item_name'),
           width: 'auto',
           minWidth: 250,
-          prop: 'title'
+          prop: 'name'
         }
       ],
-      tableData: [
-        {
-          date: '202103',
-          jan: 654132364,
-          title: '时间很多地方看看'
-        },
-        {
-          date: '202103',
-          jan: 654132364,
-          title: '时间很多地方看看'
-        },
-        {
-          date: '202103',
-          jan: 654132364,
-          title: '时间很多地方看看'
-        }
-      ]
+      tableData: []
     })
-    function openDialog() {
+    function openDialog(jan) {
       state.showDialog = true
+      getData(jan)
+    }
+    function getData(JAN) {
+      getJanInfo({ jan: JAN }).then((res) => {
+        state.tableData = res.data.data.list
+      })
     }
     return {
       ...toRefs(state),
