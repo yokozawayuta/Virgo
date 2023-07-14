@@ -71,7 +71,7 @@
               v-model="category"
               ref="categoryRef"
             />
-            <template v-if="market === 'amazon'">
+            <template v-if="market === 'amazon' || market === 'rakuten'">
               <div class="label">{{ $t('$amazonType') }}</div>
               <el-select v-model="calculation">
                 <el-option
@@ -81,6 +81,8 @@
                   :value="item.value"
                 />
               </el-select>
+            </template>
+            <template v-if="market === 'amazon'">
               <div class="label" v-if="amazontreeShow">
                 {{ $t('$amazontree') }}
               </div>
@@ -185,6 +187,7 @@ import {
   watch,
   computed
 } from 'vue'
+import { useStore } from 'vuex'
 
 import { $t } from 'boot/i18n.js'
 import { cloneDeep } from 'lodash'
@@ -382,39 +385,61 @@ export default defineComponent({
         condition.noticeName = ''
       }
     }
-
+    const store = useStore()
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
     function geneCalculationOption(auth) {
       const resultArr = []
-      if (auth.AmazonCalculationBeta) {
-        resultArr.push({
-          label: $t('$amazonCalculation3'),
-          value: 'v3'
-        })
-      }
-      if (auth.AmazonCalculationFormal) {
-        resultArr.push({
-          label: $t('$amazonCalculation2'),
-          value: 'v2'
-        })
-      }
-      if (auth.AmazonCalculationOrigin) {
-        resultArr.push({
-          label: $t('$amazonCalculation1'),
-          value: 'v1'
-        })
-      }
-      options.calculationOption = resultArr
-
       let result = 'v1'
-      if (condition.market === 'amazon' || condition.market === 'amazontree') {
-        if (auth.AmazonCalculationBetaDefault) {
-          result = 'v3'
+      if (condition.market === 'rakuten') {
+        if (getAllAuthEnt('RakutenCalculationV2')) {
+          resultArr.push({ label: $t('$condition32'), value: 'v2' })
         }
-        if (auth.AmazonCalculationFormalDefault) {
+        if (getAllAuthEnt('RakutenCalculationV1')) {
+          resultArr.push({ label: $t('$condition31'), value: 'v1' })
+        }
+        if (getAllAuthEnt('RakutenCalculationV1Default')) {
+          result = 'v1'
+        }
+        if (getAllAuthEnt('RakutenCalculationV2Default')) {
           result = 'v2'
         }
-        if (auth.AmazonCalculationOriginDefault) {
-          result = 'v1'
+        options.calculationOption = resultArr
+      } else {
+        if (auth.AmazonCalculationBeta) {
+          resultArr.push({
+            label: $t('$amazonCalculation3'),
+            value: 'v3'
+          })
+        }
+        if (auth.AmazonCalculationFormal) {
+          resultArr.push({
+            label: $t('$amazonCalculation2'),
+            value: 'v2'
+          })
+        }
+        if (auth.AmazonCalculationOrigin) {
+          resultArr.push({
+            label: $t('$amazonCalculation1'),
+            value: 'v1'
+          })
+        }
+        options.calculationOption = resultArr
+
+        if (
+          condition.market === 'amazon' ||
+          condition.market === 'amazontree'
+        ) {
+          if (auth.AmazonCalculationBetaDefault) {
+            result = 'v3'
+          }
+          if (auth.AmazonCalculationFormalDefault) {
+            result = 'v2'
+          }
+          if (auth.AmazonCalculationOriginDefault) {
+            result = 'v1'
+          }
         }
       }
 
