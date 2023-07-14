@@ -101,7 +101,7 @@ export default {
       }
     }
 
-    const throttleHandleClick = debounce(handleClick, 1000)
+    const throttleHandleClick = debounce(handleClick, 500)
 
     function handleClick(disabled, pid, index) {
       if (disabled) {
