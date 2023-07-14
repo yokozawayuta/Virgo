@@ -477,8 +477,20 @@ export default defineComponent({
 
     function jump(type, row) {
       const cid = row.cid_path
+      let cidStr = ''
+      if (props.market === 'amazon') {
+        cidStr = '1'
+        const oriCidArr = cid.split('_')
+        for (let i = 0; i < oriCidArr.length - 1; i++) {
+          cidStr += '/'
+          cidStr += oriCidArr[i]
+        }
+        cidStr = cidStr + '_' + oriCidArr[oriCidArr.length - 1]
+      } else {
+        cidStr = cid
+      }
 
-      emit('jump', type, cid)
+      emit('jump', type, cidStr)
     }
     function emitDownload(type) {
       emit('download', type)
