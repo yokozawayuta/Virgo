@@ -88,7 +88,7 @@
               </div>
               <el-select
                 v-model="amazontree"
-                @change="initCondition(true)"
+                @change="clickAmazontreeShow()"
                 v-if="amazontreeShow"
               >
                 <el-option
@@ -684,6 +684,15 @@ export default defineComponent({
         })
       })
     }
+
+    function clickAmazontreeShow() {
+      Promise.all([initCondition(true)]).then(() => {
+        nextTick(() => {
+          emitSearch()
+        })
+      })
+    }
+
     return {
       condition,
       options,
@@ -699,7 +708,8 @@ export default defineComponent({
       handleClick,
       initCondition,
       marketMap,
-      clickMarket
+      clickMarket,
+      clickAmazontreeShow
     }
   }
 })
