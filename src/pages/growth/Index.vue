@@ -343,6 +343,9 @@ export default defineComponent({
   align-items: center;
   position: relative;
   bottom: -1px;
+  i {
+    font-size: 16px;
+  }
 }
 
 .active {

@@ -11,6 +11,7 @@
         :market="market"
         v-model="condition"
         @search="searchData"
+        @changeBreadcrumb="changeBreadcrumb"
       ></LeftCondition>
     </div>
     <div class="right-content">
@@ -494,6 +495,10 @@ export default {
       state.condition.unique_shop_code = shopInfo.unique_shop_code
       switchTab('1')
     }
+
+    function changeBreadcrumb(categoryArr) {
+      getCategoryListArr(categoryArr)
+    }
     return {
       ...toRefs(state),
       switchTab,
@@ -502,7 +507,8 @@ export default {
       getAllAuthEnt,
       changeCid,
       changeTab,
-      changeTabFromShopToScale
+      changeTabFromShopToScale,
+      changeBreadcrumb
     }
   }
 }
