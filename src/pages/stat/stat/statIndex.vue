@@ -12,6 +12,7 @@
         ref="conditionRef"
         @search="getReload"
         @addTagBreadcrumb="addTagBreadcrumb"
+        @changeBreadcrumb="changeBreadcrumb"
       ></LeftCondition>
     </div>
     <div class="right-content">
@@ -399,6 +400,10 @@ export default {
         }
       })
     }
+
+    function changeBreadcrumb(categoryArr) {
+      getCategoryListArr(categoryArr)
+    }
     return {
       ...toRefs(state),
       switchTab,
@@ -410,7 +415,8 @@ export default {
       isSimple,
       changeCid,
       addTagBreadcrumb,
-      clickBreadcrumb
+      clickBreadcrumb,
+      changeBreadcrumb
     }
   }
 }
