@@ -6,12 +6,11 @@
       width="700px"
       :show-close="false"
     >
-      <NTable
-        :tableName="tableName"
-        :tableData="tableData"
-        border
-        stripe
-      ></NTable>
+      <NTable :tableName="tableName" :tableData="tableData" border stripe>
+        <template #empty>
+          <span>{{ $t('$stat_add_item_title19') }}</span>
+        </template>
+      </NTable>
     </el-dialog>
   </div>
 </template>
@@ -52,11 +51,14 @@ export default defineComponent({
     })
     function openDialog(jan) {
       state.showDialog = true
+      state.tableData = []
       getData(jan)
     }
     function getData(JAN) {
       getJanInfo({ jan: JAN }).then((res) => {
-        state.tableData = res.data.data.list
+        if (res.data.code === 20000) {
+          state.tableData = res.data.data.list
+        }
       })
     }
     return {
