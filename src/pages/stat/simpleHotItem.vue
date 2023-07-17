@@ -128,6 +128,7 @@ export default {
                 <img src={scope.item_image} width="60" height="60" />
                 <a
                   style="margin-left: 20px;flex:1;width:0;"
+                  class="shop-hover-underline"
                   target="_blank"
                   href={scope.item_url}
                   title={scope?.title?.length > 100 ? scope.title : ''}
@@ -150,6 +151,7 @@ export default {
             <div class="maker-table">
               <a
                 target="_blank"
+                class="shop-hover-underline"
                 href={scope.shop_url}
                 title={scope?.shop_title?.length > 100 ? scope.shop_title : ''}
               >
@@ -426,7 +428,7 @@ export default {
             ? numFormat(item.num_share * 100, 2) + '%'
             : item.num_share,
           review_num: numFormat(item.info.review_num),
-          review_rate: item.info.review_rate
+          review_rate: numFormat(item.info.review_rate / 100, 2)
         }
         if (item.shop_noticeable > 0 && item.shop_noticed < 1) {
           state.canSelect++

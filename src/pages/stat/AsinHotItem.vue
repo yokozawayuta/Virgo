@@ -345,18 +345,26 @@ export default {
                 </div>
               )
             } else {
-              return (
-                <div>
-                  <span
-                    onClick={() => {
-                      janRef.value.openDialog(scope.jan)
-                    }}
-                    style="color:#337ab7;cursor: pointer;"
-                  >
-                    {scope.jan}
-                  </span>
-                </div>
-              )
+              if (scope.jan === '--') {
+                return (
+                  <div>
+                    <span>{scope.jan}</span>
+                  </div>
+                )
+              } else {
+                return (
+                  <div>
+                    <span
+                      onClick={() => {
+                        janRef.value.openDialog(scope.jan)
+                      }}
+                      class="shop-hover-underline"
+                    >
+                      {scope.jan}
+                    </span>
+                  </div>
+                )
+              }
             }
           }
         },
