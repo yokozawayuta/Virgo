@@ -275,7 +275,7 @@ export default {
     modelValue: {}
   },
 
-  emits: ['search', 'addTagBreadcrumb'],
+  emits: ['search', 'addTagBreadcrumb', 'changeBreadcrumb'],
   setup(props, { emit }) {
     // 如果是亚马逊amazon 网状结构，跳回老的ec
     const route = useRouter()
@@ -521,62 +521,6 @@ export default {
       } finally {
         state.treeLoading = false
       }
-    }
-
-    async function initTreeAndDateByCid(cid) {
-      state.expandKeysArr = []
-      state.treeLoading = true
-
-      const params = {
-        market: condition.value.market,
-        product_type: props.type,
-        cid_path: cid
-      }
-      getAllList(params)
-        .then((res) => {
-          if (res.data.code === 20000) {
-            const data = res.data.data.list
-            data.forEach((item) => {
-              traverseTree(item)
-            })
-            state.treeOption = data
-
-            // state.expandKeysArr.forEach((key, index) => {
-            //   nextTick(() => {
-            //     setCurrentKey(key)
-            //     // const node = state.treeRef.getNode(key)
-            //     // node.data.children.forEach((item) => {
-            //     //   state.treeRef.append(item, node)
-            //     // })
-            //     // if (index === (state.expandKeysArr.length - 1)) {
-            //     //   setCurrentKey(key)
-            //     // }
-            //   })
-            // })
-            nextTick(() => {
-              const key = state.expandKeysArr[state.expandKeysArr.length - 1]
-              const node = state.treeRef.getNode(key)
-              node.data.children.forEach((item) => {
-                state.treeRef.append(item, node)
-              })
-              setCurrentKey(key)
-            })
-          } else {
-            state.treeOption = []
-          }
-          if (props.type === 'ent') {
-            const nodeData = state.treeRef.getNode(
-              state.expandKeysArr[state.expandKeysArr.length - 1]
-            )
-            const startDate = new Date(nodeData.date_start)
-            const endDate = new Date(nodeData.date_end)
-            state.monthOption = getMonthsInRange(startDate, endDate)
-            correctDate()
-          }
-        })
-        .finally(() => {
-          state.treeLoading = false
-        })
     }
 
     async function initOption() {
@@ -843,14 +787,15 @@ export default {
             })
             state.treeOption = data
 
-            setTimeout(() => {
+            nextTick(() => {
               state.expandKeysArr.forEach((key) => {
                 const node = state.treeRef.getNode(key)
+                node.childNodes = []
                 node.data.children.forEach((item) => {
                   state.treeRef.append(item, node)
                 })
               })
-            }, 100)
+            })
           }
         })
         .finally(() => {
@@ -902,7 +847,7 @@ export default {
         state.isTreeByName = false
 
         state.InputBtnRef.clear()
-        initTreeAndDateByCid(params.cid_path)
+        initTreeByCid(params.cid_path)
       } else {
         getChildrenList(params, data1.unique_key)
           .then((res) => {
@@ -971,9 +916,10 @@ export default {
       }
       state.parentArr.unshift({
         title: $t('$condition5'),
-        cid_path: getAllAuthEnt('AttributeAllCategory')
-          ? ''
-          : state.treeOption[0].cid_path,
+        cid_path:
+          getAllAuthEnt('AttributeAllCategory') && props.type === 'ent'
+            ? ''
+            : state.treeOption[0].cid_path,
         unique_key: null
       })
       emit('search', state.parentArr)
@@ -1027,6 +973,7 @@ export default {
       }
       state.treeLoading = true
       state.expandKeysArr = []
+      state.parentArr = []
       try {
         const res = await getAllList(params)
 
@@ -1039,12 +986,15 @@ export default {
           state.expandKeysArr.forEach((key, index) => {
             nextTick(() => {
               const node = state.treeRef.getNode(key)
+              node.childNodes = []
               node.data.children.forEach((item) => {
                 state.treeRef.append(item, node)
               })
+
               if (index === state.expandKeysArr.length - 1) {
                 getAllParent(getCurrentNode(key))
                 setCurrentKey(key)
+                emit('changeBreadcrumb', state.parentArr)
               }
             })
           })
@@ -1102,9 +1052,10 @@ export default {
       }
       state.parentArr.unshift({
         title: $t('$condition5'),
-        cid_path: getAllAuthEnt('AttributeAllCategory')
-          ? ''
-          : state.treeOption[0].cid_path,
+        cid_path:
+          getAllAuthEnt('AttributeAllCategory') && props.type === 'ent'
+            ? ''
+            : state.treeOption[0].cid_path,
         unique_key: null
       })
       emit('search', state.parentArr)
@@ -1155,7 +1106,11 @@ export default {
       let nodeData = getCurrentNodeData()
       let uniqueKey = ''
       let node = null
-      if (!nodeData && !getAllAuthEnt('AttributeAllCategory')) {
+      if (
+        !nodeData &&
+        !getAllAuthEnt('AttributeAllCategory') &&
+        props.type === 'ent'
+      ) {
         setCurrentKey(state.treeOption[0].unique_key)
         nodeData = getCurrentNodeData()
       }
@@ -1200,9 +1155,10 @@ export default {
       state.parentArr = []
       state.parentArr.unshift({
         title: $t('$condition5'),
-        cid_path: getAllAuthEnt('AttributeAllCategory')
-          ? ''
-          : state.treeOption[0].cid_path,
+        cid_path:
+          getAllAuthEnt('AttributeAllCategory') && props.type === 'ent'
+            ? ''
+            : state.treeOption[0].cid_path,
         unique_key: null
       })
       emit('search', state.parentArr)
