@@ -293,10 +293,11 @@ export default {
         })
       }
     }
-    function switchTab(type, shopCode) {
+    function switchTab(type, param) {
       state.tab = type
-      if (shopCode) {
-        state.condition.shop_title = shopCode.shop_title
+      if (param) {
+        state.condition.shop_title = param.shop_title
+        state.condition.platform_shop_code = param.platform_shop_code
       }
       searchData()
       route.push({

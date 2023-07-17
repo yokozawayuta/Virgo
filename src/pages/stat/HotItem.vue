@@ -270,6 +270,7 @@ export default {
                     <img src={scope.item_image} width="60" height="60" />
                     <a
                       style="margin-left: 20px;flex:1;width:0;"
+                      class="shop-hover-underline"
                       target="_blank"
                       href={scope.item_url}
                     >
@@ -308,8 +309,11 @@ export default {
                   return (
                     <div class="maker-table">
                       <i class="fas fa-star super-star"></i>
-                      <a target="_blank" href={scope.shop_url}>
-                        {' '}
+                      <a
+                        target="_blank"
+                        href={scope.shop_url}
+                        class="shop-hover-underline"
+                      >
                         {scope.shop_title}
                       </a>
                       <span class="add-btn" onClick={() => goToInfo(scope)}>
@@ -324,7 +328,11 @@ export default {
                 } else {
                   return (
                     <div class="maker-table">
-                      <a target="_blank" href={scope.shop_url}>
+                      <a
+                        target="_blank"
+                        href={scope.shop_url}
+                        class="shop-hover-underline"
+                      >
                         {' '}
                         {scope.shop_title}
                       </a>
@@ -352,8 +360,11 @@ export default {
                 // 店铺不可追击
                 return (
                   <div class="maker-table">
-                    <a target="_blank" href={scope.shop_url}>
-                      {' '}
+                    <a
+                      target="_blank"
+                      href={scope.shop_url}
+                      class="shop-hover-underline"
+                    >
                       {scope.shop_title}
                     </a>
                     <span class="add-btn" onClick={() => goToInfo(scope)}>
@@ -403,14 +414,7 @@ export default {
             } else {
               return (
                 <div>
-                  <span
-                    onClick={() => {
-                      janRef.value.openDialog(scope.jan)
-                    }}
-                    style="color:#337ab7;cursor: pointer;"
-                  >
-                    {scope.jan}
-                  </span>
+                  <span>{scope.jan}</span>
                 </div>
               )
             }
@@ -733,7 +737,12 @@ export default {
       state.showcharts = true
     }
     function goToInfo(param) {
-      emit('callback', param.shop_title)
+      const params = {
+        shop_title: param.shop_title,
+        platform_shop_code: param.platform_shop_code
+      }
+      console.log(params)
+      emit('callback', params)
     }
     function getAllAuthEnt(auth) {
       return store.getters['example/getAllAuthEnt'](auth)
