@@ -346,18 +346,15 @@ export default {
               )
             } else {
               return (
-                // <div>
-                //   <span
-                //     onClick={() => {
-                //       janRef.value.openDialog()
-                //     }}
-                //     style="color:#337ab7;cursor: pointer;"
-                //   >
-                //     {scope.jan}
-                //   </span>
-                // </div>
                 <div>
-                  <span>{scope.jan}</span>
+                  <span
+                    onClick={() => {
+                      janRef.value.openDialog(scope.jan)
+                    }}
+                    style="color:#337ab7;cursor: pointer;"
+                  >
+                    {scope.jan}
+                  </span>
                 </div>
               )
             }

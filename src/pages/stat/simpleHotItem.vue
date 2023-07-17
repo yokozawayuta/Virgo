@@ -56,7 +56,6 @@
         </template>
       </ChartFrame>
     </ResultFrame>
-    <JanDialog ref="janRef"></JanDialog>
     <MakerDialog ref="makerRef" :markerObj="makerObj"></MakerDialog>
   </div>
 </template>

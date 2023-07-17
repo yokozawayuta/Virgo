@@ -56,8 +56,8 @@
                     <span class="dateRange">{{ $t('$trend_index16') }}</span>
                     <DateRange
                       :vertical="true"
-                      v-model:startMonth="condition.date_start"
-                      v-model:endMonth="condition.date_end"
+                      v-model:startMonth="dateStart"
+                      v-model:endMonth="dateEnd"
                       :monthArr="monthOption"
                     />
                   </div>
@@ -73,9 +73,7 @@
                 >
                   <NStatSelect
                     class="select-sales"
-                    :title="
-                      tab === '5' ? $t('$stat_show_unit') : $t('$trend_index17')
-                    "
+                    :title="$t('$trend_index17')"
                     size="2"
                     v-model="condition.show_type"
                     :dataList="showList"
@@ -177,6 +175,8 @@ export default {
     const route = useRouter()
     const state = reactive({
       conditionRef: null,
+      dateStart: '',
+      dateEnd: '',
       scaleRef: null,
       hotItemRef: null,
       hotShopRef: null,
@@ -253,6 +253,9 @@ export default {
     }
     function switchTab(type) {
       state.tab = type
+      state.condition.show_type = 'sales'
+      state.dateStart = state.condition.date_start
+      state.dateEnd = state.condition.date_end
       searchData()
       route.push({
         name: 'stat',
@@ -288,6 +291,8 @@ export default {
       searchData($event)
     }
     function searchData(categoryArr) {
+      state.condition.date_start = state.dateStart
+      state.condition.date_end = state.dateEnd
       if (isTagGroup.value) {
         state.tabList = [
           { type: '1', name: $t('$maker6'), icon: 'far fa-dot-circle' },
@@ -437,6 +442,8 @@ export default {
             state.condition.date_end =
               state.monthOption[state.monthOption.length - 1]
           }
+          state.dateStart = state.condition.date_start
+          state.dateEnd = state.condition.date_end
           state.conditionFinish = true
         }
       })
