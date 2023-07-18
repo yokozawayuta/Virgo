@@ -177,9 +177,6 @@ export default defineComponent({
     const statSimpleController = computed(() =>
       store.getters['example/getAuth']('StatSimpleController')
     )
-    if (!statSimpleController.value) {
-      store.commit('example/setError', $t('$permissionDenied'))
-    }
 
     state.tableName.push(
       // image
@@ -314,9 +311,9 @@ export default defineComponent({
             h(
               'span',
               {
-                class: scope.has_ads ? 'postage-red' : 'postage-blue'
+                class: scope.has_ads ? 'postage-yellow' : ''
               },
-              scope.has_ads ? $t('$have') : $t('$none')
+              scope.has_ads ? $t('$have') : ''
             )
           ])
         }

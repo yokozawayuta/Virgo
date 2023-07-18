@@ -19,7 +19,6 @@
         @resize="resize"
         class="n-margin-bottom20"
         :collapse="true"
-        :key="chartKey"
       >
         <template #btns>
           <span></span>
@@ -31,8 +30,12 @@
           {{ $t('$scale_bar4') }}
         </template>
         <template #content>
-          <div class="table-content" v-loading="loading">
-            <div id="barId" style="height: 500px; padding: 20px"></div>
+          <div class="table-content">
+            <div
+              id="barId"
+              style="height: 500px; padding: 20px"
+              :key="'bar' + chartKey"
+            ></div>
           </div>
           <div class="margin-collapse"></div>
         </template>
@@ -53,8 +56,12 @@
           {{ $t('$scale_pie4') }}
         </template>
         <template #content>
-          <div class="table-content" v-loading="loading">
-            <div id="pieId" style="height: 500px; padding: 20px"></div>
+          <div class="table-content">
+            <div
+              id="pieId"
+              style="height: 500px; padding: 20px"
+              :key="'pie' + chartKey"
+            ></div>
           </div>
           <div class="margin-collapse"></div>
         </template>
@@ -250,7 +257,7 @@ export default {
     })
     function getTableData() {
       state.loading = true
-      state.chartKey++
+      state.chartKey = Math.random()
       getSalesTotal(params)
         .then((res) => {
           if (res.data.code === 20000) {
