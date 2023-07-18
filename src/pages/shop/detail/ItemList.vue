@@ -266,14 +266,14 @@ export default {
       },
       {
         label: $t('$advertise'),
-        prop: 'is_ads',
+        prop: 'has_ads',
         width: 40,
         render(h, scope) {
           return h(
             <div>
               {' '}
-              <span class={scope.is_ads > 0 ? 'postage-orange' : ''}>
-                {scope.is_ads > 0 ? $t('$isInventory') : ''}
+              <span class={scope.has_ads > 0 ? 'postage-orange' : ''}>
+                {scope.has_ads > 0 ? $t('$isInventory') : ''}
               </span>
             </div>
           )
@@ -300,16 +300,20 @@ export default {
       },
       {
         label: $t('$inventory'),
-        prop: 'inventory',
+        prop: 'has_inventory',
         width: 40,
         render(h, scope) {
           return h(
             <div>
               {' '}
               <span
-                class={scope.inventory > 0 ? 'postage-green' : 'postage-red'}
+                class={
+                  scope.has_inventory > 0 ? 'postage-green' : 'postage-red'
+                }
               >
-                {scope.inventory > 0 ? $t('$isInventory') : $t('$notInventory')}
+                {scope.has_inventory > 0
+                  ? $t('$isInventory')
+                  : $t('$notInventory')}
               </span>
             </div>
           )

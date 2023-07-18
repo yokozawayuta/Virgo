@@ -176,7 +176,6 @@ export default {
         label: $t('$shop_detail_11'),
         prop: 'date',
         minWidth: 150,
-        fitColumn: true,
         render(h, row) {
           const result = []
           Object.keys(row.shop_ad || {}).forEach((key) => {
@@ -196,7 +195,6 @@ export default {
         label: $t('$shop_detail_12'),
         prop: 'date',
         minWidth: 150,
-        fitColumn: true,
         render(h, row) {
           const result = []
           Object.keys(row.item_ad || {}).forEach((key) => {
