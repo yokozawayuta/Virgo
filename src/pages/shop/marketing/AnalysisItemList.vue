@@ -330,7 +330,7 @@ export default {
                       onClick={() =>
                         goToPath(
                           'itemAds',
-                          scope.unique_item_code,
+                          scope,
                           item.main_type + '-' + item.ads_type
                         )
                       }
@@ -351,7 +351,7 @@ export default {
               <span
                 class="shop-operate"
                 onClick={() => {
-                  goToPath('adsAnalysis', scope.unique_item_code)
+                  goToPath('adsAnalysis', scope)
                 }}
               >
                 {$t('$shop_ads')}

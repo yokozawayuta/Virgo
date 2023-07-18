@@ -306,7 +306,6 @@ export default {
       {
         label: $t('$shop_last_sales_thound'),
         prop: 'last_total',
-        sortable: 'custom',
         children: [
           {
             label: $t('$7days'),
@@ -414,12 +413,11 @@ export default {
       },
       {
         prop: 'shop_count',
-        width: 180,
+        minWidth: 180,
         label:
           params.date === ''
             ? $t('$shop_last_ads')
             : $t('$shop_detail_12') + params.date,
-        fitColumn: true,
         fixed: 'right',
         headerRender(h, scope) {
           return h(
