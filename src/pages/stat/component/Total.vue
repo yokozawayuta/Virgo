@@ -20,8 +20,7 @@ export default {
     value: {}
   },
   setup() {
-    return {
-    }
+    return {}
   }
 }
 </script>
@@ -48,10 +47,15 @@ h3 {
   transition: all 0.3s;
   -webkit-transition: all 0.3s;
   text-decoration: none;
-  &:hover{
-    background-color: #CFCFCF;
+  &:hover {
+    background-color: #cfcfcf;
     color: #888;
-    cursor:pointer
+    cursor: pointer;
+  }
+}
+@media screen and (max-width: 1300px) {
+  h3 {
+    font-size: 20px;
   }
 }
 </style>
