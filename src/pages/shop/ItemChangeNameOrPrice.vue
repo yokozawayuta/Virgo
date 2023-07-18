@@ -227,6 +227,7 @@ export default {
           render(h, scope) {
             return (
               <img
+                class="b-pointer"
                 src={scope.item_image}
                 width="60"
                 height="60"
@@ -727,7 +728,7 @@ export default {
 </script>
 <style lang="scss" scoped>
 .notice-track {
-  top: 625px !important;
-  left: 115px !important;
+  top: 596px !important;
+  left: 109px !important;
 }
 </style>
