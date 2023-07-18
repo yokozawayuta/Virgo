@@ -9,9 +9,11 @@
         ></NSelect>
       </el-form-item>
       <el-form-item :label="$t('$logDate')">
-        <NDatePicker v-model="dateStart" :clearable="false"></NDatePicker>
-        <span class="b-margin10">〜</span>
-        <NDatePicker v-model="dateEnd" :clearable="false"></NDatePicker>
+        <div class="table-checkbox-header">
+          <NDatePicker v-model="dateStart" :clearable="false"></NDatePicker>
+          <span class="b-margin10">〜</span>
+          <NDatePicker v-model="dateEnd" :clearable="false"></NDatePicker>
+        </div>
       </el-form-item>
       <span @click="getData('search', '')" class="shop-search">
         {{ $t('$search') }}

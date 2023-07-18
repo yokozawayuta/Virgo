@@ -923,6 +923,9 @@ export default defineComponent({
   margin-top: 10px;
   :deep(.big) {
     width: 260px;
+    .el-input__wrapper {
+      height: 42px;
+    }
   }
 }
 .notice {

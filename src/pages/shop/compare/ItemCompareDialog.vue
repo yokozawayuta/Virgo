@@ -2,6 +2,7 @@
   <el-dialog
     title="商品比較方法"
     class="compare-dialog"
+    @keyup.enter="callback"
     v-bind="$attrs"
     :show-close="false"
   >
@@ -10,7 +11,7 @@
     <p>{{ $t('$shop_compare_item3') }}</p>
     <p class="red">{{ $t('$shop_compare_item4') }}</p>
     <p class="center">
-      <el-button @click="callback" class="popu-button">
+      <el-button @click="callback" class="popu-button" :plain="true">
         {{ $t('$confirm2') }}
       </el-button>
     </p>
