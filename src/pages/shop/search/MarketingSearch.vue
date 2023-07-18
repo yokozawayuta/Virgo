@@ -877,7 +877,7 @@ export default {
               return <span> {$t('$shop_search_37')}</span>
             }
             return (
-              <div style="display:flex; flex-flow: row nowrap;align-item:center; justify-content: center;">
+              <div style="display:flex; flex-flow: row nowrap;align-items:center; justify-content: center;">
                 <input
                   type="checkbox"
                   checked={row.is_checked}
@@ -889,7 +889,7 @@ export default {
             )
           } else {
             return (
-              <div style="display:flex; flex-flow: row nowrap;align-item:center;overflow:hidden;">
+              <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
                 <input type="checkbox" disabled={true}></input>
                 <Tooltip msg={$t('$stat_shopAnalysis_tootip')}></Tooltip>
               </div>
