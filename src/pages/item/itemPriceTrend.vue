@@ -50,7 +50,6 @@ import Condition from 'src/components/pages/item/itemPriceTrend/Condition.vue'
 import Result from 'src/components/pages/item/itemPriceTrend/Result.vue'
 import ItemPriceTrendTab from 'src/components/pages/item/tab/ItemPriceTrendTab.vue'
 
-// FIXME: use shop,but current page is item
 import { initDate } from 'src/pages/shop/commonJs/date'
 
 export default defineComponent({
@@ -90,6 +89,7 @@ export default defineComponent({
     })
 
     const thisYear = new Date(dayjs(dateStart).format('YYYY-MM'))
+    const thisYearDateEnd = new Date(dayjs(dateEnd).format('YYYY-MM'))
     const lastYear = getAddDate(thisYear, 'year', -1)
     const toDay = new Date()
     const last30Day = getAddDate(toDay, 'day', -30)
@@ -99,7 +99,7 @@ export default defineComponent({
       date_type: 'month',
       unique_item_code: uic,
       startDate: dayjs(lastYear).format('YYYY-MM'),
-      endDate: dayjs(thisYear).format('YYYY-MM'),
+      endDate: dayjs(thisYearDateEnd).format('YYYY-MM'),
       options: getMonthsInRange(lastYear, dateEnd)
     })
 

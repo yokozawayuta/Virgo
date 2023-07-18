@@ -97,7 +97,7 @@ export default defineComponent({
           const rank = data.category_rank.indexOf(ranks)
           const key = `cid_path_level${rank}`
           if (ranks.trend[day].rank === 0) {
-            cat[key] = $t('$outOfRange')
+            cat[key] = '--'
           } else {
             cat[key] = ranks.trend[day].rank
           }
