@@ -596,6 +596,7 @@ export default {
     function emitDelete() {
       const shopIds = state.checked
       state.checked = []
+      clearAllCheckbox()
       emit('delete', shopIds)
     }
     function jumpToDetail(e, row) {

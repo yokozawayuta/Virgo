@@ -509,6 +509,7 @@ export default {
     function emitDelete() {
       const shopIds = state.checked
       state.checked = []
+      clearAllCheckbox()
       emit('delete', shopIds)
     }
 
@@ -581,7 +582,6 @@ export default {
       }
     }
     const clearAllCheckbox = () => {
-      console.log(111)
       state.checked = []
       const el = document.getElementsByClassName('each-check')
       for (const element of el) {
