@@ -19,6 +19,7 @@
         @resize="resize"
         class="n-margin-bottom20"
         :collapse="true"
+        :key="chartKey"
       >
         <template #btns>
           <span></span>
@@ -94,7 +95,8 @@ export default {
       date: route.currentRoute.value.query.date || '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code
         ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code)
-        : ''
+        : '',
+      chartKey: 0
     })
     const monthRange = getCompareShop('shop-dateRange').monthRange
     const arr = getMonthsInRange(monthRange.start, monthRange.end)
@@ -248,6 +250,7 @@ export default {
     })
     function getTableData() {
       state.loading = true
+      state.chartKey++
       getSalesTotal(params)
         .then((res) => {
           if (res.data.code === 20000) {
