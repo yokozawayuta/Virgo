@@ -5,7 +5,7 @@
         <el-form-item :label="$t('$shop_detail_1')">
           <div class="table-checkbox-header">
             <NDatePicker v-model="dateStart"></NDatePicker>
-            &nbsp;〜&nbsp;
+            <span class="b-margin10">〜</span>
             <NDatePicker v-model="dateEnd"></NDatePicker>
           </div>
         </el-form-item>
