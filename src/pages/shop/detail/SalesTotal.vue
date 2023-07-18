@@ -14,58 +14,60 @@
     </ConditionFrame>
     <div class="margin-collapse"></div>
     <ResultFrame>
-      <ChartFrame
-        :chartId="chartId"
-        @resize="resize"
-        class="n-margin-bottom20"
-        :collapse="true"
-      >
-        <template #btns>
-          <span></span>
-        </template>
-        <template #title>
-          <q-icon
-            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-          ></q-icon>
-          {{ $t('$scale_bar4') }}
-        </template>
-        <template #content>
-          <div class="table-content">
-            <div
-              id="barId"
-              style="height: 500px; padding: 20px"
-              :key="'bar' + chartKey"
-            ></div>
-          </div>
-          <div class="margin-collapse"></div>
-        </template>
-      </ChartFrame>
-      <ChartFrame
-        :chartId="chartId"
-        @resize="resize1"
-        class="n-margin-bottom20"
-        :collapse="true"
-      >
-        <template #btns>
-          <span></span>
-        </template>
-        <template #title>
-          <q-icon
-            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-          ></q-icon>
-          {{ $t('$scale_pie4') }}
-        </template>
-        <template #content>
-          <div class="table-content">
-            <div
-              id="pieId"
-              style="height: 500px; padding: 20px"
-              :key="'pie' + chartKey"
-            ></div>
-          </div>
-          <div class="margin-collapse"></div>
-        </template>
-      </ChartFrame>
+      <div v-loading="loading">
+        <ChartFrame
+          :chartId="chartId"
+          @resize="resize"
+          class="n-margin-bottom20"
+          :collapse="true"
+        >
+          <template #btns>
+            <span></span>
+          </template>
+          <template #title>
+            <q-icon
+              name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
+            ></q-icon>
+            {{ $t('$scale_bar4') }}
+          </template>
+          <template #content>
+            <div class="table-content">
+              <div
+                id="barId"
+                style="height: 500px; padding: 20px"
+                :key="'bar' + chartKey"
+              ></div>
+            </div>
+            <div class="margin-collapse"></div>
+          </template>
+        </ChartFrame>
+        <ChartFrame
+          :chartId="chartId"
+          @resize="resize1"
+          class="n-margin-bottom20"
+          :collapse="true"
+        >
+          <template #btns>
+            <span></span>
+          </template>
+          <template #title>
+            <q-icon
+              name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
+            ></q-icon>
+            {{ $t('$scale_pie4') }}
+          </template>
+          <template #content>
+            <div class="table-content">
+              <div
+                id="pieId"
+                style="height: 500px; padding: 20px"
+                :key="'pie' + chartKey"
+              ></div>
+            </div>
+            <div class="margin-collapse"></div>
+          </template>
+        </ChartFrame>
+      </div>
     </ResultFrame>
   </div>
 </template>
