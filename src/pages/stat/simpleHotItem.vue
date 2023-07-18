@@ -4,7 +4,7 @@
       <!-- <CategoryList :categoryNum="categoryNum" class="stat-chartFrame"></CategoryList> -->
       <div>
         <el-row v-if="tableData.length > 0">
-          <el-col :span="6" v-for="(item, index) in resultList" :key="index">
+          <el-col :span="8" v-for="(item, index) in resultList" :key="index">
             <Total :title="item.title" :value="item.value"></Total>
           </el-col>
         </el-row>
@@ -251,7 +251,7 @@ export default {
             } else {
               // 还未追击
               return (
-                <div style="display:flex; flex-flow: row nowrap;align-item:center;">
+                <div style="display:flex; flex-flow: row nowrap; align-items:center;">
                   <input
                     type="checkbox"
                     checked={scope.shop_is_noticed}
@@ -264,7 +264,7 @@ export default {
           } else {
             // 不可追击
             return (
-              <div style="display:flex; flex-flow: row nowrap;align-item:center;overflow:hidden;">
+              <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
                 <input type="checkbox" disabled={true}></input>
                 <span>{$t('$stat_shopAnalysis')}</span>
                 <Tooltip msg={$t('$stat_shopAnalysis_tootip')}></Tooltip>

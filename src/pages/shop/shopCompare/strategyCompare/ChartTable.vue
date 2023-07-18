@@ -713,9 +713,11 @@ export default {
       let dateEnd = dayjs(
         new Date(month.slice(0, 4), month.slice(5, 7), 0)
       ).format('YYYY-MM-DD')
+      console.log(dateNow.getFullYear())
+      console.log(month.slice(0, 4))
       if (
         dateNow.getMonth() * 1 + 1 === month.slice(5, 7) * 1 &&
-        dateNow.getYear() * 1 >= month.slice(0, 4) * 1
+        dateNow.getFullYear() * 1 <= month.slice(0, 4) * 1
       ) {
         dateEnd = dayjs(dateNow).format('YYYY-MM-DD')
       }

@@ -33,7 +33,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs, onMounted, nextTick } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
@@ -65,12 +65,18 @@ export default {
       legend: []
     })
 
-    const { mergeOption, init, legendToggleSelect, resize, getMyChart } =
-      useChart({
-        type: 'line',
-        id: state.chartId + 'line1',
-        unitType: props.showType
-      })
+    const {
+      mergeOption,
+      init,
+      legendToggleSelect,
+      resize,
+      getOption,
+      setOption
+    } = useChart({
+      type: 'line',
+      id: state.chartId + 'line1',
+      unitType: props.showType
+    })
 
     const option = {
       tooltip: {
@@ -140,22 +146,23 @@ export default {
       emit('download', type)
     }
     onMounted(() => {
-      const { legend, seriesData, xAxisData } = geneData()
-      option.series = seriesData
-      option.xAxis.data = xAxisData
-      state.legend = legend
+      nextTick(() => {
+        const { legend, seriesData, xAxisData } = geneData()
+        option.series = seriesData
+        option.xAxis.data = xAxisData
+        state.legend = legend
 
-      mergeOption(option)
-      init()
-      const myChart = getMyChart()
-      state.legend.forEach((item) => {
-        if (!item.isActive) {
-          myChart.dispatchAction({
-            type: 'legendToggleSelect',
-            // 图例名称
-            name: item.name // 此处为series的data中设置的name属性
-          })
-        }
+        mergeOption(option)
+
+        const mergedOption = getOption()
+
+        mergedOption.legend.selected = {}
+        state.legend.forEach((item) => {
+          mergedOption.legend.selected[item.title] = item.isActive
+        })
+
+        setOption(mergedOption)
+        init()
       })
     })
     return {

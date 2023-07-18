@@ -179,7 +179,7 @@ export default {
         label: $t('$itemName'),
         width: 'auto',
         fixed: true,
-        minWidth: 300,
+        minWidth: 260,
         render(h, scope) {
           return (
             <div class="table-title">
@@ -315,10 +315,9 @@ export default {
       },
       {
         prop: 'shop_count',
-        width: 180,
+        minWidth: 200,
         fixed: 'right',
         label: $t('$shop_item_ads'),
-        fitColumn: true,
         render(h, scope) {
           return h(
             <div>

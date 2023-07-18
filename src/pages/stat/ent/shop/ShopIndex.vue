@@ -26,7 +26,7 @@
   </ConditionFrame>
   <ResultFrame>
     <el-row v-if="finish && !loading">
-      <el-col :span="4">
+      <el-col :span="5">
         <Total
           :title="
             dataShowType === 'sales'
@@ -42,7 +42,7 @@
         ></Total>
       </el-col>
 
-      <el-col :span="4">
+      <el-col :span="6">
         <template v-if="dataShowType === 'sales'">
           <Total
             :title="$t('$hotShop_index3')"
@@ -69,21 +69,21 @@
         </template>
       </el-col>
 
-      <el-col :span="4">
+      <el-col :span="3">
         <Total
           :title="$t('$hotShop_index4')"
           :value="getShare(data.summary.top_share)"
         ></Total>
       </el-col>
 
-      <el-col :span="4">
+      <el-col :span="3">
         <Total
           :title="$t('$hotShop_index5')"
           :value="numFormat(data.summary.shop_num)"
         ></Total>
       </el-col>
 
-      <el-col :span="4">
+      <el-col :span="3">
         <Total
           :title="$t('$hotShop_index6')"
           :value="numFormat(data.summary.item_num)"

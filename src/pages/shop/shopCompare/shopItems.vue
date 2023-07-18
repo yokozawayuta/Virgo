@@ -487,6 +487,7 @@ export default {
           state.shopList.forEach((item) => {
             state.shops.push(item.platform_shop_code)
           })
+          state.checkAll = true
         }
         if (
           params.cid_path === state.cidPath &&

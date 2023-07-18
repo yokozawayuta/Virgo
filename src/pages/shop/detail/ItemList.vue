@@ -98,6 +98,10 @@
     @callback="showDialog = false"
   ></ItemCompareDialog>
   <ItemCompare ref="compareRef" @compare="goToCompare"></ItemCompare>
+  <ItemNoticePanel
+    v-if="tableData.length > 0"
+    class="notice-track1"
+  ></ItemNoticePanel>
 </template>
 <script>
 import { computed, reactive, toRefs, ref, nextTick } from 'vue'
@@ -120,6 +124,7 @@ import NTable from 'src/components/NTable'
 import NormalBtn from 'src/components/NormalBtn'
 import ResultFrame from 'src/components/ResultFrame'
 import Tooltip from 'src/components/Tooltip.vue'
+import { ItemNoticePanel } from 'src/components/pages/item/'
 
 import ItemCompareDialog from '../compare/ItemCompareDialog.vue'
 import AddBtnVue from '../component/addBtn.vue'
@@ -134,7 +139,8 @@ export default {
     ItemCompareDialog,
     NormalBtn,
     CategoryCascade,
-    ItemCompare
+    ItemCompare,
+    ItemNoticePanel
   },
   setup() {
     const route = useRoute()
@@ -182,6 +188,7 @@ export default {
           return (
             <img
               src={scope.item_image}
+              class="b-pointer"
               width="60"
               height="60"
               onClick={() => addItem(scope)}
@@ -266,14 +273,14 @@ export default {
       },
       {
         label: $t('$advertise'),
-        prop: 'is_ads',
+        prop: 'has_ads',
         width: 40,
         render(h, scope) {
           return h(
             <div>
               {' '}
-              <span class={scope.is_ads > 0 ? 'postage-orange' : ''}>
-                {scope.is_ads > 0 ? $t('$isInventory') : ''}
+              <span class={scope.has_ads > 0 ? 'postage-orange' : ''}>
+                {scope.has_ads > 0 ? $t('$isInventory') : ''}
               </span>
             </div>
           )
@@ -300,16 +307,20 @@ export default {
       },
       {
         label: $t('$inventory'),
-        prop: 'inventory',
+        prop: 'has_inventory',
         width: 40,
         render(h, scope) {
           return h(
             <div>
               {' '}
               <span
-                class={scope.inventory > 0 ? 'postage-green' : 'postage-red'}
+                class={
+                  scope.has_inventory > 0 ? 'postage-green' : 'postage-red'
+                }
               >
-                {scope.inventory > 0 ? $t('$isInventory') : $t('$notInventory')}
+                {scope.has_inventory > 0
+                  ? $t('$isInventory')
+                  : $t('$notInventory')}
               </span>
             </div>
           )
@@ -740,3 +751,9 @@ export default {
   }
 }
 </script>
+<style lang="scss" scoped>
+.notice-track1 {
+  top: 663px !important;
+  left: 11px !important;
+}
+</style>
