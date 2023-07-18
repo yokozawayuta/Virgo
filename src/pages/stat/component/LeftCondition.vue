@@ -54,7 +54,8 @@
         :default-expanded-keys="expandKeysArr"
         @node-expand="loadChildTree"
         @node-collapse="setTreeHeightAuto"
-        @node-click="handleNodeClick"
+        :expand-on-click-node="false"
+        @node-click="expandAndNodeClick"
         v-loading="treeLoading"
       />
       <div
@@ -817,8 +818,17 @@ export default {
       }
     }
 
+    function expandNode(node) {
+      if (node.data.unique_key) {
+        state.treeRef.store.nodesMap[node.data.unique_key].expanded = true
+      }
+      if (node.parent) {
+        expandNode(node.parent)
+      }
+    }
     function loadChildTree(data1, node) {
       setTreeHeightAuto()
+      setCurrentKey(data1.unique_key)
       if (node.data.children.length > 0) {
         node.childNodes = []
 
@@ -830,6 +840,11 @@ export default {
         data.forEach((item) => {
           state.treeRef.append(item, node)
         })
+        Object.keys(state.treeRef.store.nodesMap).forEach((key) => {
+          state.treeRef.store.nodesMap[key].expanded = false
+        })
+
+        expandNode(node)
 
         return
       }
@@ -860,6 +875,12 @@ export default {
               data.forEach((item) => {
                 state.treeRef.append(item, node)
               })
+
+              Object.keys(state.treeRef.store.nodesMap).forEach((key) => {
+                state.treeRef.store.nodesMap[key].expanded = false
+              })
+
+              expandNode(node)
             } else {
               state.treeRef.append(null, node)
             }
@@ -923,6 +944,15 @@ export default {
         unique_key: null
       })
       emit('search', state.parentArr)
+    }
+
+    async function expandAndNodeClick(node, e) {
+      if (condition.value.cid_path === node.cid_path) {
+        return
+      }
+
+      await loadChildTree(node, e)
+      handleNodeClick(node, e)
     }
 
     function handleGetTag(params) {
@@ -1168,7 +1198,6 @@ export default {
       const dom = document.getElementById('tree')
       dom.style.height = 'auto'
       dom.style.maxHeight = 'unset'
-
       state.expand = true
     }
 
@@ -1285,7 +1314,8 @@ export default {
       passValidate,
       ageDisabled,
       shopDisabled,
-      customNodeClass
+      customNodeClass,
+      expandAndNodeClick
     }
   }
 }

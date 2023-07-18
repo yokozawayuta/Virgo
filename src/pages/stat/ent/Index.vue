@@ -463,20 +463,21 @@ export default {
       return store.getters['example/getAllAuthEnt'](auth)
     }
     function changeCid(param) {
-      state.condition.cid_path = param.cid_path
-      state.conditionRef.setCurrentKey(param.unique_key)
-      if (param.unique_key) {
-        state.conditionRef.handleNodeClick(
+      if (!param.unique_key) {
+        state.condition.cid_path = param.cid_path
+        state.conditionRef.setCurrentKey(null)
+        Object.keys(state.conditionRef.treeRef.store.nodesMap).forEach(
+          (key) => {
+            state.conditionRef.treeRef.store.nodesMap[key].expanded = false
+          }
+        )
+        searchData([param])
+      } else {
+        state.conditionRef.expandAndNodeClick(
           state.conditionRef.getCurrentNode(param.unique_key).data,
           state.conditionRef.getCurrentNode(param.unique_key)
         )
-      } else {
-        searchData([param])
       }
-      route.push({
-        name: 'ent',
-        query: { type: state.tab, Cpage: state.market }
-      })
     }
     function changeTab(param) {
       state.condition.maker_title = param.maker_title

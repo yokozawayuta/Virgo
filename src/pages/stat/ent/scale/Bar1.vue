@@ -10,9 +10,6 @@
         <div class="title">
           <q-icon name="fas fa-chart-bar"></q-icon>
           {{ $t('$scale_bar1') }}
-          <div>
-            <Tooltip class="tooltip" :msg="$t('$trend_line2')"></Tooltip>
-          </div>
         </div>
       </template>
       <template #content>
@@ -81,14 +78,13 @@ import { formatNumUnit, formatSalesUnit } from 'src/util/numFormat.js'
 import ChartFrame from 'src/components/ChartFrame'
 import NLegend from 'src/components/NLegend'
 import NormalBtn from 'src/components/NormalBtn'
-import Tooltip from 'src/components/Tooltip'
 
 export default {
   name: 'Bar1',
   components: {
     ChartFrame,
     NLegend,
-    Tooltip,
+
     NormalBtn
   },
   props: {
