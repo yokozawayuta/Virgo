@@ -315,10 +315,9 @@ export default {
       },
       {
         prop: 'shop_count',
-        width: 180,
+        minWidth: 180,
         fixed: 'right',
         label: $t('$shop_item_ads'),
-        fitColumn: true,
         render(h, scope) {
           return h(
             <div>

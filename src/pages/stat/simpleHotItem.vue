@@ -4,7 +4,7 @@
       <!-- <CategoryList :categoryNum="categoryNum" class="stat-chartFrame"></CategoryList> -->
       <div>
         <el-row v-if="tableData.length > 0">
-          <el-col :span="6" v-for="(item, index) in resultList" :key="index">
+          <el-col :span="8" v-for="(item, index) in resultList" :key="index">
             <Total :title="item.title" :value="item.value"></Total>
           </el-col>
         </el-row>
