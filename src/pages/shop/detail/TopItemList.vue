@@ -90,6 +90,10 @@
         ></ItemCompare>
       </template>
     </ChartFrame>
+    <ItemNoticePanel
+      v-if="tableData.length > 0"
+      class="notice-track2"
+    ></ItemNoticePanel>
   </ResultFrame>
 </template>
 <script>
@@ -113,6 +117,7 @@ import NTable from 'src/components/NTable'
 import ResultFrame from 'src/components/ResultFrame'
 import Tooltip from 'src/components/Tooltip.vue'
 import NSelect from 'src/components/form/NSelect.vue'
+import { ItemNoticePanel } from 'src/components/pages/item/'
 
 import { getAdTypeList } from '../commonJs/shopAdType'
 import AdIconVue from '../component/adIcon/AdIcon.vue'
@@ -129,7 +134,8 @@ export default {
     NTable,
     CategoryCascade,
     NSelect,
-    ItemCompare
+    ItemCompare,
+    ItemNoticePanel
   },
   setup() {
     const route = useRoute()
@@ -207,6 +213,7 @@ export default {
           return (
             <img
               src={scope.item_image}
+              class="b-pointer"
               width="60"
               height="60"
               onClick={() => addItem(scope)}
@@ -651,3 +658,9 @@ export default {
   }
 }
 </script>
+<style lang="scss" scoped>
+.notice-track2 {
+  top: 687px !important;
+  left: 11px !important;
+}
+</style>
