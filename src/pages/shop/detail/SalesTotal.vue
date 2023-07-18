@@ -1,66 +1,76 @@
 <template>
-  <ConditionFrame icon="fas fa-sliders-h">
-    <el-form class="shop-form" label-position="left" label-width="70px">
-      <el-form-item :label="$t('$condition9')">
-        <NSelect
-          v-model="date"
-          :dataList="monthList"
-          class="select-Width1"
-        ></NSelect>
-      </el-form-item>
-      <span @click="getData" class="shop-search">{{ $t('$search') }}</span>
-    </el-form>
-  </ConditionFrame>
-  <div class="margin-collapse"></div>
-  <ResultFrame>
-    <ChartFrame
-      :chartId="chartId"
-      @resize="resize"
-      class="n-margin-bottom20"
-      :collapse="true"
-    >
-      <template #btns>
-        <span></span>
-      </template>
-      <template #title>
-        <q-icon
-          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-        ></q-icon>
-        {{ $t('$scale_bar4') }}
-      </template>
-      <template #content>
-        <div class="table-content" v-loading="loading">
-          <div id="barId" style="height: 500px; padding: 20px"></div>
-        </div>
-        <div class="margin-collapse"></div>
-      </template>
-    </ChartFrame>
-    <ChartFrame
-      :chartId="chartId"
-      @resize="resize1"
-      class="n-margin-bottom20"
-      :collapse="true"
-    >
-      <template #btns>
-        <span></span>
-      </template>
-      <template #title>
-        <q-icon
-          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-        ></q-icon>
-        {{ $t('$scale_pie4') }}
-      </template>
-      <template #content>
-        <div class="table-content" v-loading="loading">
-          <div id="pieId" style="height: 500px; padding: 20px"></div>
-        </div>
-        <div class="margin-collapse"></div>
-      </template>
-    </ChartFrame>
-  </ResultFrame>
+  <div>
+    <ConditionFrame icon="fas fa-sliders-h">
+      <el-form class="shop-form" label-position="left" label-width="70px">
+        <el-form-item :label="$t('$condition9')">
+          <NSelect
+            v-model="date"
+            :dataList="monthList"
+            class="select-Width1"
+          ></NSelect>
+        </el-form-item>
+        <span @click="getData" class="shop-search">{{ $t('$search') }}</span>
+      </el-form>
+    </ConditionFrame>
+    <div class="margin-collapse"></div>
+    <ResultFrame>
+      <ChartFrame
+        :chartId="chartId"
+        @resize="resize"
+        class="n-margin-bottom20"
+        :collapse="true"
+      >
+        <template #btns>
+          <span></span>
+        </template>
+        <template #title>
+          <q-icon
+            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
+          ></q-icon>
+          {{ $t('$scale_bar4') }}
+        </template>
+        <template #content>
+          <div class="table-content">
+            <div
+              id="barId"
+              style="height: 500px; padding: 20px"
+              :key="'bar' + chartKey"
+            ></div>
+          </div>
+          <div class="margin-collapse"></div>
+        </template>
+      </ChartFrame>
+      <ChartFrame
+        :chartId="chartId"
+        @resize="resize1"
+        class="n-margin-bottom20"
+        :collapse="true"
+      >
+        <template #btns>
+          <span></span>
+        </template>
+        <template #title>
+          <q-icon
+            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
+          ></q-icon>
+          {{ $t('$scale_pie4') }}
+        </template>
+        <template #content>
+          <div class="table-content">
+            <div
+              id="pieId"
+              style="height: 500px; padding: 20px"
+              :key="'pie' + chartKey"
+            ></div>
+          </div>
+          <div class="margin-collapse"></div>
+        </template>
+      </ChartFrame>
+    </ResultFrame>
+  </div>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
@@ -92,7 +102,8 @@ export default {
       date: route.currentRoute.value.query.date || '',
       platform_shop_code: route.currentRoute.value.query.platform_shop_code
         ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code)
-        : ''
+        : '',
+      chartKey: 0
     })
     const monthRange = getCompareShop('shop-dateRange').monthRange
     const arr = getMonthsInRange(monthRange.start, monthRange.end)
@@ -246,6 +257,7 @@ export default {
     })
     function getTableData() {
       state.loading = true
+      state.chartKey = Math.random()
       getSalesTotal(params)
         .then((res) => {
           if (res.data.code === 20000) {
@@ -255,8 +267,6 @@ export default {
             option.series = cloneDeep(seriesData)
             option.series[0].data.splice(0, 1) // 去掉other
             option1.series = cloneDeep(seriesData)
-            const dataArr = option1.series[0].data.splice(0, 1)
-            option1.series[0].data.unshift(dataArr[0])
             option1.series[0].data.reverse()
             if (state.market === 'amazon') {
               option.title.text = $t('$stat_item_million_total', {
@@ -344,7 +354,7 @@ export default {
           state.loading = false
         })
     }
-    getTableData()
+    onMounted(() => getTableData())
     return {
       ...toRefs(state),
       getData,

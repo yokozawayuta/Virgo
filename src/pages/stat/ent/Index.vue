@@ -11,6 +11,7 @@
         :market="market"
         v-model="condition"
         @search="searchData"
+        @changeBreadcrumb="changeBreadcrumb"
       ></LeftCondition>
     </div>
     <div class="right-content">
@@ -292,10 +293,11 @@ export default {
         })
       }
     }
-    function switchTab(type, shopCode) {
+    function switchTab(type, param) {
       state.tab = type
-      if (shopCode) {
-        state.condition.shop_title = shopCode.shop_title
+      if (param) {
+        state.condition.shop_title = param.shop_title
+        state.condition.platform_shop_code = param.platform_shop_code
       }
       searchData()
       route.push({
@@ -461,20 +463,21 @@ export default {
       return store.getters['example/getAllAuthEnt'](auth)
     }
     function changeCid(param) {
-      state.condition.cid_path = param.cid_path
-      state.conditionRef.setCurrentKey(param.unique_key)
-      if (param.unique_key) {
-        state.conditionRef.handleNodeClick(
+      if (!param.unique_key) {
+        state.condition.cid_path = param.cid_path
+        state.conditionRef.setCurrentKey(null)
+        Object.keys(state.conditionRef.treeRef.store.nodesMap).forEach(
+          (key) => {
+            state.conditionRef.treeRef.store.nodesMap[key].expanded = false
+          }
+        )
+        searchData([param])
+      } else {
+        state.conditionRef.expandAndNodeClick(
           state.conditionRef.getCurrentNode(param.unique_key).data,
           state.conditionRef.getCurrentNode(param.unique_key)
         )
-      } else {
-        searchData([param])
       }
-      route.push({
-        name: 'ent',
-        query: { type: state.tab, Cpage: state.market }
-      })
     }
     function changeTab(param) {
       state.condition.maker_title = param.maker_title
@@ -493,6 +496,10 @@ export default {
       state.condition.unique_shop_code = shopInfo.unique_shop_code
       switchTab('1')
     }
+
+    function changeBreadcrumb(categoryArr) {
+      getCategoryListArr(categoryArr)
+    }
     return {
       ...toRefs(state),
       switchTab,
@@ -501,7 +508,8 @@ export default {
       getAllAuthEnt,
       changeCid,
       changeTab,
-      changeTabFromShopToScale
+      changeTabFromShopToScale,
+      changeBreadcrumb
     }
   }
 }

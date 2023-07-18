@@ -364,6 +364,7 @@ export default {
   $stat_add_item_title16: '1件商品は既にフォルダに入っています。',
   $stat_add_item_title17: '登録ができません',
   $stat_add_item_title18: '削除のジャンルを見る',
+  $stat_add_item_title19: 'データありません',
   ...trend,
   ...hotShop,
   ...scale,

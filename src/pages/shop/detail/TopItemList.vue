@@ -94,7 +94,7 @@
 </template>
 <script>
 import { computed, reactive, toRefs, ref, watch, nextTick } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 
 import { getTopItemList } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
@@ -132,9 +132,9 @@ export default {
     ItemCompare
   },
   setup() {
-    const route = useRouter()
+    const route = useRoute()
     const state = reactive({
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      market: route.query?.Cpage || 'rakuten',
       compareRef: null,
       typeList: [
         { label: $t('$shop_ads_not_limit'), value: '' },
@@ -147,23 +147,21 @@ export default {
       monthList: [],
       adType: '',
       adType1: '',
-      date: route.currentRoute.value.query.date
-        ? decodeURIComponent(route.currentRoute.value.query.date)
+      date: route.query.date ? decodeURIComponent(route.query.date) : '',
+      item_title: route.query.item_title
+        ? decodeURIComponent(route.query.item_title)
         : '',
-      item_title: route.currentRoute.value.query.item_title
-        ? decodeURIComponent(route.currentRoute.value.query.item_title)
+      platform_shop_code: route.query.platform_shop_code
+        ? decodeURIComponent(route.query.platform_shop_code)
         : '',
-      platform_shop_code: route.currentRoute.value.query.platform_shop_code
-        ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code)
-        : '',
-      cidPath: route.currentRoute.value.query.cid_path
-        ? decodeURIComponent(route.currentRoute.value.query.cid_path)
+      cidPath: route.query.cid_path
+        ? decodeURIComponent(route.query.cid_path)
         : '',
       showCategory: true
     })
-    if (route.currentRoute.value.query.ad_type) {
-      state.adType = route.currentRoute.value.query.ad_type.split('-')[0] * 1
-      state.adType1 = route.currentRoute.value.query.ad_type.split('-')[1]
+    if (route.query.ad_type) {
+      state.adType = route.query.ad_type.split('-')[0] * 1
+      state.adType1 = route.query.ad_type.split('-')[1]
     } else {
       state.adType = ''
     }
@@ -182,8 +180,8 @@ export default {
         : [],
       market: state.market,
       ad_type: state.adType === '' ? '' : state.adType + '-' + state.adType1,
-      sort_type: route.currentRoute.value.query?.sort_type || 'last_30_sales',
-      order_type: route.currentRoute.value.query?.order_type || 'desc'
+      sort_type: route.query?.sort_type || 'last_30_sales',
+      order_type: route.query?.order_type || 'desc'
     })
     state.adsList1 = computed(() => {
       const arr = getAdTypeList(state.market, state.adType)
@@ -308,7 +306,6 @@ export default {
       {
         label: $t('$shop_last_sales_thound'),
         prop: 'last_total',
-        sortable: 'custom',
         children: [
           {
             label: $t('$7days'),
@@ -416,12 +413,11 @@ export default {
       },
       {
         prop: 'shop_count',
-        width: 180,
+        minWidth: 180,
         label:
           params.date === ''
             ? $t('$shop_last_ads')
             : $t('$shop_detail_12') + params.date,
-        fitColumn: true,
         fixed: 'right',
         headerRender(h, scope) {
           return h(

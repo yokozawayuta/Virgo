@@ -5,7 +5,7 @@
         <el-row justify="center" :gutter="20">
           <el-col :span="4" class="borderRight">
             <div class="label">{{ $t('$market') }}</div>
-            <el-select v-model="market" @change="initCondition(true)">
+            <el-select v-model="market" @change="() => clickMarket()">
               <el-option
                 v-for="item in marketOption"
                 :key="item.value"
@@ -71,7 +71,7 @@
               v-model="category"
               ref="categoryRef"
             />
-            <template v-if="market === 'amazon'">
+            <template v-if="market === 'amazon' || market === 'rakuten'">
               <div class="label">{{ $t('$amazonType') }}</div>
               <el-select v-model="calculation">
                 <el-option
@@ -81,12 +81,14 @@
                   :value="item.value"
                 />
               </el-select>
+            </template>
+            <template v-if="market === 'amazon'">
               <div class="label" v-if="amazontreeShow">
                 {{ $t('$amazontree') }}
               </div>
               <el-select
                 v-model="amazontree"
-                @change="initCondition(true)"
+                @change="clickAmazontreeShow()"
                 v-if="amazontreeShow"
               >
                 <el-option
@@ -185,6 +187,7 @@ import {
   watch,
   computed
 } from 'vue'
+import { useStore } from 'vuex'
 
 import { $t } from 'boot/i18n.js'
 import { cloneDeep } from 'lodash'
@@ -279,7 +282,8 @@ export default defineComponent({
       categoryRef: null,
       loading: false,
       managerAuth: '',
-      limit: 0
+      limit: 0,
+      auth: {}
     })
     function addNotice() {
       state.dialogVisible = true
@@ -381,7 +385,106 @@ export default defineComponent({
         condition.noticeName = ''
       }
     }
+    const store = useStore()
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
+    function geneCalculationOption(auth) {
+      const resultArr = []
+      let result = 'v1'
+      if (condition.market === 'rakuten') {
+        if (getAllAuthEnt('RakutenCalculationV2')) {
+          resultArr.push({ label: $t('$condition32'), value: 'v2' })
+        }
+        if (getAllAuthEnt('RakutenCalculationV1')) {
+          resultArr.push({ label: $t('$condition31'), value: 'v1' })
+        }
+        if (getAllAuthEnt('RakutenCalculationV1Default')) {
+          result = 'v1'
+        }
+        if (getAllAuthEnt('RakutenCalculationV2Default')) {
+          result = 'v2'
+        }
+        options.calculationOption = resultArr
+      } else {
+        if (auth.AmazonCalculationBeta) {
+          resultArr.push({
+            label: $t('$amazonCalculation3'),
+            value: 'v3'
+          })
+        }
+        if (auth.AmazonCalculationFormal) {
+          resultArr.push({
+            label: $t('$amazonCalculation2'),
+            value: 'v2'
+          })
+        }
+        if (auth.AmazonCalculationOrigin) {
+          resultArr.push({
+            label: $t('$amazonCalculation1'),
+            value: 'v1'
+          })
+        }
+        options.calculationOption = resultArr
 
+        if (
+          condition.market === 'amazon' ||
+          condition.market === 'amazontree'
+        ) {
+          if (auth.AmazonCalculationBetaDefault) {
+            result = 'v3'
+          }
+          if (auth.AmazonCalculationFormalDefault) {
+            result = 'v2'
+          }
+          if (auth.AmazonCalculationOriginDefault) {
+            result = 'v1'
+          }
+        }
+      }
+
+      // amazon 旧算法，没有shop成长损失功能，在marketOPtion 删除
+      if (
+        props.tab === 'shop' &&
+        (condition.market === 'amazon' || condition.market === 'amazontree')
+      ) {
+        if (resultArr.length === 1 && resultArr[0].value === 'v1') {
+          let index = -1
+          options.marketOption.forEach((item, index2) => {
+            if (item.value === 'amazon') {
+              index = index2
+            }
+          })
+          if (index >= 0) {
+            options.marketOption.splice(index, 1)
+          }
+        }
+        let index = -1
+
+        options.calculationOption.forEach((item, index2) => {
+          if (item.value === 'v1') {
+            index = index2
+          }
+        })
+        if (index >= 0) {
+          options.calculationOption.splice(index, 1)
+        }
+        if (result === 'v1') {
+          result = options.calculationOption?.[0]?.value
+        }
+      }
+
+      condition.calculation = result
+    }
+
+    function geneAmazontreeOption(auth) {
+      if (auth.AmazonCategoryTree) {
+        condition.amazontreeShow = true
+      } else {
+        condition.amazontreeShow = false
+      }
+      condition.amazontree = auth.AmazonCategory
+    }
     function initCondition(onlyMonth = false) {
       state.loading = true
       const params = {
@@ -440,81 +543,6 @@ export default defineComponent({
         }
       }
 
-      function geneCalculationOption(auth) {
-        const resultArr = []
-        if (auth.AmazonCalculationBeta) {
-          resultArr.push({
-            label: $t('$amazonCalculation3'),
-            value: 'v3'
-          })
-        }
-        if (auth.AmazonCalculationFormal) {
-          resultArr.push({
-            label: $t('$amazonCalculation2'),
-            value: 'v2'
-          })
-        }
-        if (auth.AmazonCalculationOrigin) {
-          resultArr.push({
-            label: $t('$amazonCalculation1'),
-            value: 'v1'
-          })
-        }
-        options.calculationOption = resultArr
-
-        let result = 'v1'
-        if (condition.market === 'amazon') {
-          if (auth.AmazonCalculationBetaDefault) {
-            result = 'v3'
-          }
-          if (auth.AmazonCalculationFormalDefault) {
-            result = 'v2'
-          }
-          if (auth.AmazonCalculationOriginDefault) {
-            result = 'v1'
-          }
-        }
-
-        // amazon 旧算法，没有shop成长损失功能，在marketOPtion 删除
-        if (props.tab === 'shop') {
-          if (resultArr.length === 1 && resultArr[0].value === 'origin') {
-            let index = -1
-            options.marketOption.forEach((item, index2) => {
-              if (item.value === 'amazon') {
-                index = index2
-              }
-            })
-            if (index >= 0) {
-              options.marketOption.splice(index, 1)
-            }
-          }
-          let index = -1
-
-          options.calculationOption.forEach((item, index2) => {
-            if (item.value === 'origin') {
-              index = index2
-            }
-          })
-          if (index >= 0) {
-            options.calculationOption.splice(index, 1)
-          }
-          if (result === 'origin') {
-            result = options.calculationOption?.[0]?.value
-          }
-        }
-
-        condition.calculation = result
-      }
-
-      function geneAmazontreeOption(auth) {
-        if (auth.AmazonCategoryTree) {
-          condition.amazontreeShow = true
-        } else {
-          condition.amazontreeShow = false
-        }
-        condition.amazontree = auth.AmazonCategory
-      }
-
       function geneMarketOption(marketList) {
         const resultArr = []
         const map = {
@@ -555,6 +583,7 @@ export default defineComponent({
               geneNoticeOption(res.data.data.notice_list)
               geneCalculationOption(res.data.data.auth)
               geneAmazontreeOption(res.data.data.auth)
+              state.auth = res.data.data.auth
             }
             if (onlyMonth) {
               // 更新店铺的默认值
@@ -563,9 +592,12 @@ export default defineComponent({
           }
         })
         .then(() => {
-          return state.categoryRef.init().then(() => {
+          return state.categoryRef.init().finally(() => {
             state.loading = false
           })
+        })
+        .finally(() => {
+          state.loading = false
         })
     }
 
@@ -575,9 +607,11 @@ export default defineComponent({
           const map = {
             rakuten: '1#0@',
             yahoo: '2#0@',
-            amazon: condition.amazontree ? '3#0@' : '0'
+            amazon: condition.amazontree ? '3#0@' : 0
           }
-          return map[condition.market]
+          return map[
+            condition.market === 'amazontree' ? 'amazon' : condition.market
+          ]
         }
 
         const params = {
@@ -640,6 +674,25 @@ export default defineComponent({
       immediate: true,
       deep: true
     })
+
+    function clickMarket() {
+      Promise.all([initCondition(true)]).then(() => {
+        geneAmazontreeOption(state.auth)
+        geneCalculationOption(state.auth)
+        nextTick(() => {
+          emitSearch()
+        })
+      })
+    }
+
+    function clickAmazontreeShow() {
+      Promise.all([initCondition(true)]).then(() => {
+        nextTick(() => {
+          emitSearch()
+        })
+      })
+    }
+
     return {
       condition,
       options,
@@ -654,7 +707,9 @@ export default defineComponent({
       emitSearch,
       handleClick,
       initCondition,
-      marketMap
+      marketMap,
+      clickMarket,
+      clickAmazontreeShow
     }
   }
 })

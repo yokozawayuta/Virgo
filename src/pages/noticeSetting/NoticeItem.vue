@@ -350,7 +350,7 @@ export default defineComponent({
           label: state.market === 'amazon' ? $t('$price3') : $t('$price2'),
           prop: state.market === 'amazon' ? 'avg_price' : 'price',
           width: 100,
-          sortable: state.market === 'amazon' ? '' : 'custom',
+          sortable: 'custom',
           fitColumn: true
         },
         {
@@ -376,16 +376,18 @@ export default defineComponent({
         },
         {
           label: $t('$inventory'),
-          prop: 'inventory',
+          prop: 'has_inventory',
           width: 40,
           render(h, scope) {
             return h(
               <div>
                 {' '}
                 <span
-                  class={scope.inventory > 0 ? 'postage-green' : 'postage-red'}
+                  class={
+                    scope.has_inventory > 0 ? 'postage-green' : 'postage-red'
+                  }
                 >
-                  {scope.inventory > 0
+                  {scope.has_inventory > 0
                     ? $t('$isInventory')
                     : $t('$notInventory')}
                 </span>
@@ -921,6 +923,9 @@ export default defineComponent({
   margin-top: 10px;
   :deep(.big) {
     width: 260px;
+    .el-input__wrapper {
+      height: 42px;
+    }
   }
 }
 .notice {

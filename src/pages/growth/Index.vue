@@ -138,9 +138,13 @@ export default defineComponent({
       const map = {
         rakuten: '1#0@',
         yahoo: '2#0@',
-        amazon: state.condition.amazontree ? '3#0@' : '0'
+        amazon: state.snapShot.condition.amazontree ? '3#0@' : 0
       }
-      return map[state.condition.market]
+      return map[
+        state.condition.market === 'amazontree'
+          ? 'amazon'
+          : state.condition.market
+      ]
     }
     async function handleChartSearchNext(cids) {
       state.loading = true
@@ -261,25 +265,39 @@ export default defineComponent({
         hotJan: 3,
         hotShop: 4
       }
+      if (state.condition.market === 'amazon') {
+        let query = `AttributeForm[cid]=${cid}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
+        if (state.condition.market === 'amazon') {
+          query += '&amazontree=0'
+          query =
+            query + '&AttributeForm[calculation]=' + state.condition.calculation
+        }
+        window.open(
+          `${process.env.BASEURL}/statPro/attribute/amazonindex?${query}`
+        )
+      } else {
+        const params = {
+          cid_path: cid,
+          date_start: state.condition.after_start_month,
+          date_end: state.condition.after_end_month,
+          type: typeMap[type],
+          calculation: state.condition.calculation,
+          Cpage:
+            state.condition.market === 'amazontree'
+              ? 'amazon'
+              : state.condition.market,
+          amazontree: state.condition.market === 'amazontree' ? 1 : 0
+        }
 
-      const params = {
-        cid_path: cid,
-        date_start: state.condition.after_start_month,
-        date_end: state.condition.after_end_month,
-        type: typeMap[type],
-        calculation: state.condition.calculation,
-        Cpage:
-          state.condition.market === 'amazontree'
-            ? 'amazon'
-            : state.condition.market,
-        amazontree: state.condition.market === 'amazontree' ? 1 : 0
+        if (params.Cpage === 'rakuten' || params.Cpage === 'yahoo') {
+          delete params.amazontree
+        }
+        const routeData = router.resolve({
+          query: { ...params },
+          name: 'ent'
+        })
+        window.open(routeData.href, '_blank')
       }
-
-      const routeData = router.resolve({
-        query: { ...params },
-        name: 'ent'
-      })
-      window.open(routeData.href, '_blank')
     }
 
     function switchTab(newTab) {
@@ -325,6 +343,9 @@ export default defineComponent({
   align-items: center;
   position: relative;
   bottom: -1px;
+  i {
+    font-size: 16px;
+  }
 }
 
 .active {

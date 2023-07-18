@@ -97,7 +97,10 @@ export default {
               <div>
                 {noticeIcon}
                 <div>
-                  <a href={row.shop_url}> {row.shop_title} </a>
+                  <a href={row.shop_url} class="shop-hover-underline">
+                    {' '}
+                    {row.shop_title}{' '}
+                  </a>
                 </div>
                 <div style="display: flex;justify-content: center;">
                   <NButton

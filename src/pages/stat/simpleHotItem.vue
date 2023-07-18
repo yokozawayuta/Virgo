@@ -1,35 +1,5 @@
 <template>
   <div class="mainBox">
-    <div class="frame-title">
-      <ConditionFrame icon="fas fa-sliders-h">
-        <el-row>
-          <el-col :span="3" style="min-width: 150px">
-            <div class="search-condition">
-              <span class="title">{{ $t('$trend_index16') }}</span>
-              <DateRange
-                :vertical="true"
-                v-model:startMonth="dateStart"
-                v-model:endMonth="dateEnd"
-                :monthArr="monthOption"
-              />
-            </div>
-          </el-col>
-          <el-col :span="3" style="min-width: 150px">
-            <NStatSelect
-              class="select-sales"
-              :title="$t('$stat_show_unit')"
-              size="2"
-              v-model="showType"
-              :dataList="showList"
-              Id="showListId"
-            ></NStatSelect>
-          </el-col>
-        </el-row>
-        <div class="btn">
-          <span @click="getData('')">{{ $t('$stat_search') }}</span>
-        </div>
-      </ConditionFrame>
-    </div>
     <ResultFrame>
       <!-- <CategoryList :categoryNum="categoryNum" class="stat-chartFrame"></CategoryList> -->
       <div>
@@ -86,7 +56,6 @@
         </template>
       </ChartFrame>
     </ResultFrame>
-    <JanDialog ref="janRef"></JanDialog>
     <MakerDialog ref="makerRef" :markerObj="makerObj"></MakerDialog>
   </div>
 </template>
@@ -94,19 +63,15 @@
 import { reactive, ref, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { dayjs, ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus'
 
-import { getDateRange, getScaleData } from 'src/api/stat'
+import { getScaleData } from 'src/api/stat'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { getMonthsInRange } from 'src/util/date.js'
 import { NDownLoad } from 'src/util/download'
 import { numFormat } from 'src/util/numFormat'
 
 import ChartFrame from 'src/components/ChartFrame.vue'
-import ConditionFrame from 'src/components/ConditionFrame.vue'
-import DateRange from 'src/components/DateRange'
-import NStatSelect from 'src/components/NStatSelect.vue'
 import NTable from 'src/components/NTable.vue'
 import NormalBtn from 'src/components/NormalBtn'
 import ResultFrame from 'src/components/ResultFrame'
@@ -117,11 +82,8 @@ import addShopDialogVue from './component/addShopDialog.vue'
 export default {
   name: 'SimpleHotItem',
   components: {
-    DateRange,
-    ConditionFrame,
     NTable,
     ChartFrame,
-    NStatSelect,
     Total,
     ResultFrame,
     NormalBtn,
@@ -131,17 +93,9 @@ export default {
   setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({
-      dateStart: '',
       canSelect: 0,
       tableTitle: '',
-      dateEnd: '',
-      showType: 'sales',
-      showList: [
-        { value: 'sales', label: $t('$stat_sale') },
-        { value: 'num', label: $t('$stat_sale_num') }
-      ],
       resultList: [],
-      monthOption: [],
       tableName: [],
       tableData: [],
       checked: [],
@@ -174,6 +128,7 @@ export default {
                 <img src={scope.item_image} width="60" height="60" />
                 <a
                   style="margin-left: 20px;flex:1;width:0;"
+                  class="shop-hover-underline"
                   target="_blank"
                   href={scope.item_url}
                   title={scope?.title?.length > 100 ? scope.title : ''}
@@ -196,6 +151,7 @@ export default {
             <div class="maker-table">
               <a
                 target="_blank"
+                class="shop-hover-underline"
                 href={scope.shop_url}
                 title={scope?.shop_title?.length > 100 ? scope.shop_title : ''}
               >
@@ -346,33 +302,7 @@ export default {
       }
     }
     function getDate() {
-      getDateRange({
-        market: state.market === 'amazon' ? 'amazontree' : state.market
-      }).then((res) => {
-        if (res.data.code === 20000) {
-          state.dateStart =
-            new Date(res.data.data.endMonth).getFullYear() +
-            (new Date(res.data.data.endMonth).getMonth() - 1 >= 10
-              ? '-' + new Date(res.data.data.endMonth).getMonth()
-              : '-0' + new Date(res.data.data.endMonth).getMonth())
-          state.dateEnd = dayjs(res.data.data.endMonth).format('YYYY-MM')
-          state.monthOption = getMonthsInRange(
-            res.data.data.startMonth,
-            res.data.data.endMonth
-          )
-
-          const query = route.currentRoute.value.query
-          if (query?.date_start) {
-            state.dateStart = query.date_start
-          }
-          if (query?.date_end) {
-            state.dateEnd = query.date_end
-          }
-          getData()
-        } else {
-          ElMessage.error(res.data.message)
-        }
-      })
+      getData()
     }
     function goToShop(code) {
       route.push({
@@ -400,7 +330,7 @@ export default {
             state.resultList = [
               {
                 title:
-                  state.showType === 'sales'
+                  prop.condition.show_type === 'sales'
                     ? $t('$stat_item_top100_sales')
                     : $t('$stat_item_top100_num'),
                 value: 0
@@ -418,14 +348,14 @@ export default {
             state.resultList = [
               {
                 title:
-                  state.showType === 'sales'
+                  prop.condition.show_type === 'sales'
                     ? $t('$stat_category_total_sales')
                     : $t('$stat_category_total_num'),
                 value: 0
               },
               {
                 title:
-                  state.showType === 'sales'
+                  prop.condition.show_type === 'sales'
                     ? $t('$stat_item_top100_sales')
                     : $t('$stat_item_top100_num'),
                 value: 0
@@ -457,13 +387,10 @@ export default {
     }
     function formatter(download) {
       return {
+        ...prop.condition,
         market: state.market === 'amazon' ? 'amazontree' : state.market, // 市场
         product_type: 'pro',
-        cid_path: prop.condition?.cid_path, // 类目id
-        date_start: state.dateStart, // 开始日期
-        date_end: state.dateEnd, // 结束日期
         segment_type: 'item',
-        show_type: state.showType,
         tag_group_id: prop.condition?.tag_group_id,
         tag_id: prop.condition?.tag_id,
         sort_type: state.sortType,
@@ -502,6 +429,8 @@ export default {
             : item.num_share,
           review_num: numFormat(item.info.review_num),
           review_rate: item.info.review_rate
+            ? numFormat(item.info.review_rate / 100, 2)
+            : 0
         }
         if (item.shop_noticeable > 0 && item.shop_noticed < 1) {
           state.canSelect++

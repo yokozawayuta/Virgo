@@ -12,6 +12,7 @@
         ref="conditionRef"
         @search="getReload"
         @addTagBreadcrumb="addTagBreadcrumb"
+        @changeBreadcrumb="changeBreadcrumb"
       ></LeftCondition>
     </div>
     <div class="right-content">
@@ -47,49 +48,91 @@
         </div>
       </div>
       <div class="tab-content" v-if="tabList.length > 0">
-        <template v-if="isTagGroup">
-          <MakerScale
-            v-if="tab === '1' && !isTag"
-            :condition="condition"
-            @research="handleResearch"
-            ref="scaleRef"
-            :isSimple="isSimple"
-          ></MakerScale>
-          <MakerTrend
-            v-if="tab === '2' && !isTag"
-            :condition="condition"
-            :isSimple="isSimple"
-            ref="trendRef"
-          ></MakerTrend>
-        </template>
-        <template v-else>
-          <Scale
-            v-if="tab === '1' && !isTag && !isSimple"
-            :condition="condition"
-            @research="handleResearch"
-            ref="scaleRef"
-            :isSimple="isSimple"
-          ></Scale>
-          <Trend
-            v-if="tab === '2' && !isTag"
-            :condition="condition"
-            :isSimple="isSimple"
-            ref="trendRef"
-          ></Trend>
-        </template>
-        <HotShop
-          v-if="tab === '4'"
-          :condition="condition"
-          :isTag="isTag"
-          :isSimple="isSimple"
-          ref="hotShopRef"
-        ></HotShop>
-        <SimpleHotItem
-          v-if="tab === '5'"
-          :condition="condition"
-          system="pro"
-          ref="hotItemRef"
-        ></SimpleHotItem>
+        <div class="mainBox">
+          <div class="frame-title">
+            <ConditionFrame icon="fas fa-sliders-h">
+              <el-row>
+                <el-col :span="3" style="min-width: 150px">
+                  <div class="search-condition">
+                    <span class="dateRange">{{ $t('$trend_index16') }}</span>
+                    <DateRange
+                      :vertical="true"
+                      v-model:startMonth="dateStart"
+                      v-model:endMonth="dateEnd"
+                      :monthArr="monthOption"
+                    />
+                  </div>
+                </el-col>
+                <el-col
+                  :span="3"
+                  style="min-width: 180px"
+                  v-if="
+                    !(tab === '2' && isSimple) &&
+                    !(tab === '2' && isTagGroup) &&
+                    !(tab === '1' && isTagGroup)
+                  "
+                >
+                  <NStatSelect
+                    class="select-sales"
+                    :title="$t('$trend_index17')"
+                    size="2"
+                    v-model="condition.show_type"
+                    :dataList="showList"
+                    Id="showListId"
+                  ></NStatSelect>
+                </el-col>
+              </el-row>
+              <div class="search-btn">
+                <span @click="searchData('')">{{ $t('$stat_search') }}</span>
+              </div>
+            </ConditionFrame>
+          </div>
+          <div>
+            <template v-if="isTagGroup">
+              <MakerScale
+                v-if="tab === '1' && !isTag"
+                :condition="condition"
+                @research="handleResearch"
+                ref="scaleRef"
+                :isSimple="isSimple"
+              ></MakerScale>
+              <MakerTrend
+                v-if="tab === '2' && !isTag"
+                :condition="condition"
+                :isSimple="isSimple"
+                ref="trendRef"
+              ></MakerTrend>
+            </template>
+            <template v-else>
+              <Scale
+                v-if="tab === '1' && !isTag && !isSimple"
+                :condition="condition"
+                @research="handleResearch"
+                ref="scaleRef"
+                :isSimple="isSimple"
+              ></Scale>
+              <Trend
+                v-if="tab === '2' && !isTag"
+                :condition="condition"
+                :isSimple="isSimple"
+                ref="trendRef"
+              ></Trend>
+            </template>
+            <HotShop
+              v-if="tab === '4'"
+              :condition="condition"
+              :isTag="isTag"
+              :isSimple="isSimple"
+              ref="hotShopRef"
+            ></HotShop>
+            <SimpleHotItem
+              v-if="tab === '5'"
+              :condition="condition"
+              system="pro"
+              ref="hotItemRef"
+            ></SimpleHotItem>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -98,9 +141,14 @@
 import { reactive, toRefs, computed, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 
+import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
+import { getMonthsInRange } from 'src/util/date.js'
 
+import ConditionFrame from 'src/components/ConditionFrame.vue'
+import DateRange from 'src/components/DateRange'
+import NStatSelect from 'src/components/NStatSelect.vue'
 import Tooltip from 'src/components/Tooltip.vue'
 
 import LeftCondition from '../component/LeftCondition.vue'
@@ -119,12 +167,17 @@ export default {
     Scale,
     MakerScale,
     MakerTrend,
-    SimpleHotItem
+    SimpleHotItem,
+    ConditionFrame,
+    DateRange,
+    NStatSelect
   },
   setup() {
     const route = useRouter()
     const state = reactive({
       conditionRef: null,
+      dateStart: '',
+      dateEnd: '',
       scaleRef: null,
       hotItemRef: null,
       hotShopRef: null,
@@ -133,12 +186,40 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tab: route.currentRoute.value.query?.type || '1',
       tabList: [],
-      condition: {}
+      condition: {
+        show_type: 'sales'
+      },
+      monthOption: [],
+      showList: []
+    })
+    state.showList = computed(() => {
+      if (state.tab === '5' || state.tab === '4') {
+        return [
+          {
+            value: 'sales',
+            label: $t('$trend_index10')
+          },
+          {
+            value: 'num',
+            label: $t('$trend_index11')
+          }
+        ]
+      } else {
+        return [
+          {
+            value: 'sales',
+            label: $t('$trend_table4')
+          },
+          {
+            value: 'num',
+            label: $t('$trend_table8')
+          }
+        ]
+      }
     })
     const isSimple = store.getters['example/getAllAuthPro'](
       'StatSimpleController'
     )
-
     state.condition.product_type = 'pro'
     if (route.currentRoute.value.query?.cid_path) {
       state.condition.cid_path = decodeURIComponent(
@@ -173,6 +254,9 @@ export default {
     }
     function switchTab(type) {
       state.tab = type
+      state.condition.show_type = 'sales'
+      state.dateStart = state.condition.date_start
+      state.dateEnd = state.condition.date_end
       searchData()
       route.push({
         name: 'stat',
@@ -194,15 +278,22 @@ export default {
       }
       state.scaleRef.getData()
     }
-    function getReload($event) {
+    let a = 0
+    async function getReload($event) {
       if (isTagGroup.value) {
         state.tab = '1'
       } else if (isTag.value) {
         state.tab = '5'
       }
+      if (a === 0) {
+        await getDateRange()
+      }
+      a++
       searchData($event)
     }
     function searchData(categoryArr) {
+      state.condition.date_start = state.dateStart
+      state.condition.date_end = state.dateEnd
       if (isTagGroup.value) {
         state.tabList = [
           { type: '1', name: $t('$maker6'), icon: 'far fa-dot-circle' },
@@ -249,7 +340,6 @@ export default {
           if (state.scaleRef?.conditionFinish) {
             state.scaleRef.getData()
           } else {
-            await state.scaleRef.getDateRange()
             state.scaleRef.getData()
           }
         })
@@ -258,7 +348,6 @@ export default {
           if (state.trendRef?.conditionFinish) {
             state.trendRef.getData()
           } else {
-            await state.trendRef.getDateRange()
             state.trendRef.getData()
           }
         })
@@ -267,7 +356,6 @@ export default {
           if (state.hotShopRef?.conditionFinish) {
             state.hotShopRef.getData()
           } else {
-            await state.hotShopRef.getDateRange()
             state.hotShopRef.getData()
           }
         })
@@ -282,24 +370,21 @@ export default {
     })
 
     function changeCid(param) {
-      state.condition.cid_path = param.cid_path
-      state.conditionRef.setCurrentKey(param.unique_key)
-      if (param.unique_key) {
-        state.conditionRef.handleNodeClick(
+      if (!param.unique_key) {
+        state.condition.cid_path = param.cid_path
+        state.conditionRef.setCurrentKey(null)
+        Object.keys(state.conditionRef.treeRef.store.nodesMap).forEach(
+          (key) => {
+            state.conditionRef.treeRef.store.nodesMap[key].expanded = false
+          }
+        )
+        searchData([param])
+      } else {
+        state.conditionRef.expandAndNodeClick(
           state.conditionRef.getCurrentNode(param.unique_key).data,
           state.conditionRef.getCurrentNode(param.unique_key)
         )
-      } else {
-        searchData([param])
       }
-      route.push({
-        name: 'stat',
-        query: {
-          type: state.tab,
-          Cpage: state.market,
-          cid_path: param.cid_path
-        }
-      })
     }
 
     function clickBreadcrumbTag(param) {
@@ -308,7 +393,9 @@ export default {
         delete state.condition.tag_id
         searchData()
         const index = state.breadCrumb.length - 2
-        state.breadCrumb.splice(index, 1)
+        if (state.breadCrumb[index].type === 'tag') {
+          state.breadCrumb.splice(index, 1)
+        }
       }
     }
 
@@ -336,6 +423,35 @@ export default {
       })
       state.breadCrumb.splice(index, 0, ...tmpArr)
     }
+    async function getDateRange() {
+      await getDateRangeApi({
+        market: state.condition?.market || 'rakuten'
+      }).then((res) => {
+        if (res.data.code === 20000) {
+          const startMonth = new Date(res.data.data.startMonth)
+          const endMonth = new Date(res.data.data.endMonth)
+          state.monthOption = getMonthsInRange(startMonth, endMonth)
+          if (state.monthOption.length >= 2) {
+            state.condition.date_start =
+              state.monthOption[state.monthOption.length - 2]
+            state.condition.date_end =
+              state.monthOption[state.monthOption.length - 1]
+          } else if (state.monthOption.length >= 1) {
+            state.condition.date_start =
+              state.monthOption[state.monthOption.length - 1]
+            state.condition.date_end =
+              state.monthOption[state.monthOption.length - 1]
+          }
+          state.dateStart = state.condition.date_start
+          state.dateEnd = state.condition.date_end
+          state.conditionFinish = true
+        }
+      })
+    }
+
+    function changeBreadcrumb(categoryArr) {
+      getCategoryListArr(categoryArr)
+    }
     return {
       ...toRefs(state),
       switchTab,
@@ -347,7 +463,8 @@ export default {
       isSimple,
       changeCid,
       addTagBreadcrumb,
-      clickBreadcrumb
+      clickBreadcrumb,
+      changeBreadcrumb
     }
   }
 }
@@ -387,5 +504,17 @@ export default {
 .blue:hover {
   text-decoration: underline;
   cursor: pointer;
+}
+.dateRange {
+  display: flex;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+
+  margin-bottom: 0px;
+  color: rgba(0, 0, 0, 0.4);
+}
+.el-col {
+  padding: 0 15px;
 }
 </style>

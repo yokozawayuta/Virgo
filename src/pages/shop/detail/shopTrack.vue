@@ -9,9 +9,11 @@
         ></NSelect>
       </el-form-item>
       <el-form-item :label="$t('$logDate')">
-        <NDatePicker v-model="dateStart" :clearable="false"></NDatePicker>
-        <span class="b-margin10">〜</span>
-        <NDatePicker v-model="dateEnd" :clearable="false"></NDatePicker>
+        <div class="table-checkbox-header">
+          <NDatePicker v-model="dateStart" :clearable="false"></NDatePicker>
+          <span class="b-margin10">〜</span>
+          <NDatePicker v-model="dateEnd" :clearable="false"></NDatePicker>
+        </div>
       </el-form-item>
       <span @click="getData('search', '')" class="shop-search">
         {{ $t('$search') }}
@@ -64,7 +66,7 @@
 </template>
 <script>
 import { computed, reactive, toRefs } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
 
@@ -99,9 +101,9 @@ export default {
     ItemCompare
   },
   setup(prop, { emit }) {
-    const route = useRouter()
+    const route = useRoute()
     const state = reactive({
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      market: route.query?.Cpage || 'rakuten',
       compareRef: null,
       typeList: [
         { label: $t('$price2'), value: 'price' },
@@ -109,26 +111,26 @@ export default {
         { label: $t('$shop_rank'), value: 'rank' },
         { label: $t('$shop_new_item'), value: 'new_item' }
       ],
-      type: route.currentRoute.value.query?.type || 'price',
-      platform_shop_code: route.currentRoute.value.query.platform_shop_code
-        ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code)
+      type: route.query?.type || 'price',
+      platform_shop_code: route.query.platform_shop_code
+        ? decodeURIComponent(route.query.platform_shop_code)
         : '',
-      cidPath: route.currentRoute.value.query.cid_path
-        ? decodeURIComponent(route.currentRoute.value.query.cid_path)
+      cidPath: route.query.cid_path
+        ? decodeURIComponent(route.query.cid_path)
         : '',
-      uniqueItemCode: route.currentRoute.value.query.unique_item_code
-        ? decodeURIComponent(route.currentRoute.value.query.unique_item_code)
+      uniqueItemCode: route.query.unique_item_code
+        ? decodeURIComponent(route.query.unique_item_code)
         : '',
-      date: route.currentRoute.value.query?.date || '',
-      dateStart: route.currentRoute.value.query?.date_start
-        ? route.currentRoute.value.query?.date_start
-        : route.currentRoute.value.query?.date
-        ? route.currentRoute.value.query?.date
+      date: route.query?.date || '',
+      dateStart: route.query?.date_start
+        ? route.query?.date_start
+        : route.query?.date
+        ? route.query?.date
         : '',
-      dateEnd: route.currentRoute.value.query?.date_end
-        ? route.currentRoute.value.query?.date_end
-        : route.currentRoute.value.query?.date
-        ? route.currentRoute.value.query?.date
+      dateEnd: route.query?.date_end
+        ? route.query?.date_end
+        : route.query?.date
+        ? route.query?.date
         : ''
     })
     if (state.market === 'yahoo') {
@@ -567,6 +569,15 @@ export default {
     function addItem(row) {
       state.compareRef.addItem(row)
     }
+    function goToCompare() {
+      router.push({
+        name: 'shopItemCompare',
+        query: {
+          platform_shop_code: route.query.platform_shop_code,
+          Cpage: route.query.Cpage
+        }
+      })
+    }
     return {
       ...toRefs(state),
       loading,
@@ -577,6 +588,7 @@ export default {
       totalNum,
       resData,
       getData,
+      goToCompare,
       headerMethod
     }
   }

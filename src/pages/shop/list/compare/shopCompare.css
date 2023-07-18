@@ -247,7 +247,6 @@ ul.bul > li::before{
     top: 0px;
     right: -10px;
   }
-
 }
 .img-item:hover{
   transform:scale(1.1);
@@ -472,3 +471,19 @@ img.comImg:hover{
 }
 
 /* img hover td 提示 */
+#selectItem .heght-auto{
+  height: auto;
+}
+#selectItem .height-auto .item-ul-container1 {
+  width: 400px;
+  height: auto;
+  overflow-x: hidden;
+}
+#selectItem .height-auto .item-bul {
+  height: auto;
+  display: flex;
+  flex-flow: row wrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+  margin-right: 0px;
+}

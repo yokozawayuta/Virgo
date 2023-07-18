@@ -517,7 +517,7 @@ const routes = [
         meta: {
           title: $t('$stat_stat')
         },
-        component: () => import('pages/stat/stat/Index.vue')
+        component: () => import('pages/stat/statPro/statIndex.vue')
       },
       {
         path: '/statEnt',

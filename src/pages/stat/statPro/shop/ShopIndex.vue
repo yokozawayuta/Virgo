@@ -1,30 +1,4 @@
 <template>
-  <ConditionFrame>
-    <el-row>
-      <el-col :span="3" style="min-width: 150px">
-        <p class="dateRange">{{ $t('$trend_index16') }}</p>
-        <DateRange
-          :vertical="true"
-          v-model:startMonth="date_start"
-          v-model:endMonth="date_end"
-          :monthArr="monthOption"
-        />
-      </el-col>
-
-      <el-col :span="3" style="min-width: 150px">
-        <NStatSelect
-          v-model="show_type"
-          :dataList="showType"
-          :size="3"
-          :title="$t('$trend_index17')"
-          Id="showType"
-        ></NStatSelect>
-      </el-col>
-    </el-row>
-    <div class="search-btn">
-      <span @click="getData">{{ $t('$search') }}</span>
-    </div>
-  </ConditionFrame>
   <ResultFrame>
     <el-row v-if="finish && !loading">
       <el-col :span="6" v-if="!isSimple">
@@ -87,19 +61,10 @@
 <script>
 import { reactive, toRefs } from 'vue'
 
-import {
-  getTrendData,
-  getDateRange as getDateRangeApi,
-  STAT_URL
-} from 'src/api/stat.js'
-import { $t } from 'src/boot/i18n'
-import { getMonthsInRange } from 'src/util/date.js'
+import { getTrendData, STAT_URL } from 'src/api/stat.js'
 import { NDownLoad } from 'src/util/download'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 
-import ConditionFrame from 'src/components/ConditionFrame'
-import DateRange from 'src/components/DateRange'
-import NStatSelect from 'src/components/NStatSelect'
 import ResultFrame from 'src/components/ResultFrame'
 
 import Total from '../../component/Total'
@@ -107,38 +72,16 @@ import Table2 from './Table2'
 export default {
   name: 'TrendIndex',
   components: {
-    ConditionFrame,
     ResultFrame,
-    NStatSelect,
     Table2,
-    Total,
-    DateRange
+    Total
   },
   props: { condition: {}, isTag: {}, isSimple: {} },
   setup(props) {
-    const showType = [
-      {
-        value: 'sales',
-        label: $t('$trend_index10')
-      },
-      {
-        value: 'num',
-        label: $t('$trend_index11')
-      }
-    ]
-
-    const conditionState = reactive({
-      show_type: 'sales',
-      date_start: '',
-      date_end: ''
-    })
-
     const state = reactive({
       loading: false,
       finish: false,
       conditionFinish: false,
-
-      monthOption: [],
       data: {},
       dataShowType: ''
     })
@@ -146,9 +89,7 @@ export default {
     function getData() {
       const params = {
         ...props.condition,
-        date_start: conditionState.date_start,
-        date_end: conditionState.date_end,
-        show_type: conditionState.show_type,
+        show_type: props.condition.show_type,
         segment_type: 'shop'
       }
 
@@ -168,48 +109,20 @@ export default {
           state.loading = false
         })
     }
-    async function getDateRange() {
-      let market = ''
-      market = props.condition.market
-      await getDateRangeApi({ market: market || 'rakuten' }).then((res) => {
-        if (res.data.code === 20000) {
-          const startMonth = new Date(res.data.data.startMonth)
-          const endMonth = new Date(res.data.data.endMonth)
-          state.monthOption = getMonthsInRange(startMonth, endMonth)
-          if (state.monthOption.length >= 2) {
-            conditionState.date_start =
-              state.monthOption[state.monthOption.length - 2]
-            conditionState.date_end =
-              state.monthOption[state.monthOption.length - 1]
-          } else if (state.monthOption.length >= 1) {
-            conditionState.date_start =
-              state.monthOption[state.monthOption.length - 1]
-            conditionState.date_end =
-              state.monthOption[state.monthOption.length - 1]
-          }
-          state.conditionFinish = true
-        }
-      })
-    }
 
     function handleDownload(type) {
       const params = {
         ...props.condition,
-        date_start: conditionState.date_start,
-        date_end: conditionState.date_end,
-        show_type: conditionState.show_type,
+        show_type: props.condition.show_type,
         segment_type: 'shop',
         dl_type: type
       }
       NDownLoad(params, STAT_URL.GETTRENDDATA, type)
     }
     return {
-      showType,
       ...toRefs(state),
-      ...toRefs(conditionState),
       getData,
       handleDownload,
-      getDateRange,
       getShare,
       numFormat
     }

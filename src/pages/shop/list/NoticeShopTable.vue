@@ -496,7 +496,6 @@ export default {
         state.tableName.shift()
         state.headerStyle = null
       }
-
     }
 
     function emitOrder(shopCode, actionType) {
@@ -509,6 +508,7 @@ export default {
 
     function emitDelete() {
       const shopIds = state.checked
+      state.checked = []
       emit('delete', shopIds)
     }
 
