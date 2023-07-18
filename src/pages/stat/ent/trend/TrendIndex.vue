@@ -57,6 +57,7 @@
       :segmentType="dataSegmentType"
       :showType="dataShowType"
       @download="handleDownload"
+      :key="chartKey"
       class="q-mt-md"
     ></Line1>
     <Line2
@@ -252,7 +253,8 @@ export default {
       finish: false,
       data: {},
       dataSegmentType: '',
-      dataShowType: ''
+      dataShowType: '',
+      chartKey: 0
     })
 
     function getData() {
@@ -274,11 +276,13 @@ export default {
       state.dataShowType = params.show_type
       state.loading = true
       state.finish = false
+
       getTrendData(params)
         .then((res) => {
           if (res.data.code === 20000) {
             state.data = res.data.data
             state.finish = true
+            state.chartKey++
           }
         })
         .finally(() => {

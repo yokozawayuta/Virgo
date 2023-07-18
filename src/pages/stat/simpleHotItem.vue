@@ -251,7 +251,7 @@ export default {
             } else {
               // 还未追击
               return (
-                <div style="display:flex; flex-flow: row nowrap;align-item:center;">
+                <div style="display:flex; flex-flow: row nowrap; align-items:center;">
                   <input
                     type="checkbox"
                     checked={scope.shop_is_noticed}
@@ -264,7 +264,7 @@ export default {
           } else {
             // 不可追击
             return (
-              <div style="display:flex; flex-flow: row nowrap;align-item:center;overflow:hidden;">
+              <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
                 <input type="checkbox" disabled={true}></input>
                 <span>{$t('$stat_shopAnalysis')}</span>
                 <Tooltip msg={$t('$stat_shopAnalysis_tootip')}></Tooltip>

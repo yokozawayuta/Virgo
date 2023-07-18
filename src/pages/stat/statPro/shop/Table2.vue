@@ -207,7 +207,7 @@ export default {
               )
             } else if (row.shop_noticeable) {
               return (
-                <div style="display:flex; flex-flow: row nowrap;align-item:center; justify-content: center;">
+                <div style="display:flex; flex-flow: row nowrap;align-items:center; justify-content: center;">
                   <input
                     type="checkbox"
                     checked={row.is_checked}
