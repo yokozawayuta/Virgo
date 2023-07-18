@@ -3,9 +3,11 @@
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" class="shop-form">
         <el-form-item :label="$t('$shop_detail_1')">
-          <NDatePicker v-model="dateStart"></NDatePicker>
-          &nbsp;〜&nbsp;
-          <NDatePicker v-model="dateEnd"></NDatePicker>
+          <div class="table-checkbox-header">
+            <NDatePicker v-model="dateStart"></NDatePicker>
+            &nbsp;〜&nbsp;
+            <NDatePicker v-model="dateEnd"></NDatePicker>
+          </div>
         </el-form-item>
         <el-form-item :label="$t('$shop_detail_34')">
           <el-radio-group v-model="showType">
