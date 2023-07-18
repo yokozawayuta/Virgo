@@ -62,7 +62,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
@@ -344,7 +344,7 @@ export default {
           state.loading = false
         })
     }
-    getTableData()
+    onMounted(() => getTableData())
     return {
       ...toRefs(state),
       getData,
