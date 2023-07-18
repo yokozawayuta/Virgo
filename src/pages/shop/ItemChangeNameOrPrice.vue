@@ -103,6 +103,10 @@
         @callback="showDialog = false"
       ></ItemCompareDialog>
       <ItemCompare ref="compareRef" @compare="goToCompare"></ItemCompare>
+      <ItemNoticePanel
+        v-if="tableData.length > 0"
+        class="notice-track"
+      ></ItemNoticePanel>
     </div>
   </div>
 </template>
@@ -127,6 +131,7 @@ import NormalBtn from 'src/components/NormalBtn'
 import ResultFrame from 'src/components/ResultFrame'
 import Tooltip from 'src/components/Tooltip.vue'
 import NSelect from 'src/components/form/NSelect.vue'
+import { ItemNoticePanel } from 'src/components/pages/item/'
 
 import ItemCompareDialog from './compare/ItemCompareDialog.vue'
 import AddBtnVue from './component/addBtn.vue'
@@ -142,7 +147,8 @@ export default {
     NSelect,
     NormalBtn,
     ItemCompareDialog,
-    ItemCompare
+    ItemCompare,
+    ItemNoticePanel
   },
   setup() {
     const route = useRouter()
@@ -717,3 +723,9 @@ export default {
   }
 }
 </script>
+<style lang="scss" scoped>
+.notice-track {
+  top: 625px !important;
+  left: 115px !important;
+}
+</style>

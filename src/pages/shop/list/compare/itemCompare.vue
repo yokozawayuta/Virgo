@@ -5,25 +5,32 @@
     v-drag
     v-show="visiable"
   >
-    <div class="item-ul-container item-ul-container1" ref="imgRef">
-      <ul
-        class="bul item-bul flex-container1 compare-item-ul"
-        :max="itemNumberMax"
-        id="compare-shop-ul"
-      >
-        <div
-          class="item-show"
-          v-for="(item, index) in itemData"
-          :key="item.unique_item_code"
+    <div :class="itemData.length > 5 && isShowAll ? '' : 'height-auto'">
+      <div class="item-ul-container item-ul-container1" ref="imgRef">
+        <ul
+          class="bul item-bul flex-container1 compare-item-ul"
+          :max="itemNumberMax"
+          id="compare-shop-ul"
         >
-          <img width="60" height="60" class="img-item" :src="item.item_image" />
-          <i
-            class="ic-close icon-delete-img"
-            @click="deleteShop(item.unique_item_code)"
-          ></i>
-          <span>{{ index + 1 }}</span>
-        </div>
-      </ul>
+          <div
+            class="item-show"
+            v-for="(item, index) in itemData"
+            :key="item.unique_item_code"
+          >
+            <img
+              width="60"
+              height="60"
+              class="img-item"
+              :src="item.item_image"
+            />
+            <i
+              class="ic-close icon-delete-img"
+              @click="deleteShop(item.unique_item_code)"
+            ></i>
+            <span>{{ index + 1 }}</span>
+          </div>
+        </ul>
+      </div>
     </div>
     <div class="compare-item-btn" id="btn">
       <NButton
@@ -39,6 +46,20 @@
       <span>{{ itemData.length }}</span>
     </div>
     <div id="shopClear" class="item-clear">
+      <span
+        v-if="itemData.length > 5 && isShowAll"
+        @click="isShowAll = !isShowAll"
+        id="selectShop-move-icon"
+        class="extend-ul-btn my-tip-span ic-extend"
+        :my-tip="'ツールバーを最大化 / 最小化'"
+      ></span>
+      <span
+        v-if="itemData.length > 5 && !isShowAll"
+        @click="isShowAll = !isShowAll"
+        id="selectShop-move-icon"
+        class="extend-ul-btn my-tip-span ic-collapse"
+        :my-tip="'ツールバーを最大化 / 最小化'"
+      ></span>
       <span
         id="selectShop-move-icon"
         class="info-span ic-drag my-tip-span"
@@ -137,10 +158,13 @@ export default {
     const route = useRoute()
     const state = reactive({
       visiable: true,
+      isShowAll: false,
       itemData: [],
       imgRef: null
     })
     function close() {
+      state.itemData = []
+      setToLocalstorage()
       state.visiable = false
     }
     function open() {

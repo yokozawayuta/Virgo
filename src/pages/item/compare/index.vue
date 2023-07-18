@@ -21,7 +21,7 @@
 import { defineComponent, reactive, toRefs, ref, provide, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { cloneDeep } from 'lodash'
+// import { cloneDeep } from 'lodash'
 
 import {
   getItemsTrendRank,
@@ -92,22 +92,23 @@ export default defineComponent({
       if (state.result) {
         state.result.value = null
       }
-      const checked = cloneDeep(checkedUniqueItemCodesRef.value)
+      // const checked = cloneDeep(checkedUniqueItemCodesRef.value)
       let uic = []
-      if (state.isShop) {
-        const itemData = getCompareShop(
-          (route.query.Cpage || 'rakuten') + 'NewItemIds'
-        )
-        uic = itemData.map((item) => {
-          return item.unique_item_code
-        })
-      } else {
-        uic =
-          checked?.length !== 0 &&
-          checked?.length < state.uniqueItemCodes?.length
-            ? checked
-            : state.uniqueItemCodes
-      }
+      const itemData = getCompareShop(
+        (route.query.Cpage || 'rakuten') + 'NewItemIds'
+      )
+      uic = itemData.map((item) => {
+        return item.unique_item_code
+      })
+      // if (state.isShop) {
+
+      // } else {
+      //   uic =
+      //     checked?.length !== 0 &&
+      //     checked?.length < state.uniqueItemCodes?.length
+      //       ? checked
+      //       : state.uniqueItemCodes
+      // }
 
       const params = {
         market: state.market,
@@ -130,27 +131,28 @@ export default defineComponent({
 
     const fetchMonthlyData = () => {
       let uic = []
-      if (!state.isShop) {
-        if (!dayStartRef.value || !dayEndRef.value || !state.uniqueItemCodes) {
-          return
-        }
-        const checked = cloneDeep(checkedUniqueItemCodesRef.value)
-        uic =
-          checked?.length !== 0 &&
-          checked?.length < state.uniqueItemCodes?.length
-            ? checked
-            : state.uniqueItemCodes
-      } else {
-        const itemData = getCompareShop(
-          (route.query.Cpage || 'rakuten') + 'NewItemIds'
-        )
-        uic = itemData.map((item) => {
-          return item.unique_item_code
-        })
-        if (!dayStartRef.value || !dayEndRef.value || !uic) {
-          return
-        }
+      const itemData = getCompareShop(
+        (route.query.Cpage || 'rakuten') + 'NewItemIds'
+      )
+      uic = itemData.map((item) => {
+        return item.unique_item_code
+      })
+      if (!dayStartRef.value || !dayEndRef.value || !uic) {
+        return
       }
+      // if (!state.isShop) {
+      //   if (!dayStartRef.value || !dayEndRef.value || !state.uniqueItemCodes) {
+      //     return
+      //   }
+      //   const checked = cloneDeep(checkedUniqueItemCodesRef.value)
+      //   uic =
+      //     checked?.length !== 0 &&
+      //     checked?.length < state.uniqueItemCodes?.length
+      //       ? checked
+      //       : state.uniqueItemCodes
+      // } else {
+
+      // }
 
       const params = {
         market: state.market,
