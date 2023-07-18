@@ -201,7 +201,8 @@ export default defineComponent({
       showMoveDialog: inject('showDialog3'),
       refresh: inject('refresh'),
       ngList: inject('ngList'),
-      tableName: []
+      tableName: [],
+      cid_path: route.query?.cid_path
     })
     // end of state
 
@@ -283,38 +284,75 @@ export default defineComponent({
                       class: 'table-title',
                       onClick: () => {
                         const query = () => {
+                          // 階層は@まで含む
+                          // 1%230@1%23100316@1%23100356@1%23303017@1%23408249@1%23408251@
+                          const split = item.split('@')
                           if (index === 0) {
+                            ElMessage.success($t('$filteredByCategoryLv1'))
                             return {
                               Cpage: state.market,
-                              lv1cid: item.replace('@', '').split('#')[2],
+                              // lv1cid: item.replace('@', '').split('#')[2],
+                              cid_path: split[0] + '@' + split[1] + 'a',
                               page: 1,
                               catalogId: state.catalogId
                             }
                           } else if (index === 1) {
+                            ElMessage.success($t('$filteredByCategoryLv2'))
                             return {
                               Cpage: state.market,
-                              lv2cid: item.replace('@', '').split('#')[3],
+                              // lv2cid: item.replace('@', '').split('#')[3],
+                              cid_path:
+                                split[0] +
+                                '@' +
+                                split[1] +
+                                '@' +
+                                split[2] +
+                                '@',
                               page: 1,
                               catalogId: state.catalogId
                             }
                           } else if (index === 2) {
+                            ElMessage.success($t('$filteredByCategoryLv3'))
                             return {
                               Cpage: state.market,
-                              lv3cid: item.replace('@', '').split('#')[4],
+                              // lv3cid: item.replace('@', '').split('#')[4],
+                              cid_path:
+                                split[0] +
+                                '@' +
+                                split[1] +
+                                '@' +
+                                split[2] +
+                                '@' +
+                                split[3] +
+                                '@',
                               page: 1,
                               catalogId: state.catalogId
                             }
                           } else if (index === 3) {
+                            ElMessage.success($t('$filteredByCategoryLv4'))
                             return {
                               Cpage: state.market,
-                              lv4cid: item.replace('@', '').split('#')[5],
+                              // lv4cid: item.replace('@', '').split('#')[5],
+                              cid_path:
+                                split[0] +
+                                '@' +
+                                split[1] +
+                                '@' +
+                                split[2] +
+                                '@' +
+                                split[3] +
+                                '@' +
+                                split[4] +
+                                '@',
                               page: 1,
                               catalogId: state.catalogId
                             }
                           } else if (index === 4) {
+                            ElMessage.success($t('$filteredByCategoryLv5'))
                             return {
                               Cpage: state.market,
-                              lv5cid: item.replace('@', '').split('#')[6],
+                              // lv5cid: item.replace('@', '').split('#')[6],
+                              cid_path: item,
                               page: 1,
                               catalogId: state.catalogId
                             }
@@ -977,7 +1015,8 @@ export default defineComponent({
       catalog_id: route.query?.catalogId,
       track_type: route.query?.type ? route.query?.type : '',
       sort_type: 'last_30_sales',
-      order_type: 'desc'
+      order_type: 'desc',
+      cid_path: state.cid_path
     })
 
     const fetchItemData = (type, info) => {
@@ -1012,26 +1051,26 @@ export default defineComponent({
         )
         return filtered
       } else {
-        const lvCid = ['lv5cid', 'lv4cid', 'lv3cid', 'lv2cid', 'lv1cid']
-        const lvMessages = [
-          '$filteredByCategoryLv5',
-          '$filteredByCategoryLv4',
-          '$filteredByCategoryLv3',
-          '$filteredByCategoryLv2',
-          '$filteredByCategoryLv1'
-        ]
+        // const lvCid = ['lv5cid', 'lv4cid', 'lv3cid', 'lv2cid', 'lv1cid']
+        // const lvMessages = [
+        //   '$filteredByCategoryLv5',
+        //   '$filteredByCategoryLv4',
+        //   '$filteredByCategoryLv3',
+        //   '$filteredByCategoryLv2',
+        //   '$filteredByCategoryLv1'
+        // ]
 
-        for (let i = 0; i < lvCid.length; i++) {
-          if (route.query[lvCid[i]]) {
-            const filtered = data.filter((data) =>
-              JSON.stringify(data.category).includes(
-                String(route.query[lvCid[i]])
-              )
-            )
-            ElMessage.success($t(lvMessages[i]))
-            return filtered
-          }
-        }
+        // for (let i = 0; i < lvCid.length; i++) {
+        //   if (route.query[lvCid[i]]) {
+        //     const filtered = data.filter((data) =>
+        //       JSON.stringify(data.category).includes(
+        //         String(route.query[lvCid[i]])
+        //       )
+        //     )
+        //     ElMessage.success($t(lvMessages[i]))
+        //     return filtered
+        //   }
+        // }
 
         return data
       }
