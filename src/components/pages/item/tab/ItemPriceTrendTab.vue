@@ -42,11 +42,14 @@ const linkToItemPriceTrend = () => {
     catalogId: route.query.catalogId,
     unique_item_code: route.query.unique_item_code
   }
-  router.push({ path: '/item/itemPriceTrend', query })
+  router.push({
+    name: 'itemPriceTrend',
+    query
+  })
 }
 const linkToAsin = (itemCode) => {
   router.push({
-    path: '/item/itemPriceTrendSingle',
+    name: 'itemPriceTrendSingle',
     query: {
       ...route.query,
       unique_item_code: itemCode

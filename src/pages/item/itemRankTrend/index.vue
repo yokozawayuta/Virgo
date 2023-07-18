@@ -15,7 +15,7 @@
       <div class="tab2 link" @click="linkTo('itemTrackFromItemList')">
         <span>
           <q-icon name="fas fa-chart-line"></q-icon>
-          {{ $t('$trackFromItemList') }}
+          {{ $t('$trackItem') }}
         </span>
       </div>
     </div>

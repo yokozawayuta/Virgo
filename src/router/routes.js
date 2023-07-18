@@ -103,7 +103,7 @@ const routes = [
             redirect: { name: 'itemRankTrend' }
           },
           {
-            path: 'itemRankTrend',
+            path: 'detail',
             name: 'itemRankTrend',
             component: () => import('pages/item/itemRankTrend/index.vue')
           },
@@ -113,21 +113,21 @@ const routes = [
             component: () => import('pages/item/compare/index.vue')
           },
           {
-            path: 'itemPriceTrend',
+            path: 'groupDetail',
             name: 'itemPriceTrend',
             component: () => import('pages/item/itemPriceTrend.vue')
           },
           {
-            path: 'itemPriceTrendSingle',
+            path: 'detail',
             name: 'itemPriceTrendSingle',
             component: () => import('pages/item/itemPriceTrendSingle.vue')
           },
           {
-            path: 'trackFromItemList/:id',
-            redirect: { name: 'itemTrackFromItemList' }
+            path: 'trackFromDetail/:id',
+            redirect: { name: 'itemTrackFromDetail' }
           },
           {
-            path: 'trackFromItemList',
+            path: 'trackFromDetail',
             name: 'itemTrackFromItemList',
             component: () => import('pages/item/trackFromItemList.vue')
           }
