@@ -146,7 +146,6 @@ export default {
       emit('download', type)
     }
     onMounted(() => {
-      console.log(1231)
       nextTick(() => {
         const { legend, seriesData, xAxisData } = geneData()
         option.series = seriesData
