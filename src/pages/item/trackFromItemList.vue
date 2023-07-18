@@ -16,7 +16,7 @@
     <div class="tab2 active2">
       <span>
         <q-icon name="fas fa-chart-line"></q-icon>
-        {{ $t('$trackFromItemList') }}
+        {{ $t('$trackItem') }}
       </span>
     </div>
   </div>
