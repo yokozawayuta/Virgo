@@ -59,8 +59,7 @@ export default {
       legendToggleSelect,
       resize,
       getOption,
-      setOption,
-      getMyChart
+      setOption
     } = useChart({
       type: 'line',
       id: state.chartId + 'line3',
@@ -150,18 +149,14 @@ export default {
       mergedOption.yAxis.axisLabel.formatter = function (value) {
         return ''
       }
+      mergedOption.legend.selected = {}
+
+      state.legend.forEach((item) => {
+        mergedOption.legend.selected[item.title] = item.isActive
+      })
+
       setOption(mergedOption)
       init()
-      const myChart = getMyChart()
-      state.legend.forEach((item) => {
-        if (!item.isActive) {
-          myChart.dispatchAction({
-            type: 'legendToggleSelect',
-            // 图例名称
-            name: item.name // 此处为series的data中设置的name属性
-          })
-        }
-      })
     })
     return {
       ...toRefs(state),

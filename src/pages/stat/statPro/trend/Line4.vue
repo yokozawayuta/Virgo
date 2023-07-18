@@ -57,12 +57,18 @@ export default {
       legend: []
     })
 
-    const { mergeOption, init, legendToggleSelect, resize, getMyChart } =
-      useChart({
-        type: 'line',
-        id: state.chartId + 'line4',
-        unitType: props.showType === 'sales' ? 'sales' : 'num'
-      })
+    const {
+      mergeOption,
+      init,
+      legendToggleSelect,
+      resize,
+      getOption,
+      setOption
+    } = useChart({
+      type: 'line',
+      id: state.chartId + 'line4',
+      unitType: props.showType === 'sales' ? 'sales' : 'num'
+    })
 
     const option = {
       tooltip: {
@@ -149,18 +155,18 @@ export default {
       option.series = seriesData
       option.xAxis.data = xAxisData
       state.legend = legend
+
       mergeOption(option)
-      init()
-      const myChart = getMyChart()
+
+      const mergedOption = getOption()
+
+      mergedOption.legend.selected = {}
       state.legend.forEach((item) => {
-        if (!item.isActive) {
-          myChart.dispatchAction({
-            type: 'legendToggleSelect',
-            // 图例名称
-            name: item.name // 此处为series的data中设置的name属性
-          })
-        }
+        mergedOption.legend.selected[item.title] = item.isActive
       })
+
+      setOption(mergedOption)
+      init()
     })
     return {
       ...toRefs(state),
