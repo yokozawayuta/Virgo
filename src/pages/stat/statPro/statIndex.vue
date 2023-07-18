@@ -12,6 +12,7 @@
         ref="conditionRef"
         @search="getReload"
         @addTagBreadcrumb="addTagBreadcrumb"
+        @changeBreadcrumb="changeBreadcrumb"
       ></LeftCondition>
     </div>
     <div class="right-content">
@@ -369,24 +370,21 @@ export default {
     })
 
     function changeCid(param) {
-      state.condition.cid_path = param.cid_path
-      state.conditionRef.setCurrentKey(param.unique_key)
-      if (param.unique_key) {
-        state.conditionRef.handleNodeClick(
+      if (!param.unique_key) {
+        state.condition.cid_path = param.cid_path
+        state.conditionRef.setCurrentKey(null)
+        Object.keys(state.conditionRef.treeRef.store.nodesMap).forEach(
+          (key) => {
+            state.conditionRef.treeRef.store.nodesMap[key].expanded = false
+          }
+        )
+        searchData([param])
+      } else {
+        state.conditionRef.expandAndNodeClick(
           state.conditionRef.getCurrentNode(param.unique_key).data,
           state.conditionRef.getCurrentNode(param.unique_key)
         )
-      } else {
-        searchData([param])
       }
-      route.push({
-        name: 'stat',
-        query: {
-          type: state.tab,
-          Cpage: state.market,
-          cid_path: param.cid_path
-        }
-      })
     }
 
     function clickBreadcrumbTag(param) {
@@ -395,7 +393,9 @@ export default {
         delete state.condition.tag_id
         searchData()
         const index = state.breadCrumb.length - 2
-        state.breadCrumb.splice(index, 1)
+        if (state.breadCrumb[index].type === 'tag') {
+          state.breadCrumb.splice(index, 1)
+        }
       }
     }
 
@@ -448,6 +448,10 @@ export default {
         }
       })
     }
+
+    function changeBreadcrumb(categoryArr) {
+      getCategoryListArr(categoryArr)
+    }
     return {
       ...toRefs(state),
       switchTab,
@@ -459,7 +463,8 @@ export default {
       isSimple,
       changeCid,
       addTagBreadcrumb,
-      clickBreadcrumb
+      clickBreadcrumb,
+      changeBreadcrumb
     }
   }
 }
