@@ -428,7 +428,9 @@ export default {
             ? numFormat(item.num_share * 100, 2) + '%'
             : item.num_share,
           review_num: numFormat(item.info.review_num),
-          review_rate: numFormat(item.info.review_rate / 100, 2)
+          review_rate: item.info.review_rate
+            ? numFormat(item.info.review_rate / 100, 2)
+            : 0
         }
         if (item.shop_noticeable > 0 && item.shop_noticed < 1) {
           state.canSelect++

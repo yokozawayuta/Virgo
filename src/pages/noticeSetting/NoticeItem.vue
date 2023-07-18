@@ -376,16 +376,18 @@ export default defineComponent({
         },
         {
           label: $t('$inventory'),
-          prop: 'inventory',
+          prop: 'has_inventory',
           width: 40,
           render(h, scope) {
             return h(
               <div>
                 {' '}
                 <span
-                  class={scope.inventory > 0 ? 'postage-green' : 'postage-red'}
+                  class={
+                    scope.has_inventory > 0 ? 'postage-green' : 'postage-red'
+                  }
                 >
-                  {scope.inventory > 0
+                  {scope.has_inventory > 0
                     ? $t('$isInventory')
                     : $t('$notInventory')}
                 </span>
