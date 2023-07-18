@@ -30,7 +30,7 @@
           {{ $t('$scale_bar4') }}
         </template>
         <template #content>
-          <div class="table-content" v-loading="loading">
+          <div class="table-content">
             <div
               id="barId"
               style="height: 500px; padding: 20px"
@@ -56,7 +56,7 @@
           {{ $t('$scale_pie4') }}
         </template>
         <template #content>
-          <div class="table-content" v-loading="loading">
+          <div class="table-content">
             <div
               id="pieId"
               style="height: 500px; padding: 20px"
