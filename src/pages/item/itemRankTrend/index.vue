@@ -5,7 +5,7 @@
       :itemTitle="itemTitle"
       v-if="!form"
     />
-    <div class="b-flex">
+    <div class="b-flex" v-if="!isShop">
       <div class="tab2 active2">
         <span>
           <q-icon name="fas fa-cubes"></q-icon>
@@ -43,6 +43,7 @@ export default defineComponent({
     Monthly,
     Daily
   },
+  props: ['isShop'],
   setup() {
     const route = useRoute()
     const router = useRouter()
