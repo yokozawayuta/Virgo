@@ -45,6 +45,7 @@
         @update-end-date="updateEndDate"
         @update-report-type="updateReportType"
         @get-result="getResult"
+        :passValidate="passValidate"
       />
       <Result
         :isLoading="isLoading"
@@ -56,7 +57,15 @@
   </div>
 </template>
 <script>
-import { defineComponent, ref, reactive, onMounted, toRefs } from 'vue'
+import {
+  defineComponent,
+  ref,
+  reactive,
+  onMounted,
+  toRefs,
+  nextTick,
+  watch
+} from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { getCatalogTrend, ITEM_URL } from 'src/api/item'
@@ -130,7 +139,8 @@ export default defineComponent({
       reportType: 2,
       startDate: '',
       startMonth: '',
-      monthOption: []
+      monthOption: [],
+      passValidate: true
     })
 
     const getMonthOptions = async () => {
@@ -200,6 +210,9 @@ export default defineComponent({
 
     // 通信で結果を取得
     const getResult = async () => {
+      if (!conditionState.passValidate) {
+        return
+      }
       // 検索を行うときはisLiadingをtrueにすることでloding画面を出す
       isLoading.value = true
 
@@ -263,8 +276,33 @@ export default defineComponent({
       NDownLoad(params, ITEM_URL.CATALOGTREND, type)
       isLoading.value = false
     }
+    watch(
+      () => conditionState.endDate,
+      () => {
+        validate()
+      }
+    )
+    watch(
+      () => conditionState.startDate,
+      () => {
+        validate()
+      }
+    )
+    const validate = () => {
+      nextTick(() => {
+        conditionState.passValidate = true
+        if (conditionState.startDate && conditionState.endDate) {
+          const date1 = new Date(conditionState.startDate)
+          const date2 = new Date(conditionState.endDate)
+          if (Date.parse(date1) > Date.parse(date2)) {
+            conditionState.passValidate = false
+          }
+        }
+      })
+    }
 
     return {
+      validate,
       isOld,
       catalogId,
       catalogTitle,
