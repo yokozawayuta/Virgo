@@ -393,7 +393,6 @@ export default {
           width: 150,
           prop: 'jan',
           fitColumn: true,
-          fixed: true,
           render(h, scope) {
             if (scope?.maker_title === $t('$stat_all')) {
               return (
@@ -423,7 +422,6 @@ export default {
         {
           label: $t('$stat_maker'),
           width: 180,
-          fixed: true,
           render(h, scope) {
             return (
               <div class="maker-table">
@@ -436,7 +434,6 @@ export default {
           label: $t('$stat_brand'),
           width: 180,
           prop: 'brand_name',
-          fixed: true,
           headerRender(h, scope) {
             return (
               <div>
@@ -471,7 +468,6 @@ export default {
           label: $t('$stat_sale_first_month'),
           width: 120,
           prop: 'first_date',
-          fixed: true,
           render(h, scope) {
             if (scope?.maker_title === $t('$stat_all')) {
               return (
