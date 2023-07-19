@@ -19,6 +19,7 @@
       <NInput
         v-model="email.email"
         :validate="validate"
+        :emptyMsg="$t('$emailEmpty')"
         :required="email.isChecked"
         @validateResult="(value) => handleValidateResult(email, value)"
         class="userInput"
