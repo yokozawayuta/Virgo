@@ -120,7 +120,6 @@ export default defineComponent({
 }
 
 :deep(.errorMsg) {
-  // margin-bottom: 0;
   margin-left: 6px;
 }
 
