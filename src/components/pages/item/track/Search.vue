@@ -7,6 +7,7 @@
       </span>
     </template>
   </div>
+
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form class="item-form" label-position="left" label-width="70px">
       <el-form-item :label="$t('$trackType')" v-if="!state.more">
@@ -20,12 +21,16 @@
         <NDatePicker v-model="state.dateStart" :clearable="false"></NDatePicker>
         <span class="b-margin10">〜</span>
         <NDatePicker v-model="state.dateEnd" :clearable="false"></NDatePicker>
+        <div class="errorMsg errorMsg1 q-ml-md" v-if="!state.passValidate">
+          {{ $t('$errorMsg') }}
+        </div>
       </el-form-item>
       <span @click="getData('search', '')" class="item-search">
         {{ $t('$search') }}
       </span>
     </el-form>
   </ConditionFrame>
+
   <ResultFrame>
     <ChartFrame
       :chartId="chartId"
@@ -44,7 +49,7 @@
           <NButton
             colorType="white"
             class="btn"
-            @click.stop="emitDownload('xls')"
+            @click.stop="getData('download', 'xls')"
           >
             <q-icon class="fas fa-download q-mr-xs"></q-icon>
             XLS DL
@@ -54,7 +59,7 @@
           <NButton
             colorType="white"
             class="btn"
-            @click.stop="emitDownload('csv')"
+            @click.stop="getData('download', 'csv')"
           >
             <q-icon class="fas fa-download q-mr-xs"></q-icon>
             CSV DL
@@ -91,7 +96,7 @@
 </template>
 
 <script setup>
-import { reactive } from 'vue'
+import { reactive, nextTick, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import dayjs from 'dayjs'
@@ -100,13 +105,7 @@ import { DASHBOARDURL, getDashboardTrackData } from 'src/api/dashboard'
 import { ITEM_URL, getItemTrackData, getItemInfo } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import {
-  arrayToString,
-  getAddDate,
-  NDownLoad,
-  usePagination
-  // useMixPagination
-} from 'src/util'
+import { arrayToString, getAddDate, NDownLoad, usePagination } from 'src/util'
 
 import ChartFrame from 'src/components/ChartFrame.vue'
 import ConditionFrame from 'src/components/ConditionFrame.vue'
@@ -165,7 +164,8 @@ const state = reactive({
   itemName: '',
   selectedTrackType: '',
   tableName: [],
-  pageSize: 20
+  pageSize: 20,
+  passValidate: true
 })
 state.selectedTrackType = selectedTrackType()
 
@@ -244,6 +244,9 @@ function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
 }
 
 function getData(type, info) {
+  if (!state.passValidate) {
+    return
+  }
   const params = getParams()
 
   state.tableName = tableRow.getTable(params.track_type)
@@ -263,6 +266,7 @@ function getData(type, info) {
       // apiとpageのparameterの違いを吸収
       params.catalogId = catalogId
       delete params.market
+      delete params.catalog_id
 
       router.push({ path: route.path, query: params })
 
@@ -289,6 +293,31 @@ function selectedTrackType() {
 function getAllAuthPro(auth) {
   return store.getters['example/getAllAuthPro'](auth)
 }
+
+watch(
+  () => state.dateEnd,
+  () => {
+    validate()
+  }
+)
+watch(
+  () => state.dateStart,
+  () => {
+    validate()
+  }
+)
+const validate = () => {
+  nextTick(() => {
+    state.passValidate = true
+    if (state.dateStart && state.dateEnd) {
+      const date1 = new Date(state.dateStart)
+      const date2 = new Date(state.dateEnd)
+      if (Date.parse(date1) > Date.parse(date2)) {
+        state.passValidate = false
+      }
+    }
+  })
+}
 </script>
 
 <style scoped lang="scss">
@@ -313,5 +342,14 @@ function getAllAuthPro(auth) {
   margin-top: 0;
   padding-bottom: 8px;
   padding-top: 8px;
+}
+
+.errorMsg {
+  color: red;
+}
+
+.errorMsg1 {
+  height: 44px;
+  line-height: 22px;
 }
 </style>

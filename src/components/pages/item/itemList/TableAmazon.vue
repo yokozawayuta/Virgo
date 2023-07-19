@@ -202,6 +202,7 @@ export default defineComponent({
       showMoveDialog: inject('showDialog3'),
       refresh: inject('refresh'),
       ngList: inject('ngList'),
+      myCurPage: null,
       tableName: [
         // asin
         {
@@ -786,6 +787,7 @@ export default defineComponent({
         .catch((res) => {
           errorHandler(res)
         })
+      clearAllCheckbox()
     }
 
     const selectAllCheckBox = (checked) => {
@@ -889,6 +891,7 @@ export default defineComponent({
           errorHandler(res)
         })
       state.showDialog = false
+      clearAllCheckbox()
     }
 
     const catalogId = route.query?.catalogId
@@ -902,9 +905,8 @@ export default defineComponent({
     })
 
     const fetchItemData = (type, info) => {
-      alert('umm')
       if (type === 'search') {
-        alert('search')
+        //
       } else if (type === 'order') {
         params.sort_type = info.prop
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'
@@ -916,7 +918,6 @@ export default defineComponent({
         NDownLoad({ ...params, dl_type: info }, ITEM_URL.GETITEMLIST, info)
       }
       nextTick(() => {
-        alert('next')
         queryData(1, true)
       })
     }
@@ -926,6 +927,7 @@ export default defineComponent({
       })
     }
     const resultFunction = (data) => {
+      state.myCurPage = curPage.value
       nextTick(() => {
         generateNgList(data)
       })
@@ -976,6 +978,12 @@ export default defineComponent({
         if (newVal) {
           queryData(curPage.value, true)
         }
+      }
+    )
+    watch(
+      () => state.myCurPage,
+      () => {
+        clearAllCheckbox()
       }
     )
     const {
