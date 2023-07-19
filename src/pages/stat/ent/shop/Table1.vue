@@ -82,7 +82,6 @@ export default {
             if (row.shop_noticed) {
               noticeIcon = (
                 <div style="text-align: right;">
-                  {' '}
                   <div
                     class="icon-collect outline-icon  star-icon animation collected td-right-icon"
                     style="display: inline-block; height: 23px;width: 23px;"
@@ -122,7 +121,7 @@ export default {
       },
       {
         label: $t('$hotShop_table6'),
-        width: 150,
+        minWidth: 150,
         prop: 'region',
         fixed: true,
         render(h, row) {

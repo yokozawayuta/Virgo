@@ -134,7 +134,7 @@
             id="price"
             @input="price = price.replace(/\D/g, '')"
           ></el-input>
-          {{ $t('$minPrice') }}
+          <span>{{ $t('$minPrice') }}</span>
         </el-radio>
         <el-radio label="price_rate">
           {{ $t('$beforeDayPrice') }}
@@ -144,7 +144,7 @@
             id="percent"
             @input="percent = percent.replace(/^(0+)|[^\d]+/g, '')"
           ></el-input>
-          {{ $t('$minPercent') }}
+          <span>{{ $t('$minPercent') }}</span>
         </el-radio>
       </el-radio-group>
     </div>
@@ -978,6 +978,12 @@ export default defineComponent({
   justify-content: flex-start;
   :deep(.el-radio) {
     margin-bottom: 10px;
+  }
+  :deep(.el-radio__label) {
+    display: flex;
+    flex-flow: row nowrap;
+    align-items: center;
+    justify-content: flex-start;
   }
 }
 .small {

@@ -431,14 +431,13 @@ export default {
           const startMonth = new Date(res.data.data.startMonth)
           const endMonth = new Date(res.data.data.endMonth)
           state.monthOption = getMonthsInRange(startMonth, endMonth)
-          if (state.monthOption.length >= 2) {
+          if (state.monthOption.length >= 14) {
             state.condition.date_start =
-              state.monthOption[state.monthOption.length - 2]
+              state.monthOption[state.monthOption.length - 14]
             state.condition.date_end =
               state.monthOption[state.monthOption.length - 1]
           } else if (state.monthOption.length >= 1) {
-            state.condition.date_start =
-              state.monthOption[state.monthOption.length - 1]
+            state.condition.date_start = state.monthOption[0]
             state.condition.date_end =
               state.monthOption[state.monthOption.length - 1]
           }
