@@ -94,9 +94,11 @@ export default defineComponent({
       }
       // const checked = cloneDeep(checkedUniqueItemCodesRef.value)
       let uic = []
-      const itemData = getCompareShop(
-        (route.query.Cpage || 'rakuten') + 'NewItemIds'
-      )
+      const itemData = state.isShop
+        ? getCompareShop((route.query.Cpage || 'rakuten') + 'NewItemIds')
+        : JSON.parse(
+            localStorage.getItem(state.market + '-item-compareItems') || '[]'
+          )
       uic = itemData.map((item) => {
         return item.unique_item_code
       })
@@ -131,9 +133,11 @@ export default defineComponent({
 
     const fetchMonthlyData = () => {
       let uic = []
-      const itemData = getCompareShop(
-        (route.query.Cpage || 'rakuten') + 'NewItemIds'
-      )
+      const itemData = state.isShop
+        ? getCompareShop((route.query.Cpage || 'rakuten') + 'NewItemIds')
+        : JSON.parse(
+            localStorage.getItem(state.market + '-item-compareItems') || '[]'
+          )
       uic = itemData.map((item) => {
         return item.unique_item_code
       })

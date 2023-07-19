@@ -143,7 +143,7 @@ export default defineComponent({
           unique_item_code: uic,
           date_start: state.dateStart,
           date_end: state.dateEnd,
-          catalog_id: 0,
+          catalog_id: '0',
           track_type: 'title',
           page: 1,
           page_size: 100
@@ -153,7 +153,7 @@ export default defineComponent({
           .then((res) => {
             if (res.data.code === RESPONSE_CODE_SUCCESS) {
               state.chartKey++
-              state.result2 = res.data.data
+              state.result2 = filterFunction(res.data.data)
             }
           })
           .finally(() => {

@@ -287,7 +287,7 @@ export default defineComponent({
           )
           break
 
-        case '/item/itemRankTrend':
+        case '/item/detail':
           state.data.push(
             {
               style: { cursor: 'pointer', color: '#337ab7' },

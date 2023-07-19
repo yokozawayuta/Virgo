@@ -7,17 +7,19 @@
       :collapse="false"
     >
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$amountItem') }}
-        <el-tooltip
-          class="box-item"
-          :content="$t('$nowDisplayAndMax')"
-          placement="bottom"
-          effect="light"
-          :offset="1"
-        >
-          ({{ totalNum }}/{{ itemLimit }})
-        </el-tooltip>
+        <q-icon name="fas fa-list q-mr-xs"></q-icon>
+        <span v-if="catalogId == 0">
+          {{ $t('$amountItem') }}
+          <el-tooltip
+            class="box-item"
+            :content="$t('$nowDisplayAndMax')"
+            placement="bottom"
+            effect="light"
+            :offset="1"
+          >
+            ({{ totalNum }}/{{ itemLimit }})
+          </el-tooltip>
+        </span>
       </template>
       <template #btns>
         <span @click.stop="showDialog2 = true" class="compare-item">
@@ -94,7 +96,10 @@
     :unique_item_codes="unique_item_codes"
     @delItem="delItem"
   />
-  <ItemComparisonMethodDescriptionDialog />
+  <ItemCompareDialog
+    v-model="showDialog2"
+    @callback="showDialog2 = false"
+  ></ItemCompareDialog>
   <ItemConfirmDialog @moveItem="setMoveItem" />
   <ItemNoticePanel v-if="tableData.length > 0" />
   <ItemCompare />
@@ -139,13 +144,14 @@ import {
 import NSelect from 'src/components/form/NSelect'
 import {
   ItemCompare,
-  ItemComparisonMethodDescriptionDialog,
   ItemSetTrackItemBtn,
   ItemNoticePanel,
   Vhtml
 } from 'src/components/pages/item/'
 import ItemConfirmDialog from 'src/components/pages/item/itemList/partials/ItemConfirmDialog.vue'
 import ItemDeleteItemDialog from 'src/components/pages/item/itemList/partials/ItemDeleteItemDialog.vue'
+
+import ItemCompareDialog from 'src/pages/shop/compare/ItemCompareDialog.vue'
 
 export default defineComponent({
   name: 'ItemList',
@@ -156,7 +162,7 @@ export default defineComponent({
     NSelect,
     NButton,
     ItemDeleteItemDialog,
-    ItemComparisonMethodDescriptionDialog,
+    ItemCompareDialog,
     ItemConfirmDialog,
     ItemNoticePanel,
     ItemCompare
@@ -284,15 +290,16 @@ export default defineComponent({
                       class: 'table-title',
                       onClick: () => {
                         const query = () => {
-                          // 階層は@まで含む
-                          // 1%230@1%23100316@1%23100356@1%23303017@1%23408249@1%23408251@
                           const split = item.split('@')
+                          const lv1cid = split[0] + '@' + split[1] + '@'
+                          const lv2cid = lv1cid + split[2] + '@'
+                          const lv3cid = lv2cid + split[3] + '@'
+                          const lv4cid = lv3cid + split[4] + '@'
                           if (index === 0) {
                             ElMessage.success($t('$filteredByCategoryLv1'))
                             return {
                               Cpage: state.market,
-                              // lv1cid: item.replace('@', '').split('#')[2],
-                              cid_path: split[0] + '@' + split[1] + 'a',
+                              cid_path: lv1cid,
                               page: 1,
                               catalogId: state.catalogId
                             }
@@ -300,14 +307,7 @@ export default defineComponent({
                             ElMessage.success($t('$filteredByCategoryLv2'))
                             return {
                               Cpage: state.market,
-                              // lv2cid: item.replace('@', '').split('#')[3],
-                              cid_path:
-                                split[0] +
-                                '@' +
-                                split[1] +
-                                '@' +
-                                split[2] +
-                                '@',
+                              cid_path: lv2cid,
                               page: 1,
                               catalogId: state.catalogId
                             }
@@ -315,16 +315,7 @@ export default defineComponent({
                             ElMessage.success($t('$filteredByCategoryLv3'))
                             return {
                               Cpage: state.market,
-                              // lv3cid: item.replace('@', '').split('#')[4],
-                              cid_path:
-                                split[0] +
-                                '@' +
-                                split[1] +
-                                '@' +
-                                split[2] +
-                                '@' +
-                                split[3] +
-                                '@',
+                              cid_path: lv3cid,
                               page: 1,
                               catalogId: state.catalogId
                             }
@@ -332,18 +323,7 @@ export default defineComponent({
                             ElMessage.success($t('$filteredByCategoryLv4'))
                             return {
                               Cpage: state.market,
-                              // lv4cid: item.replace('@', '').split('#')[5],
-                              cid_path:
-                                split[0] +
-                                '@' +
-                                split[1] +
-                                '@' +
-                                split[2] +
-                                '@' +
-                                split[3] +
-                                '@' +
-                                split[4] +
-                                '@',
+                              cid_path: lv4cid,
                               page: 1,
                               catalogId: state.catalogId
                             }
@@ -351,7 +331,6 @@ export default defineComponent({
                             ElMessage.success($t('$filteredByCategoryLv5'))
                             return {
                               Cpage: state.market,
-                              // lv5cid: item.replace('@', '').split('#')[6],
                               cid_path: item,
                               page: 1,
                               catalogId: state.catalogId
@@ -743,14 +722,12 @@ export default defineComponent({
                       Cpage: state.market,
                       catalogId: state.catalogId,
                       catalogTitle: state.catalogTitle,
-                      unique_item_code: scope.unique_item_code,
-                      platform_shop_code: ''
+                      unique_item_code: scope.unique_item_code
                     }
                     const query = {
                       Cpage: state.market,
                       catalogId: state.catalogId,
-                      unique_item_code: scope.unique_item_code,
-                      platform_shop_code: ''
+                      unique_item_code: scope.unique_item_code
                     }
                     linkTo('itemRankTrend', myState, query)
                   }
@@ -1051,27 +1028,6 @@ export default defineComponent({
         )
         return filtered
       } else {
-        // const lvCid = ['lv5cid', 'lv4cid', 'lv3cid', 'lv2cid', 'lv1cid']
-        // const lvMessages = [
-        //   '$filteredByCategoryLv5',
-        //   '$filteredByCategoryLv4',
-        //   '$filteredByCategoryLv3',
-        //   '$filteredByCategoryLv2',
-        //   '$filteredByCategoryLv1'
-        // ]
-
-        // for (let i = 0; i < lvCid.length; i++) {
-        //   if (route.query[lvCid[i]]) {
-        //     const filtered = data.filter((data) =>
-        //       JSON.stringify(data.category).includes(
-        //         String(route.query[lvCid[i]])
-        //       )
-        //     )
-        //     ElMessage.success($t(lvMessages[i]))
-        //     return filtered
-        //   }
-        // }
-
         return data
       }
     }

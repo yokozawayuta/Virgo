@@ -267,6 +267,7 @@
             colorType="green"
             @click.stop="search"
           >
+            <q-icon name="fas fa-search" class="q-mr-xs"></q-icon>
             {{ $t('$searchItem') }}
           </NButton>
         </el-col>

@@ -14,6 +14,7 @@
             colorType="green"
             @click="linkTo('searchItem', { catalogId: 0 })"
           >
+            <q-icon name="fas fa-search" class="q-mr-xs"></q-icon>
             {{ $t('$searchItem') }}
           </NButton>
         </div>

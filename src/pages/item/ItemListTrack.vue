@@ -37,7 +37,7 @@
             ></q-icon>
           </template>
           <template #btns>
-            <span @click.stop="openDescDialog()" class="compare-item">
+            <span @click.stop="showDialog2 = true" class="compare-item">
               {{ $t('$wayOfCompareItems') }}
             </span>
             <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
@@ -88,7 +88,10 @@
     </div>
   </div>
   <ItemCompare @compare="compare" @clearItems="clearItems"></ItemCompare>
-  <ItemComparisonMethodDescriptionDialog />
+  <ItemCompareDialog
+    v-model="showDialog2"
+    @callback="showDialog2 = false"
+  ></ItemCompareDialog>
   <ItemNoticePanel v-if="tableData.length > 0" />
 </template>
 
@@ -114,11 +117,12 @@ import {
 import {
   ItemBreadcrumbOld,
   ItemCompare,
-  ItemComparisonMethodDescriptionDialog,
   ItemSetTrackItemBtn,
   ItemNoticePanel,
   Vhtml
 } from 'src/components/pages/item/'
+
+import ItemCompareDialog from 'src/pages/shop/compare/ItemCompareDialog.vue'
 
 export default {
   components: {
@@ -128,7 +132,7 @@ export default {
     NTable,
     ItemCompare,
     ItemBreadcrumbOld,
-    ItemComparisonMethodDescriptionDialog,
+    ItemCompareDialog,
     ItemNoticePanel
   },
   setup() {
@@ -137,18 +141,14 @@ export default {
     const resize = () => {
       //
     }
-    const showDialog2Ref = ref(false)
-    provide('showDialog2', showDialog2Ref)
-    const openDescDialog = () => {
-      showDialog2Ref.value = true
-    }
+
     const state = reactive({
       chartId: 'itemTrack',
       breadCrumb: [],
       market: route.query?.Cpage || 'rakuten',
       catalog: route.query?.catalog || 'price', // price, title
       track_type: route.query?.type || 'price',
-      showDialog2: showDialog2Ref.value
+      showDialog2: false
     })
     const params = reactive({
       market: route.query?.Cpage || 'rakuten',
@@ -728,21 +728,20 @@ export default {
       () => pickupItems.value.length,
       (newVal) => {
         localStorage.setItem(
-          'item-compareItems',
+          state.market + '-item-compareItems',
           JSON.stringify(pickupItems.value)
         )
       }
     )
     onMounted(() => {
       const status = JSON.parse(
-        localStorage.getItem('item-compareItems') || '[]'
+        localStorage.getItem(state.market + '-item-compareItems') || '[]'
       )
       if (status.length) {
         pickupItems.value = status
       }
     })
     return {
-      openDescDialog,
       ...toRefs(state),
       params,
       loading,

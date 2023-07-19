@@ -123,7 +123,7 @@ export default defineComponent({
       () => compareItemsRef.value.length,
       () => {
         localStorage.setItem(
-          'item-compareItems',
+          state.market + '-item-compareItems',
           JSON.stringify(compareItemsRef.value)
         )
       }
@@ -131,7 +131,7 @@ export default defineComponent({
 
     onMounted(() => {
       const status = JSON.parse(
-        localStorage.getItem('item-compareItems') || '[]'
+        localStorage.getItem(state.market + '-item-compareItems') || '[]'
       )
       if (status.length) {
         compareItemsRef.value = status

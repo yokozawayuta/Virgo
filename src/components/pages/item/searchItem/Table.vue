@@ -614,14 +614,12 @@ export default defineComponent({
                     const myState = {
                       Cpage: state.market,
                       catalogId: state.catalogId,
-                      unique_item_code: scope.unique_item_code,
-                      platform_shop_code: ''
+                      unique_item_code: scope.unique_item_code
                     }
                     const query = {
                       Cpage: state.market,
                       catalogId: state.catalogId,
-                      unique_item_code: scope.unique_item_code,
-                      platform_shop_code: ''
+                      unique_item_code: scope.unique_item_code
                     }
                     linkTo('itemRankTrend', myState, query)
                   }
