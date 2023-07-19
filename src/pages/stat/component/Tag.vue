@@ -215,6 +215,7 @@ p {
   justify-content: flex-end;
   color: #0d54ac;
   cursor: pointer;
+  align-items: center;
 }
 .dialogContent {
   display: flex;

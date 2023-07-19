@@ -96,7 +96,11 @@ export default {
               <div>
                 {noticeIcon}
                 <div>
-                  <a href={row.shop_url} class="shop-hover-underline">
+                  <a
+                    href={row.shop_url}
+                    class="shop-hover-underline"
+                    target="_blank"
+                  >
                     {' '}
                     {row.shop_title}{' '}
                   </a>
