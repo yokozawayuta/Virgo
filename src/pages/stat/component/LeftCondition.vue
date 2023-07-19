@@ -1003,10 +1003,10 @@ export default {
       }
       state.treeLoading = true
       state.expandKeysArr = []
-	  state.parentArr = []
+      state.parentArr = []
       try {
         const res = await getAllList(params)
-       
+
         if (res.data.code === 20000) {
           const data = res.data.data.list
           data.forEach((item) => {
@@ -1024,6 +1024,7 @@ export default {
               if (index === state.expandKeysArr.length - 1) {
                 state.parentArr = []
                 getAllParent(getCurrentNode(key))
+
                 state.parentArr.unshift({
                   title: $t('$condition5'),
                   cid_path:
@@ -1033,6 +1034,7 @@ export default {
                       : '',
                   unique_key: null
                 })
+
                 setCurrentKey(key)
 
                 emit('changeBreadcrumb', state.parentArr)
@@ -1082,6 +1084,14 @@ export default {
         }
       } else {
         await initOption()
+        state.parentArr.unshift({
+          title: $t('$condition5'),
+          cid_path:
+            !getAllAuthEnt('AttributeAllCategory') && props.type === 'ent'
+              ? state.treeOption[0].cid_path
+              : '',
+          unique_key: null
+        })
       }
 
       initCondition()
@@ -1091,14 +1101,7 @@ export default {
       } else {
         await getLinkTreeOption('pro')
       }
-      state.parentArr.unshift({
-        title: $t('$condition5'),
-        cid_path:
-          !getAllAuthEnt('AttributeAllCategory') && props.type === 'ent'
-            ? state.treeOption[0].cid_path
-            : '',
-        unique_key: null
-      })
+
       emit('search', state.parentArr)
     })
 

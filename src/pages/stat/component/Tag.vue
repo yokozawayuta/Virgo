@@ -129,7 +129,7 @@ export default {
     function showDialog(groupId, groupTitle) {
       state.checkedGroup = groupId
       state.tagGroupTitle = groupTitle
-      state.state.dialogVisible = true
+      state.dialogVisible = true
     }
     function closeDialog() {
       state.checkedGroup = undefined

@@ -1041,7 +1041,7 @@ export default {
         if (!authVisibleMap.rakuten.stat && authVisibleMap.rakuten.ent) {
           tab.value = 'ent'
         } else {
-          tab.value = 'ent'
+          tab.value = 'stat'
         }
       } else if (route.path.indexOf('/statPro') > -1) {
         tab.value = 'stat'
