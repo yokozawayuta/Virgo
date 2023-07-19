@@ -222,17 +222,19 @@ export default {
         },
         {
           label: $t('$itemName'),
-          width: 70,
+          width: 80,
           fixed: true,
           render(h, scope) {
             return (
-              <img
-                class="b-pointer"
-                src={scope.item_image}
-                width="60"
-                height="60"
-                onClick={() => addItem(scope)}
-              />
+              <div class="img-div">
+                <img
+                  class="img-pointer"
+                  src={scope.item_image}
+                  width="60"
+                  height="60"
+                  onClick={() => addItem(scope)}
+                />
+              </div>
             )
           }
         },
