@@ -589,7 +589,7 @@ export default {
       emit('order', {
         platform_shop_code: shopCode,
         action_type: actionType,
-        curPage
+        curPage: curPage.value
       })
     }
 
