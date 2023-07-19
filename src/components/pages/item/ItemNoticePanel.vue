@@ -22,7 +22,7 @@ export default defineComponent({
   setup(_) {
     const route = useRoute()
     const isShow = ref(true)
-    const status = localStorage.getItem('searchHint')
+    const status = localStorage.getItem('searchHint-' + route.path)
     const state = reactive({
       market: route?.query.Cpage || 'rakuten'
     })
@@ -31,7 +31,7 @@ export default defineComponent({
     }
     const deleteAndSave = () => {
       isShow.value = false
-      localStorage.setItem('searchHint', '0')
+      localStorage.setItem('searchHint-' + route.path, '0')
     }
     onMounted(() => {
       if (status === '0') {
@@ -116,6 +116,7 @@ export default defineComponent({
       border-color: #46b8da;
       border-radius: 3px;
       color: #fff;
+      cursor: pointer;
       display: flex;
       font-size: 12px;
       height: 1.4em;

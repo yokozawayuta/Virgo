@@ -79,10 +79,18 @@ export default defineComponent({
       const [year, month] = yyyymm.split('-')
       const startDate = new Date(year, month - 1, 2)
       const endDate = new Date(year, month, 1)
+      const today = new Date()
+      const oneDay = 24 * 60 * 60 * 1000
+      const twoDaysAgo = new Date(today.getTime() - 1 * oneDay)
       const startStr = startDate.toISOString().substr(0, 10)
       const endStr = endDate.toISOString().substr(0, 10)
+      const twoDaysAgoStr = twoDaysAgo.toISOString().substr(0, 10)
       state.dayStart = startStr
-      state.dayEnd = endStr
+      if (endStr.split('-')[1] === twoDaysAgoStr.split('-')[1]) {
+        state.dayEnd = twoDaysAgoStr
+      } else {
+        state.dayEnd = endStr
+      }
     }
 
     const init = () => {

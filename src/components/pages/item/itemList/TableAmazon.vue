@@ -7,17 +7,19 @@
       :collapse="false"
     >
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$amountItem') }}
-        <el-tooltip
-          class="box-item"
-          :content="$t('$nowDisplayAndMax')"
-          placement="bottom"
-          effect="light"
-          :offset="1"
-        >
-          ({{ totalNum }}/{{ itemLimit }})
-        </el-tooltip>
+        <q-icon name="fas fa-list" class="q-mr-xs"></q-icon>
+        <span v-if="catalogId == 0">
+          {{ $t('$amountItem') }}
+          <el-tooltip
+            class="box-item"
+            :content="$t('$nowDisplayAndMax')"
+            placement="bottom"
+            effect="light"
+            :offset="1"
+          >
+            ({{ totalNum }}/{{ itemLimit }})
+          </el-tooltip>
+        </span>
       </template>
       <template #btns>
         <span @click.stop="showDialog2 = true" class="compare-item">
@@ -94,7 +96,10 @@
     :unique_item_codes="unique_item_codes"
     @delItem="delItem"
   />
-  <ItemComparisonMethodDescriptionDialog />
+  <ItemCompareDialog
+    v-model="showDialog2"
+    @callback="showDialog2 = false"
+  ></ItemCompareDialog>
   <ItemConfirmDialog @moveItem="setMoveItem" />
   <ItemNoticePanel v-if="tableData.length > 0" />
   <ItemCompare />
@@ -137,14 +142,11 @@ import {
   Tooltip
 } from 'src/components/'
 import NSelect from 'src/components/form/NSelect'
-import {
-  ItemCompare,
-  ItemComparisonMethodDescriptionDialog,
-  ItemNoticePanel,
-  Vhtml
-} from 'src/components/pages/item/'
+import { ItemCompare, ItemNoticePanel, Vhtml } from 'src/components/pages/item/'
 import ItemConfirmDialog from 'src/components/pages/item/itemList/partials/ItemConfirmDialog.vue'
 import ItemDeleteItemDialog from 'src/components/pages/item/itemList/partials/ItemDeleteItemDialog.vue'
+
+import ItemCompareDialog from 'src/pages/shop/compare/ItemCompareDialog.vue'
 
 export default defineComponent({
   name: 'ItemList',
@@ -155,7 +157,7 @@ export default defineComponent({
     NSelect,
     NButton,
     ItemDeleteItemDialog,
-    ItemComparisonMethodDescriptionDialog,
+    ItemCompareDialog,
     ItemConfirmDialog,
     ItemNoticePanel,
     ItemCompare
@@ -629,10 +631,8 @@ export default defineComponent({
                       const query = {
                         Cpage: state.market,
                         catalogId,
-                        unique_item_code: scope.unique_item_code,
-                        platform_shop_code: ''
+                        unique_item_code: scope.unique_item_code
                       }
-                      // linkTo('itemPriceTrendSingle',{}, query)
                       linkTo('itemPriceTrend', {}, query)
                     }
                   },

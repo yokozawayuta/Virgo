@@ -33,7 +33,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, onMounted, nextTick } from 'vue'
+import { reactive, toRefs, onMounted } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
@@ -146,24 +146,22 @@ export default {
       emit('download', type)
     }
     onMounted(() => {
-      nextTick(() => {
-        const { legend, seriesData, xAxisData } = geneData()
-        option.series = seriesData
-        option.xAxis.data = xAxisData
-        state.legend = legend
+      const { legend, seriesData, xAxisData } = geneData()
+      option.series = seriesData
+      option.xAxis.data = xAxisData
+      state.legend = legend
 
-        mergeOption(option)
+      mergeOption(option)
 
-        const mergedOption = getOption()
+      const mergedOption = getOption()
 
-        mergedOption.legend.selected = {}
-        state.legend.forEach((item) => {
-          mergedOption.legend.selected[item.title] = item.isActive
-        })
-
-        setOption(mergedOption)
-        init()
+      mergedOption.legend.selected = {}
+      state.legend.forEach((item) => {
+        mergedOption.legend.selected[item.title] = item.isActive
       })
+
+      setOption(mergedOption)
+      init()
     })
     return {
       ...toRefs(state),
