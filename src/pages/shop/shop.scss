@@ -324,3 +324,9 @@
 .img-pointer:hover {
   transform: scale(1.1);
 }
+.el-table__header,
+.el-table__body,
+.el-table__footer {
+  width: 100% !important;
+  table-layout: fixed !important;
+}
