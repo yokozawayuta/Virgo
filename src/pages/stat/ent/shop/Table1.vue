@@ -56,12 +56,12 @@ export default {
       {
         label: $t('$hotShop_table2'),
         width: 100,
+        fitColumn: true,
         fixed: true,
         prop: 'index'
       },
       {
         label: $t('$hotShop_table3'),
-        width: 'auto',
         minWidth: 300,
         fixed: true,
         prop: 'shop_title',

@@ -471,6 +471,7 @@ export default {
           label: $t('$stat_sale_first_month'),
           width: 120,
           prop: 'first_date',
+          fixed: true,
           render(h, scope) {
             if (scope?.maker_title === $t('$stat_all')) {
               return (
