@@ -40,7 +40,10 @@
           {{ tagGroup.tags[i - 1].title }}
         </div>
       </div>
-      <div class="showAll" @click="showDialog(tagGroup.tg_id)">
+      <div
+        class="showAll"
+        @click="showDialog(tagGroup.tg_id, tagGroup.tg_title)"
+      >
         {{ $t('$condition2') }}
         <q-icon name="fas fa-caret-square-right"></q-icon>
       </div>
@@ -53,7 +56,7 @@
     @close="closeDialog"
   >
     <template #header>
-      <div class="dialogTitle">{{ $t('$condition3') }}</div>
+      <div class="dialogTitle">{{ tagGroupTitle }}</div>
     </template>
     <div class="dialogContent">
       <el-input style="" v-model="detailInput"></el-input>
@@ -95,7 +98,8 @@ export default {
       dialogVisible: false,
       checkedGroup: undefined,
       detailInput: '',
-      searchDetailInput: ''
+      searchDetailInput: '',
+      tagGroupTitle: ''
     })
 
     function search() {
@@ -122,9 +126,10 @@ export default {
       return result
     })
 
-    function showDialog(groupId) {
+    function showDialog(groupId, groupTitle) {
       state.checkedGroup = groupId
-      state.dialogVisible = true
+      state.tagGroupTitle = groupTitle
+      state.state.dialogVisible = true
     }
     function closeDialog() {
       state.checkedGroup = undefined

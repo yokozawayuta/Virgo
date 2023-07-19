@@ -154,7 +154,7 @@
         v-model="condition.price_start"
         @change="clearPrice('price_start')"
       ></el-input>
-      <p>-</p>
+      <p>〜</p>
       <el-input
         v-model="condition.price_end"
         @change="clearPrice('price_end')"
@@ -1003,10 +1003,10 @@ export default {
       }
       state.treeLoading = true
       state.expandKeysArr = []
-      state.parentArr = []
+	  state.parentArr = []
       try {
         const res = await getAllList(params)
-
+       
         if (res.data.code === 20000) {
           const data = res.data.data.list
           data.forEach((item) => {
@@ -1022,8 +1022,19 @@ export default {
               })
 
               if (index === state.expandKeysArr.length - 1) {
+                state.parentArr = []
                 getAllParent(getCurrentNode(key))
+                state.parentArr.unshift({
+                  title: $t('$condition5'),
+                  cid_path:
+                    !getAllAuthEnt('AttributeAllCategory') &&
+                    props.type === 'ent'
+                      ? state.treeOption[0].cid_path
+                      : '',
+                  unique_key: null
+                })
                 setCurrentKey(key)
+
                 emit('changeBreadcrumb', state.parentArr)
               }
             })

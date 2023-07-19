@@ -481,7 +481,6 @@ export default {
         platform_shop_code: params.platform_shop_code,
         action_type: params.action_type
       }
-
       let orderShopAPI = null
       if (state.activeTab === 'shop') {
         orderShopAPI = orderShop
@@ -496,7 +495,7 @@ export default {
           } else {
             ref = state.marketingTableRef
           }
-          ref.queryData(1, true)
+          ref.queryData(params.curPage, true)
         }
       })
     }

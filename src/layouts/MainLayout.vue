@@ -1033,10 +1033,16 @@ export default {
         tab.value = 'dashboard'
       } else if (route.path.indexOf('/shop/') > -1) {
         tab.value = 'shop'
+      } else if (route.path.indexOf('/marketing/') > -1) {
+        tab.value = 'shop'
       } else if (route.path.indexOf('/item/') > -1) {
         tab.value = 'item'
       } else if (route.path.indexOf('/statEnt') > -1) {
-        tab.value = 'ent'
+        if (!authVisibleMap.rakuten.stat && authVisibleMap.rakuten.ent) {
+          tab.value = 'ent'
+        } else {
+          tab.value = 'ent'
+        }
       } else if (route.path.indexOf('/statPro') > -1) {
         tab.value = 'stat'
       } else if (route.path.indexOf('/personal') > -1) {
