@@ -52,9 +52,11 @@ export default defineComponent({
   font-weight: 700;
 }
 .select {
+  -webkit-appearance: none;
   width: 100%;
   height: auto;
   min-height: 97px;
+  -webkit-min-height: 82px;
   margin-bottom: 10px;
   border: 1px solid #ccc;
   border-radius: 4px;
@@ -75,5 +77,16 @@ export default defineComponent({
   background: #eee;
   color: black;
   opacity: 1 !important;
+}
+select::-webkit-scrollbar {
+  width: 10px;
+}
+
+select::-webkit-scrollbar-thumb {
+  background-color: #ccc;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-track {
+  background: #f5f5f5;
 }
 </style>

@@ -265,7 +265,6 @@ export default {
           label: $t('$stat_JAN'),
           width: 170,
           prop: 'jan',
-          fixed: true,
           render(h, scope) {
             if (scope?.maker_title === $t('$stat_all')) {
               return (
@@ -310,7 +309,6 @@ export default {
         {
           label: $t('$stat_sale_first_month'),
           width: 120,
-          fixed: true,
           prop: 'first_log_month'
         },
         {

@@ -12,7 +12,7 @@
         </span>
       </template>
     </div>
-    <itemRankTrend></itemRankTrend>
+    <itemRankTrend :isShop="true"></itemRankTrend>
   </div>
 </template>
 <script>

@@ -56,12 +56,12 @@ export default {
       {
         label: $t('$hotShop_table2'),
         width: 100,
+        fitColumn: true,
         fixed: true,
         prop: 'index'
       },
       {
         label: $t('$hotShop_table3'),
-        width: 'auto',
         minWidth: 300,
         fixed: true,
         prop: 'shop_title',
@@ -82,7 +82,6 @@ export default {
             if (row.shop_noticed) {
               noticeIcon = (
                 <div style="text-align: right;">
-                  {' '}
                   <div
                     class="icon-collect outline-icon  star-icon animation collected td-right-icon"
                     style="display: inline-block; height: 23px;width: 23px;"
@@ -97,7 +96,11 @@ export default {
               <div>
                 {noticeIcon}
                 <div>
-                  <a href={row.shop_url} class="shop-hover-underline">
+                  <a
+                    href={row.shop_url}
+                    class="shop-hover-underline"
+                    target="_blank"
+                  >
                     {' '}
                     {row.shop_title}{' '}
                   </a>
@@ -122,7 +125,7 @@ export default {
       },
       {
         label: $t('$hotShop_table6'),
-        width: 150,
+        minWidth: 150,
         prop: 'region',
         fixed: true,
         render(h, row) {

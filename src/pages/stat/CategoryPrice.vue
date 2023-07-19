@@ -725,6 +725,9 @@ export default {
         })
       })
       Highcharts.chart('guer', {
+        credits: {
+          enabled: false
+        },
         exporting: {
           enabled: false
         },

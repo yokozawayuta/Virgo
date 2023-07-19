@@ -348,7 +348,7 @@ export default {
                 ? $t('$shop_marketing_18')
                 : $t('$itemName'),
             minWidth: 150,
-            prop: 'ads_title'
+            prop: 'item_title'
           },
           {
             label:

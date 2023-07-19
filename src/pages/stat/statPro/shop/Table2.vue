@@ -135,7 +135,11 @@ export default {
           prop: 'shop',
           render(h, row) {
             return (
-              <a href={row.shop_url} class="shop-hover-underline">
+              <a
+                href={row.shop_url}
+                class="shop-hover-underline"
+                target="_blank"
+              >
                 {row.shop_title}
               </a>
             )

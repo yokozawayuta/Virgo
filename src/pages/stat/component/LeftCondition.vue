@@ -154,7 +154,7 @@
         v-model="condition.price_start"
         @change="clearPrice('price_start')"
       ></el-input>
-      <p>-</p>
+      <p>〜</p>
       <el-input
         v-model="condition.price_end"
         @change="clearPrice('price_end')"
@@ -829,7 +829,7 @@ export default {
     function loadChildTree(data1, node) {
       setTreeHeightAuto()
       setCurrentKey(data1.unique_key)
-      if (node.data.children.length > 0) {
+      if (node.data.children.length > 0 && !state.isTreeByName) {
         node.childNodes = []
 
         const data = node.data.children
@@ -947,7 +947,7 @@ export default {
     }
 
     async function expandAndNodeClick(node, e) {
-      if (condition.value.cid_path === node.cid_path) {
+      if (condition.value.cid_path === node.cid_path && !state.isTreeByName) {
         return
       }
 
@@ -1022,8 +1022,21 @@ export default {
               })
 
               if (index === state.expandKeysArr.length - 1) {
+                state.parentArr = []
                 getAllParent(getCurrentNode(key))
+
+                state.parentArr.unshift({
+                  title: $t('$condition5'),
+                  cid_path:
+                    !getAllAuthEnt('AttributeAllCategory') &&
+                    props.type === 'ent'
+                      ? state.treeOption[0].cid_path
+                      : '',
+                  unique_key: null
+                })
+
                 setCurrentKey(key)
+
                 emit('changeBreadcrumb', state.parentArr)
               }
             })
@@ -1071,6 +1084,14 @@ export default {
         }
       } else {
         await initOption()
+        state.parentArr.unshift({
+          title: $t('$condition5'),
+          cid_path:
+            !getAllAuthEnt('AttributeAllCategory') && props.type === 'ent'
+              ? state.treeOption[0].cid_path
+              : '',
+          unique_key: null
+        })
       }
 
       initCondition()
@@ -1080,14 +1101,7 @@ export default {
       } else {
         await getLinkTreeOption('pro')
       }
-      state.parentArr.unshift({
-        title: $t('$condition5'),
-        cid_path:
-          !getAllAuthEnt('AttributeAllCategory') && props.type === 'ent'
-            ? state.treeOption[0].cid_path
-            : '',
-        unique_key: null
-      })
+
       emit('search', state.parentArr)
     })
 

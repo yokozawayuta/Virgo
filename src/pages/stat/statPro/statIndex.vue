@@ -369,7 +369,7 @@ export default {
       return state.condition.tag_group_id
     })
 
-    function changeCid(param) {
+    async function changeCid(param) {
       if (!param.unique_key) {
         state.condition.cid_path = param.cid_path
         state.conditionRef.setCurrentKey(null)
@@ -380,10 +380,10 @@ export default {
         )
         searchData([param])
       } else {
-        state.conditionRef.expandAndNodeClick(
-          state.conditionRef.getCurrentNode(param.unique_key).data,
-          state.conditionRef.getCurrentNode(param.unique_key)
-        )
+        const data = state.conditionRef.getCurrentNode(param.unique_key).data
+        const node = state.conditionRef.getCurrentNode(param.unique_key)
+        await state.conditionRef.loadChildTree(data, node)
+        state.conditionRef.handleNodeClick(data, node)
       }
     }
 
@@ -431,14 +431,13 @@ export default {
           const startMonth = new Date(res.data.data.startMonth)
           const endMonth = new Date(res.data.data.endMonth)
           state.monthOption = getMonthsInRange(startMonth, endMonth)
-          if (state.monthOption.length >= 2) {
+          if (state.monthOption.length >= 14) {
             state.condition.date_start =
-              state.monthOption[state.monthOption.length - 2]
+              state.monthOption[state.monthOption.length - 14]
             state.condition.date_end =
               state.monthOption[state.monthOption.length - 1]
           } else if (state.monthOption.length >= 1) {
-            state.condition.date_start =
-              state.monthOption[state.monthOption.length - 1]
+            state.condition.date_start = state.monthOption[0]
             state.condition.date_end =
               state.monthOption[state.monthOption.length - 1]
           }

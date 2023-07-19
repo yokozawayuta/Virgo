@@ -245,7 +245,7 @@ export default {
       state.legend.forEach((item) => {
         mergedOption.legend.selected[item.title] = item.isActive
       })
-
+      mergedOption.animation = false
       setOption(mergedOption)
 
       init()

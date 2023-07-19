@@ -134,7 +134,7 @@
             id="price"
             @input="price = price.replace(/\D/g, '')"
           ></el-input>
-          {{ $t('$minPrice') }}
+          <span>{{ $t('$minPrice') }}</span>
         </el-radio>
         <el-radio label="price_rate">
           {{ $t('$beforeDayPrice') }}
@@ -144,7 +144,7 @@
             id="percent"
             @input="percent = percent.replace(/^(0+)|[^\d]+/g, '')"
           ></el-input>
-          {{ $t('$minPercent') }}
+          <span>{{ $t('$minPercent') }}</span>
         </el-radio>
       </el-radio-group>
     </div>
@@ -600,12 +600,12 @@ export default defineComponent({
                   onClick={() => {
                     window.open(
                       state.market === 'amazon'
-                        ? `https://ec-test.nint.jp/v/item/itemPriceTrend?Cpage=${
+                        ? `https://ec-test.nint.jp/v/item/detail?Cpage=${
                             state.market
                           }&catalogId=&unique_item_code=${encodeURIComponent(
                             scope.unique_item_code
                           )}&type=price`
-                        : `https://ec-test.nint.jp/v/item/itemRankTrend?Cpage=${
+                        : `https://ec-test.nint.jp/v/item/detail?Cpage=${
                             state.market
                           }&catalogId=&unique_item_code=${encodeURIComponent(
                             scope.unique_item_code
@@ -705,7 +705,6 @@ export default defineComponent({
     }
     getCatalog()
     function getItemData(type, info) {
-      getCatalog(true)
       if (type === 'order') {
         params.value.sort_type = info.prop
         params.value.order_type = info.order === 'descending' ? 'desc' : 'asc'
@@ -978,6 +977,12 @@ export default defineComponent({
   justify-content: flex-start;
   :deep(.el-radio) {
     margin-bottom: 10px;
+  }
+  :deep(.el-radio__label) {
+    display: flex;
+    flex-flow: row nowrap;
+    align-items: center;
+    justify-content: flex-start;
   }
 }
 .small {
