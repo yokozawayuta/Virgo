@@ -238,6 +238,7 @@ export default {
         {
           label: $t('$stat_maker'),
           width: 180,
+          fixed: true,
           render(h, scope) {
             if (scope?.maker_title === $t('$stat_all')) {
               return (
