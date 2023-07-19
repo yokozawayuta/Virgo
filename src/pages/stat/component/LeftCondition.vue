@@ -829,7 +829,7 @@ export default {
     function loadChildTree(data1, node) {
       setTreeHeightAuto()
       setCurrentKey(data1.unique_key)
-      if (node.data.children.length > 0) {
+      if (node.data.children.length > 0 && !state.isTreeByName) {
         node.childNodes = []
 
         const data = node.data.children
@@ -947,7 +947,7 @@ export default {
     }
 
     async function expandAndNodeClick(node, e) {
-      if (condition.value.cid_path === node.cid_path) {
+      if (condition.value.cid_path === node.cid_path && !state.isTreeByName) {
         return
       }
 
