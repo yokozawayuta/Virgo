@@ -48,7 +48,6 @@ import { $t } from 'src/boot/i18n'
 export default defineComponent({
   name: 'DeleteDialog',
   injects: ['showDialog', 'refresh', 'checkedName'],
-  emits: ['clearAllCheckbox'],
   setup(_, { emit }) {
     const route = useRoute()
     const isShow = ref(inject('showDialog'))
