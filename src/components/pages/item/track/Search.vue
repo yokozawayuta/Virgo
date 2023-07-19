@@ -266,6 +266,7 @@ function getData(type, info) {
       // apiとpageのparameterの違いを吸収
       params.catalogId = catalogId
       delete params.market
+      delete params.catalog_id
 
       router.push({ path: route.path, query: params })
 
