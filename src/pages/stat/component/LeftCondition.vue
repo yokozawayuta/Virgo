@@ -809,7 +809,7 @@ export default {
         state.expandKeysArr.push(node.unique_key)
       }
       node.label = geneTreeLabel(node.title, node.status)
-      node.isLeaf = !node.is_parent
+      node.isLeaf = !(node.is_parent * 1)
       if (node.children && node.children.length > 0) {
         // 如果有子节点
         for (let i = 0; i < node.children.length; i++) {

@@ -202,7 +202,7 @@ export default {
               return (
                 <div>
                   <span
-                    class="b-pointer"
+                    class="shop-hover-underline"
                     onClick={() => jumpToShopList(row.platform_shop_code)}
                   >
                     {$t('$hotShop_table20')}
