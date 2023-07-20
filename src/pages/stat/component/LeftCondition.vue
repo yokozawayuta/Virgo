@@ -780,10 +780,10 @@ export default {
             data.forEach((item) => {
               state.expandKeysArr.push(item.unique_key)
               item.label = geneTreeLabel(item.title, item.status)
-              item.isLeaf = !(item.is_parent * 1)
+              item.isLeaf = item.children.length === 0
               item.children.forEach((item2) => {
                 item2.label = geneTreeLabel(item2.title, item2.status)
-                item.isLeaf = !(item.is_parent * 1)
+                item2.isLeaf = !(item2.is_parent * 1)
               })
             })
             state.treeOption = data
