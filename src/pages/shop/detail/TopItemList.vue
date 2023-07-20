@@ -207,17 +207,19 @@ export default {
       // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
       {
         label: $t('$itemName'),
-        width: 70,
+        width: 80,
         fixed: true,
         render(h, scope) {
           return (
-            <img
-              src={scope.item_image}
-              class="b-pointer"
-              width="60"
-              height="60"
-              onClick={() => addItem(scope)}
-            />
+            <div class="img-div">
+              <img
+                class="img-pointer"
+                src={scope.item_image}
+                width="60"
+                height="60"
+                onClick={() => addItem(scope)}
+              />
+            </div>
           )
         }
       },

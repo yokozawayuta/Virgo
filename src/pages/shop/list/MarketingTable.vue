@@ -127,6 +127,7 @@ export default {
           return h(
             <div>
               <a
+                class="shop-hover-underline"
                 href={row.shop_url}
                 target="_blank"
                 v-html={row.shop_title}
