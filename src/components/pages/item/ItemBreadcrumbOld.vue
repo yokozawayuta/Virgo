@@ -42,19 +42,17 @@ export default defineComponent({
   name: 'itemBreadcrumb',
   components: { Render },
   props: {
-    // Filter by Keyword
     filterKeyword: {
       default: ''
     },
     catalogId: {
       default: 0
     },
-    // All or FolderName
     catalogTitle: {
       default: 'ALL'
     },
     itemTitle: {
-      default: '無名の商品'
+      default: '(not set)'
     },
     track_type: {
       default: 'price'
@@ -67,7 +65,9 @@ export default defineComponent({
 
     const linkTo = (name, param) => {
       const market = route.query?.Cpage || 'rakuten'
-      router.push({ name, query: { ...param, Cpage: market } })
+      if (name !== '') {
+        router.push({ name, query: { ...param, Cpage: market } })
+      }
     }
     const state = reactive({
       data: []
@@ -131,7 +131,7 @@ export default defineComponent({
             },
             {
               style: { cursor: 'unset', color: '#333' },
-              linkName: 'searchItem',
+              linkName: '',
               linkParam: { catalogId: props.catalogId },
               title: $t('$searchItem')
             }
@@ -164,7 +164,7 @@ export default defineComponent({
           state.data.push({
             style: { cursor: 'unset', color: '#333' },
             linkName: '',
-            linkParam: { catalogId: props.catalogId },
+            linkParam: {},
             title: $t('$itemAll') // 商品一覧
           })
           // filter by Keyword
@@ -194,7 +194,7 @@ export default defineComponent({
             },
             {
               style: { cursor: 'unset', color: '#333' },
-              linkName: 'searchItem',
+              linkName: '',
               linkParam: { catalogId: props.catalogId },
               title: $t('$trendItem')
             }
@@ -217,7 +217,7 @@ export default defineComponent({
             },
             {
               style: { cursor: 'unset', color: '#333' },
-              linkName: 'searchItem',
+              linkName: '',
               linkParam: { catalogId: 0 },
               title: $t('$trackItem')
             }
@@ -231,7 +231,7 @@ export default defineComponent({
                 style: { cursor: 'pointer', color: '#337ab7' },
                 linkName: 'catalogList',
                 linkParam: { catalogId: props.catalogId },
-                title: $t('$itemAll')
+                title: $t('$allFolders')
               },
               {
                 style: { cursor: 'unset', color: '#333' },
@@ -246,7 +246,7 @@ export default defineComponent({
                 style: { cursor: 'pointer', color: '#337ab7' },
                 linkName: 'catalogList',
                 linkParam: { catalogId: props.catalogId },
-                title: $t('$itemAll')
+                title: $t('$allFolders')
               },
               {
                 style: { cursor: 'unset', color: '#333' },
