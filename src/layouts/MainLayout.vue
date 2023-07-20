@@ -1,5 +1,5 @@
 <template>
-  <q-layout view="hhh lpr fff" v-if="load">
+  <q-layout view="hhh lpr fff" v-if="load" style="min-width: 1200px">
     <!-- header -->
     <q-header class="header">
       <q-toolbar

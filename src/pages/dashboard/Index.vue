@@ -22,7 +22,7 @@
       </NButton>
     </el-row>
 
-    <div v-if="layoutDataLoaded && !noReports">
+    <div v-if="!noReports">
       <grid-layout
         :layout="layoutData"
         :col-num="layoutConfig.collomn"
@@ -186,7 +186,6 @@ export default {
 
       const index = reports.value.map((item) => item.reportId).indexOf(reportId)
       reports.value.splice(index, 1)
-
       nextTick(() => {
         layoutState.layoutDataLoaded = true
         if (reports.value.length === 0) {
@@ -213,6 +212,11 @@ export default {
       } else {
         copyReport(info.reportId, info.reportType, info.reportTitle)
       }
+
+      setTimeout(() => {
+        document.getElementsByClassName('vue-grid-layout')[0].style.height =
+          '10px'
+      }, 300)
     }
 
     function linkTo(routeName) {
