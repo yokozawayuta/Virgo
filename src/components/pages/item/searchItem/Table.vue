@@ -82,7 +82,15 @@
   <ItemCompare />
 </template>
 <script>
-import { defineComponent, inject, reactive, toRefs, ref, computed } from 'vue'
+import {
+  defineComponent,
+  inject,
+  reactive,
+  toRefs,
+  ref,
+  computed,
+  watch
+} from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { ElMessage, ElTooltip } from 'element-plus'
@@ -169,7 +177,8 @@ export default defineComponent({
       checkedName: inject('checkedName'),
       showDialog: inject('showDialog'),
       formSize: inject('formSize'),
-      tableName: []
+      tableName: [],
+      myCurPage: null
     })
     // end of state
 
@@ -848,6 +857,7 @@ export default defineComponent({
     }
 
     const resultFunction = (data) => {
+      state.myCurPage = curPage.value
       return data
     }
 
@@ -858,6 +868,13 @@ export default defineComponent({
       apiFunc: searchItem,
       resultFunc: resultFunction
     }
+
+    watch(
+      () => state.myCurPage,
+      () => {
+        clearAllCheckbox()
+      }
+    )
 
     const {
       loading,

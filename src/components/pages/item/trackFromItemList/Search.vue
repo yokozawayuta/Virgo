@@ -12,6 +12,9 @@
         <NDatePicker v-model="state.dateStart" :clearable="false"></NDatePicker>
         <span class="b-margin10">〜</span>
         <NDatePicker v-model="state.dateEnd" :clearable="false"></NDatePicker>
+        <div class="errorMsg errorMsg1 q-ml-md" v-if="!state.passValidate">
+          {{ $t('$errorMsg') }}
+        </div>
       </el-form-item>
       <span @click="getData('search', '')" class="item-search">
         {{ $t('$search') }}
@@ -83,7 +86,7 @@
 </template>
 
 <script setup>
-import { reactive } from 'vue'
+import { reactive, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import dayjs from 'dayjs'
@@ -154,7 +157,8 @@ const state = reactive({
   itemName: '',
   selectedTrackType: '',
   tableName: [],
-  pageSize: 20
+  pageSize: 20,
+  passValidate: true
 })
 state.selectedTrackType = selectedTrackType()
 
@@ -234,6 +238,9 @@ function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
 }
 
 function getData(type, info) {
+  if (!state.passValidate) {
+    return
+  }
   const params = getParams()
 
   state.tableName = tableRow.getTable(params.track_type)
@@ -275,6 +282,31 @@ function selectedTrackType() {
 function getAllAuthPro(auth) {
   return store.getters['example/getAllAuthPro'](auth)
 }
+
+watch(
+  () => state.dateEnd,
+  () => {
+    validate()
+  }
+)
+watch(
+  () => state.dateStart,
+  () => {
+    validate()
+  }
+)
+const validate = () => {
+  nextTick(() => {
+    state.passValidate = true
+    if (state.dateStart && state.dateEnd) {
+      const date1 = new Date(state.dateStart)
+      const date2 = new Date(state.dateEnd)
+      if (Date.parse(date1) > Date.parse(date2)) {
+        state.passValidate = false
+      }
+    }
+  })
+}
 </script>
 
 <style scoped lang="scss">
@@ -299,5 +331,14 @@ function getAllAuthPro(auth) {
   margin-top: 0;
   padding-bottom: 8px;
   padding-top: 8px;
+}
+
+.errorMsg {
+  color: red;
+}
+
+.errorMsg1 {
+  height: 44px;
+  line-height: 22px;
 }
 </style>

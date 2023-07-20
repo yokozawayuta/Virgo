@@ -1,5 +1,8 @@
 <template>
-  <ItemCompareSalesCondition @emitSearch="emitSearch" />
+  <ItemCompareSalesCondition
+    @emitSearch="emitSearch"
+    @validate="emitValidate"
+  />
   <ItemCompareSalesChart :loading="loading" @download="emitDownload" />
 </template>
 <script>
@@ -26,7 +29,7 @@ export default defineComponent({
       default: false
     }
   },
-  emits: ['download', 'emitSearch'],
+  emits: ['download', 'emitSearch', 'validate'],
   setup(_, { emit }) {
     const state = reactive({
       result: inject('monthlySalesResult'),
@@ -43,6 +46,10 @@ export default defineComponent({
       emit('download', type)
     }
 
+    const emitValidate = () => {
+      emit('validate')
+    }
+
     watch(
       () => state.dateEnd,
       () => {
@@ -53,6 +60,7 @@ export default defineComponent({
     )
 
     return {
+      emitValidate,
       emitDownload,
       emitSearch,
       ...toRefs(state)
