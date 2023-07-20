@@ -7,6 +7,9 @@
         <div class="q-mr-md">
           <NDatePicker v-model="dateEnd" />
         </div>
+        <div class="errorMsg errorMsg1 q-mr-md" v-if="!passValidate">
+          {{ $t('$errorMsg') }}
+        </div>
         <NButton colorType="blue" @click="fetchDailyData()">
           {{ $t('$search') }}
         </NButton>
@@ -42,7 +45,14 @@
   </ResultFrame>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, onMounted } from 'vue'
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  onMounted,
+  nextTick,
+  watch
+} from 'vue'
 import { useRoute } from 'vue-router'
 
 import {
@@ -98,10 +108,14 @@ export default defineComponent({
       chartKey: 0,
       loading: false,
       loading2: false,
-      ...initDate()
+      ...initDate(),
+      passValidate: true
     })
 
     const fetchDailyData = () => {
+      if (!state.passValidate) {
+        return
+      }
       const uic =
         state.platform_shop_code !== ''
           ? decodeURIComponent(route?.query?.unique_item_code)
@@ -219,7 +233,33 @@ export default defineComponent({
     onMounted(() => {
       fetchDailyData()
     })
+    watch(
+      () => state.dateEnd,
+      () => {
+        validate()
+      }
+    )
+    watch(
+      () => state.dateStart,
+      () => {
+        validate()
+      }
+    )
+    function validate() {
+      nextTick(() => {
+        state.passValidate = true
+        if (state.dateStart && state.dateEnd) {
+          const date1 = new Date(state.dateStart)
+          const date2 = new Date(state.dateEnd)
+          if (Date.parse(date1) > Date.parse(date2)) {
+            state.passValidate = false
+          }
+        }
+      })
+    }
+
     return {
+      validate,
       filterFunction,
       fetchDailyData,
       fetchDailyTitleData,
@@ -237,5 +277,14 @@ export default defineComponent({
 
 :deep(.el-form-item) {
   margin-bottom: 0;
+}
+
+.errorMsg {
+  color: red;
+}
+
+.errorMsg1 {
+  height: 44px;
+  line-height: 22px;
 }
 </style>

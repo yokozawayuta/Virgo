@@ -279,7 +279,6 @@ export default {
         {
           label: $t('$stat_brand'),
           width: 180,
-          fixed: true,
           prop: 'brand_name',
           headerRender(h, scope) {
             return (
@@ -294,7 +293,6 @@ export default {
           label: $t('$stat_ASIN'),
           width: 150,
           prop: 'asin',
-          fixed: true,
           render(h, scope) {
             if (scope?.maker_title === $t('$stat_all')) {
               return (
@@ -324,7 +322,6 @@ export default {
         {
           label: $t('$stat_JAN'),
           width: 150,
-          fixed: true,
           prop: 'jan',
           fitColumn: true,
           render(h, scope) {
@@ -371,7 +368,6 @@ export default {
         {
           label: $t('$stat_sale_first_month'),
           width: 120,
-          fixed: true,
           prop: 'first_date'
         },
         {

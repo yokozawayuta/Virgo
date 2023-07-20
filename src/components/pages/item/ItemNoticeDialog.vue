@@ -66,11 +66,11 @@ export default defineComponent({
       noticeItems(params)
         .then((res) => {
           ElMessage.success(res.data.data.success + $t('$itemTrackSuccess'))
+          clearAllCheckbox()
         })
         .catch((res) => {
           errorHandler(res)
         })
-
       hideDialog()
     }
     const errorHandler = (res) => {
@@ -87,6 +87,18 @@ export default defineComponent({
         return trimmed
       } else {
         return string
+      }
+    }
+    const clearAllCheckbox = () => {
+      state.uniqueItemCodes = []
+      state.checkedName = []
+      const el = document.getElementsByClassName('each-check')
+      for (const element of el) {
+        element.checked = false
+      }
+      const el2 = document.getElementsByClassName('all-check')
+      for (const element2 of el2) {
+        element2.checked = false
       }
     }
     return {

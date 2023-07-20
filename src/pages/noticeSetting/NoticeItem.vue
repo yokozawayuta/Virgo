@@ -600,12 +600,12 @@ export default defineComponent({
                   onClick={() => {
                     window.open(
                       state.market === 'amazon'
-                        ? `https://ec-test.nint.jp/v/item/itemPriceTrend?Cpage=${
+                        ? `https://ec-test.nint.jp/v/item/detail?Cpage=${
                             state.market
                           }&catalogId=&unique_item_code=${encodeURIComponent(
                             scope.unique_item_code
                           )}&type=price`
-                        : `https://ec-test.nint.jp/v/item/itemRankTrend?Cpage=${
+                        : `https://ec-test.nint.jp/v/item/detail?Cpage=${
                             state.market
                           }&catalogId=&unique_item_code=${encodeURIComponent(
                             scope.unique_item_code
@@ -705,7 +705,6 @@ export default defineComponent({
     }
     getCatalog()
     function getItemData(type, info) {
-      getCatalog(true)
       if (type === 'order') {
         params.value.sort_type = info.prop
         params.value.order_type = info.order === 'descending' ? 'desc' : 'asc'

@@ -7,6 +7,7 @@
           v-model:endMonth="dateEnd"
           :monthArr="monthOption"
           class="q-mr-md"
+          @validate="validate"
         />
         <NButton colorType="blue" @click.stop="fetchMonthlyData()">
           {{ $t('$search') }}
@@ -28,7 +29,7 @@
   </ResultFrame>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, onMounted } from 'vue'
+import { defineComponent, reactive, toRefs, onMounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 
 import {
@@ -78,7 +79,8 @@ export default defineComponent({
       loading: false,
       result: null,
       chartKey: 0,
-      monthOption: []
+      monthOption: [],
+      passValidate: true
     })
 
     const generateMonthOption = () => {
@@ -91,6 +93,9 @@ export default defineComponent({
     }
 
     const fetchMonthlyData = () => {
+      if (!state.passValidate) {
+        return
+      }
       const uic =
         state.platform_shop_code !== ''
           ? [decodeURIComponent(route?.query?.unique_item_code)]
@@ -130,7 +135,18 @@ export default defineComponent({
       }
       NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, type)
     }
-
+    const validate = () => {
+      nextTick(() => {
+        state.passValidate = true
+        if (state.dateStart && state.dateEnd) {
+          const date1 = new Date(state.dateStart)
+          const date2 = new Date(state.dateEnd)
+          if (Date.parse(date1) > Date.parse(date2)) {
+            state.passValidate = false
+          }
+        }
+      })
+    }
     generateMonthOption()
 
     onMounted(() => {
@@ -138,6 +154,7 @@ export default defineComponent({
     })
 
     return {
+      validate,
       fetchMonthlyData,
       handleDownload,
       ...toRefs(prop),
@@ -157,6 +174,7 @@ export default defineComponent({
 }
 
 :deep(.errorMsg) {
+  line-height: 44px;
   margin-bottom: 0;
   margin-left: 6px;
 }

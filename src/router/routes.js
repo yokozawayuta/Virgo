@@ -118,7 +118,7 @@ const routes = [
             component: () => import('pages/item/itemPriceTrend.vue')
           },
           {
-            path: 'detail',
+            path: 'asinDetail',
             name: 'itemPriceTrendSingle',
             component: () => import('pages/item/itemPriceTrendSingle.vue')
           },

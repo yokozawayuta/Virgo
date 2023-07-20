@@ -30,6 +30,9 @@
             v-model="condition.endDate"
             @change="updateEndDate"
           ></NDatePicker>
+          <div class="errorMsg errorMsg1 q-ml-md" v-if="!passValidate">
+            {{ $t('$errorMsg') }}
+          </div>
         </el-form-item>
       </template>
       <el-row :gutter="10" class="btn-wrapper">
@@ -66,7 +69,8 @@ export default defineComponent({
     NDatePicker
   },
   props: {
-    conditionState: {}
+    conditionState: {},
+    passValidate: {}
   },
   emits: [
     'updateStartMonth',
@@ -135,5 +139,14 @@ export default defineComponent({
 
 :deep(.el-input__wrapper) {
   width: 116px;
+}
+
+.errorMsg {
+  color: red;
+}
+
+.errorMsg1 {
+  height: 44px;
+  line-height: 22px;
 }
 </style>

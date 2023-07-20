@@ -80,7 +80,9 @@ export default {
       shopData: []
     })
     function close() {
+      state.shopData = []
       state.visiable = false
+      setToLocalstorage()
     }
     function open() {
       state.visiable = true

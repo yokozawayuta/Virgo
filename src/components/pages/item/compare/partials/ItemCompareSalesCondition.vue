@@ -9,6 +9,7 @@
               v-model:endMonth="dateEnd"
               :monthArr="monthOption"
               class="q-mr-md"
+              @validate="validate"
             />
             <NButton type="default" colorType="blue" @click="emitSearch()">
               {{ $t('$search') }}
@@ -26,7 +27,8 @@ import {
   toRefs,
   watch,
   onMounted,
-  inject
+  inject,
+  nextTick
 } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -44,14 +46,15 @@ export default defineComponent({
   provides: [],
   injects: ['dateStart', 'dateEnd'],
   props: {},
-  emits: ['emitSearch'],
+  emits: ['emitSearch', 'validate'],
   setup(_, { emit }) {
     const route = useRoute()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
       dateStart: inject('dateStart'),
       dateEnd: inject('dateEnd'),
-      monthOption: []
+      monthOption: [],
+      passValidate: true
     })
 
     const generateMonthOption = () => {
@@ -65,7 +68,24 @@ export default defineComponent({
     generateMonthOption()
 
     const emitSearch = () => {
+      if (!state.passValidate) {
+        return
+      }
       emit('emitSearch')
+    }
+
+    const validate = () => {
+      nextTick(() => {
+        state.passValidate = true
+        if (state.dateStart && state.dateEnd) {
+          const date1 = new Date(state.dateStart)
+          const date2 = new Date(state.dateEnd)
+          if (Date.parse(date1) > Date.parse(date2)) {
+            state.passValidate = false
+          }
+        }
+      })
+      emit('validate')
     }
 
     watch(
@@ -78,6 +98,7 @@ export default defineComponent({
     })
 
     return {
+      validate,
       emitSearch,
       ...toRefs(state)
     }
@@ -99,11 +120,18 @@ export default defineComponent({
 }
 
 :deep(.errorMsg) {
-  margin-bottom: 0;
   margin-left: 6px;
 }
 
 :deep(.el-input__wrapper) {
   width: 116px;
+}
+
+.errorMsg {
+  color: red;
+}
+
+.errorMsg1 {
+  line-height: 44px;
 }
 </style>

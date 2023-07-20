@@ -208,7 +208,8 @@ export default defineComponent({
       refresh: inject('refresh'),
       ngList: inject('ngList'),
       tableName: [],
-      cid_path: route.query?.cid_path
+      cid_path: route.query?.cid_path,
+      myCurPage: null
     })
     // end of state
 
@@ -882,6 +883,7 @@ export default defineComponent({
         .catch((res) => {
           errorHandler(res)
         })
+      clearAllCheckbox()
     }
 
     const selectAllCheckBox = (checked) => {
@@ -985,6 +987,7 @@ export default defineComponent({
           errorHandler(res)
         })
       state.showDialog = false
+      clearAllCheckbox()
     }
 
     const params = reactive({
@@ -1016,6 +1019,7 @@ export default defineComponent({
       })
     }
     const resultFunction = (data) => {
+      state.myCurPage = curPage.value
       nextTick(() => {
         generateNgList(data)
       })
@@ -1045,6 +1049,12 @@ export default defineComponent({
         if (newVal) {
           queryData(curPage.value, true)
         }
+      }
+    )
+    watch(
+      () => state.myCurPage,
+      () => {
+        clearAllCheckbox()
       }
     )
 

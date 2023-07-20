@@ -14,11 +14,20 @@
     <ItemCompareResultTable
       @download="handleDownload"
       @emitSearch="fetchData"
+      @validate="validate"
     />
   </div>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, ref, provide, watch } from 'vue'
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  ref,
+  provide,
+  watch,
+  nextTick
+} from 'vue'
 import { useRoute } from 'vue-router'
 
 // import { cloneDeep } from 'lodash'
@@ -53,7 +62,8 @@ export default defineComponent({
       uniqueItemCodes: history.state.uniqueItemCodes,
       loading: false,
       loading2: false,
-      isShop: route.path.indexOf('/shop/') > -1
+      isShop: route.path.indexOf('/shop/') > -1,
+      passValidate: true
     })
     const dateStartRef = ref('')
     provide('dateStart', dateStartRef)
@@ -132,6 +142,9 @@ export default defineComponent({
     }
 
     const fetchMonthlyData = () => {
+      if (!state.passValidate) {
+        return
+      }
       let uic = []
       const itemData = state.isShop
         ? getCompareShop((route.query.Cpage || 'rakuten') + 'NewItemIds')
@@ -186,6 +199,19 @@ export default defineComponent({
       fetchMonthlyData()
     }
 
+    const validate = () => {
+      nextTick(() => {
+        state.passValidate = true
+        if (dateStartRef.value && dateEndRef.value) {
+          const date1 = new Date(dateStartRef.value)
+          const date2 = new Date(dateEndRef.value)
+          if (Date.parse(date1) > Date.parse(date2)) {
+            state.passValidate = false
+          }
+        }
+      })
+    }
+
     watch(
       () => dayStartRef.value,
       () => {
@@ -196,6 +222,7 @@ export default defineComponent({
     )
 
     return {
+      validate,
       handleDownload,
       fetchData,
       fetchDailyData,
