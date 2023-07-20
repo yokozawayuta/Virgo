@@ -182,17 +182,19 @@ export default {
       // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
       {
         label: $t('$itemName'),
-        width: 70,
+        width: 80,
         fixed: true,
         render(h, scope) {
           return (
-            <img
-              src={scope.item_image}
-              class="b-pointer"
-              width="60"
-              height="60"
-              onClick={() => addItem(scope)}
-            />
+            <div class="img-div">
+              <img
+                class="img-pointer"
+                src={scope.item_image}
+                width="60"
+                height="60"
+                onClick={() => addItem(scope)}
+              />
+            </div>
           )
         }
       },
@@ -519,9 +521,9 @@ export default {
           return (
             <div>
               <AddBtnVue
-                value={scope.has_notice_price}
+                value={scope.has_notice_title}
                 unique_item_code={scope.unique_item_code}
-                type="price"
+                type="title"
                 market={state.market}
                 platform_shop_code={state.platform_shop_code}
                 key={scope.unique_item_code}
@@ -530,9 +532,9 @@ export default {
                 }
               ></AddBtnVue>
               <AddBtnVue
-                value={scope.has_notice_title}
+                value={scope.has_notice_price}
                 unique_item_code={scope.unique_item_code}
-                type="title"
+                type="price"
                 market={state.market}
                 platform_shop_code={state.platform_shop_code}
                 key={scope.unique_item_code}
