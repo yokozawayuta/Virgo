@@ -1,7 +1,7 @@
 import { _post } from 'boot/axios'
 import dayjs from 'dayjs'
-import { ElMessage } from 'element-plus'
 
+import { $t } from 'src/boot/i18n'
 import { messageBox } from 'src/util/messagebox'
 
 import Validator from './validator'
@@ -30,13 +30,7 @@ export function setReport(params) {
       key: 'report_title',
       rules: ['noEmpty'],
       params: ['report_title'],
-      errorHandle: () => {
-        ElMessage({
-          message: `レポート名を入力してください`,
-          type: 'error',
-          dangerouslyUseHTMLString: true
-        })
-      }
+      errorHandle: messageBox($t('$dashboard_warning'))
     }
   ]
   if (params.report_type === 2) {
@@ -54,103 +48,39 @@ export function setReport(params) {
       key: 'platform_shop_codes',
       rules: ['endIsBiggerThanStart'],
       params: ['sales_rise_start', 'sales_rise_end'],
-      errorHandle: () => {
-        ElMessage({
-          message: `金額が不正です。`,
-          type: 'error',
-          dangerouslyUseHTMLString: true
-        })
-      }
+      errorHandle: messageBox($t('$dashboard_warning1'))
     })
     rules.push({
       key: 'cid_path',
       rules: ['noEmpty'],
-      errorHandle: () => {
-        ElMessage({
-          message: `変更できませんでした。<br/>
-          カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
-          type: 'error',
-          dangerouslyUseHTMLString: true
-        })
-      }
+      errorHandle: messageBox($t('$dashboard_warning2'))
     })
   }
   if (params.report_type === 3 && params.date_type === 'month') {
     rules.push({
       key: 'cid_path',
       rules: ['noEmpty'],
-      errorHandle: () => {
-        ElMessage({
-          message: `ジャンルを選択してください`,
-          type: 'error',
-          dangerouslyUseHTMLString: true
-        })
-      }
+      errorHandle: messageBox($t('$dashboard_warning3'))
     })
   }
   if (params.report_type === 3 && params.date_type === 'day') {
     rules.push({
       key: 'platform_shop_codes',
       rules: ['noEmpty'],
-      errorHandle: () => {
-        ElMessage({
-          message: `比較するショップを選択してください。`,
-          type: 'error',
-          dangerouslyUseHTMLString: true
-        })
-      }
+      errorHandle: messageBox($t('$dashboard_warning4'))
     })
     if (params.date_range === 'fixed_date') {
       rules.push({
         key: 'fixed_date_start',
-        rules: [
-          (start, end) => {
-            if (end && start) {
-              if (
-                new Date(end).getTime() - new Date(start).getTime() >
-                13 * 24 * 3600 * 1000
-              ) {
-                return false
-              } else {
-                return true
-              }
-            } else {
-              return false
-            }
-          }
-        ],
+        rules: ['dayRangIn14Day'],
         params: ['fixed_date_start', 'fixed_date_end'],
-        errorHandle: () => {
-          ElMessage({
-            message: `14週間以上の選択はできません`,
-            type: 'error',
-            dangerouslyUseHTMLString: true
-          })
-        }
+        errorHandle: messageBox($t('$dashboard_warning5'))
       })
       rules.push({
         key: 'fixed_date_start',
-        rules: [
-          (start, end) => {
-            if (end && start) {
-              if (new Date(end).getTime() < new Date(start).getTime()) {
-                return false
-              } else {
-                return true
-              }
-            } else {
-              return false
-            }
-          }
-        ],
+        rules: ['timeEndIsBiggerThanStart'],
         params: ['fixed_date_start', 'fixed_date_end'],
-        errorHandle: () => {
-          ElMessage({
-            message: `選択日に誤りがあります。`,
-            type: 'error',
-            dangerouslyUseHTMLString: true
-          })
-        }
+        errorHandle: 'errorTime'
       })
     }
   }
@@ -158,26 +88,12 @@ export function setReport(params) {
     rules.push({
       key: 'platform_shop_code',
       rules: ['noEmpty'],
-      errorHandle: () => {
-        ElMessage({
-          message: `変更できませんでした。<br/>
-          カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
-          type: 'error',
-          dangerouslyUseHTMLString: true
-        })
-      }
+      errorHandle: messageBox($t('$dashboard_warning2'))
     })
     rules.push({
       key: 'cid_path',
       rules: ['noEmpty'],
-      errorHandle: () => {
-        ElMessage({
-          message: `変更できませんでした。<br/>
-          カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
-          type: 'error',
-          dangerouslyUseHTMLString: true
-        })
-      }
+      errorHandle: messageBox($t('$dashboard_warning2'))
     })
 
     if (params.date_range !== 'fixed_date') {
@@ -186,40 +102,16 @@ export function setReport(params) {
     } else {
       rules.push({
         key: 'fixed_date_start',
-        rules: ['endIsBiggerThanStart'],
+        rules: ['timeEndIsBiggerThanStart'],
         params: ['fixed_date_start', 'fixed_date_end'],
-        errorHandle: () => {
-          ElMessage({
-            message: `選択日に誤りがあります。`,
-            type: 'error',
-            dangerouslyUseHTMLString: true
-          })
-        }
+        errorHandle: messageBox($t('$dashboard_warning6'))
       })
 
       rules.push({
         key: 'fixed_date_start',
-        rules: [
-          (start, end) => {
-            if (end * 1 && start * 1) {
-              if (end - start > 13) {
-                return false
-              } else {
-                return true
-              }
-            } else {
-              return false
-            }
-          }
-        ],
+        rules: ['dayRangIn14Day'],
         params: ['fixed_date_start', 'fixed_date_end'],
-        errorHandle: () => {
-          ElMessage({
-            message: `14週間以上の選択はできません`,
-            type: 'error',
-            dangerouslyUseHTMLString: true
-          })
-        }
+        errorHandle: messageBox($t('$dashboard_warning5'))
       })
 
       rules.push({
@@ -276,13 +168,7 @@ export function setReport(params) {
           }
         ],
         params: ['fixed_date_start', 'fixed_date_end'],
-        errorHandle: () => {
-          ElMessage({
-            message: `未来日の選択はできません`,
-            type: 'error',
-            dangerouslyUseHTMLString: true
-          })
-        }
+        errorHandle: messageBox($t('$dashboard_warning7'))
       })
     }
   }
@@ -298,21 +184,8 @@ export function setReport(params) {
     if (params.report_type === 5) {
       rules.push({
         key: 'rate',
-        rules: [
-          (rate) => {
-            if (rate * 1 <= 100) {
-              return false
-            } else {
-              return true
-            }
-          }
-        ],
-
-        errorHandle: () => {
-          messageBox(
-            '販売量倍率(%) は100％より大きい値で設定する必要があります。'
-          )
-        }
+        rules: ['rateMaxNumber'],
+        errorHandle: messageBox($t('$dashboard_warning8'))
       })
 
       rules.push({
@@ -327,14 +200,7 @@ export function setReport(params) {
     rules.push({
       key: 'cid_path',
       rules: ['noEmpty'],
-      errorHandle: () => {
-        ElMessage({
-          message: `変更できませんでした。<br/>
-          カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
-          type: 'error',
-          dangerouslyUseHTMLString: true
-        })
-      }
+      errorHandle: messageBox($t('$dashboard_warning2'))
     })
 
     rules.push({
@@ -384,14 +250,7 @@ export function setReport(params) {
     rules.push({
       key: 'cid_path',
       rules: ['noEmpty'],
-      errorHandle: () => {
-        ElMessage({
-          message: `変更できませんでした。<br/>
-          カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！`,
-          type: 'error',
-          dangerouslyUseHTMLString: true
-        })
-      }
+      errorHandle: messageBox($t('$dashboard_warning2'))
     })
   }
 
@@ -429,13 +288,7 @@ export function copyReport(params) {
       key: 'report_title',
       rules: ['noEmpty'],
       params: ['report_title'],
-      errorHandle: () => {
-        ElMessage({
-          message: `レポート名を入力してください`,
-          type: 'error',
-          dangerouslyUseHTMLString: true
-        })
-      }
+      errorHandle: messageBox($t('$dashboard_warning'))
     }
   ]
   const validator = new Validator(rules, params)
@@ -499,13 +352,7 @@ export function updateReportTitle(params) {
       key: 'report_title',
       rules: ['noEmpty'],
       params: ['report_title'],
-      errorHandle: () => {
-        ElMessage({
-          message: `レポート名を入力してください`,
-          type: 'error',
-          dangerouslyUseHTMLString: true
-        })
-      }
+      errorHandle: messageBox($t('$dashboard_warning'))
     }
   ]
   const validator = new Validator(rules, params)

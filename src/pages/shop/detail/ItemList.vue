@@ -85,6 +85,7 @@
             layout="prev, pager, next"
             :total="totalNum"
             v-model:current-page="curPage"
+            @current-change="handleCurrentChange"
             :pageSize="pageSize"
             class="b-justify-end q-mt-md"
           />
@@ -693,22 +694,10 @@ export default {
       } else if (type === 'download') {
         NDownLoad({ ...params, dl_type: info }, '/shop/get-item-list', info)
       } else if (type === 'search') {
-        if (
-          params.item_code === state.itemCode &&
-          params.item_keyword_like === state.itemTitle &&
-          params.cid_path === state.cidPath
-        ) {
-          // 页面条件不变
-          loading.value = true
-          setTimeout(() => {
-            loading.value = false
-          }, 1000)
-        } else {
-          params.cid_path = state.cidPath
-          params.item_keyword_like = state.itemTitle
-          params.item_code = state.itemCode
-          queryData(1, true)
-        }
+        params.cid_path = state.cidPath
+        params.item_keyword_like = state.itemTitle
+        params.item_code = state.itemCode
+        queryData(1, true)
       }
     }
     function addItem(row) {
@@ -734,6 +723,15 @@ export default {
         }
       })
     }
+    function handleCurrentChange() {
+      state.showCategory = false
+      state.cidPath = params.cid_path
+      state.itemTitle = params.item_keyword_like
+      state.itemCode = params.item_code
+      nextTick(() => {
+        state.showCategory = true
+      })
+    }
     return {
       ...toRefs(state),
       getAllAuthPro,
@@ -748,7 +746,8 @@ export default {
       getData,
       getCategory,
       headerMethod,
-      goToCompare
+      goToCompare,
+      handleCurrentChange
     }
   }
 }
