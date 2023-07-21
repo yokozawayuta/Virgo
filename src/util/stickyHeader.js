@@ -1,12 +1,10 @@
 function handleScroll(el, newDomId) {
-  console.log(el)
   const heightTop = el.getBoundingClientRect().top // 距离顶部高度
   const dom = el.getElementsByClassName('el-table__header-wrapper')[0]
   const bodyDom = el.getElementsByClassName('el-table__body-wrapper')[0]
   const tableDom = el.getElementsByClassName('el-table__inner-wrapper')[0]
   const bodyDom2 = el.getElementsByClassName('el-scrollbar__wrap')[0]
   const windowScrollLeft = el.getBoundingClientRect().left + 'px'
-  console.log(el.getBoundingClientRect())
   const height = el.getBoundingClientRect().height
   if (dom) {
     if (-height <= heightTop && heightTop < 0) {

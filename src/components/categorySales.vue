@@ -75,6 +75,7 @@ export default {
       state.categoryList = []
       params.cid_path = prop.cidPath
       state.lastData = await getData(params)
+      const lastList = state.lastData.list
       title = state.lastData.cid_path_title
       const obj = {
         cidPath: '',
@@ -82,6 +83,7 @@ export default {
         level: state.lastData?.cid_paths?.length
       }
       if (prop.cidPath === '') {
+        // 初始化
         if (state.lastData.list.length > 0) {
           const list = cloneDeep(state.lastData.list)
           obj.list = formatter(list)
@@ -91,26 +93,38 @@ export default {
         emit('callback', '', 'ALL', true)
       } else {
         for (let i = 0; i < state.lastData.cid_paths.length; i++) {
-          params.cid_path = state.lastData.cid_paths[i]
-          const data = await getData(params)
-          title = data.cid_path_title
-          if (title !== 'all') {
-            state.selectCategory.push({
-              cid_path_title: data.cid_path_title,
-              cid_path: params.cid_path,
-              level: i
-            })
-          }
-          if (data.list.length > 0) {
+          if (i < state.lastData.cid_paths.length - 1) {
+            params.cid_path = state.lastData.cid_paths[i]
+            const data = await getData(params)
+            title = data.cid_path_title
+            if (title !== 'all') {
+              state.selectCategory.push({
+                cid_path_title: data.cid_path_title,
+                cid_path: params.cid_path,
+                level: i
+              })
+            }
+            if (data.list.length > 0) {
+              const obj = {
+                cidPath:
+                  i === state.lastData.cid_paths.length - 1
+                    ? ''
+                    : state.lastData.cid_paths[i + 1],
+                list: [],
+                level: i + 1
+              }
+              obj.list = formatter(data.list)
+              state.categoryList.push(obj)
+            }
+          } else {
             const obj = {
               cidPath:
                 i === state.lastData.cid_paths.length - 1
                   ? ''
                   : state.lastData.cid_paths[i + 1],
-              list: [],
+              list: formatter(lastList),
               level: i + 1
             }
-            obj.list = formatter(data.list)
             state.categoryList.push(obj)
           }
         }

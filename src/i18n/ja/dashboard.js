@@ -183,5 +183,16 @@ export default {
   $dashboard_grow_title19: '商品施策一覽',
   $dashboard_grow_title20: 'カスタム({value})',
   $dashboard_grow_title21: '過去14日間({value})',
-  $dashboard_grow_title22: '单位(千円)'
+  $dashboard_grow_title22: '单位(千円)',
+  $dashboard_warning: 'レポート名を入力してください',
+  $dashboard_warning1: '金額が不正です。',
+  $dashboard_warning2:
+    '変更できませんでした。<br/>カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！',
+  $dashboard_warning3: 'ジャンルを選択してください',
+  $dashboard_warning4: '比較するショップを選択してください。',
+  $dashboard_warning5: '14週間以上の選択はできません',
+  $dashboard_warning6: '選択日に誤りがあります。',
+  $dashboard_warning7: '未来日の選択はできません',
+  $dashboard_warning8:
+    '販売量倍率(%) は100％より大きい値で設定する必要があります。'
 }
