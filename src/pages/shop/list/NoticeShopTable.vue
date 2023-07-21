@@ -422,7 +422,8 @@ export default {
     getTableName()
 
     function format(result) {
-      result.forEach((item) => {
+      result.forEach((item, index) => {
+        item.rk = index + 1
         item.item_num = numFormat(item.item_num)
         item.hot_item_num = numFormat(item.hot_item_num)
         item.last_7_sales = numFormat((item.last_7_sales * 1) / 1000)
@@ -462,27 +463,42 @@ export default {
           width: 50,
           fixed: true,
           render(h, row) {
-            return (
-              <div>
-                <div
-                  onClick={() => emitOrder(row.platform_shop_code, 'top')}
-                  style="background-image:url(button-group2.png); background-position: -178px -149px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
-                ></div>
-                <div
-                  onClick={() => emitOrder(row.platform_shop_code, 'up')}
-                  style="background-image:url(button-group2.png); background-position: -200px -149px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
-                ></div>
-                <br />
-                <div
-                  onClick={() => emitOrder(row.platform_shop_code, 'bottom')}
-                  style="background-image:url(button-group2.png); background-position: -178px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
-                ></div>
-                <div
-                  onClick={() => emitOrder(row.platform_shop_code, 'down')}
-                  style="background-image:url(button-group2.png); background-position: -200px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
-                ></div>
-              </div>
-            )
+            if (row.rk === 1) {
+              return (
+                <div>
+                  <div
+                    onClick={() => emitOrder(row.platform_shop_code, 'bottom')}
+                    style="background-image:url(button-group2.png); background-position: -178px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
+                  ></div>
+                  <div
+                    onClick={() => emitOrder(row.platform_shop_code, 'down')}
+                    style="background-image:url(button-group2.png); background-position: -200px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
+                  ></div>
+                </div>
+              )
+            } else {
+              return (
+                <div>
+                  <div
+                    onClick={() => emitOrder(row.platform_shop_code, 'top')}
+                    style="background-image:url(button-group2.png); background-position: -178px -149px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
+                  ></div>
+                  <div
+                    onClick={() => emitOrder(row.platform_shop_code, 'up')}
+                    style="background-image:url(button-group2.png); background-position: -200px -149px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
+                  ></div>
+                  <br />
+                  <div
+                    onClick={() => emitOrder(row.platform_shop_code, 'bottom')}
+                    style="background-image:url(button-group2.png); background-position: -178px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
+                  ></div>
+                  <div
+                    onClick={() => emitOrder(row.platform_shop_code, 'down')}
+                    style="background-image:url(button-group2.png); background-position: -200px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
+                  ></div>
+                </div>
+              )
+            }
           }
         })
         state.headerStyle = function ({ row, rowIndex, columnIndex }) {
