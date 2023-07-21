@@ -90,6 +90,7 @@ import NormalBtn from 'src/components/NormalBtn'
 import ResultFrame from 'src/components/ResultFrame'
 import Tooltip from 'src/components/Tooltip.vue'
 
+import CategoryList from './component/CategoryList'
 import ItemCondition from './component/ItemCondition.vue'
 import Scatter from './component/Scatter.vue'
 import Total from './component/Total.vue'
@@ -107,7 +108,8 @@ export default {
     MakerDialog,
     Scatter,
     ItemCondition,
-    Total
+    Total,
+    CategoryList
   },
   props: ['condition'],
   setup(prop, { emit }) {
