@@ -1097,6 +1097,8 @@ export default {
             load.value = true
             getActiveTab()
           } else {
+            load.value = true
+            tab.value = ''
             store.commit('example/setError', $t('$permissionDenied'))
           }
         }

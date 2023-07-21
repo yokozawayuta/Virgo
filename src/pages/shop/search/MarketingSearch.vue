@@ -127,7 +127,10 @@
             </el-row>
             <el-row>
               <el-form-item :label="$t('$shop_search_7')">
-                <el-input v-model="condition.cur_month_sales_start"></el-input>
+                <el-input
+                  v-model="condition.cur_month_sales_start"
+                  class="align-right"
+                ></el-input>
                 <span class="itemLabel">{{ $t('$shop_search_8') }}</span>
               </el-form-item>
             </el-row>
@@ -136,9 +139,15 @@
                 :label="$t('$shop_search_9')"
                 prop="explosive_index"
               >
-                <el-input v-model="condition.explosive_index_start"></el-input>
+                <el-input
+                  v-model="condition.explosive_index_start"
+                  class="align-right"
+                ></el-input>
                 &nbsp;〜&nbsp;
-                <el-input v-model="condition.explosive_index_end"></el-input>
+                <el-input
+                  v-model="condition.explosive_index_end"
+                  class="align-right"
+                ></el-input>
               </el-form-item>
             </el-row>
 
@@ -1196,5 +1205,8 @@ export default {
 }
 :deep(.autoWidth-select .el-input) {
   width: unset !important;
+}
+:deep(.align-right .el-input__inner) {
+  text-align: right;
 }
 </style>

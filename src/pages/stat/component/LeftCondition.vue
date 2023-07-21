@@ -204,7 +204,7 @@
         v-for="item in entTreeOption"
         :key="item.cid_path"
         class="item"
-        @click="jumpToEnt(item.cid_path)"
+        @click="jumpToEnt(item.cid_path, item.jumpToType)"
       >
         <q-icon name="fas fa-caret-right"></q-icon>
         {{ item.label }}
@@ -244,7 +244,8 @@ import { useRouter } from 'vue-router'
 import {
   getChildrenList,
   searchCategory as searchCategoryApi,
-  getAllList
+  getAllList,
+  getAmazonNetTree
 } from 'src/api/genre.js'
 import { searchShop, searchMaker, getTags } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
@@ -892,6 +893,25 @@ export default {
     }
 
     async function getLinkTreeOption(type) {
+      if (
+        ['amazon', 'amazontree'].includes(condition.value.market) &&
+        type === 'ent' &&
+        !getAllAuthEnt('AmazonCategory')
+      ) {
+        const res = await getAmazonNetTree()
+        if (res.data.code === 20000) {
+          const data = res.data.data.list
+          data.forEach((item) => {
+            item.label = item.title
+            item.cid_path = '1_' + item.cid
+            item.jumpToType = 'oldNet'
+          })
+          state.entTreeOption = data
+        }
+
+        return
+      }
+
       const params = {
         market: condition.value.market,
         product_type: type
@@ -978,11 +998,18 @@ export default {
       emit('addTagBreadcrumb', breadCrumbParams)
     }
 
-    function jumpToEnt(cid) {
-      router.push({
-        name: 'ent',
-        query: { cid_path: cid, Cpage: props.market }
-      })
+    function jumpToEnt(cid, jumpToType) {
+      if (jumpToType === 'oldNet') {
+        const query = `AttributeForm[cid]=${cid}`
+        window.open(
+          `${process.env.BASEURL}/statPro/attribute/amazonindex?${query}`
+        )
+      } else {
+        router.push({
+          name: 'ent',
+          query: { cid_path: cid, Cpage: props.market }
+        })
+      }
     }
     function jumpToPro(cid) {
       router.push({
