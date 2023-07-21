@@ -995,6 +995,10 @@ export default {
       return store.getters['example/getAllAuthEnt'](auth)
     }
 
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+
     async function initTreeByCid(cidPath) {
       const params = {
         market: condition.value.market,
@@ -1066,6 +1070,31 @@ export default {
         state.treeLoading = false
       }
     }
+
+    const statMap = {
+      rakuten:
+        !getAllAuthPro('StatSimpleInvisible') &&
+        !getAllAuthPro('StatInvisible'),
+      yahoo:
+        !getAllAuthPro('YahooStatSimpleInvisible') &&
+        !getAllAuthPro('YahooStatInvisible'),
+
+      amazon:
+        !getAllAuthPro('AmazonStatSimpleInvisible') &&
+        !getAllAuthPro('AmazonStatInvisible'),
+
+      amazontree:
+        !getAllAuthPro('AmazonStatSimpleInvisible') &&
+        !getAllAuthPro('AmazonStatInvisible')
+    }
+
+    const entMap = {
+      rakuten: getAllAuthEnt('RakutenPage'),
+      yahoo: getAllAuthEnt('YahooPage'),
+      amazon: getAllAuthEnt('AmazonPage'),
+      amazontree: getAllAuthEnt('AmazonPage')
+    }
+
     onMounted(async () => {
       if (condition.value.cid_path) {
         await initTreeByCid(condition.value.cid_path)
@@ -1097,9 +1126,13 @@ export default {
       initCondition()
 
       if (props.type === 'pro') {
-        await getLinkTreeOption('ent')
+        if (entMap[condition.value.market]) {
+          await getLinkTreeOption('ent')
+        }
       } else {
-        await getLinkTreeOption('pro')
+        if (statMap[condition.value.market]) {
+          await getLinkTreeOption('pro')
+        }
       }
 
       emit('search', state.parentArr)
@@ -1108,9 +1141,13 @@ export default {
     watch([() => props.type, () => props.market], async () => {
       await initOption()
       if (props.type === 'pro') {
-        getLinkTreeOption('ent')
+        if (entMap[condition.value.market]) {
+          await getLinkTreeOption('ent')
+        }
       } else {
-        getLinkTreeOption('pro')
+        if (statMap[condition.value.market]) {
+          await getLinkTreeOption('pro')
+        }
       }
       initCondition()
     })

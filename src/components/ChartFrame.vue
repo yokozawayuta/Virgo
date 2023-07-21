@@ -91,7 +91,7 @@ export default {
     })
     function getAllAuthEnt(auth) {
       if (
-        route.currentRoute.value.fullPath.indexOf('ent') > -1 ||
+        route.currentRoute.value.fullPath.indexOf('statEnt') > -1 ||
         route.currentRoute.value.fullPath.indexOf('growth') > -1
       ) {
         return store.getters['example/getAllAuthEnt'](auth)

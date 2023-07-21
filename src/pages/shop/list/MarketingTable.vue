@@ -523,7 +523,6 @@ export default {
       }
     }
     const clearAllCheckbox = () => {
-      console.log(111)
       state.checked = []
       const el = document.getElementsByClassName('each-check')
       for (const element of el) {
@@ -550,27 +549,58 @@ export default {
           width: 50,
           fixed: true,
           render(h, row) {
-            return (
-              <div>
-                <div
-                  onClick={() => emitOrder(row.platform_shop_code, 'top')}
-                  style="background-image:url(button-group2.png); background-position: -178px -149px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
-                ></div>
-                <div
-                  onClick={() => emitOrder(row.platform_shop_code, 'up')}
-                  style="background-image:url(button-group2.png); background-position: -200px -149px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
-                ></div>
-                <br />
-                <div
-                  onClick={() => emitOrder(row.platform_shop_code, 'bottom')}
-                  style="background-image:url(button-group2.png); background-position: -178px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
-                ></div>
-                <div
-                  onClick={() => emitOrder(row.platform_shop_code, 'down')}
-                  style="background-image:url(button-group2.png); background-position: -200px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
-                ></div>
-              </div>
+            const top = (
+              <div
+                onClick={() => emitOrder(row.platform_shop_code, 'top')}
+                style="background-image:url(button-group2.png); background-position: -178px -149px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
+              ></div>
             )
+            const up = (
+              <div
+                onClick={() => emitOrder(row.platform_shop_code, 'up')}
+                style="background-image:url(button-group2.png); background-position: -200px -149px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
+              ></div>
+            )
+
+            const bottom = (
+              <div
+                onClick={() => emitOrder(row.platform_shop_code, 'bottom')}
+                style="background-image:url(button-group2.png); background-position: -178px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
+              ></div>
+            )
+
+            const down = (
+              <div
+                onClick={() => emitOrder(row.platform_shop_code, 'down')}
+                style="background-image:url(button-group2.png); background-position: -200px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
+              ></div>
+            )
+
+            if (row.index === 1) {
+              return (
+                <div>
+                  {bottom}
+                  {down}
+                </div>
+              )
+            } else if (row.index === totalNum.value * 1) {
+              return (
+                <div>
+                  {top}
+                  {up}
+                </div>
+              )
+            } else {
+              return (
+                <div>
+                  {top}
+                  {up}
+                  <br />
+                  {bottom}
+                  {down}
+                </div>
+              )
+            }
           }
         })
         state.headerStyle = function ({ row, rowIndex, columnIndex }) {

@@ -21,7 +21,7 @@
             class="market noMinWidth"
             no-caps
             :menu-offset="[0, 3]"
-            content-style=" opacity:0.9;width:160px"
+            content-style=" opacity:0.9;width:170px"
           >
             <template #label>
               <span style="text-transform: capitalize">{{ market }}</span>
@@ -59,7 +59,10 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="checkAccess('attributeAllVisiable')"
+                v-if="
+                  getAllAuthEnt('AllPlatform') &&
+                  $route.fullPath.indexOf('/statEnt') > -1
+                "
               >
                 <a :href="url.url24" target="_blank" class="noDecoration">
                   すべて
@@ -69,7 +72,10 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="checkAccess('reportVisiable')"
+                v-if="
+                  getAllAuthEnt('ReportVisible') &&
+                  $route.fullPath.indexOf('/statEnt') > -1
+                "
               >
                 <a :href="url.url25" target="_blank" class="noDecoration">
                   アドバンスレポート
@@ -535,7 +541,7 @@ import { useGtm } from '@gtm-support/vue-gtm'
 
 import { getAuth, getAllAuth } from 'src/api/base.js'
 import { getDateRange } from 'src/api/shop/shop.js'
-// import { $t } from 'src/boot/i18n'
+import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 
@@ -609,7 +615,8 @@ export default {
         url14: `${process.env.BASEURL}/personal?Cpage=yahoo`,
         url13: `${process.env.BASEURL}/personal`,
 
-        url25: `${process.env.BASEURL}/report/index`,
+        url24: `${process.env.BASEURL}/statPro/attributeAll/index`,
+        url25: `${process.env.BASEURL}/statPro/report/index`,
 
         url26: `${process.env.BASEURL}/personal/recommand?Cpage=${market.value}`,
         url27: `${process.env.BASEURL}/personal/priceSimulation?Cpage=${market.value}`,
@@ -695,9 +702,10 @@ export default {
       rakuten: {
         dashboard: !getAllAuthPro('TopInvisible'),
         stat:
-          (getAllAuthPro('StatSimpleController') &&
-            !getAllAuthPro('StatSimpleInvisible')) ||
-          (getAllAuthPro('StatController') && !getAllAuthPro('StatInvisible')),
+          getAllAuthPro('StatSimpleController') &&
+          !getAllAuthPro('StatSimpleInvisible') &&
+          getAllAuthPro('StatController') &&
+          !getAllAuthPro('StatInvisible'),
         ent: getAllAuthEnt('RakutenPage'),
         shop:
           getAllAuthPro('ShopController') && !getAllAuthPro('ShopInvisible'),
@@ -707,7 +715,8 @@ export default {
           getAllAuthPro('PersonalController') &&
           !getAllAuthPro('PersonalInvisible'),
         share:
-          getAllAuthPro('ShareController') && !getAllAuthPro('ShareInvisible'),
+          getAllAuthPro('ShareController') &&
+          !getAllAuthPro('ShareLinkInvisible'),
         analysis: getAllAuthEnt('RakutenPage'),
         notification:
           getAllAuthPro('StatSimpleController') &&
@@ -716,10 +725,10 @@ export default {
       yahoo: {
         dashboard: !getAllAuthPro('TopInvisible'),
         stat:
-          (getAllAuthPro('StatSimpleController') &&
-            !getAllAuthPro('YahooStatSimpleInvisible')) ||
-          (getAllAuthPro('StatController') &&
-            !getAllAuthPro('YahooStatInvisible')),
+          getAllAuthPro('StatSimpleController') &&
+          !getAllAuthPro('YahooStatSimpleInvisible') &&
+          getAllAuthPro('StatController') &&
+          !getAllAuthPro('YahooStatInvisible'),
         ent: getAllAuthEnt('YahooPage'),
         shop:
           getAllAuthPro('ShopController') &&
@@ -732,7 +741,7 @@ export default {
           !getAllAuthPro('PersonalInvisible'),
         share:
           getAllAuthPro('ShareController') &&
-          !getAllAuthPro('YahooShareInvisible'),
+          !getAllAuthPro('ShareLinkInvisible'),
         analysis: getAllAuthEnt('YahooPage'),
         notification:
           getAllAuthPro('StatSimpleController') &&
@@ -741,10 +750,10 @@ export default {
       amazon: {
         dashboard: !getAllAuthPro('TopInvisible'),
         stat:
-          (getAllAuthPro('StatSimpleController') &&
-            !getAllAuthPro('AmazonStatSimpleInvisible')) ||
-          (getAllAuthPro('StatController') &&
-            !getAllAuthPro('AmazonStatInvisible')),
+          getAllAuthPro('StatSimpleController') &&
+          !getAllAuthPro('AmazonStatSimpleInvisible') &&
+          getAllAuthPro('StatController') &&
+          !getAllAuthPro('AmazonStatInvisible'),
         ent: getAllAuthEnt('AmazonPage'),
         shop:
           getAllAuthPro('ShopController') &&
@@ -757,7 +766,7 @@ export default {
           !getAllAuthPro('PersonalInvisible'),
         share:
           getAllAuthPro('ShareController') &&
-          !getAllAuthPro('AmazonShareInvisible'),
+          !getAllAuthPro('ShareLinkInvisible'),
         analysis: getAllAuthEnt('AmazonPage'),
         notification:
           getAllAuthPro('StatSimpleController') &&
@@ -974,59 +983,87 @@ export default {
       getActiveTab()
     }
 
-    // function checkEnterAuth(newMarket) {
-    //   market.value = newMarket
-    //   if (
-    //     route.path.indexOf('/dashboard') > -1 &&
-    //     authVisibleMap[newMarket].dashboard
-    //   ) {
-    //     if (newMarket === 'amazon') {
-    //       window.location.href = url.value.url19.replace(
-    //         /Cpage=[a-zA-Z]+/g,
-    //         `Cpage=${market.value}`
-    //       )
-    //     } else {
-    //       return true
-    //     }
-    //   } else if (
-    //     route.path.indexOf('/shop/') > -1 &&
-    //     authVisibleMap[newMarket].shop
-    //   ) {
-    //     return true
-    //   } else if (
-    //     route.path.indexOf('/item/') > -1 &&
-    //     authVisibleMap[newMarket].item
-    //   ) {
-    //     return true
-    //   } else if (
-    //     route.path.indexOf('/statEnt') > -1 &&
-    //     authVisibleMap[newMarket].ent
-    //   ) {
-    //     return true
-    //   } else if (
-    //     route.path.indexOf('/statPro') > -1 &&
-    //     authVisibleMap[newMarket].stat
-    //   ) {
-    //     return true
-    //   } else if (
-    //     route.path.indexOf('/personal') > -1 &&
-    //     authVisibleMap[newMarket].person
-    //   ) {
-    //     return true
-    //   } else if (
-    //     route.path.indexOf('/growth/') > -1 &&
-    //     authVisibleMap[newMarket].analysis
-    //   ) {
-    //     return true
-    //   } else if (
-    //     route.path.indexOf('/notification/') > -1 &&
-    //     authVisibleMap[newMarket].notification
-    //   ) {
-    //     return true
-    //   } else {
-    //     return false
-    //   }
-    // }
+    function checkEnterAuth(newMarket) {
+      if (
+        route.path.indexOf('/dashboard/') > -1 &&
+        authVisibleMap[newMarket].dashboard
+      ) {
+        if (newMarket === 'amazon') {
+          window.location.href = url.value.url19.replace(
+            /Cpage=[a-zA-Z]+/g,
+            `Cpage=${market.value}`
+          )
+        } else {
+          return true
+        }
+      } else if (
+        route.path.indexOf('/shop/') > -1 &&
+        authVisibleMap[newMarket].shop
+      ) {
+        const searchAuth = {
+          rakuten: 'NoShopSearch',
+          yahoo: 'NoYahooShopSearch',
+          amazon: 'NoAmazonShopSearch'
+        }
+        if (
+          route.path.indexOf('/shop/search') > -1 &&
+          getAllAuthPro(searchAuth[newMarket])
+        ) {
+          return false
+        }
+        return true
+      } else if (route.path.indexOf('/marketing/') > -1) {
+        const searchAuth = {
+          rakuten: 'NoMarketingSearch',
+          yahoo: 'NoYahooMarketingSearch',
+          amazon: 'NoAmazonMarketingSearch'
+        }
+        const marketingInvisibleAuth = {
+          rakuten: 'MarketingInvisible',
+          yahoo: 'YahooMarketingInvisible',
+          amazon: 'AmazonMarketingInvisible'
+        }
+
+        if (getAllAuthPro(marketingInvisibleAuth[newMarket])) {
+          return false
+        }
+
+        if (
+          route.path.indexOf('/marketing/search') > -1 &&
+          getAllAuthPro(searchAuth[newMarket])
+        ) {
+          return false
+        }
+        return true
+      } else if (
+        route.path.indexOf('/item/') > -1 &&
+        authVisibleMap[newMarket].item
+      ) {
+        return true
+      } else if (
+        route.path.indexOf('/statEnt') > -1 &&
+        authVisibleMap[newMarket].ent
+      ) {
+        return true
+      } else if (
+        route.path.indexOf('/statPro') > -1 &&
+        authVisibleMap[newMarket].stat
+      ) {
+        return true
+      } else if (
+        route.path.indexOf('/growth/') > -1 &&
+        authVisibleMap[newMarket].analysis
+      ) {
+        return true
+      } else if (
+        route.path.indexOf('/notification/') > -1 &&
+        authVisibleMap[newMarket].notification
+      ) {
+        return true
+      } else {
+        return false
+      }
+    }
 
     function getActiveTab() {
       if (route.path.indexOf('/dashboard') > -1) {
@@ -1045,8 +1082,6 @@ export default {
         }
       } else if (route.path.indexOf('/statPro') > -1) {
         tab.value = 'stat'
-      } else if (route.path.indexOf('/personal') > -1) {
-        tab.value = 'person'
       } else if (route.path.indexOf('/growth/') > -1) {
         tab.value = 'analysis'
       } else if (route.path.indexOf('/notification/') > -1) {
@@ -1058,12 +1093,12 @@ export default {
       [() => authLoaded.value, () => allAuthLoaded.value, () => route.fullPath],
       ([new1, new2]) => {
         if (new1 && new2) {
-          // if (checkEnterAuth(market.value)) {
-          load.value = true
-          getActiveTab()
-          // } else {
-          //   store.commit('example/setError', $t('$permissionDenied'))
-          // }
+          if (checkEnterAuth(market.value)) {
+            load.value = true
+            getActiveTab()
+          } else {
+            store.commit('example/setError', $t('$permissionDenied'))
+          }
         }
       },
       {
@@ -1088,7 +1123,8 @@ export default {
       error,
       allAuthLoaded,
       getAllAuthPro,
-      authVisibleMap
+      authVisibleMap,
+      getAllAuthEnt
     }
   }
 }

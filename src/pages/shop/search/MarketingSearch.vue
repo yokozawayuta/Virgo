@@ -335,9 +335,6 @@ export default {
     NDialog
   },
   setup() {
-    if (getAllAuthPro('NoMarketingSearch')) {
-      router.push({ name: 'error' })
-    }
     const route = useRoute()
 
     const state = reactive({

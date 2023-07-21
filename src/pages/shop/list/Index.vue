@@ -76,7 +76,10 @@
                 colorType="green"
                 class="btn-margin-right"
                 style="width: 149px"
-                v-if="!getAllAuthPro('NoMarketingSearch')"
+                v-if="
+                  !getAllAuthPro(marketingSearchAuth[condition.market]) &&
+                  condition.market !== 'amazon'
+                "
               >
                 <a @click="gotoShopSeach('marketing')">
                   <q-icon name="fas fa-search"></q-icon>
@@ -295,15 +298,14 @@ export default {
       yahoo: 'NoYahooShopSearch',
       amazon: 'NoAmazonShopSearch'
     }
+    const marketingSearchAuth = {
+      rakuten: 'NoMarketingSearch',
+      yahoo: 'NoYahooMarketingSearch'
+    }
     const marketingInvisibleAuth = {
       rakuten: 'MarketingInvisible',
       yahoo: 'YahooMarketingInvisible',
       amazon: 'AmazonMarketingInvisible'
-    }
-    if (
-      getAllAuthPro(marketingInvisibleAuth[route.query?.Cpage || 'rakuten'])
-    ) {
-      router.push({ name: 'error' })
     }
 
     const state = reactive({
@@ -643,7 +645,8 @@ export default {
       showAddNoticeShopDialog2,
       linkTo,
       searchAuth,
-      marketingInvisibleAuth
+      marketingInvisibleAuth,
+      marketingSearchAuth
     }
   }
 }
