@@ -123,7 +123,13 @@ export default {
       tableData: [],
       tableName: [],
       categoryNum: [],
-      resultList: []
+      resultList: [],
+      isShow:
+        route.currentRoute.value.query?.Cpage === 'rakuten'
+          ? getAllAuthEnt('RakutenShopSearch')
+          : route.currentRoute.value.query?.Cpage === 'yahoo'
+          ? getAllAuthEnt('YahooShopSearch')
+          : getAllAuthEnt('AmazonShopSearch')
     })
     function getData(downloadType) {
       if (downloadType) {
@@ -169,11 +175,11 @@ export default {
           state.resultList[0].value =
             state.showType === 'sales'
               ? numFormat(res.data.data.summary.condition_total / 1000)
-              : res.data.data.summary.condition_total
+              : numFormat(res.data.data.summary.condition_total)
           state.resultList[1].value =
             state.showType === 'sales'
               ? numFormat(res.data.data.summary.top_total / 1000)
-              : res.data.data.summary.top_total
+              : numFormat(res.data.data.summary.top_total)
           state.resultList[2].value = res.data.data.summary.top_share
             ? res.data.data.summary.top_share + '%'
             : '0%'
@@ -316,13 +322,17 @@ export default {
                       >
                         {scope.shop_title}
                       </a>
-                      <span class="add-btn" onClick={() => goToInfo(scope)}>
-                        <i
-                          class="far fa-chart-bar"
-                          style="margin-right: 10px"
-                        ></i>
-                        {$t('$stat_info')}
-                      </span>
+                      {state.isShow ? (
+                        <span class="add-btn" onClick={() => goToInfo(scope)}>
+                          <i
+                            class="far fa-chart-bar"
+                            style="margin-right: 10px"
+                          ></i>
+                          {$t('$stat_info')}
+                        </span>
+                      ) : (
+                        ''
+                      )}
                     </div>
                   )
                 } else {
@@ -333,16 +343,19 @@ export default {
                         href={scope.shop_url}
                         class="shop-hover-underline"
                       >
-                        {' '}
                         {scope.shop_title}
                       </a>
-                      <span class="add-btn" onClick={() => goToInfo(scope)}>
-                        <i
-                          class="far fa-chart-bar"
-                          style="margin-right: 10px"
-                        ></i>
-                        {$t('$stat_info')}
-                      </span>
+                      {state.isShow ? (
+                        <span class="add-btn" onClick={() => goToInfo(scope)}>
+                          <i
+                            class="far fa-chart-bar"
+                            style="margin-right: 10px"
+                          ></i>
+                          {$t('$stat_info')}
+                        </span>
+                      ) : (
+                        ''
+                      )}
                       <div class="item-btn">
                         <AddShopDialogVue
                           label={$t('$hotShop_table5')}
@@ -367,13 +380,17 @@ export default {
                     >
                       {scope.shop_title}
                     </a>
-                    <span class="add-btn" onClick={() => goToInfo(scope)}>
-                      <i
-                        class="far fa-chart-bar"
-                        style="margin-right: 10px"
-                      ></i>
-                      {$t('$stat_info')}
-                    </span>
+                    {state.isShow ? (
+                      <span class="add-btn" onClick={() => goToInfo(scope)}>
+                        <i
+                          class="far fa-chart-bar"
+                          style="margin-right: 10px"
+                        ></i>
+                        {$t('$stat_info')}
+                      </span>
+                    ) : (
+                      ''
+                    )}
                     <p>
                       <NormalBtn
                         class="btn disabled-btn"
