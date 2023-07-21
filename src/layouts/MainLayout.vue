@@ -701,11 +701,9 @@ export default {
     const authVisibleMap = {
       rakuten: {
         dashboard: !getAllAuthPro('TopInvisible'),
-        stat:
-          getAllAuthPro('StatSimpleController') &&
-          !getAllAuthPro('StatSimpleInvisible') &&
-          getAllAuthPro('StatController') &&
-          !getAllAuthPro('StatInvisible'),
+        stat: getAllAuthPro('StatSimpleController')
+          ? !getAllAuthPro('StatSimpleInvisible')
+          : !getAllAuthPro('StatInvisible'),
         ent: getAllAuthEnt('RakutenPage'),
         shop:
           getAllAuthPro('ShopController') && !getAllAuthPro('ShopInvisible'),
@@ -724,11 +722,9 @@ export default {
       },
       yahoo: {
         dashboard: !getAllAuthPro('TopInvisible'),
-        stat:
-          getAllAuthPro('StatSimpleController') &&
-          !getAllAuthPro('YahooStatSimpleInvisible') &&
-          getAllAuthPro('StatController') &&
-          !getAllAuthPro('YahooStatInvisible'),
+        stat: getAllAuthPro('StatSimpleController')
+          ? !getAllAuthPro('YahooStatSimpleInvisible')
+          : !getAllAuthPro('YahooStatInvisible'),
         ent: getAllAuthEnt('YahooPage'),
         shop:
           getAllAuthPro('ShopController') &&
@@ -749,11 +745,9 @@ export default {
       },
       amazon: {
         dashboard: !getAllAuthPro('TopInvisible'),
-        stat:
-          getAllAuthPro('StatSimpleController') &&
-          !getAllAuthPro('AmazonStatSimpleInvisible') &&
-          getAllAuthPro('StatController') &&
-          !getAllAuthPro('AmazonStatInvisible'),
+        stat: getAllAuthPro('StatSimpleController')
+          ? !getAllAuthPro('AmazonStatSimpleInvisible')
+          : !getAllAuthPro('AmazonStatInvisible'),
         ent: getAllAuthEnt('AmazonPage'),
         shop:
           getAllAuthPro('ShopController') &&
