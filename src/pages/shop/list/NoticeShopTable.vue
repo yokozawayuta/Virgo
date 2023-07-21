@@ -422,8 +422,7 @@ export default {
     getTableName()
 
     function format(result) {
-      result.forEach((item, index) => {
-        item.rk = index + 1
+      result.forEach((item) => {
         item.item_num = numFormat(item.item_num)
         item.hot_item_num = numFormat(item.hot_item_num)
         item.last_7_sales = numFormat((item.last_7_sales * 1) / 1000)
@@ -463,39 +462,55 @@ export default {
           width: 50,
           fixed: true,
           render(h, row) {
-            if (row.rk === 1) {
+            const top = (
+              <div
+                onClick={() => emitOrder(row.platform_shop_code, 'top')}
+                style="background-image:url(button-group2.png); background-position: -178px -149px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
+              ></div>
+            )
+            const up = (
+              <div
+                onClick={() => emitOrder(row.platform_shop_code, 'up')}
+                style="background-image:url(button-group2.png); background-position: -200px -149px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
+              ></div>
+            )
+
+            const bottom = (
+              <div
+                onClick={() => emitOrder(row.platform_shop_code, 'bottom')}
+                style="background-image:url(button-group2.png); background-position: -178px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
+              ></div>
+            )
+
+            const down = (
+              <div
+                onClick={() => emitOrder(row.platform_shop_code, 'down')}
+                style="background-image:url(button-group2.png); background-position: -200px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
+              ></div>
+            )
+
+            if (row.index === 1) {
               return (
                 <div>
-                  <div
-                    onClick={() => emitOrder(row.platform_shop_code, 'bottom')}
-                    style="background-image:url(button-group2.png); background-position: -178px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
-                  ></div>
-                  <div
-                    onClick={() => emitOrder(row.platform_shop_code, 'down')}
-                    style="background-image:url(button-group2.png); background-position: -200px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
-                  ></div>
+                  {bottom}
+                  {down}
+                </div>
+              )
+            } else if (row.index === totalNum.value * 1) {
+              return (
+                <div>
+                  {top}
+                  {up}
                 </div>
               )
             } else {
               return (
                 <div>
-                  <div
-                    onClick={() => emitOrder(row.platform_shop_code, 'top')}
-                    style="background-image:url(button-group2.png); background-position: -178px -149px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
-                  ></div>
-                  <div
-                    onClick={() => emitOrder(row.platform_shop_code, 'up')}
-                    style="background-image:url(button-group2.png); background-position: -200px -149px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
-                  ></div>
+                  {top}
+                  {up}
                   <br />
-                  <div
-                    onClick={() => emitOrder(row.platform_shop_code, 'bottom')}
-                    style="background-image:url(button-group2.png); background-position: -178px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
-                  ></div>
-                  <div
-                    onClick={() => emitOrder(row.platform_shop_code, 'down')}
-                    style="background-image:url(button-group2.png); background-position: -200px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
-                  ></div>
+                  {bottom}
+                  {down}
                 </div>
               )
             }
