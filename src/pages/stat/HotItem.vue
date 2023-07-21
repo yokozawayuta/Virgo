@@ -169,11 +169,11 @@ export default {
           state.resultList[0].value =
             state.showType === 'sales'
               ? numFormat(res.data.data.summary.condition_total / 1000)
-              : res.data.data.summary.condition_total
+              : numFormat(res.data.data.summary.condition_total)
           state.resultList[1].value =
             state.showType === 'sales'
               ? numFormat(res.data.data.summary.top_total / 1000)
-              : res.data.data.summary.top_total
+              : numFormat(res.data.data.summary.top_total)
           state.resultList[2].value = res.data.data.summary.top_share
             ? res.data.data.summary.top_share + '%'
             : '0%'

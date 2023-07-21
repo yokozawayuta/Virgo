@@ -338,9 +338,10 @@ export default {
               { title: $t('$stat_top100_price'), value: 0 }
             ]
             state.tableTitle = $t('$stat_item_table_simple')
-            state.resultList[0].value = res.data.data.summary.top_total
-              ? numFormat(res.data.data.summary.top_total / 1000)
-              : 0
+            state.resultList[0].value =
+              prop.condition.show_type === 'sales'
+                ? numFormat(res.data.data.summary.top_total / 1000)
+                : numFormat(res.data.data.summary.top_total)
             state.resultList[1].value = res.data.data.summary.avg_price
               ? numFormat(res.data.data.summary.avg_price)
               : 0
@@ -364,12 +365,14 @@ export default {
               { title: $t('$stat_average_price'), value: 0 }
             ]
             state.tableTitle = $t('$stat_item_table_stat')
-            state.resultList[0].value = res.data.data.summary.condition_total
-              ? numFormat(res.data.data.summary.condition_total / 1000)
-              : 0
-            state.resultList[1].value = res.data.data.summary.top_total
-              ? numFormat(res.data.data.summary.top_total / 1000)
-              : 0
+            state.resultList[0].value =
+              prop.condition.show_type === 'sales'
+                ? numFormat(res.data.data.summary.condition_total / 1000)
+                : numFormat(res.data.data.summary.condition_total)
+            state.resultList[1].value =
+              prop.condition.show_type === 'sales'
+                ? numFormat(res.data.data.summary.top_total / 1000)
+                : numFormat(res.data.data.summary.top_total)
             state.resultList[2].value = res.data.data.summary.top_share
               ? numFormat(res.data.data.summary.top_share, 2) + '%'
               : '0%'
