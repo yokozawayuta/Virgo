@@ -985,7 +985,7 @@ export default {
 
     function checkEnterAuth(newMarket) {
       if (
-        route.path.indexOf('/dashboard/') > -1 &&
+        route.path.indexOf('/dashboard') > -1 &&
         authVisibleMap[newMarket].dashboard
       ) {
         if (newMarket === 'amazon') {
