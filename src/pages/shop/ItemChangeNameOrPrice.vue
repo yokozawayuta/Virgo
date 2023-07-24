@@ -90,6 +90,7 @@
                 layout="prev, pager, next"
                 :total="totalNum"
                 v-model:current-page="curPage"
+                @current-change="handleCurrentChange"
                 :pageSize="pageSize"
                 class="b-justify-end q-mt-md"
               />
@@ -613,27 +614,13 @@ export default {
         )
       } else if (type === 'search') {
         state.cidPath = ''
-        if (
-          params.track_type === state.type &&
-          params.shop_title === state.shopTitle &&
-          params.shop_url === state.shopUrl &&
-          state.cidPath === params.cid_path
-        ) {
-          // 页面条件不变
-          loading.value = true
-          setTimeout(() => {
-            curPage.value = 1
-            loading.value = false
-          }, 1000)
-        } else {
-          params.cid_path = ''
-          params.platform_shop_codes = state.shops
-          params.track_type = state.type
-          params.shop_title = state.shopTitle
-          params.shop_url = state.shopUrl
-          queryData(1, true)
-          getTableName()
-        }
+        params.cid_path = ''
+        params.platform_shop_codes = state.shops
+        params.track_type = state.type
+        params.shop_title = state.shopTitle
+        params.shop_url = state.shopUrl
+        queryData(1, true)
+        getTableName()
       }
     }
     function headerMethod({ row, column, rowIndex, columnIndex }) {
@@ -643,10 +630,6 @@ export default {
         x[1].colSpan = 2
         x[2].style.display = 'none'
       })
-
-      // if (columnIndex === 1) {
-      //   return { display: 'none' }
-      // }
     }
     function goToPath(type, code) {
       if (type === 'index') {
@@ -709,6 +692,12 @@ export default {
         query: { type: params.track_type }
       })
     }
+    function handleCurrentChange() {
+      state.cidPath = params.cid_path
+      state.type = params.track_type
+      state.shopTitle = params.shop_title
+      state.shopUrl = params.shop_url
+    }
     return {
       ...toRefs(state),
       loading,
@@ -723,7 +712,8 @@ export default {
       goToPath,
       headerMethod,
       getAllAuthPro,
-      goToCompare
+      goToCompare,
+      handleCurrentChange
     }
   }
 }

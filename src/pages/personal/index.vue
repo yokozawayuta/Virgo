@@ -32,7 +32,7 @@ export default defineComponent({
   setup() {
     const route = useRouter()
     const personalVisiable = computed(() =>
-      store.getters['example/getAuth']('personalVisiable')
+      store.getters['example/getAllAuthPro']('personalVisiable')
     )
     const state = reactive({
       breadCrumb: [],

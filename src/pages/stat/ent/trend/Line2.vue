@@ -88,7 +88,7 @@ export default {
         // confine: true,
         formatter: function (params) {
           const title = `<div>${params.name}</div>`
-          let data = `<table>
+          let data = `<table class="trend-table">
                         <tr>
                           <td style="color:${params.color}">${
             params.seriesName

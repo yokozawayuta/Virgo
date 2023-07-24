@@ -52,17 +52,18 @@ export default defineComponent({
   setup() {
     const route = useRouter()
     const authNameMap = new Map([
-      ['rakuten', 'itemVisiable'],
-      ['yahoo', 'yahooItemVisiable'],
-      ['amazon', 'amazonItemVisiable']
+      ['rakuten', 'ItemInvisible'],
+      ['yahoo', 'YahooItemInvisible'],
+      ['amazon', 'AmazonItemInvisible']
     ])
-    const itemAuth = computed(() =>
-      store.getters['example/getAuth'](
-        authNameMap.get(state.market.toLowerCase())
-      )
+    const itemAuth = computed(
+      () =>
+        !store.getters['example/getAllAuthPro'](
+          authNameMap.get(state.market.toLowerCase())
+        )
     )
     const statSimpleController = computed(() =>
-      store.getters['example/getAuth']('StatSimpleController')
+      store.getters['example/getAllAuthPro']('StatSimpleController')
     )
     const state = reactive({
       breadCrumb: [],

@@ -98,7 +98,7 @@ export default {
       dialogShow: false
     })
     const isSimple = computed(() =>
-      store.getters['example/getAuth']('StatSimpleController')
+      store.getters['example/getAllAuthPro']('StatSimpleController')
     )
 
     const { mergeOption, init, resize, getOption, setOption, getMyChart } =
@@ -245,7 +245,7 @@ export default {
       }
       mergedOption.grid.bottom = '50px'
       mergedOption.grid.right = 0
-      mergedOption.grid.left = '20%'
+      mergedOption.grid.left = '10%'
       setOption(mergedOption)
       init()
       const myChart = getMyChart()

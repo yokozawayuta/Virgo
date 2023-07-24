@@ -28,10 +28,14 @@
               :placeholder="placeholder"
               @input="changeValue"
             ></el-input>
-            <span class="search-key" @click="openDialog">
-              {{ $t('$stat_search_btn') }}
-            </span>
           </div>
+        </div>
+      </el-col>
+      <el-col :span="6">
+        <div class="search-brand">
+          <span class="search-key" @click="openDialog">
+            {{ $t('$stat_search_btn') }}
+          </span>
         </div>
       </el-col>
     </el-row>
@@ -242,8 +246,31 @@ export default {
   }
 }
 
+.search-brand {
+  align-items: center;
+  display: flex;
+  height: 100%;
+}
+
+.search-key {
+  background: #f0f0f0;
+  background-image: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-block;
+  font-size: 14px;
+  font-weight: normal;
+  line-height: 1.4286;
+  padding: 6px 12px 7px;
+  padding: 6px 12px;
+  text-align: center;
+  touch-action: manipulation;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
 .search-condition {
-  align-items: flex-start;
   display: flex;
   flex-flow: column;
   height: 150px;
@@ -262,8 +289,7 @@ export default {
   .keyWord {
     align-items: center;
     display: flex;
-    flex-flow: row nowrap;
-    height: 34px;
+    flex-flow: row;
     justify-content: flex-start;
     margin-top: 20px;
     width: 100%;
@@ -272,24 +298,6 @@ export default {
       margin-right: 30px;
       min-width: 285px;
     }
-  }
-
-  .search-key {
-    background: #f0f0f0;
-    background-image: none;
-    border: 1px solid transparent;
-    border-radius: 4px;
-    cursor: pointer;
-    display: inline-block;
-    font-size: 14px;
-    font-weight: normal;
-    line-height: 1.42857;
-    padding: 6px 12px 7px;
-    padding: 6px 12px;
-    text-align: center;
-    touch-action: manipulation;
-    vertical-align: middle;
-    white-space: nowrap;
   }
 
   .select {

@@ -65,6 +65,7 @@
           label="XLS ALL"
           iconLeft="fas fa-download"
           @click.stop="emitDownload('xls_all')"
+          v-if="getAllAuthEnt('XLSall')"
         ></NormalBtn>
       </template>
     </ChartFrame>
@@ -72,6 +73,7 @@
 </template>
 <script>
 import { reactive, toRefs, onMounted } from 'vue'
+import { useStore } from 'vuex'
 
 import { cloneDeep } from 'lodash'
 
@@ -177,13 +179,19 @@ export default {
       mergeOption(option)
       init()
     })
+    const store = useStore()
+    const getAllAuthEnt = (auth) => {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
+
     return {
       ...toRefs(state),
       resize,
       emitDownload,
       formatSalesUnit,
       formatNumUnit,
-      numFormat
+      numFormat,
+      getAllAuthEnt
     }
   }
 }

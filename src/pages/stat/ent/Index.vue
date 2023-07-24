@@ -111,7 +111,7 @@
 </template>
 <script>
 import { nextTick, reactive, toRefs, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -139,7 +139,8 @@ export default {
     ScaleIndex
   },
   setup() {
-    const route = useRouter()
+    const route = useRoute()
+    const router = useRouter()
     const state = reactive({
       conditionRef: null,
       scaleRef: null,
@@ -151,8 +152,8 @@ export default {
       priceRef: null,
       breadCrumb: [],
       condition: {},
-      market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      tab: route.currentRoute.value.query?.type || '1',
+      market: route.query?.Cpage || 'rakuten',
+      tab: route.query?.type || '1',
       tabList: [
         { type: '1', name: $t('$stat_shopScale'), icon: 'far fa-dot-circle' },
         {
@@ -219,42 +220,36 @@ export default {
         icon: 'fas fa-shopping-cart'
       })
     }
-    if (route.currentRoute.value.query?.cid_path) {
-      state.condition.cid_path = decodeURIComponent(
-        route.currentRoute.value.query.cid_path
-      )
+    if (route.query?.cid_path) {
+      state.condition.cid_path = decodeURIComponent(route.query.cid_path)
     }
-    if (route.currentRoute.value.query?.maker_title) {
-      state.condition.maker_title = decodeURIComponent(
-        route.currentRoute.value.query.maker_title
-      )
+    if (route.query?.maker_title) {
+      state.condition.maker_title = decodeURIComponent(route.query.maker_title)
     }
-    if (route.currentRoute.value.query?.unique_shop_code) {
+    if (route.query?.unique_shop_code) {
       state.condition.unique_shop_code = decodeURIComponent(
-        route.currentRoute.value.query.unique_shop_code
+        route.query.unique_shop_code
       )
     }
-    if (route.currentRoute.value.query?.date_start) {
-      state.condition.date_start = route.currentRoute.value.query.date_start
+    if (route.query?.date_start) {
+      state.condition.date_start = route.query.date_start
     }
-    if (route.currentRoute.value.query?.date_end) {
-      state.condition.date_end = route.currentRoute.value.query.date_end
-    }
-
-    if (route.currentRoute.value.query?.calculation) {
-      state.condition.calculation = route.currentRoute.value.query.calculation
+    if (route.query?.date_end) {
+      state.condition.date_end = route.query.date_end
     }
 
-    if (route.currentRoute.value.query?.market) {
-      state.condition.market = route.currentRoute.value.query.market
+    if (route.query?.calculation) {
+      state.condition.calculation = route.query.calculation
     }
 
-    if (route.currentRoute.value.query?.condition) {
+    if (route.query?.market) {
+      state.condition.market = route.query.market
+    }
+
+    if (route.query?.condition) {
       state.condition = {
         ...state.condition,
-        ...JSON.parse(
-          decodeURIComponent(route.currentRoute.value.query.condition)
-        )
+        ...JSON.parse(decodeURIComponent(route.query.condition))
       }
     }
     state.condition.product_type = 'ent'
@@ -299,8 +294,7 @@ export default {
         state.condition.shop_title = param.shop_title
         state.condition.platform_shop_code = param.platform_shop_code
       }
-      searchData()
-      route.push({
+      router.push({
         name: 'ent',
         query: { type: state.tab, Cpage: state.market }
       })
@@ -323,6 +317,16 @@ export default {
         state.scaleRef.getData()
       }
     }
+    watch(
+      () => route.query,
+      (newVal, oldVal) => {
+        state.tab = route.query.type
+        searchData()
+      },
+      {
+        deep: true
+      }
+    )
     watch(
       () => state.condition.calculation,
       (newVal, oldval) => {
@@ -484,7 +488,7 @@ export default {
       state.condition.price_start = param.minPrice
       state.condition.price_end = param.maxPrice
       state.tab = param.tab
-      route.push({
+      router.push({
         name: 'ent',
         query: { type: state.tab, Cpage: state.market }
       })

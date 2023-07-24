@@ -72,7 +72,7 @@ export default {
         // confine: true,
         formatter: function (params) {
           const title = `<div>${params[0].name}</div>`
-          let data = '<table>'
+          let data = '<table class="trend-table">'
           params.forEach((item) => {
             data =
               data +

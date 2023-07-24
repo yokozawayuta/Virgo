@@ -63,6 +63,7 @@
           label="XLS ALL"
           iconLeft="fas fa-download"
           @click.stop="emitDownload('xls_all')"
+          v-if="getAllAuthEnt('XLSall')"
         ></NormalBtn>
       </template>
     </ChartFrame>
@@ -70,6 +71,7 @@
 </template>
 <script>
 import { reactive, toRefs, onMounted } from 'vue'
+import { useStore } from 'vuex'
 
 import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
@@ -187,13 +189,19 @@ export default {
         })
       })
     })
+
+    const store = useStore()
+    const getAllAuthEnt = (auth) => {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
     return {
       ...toRefs(state),
       legendToggleSelect,
       resize,
       formatSalesUnit,
       formatNumUnit,
-      emitDownload
+      emitDownload,
+      getAllAuthEnt
     }
   }
 }

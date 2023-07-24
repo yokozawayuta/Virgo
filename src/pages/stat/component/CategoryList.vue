@@ -26,7 +26,7 @@
           class="category"
           @click="goToPath(item)"
         >
-          {{ item.cidName }}
+          {{ item.cid_name }}
           <span>{{ item.num }}</span>
         </span>
       </div>
@@ -49,7 +49,7 @@ export default {
     function goToPath(item) {
       route.push({
         name: route.currentRoute.value.name,
-        query: { cid_path: item.cidPath, ...route.currentRoute.value.query }
+        query: { cid_path: item.cid_path, ...route.currentRoute.value.query }
       })
     }
     return {
