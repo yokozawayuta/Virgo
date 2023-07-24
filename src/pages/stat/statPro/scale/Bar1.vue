@@ -206,22 +206,25 @@ export default {
 </script>
 <style scoped lang="scss">
 .title {
-  display: flex;
   align-items: center;
+  display: flex;
 
   .tooltip {
     height: 45px;
     vertical-align: middle;
+
     :deep(.q-icon) {
       color: white !important;
     }
   }
 }
+
 .total {
+  font-weight: 600;
   padding-top: 16px;
   text-align: center;
-  font-weight: 600;
 }
+
 .btn {
   margin-right: 8px;
 }

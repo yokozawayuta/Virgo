@@ -173,14 +173,14 @@
         <div class="dialog-footer" style="margin-bottom: 1.75em">
           <NButton
             colorType="orange"
-            style="width: 120px; color: black"
+            style=" color: black;width: 120px"
             @click="cancelDialog('dialogShow')"
           >
             Cancel
           </NButton>
           <NButton
             colorType="orange"
-            style="width: 120px; color: black"
+            style=" color: black;width: 120px"
             @click="addNoticeShop"
             class="q-ml-md"
           >
@@ -203,14 +203,14 @@
         <div class="dialog-footer" style="margin-bottom: 1.75em">
           <NButton
             colorType="orange"
-            style="width: 120px; color: black"
+            style=" color: black;width: 120px"
             @click="cancelDialog('deleteDialogShow')"
           >
             Cancel
           </NButton>
           <NButton
             colorType="orange"
-            style="width: 120px; color: black"
+            style=" color: black;width: 120px"
             @click="deleteNoticeShop"
             class="q-ml-md"
           >
@@ -237,7 +237,7 @@
         <div class="dialog-footer">
           <NButton
             colorType="orange"
-            style="width: 120px; color: black"
+            style=" color: black;width: 120px"
             @click="apiDialogBtnFunc"
           >
             OK
@@ -653,15 +653,16 @@ export default {
   font-weight: bold;
   margin-right: 5px;
 }
+
 .min-width {
   min-width: 470px;
 }
 
 .main-box {
-  border: 1px solid transparent;
-  padding: 20px 20px 20px 20px;
   background: white;
+  border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+  padding: 20px;
 }
 
 .index {
@@ -671,26 +672,30 @@ export default {
 }
 
 .dialog-title {
-  width: 100%;
   text-align: center;
+  width: 100%;
 }
+
 .dialog-text {
   color: black;
   font-size: 12px;
 }
+
 .dialog-footer {
-  width: 100%;
   display: flex;
   justify-content: center;
+  width: 100%;
 }
+
 .shop-title-search {
+  align-items: flex-end;
   display: flex;
   flex-flow: row wrap;
-  align-items: flex-end;
   justify-content: flex-start;
+
   div {
-    margin-top: 2px;
     margin-bottom: 2px;
+    margin-top: 2px;
   }
 }
 </style>

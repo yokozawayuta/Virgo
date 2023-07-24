@@ -822,115 +822,133 @@ export default {
 <style scoped lang="scss">
 .mainBox {
   :deep(.main) {
+    padding: 0;
     width: 100%;
-    padding: 0px;
   }
 }
 
 :deep(.el-input.is-disabled .el-input__wrapper) {
   background-color: #cecece !important;
 }
+
 :deep(.el-input.is-disabled .el-input__inner) {
   -webkit-text-fill-color: black !important;
 }
+
 .frame-title {
   :deep(.main) {
-    width: calc(100% - 30px);
     margin: 0 15px !important;
+    width: calc(100% - 30px);
   }
+
   margin-bottom: 30px;
 }
+
 .el-col {
-  padding: 0 15px;
   font-size: 12px;
+  padding: 0 15px;
 }
+
 .search-condition {
   height: 150px;
   text-align: center;
+
   .title {
-    margin: 4px 0;
-    color: rgba(0, 0, 0, 0.4);
+    color: rgb(0 0 0 / 40%);
     font-size: 12px;
     font-weight: 700;
+    margin: 4px 0;
   }
+
   .select {
-    width: 100%;
-    height: auto;
-    margin-bottom: 10px;
     border: 1px solid #ccc;
     border-radius: 4px;
     color: #555;
     font-size: 14px;
+    height: auto;
+    margin-bottom: 10px;
     overflow-y: scroll;
+    width: 100%;
+
     option {
-      padding: 4px 10px;
       color: #666;
+      padding: 4px 10px;
       text-shadow: none;
     }
   }
+
   .select:focus {
-    outline: none;
     border-color: #66afe9;
+    outline: none;
   }
 }
+
 .btn {
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  align-items: center;
   justify-content: center;
+
   span {
+    background: #fff;
+    border-radius: 6px;
+    color: black;
+    cursor: pointer;
     display: inline-block;
+    font-size: 18px;
     height: 45px;
     padding: 10px 16px;
-    cursor: pointer;
-    font-size: 18px;
-    color: black;
-    background: #ffffff;
-    border-radius: 6px;
   }
+
   span:first-child {
     border: 1px solid #46b8da;
     margin-right: 20px;
   }
+
   span:last-child {
     background: #46b8da;
-    color: #ffffff;
+    color: #fff;
   }
 }
+
 .conditon-header {
-  padding: 45px 15px 15px 15px;
+  padding: 45px 15px 15px;
 }
+
 :deep(.el-dialog__header) {
-  height: 47px;
-  padding: 8px 8px 8px 16px;
   background: #3346ba;
-  margin-right: 0;
   height: 67px;
   line-height: 67px;
+  margin-right: 0;
+  padding: 8px 8px 8px 16px;
+
   .el-dialog__title {
     color: white;
     font-size: 30px;
   }
+
   .el-dialog__headerbtn .el-dialog__close {
     color: white;
     font-size: 28px;
   }
 }
+
 .router-content {
+  color: #fff;
   display: flex;
   flex-flow: row nowrap;
-  color: #fff;
   justify-content: flex-start;
+
   span {
-    cursor: pointer;
-    display: inline-block;
-    padding: 6px 12px 7px 12px;
-    color: #333;
     background-color: #fff;
     border: 1px solid #ccc;
-    margin-right: 20px;
     border-radius: 5px;
+    color: #333;
+    cursor: pointer;
+    display: inline-block;
     height: 35px;
+    margin-right: 20px;
+    padding: 6px 12px 7px;
   }
 }
 </style>

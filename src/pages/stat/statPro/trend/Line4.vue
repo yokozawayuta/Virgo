@@ -179,13 +179,14 @@ export default {
 </script>
 <style scoped lang="scss">
 .title {
-  display: flex;
   align-items: center;
+  display: flex;
 }
+
 .total {
+  font-size: 16px;
+  font-weight: 600;
   padding-top: 20px;
   text-align: center;
-  font-weight: 600;
-  font-size: 16px;
 }
 </style>

@@ -174,12 +174,13 @@ export default {
 </script>
 <style scoped lang="scss">
 .title {
-  display: flex;
   align-items: center;
+  display: flex;
 
   .tooltip {
     height: 45px;
     vertical-align: middle;
+
     :deep(.q-icon) {
       color: white !important;
     }

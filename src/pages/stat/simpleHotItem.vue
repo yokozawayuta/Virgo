@@ -50,7 +50,7 @@
             :tableData="tableData"
             @checkSelect="checkSelect"
           ></NTable>
-          <div v-else style="padding: 10px 0px 10px 10px; text-align: center">
+          <div v-else style="padding: 10px 0 10px 10px; text-align: center">
             {{ $t('$stat_no_data') }}
           </div>
         </template>
@@ -493,41 +493,47 @@ export default {
 .search-condition {
   height: 150px;
   text-align: center;
+
   .title {
-    margin: 4px 0;
-    color: rgba(0, 0, 0, 0.4);
+    color: rgb(0 0 0 / 40%);
     font-size: 12px;
     font-weight: 700;
+    margin: 4px 0;
   }
 }
+
 .el-col {
   padding: 0 15px;
 }
+
 .btn {
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  align-items: center;
   justify-content: center;
+
   span {
-    display: inline-block;
-    height: 45px;
-    padding: 9px 16px;
-    cursor: pointer;
-    font-size: 18px;
-    color: #ffffff;
-    font-weight: 600;
     background: #46b8da;
-    border-radius: 6px;
     border: 1px solid #46b8da;
+    border-radius: 6px;
+    color: #fff;
+    cursor: pointer;
+    display: inline-block;
+    font-size: 18px;
+    font-weight: 600;
+    height: 45px;
     margin-right: 20px;
+    padding: 9px 16px;
   }
 }
+
 .down-right {
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  align-items: center;
   justify-content: flex-end;
 }
+
 .select-sales {
   min-height: 93px !important;
 }

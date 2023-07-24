@@ -60,38 +60,39 @@ export default {
 </script>
 <style lang="scss" scoped>
 .categoryNum {
-  padding: 15px;
+  align-items: center;
   display: flex;
   flex-flow: row wrap;
-  align-items: center;
   justify-content: flex-start;
+  padding: 15px;
+
   .category {
-    display: inline-block;
-    margin-right: 8px;
-    padding: 6px 12px 7px 12px;
-    color: #333;
     background-color: #fff;
-    text-align: center;
-    font-size: 14px;
     border: 1px solid #ccc;
     border-radius: 4px;
+    color: #333;
+    display: inline-block;
+    font-size: 14px;
     height: 36px;
     margin-bottom: 8px;
+    margin-right: 8px;
+    padding: 6px 12px 7px;
+    text-align: center;
+
     span {
-      display: inline-block;
-      color: #fff;
       background-color: #333;
-      min-width: 10px;
-      padding: 3px 7px;
+      border-radius: 10px;
+      color: #fff;
+      display: inline-block;
       font-size: 12px;
       font-weight: bold;
-      color: #fff;
       line-height: 1;
+      margin-left: 2px;
+      min-width: 10px;
+      padding: 3px 7px;
+      text-align: center;
       vertical-align: middle;
       white-space: nowrap;
-      text-align: center;
-      border-radius: 10px;
-      margin-left: 2px;
     }
   }
 }

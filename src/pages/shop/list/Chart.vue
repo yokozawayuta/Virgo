@@ -85,7 +85,7 @@ export default {
 </script>
 <style scoped lang="scss">
 .chart-size {
-  width: 180px;
   height: 90px;
+  width: 180px;
 }
 </style>

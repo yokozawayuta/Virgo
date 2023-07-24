@@ -235,160 +235,179 @@ export default {
 </script>
 <style scoped lang="scss">
 .conditon-header {
-  padding: 45px 15px 15px 15px;
+  padding: 45px 15px 15px;
+
   .el-col {
     padding: 0 15px;
   }
 }
+
 .search-condition {
-  height: 150px;
+  align-items: flex-start;
   display: flex;
   flex-flow: column;
-  align-items: flex-start;
+  height: 150px;
   justify-content: flex-start;
+
   .title {
-    margin: 4px 0;
+    color: rgb(0 0 0 / 40%);
     display: inline-block;
-    width: 100%;
-    text-align: center;
-    color: rgba(0, 0, 0, 0.4);
     font-size: 12px;
     font-weight: 700;
+    margin: 4px 0;
+    text-align: center;
+    width: 100%;
   }
+
   .keyWord {
-    height: 34px;
-    margin-top: 20px;
+    align-items: center;
     display: flex;
     flex-flow: row nowrap;
-    align-items: center;
+    height: 34px;
     justify-content: flex-start;
+    margin-top: 20px;
     width: 100%;
+
     .el-input {
-      min-width: 285px;
       margin-right: 30px;
+      min-width: 285px;
     }
   }
+
   .search-key {
-    display: inline-block;
-    padding: 6px 12px 7px 12px;
-    font-weight: normal;
-    text-align: center;
-    vertical-align: middle;
-    touch-action: manipulation;
-    cursor: pointer;
+    background: #f0f0f0;
     background-image: none;
     border: 1px solid transparent;
-    white-space: nowrap;
-    padding: 6px 12px;
-    font-size: 14px;
-    line-height: 1.42857;
     border-radius: 4px;
-    background: #f0f0f0;
+    cursor: pointer;
+    display: inline-block;
+    font-size: 14px;
+    font-weight: normal;
+    line-height: 1.42857;
+    padding: 6px 12px 7px;
+    padding: 6px 12px;
+    text-align: center;
+    touch-action: manipulation;
+    vertical-align: middle;
+    white-space: nowrap;
   }
+
   .select {
-    width: 100%;
-    height: auto;
-    margin-bottom: 10px;
     border: 1px solid #ccc;
     border-radius: 4px;
     color: #555;
     font-size: 14px;
+    height: auto;
+    margin-bottom: 10px;
     overflow-y: scroll;
+    width: 100%;
+
     option {
-      padding: 4px 10px;
       color: #666;
+      padding: 4px 10px;
       text-shadow: none;
     }
   }
+
   .select:focus {
-    outline: none;
     border-color: #66afe9;
+    outline: none;
   }
 }
+
 .key-dialog {
+  align-items: flex-end;
   display: flex;
   flex-flow: column;
-  align-items: flex-end;
   justify-content: flex-start;
+
   .key-input {
+    align-items: center;
     display: flex;
     flex-flow: row nowrap;
-    align-items: center;
     justify-content: flex-start;
-    width: 100%;
     margin-bottom: 20px;
+    width: 100%;
+
     span {
-      display: inline-block;
-      height: 34px;
-      line-height: 34px;
-      width: 205px;
-      font-size: 14px;
-      font-weight: normal;
-      color: #555;
-      text-align: center;
       background-color: #eee;
       border: 1px solid #ccc;
       border-radius: 4px 0 0 4px;
+      color: #555;
+      display: inline-block;
+      font-size: 14px;
+      font-weight: normal;
+      height: 34px;
+      line-height: 34px;
+      text-align: center;
+      width: 205px;
     }
+
     .search-select {
-      width: calc(100% - 205px);
+      border-radius: 0 4 4 0;
       margin-left: -2px;
-      border-radius: 0px 4 4 0px;
+      width: calc(100% - 205px);
     }
   }
+
   .keyword-btn {
-    display: block;
-    width: 54px;
-    font-size: 14px;
-    float: right;
-    display: inline-block;
-    padding: 6px 12px 7px 12px;
-    color: #fff;
-    font-weight: bold;
     background-color: #337ab7;
     border-color: #2e6da4;
     border-radius: 4px;
+    color: #fff;
+    display: block;
+    display: inline-block;
+    float: right;
+    font-size: 14px;
+    font-weight: bold;
     margin-bottom: 20px;
+    padding: 6px 12px 7px;
+    width: 54px;
   }
 }
+
 .key-content {
-  width: 100%;
+  align-items: center;
   display: flex;
   flex-flow: row wrap;
-  align-items: center;
   justify-content: flex-start;
+  width: 100%;
 }
+
 .keyList {
-  display: block;
-  margin-bottom: 6px;
   background: #e6e6e6;
-  margin-right: 6px;
   border-radius: 6px;
-  padding: 0 10px 0 15px;
   cursor: pointer;
-  min-height: 26px;
+  display: block;
   line-height: 26px;
+  margin-bottom: 6px;
+  margin-right: 6px;
+  min-height: 26px;
+  padding: 0 10px 0 15px;
+
   i {
     font-size: 12px;
     margin-left: 15px;
   }
 }
+
 .btn {
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  align-items: center;
   justify-content: center;
+
   span {
-    display: inline-block;
-    height: 45px;
-    padding: 9px 16px;
-    cursor: pointer;
-    font-size: 18px;
-    color: #ffffff;
     background: #46b8da;
-    border-radius: 6px;
     border: 1px solid #46b8da;
+    border-radius: 6px;
+    color: #fff;
+    cursor: pointer;
+    display: inline-block;
+    font-size: 18px;
+    height: 45px;
     margin-right: 20px;
+    padding: 9px 16px;
   }
 }
 </style>

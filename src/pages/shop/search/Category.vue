@@ -252,20 +252,23 @@ export default {
 .autoWidth-select {
   min-width: 200px;
 }
+
 :deep(.autoWidth-select .el-input__prefix) {
-  position: relative;
-  left: 0px;
+  border: 1px solid #fff0;
   box-sizing: border-box;
-  border: 1px solid #ffffff00;
   height: 32px;
+  left: 0;
   line-height: 32px;
-  visibility: hidden;
   min-width: 142px;
+  position: relative;
+  visibility: hidden;
 }
+
 :deep(.autoWidth-select input) {
-  position: absolute;
   left: 20px;
+  position: absolute;
 }
+
 :deep(.autoWidth-select .el-input) {
   width: unset !important;
 }

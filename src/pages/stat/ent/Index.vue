@@ -516,16 +516,18 @@ export default {
 </script>
 <style scoped lang="scss">
 .tab-content {
+  background: #fff;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
   min-height: 666px;
-  background: #ffffff;
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.15);
   padding: 20px 10px 60px;
 }
+
 .blue {
   color: #337ab7;
-  text-decoration: none;
   cursor: pointer;
+  text-decoration: none;
 }
+
 .blue:hover {
   text-decoration: underline;
 }

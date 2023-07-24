@@ -170,14 +170,16 @@ export default {
 </script>
 <style scoped lang="scss">
 .title {
-  display: flex;
   align-items: center;
+  display: flex;
 }
+
 .total {
+  font-weight: 600;
   padding-top: 20px;
   text-align: center;
-  font-weight: 600;
 }
+
 .btn {
   margin-right: 8px;
 }
