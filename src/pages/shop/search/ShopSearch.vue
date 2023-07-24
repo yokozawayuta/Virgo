@@ -289,18 +289,11 @@ export default {
   },
   setup() {
     const route = useRoute()
-    const searchAuth = {
-      rakuten: 'NoShopSearch',
-      yahoo: 'NoYahooShopSearch',
-      amazon: 'NoAmazonShopSearch'
-    }
+
     const categorySearchAuth = {
       rakuten: 'CategorySearch',
       yahoo: 'YahooCategorySearch',
       amazon: 'AmazonCategorySearch'
-    }
-    if (getAllAuthPro(searchAuth[route.query?.Cpage || 'rakuten'])) {
-      router.push({ name: 'error' })
     }
 
     const state = reactive({

@@ -201,16 +201,18 @@ export default {
           // img 商品名 单品确认 category 旧价格 新价格 日期
           {
             label: $t('$itemName'),
-            width: 70,
+            width: 80,
             render(h, scope) {
               return (
-                <img
-                  src={scope.item_image}
-                  class="b-pointer"
-                  width="60"
-                  height="60"
-                  onClick={() => addItem(scope)}
-                />
+                <div class="img-div">
+                  <img
+                    class="img-pointer"
+                    src={scope.item_image}
+                    width="60"
+                    height="60"
+                    onClick={() => addItem(scope)}
+                  />
+                </div>
               )
             }
           },

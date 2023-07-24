@@ -295,6 +295,7 @@ export default defineComponent({
                   {!state.isAll ? scope.rk + '.' : ''}
                 </span>
                 <a
+                  class="shop-hover-underline"
                   target="_blank"
                   href={scope.item_url}
                   title={
@@ -339,7 +340,11 @@ export default defineComponent({
           render(h, scope) {
             return h(
               <div>
-                <a href={scope.shop_url} target="_blank">
+                <a
+                  href={scope.shop_url}
+                  target="_blank"
+                  class="shop-hover-underline"
+                >
                   {scope.shop_title}
                 </a>
               </div>

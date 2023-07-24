@@ -10,4 +10,5 @@ export default boot(({ app }) => {
   app.directive('stickyHeader', stickyHeader)
   app.directive('fit-column', autoFitColumn)
   app.directive('drag', drag)
+  app.config.warnHandler = () => null
 })

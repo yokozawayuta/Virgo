@@ -4,7 +4,11 @@
       <!-- <CategoryList :categoryNum="categoryNum" class="stat-chartFrame"></CategoryList> -->
       <div>
         <el-row v-if="tableData.length > 0">
-          <el-col :span="8" v-for="(item, index) in resultList" :key="index">
+          <el-col
+            :span="item.col"
+            v-for="(item, index) in resultList"
+            :key="index"
+          >
             <Total :title="item.title" :value="item.value"></Total>
           </el-col>
         </el-row>
@@ -333,14 +337,16 @@ export default {
                   prop.condition.show_type === 'sales'
                     ? $t('$stat_item_top100_sales')
                     : $t('$stat_item_top100_num'),
-                value: 0
+                value: 0,
+                col: 8
               },
-              { title: $t('$stat_top100_price'), value: 0 }
+              { title: $t('$stat_top100_price'), value: 0, col: 8 }
             ]
             state.tableTitle = $t('$stat_item_table_simple')
-            state.resultList[0].value = res.data.data.summary.top_total
-              ? numFormat(res.data.data.summary.top_total / 1000)
-              : 0
+            state.resultList[0].value =
+              prop.condition.show_type === 'sales'
+                ? numFormat(res.data.data.summary.top_total / 1000)
+                : numFormat(res.data.data.summary.top_total)
             state.resultList[1].value = res.data.data.summary.avg_price
               ? numFormat(res.data.data.summary.avg_price)
               : 0
@@ -351,25 +357,29 @@ export default {
                   prop.condition.show_type === 'sales'
                     ? $t('$stat_category_total_sales')
                     : $t('$stat_category_total_num'),
-                value: 0
+                value: 0,
+                col: 6
               },
               {
                 title:
                   prop.condition.show_type === 'sales'
                     ? $t('$stat_item_top100_sales')
                     : $t('$stat_item_top100_num'),
-                value: 0
+                value: 0,
+                col: 6
               },
-              { title: $t('$stat_share'), value: 0 },
-              { title: $t('$stat_average_price'), value: 0 }
+              { title: $t('$stat_share'), value: 0, col: 6 },
+              { title: $t('$stat_average_price'), value: 0, col: 6 }
             ]
             state.tableTitle = $t('$stat_item_table_stat')
-            state.resultList[0].value = res.data.data.summary.condition_total
-              ? numFormat(res.data.data.summary.condition_total / 1000)
-              : 0
-            state.resultList[1].value = res.data.data.summary.top_total
-              ? numFormat(res.data.data.summary.top_total / 1000)
-              : 0
+            state.resultList[0].value =
+              prop.condition.show_type === 'sales'
+                ? numFormat(res.data.data.summary.condition_total / 1000)
+                : numFormat(res.data.data.summary.condition_total)
+            state.resultList[1].value =
+              prop.condition.show_type === 'sales'
+                ? numFormat(res.data.data.summary.top_total / 1000)
+                : numFormat(res.data.data.summary.top_total)
             state.resultList[2].value = res.data.data.summary.top_share
               ? numFormat(res.data.data.summary.top_share, 2) + '%'
               : '0%'

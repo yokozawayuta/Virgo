@@ -1,7 +1,9 @@
 import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 
+import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
+import { messageBox } from 'src/util/messagebox'
 class ValidatorRules {
   // 传入的日期必须都有值, 结束日期比开始日期大
   dateIsSameOrBefore(dateStart, dateEnd, param) {
@@ -18,6 +20,19 @@ class ValidatorRules {
   endIsBiggerThanStart(start, end) {
     if ((start || start === 0) && (end || end === 0)) {
       if (start * 1 > end * 1) {
+        return false
+      } else {
+        return true
+      }
+    } else {
+      return true
+    }
+  }
+
+  // 有且仅有当两个值都存在时 且 前者比后者大时才返回false
+  timeEndIsBiggerThanStart(start, end) {
+    if (start && end) {
+      if (new Date(start).getTime() > new Date(end).getTime()) {
         return false
       } else {
         return true
@@ -72,12 +87,27 @@ class ValidatorRules {
   }
 
   // 参数必须小于2的31次方
-  maxNumber(value) {
+  maxNumber(...value) {
     const max = 2 ** 31
-    if (value * 1 <= max) {
+    let flag = true
+    value.forEach((item) => {
+      if (item > max) {
+        flag = false
+      }
+    })
+    if (flag) {
       return true
     } else {
       return false
+    }
+  }
+
+  // 销售量倍率（%）必须设定为大于100%的值
+  rateMaxNumber(rate) {
+    if (rate * 1 <= 100) {
+      return false
+    } else {
+      return true
     }
   }
 
@@ -103,6 +133,10 @@ class ErrorHandle {
 
   errorMax() {
     ElMessage.error('文字数制限を超えています。')
+  }
+
+  errorTime() {
+    messageBox($t('$dashboard_warning6'))
   }
 
   errorUrl() {

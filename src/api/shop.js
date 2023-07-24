@@ -2,6 +2,7 @@ import { _post } from 'boot/axios'
 import { ElMessage } from 'element-plus'
 
 import { $t } from 'src/boot/i18n'
+import { messageBox } from 'src/util/messagebox'
 
 import Validator from './validator'
 export const SHOP_URL = {
@@ -86,13 +87,13 @@ export function searchShop(params) {
       key: 'price_start',
       rules: ['endIsBiggerThanStart'],
       params: ['price_start', 'price_end'],
-      errorHandle: 'errorParams'
+      errorHandle: messageBox($t('$shop_search_24'))
     },
     {
       key: 'last_30_sales_start',
       rules: ['endIsBiggerThanStart'],
       params: ['last_30_sales_start', 'last_30_sales_end'],
-      errorHandle: 'errorParams'
+      errorHandle: messageBox($t('$shop_search_24'))
     }
   ]
   const validator = new Validator(rules, params)

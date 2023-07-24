@@ -204,7 +204,7 @@
         v-for="item in entTreeOption"
         :key="item.cid_path"
         class="item"
-        @click="jumpToEnt(item.cid_path)"
+        @click="jumpToEnt(item.cid_path, item.jumpToType)"
       >
         <q-icon name="fas fa-caret-right"></q-icon>
         {{ item.label }}
@@ -244,7 +244,8 @@ import { useRouter } from 'vue-router'
 import {
   getChildrenList,
   searchCategory as searchCategoryApi,
-  getAllList
+  getAllList,
+  getAmazonNetTree
 } from 'src/api/genre.js'
 import { searchShop, searchMaker, getTags } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
@@ -780,10 +781,10 @@ export default {
             data.forEach((item) => {
               state.expandKeysArr.push(item.unique_key)
               item.label = geneTreeLabel(item.title, item.status)
-              item.isLeaf = !(item.is_parent * 1)
+              item.isLeaf = item.children.length === 0
               item.children.forEach((item2) => {
                 item2.label = geneTreeLabel(item2.title, item2.status)
-                item.isLeaf = !(item.is_parent * 1)
+                item2.isLeaf = !(item2.is_parent * 1)
               })
             })
             state.treeOption = data
@@ -809,7 +810,7 @@ export default {
         state.expandKeysArr.push(node.unique_key)
       }
       node.label = geneTreeLabel(node.title, node.status)
-      node.isLeaf = !node.is_parent
+      node.isLeaf = !(node.is_parent * 1)
       if (node.children && node.children.length > 0) {
         // 如果有子节点
         for (let i = 0; i < node.children.length; i++) {
@@ -892,6 +893,25 @@ export default {
     }
 
     async function getLinkTreeOption(type) {
+      if (
+        ['amazon', 'amazontree'].includes(condition.value.market) &&
+        type === 'ent' &&
+        !getAllAuthEnt('AmazonCategory')
+      ) {
+        const res = await getAmazonNetTree()
+        if (res.data.code === 20000) {
+          const data = res.data.data.list
+          data.forEach((item) => {
+            item.label = item.title
+            item.cid_path = '1_' + item.cid
+            item.jumpToType = 'oldNet'
+          })
+          state.entTreeOption = data
+        }
+
+        return
+      }
+
       const params = {
         market: condition.value.market,
         product_type: type
@@ -978,11 +998,18 @@ export default {
       emit('addTagBreadcrumb', breadCrumbParams)
     }
 
-    function jumpToEnt(cid) {
-      router.push({
-        name: 'ent',
-        query: { cid_path: cid, Cpage: props.market }
-      })
+    function jumpToEnt(cid, jumpToType) {
+      if (jumpToType === 'oldNet') {
+        const query = `AttributeForm[cid]=${cid}`
+        window.open(
+          `${process.env.BASEURL}/statPro/attribute/amazonindex?${query}`
+        )
+      } else {
+        router.push({
+          name: 'ent',
+          query: { cid_path: cid, Cpage: props.market }
+        })
+      }
     }
     function jumpToPro(cid) {
       router.push({
@@ -993,6 +1020,10 @@ export default {
 
     function getAllAuthEnt(auth) {
       return store.getters['example/getAllAuthEnt'](auth)
+    }
+
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
     }
 
     async function initTreeByCid(cidPath) {
@@ -1066,6 +1097,31 @@ export default {
         state.treeLoading = false
       }
     }
+
+    const statMap = {
+      rakuten: getAllAuthPro('StatController')
+        ? !getAllAuthPro('StatSimpleInvisible')
+        : !getAllAuthPro('StatInvisible'),
+      yahoo: getAllAuthPro('StatController')
+        ? !getAllAuthPro('YahooStatSimpleInvisible')
+        : !getAllAuthPro('YahooStatInvisible'),
+
+      amazon: getAllAuthPro('StatController')
+        ? !getAllAuthPro('AmazonStatSimpleInvisible')
+        : !getAllAuthPro('AmazonStatInvisible'),
+
+      amazontree: getAllAuthPro('StatController')
+        ? !getAllAuthPro('AmazonStatSimpleInvisible')
+        : !getAllAuthPro('AmazonStatInvisible')
+    }
+
+    const entMap = {
+      rakuten: getAllAuthEnt('RakutenPage'),
+      yahoo: getAllAuthEnt('YahooPage'),
+      amazon: getAllAuthEnt('AmazonPage'),
+      amazontree: getAllAuthEnt('AmazonPage')
+    }
+
     onMounted(async () => {
       if (condition.value.cid_path) {
         await initTreeByCid(condition.value.cid_path)
@@ -1097,9 +1153,13 @@ export default {
       initCondition()
 
       if (props.type === 'pro') {
-        await getLinkTreeOption('ent')
+        if (entMap[condition.value.market]) {
+          await getLinkTreeOption('ent')
+        }
       } else {
-        await getLinkTreeOption('pro')
+        if (statMap[condition.value.market]) {
+          await getLinkTreeOption('pro')
+        }
       }
 
       emit('search', state.parentArr)
@@ -1108,9 +1168,13 @@ export default {
     watch([() => props.type, () => props.market], async () => {
       await initOption()
       if (props.type === 'pro') {
-        getLinkTreeOption('ent')
+        if (entMap[condition.value.market]) {
+          await getLinkTreeOption('ent')
+        }
       } else {
-        getLinkTreeOption('pro')
+        if (statMap[condition.value.market]) {
+          await getLinkTreeOption('pro')
+        }
       }
       initCondition()
     })

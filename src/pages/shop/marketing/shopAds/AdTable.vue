@@ -97,7 +97,11 @@ export default {
         render(h, row) {
           if (row.ad_page) {
             return (
-              <a href={row.ad_page} target="_blank">
+              <a
+                href={row.ad_page}
+                target="_blank"
+                class="shop-hover-underline"
+              >
                 {$t('$shop_marketing_6')}
               </a>
             )
@@ -112,7 +116,11 @@ export default {
         render(h, row) {
           if (row.shop_page) {
             return (
-              <a href={row.shop_page} target="_blank">
+              <a
+                href={row.shop_page}
+                target="_blank"
+                class="shop-hover-underline"
+              >
                 {$t('$shop_marketing_6')}
               </a>
             )
