@@ -538,8 +538,9 @@ export default defineComponent({
                     class: 'shop-operate',
                     onClick: () => {
                       const myState = {
-                        Cpage: state.market,
                         catalogId: state.catalogId,
+                        catalogTitle: state.catalogTitle,
+                        item_title: scope.item_title,
                         unique_item_code: scope.unique_item_code
                       }
                       const query = {

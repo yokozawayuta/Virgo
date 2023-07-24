@@ -29,12 +29,22 @@
 </template>
 
 <script setup>
+import { reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 const router = useRouter()
 const route = useRoute()
 defineProps(['selectedTab', 'listOfAsin'])
+
+const state = reactive({
+  catalogId: history.state?.catalogId ? history.state.catalogId : 0,
+  catalogName: history.state?.catalogName ? history.state.catalogName : 'ALL',
+  item_title: history.state?.item_title ? history.state.item_title : null,
+  unique_item_code: history.state?.unique_item_code
+    ? history.state.unique_item_code
+    : null
+})
 
 const linkToItemPriceTrend = () => {
   const query = {
@@ -44,12 +54,24 @@ const linkToItemPriceTrend = () => {
   }
   router.push({
     name: 'itemPriceTrend',
+    state: {
+      catalogId: state.catalogId,
+      catalogTitle: state.catalogTitle,
+      item_title: state.item_title,
+      unique_item_code: state.unique_item_code
+    },
     query
   })
 }
 const linkToAsin = (itemCode) => {
   router.push({
     name: 'itemPriceTrendSingle',
+    state: {
+      catalogId: state.catalogId,
+      catalogTitle: state.catalogTitle,
+      item_title: state.item_title,
+      unique_item_code: state.unique_item_code
+    },
     query: {
       ...route.query,
       unique_item_code: itemCode

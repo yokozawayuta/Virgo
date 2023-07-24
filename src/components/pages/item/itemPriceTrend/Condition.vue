@@ -203,4 +203,15 @@ export default defineComponent({
   height: 44px;
   line-height: 22px;
 }
+
+:deep(.el-form-item) {
+  margin-bottom: 0;
+}
+
+:deep(.el-form-item__label) {
+  color: black;
+  font-weight: bold;
+  height: 44px;
+  line-height: 44px;
+}
 </style>
