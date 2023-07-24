@@ -627,11 +627,11 @@ export default {
     const load = ref(false)
     const allAuthLoaded = ref(false)
     const noticeMessage = ref('')
-    let authVisibleMap = {
+    const authVisibleMap = ref({
       rakuten: {},
       yahoo: {},
       amazon: {}
-    }
+    })
 
     function handleAuth(resData) {
       store.commit('example/setAllAuth', resData)
@@ -647,39 +647,7 @@ export default {
         store.commit('example/setErrorExpired')
       }
       setGtm(resData.info.userName)
-      allAuthLoaded.value = true
-    }
-
-    async function initAuth(PHPSESSID) {
-      const res = await getNotices()
-
-      if (res.data.code === 20000) {
-        noticeMessage.value = res.data.data
-      }
-
-      const dateRes = await getDateRange()
-      if (dateRes.data.code === 20000) {
-        const params = JSON.stringify({
-          monthRange: {
-            start: dateRes.data.data.month.start,
-            end: dateRes.data.data.month.end
-          },
-          dayRange: {
-            start: dateRes.data.data.day.start,
-            end: dateRes.data.data.day.end
-          }
-        })
-        const key = 'shop-dateRange'
-        document.cookie = `${key}=${params}; expires=Thu, 18 Dec 2043 12:00:00 GMT; path=/; secure: true`
-      }
-
-      const authRes = await getAllAuth()
-      if (authRes.data.code === 20000) {
-        const resData = authRes.data.data
-        handleAuth(resData)
-      }
-
-      authVisibleMap = {
+      authVisibleMap.value = {
         rakuten: {
           dashboard: !getAllAuthPro('TopInvisible'),
           stat: getAllAuthPro('StatSimpleController')
@@ -748,6 +716,37 @@ export default {
             !getAllAuthPro('AmazonStatSimpleInvisible')
         }
       }
+      allAuthLoaded.value = true
+    }
+
+    async function initAuth(PHPSESSID) {
+      const res = await getNotices()
+
+      if (res.data.code === 20000) {
+        noticeMessage.value = res.data.data
+      }
+
+      const dateRes = await getDateRange()
+      if (dateRes.data.code === 20000) {
+        const params = JSON.stringify({
+          monthRange: {
+            start: dateRes.data.data.month.start,
+            end: dateRes.data.data.month.end
+          },
+          dayRange: {
+            start: dateRes.data.data.day.start,
+            end: dateRes.data.data.day.end
+          }
+        })
+        const key = 'shop-dateRange'
+        document.cookie = `${key}=${params}; expires=Thu, 18 Dec 2043 12:00:00 GMT; path=/; secure: true`
+      }
+
+      const authRes = await getAllAuth()
+      if (authRes.data.code === 20000) {
+        const resData = authRes.data.data
+        handleAuth(resData)
+      }
 
       const params = JSON.stringify({
         authData: authRes.data.data,
@@ -801,54 +800,54 @@ export default {
       gtm.enable(true)
     }
 
-    const getAllAuthPro = (auth) => {
+    function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
     }
 
-    const getAllAuthEnt = (auth) => {
+    function getAllAuthEnt(auth) {
       return store.getters['example/getAllAuthEnt'](auth)
     }
 
-    const getAllAuthOther = (auth) => {
+    function getAllAuthOther(auth) {
       return store.getters['example/getAllAuthOther'](auth)
     }
 
     function getDefaultPage(market) {
       if (market === 'rakuten') {
-        if (authVisibleMap.rakuten.dashboard) {
+        if (authVisibleMap.value.rakuten.dashboard) {
           router.push({ name: 'dashboard', query: { Cpage: 'rakuten' } })
-        } else if (authVisibleMap.rakuten.stat) {
+        } else if (authVisibleMap.value.rakuten.stat) {
           window.location.href = url.value.url100.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
-        } else if (authVisibleMap.rakuten.ent) {
+        } else if (authVisibleMap.value.rakuten.ent) {
           window.location.href = url.value.url101.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
-        } else if (authVisibleMap.rakuten.shop) {
+        } else if (authVisibleMap.value.rakuten.shop) {
           router.push({ name: 'shopList', query: { Cpage: 'rakuten' } })
-        } else if (authVisibleMap.rakuten.item) {
+        } else if (authVisibleMap.value.rakuten.item) {
           router.push({ name: 'catalogList', query: { Cpage: 'rakuten' } })
-        } else if (authVisibleMap.rakuten.person) {
+        } else if (authVisibleMap.value.rakuten.person) {
           router.push({
             name: 'personalInformation',
             query: { Cpage: 'rakuten' }
           })
-        } else if (authVisibleMap.rakuten.share) {
+        } else if (authVisibleMap.value.rakuten.share) {
           window.location.href = url.value.url2.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
-        } else if (authVisibleMap.rakuten.analysis) {
+        } else if (authVisibleMap.value.rakuten.analysis) {
           router.push({
             name: 'makerGrowth',
             query: { Cpage: 'rakuten' }
           })
         } else if (
           route.path.indexOf('/notification/') > -1 &&
-          authVisibleMap.rakuten.notification
+          authVisibleMap.value.rakuten.notification
         ) {
           router.push({
             name: 'log',
@@ -860,40 +859,40 @@ export default {
           })
         }
       } else if (market === 'yahoo') {
-        if (authVisibleMap.yahoo.dashboard) {
+        if (authVisibleMap.value.yahoo.dashboard) {
           router.push({ name: 'dashboard', query: { Cpage: 'yahoo' } })
-        } else if (authVisibleMap.yahoo.stat) {
+        } else if (authVisibleMap.value.yahoo.stat) {
           window.location.href = url.value.url100.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
-        } else if (authVisibleMap.yahoo.ent) {
+        } else if (authVisibleMap.value.yahoo.ent) {
           window.location.href = url.value.url101.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
-        } else if (authVisibleMap.yahoo.shop) {
+        } else if (authVisibleMap.value.yahoo.shop) {
           router.push({ name: 'shopList', query: { Cpage: 'yahoo' } })
-        } else if (authVisibleMap.yahoo.item) {
+        } else if (authVisibleMap.value.yahoo.item) {
           router.push({ name: 'catalogList', query: { Cpage: 'yahoo' } })
-        } else if (authVisibleMap.yahoo.person) {
+        } else if (authVisibleMap.value.yahoo.person) {
           router.push({
             name: 'personalInformation',
             query: { Cpage: 'yahoo' }
           })
-        } else if (authVisibleMap.yahoo.share) {
+        } else if (authVisibleMap.value.yahoo.share) {
           window.location.href = url.value.url12.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
-        } else if (authVisibleMap.yahoo.analysis) {
+        } else if (authVisibleMap.value.yahoo.analysis) {
           router.push({
             name: 'makerGrowth',
             query: { Cpage: 'yahoo' }
           })
         } else if (
           route.path.indexOf('/notification/') > -1 &&
-          authVisibleMap.yahoo.notification
+          authVisibleMap.value.yahoo.notification
         ) {
           router.push({
             name: 'log',
@@ -905,40 +904,40 @@ export default {
           })
         }
       } else {
-        if (authVisibleMap.amazon.dashboard) {
+        if (authVisibleMap.value.amazon.dashboard) {
           window.location.href = url.value.url19
-        } else if (authVisibleMap.amazon.stat) {
+        } else if (authVisibleMap.value.amazon.stat) {
           window.location.href = url.value.url100.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
-        } else if (authVisibleMap.amazon.ent) {
+        } else if (authVisibleMap.value.amazon.ent) {
           window.location.href = url.value.url101.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
-        } else if (authVisibleMap.amazon.shop) {
+        } else if (authVisibleMap.value.amazon.shop) {
           router.push({ name: 'shopList', query: { Cpage: 'amazon' } })
-        } else if (authVisibleMap.amazon.item) {
+        } else if (authVisibleMap.value.amazon.item) {
           router.push({ name: 'catalogList', query: { Cpage: 'amazon' } })
-        } else if (authVisibleMap.amazon.person) {
+        } else if (authVisibleMap.value.amazon.person) {
           router.push({
             name: 'personalInformation',
             query: { Cpage: 'amazon' }
           })
-        } else if (authVisibleMap.amazon.share) {
+        } else if (authVisibleMap.value.amazon.share) {
           window.location.href = url.value.url18.replace(
             /Cpage=[a-zA-Z]+/g,
             `Cpage=${market}`
           )
-        } else if (authVisibleMap.amazon.analysis) {
+        } else if (authVisibleMap.value.amazon.analysis) {
           router.push({
             name: 'makerGrowth',
             query: { Cpage: 'amazon' }
           })
         } else if (
           route.path.indexOf('/notification/') > -1 &&
-          authVisibleMap.amazon.notification
+          authVisibleMap.value.amazon.notification
         ) {
           router.push({
             name: 'log',
@@ -956,7 +955,7 @@ export default {
       market.value = newMarket
       if (
         route.path.indexOf('/dashboard') > -1 &&
-        authVisibleMap[newMarket].dashboard
+        authVisibleMap.value[newMarket].dashboard
       ) {
         if (newMarket === 'amazon') {
           window.location.href = url.value.url19.replace(
@@ -968,17 +967,17 @@ export default {
         }
       } else if (
         route.path.indexOf('/shop/') > -1 &&
-        authVisibleMap[newMarket].shop
+        authVisibleMap.value[newMarket].shop
       ) {
         router.push({ name: 'shopList', query: { Cpage: newMarket } })
       } else if (
         route.path.indexOf('/item/') > -1 &&
-        authVisibleMap[newMarket].item
+        authVisibleMap.value[newMarket].item
       ) {
         router.push({ name: 'catalogList', query: { Cpage: newMarket } })
       } else if (
         route.path.indexOf('/statEnt') > -1 &&
-        authVisibleMap[newMarket].ent
+        authVisibleMap.value[newMarket].ent
       ) {
         window.location.href = url.value.url101.replace(
           /Cpage=[a-zA-Z]+/g,
@@ -986,7 +985,7 @@ export default {
         )
       } else if (
         route.path.indexOf('/statPro') > -1 &&
-        authVisibleMap[newMarket].stat
+        authVisibleMap.value[newMarket].stat
       ) {
         window.location.href = url.value.url100.replace(
           /Cpage=[a-zA-Z]+/g,
@@ -994,7 +993,7 @@ export default {
         )
       } else if (
         route.path.indexOf('/personal') > -1 &&
-        authVisibleMap[newMarket].person
+        authVisibleMap.value[newMarket].person
       ) {
         router.push({
           name: 'personalInformation',
@@ -1002,7 +1001,7 @@ export default {
         })
       } else if (
         route.path.indexOf('/growth/') > -1 &&
-        authVisibleMap[newMarket].analysis
+        authVisibleMap.value[newMarket].analysis
       ) {
         router.push({
           name: 'makerGrowth',
@@ -1010,7 +1009,7 @@ export default {
         })
       } else if (
         route.path.indexOf('/notification/') > -1 &&
-        authVisibleMap[newMarket].notification
+        authVisibleMap.value[newMarket].notification
       ) {
         router.push({
           name: 'log',
@@ -1025,7 +1024,7 @@ export default {
     function checkEnterAuth(newMarket) {
       if (
         route.path.indexOf('/dashboard') > -1 &&
-        authVisibleMap[newMarket].dashboard
+        authVisibleMap.value[newMarket].dashboard
       ) {
         if (newMarket === 'amazon') {
           window.location.href = url.value.url19.replace(
@@ -1037,7 +1036,7 @@ export default {
         }
       } else if (
         route.path.indexOf('/shop/') > -1 &&
-        authVisibleMap[newMarket].shop
+        authVisibleMap.value[newMarket].shop
       ) {
         const searchAuth = {
           rakuten: 'NoShopSearch',
@@ -1076,27 +1075,27 @@ export default {
         return true
       } else if (
         route.path.indexOf('/item/') > -1 &&
-        authVisibleMap[newMarket].item
+        authVisibleMap.value[newMarket].item
       ) {
         return true
       } else if (
         route.path.indexOf('/statEnt') > -1 &&
-        authVisibleMap[newMarket].ent
+        authVisibleMap.value[newMarket].ent
       ) {
         return true
       } else if (
         route.path.indexOf('/statPro') > -1 &&
-        authVisibleMap[newMarket].stat
+        authVisibleMap.value[newMarket].stat
       ) {
         return true
       } else if (
         route.path.indexOf('/growth/') > -1 &&
-        authVisibleMap[newMarket].analysis
+        authVisibleMap.value[newMarket].analysis
       ) {
         return true
       } else if (
         route.path.indexOf('/notification/') > -1 &&
-        authVisibleMap[newMarket].notification
+        authVisibleMap.value[newMarket].notification
       ) {
         return true
       } else {
@@ -1114,7 +1113,10 @@ export default {
       } else if (route.path.indexOf('/item/') > -1) {
         tab.value = 'item'
       } else if (route.path.indexOf('/statEnt') > -1) {
-        if (!authVisibleMap.rakuten.stat && authVisibleMap.rakuten.ent) {
+        if (
+          !authVisibleMap.value.rakuten.stat &&
+          authVisibleMap.value.rakuten.ent
+        ) {
           tab.value = 'ent'
         } else {
           tab.value = 'stat'
