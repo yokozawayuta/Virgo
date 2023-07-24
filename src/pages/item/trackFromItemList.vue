@@ -54,6 +54,7 @@ const state = reactive({
   access_type: '',
   catalogId: ''
 })
+
 const checkParams = async () => {
   const query = route.query
   if (query?.unique_item_code !== '') {
@@ -68,6 +69,7 @@ const checkParams = async () => {
   }
 }
 checkParams()
+
 const linkTo = (name) => {
   // first aid (応急処置)
   if (state.unique_item_codes[0] === undefined) {
@@ -88,6 +90,7 @@ const linkTo = (name) => {
     }
   })
 }
+
 defineExpose(['selectedTab', 'currentBreadCrumb', 'linkTo', 'checkParams'])
 </script>
 <style lang="scss" scoped>
