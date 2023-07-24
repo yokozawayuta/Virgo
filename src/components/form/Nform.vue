@@ -114,20 +114,24 @@ export default {
 .el-form .el-select {
   width: 130px;
 }
+
 .el-form .el-input {
   width: 200px;
 }
+
 .formContent {
   :deep(.el-form-item__label) {
-    padding: 0 2px 0 0;
-    font-size: 14px;
     color: #333;
+    font-size: 14px;
     font-weight: bold;
+    padding: 0 2px 0 0;
   }
+
   .el-radio {
     margin-right: 10px;
   }
 }
+
 .b-margin10 {
   margin: 0 10px;
 }
