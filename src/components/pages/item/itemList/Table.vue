@@ -1118,10 +1118,6 @@ export default defineComponent({
   padding: 4px 0;
 }
 
-:deep(.el-table td.el-table__cell) {
-  // padding: 2px 0;
-}
-
 :deep(.el-pagination) {
   margin-top: 0;
   padding-bottom: 8px;
