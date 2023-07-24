@@ -337,50 +337,58 @@ export default {
 </script>
 <style lang="scss" scoped>
 .swtich-btn {
-  width: 170px;
   border: 1px solid #ccc;
   border-radius: 4px;
   overflow: hidden;
+  width: 170px;
+
   &:hover {
     cursor: pointer;
   }
+
   .swtich-btn-row {
-    width: 252px;
     height: 100%;
     transition: margin-left 0.5s;
+    width: 252px;
+
     div {
-      width: 84px;
       color: #fff;
+      display: inline-block;
       height: 100%;
       line-height: 33px;
-      display: inline-block;
       text-align: center;
+      width: 84px;
     }
+
     div:first-child {
       background: #5cb85c;
     }
+
     div:nth-child(2) {
       background: #fff;
     }
+
     div:nth-child(3) {
       background: #5bc0de;
     }
   }
 }
+
 .bold-font {
   font-weight: bold;
 }
-.main-container {
-}
+
 .no-report-info {
-  text-align: center;
   background: #ddd;
-  width: 70%;
   border-radius: 4px;
+  box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
   padding: 80px 0;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  width: 70%;
+
   strong {
     font-size: 20px;
+
     a:hover {
       text-decoration: underline;
     }

@@ -304,7 +304,7 @@
         <div class="dialog-footer b-flex b-justify-center">
           <NButton
             colorType="orange"
-            style="width: 120px; color: black"
+            style=" color: black;width: 120px"
             @click="apiDialogBtnFunc"
           >
             OK
@@ -328,14 +328,14 @@
         <div class="dialog-footer b-flex b-justify-center">
           <NButton
             colorType="orange"
-            style="width: 120px; color: black"
+            style=" color: black;width: 120px"
             @click="() => setVisible('confirmVisible', false)"
           >
             Cancel
           </NButton>
           <NButton
             colorType="orange"
-            style="width: 120px; color: black"
+            style=" color: black;width: 120px"
             @click="() => debounceSetReport('set')"
             class="q-ml-xs"
           >
@@ -821,18 +821,21 @@ export default {
 </script>
 <style lang="scss" scoped>
 .report-frame {
-  padding: 10px 15px 20px 15px;
   // margin: 15px 20px 20px 15px;
   background-color: #fff;
-  border: 0px solid transparent;
+  border: 0 solid transparent;
   border-radius: 4px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
+  padding: 10px 15px 20px;
+
   strong {
-    font-size: 20px;
     color: #434343;
+    font-size: 20px;
   }
+
   .setting-icon {
     font-size: 20px;
+
     &:hover {
       cursor: pointer;
     }
@@ -843,21 +846,25 @@ export default {
   .block-box {
     display: block;
   }
+
   .mqitem {
-    padding: 4px 20px;
     font-size: 14px;
-    width: 180px;
-    min-height: unset;
     line-height: unset !important;
+    min-height: unset;
+    padding: 4px 20px;
+    width: 180px;
   }
+
   .mqitem:hover {
-    background-color: rgba(13, 84, 172);
+    background-color: rgb(13 84 172);
     color: #fff;
+
     a {
       color: #fff;
     }
   }
 }
+
 .report-container-div {
   height: calc(100% - 50px);
   position: relative;
