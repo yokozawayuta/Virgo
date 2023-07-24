@@ -905,9 +905,7 @@ export default defineComponent({
     })
 
     const fetchItemData = (type, info) => {
-      if (type === 'search') {
-        //
-      } else if (type === 'order') {
+      if (type === 'order') {
         params.sort_type = info.prop
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'
         defaultSort.value.prop = info.prop
