@@ -627,6 +627,11 @@ export default {
     const load = ref(false)
     const allAuthLoaded = ref(false)
     const noticeMessage = ref('')
+    let authVisibleMap = {
+      rakuten: {},
+      yahoo: {},
+      amazon: {}
+    }
 
     function handleAuth(resData) {
       store.commit('example/setAllAuth', resData)
@@ -646,12 +651,6 @@ export default {
     }
 
     async function initAuth(PHPSESSID) {
-      const authRes = await getAllAuth()
-      if (authRes.data.code === 20000) {
-        const resData = authRes.data.data
-        handleAuth(resData)
-      }
-
       const res = await getNotices()
 
       if (res.data.code === 20000) {
@@ -672,6 +671,82 @@ export default {
         })
         const key = 'shop-dateRange'
         document.cookie = `${key}=${params}; expires=Thu, 18 Dec 2043 12:00:00 GMT; path=/; secure: true`
+      }
+
+      const authRes = await getAllAuth()
+      if (authRes.data.code === 20000) {
+        const resData = authRes.data.data
+        handleAuth(resData)
+      }
+
+      authVisibleMap = {
+        rakuten: {
+          dashboard: !getAllAuthPro('TopInvisible'),
+          stat: getAllAuthPro('StatSimpleController')
+            ? !getAllAuthPro('StatSimpleInvisible')
+            : !getAllAuthPro('StatInvisible'),
+          ent: getAllAuthEnt('RakutenPage'),
+          shop:
+            getAllAuthPro('ShopController') && !getAllAuthPro('ShopInvisible'),
+          item:
+            getAllAuthPro('ItemController') && !getAllAuthPro('ItemInvisible'),
+          person:
+            getAllAuthPro('PersonalController') &&
+            !getAllAuthPro('PersonalInvisible'),
+          share:
+            getAllAuthPro('ShareController') &&
+            !getAllAuthPro('ShareLinkInvisible'),
+          analysis: getAllAuthEnt('RakutenPage'),
+          notification:
+            getAllAuthPro('StatSimpleController') &&
+            !getAllAuthPro('StatSimpleInvisible')
+        },
+        yahoo: {
+          dashboard: !getAllAuthPro('TopInvisible'),
+          stat: getAllAuthPro('StatSimpleController')
+            ? !getAllAuthPro('YahooStatSimpleInvisible')
+            : !getAllAuthPro('YahooStatInvisible'),
+          ent: getAllAuthEnt('YahooPage'),
+          shop:
+            getAllAuthPro('ShopController') &&
+            !getAllAuthPro('YahooShopInvisible'),
+          item:
+            getAllAuthPro('ItemController') &&
+            !getAllAuthPro('YahooItemInvisible'),
+          person:
+            getAllAuthPro('PersonalController') &&
+            !getAllAuthPro('PersonalInvisible'),
+          share:
+            getAllAuthPro('ShareController') &&
+            !getAllAuthPro('ShareLinkInvisible'),
+          analysis: getAllAuthEnt('YahooPage'),
+          notification:
+            getAllAuthPro('StatSimpleController') &&
+            !getAllAuthPro('YahooStatSimpleInvisible')
+        },
+        amazon: {
+          dashboard: !getAllAuthPro('TopInvisible'),
+          stat: getAllAuthPro('StatSimpleController')
+            ? !getAllAuthPro('AmazonStatSimpleInvisible')
+            : !getAllAuthPro('AmazonStatInvisible'),
+          ent: getAllAuthEnt('AmazonPage'),
+          shop:
+            getAllAuthPro('ShopController') &&
+            !getAllAuthPro('AmazonShopInvisible'),
+          item:
+            getAllAuthPro('ItemController') &&
+            !getAllAuthPro('AmazonItemInvisible'),
+          person:
+            getAllAuthPro('PersonalController') &&
+            !getAllAuthPro('PersonalInvisible'),
+          share:
+            getAllAuthPro('ShareController') &&
+            !getAllAuthPro('ShareLinkInvisible'),
+          analysis: getAllAuthEnt('AmazonPage'),
+          notification:
+            getAllAuthPro('StatSimpleController') &&
+            !getAllAuthPro('AmazonStatSimpleInvisible')
+        }
       }
 
       const params = JSON.stringify({
@@ -736,76 +811,6 @@ export default {
 
     const getAllAuthOther = (auth) => {
       return store.getters['example/getAllAuthOther'](auth)
-    }
-
-    const authVisibleMap = {
-      rakuten: {
-        dashboard: !getAllAuthPro('TopInvisible'),
-        stat: getAllAuthPro('StatSimpleController')
-          ? !getAllAuthPro('StatSimpleInvisible')
-          : !getAllAuthPro('StatInvisible'),
-        ent: getAllAuthEnt('RakutenPage'),
-        shop:
-          getAllAuthPro('ShopController') && !getAllAuthPro('ShopInvisible'),
-        item:
-          getAllAuthPro('ItemController') && !getAllAuthPro('ItemInvisible'),
-        person:
-          getAllAuthPro('PersonalController') &&
-          !getAllAuthPro('PersonalInvisible'),
-        share:
-          getAllAuthPro('ShareController') &&
-          !getAllAuthPro('ShareLinkInvisible'),
-        analysis: getAllAuthEnt('RakutenPage'),
-        notification:
-          getAllAuthPro('StatSimpleController') &&
-          !getAllAuthPro('StatSimpleInvisible')
-      },
-      yahoo: {
-        dashboard: !getAllAuthPro('TopInvisible'),
-        stat: getAllAuthPro('StatSimpleController')
-          ? !getAllAuthPro('YahooStatSimpleInvisible')
-          : !getAllAuthPro('YahooStatInvisible'),
-        ent: getAllAuthEnt('YahooPage'),
-        shop:
-          getAllAuthPro('ShopController') &&
-          !getAllAuthPro('YahooShopInvisible'),
-        item:
-          getAllAuthPro('ItemController') &&
-          !getAllAuthPro('YahooItemInvisible'),
-        person:
-          getAllAuthPro('PersonalController') &&
-          !getAllAuthPro('PersonalInvisible'),
-        share:
-          getAllAuthPro('ShareController') &&
-          !getAllAuthPro('ShareLinkInvisible'),
-        analysis: getAllAuthEnt('YahooPage'),
-        notification:
-          getAllAuthPro('StatSimpleController') &&
-          !getAllAuthPro('YahooStatSimpleInvisible')
-      },
-      amazon: {
-        dashboard: !getAllAuthPro('TopInvisible'),
-        stat: getAllAuthPro('StatSimpleController')
-          ? !getAllAuthPro('AmazonStatSimpleInvisible')
-          : !getAllAuthPro('AmazonStatInvisible'),
-        ent: getAllAuthEnt('AmazonPage'),
-        shop:
-          getAllAuthPro('ShopController') &&
-          !getAllAuthPro('AmazonShopInvisible'),
-        item:
-          getAllAuthPro('ItemController') &&
-          !getAllAuthPro('AmazonItemInvisible'),
-        person:
-          getAllAuthPro('PersonalController') &&
-          !getAllAuthPro('PersonalInvisible'),
-        share:
-          getAllAuthPro('ShareController') &&
-          !getAllAuthPro('ShareLinkInvisible'),
-        analysis: getAllAuthEnt('AmazonPage'),
-        notification:
-          getAllAuthPro('StatSimpleController') &&
-          !getAllAuthPro('AmazonStatSimpleInvisible')
-      }
     }
 
     function getDefaultPage(market) {
