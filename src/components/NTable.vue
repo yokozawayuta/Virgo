@@ -254,21 +254,23 @@ export default defineComponent({
 })
 </script>
 <style lang="scss" scoped>
-:deep(.el-table__header .el-table-column--selection .cell .el-checkbox:after) {
+:deep(.el-table__header .el-table-column--selection .cell .el-checkbox::after) {
   color: #333;
   content: '選択';
   font-size: 14px;
-  margin-left: 5px;
   font-weight: bold;
+  margin-left: 5px;
 }
+
 :deep(.displayNone) {
   display: none;
 }
+
 :deep(.el-table.r-table td:not(.leave-alone) .cell) {
   display: inline-block;
+  overflow: auto;
   white-space: nowrap;
   width: auto;
-  overflow: auto;
 }
 
 :deep(.el-table.r-table .el-table__body-wrapper) {
