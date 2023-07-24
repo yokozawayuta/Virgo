@@ -75,7 +75,7 @@ export default {
         trigger: 'axis',
         formatter: function (params) {
           const title = `<div>${params[0].name}</div>`
-          let data = '<table>'
+          let data = '<table class="trend-table">'
           params.forEach((item, index) => {
             if (state.legend[index].isActive) {
               data =

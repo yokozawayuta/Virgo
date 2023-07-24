@@ -16,6 +16,7 @@
         </div>
         <q-space />
         <!-- 市场 -->
+        <span v-html="noticeMessage"></span>
         <div>
           <q-btn-dropdown
             class="market noMinWidth"
@@ -237,28 +238,32 @@
         <a
           :class="['navItem', tab === 'F' ? 'navItemActive' : '']"
           :href="url.url7"
-          v-if="checkAccess('historyVisiable')"
+          v-if="!getAllAuthPro('HistoryInvisible')"
         >
           過去広告
         </a>
         <a
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url8"
-          v-if="checkAccess('brandVisiable')"
+          v-if="
+            !getAllAuthPro('BrandInvisible') ||
+            getAllAuthPro('ServicePackSuperAdmin') ||
+            getAllAuthPro('ServicePackAdmin')
+          "
         >
           ブランド分析
         </a>
         <a
           :class="['navItem', tab === 'H' ? 'navItemActive' : '']"
           :href="url.url9"
-          v-if="checkAccess('edcVisiable')"
+          v-if="!getAllAuthPro('EdcInvisible')"
         >
           EC Dr.
         </a>
         <a
           :class="['navItem', tab === 'I' ? 'navItemActive' : '']"
           :href="url.url10"
-          v-if="checkAccess('rankVisiable')"
+          v-if="!getAllAuthPro('SeoInvisible')"
         >
           SEO分析
         </a>
@@ -539,7 +544,7 @@ import { useRoute } from 'vue-router'
 
 import { useGtm } from '@gtm-support/vue-gtm'
 
-import { getAuth, getAllAuth } from 'src/api/base.js'
+import { getAllAuth } from 'src/api/base.js'
 import { getDateRange } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
@@ -641,17 +646,17 @@ export default {
       form.value.submit()
     }
 
-    const auth = ref({})
     const serviceTime = ref('')
     const username = ref('')
 
     const load = ref(false)
     const allAuthLoaded = ref(false)
-    const authLoaded = ref(false)
-    getAuth({ market: market.value }).then((res) => {
+    const noticeMessage = ref('')
+
+    getAllAuth({ market: market.value }).then((res) => {
       if (res.data.code === 20000) {
-        auth.value = res.data.data.auth
-        store.commit('example/setAuth', auth.value)
+        store.commit('example/setAllAuth', res.data.data)
+
         serviceTime.value = res.data.data.info.expireTime
         username.value =
           res.data.data.info.userName + '(' + res.data.data.info.userRole + ')'
@@ -664,20 +669,11 @@ export default {
         if (serviceDate < now) {
           store.commit('example/setErrorExpired')
         }
+        noticeMessage.value = res.data.data.info.notice
         setGtm(res.data.data.info.userName)
-        authLoaded.value = true
-      }
-    })
-    getAllAuth({ market: market.value }).then((res) => {
-      if (res.data.code === 20000) {
-        store.commit('example/setAllAuth', res.data.data)
         allAuthLoaded.value = true
       }
     })
-
-    function checkAccess(key) {
-      return auth.value[key]
-    }
 
     const error = computed(() => store.getters['example/getError'])
 
@@ -1084,9 +1080,9 @@ export default {
     }
 
     watch(
-      [() => authLoaded.value, () => allAuthLoaded.value, () => route.fullPath],
-      ([new1, new2]) => {
-        if (new1 && new2) {
+      [() => allAuthLoaded.value, () => route.fullPath],
+      ([new1]) => {
+        if (new1) {
           if (checkEnterAuth(market.value)) {
             load.value = true
             getActiveTab()
@@ -1110,17 +1106,18 @@ export default {
       alert,
       form,
       logout,
-      checkAccess,
+
       route,
       username,
       serviceTime,
-      auth,
+
       load,
       error,
       allAuthLoaded,
       getAllAuthPro,
       authVisibleMap,
-      getAllAuthEnt
+      getAllAuthEnt,
+      noticeMessage
     }
   }
 }

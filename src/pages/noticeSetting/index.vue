@@ -57,12 +57,12 @@ export default defineComponent({
       ['amazon', 'amazonItemVisiable']
     ])
     const itemAuth = computed(() =>
-      store.getters['example/getAuth'](
+      store.getters['example/getAllAuthPro'](
         authNameMap.get(state.market.toLowerCase())
       )
     )
     const statSimpleController = computed(() =>
-      store.getters['example/getAuth']('StatSimpleController')
+      store.getters['example/getAllAuthPro']('StatSimpleController')
     )
     const state = reactive({
       breadCrumb: [],

@@ -184,7 +184,7 @@ export default defineComponent({
 
     // stat or statSimple
     const statSimpleController = computed(() =>
-      store.getters['example/getAuth']('StatSimpleController')
+      store.getters['example/getAllAuthPro']('StatSimpleController')
     )
 
     state.tableName.push(
