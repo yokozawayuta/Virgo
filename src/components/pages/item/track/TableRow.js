@@ -148,7 +148,7 @@ class TableRow {
           const html = diffs.map(([diff, text]) => {
             if (diff === 0) return <>{text}</>
             if (diff === 1) return <span class="diff-add">{text}</span>
-            return Object('')
+            return ''
           })
           return h(
             ElTooltip,
@@ -180,7 +180,7 @@ class TableRow {
           const html = diffs.map(([diff, text]) => {
             if (diff === 0) return <>{text}</>
             if (diff === 1) return <span class="diff-del">{text}</span>
-            return Object('')
+            return ''
           })
           return <>{html}</>
         } catch (ex) {
