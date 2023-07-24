@@ -6,7 +6,7 @@ import { $t } from 'src/boot/i18n'
 import Validator from './validator'
 export const SHOP_URL = {
   NOTICESHOPLIST: '/shop/get-notice-shop-list',
-  ODERSHOP: '/shop/order-shop',
+  ORDERSHOP: '/shop/order-shop',
   DELETESHOP: '/shop/del-notice-shop',
   ADDNOTICESHOP: '/shop/add-notice',
   GETSHOPTRENDSALES: '/shop/get-shop-trend-sales',
@@ -23,7 +23,7 @@ export function noticeShopList(params) {
 }
 
 export function orderShop(params) {
-  return _post(SHOP_URL.ODERSHOP, params)
+  return _post(SHOP_URL.ORDERSHOP, params)
 }
 
 export function deleteNoticeShop(params) {
