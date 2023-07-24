@@ -16,7 +16,9 @@
         </div>
         <q-space />
         <!-- 市场 -->
-        <span v-html="noticeMessage"></span>
+        <span style="color: red">
+          {{ noticeMessage?.[market]?.title || '' }}
+        </span>
         <div>
           <q-btn-dropdown
             class="market noMinWidth"
@@ -107,7 +109,7 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="checkAccess('recommandVisiable')"
+                v-if="getAllAuthOther('recommandVisiable')"
               >
                 <a :href="url.url26" target="_blank" class="noDecoration">
                   お薦め購入内容
@@ -118,7 +120,7 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="checkAccess('priceSimulationVisiable')"
+                v-if="getAllAuthOther('priceSimulationVisiable')"
               >
                 <a :href="url.url27" target="_blank" class="noDecoration">
                   価格シミュレーション
@@ -129,7 +131,7 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="checkAccess('addPriceSimulationVisiable')"
+                v-if="getAllAuthOther('addPriceSimulationVisiable')"
               >
                 <a :href="url.url28" target="_blank" class="noDecoration">
                   追加購入
@@ -140,7 +142,7 @@
                 v-close-popup
                 class="mqitem"
                 v-if="
-                  checkAccess('casestudyVisiable') &&
+                  getAllAuthOther('casestudyVisiable') &&
                   $route.fullPath.indexOf('/growth') > -1
                 "
               >
@@ -152,7 +154,7 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="checkAccess('noticeVisiable')"
+                v-if="getAllAuthOther('noticeVisiable')"
               >
                 <a :href="url.url30" target="_blank" class="noDecoration">
                   お知らせ
@@ -544,7 +546,7 @@ import { useRoute } from 'vue-router'
 
 import { useGtm } from '@gtm-support/vue-gtm'
 
-import { getAllAuth } from 'src/api/base.js'
+import { getAllAuth, getNotices } from 'src/api/base.js'
 import { getDateRange } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
@@ -565,25 +567,6 @@ export default {
     // const store = useStore()
     const route = useRoute()
     const tab = ref('analysis')
-    function getDate() {
-      getDateRange().then((res) => {
-        if (res.data.code === 20000) {
-          const params = JSON.stringify({
-            monthRange: {
-              start: res.data.data.month.start,
-              end: res.data.data.month.end
-            },
-            dayRange: {
-              start: res.data.data.day.start,
-              end: res.data.data.day.end
-            }
-          })
-          const key = 'shop-dateRange'
-          document.cookie = `${key}=${params}; expires=Thu, 18 Dec 2043 12:00:00 GMT; path=/; secure: true`
-        }
-      })
-    }
-    getDate()
 
     const alert = ref(false)
     const form = ref(null)
@@ -592,14 +575,6 @@ export default {
       router.push({ name: '404' })
     }
 
-    // function getQuery(url) {
-    //   const arr = url.split('?')
-    //   return arr.length === 2 ? arr[1] : ''
-    // }
-
-    // function getUrlWithoutQuery(url) {
-    //   return url.split('?')[0]
-    // }
     const url = computed(() => {
       return {
         url1: `${process.env.BASEURL}/site/page?view=rule`,
@@ -653,27 +628,92 @@ export default {
     const allAuthLoaded = ref(false)
     const noticeMessage = ref('')
 
-    getAllAuth({ market: market.value }).then((res) => {
-      if (res.data.code === 20000) {
-        store.commit('example/setAllAuth', res.data.data)
+    function handleAuth(resData) {
+      store.commit('example/setAllAuth', resData)
 
-        serviceTime.value = res.data.data.info.expireTime
-        username.value =
-          res.data.data.info.userName + '(' + res.data.data.info.userRole + ')'
+      serviceTime.value = resData.info.expireTime
+      username.value = resData.info.userName + '(' + resData.info.userRole + ')'
 
-        let now = new Date()
-        now =
-          now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate()
-        const serviceDate = new Date(serviceTime.value)
-        now = new Date(now)
-        if (serviceDate < now) {
-          store.commit('example/setErrorExpired')
-        }
-        noticeMessage.value = res.data.data.info.notice
-        setGtm(res.data.data.info.userName)
-        allAuthLoaded.value = true
+      let now = new Date()
+      now = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate()
+      const serviceDate = new Date(serviceTime.value)
+      now = new Date(now)
+      if (serviceDate < now) {
+        store.commit('example/setErrorExpired')
       }
-    })
+      setGtm(resData.info.userName)
+      allAuthLoaded.value = true
+    }
+
+    async function initAuth(PHPSESSID) {
+      const authRes = await getAllAuth()
+      if (authRes.data.code === 20000) {
+        const resData = authRes.data.data
+        handleAuth(resData)
+      }
+
+      const res = await getNotices()
+
+      if (res.data.code === 20000) {
+        noticeMessage.value = res.data.data
+      }
+
+      const dateRes = await getDateRange()
+      if (dateRes.data.code === 20000) {
+        const params = JSON.stringify({
+          monthRange: {
+            start: dateRes.data.data.month.start,
+            end: dateRes.data.data.month.end
+          },
+          dayRange: {
+            start: dateRes.data.data.day.start,
+            end: dateRes.data.data.day.end
+          }
+        })
+        const key = 'shop-dateRange'
+        document.cookie = `${key}=${params}; expires=Thu, 18 Dec 2043 12:00:00 GMT; path=/; secure: true`
+      }
+
+      const params = JSON.stringify({
+        authData: authRes.data.data,
+        noticeMessage: res.data.data
+      })
+      const key = PHPSESSID + '-auth'
+      sessionStorage.setItem(key, params)
+    }
+
+    async function getBaseAuth() {
+      function getCookie(name) {
+        const strcookie = document.cookie // 获取cookie字符串
+        const arrcookie = strcookie.split('; ') // 分割
+        // 遍历匹配
+        for (let i = 0; i < arrcookie.length; i++) {
+          const arr = arrcookie[i].split('=')
+          if (arr[0] === name) {
+            return decodeURIComponent(arr[1])
+          }
+        }
+        return ''
+      }
+
+      function clearSessionStorage() {
+        for (let i = 0; i < sessionStorage.length; i++) {
+          if (sessionStorage.key(i).includes('-auth')) {
+            sessionStorage.removeItem(sessionStorage.key(i))
+          }
+        }
+      }
+      const PHPSESSID = getCookie('PHPSESSID')
+      const sessionStorageAuth = sessionStorage.getItem(PHPSESSID + '-auth')
+      if (PHPSESSID && sessionStorage.getItem(PHPSESSID + '-auth') != null) {
+        noticeMessage.value = JSON.parse(sessionStorageAuth).noticeMessage
+        handleAuth(JSON.parse(sessionStorageAuth).authData)
+      } else {
+        clearSessionStorage()
+        await initAuth(PHPSESSID)
+      }
+    }
+    getBaseAuth()
 
     const error = computed(() => store.getters['example/getError'])
 
@@ -692,6 +732,10 @@ export default {
 
     const getAllAuthEnt = (auth) => {
       return store.getters['example/getAllAuthEnt'](auth)
+    }
+
+    const getAllAuthOther = (auth) => {
+      return store.getters['example/getAllAuthOther'](auth)
     }
 
     const authVisibleMap = {
@@ -1117,7 +1161,8 @@ export default {
       getAllAuthPro,
       authVisibleMap,
       getAllAuthEnt,
-      noticeMessage
+      noticeMessage,
+      getAllAuthOther
     }
   }
 }
