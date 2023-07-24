@@ -94,21 +94,24 @@ export default {
 </script>
 <style scoped lang="scss">
 .dateRangeLayout_horizontal {
-  display: flex;
   align-items: center;
+  display: flex;
 }
+
 .dateRangeLayout_vertical {
+  align-items: center;
   display: flex;
   flex-direction: column;
-  align-items: center;
 }
 
 .margin_10 {
   margin: 6px;
 }
+
 .errorMsg {
   color: red;
 }
+
 .errorMsg1 {
   height: 44px;
   line-height: 22px;

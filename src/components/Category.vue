@@ -179,18 +179,18 @@ export default {
 </script>
 <style scoped lang="scss">
 .splitLine {
-  margin: 0 auto;
   border-bottom: 1px dashed black;
   height: 2px;
+  margin: 0 auto;
   width: 100%;
 }
 
 .bold {
-  color: #000000;
+  align-items: center;
+  color: #000;
+  display: flex;
   font-size: 12px;
   font-weight: 700;
-  display: flex;
-  align-items: center;
 }
 
 .orange {
@@ -198,6 +198,7 @@ export default {
   font-size: 12px;
   font-weight: 700;
 }
+
 :deep(.el-row) {
   margin-bottom: 8px;
 }

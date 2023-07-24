@@ -71,28 +71,32 @@ export default defineComponent({
 <style lang="scss" scoped>
 #dialog {
   :deep(.el-dialog__body) {
-    z-index: 999;
     padding: 5px;
+    z-index: 999;
   }
+
   :deep(.el-dialog__header) {
-    height: 47px;
-    padding: 8px 8px 8px 16px;
     background: #3346ba;
-    margin-right: 0;
     color: white;
+    height: 47px;
+    margin-right: 0;
+    padding: 8px 8px 8px 16px;
     text-align: center;
   }
+
   :deep(.el-dialog__footer) {
-    padding-top: 0px;
+    padding-top: 0;
   }
+
   :deep(.el-dialog__title) {
-    font-size: 18px;
     color: white;
+    font-size: 18px;
     font-weight: 500;
   }
+
   :deep(.el-dialog__headerbtn .el-dialog__close) {
-    top: -13px;
     color: white;
+    top: -13px;
   }
 }
 </style>
