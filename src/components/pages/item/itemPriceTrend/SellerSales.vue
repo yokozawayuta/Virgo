@@ -1,5 +1,5 @@
 <template>
-  <ChartFrame id="seller-sales-table" @download="download">
+  <ChartFrame id="seller-sales-table" class="q-mt-md" @download="download">
     <template #title>
       <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
       {{ $t('$sellerSales') }}
@@ -90,9 +90,3 @@ export default defineComponent({
   }
 })
 </script>
-
-<style scoped lang="scss">
-#seller-sales-table {
-  margin: 10px auto;
-}
-</style>

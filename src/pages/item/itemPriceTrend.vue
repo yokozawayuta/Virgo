@@ -33,10 +33,8 @@ import { useRoute } from 'vue-router'
 import dayjs from 'dayjs'
 
 import {
-  getAmazonShopSales,
   getAsinGroupTrendSales,
   getItemsTrendPrice,
-  getItemsTrendSales,
   getItemTrendDetail,
   getRelationAsins,
   ITEM_URL
@@ -196,15 +194,13 @@ export default defineComponent({
     const getMonthlyTrendSales = async () => {
       isLoading.value = true
       const params = {
-        market,
-        unique_item_codes: [conditionState.unique_item_code],
+        unique_item_code: conditionState.unique_item_code,
         date_type: 'month',
         date_start: monthlyConditionState.startDate,
         date_end: monthlyConditionState.endDate
       }
-
-      const { data } = await getItemsTrendSales(params)
-      const salesData = data.data.list[0].trend.map((value) => {
+      const { data } = await getAsinGroupTrendSales(params)
+      const salesData = data.data.trend.map((value) => {
         return {
           date: value.date,
           sales: Math.round(value.sales / 1000),
@@ -212,19 +208,6 @@ export default defineComponent({
         }
       })
       resultState.monthly = salesData
-      isLoading.value = false
-    }
-
-    const getSales = async () => {
-      isLoading.value = true
-      const params = {
-        unique_item_code: conditionState.unique_item_code,
-        sort_type: conditionState.sort_type,
-        order_type: conditionState.order_type
-      }
-      const { data } = await getAmazonShopSales(params)
-
-      resultState.seller = data.data
       isLoading.value = false
     }
 
@@ -267,8 +250,7 @@ export default defineComponent({
       await Promise.all([
         getItemDetail(),
         getDailyResult(),
-        getMonthlyTrendSales(),
-        getSales()
+        getMonthlyTrendSales()
       ])
 
       isLoading.value = false
@@ -284,7 +266,6 @@ export default defineComponent({
       downloadSeller,
       getDailyResult,
       getMonthlyTrendSales,
-      getSales,
       isLoading,
       listOfAsin,
       top10Asin,
