@@ -109,8 +109,8 @@ export default {
 </script>
 <style scoped lang="scss">
 .total {
+  font-weight: 600;
   padding-top: 20px;
   text-align: center;
-  font-weight: 600;
 }
 </style>

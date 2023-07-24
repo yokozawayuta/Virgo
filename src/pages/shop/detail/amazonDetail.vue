@@ -118,12 +118,12 @@
           ></NTable>
           <div
             id="line1"
-            style="width: 100%; height: 400px"
+            style=" height: 400px;width: 100%"
             v-show="searchType === 'chart'"
           ></div>
           <div
             id="line2"
-            style="width: 100%; height: 400px"
+            style=" height: 400px;width: 100%"
             v-show="searchType === 'chart'"
           ></div>
         </div>
@@ -586,34 +586,39 @@ export default {
 </script>
 <style scoped lang="scss">
 .condition-right {
+  align-items: flex-start;
   display: flex;
   flex-flow: row nowrap;
-  align-items: flex-start;
   justify-content: flex-start;
+
   img {
-    width: 160px;
     height: 160px;
+    width: 160px;
   }
+
   .asin-info {
-    width: 0;
     flex: 1;
+    width: 0;
+
     .el-col {
       height: 30px;
       line-height: 30px;
     }
   }
+
   .item-title {
-    text-overflow: -o-ellipsis-lastline;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    -webkit-box-orient: vertical;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     line-clamp: 2;
-    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: -o-ellipsis-lastline;
+    text-overflow: ellipsis;
   }
 }
+
 .table-content {
-  margin-top: 10px;
   margin-bottom: 20px;
+  margin-top: 10px;
 }
 </style>
