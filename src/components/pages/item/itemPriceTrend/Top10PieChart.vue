@@ -43,7 +43,7 @@ export default defineComponent({
       const option = {
         ...PieBaseOption,
         type: 'pie',
-        height: 280,
+        height: 260,
         radius: '50%',
         tooltip: { formatter: tooltipHtml },
         series: [
@@ -88,11 +88,14 @@ export default defineComponent({
 
 <style scoped lang="scss">
 #asin-top-10-pie-chart {
-  height: 300px;
+  height: 260px;
+  margin: 0 auto;
   width: 500px;
 }
 
 .asin-top-10-chart-title {
+  margin-bottom: 0;
+  margin-top: 10px;
   text-align: center;
 }
 
