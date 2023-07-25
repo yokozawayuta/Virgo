@@ -1,5 +1,10 @@
 <template>
-  <ChartFrame id="daily-price-chart" @resize="chartResize" @download="download">
+  <ChartFrame
+    id="daily-price-chart"
+    class="q-mt-md"
+    @resize="chartResize"
+    @download="download"
+  >
     <template #title>
       <q-icon name="fas fa-list"></q-icon>
       {{ $t('$price2') }}
@@ -182,10 +187,6 @@ export default defineComponent({
 </script>
 
 <style scoped lang="scss">
-#daily-price-chart {
-  margin: 10px auto;
-}
-
 :deep(.tooltip) {
   font-size: 12px;
 

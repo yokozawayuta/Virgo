@@ -599,6 +599,7 @@ export default {
     function formatter(data) {
       data.forEach((item, index) => {
         item.item_image = getSmallImg(state.market, item.item_image)
+        item.price = numFormat(item.price)
         item.last_30_sales = item.last_30_sales
           ? numFormat((item.last_30_sales * 1) / 1000)
           : item.last_30_sales

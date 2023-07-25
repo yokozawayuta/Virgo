@@ -1099,20 +1099,20 @@ export default {
     }
 
     const statMap = {
-      rakuten:
-        !getAllAuthPro('StatSimpleInvisible') &&
-        !getAllAuthPro('StatInvisible'),
-      yahoo:
-        !getAllAuthPro('YahooStatSimpleInvisible') &&
-        !getAllAuthPro('YahooStatInvisible'),
+      rakuten: getAllAuthPro('StatController')
+        ? !getAllAuthPro('StatSimpleInvisible')
+        : !getAllAuthPro('StatInvisible'),
+      yahoo: getAllAuthPro('StatController')
+        ? !getAllAuthPro('YahooStatSimpleInvisible')
+        : !getAllAuthPro('YahooStatInvisible'),
 
-      amazon:
-        !getAllAuthPro('AmazonStatSimpleInvisible') &&
-        !getAllAuthPro('AmazonStatInvisible'),
+      amazon: getAllAuthPro('StatController')
+        ? !getAllAuthPro('AmazonStatSimpleInvisible')
+        : !getAllAuthPro('AmazonStatInvisible'),
 
-      amazontree:
-        !getAllAuthPro('AmazonStatSimpleInvisible') &&
-        !getAllAuthPro('AmazonStatInvisible')
+      amazontree: getAllAuthPro('StatController')
+        ? !getAllAuthPro('AmazonStatSimpleInvisible')
+        : !getAllAuthPro('AmazonStatInvisible')
     }
 
     const entMap = {

@@ -127,7 +127,7 @@ api.interceptors.response.use(
           // })
         }
       } else if ((code + '').match(/^70003/g)) {
-        messageBox('リクエストがタイムアウトしました')
+        messageBox('接続タイムアウト')
       } else {
         messageBox($t('$stat_network_error'))
         // ElMessage.error()

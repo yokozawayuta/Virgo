@@ -50,7 +50,7 @@ watchEffect(() => {
         }
       ]
     : [
-        { linkName: 'All' }, // TODO: ALL == catalogListで冗長ではは？
+        { linkName: 'All' },
         {
           linkName: $t('$gotoItemInCatalog'),
           routerParam: { path: '', name: 'itemListItem', query: {} }

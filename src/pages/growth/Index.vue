@@ -309,8 +309,15 @@ export default defineComponent({
       }
     }
 
-    const shopAnalysisVisiable = computed(() =>
-      store.getters['example/getAuth']('shopAnalysisVisiable')
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
+    const shopAnalysisVisiable = computed(
+      () =>
+        getAllAuthEnt('RakutenPage') ||
+        getAllAuthEnt('YahooPage') ||
+        getAllAuthEnt('AmazonCalculationBeta') ||
+        getAllAuthEnt('AmazonCalculationFormal')
     )
 
     return {

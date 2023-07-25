@@ -39,7 +39,7 @@
           ></NSelect>
         </el-col>
       </el-row>
-      <el-row :gutter="0" class="q-mb-sm items-center">
+      <el-row :gutter="0" class="q-mb-sm items-center" v-if="hasJANController">
         <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$jancode') }}
@@ -292,12 +292,12 @@ import { $t } from 'boot/i18n.js'
 import { ElMessage } from 'element-plus'
 
 import { getChildrenList } from 'src/api/genre.js'
+import store from 'src/store/index.js'
 
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
 import NInput from 'src/components/NInput'
 import NSelect from 'src/components/form/NSelect.vue'
-
 export default defineComponent({
   name: 'FolderCondition',
   components: {
@@ -633,6 +633,19 @@ export default defineComponent({
       state.asin = asin
     }
 
+    // JANCODE
+    const hasJANController = computed(() => {
+      let result
+      if (state.market === 'rakuten') {
+        result = store.getters['example/getAllAuthPro']('DLFileHasJan')
+      } else if (state.market === 'yahoo') {
+        result = store.getters['example/getAllAuthPro']('YahooDLFileHasJan')
+      } else {
+        result = store.getters['example/getAllAuthPro']('AmazonDLFileHasJan')
+      }
+      return result
+    })
+
     onMounted(() => {
       if (route.query?.cid_path || route?.query?.asin) {
         search()
@@ -648,6 +661,7 @@ export default defineComponent({
       onChangeLv4Selector,
       onChangeLv5Selector,
       handleValidate,
+      hasJANController,
       ...toRefs(state)
     }
   }
