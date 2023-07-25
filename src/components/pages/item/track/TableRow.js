@@ -57,7 +57,6 @@ class TableRow {
 
   categoryList(category) {
     return Object.keys(category || {})?.map((cid, i) => {
-      // const categoryId = cid.replaceAll('@', '').split('#').slice(-1)[0]
       const categoryName = category[cid]
       const href = generateURL({
         path: this.route.path,
@@ -67,7 +66,9 @@ class TableRow {
           ...this.route.query,
           cid_path: cid,
           page: undefined,
-          unique_item_codes: undefined
+          unique_item_codes: this.route.query?.unique_item_code
+            ? this.route.query?.unique_item_code
+            : undefined
         }
       })
 

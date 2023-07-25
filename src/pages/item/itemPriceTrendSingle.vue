@@ -1,27 +1,31 @@
 <template>
-  <div v-loading="isLoadingAll">
-    <ItemPriceTrendBreadCrumb :current-bread-crumb="currentBreadCrumb" />
+  <!-- <div v-loading="isLoadingAll"> -->
+  <ItemPriceTrendBreadCrumb :current-bread-crumb="currentBreadCrumb" />
 
-    <ItemPriceTrendTab :selectedTab="selectedTab" :listOfAsin="listOfAsin" >
-      <div class="main-box">
-        <Condition
-          :conditionState="conditionState"
-          :itemState="itemState"
-          @get-result="getItemDetail"
-        />
-        <Result
-          :isLoading="isLoading"
-          :conditionState="conditionState"
-          :resultState="resultState"
-          :monthlyConditionState="monthlyConditionState"
-          :showingType="showingType"
-          @get-result="getTrendSales"
-          @download="download"
-          @downloadMonth="downloadMonth"
-        />
-      </div>
-    </ItemPriceTrendTab>
-  </div>
+  <ItemPriceTrendTab :selectedTab="selectedTab" :listOfAsin="listOfAsin">
+    <div class="main-box">
+      <Condition
+        :conditionState="conditionState"
+        :itemState="itemState"
+        @get-result="getItemDetail"
+      />
+      <Result
+        :isLoading="isLoading"
+        :isLoading2="isLoading2"
+        :isLoading3="isLoading3"
+        :isLoading4="isLoading4"
+        :conditionState="conditionState"
+        :resultState="resultState"
+        :monthlyConditionState="monthlyConditionState"
+        :showingType="showingType"
+        @get-result="getTrendSales"
+        @get-result-sales="getSales"
+        @download="download"
+        @downloadMonth="downloadMonth"
+      />
+    </div>
+  </ItemPriceTrendTab>
+  <!-- </div> -->
 </template>
 
 <script>
@@ -31,6 +35,7 @@ import { useRoute } from 'vue-router'
 import dayjs from 'dayjs'
 
 import {
+  getAmazonShopSales,
   getItemsTrendSales,
   getItemTrendDetail,
   getRelationAsins,
@@ -62,10 +67,13 @@ export default defineComponent({
     const market = 'amazon'
 
     const listOfAsin = ref([])
-    const isLoadingAll = ref(false)
+    // const isLoadingAll = ref(false)
     const selectedTab = ref('')
     const currentBreadCrumb = ref([])
     const isLoading = ref(false)
+    const isLoading2 = ref(false)
+    const isLoading3 = ref(false)
+    const isLoading4 = ref(false)
     const showingType = ref(1)
 
     const uic = decodeURIComponent(
@@ -113,6 +121,7 @@ export default defineComponent({
     })
 
     const getItemsAsin = async () => {
+      isLoading.value = true
       const toDay = new Date()
       const last30Day = getAddDate(toDay, 'day', -30)
       const params = {
@@ -134,10 +143,12 @@ export default defineComponent({
           sales: list.sales || 0
         }
       })
+      isLoading.value = false
     }
+    // getItemsAsin()
 
     const getItemDetail = async () => {
-      isLoading.value = true
+      isLoading2.value = true
       const params = {
         market,
         unique_item_code: conditionState.unique_item_code,
@@ -169,11 +180,12 @@ export default defineComponent({
         { linkName: info.item_title },
         { linkName: $t('$gotoItemDetail') }
       ]
-      isLoading.value = false
+      isLoading2.value = false
     }
+    // getItemDetail()
 
     const getTrendSales = async () => {
-      isLoading.value = true
+      isLoading3.value = true
       const params = {
         market,
         unique_item_codes: [conditionState.unique_item_code],
@@ -190,8 +202,23 @@ export default defineComponent({
         }
       })
       resultState.monthly = salesData
-      isLoading.value = false
+      isLoading3.value = false
     }
+    // getTrendSales()
+
+    const getSales = async () => {
+      isLoading4.value = true
+      const params = {
+        unique_item_code: conditionState.unique_item_code,
+        sort_type: conditionState.sort_type,
+        order_type: conditionState.order_type
+      }
+      const { data } = await getAmazonShopSales(params)
+
+      resultState.seller = data.data
+      isLoading4.value = false
+    }
+    // getSales()
 
     const download = async (option) => {
       const params = {
@@ -218,12 +245,15 @@ export default defineComponent({
     }
 
     onMounted(() => {
-      isLoadingAll.value = true
-      Promise.all([getItemsAsin(), getItemDetail(), getTrendSales()]).finally(
-        () => {
-          isLoadingAll.value = false
-        }
-      )
+      // isLoadingAll.value = true
+      Promise.all([
+        getItemsAsin(),
+        getItemDetail(),
+        getTrendSales(),
+        getSales()
+      ]).finally(() => {
+        // isLoadingAll.value = false
+      })
     })
     return {
       conditionState,
@@ -234,11 +264,15 @@ export default defineComponent({
       itemState,
       resultState,
       isLoading,
-      isLoadingAll,
+      isLoading2,
+      isLoading3,
+      isLoading4,
+      // isLoadingAll,
       showingType,
       download,
       getItemDetail,
       getTrendSales,
+      getSales,
       downloadMonth
     }
   }

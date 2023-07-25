@@ -19,7 +19,6 @@
         </el-form-item>
       </template>
       <template v-else>
-        <!-- <el-form-item :label="$t('$logDate')"> -->
         <el-form-item :label="$t('$selectPeriod')">
           <NDatePicker
             v-model="condition.startDate"

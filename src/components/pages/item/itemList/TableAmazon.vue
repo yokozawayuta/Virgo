@@ -629,12 +629,19 @@ export default defineComponent({
                   {
                     class: 'shop-operate',
                     onClick: () => {
+                      const myState = {
+                        catalogId,
+                        catalogTitle: state.catalogTitle,
+                        item_title: scope.item_title,
+                        unique_item_code: scope.unique_item_code
+                      }
+
                       const query = {
                         Cpage: state.market,
                         catalogId,
                         unique_item_code: scope.unique_item_code
                       }
-                      linkTo('itemPriceTrend', {}, query)
+                      linkTo('itemPriceTrend', myState, query)
                     }
                   },
                   $t('$shop_operate')
@@ -905,9 +912,7 @@ export default defineComponent({
     })
 
     const fetchItemData = (type, info) => {
-      if (type === 'search') {
-        //
-      } else if (type === 'order') {
+      if (type === 'order') {
         params.sort_type = info.prop
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'
         defaultSort.value.prop = info.prop

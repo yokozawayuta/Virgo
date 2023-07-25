@@ -538,8 +538,9 @@ export default defineComponent({
                     class: 'shop-operate',
                     onClick: () => {
                       const myState = {
-                        Cpage: state.market,
                         catalogId: state.catalogId,
+                        catalogTitle: state.catalogTitle,
+                        item_title: scope.item_title,
                         unique_item_code: scope.unique_item_code
                       }
                       const query = {
@@ -559,7 +560,7 @@ export default defineComponent({
         // checkbox
         {
           headerRender(h) {
-            const vnode = h('div', [
+            const vueElement = h('div', [
               h(
                 'span',
                 { style: 'display: inline-block; margin-bottom: 4px;' },
@@ -574,13 +575,13 @@ export default defineComponent({
                 style: 'margin-right: 0px; transform: scale(1.4);'
               })
             ])
-            return vnode
+            return vueElement
           },
           label: $t('$choose'),
           width: 30,
           fixed: 'right',
           render(h, scope) {
-            const vnode = h('input', {
+            const vueElement = h('input', {
               type: 'checkbox',
               onChange(event) {
                 selectEachCheckBox(
@@ -593,7 +594,7 @@ export default defineComponent({
               class: 'each-check',
               style: 'transform: scale(1.4);'
             })
-            return vnode
+            return vueElement
           }
         }
       ]

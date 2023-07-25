@@ -37,11 +37,23 @@ const state = reactive({
   catalogInfo: {}
 })
 
-const catalogId = route.query?.catalogId || 0
+const setCatalogId = () => {
+  if (history.state?.catalogId) {
+    return history.state.catalogId
+  } else if (route.query?.catalogId) {
+    return route.query?.catalogId
+  } else {
+    return 0
+  }
+}
+const catalogId = setCatalogId()
 
 onMounted(async () => {
   try {
-    if (catalogId !== 0) {
+    if (history.state?.catalogId) {
+      state.catalogInfo.catalog_id = history.state?.catalogId
+      state.catalogInfo.catalog_title = history.state?.catalogTitle
+    } else if (catalogId !== 0) {
       const res = await getCatalogList({ market, catalog_id: catalogId })
       const { data, code } = res.data
 
@@ -83,7 +95,7 @@ watchEffect(() => {
         linkName: $t('$allFolders'),
         routerParam: { path: '', name: 'catalogList', query: { Cpage: market } }
       },
-      { linkName: $t('$all') }, // TODO: ALL == catalogListで冗長では？
+      { linkName: $t('$all') },
       {
         linkName: $t('$asinList'),
         routerParam: {
