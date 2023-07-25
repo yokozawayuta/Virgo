@@ -618,6 +618,7 @@ export default {
     })
 
     function logout() {
+      clearLocalStorage()
       form.value.submit()
     }
 
@@ -719,7 +720,7 @@ export default {
       allAuthLoaded.value = true
     }
 
-    async function initAuth(PHPSESSID) {
+    async function initAuth() {
       const res = await getNotices()
 
       if (res.data.code === 20000) {
@@ -752,39 +753,24 @@ export default {
         authData: authRes.data.data,
         noticeMessage: res.data.data
       })
-      const key = PHPSESSID + '-auth'
-      sessionStorage.setItem(key, params)
+      const key = '-auth'
+      localStorage.setItem(key, params)
     }
-
+    function clearLocalStorage() {
+      for (let i = 0; i < localStorage.length; i++) {
+        if (localStorage.key(i).includes('-auth')) {
+          localStorage.removeItem(localStorage.key(i))
+        }
+      }
+    }
     async function getBaseAuth() {
-      function getCookie(name) {
-        const strcookie = document.cookie // 获取cookie字符串
-        const arrcookie = strcookie.split('; ') // 分割
-        // 遍历匹配
-        for (let i = 0; i < arrcookie.length; i++) {
-          const arr = arrcookie[i].split('=')
-          if (arr[0] === name) {
-            return decodeURIComponent(arr[1])
-          }
-        }
-        return ''
-      }
-
-      function clearSessionStorage() {
-        for (let i = 0; i < sessionStorage.length; i++) {
-          if (sessionStorage.key(i).includes('-auth')) {
-            sessionStorage.removeItem(sessionStorage.key(i))
-          }
-        }
-      }
-      const PHPSESSID = getCookie('PHPSESSID')
-      const sessionStorageAuth = sessionStorage.getItem(PHPSESSID + '-auth')
-      if (PHPSESSID && sessionStorage.getItem(PHPSESSID + '-auth') != null) {
-        noticeMessage.value = JSON.parse(sessionStorageAuth).noticeMessage
-        handleAuth(JSON.parse(sessionStorageAuth).authData)
+      const localStorageAuth = localStorage.getItem('-auth')
+      if (localStorage.getItem('-auth') != null) {
+        noticeMessage.value = JSON.parse(localStorageAuth).noticeMessage
+        handleAuth(JSON.parse(localStorageAuth).authData)
       } else {
-        clearSessionStorage()
-        await initAuth(PHPSESSID)
+        clearLocalStorage()
+        await initAuth()
       }
     }
     getBaseAuth()
