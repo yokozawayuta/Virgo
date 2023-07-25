@@ -22,12 +22,8 @@ export const SHOP_URL = {
 //  改名追击， 价格追击列表
 export function getItemListTrack(params) {
   return _post(SHOP_URL.GETITEMLISTTRACK, params)
-  // open()
-  // return _post(SHOP_URL.GETITEMLISTTRACK, params).finally(() => {
-  //   close()
-  // })
 }
-//  店铺相信
+//  店铺详细
 export function getItemList(params) {
   return _post(SHOP_URL.GETITEMLIST, params)
 }
