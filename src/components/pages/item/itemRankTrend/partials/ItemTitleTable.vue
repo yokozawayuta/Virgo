@@ -99,7 +99,7 @@ export default defineComponent({
       ],
       track_type: arrayToString(route.query.track_type) || defaultTrackType,
       dateStart:
-        arrayToString(route.query.dateStart) ||
+        arrayToString(route.query.date_start) ||
         dayjs(getAddDate(now, 'month', -1).setDate(1)).format(dateFormat),
       dateEnd:
         arrayToString(route.query.date_end) ||
