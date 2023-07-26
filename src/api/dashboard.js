@@ -30,7 +30,9 @@ export function setReport(params) {
       key: 'report_title',
       rules: ['noEmpty'],
       params: ['report_title'],
-      errorHandle: messageBox($t('$dashboard_warning'))
+      errorHandle: () => {
+        messageBox($t('$dashboard_warning'))
+      }
     }
   ]
   if (params.report_type === 2) {
@@ -48,33 +50,43 @@ export function setReport(params) {
       key: 'platform_shop_codes',
       rules: ['endIsBiggerThanStart'],
       params: ['sales_rise_start', 'sales_rise_end'],
-      errorHandle: messageBox($t('$dashboard_warning1'))
+      errorHandle: () => {
+        messageBox($t('$dashboard_warning1'))
+      }
     })
     rules.push({
       key: 'cid_path',
       rules: ['noEmpty'],
-      errorHandle: messageBox($t('$dashboard_warning2'))
+      errorHandle: () => {
+        messageBox($t('$dashboard_warning2'))
+      }
     })
   }
   if (params.report_type === 3 && params.date_type === 'month') {
     rules.push({
       key: 'cid_path',
       rules: ['noEmpty'],
-      errorHandle: messageBox($t('$dashboard_warning3'))
+      errorHandle: () => {
+        messageBox($t('$dashboard_warning3'))
+      }
     })
   }
   if (params.report_type === 3 && params.date_type === 'day') {
     rules.push({
       key: 'platform_shop_codes',
       rules: ['noEmpty'],
-      errorHandle: messageBox($t('$dashboard_warning4'))
+      errorHandle: () => {
+        messageBox($t('$dashboard_warning4'))
+      }
     })
     if (params.date_range === 'fixed_date') {
       rules.push({
         key: 'fixed_date_start',
         rules: ['dayRangIn14Day'],
         params: ['fixed_date_start', 'fixed_date_end'],
-        errorHandle: messageBox($t('$dashboard_warning5'))
+        errorHandle: () => {
+          messageBox($t('$dashboard_warning5'))
+        }
       })
       rules.push({
         key: 'fixed_date_start',
@@ -88,12 +100,16 @@ export function setReport(params) {
     rules.push({
       key: 'platform_shop_code',
       rules: ['noEmpty'],
-      errorHandle: messageBox($t('$dashboard_warning2'))
+      errorHandle: () => {
+        messageBox($t('$dashboard_warning2'))
+      }
     })
     rules.push({
       key: 'cid_path',
       rules: ['noEmpty'],
-      errorHandle: messageBox($t('$dashboard_warning2'))
+      errorHandle: () => {
+        messageBox($t('$dashboard_warning2'))
+      }
     })
 
     if (params.date_range !== 'fixed_date') {
@@ -104,14 +120,18 @@ export function setReport(params) {
         key: 'fixed_date_start',
         rules: ['timeEndIsBiggerThanStart'],
         params: ['fixed_date_start', 'fixed_date_end'],
-        errorHandle: messageBox($t('$dashboard_warning6'))
+        errorHandle: () => {
+          messageBox($t('$dashboard_warning6'))
+        }
       })
 
       rules.push({
         key: 'fixed_date_start',
         rules: ['dayRangIn14Day'],
         params: ['fixed_date_start', 'fixed_date_end'],
-        errorHandle: messageBox($t('$dashboard_warning5'))
+        errorHandle: () => {
+          messageBox($t('$dashboard_warning5'))
+        }
       })
 
       rules.push({
@@ -168,7 +188,9 @@ export function setReport(params) {
           }
         ],
         params: ['fixed_date_start', 'fixed_date_end'],
-        errorHandle: messageBox($t('$dashboard_warning7'))
+        errorHandle: () => {
+          messageBox($t('$dashboard_warning7'))
+        }
       })
     }
   }
@@ -185,7 +207,9 @@ export function setReport(params) {
       rules.push({
         key: 'rate',
         rules: ['rateMaxNumber'],
-        errorHandle: messageBox($t('$dashboard_warning8'))
+        errorHandle: () => {
+          messageBox($t('$dashboard_warning8'))
+        }
       })
 
       rules.push({
@@ -200,7 +224,9 @@ export function setReport(params) {
     rules.push({
       key: 'cid_path',
       rules: ['noEmpty'],
-      errorHandle: messageBox($t('$dashboard_warning2'))
+      errorHandle: () => {
+        messageBox($t('$dashboard_warning2'))
+      }
     })
 
     rules.push({
@@ -250,7 +276,9 @@ export function setReport(params) {
     rules.push({
       key: 'cid_path',
       rules: ['noEmpty'],
-      errorHandle: messageBox($t('$dashboard_warning2'))
+      errorHandle: () => {
+        messageBox($t('$dashboard_warning2'))
+      }
     })
   }
 
@@ -288,7 +316,9 @@ export function copyReport(params) {
       key: 'report_title',
       rules: ['noEmpty'],
       params: ['report_title'],
-      errorHandle: messageBox($t('$dashboard_warning'))
+      errorHandle: () => {
+        messageBox($t('$dashboard_warning'))
+      }
     }
   ]
   const validator = new Validator(rules, params)
@@ -352,7 +382,9 @@ export function updateReportTitle(params) {
       key: 'report_title',
       rules: ['noEmpty'],
       params: ['report_title'],
-      errorHandle: messageBox($t('$dashboard_warning'))
+      errorHandle: () => {
+        messageBox($t('$dashboard_warning'))
+      }
     }
   ]
   const validator = new Validator(rules, params)

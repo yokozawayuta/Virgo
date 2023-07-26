@@ -54,6 +54,7 @@
             layout="prev, pager, next"
             :total="totalNum"
             v-model:current-page="curPage"
+            @current-change="handleCurrentChange"
             :pageSize="pageSize"
             class="b-justify-end q-mt-md"
           />
@@ -495,40 +496,26 @@ export default {
         NDownLoad({ ...params, dl_type: info }, '/shop/get-track-data', info)
       } else if (type === 'search') {
         if (
-          params.date_start === state.dateStart &&
-          params.date_end === state.dateEnd &&
-          params.track_type === state.type &&
-          params.cid_path === ''
+          new Date(state.dateStart).getTime() >
+          new Date(state.dateEnd).getTime()
         ) {
-          // 页面条件不变
-          loading.value = true
-          setTimeout(() => {
-            curPage.value = 1
-            loading.value = false
-          }, 1000)
+          state.dateEnd = state.dateStart
+        }
+        params.cid_path = ''
+        state.cidPath = ''
+        params.date_start = state.dateStart
+        params.date_end = state.dateEnd
+        params.track_type = state.type
+        getTableName()
+        queryData(1, true)
+        if (params.track_type === 'title') {
+          emit('changeBreadCrumb', 3, $t('$shop_change_name'))
+        } else if (params.track_type === 'rank') {
+          emit('changeBreadCrumb', 3, $t('$shop_rank'))
+        } else if (params.track_type === 'new_item') {
+          emit('changeBreadCrumb', 3, $t('$shop_new_item'))
         } else {
-          if (
-            new Date(state.dateStart).getTime() >
-            new Date(state.dateEnd).getTime()
-          ) {
-            state.dateEnd = state.dateStart
-          }
-          params.cid_path = ''
-          state.cidPath = ''
-          params.date_start = state.dateStart
-          params.date_end = state.dateEnd
-          params.track_type = state.type
-          getTableName()
-          queryData(1, true)
-          if (params.track_type === 'title') {
-            emit('changeBreadCrumb', 3, $t('$shop_change_name'))
-          } else if (params.track_type === 'rank') {
-            emit('changeBreadCrumb', 3, $t('$shop_rank'))
-          } else if (params.track_type === 'new_item') {
-            emit('changeBreadCrumb', 3, $t('$shop_new_item'))
-          } else {
-            emit('changeBreadCrumb', 3, $t('$price2'))
-          }
+          emit('changeBreadCrumb', 3, $t('$price2'))
         }
       }
     }
@@ -587,6 +574,12 @@ export default {
         }
       })
     }
+    function handleCurrentChange() {
+      state.cidPath = params.cid_path
+      state.type = params.track_type
+      state.dateStart = params.date_start
+      state.dateEnd = params.date_end
+    }
     return {
       ...toRefs(state),
       loading,
@@ -598,7 +591,8 @@ export default {
       resData,
       getData,
       goToCompare,
-      headerMethod
+      headerMethod,
+      handleCurrentChange
     }
   }
 }

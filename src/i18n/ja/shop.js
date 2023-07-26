@@ -6,7 +6,9 @@ const shopCompare = {
   $compare_info3: '注意：この商品は追加されています',
   $compare_info2: '注意:ショップは最大{value}社まで追加できます',
   $compare_info4: '最大20商品比較できます',
-  $compare_info5: '※最大60日間を選択できます。'
+  $compare_info5: '※最大2月間を選択できます。',
+  $compare_info6: '※最大14月間を選択できます。',
+  $compare_info7: '※終了日は開始日より前にすることはできません。'
 }
 
 const search = {

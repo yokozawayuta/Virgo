@@ -83,3 +83,39 @@ export function setShopSession(key, data) {
     sessionStorage.setItem('shopCode', JSON.stringify(obj))
   }
 }
+// 节流
+export function _throttle(fn) {
+  let last
+  let timer
+  return function () {
+    const th = this
+    const args = arguments
+    const now = +new Date()
+    if (last && now - last < 1000) {
+      clearTimeout(timer)
+      timer = setTimeout(function () {
+        last = now
+        fn.apply(th, args)
+      }, 1000)
+    } else {
+      last = now
+      fn.apply(th, args)
+    }
+  }
+}
+// 防抖
+export function _debounce(fn) {
+  const delay = 1000
+  let timer
+  return function () {
+    const th = this
+    const args = arguments
+    if (timer) {
+      clearTimeout(timer)
+    }
+    timer = setTimeout(function () {
+      timer = null
+      fn.apply(th, args)
+    }, delay)
+  }
+}
