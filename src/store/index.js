@@ -1,5 +1,7 @@
-
 import { createStore } from 'vuex'
+
+import breadcrumb from './breadcrumb'
+import item from './item'
 import example from './module-example'
 // import example from './module-example'
 
@@ -14,7 +16,9 @@ import example from './module-example'
 
 const Store = createStore({
   modules: {
-    example
+    example,
+    item,
+    breadcrumb
   },
 
   // enable strict mode (adds overhead!)

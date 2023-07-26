@@ -1,5 +1,11 @@
 // 散点图
+import dayjs from 'dayjs'
+
+import { $t } from 'src/boot/i18n'
+
 import { colorArr } from './chart'
+import { formatSalesUnit, numFormat } from './numFormat'
+
 const iconType = [
   'path://M 8 6 C 14.66 6 14.66 16 8 16 C 1.3399999999999999 16 1.3399999999999999 6 8 6 Z',
   'path://M 8 6 L 13 11 8 16 3 11 Z',
@@ -37,11 +43,12 @@ export const statScatterOption = function (data) {
         color: 'black' // 翻页数字颜色
       }, // 翻页数字设置
       pageIconSize: 12,
-      data: data.map(item => {
-        return item.name
-      }),
+      // data: data.map(item => {
+      //   return item.name
+      // }),
       pageButtonPosition: 'end',
-      textStyle: { // 图例文字的样式
+      textStyle: {
+        // 图例文字的样式
         color: '#333333',
         fontSize: 12,
         fontWeight: 'bold'
@@ -53,7 +60,8 @@ export const statScatterOption = function (data) {
       top: 360 + 16 * (setSeries.length > 13 ? 0 : 13 - setSeries.length),
       bottom: 40,
       formatter: function (name) {
-        return (name.length > 100 ? (name.slice(0, 100) + '...') : name)
+        name = name.substr(0, name.length - 1)
+        return name.length > 100 ? name.slice(0, 100) + '...' : name
       },
       tooltip: {
         show: true,
@@ -72,10 +80,11 @@ export const statScatterOption = function (data) {
       }
     },
     grid: {
-      left: 100,
-      right: 30,
+      left: '3%',
+      right: '5%',
       top: 20,
-      bottom: 360 - 16 * (setSeries.length > 13 ? 0 : 13 - setSeries.length)
+      bottom: 360 - 16 * (setSeries.length > 13 ? 0 : 13 - setSeries.length),
+      containLabel: true
     },
     tooltip: {
       position: 'top',
@@ -116,4 +125,278 @@ export const statScatterOption = function (data) {
     series: setSeries
   }
   return options
+}
+export const lineOption = function (data) {
+  const seriesArr = []
+  data.forEach((item) => {
+    seriesArr.push({
+      name: item.title,
+      type: 'line',
+      data: item.value,
+      smooth: true
+    })
+  })
+  const option = {
+    legend: {
+      data: data.map((item) => {
+        return item.title
+      })
+    },
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '10%',
+      containLabel: true
+    },
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: {
+        type: 'line',
+        lineStyle: {
+          shadowColor: '#cccccc',
+          type: 'solid',
+          width: 34,
+          color: 'rgba(204,214,235,0.25)'
+        }
+      }
+    },
+    xAxis: {
+      type: 'category',
+      boundaryGap: false,
+      data: data[0].xData
+    },
+    yAxis: {
+      type: 'value'
+    },
+    color: colorArr,
+    series: seriesArr
+  }
+  return option
+}
+export const barOption = function (data) {
+  //   格式 data:[
+  //     {
+  //         "shop_title":"aaaaa",
+  //         "platform_shop_code":"aaaaaa",
+  //         "data":[
+  //              {
+  //                 "date":"2021-01-01 | 2021/01",
+  //                 "sales":10000000,
+  //                 "rakuten_event":[],
+  //                 "strategy": "広告、価格、改名変更あり"
+  //             },
+  //              {
+  //                 "date":"2021-01-01 | 2021/01",
+  //                 "sales":10000000,
+  //                 "rakuten_event":[],
+  //                 "strategy": "広告、価格、改名変更あり"
+  //             },
+  //         ]
+  //     }
+  // ]
+  const rakutenArr = []
+  const seriesData = data.map((item, index) => {
+    return {
+      name: item.shop_title,
+      type: 'bar',
+      maxBarWidth: '15',
+      data: item.data.map((items) => {
+        if (items.rakuten_event.length > 0) {
+          rakutenArr.push('rgba(253,252,231)')
+        } else {
+          rakutenArr.push('')
+        }
+        return {
+          value: items.sales,
+          rakuten_event: items.rakuten_event,
+          strategy: items.strategy,
+          date: items.date
+        }
+      })
+    }
+  })
+  const option = {
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: {
+        type: 'shadow',
+        lineStyle: {
+          shadowColor: '#cccccc'
+        }
+      },
+      formatter: function (param) {
+        let str = `<div class="dashboard-bar-tootip">
+        <p class="title">${param[0].name}</p>`
+        param.forEach((item, index) => {
+          str += `<p>
+          <span class="${'tootip' + index}">${item.seriesName}:</span>
+          <span>${numFormat(item.value / 1000)}${$t('$kunit')}</span>
+          </p>`
+        })
+        if (param[0].data?.rakuten_event?.length > 0) {
+          str += `<p><span>${$t('$dashboard_grow_title')}:</span><span>${
+            param[0].data?.rakuten_event[0]
+          }</span></p>`
+        }
+        str += `</div>`
+        return str
+      }
+    },
+
+    legend: {
+      data: data.map((item) => {
+        return item.shop_title
+      }),
+      bottom: '3%',
+      icon: 'circle'
+    },
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '15%',
+      containLabel: true
+    },
+    calculable: true,
+    xAxis: {
+      type: 'category',
+      data: data[0].data?.map((item) => {
+        return dayjs(item.date).format('MM/DD')
+      }),
+      splitArea: {
+        show: true,
+        interval: 0,
+        areaStyle: {
+          color: rakutenArr // 这里重点，用于设置颜色的数组，
+          // （有了这个属性，那我们完全可以自己在根据某些条件来生成这样一个数组）
+        }
+      }
+    },
+    yAxis: [
+      {
+        type: 'value',
+        show: true,
+        axisLabel: {
+          formatter: function (value) {
+            let data = formatSalesUnit(value, 2, true)
+            data = data.replace('.00', '')
+            return data
+          }
+        }
+      }
+    ],
+    color: [
+      'rgb(252, 164, 140)',
+      'rgb(84, 212, 220)',
+      'rgb(188, 172, 236)',
+      'rgb(244, 196, 140)',
+      'rgb(108, 236, 243)'
+    ],
+    series: seriesData
+  }
+
+  return option
+}
+export const dashboardLineOption = function (data, categoryTitle) {
+  //   格式 data:[
+  //     {
+  //         "shop_title":"aaaaa",
+  //         "platform_shop_code":"aaaaaa",
+  //         "data":[
+  //              {
+  //                 "date":"2021-01-01 | 2021/01",
+  //                 "sales":10000000,
+  //                 "rakuten_event":[],
+  //             },
+  //              {
+  //                 "date":"2021-01-01 | 2021/01",
+  //                 "sales":10000000,
+  //                 "rakuten_event":[],
+  //             },
+  //         ]
+  //     }
+  // ]
+  const seriesArr = []
+  data.forEach((item, index) => {
+    seriesArr.push({
+      name: item.shop_title,
+      type: 'line',
+      symbol: iconType[index],
+      symbolSize: 12,
+      data: item.data.map((items) => {
+        return items.sales
+      }),
+      smooth: true
+    })
+  })
+  const option = {
+    legend: {
+      data: data.map((item, index) => {
+        return {
+          name: item.shop_title,
+          icon: iconType[index]
+        }
+      }),
+      itemHeight: 11,
+      itemWidth: 11,
+      bottom: 10
+    },
+    grid: {
+      left: '5%',
+      right: '4%',
+      bottom: '10%',
+      containLabel: true
+    },
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: {
+        type: 'shadow',
+        lineStyle: {
+          shadowColor: '#cccccc'
+        }
+      },
+      formatter: function (param) {
+        let str = `<div class="dashboard-bar-tootip">
+        <p class="title">${param[0].name}</p>
+        <p class="title">
+        <span class="main-red">${$t('$category')}:</span>
+        <span>${categoryTitle}</span>
+        </p>
+        `
+        param.forEach((item, index) => {
+          str += `<p>
+          <span class="${'tootip' + index}">${item.seriesName}:</span>
+          <span>${numFormat(item.value / 1000)}${$t('$kunit')}</span>
+          </p>`
+        })
+        str += `</div>`
+        return str
+      }
+    },
+    xAxis: {
+      type: 'category',
+      data: data[0].data?.map((item) => {
+        return item.date
+      })
+    },
+    yAxis: {
+      type: 'value',
+      show: true,
+      axisLabel: {
+        formatter: function (value) {
+          let data = formatSalesUnit(value, 2, true)
+          data = data.replace('.00', '')
+          return data
+        }
+      }
+    },
+    color: [
+      'rgb(252, 164, 140)',
+      'rgb(84, 212, 220)',
+      'rgb(188, 172, 236)',
+      'rgb(244, 196, 140)',
+      'rgb(108, 236, 243)'
+    ],
+    series: seriesArr
+  }
+  return option
 }

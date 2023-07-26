@@ -1,15 +1,34 @@
-import { ElLoading } from 'element-plus'
-let loadingInstance = null
+let num = 0
 function open() {
-  loadingInstance = ElLoading.service({
-    lock: true,
-    text: 'Loading',
-    background: 'rgba(0, 0, 0, 0.7)'
-  })
+  if (num === 0) {
+    createLoading()
+  }
+  num++
 }
 function close() {
-  if (loadingInstance) {
-    loadingInstance.close()
+  num--
+  if (num === 0) {
+    deleteLoading()
+  }
+}
+
+function createLoading() {
+  let dom = document.getElementById('loaderWrapper')
+  if (dom) {
+    return
+  }
+  dom = document.createElement('div')
+  dom.id = 'loaderWrapper'
+  const dom2 = document.createElement('div')
+  dom2.id = 'loader'
+  dom.appendChild(dom2)
+  document.body.appendChild(dom)
+}
+
+function deleteLoading() {
+  const dom = document.getElementById('loaderWrapper')
+  if (dom) {
+    dom.remove()
   }
 }
 export { close, open }

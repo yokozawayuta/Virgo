@@ -21,6 +21,7 @@ export default {
   name: 'NInput',
   props: {
     validate: {},
+    emptyMsg: {},
     required: {},
     NDisabled: {},
     modelValue: {}
@@ -32,7 +33,14 @@ export default {
     function handleValidate() {
       setTimeout(() => {
         const value = props.modelValue
-        if (props.required || value !== '') {
+        if (props.required && value.trim() === '') {
+          errorMsg.value = props.emptyMsg || ''
+          isShow.value = true
+          emit('validateResult', false)
+          return
+        }
+
+        if (props.validate && value !== '') {
           props
             .validate(value)
             .then(() => {
@@ -45,11 +53,12 @@ export default {
               isShow.value = true
               emit('validateResult', false)
             })
-        } else {
-          isShow.value = false
-          errorMsg.value = ''
-          emit('validateResult', true)
+          return
         }
+
+        isShow.value = false
+        errorMsg.value = ''
+        emit('validateResult', true)
       }, 100)
     }
 

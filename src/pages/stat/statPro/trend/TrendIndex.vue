@@ -1,0 +1,97 @@
+<template>
+  <ResultFrame>
+    <Line3
+      v-if="isSimple && finish && !loading"
+      :data="data"
+      :showType="dataShowType"
+      @download="handleDownload"
+      class="q-mt-md"
+    ></Line3>
+    <Line4
+      v-if="!isSimple && finish && !loading"
+      :data="data"
+      :showType="dataShowType"
+      @download="handleDownload"
+      class="q-mt-md"
+    ></Line4>
+    <Table2
+      v-if="!isSimple && finish && !loading"
+      :data="data"
+      :showType="dataShowType"
+      @download="handleDownload"
+      class="q-mt-md"
+    ></Table2>
+  </ResultFrame>
+</template>
+<script>
+import { reactive, toRefs } from 'vue'
+
+import { getTrendData, STAT_URL } from 'src/api/stat.js'
+import { NDownLoad } from 'src/util/download'
+
+import ResultFrame from 'src/components/ResultFrame'
+
+import Line3 from './Line3'
+import Line4 from './Line4'
+import Table2 from './Table2'
+
+export default {
+  name: 'TrendIndex',
+  components: {
+    ResultFrame,
+    Line3,
+    Line4,
+    Table2
+  },
+  props: { condition: {}, isSimple: {} },
+  setup(props) {
+    const state = reactive({
+      loading: false,
+      finish: false,
+      conditionFinish: false,
+      data: {},
+      dataShowType: ''
+    })
+
+    function getData() {
+      const params = {
+        ...props.condition,
+        show_type:
+          props.condition.show_type === 'num' ? 'hot_item_num' : 'sales'
+      }
+      state.data = {}
+      state.dataShowType = props.condition.show_type
+      state.loading = true
+      state.finish = false
+      getTrendData(params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            state.data = res.data.data
+            state.finish = true
+          }
+        })
+        .finally(() => {
+          state.loading = false
+        })
+    }
+
+    function handleDownload(type) {
+      const params = {
+        ...props.condition,
+        show_type:
+          props.condition.show_type === 'num' ? 'hot_item_num' : 'sales',
+        dl_type: type
+      }
+      NDownLoad(params, STAT_URL.GETTRENDDATA, type)
+    }
+
+    return {
+      ...toRefs(state),
+      getData,
+      handleDownload
+    }
+  }
+}
+</script>
+
+<style scoped lang="scss"></style>

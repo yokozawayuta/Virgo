@@ -1,0 +1,184 @@
+<template>
+  <div class="item">
+    <ItemBreadcrumbOld
+      :catalogTitle="catalogTitle"
+      :filterKeyword="filterKeywordRef"
+      v-if="isOld"
+    />
+    <Suspense v-else>
+      <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
+      <template #fallback>
+        <p style="padding: 0 26px">Loading...</p>
+      </template>
+    </Suspense>
+
+    <div class="b-flex">
+      <div class="tab2 active2">
+        <span>
+          <q-icon name="fas fa-cubes"></q-icon>
+          {{ $t('$itemAll') }}
+        </span>
+      </div>
+      <div
+        v-if="catalogId !== '0' && catalogId !== ''"
+        class="tab2 link"
+        @click="linkTo('itemTrend')"
+      >
+        <span>
+          <q-icon name="fas fa-chart-line"></q-icon>
+          {{ $t('$trendItem') }}
+        </span>
+      </div>
+      <div
+        v-if="catalogId > 0 && market !== 'amazon'"
+        class="tab2 link"
+        @click="linkTo('itemTrack')"
+      >
+        <span>
+          <q-icon name="fa fa-fw fa-eye"></q-icon>
+          {{ $t('$trackItem') }}
+        </span>
+      </div>
+    </div>
+    <div class="main-box">
+      <Condition />
+      <ResultTable
+        v-if="market === 'rakuten' || market === 'yahoo'"
+        :filterKeywordRef="filterKeywordRef"
+      />
+      <ResultTableAmazon v-else :filterKeywordRef="filterKeywordRef" />
+    </div>
+  </div>
+</template>
+
+<script>
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  ref,
+  provide,
+  watch,
+  onMounted
+} from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+
+import { ItemBreadcrumbOld, ItemBreadCrumb } from 'src/components/pages/item/'
+import Condition from 'src/components/pages/item/itemList/Condition.vue'
+import ResultTable from 'src/components/pages/item/itemList/Table.vue'
+import ResultTableAmazon from 'src/components/pages/item/itemList/TableAmazon.vue'
+
+export default defineComponent({
+  components: {
+    ItemBreadcrumbOld,
+    ItemBreadCrumb,
+    Condition,
+    ResultTable,
+    ResultTableAmazon
+  },
+  provides: [
+    'showDialog',
+    'showDialog2',
+    'showDialog3',
+    'compareItems',
+    'refresh'
+  ],
+  setup() {
+    const route = useRoute()
+    const router = useRouter()
+    // provides
+    const showDialogRef = ref(false)
+    provide('showDialog', showDialogRef)
+    const showDialog2Ref = ref(false)
+    provide('showDialog2', showDialog2Ref)
+    const showDialog3Ref = ref(false)
+    provide('showDialog3', showDialog3Ref)
+    const compareItemsRef = ref([])
+    provide('compareItems', compareItemsRef)
+    const refreshRef = ref(false)
+    provide('refresh', refreshRef)
+    const ngListRef = ref([])
+    provide('ngList', ngListRef)
+    const state = reactive({
+      market: route.query?.Cpage || 'rakuten',
+      catalogId: null,
+      catalogTitle: history.state.catalogTitle
+        ? history.state.catalogTitle
+        : 'ALL',
+      isTop: route.path.indexOf('itemList') > -1
+    })
+    const filterKeywordRef = ref(history.state?.catalogName)
+
+    if (history.state.catalogId) {
+      state.catalogId = history.state.catalogId
+    } else if (route.query?.catalogId) {
+      state.catalogId = route.query.catalogId
+    } else {
+      state.catalogId = 0
+    }
+
+    const linkTo = (name) => {
+      router.push({
+        name,
+        state: { catalogTitle: state.catalogTitle, catalogId: state.catalogId },
+        query: { Cpage: state.market, catalogId: state.catalogId }
+      })
+    }
+
+    watch(
+      () => compareItemsRef.value.length,
+      (newVal) => {
+        localStorage.setItem(
+          state.market + '-item-compareItems',
+          JSON.stringify(compareItemsRef.value)
+        )
+      }
+    )
+
+    onMounted(() => {
+      const status = JSON.parse(
+        localStorage.getItem(state.market + '-item-compareItems') || '[]'
+      )
+      if (status.length) {
+        compareItemsRef.value = status
+      }
+    })
+    // FIXME:
+    // 古いパンくずリストを使うかどうか
+    const isOld = true
+    const currentBreadCrumb = ref([])
+    return {
+      ngListRef,
+      isOld,
+      currentBreadCrumb,
+      linkTo,
+      filterKeywordRef,
+      ...toRefs(state)
+    }
+  }
+})
+</script>
+
+<style lang="scss" scoped>
+.main-box {
+  background: #fff;
+  border: 1px solid transparent;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+  margin-bottom: 40px;
+  padding: 0 20px 20px;
+}
+
+.tab2 {
+  &.active2 {
+    background: #fff;
+  }
+
+  &.link {
+    background: transparent;
+
+    &:hover {
+      background: #fff;
+    }
+  }
+}
+</style>

@@ -1,15 +1,19 @@
-import { cloneDeep } from 'lodash'
-import * as echarts from 'echarts'
 import { nextTick } from 'vue'
-/* eslint-disable camelcase */
-import { formatSalesUnit, formatNumUnit } from './numFormat'
-import { getRotate } from 'src/util/chartsRotate.js'
+
+import * as echarts from 'echarts'
+import { cloneDeep } from 'lodash'
 import tinycolor from 'tinycolor2'
+
+import { getRotate } from 'src/util/chartsRotate.js'
+
+import { formatSalesUnit, formatNumUnit } from './numFormat'
+/* eslint-disable camelcase */
 /*
     options = {
        type:  'line'||'bar'||"pie",
-       id: 'xxx',
-       unitType: 'sales||num'
+       id: 'xxx',   //id or dom
+       dom: dom,
+       unitType: 'sales||num'   //not necessary
     }
  */
 const img = new Image()
@@ -75,7 +79,11 @@ const barBaseOption = {
         height: 40
       }
     }
-  ]
+  ],
+  tooltip: {
+    backgroundColor: 'rgba(235,235,235,0.8)',
+    borderColor: 'rgba(235,235,235,0.8)'
+  }
 }
 const lineBaseOption = {
   xAxis: {
@@ -129,7 +137,11 @@ const lineBaseOption = {
         height: 40
       }
     }
-  ]
+  ],
+  tooltip: {
+    backgroundColor: 'rgba(235,235,235,0.8)',
+    borderColor: 'rgba(235,235,235,0.8)'
+  }
 }
 
 const PieBaseOption = {
@@ -159,7 +171,11 @@ const PieBaseOption = {
         height: 40
       }
     }
-  ]
+  ],
+  tooltip: {
+    backgroundColor: 'rgba(235,235,235,0.8)',
+    borderColor: 'rgba(235,235,235,0.8)'
+  }
 }
 
 const createColors = function (pre_colorBases, pre_color_step) {
@@ -173,7 +189,11 @@ const createColors = function (pre_colorBases, pre_color_step) {
   ) {
     for (k = 0, len = pre_colorBases.length; k < len; k++) {
       base = pre_colorBases[k]
-      colors.push(tinycolor(base).lighten(i * colorStpVal).toString())
+      colors.push(
+        tinycolor(base)
+          .lighten(i * colorStpVal)
+          .toString()
+      )
     }
   }
   for (
@@ -183,7 +203,11 @@ const createColors = function (pre_colorBases, pre_color_step) {
   ) {
     for (m = 0, len1 = pre_colorBases.length; m < len1; m++) {
       base = pre_colorBases[m]
-      colors.push(tinycolor(base).darken(i * colorStpVal).toString())
+      colors.push(
+        tinycolor(base)
+          .darken(i * colorStpVal)
+          .toString()
+      )
     }
   }
   const temp = []
@@ -235,13 +259,14 @@ const colorBases_ec = [
   '#a73dba',
   '#808080'
 ]
-const COLOR_STEP1 = 4
+const COLOR_STEP1 = 6
 // const COLOR_STEP2 = 8
 const colorArr = createColors(colorBases_ec, COLOR_STEP1)
 // const colorArr = createColors(colorArr1, COLOR_STEP2)
 
 function useChart(options) {
   const domId = options.id
+  const dom = options.dom
   let myChart = null
   let baseOption
   if (options.type === 'line') {
@@ -284,16 +309,12 @@ function useChart(options) {
             type: 'line',
             smooth: true,
             itemStyle: {
-              normal: {
-                color: colorArr[index]
-              },
-              emphasis: {
-                borderWidth: 4, //  拐点边框宽度
-                shadowBlur: 6 //  阴影渐变范围控制
-              }
+              color: colorArr[index]
             },
             emphasis: {
-              focus: 'series'
+              focus: 'series',
+              borderWidth: 4, //  拐点边框宽度
+              shadowBlur: 6 //  阴影渐变范围控制
             }
           },
           item
@@ -353,7 +374,6 @@ function useChart(options) {
             }
           },
           item
-
         )
       })
     }
@@ -374,8 +394,13 @@ function useChart(options) {
   }
 
   function init() {
-    const dom = document.getElementById(domId)
-    drawChart(dom)
+    let dom1
+    if (!dom) {
+      dom1 = document.getElementById(domId)
+    } else {
+      dom1 = dom.value
+    }
+    drawChart(dom1)
   }
 
   function legendToggleSelect(item) {
@@ -389,7 +414,7 @@ function useChart(options) {
 
   function resize() {
     nextTick(() => {
-      myChart.resize()
+      myChart?.resize()
     })
   }
 
@@ -397,7 +422,6 @@ function useChart(options) {
     return myChart
   }
   return {
-
     baseOption,
     mergeOption,
     drawChart,
@@ -410,4 +434,11 @@ function useChart(options) {
   }
 }
 
-export { useChart, colorArr, formatSalesUnit, formatNumUnit }
+export {
+  useChart,
+  colorArr,
+  formatSalesUnit,
+  formatNumUnit,
+  barBaseOption,
+  PieBaseOption
+}

@@ -1,25 +1,38 @@
 <template>
   <div class="datepicker">
     <el-date-picker
+      :disabled-date="disabledDate"
       v-bind="$attrs"
-      :type="type"
+      format="YYYY-MM-DD"
+      value-format="YYYY-MM-DD"
+      type="date"
       :modelValue="modelValue"
       @update:modelValue="changeSelect"
+      :clearable="false"
     >
     </el-date-picker>
   </div>
 </template>
 <script>
+import { getCompareShop } from 'src/pages/shop/list/compare/compare'
 export default {
-  name: 'NSelect',
-  props: ['modelValue', 'type'],
+  name: 'NDatePicker',
+  props: ['modelValue'],
   emits: ['update:modelValue'],
   setup(props, { emit }) {
     function changeSelect(value) {
       emit('update:modelValue', value)
     }
+    const dayRange = getCompareShop('shop-dateRange').dayRange
+    const disabledDate = (time) => {
+      if (time.getTime() > new Date(dayRange.end).getTime() || time.getTime() < new Date(dayRange.start).getTime() - 3600 * 24 * 1000) {
+        return true
+      }
+      return false
+    }
     return {
-      changeSelect
+      changeSelect,
+      disabledDate
     }
   }
 }
@@ -36,11 +49,9 @@ export default {
     .el-input__wrapper{
       padding: 0 0px 0 12px
     }
-    .el-input__suffix::before{
-      content: '';
+    .el-input__inner {
       background: url('src/assets/img/datepicker-icon.png') no-repeat;
-      background-size: 32px 31px;
-      padding-right: 33px;
+      background-position-x:right;
     }
   }
 }

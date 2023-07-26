@@ -24,7 +24,9 @@
 
 <script>
 import { defineComponent, reactive, toRefs } from 'vue'
+
 import ResultFrame from 'src/components/ResultFrame'
+
 import Chart from './Chart'
 import DetailTable from './DetailTable'
 export default defineComponent({

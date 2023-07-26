@@ -1,0 +1,156 @@
+<template>
+  <div class="item">
+    <ItemBreadcrumbOld
+      :catalogTitle="catalogTitle"
+      :itemTitle="itemTitle"
+      v-if="!form"
+    />
+    <div class="b-flex" v-if="!isShop">
+      <div class="tab2 active2">
+        <span>
+          <q-icon name="fas fa-cubes"></q-icon>
+          {{ $t('$gotoItemDetail') }}
+        </span>
+      </div>
+      <div class="tab2 link" @click="linkTo('itemTrackFromItemList')">
+        <span>
+          <q-icon name="fas fa-chart-line"></q-icon>
+          {{ $t('$trackItem') }}
+        </span>
+      </div>
+    </div>
+    <div class="main-box item">
+      <Monthly :parentState="stateRef" />
+      <Daily :parentState="stateRef" />
+    </div>
+  </div>
+</template>
+
+<script>
+import { defineComponent, toRefs, reactive } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+
+import { getItemInfo } from 'src/api/item'
+
+import { ItemBreadcrumbOld } from 'src/components/pages/item/'
+import Daily from 'src/components/pages/item/itemRankTrend/Daily.vue'
+import Monthly from 'src/components/pages/item/itemRankTrend/Monthly.vue'
+
+export default defineComponent({
+  name: 'itemRankTrendIndex',
+  components: {
+    ItemBreadcrumbOld,
+    Monthly,
+    Daily
+  },
+  props: ['isShop'],
+  setup() {
+    const route = useRoute()
+    const router = useRouter()
+    const state = reactive({
+      catalogTitle: '',
+      form: route.query?.form || '',
+      market: route.query?.Cpage || 'rakuten',
+      unique_item_codes: [],
+      platform_shop_code: '',
+      access_type: '',
+      catalogId: '',
+      itemTitle: 'Loading...'
+    })
+
+    const checkEncoded = (code) => {
+      const regex = /[@:]/
+      if (regex.test(code)) {
+        return code
+      } else {
+        return decodeURIComponent(code)
+      }
+    }
+
+    const checkParams = async () => {
+      const query = route.query
+      if (query?.unique_item_code !== '') {
+        state.unique_item_codes = [query.unique_item_code]
+      }
+      if (query?.platform_shop_code !== '') {
+        state.platform_shop_code = decodeURIComponent(query.platform_shop_code)
+        state.access_type = 'shop'
+      } else {
+        state.access_type = 'item'
+      }
+      if (query?.catalogId !== '' && query?.catalogId !== undefined) {
+        state.catalogTitle = query?.catalogTitle
+      }
+      if (history.state?.catalogTitle !== '') {
+        state.catalogTitle = history.state?.catalogTitle
+      }
+      if (query?.unique_item_code !== '' && query?.platform_shop_code === '') {
+        const uic =
+          state.platform_shop_code !== ''
+            ? [decodeURIComponent(query?.unique_item_code)]
+            : query?.unique_item_code
+
+        const res = await getItemInfo({
+          market: route.query?.Cpage || 'rakuten',
+          unique_item_codes: [uic]
+        })
+        state.itemTitle = res.data.data.list[0].item_title
+      } else if (query?.unique_item_code !== '') {
+        const uic = checkEncoded(query.unique_item_code)
+        const res = await getItemInfo({
+          market: route.query?.Cpage || 'rakuten',
+          unique_item_codes: [uic]
+        })
+        state.itemTitle = res.data.data.list[0].item_title
+      }
+    }
+    checkParams()
+    const stateRef = toRefs(state)
+
+    const linkTo = (name) => {
+      const uic = checkEncoded(route.query?.unique_item_code)
+      router.push({
+        name,
+        state: {},
+        query: {
+          Cpage: state.market,
+          catalogId: state.catalogId,
+          unique_item_codes: uic,
+          type: 'price',
+          cid_path: ''
+        }
+      })
+    }
+    return {
+      stateRef,
+      linkTo,
+      checkParams,
+      ...toRefs(state)
+    }
+  }
+})
+</script>
+
+<style lang="scss" scoped>
+.main-box {
+  background: #fff;
+  border: 1px solid transparent;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+  margin-bottom: 40px;
+  padding: 0 20px 20px;
+}
+
+.tab2 {
+  &.active2 {
+    background: #fff;
+  }
+
+  &.link {
+    background: transparent;
+
+    &:hover {
+      background: #fff;
+    }
+  }
+}
+</style>

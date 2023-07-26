@@ -1,57 +1,80 @@
 <template>
-    <div ref="chartDom" style="width:180px;height:90px">
-    </div>
+  <div ref="chartDom" class="chart-size"></div>
 </template>
 <script>
-import * as echarts from 'echarts'
 import { ref, onMounted } from 'vue'
+
+import { $t } from 'src/boot/i18n'
+import { useChart } from 'src/util/chart.js'
+import { numFormat } from 'src/util/numFormat.js'
 export default {
   name: 'Chart',
-  setup() {
+  props: {
+    data: {
+      default: []
+    }
+  },
+  setup(props) {
     const chartDom = ref(null)
-    onMounted(() => {
-      const myChart = echarts.init(chartDom.value)
-      const img = new Image()
-      img.src = require('../../../assets/img/graph_backtile_logo-plane-glay.png')
-      const option = {
-        xAxis: {
-          type: 'category',
-          data: ['', '', '', '', '', '', '']
+    const { mergeOption, getOption, setOption, init } = useChart({
+      type: 'bar',
+      dom: chartDom
+    })
+    const option = {
+      tooltip: {
+        // trigger: 'axis',
+        confine: true,
+        formatter: function (params) {
+          const data = `<div style="font-weight: 700; text-align:left">${
+            params.data.date
+          }:</div>
+                        <div style="display:flex">
+                           <div>${$t('$shop_list_1')}: &nbsp;</div>
+                           <div>${numFormat(params.data.value / 1000)}</div>
+                        </div>`
+          const html =
+            '<div style="font-size:10px; color:#000;">' + data + '</div>'
+          return html
         },
-        yAxis: {
-          type: 'value',
-          show: false
-        },
+        backgroundColor: 'rgba(255,255,255,0.8)' // 通过设置rgba调节背景颜色与透明度
+      },
+      series: []
+    }
 
-        graphic: [
-          {
-            type: 'image', // 图形元素类型
-            id: 'logo', // 更新或删除图形元素时指定更新哪个图形元素，如果不需要用可以忽略。
-            right: 'center', // 根据父元素进行定位 （居中）
-            bottom: '40%', // 根据父元素进行定位   （0%）, 如果bottom的值是 0，也可以删除该bottom属性值。
-            z: 0, // 层叠
-            bounding: 'all', // 决定此图形元素在定位时，对自身的包围盒计算方式
-            style: {
-              image: img, // 这里一定要注意、注意，必须是https开头的图片路径地址
-              width: 140,
-              height: 40
-            }
-          }
-        ],
-        series: [
-          {
-            data: [120, 200, 150, 80, 70, 110, 130],
-            type: 'bar',
-            itemStyle: {
-              normal: {
-                color: '#0d54ac'
-              }
-            }
-          }
-        ]
+    function geneData() {
+      const seriesData = []
+      const data = []
+      props.data.forEach((item) => {
+        data.push({ value: item.sales, date: item.date })
+      })
+      seriesData.push({
+        name: '',
+        data
+      })
+      return {
+        seriesData
       }
+    }
 
-      option && myChart.setOption(option)
+    onMounted(() => {
+      const { seriesData } = geneData()
+      option.series = seriesData
+      mergeOption(option)
+      const oriOption = getOption()
+      const xAxis = oriOption.xAxis
+      const yAxis = oriOption.yAxis
+      oriOption.xAxis = yAxis
+      oriOption.yAxis = xAxis
+      oriOption.yAxis.show = false
+      oriOption.xAxis.axisLabel.show = false
+      oriOption.series[0].barMinWidth = 7
+      oriOption.series[0].barWidth = 7
+      oriOption.series[0].barMinHeight = 0
+      oriOption.grid = {}
+      oriOption.graphic[0].z = 1
+      oriOption.xAxis.inverse = false
+      setOption(oriOption)
+      init()
     })
 
     return {
@@ -60,3 +83,9 @@ export default {
   }
 }
 </script>
+<style scoped lang="scss">
+.chart-size {
+  width: 180px;
+  height: 90px;
+}
+</style>

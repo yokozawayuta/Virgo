@@ -1,19 +1,40 @@
 <template>
   <div id="dialog">
-    <el-dialog v-model="showDialog" :title="markerObj.maker_title" width="800px" :show-close="false">
+    <el-dialog
+      v-model="showDialog"
+      :title="markerObj.maker_title"
+      width="800px"
+      :show-close="false"
+    >
       <div class="select-content">
         <a class="input-title">{{ $t('$stat_right_maker') }}</a>
-        <el-select v-model="selectData" placeholder="请选择" :popper-append-to-body="false" popper-class="option">
+        <el-select
+          v-model="selectData"
+          placeholder="请选择"
+          :popper-append-to-body="false"
+          popper-class="option"
+        >
           <template v-slot:empty>
             <div class="searchDiv">
-              <el-input placeholder="请输入" v-model="name" @input="getData"></el-input>
+              <el-input
+                placeholder="请输入"
+                v-model="name"
+                @input="getData"
+              ></el-input>
             </div>
             <el-option
               v-for="item in makerList"
               :key="item.code"
               :label="item.maker_nm"
-              :value="item.maker_cd">
-              <el-radio :label="item.maker_cd" :value="item" v-model="selectData">{{ item.maker_nm }}</el-radio>
+              :value="item.maker_cd"
+            >
+              <el-radio
+                :label="item.maker_cd"
+                :value="item"
+                v-model="selectData"
+              >
+                {{ item.maker_nm }}
+              </el-radio>
             </el-option>
           </template>
         </el-select>
@@ -22,9 +43,10 @@
   </div>
 </template>
 <script>
+import { defineComponent, reactive, toRefs } from 'vue'
+
 import { searchMaker } from 'src/api/stat'
 import { $t } from 'src/boot/i18n'
-import { defineComponent, reactive, toRefs } from 'vue'
 
 export default defineComponent({
   name: 'MakerDialog',
@@ -42,7 +64,7 @@ export default defineComponent({
     }
     function getData() {
       state.makerList = []
-      searchMaker({ keyword: state.name }).then(res => {
+      searchMaker({ keyword: state.name }).then((res) => {
         if (res.data.code === 20000) {
           state.makerList = res.data.data.list
         }
@@ -58,12 +80,12 @@ export default defineComponent({
 </script>
 <style lang="scss" scoped>
 #dialog {
-  :deep(.el-dialog){
+  :deep(.el-dialog) {
     min-height: 600px;
   }
   :deep(.el-dialog__body) {
     z-index: 999;
-    margin:10px;
+    margin: 10px;
     padding: 0;
   }
   :deep(.el-dialog__header) {
@@ -73,7 +95,7 @@ export default defineComponent({
     text-align: left;
   }
   :deep(.el-dialog__footer) {
-    padding-top:0px;
+    padding-top: 0px;
   }
   :deep(.el-dialog__title) {
     font-size: 18px;
@@ -92,10 +114,10 @@ export default defineComponent({
   cursor: pointer;
   margin: 20px 0 10px 0;
 }
-.input-title:hover{
+.input-title:hover {
   text-decoration: underline;
 }
-.select-content{
+.select-content {
   display: flex;
   flex-flow: column;
   align-items: flex-start;
@@ -104,7 +126,7 @@ export default defineComponent({
 :deep(.el-select) {
   width: 100%;
 }
-li{
+li {
   list-style: none;
 }
 </style>

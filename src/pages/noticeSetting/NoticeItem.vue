@@ -1,16 +1,25 @@
 <template>
-  <div class="b-flex b-row-nowarp b-align-center b-space-between container" style="height:23px" >
+  <div
+    class="b-flex b-row-nowarp b-align-center b-space-between container"
+    style="height: 23px"
+  >
     <div class="title">
       <q-icon name="fas fa-sliders-h"></q-icon>
-      <span class="noticeItemTitle">&nbsp;&nbsp;{{$t('$itemAll')}}</span>
+      <span class="noticeItemTitle">&nbsp;&nbsp;{{ $t('$itemAll') }}</span>
     </div>
     <span>
-      {{$t('$isAllColumn')}}
-      <el-switch v-model="isAll" @change="getNameList"/>
+      {{ $t('$isAllColumn') }}
+      <el-switch v-model="isAll" @change="getNameList" />
     </span>
   </div>
   <div class="cateSelect">
-    <el-select v-model="catelog" :key="reload"  placeholder="Select" class="big" @change="getItemData('catelog')">
+    <el-select
+      v-model="catelog"
+      :key="reload"
+      placeholder="Select"
+      class="big"
+      @change="getItemData('catelog')"
+    >
       <el-option
         v-for="(item, index) in cateList"
         :key="index"
@@ -18,7 +27,14 @@
         :value="item"
       />
     </el-select>
-    <el-select v-if="catelog?.child?.length > 0" :key="reload" v-model="catelog2" placeholder="Select" size="large" @change="getItemData('catelog')">
+    <el-select
+      v-if="catelog?.child?.length > 0"
+      :key="reload"
+      v-model="catelog2"
+      placeholder="Select"
+      size="large"
+      @change="getItemData('catelog')"
+    >
       <el-option
         v-for="(item, index) in catelog.child"
         :key="index"
@@ -28,22 +44,55 @@
     </el-select>
   </div>
   <div>
-    <p class="notice">{{$t('$itemNotice')}}</p>
+    <p class="notice">{{ $t('$itemNotice') }}</p>
     <div class="b-flex b-row-nowarp b-align-center b-space-between">
       <span>
-        <normal-btn :label="$t('$addUpdate')" iconLeft="fas fa-edit" :disabled="selectData.length > 0 ? false : true" class="blueBtn" @click="selectData.length > 0 ? openSetDialog() : ''"></normal-btn>
-        <normal-btn :label="$t('$delete')" iconLeft="fas fa-minus-circle" :disabled="showCancle" class="blueBtn q-ml-md" @click="!showCancle ? relieve = true : '' "></normal-btn>
+        <normal-btn
+          :label="$t('$addUpdate')"
+          iconLeft="fas fa-edit"
+          :disabled="selectData.length > 0 ? false : true"
+          class="blueBtn"
+          @click="selectData.length > 0 ? openSetDialog() : ''"
+        ></normal-btn>
+        <normal-btn
+          :label="$t('$delete')"
+          iconLeft="fas fa-minus-circle"
+          :disabled="showCancle"
+          class="blueBtn q-ml-md"
+          @click="!showCancle ? (relieve = true) : ''"
+        ></normal-btn>
       </span>
       <span class="b-flex b-row-nowarp b-align-center b-justify-start">
-        <el-input :placeholder="$t('$itemNameOrUrl')" v-model="params.title" clearable @clear="getItemData('title')"></el-input>
-        <normal-btn :label="$t('$filter')"  class="blueBtn search" @click="getItemData('title')"></normal-btn>
+        <el-input
+          :placeholder="$t('$itemNameOrUrl')"
+          v-model="params.title"
+          clearable
+          @clear="getItemData('title')"
+        ></el-input>
+        <normal-btn
+          :label="$t('$filter')"
+          class="blueBtn search"
+          @click="getItemData('title')"
+        ></normal-btn>
       </span>
     </div>
   </div>
-  <div class="table-content"  v-loading="loading">
-    <NTable border :tableName="tableName" :defaultSort="defaultSort" :tableData="tableData" :multipleSelect="false" :selectFunc="selectFunc"  @changeSort="getItemData('order', $event)" @checkSelect="checkSelect" >
+  <div class="table-content" v-loading="loading">
+    <NTable
+      border
+      :tableName="tableName"
+      :defaultSort="defaultSort"
+      :tableData="tableData"
+      :multipleSelect="false"
+      :selectFunc="selectFunc"
+      @changeSort="getItemData('order', $event)"
+      @checkSelect="checkSelect"
+    >
       <template v-slot:empty>
-        <div class="noData">{{$t('$noNoticeData')}}<el-button @click="goToItemAnalyse">{{ $t('$itemMove') }}</el-button></div>
+        <div class="noData">
+          {{ $t('$noNoticeData') }}
+          <el-button @click="goToItemAnalyse">{{ $t('$itemMove') }}</el-button>
+        </div>
       </template>
     </NTable>
   </div>
@@ -57,18 +106,45 @@
       class="b-justify-end q-mt-md"
     />
   </div>
-  <n-dialog v-model="dialogShow" width="35%" :show-close="true" align-center id="notice">
+  <n-dialog
+    v-model="dialogShow"
+    width="35%"
+    :show-close="true"
+    align-center
+    id="notice"
+  >
     <template #header>
-      <div >{{ $t('$itemAddTitle') + (resData.notification_limit - resData.notification_num)  + '/' + resData.notification_limit +'）' }}</div>
+      <div>
+        {{
+          $t('$itemAddTitle') +
+          (resData.notification_limit - resData.notification_num) +
+          '/' +
+          resData.notification_limit +
+          '）'
+        }}
+      </div>
     </template>
     <div>
-      <p>{{$t('$noticeDialog')}}</p>
+      <p>{{ $t('$noticeDialog') }}</p>
       <el-radio-group v-model="notice" class="notice-obj">
         <el-radio label="price_num">
-          <el-input v-model="price" :class="priceError ? 'small error':'small'" id="price" @input="price=price.replace(/\D/g, '')"></el-input>{{$t('$minPrice')}}
+          <el-input
+            v-model="price"
+            :class="priceError ? 'small error' : 'small'"
+            id="price"
+            @input="price = price.replace(/\D/g, '')"
+          ></el-input>
+          <span>{{ $t('$minPrice') }}</span>
         </el-radio>
         <el-radio label="price_rate">
-          {{$t('$beforeDayPrice')}}  <el-input v-model="percent" :class="percentError ? 'small error':'small'" id="percent" @input="percent=percent.replace(/^(0+)|[^\d]+/g, '')"></el-input> {{$t('$minPercent')}}
+          {{ $t('$beforeDayPrice') }}
+          <el-input
+            v-model="percent"
+            :class="percentError ? 'small error' : 'small'"
+            id="percent"
+            @input="percent = percent.replace(/^(0+)|[^\d]+/g, '')"
+          ></el-input>
+          <span>{{ $t('$minPercent') }}</span>
         </el-radio>
       </el-radio-group>
     </div>
@@ -88,12 +164,18 @@
       </div>
     </template>
   </n-dialog>
-  <n-dialog v-model="relieve" width="35%" :show-close="true" align-center id="notice" >
+  <n-dialog
+    v-model="relieve"
+    width="35%"
+    :show-close="true"
+    align-center
+    id="notice"
+  >
     <template #header>
-      <div >{{ $t('$deleteNotice') }}</div>
+      <div>{{ $t('$deleteNotice') }}</div>
     </template>
     <div>
-      <p>{{$t('$deleteItemNotice')}}</p>
+      <p>{{ $t('$deleteItemNotice') }}</p>
     </div>
     <template #footer>
       <div class="dialog-footer b-justify-center">
@@ -113,21 +195,28 @@
   </n-dialog>
 </template>
 <script>
-import { ElMessage } from 'element-plus'
-
 import { defineComponent, reactive, toRefs, watch, ref } from 'vue'
-import NTable from 'src/components/NTable.vue'
-import NDialog from 'src/components/NDialog.vue'
-import NormalBtn from 'src/components/NormalBtn.vue'
-import { catalogDropDown, getItemList, cancelItemNotification, setItemNotification } from 'src/api/noticeItem'
-import { $t } from 'boot/i18n.js'
 import { useRouter } from 'vue-router'
-import { numFormat } from 'src/util/numFormat'
+
+import { $t } from 'boot/i18n.js'
 import dayjs from 'dayjs'
-import { useMixPagination } from 'src/util/mixPagination.js'
+import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash-es'
-import Tooltip from 'src/components/Tooltip.vue'
+
+import {
+  catalogDropDown,
+  getItemList,
+  cancelItemNotification,
+  setItemNotification
+} from 'src/api/noticeItem'
 import { getSmallImg } from 'src/util/getSmallImg.js'
+import { useMixPagination } from 'src/util/mixPagination.js'
+import { numFormat } from 'src/util/numFormat'
+
+import NDialog from 'src/components/NDialog.vue'
+import NTable from 'src/components/NTable.vue'
+import NormalBtn from 'src/components/NormalBtn.vue'
+import Tooltip from 'src/components/Tooltip.vue'
 export default defineComponent({
   components: { NormalBtn, NTable, NDialog },
   setup() {
@@ -158,13 +247,17 @@ export default defineComponent({
     })
     const params = ref({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
-      catalog: '',
+      catalog_id: '',
       sort_type: '',
       order_type: '',
       title: ''
     })
     function selectFunc(row, row1) {
-      if (row?.unique_item_code && row1?.unique_item_code && row?.unique_item_code === row1?.unique_item_code) {
+      if (
+        row?.unique_item_code &&
+        row1?.unique_item_code &&
+        row?.unique_item_code === row1?.unique_item_code
+      ) {
         return true
       } else {
         return false
@@ -172,7 +265,8 @@ export default defineComponent({
     }
     function getNameList() {
       // ['select',  '画像','商品名', 'asin', 'category', 'shopName', 'price', '送料', '库存', 'point', '销售额', '评价', '出品', 'fba出品', '更新日期', '追加日期' ,'状态' ,'操作']
-      const arr = [ // select  画像,商品名 asin category shopName price 送料 库存 point 销售额 评价 出品 fba出品 更新日期 追加日期 状态 操作
+      const arr = [
+        // select  画像,商品名 asin category shopName price 送料 库存 point 销售额 评价 出品 fba出品 更新日期 追加日期 状态 操作
         { width: 80, type: 'selection' },
         {
           label: $t('$itemImg'),
@@ -180,10 +274,12 @@ export default defineComponent({
           width: 120,
           render(h, scope, $index) {
             return h(
-                <div style="display:flex; flex-flow:row; align-items:center; justify-content:flex-start">
-                  <span style='color: black; margin-right: 10px;white-space:nowrap'>{scope.rk + '.'}</span>
-                  <img src={scope.item_img} style="width:60px;height:60px"/>
-                </div>
+              <div style="display:flex; flex-flow:row; align-items:center; justify-content:flex-start">
+                <span style="color: black; margin-right: 10px;white-space:nowrap">
+                  {scope.rk + '.'}
+                </span>
+                <img src={scope.item_image} style="width:60px;height:60px" />
+              </div>
             )
           }
         },
@@ -192,22 +288,49 @@ export default defineComponent({
           fixed: true,
           width: 'auto',
           minWidth: 400,
-          render(h, scope, $index) {
+          render(h, scope) {
             return h(
-                <div style="text-align:left">
-                  <span style='color: black'>{ !state.isAll ? scope.rk + '.' : ''}</span>
-                  <a target='_blank' href={scope.item_url} title={scope?.title?.length > 100 ? scope.title : ''}> {scope?.title?.length > 100 ? scope?.title?.substring(0, 100) + '...' : scope.title}</a>
-                </div>
+              <div style="text-align:left">
+                <span style="color: black">
+                  {!state.isAll ? scope.rk + '.' : ''}
+                </span>
+                <a
+                  class="shop-hover-underline"
+                  target="_blank"
+                  href={scope.item_url}
+                  title={
+                    scope?.item_title?.length > 100 ? scope.item_title : ''
+                  }
+                >
+                  {scope?.item_title?.length > 100
+                    ? scope?.item_title?.substring(0, 100) + '...'
+                    : scope.item_title}
+                </a>
+              </div>
             )
           }
         },
-        { label: $t('$asin'), prop: 'item_code', width: 100, fitColumn: true },
+        { label: $t('$asin'), prop: 'asin', width: 100, fitColumn: true },
         {
           label: $t('$category'),
           width: 250,
           render(h, scope) {
             return h(
-              <div class="category">{scope?.category?.length > 0 ? scope?.category?.map((item, index) => <span> {index > 0 ? <span style="color:#FF8000">»</span> : ''} {item}</span>) : '' }</div>
+              <div class="category">
+                {scope?.category?.length > 0
+                  ? scope?.category?.map((item, index) => (
+                      <span>
+                        {' '}
+                        {index > 0 ? (
+                          <span style="color:#FF8000">»</span>
+                        ) : (
+                          ''
+                        )}{' '}
+                        {item}
+                      </span>
+                    ))
+                  : ''}
+              </div>
             )
           }
         },
@@ -217,29 +340,63 @@ export default defineComponent({
           render(h, scope) {
             return h(
               <div>
-                <a href={scope.shop_url} target='_blank'>{scope.shop_title}</a>
+                <a
+                  href={scope.shop_url}
+                  target="_blank"
+                  class="shop-hover-underline"
+                >
+                  {scope.shop_title}
+                </a>
               </div>
             )
           }
         },
-        { label: state.market === 'amazon' ? $t('$price3') : $t('$price2'), prop: 'price', width: 100, sortable: 'custom', fitColumn: true },
+        {
+          label: state.market === 'amazon' ? $t('$price3') : $t('$price2'),
+          prop: state.market === 'amazon' ? 'avg_price' : 'price',
+          width: 100,
+          sortable: 'custom',
+          fitColumn: true
+        },
         {
           label: $t('$freePostage'),
           prop: 'free_postage',
           width: 40,
           render(h, scope) {
             return h(
-              <div> <span class={scope.free_postage > 0 ? 'postage-red' : 'postage-blue'}>{scope.free_postage > 0 ? $t('$isFreePostage') : $t('$notFreePostage')}</span></div>
+              <div>
+                {' '}
+                <span
+                  class={
+                    scope.free_postage > 0 ? 'postage-red' : 'postage-blue'
+                  }
+                >
+                  {scope.free_postage > 0
+                    ? $t('$isFreePostage')
+                    : $t('$notFreePostage')}
+                </span>
+              </div>
             )
           }
         },
         {
           label: $t('$inventory'),
-          prop: 'inventory',
+          prop: 'has_inventory',
           width: 40,
           render(h, scope) {
             return h(
-              <div> <span class={scope.inventory > 0 ? 'postage-green' : 'postage-red'}>{scope.inventory > 0 ? $t('$isInventory') : $t('$notInventory')}</span></div>
+              <div>
+                {' '}
+                <span
+                  class={
+                    scope.has_inventory > 0 ? 'postage-green' : 'postage-red'
+                  }
+                >
+                  {scope.has_inventory > 0
+                    ? $t('$isInventory')
+                    : $t('$notInventory')}
+                </span>
+              </div>
             )
           }
         },
@@ -250,39 +407,130 @@ export default defineComponent({
           sortable: 'custom',
           render(h, scope) {
             return h(
-              <div> <span>{scope.point !== '' ? scope.point + $t('$pointUnit') : ''}</span></div>
+              <div>
+                {' '}
+                <span>
+                  {scope.point !== '' ? scope.point + $t('$pointUnit') : ''}
+                </span>
+              </div>
             )
           }
         },
         {
           headerRender(h, scope) {
             return (
-                <div>
-                  <span>{$t('$lastSaleAll')}</span>
-                  <Tooltip msg={(state.market === 'amazon' ? $t('$amazon') : state.market === 'yahoo' ? $t('$yahoo') : $t('$rakuten')) + $t('$salesTootip')}></Tooltip>
-                </div>
+              <div>
+                <span>{$t('$lastSaleAll')}</span>
+                <Tooltip
+                  msg={
+                    (state.market === 'amazon'
+                      ? $t('$amazon')
+                      : state.market === 'yahoo'
+                      ? $t('$yahoo')
+                      : $t('$rakuten')) + $t('$salesTootip')
+                  }
+                ></Tooltip>
+              </div>
             )
           },
-          children: state.isAll ? [
-            { label: $t('$sales7'), prop: 'last_7_sales', width: 100, sortable: 'custom', fitColumn: true },
-            { label: $t('$numUnit'), prop: 'last_7_num', width: 60, sortable: 'custom', fitColumn: true },
-            { label: $t('$sales14'), prop: 'last_14_sales', children: [], fixed: false, width: 100, sortable: 'custom', fitColumn: true },
-            { label: $t('$numUnit'), prop: 'last_14_num', children: [], fixed: false, width: 60, sortable: 'custom', fitColumn: true },
-            { label: $t('$sales30'), prop: 'last_30_sales', width: 100, sortable: 'custom', fitColumn: true },
-            { label: $t('$numUnit'), prop: 'last_30_num', width: 60, sortable: 'custom', fitColumn: true }
-          ] : [
-            { label: $t('$sales7'), prop: 'last_7_sales', width: 100, sortable: 'custom', fitColumn: true },
-            { label: $t('$numUnit'), prop: 'last_7_num', width: 60, sortable: 'custom', fitColumn: true },
-            { label: $t('$sales30'), prop: 'last_30_sales', width: 100, sortable: 'custom', fitColumn: true },
-            { label: $t('$numUnit'), prop: 'last_30_num', width: 60, sortable: 'custom', fitColumn: true }
-          ],
+          children: state.isAll
+            ? [
+                {
+                  label: $t('$sales7'),
+                  prop: 'last_7_sales',
+                  width: 100,
+                  sortable: 'custom',
+                  fitColumn: true
+                },
+                {
+                  label: $t('$numUnit'),
+                  prop: 'last_7_num',
+                  width: 60,
+                  sortable: 'custom',
+                  fitColumn: true
+                },
+                {
+                  label: $t('$sales14'),
+                  prop: 'last_14_sales',
+                  children: [],
+                  fixed: false,
+                  width: 100,
+                  sortable: 'custom',
+                  fitColumn: true
+                },
+                {
+                  label: $t('$numUnit'),
+                  prop: 'last_14_num',
+                  children: [],
+                  fixed: false,
+                  width: 60,
+                  sortable: 'custom',
+                  fitColumn: true
+                },
+                {
+                  label: $t('$sales30'),
+                  prop: 'last_30_sales',
+                  width: 100,
+                  sortable: 'custom',
+                  fitColumn: true
+                },
+                {
+                  label: $t('$numUnit'),
+                  prop: 'last_30_num',
+                  width: 60,
+                  sortable: 'custom',
+                  fitColumn: true
+                }
+              ]
+            : [
+                {
+                  label: $t('$sales7'),
+                  prop: 'last_7_sales',
+                  width: 100,
+                  sortable: 'custom',
+                  fitColumn: true
+                },
+                {
+                  label: $t('$numUnit'),
+                  prop: 'last_7_num',
+                  width: 60,
+                  sortable: 'custom',
+                  fitColumn: true
+                },
+                {
+                  label: $t('$sales30'),
+                  prop: 'last_30_sales',
+                  width: 100,
+                  sortable: 'custom',
+                  fitColumn: true
+                },
+                {
+                  label: $t('$numUnit'),
+                  prop: 'last_30_num',
+                  width: 60,
+                  sortable: 'custom',
+                  fitColumn: true
+                }
+              ],
           width: 320
         },
         {
           label: $t('$review'),
           children: [
-            { label: $t('$reviewNum'), prop: 'review_num', width: 80, sortable: 'custom', fitColumn: true },
-            { label: $t('$reviewRate'), prop: 'review_rate', width: 80, sortable: 'custom', fitColumn: true }
+            {
+              label: $t('$reviewNum'),
+              prop: 'review_num',
+              width: 80,
+              sortable: 'custom',
+              fitColumn: true
+            },
+            {
+              label: $t('$reviewRate'),
+              prop: 'review_rate',
+              width: 80,
+              sortable: 'custom',
+              fitColumn: true
+            }
           ],
           width: 160
         },
@@ -291,7 +539,12 @@ export default defineComponent({
           width: 55,
           fitColumn: true,
           headerRender(h, scope) {
-            return <div>{$t('$visitors1')} <p style="margin-bottom: 0px">{$t('$visitors2')}</p></div>
+            return (
+              <div>
+                {$t('$visitors1')}{' '}
+                <p style="margin-bottom: 0px">{$t('$visitors2')}</p>
+              </div>
+            )
           }
         },
         {
@@ -299,22 +552,45 @@ export default defineComponent({
           fitColumn: true,
           width: 70,
           headerRender(h, scope) {
-            return <div>{$t('$fba')} <p style="margin-bottom: 0px">{$t('$visitors')}</p></div>
+            return (
+              <div>
+                {$t('$fba')} <p style="margin-bottom: 0px">{$t('$visitors')}</p>
+              </div>
+            )
           }
         },
-        { label: $t('$updateTime'), prop: 'update_date', width: 120 },
-        { label: $t('$addTime'), prop: 'add_date', width: 100, sortable: 'custom' },
+        { label: $t('$updateTime'), prop: 'updated_at', width: 120 },
+        {
+          label: $t('$addTime'),
+          prop: 'notice_date',
+          width: 100,
+          sortable: 'custom'
+        },
         {
           label: $t('$status'),
           width: 250,
           render(h, scope) {
             return h(
-                <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start;width:100%;text-align:left;padding:10px">
-                  <span>{scope.status?.folder ? scope.status?.folder.join(',') : '--'}</span>
-                  <span><span>{$t('$notice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.notificationTitle}</span></span>
-                  <span class={state.market === 'amazon' ? 'displayNone' : ''}><span>{$t('$addPrice')}</span><span style="margin: '5px'">:</span><span>{scope.status?.price_track }</span></span>
-                  <span class={state.market === 'amazon' ? 'displayNone' : ''}><span>{$t('$addChangeName')}</span><span style="margin: '5px'">:</span><span>{scope.status?.title_track}</span></span>
-                </div>
+              <div style="display: flex; flex-flow: column; align-items: flex-start; justify-content: flex-start;width:100%;text-align:left;padding:10px">
+                <span>
+                  {scope.status?.folder ? scope.status?.folder.join(',') : '--'}
+                </span>
+                <span>
+                  <span>{$t('$notice')}</span>
+                  <span style="margin: '5px'">:</span>
+                  <span>{scope.status?.notificationTitle}</span>
+                </span>
+                <span class={state.market === 'amazon' ? 'displayNone' : ''}>
+                  <span>{$t('$addPrice')}</span>
+                  <span style="margin: '5px'">:</span>
+                  <span>{scope.status?.price_track}</span>
+                </span>
+                <span class={state.market === 'amazon' ? 'displayNone' : ''}>
+                  <span>{$t('$addChangeName')}</span>
+                  <span style="margin: '5px'">:</span>
+                  <span>{scope.status?.title_track}</span>
+                </span>
+              </div>
             )
           }
         },
@@ -326,7 +602,23 @@ export default defineComponent({
               <div>
                 <span
                   style="display:inline-block; width:72px; height:29px; border:1px solid #ccc; cursor:pointer; border-radius:5px; fontSize:12px; line-height:29px;"
-                  onClick={() => { window.open(scope.track_url, '_blank') }}>
+                  onClick={() => {
+                    window.open(
+                      state.market === 'amazon'
+                        ? `https://ec-test.nint.jp/v/item/detail?Cpage=${
+                            state.market
+                          }&catalogId=&unique_item_code=${encodeURIComponent(
+                            scope.unique_item_code
+                          )}&type=price`
+                        : `https://ec-test.nint.jp/v/item/detail?Cpage=${
+                            state.market
+                          }&catalogId=&unique_item_code=${encodeURIComponent(
+                            scope.unique_item_code
+                          )}&type=price`,
+                      '_blank'
+                    )
+                  }}
+                >
                   {$t('$itemDetail')}
                 </span>
               </div>
@@ -383,7 +675,7 @@ export default defineComponent({
     // 获取下拉列表
     function getCatalog(flag) {
       state.reload = true
-      catalogDropDown({ market: state.market }).then(res => {
+      catalogDropDown({ market: state.market }).then((res) => {
         if (res.data.code === 20000) {
           cateList.value = res.data.data.catalog
           if (!flag) {
@@ -393,13 +685,16 @@ export default defineComponent({
             if (state.catelog?.child?.length > 0) {
               state.catelog2 = state.catelog.child[0].key
             }
-            params.value.catalog = state.catelog?.child?.length > 0 ? state.catelog2 : state.catelog.key
+            params.value.catalog_id =
+              state.catelog?.child?.length > 0
+                ? state.catelog2
+                : state.catelog.key
           } else {
-            cateList.value.forEach(item => {
+            cateList.value.forEach((item) => {
               if (item.key === state.catelog.key) {
                 state.catelog = item
                 if (state.catelog?.child?.length > 0) {
-                  state.catelog.child?.forEach(item => {
+                  state.catelog.child?.forEach((item) => {
                     if (item.key === state.catelog2.key) {
                       state.catelog2 = item.key
                     }
@@ -415,49 +710,80 @@ export default defineComponent({
     }
     getCatalog()
     function getItemData(type, info) {
-      getCatalog(true)
       if (type === 'order') {
         params.value.sort_type = info.prop
         params.value.order_type = info.order === 'descending' ? 'desc' : 'asc'
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
       } else if (type === 'catelog') {
-        params.value.catalog = state.catelog?.child?.length > 0 ? state.catelog2 : state.catelog.key
+        params.value.catalog_id =
+          state.catelog?.child?.length > 0 ? state.catelog2 : state.catelog.key
       }
       state.selectData = []
       state.showCancle = true
       queryData(1, true)
     }
-    const { loading, curPage, pageSize, result: tableData, totalNum, resData, queryData } = useMixPagination({
+
+    function formatter(data) {
+      data.forEach((item, index) => {
+        item.rk = (curPage.value - 1) * pageSize.value + index + 1
+        item.item_image = getSmallImg(state.market, item.item_image)
+        item.price = numFormat(item.price)
+        item.avg_price = numFormat(item?.avg_price)
+        item.last_30_sales = item.last_30_sales
+          ? numFormat((item.last_30_sales * 1) / 1000)
+          : item.last_30_sales
+        item.last_30_num = numFormat(item.last_30_num)
+        item.last_14_sales = item.last_14_sales
+          ? numFormat((item.last_14_sales * 1) / 1000)
+          : item.last_14_sales
+        item.last_14_num = numFormat(item.last_14_num)
+        item.last_7_sales = item.last_7_sales
+          ? numFormat((item.last_7_sales * 1) / 1000)
+          : item.last_7_sales
+        item.last_7_num = numFormat(item.last_7_num)
+        item.review_num = numFormat(item.review_num)
+        item.review_rate = item.review_rate
+          ? numFormat(item.review_rate, 2)
+          : item.review_rate
+        item.shop_count = numFormat(item.shop_count)
+        item.shop_fba_count = numFormat(item.shop_fba_count)
+        item.add_date = item.add_date
+          ? dayjs(item.add_date).format('YYYY-MM-DD')
+          : ''
+        item.updated_at = item.updated_at
+          ? dayjs(item.updated_at).format('YYYY-MM-DD')
+          : ''
+        item.status.notificationTitle = item.status?.notification
+          ? item.status?.notification?.trigger_type === 'price_num'
+            ? item.status?.notification?.lower + $t('$minPrice')
+            : $t('$beforeDayPrice') +
+              item.status?.notification?.lower +
+              $t('$minPercent')
+          : $t('$close')
+        item.status.price_track = item.status.price_track
+          ? $t('$open')
+          : $t('$close')
+        item.status.title_track = item.status.title_track
+          ? $t('$open')
+          : $t('$close')
+      })
+      return data
+    }
+    const {
+      loading,
+      curPage,
+      pageSize,
+      result: tableData,
+      totalNum,
+      resData,
+      queryData
+    } = useMixPagination({
       step: 10,
       apiFunc: getItemList,
       params: params.value,
       resultFunc: formatter
     })
-    function formatter(data) {
-      data.forEach((item, index) => {
-        item.rk = (curPage.value - 1) * pageSize.value + index + 1
-        item.item_img = getSmallImg(state.market, item.item_img)
-        item.price = numFormat(item.price)
-        item.last_30_sales = item.last_30_sales ? numFormat(item.last_30_sales * 1 / 1000) : item.last_30_sales
-        item.last_30_num = numFormat(item.last_30_num)
-        item.last_14_sales = item.last_14_sales ? numFormat(item.last_14_sales * 1 / 1000) : item.last_14_sales
-        item.last_14_num = numFormat(item.last_14_num)
-        item.last_7_sales = item.last_7_sales ? numFormat(item.last_7_sales * 1 / 1000) : item.last_7_sales
-        item.last_7_num = numFormat(item.last_7_num)
-        item.review_num = numFormat(item.review_num)
-        item.review_rate = item.review_rate ? numFormat(item.review_rate, 2) : item.review_rate
-        item.shop_count = numFormat(item.shop_count)
-        item.shop_fba_count = numFormat(item.shop_fba_count)
-        item.add_date = item.add_date ? dayjs(item.add_date).format('YYYY-MM-DD') : ''
-        item.update_date = item.update_date ? dayjs(item.update_date).format('YYYY-MM-DD') : '1970-01-01'
-        item.status.notificationTitle = item.status.notification_type === 'price_num' ? item.status.notification + $t('$minPrice') : item.status.notification_type === 'price_rate'
-          ? $t('$beforeDayPrice') + item.status.notification + $t('$minPercent') : $t('$close')
-        item.status.price_track = item.status.price_track ? $t('$open') : $t('$close')
-        item.status.title_track = item.status.title_track ? $t('$open') : $t('$close')
-      })
-      return data
-    }
     watch(
       () => pageSize.value,
       (newVal, oldVal) => {
@@ -482,8 +808,8 @@ export default defineComponent({
     function checkSelect(data) {
       state.selectData = data
       state.showCancle = true
-      state.selectData.forEach(item => {
-        if (item.status.notification !== '') {
+      state.selectData.forEach((item) => {
+        if (item.status.notification) {
           state.showCancle = false
         }
       })
@@ -491,9 +817,11 @@ export default defineComponent({
     function cancelItem() {
       const params = {
         market: state.market,
-        unique_item_codes: state.selectData.map(item => { return item.unique_item_code })
+        unique_item_codes: state.selectData.map((item) => {
+          return item.unique_item_code
+        })
       }
-      cancelItemNotification(params).then(res => {
+      cancelItemNotification(params).then((res) => {
         if (res.data.code === 20000) {
           state.relieve = false
           getItemData()
@@ -506,11 +834,19 @@ export default defineComponent({
     }
     function openSetDialog() {
       state.dialogShow = true
-      state.notice = state.selectData[0].status.notification_type ? state.selectData[0].status.notification_type : 'price_num'
-      if (state.selectData.length === 1 && state.selectData[0].status.notification_type === 'price_num') {
-        state.price = state.selectData[0].status.notification
-      } else if (state.selectData.length === 1 && state.selectData[0].status.notification_type === 'price_rate') {
-        state.percent = state.selectData[0].status.notification
+      state.notice = state.selectData[0].status.notification
+        ? state.selectData[0].status.notification.trigger_type
+        : 'price_num'
+      if (
+        state.selectData.length === 1 &&
+        state.selectData[0].status?.notification?.trigger_type === 'price_num'
+      ) {
+        state.price = state.selectData[0].status.notification.lower
+      } else if (
+        state.selectData.length === 1 &&
+        state.selectData[0].status?.notification?.trigger_type === 'price_rate'
+      ) {
+        state.percent = state.selectData[0].status.notification.lower
       } else {
         state.notice = 'price_num'
         state.price = ''
@@ -520,9 +856,12 @@ export default defineComponent({
     function setNotice() {
       const params = {
         market: state.market,
-        unique_item_codes: state.selectData.map(item => { return item.unique_item_code }),
+        unique_item_codes: state.selectData.map((item) => {
+          return item.unique_item_code
+        }),
         trigger_type: state.notice,
-        trigger_value: state.notice === 'price_num' ? state.price * 1 : state.percent * 1
+        trigger_value:
+          state.notice === 'price_num' ? state.price * 1 : state.percent * 1
       }
       state.priceError = false
       state.percentError = false
@@ -533,7 +872,7 @@ export default defineComponent({
         state.percentError = true
         return false
       }
-      setItemNotification(params).then(res => {
+      setItemNotification(params).then((res) => {
         if (res.data.code === 20000) {
           state.dialogShow = false
           getItemData()
@@ -584,39 +923,42 @@ export default defineComponent({
   padding: 0 20px 20px 20px;
   background: white;
 }
-.cateSelect{
+.cateSelect {
   margin-top: 10px;
   :deep(.big) {
     width: 260px;
+    .el-input__wrapper {
+      height: 42px;
+    }
   }
 }
-.notice{
+.notice {
   margin-top: 20px;
 }
-.delete{
+.delete {
   width: 18px;
   font-size: 18px;
   color: black;
 }
 .blueBtn {
-  background:#337ab7 ;
+  background: #337ab7;
   color: white;
   font-size: 14px;
   font-weight: 700;
 }
-.q-ml-md{
-  :deep(.block){
+.q-ml-md {
+  :deep(.block) {
     margin-left: 5px;
   }
 }
-.search{
+.search {
   width: 150px;
   margin-left: 5px;
 }
-.table-content{
+.table-content {
   margin-top: 10px;
 }
-.pagination-content{
+.pagination-content {
   display: flex;
   flex-flow: row nowrap;
   align-items: center;
@@ -630,42 +972,48 @@ export default defineComponent({
   margin-right: 0px;
   border-bottom: 1px solid #cccccc;
 }
-:deep(.el-dialog__headerbtn){
+:deep(.el-dialog__headerbtn) {
   top: 2px;
 }
-.notice-obj{
+.notice-obj {
   display: flex;
   flex-flow: column;
   align-items: flex-start;
   justify-content: flex-start;
-  :deep(.el-radio){
+  :deep(.el-radio) {
     margin-bottom: 10px;
   }
+  :deep(.el-radio__label) {
+    display: flex;
+    flex-flow: row nowrap;
+    align-items: center;
+    justify-content: flex-start;
+  }
 }
-.small{
+.small {
   width: 90px;
   height: 30px;
 }
-.error{
-  :deep(.el-input__wrapper){
+.error {
+  :deep(.el-input__wrapper) {
     border: 1px solid red;
   }
 }
 .title {
   font-size: 18px;
-  color:#777
+  color: #777;
 }
 .noticeItemTitle {
   font-weight: 500;
 }
-.noData{
+.noData {
   height: 200px;
   display: flex;
   flex-flow: row nowrap;
   align-items: center;
-  justify-content:center ;
+  justify-content: center;
 }
-.displayNone{
+.displayNone {
   display: none;
 }
 </style>

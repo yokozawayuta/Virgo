@@ -12,12 +12,22 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, onMounted, nextTick, watch } from 'vue'
-import ChartFrame from 'src/components/ChartFrame'
-import * as echarts from 'echarts'
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  onMounted,
+  nextTick,
+  watch
+} from 'vue'
+
 import { $t } from 'boot/i18n.js'
+import * as echarts from 'echarts'
+
 import { getRotate } from 'src/util/chartsRotate.js'
 import { numFormat } from 'src/util/numFormat.js'
+
+import ChartFrame from 'src/components/ChartFrame'
 export default defineComponent({
   name: 'Chart',
   components: {
@@ -91,7 +101,13 @@ export default defineComponent({
             },
             formatter: function (params) {
               const tar = params[1]
-              return tar.name + '<br/>' + tar.seriesName + ' : ' + numFormat(tar.value)
+              return (
+                tar.name +
+                '<br/>' +
+                tar.seriesName +
+                ' : ' +
+                numFormat(tar.value / 1000)
+              )
             }
           },
           grid: {
@@ -120,7 +136,7 @@ export default defineComponent({
             type: 'value',
             axisLabel: {
               formatter: function (value, index) {
-                return numFormat(value) + $t('$kunit')
+                return numFormat(value / 1000) + $t('$kunit')
               }
             }
           },

@@ -35,7 +35,14 @@ function numFormat(num, decimals = 0) {
       }
       return ispositive + intNum + '.' + decimalNum
     } else {
-      return ispositive + intNum
+      let b = ''
+      if (decimals) {
+        b = b + '.'
+        for (let i = 0; i < decimals; i++) {
+          b = b + '0'
+        }
+      }
+      return ispositive + intNum + b
     }
   } else {
     let b = num.toString().replace(/(\d)(?=(?:\d{3})+$)/g, '$1,')
@@ -67,7 +74,7 @@ function addPercent(num, needSign = true) {
   if (num === '-') {
     return '-'
   }
-  if (num > 0 && needSign) {
+  if (needSign && num[0] !== '-') {
     return '+' + num + '%'
   } else {
     return num + '%'
@@ -81,7 +88,7 @@ function getShare(num, defaultValue = '') {
   if (num === '-') {
     return '-'
   }
-  if (num === 0 || num === 100) {
+  if (num * 1 === 0 || num * 1 === 1) {
     return addPercent(numFormat(num * 100, 0), false)
   } else {
     return addPercent(numFormat(num * 100, 2), false)
@@ -95,7 +102,7 @@ function getUpOrDown(num) {
   if (num === null) {
     return ''
   }
-  if (typeof (num) === 'number') {
+  if (typeof num === 'number') {
     if (num > 1) {
       return 'up'
     } else if (num < 1) {
@@ -136,4 +143,12 @@ function formatNumUnit(item, decimals = 0, isAxisUnit = false) {
   }
 }
 
-export { numFormat, getXox, addPercent, getUpOrDown, getShare, formatSalesUnit, formatNumUnit }
+export {
+  numFormat,
+  getXox,
+  addPercent,
+  getUpOrDown,
+  getShare,
+  formatSalesUnit,
+  formatNumUnit
+}

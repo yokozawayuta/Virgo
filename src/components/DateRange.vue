@@ -1,5 +1,9 @@
 <template>
-  <div :class="[vertical ? 'dateRangeLayout_vertical' : 'dateRangeLayout_horizontal']">
+  <div
+    :class="[
+      vertical ? 'dateRangeLayout_vertical' : 'dateRangeLayout_horizontal'
+    ]"
+  >
     <el-select :modelValue="startMonth" @update:modelValue="updateStartMonth">
       <el-option
         v-for="item in monthArr"
@@ -9,7 +13,7 @@
         @click="validate"
       />
     </el-select>
-    <span class="margin_6"> ~ </span>
+    <span class="margin_10">〜</span>
     <el-select :modelValue="endMonth" @update:modelValue="updateEndMonth">
       <el-option
         v-for="item in monthArr"
@@ -19,7 +23,9 @@
         @click="validate"
       />
     </el-select>
-    <div class="errorMsg" v-if="!passValidate">{{ $t('$errorMsg') }}</div>
+    <div class="errorMsg errorMsg1" v-if="!passValidate">
+      {{ $t('$errorMsg') }}
+    </div>
   </div>
 </template>
 <script>
@@ -102,5 +108,10 @@ export default {
 }
 .errorMsg {
   color: red;
+}
+.errorMsg1 {
+  height: 44px;
+  line-height: 22px;
+  margin-left: 5px;
 }
 </style>

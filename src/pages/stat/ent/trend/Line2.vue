@@ -1,45 +1,53 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload" :collapse="true">
+    <ChartFrame
+      :chartId="chartId"
+      @resize="resize"
+      @download="emitDownload"
+      :collapse="true"
+    >
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
-          {{$t('$trend_line3')}}
+          {{ $t('$trend_line3') }}
           <div>
-            <Tooltip
-              class="tooltip"
-              :msg="$t('$trend_line2')"
-            ></Tooltip>
+            <Tooltip class="tooltip" :msg="$t('$trend_line2')"></Tooltip>
           </div>
         </div>
       </template>
       <template #content>
-        <div :id="chartId + 'line2'" style="height: 400px" v-if="!showNoData"></div>
+        <div
+          :id="chartId + 'line2'"
+          style="height: 400px"
+          v-if="!showNoData"
+        ></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
-        <div class="b-flex b-justify-center">
-          <NLegend :legend="legend" :legendToggleSelect="legendToggleSelect"> </NLegend>
-        </div>
         <p>
-          {{$t('$trend_line4')}}
+          {{ $t('$trend_line4') }}
         </p>
       </template>
     </ChartFrame>
   </div>
 </template>
 <script>
+import { reactive, toRefs, onMounted } from 'vue'
+
+import { $t } from 'src/boot/i18n'
+import { useChart } from 'src/util/chart.js'
+import {
+  numFormat,
+  getXox,
+  addPercent,
+  getUpOrDown
+} from 'src/util/numFormat.js'
+
 import ChartFrame from 'src/components/ChartFrame'
 import Tooltip from 'src/components/Tooltip'
-import NLegend from 'src/components/NLegend'
-import { reactive, toRefs, onMounted } from 'vue'
-import { useChart } from 'src/util/chart.js'
-import { numFormat, getXox, addPercent, getUpOrDown } from 'src/util/numFormat.js'
-import { $t } from 'src/boot/i18n'
 export default {
   name: 'Line2',
   components: {
     ChartFrame,
-    Tooltip,
-    NLegend
+    Tooltip
   },
   props: {
     data: {},
@@ -54,18 +62,11 @@ export default {
       legend: []
     })
 
-    const {
-      mergeOption,
-      init,
-      legendToggleSelect,
-      resize,
-      getOption,
-      setOption,
-      getMyChart
-    } = useChart({
-      type: 'line',
-      id: state.chartId + 'line2'
-    })
+    const { mergeOption, init, resize, getOption, setOption, getMyChart } =
+      useChart({
+        type: 'line',
+        id: state.chartId + 'line2'
+      })
 
     const option = {
       tooltip: {
@@ -73,9 +74,11 @@ export default {
         // confine: true,
         formatter: function (params) {
           const title = `<div>${params.name}</div>`
-          let data = `<table>
+          let data = `<table class="trend-table">
                         <tr>
-                          <td style="color:${params.color}">${params.seriesName}</td>
+                          <td style="color:${params.color}">${
+            params.seriesName
+          }</td>
                           <td style="margin-left:30px">${$t('$trend_line5')}:
                           <span class="${params.data.valueSign}">
                             ${params.data.yoy}
@@ -143,15 +146,19 @@ export default {
           const avgTrend = avg.trend
           trendArr.push({
             value: getXox(trendData[props.showType + '_yoy'], 0),
-            yoy: addPercent(numFormat(getXox(trendData[props.showType + '_yoy'], 0), 2)),
+            yoy: addPercent(
+              numFormat(getXox(trendData[props.showType + '_yoy'], 0), 2)
+            ),
             valueSign: getUpOrDown(trendData[props.showType + '_yoy']),
-            avg: addPercent(numFormat(getXox(avgTrend[date][props.showType + '_yoy'], 0), 2)),
+            avg: addPercent(
+              numFormat(getXox(avgTrend[date][props.showType + '_yoy'], 0), 2)
+            ),
             avgSign: getUpOrDown(avgTrend[date][props.showType + '_yoy']),
             diff: addPercent(
               numFormat(
                 getXox(trendData[props.showType + '_yoy'], 0) -
-                  getXox(avgTrend[date][props.showType + '_yoy'], 0)
-                , 2
+                  getXox(avgTrend[date][props.showType + '_yoy'], 0),
+                2
               )
             ),
             diffSign: getUpOrDown(
@@ -181,7 +188,9 @@ export default {
       avg.trend.forEach((trendData) => {
         trendArr.push({
           value: getXox(trendData[props.showType + '_yoy'], 0),
-          yoy: addPercent(numFormat(getXox(trendData[props.showType + '_yoy'], 0), 2))
+          yoy: addPercent(
+            numFormat(getXox(trendData[props.showType + '_yoy'], 0), 2)
+          )
         })
       })
       seriesData.push({
@@ -197,6 +206,23 @@ export default {
     }
     function emitDownload(type) {
       emit('download', type)
+    }
+
+    function getLegendHeight() {
+      const mychart = getMyChart()
+      const legendModel = mychart.getModel().getComponent('legend')
+      const legendView = mychart.getViewOfComponentModel(legendModel)
+      const { height } = legendView.group.getBoundingRect()
+      return height + 16
+    }
+    function resizeLegendPosition() {
+      const mergedOption = getOption()
+      const height = getLegendHeight()
+      mergedOption.grid.bottom = height
+      const div = document.getElementById(state.chartId + 'line2')
+      div.style.height = div.style.height.replace('px', '') * 1 + height + 'px'
+      setOption(mergedOption)
+      init()
     }
     onMounted(() => {
       const { legend, seriesData, xAxisData } = geneData()
@@ -218,22 +244,24 @@ export default {
         return data + '%'
       }
 
+      mergedOption.legend.selected = {}
+      mergedOption.legend.show = true
+      mergedOption.legend.bottom = 0
+      state.legend.forEach((item) => {
+        mergedOption.legend.selected[item.title] = item.isActive
+      })
+      mergedOption.animation = false
       setOption(mergedOption)
+
       init()
-      const myChart = getMyChart()
-      state.legend.forEach(item => {
-        if (!item.isActive) {
-          myChart.dispatchAction({
-            type: 'legendToggleSelect',
-            // 图例名称
-            name: item.name // 此处为series的data中设置的name属性
-          })
-        }
+      const mychart = getMyChart()
+      mychart.on('finished', () => {
+        resizeLegendPosition()
       })
     })
     return {
       ...toRefs(state),
-      legendToggleSelect,
+
       resize,
       emitDownload
     }

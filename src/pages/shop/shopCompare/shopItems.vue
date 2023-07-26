@@ -1,0 +1,628 @@
+<template>
+  <div class="shop-breadCrumb1" v-if="isDashboard">
+    <template v-for="(item, index) in breadCrumb" :key="index">
+      <span class="split" v-if="index !== 0">></span>
+      <span
+        :class="item.path ? 'shop-hover-underline' : ''"
+        @click="item.path ? goToPath(item.path, 'back') : ''"
+      >
+        {{ item.title }}
+      </span>
+    </template>
+  </div>
+  <ConditionFrame icon="fas fa-sliders-h">
+    <el-form class="shop-form" label-position="left" label-width="70px">
+      <el-form-item prop="Col.prop" :label="$t('$category')">
+        <CategoryCascadeSales
+          :date_end="report_id ? monthList[monthList.length - 1].value : ''"
+          :date_start="report_id ? monthList[0].value : ''"
+          :market="market"
+          v-if="showCategoey"
+          :cidPath="cidPath"
+          :platform_shop_codes="
+            shopList.map((item) => {
+              return item.platform_shop_code
+            })
+          "
+          @callback="getCategory"
+          ref="categoryRef"
+        ></CategoryCascadeSales>
+      </el-form-item>
+      <el-form-item prop="Col.prop" :label="$t('$condition11')">
+        <el-checkbox
+          v-model="checkAll"
+          @change="handleCheckAllChange"
+          class="b-margin-right20"
+        >
+          ALL
+        </el-checkbox>
+        <el-checkbox-group v-model="shops" @change="changeShops">
+          <el-checkbox
+            v-for="item in shopList"
+            :key="item.platform_shop_code"
+            :label="item.platform_shop_code"
+          >
+            {{ item.shop_title }}
+          </el-checkbox>
+        </el-checkbox-group>
+      </el-form-item>
+      <el-form-item prop="Col.prop" :label="$t('$condition9')">
+        <NSelect
+          v-model="date"
+          :dataList="monthList"
+          class="select-Width1"
+        ></NSelect>
+      </el-form-item>
+      <span @click="getData('search', '')" class="shop-search">
+        {{ $t('$search') }}
+      </span>
+    </el-form>
+  </ConditionFrame>
+  <div class="margin-collapse"></div>
+  <ResultFrame>
+    <ChartFrame
+      :chartId="chartId"
+      @resize="resize"
+      class="n-margin-bottom20"
+      @download="getData('download', $event)"
+      :collapse="true"
+    >
+      <template #title>
+        <q-icon
+          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
+        ></q-icon>
+        {{ $t('$trend_table6') }}
+      </template>
+      <template #content>
+        <div class="table-content" v-loading="loading">
+          <NTable
+            border
+            :tableName="tableName"
+            :defaultSort="defaultSort"
+            :tableData="tableData"
+            @changeSort="getData('order', $event)"
+            :headerMethod="headerMethod"
+          ></NTable>
+        </div>
+        <div class=".shop-pagination-contentt">
+          <el-pagination
+            background
+            layout="prev, pager, next"
+            :total="totalNum"
+            v-model:current-page="curPage"
+            :pageSize="pageSize"
+            class="b-justify-end q-mt-md"
+          />
+        </div>
+        <div class="margin-collapse"></div>
+      </template>
+    </ChartFrame>
+  </ResultFrame>
+  <ItemCompareDialog
+    v-model="showDialog"
+    @callback="showDialog = false"
+  ></ItemCompareDialog>
+</template>
+<script>
+import { computed, reactive, toRefs, ref } from 'vue'
+import { useRoute } from 'vue-router'
+
+import { getReportConfig } from 'src/api/dashboard.js'
+import { getCompareShopItems } from 'src/api/shop/shop.js'
+import { $t } from 'src/boot/i18n'
+import router from 'src/router/index.js'
+import { getDateArray } from 'src/util'
+import { getMonthsInRange } from 'src/util/date'
+import { NDownLoad } from 'src/util/download'
+import { getSmallImg } from 'src/util/getSmallImg.js'
+import { useMixPagination } from 'src/util/mixPagination.js'
+import { numFormat } from 'src/util/numFormat'
+
+import ChartFrame from 'src/components/ChartFrame'
+import ConditionFrame from 'src/components/ConditionFrame'
+import NTable from 'src/components/NTable'
+import ResultFrame from 'src/components/ResultFrame'
+import Tooltip from 'src/components/Tooltip.vue'
+import CategoryCascadeSales from 'src/components/categorySales.vue'
+import NSelect from 'src/components/form/NSelect.vue'
+
+import ItemCompareDialog from '../compare/ItemCompareDialog.vue'
+import { getCompareShop } from '../list/compare/compare'
+export default {
+  // 接受路由参数 cid_path， shop， date
+  name: 'shopItems',
+  components: {
+    ConditionFrame,
+    ResultFrame,
+    ChartFrame,
+    NTable,
+    ItemCompareDialog,
+    CategoryCascadeSales,
+    NSelect
+  },
+  setup(props, { emit }) {
+    const route = useRoute()
+    const state = reactive({
+      breadCrumb: [
+        { title: $t('$Dashboard') },
+        { title: $t('$dashboard_report_3') },
+        { title: $t('$dashboard_grow_title8'), path: 'shopCategoryCompare' },
+        { title: $t('$dashboard_grow_title9') }
+      ],
+      isDashboard: false,
+      market: route.query?.Cpage || 'rakuten',
+      showDialog: false,
+      checkAll: true,
+      monthList: [],
+      shopList: [],
+      cidPath: route.query?.cid_path
+        ? decodeURIComponent(route.query.cid_path)
+        : '',
+      shops: route.query.shops
+        ? JSON.parse(decodeURIComponent(route.query.shops))
+        : [],
+      date: route.query.date || '',
+      date_range: '',
+      showCategoey: false,
+      report_id: ''
+    })
+    const params = reactive({
+      cid_path: state.cidPath,
+      platform_shop_codes: state.shops,
+      market: state.market,
+      date: state.date,
+      sort_type: route.query?.item_title || 'sales_total',
+      order_type: route.query?.order_type || 'desc'
+    })
+    const defaultSort = ref({
+      prop: params.sort_type,
+      order: params.order_type === 'desc' ? 'descending' : 'ascending'
+    })
+    const {
+      loading,
+      curPage,
+      pageSize,
+      result: tableData,
+      totalNum,
+      resData,
+      queryData
+    } = useMixPagination({
+      step: 10,
+      apiFunc: getCompareShopItems,
+      params,
+      resultFunc: formatter,
+      cancelMountedQuery: true
+    })
+    async function init() {
+      state.report_id = route.query.report_id
+      if (route.path.indexOf('/dashboard') > -1) {
+        state.isDashboard = true
+      } else {
+        state.isDashboard = false
+      }
+      if (route.query.report_id) {
+        // dashboard 初始化
+        const param = {
+          report_id: route.query.report_id,
+          report_type: 3
+        }
+        const res = await getReportConfig(param)
+        state.market = res.data.data.market
+        params.market = state.market
+        state.date_range = res.data.data.date_range
+        state.monthList = []
+        let arr = []
+        if (state.date_range === 'last3m') {
+          arr = getDateArray(3, 'month', 32)
+        } else if (state.date_range === 'last6m') {
+          arr = getDateArray(6, 'month', 32)
+        } else if (state.date_range === 'last12m') {
+          arr = getDateArray(12, 'month', 32)
+        } else {
+          arr = getDateArray(14, 'month', 32)
+        }
+        arr.reverse().forEach((item) => {
+          state.monthList.push({ value: item, label: item })
+        })
+        state.shopList = res.data.data.shops
+        state.shops = JSON.parse(decodeURIComponent(route.query.shops))
+      } else {
+        // shop初始化
+        const monthRange = getCompareShop('shop-dateRange').monthRange
+        const arr = getMonthsInRange(monthRange.start, monthRange.end)
+        arr.forEach((item) => {
+          state.monthList.push({ value: item, label: item })
+        })
+        state.shopList = getCompareShop(state.market + 'NewShopIds')
+        if (state.shops.length < 1) {
+          state.shopList.forEach((item) => {
+            state.shops.push(item.platform_shop_code)
+          })
+        }
+      }
+      if (
+        // 日期校验
+        !state.date ||
+        new Date(route.query?.date).getTime() >
+          new Date(
+            state.monthList[state.monthList.length - 1].value
+          ).getTime() ||
+        new Date(route.query?.date).getTime() <
+          new Date(state.monthList[0].value).getTime()
+      ) {
+        state.date = state.monthList[state.monthList.length - 1].value
+        params.date = state.date
+      }
+      state.checkAll = state.shops.length === state.shopList.length
+      state.showCategoey = true
+      queryData(1, true)
+    }
+    init()
+    function changeShops() {
+      if (state.shops.length === state.shopList.length) {
+        state.checkAll = true
+      } else {
+        state.checkAll = false
+      }
+    }
+    state.tableName = [
+      // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
+      {
+        label: $t('$itemName'),
+        wdth: 70,
+        render(h, scope) {
+          return <img src={scope.item_image} width="60" height="60" />
+        }
+      },
+      {
+        label: $t('$itemName'),
+        width: 'auto',
+        minWidth: 300,
+        render(h, scope) {
+          return (
+            <div class="table-title">
+              <a
+                target="_blank"
+                href={scope.item_url}
+                v-html={scope.item_title}
+              ></a>
+            </div>
+          )
+        }
+      },
+      {
+        label: $t('$category'),
+        width: 180,
+        render(h, scope) {
+          return h(
+            <div class="table-category">
+              {scope?.category
+                ? Object.keys(scope?.category)?.map((item, index) => (
+                    <span>
+                      {index > 0 ? <span class="red">»</span> : ''}
+                      <span
+                        class="table-title"
+                        onClick={() => {
+                          goToPath(item)
+                        }}
+                      >
+                        {scope?.category[item]}
+                      </span>
+                    </span>
+                  ))
+                : ''}
+            </div>
+          )
+        }
+      },
+      {
+        label: $t('$shopName'),
+        width: 180,
+        prop: 'shop_title',
+        render(h, scope) {
+          return (
+            <div class="table-title">
+              <a
+                target="_blank"
+                href={scope.shop_url}
+                v-html={scope.shop_title}
+              ></a>
+            </div>
+          )
+        }
+      },
+      {
+        label: $t('$price2'),
+        prop: 'price',
+        width: 80,
+        sortable: 'custom',
+        fitColumn: true
+      },
+      {
+        label: $t('$point'),
+        prop: 'point',
+        width: 40,
+        sortable: 'custom',
+        headerRender(h, scope) {
+          if (state.market === 'amazon') {
+            return (
+              <span class="table-header">
+                <span>{$t('$point')}</span>
+                <Tooltip msg={$t('$shop_point_tooltip')}></Tooltip>
+              </span>
+            )
+          } else {
+            return (
+              <span class="table-header">
+                <span>{$t('$point')}</span>
+              </span>
+            )
+          }
+        },
+        render(h, scope) {
+          return h(
+            <div>
+              {' '}
+              <span>
+                {scope.point !== '' ? scope.point + $t('$pointUnit') : ''}
+              </span>
+            </div>
+          )
+        }
+      },
+      {
+        prop: 'lv0rank',
+        width: 80,
+        sortable: 'custom',
+        fitColumn: true,
+        headerRender(h, scope) {
+          return (
+            <span>
+              <span>{$t('$shop_1v0_rank_best')}</span>
+              <Tooltip msg={$t('$shop_1v0_rank_tooltip')}></Tooltip>
+            </span>
+          )
+        }
+      },
+      {
+        prop: 'lv1rank',
+        width: 80,
+        sortable: 'custom',
+        fitColumn: true,
+        headerRender(h, scope) {
+          return (
+            <span>
+              <span>{$t('$shop_1v1_rank_best')}</span>
+              <Tooltip msg={$t('$shop_1v1_rank_tooltip')}></Tooltip>
+            </span>
+          )
+        }
+      },
+      {
+        prop: 'lv2rank',
+        width: 80,
+        sortable: 'custom',
+        fitColumn: true,
+        headerRender(h, scope) {
+          return (
+            <span>
+              <span>{$t('$shop_1v2_rank_best')}</span>
+              <Tooltip msg={$t('$shop_1v2_rank_tooltip')}></Tooltip>
+            </span>
+          )
+        }
+      },
+      {
+        prop: 'lv3rank',
+        width: 80,
+        sortable: 'custom',
+        fitColumn: true,
+        headerRender(h, scope) {
+          return (
+            <span>
+              <span>{$t('$shop_1v3_rank_best')}</span>
+              <Tooltip msg={$t('$shop_1v3_rank_tooltip')}></Tooltip>
+            </span>
+          )
+        }
+      },
+      {
+        prop: 'sales_total',
+        width: 80,
+        sortable: 'custom',
+        fitColumn: true,
+        headerRender(h, scope) {
+          return (
+            <span>
+              <span>{$t('$hotShop_table14')}</span>
+              <Tooltip
+                msg={
+                  state.market === 'rakuten'
+                    ? $t('$scale_table4')
+                    : $t('$shop_month_tooltip_yahoo')
+                }
+              ></Tooltip>
+            </span>
+          )
+        }
+      },
+      {
+        prop: 'num_total',
+        width: 80,
+        sortable: 'custom',
+        fitColumn: true,
+        headerRender(h, scope) {
+          return (
+            <span>
+              <span>{$t('$shop_month_sales_num')}</span>
+              <Tooltip
+                msg={
+                  state.market === 'rakuten'
+                    ? $t('$shop_tableName33')
+                    : $t('$shop_tableName34')
+                }
+              ></Tooltip>
+            </span>
+          )
+        }
+      }
+    ]
+
+    function getData(type, info) {
+      if (type === 'order') {
+        params.sort_type = info.prop
+        params.order_type = info.order === 'descending' ? 'desc' : 'asc'
+        defaultSort.value.prop = info.prop
+        defaultSort.value.order = info.order
+        queryData(1, true)
+      } else if (type === 'download') {
+        NDownLoad(
+          { ...params, dl_type: info },
+          '/shop/get-compare-shop-items',
+          info
+        )
+      } else if (type === 'search') {
+        changeBreadcrumb()
+        if (state.shops.length === 0) {
+          state.shopList.forEach((item) => {
+            state.shops.push(item.platform_shop_code)
+          })
+          state.checkAll = true
+        }
+        if (
+          params.cid_path === state.cidPath &&
+          params.date === state.date &&
+          JSON.stringify(params.platform_shop_codes) ===
+            JSON.stringify(state.shops)
+        ) {
+          // 页面条件不变
+          loading.value = true
+          setTimeout(() => {
+            loading.value = false
+          }, 1000)
+        } else {
+          params.cid_path = state.cidPath
+          params.platform_shop_codes = state.shops
+          params.date = state.date
+          queryData(1, true)
+        }
+      }
+    }
+    function formatter(data) {
+      data.forEach((item, index) => {
+        item.item_image = getSmallImg(state.market, item.item_image)
+        item.lv0rank = item.lv0rank * 1 > 0 ? numFormat(item.lv0rank) : '--'
+        item.lv1rank = item.lv1rank * 1 > 0 ? numFormat(item.lv1rank) : '--'
+        item.lv2rank = item.lv2rank * 1 > 0 ? numFormat(item.lv2rank) : '--'
+        item.lv3rank = item.lv3rank * 1 > 0 ? numFormat(item.lv3rank) : '--'
+        item.sales_total = numFormat(item.sales_total / 1000)
+        item.num_total = numFormat(item.num_total)
+        item.price = numFormat(item.price)
+      })
+      return data
+    }
+    function goToPath(code, type) {
+      if (route.path.indexOf('/dashboard') > -1) {
+        if (type === 'back') {
+          router.push({
+            name: code,
+            query: {
+              Cpage: route.query.Cpage || 'rakuten',
+              date: route.query.date,
+              report_id: route.query.report_id
+            }
+          })
+        } else {
+          router.push({
+            name: 'shopCompetitionItem',
+            query: {
+              Cpage: route.query.Cpage || 'rakuten',
+              cid_path: encodeURIComponent(code),
+              shops: route.query.shops,
+              date: route.query.date,
+              report_id: route.query.report_id
+            }
+          })
+        }
+      } else {
+        router.push({
+          name: 'shopItems',
+          query: { Cpage: state.market, cid_path: encodeURIComponent(code) }
+        })
+      }
+    }
+    function getCategory(category, title, flag) {
+      state.cidPath = category
+      if (flag) {
+        getData('search', '')
+      }
+    }
+    const tableTitle = computed(() => {
+      const length = tableData.value.length || 0
+      if (length > 0) {
+        return $t('$shop_table_title', {
+          value: totalNum.value,
+          value1: (curPage.value - 1) * pageSize.value + 1,
+          value2:
+            curPage.value * pageSize.value > totalNum.value
+              ? totalNum.value
+              : curPage.value * pageSize.value
+        })
+      } else {
+        return ''
+      }
+    })
+    function headerMethod({ row, column, rowIndex, columnIndex }) {
+      if (row[0].level === 1) {
+        row[0].colSpan = 0
+        row[1].colSpan = 2
+        if (columnIndex === 0) {
+          return { display: 'none' }
+        }
+      }
+    }
+    function handleCheckAllChange(val) {
+      state.shops = []
+      if (val) {
+        state.shopList.forEach((item) => {
+          state.shops.push(item.platform_shop_code)
+        })
+      }
+    }
+
+    const categoryRef = ref(null)
+    function changeBreadcrumb() {
+      emit('changeBreadcrumb', categoryRef.value.selectCategory)
+    }
+
+    async function resetBreadcrumb(item) {
+      await categoryRef.value.changeCategoeyByLevel(item.cid, item.level)
+      getData('search', '')
+    }
+
+    function getCid() {
+      return state.cidPath
+    }
+    return {
+      ...toRefs(state),
+      loading,
+      curPage,
+      pageSize,
+      tableData,
+      tableTitle,
+      totalNum,
+      resData,
+      defaultSort,
+      getData,
+      getCategory,
+      handleCheckAllChange,
+      headerMethod,
+      goToPath,
+      changeShops,
+      resetBreadcrumb,
+      categoryRef,
+      getCid
+    }
+  }
+}
+</script>

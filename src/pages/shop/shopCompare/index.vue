@@ -1,0 +1,247 @@
+<template>
+  <div class="shop-content">
+    <div>
+      <div class="shop-breadCrumb">
+        <template v-for="(item, index) in breadCrumb" :key="index">
+          <span class="split" v-if="index !== 0">></span>
+          <span
+            :class="
+              ['path', 'category'].includes(item.type)
+                ? 'shop-hover-underline'
+                : ''
+            "
+            @click="() => clickBreadcrumb(item)"
+          >
+            {{ item.title }}
+          </span>
+        </template>
+      </div>
+      <div class="b-flex stat-tab-content">
+        <div
+          v-for="item in tabList"
+          :key="item.type"
+          :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
+          @click="switchTab(item.path)"
+        >
+          <i :class="item.icon"></i>
+          {{ item.name }}
+          <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
+        </div>
+      </div>
+      <div class="shop-condition-content">
+        <ShopItems
+          v-if="tab === '4'"
+          ref="shopItemsRef"
+          @changeBreadcrumb="changeBreadcrumb"
+        ></ShopItems>
+        <ShopTrend v-if="tab === '1'"></ShopTrend>
+        <StrategyCompare
+          v-if="tab === '3'"
+          @changeBreadcrumb="changeBreadcrumb"
+          ref="strategyCompareRef"
+        ></StrategyCompare>
+        <CategoryCompare
+          v-if="tab === '2'"
+          @changeBreadcrumb="changeBreadcrumb"
+          ref="categoryCompareRef"
+        ></CategoryCompare>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+import { reactive, toRefs, watch, ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+import { $t } from 'boot/i18n.js'
+
+import router from 'src/router/index.js'
+import { filterParams } from 'src/util/diff'
+
+import CategoryCompare from './categoryCompare/Index'
+import ShopItems from './shopItems.vue'
+import ShopTrend from './shopTrend/Index'
+import StrategyCompare from './strategyCompare/Index'
+export default {
+  components: { ShopItems, ShopTrend, StrategyCompare, CategoryCompare },
+  name: 'shopCompare',
+  setup() {
+    const route = useRouter()
+    const state = reactive({
+      market: route.currentRoute.value.query?.Cpage || 'rakuten',
+      cid_path: route.currentRoute.value.query.cid_path
+        ? decodeURIComponent(route.currentRoute.value.query.cid_path)
+        : '',
+      shopName: '',
+      tab: route.currentRoute.value.name || 'shopItems',
+      date_start: route.currentRoute.value.query?.date_start || '',
+      date_end: route.currentRoute.value.query?.date_end || '',
+      shopId: '',
+      breadCrumb: [],
+      type: '1',
+      tabList: [
+        { type: '1', name: $t('$shop_shop_compare'), path: 'shopTrend' },
+        {
+          type: '2',
+          name: $t('$shop_category_compare'),
+          path: 'categoryCompare'
+        },
+        {
+          type: '3',
+          name: $t('$shop_strategy_compare'),
+          path: 'strategyCompare'
+        },
+        { type: '4', name: $t('$itemAll'), path: 'shopItems' }
+      ]
+    })
+
+    if (state.market === 'amazon') {
+      state.tabList.splice(1, 3)
+    }
+
+    watch(
+      () => route.currentRoute.value.path,
+      (newVal, oldval) => {
+        state.breadCrumb = []
+        state.breadCrumb.push(
+          {
+            title: state.market.replace(
+              state.market[0],
+              state.market[0].toUpperCase()
+            )
+          },
+          { title: $t('$shopAnalysis') },
+          { title: $t('$shop_all'), path: 'shopList', type: 'path' }
+        )
+
+        if (route.currentRoute.value.path.indexOf('/shopItems') > -1) {
+          state.tab = '4'
+
+          state.breadCrumb.push({ title: $t('$itemAll') })
+        } else if (route.currentRoute.value.path.indexOf('/shopTrend') > -1) {
+          state.tab = '1'
+
+          state.breadCrumb.push({ title: $t('$shop_shop_compare') })
+        } else if (
+          route.currentRoute.value.path.indexOf('/categoryCompare') > -1
+        ) {
+          state.tab = '2'
+
+          state.breadCrumb.push({ title: $t('$shop_category_compare') })
+        } else if (
+          route.currentRoute.value.path.indexOf('/strategyCompare') > -1
+        ) {
+          state.tab = '3'
+
+          state.breadCrumb.push({ title: $t('$shop_strategy_compare') })
+        } else {
+          state.tab = '1'
+
+          state.breadCrumb.push({ title: $t('$ShopSituation') })
+        }
+      },
+      {
+        deep: true,
+        immediate: true
+      }
+    )
+
+    const categoryCompareRef = ref(null)
+    const strategyCompareRef = ref(null)
+    const shopItemsRef = ref(null)
+    const map = {
+      2: categoryCompareRef,
+      3: strategyCompareRef,
+      4: shopItemsRef
+    }
+    function switchTab(path) {
+      if (path === 'shopTrend') {
+        router.push({ name: path, query: { Cpage: state.market } })
+      } else if (path === 'categoryCompare') {
+        router.push({
+          name: path,
+          query: filterParams({
+            Cpage: state.market,
+            date_start: state.date_start,
+            date_end: state.date_end,
+            cid_path: encodeURIComponent(map[state.tab]?.value?.getCid() || '')
+          })
+        })
+      } else if (path === 'strategyCompare') {
+        router.push({
+          name: path,
+          query: filterParams({
+            Cpage: state.market,
+            date_start: state.date_start,
+            date_end: state.date_end,
+            cid_path: encodeURIComponent(map[state.tab]?.value?.getCid() || '')
+          })
+        })
+      } else {
+        router.push({
+          name: path,
+          query: filterParams({
+            Cpage: state.market,
+            cid_path: encodeURIComponent(map[state.tab]?.value?.getCid() || '')
+          })
+        })
+      }
+    }
+
+    function changeBreadcrumb(categoryArr) {
+      state.breadCrumb = state.breadCrumb.slice(0, 4)
+      categoryArr.forEach((item, index) => {
+        const obj = {
+          type: 'category',
+          title: item.cid_path_title.replace(/[(].*[)]/g, ''),
+          cid: item.cid_path,
+          level: index + 1
+        }
+        state.breadCrumb.push(obj)
+      })
+    }
+
+    function goToPath(type, code) {
+      router.push({
+        name: type,
+        query: filterParams({
+          Cpage: state.market
+        })
+      })
+    }
+
+    function clickBreadcrumb(item) {
+      if (item.type === 'path') {
+        goToPath(item.path)
+      } else if (item.type === 'category') {
+        map[state.tab].value.resetBreadcrumb(item)
+      }
+    }
+    return {
+      ...toRefs(state),
+      switchTab,
+      goToPath,
+      changeBreadcrumb,
+      clickBreadcrumb,
+      categoryCompareRef,
+      strategyCompareRef,
+      shopItemsRef
+    }
+  }
+}
+</script>
+<style lang="scss" scoped>
+.content {
+  min-height: 500px;
+  background: #ffffff;
+  border: 1px solid #cccccc;
+  padding: 20px;
+}
+
+.mainBox {
+  border: 1px solid transparent;
+  padding: 20px 10px 60px;
+  background: white;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+}
+</style>

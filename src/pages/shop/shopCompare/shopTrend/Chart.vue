@@ -1,0 +1,167 @@
+<template>
+  <div>
+    <ChartFrame :chartId="chartId" @resize="mResize" @download="emitDownload">
+      <template #title>
+        <div class="title">
+          <q-icon name="fas fa-chart-line"></q-icon>
+          {{ $t('$shop_compareShop_16') }}
+        </div>
+      </template>
+      <template #content>
+        <template v-if="!showNoData">
+          <div class="chart-title">
+            {{
+              type === 'day'
+                ? $t('$shop_compareShop_18')
+                : $t('$shop_compareShop_19')
+            }}
+            {{ $t('$shop_compareShop_17') }}
+          </div>
+          <div
+            :id="chartId + 'line'"
+            :style="{ height: height + 'px', minHeight: '400px' }"
+          ></div>
+        </template>
+        <div v-else class="showNoData">{{ $t('$noData') }}</div>
+      </template>
+    </ChartFrame>
+  </div>
+</template>
+<script>
+import { reactive, toRefs, onMounted, nextTick } from 'vue'
+import { useRoute } from 'vue-router'
+
+import { $t } from 'src/boot/i18n'
+import { useChart } from 'src/util/chart.js'
+import { numFormat } from 'src/util/numFormat.js'
+
+import ChartFrame from 'src/components/ChartFrame'
+export default {
+  name: 'LineChart',
+  components: {
+    ChartFrame
+  },
+  props: {
+    data: {},
+    type: {} // month day
+  },
+  emits: ['download'],
+  setup(props, { emit }) {
+    const route = useRoute()
+    const state = reactive({
+      showNoData: false,
+      chartId: props.type === 'month' ? 'month' : 'day',
+      height: 400,
+      market: route.query.Cpage || 'rakuten'
+    })
+
+    const { mergeOption, init, resize, getOption, setOption, getMyChart } =
+      useChart({
+        type: 'line',
+        id: state.chartId + 'line',
+        unitType: 'sales'
+      })
+
+    const option = {
+      tooltip: {
+        trigger: 'axis',
+        // confine: true,
+        formatter: function (params) {
+          const date = params[0].axisValue
+          let html = '<table>'
+          params.forEach((item) => {
+            html += `<tr>
+                     <td style="color:${item.color}">${item.seriesName}</td>
+                         <td align="right">${numFormat(item.data / 1000)}</td>
+                      </tr>`
+          })
+          html += ' </table>'
+          html =
+            `<div class="tootip-day"><span>${date}:</span><span>${$t(
+              '$dashboard_grow_title22'
+            )}</span></div>` + html
+          html = `<div style="color:black; font-weight:700; font-size: 12px;">${html}</div>`
+          return html
+        }
+      },
+      xAxis: { data: [] },
+      series: []
+    }
+
+    function geneData() {
+      const seriesData = []
+      const xAxisData = []
+      const list = props.data.list
+      let xAxisHasGened = false
+      list.forEach((item) => {
+        const data = []
+        item.trend.forEach((item2) => {
+          data.push(item2.sales)
+          if (!xAxisHasGened) {
+            xAxisData.push(item2.date)
+          }
+        })
+
+        xAxisHasGened = true
+        seriesData.push({
+          name: item.shop_title,
+          data,
+          itemColor: 'red'
+        })
+      })
+
+      return {
+        seriesData,
+        xAxisData
+      }
+    }
+
+    function geneChart() {
+      const { seriesData, xAxisData } = geneData()
+      option.series = seriesData
+      option.xAxis.data = xAxisData
+      mergeOption(option)
+
+      const mergedOption = getOption()
+
+      // mergedOption.series[option.series.length - 1].itemStyle = {
+      //   normal: { color: '#7cb5ec80' }
+      // }
+      mergedOption.legend = {
+        show: true,
+        y: 'bottom'
+      }
+      mergedOption.grid.bottom = '30px'
+      setOption(mergedOption)
+      init()
+      // console.log(getMyChart()._dom.children[0].children[0].children[1].children[0].getBoundingClientRect().width)
+    }
+
+    onMounted(() => {
+      if (!props.data) {
+        state.showNoData = true
+      } else {
+        state.showNoData = false
+        nextTick(() => {
+          geneChart()
+        })
+      }
+    })
+
+    function emitDownload(type) {
+      emit('download', type)
+    }
+
+    function mResize() {
+      if (getMyChart()) {
+        resize()
+      }
+    }
+    return {
+      ...toRefs(state),
+      mResize,
+      emitDownload
+    }
+  }
+}
+</script>

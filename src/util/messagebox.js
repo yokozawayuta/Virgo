@@ -1,5 +1,8 @@
 import { ElMessageBox } from 'element-plus'
-function warnMessageBox(message1, title) {
+
+import { $t } from 'src/boot/i18n'
+// 正常头部蓝色，按钮黄色的弹框
+function warnMessageBox(message1, title = $t('$warning')) {
   ElMessageBox.confirm(message1, title, {
     confirmButtonText: 'ok',
     customClass: 'warning-dialog',
@@ -8,4 +11,15 @@ function warnMessageBox(message1, title) {
     center: true
   }).then(() => {})
 }
-export { warnMessageBox }
+// 正常头部蓝色，按钮黄色的弹框
+function messageBox(message1, title) {
+  ElMessageBox.confirm(message1, title, {
+    confirmButtonText: 'ok',
+    customClass: 'warning-dialog1',
+    showCancelButton: false,
+    showClose: false,
+    center: true,
+    dangerouslyUseHTMLString: true
+  }).then(() => {})
+}
+export { warnMessageBox, messageBox }

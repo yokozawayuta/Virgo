@@ -52,7 +52,6 @@ const trend = {
 
   $trend_index16: '期間選択',
   $trend_index17: '表示内容'
-
 }
 
 const hotShop = {
@@ -88,6 +87,7 @@ const hotShop = {
   $hotShop_table13: 'ランキング',
   $hotShop_table14: '売上指数（千円）',
   $hotShop_table15: '販売量（個）',
+  $hotShop_table25: '月販売量(個)',
   $hotShop_table16: '売上シェア率',
   $hotShop_table17: '販売量シェア率',
   $hotShop_table18: '商品ランク入り数',
@@ -112,9 +112,12 @@ const scale = {
   $scale_pie4: '円グラフ',
   $scale_table2: 'ジャンル内階層規模 [売上指数（千円）]',
   $scale_table3: 'ジャンル内階層規模 [商品ランク入り数]',
-  $scale_table4: '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
-  $scale_table5: '指定された期間内に楽天市場で該当ジャンルの商品がランキング入りした回数を確認することができます。',
-  $scale_table6: '指定された期間内に楽天市場で該当ジャンルが占めるシェアを確認することができます。',
+  $scale_table4:
+    '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
+  $scale_table5:
+    '指定された期間内に楽天市場で該当ジャンルの商品がランキング入りした回数を確認することができます。',
+  $scale_table6:
+    '指定された期間内に楽天市場で該当ジャンルが占めるシェアを確認することができます。',
   $scale_table7: '全ジャンル規模 [売上指数（千円）]',
   $scale_table8: '全ジャンル規模 [商品ランク入り数]',
   $scale_bar6: '売上指数(合計{value})',
@@ -136,7 +139,8 @@ const condition = {
   $condition11: 'ショップ',
   $condition12: '価格',
   $condition13: '年齢',
-  $condition14: '2021年2月以降の「年齢」別セグメント条件に関しては反映されておりません。過去の情報をご参考下さい。',
+  $condition14:
+    '2021年2月以降の「年齢」別セグメント条件に関しては反映されておりません。過去の情報をご参考下さい。',
   $condition15: '指定しない',
   $condition16: '10~19歳',
   $condition17: '20~29歳',
@@ -221,8 +225,7 @@ export default {
   $stat_search_key: '検索キーワード',
   $stat_placholder_jan:
     '特定製品を表示したい場合、キーワード・JANを入力ください',
-  $stat_placholder_item:
-    '特定商品を表示したい場合、キーワードを入力ください',
+  $stat_placholder_item: '特定商品を表示したい場合、キーワードを入力ください',
   $stat_search_btn: '検索オプション',
   $stat_search: '検索',
   $stat_key_like: '全部キーワードを含む',
@@ -297,17 +300,22 @@ export default {
   $stat_differPrice_error: '正しい金額間隔値を入力してください',
   $stat_priceStart_placeholder: '最小値を入力して下さい',
   $stat_priceEnd_placeholder: '最大値を入力して下さい',
-  $stat_priceEnd_placeholder1: '金額の最小値は最大値より大きくできません。再入力してください',
+  $stat_priceEnd_placeholder1:
+    '金額の最小値は最大値より大きくできません。再入力してください',
   $stat_priceEnd_max: '最大値が範囲外です。再入力してください',
   $stat_item_history: '商品名履歴',
   $stat_all: '全体',
 
-  $stat_brand_tootip: 'こちらのブランド名は、Amazonの商品ページの記載内容より取得したものです',
+  $stat_brand_tootip:
+    'こちらのブランド名は、Amazonの商品ページの記載内容より取得したものです',
   $stat_category_constitute: 'ジャンルー構成',
-  $stat_category_tootip: '表示されている数値は、期間選択、メーカー、ショップ、価格等の条件組み合わせには一部対応しておりません。',
-  $stat_category_tootip1: '入力された検索キーワードの対象商品が、どのカテゴリに多いかを判断するための参考数字としてご利用下さい。',
+  $stat_category_tootip:
+    '表示されている数値は、期間選択、メーカー、ショップ、価格等の条件組み合わせには一部対応しておりません。',
+  $stat_category_tootip1:
+    '入力された検索キーワードの対象商品が、どのカテゴリに多いかを判断するための参考数字としてご利用下さい。',
   $stat_info: '詳細',
-  $stat_sales_tootip: '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
+  $stat_sales_tootip:
+    '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
   $stat_sales_share: '売上シェア率',
   $stat_num_share: '販売量シェア率',
   $stat_review_num1: 'レビュ',
@@ -317,19 +325,46 @@ export default {
   $stat_category_total_num: 'ジャンル累計(個)',
   $stat_item_top100_sales: '商品(Top100)累計(千円)',
   $stat_item_top100_num: '商品(Top100)累計(個)',
-  $stat_item_million_total: '売上指数(合計value百万円)',
-  $stat_item_thousand_total: '売上指数(合計value千円)',
-  $stat_item_total: '売上指数(合計value円)',
-  $stat_item_million_num: '販売指数(合計value百万個)',
-  $stat_item_thousand_num: '販売指数(合計value千個)',
-  $stat_item_num_total: '販売指数(合計value個)',
+  $stat_item_million_total: '売上指数(合計{value}百万円)',
+  $stat_item_thousand_total: '売上指数(合計{value}千円)',
+  $stat_item_total: '売上指数(合計{value}円)',
+  $stat_item_million_num: '販売指数(合計{value}百万個)',
+  $stat_item_thousand_num: '販売指数(合計{value}千個)',
+  $stat_item_num_total: '販売指数(合計{value}個)',
   $stat_route_change: '画面遷移',
   $stat_warn_title: '警告',
-  $stat_no_data: 'データが見つかりません',
+  $stat_no_data: '結果が得られませんでした。',
   $stat_network_error: 'リクエストが失敗しました。再試行してください。',
   $stat_params_error: 'パラメータエラー、条件をチェックしてください。',
   $stat_item_table_simple: '商品売上ランキング',
   $stat_item_table_stat: '追加済みショップ分析 (4/4), 追加済み広告分析 (4/4)',
+  $stat_add_shop_title: '既に登録済みの店舗',
+  $stat_add_shop_title1: '[ショップ分析：',
+  $stat_add_shop_title4: '店舗]',
+  $stat_add_shop_title2: '追加可能な店舗数',
+  $stat_add_shop_title3: 'ショップ分析を：',
+  $stat_add_shop_title17: '店舗',
+  $stat_add_item_title1: '登録先フォルダを選択してください',
+  $stat_add_item_title8: '現在',
+  $stat_add_item_title2: '商品が登録されており、',
+  $stat_add_item_title9: 'あと',
+  $stat_add_item_title3: '商品を登録することができます。',
+  $stat_add_item_title5: '追跡に成功しました！',
+  $stat_add_item_title6: '追跡しているショップが1つもありません!',
+  $stat_add_item_title7: 'ショップ数が上限に達しました',
+  $stat_add_item_title10: '登録枠に空きがないため、登録ができません。',
+  $stat_add_item_title11:
+    'すでに登録されている商品を削除してから再度実行ください。(登録日から30日後に削除が可能)',
+  $stat_add_item_title12:
+    'または追加購入により登録数を増やすことで登録が可能です。',
+  $stat_add_item_title13:
+    '追加購入を希望される場合は、以下問い合わせページ、または担当の営業までご連絡ください',
+  $stat_add_item_title14: '問い合わせページに移動',
+  $stat_add_item_title15: '1件追跡に成功しました！',
+  $stat_add_item_title16: '1件商品は既にフォルダに入っています。',
+  $stat_add_item_title17: '登録ができません',
+  $stat_add_item_title18: '削除のジャンルを見る',
+  $stat_add_item_title19: 'データありません',
   ...trend,
   ...hotShop,
   ...scale,

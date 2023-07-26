@@ -1,12 +1,15 @@
 <template>
   <div>
     <ChartFrame @download="emitDownload" :collapse="true">
-      <template #title> <q-icon name="fas fa-list"></q-icon> {{$t('$hotShop_table1')}} </template>
+      <template #title>
+        <q-icon name="fas fa-list"></q-icon>
+        {{ $t('$hotShop_table1') }}
+      </template>
       <template #content>
         <NTable :tableName="tableName" :tableData="result">
-           <template #empty>
+          <template #empty>
             <div style="color: #000">
-              {{$t('$scale_table9')}}
+              {{ $t('$scale_table9') }}
             </div>
           </template>
         </NTable>
@@ -15,15 +18,20 @@
   </div>
 </template>
 <script>
-import ChartFrame from 'src/components/ChartFrame'
-import NTable from 'src/components/NTable'
 import { reactive, toRefs, nextTick } from 'vue'
-import { numFormat, getShare } from 'src/util/numFormat.js'
-import { QIcon } from 'quasar'
+
 import { cloneDeep } from 'lodash'
-import NButton from 'src/components/NButton'
+import { QIcon } from 'quasar'
+
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
+import { numFormat, getShare } from 'src/util/numFormat.js'
+
+import ChartFrame from 'src/components/ChartFrame'
+import NButton from 'src/components/NButton'
+import NTable from 'src/components/NTable'
+
+import addNoticeShop from '../../component/addShopDialog'
 export default {
   name: 'Table1',
   components: {
@@ -48,12 +56,12 @@ export default {
       {
         label: $t('$hotShop_table2'),
         width: 100,
+        fitColumn: true,
         fixed: true,
         prop: 'index'
       },
       {
         label: $t('$hotShop_table3'),
-        width: 'auto',
         minWidth: 300,
         fixed: true,
         prop: 'shop_title',
@@ -62,24 +70,54 @@ export default {
             let noticeIcon = ''
             let noticeBtn = ''
             if (row.shop_noticeable && !row.shop_noticed) {
-              noticeBtn = <NButton colorType="white">{$t('$hotShop_table5')}</NButton>
+              noticeBtn = (
+                <addNoticeShop
+                  label={$t('$hotShop_table5')}
+                  checked={[row]}
+                  onAddSuccess={() => emitRefresh()}
+                ></addNoticeShop>
+              )
             }
 
             if (row.shop_noticed) {
-              noticeIcon = <div style="text-align: right;"> <div class='icon-collect outline-icon  star-icon animation collected td-right-icon' style="display: inline-block; height: 23px;width: 23px;"><span class='icon-tip-span'>ショップ分析登録済</span></div></div>
+              noticeIcon = (
+                <div style="text-align: right;">
+                  <div
+                    class="icon-collect outline-icon  star-icon animation collected td-right-icon"
+                    style="display: inline-block; height: 23px;width: 23px;"
+                  >
+                    <span class="icon-tip-span">ショップ分析登録済</span>
+                  </div>
+                </div>
+              )
             }
 
             return (
-            <div>
-              {noticeIcon}
-              <div><a href={row.shop_url}> {row.shop_title} </a></div>
-              <div style="display: flex;justify-content: center;">
-              <NButton colorType="white" style="margin-right:3px" onClick={() => jumpToScale(row)}>
-                <QIcon name="fas fa-chart-bar"></QIcon>{$t('$hotShop_table4')}
-              </NButton>
-              {noticeBtn}
-               </div>
-            </div>)
+              <div>
+                {noticeIcon}
+                <div>
+                  <a
+                    href={row.shop_url}
+                    class="shop-hover-underline"
+                    target="_blank"
+                  >
+                    {' '}
+                    {row.shop_title}{' '}
+                  </a>
+                </div>
+                <div style="display: flex;justify-content: center;">
+                  <NButton
+                    colorType="white"
+                    style="margin-right:3px"
+                    onClick={() => jumpToScale(row)}
+                  >
+                    <QIcon name="fas fa-chart-bar"></QIcon>
+                    {$t('$hotShop_table4')}
+                  </NButton>
+                  {noticeBtn}
+                </div>
+              </div>
+            )
           } else {
             return <div> {row.title}</div>
           }
@@ -87,7 +125,7 @@ export default {
       },
       {
         label: $t('$hotShop_table6'),
-        width: 150,
+        minWidth: 150,
         prop: 'region',
         fixed: true,
         render(h, row) {
@@ -95,10 +133,12 @@ export default {
             return <div> {row.region}</div>
           } else {
             return (
-            <div>
-              <div>{$t('$hotShop_table7')}</div>
-              <div style="border-top:1px solid #eee">{$t('$hotShop_table8')}</div>
-            </div>
+              <div>
+                <div>{$t('$hotShop_table7')}</div>
+                <div style="border-top:1px solid #eee">
+                  {$t('$hotShop_table8')}
+                </div>
+              </div>
             )
           }
         }
@@ -129,6 +169,7 @@ export default {
           trendObj.region = item.info.region
           trendObj.shop_noticed = item.info.shop_noticed
           trendObj.shop_noticeable = item.info.shop_noticeable
+          trendObj.platform_shop_code = item.info.platform_shop_code
         }
         const trend = item.trend
         trend.forEach((trendData, date) => {
@@ -136,7 +177,10 @@ export default {
             props.showType === 'sales'
               ? numFormat(trendData[props.showType] / 1000)
               : numFormat(trendData[props.showType])
-          trendObj[trendData.date + '_' + props.showType + '_share'] = getShare(trendData[props.showType + '_' + 'share'], '-')
+          trendObj[trendData.date + '_' + props.showType + '_share'] = getShare(
+            trendData[props.showType + '_' + 'share'],
+            '-'
+          )
 
           if (!xAxisHasGened) {
             geneDate.push(trendData.date)
@@ -150,7 +194,10 @@ export default {
           props.showType === 'sales'
             ? numFormat(total[props.showType] / 1000)
             : numFormat(total[props.showType])
-        trendObj['total' + '_' + props.showType + '_share'] = getShare(total[props.showType + '_' + 'share'], '-')
+        trendObj['total' + '_' + props.showType + '_share'] = getShare(
+          total[props.showType + '_' + 'share'],
+          '-'
+        )
         state.result.push(trendObj)
       })
     }
@@ -159,10 +206,14 @@ export default {
       let label
       if (getAllAuthEnt('RateVisible')) {
         label =
-        props.showType === 'sales' ? $t('$hotShop_table9') : $t('$hotShop_table10')
+          props.showType === 'sales'
+            ? $t('$hotShop_table9')
+            : $t('$hotShop_table10')
       } else {
         label =
-        props.showType === 'sales' ? $t('$hotShop_table23') : $t('$hotShop_table24')
+          props.showType === 'sales'
+            ? $t('$hotShop_table23')
+            : $t('$hotShop_table24')
       }
 
       geneDate.forEach((date) => {
@@ -173,7 +224,12 @@ export default {
           render(h, row) {
             let shareRow = ''
             if (getAllAuthEnt('RateVisible')) {
-              shareRow = <div style="border-top:1px solid #eee; min-width: 150px"> {row[date + '_' + props.showType + '_share']}</div>
+              shareRow = (
+                <div style="border-top:1px solid #eee; min-width: 150px">
+                  {' '}
+                  {row[date + '_' + props.showType + '_share']}
+                </div>
+              )
             }
             return (
               <div>
@@ -193,7 +249,11 @@ export default {
         render(h, row) {
           let shareRow = ''
           if (getAllAuthEnt('RateVisible')) {
-            shareRow = <div style="border-top:1px solid #eee; min-width: 150px">{row['total_' + props.showType + '_share']}</div>
+            shareRow = (
+              <div style="border-top:1px solid #eee; min-width: 150px">
+                {row['total_' + props.showType + '_share']}
+              </div>
+            )
           }
           return (
             <div>
@@ -224,9 +284,13 @@ export default {
     function getAllAuthEnt(auth) {
       return store.getters['example/getAllAuthEnt'](auth)
     }
+    function emitRefresh() {
+      emit('refresh')
+    }
     return {
       ...toRefs(state),
-      emitDownload
+      emitDownload,
+      emitRefresh
     }
   }
 }
@@ -234,4 +298,8 @@ export default {
 
 <style scoped lang="scss">
 @import url(./collectIcon.scss);
+:deep(.q-btn) {
+  border-radius: 5px;
+  margin-right: 5px;
+}
 </style>

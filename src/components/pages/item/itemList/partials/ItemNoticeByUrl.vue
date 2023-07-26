@@ -1,0 +1,148 @@
+<template>
+  <div class="grid-content">
+    <span class="label">{{ $t('$trackItem') }}</span>
+    <div class="n-input-wrapper calc-width">
+      <el-input
+        v-model="inputUrl"
+        v-bind="$attrs"
+        @keyup="onKeyup"
+        :placeholder="placeholder"
+        class="input"
+        clearable
+        id="inputUrl"
+      ></el-input>
+      <el-button class="btn" @click="addItemByURL()">
+        {{ $t('$add') }}
+      </el-button>
+    </div>
+  </div>
+</template>
+<script>
+import { defineComponent, reactive, toRefs, inject } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+
+import { ElMessage } from 'element-plus'
+
+import { noticeItemByUrl } from 'src/api/item.js'
+import { $t } from 'src/boot/i18n'
+
+export default defineComponent({
+  name: 'FilterForm',
+  components: {},
+  setup() {
+    const route = useRoute()
+    const router = useRouter()
+    const state = reactive({
+      refresh: inject('refresh'),
+      market: route.query?.Cpage || 'rakuten',
+      inputUrl: '',
+      catalogId: route.query?.catalogId ? String(route.query?.catalogId) : '0',
+      placeholder:
+        route.query?.Cpage === 'amazon'
+          ? $t('$inputUrlOrAsin')
+          : $t('$inputUrl'),
+      ngList: inject('ngList')
+    })
+    const trimmed = (input) => {
+      let url = input.split('?')[0]
+      url = url.replace(/\/+$/, '')
+      return url
+    }
+
+    const onKeyup = (e) => {
+      if (e.key === 'Enter') {
+        addItemByURL()
+      }
+    }
+
+    const addItemByURL = () => {
+      const asinPattern = /^[A-Z0-9]{10}$/
+      const pattern = /^https?:\/\/.*$/
+      const isUrl = pattern.test(state.inputUrl)
+      const isAsin = asinPattern.test(state.inputUrl)
+      if (isUrl) {
+        doNoticeItemByUrl()
+      } else if (isAsin && route.query?.Cpage === 'amazon') {
+        ElMessage.success($t('$searchByAsin'))
+        router.push({
+          name: 'searchItem',
+          state: {},
+          query: {
+            Cpage: 'amazon',
+            asin: state.inputUrl,
+            catalogId: state.catalogId
+          }
+        })
+      }
+    }
+
+    const doNoticeItemByUrl = () => {
+      noticeItemByUrl({
+        market: state.market,
+        item_url: trimmed(state.inputUrl),
+        catalog_id: state.catalogId
+      }).then((res) => {
+        if (state.ngList.includes(state.inputUrl)) {
+          ElMessage.error($t('$alreadyTracked'))
+        } else if (res.data.data.failure) {
+          ElMessage.error($t('$noSalesInLastThirtyDays'))
+        } else if (res.data.data.success) {
+          state.refresh = true
+          ElMessage.success('1' + $t('$itemTrackSuccess'))
+          state.inputUrl = ''
+          document.getElementById('inputUrl').value = ''
+        }
+      })
+    }
+
+    const linkTo = (name) => {
+      router.push({
+        name,
+        state: { catalogTitle: state.catalogTitle, catalogId: state.catalogId },
+        query: { Cpage: state.market, catalogId: state.catalogId }
+      })
+    }
+
+    return {
+      linkTo,
+      onKeyup,
+      trimmed,
+      addItemByURL,
+      doNoticeItemByUrl,
+      ...toRefs(state)
+    }
+  }
+})
+</script>
+<style scoped lang="scss">
+.label {
+  font-weight: bold;
+  margin-right: 5px;
+}
+
+.calc-width {
+  width: calc(100% - 70px);
+}
+
+.n-input-wrapper {
+  align-items: center;
+  display: inline-flex;
+  text-align: left;
+}
+
+.btn {
+  background-color: #337ab7;
+  border-color: #2e6da4;
+  border-left: 0;
+  border-radius: 0 5px 5px 0 !important;
+  color: #fff;
+  height: 34px !important;
+  margin-left: 0;
+  padding: 7px 12px !important;
+}
+
+:deep(.input .el-input__wrapper) {
+  border-radius: 5px 0 0 5px;
+  border-right: 0;
+}
+</style>

@@ -4,8 +4,11 @@ import {
   createWebHistory,
   createWebHashHistory
 } from 'vue-router'
-import routes from './routes'
+
 import store from 'src/store/index.js'
+
+import routes from './routes'
+// import { open, close } from 'src/util/loading.js'
 /*
  * If not building with SSR mode, you can
  * directly export the Router instantiation;
@@ -18,8 +21,8 @@ import store from 'src/store/index.js'
 const createHistory = process.env.SERVER
   ? createMemoryHistory
   : process.env.VUE_ROUTER_MODE === 'history'
-    ? createWebHistory
-    : createWebHashHistory
+  ? createWebHistory
+  : createWebHashHistory
 
 const Router = createRouter({
   scrollBehavior: () => ({ left: 0, top: 0 }),
@@ -33,14 +36,15 @@ const Router = createRouter({
   )
 })
 // 路由守卫
-Router.beforeEach(async (to, from, next) => {
+Router.beforeEach((to, from, next) => {
+  // open()
   if (to.meta.title) {
-    document.title = 'Nint-' + to.meta.title
+    document.title = to.meta.title + '- Nint'
   }
   store.commit('example/resetError')
-
   const market = ['rakuten', 'yahoo', 'amazon']
   if (to.query.Cpage && !market.includes(to.query.Cpage)) {
+    // close()
     next({ name: '404' })
   }
   next()
@@ -54,5 +58,4 @@ Router.onError((error) => {
     Router.replace(targetPath)
   }
 })
-
 export default Router

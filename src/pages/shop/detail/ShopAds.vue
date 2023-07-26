@@ -1,0 +1,421 @@
+<template>
+  <div class="main-box">
+    <ConditionFrame icon="fas fa-sliders-h">
+      <el-form label-width="120px" label-position="left" class="shop-form">
+        <el-form-item :label="$t('$shop_detail_1')">
+          <NDatePicker v-model="dateStart"></NDatePicker>
+          〜
+          <NDatePicker v-model="dateEnd"></NDatePicker>
+        </el-form-item>
+        <div class="b-flex">
+          <NButton colorType="blue" @click="getData">
+            {{ $t('$shop_detail_2') }}
+          </NButton>
+        </div>
+      </el-form>
+    </ConditionFrame>
+    <ResultFrame>
+      <ChartFrame @download="download">
+        <template #title>
+          <div class="title">
+            <q-icon name="fas fa-list"></q-icon>
+            {{ $t('$shop_detail_3') }}
+          </div>
+        </template>
+        <template #content>
+          <NTable
+            :tableName="tableName"
+            :tableData="tableData"
+            border
+            v-loading="loading"
+          >
+            <template #empty>
+              <div style="color: #000">
+                {{ $t('$scale_table9') }}
+              </div>
+            </template>
+          </NTable>
+        </template>
+      </ChartFrame>
+    </ResultFrame>
+  </div>
+</template>
+<script>
+import { reactive, toRefs, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
+
+import { cloneDeep } from 'lodash'
+
+import { shopAdsAnalysis, MARKETING_URL } from 'src/api/marketing.js'
+import { $t } from 'src/boot/i18n'
+import router from 'src/router/index.js'
+import { filterParams } from 'src/util/diff.js'
+import { NDownLoad } from 'src/util/download'
+import { numFormat } from 'src/util/numFormat.js'
+
+import ChartFrame from 'src/components/ChartFrame'
+import ConditionFrame from 'src/components/ConditionFrame'
+import NButton from 'src/components/NButton'
+import NTable from 'src/components/NTable'
+import ResultFrame from 'src/components/ResultFrame'
+import Tooltip from 'src/components/Tooltip'
+import NDatePicker from 'src/components/form/NDatePicker'
+
+import { colorExplosive } from '../commonJs/colorExplosive.js'
+import { disabledDate, initDate } from '../commonJs/date.js'
+import AdIcon from '../component/adIcon/AdIcon.vue'
+import RakutenPlanIcon from '../component/rakutenPlanIcon/RakutenPlanIcon'
+
+export default {
+  name: 'ShopAds',
+  components: {
+    ConditionFrame,
+    ResultFrame,
+    NTable,
+    ChartFrame,
+    NDatePicker,
+    NButton
+  },
+  props: {},
+  setup() {
+    const route = useRoute()
+    // 如过没有shopcode 转调至error
+    if (route.query.platform_shop_codes) {
+      router.push({ name: '404' })
+    }
+    const state = reactive({
+      ...initDate(route.query?.Cpage || 'rakuten'),
+      market: route.query?.Cpage || 'rakuten',
+      platform_shop_code: decodeURIComponent(route.query.platform_shop_code),
+      tableData: [],
+      tableName: [],
+      loading: false
+    })
+
+    const tableNameList = [
+      {
+        label: $t('$shop_detail_1'),
+        prop: 'date',
+        width: 120
+      },
+      {
+        width: 150,
+        headerRender() {
+          let msg
+          if (state.market === 'rakuten') {
+            msg = $t('$shop_detail_54')
+          } else {
+            msg = $t('$shop_detail_5')
+          }
+          return (
+            <div>
+              <span>{$t('$shop_detail_4')}</span>
+              <Tooltip msg={msg}></Tooltip>
+            </div>
+          )
+        },
+        prop: 'sales'
+      },
+      {
+        headerRender() {
+          return (
+            <div>
+              <span>{$t('$shop_detail_6')}</span>
+              <Tooltip msg={$t('$shop_detail_7')}></Tooltip>
+            </div>
+          )
+        },
+        width: 120,
+        render(h, row) {
+          if (row.explosive_index >= 2) {
+            return (
+              <span
+                class="click-span"
+                onClick={() => jumpToShopItemList(row.date)}
+              >
+                {$t('$shop_detail_8')}(
+                <span class={colorExplosive(row.explosive_index)}>
+                  {row.explosive_index}
+                </span>
+                )
+              </span>
+            )
+          } else {
+            return (
+              <span
+                class="click-span"
+                onClick={() => jumpToShopItemList(row.date)}
+              >
+                {$t('$shop_detail_9')}
+              </span>
+            )
+          }
+        }
+      },
+      {
+        label: $t('$shop_detail_10'),
+        prop: 'date',
+        minWidth: 150,
+        fitColumn: true,
+        render(h, row) {
+          if (row.rakuten_event && row.rakuten_event.length > 0) {
+            const result = []
+            row.rakuten_event.forEach((item) => {
+              result.push(
+                <RakutenPlanIcon
+                  type={item.type}
+                  title={item.title}
+                ></RakutenPlanIcon>
+              )
+            })
+            return <div style="display:flex">{result}</div>
+          }
+        }
+      },
+      {
+        label: $t('$shop_detail_11'),
+        prop: 'date',
+        minWidth: 150,
+        render(h, row) {
+          const result = []
+          Object.keys(row.shop_ad || {}).forEach((key) => {
+            result.push(
+              <AdIcon
+                type={key}
+                value={row.shop_ad[key]}
+                onClick={() => jumpToAds(row.date, 'shop', key)}
+                style="cursor:pointer"
+              ></AdIcon>
+            )
+          })
+          return <div style="display:flex">{result}</div>
+        }
+      },
+      {
+        label: $t('$shop_detail_12'),
+        prop: 'date',
+        minWidth: 150,
+        render(h, row) {
+          const result = []
+          Object.keys(row.item_ad || {}).forEach((key) => {
+            result.push(
+              <AdIcon
+                type={key}
+                value={row.item_ad[key]}
+                onClick={() => jumpToAds(row.date, 'item', key)}
+                style="cursor:pointer"
+              ></AdIcon>
+            )
+          })
+          return <div style="display:flex">{result}</div>
+        }
+      },
+      {
+        label: $t('$shop_detail_13'),
+        width: 100,
+        fitColumn: true,
+        render(h, row) {
+          return (
+            <span
+              class="click-span"
+              onClick={() => jumpToTrack(row.date, 'title')}
+            >
+              {row.title_change_count}
+            </span>
+          )
+        }
+      },
+      {
+        label: $t('$shop_detail_14'),
+        width: 100,
+        fitColumn: true,
+        render(h, row) {
+          return (
+            <span
+              class="click-span"
+              onClick={() => jumpToTrack(row.date, 'price')}
+            >
+              {row.price_change_count}
+            </span>
+          )
+        }
+      },
+      {
+        width: 150,
+        render(h, row) {
+          return (
+            <span
+              class="click-span"
+              onClick={() => jumpToTrack(row.date, 'point')}
+            >
+              {row.point_change_count}
+            </span>
+          )
+        },
+        headerRender() {
+          if (state.market === 'rakuten') {
+            return (
+              <div>
+                <span>{$t('$shop_detail_15')}</span>
+                <Tooltip msg={$t('$shop_detail_16')}></Tooltip>
+              </div>
+            )
+          } else {
+            return <span>{$t('$shop_detail_15')}</span>
+          }
+        }
+      },
+      {
+        width: 150,
+        render(h, row) {
+          return (
+            <span
+              class="click-span"
+              onClick={() => jumpToTrack(row.date, 'point', 1)}
+            >
+              {row.super_deal}
+            </span>
+          )
+        },
+        headerRender() {
+          return (
+            <div>
+              <span>{$t('$shop_detail_17')}</span>
+              <Tooltip msg={$t('$shop_detail_18')}></Tooltip>
+            </div>
+          )
+        }
+      },
+      {
+        label: $t('$shop_detail_19'),
+        prop: 'shop_point',
+        width: 140
+      },
+      {
+        label: $t('$shop_detail_20'),
+        width: 150,
+        render(h, row) {
+          return (
+            <span
+              class="click-span"
+              onClick={() => jumpToTrack(row.date, 'rank')}
+            >
+              {row.new_item_count}
+            </span>
+          )
+        }
+      }
+    ]
+
+    function getTableName() {
+      state.tableName = cloneDeep(tableNameList)
+      if (state.market === 'yahoo') {
+        state.tableName.splice(3, 1)
+        state.tableName.splice(8, 2)
+      }
+    }
+    getTableName()
+
+    function format(result) {
+      result.forEach((item) => {
+        item.sales = numFormat(item.sales / 1000)
+        item.title_change_count = numFormat(item.title_change_count)
+        item.price_change_count = numFormat(item.price_change_count)
+        item.point_change_count = numFormat(item.point_change_count)
+        item.new_item_count = numFormat(item.new_item_count)
+        item.super_deal = numFormat(item.super_deal)
+        item.shop_point = numFormat(item.shop_point)
+      })
+      return result
+    }
+
+    function getData() {
+      const params = {
+        market: state.market,
+        date_start: state.dateStart,
+        date_end: state.dateEnd,
+        platform_shop_code: state.platform_shop_code
+      }
+      state.loading = true
+      shopAdsAnalysis(params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            state.tableData = format(res.data.data.list)
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          state.loading = false
+        })
+    }
+
+    onMounted(() => {
+      getData()
+    })
+
+    function download(type) {
+      const params = {
+        market: state.market,
+        date_start: state.dateStart,
+        date_end: state.dateEnd,
+        platform_shop_code: state.platform_shop_code,
+        dl_type: type
+      }
+      NDownLoad(params, MARKETING_URL.SHOPADANALYSIS, type)
+    }
+
+    function jumpToTrack(date, type, superDeal) {
+      const params = {
+        Cpage: state.market,
+        date,
+        type,
+        platform_shop_code: encodeURIComponent(state.platform_shop_code)
+      }
+      if (superDeal) {
+        params.is_superdeal = 1
+      }
+      router.push({ name: 'marketTrack', query: filterParams({ ...params }) })
+    }
+
+    function jumpToShopItemList(date) {
+      const params = {
+        Cpage: state.market,
+        date,
+        platform_shop_code: encodeURIComponent(state.platform_shop_code)
+      }
+      router.push({
+        name: 'analysisItemList',
+        query: filterParams({ ...params })
+      })
+    }
+
+    function jumpToAds(date, type, adType) {
+      const params = {
+        Cpage: state.market,
+        date,
+        type: adType,
+        platform_shop_code: encodeURIComponent(state.platform_shop_code)
+      }
+      if (type === 'shop') {
+        router.push({
+          name: 'analysisShopAd',
+          query: filterParams({ ...params })
+        })
+      } else {
+        router.push({
+          name: 'analysisItemAd',
+          query: filterParams({ ...params })
+        })
+      }
+    }
+
+    return {
+      ...toRefs(state),
+      getData,
+      download,
+      disabledDate
+    }
+  }
+}
+</script>
+<style lang="scss" scoped></style>

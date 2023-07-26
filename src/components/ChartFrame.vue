@@ -1,23 +1,32 @@
 <template>
   <div :id="chartId + 'Frame'">
     <div class="Frameborder">
-      <div :class="['header', collapse && isCollapse ? 'slide-down' : '', collapse && !isCollapse ? 'slide-up' : '']" @click="handleClick">
+      <div
+        :class="[
+          'header',
+          collapse && isCollapse ? 'slide-down' : '',
+          collapse && !isCollapse ? 'slide-up' : ''
+        ]"
+        @click="handleClick"
+      >
         <h4>
           <slot name="title"></slot>
         </h4>
         <q-space />
 
-        <slot name="btns" v-if="getAllAuthEnt('CsvDownload')">
+        <slot name="btns">
           <NormalBtn
             class="btn"
             label="XLS DL"
             iconLeft="fas fa-download"
+            v-if="getAllAuthEnt('CsvDownload')"
             @click.stop="emitDownload('xls')"
           ></NormalBtn>
           <NormalBtn
             class="btn"
             label="CSV DL"
             iconLeft="fas fa-download"
+            v-if="getAllAuthEnt('CsvDownload')"
             @click.stop="emitDownload('csv')"
           ></NormalBtn>
         </slot>
@@ -25,17 +34,19 @@
       <div class="main" v-show="!isCollapse">
         <slot name="content"></slot>
       </div>
-      <div class="b-flex b-justify-center main" v-if="collapse && isCollapse" >
-        <q-icon name="fas fa-chevron-down" style="color:#ccc"></q-icon>
+      <div class="b-flex b-justify-center main" v-if="collapse && isCollapse">
+        <q-icon name="fas fa-chevron-down" style="color: #ccc"></q-icon>
       </div>
     </div>
   </div>
 </template>
 <script>
-import NormalBtn from './NormalBtn'
-import store from 'src/store/index.js'
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
+
+import store from 'src/store/index.js'
+
+import NormalBtn from './NormalBtn'
 export default {
   name: 'chartFrame',
   props: {
@@ -57,7 +68,13 @@ export default {
     const route = useRouter()
     const observer = ref(null)
     onMounted(() => {
-      const dom = document.querySelector('.Frameborder')
+      let dom
+      if (props.chartId) {
+        dom = document.querySelector('#' + props.chartId + 'Frame')
+      } else {
+        dom = document.querySelector('.Frameborder')
+      }
+
       observer.value = new ResizeObserver(function (entries) {
         emit('resize')
       })
@@ -73,10 +90,17 @@ export default {
       }
     })
     function getAllAuthEnt(auth) {
-      if (route.currentRoute.value.fullPath.indexOf('ent') > -1 || route.currentRoute.value.fullPath.indexOf('growth') > -1) {
+      if (
+        route.currentRoute.value.fullPath.indexOf('statEnt') > -1 ||
+        route.currentRoute.value.fullPath.indexOf('growth') > -1
+      ) {
         return store.getters['example/getAllAuthEnt'](auth)
       } else {
-        return store.getters['example/getAllAuthPro'](auth)
+        if (auth === 'CsvDownload') {
+          return !store.getters['example/getAllAuthPro']('CsvDownloadForbidden')
+        } else {
+          return store.getters['example/getAllAuthPro'](auth)
+        }
       }
     }
 
@@ -134,12 +158,12 @@ h4 {
   margin: 1px;
   border-top: unset;
   border-radius: 0px 0px 8px 8px;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 .slide-up {
-  cursor: url(src/assets/img/cursor-slideup-gray.ico),auto;
+  cursor: url(src/assets/img/cursor-slideup-gray.ico), auto;
 }
 .slide-down {
-  cursor: url(src/assets/img/cursor-slidedown-gray.ico),auto;
+  cursor: url(src/assets/img/cursor-slidedown-gray.ico), auto;
 }
 </style>

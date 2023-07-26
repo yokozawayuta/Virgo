@@ -1,0 +1,348 @@
+<template>
+  <div class="breadCrumb">
+    <template v-for="(item, index) in data" :key="index">
+      <span class="split" v-if="index !== 0">></span>
+      <Render
+        :render="
+          (h, scope, $index) => {
+            return h(
+              'span',
+              {
+                id: 'contentLevel' + ($index + 1),
+                style: scope.style,
+                onClick: () => {
+                  linkTo(scope.name, scope.param)
+                }
+              },
+              scope.title
+            )
+          }
+        "
+        :params="{
+          cursor: item.cursor,
+          style: item.style,
+          name: item.linkName,
+          param: item.linkParam,
+          title: item.title
+        }"
+        :index="index"
+      />
+    </template>
+  </div>
+</template>
+<script>
+import { defineComponent, reactive, toRefs, watch } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+
+import { $t } from 'src/boot/i18n'
+
+import Render from 'src/components/pages/item/RenderOld'
+
+export default defineComponent({
+  name: 'itemBreadcrumb',
+  components: { Render },
+  props: {
+    filterKeyword: {
+      default: ''
+    },
+    catalogId: {
+      default: 0
+    },
+    catalogTitle: {
+      default: 'ALL'
+    },
+    itemTitle: {
+      default: '(not set)'
+    },
+    track_type: {
+      default: 'price'
+    }
+  },
+  setup(props) {
+    const router = useRouter()
+    const route = useRoute()
+    const market = route.query?.Cpage || 'Rakuten'
+
+    const linkTo = (name, param) => {
+      const market = route.query?.Cpage || 'rakuten'
+      if (name !== '') {
+        router.push({ name, query: { ...param, Cpage: market } })
+      }
+    }
+    const state = reactive({
+      data: []
+    })
+    const path = router.currentRoute.value.path
+    const query = route.query
+
+    const init = () => {
+      state.data.push(
+        {
+          style: { cursor: 'unset', color: '#333' },
+          linkName: '',
+          linkParam: { catalogId: props.catalogId },
+          title: market
+        },
+        {
+          style: { cursor: 'pointer', color: '#337ab7' },
+          linkName: 'catalogList',
+          linkParam: { catalogId: props.catalogId },
+          title: $t('$itemAnalysis')
+        }
+      )
+      switch (path) {
+        case '/item/catalogList':
+          state.data.push({
+            style: { cursor: 'unset', color: '#333' },
+            linkName: '',
+            linkParam: { catalogId: props.catalogId },
+            title: $t('$allFolders')
+          })
+          // filter by Keyword
+          if (props.filterKeyword !== '') {
+            state.data.push({
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: { catalogId: props.catalogId },
+              title: `「${props.filterKeyword}」で検索`
+            })
+          }
+          break
+
+        case '/item/search':
+          state.data.push(
+            {
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: { catalogId: props.catalogId },
+              title: $t('$allFolders')
+            },
+            {
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: { catalogId: props.catalogId },
+              title: props.catalogTitle
+            },
+            {
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'itemListItem',
+              linkParam: { catalogId: props.catalogId },
+              title: $t('$itemAll')
+            },
+            {
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: { catalogId: props.catalogId },
+              title: $t('$searchItem')
+            }
+          )
+
+          break
+
+        case '/item/itemList':
+          state.data.push({
+            style: { cursor: 'pointer', color: '#337ab7' },
+            linkName: 'catalogList',
+            linkParam: {},
+            title: $t('$allFolders') // フォルダ一覧
+          })
+          if (props.catalogTitle !== 'ALL') {
+            state.data.push({
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: { catalogName: props.catalogTitle },
+              title: props.catalogTitle // フォルダの名前
+            })
+          } else {
+            state.data.push({
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: {},
+              title: 'ALL' // フォルダの名前
+            })
+          }
+          state.data.push({
+            style: { cursor: 'unset', color: '#333' },
+            linkName: '',
+            linkParam: {},
+            title: $t('$itemAll') // 商品一覧
+          })
+          // filter by Keyword
+          if (props.filterKeyword !== '') {
+            state.data.push({
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: { catalogId: props.catalogId },
+              title: `「${props.filterKeyword}」で検索`
+            })
+          }
+          break
+
+        case '/item/trend':
+          state.data.push(
+            {
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: { catalogId: props.catalogId },
+              title: $t('$allFolders')
+            },
+            {
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: { catalogId: props.catalogId },
+              title: props.catalogTitle
+            },
+            {
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: { catalogId: props.catalogId },
+              title: $t('$trendItem')
+            }
+          )
+          break
+
+        case '/item/track':
+          state.data.push(
+            {
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: { catalogId: props.catalogId },
+              title: $t('$allFolders')
+            },
+            {
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: { catalogId: props.catalogId },
+              title: 'ALL'
+            },
+            {
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: { catalogId: 0 },
+              title: $t('$trackItem')
+            }
+          )
+          break
+
+        case '/item/itemListTrack':
+          if (query.type === 'price' || history.state.type === 'price') {
+            state.data.push(
+              {
+                style: { cursor: 'pointer', color: '#337ab7' },
+                linkName: 'catalogList',
+                linkParam: { catalogId: props.catalogId },
+                title: $t('$allFolders')
+              },
+              {
+                style: { cursor: 'unset', color: '#333' },
+                linkName: '',
+                linkParam: { catalogId: props.catalogId },
+                title: $t('$itemListTrackPrice')
+              }
+            )
+          } else if (query.type === 'title') {
+            state.data.push(
+              {
+                style: { cursor: 'pointer', color: '#337ab7' },
+                linkName: 'catalogList',
+                linkParam: { catalogId: props.catalogId },
+                title: $t('$allFolders')
+              },
+              {
+                style: { cursor: 'unset', color: '#333' },
+                linkName: '',
+                linkParam: { catalogId: props.catalogId },
+                title: $t('$itemListTrackTitle')
+              }
+            )
+          }
+          break
+
+        case '/item/compareItem':
+          state.data.push(
+            {
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: { catalogId: props.catalogId },
+              title: $t('$allFolders')
+            },
+            {
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: { catalogId: props.catalogId },
+              title: props.catalogTitle
+            },
+            {
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'itemListItem',
+              linkParam: { catalogId: props.catalogId },
+              title: $t('$itemAll')
+            },
+            {
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: { catalogId: props.catalogId },
+              title: $t('$pastData')
+            }
+          )
+          break
+
+        case '/item/detail':
+          state.data.push(
+            {
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: { catalogId: props.catalogId },
+              title: $t('$allFolders')
+            },
+            {
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: { catalogId: props.catalogId },
+              title: props.catalogTitle
+            },
+            {
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'itemListItem',
+              linkParam: { catalogId: props.catalogId },
+              title: $t('$itemAll')
+            },
+            {
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: '',
+              title: props.itemTitle
+            },
+            {
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: '',
+              title: $t('$itemDetail')
+            }
+          )
+          break
+      }
+    }
+    init()
+
+    watch(
+      () => props.itemTitle,
+      (newVal) => {
+        state.data = []
+        init()
+      },
+      () => props.catalogTitle,
+      (newVal) => {
+        state.data = []
+        init()
+      }
+    )
+
+    return {
+      market,
+      linkTo,
+      ...toRefs(state)
+    }
+  }
+})
+</script>

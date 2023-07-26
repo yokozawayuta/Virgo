@@ -1,0 +1,159 @@
+<template>
+  <NormalBtn
+    class="btn"
+    :label="label"
+    :iconLeft="iconLeft"
+    @click.stop="addDialog"
+  ></NormalBtn>
+  <el-dialog
+    v-model="showDialog"
+    :title="$t('$caution')"
+    width="350px"
+    :show-close="false"
+    :append-to-body="true"
+    class="dialog-content"
+  >
+    <p>{{ $t('$stat_select_folder') }}</p>
+    <el-select v-model="categoryId" @change="setSubType">
+      <el-option
+        v-for="item in folderList"
+        :key="item.catalog_id"
+        :label="item.catalog_title"
+        :value="item.catalog_id"
+      />
+    </el-select>
+    <p>
+      {{ $t('$stat_add_item_title8') }}
+      <span class="red">{{ folderNum }}</span>
+      {{ $t('$stat_add_item_title2') }}
+    </p>
+    <p>
+      {{ $t('$stat_add_item_title9') }}
+      <span class="red">{{ totalNum - noticeNum }}</span>
+      {{ $t('$stat_add_item_title3') }}
+    </p>
+    <p>{{ $t('$stat_sure_add') }}</p>
+    <span class="center">
+      <el-button @click="showDialog = false" class="popu-button">
+        {{ $t('$cancel2') }}
+      </el-button>
+      <el-button @click="addItem" class="popu-button">
+        {{ $t('$confirm2') }}
+      </el-button>
+    </span>
+  </el-dialog>
+  <el-dialog
+    v-model="errorDialog"
+    :title="$t('$stat_add_item_title17')"
+    width="460px"
+    :show-close="false"
+    :append-to-body="true"
+    class="dialog-content dialog-content1"
+  >
+    <p>{{ $t('$stat_add_item_title10') }}</p>
+    <p>{{ $t('$stat_add_item_title11') }}</p>
+    <p>{{ $t('$stat_add_item_title12') }}</p>
+    <p>{{ $t('$stat_add_item_title13') }}</p>
+    <p>
+      <a
+        href="https://cs-support.nint.jp/knowledge/kb-tickets/new"
+        target="_blank"
+      >
+        {{ $t('$stat_add_item_title14') }}
+      </a>
+    </p>
+    <span class="center">
+      <el-button @click="errorDialog = false" class="waraning-button">
+        {{ $t('$confirm2') }}
+      </el-button>
+    </span>
+  </el-dialog>
+</template>
+<script>
+import { defineComponent, reactive, toRefs } from 'vue'
+import { useRouter } from 'vue-router'
+
+import { ElMessage } from 'element-plus'
+
+import { getCatalogList, noticeItems } from 'src/api/item'
+import { $t } from 'src/boot/i18n'
+
+import NormalBtn from 'src/components/NormalBtn'
+export default defineComponent({
+  components: { NormalBtn },
+  props: ['label', 'iconLeft', 'checked'],
+  setup(prop, { emit }) {
+    const route = useRouter()
+    const state = reactive({
+      showDialog: false,
+      categoryId: '',
+      folderList: [],
+      errorDialog: false,
+      noticeNum: 0,
+      totalNum: 0,
+      folderNum: 0
+    })
+    function addItem() {
+      const params = {
+        market: route.currentRoute.value.query?.Cpage || 'rakuten',
+        unique_item_codes: prop.checked.map((item) => {
+          return item.unique_item_code
+        }),
+        catalog_id: state.categoryId
+      }
+      noticeItems(params).then((res) => {
+        if (res.data.code === 20000) {
+          state.showDialog = false
+          state.successDialog = true
+          if (res.data.data.success * 1 > 0) {
+            if (res.data.data.success * 1 <= state.totalNum - state.noticeNum) {
+              ElMessage.success(
+                $t('$stat_add_item_analysis') + $t('$stat_add_item_title15')
+              )
+            } else {
+              ElMessage.error(
+                $t('$stat_add_item_analysis') + $t('$stat_add_item_title16')
+              )
+            }
+          } else {
+            ElMessage.warning($t('$shop_tableName32'))
+          }
+        } else {
+          ElMessage.error(res.data.message)
+        }
+      })
+    }
+    function getData() {
+      getCatalogList({
+        market: route.currentRoute.value.query?.Cpage || 'rakuten',
+        need_count: 1
+      }).then((res) => {
+        if (res.data.code === 20000) {
+          state.noticeNum = res.data.data.notice_item_count
+          state.totalNum = res.data.data.notice_item_limit
+          state.categoryId = res.data.data.list[0].catalog_id
+          state.folderList = res.data.data.list
+          state.folderNum = res.data.data.list[0].item_count || 0
+          state.showDialog = true
+        }
+      })
+    }
+    function addDialog() {
+      getData()
+    }
+    function setSubType(param) {
+      state.folderList.forEach((item) => {
+        if (item.catalog_id === param) {
+          state.folderNum = item.item_count
+        }
+      })
+    }
+    return {
+      ...toRefs(state),
+      addItem,
+      addDialog,
+      setSubType
+    }
+  }
+})
+</script>
