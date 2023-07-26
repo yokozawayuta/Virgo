@@ -133,6 +133,7 @@
         :emptyReport="emptyReport"
         :data="data"
       ></CategoryGrowthChart>
+      <AnalyzeShop :key="reportType + key" v-if="reportType === 9" />
     </div>
 
     <div
@@ -187,6 +188,11 @@
         :defaultCondition="defaultCondition"
         :ref="'ref' + reportType"
       ></CategoryGrowthCondition>
+      <AnalyzeShopCondition
+        v-if="reportType === 9 && settingVisible"
+        :defaultCondition="defaultCondition"
+        :ref="'ref' + reportType"
+      />
       <template #footer>
         <div class="b-flex b-justify-center">
           <NButton
@@ -379,7 +385,9 @@ import {
   NewRankOrHotItemCondition,
   NewRankOrHotItemChart,
   CategoryGrowthChart,
-  CategoryGrowthCondition
+  CategoryGrowthCondition,
+  AnalyzeShop,
+  AnalyzeShopCondition
 } from './dashboard.js'
 import fakeData from './fakeData.json'
 import ShopCompetitionCondition from './shopCompetition/shopCompetitionCondition.vue'
@@ -403,7 +411,9 @@ export default {
     NewRankOrHotItemCondition,
     NewRankOrHotItemChart,
     CategoryGrowthChart,
-    CategoryGrowthCondition
+    CategoryGrowthCondition,
+    AnalyzeShop,
+    AnalyzeShopCondition
   },
   emits: ['refresh'],
   props: {
@@ -430,7 +440,8 @@ export default {
       5: '【 ' + $t('$dashboard_report_5') + '】',
       6: '【 ' + $t('$dashboard_report_6') + '】',
       7: '【 ' + $t('$dashboard_report_7') + '】',
-      8: '【 ' + $t('$dashboard_report_8') + '】'
+      8: '【 ' + $t('$dashboard_report_8') + '】',
+      9: '【 ' + $t('$dashboard_report_11') + '】'
     }
 
     // 如果传入reportId 就是有条件已生成的report 否则就是一个空report
@@ -459,6 +470,7 @@ export default {
       ref6: null,
       ref7: null,
       ref8: null,
+      ref9: null,
       key: 1,
       authError: false
     })

@@ -125,6 +125,7 @@ export default {
   $dashboard_report_8: '価格追跡中リスト',
   $dashboard_report_9: '価格追跡',
   $dashboard_report_10: '改名追跡',
+  $dashboard_report_11: 'ショップ簡易分析',
   $dashboard_date: '日付範囲',
   $dashboard_title_change: '商品名変更',
   $dashboard_new: '新',

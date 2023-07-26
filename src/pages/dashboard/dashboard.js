@@ -9,5 +9,7 @@ export { default as NewRankOrHotItemChart } from './newRankOrHotItem/NewRankOrHo
 export { default as NewRankOrHotItemCondition } from './newRankOrHotItem/NewRankOrHotItemCondition.vue'
 export { default as CategoryGrowthChart } from './categoryGrowth/CategoryGrowthChart.vue'
 export { default as CategoryGrowthCondition } from './categoryGrowth/CategoryGrowthCondition.vue'
+export { default as AnalyzeShop } from './analyzeShop/AnalyzeShop.vue'
+export { default as AnalyzeShopCondition } from './analyzeShop/AnalyzeShopCondition.vue'
 export { default as Report } from './Report.vue'
 export { default as Category } from './compentent/category.vue'
