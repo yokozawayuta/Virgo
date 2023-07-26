@@ -198,7 +198,7 @@ export default {
         {
           width: 80,
           prop: 'item_image',
-          fixed: true,
+          // fixed: true,
           render(h, scope) {
             const img = scope.item_image ? scope.item_image : ''
             const url = getSmallImg(state.market, img)
@@ -255,7 +255,7 @@ export default {
         },
         {
           label: $t('$category'),
-          minWidth: 145,
+          minWidth: 130,
           prop: 'index',
           render(h, scope) {
             const html = () => {
@@ -266,7 +266,7 @@ export default {
                     h(
                       'span',
                       {
-                        class: 'table-title',
+                        class: 'genre-text',
                         onClick: () => {
                           const query = () => {
                             if (index === 0) {
@@ -317,12 +317,12 @@ export default {
                 return ''
               }
             }
-            return h('div', { class: 'table-category' }, [h(html)])
+            return h('div', { class: 'table-category genre' }, [h(html)])
           }
         },
         {
           label: $t('$shopName'),
-          minWidth: 80,
+          minWidth: 90,
           prop: 'shop_title',
           render(h, scope) {
             return h(
@@ -347,13 +347,13 @@ export default {
         },
         {
           label: state.market === 'amazon' ? $t('$price3') : $t('$price2'),
-          minWidth: 70,
+          minWidth: 50,
           prop: 'price',
           sortable: 'custom'
         },
         {
           label: $t('$freePostage'),
-          minWidth: 30,
+          minWidth: 24,
           prop: 'free_postage',
           render(h, scope) {
             return h('div', {}, [
@@ -372,7 +372,7 @@ export default {
         },
         {
           label: $t('$inventory'),
-          minWidth: 30,
+          minWidth: 24,
           prop: 'has_inventory',
           render(h, scope) {
             return h(
@@ -395,7 +395,7 @@ export default {
         },
         {
           label: $t('$point'),
-          minWidth: 30,
+          minWidth: 24,
           prop: 'point',
           render(h, scope) {
             return h(
@@ -411,11 +411,11 @@ export default {
         {
           label: $t('$lastSaleAll'),
           prop: 'last_total',
-          minWidth: 400,
+          // minWidth: 400,
           children: [
             {
               label: $t('$7days'),
-              minWidth: 80,
+              // minWidth: 80,
               headerRender(h, scope) {
                 let str = ''
                 if (state.market === 'rakuten') {
@@ -446,21 +446,21 @@ export default {
                   label: $t('$sales'),
                   prop: 'last_7_sales',
                   sortable: 'custom',
-                  width: 70,
+                  width: 40,
                   fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
                   prop: 'last_7_num',
                   sortable: 'custom',
-                  width: 65,
+                  width: 26,
                   fitColumn: true
                 }
               ]
             },
             {
               label: $t('$14days'),
-              minWidth: 80,
+              // minWidth: 80,
               headerRender(h, scope) {
                 let str = ''
                 if (state.market === 'rakuten') {
@@ -490,14 +490,14 @@ export default {
                 {
                   label: $t('$sales'),
                   prop: 'last_14_sales',
-                  width: 70,
+                  width: 40,
                   sortable: 'custom',
                   fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
                   prop: 'last_14_num',
-                  width: 65,
+                  width: 26,
                   sortable: 'custom',
                   fitColumn: true
                 }
@@ -505,7 +505,7 @@ export default {
             },
             {
               label: $t('$30days'),
-              minWidth: 80,
+              // minWidth: 80,
               headerRender(h, scope) {
                 let str = ''
                 if (state.market === 'rakuten') {
@@ -535,14 +535,14 @@ export default {
                 {
                   label: $t('$sales'),
                   prop: 'last_30_sales',
-                  width: 70,
+                  width: 40,
                   sortable: 'custom',
                   fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
                   prop: 'last_30_num',
-                  width: 65,
+                  width: 26,
                   sortable: 'custom',
                   fitColumn: true
                 }
@@ -552,19 +552,19 @@ export default {
         },
         {
           label: $t('$reviewNum2'),
-          width: 60,
+          minWidth: 44,
           prop: 'review_num',
           sortable: 'custom'
         },
         {
           label: $t('$evaluation'),
-          width: 45,
+          minWidth: 36,
           prop: 'review_rate',
           sortable: 'custom'
         },
         {
           label: $t('$addTime'),
-          width: 90,
+          minWidth: 48,
           prop: 'notice_date',
           sortable: 'custom'
         },
@@ -572,7 +572,7 @@ export default {
           label: $t('$track'),
           width: 80,
           prop: 'index',
-          fixed: 'right',
+          // fixed: 'right',
           render(h, scope) {
             const priceValue = () => {
               return scope.status?.price_track ? $t('$open') : $t('$close')
@@ -603,7 +603,7 @@ export default {
         {
           label: $t('$operate'),
           width: 55,
-          fixed: 'right',
+          // fixed: 'right',
           render(h, scope) {
             return h(
               ElTooltip,
@@ -819,6 +819,18 @@ export default {
 
 :deep(.el-table th.el-table__cell) {
   padding: 4px 0;
+}
+
+:deep(.el-table .cell a) {
+  color: #3a6fab;
+}
+
+:deep(.el-table .cell .genre-text) {
+  color: #3a6fab;
+}
+
+:deep(.el-table .cell .genre) {
+  line-height: 1.4286;
 }
 
 :deep(.el-table th .cell) {

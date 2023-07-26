@@ -218,7 +218,7 @@ export default defineComponent({
       {
         width: 80,
         prop: 'item_image',
-        fixed: true,
+        // fixed: true,
         render(h, scope) {
           const img = scope.item_image ? scope.item_image : ''
           const url = getSmallImg(state.market, img)
@@ -241,7 +241,7 @@ export default defineComponent({
       // itemTitle
       {
         label: $t('$itemName'),
-        minWidth: 170,
+        minWidth: 140,
         prop: 'item_title',
         render(h, scope) {
           const trimmed =
@@ -277,7 +277,7 @@ export default defineComponent({
       // genre
       {
         label: $t('$category'),
-        minWidth: 110,
+        minWidth: 80,
         prop: 'index',
         render(h, scope) {
           const html = () => {
@@ -347,13 +347,13 @@ export default defineComponent({
               )
             }
           }
-          return h('div', { class: 'table-category' }, [h(html)])
+          return h('div', { class: 'table-category genre' }, [h(html)])
         }
       },
       // shop name
       {
         label: $t('$shopName'),
-        minWidth: 50,
+        minWidth: 90,
         prop: 'shop_title',
         render(h, scope) {
           return h(
@@ -379,7 +379,7 @@ export default defineComponent({
       // price
       {
         label: route.query?.Cpage === 'amazon' ? $t('$price3') : $t('$price2'),
-        width: 90,
+        minWidth: 50,
         prop: 'price',
         sortable: 'custom',
         render(_, scope) {
@@ -389,7 +389,7 @@ export default defineComponent({
       // ads
       {
         label: $t('$advertise'),
-        width: 45,
+        minWidth: 30,
         prop: 'has_ads',
         render(h, scope) {
           return h('div', {}, [
@@ -425,32 +425,30 @@ export default defineComponent({
               )
             ])
           }
-        },
-        // stock
-        {
-          label: $t('$inventory'),
-          minWidth: 30,
-          prop: 'has_inventory',
-          render(h, scope) {
-            return h('div', {}, [
-              h(
-                'span',
-                {
-                  class:
-                    scope.has_inventory === true
-                      ? 'postage-green'
-                      : 'postage-red'
-                },
-                scope.has_inventory === true
-                  ? $t('$isInventory')
-                  : $t('$notInventory')
-              )
-            ])
-          }
         }
       )
     }
     state.tableName.push(
+      // stock
+      {
+        label: $t('$inventory'),
+        minWidth: 30,
+        prop: 'has_inventory',
+        render(h, scope) {
+          return h('div', {}, [
+            h(
+              'span',
+              {
+                class:
+                  scope.has_inventory === true ? 'postage-green' : 'postage-red'
+              },
+              scope.has_inventory === true
+                ? $t('$isInventory')
+                : $t('$notInventory')
+            )
+          ])
+        }
+      },
       // point
       {
         label: $t('$point'),
@@ -470,7 +468,7 @@ export default defineComponent({
       // sales
       {
         label: $t('$lastSaleAll'),
-        minWidth: 400,
+        // minWidth: 200,
         prop: 'last_total',
         children: [
           // 1week
@@ -507,11 +505,11 @@ export default defineComponent({
                 ]
               )
             },
-            width: 80,
+            // minWidth: 66,
             children: [
               {
                 label: $t('$sales'),
-                width: 70,
+                minWidth: 40,
                 prop: 'last_7_sales',
                 sortable: 'custom',
                 fitColumn: true,
@@ -521,7 +519,7 @@ export default defineComponent({
               },
               {
                 label: $t('$quantity'),
-                width: 70,
+                minWidth: 26,
                 prop: 'last_7_num',
                 sortable: 'custom',
                 fitColumn: true,
@@ -534,7 +532,7 @@ export default defineComponent({
           // 2week
           {
             label: $t('$14days'),
-            width: 80,
+            // minWidth: 66,
             headerRender(h, _) {
               const messageFor14days = () => {
                 switch (state.market) {
@@ -569,7 +567,7 @@ export default defineComponent({
             children: [
               {
                 label: $t('$sales'),
-                width: 70,
+                minWidth: 40,
                 prop: 'last_14_sales',
                 sortable: 'custom',
                 fitColumn: true,
@@ -579,7 +577,7 @@ export default defineComponent({
               },
               {
                 label: $t('$quantity'),
-                width: 70,
+                minWidth: 26,
                 prop: 'last_14_num',
                 sortable: 'custom',
                 fitColumn: true,
@@ -592,7 +590,7 @@ export default defineComponent({
           // 1month
           {
             label: $t('$30days'),
-            width: 80,
+            // minWidth: 66,
             headerRender(h, _) {
               const messageFor30days = () => {
                 switch (state.market) {
@@ -623,7 +621,7 @@ export default defineComponent({
             children: [
               {
                 label: $t('$sales'),
-                width: 70,
+                minWidth: 40,
                 prop: 'last_30_sales',
                 sortable: 'custom',
                 fitColumn: true,
@@ -633,7 +631,7 @@ export default defineComponent({
               },
               {
                 label: $t('$quantity'),
-                width: 70,
+                minWidth: 26,
                 prop: 'last_30_num',
                 sortable: 'custom',
                 fitColumn: true,
@@ -643,13 +641,12 @@ export default defineComponent({
               }
             ]
           }
-        ],
-        width: 360
+        ]
       },
       // review
       {
         label: $t('$reviewNum2'),
-        width: 60,
+        minWidth: 45,
 
         prop: 'review_num',
         sortable: 'custom'
@@ -657,14 +654,14 @@ export default defineComponent({
       // rating
       {
         label: $t('$evaluation'),
-        width: 45,
+        minWidth: 45,
         prop: 'review_rate',
         sortable: 'custom'
       },
       // date
       {
         label: $t('$addTime'),
-        width: 90,
+        minWidth: 45,
         prop: 'notice_date',
         sortable: 'custom',
         render(h, scope) {
@@ -676,7 +673,7 @@ export default defineComponent({
         label: $t('$track'),
         width: 80,
         prop: 'index',
-        fixed: 'right',
+        // fixed: 'right',
         render(h, scope) {
           return h('div', {}, [
             h(ItemSetTrackItemBtn, {
@@ -702,7 +699,7 @@ export default defineComponent({
       {
         label: $t('$operate'),
         width: 55,
-        fixed: 'right',
+        // fixed: 'right',
         render(h, scope) {
           return h(
             ElTooltip,
@@ -762,7 +759,7 @@ export default defineComponent({
         },
         label: $t('$choose'),
         width: 30,
-        fixed: 'right',
+        // fixed: 'right',
         render(h, scope) {
           const vnode = h('input', {
             type: 'checkbox',
@@ -1111,6 +1108,14 @@ export default defineComponent({
 :deep(.el-form-item__label) {
   font-weight: bold;
   line-height: 250%;
+}
+
+:deep(.el-table .cell a) {
+  color: #3a6fab;
+}
+
+:deep(.el-table .cell .genre) {
+  line-height: 1.4286;
 }
 
 :deep(.el-table th .cell) {
