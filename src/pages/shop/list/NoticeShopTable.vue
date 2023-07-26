@@ -124,7 +124,7 @@ export default {
     const tableNameList = [
       {
         label: $t('$shop_list_20'),
-        minWidth: 110,
+        minWidth: 130,
         render(h, row) {
           let paypay = ''
           if (row.is_paypay * 1) {
