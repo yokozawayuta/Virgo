@@ -74,7 +74,7 @@ export default defineComponent({
       showNoData: false,
       chartId: 'rankline',
       styleHeight: { height: 'auto', minHeight: '550px' },
-      result: inject('trendRankResult'),
+      result: inject('trendDailySales'),
       option: {
         xAxis: { data: [], axisLabel: { rotate: 45 } },
         series: []
@@ -84,6 +84,8 @@ export default defineComponent({
     const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
 
     const generateChart = () => {
+      console.log(state.result)
+      // TODO: ココカラ下
       const list = state.result.list
       const dates = state.result.dates
 

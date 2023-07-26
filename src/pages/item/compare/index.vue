@@ -1,6 +1,18 @@
 <template>
   <ItemBreadcrumbOld v-if="!isShop" />
   <div class="main-box item">
+    <ItemCompareDailyCondition
+      v-if="market == 'amazon'"
+      :conditionState="conditionState"
+      @get-result="getTrendSales"
+    />
+    <ItemCompareDailyChart
+      v-if="market == 'amazon'"
+      type="day"
+      class="q-mt-md"
+      :key="chartKey"
+      @download="handleDownload"
+    />
     <Sales
       :loading="loading"
       @download="handleDownload"
@@ -26,11 +38,10 @@ import {
   ref,
   provide,
   watch,
-  nextTick
+  nextTick,
+  onMounted
 } from 'vue'
 import { useRoute } from 'vue-router'
-
-// import { cloneDeep } from 'lodash'
 
 import {
   getItemsTrendRank,
@@ -43,8 +54,11 @@ import { NDownLoad } from 'src/util/download'
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
 import Ranking from 'src/components/pages/item/compare/Ranking.vue'
 import Sales from 'src/components/pages/item/compare/Sales.vue'
+import ItemCompareDailyChart from 'src/components/pages/item/compare/partials/ItemCompareDailyChart.vue'
+import ItemCompareDailyCondition from 'src/components/pages/item/compare/partials/ItemCompareDailyCondition.vue'
 import ItemCompareResultTable from 'src/components/pages/item/compare/partials/ItemCompareResultTable.vue'
 
+import { initDate } from 'src/pages/shop/commonJs/date'
 import { getCompareShop } from 'src/pages/shop/list/compare/compare.js'
 export default defineComponent({
   name: 'ItemCompareIndex',
@@ -52,7 +66,9 @@ export default defineComponent({
     ItemBreadcrumbOld,
     Sales,
     Ranking,
-    ItemCompareResultTable
+    ItemCompareResultTable,
+    ItemCompareDailyCondition,
+    ItemCompareDailyChart
   },
   provides: ['dateStart', 'dateEnd', 'monthlySalesResult', 'trendRankResult'],
   setup(_, { emit }) {
@@ -102,7 +118,7 @@ export default defineComponent({
       if (state.result) {
         state.result.value = null
       }
-      // const checked = cloneDeep(checkedUniqueItemCodesRef.value)
+
       let uic = []
       const itemData = state.isShop
         ? getCompareShop((route.query.Cpage || 'rakuten') + 'NewItemIds')
@@ -112,15 +128,6 @@ export default defineComponent({
       uic = itemData.map((item) => {
         return item.unique_item_code
       })
-      // if (state.isShop) {
-
-      // } else {
-      //   uic =
-      //     checked?.length !== 0 &&
-      //     checked?.length < state.uniqueItemCodes?.length
-      //       ? checked
-      //       : state.uniqueItemCodes
-      // }
 
       const params = {
         market: state.market,
@@ -157,19 +164,6 @@ export default defineComponent({
       if (!dayStartRef.value || !dayEndRef.value || !uic) {
         return
       }
-      // if (!state.isShop) {
-      //   if (!dayStartRef.value || !dayEndRef.value || !state.uniqueItemCodes) {
-      //     return
-      //   }
-      //   const checked = cloneDeep(checkedUniqueItemCodesRef.value)
-      //   uic =
-      //     checked?.length !== 0 &&
-      //     checked?.length < state.uniqueItemCodes?.length
-      //       ? checked
-      //       : state.uniqueItemCodes
-      // } else {
-
-      // }
 
       const params = {
         market: state.market,
@@ -212,6 +206,36 @@ export default defineComponent({
       })
     }
 
+    // for amazon
+    const trendDailySalesRef = ref('')
+    provide('trendDailySales', trendDailySalesRef)
+    const isLoading3 = ref(false)
+    const { dateStart, dateEnd } = initDate('amazon')
+
+    const conditionState = reactive({
+      market: 'amazon',
+      date_type: 'day',
+      reportType: 1,
+      unique_item_code: state.uniqueItemCodes,
+      startDate: dateStart,
+      endDate: dateEnd
+    })
+
+    const currentBreadCrumb = ref([])
+    const getTrendSales = async () => {
+      isLoading3.value = true
+      const params = {
+        market: conditionState.market,
+        unique_item_codes: conditionState.unique_item_code,
+        date_type: conditionState.date_type,
+        date_start: conditionState.startDate,
+        date_end: conditionState.endDate
+      }
+      const response = await getItemsTrendSales(params)
+      trendDailySalesRef.value = response.data.data.list
+      isLoading3.value = false
+    }
+
     watch(
       () => dayStartRef.value,
       () => {
@@ -221,7 +245,16 @@ export default defineComponent({
       }
     )
 
+    onMounted(() => {
+      Promise.all([getTrendSales()]).finally(() => {
+        //
+      })
+    })
+
     return {
+      conditionState,
+      getTrendSales,
+      currentBreadCrumb,
       validate,
       handleDownload,
       fetchData,
