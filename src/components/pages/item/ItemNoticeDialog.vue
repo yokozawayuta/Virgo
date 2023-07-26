@@ -65,7 +65,11 @@ export default defineComponent({
       }
       noticeItems(params)
         .then((res) => {
-          ElMessage.success(res.data.data.success + $t('$itemTrackSuccess'))
+          if (res.data.data.success > 0) {
+            ElMessage.success(res.data.data.success + $t('$itemTrackSuccess'))
+          } else {
+            ElMessage.warning($t('$itemTrackAlreadyInFolder'))
+          }
           clearAllCheckbox()
         })
         .catch((res) => {

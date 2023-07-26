@@ -139,6 +139,7 @@ export default {
   $filteredByCategoryLv1: '第1階層ジャンルでフィルタしました。',
   $confirmNoticeItem: 'を追跡しますか?',
   $itemTrackSuccess: '件の追跡に成功しました',
+  $itemTrackAlreadyInFolder: '商品は既にフォルダに入っています。',
   $gotoItemDetail: '商品詳細',
   $gotoItemInCatalog: '商品一覧',
   $gotoItemTrend: '商品情勢',
