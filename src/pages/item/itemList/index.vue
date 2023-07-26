@@ -19,26 +19,24 @@
           {{ $t('$itemAll') }}
         </span>
       </div>
-      <div class="tab2 link" v-if="catalogId > 0" @click="linkTo('itemTrend')">
-        <span>
-          <q-icon name="fas fa-chart-line"></q-icon>
-          {{ $t('$trendItem') }}
-        </span>
-      </div>
-      <div class="tab2 link" v-if="catalogId > 0" @click="linkTo('itemTrack')">
-        <span>
-          <q-icon name="fa fa-fw fa-eye"></q-icon>
-          {{ $t('$trackItem') }}
-        </span>
-      </div>
       <div
-        v-if="market === 'amazon' && catalogId !== 0"
+        v-if="catalogId !== '0' && catalogId !== ''"
         class="tab2 link"
         @click="linkTo('itemTrend')"
       >
         <span>
           <q-icon name="fas fa-chart-line"></q-icon>
           {{ $t('$trendItem') }}
+        </span>
+      </div>
+      <div
+        v-if="catalogId > 0 && market !== 'amazon'"
+        class="tab2 link"
+        @click="linkTo('itemTrack')"
+      >
+        <span>
+          <q-icon name="fa fa-fw fa-eye"></q-icon>
+          {{ $t('$trackItem') }}
         </span>
       </div>
     </div>
@@ -66,10 +64,9 @@ import {
 import { useRouter, useRoute } from 'vue-router'
 
 import { ItemBreadcrumbOld, ItemBreadCrumb } from 'src/components/pages/item/'
-
-import Condition from 'src/pages/item/itemList/Condition'
-import ResultTable from 'src/pages/item/itemList/Table'
-import ResultTableAmazon from 'src/pages/item/itemList/TableAmazon'
+import Condition from 'src/components/pages/item/itemList/Condition.vue'
+import ResultTable from 'src/components/pages/item/itemList/Table.vue'
+import ResultTableAmazon from 'src/components/pages/item/itemList/TableAmazon.vue'
 
 export default defineComponent({
   components: {
@@ -100,6 +97,8 @@ export default defineComponent({
     provide('compareItems', compareItemsRef)
     const refreshRef = ref(false)
     provide('refresh', refreshRef)
+    const ngListRef = ref([])
+    provide('ngList', ngListRef)
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
       catalogId: null,
@@ -130,7 +129,7 @@ export default defineComponent({
       () => compareItemsRef.value.length,
       (newVal) => {
         localStorage.setItem(
-          'item-compareItems',
+          state.market + '-item-compareItems',
           JSON.stringify(compareItemsRef.value)
         )
       }
@@ -138,7 +137,7 @@ export default defineComponent({
 
     onMounted(() => {
       const status = JSON.parse(
-        localStorage.getItem('item-compareItems') || '[]'
+        localStorage.getItem(state.market + '-item-compareItems') || '[]'
       )
       if (status.length) {
         compareItemsRef.value = status
@@ -149,6 +148,7 @@ export default defineComponent({
     const isOld = true
     const currentBreadCrumb = ref([])
     return {
+      ngListRef,
       isOld,
       currentBreadCrumb,
       linkTo,

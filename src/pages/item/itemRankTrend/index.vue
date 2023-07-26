@@ -3,15 +3,9 @@
     <ItemBreadcrumbOld
       :catalogTitle="catalogTitle"
       :itemTitle="itemTitle"
-      v-if="isOld"
+      v-if="!form"
     />
-    <Suspense v-else>
-      <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
-      <template #fallback>
-        <p style="padding: 0 26px">Loading...</p>
-      </template>
-    </Suspense>
-    <div class="b-flex">
+    <div class="b-flex" v-if="!isShop">
       <div class="tab2 active2">
         <span>
           <q-icon name="fas fa-cubes"></q-icon>
@@ -21,7 +15,7 @@
       <div class="tab2 link" @click="linkTo('itemTrackFromItemList')">
         <span>
           <q-icon name="fas fa-chart-line"></q-icon>
-          {{ $t('$trackFromItemList') }}
+          {{ $t('$trackItem') }}
         </span>
       </div>
     </div>
@@ -33,29 +27,29 @@
 </template>
 
 <script>
-import { defineComponent, toRefs, reactive, ref } from 'vue'
+import { defineComponent, toRefs, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import { getItemInfo } from 'src/api/item'
 
-import { ItemBreadcrumbOld, ItemBreadCrumb } from 'src/components/pages/item/'
-
-import Daily from 'src/pages/item/itemRankTrend/Daily'
-import Monthly from 'src/pages/item/itemRankTrend/Monthly'
+import { ItemBreadcrumbOld } from 'src/components/pages/item/'
+import Daily from 'src/components/pages/item/itemRankTrend/Daily.vue'
+import Monthly from 'src/components/pages/item/itemRankTrend/Monthly.vue'
 
 export default defineComponent({
-  name: 'itemRankTrendindex',
+  name: 'itemRankTrendIndex',
   components: {
     ItemBreadcrumbOld,
-    ItemBreadCrumb,
     Monthly,
     Daily
   },
+  props: ['isShop'],
   setup() {
     const route = useRoute()
     const router = useRouter()
     const state = reactive({
       catalogTitle: '',
+      form: route.query?.form || '',
       market: route.query?.Cpage || 'rakuten',
       unique_item_codes: [],
       platform_shop_code: '',
@@ -63,6 +57,15 @@ export default defineComponent({
       catalogId: '',
       itemTitle: 'Loading...'
     })
+
+    const checkEncoded = (code) => {
+      const regex = /[@:]/
+      if (regex.test(code)) {
+        return code
+      } else {
+        return decodeURIComponent(code)
+      }
+    }
 
     const checkParams = async () => {
       const query = route.query
@@ -81,36 +84,44 @@ export default defineComponent({
       if (history.state?.catalogTitle !== '') {
         state.catalogTitle = history.state?.catalogTitle
       }
-      if (query?.unique_item_code !== '') {
+      if (query?.unique_item_code !== '' && query?.platform_shop_code === '') {
+        const uic =
+          state.platform_shop_code !== ''
+            ? [decodeURIComponent(query?.unique_item_code)]
+            : query?.unique_item_code
+
         const res = await getItemInfo({
           market: route.query?.Cpage || 'rakuten',
-          unique_item_codes: [query.unique_item_code]
+          unique_item_codes: [uic]
+        })
+        state.itemTitle = res.data.data.list[0].item_title
+      } else if (query?.unique_item_code !== '') {
+        const uic = checkEncoded(query.unique_item_code)
+        const res = await getItemInfo({
+          market: route.query?.Cpage || 'rakuten',
+          unique_item_codes: [uic]
         })
         state.itemTitle = res.data.data.list[0].item_title
       }
     }
     checkParams()
     const stateRef = toRefs(state)
+
     const linkTo = (name) => {
+      const uic = checkEncoded(route.query?.unique_item_code)
       router.push({
         name,
         state: {},
         query: {
           Cpage: state.market,
           catalogId: state.catalogId,
-          unique_item_codes: route.query?.unique_item_code,
+          unique_item_codes: uic,
           type: 'price',
           cid_path: ''
         }
       })
     }
-    // FIXME:
-    // 古いパンくずリストを使うかどうか
-    const isOld = true
-    const currentBreadCrumb = ref([])
     return {
-      isOld,
-      currentBreadCrumb,
       stateRef,
       linkTo,
       checkParams,

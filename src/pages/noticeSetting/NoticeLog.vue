@@ -16,7 +16,7 @@
             <div class="marginLeft27">
               <div>{{ log.detail[0].text }}</div>
               <div>
-                <a :href="log.detail[0].url" >{{ log.detail[0].url }}</a>
+                <a :href="log.detail[0].url">{{ log.detail[0].url }}</a>
               </div>
             </div>
           </el-row>
@@ -29,12 +29,16 @@
         </template>
 
         <template v-if="log.summary !== ''">
-          <el-row class="detail" v-for="(logDetail, index) in log.detail" :key="index">
+          <el-row
+            class="detail"
+            v-for="(logDetail, index) in log.detail"
+            :key="index"
+          >
             <div class="date">{{ log.date }}</div>
             <div>
               <div>{{ logDetail.text }}</div>
               <div>
-                <a :href="logDetail.url" >{{ logDetail.url }}</a>
+                <a :href="logDetail.url">{{ logDetail.url }}</a>
               </div>
             </div>
           </el-row>
@@ -54,8 +58,9 @@
 </template>
 <script>
 import { reactive, toRefs } from 'vue'
-import { getLog } from 'src/api/noticeLog.js'
 import { useRouter } from 'vue-router'
+
+import { getLog } from 'src/api/noticeLog.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 export default {
   name: 'NoticeLog',
@@ -67,7 +72,13 @@ export default {
       activeNames: undefined
     })
 
-    const { loading, curPage, pageSize, result: logs, totalNum } = useMixPagination({
+    const {
+      loading,
+      curPage,
+      pageSize,
+      result: logs,
+      totalNum
+    } = useMixPagination({
       step: 10,
       apiFunc: getLog,
       params: { market: state.market }
@@ -130,7 +141,7 @@ export default {
 .title {
   margin-bottom: 20px;
   font-size: 18px;
-  color:#777
+  color: #777;
 }
 
 :deep(.el-collapse-item__wrap) {
@@ -147,8 +158,7 @@ export default {
 .noticeLogTitle {
   font-weight: 500;
 }
-.bold{
-  font-weight:900
+.bold {
+  font-weight: 900;
 }
-
 </style>

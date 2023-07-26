@@ -91,12 +91,16 @@ export default {
     })
     function getAllAuthEnt(auth) {
       if (
-        route.currentRoute.value.fullPath.indexOf('ent') > -1 ||
+        route.currentRoute.value.fullPath.indexOf('statEnt') > -1 ||
         route.currentRoute.value.fullPath.indexOf('growth') > -1
       ) {
         return store.getters['example/getAllAuthEnt'](auth)
       } else {
-        return store.getters['example/getAllAuthPro'](auth)
+        if (auth === 'CsvDownload') {
+          return !store.getters['example/getAllAuthPro']('CsvDownloadForbidden')
+        } else {
+          return store.getters['example/getAllAuthPro'](auth)
+        }
       }
     }
 

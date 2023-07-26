@@ -18,7 +18,13 @@
       </div>
       <div class="shop-condition-content">
         <ConditionFrame icon="fas fa-sliders-h">
-          <el-form label-width="300px" label-position="left" :rules="rules">
+          <el-form
+            label-width="300px"
+            label-position="left"
+            :model="ruleForm"
+            :rules="rules"
+            ref="formRef"
+          >
             <el-row>
               <el-col :span="12">
                 <el-form-item :label="$t('$shop_search_5')">
@@ -53,26 +59,39 @@
                 getAllAuthPro(categorySearchAuth[condition.market])
               "
             >
-              <el-col :span="12">
+              <el-col :span="24">
                 <el-form-item
                   :label="$t('$shop_search_43')"
                   prop="last_30_sales"
                 >
-                  <el-input v-model="condition.last_30_sales_start"></el-input>
-                  &nbsp;~&nbsp;
-                  <el-input v-model="condition.last_30_sales_end"></el-input>
+                  <el-input
+                    v-model="condition.last_30_sales_start"
+                    @input="formatterNum('last_30_sales_start')"
+                  ></el-input>
+                  &nbsp;〜&nbsp;
+                  <el-input
+                    v-model="condition.last_30_sales_end"
+                    @input="formatterNum('last_30_sales_end')"
+                  ></el-input>
                 </el-form-item>
               </el-col>
             </el-row>
-
-            <el-form-item :label="$t('$shop_search_44')" prop="price">
-              <el-input v-model="condition.price_start"></el-input>
-              &nbsp;~&nbsp;
-              <el-input v-model="condition.price_end"></el-input>
-            </el-form-item>
+            <el-row>
+              <el-form-item :label="$t('$shop_search_44')" prop="price">
+                <el-input
+                  v-model="condition.price_start"
+                  @input="formatterNum('price_start')"
+                ></el-input>
+                &nbsp;〜&nbsp;
+                <el-input
+                  v-model="condition.price_end"
+                  @input="formatterNum('price_end')"
+                ></el-input>
+              </el-form-item>
+            </el-row>
 
             <div class="b-flex b-justify-center">
-              <NButton colorType="green" @click="getData">
+              <NButton colorType="green" @click="submitForm('ruleForm')">
                 <q-icon name="fas fa-search"></q-icon>
                 {{ $t('$shop_search_45') }}
               </NButton>
@@ -100,7 +119,7 @@
                 v-if="
                   (getAllAuthPro('Version20150605') ||
                     getAllAuthPro(categorySearchAuth[condition.market])) &&
-                  getAllAuthPro('CsvDownload')
+                  !getAllAuthPro('CsvDownloadForbidden')
                 "
               >
                 <q-icon name="fas fa-download"></q-icon>
@@ -113,7 +132,7 @@
                 v-if="
                   (getAllAuthPro('Version20150605') ||
                     getAllAuthPro(categorySearchAuth[condition.market])) &&
-                  getAllAuthPro('CsvDownload')
+                  !getAllAuthPro('CsvDownloadForbidden')
                 "
               >
                 <q-icon name="fas fa-download"></q-icon>
@@ -247,10 +266,9 @@ import {
   SHOP_URL
 } from 'src/api/shop.js'
 import { $t } from 'src/boot/i18n'
-
-// import { open, close } from 'src/util/loading.js'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
+import { _debounce } from 'src/util/diff'
 import { NDownLoad } from 'src/util/download'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
@@ -278,18 +296,11 @@ export default {
   },
   setup() {
     const route = useRoute()
-    const searchAuth = {
-      rakuten: 'NoShopSearch',
-      yahoo: 'NoYahooShopSearch',
-      amazon: 'NoAmazonShopSearch'
-    }
+
     const categorySearchAuth = {
       rakuten: 'CategorySearch',
       yahoo: 'YahooCategorySearch',
       amazon: 'AmazonCategorySearch'
-    }
-    if (getAllAuthPro(searchAuth[route.query?.Cpage || 'rakuten'])) {
-      router.push({ name: 'error' })
     }
 
     const state = reactive({
@@ -304,6 +315,12 @@ export default {
         price_end: '',
         market: route.query?.Cpage || 'rakuten'
       },
+      ruleForm: {
+        last_30_sales_start: '',
+        last_30_sales_end: '',
+        price_start: '',
+        price_end: ''
+      },
       category: {},
       tableName: [],
       tableRef: null,
@@ -312,6 +329,7 @@ export default {
       pageTotal: 0,
       dialogShow: false,
       categoryRef: null,
+      formRef: null,
       breadCrumb: [
         {
           title:
@@ -399,9 +417,12 @@ export default {
         render(h, row) {
           return h(
             <div>
-              <a href={row.shop_url} target="_blank">
-                {row.shop_title}
-              </a>
+              <a
+                href={row.shop_url}
+                class="shop-hover-underline"
+                target="_blank"
+                v-html={row.shop_title}
+              ></a>
             </div>
           )
         }
@@ -431,14 +452,17 @@ export default {
       },
       {
         label: '',
-        width: 'auto',
+        minWidth: '320',
 
         render(h, row) {
           return h(
             <div>
-              <a href={row.item_url} target="_blank">
-                {row.item_title}
-              </a>
+              <a
+                href={row.item_url}
+                class="shop-hover-underline"
+                target="_blank"
+                v-html={row.item_title}
+              ></a>
             </div>
           )
         },
@@ -446,7 +470,7 @@ export default {
       },
       {
         label: $t('$shop_search_26'),
-        width: 280,
+        width: 200,
         render(h, row) {
           const arr = []
           row.cid_path_title?.forEach((item, index) => {
@@ -478,17 +502,18 @@ export default {
         fitColumn: true
       },
       {
-        width: 150,
+        width: 100,
         prop: 'hot_item_sales',
         fitColumn: true
       },
       {
-        width: 100,
+        width: 90,
         headerRender() {
           return (
-            <div>
+            <div class="table-checkbox-header">
               {$t('$shop_search_54')}
               <input
+                class="table-checkbox "
                 type="checkbox"
                 checked={state.checkedAll}
                 onChange={(e) => toggleRowAllSelection(e.currentTarget.checked)}
@@ -502,9 +527,10 @@ export default {
               return <span>{$t('$shop_search_37')}</span>
             }
             return (
-              <div style="display:flex; flex-flow: row nowrap;align-item:center; justify-content: center;">
+              <div style="display:flex; flex-flow: row nowrap;align-items:center; justify-content: center;">
                 <input
                   type="checkbox"
+                  class="table-checkbox"
                   checked={row.is_checked}
                   onChange={(e) =>
                     toggleRowSelection(row, e.currentTarget.checked)
@@ -514,8 +540,12 @@ export default {
             )
           } else {
             return (
-              <div style="display:flex; flex-flow: row nowrap;align-item:center;overflow:hidden;">
-                <input type="checkbox" disabled={true}></input>
+              <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
+                <input
+                  type="checkbox"
+                  disabled={true}
+                  class="table-checkbox"
+                ></input>
                 <Tooltip msg={$t('$stat_shopAnalysis_tootip')}></Tooltip>
               </div>
             )
@@ -605,6 +635,15 @@ export default {
       setMixParams(state.condition)
       queryData(1, true)
     }
+    const submitForm = _debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          setMixParams(state.condition)
+          await queryData(1, true)
+        } catch (error) {}
+      }
+    })
     function handleNotice() {
       if (state.checked.length === 0) {
         apiDialogState.apiDialogHeader = $t('$shop_search_38')
@@ -798,6 +837,9 @@ export default {
       const element = document.getElementById('searchTable' + 'Frame')
       element.scrollIntoView()
     }
+    function formatterNum(key) {
+      state.condition[key] = (state.condition[key] + '').replace(/\D/g, '')
+    }
     return {
       ...toRefs(state),
       ...toRefs(apiDialogState),
@@ -819,7 +861,9 @@ export default {
       goToPath,
       getAllAuthPro,
       scrollIntoView,
-      categorySearchAuth
+      categorySearchAuth,
+      formatterNum,
+      submitForm
     }
   }
 }

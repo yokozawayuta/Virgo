@@ -24,7 +24,11 @@
           {{ $t('$trendItem') }}
         </span>
       </div>
-      <div class="tab2 link" @click="linkTo('track')">
+      <div
+        v-if="market !== 'amazon'"
+        class="tab2 link"
+        @click="linkTo('track')"
+      >
         <span>
           <q-icon name="fa fa-fw fa-eye"></q-icon>
           {{ $t('$trackItem') }}
@@ -41,6 +45,7 @@
         @update-end-date="updateEndDate"
         @update-report-type="updateReportType"
         @get-result="getResult"
+        :passValidate="passValidate"
       />
       <Result
         :isLoading="isLoading"
@@ -52,7 +57,15 @@
   </div>
 </template>
 <script>
-import { defineComponent, ref, reactive, onMounted } from 'vue'
+import {
+  defineComponent,
+  ref,
+  reactive,
+  onMounted,
+  toRefs,
+  nextTick,
+  watch
+} from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { getCatalogTrend, ITEM_URL } from 'src/api/item'
@@ -60,11 +73,10 @@ import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
 import { getMonthsInRange, NDownLoad, numFormat } from 'src/util/'
 
 import { ItemBreadcrumbOld, ItemBreadCrumb } from 'src/components/pages/item/'
+import Condition from 'src/components/pages/item/trend/Condition.vue'
+import Result from 'src/components/pages/item/trend/Result.vue'
 
 import { initDate } from 'src/pages/shop/commonJs/date'
-
-import Condition from './Condition'
-import Result from './Result.vue'
 
 export default defineComponent({
   components: {
@@ -90,11 +102,10 @@ export default defineComponent({
 
     // 検索結果のloading
     const isLoading = ref(true)
-    // FIXME:
-    // 古いパンくずリストを使うかどうか
+
     const isOld = true
     // 初期月に関するvalidateした結果を返す
-    // FIXME: parameterによる制御を加える
+    // parameter not support
     const setInitialMonth = () => {
       let startMonth = ''
       let endMonth = ''
@@ -114,7 +125,7 @@ export default defineComponent({
     }
 
     // 初期値に関するvalidate結果を返す
-    // FIXME: parameterによる制御を加える
+    // parameter not support
     const setInitialDate = () => {
       const { dateStart, dateEnd } = initDate()
       conditionState.startDate = dateStart
@@ -128,7 +139,8 @@ export default defineComponent({
       reportType: 2,
       startDate: '',
       startMonth: '',
-      monthOption: []
+      monthOption: [],
+      passValidate: true
     })
 
     const getMonthOptions = async () => {
@@ -136,10 +148,6 @@ export default defineComponent({
         const { data } = await getDateRangeApi({
           market: 'rakuten'
         })
-        const { code } = data
-        if (code !== 20000) {
-          // FIXME: error処理をかく
-        }
         const { startMonth, endMonth } = data.data
         const startMonthDate = new Date(startMonth)
         const endMonthDate = new Date(endMonth)
@@ -148,7 +156,7 @@ export default defineComponent({
           endMonthDate
         )
       } catch (e) {
-        // FIXME: error処理をかく
+        //
       }
     }
 
@@ -201,8 +209,10 @@ export default defineComponent({
     }
 
     // 通信で結果を取得
-    // FIXME: 通信処理をかく
     const getResult = async () => {
+      if (!conditionState.passValidate) {
+        return
+      }
       // 検索を行うときはisLiadingをtrueにすることでloding画面を出す
       isLoading.value = true
 
@@ -266,8 +276,33 @@ export default defineComponent({
       NDownLoad(params, ITEM_URL.CATALOGTREND, type)
       isLoading.value = false
     }
+    watch(
+      () => conditionState.endDate,
+      () => {
+        validate()
+      }
+    )
+    watch(
+      () => conditionState.startDate,
+      () => {
+        validate()
+      }
+    )
+    const validate = () => {
+      nextTick(() => {
+        conditionState.passValidate = true
+        if (conditionState.startDate && conditionState.endDate) {
+          const date1 = new Date(conditionState.startDate)
+          const date2 = new Date(conditionState.endDate)
+          if (Date.parse(date1) > Date.parse(date2)) {
+            conditionState.passValidate = false
+          }
+        }
+      })
+    }
 
     return {
+      validate,
       isOld,
       catalogId,
       catalogTitle,
@@ -281,7 +316,8 @@ export default defineComponent({
       updateEndDate,
       updateReportType,
       getResult,
-      handleDownload
+      handleDownload,
+      ...toRefs(conditionState)
     }
   }
 })
@@ -292,6 +328,7 @@ export default defineComponent({
   background: white;
   border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+  margin-bottom: 40px;
   padding: 0 20px 20px;
 }
 

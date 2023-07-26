@@ -3,41 +3,67 @@
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" class="shop-form">
         <el-form-item :label="$t('$shop_detail_1')">
-          <NDatePicker v-model="dateStart"></NDatePicker>
-           &nbsp;~&nbsp;
-          <NDatePicker v-model="dateEnd"></NDatePicker>
+          <div class="table-checkbox-header">
+            <NDatePicker v-model="dateStart"></NDatePicker>
+            <span class="b-margin10">〜</span>
+            <NDatePicker v-model="dateEnd"></NDatePicker>
+          </div>
         </el-form-item>
         <el-form-item :label="$t('$shop_detail_34')">
           <el-radio-group v-model="showType">
-            <el-radio label="chart" size="">{{$t('$shop_detail_35')}}</el-radio>
-            <el-radio label="table" size="">{{$t('$shop_detail_36')}}</el-radio>
+            <el-radio label="chart" size="">
+              {{ $t('$shop_detail_35') }}
+            </el-radio>
+            <el-radio label="table" size="">
+              {{ $t('$shop_detail_36') }}
+            </el-radio>
           </el-radio-group>
         </el-form-item>
-        <div class="b-flex"><NButton colorType="blue" @click.stop="getData">{{$t('$shop_detail_2')}}</NButton></div>
+        <div class="b-flex">
+          <NButton colorType="blue" @click.stop="getData">
+            {{ $t('$shop_detail_2') }}
+          </NButton>
+        </div>
       </el-form>
     </ConditionFrame>
-    <ResultFrame >
+    <ResultFrame>
       <div v-loading="loading">
-      <Chart v-if="dataShowType === 'chart'"  :data="result" type="day" :key="'day' + chartKey" @download="handleDownload" @jump="handleJump"></Chart>
-      <TrendTable v-else  :data="result" type="day" @download="handleDownload" @jump="handleJump"></TrendTable>
+        <Chart
+          v-if="dataShowType === 'chart'"
+          :data="result"
+          type="day"
+          :key="'day' + chartKey"
+          @download="handleDownload"
+          @jump="handleJump"
+        ></Chart>
+        <TrendTable
+          v-else
+          :data="result"
+          type="day"
+          @download="handleDownload"
+          @jump="handleJump"
+        ></TrendTable>
       </div>
     </ResultFrame>
   </div>
 </template>
 <script>
-import ConditionFrame from 'src/components/ConditionFrame'
-import ResultFrame from 'src/components/ResultFrame'
-import { useRoute } from 'vue-router'
 import { reactive, toRefs, onMounted } from 'vue'
-import NDatePicker from 'src/components/form/NDatePicker'
+import { useRoute } from 'vue-router'
+
 import { getShopTrendSales, SHOP_URL } from 'src/api/shop.js'
-import Chart from './Chart'
-import TrendTable from './Table'
-import NButton from 'src/components/NButton'
+import router from 'src/router/index.js'
 import { NDownLoad } from 'src/util/download'
 
+import ConditionFrame from 'src/components/ConditionFrame'
+import NButton from 'src/components/NButton'
+import ResultFrame from 'src/components/ResultFrame'
+import NDatePicker from 'src/components/form/NDatePicker'
+
 import { disabledDate, initDate } from '../../commonJs/date.js'
-import router from 'src/router/index.js'
+import Chart from './Chart'
+import TrendTable from './Table'
+
 export default {
   name: 'Index',
   components: {
@@ -64,7 +90,9 @@ export default {
     function getData() {
       const params = {
         market: route.query?.Cpage || 'rakuten',
-        platform_shop_codes: [decodeURIComponent(route.query?.platform_shop_code)],
+        platform_shop_codes: [
+          decodeURIComponent(route.query?.platform_shop_code)
+        ],
         date_start: state.dateStart,
         date_end: state.dateEnd,
         date_type: 'day',
@@ -82,7 +110,7 @@ export default {
             state.result = res.data.data
           }
         })
-        .catch(() => { })
+        .catch(() => {})
         .finally(() => {
           state.loading = false
         })
@@ -95,7 +123,9 @@ export default {
     function handleDownload(type) {
       const params = {
         market: route.query?.Cpage || 'rakuten',
-        platform_shop_codes: [decodeURIComponent(route.query?.platform_shop_code)],
+        platform_shop_codes: [
+          decodeURIComponent(route.query?.platform_shop_code)
+        ],
         date_start: state.dateStart,
         date_end: state.dateEnd,
         date_type: 'day',

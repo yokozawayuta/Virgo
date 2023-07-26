@@ -1,4 +1,5 @@
 import { _post } from 'boot/axios'
+
 import { close, open } from 'src/util/loading'
 
 export const STAT_URL = {
@@ -10,7 +11,8 @@ export const STAT_URL = {
   GETSCALEDATA: '/stat/get-scale-data',
   GETDEFAULTMAXPRICE: '/stat/get-default-max-price',
   GETPRICEDIFFERDATA: '/stat/get-price-differ-data',
-  SAVEECREPORTITEM: '/stat/save-ec-report-item'
+  SAVEECREPORTITEM: '/stat/save-ec-report-item',
+  GETJANINFO: '/stat/get-jan-info'
 }
 export function searchShop(params) {
   return _post(STAT_URL.SEARCHSHOP, params)
@@ -49,4 +51,7 @@ export function getPriceDifferData(params) {
 }
 export function saveEcReportItem(params) {
   return _post(STAT_URL.SAVEECREPORTITEM, params)
+}
+export function getJanInfo(params) {
+  return _post(STAT_URL.GETJANINFO, params)
 }

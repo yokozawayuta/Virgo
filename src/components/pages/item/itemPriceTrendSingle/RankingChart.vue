@@ -70,9 +70,6 @@ export default defineComponent({
         data: [],
         inverse: true,
         position: 'left',
-        nameLocation: 'middle',
-        nameGap: 40,
-        nameRotate: 90,
         splitLine: {
           show: true
         },
@@ -86,9 +83,13 @@ export default defineComponent({
         }
       },
       xAxis: {
-        labels: {
-          step: 1,
-          rotation: -45
+        axisLabel: {
+          fontSize: 11,
+          color: '#000',
+          fontStyle: 'normal',
+          fontWeight: 'normal',
+          fontFamily: 'Helvetica',
+          rotate: 30
         }
       },
       series: []

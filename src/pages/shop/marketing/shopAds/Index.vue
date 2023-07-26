@@ -9,7 +9,7 @@
               :key="item.value"
               :label="item.label"
               :value="item.value"
-               @click="setCheckedTypeStr(item.label)"
+              @click="setCheckedTypeStr(item.label)"
             />
           </el-select>
           <el-select
@@ -17,40 +17,56 @@
             v-if="adTypeOptions[market]?.subAdTypeOptions?.[mainType]"
           >
             <el-option
-              v-for="item in adTypeOptions[market]?.subAdTypeOptions?.[mainType]"
+              v-for="item in adTypeOptions[market]?.subAdTypeOptions?.[
+                mainType
+              ]"
               :key="item.value"
               :label="item.label"
               :value="item.value"
-               @click="setCheckedTypeStr(item.label)"
+              @click="setCheckedTypeStr(item.label)"
             />
           </el-select>
         </el-form-item>
 
         <el-form-item :label="$t('$shop_marketing_14')">
           <NDatePicker v-model="dateStart"></NDatePicker>
-          &nbsp;~&nbsp;
+          &nbsp;〜&nbsp;
           <NDatePicker v-model="dateEnd"></NDatePicker>
         </el-form-item>
-        <div class="b-flex"><NButton colorType="blue" @click="search">{{$t('$shop_marketing_13')}}</NButton></div>
+        <div class="b-flex">
+          <NButton colorType="blue" @click="search">
+            {{ $t('$shop_marketing_13') }}
+          </NButton>
+        </div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
-      <AdTable :data="data" :searchType="searchType" v-loading="loading" @download="handleDownload"></AdTable>
+      <AdTable
+        :data="data"
+        :searchType="searchType"
+        v-loading="loading"
+        @download="handleDownload"
+      ></AdTable>
     </ResultFrame>
   </div>
 </template>
 <script>
 import { reactive, toRefs, onMounted } from 'vue'
-import { noticeShopAdDetail, MARKETING_URL } from 'src/api/marketing'
-import NButton from 'src/components/NButton'
-import ConditionFrame from 'src/components/ConditionFrame'
-import ResultFrame from 'src/components/ResultFrame'
 import { useRoute } from 'vue-router'
-import AdTable from './AdTable'
-import { NDownLoad } from 'src/util/download'
-import { disabledDate, initDate } from '../../commonJs/date.js'
-import NDatePicker from 'src/components/form/NDatePicker.vue'
+
 import dayjs from 'dayjs'
+
+import { noticeShopAdDetail, MARKETING_URL } from 'src/api/marketing'
+import { NDownLoad } from 'src/util/download'
+
+import ConditionFrame from 'src/components/ConditionFrame'
+import NButton from 'src/components/NButton'
+import ResultFrame from 'src/components/ResultFrame'
+import NDatePicker from 'src/components/form/NDatePicker.vue'
+
+import { disabledDate, initDate } from '../../commonJs/date.js'
+import AdTable from './AdTable'
+
 export default {
   name: 'Index',
   components: {
@@ -271,11 +287,13 @@ export default {
         date_end: state.dateEnd,
         ad_type: state.mainType ? state.mainType + '-' + state.subType : ''
       }
-      noticeShopAdDetail(params).then((res) => {
-        if (res.data.code === 20000) {
-          state.data = res.data.data
-        }
-      }).catch(() => {})
+      noticeShopAdDetail(params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            state.data = res.data.data
+          }
+        })
+        .catch(() => {})
         .finally(() => {
           state.loading = false
         })
@@ -292,20 +310,22 @@ export default {
         const dateEnd = new Date(year, month + 1, 0)
         state.dateEnd = dayjs(dateEnd).format('YYYY-MM-DD')
 
-        if (month === 0) { // 如果是0，则说明是1月份，上一个月就是去年的12月
+        if (month === 0) {
+          // 如果是0，则说明是1月份，上一个月就是去年的12月
           year -= 1
           month = 12
         }
-        month = month < 10 ? ('0' + month) : month // 月份格式化：月份小于10则追加个0
+        month = month < 10 ? '0' + month : month // 月份格式化：月份小于10则追加个0
 
         state.dateStart = year + '-' + month + '-01'
       }
 
       if (route.query.type) {
         if (!route.query.type.includes('-')) {
-          const subAdTypeOptions = state.adTypeOptions[state.market].subAdTypeOptions
-          Object.keys(subAdTypeOptions).forEach(key => {
-            subAdTypeOptions[key].forEach(item => {
+          const subAdTypeOptions =
+            state.adTypeOptions[state.market].subAdTypeOptions
+          Object.keys(subAdTypeOptions).forEach((key) => {
+            subAdTypeOptions[key].forEach((item) => {
               if (route.query.type === item.value) {
                 state.mainType = key * 1
                 state.subType = item.value
@@ -317,16 +337,22 @@ export default {
           state.mainType = route.query.type.split('-')[0] * 1
           state.subType = route.query.type.split('-')[1]
 
-          state.adTypeOptions[state.market].subAdTypeOptions[state.mainType].forEach(item => {
+          state.adTypeOptions[state.market].subAdTypeOptions[
+            state.mainType
+          ].forEach((item) => {
             if (state.subType === item.value) {
               emit('addBreadCrumb', item.label)
             }
           })
         }
       } else {
-        state.mainType = state.adTypeOptions[state.market].adTypeOptions[0].value
+        state.mainType =
+          state.adTypeOptions[state.market].adTypeOptions[0].value
         state.subType = 'all'
-        emit('addBreadCrumb', state.adTypeOptions[state.market].adTypeOptions[0].label)
+        emit(
+          'addBreadCrumb',
+          state.adTypeOptions[state.market].adTypeOptions[0].label
+        )
       }
     }
 

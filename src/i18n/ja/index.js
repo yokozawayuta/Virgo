@@ -1,7 +1,7 @@
-import stat from './stat.js'
-import shop from './shop.js'
-import item from './item.js'
 import dashboard from './dashboard.js'
+import item from './item.js'
+import shop from './shop.js'
+import stat from './stat.js'
 export default {
   ...stat,
   ...shop,
@@ -79,7 +79,8 @@ export default {
   $chanceLossp1: '機会損失', // p1 + p2 = 機会損失（千円）
   $chanceLossp2: '（千円）',
   $chanceLossTip: 'クリックすると説明が表示されます',
-  $chanceLossTip2: 'ご契約中のジャンルは機会損失の数字を表示します。未契約のジャンルの場合は空白です。下層のジャンルを契約している場合は、記号で表示します。機会損失「大 / 中 / 小」の判定基準は以下の通りです。表示されている機会損失全体に占めるジャンルの機会損失の構成比が、50% 以上の場合は「大」10~49% の場合は「中」10% 未満の場合は「小」と表示されます。',
+  $chanceLossTip2:
+    'ご契約中のジャンルは機会損失の数字を表示します。未契約のジャンルの場合は空白です。下層のジャンルを契約している場合は、記号で表示します。機会損失「大 / 中 / 小」の判定基準は以下の通りです。表示されている機会損失全体に占めるジャンルの機会損失の構成比が、50% 以上の場合は「大」10~49% の場合は「中」10% 未満の場合は「小」と表示されます。',
   $operation: '操作',
   $next: '下の階層へ',
   $hotShop: '人気ショップ',
@@ -162,10 +163,12 @@ export default {
   $noticeSettingTitle: '通知方法と連絡先',
   $noticeSettingEmail: 'メールアドレス',
   $noticeSettingPolicyP1: 'プライバシーポリシー',
-  $noticeSettingPolicyP2: '記載の「各サービスに関する情報提供」の目的で利用します。',
+  $noticeSettingPolicyP2:
+    '記載の「各サービスに関する情報提供」の目的で利用します。',
   $save: '保存',
   $emailEmpty: 'メールアドレスを入力して下さい。',
-  $emailDuplicate: '同じメールアドレスが登録されています。別のメールアドレスをご登録ください。',
+  $emailDuplicate:
+    '同じメールアドレスが登録されています。別のメールアドレスをご登録ください。',
   $emailError: '正しいメールアドレスではありません。',
   $noChange: '何も変更されていません。入力内容をご確認下さい。',
   $saveSuccess: '連絡先を保存しました。',
@@ -219,7 +222,8 @@ export default {
   $noticeSetting: '連絡先設定',
   $itemNoticeSetting: '商品通知設定',
   $noticeLog: '通知ログ',
-  $salesTootip: 'のランキング順位、レビュー数、価格、トレンドから算出した直近の売上推定値です。',
+  $salesTootip:
+    'のランキング順位、レビュー数、価格、トレンドから算出した直近の売上推定値です。',
   $rakuten: '楽天',
   $yahoo: 'Yahoo',
   $amazon: 'Amazon',

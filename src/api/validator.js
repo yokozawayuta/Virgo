@@ -1,8 +1,11 @@
 import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
 
+import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
+import { messageBox } from 'src/util/messagebox'
 class ValidatorRules {
+  // 传入的日期必须都有值, 结束日期比开始日期大
   dateIsSameOrBefore(dateStart, dateEnd, param) {
     dateStart = new Date(dateStart).getTime()
     dateEnd = new Date(dateEnd).getTime()
@@ -13,9 +16,10 @@ class ValidatorRules {
     }
   }
 
+  // 有且仅有当两个值都存在时 且 前者比后者大时才返回false
   endIsBiggerThanStart(start, end) {
     if ((start || start === 0) && (end || end === 0)) {
-      if (start > end) {
+      if (start * 1 > end * 1) {
         return false
       } else {
         return true
@@ -25,6 +29,20 @@ class ValidatorRules {
     }
   }
 
+  // 有且仅有当两个值都存在时 且 前者比后者大时才返回false
+  timeEndIsBiggerThanStart(start, end) {
+    if (start && end) {
+      if (new Date(start).getTime() > new Date(end).getTime()) {
+        return false
+      } else {
+        return true
+      }
+    } else {
+      return true
+    }
+  }
+
+  // 判断数组不能为空
   noEmptyArr(value, param) {
     if (value !== undefined && Array.isArray(value) && value.length >= 0) {
       return true
@@ -33,6 +51,7 @@ class ValidatorRules {
     }
   }
 
+  // 参数不能为空
   noEmpty(value, param) {
     if (value !== undefined && value !== '' && value !== null) {
       return true
@@ -41,14 +60,92 @@ class ValidatorRules {
     }
   }
 
+  // 日期间隔必须小于等于2个月
   dayRangInTwoMonth(dateStart, dateEnd) {
-    const date1 = dayjs(dateEnd)
-    const diffDay = date1.diff(dateStart, 'day') + 1
-    if (diffDay > 60) {
+    const diffyear =
+      new Date(dateEnd).getFullYear() - new Date(dateStart).getFullYear()
+    const diffmonth =
+      diffyear * 12 +
+      new Date(dateEnd).getMonth() -
+      new Date(dateStart).getMonth()
+    if (diffmonth > 2) {
+      return false
+    } else {
+      const diffDay =
+        new Date(dateEnd).getDate() - new Date(dateStart).getDate()
+      if (diffmonth < 2 || (diffmonth === 2 && diffDay <= 0)) {
+        return true
+      } else {
+        return false
+      }
+    }
+  }
+
+  // 日期间隔必须小于等于14個月
+  dayRangIn14Month(dateStart, dateEnd) {
+    const diffyear =
+      new Date(dateEnd).getFullYear() - new Date(dateStart).getFullYear()
+    const diffmonth =
+      diffyear * 12 +
+      new Date(dateEnd).getMonth() -
+      new Date(dateStart).getMonth()
+    if (diffmonth > 14) {
+      return false
+    } else {
+      const diffDay =
+        new Date(dateEnd).getDate() - new Date(dateStart).getDate()
+      if (diffmonth < 14 || (diffmonth === 14 && diffDay <= 0)) {
+        return true
+      } else {
+        return false
+      }
+    }
+  }
+
+  // 日期间隔必须小于等于14天 且必传
+  dayRangIn14Day(dateStart, dateEnd) {
+    if (dateStart && dateEnd) {
+      const date1 = dayjs(dateEnd)
+      const diffDay = date1.diff(dateStart, 'day') + 1
+      if (diffDay > 14) {
+        return false
+      } else {
+        return true
+      }
+    } else {
+      return false
+    }
+  }
+
+  // 参数必须小于2的31次方
+  maxNumber(...value) {
+    const max = 2 ** 31
+    let flag = true
+    value.forEach((item) => {
+      if (item > max) {
+        flag = false
+      }
+    })
+    if (flag) {
+      return true
+    } else {
+      return false
+    }
+  }
+
+  // 销售量倍率（%）必须设定为大于100%的值
+  rateMaxNumber(rate) {
+    if (rate * 1 <= 100) {
       return false
     } else {
       return true
     }
+  }
+
+  // url格式是否正确
+  isUrl(url) {
+    const pattern = /^https?:\/\/.*$/
+    return pattern.test(url)
   }
 }
 
@@ -63,6 +160,18 @@ class ErrorHandle {
 
   errorDayMustInTwoMonth() {
     ElMessage.error('param is error')
+  }
+
+  errorMax() {
+    ElMessage.error('文字数制限を超えています。')
+  }
+
+  errorTime() {
+    messageBox($t('$dashboard_warning6'))
+  }
+
+  errorUrl() {
+    ElMessage.error('正しいURLではありません')
   }
 }
 

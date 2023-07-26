@@ -21,6 +21,7 @@ export default {
   name: 'NInput',
   props: {
     validate: {},
+    emptyMsg: {},
     required: {},
     NDisabled: {},
     modelValue: {}
@@ -33,7 +34,7 @@ export default {
       setTimeout(() => {
         const value = props.modelValue
         if (props.required && value.trim() === '') {
-          errorMsg.value = ''
+          errorMsg.value = props.emptyMsg || ''
           isShow.value = true
           emit('validateResult', false)
           return

@@ -1,12 +1,6 @@
 <template>
   <div class="item">
-    <ItemBreadcrumbOld v-if="isOld" />
-    <Suspense v-else>
-      <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
-      <template #fallback>
-        <p style="padding: 0 26px">Loading...</p>
-      </template>
-    </Suspense>
+    <ItemBreadcrumbOld />
     <div class="b-flex">
       <div
         class="tab2"
@@ -29,7 +23,7 @@
         </span>
       </div>
     </div>
-    <div class="table-content">
+    <div class="main-box">
       <ResultFrame>
         <ChartFrame
           :chartId="chartId"
@@ -43,10 +37,10 @@
             ></q-icon>
           </template>
           <template #btns>
-            <span @click.stop="openDescDialog()" class="compare-item">
+            <span @click.stop="showDialog2 = true" class="compare-item">
               {{ $t('$wayOfCompareItems') }}
             </span>
-            <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+            <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
               <NButton
                 colorType="white"
                 class="btn"
@@ -56,7 +50,7 @@
                 XLS DL
               </NButton>
             </div>
-            <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
+            <div class="q-mr-md" v-if="!getAllAuthPro('CsvDownloadForbidden')">
               <NButton
                 colorType="white"
                 class="btn"
@@ -71,6 +65,7 @@
             <div class="table-content" v-loading="loading">
               <NTable
                 border
+                stripe
                 :tableName="tableName"
                 :defaultSort="defaultSort"
                 :tableData="tableData"
@@ -93,12 +88,15 @@
     </div>
   </div>
   <ItemCompare @compare="compare" @clearItems="clearItems"></ItemCompare>
-  <ItemComparisonMethodDescriptionDialog />
+  <ItemCompareDialog
+    v-model="showDialog2"
+    @callback="showDialog2 = false"
+  ></ItemCompareDialog>
   <ItemNoticePanel v-if="tableData.length > 0" />
 </template>
 
 <script>
-import { reactive, toRefs, ref, watch, onMounted, provide, inject } from 'vue'
+import { reactive, toRefs, ref, watch, onMounted, provide } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
@@ -117,13 +115,14 @@ import {
   Tooltip
 } from 'src/components/'
 import {
-  ItemBreadCrumb,
   ItemBreadcrumbOld,
   ItemCompare,
-  ItemComparisonMethodDescriptionDialog,
   ItemSetTrackItemBtn,
-  ItemNoticePanel
+  ItemNoticePanel,
+  Vhtml
 } from 'src/components/pages/item/'
+
+import ItemCompareDialog from 'src/pages/shop/compare/ItemCompareDialog.vue'
 
 export default {
   components: {
@@ -132,9 +131,8 @@ export default {
     NButton,
     NTable,
     ItemCompare,
-    ItemBreadCrumb,
     ItemBreadcrumbOld,
-    ItemComparisonMethodDescriptionDialog,
+    ItemCompareDialog,
     ItemNoticePanel
   },
   setup() {
@@ -143,18 +141,14 @@ export default {
     const resize = () => {
       //
     }
-    const showDialog2Ref = ref(false)
-    provide('showDialog2', showDialog2Ref)
-    const openDescDialog = () => {
-      showDialog2Ref.value = true
-    }
+
     const state = reactive({
       chartId: 'itemTrack',
       breadCrumb: [],
       market: route.query?.Cpage || 'rakuten',
       catalog: route.query?.catalog || 'price', // price, title
       track_type: route.query?.type || 'price',
-      showDialog2: inject('showDialog2')
+      showDialog2: false
     })
     const params = reactive({
       market: route.query?.Cpage || 'rakuten',
@@ -183,7 +177,9 @@ export default {
       )
     }
     const pushItems = (params) => {
-      pickupItems.value.push(params)
+      if (pickupItems.value?.length < 20) {
+        pickupItems.value.push(params)
+      }
     }
     const clearItems = () => {
       pickupItems.value = []
@@ -224,30 +220,42 @@ export default {
         },
         {
           label: $t('$itemName'),
-          minWidth: 375,
+          minWidth: 210,
           prop: 'item_title',
           render(h, scope) {
+            const trimmed =
+              scope?.item_title?.length > 70
+                ? scope.item_title.substring(0, 70) + '...'
+                : scope.item_title
+
             return h(
-              <div>
-                <a
-                  target="_blank"
-                  href={scope.item_url}
-                  title={
-                    scope?.item_title?.length > 100 ? scope.item_title : ''
-                  }
-                >
-                  {' '}
-                  {scope?.item_title?.length > 100
-                    ? scope?.item_title?.substring(0, 100) + '...'
-                    : scope.item_title}
-                </a>
-              </div>
+              ElTooltip,
+              {
+                content: scope.item_title + ' (' + $t('$externalLink') + ')',
+                effect: 'light',
+                offset: 1,
+                'popper-class': 'tooltip'
+              },
+              () => [
+                h(
+                  'a',
+                  {
+                    href: scope.item_url,
+                    target: '_blank'
+                  },
+                  [
+                    h(Vhtml, {
+                      msg: trimmed
+                    })
+                  ]
+                )
+              ]
             )
           }
         },
         {
           label: $t('$category'),
-          minWidth: 210,
+          minWidth: 145,
           prop: 'index',
           render(h, scope) {
             const html = () => {
@@ -289,6 +297,13 @@ export default {
                                 page: 1,
                                 catalogId: 0
                               }
+                            } else if (index === 4) {
+                              return {
+                                Cpage: state.market,
+                                lv5cid: item.replace('@', '').split('#')[6],
+                                page: 1,
+                                catalogId: 0
+                              }
                             }
                           }
                           linkTo('itemListItem', {}, query())
@@ -307,15 +322,26 @@ export default {
         },
         {
           label: $t('$shopName'),
-          width: 100,
+          minWidth: 80,
           prop: 'shop_title',
           render(h, scope) {
             return h(
-              <div>
-                <a href={scope.shop_url} target="_blank">
-                  {scope.shop_title}
-                </a>
-              </div>
+              ElTooltip,
+              {
+                content: $t('$externalLink'),
+                effect: 'light',
+                offset: 1,
+                'popper-class': 'tooltip'
+              },
+              () => [
+                h('div', {}, [
+                  h('a', { target: '_blank', href: scope.shop_url }, [
+                    h(Vhtml, {
+                      msg: scope.shop_title
+                    })
+                  ])
+                ])
+              ]
             )
           }
         },
@@ -330,20 +356,18 @@ export default {
           minWidth: 30,
           prop: 'free_postage',
           render(h, scope) {
-            return h(
-              <div>
-                {' '}
-                <span
-                  class={
-                    scope.free_postage === '込' ? 'postage-red' : 'postage-blue'
-                  }
-                >
-                  {scope.free_postage === '込'
-                    ? $t('$isFreePostage')
-                    : $t('$notFreePostage')}
-                </span>
-              </div>
-            )
+            return h('div', {}, [
+              h(
+                'span',
+                {
+                  class:
+                    scope.free_postage === true ? 'postage-red' : 'postage-blue'
+                },
+                scope.free_postage === true
+                  ? $t('$isFreePostage')
+                  : $t('$notFreePostage')
+              )
+            ])
           }
         },
         {
@@ -392,38 +416,38 @@ export default {
             {
               label: $t('$7days'),
               minWidth: 80,
+              headerRender(h, scope) {
+                let str = ''
+                if (state.market === 'rakuten') {
+                  str = $t('$salesDescription', {
+                    market: '楽天',
+                    date: '7'
+                  })
+                } else if (state.market === 'yahoo') {
+                  str = $t('$salesDescription', {
+                    market: 'Yahoo',
+                    date: '7'
+                  })
+                } else {
+                  str = $t('$salesDescription', {
+                    market: 'Amazon',
+                    date: '7'
+                  })
+                }
+                return (
+                  <span>
+                    <span style="line-height: 20px">{$t('$7days')}</span>
+                    <Tooltip msg={str}></Tooltip>
+                  </span>
+                )
+              },
               children: [
                 {
                   label: $t('$sales'),
                   prop: 'last_7_sales',
                   sortable: 'custom',
-                  width: 105,
-                  fitColumn: true,
-                  headerRender(h, scope) {
-                    let str = ''
-                    if (state.market === 'rakuten') {
-                      str = $t('$salesDescription', {
-                        market: '楽天',
-                        date: '7'
-                      })
-                    } else if (state.market === 'yahoo') {
-                      str = $t('$salesDescription', {
-                        market: 'Yahoo',
-                        date: '7'
-                      })
-                    } else {
-                      str = $t('$salesDescription', {
-                        market: 'Amazon',
-                        date: '7'
-                      })
-                    }
-                    return (
-                      <span>
-                        <span>{$t('$sales')}</span>
-                        <Tooltip msg={str}></Tooltip>
-                      </span>
-                    )
-                  }
+                  width: 70,
+                  fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
@@ -437,38 +461,38 @@ export default {
             {
               label: $t('$14days'),
               minWidth: 80,
+              headerRender(h, scope) {
+                let str = ''
+                if (state.market === 'rakuten') {
+                  str = $t('$salesDescription', {
+                    market: '楽天',
+                    date: '14'
+                  })
+                } else if (state.market === 'yahoo') {
+                  str = $t('$salesDescription', {
+                    market: 'Yahoo',
+                    date: '14'
+                  })
+                } else {
+                  str = $t('$salesDescription', {
+                    market: 'Amazon',
+                    date: '14'
+                  })
+                }
+                return (
+                  <span>
+                    <span style="line-height: 20px">{$t('$14days')}</span>
+                    <Tooltip msg={str}></Tooltip>
+                  </span>
+                )
+              },
               children: [
                 {
                   label: $t('$sales'),
                   prop: 'last_14_sales',
-                  width: 105,
+                  width: 70,
                   sortable: 'custom',
-                  fitColumn: true,
-                  headerRender(h, scope) {
-                    let str = ''
-                    if (state.market === 'rakuten') {
-                      str = $t('$salesDescription', {
-                        market: '楽天',
-                        date: '14'
-                      })
-                    } else if (state.market === 'yahoo') {
-                      str = $t('$salesDescription', {
-                        market: 'Yahoo',
-                        date: '14'
-                      })
-                    } else {
-                      str = $t('$salesDescription', {
-                        market: 'Amazon',
-                        date: '14'
-                      })
-                    }
-                    return (
-                      <span>
-                        <span>{$t('$sales')}</span>
-                        <Tooltip msg={str}></Tooltip>
-                      </span>
-                    )
-                  }
+                  fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
@@ -482,38 +506,38 @@ export default {
             {
               label: $t('$30days'),
               minWidth: 80,
+              headerRender(h, scope) {
+                let str = ''
+                if (state.market === 'rakuten') {
+                  str = $t('$salesDescription', {
+                    market: '楽天',
+                    date: '30'
+                  })
+                } else if (state.market === 'yahoo') {
+                  str = $t('$salesDescription', {
+                    market: 'Yahoo',
+                    date: '30'
+                  })
+                } else {
+                  str = $t('$salesDescription', {
+                    market: 'Amazon',
+                    date: '30'
+                  })
+                }
+                return (
+                  <span>
+                    <span style="line-height: 20px">{$t('$30days')}</span>
+                    <Tooltip msg={str}></Tooltip>
+                  </span>
+                )
+              },
               children: [
                 {
                   label: $t('$sales'),
                   prop: 'last_30_sales',
-                  width: 105,
+                  width: 70,
                   sortable: 'custom',
-                  fitColumn: true,
-                  headerRender(h, scope) {
-                    let str = ''
-                    if (state.market === 'rakuten') {
-                      str = $t('$salesDescription', {
-                        market: '楽天',
-                        date: '30'
-                      })
-                    } else if (state.market === 'yahoo') {
-                      str = $t('$salesDescription', {
-                        market: 'Yahoo',
-                        date: '30'
-                      })
-                    } else {
-                      str = $t('$salesDescription', {
-                        market: 'Amazon',
-                        date: '30'
-                      })
-                    }
-                    return (
-                      <span>
-                        <span>{$t('$sales')}</span>
-                        <Tooltip msg={str}></Tooltip>
-                      </span>
-                    )
-                  }
+                  fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
@@ -546,7 +570,7 @@ export default {
         },
         {
           label: $t('$track'),
-          width: 90,
+          width: 80,
           prop: 'index',
           fixed: 'right',
           render(h, scope) {
@@ -578,7 +602,7 @@ export default {
         },
         {
           label: $t('$operate'),
-          width: 60,
+          width: 55,
           fixed: 'right',
           render(h, scope) {
             return h(
@@ -586,7 +610,8 @@ export default {
               {
                 content: $t('$gotoItemDetail'),
                 effect: 'light',
-                offset: 1
+                offset: 1,
+                'popper-class': 'tooltip'
               },
               () => [
                 h(
@@ -703,27 +728,20 @@ export default {
       () => pickupItems.value.length,
       (newVal) => {
         localStorage.setItem(
-          'item-compareItems',
+          state.market + '-item-compareItems',
           JSON.stringify(pickupItems.value)
         )
       }
     )
     onMounted(() => {
       const status = JSON.parse(
-        localStorage.getItem('item-compareItems') || '[]'
+        localStorage.getItem(state.market + '-item-compareItems') || '[]'
       )
       if (status.length) {
         pickupItems.value = status
       }
     })
-    // FIXME:
-    // 古いパンくずリストを使うかどうか
-    const isOld = true
-    const currentBreadCrumb = ref([])
     return {
-      openDescDialog,
-      isOld,
-      currentBreadCrumb,
       ...toRefs(state),
       params,
       loading,
@@ -751,14 +769,19 @@ export default {
 </script>
 
 <style scoped lang="scss">
+:deep(.title) {
+  align-items: center;
+  display: flex;
+  flex-flow: row nowrap;
+}
+
 .compare-item {
   height: auto;
 }
 
-.table-content {
+.main-box {
   background: #fff;
   border: 1px solid transparent;
-  box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
   margin-bottom: 40px;
   padding: 0 20px 20px;
 }
@@ -802,6 +825,10 @@ export default {
   line-height: 110% !important;
 }
 
+:deep(.el-table td.el-table__cell) {
+  // padding: 2px 0;
+}
+
 .tab2 {
   &.active2 {
     background: #fff;
@@ -814,5 +841,24 @@ export default {
       background: #fff;
     }
   }
+}
+
+:deep(.el-table .cell) {
+  line-height: 1.4286;
+}
+
+:deep(.postage-blue) {
+  display: inline-block;
+  padding: 0 2px;
+}
+
+:deep(.postage-green) {
+  display: inline-block;
+  padding: 0 2px;
+}
+
+:deep(.postage-red) {
+  display: inline-block;
+  padding: 0 2px;
 }
 </style>

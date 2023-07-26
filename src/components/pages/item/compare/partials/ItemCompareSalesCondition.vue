@@ -1,0 +1,137 @@
+<template>
+  <ConditionFrame icon="fas fa-sliders-h">
+    <el-row :gutter="20">
+      <el-col :span="24">
+        <el-form label-width="120px" label-position="left" class="shop-form">
+          <el-form-item :label="$t('$salesPeriod')">
+            <DateRange
+              v-model:startMonth="dateStart"
+              v-model:endMonth="dateEnd"
+              :monthArr="monthOption"
+              class="q-mr-md"
+              @validate="validate"
+            />
+            <NButton type="default" colorType="blue" @click="emitSearch()">
+              {{ $t('$search') }}
+            </NButton>
+          </el-form-item>
+        </el-form>
+      </el-col>
+    </el-row>
+  </ConditionFrame>
+</template>
+<script>
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  watch,
+  onMounted,
+  inject,
+  nextTick
+} from 'vue'
+import { useRoute } from 'vue-router'
+
+import { getMonthsInRange } from 'src/util/date.js'
+
+import { ConditionFrame, NButton, DateRange } from 'src/components/'
+
+export default defineComponent({
+  name: 'SalesCondition',
+  components: {
+    ConditionFrame,
+    NButton,
+    DateRange
+  },
+  provides: [],
+  injects: ['dateStart', 'dateEnd'],
+  props: {},
+  emits: ['emitSearch', 'validate'],
+  setup(_, { emit }) {
+    const route = useRoute()
+    const state = reactive({
+      market: route.query?.Cpage || 'rakuten',
+      dateStart: inject('dateStart'),
+      dateEnd: inject('dateEnd'),
+      monthOption: [],
+      passValidate: true
+    })
+
+    const generateMonthOption = () => {
+      const now = new Date()
+      const last14Month = new Date()
+      last14Month.setMonth(last14Month.getMonth() - 13)
+      state.monthOption = getMonthsInRange(last14Month, now)
+      state.dateStart = state.monthOption[0]
+      state.dateEnd = state.monthOption[state.monthOption.length - 1]
+    }
+    generateMonthOption()
+
+    const emitSearch = () => {
+      if (!state.passValidate) {
+        return
+      }
+      emit('emitSearch')
+    }
+
+    const validate = () => {
+      nextTick(() => {
+        state.passValidate = true
+        if (state.dateStart && state.dateEnd) {
+          const date1 = new Date(state.dateStart)
+          const date2 = new Date(state.dateEnd)
+          if (Date.parse(date1) > Date.parse(date2)) {
+            state.passValidate = false
+          }
+        }
+      })
+      emit('validate')
+    }
+
+    watch(
+      () => state.dateStart,
+      () => {}
+    )
+
+    onMounted(() => {
+      //
+    })
+
+    return {
+      validate,
+      emitSearch,
+      ...toRefs(state)
+    }
+  }
+})
+</script>
+<style scoped lang="scss">
+:deep(.margin_6) {
+  margin: 6px !important;
+}
+
+:deep(.el-form-item) {
+  margin-bottom: 0;
+}
+
+:deep(.el-form-item__label) {
+  align-items: center;
+  height: 44px;
+}
+
+:deep(.errorMsg) {
+  margin-left: 6px;
+}
+
+:deep(.el-input__wrapper) {
+  width: 116px;
+}
+
+.errorMsg {
+  color: red;
+}
+
+.errorMsg1 {
+  line-height: 44px;
+}
+</style>

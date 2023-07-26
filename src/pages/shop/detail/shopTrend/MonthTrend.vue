@@ -1,7 +1,7 @@
 <template>
   <div class="main-box" id="dayFrame">
     <ConditionFrame icon="fas fa-sliders-h">
-      <el-form label-width="120px" label-position="left" >
+      <el-form label-width="120px" label-position="left">
         <el-form-item :label="$t('$shop_detail_37')" class="shop-form">
           <DateRange
             v-model:startMonth="dateStart"
@@ -9,46 +9,53 @@
             :monthArr="monthOption"
           />
         </el-form-item>
-         <div class="b-flex"><NButton colorType="blue" @click.stop="scrollAndGetData">{{$t('$shop_detail_2')}}</NButton></div>
+        <div class="b-flex">
+          <NButton colorType="blue" @click.stop="scrollAndGetData">
+            {{ $t('$shop_detail_2') }}
+          </NButton>
+        </div>
       </el-form>
     </ConditionFrame>
-    <ResultFrame >
+    <ResultFrame>
       <div v-loading="loading">
-      <Chart
-        v-if="dataShowType === 'chart'"
-
-        :data="result"
-        type="month"
-        :key="'month' + chartKey"
-        @download="handleDownload"
-        @jump="handleJump"
-      ></Chart>
-      <TrendTable
-        v-else
-        :data="result"
-        type="month"
-        @download="handleDownload"
-        @jump="handleJump"
-      ></TrendTable>
+        <Chart
+          v-if="dataShowType === 'chart'"
+          :data="result"
+          type="month"
+          :key="'month' + chartKey"
+          @download="handleDownload"
+          @jump="handleJump"
+        ></Chart>
+        <TrendTable
+          v-else
+          :data="result"
+          type="month"
+          @download="handleDownload"
+          @jump="handleJump"
+        ></TrendTable>
       </div>
     </ResultFrame>
   </div>
 </template>
 <script>
-import ConditionFrame from 'src/components/ConditionFrame'
-import ResultFrame from 'src/components/ResultFrame'
-import { useRoute } from 'vue-router'
 import { reactive, toRefs, onMounted } from 'vue'
-import DateRange from 'src/components/DateRange'
+import { useRoute } from 'vue-router'
+
 import { getShopTrendSales, SHOP_URL } from 'src/api/shop.js'
+import router from 'src/router/index.js'
+import { getMonthsInRange } from 'src/util/date.js'
+import { NDownLoad } from 'src/util/download'
+
+import ConditionFrame from 'src/components/ConditionFrame'
+import DateRange from 'src/components/DateRange'
+import NButton from 'src/components/NButton'
+import ResultFrame from 'src/components/ResultFrame'
+
+import { getShopMonth } from '../../commonJs/date.js'
+import { getCompareShop } from '../../list/compare/compare'
 import Chart from './Chart'
 import TrendTable from './Table'
-import NButton from 'src/components/NButton'
-import { NDownLoad } from 'src/util/download'
-import { getMonthsInRange } from 'src/util/date.js'
-import router from 'src/router/index.js'
-import { getCompareShop } from '../../list/compare/compare'
-import { getShopMonth } from '../../commonJs/date.js'
+
 export default {
   name: 'Index',
   components: {
@@ -80,7 +87,9 @@ export default {
     function getData(needScroll) {
       const params = {
         market: route.query?.Cpage || 'rakuten',
-        platform_shop_codes: [decodeURIComponent(route.query?.platform_shop_code)],
+        platform_shop_codes: [
+          decodeURIComponent(route.query?.platform_shop_code)
+        ],
         date_start: state.dateStart,
         date_end: state.dateEnd,
         date_type: 'month',
@@ -117,7 +126,9 @@ export default {
     function handleDownload(type) {
       const params = {
         market: route.query?.Cpage || 'rakuten',
-        platform_shop_codes: [decodeURIComponent(route.query?.platform_shop_code)],
+        platform_shop_codes: [
+          decodeURIComponent(route.query?.platform_shop_code)
+        ],
         date_start: state.dateStart,
         date_end: state.dateEnd,
         date_type: 'month',

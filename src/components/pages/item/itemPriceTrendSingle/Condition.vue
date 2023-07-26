@@ -8,11 +8,14 @@
               v-model="condition.startDate"
               @change="updateStartDate"
             ></NDatePicker>
-            &nbsp;~&nbsp;
+            &nbsp;〜&nbsp;
             <NDatePicker
               v-model="condition.endDate"
               @change="updateEndDate"
             ></NDatePicker>
+            <div class="errorMsg errorMsg1 q-ml-md" v-if="!passValidate">
+              {{ $t('$errorMsg') }}
+            </div>
           </el-form-item>
           <el-form-item :label="$t('$shop_detail_34')">
             <el-radio-group v-model="condition.reportType">
@@ -50,7 +53,7 @@
             </el-row>
             <el-row>
               <el-col>
-                <p>{{ $t('$asin') }}: {{ itemState.rankAsin }}</p>
+                <p>{{ $t('$asin') }}: {{ itemState.asin }}</p>
               </el-col>
             </el-row>
             <el-row>
@@ -71,7 +74,11 @@
             </el-row>
           </el-col>
           <el-col :span="6">
-            <el-image :src="itemState.itemImage" :lazy="true" />
+            <el-image
+              class="item-image"
+              :src="itemState.itemImage"
+              :lazy="true"
+            />
           </el-col>
         </el-row>
       </el-col>
@@ -80,7 +87,7 @@
 </template>
 
 <script>
-import { defineComponent, reactive } from 'vue'
+import { defineComponent, reactive, nextTick, toRefs } from 'vue'
 
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton.vue'
@@ -106,20 +113,66 @@ export default defineComponent({
 
     const updateStartDate = (date) => {
       condition.startDate = date
+      validate()
     }
     const updateEndDate = (date) => {
       condition.endDate = date
+      validate()
     }
-
+    const state = reactive({
+      passValidate: true
+    })
+    const validate = () => {
+      nextTick(() => {
+        state.passValidate = true
+        if (condition.startDate && condition.endDate) {
+          const date1 = new Date(condition.startDate)
+          const date2 = new Date(condition.endDate)
+          if (Date.parse(date1) > Date.parse(date2)) {
+            state.passValidate = false
+          }
+        }
+      })
+    }
     const getResult = () => {
-      emit('get-result', 'day')
+      if (!state.passValidate) {
+        return
+      }
+      emit('get-result')
     }
     return {
       condition,
-      updateStartDate,
+      getResult,
       updateEndDate,
-      getResult
+      updateStartDate,
+      ...toRefs(state)
     }
   }
 })
 </script>
+
+<style scoped>
+.item-image {
+  height: 150px;
+}
+
+.errorMsg {
+  color: red;
+}
+
+.errorMsg1 {
+  height: 44px;
+  line-height: 22px;
+}
+
+:deep(.el-form-item) {
+  margin-bottom: 0;
+}
+
+:deep(.el-form-item__label) {
+  color: black;
+  font-weight: bold;
+  height: 44px;
+  line-height: 44px;
+}
+</style>

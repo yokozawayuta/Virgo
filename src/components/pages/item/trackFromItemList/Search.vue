@@ -10,8 +10,11 @@
       </el-form-item>
       <el-form-item :label="$t('$logDate')">
         <NDatePicker v-model="state.dateStart" :clearable="false"></NDatePicker>
-        <span class="b-margin10">〜</span>
+        <span class="b-margin10">&nbsp;〜&nbsp;</span>
         <NDatePicker v-model="state.dateEnd" :clearable="false"></NDatePicker>
+        <div class="errorMsg errorMsg1 q-ml-md" v-if="!state.passValidate">
+          {{ $t('$errorMsg') }}
+        </div>
       </el-form-item>
       <span @click="getData('search', '')" class="item-search">
         {{ $t('$search') }}
@@ -32,7 +35,7 @@
         {{ tableTitle }}
       </template>
       <template #btns>
-        <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
+        <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
           <NButton
             colorType="white"
             class="btn"
@@ -42,7 +45,7 @@
             XLS DL
           </NButton>
         </div>
-        <div class="q-mr-md" v-if="getAllAuthPro('CsvDownload')">
+        <div class="q-mr-md" v-if="!getAllAuthPro('CsvDownloadForbidden')">
           <NButton
             colorType="white"
             class="btn"
@@ -75,7 +78,6 @@
             @size-change="handleSizeChange"
           />
         </div>
-
         <div class="margin-collapse"></div>
       </template>
     </ChartFrame>
@@ -83,7 +85,7 @@
 </template>
 
 <script setup>
-import { reactive } from 'vue'
+import { reactive, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import dayjs from 'dayjs'
@@ -91,16 +93,11 @@ import dayjs from 'dayjs'
 import { ITEM_URL, getItemTrackData, getItemInfo } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import {
-  arrayToString,
-  getAddDate,
-  NDownLoad,
-  usePagination
-  // useMixPagination
-} from 'src/util'
+import { arrayToString, getAddDate, NDownLoad, usePagination } from 'src/util'
 
 import ChartFrame from 'src/components/ChartFrame.vue'
 import ConditionFrame from 'src/components/ConditionFrame.vue'
+import NButton from 'src/components/NButton.vue'
 import NTable from 'src/components/NTable.vue'
 import ResultFrame from 'src/components/ResultFrame.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
@@ -122,6 +119,14 @@ const chartId = ''
 const market = arrayToString(route.query.Cpage) || 'rakuten'
 const catalogId = 0
 
+const checkEncoded = (code) => {
+  const regex = /[@:]/
+  if (regex.test(code)) {
+    return code
+  } else {
+    return decodeURIComponent(code)
+  }
+}
 const state = reactive({
   market,
   catalogId,
@@ -139,13 +144,14 @@ const state = reactive({
   dateEnd:
     arrayToString(route.query.date_end) ||
     dayjs(getAddDate(now, 'day', -2)).format(dateFormat),
-  unique_item_codes: route.query.unique_item_codes,
+  unique_item_codes: checkEncoded(route.query.unique_item_codes),
   cid_path: arrayToString(route.query.cid_path),
   more: !!arrayToString(route.query.more),
   itemName: '',
   selectedTrackType: '',
   tableName: [],
-  pageSize: 20
+  pageSize: 20,
+  passValidate: true
 })
 state.selectedTrackType = selectedTrackType()
 
@@ -154,7 +160,7 @@ state.tableName = tableRow.getTable(state.track_type)
 breadCrumb().then((data) => {
   emit('change-bread-crumb', data)
 })
-// TODO: rakuten/yahoo以外はどうするの？
+
 if (!['rakuten', 'yahoo'].includes(market)) {
   // redirect to
 }
@@ -171,6 +177,7 @@ function nullOrArray(value) {
   if (value == null || !value.length) return undefined
   return [value]
 }
+
 function getParams() {
   const uic = nullOrArray(state.unique_item_codes)
   const clid = uic ? undefined : catalogId
@@ -225,25 +232,21 @@ function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
 }
 
 function getData(type, info) {
+  if (!state.passValidate) {
+    return
+  }
   const params = getParams()
 
   state.tableName = tableRow.getTable(params.track_type)
 
   switch (type) {
     case 'download':
-      /**
-       * TODO: downloadするのにpage系parameterあって平気？
-       */
-      // delete params.page
-      // delete params.pageSize
       params.dl_type = info
       NDownLoad(params, ITEM_URL.GETTRACKDATA, info)
       break
     case 'search':
-      // apiとpageのparameterの違いを吸収
       delete params.market
 
-      console.log({ path: route.path, query: params })
       router.push({ path: route.path, query: params })
 
       state.selectedTrackType = selectedTrackType()
@@ -270,6 +273,31 @@ function selectedTrackType() {
 function getAllAuthPro(auth) {
   return store.getters['example/getAllAuthPro'](auth)
 }
+
+watch(
+  () => state.dateEnd,
+  () => {
+    validate()
+  }
+)
+watch(
+  () => state.dateStart,
+  () => {
+    validate()
+  }
+)
+const validate = () => {
+  nextTick(() => {
+    state.passValidate = true
+    if (state.dateStart && state.dateEnd) {
+      const date1 = new Date(state.dateStart)
+      const date2 = new Date(state.dateEnd)
+      if (Date.parse(date1) > Date.parse(date2)) {
+        state.passValidate = false
+      }
+    }
+  })
+}
 </script>
 
 <style scoped lang="scss">
@@ -294,5 +322,14 @@ function getAllAuthPro(auth) {
   margin-top: 0;
   padding-bottom: 8px;
   padding-top: 8px;
+}
+
+.errorMsg {
+  color: red;
+}
+
+.errorMsg1 {
+  height: 44px;
+  line-height: 22px;
 }
 </style>

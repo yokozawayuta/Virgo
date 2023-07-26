@@ -1,13 +1,23 @@
 <template>
   <div class="tags">
     <div>
-      <p class="title"><q-icon name="fas fa-caret-down"></q-icon>{{$t('$condition1')}}</p>
+      <p class="title">
+        <q-icon name="fas fa-caret-down"></q-icon>
+        {{ $t('$condition1') }}
+      </p>
     </div>
 
     <div v-for="tagGroup in tags" :key="tagGroup.tg_id" class="tagGroup">
       <p
         class="groupTitle"
-        @click="emitTag({ type: 'tag_group_id', value: tagGroup.tg_id })"
+        @click="
+          emitTag({
+            type: 'tag_group_id',
+            value: tagGroup.tg_id,
+            tgId: tagGroup.tg_id,
+            tgLabel: tagGroup.tg_title
+          })
+        "
       >
         {{ tagGroup.tg_title }}
       </p>
@@ -15,19 +25,38 @@
       <div v-for="i in 5" :key="i" class="list">
         <div
           v-if="tagGroup.tags[i - 1]"
-          @click="emitTag({ type: 'tag_id', value: tagGroup.tags[i - 1]?.id })"
+          @click="
+            emitTag({
+              type: 'tag_id',
+              value: tagGroup.tags[i - 1]?.id,
+              tId: tagGroup.tags[i - 1]?.id,
+              tgId: tagGroup.tg_id,
+              tgLabel: tagGroup.tg_title,
+              tLabel: tagGroup.tags[i - 1].title
+            })
+          "
         >
-          <q-icon name="fas fa-caret-right"></q-icon>{{ tagGroup.tags[i - 1].title }}
+          <q-icon name="fas fa-caret-right"></q-icon>
+          {{ tagGroup.tags[i - 1].title }}
         </div>
       </div>
-      <div class="showAll" @click="showDialog(tagGroup.tg_id)">
-        {{$t('$condition2')}} <q-icon name="fas fa-caret-square-right"></q-icon>
+      <div
+        class="showAll"
+        @click="showDialog(tagGroup.tg_id, tagGroup.tg_title)"
+      >
+        {{ $t('$condition2') }}
+        <q-icon name="fas fa-caret-square-right"></q-icon>
       </div>
     </div>
   </div>
-  <NDialog v-model="dialogVisible" width="30%" align-center @close="closeDialog">
+  <NDialog
+    v-model="dialogVisible"
+    width="688px"
+    align-center
+    @close="closeDialog"
+  >
     <template #header>
-      <div class="dialogTitle">{{$t('$condition3')}}</div>
+      <div class="dialogTitle">{{ tagGroupTitle }}</div>
     </template>
     <div class="dialogContent">
       <el-input style="" v-model="detailInput"></el-input>
@@ -38,16 +67,18 @@
         class="item"
         v-for="item in detailTag"
         :key="item.id"
-        @click="emitTag({ type: 'tag_id', value: item.id })"
+        @click="selectTag(item.id, item.title)"
       >
-        <q-icon name="fas fa-caret-right"></q-icon>{{ item.title }}
+        <q-icon name="fas fa-caret-right"></q-icon>
+        {{ item.title }}
       </div>
     </div>
   </NDialog>
 </template>
 <script>
-import NDialog from 'src/components/NDialog'
 import { reactive, toRefs, computed } from 'vue'
+
+import NDialog from 'src/components/NDialog'
 
 export default {
   name: 'Tag',
@@ -67,7 +98,8 @@ export default {
       dialogVisible: false,
       checkedGroup: undefined,
       detailInput: '',
-      searchDetailInput: ''
+      searchDetailInput: '',
+      tagGroupTitle: ''
     })
 
     function search() {
@@ -94,8 +126,9 @@ export default {
       return result
     })
 
-    function showDialog(groupId) {
+    function showDialog(groupId, groupTitle) {
       state.checkedGroup = groupId
+      state.tagGroupTitle = groupTitle
       state.dialogVisible = true
     }
     function closeDialog() {
@@ -108,13 +141,26 @@ export default {
     function emitTag(params) {
       emit('getTags', params)
     }
+    function selectTag(id, title) {
+      const arr = props.tags.filter((item) => item.tg_id === state.checkedGroup)
+      closeDialog()
+      emitTag({
+        type: 'tag_id',
+        value: id,
+        tId: id,
+        tLabel: title,
+        tgLabel: arr?.[0]?.tg_title,
+        tgId: arr?.[0]?.tg_id
+      })
+    }
     return {
       ...toRefs(state),
       detailTag,
       search,
       closeDialog,
       emitTag,
-      showDialog
+      showDialog,
+      selectTag
     }
   }
 }
@@ -169,6 +215,7 @@ p {
   justify-content: flex-end;
   color: #0d54ac;
   cursor: pointer;
+  align-items: center;
 }
 .dialogContent {
   display: flex;
@@ -188,11 +235,18 @@ p {
 .detailList {
   max-height: 500px;
   overflow-y: auto;
+  display: flex;
+  flex-flow: row wrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+
   .item {
-    width: 30%;
+    width: 33%;
     display: inline-block;
     color: #0d54ac;
+    font-size: 13px;
     cursor: pointer;
+    margin-bottom: 10px;
     &:hover {
       text-decoration: underline;
     }

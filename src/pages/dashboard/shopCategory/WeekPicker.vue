@@ -11,7 +11,7 @@
         &gt;
       </span>
     </div>
-    <div class="split">~</div>
+    <div class="split">〜</div>
     <div class="week">
       <span class="week-change" @click="() => changeDate('End', -1)">&lt;</span>
       <span @click="showDialog('End')">
@@ -30,7 +30,7 @@
         >
           &lt;
         </span>
-        <el-input v-model.number="yearStartDialog"></el-input>
+        <el-input v-model.number="yearStartDialog" :max="2 ** 31"></el-input>
         <span
           class="dialog-week-change"
           @click="() => changeNum('yearStartDialog', +1)"
@@ -46,7 +46,7 @@
         >
           &lt;
         </span>
-        <el-input v-model.number="weekStartDialog"></el-input>
+        <el-input v-model.number="weekStartDialog" :max="2 ** 31"></el-input>
         <span
           class="dialog-week-change"
           @click="() => changeNum('weekStartDialog', +1)"
@@ -81,7 +81,7 @@
         >
           &lt;
         </span>
-        <el-input v-model.number="yearEndDialog"></el-input>
+        <el-input v-model.number="yearEndDialog" :max="2 ** 31"></el-input>
         <span
           class="dialog-week-change"
           @click="() => changeNum('yearEndDialog', +1)"
@@ -97,7 +97,7 @@
         >
           &lt;
         </span>
-        <el-input v-model.number="weekEndDialog"></el-input>
+        <el-input v-model.number="weekEndDialog" :max="2 ** 31"></el-input>
         <span
           class="dialog-week-change"
           @click="() => changeNum('weekEndDialog', +1)"

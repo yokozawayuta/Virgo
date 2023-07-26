@@ -23,6 +23,7 @@
           :defaultSort="defaultSort"
           @changeSort="changeSort($event)"
           class="max-table max-table1"
+          :cancelSticky="true"
         >
           <template #empty>
             <span>{{ $t('$dashboard_noData') }}</span>
@@ -51,7 +52,7 @@
   >
     <div class="grown-info">
       <template v-for="(item, index) in breadCrumb" :key="index">
-        <span class="split" v-if="index !== 0">></span>
+        <span class="split b-m5" v-if="index !== 0">></span>
         <span>
           {{ item.title }}
         </span>
@@ -166,7 +167,6 @@ export default {
       return arr
     })
     function changeSort(info) {
-      console.log(info)
       defaultSort.value.prop = info.prop
       defaultSort.value.order = info.order
       getData()
@@ -207,7 +207,6 @@ export default {
 
         arr.push(item)
       })
-      console.log(arr)
       return arr
     }
     state.tableName = [
@@ -327,7 +326,7 @@ export default {
           } else {
             return (
               <i
-                class="fas fa-share-square pointer"
+                class="fas fa-share-square pointer link-color"
                 onClick={() => openDialog(scope)}
               ></i>
             )
@@ -362,6 +361,7 @@ export default {
           if (res?.data?.code === 20000) {
             state.dialogData = {
               shop_title: state.dialogData.shop_title,
+              cid_path: state.dialogData.cid_path,
               ...res?.data?.data
             }
             const resp = {

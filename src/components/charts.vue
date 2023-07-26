@@ -1,10 +1,11 @@
 <template>
-  <div ref='test' class='refOption'></div>
+  <div ref="test" class="refOption"></div>
 </template>
 
 <script>
-import * as echarts from 'echarts'
 import { ref, onMounted } from 'vue'
+
+import * as echarts from 'echarts'
 import { dom } from 'quasar'
 export default {
   name: 'charts',
@@ -43,5 +44,4 @@ export default {
 }
 </script>
 
-<style scoped lang='scss'>
-</style>
+<style scoped lang="scss"></style>

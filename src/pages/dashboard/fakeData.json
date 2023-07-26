@@ -37,7 +37,7 @@
           "category_sales": 8875027000,
           "shop_sales_share": 0.001,
           "share_dod": 0.1333,
-          "share_yoy": 0.2000
+          "share_yoy": 0.2
         },
         {
           "date": "202004",
@@ -45,13 +45,13 @@
           "category_sales": 9898741000,
           "shop_sales_share": 0.001,
           "share_dod": 0.1304,
-          "share_yoy": 0.2000
+          "share_yoy": 0.2
         },
         {
           "date": "202005",
           "shop_sales": 343000,
           "category_sales": 9118498000,
-          "shop_sales_share": 0.000,
+          "shop_sales_share": 0.0,
           "share_dod": 0.0527,
           "share_yoy": 0.07
         },
@@ -67,7 +67,7 @@
           "date": "202007",
           "shop_sales": 321000,
           "category_sales": 10299847000,
-          "shop_sales_share": 0.00,
+          "shop_sales_share": 0.0,
           "share_dod": 0.0469,
           "share_yoy": 0.02
         },
@@ -75,15 +75,15 @@
           "date": "202008",
           "shop_sales": 231000,
           "category_sales": 9118498000,
-          "shop_sales_share": 0.00,
-          "share_dod": 0.0720,
+          "shop_sales_share": 0.0,
+          "share_dod": 0.072,
           "share_yoy": 0.05
         },
         {
           "date": "202009",
           "shop_sales": 143000,
           "category_sales": 10386656000,
-          "shop_sales_share": 0.00,
+          "shop_sales_share": 0.0,
           "share_dod": 0.0619,
           "share_yoy": 0.07
         },
@@ -91,7 +91,7 @@
           "date": "202010",
           "shop_sales": 341000,
           "category_sales": 8875027000,
-          "shop_sales_share": 0.00,
+          "shop_sales_share": 0.0,
           "share_dod": 0.2385,
           "share_yoy": 0.02
         },
@@ -99,7 +99,7 @@
           "date": "202011",
           "shop_sales": 324000,
           "category_sales": 9898741000,
-          "shop_sales_share": 0.00,
+          "shop_sales_share": 0.0,
           "share_dod": 0.095,
           "share_yoy": 0.08
         },
@@ -107,15 +107,15 @@
           "date": "202012",
           "shop_sales": 42000,
           "category_sales": 9880538000,
-          "shop_sales_share": 0.00,
-          "share_dod": 0.0130,
+          "shop_sales_share": 0.0,
+          "share_dod": 0.013,
           "share_yoy": 0.09
         },
         {
           "date": "202101",
           "shop_sales": 22000,
           "category_sales": 10299847000,
-          "shop_sales_share": 0.00,
+          "shop_sales_share": 0.0,
           "share_dod": 0.0524,
           "share_yoy": 0.03
         }
@@ -199,9 +199,9 @@
           "date": "2020年8週目",
           "shop_sales": 38000,
           "category_sales": 1395846000,
-          "shop_sales_share": 0.0000,
+          "shop_sales_share": 0.0,
           "share_dod": 0.0311,
-          "share_yoy": 0.0800
+          "share_yoy": 0.08
         }
       ]
     },
@@ -227,6 +227,196 @@
       "list": []
     }
   },
+  "31": {
+    "code": 20000,
+    "message": "",
+    "success": true,
+    "data": {
+      "total_num": 100,
+      "info": {
+        "market": "rakuten",
+        "date_range": "2021/01/05~2021/01/18",
+        "date_range_value": "fixed_date",
+        "date_type": "day",
+        "category_title": "simple"
+      },
+      "list": [
+        {
+          "shop_title": "shop1",
+          "platform_shop_code": "aaaaaa",
+          "data": [
+            {
+              "date": "2021-01-05",
+              "sales": 5000,
+              "rakuten_event": [],
+              "strategy": "広告、価格、改名変更あり"
+            },
+            {
+              "date": "2021-01-06",
+              "sales": 6000,
+              "rakuten_event": [],
+              "strategy": "広告、価格、改名変更あり"
+            },
+            {
+              "date": "2021-01-07",
+              "sales": 7000,
+              "rakuten_event": [],
+              "strategy": "広告、価格、改名変更あり"
+            },
+            {
+              "date": "2021-01-08",
+              "sales": 8000,
+              "rakuten_event": [],
+              "strategy": "広告、価格、改名変更あり"
+            },
+            {
+              "date": "2021-01-09",
+              "sales": 9000,
+              "rakuten_event": [],
+              "strategy": "広告、価格、改名変更あり"
+            },
+            {
+              "date": "2021-01-10",
+              "sales": 2000,
+              "rakuten_event": [],
+              "strategy": "広告、価格、改名変更あり"
+            },
+            {
+              "date": "2021-01-11",
+              "sales": 3000,
+              "rakuten_event": [],
+              "strategy": "広告、価格、改名変更あり"
+            },
+            {
+              "date": "2021-01-12",
+              "sales": 4000,
+              "rakuten_event": [],
+              "strategy": "広告、価格、改名変更あり"
+            },
+            {
+              "date": "2021-01-13",
+              "sales": 4000,
+              "rakuten_event": [],
+              "strategy": "広告、価格、改名変更あり"
+            },
+            {
+              "date": "2021-01-14",
+              "sales": 3000,
+              "rakuten_event": [],
+              "strategy": "広告、価格、改名変更あり"
+            },
+            {
+              "date": "2021-01-15",
+              "sales": 1000,
+              "rakuten_event": [],
+              "strategy": "広告、価格、改名変更あり"
+            },
+            {
+              "date": "2021-01-16",
+              "sales": 7000,
+              "rakuten_event": [],
+              "strategy": "広告、価格、改名変更あり"
+            },
+            {
+              "date": "2021-01-17",
+              "sales": 3000,
+              "rakuten_event": [],
+              "strategy": "広告、価格、改名変更あり"
+            },
+            {
+              "date": "2021-01-18",
+              "sales": 2000,
+              "rakuten_event": [],
+              "strategy": "広告、価格、改名変更あり"
+            }
+          ]
+        },
+        {
+          "shop_title": "shop2",
+          "sales": 300,
+          "data": [
+            {
+              "date": "2021-01-05",
+              "sales": 7000,
+              "rakuten_event": [],
+              "strategy": "広告、価格、改名変更あり"
+            },
+            {
+              "date": "2021-01-06",
+              "sales": 2000,
+              "rakuten_event": [],
+              "strategy": "広告、価格、改名変更あり"
+            },
+            {
+              "date": "2021-01-07",
+              "sales": 7000,
+              "rakuten_event": [],
+              "strategy": "広告、価格、改名変更あり"
+            },
+            {
+              "date": "2021-01-08",
+              "sales": 8000,
+              "rakuten_event": [],
+              "strategy": "広告、価格、改名変更あり"
+            },
+            {
+              "date": "2021-01-09",
+              "sales": 1000,
+              "rakuten_event": [],
+              "strategy": "広告、価格、改名変更あり"
+            },
+            {
+              "date": "2021-01-10",
+              "sales": 23000,
+              "rakuten_event": [],
+              "strategy": "広告、価格、改名変更あり"
+            },
+            {
+              "date": "2021-01-11",
+              "sales": 5000,
+              "rakuten_event": [],
+              "strategy": "広告、価格、改名変更あり"
+            },
+            {
+              "date": "2021-01-12",
+              "sales": 7000,
+              "rakuten_event": []
+            },
+            {
+              "date": "2021-01-13",
+              "sales": 4000,
+              "rakuten_event": []
+            },
+            {
+              "date": "2021-01-14",
+              "sales": 5000,
+              "rakuten_event": []
+            },
+            {
+              "date": "2021-01-15",
+              "sales": 6000,
+              "rakuten_event": []
+            },
+            {
+              "date": "2021-01-16",
+              "sales": 7000,
+              "rakuten_event": []
+            },
+            {
+              "date": "2021-01-17",
+              "sales": 2000,
+              "rakuten_event": []
+            },
+            {
+              "date": "2021-01-18",
+              "sales": 6000,
+              "rakuten_event": []
+            }
+          ]
+        }
+      ]
+    }
+  },
   "3": {
     "code": 20000,
     "message": "",
@@ -236,136 +426,81 @@
       "info": {
         "market": "rakuten",
         "date_range": "2020/10~2020/12",
-        "date_type": "month"
+        "date_type": "month",
+        "category_title": "sample"
       },
       "list": [
         {
           "shop_title": "shop1",
+          "platform_shop_code": "aaaaaa",
+          "data": [
+            {
+              "date": "2020/10",
+              "sales": 300000
+            },
+            {
+              "date": "2020/11",
+              "sales": 400000
+            },
+            {
+              "date": "2020/12",
+              "sales": 470000
+            }
+          ]
+        },
+        {
+          "shop_title": "shop2",
           "sales": 300,
-          "update_date": "2021-02-01"
-        },
-        {
-          "shop_title": "shop2",
-          "item_image": "src/assets/img/tile_footer.png",
-          "category": {
-            "cid_path": "lv1name",
-            "cid_path1": "lv2name",
-            "cid_path2": "lv3name"
-          },
-          "pre_title": "oldtitle",
-          "after_title": "newtitle",
-          "update_date": "2021-02-01"
-        },
-        {
-          "shop_title": "shop3",
-          "item_image": "src/assets/img/tile_footer.png",
-          "category": {
-            "cid_path": "lv1name",
-            "cid_path1": "lv2name",
-            "cid_path2": "lv3name"
-          },
-          "pre_title": "oldtitle",
-          "after_title": "newtitle",
-          "update_date": "2021-02-01"
-        },
-        {
-          "shop_title": "shop4",
-          "item_image": "src/assets/img/tile_footer.png",
-          "category": {
-            "cid_path": "lv1name",
-            "cid_path1": "lv2name",
-            "cid_path2": "lv3name"
-          },
-          "pre_title": "oldtitle",
-          "after_title": "newtitle",
-          "update_date": "2021-02-01"
-        },
-        {
-          "shop_title": "shoptitle5",
-          "item_image": "src/assets/img/tile_footer.png",
-          "category": {
-            "cid_path": "lv1name",
-            "cid_path1": "lv2name",
-            "cid_path2": "lv3name"
-          },
-          "pre_title": "oldtitle",
-          "after_title": "newtitle",
-          "update_date": "2021-02-01"
-        }
-      ]
-    }
-  },
-  "31": {
-    "code": 20000,
-    "message": "",
-    "success": true,
-    "data": {
-      "total_num": 100,
-      "info": {
-        "market": "rakuten",
-        "date_range": "2020/10~2020/12",
-        "date_type": "month"
-      },
-      "list": [
-        {
-          "shop_title": "shop1",
-          "item_image": "~assets/img/sample_img_4@1x.png",
-          "category": {
-            "cid_path": "lv1name",
-            "cid_path1": "lv2name",
-            "cid_path2": "lv3name"
-          },
-          "pre_title": "oldtitle",
-          "after_title": "newtitle",
-          "update_date": "2021-02-01"
-        },
-        {
-          "shop_title": "shop2",
-          "item_image": "src/assets/img/tile_footer.png",
-          "category": {
-            "cid_path": "lv1name",
-            "cid_path1": "lv2name",
-            "cid_path2": "lv3name"
-          },
-          "pre_title": "oldtitle",
-          "after_title": "newtitle",
-          "update_date": "2021-02-01"
+          "data": [
+            {
+              "date": "2020/10",
+              "sales": 234000
+            },
+            {
+              "date": "2020/11",
+              "sales": 760000
+            },
+            {
+              "date": "2020/12",
+              "sales": 820000
+            }
+          ]
         },
         {
           "shop_title": "shop3",
-          "item_image": "src/assets/img/tile_footer.png",
-          "category": {
-            "cid_path": "lv1name",
-            "cid_path1": "lv2name",
-            "cid_path2": "lv3name"
-          },
-          "pre_title": "oldtitle",
-          "after_title": "newtitle",
-          "update_date": "2021-02-01"
+          "sales": 300,
+          "data": [
+            {
+              "date": "2020/10",
+              "sales": 1230000
+            },
+            {
+              "date": "2020/11",
+              "sales": 4360000
+            },
+            {
+              "date": "2020/12",
+              "sales": 4520000
+            }
+          ]
         },
         {
           "shop_title": "shop4",
-          "item_image": "src/assets/img/tile_footer.png",
-          "category": {
-            "cid_path": "lv1name",
-            "cid_path1": "lv2name",
-            "cid_path2": "lv3name"
-          },
-          "pre_title": "oldtitle",
-          "after_title": "newtitle",
-          "update_date": "2021-02-01"
-        },
-        {
-          "shop_title": "shoptitle5",
-          "item_image": "src/assets/img/tile_footer.png",
-          "category": {
-            "cid_path": "lv1name",
-            "cid_path1": "lv2name",
-            "cid_path2": "lv3name"
-          },
-          "pre_title": "oldtitle",
-          "after_title": "newtitle",
-          "update_date": "2021-02-01"
+          "sales": 300,
+          "data": [
+            {
+              "date": "2020/10",
+              "sales": 2340000
+            },
+            {
+              "date": "2020/11",
+              "sales": 4680000
+            },
+            {
+              "date": "2020/12",
+              "sales": 5420000
+            }
+          ]
         }
       ]
     }
@@ -521,6 +656,50 @@
           "update_date": "2021-02-01"
         }
       ]
+    }
+  },
+  "5": {
+    "code": 20000,
+    "message": "",
+    "success": true,
+    "data": {
+      "total_num": 100,
+      "info": {
+        "market": "rakuten",
+        "date_range": "2023/6/18~2023/6/24",
+        "date_type": "最近7日間"
+      },
+      "list": []
+    }
+  },
+  "6": {
+    "code": 20000,
+    "message": "",
+    "success": true,
+    "data": {
+      "total_num": 100,
+      "info": {
+        "market": "rakuten",
+        "date_range": "2023/6/18~2023/6/24",
+        "date_type": "最近7日間"
+      },
+      "list": []
+    }
+  },
+  "4": {
+    "code": 20000,
+    "message": "",
+    "success": true,
+    "data": {
+      "total_num": 100,
+      "info": {
+        "market": "rakuten",
+        "date_range": "2020-09",
+        "date_type": "月次",
+        "compare_type": "mom",
+        "is_increased": "1"
+      },
+      "list": []
     }
   }
 }

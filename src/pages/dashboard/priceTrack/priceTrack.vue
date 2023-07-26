@@ -17,13 +17,19 @@
           :tableName="tableName"
           :tableData="tableData"
           class="max-table"
+          :cancelSticky="true"
         >
           <template #empty>
             <span>{{ $t('$dashboard_noData') }}</span>
           </template>
         </NTable>
       </div>
-      <div class="dashboard-more" @click="emptyReport ? '' : goToItemTrack()">
+      <div
+        :class="
+          emptyReport ? 'dashboard-more' : 'dashboard-more shop-hover-underline'
+        "
+        @click="emptyReport ? '' : goToItemTrack()"
+      >
         {{ $t('$dashboard_more') }}
       </div>
     </div>
@@ -154,7 +160,7 @@ export default {
     ]
     function goToItemTrack() {
       window.open(
-        `${process.env.BASEURL}/v/item/track?Cpage=${state.market}&type=price&more=1`
+        `${process.env.BASEURL}/v/dashboard/trackTitlePrice?Cpage=${state.market}&type=price&more=1`
       )
     }
     return {

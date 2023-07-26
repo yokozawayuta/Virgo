@@ -59,13 +59,54 @@ const dashboard3 = {
   $dashboard_shopCategory_20: '前週シェア増減',
   $dashboard_shopCategory_21: '千円',
   $dashboard_shopCategory_22: '前年シェア増減',
-  $dashboard_shopCategory_23: '売上指数'
+  $dashboard_shopCategory_23: '売上指数',
+  $dashboard_shopCategory_24: '過去12ヶ月',
+  $dashboard_shopCategory_25: '最大(過去14ヶ月)',
+  $dashboard_shopCategory_26: '過去14日間'
 }
 
+const dashboard4 = {
+  $dashboard_categoryGrowth_1: '順位',
+  $dashboard_categoryGrowth_2: '売上指数（千円）',
+  $dashboard_categoryGrowth_3: '前月シェア増減増減額（千円）',
+  $dashboard_categoryGrowth_4: '前年シェア増減増減額（千円）',
+  $dashboard_categoryGrowth_5: '成長率',
+  $dashboard_categoryGrowth_6: '縮小率',
+  $dashboard_categoryGrowth_7: '変動タイプ',
+  $dashboard_categoryGrowth_8: '成長',
+  $dashboard_categoryGrowth_9: '縮小',
+  $dashboard_categoryGrowth_10: '条件',
+  $dashboard_categoryGrowth_11: '第{value}階層のみ対象',
+  $dashboard_categoryGrowth_12: '全階層対象',
+  $dashboard_categoryGrowth_13: '下限規模（千円）'
+}
+
+const dashboard5 = {
+  $dashboard_newItem_1: 'ショップ名',
+  $dashboard_newItem_2: 'ポイント',
+  $dashboard_newItem_3: '価格',
+  $dashboard_newItem_4: '最近7日間',
+  $dashboard_newItem_5: '売上指数',
+  $dashboard_newItem_6: '（千円）',
+  $dashboard_newItem_7: 'レビュー数',
+  $dashboard_newItem_8: 'ランク入り日付',
+  $dashboard_newItem_9: '商品評価',
+  $dashboard_newItem_10: '販売量倍率(%)',
+  $dashboard_newItem_11:
+    '最近7日間売上指数（千円）の前の7日間に対する販売量の倍率を設定できます',
+  $dashboard_newItem_12: '最近7日間売上指',
+  $dashboard_newItem_13: ' 数（千円）',
+  $dashboard_newItem_14: '抽出したい商品の売上指数の範囲を設定できます',
+  $dashboard_newItem_15: '価格带',
+  $dashboard_newItem_16: '抽出したい商品の価格帯の範囲を設定できます',
+  $dashboard_newItem_17: '商品分析の権限がありません。'
+}
 export default {
   ...dashboard,
   ...dashboard2,
   ...dashboard3,
+  ...dashboard4,
+  ...dashboard5,
   $dashboard: 'ダッシュボードβ版',
   $dashboard_title: 'ダッシュボードで表示したいレポートは',
   $dashboard_title1:
@@ -94,6 +135,7 @@ export default {
   $report_title: '【改名追跡中リスト】',
   $report_title1: '【価格追跡中リスト】',
   $report_title2: '【成長ショップ】',
+  $report_title3: '【競合比較】',
   $dashboard_noData: 'No matching records found',
   $dashboard_price_change: '価格変更',
   $dashboard_date_type: '集計データ',
@@ -108,11 +150,11 @@ export default {
   $dashboard_month: '指定月',
   $dashboard_month_compure: '比較月',
   $dashboard_pre_month: '先月',
-  $dashboard_last_sales: '売上增减指数（千円）',
+  $dashboard_last_sales: '売上増減指数（千円）',
   $dashboard_dateType: '集計データ',
   $dashboard_growInfo: '成長要因',
   $Dashboard: 'DashBoard',
-  $dashboard_info: '详细',
+  $dashboard_info: '詳細',
   $dashboard_strategy: '施策一覧',
   $dashboard_grow_title: 'イベント',
   $dashboard_grow_title1:
@@ -127,5 +169,30 @@ export default {
   $dashboard_lmore: '多いです',
   $dashboard_grow_title5: 'ポイント変更した商品数は前年同月と比べて{value}%',
   $dashboard_grow_title6: '商品調査',
-  $dashboard_grow_title7: '戻る'
+  $dashboard_grow_title7: '戻る',
+  $dashboard_grow_title8: 'ジャンル一覧',
+  $dashboard_grow_title9: 'ショップ詳細データ',
+  $dashboard_grow_title10: '競合比較 売上一覽',
+  $dashboard_grow_title13: '顺位',
+  $dashboard_grow_title14: '施策一覽',
+  $dashboard_grow_title16: '施策タイプ',
+  $dashboard_grow_title15:
+    '※赤字のショップは広告分析が未導入のショップとなります。広告分析を未導入のショップについて、検索結果は価格変更情報、改名情報、ポイント変倍情報のみを表示いたします。',
+  $dashboard_grow_title17: '条件に一致するカテゴリがありません。',
+  $dashboard_grow_title18: 'ショップ施策一覽',
+  $dashboard_grow_title19: '商品施策一覽',
+  $dashboard_grow_title20: 'カスタム({value})',
+  $dashboard_grow_title21: '過去14日間({value})',
+  $dashboard_grow_title22: '单位(千円)',
+  $dashboard_warning: 'レポート名を入力してください',
+  $dashboard_warning1: '金額が不正です。',
+  $dashboard_warning2:
+    '変更できませんでした。<br/>カテゴリー・データ期間・店舗情報などのパラメータを確認して再度作成してください！',
+  $dashboard_warning3: 'ジャンルを選択してください',
+  $dashboard_warning4: '比較するショップを選択してください。',
+  $dashboard_warning5: '14週間以上の選択はできません',
+  $dashboard_warning6: '選択日に誤りがあります。',
+  $dashboard_warning7: '未来日の選択はできません',
+  $dashboard_warning8:
+    '販売量倍率(%) は100％より大きい値で設定する必要があります。'
 }

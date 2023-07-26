@@ -15,6 +15,16 @@
   padding: 8px 0px;
   margin: 0 0 0px 0;
   margin-bottom: 20px;
+  .split {
+    margin: 0 5px;
+  }
+}
+.shop-breadCrumb1 {
+  padding: 8px 0px;
+  margin: 20px 0;
+  span {
+    margin: 0 5px;
+  }
 }
 .shop-condition-content {
   background-color: #fcfcfc;
@@ -103,6 +113,7 @@
 .table-title:hover {
   color: #23527c;
   text-decoration: underline;
+  cursor: pointer;
 }
 .red {
   color: #ff8000;
@@ -127,19 +138,12 @@
   font-weight: 500;
 }
 .compare-dialog {
-  position: fixed;
-  z-index: 99999;
-  padding: 0px;
-  margin: 0px;
-  width: 360px;
   max-width: 360px;
-  min-width: 360px;
   border: solid 3px #999;
   font-size: 12px;
   background: #fff;
   color: #000;
   border-radius: 3px;
-  top: 200px;
   box-shadow: 0 0 3px #ccc;
   .el-dialog__header {
     font-weight: bold;
@@ -175,7 +179,7 @@
     display: inline-block;
     background-image: linear-gradient(to bottom, #f0ad4e 0%, #eb9316 100%);
     background-repeat: repeat-x;
-    border-color: #e38d13;
+
     width: 121px;
     height: 33px;
     margin-top: 12px;
@@ -224,55 +228,105 @@
 //     color: #119200;
 //   }
 // }
-.option1{
-  background-color: #FFED97 ;
+.option1 {
+  background-color: #ffed97;
 }
-.option2{
-  background-color: #FFD1A4 ;
+.option2 {
+  background-color: #ffd1a4;
 }
-.option3{
-  background-color: #97CBFF ;
+.option3 {
+  background-color: #97cbff;
 }
-.option4{
-  background-color: #A6FFA6 ;
+.option4 {
+  background-color: #a6ffa6;
 }
-.option5{
-  background-color: #FFB5B5 ;
+.option5 {
+  background-color: #ffb5b5;
 }
-.delete-text{
-  text-decoration: line-through ;
+.delete-text {
+  text-decoration: line-through;
   color: green;
 }
-.add-text{
+.add-text {
   color: red;
 }
-.table-price{
-  i{
+.table-price {
+  i {
     font-size: 14px;
     margin-left: 2px;
     font-weight: bold;
   }
   .up-icon {
-    color: #FF0000;
+    color: #ff0000;
   }
   .down-icon {
-    color:#0000FF ;
+    color: #0000ff;
   }
 }
-.noPadding{
+.noPadding {
   margin: 0;
 }
-.isSuperdeal{
+.isSuperdeal {
   display: inline-block;
-  background-color:#FF0000 ;
+  background-color: #ff0000;
   color: white;
   padding: 2px 3px;
 }
-.b-margin-right20{
-  margin-right: 20px!important;
+.b-margin-right20 {
+  margin-right: 20px !important;
 }
-.shop-superDeal{
+.shop-superDeal {
   display: inline-block;
-  background-color:#FF0000 ;
+  background-color: #ff0000;
   color: white;
+}
+.el-table {
+  .el-checkbox__inner {
+    border: 2px solid rgb(133, 133, 133);
+    width: 16px;
+    height: 16px;
+  }
+  .el-checkbox__inner::after {
+    border: 2px solid #ffffff;
+    border-left: 0;
+    border-top: 0;
+    height: 10px;
+    left: 3px;
+    top: -1px;
+    width: 4px;
+  }
+}
+.table-checkbox {
+  border: 2px solid rgb(133, 133, 133);
+  width: 16px;
+  height: 16px;
+}
+.table-checkbox-header {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: center;
+}
+.tootip-day {
+  display: flex;
+  flex-flow: row nowrap;
+  justify-content: space-between;
+  align-items: center;
+}
+.img-div {
+  width: 70px;
+  height: 70px;
+  padding: 5px;
+}
+.img-pointer {
+  cursor: pointer;
+}
+.img-pointer:hover {
+  transform: scale(1.1);
+}
+.el-table__header,
+.el-table__body,
+.el-table__footer {
+  width: 100% !important;
+  table-layout: fixed !important;
 }

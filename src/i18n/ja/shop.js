@@ -2,10 +2,13 @@ const shopCompare = {
   $compare_close: '閉じる',
   $compare_move: 'ドラッグしてツールバーを移動する',
   $compare_btn: '比較',
-  $compare_info1: '注意:このショップも追加済みです',
+  $compare_info1: '注意: このショップは追加済みです',
   $compare_info3: '注意：この商品は追加されています',
   $compare_info2: '注意:ショップは最大{value}社まで追加できます',
-  $compare_info4: '最大20商品比較できます'
+  $compare_info4: '最大20商品比較できます',
+  $compare_info5: '※最大2月間を選択できます。',
+  $compare_info6: '※最大14月間を選択できます。',
+  $compare_info7: '※終了日は開始日より前にすることはできません。'
 }
 
 const search = {
@@ -113,7 +116,7 @@ const list = {
   $shop_list_41: '操作',
   $shop_list_42: '詳細',
   $shop_list_43: 'PayPayモールに出店している店舗です。',
-  $shop_list_44: '比较',
+  $shop_list_44: '比較',
   $shop_list_45: 'ショップで取扱われている主な商品のジャンルです。',
   $shop_list_46:
     '上昇指数は、前月の1日から楽天の最新更新日までの期間に、売上指数が急激に上がった日の数値が確認できます。',
@@ -145,11 +148,15 @@ const list = {
 }
 const compareShop = {
   $shop_compareShop_1: '競合ジャンル 売上指数(千円)',
+  $shop_compareShop_60: '競合ジャンル 売上指数(百万円)',
   $shop_compareShop_2: '売上指数（{value}千円）',
+  $shop_compareShop_61: '売上指数（{value}百万円）',
   $shop_compareShop_3: '施策',
   $shop_compareShop_4: 'をクリックするとジャンル別のトレンド・施策へ遷移します',
   $shop_compareShop_5:
     '※グラフをクリックすると下層ジャンルのグラフを表示します。',
+  $shop_compareShop_58: '※グラフをクリックしたら詳細を確認することが出来ます',
+  $shop_compareShop_59: '※モールイベント開催時は背景色が黄色で表示されます',
   $shop_compareShop_6: 'ジャンル',
   $shop_compareShop_7: '比較店舗売上平均値',
   $shop_compareShop_8: '千円',
@@ -396,5 +403,6 @@ export default {
   $shop_tableName33:
     '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の販売量です。',
   $shop_tableName34:
-    'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去の販売量です。'
+    'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去の販売量です。',
+  $shop_tableName35: ' 商品一覧'
 }

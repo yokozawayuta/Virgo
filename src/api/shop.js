@@ -1,6 +1,9 @@
 import { _post } from 'boot/axios'
-import Validator from './validator'
 
+import { $t } from 'src/boot/i18n'
+import { messageBox } from 'src/util/messagebox'
+
+import Validator from './validator'
 export const SHOP_URL = {
   NOTICESHOPLIST: '/shop/get-notice-shop-list',
   ODERSHOP: '/shop/order-shop',
@@ -33,7 +36,6 @@ export function addNoticeShop(params) {
 
 export function getShopTrendSales(params) {
   const rules = [
-
     {
       key: 'platform_shop_codes',
       rules: ['noEmptyArr'],
@@ -43,20 +45,21 @@ export function getShopTrendSales(params) {
       key: 'date_start',
       rules: ['dateIsSameOrBefore'],
       params: ['date_start', 'date_end'],
-      errorHandle: 'errorParams'
+      errorHandle: () => {
+        messageBox($t('$compare_info7'))
+      }
     }
-
   ]
 
   if (params.date_type === 'day') {
-    rules.push(
-      {
-        key: 'date_start',
-        rules: ['dayRangInTwoMonth'],
-        params: ['date_start', 'date_end'],
-        errorHandle: 'errorParams'
+    rules.push({
+      key: 'date_start',
+      rules: ['dayRangInTwoMonth'],
+      params: ['date_start', 'date_end'],
+      errorHandle: () => {
+        messageBox($t('$compare_info5'))
       }
-    )
+    })
   }
 
   const validator = new Validator(rules, params)
@@ -75,35 +78,11 @@ export function searchShop(params) {
   if (params.last_30_sales_end !== '') {
     params.last_30_sales_end = params.last_30_sales_end * 1000
   }
-
-  const rules = [
-
-    {
-      key: 'price_start',
-      rules: ['endIsBiggerThanStart'],
-      params: ['price_start', 'price_end'],
-      errorHandle: 'errorParams'
-    },
-    {
-      key: 'last_30_sales_start',
-      rules: ['endIsBiggerThanStart'],
-      params: ['last_30_sales_start', 'last_30_sales_end'],
-      errorHandle: 'errorParams'
-    }
-
-  ]
-  const validator = new Validator(rules, params)
-  const result = validator.validate()
-  if (!result) {
-    return Promise.reject()
-  }
-
   return _post(SHOP_URL.SEARCHSHOP, params)
 }
 
 export function getStrategyCompare(params) {
   const rules = [
-
     {
       key: 'platform_shop_codes',
       rules: ['noEmptyArr'],
@@ -113,9 +92,10 @@ export function getStrategyCompare(params) {
       key: 'date_start',
       rules: ['dateIsSameOrBefore'],
       params: ['date_start', 'date_end'],
-      errorHandle: 'errorParams'
+      errorHandle: () => {
+        messageBox($t('$compare_info7'))
+      }
     }
-
   ]
   const validator = new Validator(rules, params)
   const result = validator.validate()
@@ -136,7 +116,6 @@ export async function getShopTitle(params) {
 }
 export function getCategorySales(params) {
   const rules = [
-
     {
       key: 'platform_shop_code',
       rules: ['noEmpty'],
@@ -146,9 +125,10 @@ export function getCategorySales(params) {
       key: 'date_start',
       rules: ['dateIsSameOrBefore'],
       params: ['date_start', 'date_end'],
-      errorHandle: 'errorParams'
+      errorHandle: () => {
+        messageBox($t('$compare_info7'))
+      }
     }
-
   ]
   const validator = new Validator(rules, params)
   const result = validator.validate()

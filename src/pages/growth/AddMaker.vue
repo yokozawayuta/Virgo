@@ -42,7 +42,12 @@
     </div>
     <div class="tableWrap" v-loading="loading">
       <el-table :data="searchResult" height="300" border>
-        <el-table-column prop="name" :label="tab === 'maker' ? t('$resultMakerName') : t('$resultShopName')"  />
+        <el-table-column
+          prop="name"
+          :label="
+            tab === 'maker' ? t('$resultMakerName') : t('$resultShopName')
+          "
+        />
         <el-table-column :label="t('$choose')" width="80">
           <template #default="scoped">
             <input
@@ -70,22 +75,22 @@
     <div>
       <template v-if="auth === 'manager'">
         <div v-for="item in oriNotice" :key="item" class="item">
-          {{ item.label }}&nbsp;&nbsp;<q-icon
-            name="fas fa-times"
-            @click="deleteOriNotice(item)"
-          ></q-icon>
+          {{ item.label }}&nbsp;&nbsp;
+          <q-icon name="fas fa-times" @click="deleteOriNotice(item)"></q-icon>
         </div>
       </template>
       <template v-else>
-        <div v-for="item in noticeList" :key="item" class="item itemUnClickable">
+        <div
+          v-for="item in noticeList"
+          :key="item"
+          class="item itemUnClickable"
+        >
           {{ item.label }}
         </div>
       </template>
       <div v-for="item in picked" :key="item" class="item">
-        {{ item.label }}&nbsp;&nbsp;<q-icon
-          name="fas fa-times"
-          @click="deletePicked(item.id)"
-        ></q-icon>
+        {{ item.label }}&nbsp;&nbsp;
+        <q-icon name="fas fa-times" @click="deletePicked(item.id)"></q-icon>
       </div>
     </div>
 
@@ -137,7 +142,7 @@
       <template v-else>
         {{ '(' + $t('$empty') + ')' }}
       </template>
-      {{ tab === 'maker' ? $t('$notice2') :  $t('$notice4')}}
+      {{ tab === 'maker' ? $t('$notice2') : $t('$notice4') }}
       <template v-if="auth === 'manager' && delOriNotice2.length !== 0">
         <br />
         <span v-for="item in delOriNotice2" :key="item" class="wordKeep">
@@ -166,13 +171,16 @@
 
 <script>
 import { defineComponent, reactive, toRefs, computed } from 'vue'
-import NormalBtn from 'src/components/NormalBtn'
-import NDialog from 'src/components/NDialog'
+
+import { $t as t } from 'boot/i18n.js'
+import { ElMessage } from 'element-plus'
+import { cloneDeep } from 'lodash'
+
 import { saveNoticeMaker, getMaker } from 'src/api/makerGrowth.js'
 import { saveNoticeShop, getShop } from 'src/api/shopGrowth.js'
-import { ElMessage } from 'element-plus'
-import { $t as t } from 'boot/i18n.js'
-import { cloneDeep } from 'lodash'
+
+import NDialog from 'src/components/NDialog'
+import NormalBtn from 'src/components/NormalBtn'
 export default defineComponent({
   name: 'Condition',
   components: {
@@ -189,8 +197,12 @@ export default defineComponent({
   },
   emits: ['update:modelValue', 'updateNotice'],
   setup(props, { emit }) {
-    const getSearch = computed(() => (props.tab === 'maker' ? getMaker : getShop))
-    const saveNotice = computed(() => (props.tab === 'maker' ? saveNoticeMaker : saveNoticeShop))
+    const getSearch = computed(() =>
+      props.tab === 'maker' ? getMaker : getShop
+    )
+    const saveNotice = computed(() =>
+      props.tab === 'maker' ? saveNoticeMaker : saveNoticeShop
+    )
     const state = reactive({
       dialogVisible: false,
       picked: [],
@@ -229,20 +241,25 @@ export default defineComponent({
         state.dialogVisible = false
         return
       }
-      saveNotice.value({
-        id: midArr
-      }).then((res) => {
-        if (res.data.code === 20000) {
-          emit('updateNotice', geneUpdateNoticeList(props.noticeList, state.picked))
-          state.dialogVisible = false
-          update(false)
-        } else {
-          ElMessage({
-            message: res.data.message,
-            type: 'error'
-          })
-        }
-      })
+      saveNotice
+        .value({
+          id: midArr
+        })
+        .then((res) => {
+          if (res.data.code === 20000) {
+            emit(
+              'updateNotice',
+              geneUpdateNoticeList(props.noticeList, state.picked)
+            )
+            state.dialogVisible = false
+            update(false)
+          } else {
+            ElMessage({
+              message: res.data.message,
+              type: 'error'
+            })
+          }
+        })
     }
 
     function geneUpdateNoticeList(oriArr, newArr) {
@@ -298,7 +315,9 @@ export default defineComponent({
 
     function validateMax() {
       if (
-        props.noticeList.length + state.picked.length + state.pickedTemp.length >
+        props.noticeList.length +
+          state.picked.length +
+          state.pickedTemp.length >
           props.limit &&
         props.auth !== 'manager'
       ) {
@@ -354,6 +373,12 @@ export default defineComponent({
         state.loading = false
         if (res.data.code === 20000) {
           state.searchResult = res.data.data
+          if (props.tab !== 'maker') {
+            state.searchResult.forEach((item) => {
+              item.id = item.platform_shop_code
+              item.name = item.shop_title
+            })
+          }
         }
       })
     }
@@ -378,21 +403,26 @@ export default defineComponent({
         state.dialogVisible = false
         return
       }
-      saveNotice.value({
-        id: midArr,
-        dl_id: dmidArr
-      }).then((res) => {
-        if (res.data.code === 20000) {
-          emit('updateNotice', geneUpdateNoticeList(state.oriNotice, state.picked))
-          state.dialogVisible = false
-          update(false)
-        } else {
-          ElMessage({
-            message: res.data.message,
-            type: 'error'
-          })
-        }
-      })
+      saveNotice
+        .value({
+          id: midArr,
+          dl_id: dmidArr
+        })
+        .then((res) => {
+          if (res.data.code === 20000) {
+            emit(
+              'updateNotice',
+              geneUpdateNoticeList(state.oriNotice, state.picked)
+            )
+            state.dialogVisible = false
+            update(false)
+          } else {
+            ElMessage({
+              message: res.data.message,
+              type: 'error'
+            })
+          }
+        })
     }
 
     const picked2 = computed(() => {

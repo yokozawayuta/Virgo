@@ -45,6 +45,7 @@ import { useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
+import store from 'src/store/index.js'
 
 import { Report } from './dashboard.js'
 
@@ -53,8 +54,15 @@ export default {
   components: { Report },
   setup() {
     const route = useRoute()
+    const getAllAuthPro = (auth) => {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+
+    if (getAllAuthPro('TopInvisible') || route.query.Cpage === 'amazon') {
+      router.push({ name: '404' })
+    }
     const state = reactive({
-      reportArr: [1, 2, 7, 8],
+      reportArr: [1, 2, 3, 4, 5, 6, 7, 8],
       reportList: [],
 
       market: route.query.Cpage || 'rakuten',

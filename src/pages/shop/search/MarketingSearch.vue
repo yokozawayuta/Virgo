@@ -3,14 +3,17 @@
     <div>
       <div class="shop-breadCrumb">
         <template v-for="(item, index) in breadCrumb" :key="index">
-          <span class="split" v-if="index !== 0"> > </span>
+          <span class="split" v-if="index !== 0">></span>
           <span
             :class="
-              index > 1 && index < breadCrumb.length - 1 ? 'shop-hover-underline' : ''
+              index > 1 && index < breadCrumb.length - 1
+                ? 'shop-hover-underline'
+                : ''
             "
             @click="index === 2 ? goToPath() : ''"
-            >{{ item.title }}</span
           >
+            {{ item.title }}
+          </span>
         </template>
       </div>
       <div class="shop-condition-content">
@@ -33,7 +36,8 @@
               <el-form-item :label="$t('$shop_search_2')">
                 <el-select v-model="mainType">
                   <el-option
-                    v-for="item in adTypeOptions[condition.market].adTypeOptions"
+                    v-for="item in adTypeOptions[condition.market]
+                      .adTypeOptions"
                     :key="item.value"
                     :label="item.label"
                     :value="item.value"
@@ -48,9 +52,8 @@
                   "
                 >
                   <el-option
-                    v-for="item in adTypeOptions[condition.market]?.subAdTypeOptions?.[
-                      mainType
-                    ]"
+                    v-for="item in adTypeOptions[condition.market]
+                      ?.subAdTypeOptions?.[mainType]"
                     :key="item.value"
                     :label="item.label"
                     :value="item.value"
@@ -59,12 +62,25 @@
               </el-form-item>
             </el-row>
 
-            <el-row v-if="condition.market === 'rakuten' && getAllAuthPro('SearchPlan')">
+            <el-row
+              v-if="
+                condition.market === 'rakuten' && getAllAuthPro('SearchPlan')
+              "
+            >
               <el-form-item :label="$t('$shop_search_3')">
-                <el-select v-model="condition.rakuten_event" class="autoWidth-select">
-                 <template #prefix>
-                  {{(eventOptions.find(s => s.value === condition.rakuten_event) || {}).label}}
-                </template>
+                <el-select
+                  v-model="condition.rakuten_event"
+                  class="autoWidth-select"
+                >
+                  <template #prefix>
+                    {{
+                      (
+                        eventOptions.find(
+                          (s) => s.value === condition.rakuten_event
+                        ) || {}
+                      ).label
+                    }}
+                  </template>
                   <el-option
                     v-for="item in eventOptions"
                     :key="item.value"
@@ -77,10 +93,19 @@
 
             <el-row>
               <el-form-item :label="$t('$shop_search_4')">
-                <el-select v-model="condition.cid_path" class="autoWidth-select">
-                 <template #prefix>
-                  {{(categoryOptions.find(s => s.value === condition.cid_path) || {}).label}}
-                </template>
+                <el-select
+                  v-model="condition.cid_path"
+                  class="autoWidth-select"
+                >
+                  <template #prefix>
+                    {{
+                      (
+                        categoryOptions.find(
+                          (s) => s.value === condition.cid_path
+                        ) || {}
+                      ).label
+                    }}
+                  </template>
                   <el-option
                     v-for="item in categoryOptions"
                     :key="item.value"
@@ -102,21 +127,34 @@
             </el-row>
             <el-row>
               <el-form-item :label="$t('$shop_search_7')">
-                <el-input v-model="condition.cur_month_sales_start"></el-input
-                ><span class="itemLabel">{{$t('$shop_search_8')}}</span>
+                <el-input
+                  v-model="condition.cur_month_sales_start"
+                  class="align-right"
+                ></el-input>
+                <span class="itemLabel">{{ $t('$shop_search_8') }}</span>
               </el-form-item>
             </el-row>
             <el-row>
-              <el-form-item :label="$t('$shop_search_9')" prop="explosive_index">
-                <el-input v-model="condition.explosive_index_start"></el-input>
-                &nbsp;~&nbsp;
-                <el-input v-model="condition.explosive_index_end"></el-input>
+              <el-form-item
+                :label="$t('$shop_search_9')"
+                prop="explosive_index"
+              >
+                <el-input
+                  v-model="condition.explosive_index_start"
+                  class="align-right"
+                ></el-input>
+                &nbsp;〜&nbsp;
+                <el-input
+                  v-model="condition.explosive_index_end"
+                  class="align-right"
+                ></el-input>
               </el-form-item>
             </el-row>
 
             <div class="q-ml-md">
               <NButton colorType="green" @click="getData">
-                <q-icon name="fas fa-search"></q-icon>{{$t('$shop_search_10')}}
+                <q-icon name="fas fa-search"></q-icon>
+                {{ $t('$shop_search_10') }}
               </NButton>
             </div>
           </el-form>
@@ -125,30 +163,33 @@
         <ResultFrame>
           <ChartFrame @download="download" chartId="searchTable">
             <template #title>
-              <div class="title">{{$t('$shop_search_11')}}</div>
+              <div class="title">{{ $t('$shop_search_11') }}</div>
             </template>
             <template #btns>
               <NButton
                 colorType="white"
                 class="btn-margin-left"
                 @click="hanldeDownload('xls')"
-                 v-if="getAllAuthPro('CsvDownload')"
+                v-if="!getAllAuthPro('CsvDownloadForbidden')"
               >
-                <q-icon name="fas fa-download"></q-icon>XLS DL
+                <q-icon name="fas fa-download"></q-icon>
+                XLS DL
               </NButton>
               <NButton
                 colorType="white"
                 class="btn-margin-left"
                 @click="hanldeDownload('csv')"
-                 v-if="getAllAuthPro('CsvDownload')"
+                v-if="!getAllAuthPro('CsvDownloadForbidden')"
               >
-                <q-icon name="fas fa-download"></q-icon>CSV DL
+                <q-icon name="fas fa-download"></q-icon>
+                CSV DL
               </NButton>
               <NButton
                 colorType="white"
                 class="btn-margin-left btn-margin-left2"
                 @click="handleNotice"
-                >{{$t('$shop_search_12')}}
+              >
+                {{ $t('$shop_search_12') }}
               </NButton>
             </template>
             <template #content>
@@ -160,17 +201,17 @@
                 border
                 ref="tableRef"
               >
-               <template #empty>
-                <div style="color: #000">
-                  {{ $t('$scale_table9') }}
-                </div>
-              </template>
+                <template #empty>
+                  <div style="color: #000">
+                    {{ $t('$scale_table9') }}
+                  </div>
+                </template>
               </NTable>
               <div class="shop-pagination-content">
                 <el-pagination
                   background
                   layout="prev, pager, next"
-                  :total="totalNum *1"
+                  :total="totalNum * 1"
                   v-model:current-page="curPage"
                   :pageSize="pageSize"
                   @click="scrollIntoView"
@@ -180,20 +221,34 @@
             </template>
           </ChartFrame>
         </ResultFrame>
-        <NDialog v-model="dialogShow" style="width: 360px" :show-close="false" top="30vh">
+        <NDialog
+          v-model="dialogShow"
+          style="width: 360px"
+          :show-close="false"
+          top="30vh"
+        >
           <template #header>
-            <div class="dialog-title">{{ $t('$shop_search_13')}}</div>
+            <div class="dialog-title">{{ $t('$shop_search_13') }}</div>
           </template>
           <div class="dialog-text">
-            <p>{{ $t('$shop_search_14')}}<span class="add-text">{{ resData.notice_shop_count }}</span>{{ $t('$shop_search_15')}}</p>
             <p>
-             {{ $t('$shop_search_16')}}<span class="add-text">{{
-                resData.notice_shop_limit - resData.notice_shop_count
-              }}</span>{{ $t('$shop_search_17')}}
+              {{ $t('$shop_search_14') }}
+              <span class="add-text">{{ resData.notice_shop_count }}</span>
+              {{ $t('$shop_search_15') }}
+            </p>
+            <p>
+              {{ $t('$shop_search_16') }}
+              <span class="add-text">
+                {{ resData.notice_shop_limit - resData.notice_shop_count }}
+              </span>
+              {{ $t('$shop_search_17') }}
             </p>
             <p style="marign-bottom: none">
-              {{ $t('$shop_search_18')}}<br />
-              ({{ $t('$shop_search_19')}}<span class="add-text">30</span>{{ $t('$shop_search_20')}})
+              {{ $t('$shop_search_18') }}
+              <br />
+              ({{ $t('$shop_search_19') }}
+              <span class="add-text">30</span>
+              {{ $t('$shop_search_20') }})
             </p>
             <div class="dialog-footer" style="margin-bottom: 1.75em">
               <NButton
@@ -223,7 +278,9 @@
           <template #header>
             <div class="dialog-title">{{ apiDialogHeader }}</div>
           </template>
-          <div class="dialog-text" v-if="Array.isArray(apiDialogMsg)"><p v-for="item in apiDialogMsg" :key="item">{{item}}</p></div>
+          <div class="dialog-text" v-if="Array.isArray(apiDialogMsg)">
+            <p v-for="item in apiDialogMsg" :key="item">{{ item }}</p>
+          </div>
           <div class="dialog-text" v-else>{{ apiDialogMsg }}</div>
           <template #footer>
             <div class="dialog-footer">
@@ -243,34 +300,39 @@
 </template>
 
 <script>
-import ConditionFrame from 'src/components/ConditionFrame'
 import { reactive, toRefs, onMounted, watch } from 'vue'
-import NButton from 'src/components/NButton'
-import ResultFrame from 'src/components/ResultFrame'
-import ChartFrame from 'src/components/ChartFrame'
+import { useRoute } from 'vue-router'
+
+import { cloneDeep } from 'lodash'
+
+import { getChildrenList as getCategoryApi } from 'src/api/genre.js'
 import {
   searchShop,
   addNoticeShop as addNoticeShopApi,
   getRakutenEvent,
   MARKETING_URL
 } from 'src/api/marketing.js'
-import { useMixPagination } from 'src/util/mixPagination.js'
-import { numFormat } from 'src/util/numFormat.js'
-import { cloneDeep } from 'lodash'
 import { $t } from 'src/boot/i18n'
-import NTable from 'src/components/NTable'
-import Tooltip from 'src/components/Tooltip'
-import { useRoute } from 'vue-router'
-import NDialog from 'src/components/NDialog'
-import { NDownLoad } from 'src/util/download'
-import { getChildrenList as getCategoryApi } from 'src/api/genre.js'
-import { getMonthsInRange } from 'src/util/date.js'
-import RakutenPlanIcon from '../component/rakutenPlanIcon/RakutenPlanIcon'
-import AdIcon from '../component/adIcon/AdIcon.vue'
-import { colorExplosive } from '../commonJs/colorExplosive.js'
-// import { open, close } from 'src/util/loading.js'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
+import { getMonthsInRange } from 'src/util/date.js'
+import { NDownLoad } from 'src/util/download'
+import { useMixPagination } from 'src/util/mixPagination.js'
+import { numFormat } from 'src/util/numFormat.js'
+
+import ChartFrame from 'src/components/ChartFrame'
+import ConditionFrame from 'src/components/ConditionFrame'
+import NButton from 'src/components/NButton'
+import NDialog from 'src/components/NDialog'
+import NTable from 'src/components/NTable'
+import ResultFrame from 'src/components/ResultFrame'
+import Tooltip from 'src/components/Tooltip'
+
+import { colorExplosive } from '../commonJs/colorExplosive.js'
+import AdIcon from '../component/adIcon/AdIcon.vue'
+import RakutenPlanIcon from '../component/rakutenPlanIcon/RakutenPlanIcon'
+
+// import { open, close } from 'src/util/loading.js'
 export default {
   name: 'MarketingSearch',
   components: {
@@ -282,9 +344,6 @@ export default {
     NDialog
   },
   setup() {
-    if (getAllAuthPro('NoMarketingSearch')) {
-      router.push({ name: 'error' })
-    }
     const route = useRoute()
 
     const state = reactive({
@@ -325,7 +384,7 @@ export default {
     })
 
     function setMixParams(params) {
-      Object.keys(params).forEach(key => {
+      Object.keys(params).forEach((key) => {
         state.mixParams[key] = params[key]
       })
     }
@@ -628,24 +687,28 @@ export default {
     function initOptions() {
       const promiseArr = []
       const promise1 = new Promise((resolve) => {
-        getCategoryApi({ market: state.condition.market === 'amazon' ? 'amazontree' : state.condition.market, product_type: 'pro' }).then(
-          (res) => {
-            if (res.data?.code === 20000) {
-              res.data.data.children.unshift({
-                cid_path: all0(),
-                title: 'All',
-                is_parent: false,
-                status: {
-                  type: 0,
-                  time: ''
-                },
-                children: []
-              })
-              geneOption(res.data.data.children)
-              resolve()
-            }
+        getCategoryApi({
+          market:
+            state.condition.market === 'amazon'
+              ? 'amazontree'
+              : state.condition.market,
+          product_type: 'pro'
+        }).then((res) => {
+          if (res.data?.code === 20000) {
+            res.data.data.children.unshift({
+              cid_path: all0(),
+              title: 'All',
+              is_parent: false,
+              status: {
+                type: 0,
+                time: ''
+              },
+              children: []
+            })
+            geneOption(res.data.data.children)
+            resolve()
           }
-        )
+        })
       })
       promiseArr.push(promise1)
 
@@ -702,12 +765,17 @@ export default {
     const tableNameList = [
       {
         label: $t('$shop_search_25'),
-        width: 'auto',
         minWidth: 150,
+        fixed: true,
         render(h, row) {
           return h(
             <div>
-              <a href={row.shop_url} target="_blank">{row.shop_title}</a>
+              <a
+                href={row.shop_url}
+                class="shop-hover-underline"
+                target="_blank"
+                v-html={row.shop_title}
+              ></a>
             </div>
           )
         }
@@ -720,20 +788,22 @@ export default {
       },
       {
         label: $t('$shop_search_27'),
-        width: 150,
+        width: 120,
         prop: 'region'
       },
       {
         label: $t('$shop_search_28'),
-        width: 150,
+        width: 100,
         prop: 'date'
       },
       {
         label: $t('$shop_search_29'),
-        width: 150,
+        width: 120,
         render(h, row) {
           return (
-            <div class={colorExplosive(row.explosive_index)}>{row.explosive_index}</div>
+            <div class={colorExplosive(row.explosive_index)}>
+              {row.explosive_index}
+            </div>
           )
         }
       },
@@ -743,15 +813,15 @@ export default {
         render(h, row) {
           if (row.rakuten_event && row.rakuten_event.length > 0) {
             const result = []
-            row.rakuten_event.forEach(item => {
-              result.push(<RakutenPlanIcon
-                type={item.type}
-                title={item.title}
-              ></RakutenPlanIcon>)
+            row.rakuten_event.forEach((item) => {
+              result.push(
+                <RakutenPlanIcon
+                  type={item.type}
+                  title={item.title}
+                ></RakutenPlanIcon>
+              )
             })
-            return (
-              result
-            )
+            return result
           }
         }
       },
@@ -779,21 +849,22 @@ export default {
       },
       {
         label: $t('$shop_search_33'),
-        width: 150,
+        width: 120,
         prop: 'title_change_count'
       },
       {
         label: $t('$shop_search_34'),
-        width: 150,
+        width: 120,
         prop: 'price_change_count'
       },
       {
-        width: 150,
+        width: 120,
         prop: 'point_change_count',
         label: $t('$shop_search_35')
       },
       {
         width: 100,
+        fixed: 'right',
         headerRender() {
           return (
             <div>
@@ -812,17 +883,19 @@ export default {
               return <span> {$t('$shop_search_37')}</span>
             }
             return (
-              <div style="display:flex; flex-flow: row nowrap;align-item:center; justify-content: center;">
+              <div style="display:flex; flex-flow: row nowrap;align-items:center; justify-content: center;">
                 <input
                   type="checkbox"
                   checked={row.is_checked}
-                  onChange={(e) => toggleRowSelection(row, e.currentTarget.checked)}
+                  onChange={(e) =>
+                    toggleRowSelection(row, e.currentTarget.checked)
+                  }
                 ></input>
               </div>
             )
           } else {
             return (
-              <div style="display:flex; flex-flow: row nowrap;align-item:center;overflow:hidden;">
+              <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
                 <input type="checkbox" disabled={true}></input>
                 <Tooltip msg={$t('$stat_shopAnalysis_tootip')}></Tooltip>
               </div>
@@ -855,14 +928,17 @@ export default {
           shop_noticeable: item.shop_noticeable,
           shop_noticed: item.shop_noticed,
           is_checked: false
-
         }
         item.ad_list.forEach((item2) => {
           item2.explosive_index = numFormat(item2.explosive_index, 2)
           item2.title_change_count = numFormat(item2.title_change_count)
           item2.price_change_count = numFormat(item2.price_change_count)
           item2.point_change_count = numFormat(item2.point_change_count)
-          resultTmp.push({ ...resultObj, ...item2, rowSpan: flag ? rowSpan : null })
+          resultTmp.push({
+            ...resultObj,
+            ...item2,
+            rowSpan: flag ? rowSpan : null
+          })
           flag = false
         })
       })
@@ -877,21 +953,14 @@ export default {
       return result
     }
 
-    const {
-      loading,
-      result,
-      queryData,
-      curPage,
-      pageSize,
-      totalNum,
-      resData
-    } = useMixPagination({
-      step: 1,
-      apiFunc: searchShop,
-      params: state.mixParams,
-      resultFunc,
-      cancelMountedQuery: true
-    })
+    const { loading, result, queryData, curPage, pageSize, totalNum, resData } =
+      useMixPagination({
+        step: 1,
+        apiFunc: searchShop,
+        params: state.mixParams,
+        resultFunc,
+        cancelMountedQuery: true
+      })
 
     function getData() {
       setMixParams(state.condition)
@@ -913,13 +982,21 @@ export default {
 
     function toggleRowSelection(row, value) {
       if (value) {
-        if (!state.checked.some((e) => e.platform_shop_code === row.platform_shop_code)) {
+        if (
+          !state.checked.some(
+            (e) => e.platform_shop_code === row.platform_shop_code
+          )
+        ) {
           row.is_checked = true
           state.checked.push(row)
         }
       } else {
         row.is_checked = false
-        if (state.checked.some((e) => e.platform_shop_code === row.platform_shop_code)) {
+        if (
+          state.checked.some(
+            (e) => e.platform_shop_code === row.platform_shop_code
+          )
+        ) {
           const index = state.checked.findIndex(
             (e) => e.platform_shop_code === row.platform_shop_code
           )
@@ -939,8 +1016,11 @@ export default {
         result.value.forEach((item) => {
           item.is_checked = true
           if (
-            item.shop_noticeable && !item.shop_noticed &&
-            !state.checked.some((e) => e.platform_shop_code === item.platform_shop_code)
+            item.shop_noticeable &&
+            !item.shop_noticed &&
+            !state.checked.some(
+              (e) => e.platform_shop_code === item.platform_shop_code
+            )
           ) {
             state.checked.push(item)
           }
@@ -979,27 +1059,31 @@ export default {
     function addNoticeShop() {
       const queryParams = {
         market: state.condition.market,
-        platform_shop_codes: state.checked.map((item) => item.platform_shop_code)
+        platform_shop_codes: state.checked.map(
+          (item) => item.platform_shop_code
+        )
       }
 
       const addNoticeShopAPI = addNoticeShopApi
 
-      addNoticeShopAPI(queryParams).then((res) => {
-        if (res.data.data.success) {
-          apiDialogState.apiDialogMsg = $t('$shop_search_40')
-          apiDialogState.apiDialogHeader = ''
-        } else {
-          apiDialogState.apiDialogMsg = res.data.data.msg
-          apiDialogState.apiDialogHeader = $t('$shop_search_38')
-        }
-        apiDialogState.apiDialogBtnFunc = () => {
-          queryData(1, true)
-          cancelDialog('apiDialogShow')
-        }
-        apiDialogState.apiDialogShow = true
-      }).finally(() => {
-        toggleRowAllSelection(false)
-      })
+      addNoticeShopAPI(queryParams)
+        .then((res) => {
+          if (res.data.data.success) {
+            apiDialogState.apiDialogMsg = $t('$shop_search_40')
+            apiDialogState.apiDialogHeader = ''
+          } else {
+            apiDialogState.apiDialogMsg = res.data.data.msg
+            apiDialogState.apiDialogHeader = $t('$shop_search_38')
+          }
+          apiDialogState.apiDialogBtnFunc = () => {
+            queryData(1, true)
+            cancelDialog('apiDialogShow')
+          }
+          apiDialogState.apiDialogShow = true
+        })
+        .finally(() => {
+          toggleRowAllSelection(false)
+        })
       cancelDialog('dialogShow')
     }
 
@@ -1024,7 +1108,10 @@ export default {
     )
 
     function goToPath() {
-      router.push({ name: 'marketingList', query: { Cpage: state.condition.market } })
+      router.push({
+        name: 'marketingList',
+        query: { Cpage: state.condition.market }
+      })
     }
 
     onMounted(() => {
@@ -1102,21 +1189,24 @@ export default {
 .autoWidth-select {
   min-width: 200px;
 }
-:deep(.autoWidth-select .el-input__prefix){
-    position: relative;
-    left: 0px;
-    box-sizing: border-box;
-    border: 1px solid #ffffff00;
-    height: 32px;
-    line-height: 32px;
-    visibility: hidden;
-    min-width:142px
+:deep(.autoWidth-select .el-input__prefix) {
+  position: relative;
+  left: 0px;
+  box-sizing: border-box;
+  border: 1px solid #ffffff00;
+  height: 32px;
+  line-height: 32px;
+  visibility: hidden;
+  min-width: 142px;
 }
-:deep(.autoWidth-select input){
+:deep(.autoWidth-select input) {
   position: absolute;
-  left:20px
+  left: 20px;
 }
-:deep(.autoWidth-select .el-input){
-  width: unset !important
+:deep(.autoWidth-select .el-input) {
+  width: unset !important;
+}
+:deep(.align-right .el-input__inner) {
+  text-align: right;
 }
 </style>

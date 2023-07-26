@@ -82,7 +82,6 @@ import { $t } from 'src/boot/i18n'
 
 import NormalBtn from 'src/components/NormalBtn'
 export default defineComponent({
-  name: 'JanDialog',
   components: { NormalBtn },
   props: ['label', 'iconLeft', 'checked', 'market'],
   setup(prop, { emit }) {

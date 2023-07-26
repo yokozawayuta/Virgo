@@ -15,17 +15,28 @@
   />
   <MonthlyChart
     v-if="showingType === 1"
-    :isLoading="isLoading"
+    :isLoading="isLoading2"
     :resultState="resultState"
-    @download="download"
+    @downloadMonth="downloadMonth"
   />
-  <MonthlyTable v-else :resultState="resultState" @download="download" />
+  <MonthlyTable
+    v-else
+    :resultState="resultState"
+    @downloadMonth="downloadMonth"
+  />
+  <SellerSales
+    :resultState="resultState"
+    :isLoading="isLoading4"
+    @get-result-sales="getResultSales"
+    @downloadSeller="downloadSeller"
+  />
 </template>
 
 <script>
 import { defineComponent } from 'vue'
 
 import ResultFrame from 'src/components/ResultFrame.vue'
+import SellerSales from 'src/components/pages/item/itemPriceTrend/SellerSales.vue'
 
 import DailyChart from './DailyChart.vue'
 import DailyTable from './DailyTable.vue'
@@ -40,11 +51,24 @@ export default defineComponent({
     DailyTable,
     MonthlyChart,
     MonthlyCondition,
-    MonthlyTable
+    MonthlyTable,
+    SellerSales
   },
-  emits: ['get-result', 'download'],
+  emits: ['get-result', 'download', 'downloadMonth', 'get-result-sales'],
   props: {
     isLoading: {
+      type: Boolean,
+      require: true
+    },
+    isLoading2: {
+      type: Boolean,
+      require: true
+    },
+    isLoading3: {
+      type: Boolean,
+      require: true
+    },
+    isLoading4: {
       type: Boolean,
       require: true
     },
@@ -63,17 +87,24 @@ export default defineComponent({
     }
   },
   setup(props, { emit }) {
-    const getResult = (data) => {
-      emit('get-result', data)
+    const getResultSales = () => emit('get-result-sales')
+    const getResult = () => {
+      emit('get-result')
     }
 
     const download = (type) => {
       emit('download', type)
     }
 
+    const downloadMonth = (option) => {
+      emit('downloadMonth', option)
+    }
+
     return {
+      getResultSales,
       getResult,
-      download
+      download,
+      downloadMonth
     }
   }
 })

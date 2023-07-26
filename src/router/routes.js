@@ -103,7 +103,7 @@ const routes = [
             redirect: { name: 'itemRankTrend' }
           },
           {
-            path: 'itemRankTrend',
+            path: 'detail',
             name: 'itemRankTrend',
             component: () => import('pages/item/itemRankTrend/index.vue')
           },
@@ -113,21 +113,21 @@ const routes = [
             component: () => import('pages/item/compare/index.vue')
           },
           {
-            path: 'itemPriceTrend',
+            path: 'groupDetail',
             name: 'itemPriceTrend',
-            component: () => import('pages/item/itemPriceTrend/index.vue')
+            component: () => import('pages/item/itemPriceTrend.vue')
           },
           {
-            path: 'itemPriceTrendSingle',
+            path: 'asinDetail',
             name: 'itemPriceTrendSingle',
             component: () => import('pages/item/itemPriceTrendSingle.vue')
           },
           {
-            path: 'trackFromItemList/:id',
-            redirect: { name: 'itemTrackFromItemList' }
+            path: 'trackFromDetail/:id',
+            redirect: { name: 'itemTrackFromDetail' }
           },
           {
-            path: 'trackFromItemList',
+            path: 'trackFromDetail',
             name: 'itemTrackFromItemList',
             component: () => import('pages/item/trackFromItemList.vue')
           }
@@ -327,6 +327,11 @@ const routes = [
             component: () => import('pages/shop/list/Index.vue')
           },
           {
+            path: 'shopItemCompare',
+            name: 'shopItemCompare',
+            component: () => import('pages/shop/shopItemCompare.vue')
+          },
+          {
             path: 'search',
             name: 'shopSearch',
             component: () => import('pages/shop/search/ShopSearch.vue')
@@ -335,6 +340,11 @@ const routes = [
             path: 'itemListTrack',
             name: 'itemListTrack',
             component: () => import('src/pages/shop/ItemChangeNameOrPrice.vue')
+          },
+          {
+            path: 'shopItemDetail',
+            name: 'shopItemDetail',
+            component: () => import('src/pages/shop/shopItemDetail.vue')
           },
           {
             path: 'detail',
@@ -428,21 +438,21 @@ const routes = [
           {
             path: 'marketing',
             name: 'marketing',
-            redirect: { name: 'AnalysisItemList' },
+            redirect: { name: 'analysisItemList' },
             children: [
               {
-                path: 'AnalysisItemList',
-                name: 'AnalysisItemList',
+                path: 'analysisItemList',
+                name: 'analysisItemList',
                 component: () => import('pages/shop/marketing/index.vue')
               },
               {
-                path: 'AnalysisShopAd',
-                name: 'AnalysisShopAd',
+                path: 'analysisShopAd',
+                name: 'analysisShopAd',
                 component: () => import('pages/shop/marketing/index.vue')
               },
               {
-                path: 'AnalysisItemAd',
-                name: 'AnalysisItemAd',
+                path: 'analysisItemAd',
+                name: 'analysisItemAd',
                 component: () => import('pages/shop/marketing/index.vue')
               },
               {
@@ -507,7 +517,7 @@ const routes = [
         meta: {
           title: $t('$stat_stat')
         },
-        component: () => import('pages/stat/stat/Index.vue')
+        component: () => import('pages/stat/statPro/statIndex.vue')
       },
       {
         path: '/statEnt',
@@ -532,6 +542,40 @@ const routes = [
           title: $t('$dashboard')
         },
         component: () => import('pages/dashboard/addReport.vue')
+      },
+      {
+        path: '/dashboard/shopCategoryCompare',
+        name: 'shopCategoryCompare',
+        meta: {
+          title: $t('$dashboard')
+        },
+        component: () =>
+          import('pages/dashboard/shopCompetition/shopCategoryCompare.vue')
+      },
+      {
+        path: '/dashboard/shopCompetitionItem',
+        name: 'shopCompetitionItem',
+        meta: {
+          title: $t('$dashboard')
+        },
+        component: () => import('pages/shop/shopCompare/shopItems.vue')
+      },
+      {
+        path: '/dashboard/trackTitlePrice',
+        name: 'trackTitlePrice',
+        meta: {
+          title: $t('$dashboard')
+        },
+        component: () => import('components/pages/item/track/Search.vue')
+      },
+      {
+        path: '/dashboard/shopStrategy',
+        name: 'shopStrategy',
+        meta: {
+          title: $t('$dashboard')
+        },
+        component: () =>
+          import('pages/dashboard/shopCompetition/shopStrategy.vue')
       },
       {
         path: 'test',

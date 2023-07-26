@@ -31,7 +31,7 @@
   </div>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, computed, watch } from 'vue'
+import { defineComponent, reactive, toRefs, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
@@ -42,19 +42,17 @@ export default defineComponent({
   name: 'itemBreadcrumb',
   components: { Render },
   props: {
-    // Filter by Keyword
     filterKeyword: {
       default: ''
     },
     catalogId: {
       default: 0
     },
-    // All or FolderName
     catalogTitle: {
       default: 'ALL'
     },
     itemTitle: {
-      default: '無名の商品'
+      default: '(not set)'
     },
     track_type: {
       default: 'price'
@@ -63,17 +61,13 @@ export default defineComponent({
   setup(props) {
     const router = useRouter()
     const route = useRoute()
-    const market = computed(() => {
-      return (
-        route.query?.Cpage?.replace(
-          route.query?.Cpage?.[0],
-          route.query?.Cpage?.[0].toUpperCase()
-        ) || 'Rakuten'
-      )
-    })
+    const market = route.query?.Cpage || 'Rakuten'
+
     const linkTo = (name, param) => {
       const market = route.query?.Cpage || 'rakuten'
-      router.push({ name, query: { ...param, Cpage: market } })
+      if (name !== '') {
+        router.push({ name, query: { ...param, Cpage: market } })
+      }
     }
     const state = reactive({
       data: []
@@ -137,7 +131,7 @@ export default defineComponent({
             },
             {
               style: { cursor: 'unset', color: '#333' },
-              linkName: 'searchItem',
+              linkName: '',
               linkParam: { catalogId: props.catalogId },
               title: $t('$searchItem')
             }
@@ -146,26 +140,33 @@ export default defineComponent({
           break
 
         case '/item/itemList':
-          state.data.push(
-            {
-              style: { cursor: 'pointer', color: '#337ab7' },
-              linkName: 'catalogList',
-              linkParam: {},
-              title: $t('$allFolders') // フォルダ一覧
-            },
-            {
+          state.data.push({
+            style: { cursor: 'pointer', color: '#337ab7' },
+            linkName: 'catalogList',
+            linkParam: {},
+            title: $t('$allFolders') // フォルダ一覧
+          })
+          if (props.catalogTitle !== 'ALL') {
+            state.data.push({
               style: { cursor: 'pointer', color: '#337ab7' },
               linkName: 'catalogList',
               linkParam: { catalogName: props.catalogTitle },
               title: props.catalogTitle // フォルダの名前
-            },
-            {
-              style: { cursor: 'unset', color: '#333' },
-              linkName: '',
-              linkParam: { catalogId: props.catalogId },
-              title: $t('$itemAll') // 商品一覧
-            }
-          )
+            })
+          } else {
+            state.data.push({
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: {},
+              title: 'ALL' // フォルダの名前
+            })
+          }
+          state.data.push({
+            style: { cursor: 'unset', color: '#333' },
+            linkName: '',
+            linkParam: {},
+            title: $t('$itemAll') // 商品一覧
+          })
           // filter by Keyword
           if (props.filterKeyword !== '') {
             state.data.push({
@@ -193,7 +194,7 @@ export default defineComponent({
             },
             {
               style: { cursor: 'unset', color: '#333' },
-              linkName: 'searchItem',
+              linkName: '',
               linkParam: { catalogId: props.catalogId },
               title: $t('$trendItem')
             }
@@ -216,7 +217,7 @@ export default defineComponent({
             },
             {
               style: { cursor: 'unset', color: '#333' },
-              linkName: 'searchItem',
+              linkName: '',
               linkParam: { catalogId: 0 },
               title: $t('$trackItem')
             }
@@ -230,7 +231,7 @@ export default defineComponent({
                 style: { cursor: 'pointer', color: '#337ab7' },
                 linkName: 'catalogList',
                 linkParam: { catalogId: props.catalogId },
-                title: $t('$itemAll')
+                title: $t('$allFolders')
               },
               {
                 style: { cursor: 'unset', color: '#333' },
@@ -245,7 +246,7 @@ export default defineComponent({
                 style: { cursor: 'pointer', color: '#337ab7' },
                 linkName: 'catalogList',
                 linkParam: { catalogId: props.catalogId },
-                title: $t('$itemAll')
+                title: $t('$allFolders')
               },
               {
                 style: { cursor: 'unset', color: '#333' },
@@ -286,7 +287,7 @@ export default defineComponent({
           )
           break
 
-        case '/item/itemRankTrend':
+        case '/item/detail':
           state.data.push(
             {
               style: { cursor: 'pointer', color: '#337ab7' },

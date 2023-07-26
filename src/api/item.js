@@ -18,6 +18,10 @@ export const ITEM_URL = {
   DELETEITEMS: 'item/delete-items',
   NOTICEITEMBYURL: 'item/notice-item-by-url',
   NOTICEITEMS: 'item/notice-items',
+  GET_AMAZON_SHOP_SALES: 'item/get-amazon-shop-sales',
+  GET_ASIN_GROUP_TREND_SALES: 'item/get-asin-group-trend-sales',
+  GET_RELATION_ASINS: 'item/get-relation-asins',
+  GET_ITEMS_TREND_PRICE: 'item/get-items-trend-price',
   GETITEMSTRENDSALES: 'item/get-items-trend-sales',
   GETITEMSTRENDRANK: 'item/get-items-trend-rank',
   GETITEMTRENDDETAIL: 'item/get-item-trend-detail',
@@ -32,7 +36,7 @@ export async function getCatalogList(params) {
 export async function getItemList(params) {
   const res = await _post(ITEM_URL.GETITEMLIST, params)
   if (res.data.code === RESPONSE_CODE_SUCCESS) {
-    // console.log(res.data.data)
+    //
   }
   return res
 }
@@ -89,19 +93,6 @@ export async function getCatalogs(params) {
 }
 
 export async function getItemTrackData(params) {
-  // const rules = [
-  //   {
-  //     key: 'required_params',
-  //     rules: ['noEmpty'],
-  //     params: ['unique_item_codes'],
-  //     errorHandle: 'errorParams'
-  //   }
-  // ]
-  // const validator = new Validator(rules, params)
-  // const result = validator.validate()
-  // if (!result) {
-  //   return Promise.reject()
-  // }
   const res = await _post(ITEM_URL.GETTRACKDATA, params)
   return res
 }
@@ -123,6 +114,12 @@ export async function noticeItemByUrl(params) {
       rules: ['noEmpty'],
       params: ['item_url'],
       errorHandle: 'errorParams'
+    },
+    {
+      key: 'item_url',
+      rules: ['isUrl'],
+      params: ['item_url'],
+      errorHandle: 'errorUrl'
     }
   ]
   const validator = new Validator(rules, params)
@@ -136,6 +133,26 @@ export async function noticeItemByUrl(params) {
 
 export async function noticeItems(params) {
   const res = await _post(ITEM_URL.NOTICEITEMS, params)
+  return res
+}
+
+export async function getAmazonShopSales(params) {
+  const res = await _post(ITEM_URL.GET_AMAZON_SHOP_SALES, params)
+  return res
+}
+
+export async function getAsinGroupTrendSales(params) {
+  const res = await _post(ITEM_URL.GET_ASIN_GROUP_TREND_SALES, params)
+  return res
+}
+
+export async function getRelationAsins(params) {
+  const res = await _post(ITEM_URL.GET_RELATION_ASINS, params)
+  return res
+}
+
+export async function getItemsTrendPrice(params) {
+  const res = await _post(ITEM_URL.GET_ITEMS_TREND_PRICE, params)
   return res
 }
 

@@ -4,13 +4,18 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
-          {{$t('$shop_compareShop_16')}}
+          {{ $t('$shop_compareShop_16') }}
         </div>
       </template>
       <template #content>
         <template v-if="!showNoData">
           <div class="chart-title">
-            {{ type === 'day' ? $t('$shop_compareShop_18') : $t('$shop_compareShop_19') }} {{$t('$shop_compareShop_17')}}
+            {{
+              type === 'day'
+                ? $t('$shop_compareShop_18')
+                : $t('$shop_compareShop_19')
+            }}
+            {{ $t('$shop_compareShop_17') }}
           </div>
           <div
             :id="chartId + 'line'"
@@ -23,11 +28,14 @@
   </div>
 </template>
 <script>
-import ChartFrame from 'src/components/ChartFrame'
 import { reactive, toRefs, onMounted, nextTick } from 'vue'
-import { numFormat } from 'src/util/numFormat.js'
-import { useChart } from 'src/util/chart.js'
 import { useRoute } from 'vue-router'
+
+import { $t } from 'src/boot/i18n'
+import { useChart } from 'src/util/chart.js'
+import { numFormat } from 'src/util/numFormat.js'
+
+import ChartFrame from 'src/components/ChartFrame'
 export default {
   name: 'LineChart',
   components: {
@@ -47,11 +55,12 @@ export default {
       market: route.query.Cpage || 'rakuten'
     })
 
-    const { mergeOption, init, resize, getOption, setOption, getMyChart } = useChart({
-      type: 'line',
-      id: state.chartId + 'line',
-      unitType: 'sales'
-    })
+    const { mergeOption, init, resize, getOption, setOption, getMyChart } =
+      useChart({
+        type: 'line',
+        id: state.chartId + 'line',
+        unitType: 'sales'
+      })
 
     const option = {
       tooltip: {
@@ -67,7 +76,10 @@ export default {
                       </tr>`
           })
           html += ' </table>'
-          html = `<div>${date}:</div>` + html
+          html =
+            `<div class="tootip-day"><span>${date}:</span><span>${$t(
+              '$dashboard_grow_title22'
+            )}</span></div>` + html
           html = `<div style="color:black; font-weight:700; font-size: 12px;">${html}</div>`
           return html
         }
@@ -112,9 +124,9 @@ export default {
 
       const mergedOption = getOption()
 
-      mergedOption.series[option.series.length - 1].itemStyle = {
-        normal: { color: '#7cb5ec80' }
-      }
+      // mergedOption.series[option.series.length - 1].itemStyle = {
+      //   normal: { color: '#7cb5ec80' }
+      // }
       mergedOption.legend = {
         show: true,
         y: 'bottom'

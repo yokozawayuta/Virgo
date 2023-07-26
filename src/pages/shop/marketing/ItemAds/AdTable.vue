@@ -7,7 +7,13 @@
         </div>
       </template>
       <template #content>
-        <NTable :tableName="tableName" :tableData="result" border :arraySpanMethod="spanMethod"  :headerMethod="headerStyle">
+        <NTable
+          :tableName="tableName"
+          :tableData="result"
+          border
+          :arraySpanMethod="spanMethod"
+          :headerMethod="headerStyle"
+        >
           <template #empty>
             <div style="color: #000">
               {{ $t('$scale_table9') }}
@@ -19,15 +25,18 @@
   </div>
 </template>
 <script>
+import { reactive, toRefs, watch, inject } from 'vue'
+import { useRoute } from 'vue-router'
+
+import { cloneDeep } from 'lodash'
+import { QIcon } from 'quasar'
+
+import { $t } from 'src/boot/i18n'
+import { getSmallImg as getSmallImgUtil } from 'src/util/getSmallImg.js'
+import { numFormat } from 'src/util/numFormat.js'
+
 import ChartFrame from 'src/components/ChartFrame'
 import NTable from 'src/components/NTable'
-import { reactive, toRefs, watch, inject } from 'vue'
-import { numFormat } from 'src/util/numFormat.js'
-import { getSmallImg as getSmallImgUtil } from 'src/util/getSmallImg.js'
-import { useRoute } from 'vue-router'
-import { QIcon } from 'quasar'
-import { $t } from 'src/boot/i18n'
-import { cloneDeep } from 'lodash'
 export default {
   name: 'AdTable',
   components: {
@@ -55,15 +64,19 @@ export default {
         return
       }
       const dataTmp = []
-      props.data?.list.forEach(item => {
+      props.data?.list.forEach((item) => {
         item.sales = numFormat(item.sales / 1000)
         item.hot_item_num = numFormat(item.hot_item_num)
         let flag = false
         if (props.searchType === 2) {
           dataTmp.push({ ...item })
         } else {
-          item.ads?.forEach(ad => {
-            dataTmp.push({ ...item, ...ad, rowSpan: !flag ? item.ads.length : '' })
+          item.ads?.forEach((ad) => {
+            dataTmp.push({
+              ...item,
+              ...ad,
+              rowSpan: !flag ? item.ads.length : ''
+            })
             flag = true
           })
         }
@@ -76,20 +89,38 @@ export default {
         label: $t('$shop_marketing_1'),
         width: 90,
         render(h, row) {
-          return <img src={getSmallImg(state.market, row.item_image)} style="width:60px"></img>
+          return (
+            <img
+              src={getSmallImg(state.market, row.item_image)}
+              style="width:60px"
+            ></img>
+          )
         }
       },
       {
         label: $t('$shop_marketing_1'),
         render(h, row) {
           if (row.on_record) {
-            return <a href={row.item_url} target="_blank">{row.item_title}</a>
+            return (
+              <a href={row.item_url} target="_blank">
+                {row.item_title}
+              </a>
+            )
           } else {
             return (
               <div>
-              <div><a href={row.item_url} target="_blank">{row.item_title}</a></div>
-              <div><img src={require('../../../../assets/img/flat_icn_shop.gif')}></img>{shopTitle.value} </div>
-             </div>
+                <div>
+                  <a href={row.item_url} target="_blank">
+                    {row.item_title}
+                  </a>
+                </div>
+                <div>
+                  <img
+                    src={require('../../../../assets/img/flat_icn_shop.gif')}
+                  ></img>
+                  {shopTitle.value}{' '}
+                </div>
+              </div>
             )
           }
         }
@@ -123,16 +154,26 @@ export default {
         render(h, row) {
           let icon = ''
           if (row.rank_rise_flag * 1 === 1) {
-            icon = <span style="color:#FF0000"><QIcon name="fas fa-arrow-up"></QIcon></span>
+            icon = (
+              <span style="color:#FF0000">
+                <QIcon name="fas fa-arrow-up"></QIcon>
+              </span>
+            )
           } else if (row.rank_rise_flag * 1 === -1) {
-            icon = <span style="color:#0000FF"><QIcon name="fas fa-arrow-down"></QIcon></span>
+            icon = (
+              <span style="color:#0000FF">
+                <QIcon name="fas fa-arrow-down"></QIcon>
+              </span>
+            )
           }
 
           if (row.rank_diff !== '') {
-            return (<div>(
-                    <span>{row.rank_diff}</span>
-                    {icon})
-                </div>)
+            return (
+              <div>
+                (<span>{row.rank_diff}</span>
+                {icon})
+              </div>
+            )
           } else {
             return '--'
           }
@@ -151,7 +192,11 @@ export default {
 
         render(h, row) {
           if (row.url) {
-            return (<a href={row.url} target="_blank">{$t('$shop_marketing_6')}</a>)
+            return (
+              <a href={row.url} target="_blank">
+                {$t('$shop_marketing_6')}
+              </a>
+            )
           } else {
             return ''
           }
@@ -168,20 +213,38 @@ export default {
         label: $t('$shop_marketing_1'),
         width: 90,
         render(h, row) {
-          return <img src={getSmallImg(state.market, row.item_image)} style="width: 60px"></img>
+          return (
+            <img
+              src={getSmallImg(state.market, row.item_image)}
+              style="width: 60px"
+            ></img>
+          )
         }
       },
       {
         label: $t('$shop_marketing_1'),
         render(h, row) {
           if (row.on_record) {
-            return <a href={row.item_url} target="_blank">{row.item_title}</a>
+            return (
+              <a href={row.item_url} target="_blank">
+                {row.item_title}
+              </a>
+            )
           } else {
             return (
               <div>
-              <div><a href={row.item_url} target="_blank">{row.item_title}</a></div>
-              <div><img src={require('../../../../assets/img/flat_icn_shop.gif')}></img>{shopTitle.value} </div>
-             </div>
+                <div>
+                  <a href={row.item_url} target="_blank">
+                    {row.item_title}
+                  </a>
+                </div>
+                <div>
+                  <img
+                    src={require('../../../../assets/img/flat_icn_shop.gif')}
+                  ></img>
+                  {shopTitle.value}{' '}
+                </div>
+              </div>
             )
           }
         }
@@ -215,16 +278,26 @@ export default {
         render(h, row) {
           let icon = ''
           if (row.rank_rise_flag * 1 === 1) {
-            icon = <span style="color:#FF0000"><QIcon name="fas fa-arrow-up"></QIcon></span>
+            icon = (
+              <span style="color:#FF0000">
+                <QIcon name="fas fa-arrow-up"></QIcon>
+              </span>
+            )
           } else if (row.rank_rise_flag * 1 === -1) {
-            icon = <span style="color:#0000FF"><QIcon name="fas fa-arrow-down"></QIcon></span>
+            icon = (
+              <span style="color:#0000FF">
+                <QIcon name="fas fa-arrow-down"></QIcon>
+              </span>
+            )
           }
 
           if (row.rank_diff !== '') {
-            return (<div>(
-                    <span>{row.rank_diff}</span>
-                    {icon})
-                </div>)
+            return (
+              <div>
+                (<span>{row.rank_diff}</span>
+                {icon})
+              </div>
+            )
           } else {
             return '--'
           }
@@ -245,20 +318,38 @@ export default {
         label: $t('$shop_marketing_1'),
         width: 90,
         render(h, row) {
-          return <img src={getSmallImg(state.market, row.item_image)} style="width: 60px"></img>
+          return (
+            <img
+              src={getSmallImg(state.market, row.item_image)}
+              style="width: 60px"
+            ></img>
+          )
         }
       },
       {
         label: $t('$shop_marketing_1'),
         render(h, row) {
           if (row.on_record) {
-            return <a href={row.item_url} target="_blank">{row.item_title}</a>
+            return (
+              <a href={row.item_url} target="_blank">
+                {row.item_title}
+              </a>
+            )
           } else {
             return (
               <div>
-              <div><a href={row.item_url} target="_blank">{row.item_title}</a></div>
-              <div><img src={require('../../../../assets/img/flat_icn_shop.gif')}></img>{shopTitle.value} </div>
-             </div>
+                <div>
+                  <a href={row.item_url} target="_blank">
+                    {row.item_title}
+                  </a>
+                </div>
+                <div>
+                  <img
+                    src={require('../../../../assets/img/flat_icn_shop.gif')}
+                  ></img>
+                  {shopTitle.value}{' '}
+                </div>
+              </div>
             )
           }
         }
@@ -292,16 +383,26 @@ export default {
         render(h, row) {
           let icon = ''
           if (row.rank_rise_flag * 1 === 1) {
-            icon = <span style="color:#FF0000"><QIcon name="fas fa-arrow-up"></QIcon></span>
+            icon = (
+              <span style="color:#FF0000">
+                <QIcon name="fas fa-arrow-up"></QIcon>
+              </span>
+            )
           } else if (row.rank_rise_flag * 1 === -1) {
-            icon = <span style="color:#0000FF"><QIcon name="fas fa-arrow-down"></QIcon></span>
+            icon = (
+              <span style="color:#0000FF">
+                <QIcon name="fas fa-arrow-down"></QIcon>
+              </span>
+            )
           }
 
           if (row.rank_diff !== '') {
-            return (<div>(
-                    <span>{row.rank_diff}</span>
-                    {icon})
-                </div>)
+            return (
+              <div>
+                (<span>{row.rank_diff}</span>
+                {icon})
+              </div>
+            )
           } else {
             return '--'
           }
@@ -309,26 +410,28 @@ export default {
       },
       {
         label: $t('$shop_marketing_8'),
-        children: [{
-          label: $t('$shop_marketing_9'),
-          render(h, row) {
-            const result = []
-            row.click_word?.forEach(item => {
-              result.push(<div>{item}</div>)
-            })
-            return result
+        children: [
+          {
+            label: $t('$shop_marketing_9'),
+            render(h, row) {
+              const result = []
+              row.click_word?.forEach((item) => {
+                result.push(<div>{item}</div>)
+              })
+              return result
+            }
+          },
+          {
+            label: $t('$shop_marketing_10'),
+            render(h, row) {
+              const result = []
+              row.rpp_word?.forEach((item) => {
+                result.push(<div>{item}</div>)
+              })
+              return result
+            }
           }
-        }, {
-          label: $t('$shop_marketing_10'),
-          render(h, row) {
-            const result = []
-            row.rpp_word?.forEach(item => {
-              result.push(<div>{item}</div>)
-            })
-            return result
-          }
-
-        }]
+        ]
       }
     ]
     function geneHeader() {

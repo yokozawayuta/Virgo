@@ -42,19 +42,25 @@
               clickable
               v-close-popup
               class="mqitem"
-              v-if="!authError"
+              v-if="!authError && !getAllAuthPro('CsvDownloadForbidden')"
               @click="() => fetchReportData('download', 'xls')"
             >
-              <span>XLS DL</span>
+              <div class="b-flex b-align-center">
+                <q-icon name="fas fa-download" style="font-size: 13px"></q-icon>
+                <span>&nbsp;XLS DL</span>
+              </div>
             </q-item>
             <q-item
               clickable
               v-close-popup
               class="mqitem"
-              v-if="!authError"
+              v-if="!authError && !getAllAuthPro('CsvDownloadForbidden')"
               @click="() => fetchReportData('download', 'csv')"
             >
-              <span>CSV DL</span>
+              <div class="b-flex b-align-center">
+                <q-icon name="fas fa-download" style="font-size: 13px"></q-icon>
+                <span>&nbsp;CSV DL</span>
+              </div>
             </q-item>
             <q-item
               clickable
@@ -72,6 +78,7 @@
     </div>
 
     <div class="report-container-div" v-if="!authError">
+      {{}}
       <!-- chart -->
       <ShopCategoryChart
         :key="reportType + key"
@@ -82,6 +89,15 @@
         ref="ref1Chart"
         @refresh="() => key++"
       ></ShopCategoryChart>
+      <ShopCompetitionDay
+        :key="reportType + key"
+        v-if="reportType === 3 && Object.keys(data).length > 0"
+        :emptyReport="emptyReport"
+        :data="data"
+        :reportId="reportId || reportType + (fakeDateType === 'day' ? '1' : '')"
+        ref="ref3Chart"
+        @refresh="() => key++"
+      ></ShopCompetitionDay>
       <TitleTrack
         :key="reportType + key"
         v-if="reportType === 7 && Object.keys(data).length > 0"
@@ -100,6 +116,23 @@
         :emptyReport="emptyReport"
         :data="data"
       ></GrownShop>
+
+      <NewRankOrHotItemChart
+        :key="reportType + key"
+        v-if="
+          (reportType === 5 || reportType === 6) && Object.keys(data).length > 0
+        "
+        :emptyReport="emptyReport"
+        :data="data"
+        :reportType="reportType"
+      ></NewRankOrHotItemChart>
+
+      <CategoryGrowthChart
+        :key="reportType + key"
+        v-if="reportType === 4 && Object.keys(data).length > 0"
+        :emptyReport="emptyReport"
+        :data="data"
+      ></CategoryGrowthChart>
     </div>
 
     <div
@@ -134,6 +167,26 @@
         :defaultCondition="defaultCondition"
         :ref="'ref' + reportType"
       ></GrownShopCondition>
+      <ShopCompetitionCondition
+        v-if="reportType === 3 && settingVisible"
+        :defaultCondition="defaultCondition"
+        :emptyReport="emptyReport"
+        :fakeDateType="fakeDateType"
+        :ref="'ref' + reportType"
+      ></ShopCompetitionCondition>
+
+      <NewRankOrHotItemCondition
+        v-if="(reportType === 5 || reportType === 6) && settingVisible"
+        :defaultCondition="defaultCondition"
+        :reportType="reportType"
+        :ref="'ref' + reportType"
+      ></NewRankOrHotItemCondition>
+
+      <CategoryGrowthCondition
+        v-if="reportType === 4 && settingVisible"
+        :defaultCondition="defaultCondition"
+        :ref="'ref' + reportType"
+      ></CategoryGrowthCondition>
       <template #footer>
         <div class="b-flex b-justify-center">
           <NButton
@@ -297,6 +350,7 @@
 <script>
 import { computed, toRefs, reactive, onMounted } from 'vue'
 
+import dayjs from 'dayjs'
 import { debounce } from 'quasar'
 
 import {
@@ -309,6 +363,7 @@ import {
   updateReportTitle as renameReportApi
 } from 'src/api/dashboard.js'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 import { NDownLoad } from 'src/util/index.js'
 
 import { NButton, NInput, NDialog } from 'src/components/index.js'
@@ -320,9 +375,15 @@ import {
   GrownShop,
   GrownShopCondition,
   ShopCategoryChart,
-  ShopCategoryCondition
+  ShopCategoryCondition,
+  NewRankOrHotItemCondition,
+  NewRankOrHotItemChart,
+  CategoryGrowthChart,
+  CategoryGrowthCondition
 } from './dashboard.js'
 import fakeData from './fakeData.json'
+import ShopCompetitionCondition from './shopCompetition/shopCompetitionCondition.vue'
+import ShopCompetitionDay from './shopCompetition/shopCompetitionDay.vue'
 
 export default {
   name: 'Report',
@@ -336,7 +397,13 @@ export default {
     GrownShopCondition,
     TitleTrackCondition,
     ShopCategoryChart,
-    ShopCategoryCondition
+    ShopCategoryCondition,
+    ShopCompetitionDay,
+    ShopCompetitionCondition,
+    NewRankOrHotItemCondition,
+    NewRankOrHotItemChart,
+    CategoryGrowthChart,
+    CategoryGrowthCondition
   },
   emits: ['refresh'],
   props: {
@@ -384,7 +451,12 @@ export default {
       loading: false, // #######
       ref1: null,
       ref1Chart: null,
+      ref3Chart: null,
       ref2: null,
+      ref3: null,
+      ref5: null,
+      ref4: null,
+      ref6: null,
       ref7: null,
       ref8: null,
       key: 1,
@@ -443,59 +515,63 @@ export default {
         finalSetReportApi = renameReportApi
       }
 
-      const res = await finalSetReportApi(params)
-      const { code, data = {} } = res.data || {}
-      if (code === 20000) {
-        dialogState.apiDialogHeader = ''
-        switch (type) {
-          case 'copy':
-            dialogState.apiDialogMsg = $t('$dashboard_reportFrame_19')
-            break
+      try {
+        const res = await finalSetReportApi(params)
+        const { code, data = {} } = res.data || {}
+        if (code === 20000) {
+          dialogState.apiDialogHeader = ''
+          switch (type) {
+            case 'copy':
+              dialogState.apiDialogMsg = $t('$dashboard_reportFrame_19')
+              break
 
-          case 'rename':
-            dialogState.apiDialogMsg = $t('$dashboard_reportFrame_20')
-            break
+            case 'rename':
+              dialogState.apiDialogMsg = $t('$dashboard_reportFrame_20')
+              break
 
-          case 'set':
-            dialogState.apiDialogMsg = $t('$dashboard_reportFrame_19')
-            break
-        }
-        dialogState.apiDialogBtnFunc = () => {
-          setVisible('apiDialogVisible', false)
-          setVisible('confirmVisible', false)
-          setVisible('copyVisible', false)
-          setVisible('settingVisible', false)
-          setVisible('renameVisible', false)
-          // 刷新页面
-          if (!emptyReport.value) {
-            switch (type) {
-              case 'copy':
-                emit('refresh', {
-                  type: 'copy',
-                  reportId: data.report_id,
-                  reportTitle: state.copyReportTitle,
-                  reportType: props.reportType
-                })
-                break
+            case 'set':
+              dialogState.apiDialogMsg = $t('$dashboard_reportFrame_19')
+              break
+          }
+          dialogState.apiDialogBtnFunc = () => {
+            setVisible('apiDialogVisible', false)
+            setVisible('confirmVisible', false)
+            setVisible('copyVisible', false)
+            setVisible('settingVisible', false)
+            setVisible('renameVisible', false)
+            // 刷新页面
+            if (!emptyReport.value) {
+              switch (type) {
+                case 'copy':
+                  emit('refresh', {
+                    type: 'copy',
+                    reportId: data.report_id,
+                    reportTitle: state.copyReportTitle,
+                    reportType: props.reportType
+                  })
+                  break
 
-              case 'rename':
-                state.reportTitleVal = state.renameReportTitleVal
-                state.renameReportTitleVal = state.reportTitleVal
-                state.copyReportTitle =
-                  state.reportTitleVal + $t('$dashboard_reportFrame_22')
-                break
-              case 'set':
-                fetchReportData('search')
-                state.reportTitleVal =
-                  state['ref' + props.reportType].condition.report_title
-                state.renameReportTitleVal = state.reportTitleVal
-                state.copyReportTitle =
-                  state.reportTitleVal + $t('$dashboard_reportFrame_22')
-                break
+                case 'rename':
+                  state.reportTitleVal = state.renameReportTitleVal
+                  state.renameReportTitleVal = state.reportTitleVal
+                  state.copyReportTitle =
+                    state.reportTitleVal + $t('$dashboard_reportFrame_22')
+                  break
+                case 'set':
+                  fetchReportData('search')
+                  state.reportTitleVal =
+                    state['ref' + props.reportType].condition.report_title
+                  state.renameReportTitleVal = state.reportTitleVal
+                  state.copyReportTitle =
+                    state.reportTitleVal + $t('$dashboard_reportFrame_22')
+                  break
+              }
             }
           }
+          setVisible('apiDialogVisible', true)
         }
-        setVisible('apiDialogVisible', true)
+      } catch {
+        setVisible('confirmVisible', false)
       }
     }
 
@@ -563,6 +639,93 @@ export default {
           })
         }
       }
+
+      if (type * 1 === 5) {
+        const lastDay = new Date().setDate(new Date().getDate() - 1)
+        const last7Day = new Date().setDate(new Date().getDate() - 7)
+        const rkDate = dayjs(
+          new Date().setDate(new Date().getDate() - 3)
+        ).format('YYYY-MM-DD')
+        state.data.info.date_range =
+          dayjs(last7Day).format('YYYY/M/DD') +
+          '~' +
+          dayjs(lastDay).format('YYYY/M/DD')
+        state.data.list = []
+        for (let i = 0; i < 300; i++) {
+          state.data.list.push({
+            market: 'Rakuten',
+            unique_item_code: 'xx',
+            item_image: '~assets/img/sample_img_4@1x.png',
+            item_title:
+              'ノートパソコン 新品 Microsoft TFZ-00011 Surface Go 2 LTE m3 8GB 128GB プラチナ ノートpc ノート パソコン',
+            item_url: 'xx',
+            cid_path: 'xxx',
+            cid_name: 'ノートPC',
+            platform_shop_code: 'xx',
+            shop_title: 'shop' + i,
+            shop_url: 'xx',
+            free_postage: 'xx',
+            sold_out: 'xx',
+            point: '10',
+            price: 104184,
+            last_7_days_sales_index: 23094000,
+            last_7_days_sales_num: 'xx',
+            review_num: 1,
+            review_rate: 4,
+            rank_date: rkDate
+          })
+        }
+      }
+      if (type * 1 === 6) {
+        const lastDay = new Date().setDate(new Date().getDate() - 1)
+        const last7Day = new Date().setDate(new Date().getDate() - 7)
+        const rkDate = dayjs(
+          new Date().setDate(new Date().getDate() - 3)
+        ).format('YYYY-MM-DD')
+        state.data.info.date_range =
+          dayjs(last7Day).format('YYYY/M/DD') +
+          '~' +
+          dayjs(lastDay).format('YYYY/M/DD')
+        state.data.list = []
+        for (let i = 0; i < 300; i++) {
+          state.data.list.push({
+            market: 'Rakuten',
+            unique_item_code: 'xx',
+            item_image: '~assets/img/sample_img_4@1x.png',
+            item_title:
+              '進撃の巨人 アクリルピクチャースタンド Vol.2 02 ハンジ＆リヴァイ＆エルヴィン[カナリア]《03月予約》',
+            item_url: 'xx',
+            cid_path: 'xxx',
+            cid_name: 'その他',
+            platform_shop_code: 'xx',
+            shop_title: 'shop' + i,
+            shop_url: 'xx',
+            free_postage: 'xx',
+            sold_out: 'xx',
+            point: '1',
+            price: 1534,
+            last_7_days_sales_index: 456000,
+            last_7_days_sales_num: 'xx',
+            review_num: 1,
+            review_rate: 4.3,
+            rank_date: rkDate
+          })
+        }
+      }
+
+      if (type * 1 === 4) {
+        state.data.list = []
+        for (let i = 0; i < 50; i++) {
+          state.data.list.push({
+            rk: i + 1,
+            cid_path: '1#0@1#1001242',
+            cid_path_title: 'ウェブカメラ',
+            sales_growth: 51618000, // 单位 元
+            sales_growth_rate: 4.1427,
+            sales: 64078000 // 单位 元 & stat版可以查看
+          })
+        }
+      }
     }
 
     async function deleteReport() {
@@ -625,9 +788,19 @@ export default {
 
       // #######
     }
+
     onMounted(() => {
       init()
+      window.addEventListener('resize', () => {
+        setTimeout(() => {
+          resize()
+        }, 50)
+      })
     })
+
+    const getAllAuthPro = (auth) => {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
 
     return {
       ...toRefs(state),
@@ -640,7 +813,8 @@ export default {
       deleteReport,
       fetchCondition,
       resize,
-      debounceSetReport
+      debounceSetReport,
+      getAllAuthPro
     }
   }
 }

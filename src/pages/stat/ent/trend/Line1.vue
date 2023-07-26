@@ -1,43 +1,48 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload" :collapse="true">
+    <ChartFrame
+      :chartId="chartId"
+      @resize="resize"
+      @download="emitDownload"
+      :collapse="true"
+    >
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
-          {{$t('$trend_line1')}}
+          {{ $t('$trend_line1') }}
           <div>
-            <Tooltip
-              class="tooltip"
-              :msg="$t('$trend_line2')"
-            ></Tooltip>
+            <Tooltip class="tooltip" :msg="$t('$trend_line2')"></Tooltip>
           </div>
         </div>
       </template>
       <template #content>
-        <div :id="chartId + 'line1'" style="height: 300px" v-if="!showNoData"></div>
+        <div
+          :id="chartId + 'line1'"
+          style="height: 300px"
+          v-if="!showNoData"
+        ></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
-        <div class="b-flex b-justify-center">
-          <NLegend :legend="legend" :legendToggleSelect="legendToggleSelect"> </NLegend>
-        </div>
       </template>
     </ChartFrame>
   </div>
 </template>
 <script>
-import ChartFrame from 'src/components/ChartFrame'
-import Tooltip from 'src/components/Tooltip'
-import NLegend from 'src/components/NLegend'
 import { reactive, toRefs, onMounted } from 'vue'
+
+import { cloneDeep } from 'lodash'
+
+import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
-import { $t } from 'src/boot/i18n'
-import { cloneDeep } from 'lodash'
+
+import ChartFrame from 'src/components/ChartFrame'
+import Tooltip from 'src/components/Tooltip'
+
 export default {
   name: 'Line1',
   components: {
     ChartFrame,
-    Tooltip,
-    NLegend
+    Tooltip
   },
   props: {
     data: {},
@@ -52,7 +57,15 @@ export default {
       legend: []
     })
 
-    const { mergeOption, init, legendToggleSelect, resize, getMyChart } = useChart({
+    const {
+      mergeOption,
+      init,
+
+      resize,
+      getOption,
+      setOption,
+      getMyChart
+    } = useChart({
       type: 'line',
       id: state.chartId + 'line1',
       unitType: props.showType
@@ -125,6 +138,22 @@ export default {
     function emitDownload(type) {
       emit('download', type)
     }
+    function getLegendHeight() {
+      const mychart = getMyChart()
+      const legendModel = mychart.getModel().getComponent('legend')
+      const legendView = mychart.getViewOfComponentModel(legendModel)
+      const { height } = legendView.group.getBoundingRect()
+      return height + 16
+    }
+    function resizeLegendPosition() {
+      const mergedOption = getOption()
+      const height = getLegendHeight()
+      mergedOption.grid.bottom = height
+      const div = document.getElementById(state.chartId + 'line1')
+      div.style.height = div.style.height.replace('px', '') * 1 + height + 'px'
+      setOption(mergedOption)
+      init()
+    }
     onMounted(() => {
       const { legend, seriesData, xAxisData } = geneData()
       option.series = seriesData
@@ -132,21 +161,26 @@ export default {
       state.legend = legend
 
       mergeOption(option)
+
+      const mergedOption = getOption()
+
+      mergedOption.legend.selected = {}
+      mergedOption.legend.show = true
+      mergedOption.legend.bottom = 0
+      state.legend.forEach((item) => {
+        mergedOption.legend.selected[item.title] = item.isActive
+      })
+      mergedOption.animation = false
+      setOption(mergedOption)
       init()
-      const myChart = getMyChart()
-      state.legend.forEach(item => {
-        if (!item.isActive) {
-          myChart.dispatchAction({
-            type: 'legendToggleSelect',
-            // 图例名称
-            name: item.name // 此处为series的data中设置的name属性
-          })
-        }
+      const mychart = getMyChart()
+      mychart.on('finished', () => {
+        resizeLegendPosition()
       })
     })
     return {
       ...toRefs(state),
-      legendToggleSelect,
+
       resize,
       emitDownload
     }

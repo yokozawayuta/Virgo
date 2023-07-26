@@ -22,7 +22,7 @@
       </NButton>
     </el-row>
 
-    <div v-if="layoutDataLoaded && !noReports">
+    <div v-if="!noReports">
       <grid-layout
         :layout="layoutData"
         :col-num="layoutConfig.collomn"
@@ -103,6 +103,7 @@ import {
   setDashboardLayout,
   listReport as listReportApi
 } from 'src/api/dashboard.js'
+import store from 'src/store/index.js'
 
 import { Tooltip, NButton } from 'src/components/index.js'
 
@@ -117,6 +118,13 @@ export default {
   setup() {
     const router = useRouter()
     const route = useRoute()
+    const getAllAuthPro = (auth) => {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+
+    if (getAllAuthPro('TopInvisible') || route.query.Cpage === 'amazon') {
+      router.push({ name: '404' })
+    }
     const reports = ref([])
     const editable = ref(false)
     const noReports = ref(false)
@@ -178,7 +186,6 @@ export default {
 
       const index = reports.value.map((item) => item.reportId).indexOf(reportId)
       reports.value.splice(index, 1)
-
       nextTick(() => {
         layoutState.layoutDataLoaded = true
         if (reports.value.length === 0) {
@@ -205,6 +212,11 @@ export default {
       } else {
         copyReport(info.reportId, info.reportType, info.reportTitle)
       }
+
+      setTimeout(() => {
+        document.getElementsByClassName('vue-grid-layout')[0].style.height =
+          '10px'
+      }, 300)
     }
 
     function linkTo(routeName) {
@@ -222,7 +234,7 @@ export default {
         isResizeable: false, // 是否可改变大小
         isMirrored: false, // RTL/LTR 的转换 Boolean      非必填 默认为false
         vertical: true, // 垂直方向上 是否应该紧凑布局 Boolean 非必填 默认为true
-        margin: [40, 40], // 网格之间的边距
+        margin: [10, 10], // 网格之间的边距
         useCss: true // 是否使用css的transforms来排版 非必填 为false时 使用后采用定位方式来布局 默认为true
       },
       layoutDataLoaded: false,
@@ -294,7 +306,6 @@ export default {
     // 该元素放大缩小结束的事件
     function resizedEvent(index, newH, newW, newHPx, newWPx) {
       const item = layoutState.reportDom.get(index)
-      console.log(item)
       if (item?.resize) {
         item.resize()
       }
@@ -364,7 +375,6 @@ export default {
   font-weight: bold;
 }
 .main-container {
-  min-width: 1200px;
 }
 .no-report-info {
   text-align: center;

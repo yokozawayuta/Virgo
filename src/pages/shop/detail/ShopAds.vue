@@ -4,22 +4,31 @@
       <el-form label-width="120px" label-position="left" class="shop-form">
         <el-form-item :label="$t('$shop_detail_1')">
           <NDatePicker v-model="dateStart"></NDatePicker>
-          ~
+          〜
           <NDatePicker v-model="dateEnd"></NDatePicker>
         </el-form-item>
-        <div class="b-flex"><NButton colorType="blue" @click="getData">{{$t('$shop_detail_2')}}</NButton></div>
+        <div class="b-flex">
+          <NButton colorType="blue" @click="getData">
+            {{ $t('$shop_detail_2') }}
+          </NButton>
+        </div>
       </el-form>
     </ConditionFrame>
     <ResultFrame>
       <ChartFrame @download="download">
-      <template #title>
-        <div class="title">
-          <q-icon name="fas fa-list"></q-icon>
-           {{$t('$shop_detail_3')}}
-        </div>
-      </template>
+        <template #title>
+          <div class="title">
+            <q-icon name="fas fa-list"></q-icon>
+            {{ $t('$shop_detail_3') }}
+          </div>
+        </template>
         <template #content>
-          <NTable :tableName="tableName" :tableData="tableData" border v-loading="loading">
+          <NTable
+            :tableName="tableName"
+            :tableData="tableData"
+            border
+            v-loading="loading"
+          >
             <template #empty>
               <div style="color: #000">
                 {{ $t('$scale_table9') }}
@@ -32,26 +41,31 @@
   </div>
 </template>
 <script>
-import ConditionFrame from 'src/components/ConditionFrame'
-import ResultFrame from 'src/components/ResultFrame'
 import { reactive, toRefs, onMounted } from 'vue'
-import { colorExplosive } from '../commonJs/colorExplosive.js'
-import RakutenPlanIcon from '../component/rakutenPlanIcon/RakutenPlanIcon'
-import AdIcon from '../component/adIcon/AdIcon.vue'
-import { cloneDeep } from 'lodash'
-import { numFormat } from 'src/util/numFormat.js'
-import { shopAdsAnalysis, MARKETING_URL } from 'src/api/marketing.js'
 import { useRoute } from 'vue-router'
-import router from 'src/router/index.js'
-import { NDownLoad } from 'src/util/download'
-import NTable from 'src/components/NTable'
-import ChartFrame from 'src/components/ChartFrame'
-import NDatePicker from 'src/components/form/NDatePicker'
-import NButton from 'src/components/NButton'
-import { disabledDate, initDate } from '../commonJs/date.js'
-import { filterParams } from 'src/util/diff.js'
-import Tooltip from 'src/components/Tooltip'
+
+import { cloneDeep } from 'lodash'
+
+import { shopAdsAnalysis, MARKETING_URL } from 'src/api/marketing.js'
 import { $t } from 'src/boot/i18n'
+import router from 'src/router/index.js'
+import { filterParams } from 'src/util/diff.js'
+import { NDownLoad } from 'src/util/download'
+import { numFormat } from 'src/util/numFormat.js'
+
+import ChartFrame from 'src/components/ChartFrame'
+import ConditionFrame from 'src/components/ConditionFrame'
+import NButton from 'src/components/NButton'
+import NTable from 'src/components/NTable'
+import ResultFrame from 'src/components/ResultFrame'
+import Tooltip from 'src/components/Tooltip'
+import NDatePicker from 'src/components/form/NDatePicker'
+
+import { colorExplosive } from '../commonJs/colorExplosive.js'
+import { disabledDate, initDate } from '../commonJs/date.js'
+import AdIcon from '../component/adIcon/AdIcon.vue'
+import RakutenPlanIcon from '../component/rakutenPlanIcon/RakutenPlanIcon'
+
 export default {
   name: 'ShopAds',
   components: {
@@ -82,8 +96,7 @@ export default {
       {
         label: $t('$shop_detail_1'),
         prop: 'date',
-        width: 'auto',
-        minWidth: 150
+        width: 120
       },
       {
         width: 150,
@@ -112,11 +125,14 @@ export default {
             </div>
           )
         },
-        width: 150,
+        width: 120,
         render(h, row) {
           if (row.explosive_index >= 2) {
             return (
-              <span class="click-span" onClick={() => jumpToShopItemList(row.date) }>
+              <span
+                class="click-span"
+                onClick={() => jumpToShopItemList(row.date)}
+              >
                 {$t('$shop_detail_8')}(
                 <span class={colorExplosive(row.explosive_index)}>
                   {row.explosive_index}
@@ -125,39 +141,52 @@ export default {
               </span>
             )
           } else {
-            return <span class="click-span" onClick={() => jumpToShopItemList(row.date) }>{$t('$shop_detail_9')}</span>
+            return (
+              <span
+                class="click-span"
+                onClick={() => jumpToShopItemList(row.date)}
+              >
+                {$t('$shop_detail_9')}
+              </span>
+            )
           }
         }
       },
       {
         label: $t('$shop_detail_10'),
         prop: 'date',
-        width: 150,
+        minWidth: 150,
         fitColumn: true,
         render(h, row) {
           if (row.rakuten_event && row.rakuten_event.length > 0) {
             const result = []
-            row.rakuten_event.forEach(item => {
-              result.push(<RakutenPlanIcon
-                type={item.type}
-                title={item.title}
-              ></RakutenPlanIcon>)
+            row.rakuten_event.forEach((item) => {
+              result.push(
+                <RakutenPlanIcon
+                  type={item.type}
+                  title={item.title}
+                ></RakutenPlanIcon>
+              )
             })
-            return (
-              <div style="display:flex">{result}</div>
-            )
+            return <div style="display:flex">{result}</div>
           }
         }
       },
       {
         label: $t('$shop_detail_11'),
         prop: 'date',
-        width: 150,
-        fitColumn: true,
+        minWidth: 150,
         render(h, row) {
           const result = []
           Object.keys(row.shop_ad || {}).forEach((key) => {
-            result.push(<AdIcon type={key} value={row.shop_ad[key]} onClick={() => jumpToAds(row.date, 'shop', key)} style="cursor:pointer"></AdIcon>)
+            result.push(
+              <AdIcon
+                type={key}
+                value={row.shop_ad[key]}
+                onClick={() => jumpToAds(row.date, 'shop', key)}
+                style="cursor:pointer"
+              ></AdIcon>
+            )
           })
           return <div style="display:flex">{result}</div>
         }
@@ -165,12 +194,18 @@ export default {
       {
         label: $t('$shop_detail_12'),
         prop: 'date',
-        width: 150,
-        fitColumn: true,
+        minWidth: 150,
         render(h, row) {
           const result = []
           Object.keys(row.item_ad || {}).forEach((key) => {
-            result.push(<AdIcon type={key} value={row.item_ad[key]} onClick={() => jumpToAds(row.date, 'item', key)} style="cursor:pointer"></AdIcon>)
+            result.push(
+              <AdIcon
+                type={key}
+                value={row.item_ad[key]}
+                onClick={() => jumpToAds(row.date, 'item', key)}
+                style="cursor:pointer"
+              ></AdIcon>
+            )
           })
           return <div style="display:flex">{result}</div>
         }
@@ -180,7 +215,14 @@ export default {
         width: 100,
         fitColumn: true,
         render(h, row) {
-          return <span class="click-span" onClick={() => jumpToTrack(row.date, 'title')}>{row.title_change_count}</span>
+          return (
+            <span
+              class="click-span"
+              onClick={() => jumpToTrack(row.date, 'title')}
+            >
+              {row.title_change_count}
+            </span>
+          )
         }
       },
       {
@@ -188,13 +230,27 @@ export default {
         width: 100,
         fitColumn: true,
         render(h, row) {
-          return <span class="click-span" onClick={() => jumpToTrack(row.date, 'price')}>{row.price_change_count}</span>
+          return (
+            <span
+              class="click-span"
+              onClick={() => jumpToTrack(row.date, 'price')}
+            >
+              {row.price_change_count}
+            </span>
+          )
         }
       },
       {
         width: 150,
         render(h, row) {
-          return <span class="click-span" onClick={() => jumpToTrack(row.date, 'point')}>{row.point_change_count}</span>
+          return (
+            <span
+              class="click-span"
+              onClick={() => jumpToTrack(row.date, 'point')}
+            >
+              {row.point_change_count}
+            </span>
+          )
         },
         headerRender() {
           if (state.market === 'rakuten') {
@@ -212,7 +268,14 @@ export default {
       {
         width: 150,
         render(h, row) {
-          return <span class="click-span" onClick={() => jumpToTrack(row.date, 'point', 1)}>{row.super_deal}</span>
+          return (
+            <span
+              class="click-span"
+              onClick={() => jumpToTrack(row.date, 'point', 1)}
+            >
+              {row.super_deal}
+            </span>
+          )
         },
         headerRender() {
           return (
@@ -226,13 +289,20 @@ export default {
       {
         label: $t('$shop_detail_19'),
         prop: 'shop_point',
-        width: 150
+        width: 140
       },
       {
         label: $t('$shop_detail_20'),
         width: 150,
         render(h, row) {
-          return <span class="click-span" onClick={() => jumpToTrack(row.date, 'rank')}>{row.new_item_count}</span>
+          return (
+            <span
+              class="click-span"
+              onClick={() => jumpToTrack(row.date, 'rank')}
+            >
+              {row.new_item_count}
+            </span>
+          )
         }
       }
     ]
@@ -267,17 +337,21 @@ export default {
         platform_shop_code: state.platform_shop_code
       }
       state.loading = true
-      shopAdsAnalysis(params).then(res => {
-        if (res.data.code === 20000) {
-          state.tableData = format(res.data.data.list)
-        }
-      }).catch(() => {})
+      shopAdsAnalysis(params)
+        .then((res) => {
+          if (res.data.code === 20000) {
+            state.tableData = format(res.data.data.list)
+          }
+        })
+        .catch(() => {})
         .finally(() => {
           state.loading = false
         })
     }
 
-    onMounted(() => { getData() })
+    onMounted(() => {
+      getData()
+    })
 
     function download(type) {
       const params = {
@@ -309,7 +383,10 @@ export default {
         date,
         platform_shop_code: encodeURIComponent(state.platform_shop_code)
       }
-      router.push({ name: 'AnalysisItemList', query: filterParams({ ...params }) })
+      router.push({
+        name: 'analysisItemList',
+        query: filterParams({ ...params })
+      })
     }
 
     function jumpToAds(date, type, adType) {
@@ -320,9 +397,15 @@ export default {
         platform_shop_code: encodeURIComponent(state.platform_shop_code)
       }
       if (type === 'shop') {
-        router.push({ name: 'AnalysisShopAd', query: filterParams({ ...params }) })
+        router.push({
+          name: 'analysisShopAd',
+          query: filterParams({ ...params })
+        })
       } else {
-        router.push({ name: 'AnalysisItemAd', query: filterParams({ ...params }) })
+        router.push({
+          name: 'analysisItemAd',
+          query: filterParams({ ...params })
+        })
       }
     }
 

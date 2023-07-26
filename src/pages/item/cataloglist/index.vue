@@ -1,12 +1,6 @@
 <template>
   <div class="item">
-    <ItemBreadcrumbOld :filterKeyword="filterKeyword" v-if="isOld" />
-    <Suspense v-else>
-      <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
-      <template #fallback>
-        <p style="padding: 0 26px">Loading...</p>
-      </template>
-    </Suspense>
+    <ItemBreadcrumbOld :filterKeyword="filterKeyword" />
     <div class="b-flex">
       <div class="tab2 active2">
         <span>
@@ -16,7 +10,7 @@
       </div>
       <div class="tab2 link" @click="linkTo('searchItem')">
         <span>
-          <q-icon name="fas fa-chart-line"></q-icon>
+          <q-icon name="fas fa-search"></q-icon>
           {{ $t('$searchItem') }}
         </span>
       </div>
@@ -32,15 +26,13 @@
 import { defineComponent, ref, provide, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { ItemBreadCrumb, ItemBreadcrumbOld } from 'src/components/pages/item/'
-
-import Condition from './Condition'
-import ResultTable from './Table'
+import { ItemBreadcrumbOld } from 'src/components/pages/item/'
+import Condition from 'src/components/pages/item/catalogList/Condition.vue'
+import ResultTable from 'src/components/pages/item/catalogList/Table.vue'
 
 export default defineComponent({
   name: 'ItemCatalogListIndex',
   components: {
-    ItemBreadCrumb,
     ItemBreadcrumbOld,
     Condition,
     ResultTable
@@ -67,15 +59,9 @@ export default defineComponent({
         query: { Cpage: state.market, catalogId: state.catalogId }
       })
     }
-    // FIXME:
-    // 古いパンくずリストを使うかどうか
-    const isOld = true
-    const currentBreadCrumb = ref([])
     return {
       filterKeyword,
-      linkTo,
-      isOld,
-      currentBreadCrumb
+      linkTo
     }
   }
 })

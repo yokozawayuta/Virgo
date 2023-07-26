@@ -64,7 +64,7 @@
         maxlength="50"
         @change="changeCondition('start')"
       ></el-input>
-      <span class="b-m-30">~</span>
+      <span class="b-m-30">〜</span>
       <el-input
         v-model="price_end"
         onkeyup="value=value.match(/^-?[0-9]\d*$/)||value.match(/-?/)"
@@ -87,7 +87,6 @@ export default {
   components: { Category },
   props: ['defaultCondition'],
   setup(prop, { emit }) {
-    console.log(prop.defaultCondition)
     const condition = reactive({
       market: 'rakuten',
       target_date: '0000-00',
@@ -101,12 +100,14 @@ export default {
     const state = reactive({
       monthOption: [],
       categoryRef: null,
-      price_start: condition.sales_rise_start
-        ? parseInt(condition.sales_rise_start / 1000)
-        : '',
-      price_end: condition.sales_rise_end
-        ? parseInt(condition.sales_rise_end / 1000)
-        : ''
+      price_start:
+        condition.sales_rise_start !== ''
+          ? Math.round(condition.sales_rise_start / 1000)
+          : '',
+      price_end:
+        condition.sales_rise_end !== ''
+          ? Math.round(condition.sales_rise_end / 1000)
+          : ''
     })
     function formatter() {
       condition.report_title = condition.report_title.replace(/^\s*|\s*$/g, '')
@@ -135,17 +136,17 @@ export default {
     function changeCondition(type) {
       if (type === 'start') {
         condition.sales_rise_start =
-          state.price_start > 0
-            ? state.price_start * 1000
-            : state.price_start === 0
+          state.price_start * 1 > 0
+            ? state.price_start * 1000 - 500
+            : state.price_start === '0'
             ? 0
             : ''
       } else {
         condition.sales_rise_end =
-          state.price_end > 0
-            ? state.price_end * 1000
-            : state.price_end === 0
-            ? 0
+          state.price_end * 1 > 0
+            ? state.price_end * 1000 + 499
+            : state.price_end === '0'
+            ? 499
             : ''
       }
     }

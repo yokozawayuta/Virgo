@@ -17,6 +17,7 @@
           :tableName="tableName"
           :tableData="tableData"
           class="max-table"
+          :cancelSticky="true"
         >
           <template #empty>
             <span>{{ $t('$dashboard_noData') }}</span>
@@ -63,7 +64,7 @@ export default {
       {
         label: $t('$shopName'),
         prop: 'shop_title',
-        width: '220',
+        width: '140',
         render(h, scope) {
           if (prop.emptyReport) {
             return <span>{scope.shop_title}</span>
@@ -95,7 +96,7 @@ export default {
       {
         label: $t('$category'),
         prop: 'category',
-        width: '280',
+        width: '200',
         render(h, scope) {
           if (scope?.category) {
             return h(
@@ -114,7 +115,7 @@ export default {
       {
         label: $t('$dashboard_title_change'),
         align: 'left',
-        minWidth: '140',
+        minWidth: '200',
         render(h, scope) {
           if (prop.emptyReport) {
             return h(
@@ -161,7 +162,7 @@ export default {
     ]
     function goToItemTrack() {
       window.open(
-        `${process.env.BASEURL}/v/item/track?Cpage=${state.market}&type=title&more=1`
+        `${process.env.BASEURL}/v/dashboard/trackTitlePrice?Cpage=${state.market}&type=title&more=1`
       )
     }
     return {

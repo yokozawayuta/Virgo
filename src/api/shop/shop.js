@@ -1,4 +1,8 @@
 import { _post } from 'boot/axios'
+
+import { $t } from 'src/boot/i18n'
+import { messageBox } from 'src/util/messagebox'
+
 import Validator from '../validator'
 
 export const SHOP_URL = {
@@ -21,12 +25,8 @@ export const SHOP_URL = {
 //  改名追击， 价格追击列表
 export function getItemListTrack(params) {
   return _post(SHOP_URL.GETITEMLISTTRACK, params)
-  // open()
-  // return _post(SHOP_URL.GETITEMLISTTRACK, params).finally(() => {
-  //   close()
-  // })
 }
-//  店铺相信
+//  店铺详细
 export function getItemList(params) {
   return _post(SHOP_URL.GETITEMLIST, params)
 }
@@ -38,12 +38,21 @@ export function getCompareShopItems(params) {
 export function getTrackData(params) {
   const rules = [
     {
-      key: ' date_start',
+      key: 'date_start',
       rules: ['dateIsSameOrBefore'],
       params: ['date_start', 'date_end'],
-      errorHandle: 'errorParams'
+      errorHandle: () => {
+        messageBox($t('$compare_info7'))
+      }
+    },
+    {
+      key: 'date_start',
+      rules: ['dayRangIn14Month'],
+      params: ['date_start', 'date_end'],
+      errorHandle: () => {
+        messageBox($t('$compare_info6'))
+      }
     }
-
   ]
   const validator = new Validator(rules, params)
   const result = validator.validate()
@@ -52,16 +61,25 @@ export function getTrackData(params) {
   }
   return _post(SHOP_URL.GETTRACKDATA, params)
 }
-// 获取店铺追击数据
+// 获取marketing店铺追击数据
 export function getTrack(params) {
   const rules = [
     {
       key: ' date_start',
       rules: ['dateIsSameOrBefore'],
       params: ['date_start', 'date_end'],
-      errorHandle: 'errorParams'
+      errorHandle: () => {
+        messageBox($t('$compare_info7'))
+      }
+    },
+    {
+      key: 'date_start',
+      rules: ['dayRangIn14Month'],
+      params: ['date_start', 'date_end'],
+      errorHandle: () => {
+        messageBox($t('$compare_info6'))
+      }
     }
-
   ]
   const validator = new Validator(rules, params)
   const result = validator.validate()
@@ -85,9 +103,18 @@ export function getAnalysisItemAd(params) {
       key: ' date_start',
       rules: ['dateIsSameOrBefore'],
       params: ['date_start', 'date_end'],
-      errorHandle: 'errorParams'
+      errorHandle: () => {
+        messageBox($t('$compare_info7'))
+      }
+    },
+    {
+      key: ' date_start',
+      rules: ['dayRangIn14Month'],
+      params: ['date_start', 'date_end'],
+      errorHandle: () => {
+        messageBox($t('$compare_info6'))
+      }
     }
-
   ]
   const validator = new Validator(rules, params)
   const result = validator.validate()
@@ -103,9 +130,18 @@ export function getAnalysisItemDetail(params) {
       key: ' date_start',
       rules: ['dateIsSameOrBefore'],
       params: ['date_start', 'date_end'],
-      errorHandle: 'errorParams'
+      errorHandle: () => {
+        messageBox($t('$compare_info7'))
+      }
+    },
+    {
+      key: 'date_start',
+      rules: ['dayRangIn14Month'],
+      params: ['date_start', 'date_end'],
+      errorHandle: () => {
+        messageBox($t('$compare_info6'))
+      }
     }
-
   ]
   const validator = new Validator(rules, params)
   const result = validator.validate()
@@ -129,9 +165,10 @@ export function getShopScaleSales(params) {
       key: ' date_start',
       rules: ['dateIsSameOrBefore'],
       params: ['date_start', 'date_end'],
-      errorHandle: 'errorParams'
+      errorHandle: () => {
+        messageBox($t('$compare_info7'))
+      }
     }
-
   ]
   const validator = new Validator(rules, params)
   const result = validator.validate()
@@ -155,9 +192,10 @@ export function getAmazonItemTrend(params) {
       key: ' date_start',
       rules: ['dateIsSameOrBefore'],
       params: ['date_start', 'date_end'],
-      errorHandle: 'errorParams'
+      errorHandle: () => {
+        messageBox($t('$compare_info7'))
+      }
     }
-
   ]
   const validator = new Validator(rules, params)
   const result = validator.validate()

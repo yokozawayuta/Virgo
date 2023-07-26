@@ -1,40 +1,48 @@
 <template>
-  <item-price-trend-bread-crumb :current-bread-crumb="currentBreadCrumb" />
+  <!-- <div v-loading="isLoadingAll"> -->
+  <ItemPriceTrendBreadCrumb :current-bread-crumb="currentBreadCrumb" />
 
-  <item-price-trend-tab :selected-tab="selectedTab" :list-of-asin="listOfAsin">
+  <ItemPriceTrendTab :selectedTab="selectedTab" :listOfAsin="listOfAsin">
     <div class="main-box">
       <Condition
         :conditionState="conditionState"
         :itemState="itemState"
-        @get-result="getTrendSales"
+        @get-result="getItemDetail"
       />
       <Result
         :isLoading="isLoading"
+        :isLoading2="isLoading2"
+        :isLoading3="isLoading3"
+        :isLoading4="isLoading4"
         :conditionState="conditionState"
         :resultState="resultState"
         :monthlyConditionState="monthlyConditionState"
         :showingType="showingType"
         @get-result="getTrendSales"
+        @get-result-sales="getSales"
         @download="download"
+        @downloadMonth="downloadMonth"
       />
     </div>
-  </item-price-trend-tab>
+  </ItemPriceTrendTab>
+  <!-- </div> -->
 </template>
 
 <script>
 import { defineComponent, onMounted, reactive, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
 
 import {
+  getAmazonShopSales,
   getItemsTrendSales,
-  getItemsTrendRank,
   getItemTrendDetail,
+  getRelationAsins,
   ITEM_URL
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
-import { NDownLoad } from 'src/util'
+import { NDownLoad, arrayToString, getAddDate } from 'src/util'
 import { getMonthsInRange } from 'src/util/date.js'
 
 import ItemPriceTrendBreadCrumb from 'src/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
@@ -42,6 +50,7 @@ import Condition from 'src/components/pages/item/itemPriceTrendSingle/Condition.
 import Result from 'src/components/pages/item/itemPriceTrendSingle/Result.vue'
 import ItemPriceTrendTab from 'src/components/pages/item/tab/ItemPriceTrendTab.vue'
 
+// FIXME: use shop,but current page is item
 import { initDate } from 'src/pages/shop/commonJs/date'
 
 export default defineComponent({
@@ -53,44 +62,50 @@ export default defineComponent({
   },
   setup(props, { emit }) {
     const route = useRoute()
-    const router = useRouter()
-    console.log(router)
+
     const { dateStart, dateEnd } = initDate('amazon')
     const market = 'amazon'
-    const listOfAsin = []
 
+    const listOfAsin = ref([])
+    // const isLoadingAll = ref(false)
     const selectedTab = ref('')
     const currentBreadCrumb = ref([])
-    const isLoading = ref(true)
+    const isLoading = ref(false)
+    const isLoading2 = ref(false)
+    const isLoading3 = ref(false)
+    const isLoading4 = ref(false)
     const showingType = ref(1)
+
+    const uic = decodeURIComponent(
+      arrayToString(route.query?.unique_item_code) || ''
+    )
 
     const conditionState = reactive({
       market,
       date_type: 'day',
       reportType: 1,
-      unique_item_code: route.query?.unique_item_code
-        ? decodeURIComponent(route.query?.unique_item_code)
-        : '',
+      unique_item_code: uic,
       startDate: dateStart,
       endDate: dateEnd
     })
 
+    const thisYear = new Date(dayjs(dateStart).format('YYYY-MM'))
+    const lastYear = getAddDate(thisYear, 'year', -1)
+
     const monthlyConditionState = reactive({
       market,
       date_type: 'month',
-      unique_item_code: route.query?.unique_item_code
-        ? decodeURIComponent(route.query?.unique_item_code)
-        : '',
-      startDate: dayjs(dateStart).format('YYYY-MM'),
-      endDate: dayjs(dateEnd).format('YYYY-MM'),
-      options: getMonthsInRange(dateStart, dateEnd)
+      unique_item_code: uic,
+      startDate: dayjs(lastYear).format('YYYY-MM'),
+      endDate: dayjs(thisYear).format('YYYY-MM'),
+      options: getMonthsInRange(lastYear, dateEnd)
     })
 
     const itemState = reactive({
       itemTitle: '',
       itemImage: '',
       itemUrl: '',
-      rankAsin: '',
+      asin: '',
       price: 0,
       reviewNum: '',
       reviewRate: 0,
@@ -100,118 +115,144 @@ export default defineComponent({
     const resultState = reactive({
       sales: [],
       prices: [],
+      minPrices: [],
       monthly: [],
       categoryRanks: []
     })
 
+    const getItemsAsin = async () => {
+      isLoading.value = true
+      const toDay = new Date()
+      const last30Day = getAddDate(toDay, 'day', -30)
+      const params = {
+        unique_item_code: conditionState.unique_item_code,
+        date_type: 'day',
+        date_start: dayjs(last30Day).format('YYYY-MM-DD'),
+        date_end: dayjs(toDay).format('YYYY-MM-DD')
+      }
+
+      const {
+        data: { data }
+      } = await getRelationAsins(params)
+
+      listOfAsin.value = data.top10.map((list) => {
+        return {
+          unique_item_code: list.unique_item_code,
+          asin: list.asin,
+          item_url: list.item_url,
+          sales: list.sales || 0
+        }
+      })
+      isLoading.value = false
+    }
+    // getItemsAsin()
+
     const getItemDetail = async () => {
+      isLoading2.value = true
       const params = {
         market,
         unique_item_code: conditionState.unique_item_code,
         date_start: conditionState.startDate,
-        date_end: conditionState.endDate
+        date_end: conditionState.endDate,
+        with_sales: 1 // amazonの場合は常に1で取得
       }
+
       const { data } = await getItemTrendDetail(params)
       const info = data.data.info
       itemState.itemTitle = info.item_title
       itemState.itemImage = info.item_image
       itemState.itemUrl = info.item_url
-      itemState.rankAsin = info.rank_asin
+      itemState.asin = info.asin
       itemState.price = info.price
       itemState.reviewNum = info.review_num
       itemState.reviewRate = info.review_rate
       itemState.updatedAt = info.updated_at
+      selectedTab.value = info.asin
 
       resultState.prices = data.data.price
+      resultState.minPrices = data.data.min_price
+      resultState.categoryRanks = data.data.category_rank
+      resultState.sales = data.data.sales_data
+
+      showingType.value = conditionState.reportType
 
       currentBreadCrumb.value = [
         { linkName: info.item_title },
         { linkName: $t('$gotoItemDetail') }
       ]
+      isLoading2.value = false
     }
+    // getItemDetail()
 
-    const getTrendSales = async (dateType) => {
-      isLoading.value = true
+    const getTrendSales = async () => {
+      isLoading3.value = true
       const params = {
         market,
         unique_item_codes: [conditionState.unique_item_code],
-        date_type: dateType,
-        date_start:
-          dateType === 'day'
-            ? conditionState.startDate
-            : monthlyConditionState.startDate,
-        date_end:
-          dateType === 'day'
-            ? conditionState.endDate
-            : monthlyConditionState.endDate
+        date_type: 'month',
+        date_start: monthlyConditionState.startDate,
+        date_end: monthlyConditionState.endDate
       }
       const response = await getItemsTrendSales(params)
-      if (dateType === 'day') {
-        const salesData = response.data.data.list[0].trend.map((value) => {
-          return {
-            date: value.date,
-            sales: value.sales,
-            num: value.num
-          }
-        })
-        resultState.sales = salesData
-      } else if (dateType === 'month') {
-        const salesData = response.data.data.list[0].trend.map((value) => {
-          return {
-            date: value.date,
-            sales: value.sales / 1000,
-            num: value.num
-          }
-        })
-        resultState.monthly = salesData
-      }
-      showingType.value = conditionState.reportType
-      isLoading.value = false
+      const salesData = response.data.data.list[0].trend.map((value) => {
+        return {
+          date: value.date,
+          sales: Math.round(value.sales / 1000),
+          num: value.num
+        }
+      })
+      resultState.monthly = salesData
+      isLoading3.value = false
     }
+    // getTrendSales()
 
-    const getTrendRank = async () => {
+    const getSales = async () => {
+      isLoading4.value = true
       const params = {
-        market,
-        unique_item_codes: [conditionState.unique_item_code],
-        date_type: 'day',
-        date_start: conditionState.startDate,
-        date_end: conditionState.endDate
+        unique_item_code: conditionState.unique_item_code,
+        sort_type: conditionState.sort_type,
+        order_type: conditionState.order_type
       }
-      const response = await getItemsTrendRank(params)
-      resultState.categoryRanks = response.data.data.list[0].category_rank
+      const { data } = await getAmazonShopSales(params)
+
+      resultState.seller = data.data
+      isLoading4.value = false
     }
+    // getSales()
 
     const download = async (option) => {
-      console.log('download', option)
+      const params = {
+        market,
+        unique_item_code: conditionState.unique_item_code,
+        date_start: conditionState.startDate,
+        date_end: conditionState.endDate,
+        with_sales: 1, // amazonの場合は常に1で取得
+        dl_type: option.type
+      }
+      NDownLoad(params, ITEM_URL.GETITEMTRENDDETAIL, option.type)
+    }
+
+    const downloadMonth = async (option) => {
       const params = {
         market,
         unique_item_codes: [conditionState.unique_item_code],
-        date_type: option.isDay ? 'day' : 'month',
-        date_start: option.isDay
-          ? conditionState.startDate
-          : monthlyConditionState.startDate,
-        date_end: option.isDay
-          ? conditionState.endDate
-          : monthlyConditionState.endDate,
-        dl_type: option.type
+        date_type: 'month',
+        date_start: monthlyConditionState.startDate,
+        date_end: monthlyConditionState.endDate,
+        dl_type: option
       }
-      try {
-        // FIXME: 現在は仮のURL
-        // 上海にURL問い合わせ中
-        NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, option.type)
-      } catch (e) {
-        console.log(e)
-      }
+      NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, option)
     }
 
     onMounted(() => {
+      // isLoadingAll.value = true
       Promise.all([
+        getItemsAsin(),
         getItemDetail(),
-        getTrendSales('day'),
-        getTrendSales('month'),
-        getTrendRank()
+        getTrendSales(),
+        getSales()
       ]).finally(() => {
-        isLoading.value = false
+        // isLoadingAll.value = false
       })
     })
     return {
@@ -223,9 +264,16 @@ export default defineComponent({
       itemState,
       resultState,
       isLoading,
+      isLoading2,
+      isLoading3,
+      isLoading4,
+      // isLoadingAll,
       showingType,
       download,
-      getTrendSales
+      getItemDetail,
+      getTrendSales,
+      getSales,
+      downloadMonth
     }
   }
 })

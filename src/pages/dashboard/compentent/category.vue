@@ -1,17 +1,25 @@
 <template>
-  <p class="condition" v-for="(item, index) in categoryList" :key="index">
-    <span class="condition-title">{{ categoryNameList[index] }}</span>
-    <el-select
-      v-model="item.cidPath"
-      @change="changeCategoey(item.cidPath, item.list, item.level)"
-    >
-      <el-option
-        v-for="items in item.list"
-        :key="items.cid_path"
-        :label="items.title"
-        :value="items.cid_path"
-      ></el-option>
-    </el-select>
+  <p
+    class="condition"
+    v-for="(item, index) in categoryList"
+    :key="index"
+    :ref="'ref' + index"
+    style="display: block"
+  >
+    <template v-if="showLastLevel || index !== categoryList.length - 1">
+      <span class="condition-title">{{ categoryNameList[index] }}</span>
+      <el-select
+        v-model="item.cidPath"
+        @change="changeCategoey(item.cidPath, item.list, item.level)"
+      >
+        <el-option
+          v-for="items in item.list"
+          :key="items.cid_path"
+          :label="items.title"
+          :value="items.cid_path"
+        ></el-option>
+      </el-select>
+    </template>
   </p>
 </template>
 <script>
@@ -21,7 +29,13 @@ import { getChildrenList, getAllList } from 'src/api/genre.js'
 import { $t } from 'src/boot/i18n'
 import { close, open } from 'src/util/loading'
 export default {
-  props: ['cidPath', 'market'],
+  props: {
+    cidPath: {},
+    market: {},
+    showLastLevel: {
+      default: true
+    }
+  },
   setup(prop, { emit }) {
     const state = reactive({
       monthOption: [],
@@ -34,6 +48,7 @@ export default {
         $t('$shop_detail_52')
       ]
     })
+
     watch(
       () => prop.market,
       (newVal, oldval) => {
@@ -41,7 +56,7 @@ export default {
       }
     )
     async function init(cidPath = prop.cidPath) {
-      open('.el-overlay-dialog')
+      open()
       state.categoryList = []
       if (cidPath === '') {
         // 取一级类目
@@ -77,7 +92,7 @@ export default {
         try {
           list = await getAllData(params)
           getAllChildren(list, 1)
-          console.log(state.categoryList)
+
           if (
             state.categoryList.length < 5 &&
             state.categoryList[state.categoryList.length - 1].cidPath !== ''
@@ -90,6 +105,7 @@ export default {
             obj.list.push({ cid_path: '', title: 'All' })
             state.categoryList.push(obj)
           }
+          emit('callback', cidPath)
         } catch {
           init('')
         }
@@ -97,8 +113,9 @@ export default {
       close()
     }
     init()
+
     async function changeCategoey(cidPath, list, level) {
-      open('.el-overlay-dialog')
+      open()
       let cid = ''
       state.categoryList.splice(level, state.categoryList.length)
       if (state.categoryList.length === 5) {
@@ -107,7 +124,7 @@ export default {
         } else {
           cid = cidPath
         }
-
+        close()
         emit('callback', cid)
         return
       }
@@ -153,7 +170,6 @@ export default {
         cid = cidPath
       }
       close()
-      console.log(cid)
       emit('callback', cid)
     }
     function getAllChildren(arr, level) {
@@ -220,6 +236,7 @@ export default {
         return label + '(' + time + $t('$condition27') + ')'
       }
     }
+
     return {
       ...toRefs(state),
       changeCategoey,

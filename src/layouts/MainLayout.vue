@@ -1,9 +1,5 @@
 <template>
-  <q-layout
-    view="hhh lpr fff"
-    style="min-width: 1000px"
-    v-if="Object.keys(auth).length > 0 && allAuthLoaded"
-  >
+  <q-layout view="hhh lpr fff" v-if="load" style="min-width: 1200px">
     <!-- header -->
     <q-header class="header">
       <q-toolbar
@@ -20,12 +16,15 @@
         </div>
         <q-space />
         <!-- 市场 -->
+        <span style="color: red">
+          {{ noticeMessage?.[market]?.title || '' }}
+        </span>
         <div>
           <q-btn-dropdown
             class="market noMinWidth"
             no-caps
             :menu-offset="[0, 3]"
-            content-style=" opacity:0.9;width:160px"
+            content-style=" opacity:0.9;width:170px"
           >
             <template #label>
               <span style="text-transform: capitalize">{{ market }}</span>
@@ -36,16 +35,18 @@
                 v-close-popup
                 :class="['mqitem', market === 'rakuten' ? 'marketActive' : '']"
               >
-                <a :href="onItemClick('rakuten')" class="noDecoration">
+                <span @click="onItemClick('rakuten')" class="noDecoration">
                   Rakuten
-                </a>
+                </span>
               </q-item>
               <q-item
                 clickable
                 v-close-popup
                 :class="['mqitem', market === 'yahoo' ? 'marketActive' : '']"
               >
-                <a :href="onItemClick('yahoo')" class="noDecoration">Yahoo</a>
+                <span @click="onItemClick('yahoo')" class="noDecoration">
+                  Yahoo
+                </span>
               </q-item>
 
               <q-item
@@ -53,13 +54,18 @@
                 v-close-popup
                 :class="['mqitem', market === 'amazon' ? 'marketActive' : '']"
               >
-                <a :href="onItemClick('amazon')" class="noDecoration">Amazon</a>
+                <span @click="onItemClick('amazon')" class="noDecoration">
+                  Amazon
+                </span>
               </q-item>
               <q-item
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="checkAccess('attributeAllVisiable')"
+                v-if="
+                  getAllAuthEnt('AllPlatform') &&
+                  $route.fullPath.indexOf('/statEnt') > -1
+                "
               >
                 <a :href="url.url24" target="_blank" class="noDecoration">
                   すべて
@@ -69,7 +75,10 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="checkAccess('reportVisiable')"
+                v-if="
+                  getAllAuthEnt('ReportVisible') &&
+                  $route.fullPath.indexOf('/statEnt') > -1
+                "
               >
                 <a :href="url.url25" target="_blank" class="noDecoration">
                   アドバンスレポート
@@ -100,7 +109,7 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="checkAccess('recommandVisiable')"
+                v-if="getAllAuthOther('recommandVisiable')"
               >
                 <a :href="url.url26" target="_blank" class="noDecoration">
                   お薦め購入内容
@@ -111,7 +120,7 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="checkAccess('priceSimulationVisiable')"
+                v-if="getAllAuthOther('priceSimulationVisiable')"
               >
                 <a :href="url.url27" target="_blank" class="noDecoration">
                   価格シミュレーション
@@ -122,7 +131,7 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="checkAccess('addPriceSimulationVisiable')"
+                v-if="getAllAuthOther('addPriceSimulationVisiable')"
               >
                 <a :href="url.url28" target="_blank" class="noDecoration">
                   追加購入
@@ -133,7 +142,7 @@
                 v-close-popup
                 class="mqitem"
                 v-if="
-                  checkAccess('casestudyVisiable') &&
+                  getAllAuthOther('casestudyVisiable') &&
                   $route.fullPath.indexOf('/growth') > -1
                 "
               >
@@ -145,7 +154,7 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="checkAccess('noticeVisiable')"
+                v-if="getAllAuthOther('noticeVisiable')"
               >
                 <a :href="url.url30" target="_blank" class="noDecoration">
                   お知らせ
@@ -167,111 +176,109 @@
       </q-toolbar>
       <div class="nav" v-if="market === 'rakuten'">
         <a
-          :class="['navItem', tab === 'A' ? 'navItemActive' : '']"
+          :class="['navItem']"
           :href="url.url2"
           target="_blank"
-          v-if="checkAccess('shareVisiable')"
+          v-if="authVisibleMap.rakuten.share"
         >
           ランク分析
         </a>
-        <a
-          :class="['navItem', tab === 'B' ? 'navItemActive' : '']"
-          :href="url.url3"
-          v-if="checkAccess('dashboardVisiable')"
-        >
-          ダッシュボードβ版
-        </a>
+
         <a
           :class="['navItem', tab === 'dashboard' ? 'navItemActive' : '']"
           :href="url.url130"
-          v-if="checkAccess('dashboardVisiable')"
+          v-if="authVisibleMap.rakuten.dashboard"
         >
-          ダッシュボード新
+          ダッシュボードβ版
         </a>
-        <a
-          :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
-          :href="url.url4"
-          v-if="checkAccess('statVisiable')"
-        >
-          業種分析
-        </a>
+
         <a
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
           :href="url.url100"
+          v-if="authVisibleMap.rakuten.stat"
         >
-          業種分析（新）
+          業種分析
         </a>
+
+        <a
+          :class="['navItem', tab === 'ent' ? 'navItemActive' : '']"
+          :href="url.url101"
+          v-if="!authVisibleMap.rakuten.stat && authVisibleMap.rakuten.ent"
+        >
+          業種分析
+        </a>
+
         <a
           :class="['navItem', tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
-          v-if="checkAccess('analysisVisiable')"
+          v-if="authVisibleMap.rakuten.analysis"
         >
           成長機会分析
         </a>
+
         <a
           :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
-          :href="url.url5"
-          v-if="checkAccess('shopVisiable')"
+          :href="url.url35"
+          v-if="authVisibleMap.rakuten.shop"
         >
           ショップ分析
         </a>
         <a
-          :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
-          :href="url.url35"
-        >
-          ショップ分析(新)
-        </a>
-        <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
-          :href="url.url6"
-          v-if="checkAccess('itemVisiable')"
+          :href="url.url36"
+          v-if="authVisibleMap.rakuten.item"
         >
           商品分析
         </a>
         <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
+          v-if="authVisibleMap.rakuten.notification"
         >
           通知設定
         </a>
         <a
           :class="['navItem', tab === 'F' ? 'navItemActive' : '']"
           :href="url.url7"
-          v-if="checkAccess('historyVisiable')"
+          v-if="!getAllAuthPro('HistoryInvisible')"
         >
           過去広告
         </a>
         <a
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url8"
-          v-if="checkAccess('brandVisiable')"
+          v-if="
+            !getAllAuthPro('BrandInvisible') ||
+            getAllAuthPro('ServicePackSuperAdmin') ||
+            getAllAuthPro('ServicePackAdmin')
+          "
         >
           ブランド分析
         </a>
         <a
           :class="['navItem', tab === 'H' ? 'navItemActive' : '']"
           :href="url.url9"
-          v-if="checkAccess('edcVisiable')"
+          v-if="!getAllAuthPro('EdcInvisible')"
         >
           EC Dr.
         </a>
         <a
           :class="['navItem', tab === 'I' ? 'navItemActive' : '']"
           :href="url.url10"
-          v-if="checkAccess('rankVisiable')"
+          v-if="!getAllAuthPro('SeoInvisible')"
         >
           SEO分析
         </a>
         <a
-          :class="['navItem', tab === 'J' ? 'navItemActive' : '']"
-          :href="url.url11"
-          v-if="checkAccess('personalVisiable')"
+          :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
+          :href="url.url13"
+          v-if="authVisibleMap.rakuten.person"
         >
           アカウント
         </a>
         <a
-          :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
-          href="https://cs-support.nint.jp/knowledge"
+          :class="['navItem']"
+          href="https://www.nint.jp/cs-support/"
           target="_blank"
         >
           ヘルプセンター
@@ -280,77 +287,74 @@
 
       <div class="nav" v-else-if="market === 'yahoo'">
         <a
-          :class="['navItem', tab === 'A' ? 'navItemActive' : '']"
+          :class="['navItem']"
           :href="url.url12"
           target="_blank"
-          v-if="checkAccess('yahooShareVisiable')"
+          v-if="authVisibleMap.yahoo.share"
         >
           ランク分析
         </a>
+
         <a
-          :class="['navItem', tab === 'B' ? 'navItemActive' : '']"
-          :href="url.url13"
-          v-if="checkAccess('yahooDashboardVisiable')"
+          :class="['navItem', tab === 'dashboard' ? 'navItemActive' : '']"
+          :href="url.url130"
+          v-if="authVisibleMap.yahoo.dashboard"
         >
           ダッシュボードβ版
         </a>
         <a
-          :class="['navItem', tab === 'dashboard' ? 'navItemActive' : '']"
-          :href="url.url130"
-          v-if="checkAccess('yahooDashboardVisiable')"
+          :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
+          :href="url.url100"
+          v-if="authVisibleMap.yahoo.stat"
         >
-          ダッシュボード新
+          業種分析
         </a>
         <a
-          :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
-          :href="url.url14"
-          v-if="checkAccess('yahooStatVisiable')"
+          :class="['navItem', tab === 'ent' ? 'navItemActive' : '']"
+          :href="url.url101"
+          v-if="!authVisibleMap.yahoo.stat && authVisibleMap.yahoo.ent"
         >
           業種分析
         </a>
         <a
           :class="['navItem', tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
-          v-if="checkAccess('analysisVisiable')"
+          v-if="authVisibleMap.yahoo.analysis"
         >
           成長機会分析
         </a>
+
         <a
           :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
-          :href="url.url15"
-          v-if="checkAccess('yahooShopVisiable')"
+          :href="url.url35"
+          v-if="authVisibleMap.yahoo.shop"
         >
           ショップ分析
         </a>
         <a
-          :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
-          :href="url.url35"
-        >
-          ショップ分析(新)
-        </a>
-        <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
-          :href="url.url16"
-          v-if="checkAccess('yahooItemVisiable')"
+          :href="url.url36"
+          v-if="authVisibleMap.yahoo.item"
         >
           商品分析
         </a>
         <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
+          v-if="authVisibleMap.yahoo.notification"
         >
           通知設定
         </a>
         <a
-          :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
-          :href="url.url17"
-          v-if="checkAccess('yahooPersonalVisiable')"
+          :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
+          :href="url.url14"
+          v-if="authVisibleMap.yahoo.person"
         >
           アカウント
         </a>
         <a
-          :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
-          href="https://cs-support.nint.jp/knowledge"
+          :class="['navItem']"
+          href="https://www.nint.jp/cs-support/"
           target="_blank"
         >
           ヘルプセンター
@@ -359,70 +363,75 @@
 
       <div class="nav" v-else-if="market === 'amazon'">
         <a
-          :class="['navItem', tab === 'A' ? 'navItemActive' : '']"
+          :class="['navItem']"
           :href="url.url18"
           target="_blank"
-          v-if="checkAccess('amazonShareVisiable')"
+          v-if="authVisibleMap.amazon.share"
         >
           ランク分析
         </a>
         <a
-          :class="['navItem', tab === 'B' ? 'navItemActive' : '']"
+          :class="['navItem']"
           :href="url.url19"
-          v-if="checkAccess('amazonTopVisiable')"
+          v-if="authVisibleMap.amazon.dashboard"
         >
           ダッシュボード
         </a>
         <a
           :class="['navItem', tab === 'stat' ? 'navItemActive' : '']"
-          :href="url.url20"
-          v-if="checkAccess('amazonStatVisiable')"
+          :href="url.url100"
+          v-if="authVisibleMap.amazon.stat"
         >
           業種分析
         </a>
+
+        <a
+          :class="['navItem', tab === 'ent' ? 'navItemActive' : '']"
+          :href="url.url101"
+          v-if="!authVisibleMap.amazon.stat && authVisibleMap.amazon.ent"
+        >
+          業種分析
+        </a>
+
         <a
           :class="['navItem', tab === 'analysis' ? 'navItemActive' : '']"
           :href="url.url32"
-          v-if="checkAccess('analysisVisiable')"
+          v-if="authVisibleMap.amazon.analysis"
         >
           成長機会分析
         </a>
+
         <a
           :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
-          :href="url.url21"
-          v-if="checkAccess('amazonShopVisiable')"
+          :href="url.url35"
+          v-if="authVisibleMap.amazon.shop"
         >
           ショップ分析
         </a>
         <a
-          :class="['navItem', tab === 'shop' ? 'navItemActive' : '']"
-          :href="url.url35"
-        >
-          ショップ分析(新)
-        </a>
-        <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
-          :href="url.url22"
-          v-if="checkAccess('amazonItemVisiable')"
+          :href="url.url36"
+          v-if="authVisibleMap.amazon.item"
         >
           ASIN分析
         </a>
         <a
           :class="['navItem', tab === 'notification' ? 'navItemActive' : '']"
           :href="url.url33"
+          v-if="authVisibleMap.amazon.notification"
         >
           通知設定
         </a>
         <a
-          :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
-          :href="url.url23"
-          v-if="checkAccess('amazonPersonalVisiable')"
+          :class="['navItem', tab === 'person' ? 'navItemActive' : '']"
+          :href="url.url15"
+          v-if="authVisibleMap.amazon.person"
         >
           アカウント
         </a>
         <a
-          :class="['navItem', tab === 'K' ? 'navItemActive' : '']"
-          href="https://cs-support.nint.jp/knowledge"
+          :class="['navItem']"
+          href="https://www.nint.jp/cs-support/"
           target="_blank"
         >
           ヘルプセンター
@@ -536,10 +545,10 @@ import { ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { useGtm } from '@gtm-support/vue-gtm'
-import { $t } from 'boot/i18n.js'
 
-import { getAuth, getAllAuth } from 'src/api/base.js'
+import { getAllAuth, getNotices } from 'src/api/base.js'
 import { getDateRange } from 'src/api/shop/shop.js'
+import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 
@@ -558,41 +567,7 @@ export default {
     // const store = useStore()
     const route = useRoute()
     const tab = ref('analysis')
-    function getDate() {
-      getDateRange().then((res) => {
-        if (res.data.code === 20000) {
-          const params = JSON.stringify({
-            monthRange: {
-              start: res.data.data.month.start,
-              end: res.data.data.month.end
-            },
-            dayRange: {
-              start: res.data.data.day.start,
-              end: res.data.data.day.end
-            }
-          })
-          const key = 'shop-dateRange'
-          document.cookie = `${key}=${params}; expires=Thu, 18 Dec 2043 12:00:00 GMT; path=/; secure: true`
-        }
-      })
-    }
-    getDate()
-    if (route.path.indexOf('notification') > -1) {
-      tab.value = 'notification'
-    } else if (
-      route.path.indexOf('stat') > -1 ||
-      route.path.indexOf('ent') > -1
-    ) {
-      tab.value = 'stat'
-    } else if (route.path.indexOf('item') > -1) {
-      tab.value = 'item'
-    } else if (route.path.indexOf('/shop') > -1) {
-      tab.value = 'shop'
-    } else if (route.path.indexOf('/marketing') > -1) {
-      tab.value = 'shop'
-    } else if (route.path.indexOf('/dashboard') > -1) {
-      tab.value = 'dashboard'
-    }
+
     const alert = ref(false)
     const form = ref(null)
     const market = ref(route.query.Cpage || 'rakuten')
@@ -600,128 +575,207 @@ export default {
       router.push({ name: '404' })
     }
 
-    // function getQuery(url) {
-    //   const arr = url.split('?')
-    //   return arr.length === 2 ? arr[1] : ''
-    // }
+    const url = computed(() => {
+      return {
+        url1: `${process.env.BASEURL}/site/page?view=rule`,
 
-    // function getUrlWithoutQuery(url) {
-    //   return url.split('?')[0]
-    // }
-    function onItemClick(newMarket) {
-      return `${process.env.BASEURL}/dashboard?Cpage=${newMarket}`
-    }
+        url2: `${process.env.BASEURL}/share?market=0`,
 
-    const url = {
-      url1: `${process.env.BASEURL}/site/page?view=rule`,
+        url7: `${process.env.BASEURL}/history`,
+        url8: `${process.env.BASEURL}/brand`,
+        url9: `${process.env.BASEURL}/edc`,
+        url10: `${process.env.BASEURL}/rank`,
 
-      url2: `${process.env.BASEURL}/share?market=0`,
-      url3: `${process.env.BASEURL}/dashboard`,
-      url4: `${process.env.BASEURL}/stat`,
-      url5: `${process.env.BASEURL}/shop`,
-      url6: `${process.env.BASEURL}/item`,
-      url7: `${process.env.BASEURL}/history`,
-      url8: `${process.env.BASEURL}/brand`,
-      url9: `${process.env.BASEURL}/edc`,
-      url10: `${process.env.BASEURL}/rank`,
-      url11: `${process.env.BASEURL}/v/personal`,
+        url12: `${process.env.BASEURL}/share?market=1`,
 
-      url12: `${process.env.BASEURL}/share?market=1`,
-      url13: `${process.env.BASEURL}/dashboard?Cpage=yahoo`,
-      url14: `${process.env.BASEURL}/yahoo/stat`,
-      url15: `${process.env.BASEURL}/yahoo/shop`,
-      url16: `${process.env.BASEURL}/yahoo/item`,
-      url17: `${process.env.BASEURL}/v/personal?Cpage=yahoo`,
+        url18: `${process.env.BASEURL}/share?market=2`,
+        url19: `${process.env.BASEURL}/top?Cpage=amazon`,
 
-      url18: `${process.env.BASEURL}/share?market=2`,
-      url19: `${process.env.BASEURL}/top?Cpage=amazon`,
-      url20: `${process.env.BASEURL}/amazon/stat`,
-      url21: `${process.env.BASEURL}/amazon/shop`,
-      url22: `${process.env.BASEURL}/amazon/item`,
-      url23: `${process.env.BASEURL}/v/personal?Cpage=amazon`,
+        url15: `${process.env.BASEURL}/personal?Cpage=amazon`,
+        url14: `${process.env.BASEURL}/personal?Cpage=yahoo`,
+        url13: `${process.env.BASEURL}/personal`,
 
-      url24: `${process.env.BASEURL}/attributeAll/index`,
-      url25: `${process.env.BASEURL}/report/index`,
+        url24: `${process.env.BASEURL}/statPro/attributeAll/index`,
+        url25: `${process.env.BASEURL}/statPro/report/index`,
 
-      url26: `${process.env.BASEURL}/personal/recommand?Cpage=${market.value}`,
-      url27: `${process.env.BASEURL}/personal/priceSimulation?Cpage=${market.value}`,
-      url28: `${process.env.BASEURL}/personal/addPriceSimulation?Cpage=${market.value}`,
-      url29: `${process.env.BASEURL}/site/casestudy?Cpage=${market.value}`,
-      url30: `${process.env.BASEURL}/news/notice?Cpage=${market.value}`,
+        url26: `${process.env.BASEURL}/personal/recommand?Cpage=${market.value}`,
+        url27: `${process.env.BASEURL}/personal/priceSimulation?Cpage=${market.value}`,
+        url28: `${process.env.BASEURL}/personal/addPriceSimulation?Cpage=${market.value}`,
+        url29: `${process.env.BASEURL}/site/casestudy?Cpage=${market.value}`,
+        url30: `${process.env.BASEURL}/news/notice?Cpage=${market.value}`,
 
-      url31: `${process.env.BASEURL}/site/logout`,
+        url31: `${process.env.BASEURL}/site/logout`,
 
-      url32: `${process.env.BASEURL}/v?Cpage=${market.value}`,
-      url33: `${process.env.BASEURL}/v/notification?Cpage=${market.value}`,
-
-      url100: `${process.env.BASEURL}/v/statPro?Cpage=${market.value}`,
-      url130: `${process.env.BASEURL}/v/dashboard?Cpage=${market.value}`,
-      url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`
-    }
+        url32: `${process.env.BASEURL}/v/growth/maker?Cpage=${market.value}`,
+        url33: `${process.env.BASEURL}/v/notification?Cpage=${market.value}`,
+        url23: `${process.env.BASEURL}/v/personal?Cpage==${market.value}`,
+        url100: `${process.env.BASEURL}/v/statPro?Cpage=${market.value}`,
+        url101: `${process.env.BASEURL}/v/statEnt?Cpage=${market.value}`,
+        url130: `${process.env.BASEURL}/v/dashboard?Cpage=${market.value}`,
+        url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`,
+        url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`
+      }
+    })
 
     function logout() {
+      clearLocalStorage()
       form.value.submit()
     }
 
-    const auth = ref({})
     const serviceTime = ref('')
     const username = ref('')
-    getAuth({ market: market.value }).then((res) => {
-      if (res.data.code === 20000) {
-        auth.value = res.data.data.auth
-        store.commit('example/setAuth', auth.value)
-        serviceTime.value = res.data.data.info.expireTime
-        username.value =
-          res.data.data.info.userName + '(' + res.data.data.info.userRole + ')'
 
-        let now = new Date()
-        now =
-          now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate()
-        const serviceDate = new Date(serviceTime.value)
-        now = new Date(now)
-        if (serviceDate < now) {
-          store.commit('example/setErrorExpired')
-        }
-        setGtm(res.data.data.info.userName)
-      }
-    })
-
+    const load = ref(false)
     const allAuthLoaded = ref(false)
-    getAllAuth({ market: market.value }).then((res) => {
-      if (res.data.code === 20000) {
-        store.commit('example/setAllAuth', res.data.data)
-        allAuthLoaded.value = true
-      }
+    const noticeMessage = ref('')
+    const authVisibleMap = ref({
+      rakuten: {},
+      yahoo: {},
+      amazon: {}
     })
 
-    function checkAccess(key) {
-      return auth.value[key]
+    function handleAuth(resData) {
+      store.commit('example/setAllAuth', resData)
+
+      serviceTime.value = resData.info.expireTime
+      username.value = resData.info.userName + '(' + resData.info.userRole + ')'
+
+      let now = new Date()
+      now = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate()
+      const serviceDate = new Date(serviceTime.value)
+      now = new Date(now)
+      if (serviceDate < now) {
+        store.commit('example/setErrorExpired')
+      }
+      setGtm(resData.info.userName)
+      authVisibleMap.value = {
+        rakuten: {
+          dashboard: !getAllAuthPro('TopInvisible'),
+          stat: getAllAuthPro('StatSimpleController')
+            ? !getAllAuthPro('StatSimpleInvisible')
+            : !getAllAuthPro('StatInvisible'),
+          ent: getAllAuthEnt('RakutenPage'),
+          shop:
+            getAllAuthPro('ShopController') && !getAllAuthPro('ShopInvisible'),
+          item:
+            getAllAuthPro('ItemController') && !getAllAuthPro('ItemInvisible'),
+          person:
+            getAllAuthPro('PersonalController') &&
+            !getAllAuthPro('PersonalInvisible'),
+          share:
+            getAllAuthPro('ShareController') &&
+            !getAllAuthPro('ShareLinkInvisible'),
+          analysis: getAllAuthEnt('RakutenPage'),
+          notification:
+            getAllAuthPro('StatSimpleController') &&
+            !getAllAuthPro('StatSimpleInvisible')
+        },
+        yahoo: {
+          dashboard: !getAllAuthPro('TopInvisible'),
+          stat: getAllAuthPro('StatSimpleController')
+            ? !getAllAuthPro('YahooStatSimpleInvisible')
+            : !getAllAuthPro('YahooStatInvisible'),
+          ent: getAllAuthEnt('YahooPage'),
+          shop:
+            getAllAuthPro('ShopController') &&
+            !getAllAuthPro('YahooShopInvisible'),
+          item:
+            getAllAuthPro('ItemController') &&
+            !getAllAuthPro('YahooItemInvisible'),
+          person:
+            getAllAuthPro('PersonalController') &&
+            !getAllAuthPro('PersonalInvisible'),
+          share:
+            getAllAuthPro('ShareController') &&
+            !getAllAuthPro('ShareLinkInvisible'),
+          analysis: getAllAuthEnt('YahooPage'),
+          notification:
+            getAllAuthPro('StatSimpleController') &&
+            !getAllAuthPro('YahooStatSimpleInvisible')
+        },
+        amazon: {
+          dashboard: !getAllAuthPro('TopInvisible'),
+          stat: getAllAuthPro('StatSimpleController')
+            ? !getAllAuthPro('AmazonStatSimpleInvisible')
+            : !getAllAuthPro('AmazonStatInvisible'),
+          ent: getAllAuthEnt('AmazonPage'),
+          shop:
+            getAllAuthPro('ShopController') &&
+            !getAllAuthPro('AmazonShopInvisible'),
+          item:
+            getAllAuthPro('ItemController') &&
+            !getAllAuthPro('AmazonItemInvisible'),
+          person:
+            getAllAuthPro('PersonalController') &&
+            !getAllAuthPro('PersonalInvisible'),
+          share:
+            getAllAuthPro('ShareController') &&
+            !getAllAuthPro('ShareLinkInvisible'),
+          analysis: getAllAuthEnt('AmazonPage'),
+          notification:
+            getAllAuthPro('StatSimpleController') &&
+            !getAllAuthPro('AmazonStatSimpleInvisible')
+        }
+      }
+      allAuthLoaded.value = true
     }
 
-    const error = computed(() => store.getters['example/getError'])
-    watch(
-      [() => route, () => auth.value],
-      () => {
-        if (
-          route.name === 'makerGrowth' &&
-          Object.keys(auth.value).length !== 0 &&
-          !checkAccess('analysisVisiable')
-        ) {
-          store.commit('example/setError', $t('$permissionDenied'))
-        }
-        if (
-          route.name === 'shopGrowth' &&
-          Object.keys(auth.value).length !== 0 &&
-          !checkAccess('shopAnalysisVisiable')
-        ) {
-          store.commit('example/setError', $t('$permissionDenied'))
-        }
-      },
-      {
-        deep: true,
-        immediate: true
+    async function initAuth() {
+      const res = await getNotices()
+
+      if (res.data.code === 20000) {
+        noticeMessage.value = res.data.data
       }
-    )
+
+      const dateRes = await getDateRange()
+      if (dateRes.data.code === 20000) {
+        const params = JSON.stringify({
+          monthRange: {
+            start: dateRes.data.data.month.start,
+            end: dateRes.data.data.month.end
+          },
+          dayRange: {
+            start: dateRes.data.data.day.start,
+            end: dateRes.data.data.day.end
+          }
+        })
+        const key = 'shop-dateRange'
+        document.cookie = `${key}=${params}; expires=Thu, 18 Dec 2043 12:00:00 GMT; path=/; secure: true`
+      }
+
+      const authRes = await getAllAuth()
+      if (authRes.data.code === 20000) {
+        const resData = authRes.data.data
+        handleAuth(resData)
+      }
+
+      const params = JSON.stringify({
+        authData: authRes.data.data,
+        noticeMessage: res.data.data
+      })
+      const key = '-auth'
+      localStorage.setItem(key, params)
+    }
+    function clearLocalStorage() {
+      for (let i = 0; i < localStorage.length; i++) {
+        if (localStorage.key(i).includes('-auth')) {
+          localStorage.removeItem(localStorage.key(i))
+        }
+      }
+    }
+    async function getBaseAuth() {
+      const localStorageAuth = localStorage.getItem('-auth')
+      if (localStorage.getItem('-auth') != null) {
+        noticeMessage.value = JSON.parse(localStorageAuth).noticeMessage
+        handleAuth(JSON.parse(localStorageAuth).authData)
+      } else {
+        clearLocalStorage()
+        await initAuth()
+      }
+    }
+    getBaseAuth()
+
+    const error = computed(() => store.getters['example/getError'])
 
     function setGtm(userName) {
       const gtm = useGtm()
@@ -731,6 +785,356 @@ export default {
       })
       gtm.enable(true)
     }
+
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+
+    function getAllAuthEnt(auth) {
+      return store.getters['example/getAllAuthEnt'](auth)
+    }
+
+    function getAllAuthOther(auth) {
+      return store.getters['example/getAllAuthOther'](auth)
+    }
+
+    function getDefaultPage(market) {
+      if (market === 'rakuten') {
+        if (authVisibleMap.value.rakuten.dashboard) {
+          router.push({ name: 'dashboard', query: { Cpage: 'rakuten' } })
+        } else if (authVisibleMap.value.rakuten.stat) {
+          window.location.href = url.value.url100.replace(
+            /Cpage=[a-zA-Z]+/g,
+            `Cpage=${market}`
+          )
+        } else if (authVisibleMap.value.rakuten.ent) {
+          window.location.href = url.value.url101.replace(
+            /Cpage=[a-zA-Z]+/g,
+            `Cpage=${market}`
+          )
+        } else if (authVisibleMap.value.rakuten.shop) {
+          router.push({ name: 'shopList', query: { Cpage: 'rakuten' } })
+        } else if (authVisibleMap.value.rakuten.item) {
+          router.push({ name: 'catalogList', query: { Cpage: 'rakuten' } })
+        } else if (authVisibleMap.value.rakuten.person) {
+          router.push({
+            name: 'personalInformation',
+            query: { Cpage: 'rakuten' }
+          })
+        } else if (authVisibleMap.value.rakuten.share) {
+          window.location.href = url.value.url2.replace(
+            /Cpage=[a-zA-Z]+/g,
+            `Cpage=${market}`
+          )
+        } else if (authVisibleMap.value.rakuten.analysis) {
+          router.push({
+            name: 'makerGrowth',
+            query: { Cpage: 'rakuten' }
+          })
+        } else if (
+          route.path.indexOf('/notification/') > -1 &&
+          authVisibleMap.value.rakuten.notification
+        ) {
+          router.push({
+            name: 'log',
+            query: { Cpage: 'rakuten' }
+          })
+        } else {
+          router.push({
+            name: '404'
+          })
+        }
+      } else if (market === 'yahoo') {
+        if (authVisibleMap.value.yahoo.dashboard) {
+          router.push({ name: 'dashboard', query: { Cpage: 'yahoo' } })
+        } else if (authVisibleMap.value.yahoo.stat) {
+          window.location.href = url.value.url100.replace(
+            /Cpage=[a-zA-Z]+/g,
+            `Cpage=${market}`
+          )
+        } else if (authVisibleMap.value.yahoo.ent) {
+          window.location.href = url.value.url101.replace(
+            /Cpage=[a-zA-Z]+/g,
+            `Cpage=${market}`
+          )
+        } else if (authVisibleMap.value.yahoo.shop) {
+          router.push({ name: 'shopList', query: { Cpage: 'yahoo' } })
+        } else if (authVisibleMap.value.yahoo.item) {
+          router.push({ name: 'catalogList', query: { Cpage: 'yahoo' } })
+        } else if (authVisibleMap.value.yahoo.person) {
+          router.push({
+            name: 'personalInformation',
+            query: { Cpage: 'yahoo' }
+          })
+        } else if (authVisibleMap.value.yahoo.share) {
+          window.location.href = url.value.url12.replace(
+            /Cpage=[a-zA-Z]+/g,
+            `Cpage=${market}`
+          )
+        } else if (authVisibleMap.value.yahoo.analysis) {
+          router.push({
+            name: 'makerGrowth',
+            query: { Cpage: 'yahoo' }
+          })
+        } else if (
+          route.path.indexOf('/notification/') > -1 &&
+          authVisibleMap.value.yahoo.notification
+        ) {
+          router.push({
+            name: 'log',
+            query: { Cpage: 'yahoo' }
+          })
+        } else {
+          router.push({
+            name: '404'
+          })
+        }
+      } else {
+        if (authVisibleMap.value.amazon.dashboard) {
+          window.location.href = url.value.url19
+        } else if (authVisibleMap.value.amazon.stat) {
+          window.location.href = url.value.url100.replace(
+            /Cpage=[a-zA-Z]+/g,
+            `Cpage=${market}`
+          )
+        } else if (authVisibleMap.value.amazon.ent) {
+          window.location.href = url.value.url101.replace(
+            /Cpage=[a-zA-Z]+/g,
+            `Cpage=${market}`
+          )
+        } else if (authVisibleMap.value.amazon.shop) {
+          router.push({ name: 'shopList', query: { Cpage: 'amazon' } })
+        } else if (authVisibleMap.value.amazon.item) {
+          router.push({ name: 'catalogList', query: { Cpage: 'amazon' } })
+        } else if (authVisibleMap.value.amazon.person) {
+          router.push({
+            name: 'personalInformation',
+            query: { Cpage: 'amazon' }
+          })
+        } else if (authVisibleMap.value.amazon.share) {
+          window.location.href = url.value.url18.replace(
+            /Cpage=[a-zA-Z]+/g,
+            `Cpage=${market}`
+          )
+        } else if (authVisibleMap.value.amazon.analysis) {
+          router.push({
+            name: 'makerGrowth',
+            query: { Cpage: 'amazon' }
+          })
+        } else if (
+          route.path.indexOf('/notification/') > -1 &&
+          authVisibleMap.value.amazon.notification
+        ) {
+          router.push({
+            name: 'log',
+            query: { amazon: 'yahoo' }
+          })
+        } else {
+          router.push({
+            name: '404'
+          })
+        }
+      }
+    }
+
+    function onItemClick(newMarket) {
+      market.value = newMarket
+      if (
+        route.path.indexOf('/dashboard') > -1 &&
+        authVisibleMap.value[newMarket].dashboard
+      ) {
+        if (newMarket === 'amazon') {
+          window.location.href = url.value.url19.replace(
+            /Cpage=[a-zA-Z]+/g,
+            `Cpage=${market.value}`
+          )
+        } else {
+          router.push({ name: 'dashboard', query: { Cpage: newMarket } })
+        }
+      } else if (
+        route.path.indexOf('/shop/') > -1 &&
+        authVisibleMap.value[newMarket].shop
+      ) {
+        router.push({ name: 'shopList', query: { Cpage: newMarket } })
+      } else if (
+        route.path.indexOf('/item/') > -1 &&
+        authVisibleMap.value[newMarket].item
+      ) {
+        router.push({ name: 'catalogList', query: { Cpage: newMarket } })
+      } else if (
+        route.path.indexOf('/statEnt') > -1 &&
+        authVisibleMap.value[newMarket].ent
+      ) {
+        window.location.href = url.value.url101.replace(
+          /Cpage=[a-zA-Z]+/g,
+          `Cpage=${newMarket}`
+        )
+      } else if (
+        route.path.indexOf('/statPro') > -1 &&
+        authVisibleMap.value[newMarket].stat
+      ) {
+        window.location.href = url.value.url100.replace(
+          /Cpage=[a-zA-Z]+/g,
+          `Cpage=${newMarket}`
+        )
+      } else if (
+        route.path.indexOf('/personal') > -1 &&
+        authVisibleMap.value[newMarket].person
+      ) {
+        router.push({
+          name: 'personalInformation',
+          query: { Cpage: newMarket }
+        })
+      } else if (
+        route.path.indexOf('/growth/') > -1 &&
+        authVisibleMap.value[newMarket].analysis
+      ) {
+        router.push({
+          name: 'makerGrowth',
+          query: { Cpage: newMarket }
+        })
+      } else if (
+        route.path.indexOf('/notification/') > -1 &&
+        authVisibleMap.value[newMarket].notification
+      ) {
+        router.push({
+          name: 'log',
+          query: { Cpage: newMarket }
+        })
+      } else {
+        getDefaultPage(newMarket)
+      }
+      getActiveTab()
+    }
+
+    function checkEnterAuth(newMarket) {
+      if (
+        route.path.indexOf('/dashboard') > -1 &&
+        authVisibleMap.value[newMarket].dashboard
+      ) {
+        if (newMarket === 'amazon') {
+          window.location.href = url.value.url19.replace(
+            /Cpage=[a-zA-Z]+/g,
+            `Cpage=${market.value}`
+          )
+        } else {
+          return true
+        }
+      } else if (
+        route.path.indexOf('/shop/') > -1 &&
+        authVisibleMap.value[newMarket].shop
+      ) {
+        const searchAuth = {
+          rakuten: 'NoShopSearch',
+          yahoo: 'NoYahooShopSearch',
+          amazon: 'NoAmazonShopSearch'
+        }
+        if (
+          route.path.indexOf('/shop/search') > -1 &&
+          getAllAuthPro(searchAuth[newMarket])
+        ) {
+          return false
+        }
+        return true
+      } else if (route.path.indexOf('/marketing/') > -1) {
+        const searchAuth = {
+          rakuten: 'NoMarketingSearch',
+          yahoo: 'NoYahooMarketingSearch',
+          amazon: 'NoAmazonMarketingSearch'
+        }
+        const marketingInvisibleAuth = {
+          rakuten: 'MarketingInvisible',
+          yahoo: 'YahooMarketingInvisible',
+          amazon: 'AmazonMarketingInvisible'
+        }
+
+        if (getAllAuthPro(marketingInvisibleAuth[newMarket])) {
+          return false
+        }
+
+        if (
+          route.path.indexOf('/marketing/search') > -1 &&
+          getAllAuthPro(searchAuth[newMarket])
+        ) {
+          return false
+        }
+        return true
+      } else if (
+        route.path.indexOf('/item/') > -1 &&
+        authVisibleMap.value[newMarket].item
+      ) {
+        return true
+      } else if (
+        route.path.indexOf('/statEnt') > -1 &&
+        authVisibleMap.value[newMarket].ent
+      ) {
+        return true
+      } else if (
+        route.path.indexOf('/statPro') > -1 &&
+        authVisibleMap.value[newMarket].stat
+      ) {
+        return true
+      } else if (
+        route.path.indexOf('/growth/') > -1 &&
+        authVisibleMap.value[newMarket].analysis
+      ) {
+        return true
+      } else if (
+        route.path.indexOf('/notification/') > -1 &&
+        authVisibleMap.value[newMarket].notification
+      ) {
+        return true
+      } else {
+        return false
+      }
+    }
+
+    function getActiveTab() {
+      if (route.path.indexOf('/dashboard') > -1) {
+        tab.value = 'dashboard'
+      } else if (route.path.indexOf('/shop/') > -1) {
+        tab.value = 'shop'
+      } else if (route.path.indexOf('/marketing/') > -1) {
+        tab.value = 'shop'
+      } else if (route.path.indexOf('/item/') > -1) {
+        tab.value = 'item'
+      } else if (route.path.indexOf('/statEnt') > -1) {
+        if (
+          !authVisibleMap.value.rakuten.stat &&
+          authVisibleMap.value.rakuten.ent
+        ) {
+          tab.value = 'ent'
+        } else {
+          tab.value = 'stat'
+        }
+      } else if (route.path.indexOf('/statPro') > -1) {
+        tab.value = 'stat'
+      } else if (route.path.indexOf('/growth/') > -1) {
+        tab.value = 'analysis'
+      } else if (route.path.indexOf('/notification/') > -1) {
+        tab.value = 'notification'
+      }
+    }
+
+    watch(
+      [() => allAuthLoaded.value, () => route.fullPath],
+      ([new1]) => {
+        if (new1) {
+          if (checkEnterAuth(market.value)) {
+            load.value = true
+            getActiveTab()
+          } else {
+            load.value = true
+            tab.value = ''
+            store.commit('example/setError', $t('$permissionDenied'))
+          }
+        }
+      },
+      {
+        immediate: true
+      }
+    )
+
     return {
       url,
       onItemClick,
@@ -739,13 +1143,19 @@ export default {
       alert,
       form,
       logout,
-      checkAccess,
+
       route,
       username,
       serviceTime,
-      auth,
+
+      load,
       error,
-      allAuthLoaded
+      allAuthLoaded,
+      getAllAuthPro,
+      authVisibleMap,
+      getAllAuthEnt,
+      noticeMessage,
+      getAllAuthOther
     }
   }
 }
@@ -841,6 +1251,9 @@ export default {
   background-color: rgba(13, 84, 172);
   color: #fff;
   a {
+    color: #fff;
+  }
+  span {
     color: #fff;
   }
 }

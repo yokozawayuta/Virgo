@@ -1,9 +1,9 @@
 <template>
   <div :class="colorType">
-    <el-button v-bind="$attrs" :disabled="disabled" @click ="stopClick">
-        <template v-for="(index, name) in $slots" v-slot:[name]>
+    <el-button v-bind="$attrs" :disabled="disabled" @click="stopClick">
+      <template v-for="(index, name) in $slots" v-slot:[name]>
         <slot :name="name"></slot>
-        </template>
+      </template>
     </el-button>
   </div>
 </template>

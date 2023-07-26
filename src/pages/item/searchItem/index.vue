@@ -1,15 +1,5 @@
 <template>
-  <ItemBreadcrumbOld
-    :catalogId="catalogId"
-    :catalogTitle="catalogTitle"
-    v-if="isOld"
-  />
-  <Suspense v-else>
-    <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
-    <template #fallback>
-      <p style="padding: 0 26px">Loading...</p>
-    </template>
-  </Suspense>
+  <ItemBreadcrumbOld :catalogId="catalogId" :catalogTitle="catalogTitle" />
   <div class="b-flex">
     <div class="tab2 link" @click="linkTo('catalogList')">
       <span>
@@ -19,19 +9,23 @@
     </div>
     <div class="tab2 active2">
       <span>
-        <q-icon name="fas fa-chart-line"></q-icon>
+        <q-icon name="fas fa-search"></q-icon>
         {{ $t('$searchItem') }}
       </span>
     </div>
   </div>
   <div class="main-box item">
-    <Condition v-if="market === 'rakuten' || market === 'yahoo'" />
-    <ConditionAmazon v-else />
+    <Condition
+      v-if="market === 'rakuten' || market === 'yahoo'"
+      @search="search"
+    />
+    <ConditionAmazon v-else @searchAmazon="searchAmazon" />
     <ResultTable
       v-if="market === 'rakuten' || market === 'yahoo'"
       :params="params"
+      ref="child"
     />
-    <ResultTableAmazon v-else :params="params" />
+    <ResultTableAmazon v-else :params="params" ref="childAmazon" />
   </div>
 </template>
 
@@ -47,18 +41,16 @@ import {
 } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { ItemBreadcrumbOld, ItemBreadCrumb } from 'src/components/pages/item/'
-
-import Condition from 'src/pages/item/searchItem/Condition'
-import ConditionAmazon from 'src/pages/item/searchItem/ConditionAmazon'
-import ResultTable from 'src/pages/item/searchItem/Table'
-import ResultTableAmazon from 'src/pages/item/searchItem/TableAmazon'
+import { ItemBreadcrumbOld } from 'src/components/pages/item/'
+import Condition from 'src/components/pages/item/searchItem/Condition.vue'
+import ConditionAmazon from 'src/components/pages/item/searchItem/ConditionAmazon.vue'
+import ResultTable from 'src/components/pages/item/searchItem/Table.vue'
+import ResultTableAmazon from 'src/components/pages/item/searchItem/TableAmazon.vue'
 
 export default defineComponent({
   name: 'SearchItem',
   components: {
     ItemBreadcrumbOld,
-    ItemBreadCrumb,
     Condition,
     ConditionAmazon,
     ResultTable,
@@ -72,7 +64,7 @@ export default defineComponent({
     'formSize',
     'compareItems'
   ],
-  setup() {
+  setup(prop, { emit }) {
     const router = useRouter()
     const route = useRoute()
     // provides
@@ -118,6 +110,7 @@ export default defineComponent({
         : 'ALL',
       params: {}
     })
+
     const linkTo = (name) => {
       router.push({
         name,
@@ -125,31 +118,40 @@ export default defineComponent({
         query: { Cpage: state.market, catalogId: state.catalogId }
       })
     }
+
     watch(
       () => compareItemsRef.value.length,
       () => {
         localStorage.setItem(
-          'item-compareItems',
+          state.market + '-item-compareItems',
           JSON.stringify(compareItemsRef.value)
         )
       }
     )
+
     onMounted(() => {
       const status = JSON.parse(
-        localStorage.getItem('item-compareItems') || '[]'
+        localStorage.getItem(state.market + '-item-compareItems') || '[]'
       )
       if (status.length) {
         compareItemsRef.value = status
       }
     })
-    // FIXME:
-    // 古いパンくずリストを使うかどうか
-    const isOld = true
-    const currentBreadCrumb = ref([])
+
+    const child = ref(null)
+    const search = () => {
+      child.value.fetchItemData('search', searchParamsRef.value)
+    }
+    const childAmazon = ref(null)
+    const searchAmazon = () => {
+      childAmazon.value.fetchItemData('search', searchParamsRef.value)
+    }
     return {
+      child,
+      search,
+      childAmazon,
+      searchAmazon,
       linkTo,
-      isOld,
-      currentBreadCrumb,
       ...toRefs(state)
     }
   }
