@@ -18,7 +18,13 @@
       </div>
       <div class="shop-condition-content">
         <ConditionFrame icon="fas fa-sliders-h">
-          <el-form label-width="300px" label-position="left" :rules="rules">
+          <el-form
+            label-width="300px"
+            label-position="left"
+            :model="ruleForm"
+            :rules="rules"
+            ref="formRef"
+          >
             <el-row>
               <el-col :span="12">
                 <el-form-item :label="$t('$shop_search_5')">
@@ -85,7 +91,7 @@
             </el-row>
 
             <div class="b-flex b-justify-center">
-              <NButton colorType="green" @click="getData">
+              <NButton colorType="green" @click="submitForm('ruleForm')">
                 <q-icon name="fas fa-search"></q-icon>
                 {{ $t('$shop_search_45') }}
               </NButton>
@@ -262,6 +268,7 @@ import {
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
+import { _debounce } from 'src/util/diff'
 import { NDownLoad } from 'src/util/download'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
@@ -308,6 +315,12 @@ export default {
         price_end: '',
         market: route.query?.Cpage || 'rakuten'
       },
+      ruleForm: {
+        last_30_sales_start: '',
+        last_30_sales_end: '',
+        price_start: '',
+        price_end: ''
+      },
       category: {},
       tableName: [],
       tableRef: null,
@@ -316,6 +329,7 @@ export default {
       pageTotal: 0,
       dialogShow: false,
       categoryRef: null,
+      formRef: null,
       breadCrumb: [
         {
           title:
@@ -621,6 +635,15 @@ export default {
       setMixParams(state.condition)
       queryData(1, true)
     }
+    const submitForm = _debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          setMixParams(state.condition)
+          await queryData(1, true)
+        } catch (error) {}
+      }
+    })
     function handleNotice() {
       if (state.checked.length === 0) {
         apiDialogState.apiDialogHeader = $t('$shop_search_38')
@@ -839,7 +862,8 @@ export default {
       getAllAuthPro,
       scrollIntoView,
       categorySearchAuth,
-      formatterNum
+      formatterNum,
+      submitForm
     }
   }
 }
