@@ -22,6 +22,7 @@
         @get-result-sales="getSales"
         @download="download"
         @downloadMonth="downloadMonth"
+        @downloadSeller="downloadSeller"
       />
     </div>
   </ItemPriceTrendTab>
@@ -244,6 +245,16 @@ export default defineComponent({
       NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, option)
     }
 
+    const downloadSeller = async (option) => {
+      const params = {
+        unique_item_code: conditionState.unique_item_code,
+        sort_type: conditionState.sort_type,
+        order_type: conditionState.order_type,
+        dl_type: option
+      }
+      NDownLoad(params, ITEM_URL.GET_AMAZON_SHOP_SALES, option)
+    }
+
     onMounted(() => {
       // isLoadingAll.value = true
       Promise.all([
@@ -273,7 +284,8 @@ export default defineComponent({
       getItemDetail,
       getTrendSales,
       getSales,
-      downloadMonth
+      downloadMonth,
+      downloadSeller
     }
   }
 })
