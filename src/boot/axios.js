@@ -1,7 +1,6 @@
 import axios from 'axios'
 // import router from 'src/router/index.js'
 // import { ElMessage } from 'element-plus'
-import { ElMessageBox } from 'element-plus'
 import JSEncrypt from 'jsencrypt'
 import { boot } from 'quasar/wrappers'
 
@@ -103,26 +102,17 @@ api.interceptors.response.use(
   (response) => {
     response.data.data = superLongPrivateKeyDecrypt(response.data.data)
     const excludeApi = [BASE_URL.GETALLAUTH]
-
     if (
       response.data.authVersion !== localStorage.getItem('-version') * 1 &&
       !authAlertCount &&
-      !excludeApi.includes(response.config.url)
+      !excludeApi.includes(response.config.url) &&
+      !JSON.parse(response.config.data).data.dl_type
     ) {
       authAlertCount++
 
-      ElMessageBox.confirm('权限变更', '', {
-        confirmButtonText: 'ok',
-        customClass: 'warning-dialog1',
-        showCancelButton: false,
-        showClose: false,
-        center: true,
-        dangerouslyUseHTMLString: true
-      }).then(() => {
-        localStorage.removeItem('-auth')
-        localStorage.removeItem('-version')
-        window.location.reload(true)
-      })
+      localStorage.removeItem('-auth')
+      localStorage.removeItem('-version')
+      window.location.reload(true)
     }
     return Promise.resolve(response)
   },
