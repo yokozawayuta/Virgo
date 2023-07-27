@@ -69,9 +69,9 @@ export default defineComponent({
       nextTick(() => {
         state.passValidate = true
         if (condition.startDate && condition.endDate) {
-          const date1 = new Date(condition.startDate)
-          const date2 = new Date(condition.endDate)
-          if (Date.parse(date1) > Date.parse(date2)) {
+          const start = new Date(condition.startDate)
+          const end = new Date(condition.endDate)
+          if (Date.parse(start) > Date.parse(end)) {
             state.passValidate = false
           }
         }

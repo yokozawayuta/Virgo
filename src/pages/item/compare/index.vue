@@ -1,18 +1,7 @@
 <template>
   <ItemBreadcrumbOld v-if="!isShop" />
   <div class="main-box item">
-    <ItemCompareDailyCondition
-      v-if="market == 'amazon'"
-      :conditionState="conditionState"
-      @get-result="getTrendSales"
-    />
-    <ItemCompareDailyChart
-      v-if="market == 'amazon'"
-      type="day"
-      class="q-mt-md"
-      :key="chartKey"
-      @download="handleDownload"
-    />
+    <AmazonChart v-if="market == 'amazon'" />
     <Sales
       :loading="loading"
       @download="handleDownload"
@@ -38,8 +27,7 @@ import {
   ref,
   provide,
   watch,
-  nextTick,
-  onMounted
+  nextTick
 } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -52,13 +40,11 @@ import {
 import { NDownLoad } from 'src/util/download'
 
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
+import AmazonChart from 'src/components/pages/item/compare/Amazon.vue'
 import Ranking from 'src/components/pages/item/compare/Ranking.vue'
 import Sales from 'src/components/pages/item/compare/Sales.vue'
-import ItemCompareDailyChart from 'src/components/pages/item/compare/partials/ItemCompareDailyChart.vue'
-import ItemCompareDailyCondition from 'src/components/pages/item/compare/partials/ItemCompareDailyCondition.vue'
 import ItemCompareResultTable from 'src/components/pages/item/compare/partials/ItemCompareResultTable.vue'
 
-import { initDate } from 'src/pages/shop/commonJs/date'
 import { getCompareShop } from 'src/pages/shop/list/compare/compare.js'
 export default defineComponent({
   name: 'ItemCompareIndex',
@@ -66,9 +52,8 @@ export default defineComponent({
     ItemBreadcrumbOld,
     Sales,
     Ranking,
-    ItemCompareResultTable,
-    ItemCompareDailyCondition,
-    ItemCompareDailyChart
+    AmazonChart,
+    ItemCompareResultTable
   },
   provides: ['dateStart', 'dateEnd', 'monthlySalesResult', 'trendRankResult'],
   setup(_, { emit }) {
@@ -85,10 +70,7 @@ export default defineComponent({
     provide('dateStart', dateStartRef)
     const dateEndRef = ref('')
     provide('dateEnd', dateEndRef)
-    const monthlySalesResultRef = ref('')
-    provide('monthlySalesResult', monthlySalesResultRef)
-    const trendRankResultRef = ref('')
-    provide('trendRankResult', trendRankResultRef)
+
     const checkedUniqueItemCodesRef = ref([])
     provide('checkedUniqueItemCodes', checkedUniqueItemCodesRef)
 
@@ -110,6 +92,9 @@ export default defineComponent({
       NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, type)
     }
 
+    // Ranking
+    const trendRankResultRef = ref('')
+    provide('trendRankResult', trendRankResultRef)
     const fetchDailyData = () => {
       if (!dayStartRef.value) {
         return
@@ -148,6 +133,9 @@ export default defineComponent({
         })
     }
 
+    // Sales
+    const monthlySalesResultRef = ref('')
+    provide('monthlySalesResult', monthlySalesResultRef)
     const fetchMonthlyData = () => {
       if (!state.passValidate) {
         return
@@ -188,11 +176,6 @@ export default defineComponent({
         })
     }
 
-    const fetchData = () => {
-      fetchDailyData()
-      fetchMonthlyData()
-    }
-
     const validate = () => {
       nextTick(() => {
         state.passValidate = true
@@ -206,36 +189,6 @@ export default defineComponent({
       })
     }
 
-    // for amazon
-    const trendDailySalesRef = ref('')
-    provide('trendDailySales', trendDailySalesRef)
-    const isLoading3 = ref(false)
-    const { dateStart, dateEnd } = initDate('amazon')
-
-    const conditionState = reactive({
-      market: 'amazon',
-      date_type: 'day',
-      reportType: 1,
-      unique_item_code: state.uniqueItemCodes,
-      startDate: dateStart,
-      endDate: dateEnd
-    })
-
-    const currentBreadCrumb = ref([])
-    const getTrendSales = async () => {
-      isLoading3.value = true
-      const params = {
-        market: conditionState.market,
-        unique_item_codes: conditionState.unique_item_code,
-        date_type: conditionState.date_type,
-        date_start: conditionState.startDate,
-        date_end: conditionState.endDate
-      }
-      const response = await getItemsTrendSales(params)
-      trendDailySalesRef.value = response.data.data.list
-      isLoading3.value = false
-    }
-
     watch(
       () => dayStartRef.value,
       () => {
@@ -245,19 +198,9 @@ export default defineComponent({
       }
     )
 
-    onMounted(() => {
-      Promise.all([getTrendSales()]).finally(() => {
-        //
-      })
-    })
-
     return {
-      conditionState,
-      getTrendSales,
-      currentBreadCrumb,
       validate,
       handleDownload,
-      fetchData,
       fetchDailyData,
       fetchMonthlyData,
       ...toRefs(state)

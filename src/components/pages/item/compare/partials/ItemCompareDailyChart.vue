@@ -33,7 +33,7 @@
         <template v-if="!showNoData">
           <div class="chart-title">{{ title }}</div>
           <div
-            :id="chartId + 'line'"
+            id="Amazon"
             :style="{ height: '400px', minHeight: '400px' }"
           ></div>
         </template>
@@ -43,7 +43,15 @@
   </div>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, nextTick, onMounted } from 'vue'
+import {
+  defineComponent,
+  reactive,
+  toRefs,
+  nextTick,
+  onMounted,
+  watch,
+  inject
+} from 'vue'
 import { useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
@@ -69,7 +77,8 @@ export default defineComponent({
       market: route.query.Cpage || 'rakuten',
       title: $t('$monthly') + $t('$salesIndexUnitOfYen'),
       showNoData: false,
-      chartId: 'month',
+      chartId: 'day',
+      result: inject('trendDailySales'),
       option: {
         xAxis: { data: [], axisLabel: { rotate: 45 } },
         series: [],
@@ -130,10 +139,17 @@ export default defineComponent({
       }
     }
     const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
+    const colors = [
+      '#000000',
+      '#000000',
+      '#000000',
+      '#000000',
+      '#000000',
+      '#000000',
+      '#000000'
+    ]
     const generateChart = () => {
-      console.log(state.result)
-      // TODO: ココカラ下
-      const list = state.result.list
+      const list = state.result
       const dates = state.result[0].trend
 
       const xAxisDate = []
@@ -143,55 +159,27 @@ export default defineComponent({
       state.option.xAxis.data = xAxisDate
 
       const all = []
-      list.forEach((item, index) => {
-        const data = []
-        item.trend.forEach((item2, index2) => {
-          data.push(item2.sales)
-        })
-
-        all.push({
-          name:
-            list[index].info.compare_title +
-            '...(' +
-            item.info.item_title +
-            ')',
-          data,
-          type: 'line',
-          z: 999,
-          symbol: symbols[index],
-          emphasis: {
-            itemStyle: {
-              borderColor: 'rgba(100, 100, 100, 0.3)',
-              borderWidth: 10,
-              shadowBlur: 10,
-              shadowColor: 'rgba(200, 200, 200, 0.1)',
-              shadowOffsetY: 5
-            }
-          }
-        })
-      })
 
       state.option.series = all
-      console.log(state.option.series)
       const arrays = []
 
-      prop.data.list[0].trend?.forEach((i) => {
-        state.option.xAxis.data.push(i.date)
-      })
-
-      prop.data.list.forEach((item) => {
+      list.forEach((item, index) => {
         const data = []
         item.trend?.forEach((i) => {
           data.push(i.sales)
         })
         arrays.push(data)
         state.option.series.push({
-          name: trim(item.info.item_title, 50),
+          name: trim(item.info.item_title, 20),
           type: 'line',
           data,
-          symbol: 'circle',
-          symbolSize: 10,
+          symbol: symbols[index],
+          symbolSize: 7,
           z: 999,
+          smooth: false,
+          itemStyle: {
+            color: colors[index]
+          },
           emphasis: {
             itemStyle: {
               borderColor: 'rgba(100, 100, 100, 0.3)',
@@ -202,26 +190,6 @@ export default defineComponent({
             }
           }
         })
-      })
-      const sum = arrays[0].map((_, i) =>
-        arrays.reduce((total, element) => total + element[i], 0)
-      )
-      state.option.series.push({
-        name: $t('$sum'),
-        type: 'bar',
-        data: sum,
-        symbol: 'circle',
-        symbolSize: 10,
-        z: 999,
-        itemStyle: {
-          color: 'rgba(63,144,237,0.2)'
-        },
-        emphasis: {
-          itemStyle: {
-            borderColor: 'rgba(100, 100, 100, 0.3)',
-            borderWidth: 0
-          }
-        }
       })
 
       setOption(lineBaseOption)
@@ -232,6 +200,7 @@ export default defineComponent({
         show: true,
         bottom: '10',
         textStyle: {
+          fontSize: 10,
           fontWeight: 'bold'
         }
       }
@@ -261,20 +230,22 @@ export default defineComponent({
         }
       ]
       setOption(mergedOption)
-
+      console.log(mergedOption)
       init()
     }
 
     onMounted(() => {
-      if (!prop.data) {
-        state.showNoData = true
-      } else {
-        state.showNoData = false
-        nextTick(() => {
-          generateChart()
-        })
-      }
+      nextTick(() => {})
     })
+
+    watch(
+      () => state.result,
+      () => {
+        if (state.result) {
+          generateChart()
+        }
+      }
+    )
 
     const mResize = () => {
       if (getMyChart()) {
@@ -293,7 +264,7 @@ export default defineComponent({
     const { mergeOption, init, resize, getOption, setOption, getMyChart } =
       useChart({
         type: 'line',
-        id: 'monthline',
+        id: 'Amazon',
         unitType: 'sales'
       })
 
