@@ -5,7 +5,6 @@ import {
   createWebHashHistory
 } from 'vue-router'
 
-import { getAllAuth } from 'src/api/base.js'
 import store from 'src/store/index.js'
 
 import routes from './routes'
@@ -48,15 +47,7 @@ Router.beforeEach((to, from, next) => {
     // close()
     next({ name: '404' })
   }
-  getAllAuth({ market: to.query.Cpage || 'rakuten' }).then((res) => {
-    if (res.data.code === 20000) {
-      store.commit('example/setAllAuth', res.data.data)
-      next()
-    } else {
-      // close()
-      next({ name: '404' })
-    }
-  })
+  next()
 })
 
 Router.onError((error) => {

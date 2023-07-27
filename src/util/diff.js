@@ -83,3 +83,33 @@ export function setShopSession(key, data) {
     sessionStorage.setItem('shopCode', JSON.stringify(obj))
   }
 }
+
+// 日期间隔必须小于等于m個月
+export function dayRangInMonth(dateStart, dateEnd, m) {
+  const diffyear =
+    new Date(dateEnd).getFullYear() - new Date(dateStart).getFullYear()
+  const diffmonth =
+    diffyear * 12 +
+    new Date(dateEnd).getMonth() -
+    new Date(dateStart).getMonth()
+  if (diffmonth > m) {
+    return false
+  } else {
+    const diffDay = new Date(dateEnd).getDate() - new Date(dateStart).getDate()
+    if (diffmonth < m || (diffmonth === m && diffDay <= 0)) {
+      return true
+    } else {
+      return false
+    }
+  }
+}
+// 传入的日期必须都有值, 结束日期比开始日期大
+export function dateIsSameOrBefore(dateStart, dateEnd, param) {
+  dateStart = new Date(dateStart).getTime()
+  dateEnd = new Date(dateEnd).getTime()
+  if (dateStart > dateEnd) {
+    return false
+  } else {
+    return true
+  }
+}

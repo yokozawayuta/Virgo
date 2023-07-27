@@ -18,7 +18,13 @@
       </div>
       <div class="shop-condition-content">
         <ConditionFrame icon="fas fa-sliders-h">
-          <el-form label-width="300px" label-position="left" :rules="rules">
+          <el-form
+            label-width="300px"
+            label-position="left"
+            :model="ruleForm"
+            :rules="rules"
+            ref="formRef"
+          >
             <el-row>
               <el-col :span="12">
                 <el-form-item :label="$t('$shop_search_5')">
@@ -85,7 +91,7 @@
             </el-row>
 
             <div class="b-flex b-justify-center">
-              <NButton colorType="green" @click="getData">
+              <NButton colorType="green" @click="submitForm('ruleForm')">
                 <q-icon name="fas fa-search"></q-icon>
                 {{ $t('$shop_search_45') }}
               </NButton>
@@ -252,7 +258,7 @@
 import { reactive, toRefs, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { cloneDeep } from 'lodash'
+import { cloneDeep, debounce } from 'lodash'
 
 import {
   searchShop,
@@ -308,6 +314,12 @@ export default {
         price_end: '',
         market: route.query?.Cpage || 'rakuten'
       },
+      ruleForm: {
+        last_30_sales_start: '',
+        last_30_sales_end: '',
+        price_start: '',
+        price_end: ''
+      },
       category: {},
       tableName: [],
       tableRef: null,
@@ -316,6 +328,7 @@ export default {
       pageTotal: 0,
       dialogShow: false,
       categoryRef: null,
+      formRef: null,
       breadCrumb: [
         {
           title:
@@ -399,7 +412,7 @@ export default {
     const tableNameList = [
       {
         label: $t('$shop_search_25'),
-        width: 160,
+        width: 140,
         render(h, row) {
           return h(
             <div>
@@ -415,7 +428,7 @@ export default {
       },
       {
         label: $t('$shop_search_27'),
-        width: 60,
+        width: 40,
         prop: 'region'
       },
       {
@@ -438,8 +451,7 @@ export default {
       },
       {
         label: '',
-        minWidth: '320',
-
+        minWidth: 320,
         render(h, row) {
           return h(
             <div>
@@ -456,7 +468,7 @@ export default {
       },
       {
         label: $t('$shop_search_26'),
-        width: 200,
+        minWidth: 120,
         render(h, row) {
           const arr = []
           row.cid_path_title?.forEach((item, index) => {
@@ -470,12 +482,12 @@ export default {
       },
       {
         label: $t('$shop_search_51'),
-        width: 100,
+        width: 60,
         prop: 'price',
         fitColumn: true
       },
       {
-        width: 100,
+        width: 80,
         prop: 'last_30_sales',
         headerRender() {
           return (
@@ -488,12 +500,12 @@ export default {
         fitColumn: true
       },
       {
-        width: 100,
+        width: 70,
         prop: 'hot_item_sales',
         fitColumn: true
       },
       {
-        width: 90,
+        width: 50,
         headerRender() {
           return (
             <div class="table-checkbox-header">
@@ -621,6 +633,15 @@ export default {
       setMixParams(state.condition)
       queryData(1, true)
     }
+    const submitForm = debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          setMixParams(state.condition)
+          queryData(1, true)
+        } catch (error) {}
+      }
+    }, 1000)
     function handleNotice() {
       if (state.checked.length === 0) {
         apiDialogState.apiDialogHeader = $t('$shop_search_38')
@@ -839,7 +860,8 @@ export default {
       getAllAuthPro,
       scrollIntoView,
       categorySearchAuth,
-      formatterNum
+      formatterNum,
+      submitForm
     }
   }
 }

@@ -161,7 +161,9 @@ const condition = {
   $condition31: '正式版',
   $condition32: 'β版',
   $condition33: '※ver2017は2023/11/15 廃止予定',
-  $condition34: '価格フォーマットエラー'
+  $condition34: '価格フォーマットエラー',
+  $condition35: '旧',
+  $condition36: 'ver4.0'
 }
 
 const maker = {

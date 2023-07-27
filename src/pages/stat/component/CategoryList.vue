@@ -4,18 +4,19 @@
       <div class="category">
         <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th"></q-icon>
         <span>{{ $t('$stat_category_constitute') }}</span>
-        <span class="question-mark"></span>
-        <q-tooltip
-          class="bg-pink text-black"
-          max-width="300px"
-          anchor="bottom right"
-        >
-          <slot>
-            <span>{{ $t('$stat_category_tootip') }}</span>
-            <br />
-            <span>{{ $t('$stat_category_tootip1') }}</span>
-          </slot>
-        </q-tooltip>
+        <span class="question-mark">
+          <q-tooltip
+            class="bg-pink text-black"
+            max-width="300px"
+            anchor="bottom right"
+          >
+            <slot>
+              <span>{{ $t('$stat_category_tootip') }}</span>
+              <br />
+              <span>{{ $t('$stat_category_tootip1') }}</span>
+            </slot>
+          </q-tooltip>
+        </span>
       </div>
     </template>
     <template #content>
@@ -94,5 +95,14 @@ export default {
       margin-left: 2px;
     }
   }
+}
+.question-mark {
+  display: inline-block;
+  width: 19px;
+  height: 22px;
+  margin: 0 2px;
+  background: url(src/assets/img/question-mark.png) no-repeat;
+  cursor: pointer;
+  vertical-align: middle;
 }
 </style>

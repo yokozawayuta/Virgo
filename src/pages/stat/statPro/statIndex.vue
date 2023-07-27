@@ -433,7 +433,7 @@ export default {
           state.monthOption = getMonthsInRange(startMonth, endMonth)
           if (state.monthOption.length >= 14) {
             state.condition.date_start =
-              state.monthOption[state.monthOption.length - 14]
+              state.monthOption[state.monthOption.length - 3]
             state.condition.date_end =
               state.monthOption[state.monthOption.length - 1]
           } else if (state.monthOption.length >= 1) {

@@ -20,12 +20,6 @@
           v-if="!showNoData"
         ></div>
         <div v-else class="showNoData">{{ $t('$noData') }}</div>
-        <div class="b-flex b-justify-center">
-          <NLegend
-            :legend="legend"
-            :legendToggleSelect="legendToggleSelect"
-          ></NLegend>
-        </div>
       </template>
     </ChartFrame>
   </div>
@@ -38,12 +32,10 @@ import { useChart } from 'src/util/chart.js'
 import { numFormat, addPercent, getXox } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
-import NLegend from 'src/components/NLegend'
 export default {
   name: 'Line4',
   components: {
-    ChartFrame,
-    NLegend
+    ChartFrame
   },
   props: {
     data: {},
@@ -57,18 +49,12 @@ export default {
       legend: []
     })
 
-    const {
-      mergeOption,
-      init,
-      legendToggleSelect,
-      resize,
-      getOption,
-      setOption
-    } = useChart({
-      type: 'line',
-      id: state.chartId + 'line4',
-      unitType: props.showType === 'sales' ? 'sales' : 'num'
-    })
+    const { mergeOption, init, resize, getOption, setOption, getMyChart } =
+      useChart({
+        type: 'line',
+        id: state.chartId + 'line4',
+        unitType: props.showType === 'sales' ? 'sales' : 'num'
+      })
 
     const option = {
       tooltip: {
@@ -150,6 +136,23 @@ export default {
       emit('download', type)
     }
 
+    function getLegendHeight() {
+      const mychart = getMyChart()
+      const legendModel = mychart.getModel().getComponent('legend')
+      const legendView = mychart.getViewOfComponentModel(legendModel)
+      const { height } = legendView.group.getBoundingRect()
+      return height + 16
+    }
+    function resizeLegendPosition() {
+      const mergedOption = getOption()
+      const height = getLegendHeight()
+      mergedOption.grid.bottom = height
+      const div = document.getElementById(state.chartId + 'line4')
+      div.style.height = div.style.height.replace('px', '') * 1 + height + 'px'
+      setOption(mergedOption)
+      init()
+    }
+
     onMounted(() => {
       const { legend, seriesData, xAxisData } = geneData()
       option.series = seriesData
@@ -159,6 +162,10 @@ export default {
       mergeOption(option)
 
       const mergedOption = getOption()
+      mergedOption.legend.show = true
+      mergedOption.legend.bottom = 0
+      mergedOption.legend.itemHeight = 8
+      mergedOption.legend.itemWidth = 14
 
       mergedOption.legend.selected = {}
       state.legend.forEach((item) => {
@@ -167,10 +174,13 @@ export default {
       mergedOption.animation = false
       setOption(mergedOption)
       init()
+      const mychart = getMyChart()
+      mychart.on('finished', () => {
+        resizeLegendPosition()
+      })
     })
     return {
       ...toRefs(state),
-      legendToggleSelect,
       resize,
       emitDownload
     }

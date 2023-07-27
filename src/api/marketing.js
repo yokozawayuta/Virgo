@@ -1,5 +1,8 @@
 import { _post } from 'boot/axios'
 
+import { $t } from 'src/boot/i18n'
+import { messageBox } from 'src/util/messagebox'
+
 import Validator from './validator'
 export const MARKETING_URL = {
   NOTICESHOPLIST: '/marketing/get-notice-shop-list',
@@ -33,7 +36,17 @@ export function shopAdsAnalysis(params) {
       key: 'date_start',
       rules: ['dateIsSameOrBefore'],
       params: ['date_start', 'date_end'],
-      errorHandle: 'errorParams'
+      errorHandle: () => {
+        messageBox($t('$compare_info7'))
+      }
+    },
+    {
+      key: 'date_start',
+      rules: ['dayRangIn14Month'],
+      params: ['date_start', 'date_end'],
+      errorHandle: () => {
+        messageBox($t('$compare_info6'))
+      }
     }
   ]
   const validator = new Validator(rules, params)
@@ -72,10 +85,20 @@ export function searchShop(params) {
 export function noticeShopAdDetail(params) {
   const rules = [
     {
-      key: 'date_start',
+      key: ' date_start',
       rules: ['dateIsSameOrBefore'],
       params: ['date_start', 'date_end'],
-      errorHandle: 'errorParams'
+      errorHandle: () => {
+        messageBox($t('$compare_info7'))
+      }
+    },
+    {
+      key: 'date_start',
+      rules: ['dayRangInTwoMonth'],
+      params: ['date_start', 'date_end'],
+      errorHandle: () => {
+        messageBox($t('$compare_info5'))
+      }
     }
   ]
   const validator = new Validator(rules, params)

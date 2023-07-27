@@ -65,7 +65,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
@@ -108,273 +108,67 @@ export default {
       checked: [],
       market: route.query?.Cpage || 'rakuten',
       tableName: [],
-      mixParams: cloneDeep(props.condition)
+      mixParams: cloneDeep(props.condition),
+      screenWidth: window.innerWidth / 1218,
+      tableNameList: []
     })
-
+    const Width = window.innerWidth / 1218
+    onMounted(() => {
+      window.onresize = () => {
+        return (() => {
+          state.screenWidth =
+            window.innerWidth / 1218 ||
+            document.documentElement.clientWidth / 1218 ||
+            document.body.clientWidth / 1218
+        })()
+      }
+    })
     function setMixParams(params) {
       Object.keys(params).forEach((key) => {
         state.mixParams[key] = params[key]
       })
     }
 
-    const tableNameList = [
-      {
-        label: $t('$shop_list_20'),
-        width: 'auto',
-        fixed: true,
-        minWidth: 250,
-        render(h, row) {
-          return h(
-            <div>
-              <a
-                class="shop-hover-underline"
-                href={row.shop_url}
-                target="_blank"
-                v-html={row.shop_title}
-              ></a>
-            </div>
-          )
-        }
-      },
-      {
-        width: 120,
-        children: [],
-        headerRender() {
-          let msg = ''
-          if (state.market === 'rakuten') {
-            msg = $t('$shop_list_22')
-          } else if (state.market === 'yahoo') {
-            msg = $t('$shop_list_66')
-          }
-          return (
-            <div>
-              <span>{$t('$shop_list_21')}</span>
-              <ToolTip msg={msg}></ToolTip>
-            </div>
-          )
-        },
-        render(h, row) {
-          let noNoticeBtn = ''
-          if (!row.marketing_flag) {
-            noNoticeBtn = (
-              <NButton
-                colorType="grey"
-                style="width: 100px;height: 28px!important;"
-                onClick={(e) => emitNoticeShop(e, row)}
-              >
-                {$t('$shop_list_23')}
-              </NButton>
+    function formatterTableName() {
+      state.tableNameList = [
+        {
+          label: $t('$shop_list_20'),
+          width: 'auto',
+          minWidth: 100,
+          render(h, row) {
+            return h(
+              <div>
+                <a
+                  class="shop-hover-underline"
+                  href={row.shop_url}
+                  target="_blank"
+                  v-html={row.shop_title}
+                ></a>
+              </div>
             )
           }
-          return (
-            <div class="b-flex b-align-center b-flex-direction-column">
-              <div class={colorExplosive(row.explosive_index)}>
-                {row.explosive_index}
-              </div>
-              {noNoticeBtn}
-            </div>
-          )
-        }
-      },
-      {
-        width: 100,
-        headerRender() {
-          return (
-            <div>
-              <span>{$t('$shop_list_24')}</span>
-              <br />
-              <span>{$t('$shop_list_25')}</span>
-              <br />
-              <span>{$t('$shop_list_26')}</span>
-            </div>
-          )
         },
-        prop: 'last_30_sales',
-        fitColumn: true
-      },
-      {
-        width: 100,
-        headerRender() {
-          return (
-            <div>
-              <span>{$t('$shop_list_27')}</span>
-              <br />
-              <span>{$t('$shop_list_28')}</span>
-            </div>
-          )
-        },
-        prop: 'hot_item_num',
-        fitColumn: true
-      },
-      {
-        label: $t('$shop_list_29'),
-        children: [
-          {
-            headerRender() {
-              return (
-                <div>
-                  <span>{$t('$shop_list_30')}</span>
-                  <br />
-                  <span>{$t('$shop_list_31')}</span>
-                </div>
-              )
-            },
-            prop: 'web_ad_shop',
-            width: 80,
-            fitColumn: true
-          },
-          {
-            headerRender() {
-              return (
-                <div>
-                  <span>{$t('$shop_list_32')}</span>
-                  <br />
-                  <span>{$t('$shop_list_31')}</span>
-                </div>
-              )
-            },
-            prop: 'web_ad_item',
-            width: 80,
-            fitColumn: true
-          },
-          {
-            headerRender() {
-              return (
-                <div>
-                  <span>{$t('$shop_list_33')}</span>
-                  <br />
-                  <span>{$t('$shop_list_31')}</span>
-                </div>
-              )
-            },
-            prop: 'web_ad_click',
-            width: 80,
-            fitColumn: true
-          }
-        ]
-      },
-      {
-        label: $t('$shop_list_34'),
-        children: [
-          {
-            headerRender() {
-              return (
-                <div>
-                  <span>{$t('$shop_list_30')}</span>
-                  <br />
-                  <span>{$t('$shop_list_31')}</span>
-                </div>
-              )
-            },
-            prop: 'search_ad_shop',
-            width: 80,
-            fitColumn: true
-          },
-          {
-            headerRender() {
-              return (
-                <div>
-                  <span>{$t('$shop_list_32')}</span>
-                  <br />
-                  <span>{$t('$shop_list_31')}</span>
-                </div>
-              )
-            },
-            prop: 'search_ad_item',
-            width: 80,
-            fitColumn: true
-          }
-        ]
-      },
-      {
-        label: $t('$shop_list_35'),
-        children: [
-          {
-            headerRender() {
-              return (
-                <div>
-                  <span>{$t('$shop_list_30')}</span>
-                  <br />
-                  <span>{$t('$shop_list_31')}</span>
-                </div>
-              )
-            },
-            prop: 'mail_ad_shop',
-            width: 80,
-            fitColumn: true
-          },
-          {
-            headerRender() {
-              return (
-                <div>
-                  <span>{$t('$shop_list_32')}</span>
-                  <br />
-                  <span>{$t('$shop_list_31')}</span>
-                </div>
-              )
-            },
-            prop: 'mail_ad_item',
-            width: 80,
-            fitColumn: true
-          }
-        ]
-      },
-      {
-        width: 80,
-        fitColumn: true,
-        headerRender() {
-          return (
-            <div>
-              <span>{$t('$shop_list_36')}</span>
-              <br />
-              <span>{$t('$shop_list_37')}</span>
-            </div>
-          )
-        },
-        prop: 'title_change_count'
-      },
-      {
-        width: 80,
-        fitColumn: true,
-        headerRender() {
-          return (
-            <div>
-              <span>{$t('$shop_list_38')}</span>
-              <br />
-              <span>{$t('$shop_list_37')}</span>
-            </div>
-          )
-        },
-        prop: 'price_change_count'
-      },
-      {
-        width: 80,
-        fitColumn: true,
-        headerRender() {
-          return (
-            <div>
-              <span>{$t('$shop_list_39')}</span>
-              <br />
-              <span>{$t('$shop_list_37')}</span>
-            </div>
-          )
-        },
-        prop: 'point_change_count'
-      },
-
-      {
-        width: 100,
-        label: $t('$shop_list_40'),
-        prop: 'notice_date'
-      },
-      {
-        label: $t('$shop_list_41'),
-        width: 105,
-        fixed: 'right',
-        render(h, row) {
-          if (!row.marketing_flag) {
+        {
+          width: 65 * Width,
+          children: [],
+          headerRender() {
+            let msg = ''
+            if (state.market === 'rakuten') {
+              msg = $t('$shop_list_22')
+            } else if (state.market === 'yahoo') {
+              msg = $t('$shop_list_66')
+            }
             return (
-              <div class="b-flex b-align-center b-flex-direction-column">
+              <div>
+                <span>{$t('$shop_list_21')}</span>
+                <ToolTip msg={msg}></ToolTip>
+              </div>
+            )
+          },
+          render(h, row) {
+            let noNoticeBtn = ''
+            if (!row.marketing_flag) {
+              noNoticeBtn = (
                 <NButton
                   colorType="grey"
                   style="width: 100px;height: 28px!important;"
@@ -382,76 +176,292 @@ export default {
                 >
                   {$t('$shop_list_23')}
                 </NButton>
-              </div>
-            )
-          } else {
+              )
+            }
             return (
-              <div style="display: flex;justify-content: center;">
-                <NButton
-                  colorType="white"
-                  onClick={(e) => jumpToDetail(e, row)}
-                >
-                  {$t('$shop_list_42')}
-                </NButton>
+              <div class="b-flex b-align-center b-flex-direction-column">
+                <div class={colorExplosive(row.explosive_index)}>
+                  {row.explosive_index}
+                </div>
+                {noNoticeBtn}
               </div>
             )
           }
-        }
-      },
-      // selector Checkbox
-      {
-        headerRender(h) {
-          const vnode = h('div', [
-            h('input', {
-              type: 'checkbox',
-              onChange(event) {
-                selectAllCheckBox(event.srcElement.checked)
-              },
-              class: 'all-check',
-              style:
-                'margin-right: 4px; vertical-align: -0.06em; transform: scale(1.4);'
-            }),
-            h('span', $t('$choose'))
-          ])
-          return vnode
         },
-        label: $t('$choose'),
-        fixed: 'right',
-        width: 90,
-        render(h, scope) {
-          if (selectable(scope)) {
-            const vnode = h('input', {
-              type: 'checkbox',
-              onChange(event) {
-                selectEachCheckBox(
-                  scope.platform_shop_code,
-                  event.srcElement.checked
-                )
-              },
-              class: 'each-check',
-              style: 'transform: scale(1.4);'
-            })
-            return vnode
-          } else {
+        {
+          width: 60 * Width,
+          headerRender() {
             return (
               <div>
-                <input type="checkbox" disabled={true} />
-                <ToolTip
-                  msg={
-                    dayjs(
-                      getAddDate(new Date(scope.notice_date), 'month', +1)
-                    ).format('YYYY-MM-DD') + 'より変更可'
-                  }
-                ></ToolTip>
+                <span>{$t('$shop_list_24')}</span>
+                <br />
+                <span>{$t('$shop_list_25')}</span>
+                <br />
+                <span>{$t('$shop_list_26')}</span>
               </div>
             )
+          },
+          prop: 'last_30_sales',
+          fitColumn: true
+        },
+        {
+          width: 60 * Width,
+          headerRender() {
+            return (
+              <div>
+                <span>{$t('$shop_list_27')}</span>
+                <br />
+                <span>{$t('$shop_list_28')}</span>
+              </div>
+            )
+          },
+          prop: 'hot_item_num',
+          fitColumn: true
+        },
+        {
+          label: $t('$shop_list_29'),
+          children: [
+            {
+              headerRender() {
+                return (
+                  <div>
+                    <span>{$t('$shop_list_30')}</span>
+                    <br />
+                    <span>{$t('$shop_list_31')}</span>
+                  </div>
+                )
+              },
+              prop: 'web_ad_shop',
+              width: 60 * Width,
+              fitColumn: true
+            },
+            {
+              headerRender() {
+                return (
+                  <div>
+                    <span>{$t('$shop_list_32')}</span>
+                    <br />
+                    <span>{$t('$shop_list_31')}</span>
+                  </div>
+                )
+              },
+              prop: 'web_ad_item',
+              width: 60 * Width,
+              fitColumn: true
+            },
+            {
+              headerRender() {
+                return (
+                  <div>
+                    <span>{$t('$shop_list_33')}</span>
+                    <br />
+                    <span>{$t('$shop_list_31')}</span>
+                  </div>
+                )
+              },
+              prop: 'web_ad_click',
+              width: 80,
+              fitColumn: true
+            }
+          ]
+        },
+        {
+          label: $t('$shop_list_34'),
+          children: [
+            {
+              headerRender() {
+                return (
+                  <div>
+                    <span>{$t('$shop_list_30')}</span>
+                    <br />
+                    <span>{$t('$shop_list_31')}</span>
+                  </div>
+                )
+              },
+              prop: 'search_ad_shop',
+              width: 60 * Width,
+              fitColumn: true
+            },
+            {
+              headerRender() {
+                return (
+                  <div>
+                    <span>{$t('$shop_list_32')}</span>
+                    <br />
+                    <span>{$t('$shop_list_31')}</span>
+                  </div>
+                )
+              },
+              prop: 'search_ad_item',
+              width: 60 * Width,
+              fitColumn: true
+            }
+          ]
+        },
+        {
+          label: $t('$shop_list_35'),
+          children: [
+            {
+              headerRender() {
+                return (
+                  <div>
+                    <span>{$t('$shop_list_30')}</span>
+                    <br />
+                    <span>{$t('$shop_list_31')}</span>
+                  </div>
+                )
+              },
+              prop: 'mail_ad_shop',
+              width: 60 * Width,
+              fitColumn: true
+            },
+            {
+              headerRender() {
+                return (
+                  <div>
+                    <span>{$t('$shop_list_32')}</span>
+                    <br />
+                    <span>{$t('$shop_list_31')}</span>
+                  </div>
+                )
+              },
+              prop: 'mail_ad_item',
+              width: 60 * Width,
+              fitColumn: true
+            }
+          ]
+        },
+        {
+          width: 60 * Width,
+          fitColumn: true,
+          headerRender() {
+            return (
+              <div>
+                <span>{$t('$shop_list_36')}</span>
+                <br />
+                <span>{$t('$shop_list_37')}</span>
+              </div>
+            )
+          },
+          prop: 'title_change_count'
+        },
+        {
+          width: 60 * Width,
+          fitColumn: true,
+          headerRender() {
+            return (
+              <div>
+                <span>{$t('$shop_list_38')}</span>
+                <br />
+                <span>{$t('$shop_list_37')}</span>
+              </div>
+            )
+          },
+          prop: 'price_change_count'
+        },
+        {
+          width: 60 * Width,
+          fitColumn: true,
+          headerRender() {
+            return (
+              <div>
+                <span>{$t('$shop_list_39')}</span>
+                <br />
+                <span>{$t('$shop_list_37')}</span>
+              </div>
+            )
+          },
+          prop: 'point_change_count'
+        },
+        {
+          width: 55 * Width > 100 ? 100 : 55 * Width,
+          label: $t('$shop_list_40'),
+          prop: 'notice_date'
+        },
+        {
+          label: $t('$shop_list_41'),
+          width: 80,
+          render(h, row) {
+            if (!row.marketing_flag) {
+              return (
+                <div class="b-flex b-align-center b-flex-direction-column">
+                  <NButton
+                    colorType="grey"
+                    style="width: 100px;height: 28px!important;"
+                    onClick={(e) => emitNoticeShop(e, row)}
+                  >
+                    {$t('$shop_list_23')}
+                  </NButton>
+                </div>
+              )
+            } else {
+              return (
+                <div style="display: flex;justify-content: center;">
+                  <NButton
+                    colorType="white"
+                    onClick={(e) => jumpToDetail(e, row)}
+                  >
+                    {$t('$shop_list_42')}
+                  </NButton>
+                </div>
+              )
+            }
+          }
+        },
+        // selector Checkbox
+        {
+          headerRender(h) {
+            const vnode = h('div', [
+              h('input', {
+                type: 'checkbox',
+                onChange(event) {
+                  selectAllCheckBox(event.srcElement.checked)
+                },
+                class: 'all-check',
+                style:
+                  'margin-right: 4px; vertical-align: -0.06em; transform: scale(1.4);'
+              }),
+              h('span', $t('$choose'))
+            ])
+            return vnode
+          },
+          label: $t('$choose'),
+          width: 90,
+          render(h, scope) {
+            if (selectable(scope)) {
+              const vnode = h('input', {
+                type: 'checkbox',
+                onChange(event) {
+                  selectEachCheckBox(
+                    scope.platform_shop_code,
+                    event.srcElement.checked
+                  )
+                },
+                class: 'each-check',
+                style: 'transform: scale(1.4);'
+              })
+              return vnode
+            } else {
+              return (
+                <div>
+                  <input type="checkbox" disabled={true} />
+                  <ToolTip
+                    msg={
+                      dayjs(
+                        getAddDate(new Date(scope.notice_date), 'month', +1)
+                      ).format('YYYY-MM-DD') + 'より変更可'
+                    }
+                  ></ToolTip>
+                </div>
+              )
+            }
           }
         }
-      }
-    ]
-
+      ]
+    }
     function getTableName() {
-      state.tableName = cloneDeep(tableNameList)
+      formatterTableName()
+      state.tableName = cloneDeep(state.tableNameList)
       if (state.market === 'rakuten') {
         state.tableName[4].children.splice(2, 1)
       }
@@ -547,7 +557,6 @@ export default {
         state.tableName.unshift({
           label: '',
           width: 50,
-          fixed: true,
           render(h, row) {
             const top = (
               <div
