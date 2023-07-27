@@ -38,10 +38,10 @@ function NDownLoad(params, url, type) {
   if (!isSupported('ArrayBuffer') || !isSupported('Blob')) {
     let query = ''
     Object.keys(params).forEach((key) => {
-      query += 'data[' + key + ']=' + params[key] + '&'
+      query += 'data[' + key + ']=' + encodeURIComponent(params[key]) + '&'
     })
-    query += 'data[error_url]=' + `${process.env.BASEURL}/v/error`
-    window.open(`${process.env.BASEURL}${url}?${query}`)
+    // query += 'data[error_url]=' + `${process.env.BASEURL}/v/error`
+    window.open(`${process.env.BASEURL}/api${url}?${query}`)
   } else {
     _post(url, params, {
       headers: { 'X-Requested-With': 'XMLHttpRequest' },
@@ -49,6 +49,13 @@ function NDownLoad(params, url, type) {
       timeout: 180000
     })
       .then((resp) => {
+        let fileName = ''
+        const filenameMatchArr =
+          // eslint-disable-next-line no-useless-escape
+          resp.headers['content-disposition'].match(/(?<=\")(.+?)(?=\")/g)
+        if (filenameMatchArr.length > 0) {
+          fileName = decodeURIComponent(filenameMatchArr[0])
+        }
         try {
           let data = {}
           const res = resp.data
@@ -70,20 +77,29 @@ function NDownLoad(params, url, type) {
         } catch {
           const arrayBufferView = new Uint8Array(resp.data)
           if (type === 'csv') {
+            if (!fileName) {
+              fileName = new Date().getTime() + '.csv'
+            }
             download(
               new Blob([resp.data], { type: 'text/csv;charset=utf-8' }),
-              new Date().getTime() + '.csv'
+              fileName
             )
           } else if (type === 'xls') {
+            if (!fileName) {
+              fileName = new Date().getTime() + '.xlsx'
+            }
             const result = new Blob([arrayBufferView], {
               type: 'application/vnd.ms-excel;charset=utf-8'
             })
-            download(result, new Date().getTime() + '.xlsx')
+            download(result, fileName)
           } else if (type === 'xls_all') {
+            if (!fileName) {
+              fileName = new Date().getTime() + '.xlsx'
+            }
             const result = new Blob([arrayBufferView], {
               type: 'application/vnd.ms-excel;charset=utf-8'
             })
-            download(result, new Date().getTime() + '.xlsx')
+            download(result, fileName)
           }
           close()
         }

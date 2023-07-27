@@ -25,6 +25,13 @@
       >
         <NormalBtn
           class="btn"
+          label="XLS ALL"
+          iconLeft="fas fa-download"
+          @click.stop="emitDownload('xls_all')"
+          v-if="getAllAuthEnt('XLSall')"
+        ></NormalBtn>
+        <NormalBtn
+          class="btn"
           label="XLS DL"
           iconLeft="fas fa-download"
           @click.stop="emitDownload('xls')"
@@ -34,13 +41,6 @@
           label="CSV DL"
           iconLeft="fas fa-download"
           @click.stop="emitDownload('csv')"
-        ></NormalBtn>
-        <NormalBtn
-          class="btn"
-          label="XLS ALL"
-          iconLeft="fas fa-download"
-          @click.stop="emitDownload('xls_all')"
-          v-if="getAllAuthEnt('XLSall')"
         ></NormalBtn>
       </template>
     </ChartFrame>
