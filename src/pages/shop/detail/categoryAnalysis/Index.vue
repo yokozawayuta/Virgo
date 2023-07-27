@@ -116,7 +116,8 @@ export default {
         platform_shop_code: decodeURIComponent(route.query?.platform_shop_code),
         date_start: state.dateStart,
         date_end: state.dateEnd,
-        cid_level: state.level
+        cid_level: state.level,
+        need_fill_category_level: true
       }
     }
 

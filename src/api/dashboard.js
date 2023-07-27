@@ -118,7 +118,7 @@ export function setReport(params) {
     } else {
       rules.push({
         key: 'fixed_date_start',
-        rules: ['timeEndIsBiggerThanStart'],
+        rules: ['endIsBiggerThanStart'],
         params: ['fixed_date_start', 'fixed_date_end'],
         errorHandle: () => {
           messageBox($t('$dashboard_warning6'))
@@ -127,7 +127,19 @@ export function setReport(params) {
 
       rules.push({
         key: 'fixed_date_start',
-        rules: ['dayRangIn14Week'],
+        rules: [
+          (start, end) => {
+            if (end * 1 && start * 1) {
+              if (end - start > 13) {
+                return false
+              } else {
+                return true
+              }
+            } else {
+              return false
+            }
+          }
+        ],
         params: ['fixed_date_start', 'fixed_date_end'],
         errorHandle: () => {
           messageBox($t('$dashboard_warning5'))

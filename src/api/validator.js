@@ -117,21 +117,6 @@ class ValidatorRules {
     }
   }
 
-  // 日期间隔必须小于等于14周 且必传
-  dayRangIn14Week(dateStart, dateEnd) {
-    console.log(dateStart, dateEnd)
-    if (dateStart && dateEnd) {
-      const diffDay = dateEnd - dateStart
-      if (diffDay > 13) {
-        return false
-      } else {
-        return true
-      }
-    } else {
-      return false
-    }
-  }
-
   // 参数必须小于2的31次方
   maxNumber(...value) {
     const max = 2 ** 31
