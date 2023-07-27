@@ -75,6 +75,12 @@ export default defineComponent({
     const path = router.currentRoute.value.path
     const query = route.query
 
+    const analysisName = {
+      rakuten: $t('$itemAnalysis'),
+      yahoo: $t('$itemAnalysis'),
+      amazon: $t('$asinAnalysis')
+    }
+
     const init = () => {
       state.data.push(
         {
@@ -87,7 +93,7 @@ export default defineComponent({
           style: { cursor: 'pointer', color: '#337ab7' },
           linkName: 'catalogList',
           linkParam: { catalogId: props.catalogId },
-          title: $t('$itemAnalysis')
+          title: analysisName[market]
         }
       )
       switch (path) {
