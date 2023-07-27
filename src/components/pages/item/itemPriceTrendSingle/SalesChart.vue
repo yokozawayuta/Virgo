@@ -1,5 +1,5 @@
 <template>
-  <div class="chart-title">売上指数（日）</div>
+  <div class="chart-title">{{ $t('$daily') + $t('$salesIndexUnitOfYen') }}</div>
   <div :id="salesChartId" :style="{ minHeight: '400px' }"></div>
 </template>
 

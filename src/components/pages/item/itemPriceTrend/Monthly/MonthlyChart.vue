@@ -19,7 +19,9 @@
       </div>
     </template>
     <template #content>
-      <div class="chart-title">売上指数（月）</div>
+      <div class="chart-title">
+        {{ $t('$monthly') + $t('$salesIndexUnitOfThousandYen') }}
+      </div>
       <div id="monthly-trend-bar-chart" :style="{ minHeight: '400px' }"></div>
     </template>
   </ChartFrame>

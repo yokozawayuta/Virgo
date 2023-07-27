@@ -5,7 +5,9 @@
       {{ $t('$scale_bar4') }}
     </template>
     <template #content>
-      <div class="chart-title">売上指数（日）</div>
+      <div class="chart-title">
+        {{ $t('$daily') + $t('$salesIndexUnitOfYen') }}
+      </div>
       <div :id="salesChartId" :style="{ minHeight: '370px' }"></div>
     </template>
     <template #btns>
