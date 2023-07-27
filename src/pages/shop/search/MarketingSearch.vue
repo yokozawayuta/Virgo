@@ -18,7 +18,13 @@
       </div>
       <div class="shop-condition-content">
         <ConditionFrame icon="fas fa-sliders-h">
-          <el-form label-width="200px" label-position="left" :rules="rules">
+          <el-form
+            label-width="200px"
+            label-position="left"
+            :model="ruleForm"
+            :rules="rules"
+            ref="formRef"
+          >
             <el-row>
               <el-form-item :label="$t('$shop_search_1')">
                 <el-select v-model="condition.notice_month">
@@ -152,7 +158,7 @@
             </el-row>
 
             <div class="q-ml-md">
-              <NButton colorType="green" @click="getData">
+              <NButton colorType="green" @click="submitForm('ruleForm')">
                 <q-icon name="fas fa-search"></q-icon>
                 {{ $t('$shop_search_10') }}
               </NButton>
@@ -303,7 +309,7 @@
 import { reactive, toRefs, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { cloneDeep } from 'lodash'
+import { cloneDeep, debounce } from 'lodash'
 
 import { getChildrenList as getCategoryApi } from 'src/api/genre.js'
 import {
@@ -358,6 +364,11 @@ export default {
         notice_month: '',
         rakuten_event: ''
       },
+      ruleForm: {
+        explosive_index_start: '',
+        explosive_index_end: ''
+      },
+      formRef: null,
       mainType: '',
       subType: '',
       tableName: [],
@@ -969,7 +980,15 @@ export default {
       setMixParams(state.condition)
       queryData(1, true)
     }
-
+    const submitForm = debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          setMixParams(state.condition)
+          queryData(1, true)
+        } catch (error) {}
+      }
+    }, 1000)
     function handleNotice() {
       if (state.checked.length === 0) {
         apiDialogState.apiDialogHeader = $t('$shop_search_38')
@@ -1178,7 +1197,8 @@ export default {
       goToPath,
       hanldeDownload,
       getAllAuthPro,
-      scrollIntoView
+      scrollIntoView,
+      submitForm
     }
   }
 }

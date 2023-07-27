@@ -23,7 +23,7 @@
         @click="validate"
       />
     </el-select>
-    <div class="errorMsg errorMsg1" v-if="!passValidate">
+    <div class="errorMsg errorMsg1" v-if="!passValidate && needError">
       {{ $t('$errorMsg') }}
     </div>
   </div>
@@ -39,7 +39,9 @@ export default {
         return ['2021-01', '2021-02', '2021-03']
       }
     },
-
+    needError: {
+      default: true
+    },
     startMonth: {},
     endMonth: {},
     vertical: {

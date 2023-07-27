@@ -258,7 +258,7 @@
 import { reactive, toRefs, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { cloneDeep } from 'lodash'
+import { cloneDeep, debounce } from 'lodash'
 
 import {
   searchShop,
@@ -268,7 +268,6 @@ import {
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
-import { _debounce } from 'src/util/diff'
 import { NDownLoad } from 'src/util/download'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
@@ -634,15 +633,15 @@ export default {
       setMixParams(state.condition)
       queryData(1, true)
     }
-    const submitForm = _debounce(async () => {
+    const submitForm = debounce(async () => {
       if (state.formRef) {
         try {
           await state.formRef.validate()
           setMixParams(state.condition)
-          await queryData(1, true)
+          queryData(1, true)
         } catch (error) {}
       }
-    })
+    }, 1000)
     function handleNotice() {
       if (state.checked.length === 0) {
         apiDialogState.apiDialogHeader = $t('$shop_search_38')

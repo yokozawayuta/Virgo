@@ -119,9 +119,10 @@ class ValidatorRules {
 
   // 日期间隔必须小于等于14周 且必传
   dayRangIn14Week(dateStart, dateEnd) {
+    console.log(dateStart, dateEnd)
     if (dateStart && dateEnd) {
       const diffDay = dateEnd - dateStart
-      if (diffDay > 14) {
+      if (diffDay > 13) {
         return false
       } else {
         return true
