@@ -129,8 +129,50 @@ export default defineComponent({
         return str
       }
     }
-
+    const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
     const generateChart = () => {
+      console.log(state.result)
+      // TODO: ココカラ下
+      const list = state.result.list
+      const dates = state.result[0].trend
+
+      const xAxisDate = []
+      dates.forEach((item) => {
+        xAxisDate.push(item.date)
+      })
+      state.option.xAxis.data = xAxisDate
+
+      const all = []
+      list.forEach((item, index) => {
+        const data = []
+        item.trend.forEach((item2, index2) => {
+          data.push(item2.sales)
+        })
+
+        all.push({
+          name:
+            list[index].info.compare_title +
+            '...(' +
+            item.info.item_title +
+            ')',
+          data,
+          type: 'line',
+          z: 999,
+          symbol: symbols[index],
+          emphasis: {
+            itemStyle: {
+              borderColor: 'rgba(100, 100, 100, 0.3)',
+              borderWidth: 10,
+              shadowBlur: 10,
+              shadowColor: 'rgba(200, 200, 200, 0.1)',
+              shadowOffsetY: 5
+            }
+          }
+        })
+      })
+
+      state.option.series = all
+      console.log(state.option.series)
       const arrays = []
 
       prop.data.list[0].trend?.forEach((i) => {

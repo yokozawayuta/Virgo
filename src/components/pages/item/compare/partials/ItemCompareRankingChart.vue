@@ -74,7 +74,7 @@ export default defineComponent({
       showNoData: false,
       chartId: 'rankline',
       styleHeight: { height: 'auto', minHeight: '550px' },
-      result: inject('trendDailySales'),
+      result: inject('trendRankResult'),
       option: {
         xAxis: { data: [], axisLabel: { rotate: 45 } },
         series: []
@@ -84,8 +84,6 @@ export default defineComponent({
     const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
 
     const generateChart = () => {
-      console.log(state.result)
-      // TODO: ココカラ下
       const list = state.result.list
       const dates = state.result.dates
 
@@ -101,34 +99,43 @@ export default defineComponent({
       state.option.xAxis.data = xAxisDate
 
       const all = []
+      list.forEach((item, index) => {
+        const data = []
+        item.trend.forEach((item2, index2) => {
+          data.push(item2.sales)
+        })
 
-      list?.forEach((item, index) => {
-        item?.category_rank.forEach((i, index2) => {
-          const data = []
-          i.trend.forEach((item3, index3) => {
-            const rank = item3.rank === 0 ? 1005 : item3.rank
-            data.push(rank)
-          })
+        list?.forEach((item, index) => {
+          item?.category_rank.forEach((i, index2) => {
+            const data = []
+            i.trend.forEach((item3, index3) => {
+              const rank = item3.rank === 0 ? 1005 : item3.rank
+              data.push(rank)
 
-          all.push({
-            name:
-              list[index].info.compare_title + '...(' + i.cid_path_title + ')',
-            data,
-            type: 'line',
-            z: 999,
-            symbol: symbols[index],
-            symbolSize: (_, param) => {
-              return symbolSizes[param.dataIndex]
-            },
-            emphasis: {
-              itemStyle: {
-                borderColor: 'rgba(100, 100, 100, 0.3)',
-                borderWidth: 10,
-                shadowBlur: 10,
-                shadowColor: 'rgba(200, 200, 200, 0.1)',
-                shadowOffsetY: 5
-              }
-            }
+              all.push({
+                name:
+                  list[index].info.compare_title +
+                  '...(' +
+                  i.cid_path_title +
+                  ')',
+                data,
+                type: 'line',
+                z: 999,
+                symbol: symbols[index],
+                symbolSize: (_, param) => {
+                  return symbolSizes[param.dataIndex]
+                },
+                emphasis: {
+                  itemStyle: {
+                    borderColor: 'rgba(100, 100, 100, 0.3)',
+                    borderWidth: 10,
+                    shadowBlur: 10,
+                    shadowColor: 'rgba(200, 200, 200, 0.1)',
+                    shadowOffsetY: 5
+                  }
+                }
+              })
+            })
           })
         })
       })
