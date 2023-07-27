@@ -218,7 +218,6 @@ export default defineComponent({
       {
         width: 80,
         prop: 'item_image',
-        // fixed: true,
         render(h, scope) {
           const img = scope.item_image ? scope.item_image : ''
           const url = getSmallImg(state.market, img)
@@ -468,7 +467,6 @@ export default defineComponent({
       // sales
       {
         label: $t('$lastSaleAll'),
-        // minWidth: 200,
         prop: 'last_total',
         children: [
           // 1week
@@ -505,7 +503,6 @@ export default defineComponent({
                 ]
               )
             },
-            // minWidth: 66,
             children: [
               {
                 label: $t('$sales'),
@@ -532,7 +529,6 @@ export default defineComponent({
           // 2week
           {
             label: $t('$14days'),
-            // minWidth: 66,
             headerRender(h, _) {
               const messageFor14days = () => {
                 switch (state.market) {
@@ -590,7 +586,6 @@ export default defineComponent({
           // 1month
           {
             label: $t('$30days'),
-            // minWidth: 66,
             headerRender(h, _) {
               const messageFor30days = () => {
                 switch (state.market) {
@@ -673,7 +668,6 @@ export default defineComponent({
         label: $t('$track'),
         width: 80,
         prop: 'index',
-        // fixed: 'right',
         render(h, scope) {
           return h('div', {}, [
             h(ItemSetTrackItemBtn, {
@@ -699,7 +693,6 @@ export default defineComponent({
       {
         label: $t('$operate'),
         width: 55,
-        // fixed: 'right',
         render(h, scope) {
           return h(
             ElTooltip,
@@ -759,7 +752,6 @@ export default defineComponent({
         },
         label: $t('$choose'),
         width: 30,
-        // fixed: 'right',
         render(h, scope) {
           const vnode = h('input', {
             type: 'checkbox',

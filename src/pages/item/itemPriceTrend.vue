@@ -25,7 +25,7 @@
   </div>
 </template>
 <script>
-import { defineComponent, onMounted, reactive, ref } from 'vue'
+import { defineComponent, onMounted, reactive, ref, provide } from 'vue'
 import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
@@ -55,6 +55,7 @@ export default defineComponent({
     Condition,
     Result
   },
+  provides: ['done'],
   setup(props, { emit }) {
     const route = useRoute()
 
@@ -173,6 +174,8 @@ export default defineComponent({
       }
     }
 
+    const trendSalesApiGetDoneRef = ref([])
+    provide('trendSalesApiGetDone', trendSalesApiGetDoneRef)
     const getTrendSales = async () => {
       const params = {
         market,
@@ -186,6 +189,7 @@ export default defineComponent({
       const { data } = await getAsinGroupTrendSales(params)
 
       resultState.sales = data.data.trend
+      trendSalesApiGetDoneRef.value = resultState.sales
     }
 
     const getDailyResult = async () => {

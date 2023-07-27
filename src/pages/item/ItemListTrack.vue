@@ -198,7 +198,6 @@ export default {
         {
           width: 80,
           prop: 'item_image',
-          // fixed: true,
           render(h, scope) {
             const img = scope.item_image ? scope.item_image : ''
             const url = getSmallImg(state.market, img)
@@ -411,11 +410,9 @@ export default {
         {
           label: $t('$lastSaleAll'),
           prop: 'last_total',
-          // minWidth: 400,
           children: [
             {
               label: $t('$7days'),
-              // minWidth: 80,
               headerRender(h, scope) {
                 let str = ''
                 if (state.market === 'rakuten') {
@@ -460,7 +457,6 @@ export default {
             },
             {
               label: $t('$14days'),
-              // minWidth: 80,
               headerRender(h, scope) {
                 let str = ''
                 if (state.market === 'rakuten') {
@@ -505,7 +501,6 @@ export default {
             },
             {
               label: $t('$30days'),
-              // minWidth: 80,
               headerRender(h, scope) {
                 let str = ''
                 if (state.market === 'rakuten') {
@@ -572,7 +567,6 @@ export default {
           label: $t('$track'),
           width: 80,
           prop: 'index',
-          // fixed: 'right',
           render(h, scope) {
             const priceValue = () => {
               return scope.status?.price_track ? $t('$open') : $t('$close')
@@ -603,7 +597,6 @@ export default {
         {
           label: $t('$operate'),
           width: 55,
-          // fixed: 'right',
           render(h, scope) {
             return h(
               ElTooltip,

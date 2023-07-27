@@ -26,7 +26,7 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive, watch } from 'vue'
+import { defineComponent, reactive, watch, inject } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -46,6 +46,7 @@ export default defineComponent({
     resultState: { require: true },
     chartResize: { require: true }
   },
+  injects: ['done'],
   setup(props, { emit }) {
     const salesChartId = 'sales-trend-line-chart'
 
@@ -57,27 +58,20 @@ export default defineComponent({
         id: salesChartId
       })
 
-    // const tooltipHtml = (params) => {
-    //   const { date, value } = params[0].data
-    //   const toolHtml = `
-    //     <div style="font-size:10px; font-weight: 700; color:#000">
-    //       <div>
-    //         <p>${date}</p>
-    //       </div>
-    //       <div>
-    //         <p>${$t('$sales')}:${numFormat(value)}${$t('$yen')}</p>
-    //       </div>
-    //     </div>
-    //   `
-    //   return toolHtml
-    // }
+    const excludePaleBlue = (color) => {
+      if (color === 'rgba(63,144,237,0.2)') {
+        return '#333333'
+      } else {
+        return color
+      }
+    }
     const option = {
       title: { text: '', left: 'center' },
       xAxis: {
         type: 'category',
         splitLine: { show: false },
         axisLabel: {
-          fontSize: 11,
+          fontSize: 12,
           color: '#000',
           fontStyle: 'normal',
           fontWeight: 'normal',
@@ -106,49 +100,97 @@ export default defineComponent({
           }
         }
       },
-      series: []
-      // legend: {
-      //   show: true,
-      //   textStyle: {
-      //     fontWeight: 'bold'
-      //   }
-      // },
-      // grid: {
-      //   top: '20px',
-      //   left: '30px',
-      //   bottom: '30px'
-      // },
-      // tooltip: {
-      //   trigger: 'axis',
-      //   axisPointer: { type: 'shadow' },
-      //   formatter: tooltipHtml
-      // }
+      series: [],
+      legend: {
+        show: true,
+        textStyle: {
+          fontWeight: 'bold'
+        }
+      },
+      grid: {
+        top: '20px',
+        left: '30px',
+        bottom: '30px'
+      },
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: {
+          type: 'shadow'
+        },
+        textStyle: {
+          color: 'black',
+          width: '200px'
+        },
+        borderWidth: 1,
+        borderColor: '#fff',
+        backgroundColor: '#fff',
+        formatter: (params) => {
+          const date = params[0].axisValue
+          const html = params.reduce(
+            (html, { color, seriesName, data }) =>
+              `${html}
+                    <tr>
+                      <td style="color:${excludePaleBlue(color)}">
+                        ${seriesName}
+                      </td>
+                      <td style="width:30px;">
+                        &nbsp;
+                      </td>
+                      <td align="right">
+                        <span style="font-size:16px;">
+                        ${numFormat(data.value)}円</span>
+                      </td>
+                      <td align="left">
+                        <span style="font-weight:normal; font-size:8px; color:#666">
+                          (${
+                            data.value > 0 ? $t('$about') : ''
+                          }${formatSalesUnitModify(data.value)})
+                        </span>
+                      </td>
+                    </tr>`,
+            ''
+          )
+          return `
+            <div style="color:black; font-weight:700; font-size: 16px;">
+              <div>${date}:</div>
+              <table>${html}</table>
+            </div>`
+        }
+      }
     }
     const updateOption = () => {
-      //
-      // setOption(lineBaseOption)
       const updatedOption = getOption()
-
       const salesData = state.sales.map((value) => ({
         date: value.date,
         value: value.sales
       }))
 
-      updatedOption.series = [{ name: '', data: salesData }]
+      updatedOption.series = [
+        {
+          name: $t('$sales'),
+          data: salesData,
+          itemStyle: {
+            color: '#7aace6',
+            normal: {
+              color: '#7aace6'
+            }
+          }
+        }
+      ]
+      updatedOption.xAxis.axisLabel.rotate = 45
       const dateArr = state.sales.map((value) => value.date)
       updatedOption.xAxis.data = dateArr
       const oriOption = getOption()
-
       mergeOption(updatedOption)
-      //
-      // updatedOption.legend = {
-      //   show: true,
-      //   bottom: '10',
-      //   textStyle: {
-      //     fontWeight: 'bold'
-      //   }
-      // }
-      // oriOption.grid.bottom = '50px'
+
+      updatedOption.legend = {
+        show: true,
+        bottom: '10',
+        textStyle: {
+          fontWeight: 'bold'
+        }
+      }
+      oriOption.grid.bottom = '50px'
       oriOption.yAxis = [
         {
           type: 'value',
@@ -173,95 +215,19 @@ export default defineComponent({
         }
       ]
       setOption(oriOption)
-
       const dom = document.getElementById('sales-trend-line-chart')
       drawChart(dom)
     }
 
-    onMounted(() => {
-      // setOption(option)
+    const done = inject('trendSalesApiGetDone')
+    watch(done, (_) => {
       mergeOption(option)
-      updateOption()
-    })
-
-    watch(state, (_) => {
       updateOption()
     })
 
     const download = (type) => emit('download', type)
 
     const getAllAuthPro = (auth) => store.getters['example/getAllAuthPro'](auth)
-
-    // for Reset
-    const img = new Image()
-    img.src = require('src/assets/img/graph_backtile_logo-plane-glay.png')
-    const lineBaseOption = {
-      xAxis: {
-        type: 'category',
-        axisLabel: {
-          color: '#000',
-          fontStyle: 'normal',
-          fontWeight: 'normal',
-          fontFamily: 'Helvetica',
-          fontSize: 12,
-          interval: 0,
-          formatter: function (value) {
-            if (value.length > 11) {
-              return value.slice(0, 11) + '...'
-            } else {
-              return value
-            }
-          }
-        }
-      },
-      yAxis: {
-        // type: 'value',
-        // splitLine: {
-        //   show: true
-        // },
-        // zlevel: 0
-        // axisLabel: {
-        //   color: '#000',
-        //   fontStyle: 'normal',
-        //   fontWeight: 'normal',
-        //   fontFamily: 'Helvetica',
-        //   fontSize: 10
-        // }
-      },
-      series: [],
-      // legend: {
-      //   show: false,
-      //   textStyle: {
-      //     fontWeight: 'bold'
-      //   }
-      // },
-      grid: {
-        left: '2.5%',
-        right: '2%',
-        top: '5%',
-        bottom: '1%',
-        containLabel: true
-      },
-      graphic: [
-        {
-          type: 'image',
-          id: 'logo',
-          right: 'center',
-          bottom: '40%',
-          z: 3,
-          bounding: 'all',
-          style: {
-            image: img,
-            width: 140,
-            height: 40
-          }
-        }
-      ],
-      tooltip: {
-        backgroundColor: '#fff',
-        borderColor: 'rgba(235,235,235,0.8)'
-      }
-    }
 
     function formatSalesUnitModify(item, decimals = 0, isAxisUnit = false) {
       if (item >= 95000000) {
@@ -286,7 +252,6 @@ export default defineComponent({
     }
 
     return {
-      lineBaseOption,
       formatSalesUnitModify,
       download,
       getAllAuthPro,

@@ -55,21 +55,6 @@ export default defineComponent({
       id: 'monthly-trend-bar-chart'
     })
 
-    const tooltipHtml = (params) => {
-      const value = `${numFormat(params[0].data.value)}${$t('$kunit')}`
-      const toolHtml = `
-        <div style="font-size:10px; font-weight: 700; color:#000">
-          <div>
-            <p>${params[0].data.date}</p>
-          </div>
-          <div>
-            <p>${$t('$trend_table4')}:${value}</p>
-          </div>
-        </div>
-      `
-      return toolHtml
-    }
-
     const option = {
       title: { text: '', left: 'center' },
       grid: {
@@ -83,7 +68,48 @@ export default defineComponent({
       },
       tooltip: {
         trigger: 'axis',
-        formatter: tooltipHtml
+        axisPointer: {
+          type: 'shadow'
+        },
+        textStyle: {
+          color: 'black',
+          width: '200px'
+        },
+        borderWidth: 1,
+        borderColor: '#fff',
+        backgroundColor: '#fff',
+        formatter: (params) => {
+          const date = params[0].axisValue
+          const html = params.reduce(
+            (html, { color, seriesName, data }) =>
+              `${html}
+                    <tr>
+                      <td style="font-size:16px; color:${color}">
+                        ${$t('$trend_table4')}:
+                      </td>
+                      <td style="width:30px;">
+                        &nbsp;
+                      </td>
+                      <td align="right">
+                        <span style="font-size:16px;">
+                        ${numFormat(data.value)}</span>
+                      </td>
+                      <td align="left">
+                        <span style="font-weight:normal; font-size:8px; color:#666">
+                          (${
+                            data.value > 0 ? $t('$about') : ''
+                          }${formatSalesUnitModify(data.value * 1000)})
+                        </span>
+                      </td>
+                    </tr>`,
+            ''
+          )
+          return `
+            <div style="color:black; font-weight:700; font-size: 16px;">
+              <div>${date}:</div>
+              <table>${html}</table>
+            </div>`
+        }
       },
       yAxis: {
         data: [],
@@ -100,8 +126,7 @@ export default defineComponent({
           fontFamily: 'Helvetica',
           fontSize: 11,
           formatter: function (value) {
-            // 1000以上の場合は"k"単位で表示
-            return value >= 1000 ? `${(value / 1000).toFixed(0)}k` : value
+            return formatSalesUnitModify(value * 1000)
           }
         }
       },
@@ -125,7 +150,16 @@ export default defineComponent({
 
       const salesData = props.resultState.monthly.map((value) => ({
         date: value.date,
-        value: value.sales
+        value: value.sales,
+        itemStyle: {
+          color: '#7aace6'
+        },
+        emphasis: {
+          itemStyle: {
+            borderColor: 'rgba(100, 100, 100, 0.3)',
+            borderWidth: 0
+          }
+        }
       }))
 
       updatedOption.series = [{ name: '', data: salesData }]
@@ -155,6 +189,28 @@ export default defineComponent({
     const download = (type) => emit('downloadMonth', type)
 
     const getAllAuthPro = (auth) => store.getters['example/getAllAuthPro'](auth)
+
+    function formatSalesUnitModify(item, decimals = 0, isAxisUnit = false) {
+      if (item >= 95000000) {
+        return (
+          numFormat(item / 100000000, decimals) + $t('$oneHundredMillionYen')
+        )
+      } else if (item > 9500000) {
+        return numFormat(item / 10000000, decimals) + $t('$tenMillionYen')
+      } else if (item > 950000) {
+        return numFormat(item / 1000000, decimals) + $t('$millionYen')
+      } else if (item > 95000) {
+        return numFormat(item / 100000, decimals) + $t('$oneHundredThousandYen')
+      } else if (item >= 9500) {
+        return numFormat(item / 10000, decimals) + $t('$tenThousandYen')
+      } else if (item >= 950) {
+        return numFormat(item / 1000, decimals) + $t('$thousandYen')
+      } else if (isAxisUnit) {
+        return numFormat(item, decimals) + $t('$yen')
+      } else {
+        return numFormat(item) + $t('$yen')
+      }
+    }
 
     return {
       resize,

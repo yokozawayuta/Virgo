@@ -171,7 +171,6 @@ export default defineComponent({
         {
           label: $t('$asin'),
           width: 120,
-          // fixed: true,
           prop: 'asin',
           render(h, scope) {
             return h('div', {}, [
@@ -188,7 +187,6 @@ export default defineComponent({
         // image
         {
           width: 80,
-          // fixed: true,
           prop: 'item_image',
           render(h, scope) {
             const img = scope.item_image ? scope.item_image : ''
@@ -307,7 +305,6 @@ export default defineComponent({
         // sales
         {
           label: $t('$lastSaleAll'),
-          // minWidth: 400,
           prop: 'last_total',
           children: [
             // 1week
@@ -344,7 +341,6 @@ export default defineComponent({
                   ]
                 )
               },
-              // width: 80,
               children: [
                 {
                   label: $t('$sales'),
@@ -402,7 +398,6 @@ export default defineComponent({
                   ]
                 )
               },
-              // width: 80,
               children: [
                 {
                   label: $t('$sales'),
@@ -456,7 +451,6 @@ export default defineComponent({
                   })
                 ])
               },
-              // width: 80,
               children: [
                 {
                   label: $t('$sales'),
@@ -481,7 +475,6 @@ export default defineComponent({
               ]
             }
           ]
-          // width: 360
         },
         // review
         {
@@ -527,7 +520,6 @@ export default defineComponent({
         {
           label: $t('$operate'),
           width: 55,
-          // fixed: 'right',
           render(h, scope) {
             return h(
               ElTooltip,
@@ -585,7 +577,6 @@ export default defineComponent({
           },
           label: $t('$choose'),
           width: 30,
-          // fixed: 'right',
           render(h, scope) {
             const vueElement = h('input', {
               type: 'checkbox',

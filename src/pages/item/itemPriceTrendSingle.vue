@@ -114,7 +114,8 @@ export default defineComponent({
       prices: [],
       minPrices: [],
       monthly: [],
-      categoryRanks: []
+      categoryRanks: [],
+      item_title: ''
     })
 
     const getItemsAsin = async () => {
@@ -165,6 +166,7 @@ export default defineComponent({
       itemState.updatedAt = info.updated_at
       selectedTab.value = info.asin
 
+      resultState.item_title = info.item_title
       resultState.prices = data.data.price
       resultState.minPrices = data.data.min_price
       resultState.categoryRanks = data.data.category_rank

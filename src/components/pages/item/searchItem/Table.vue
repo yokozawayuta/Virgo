@@ -180,7 +180,6 @@ export default defineComponent({
       tableName: [],
       myCurPage: null
     })
-    // end of state
 
     // stat or statSimple
     const statSimpleController = computed(() =>
@@ -191,7 +190,6 @@ export default defineComponent({
       // image
       {
         width: 80,
-        // fixed: true,
         prop: 'item_image',
         render(h, scope) {
           const img = scope.item_image ? scope.item_image : ''
@@ -398,7 +396,6 @@ export default defineComponent({
       // sales
       {
         label: $t('$lastSaleAll'),
-        // minWidth: 400,
         prop: 'last_total',
         children: [
           // 1week
@@ -435,7 +432,6 @@ export default defineComponent({
                 ]
               )
             },
-            // width: 80,
             children: [
               {
                 label: $t('$sales'),
@@ -462,7 +458,6 @@ export default defineComponent({
           // 2week
           {
             label: $t('$14days'),
-            // width: 80,
             headerRender(h, _) {
               const twoWeeks = () => {
                 switch (state.market) {
@@ -547,7 +542,6 @@ export default defineComponent({
                 })
               ])
             },
-            // width: 80,
             children: [
               {
                 label: $t('$sales'),
@@ -572,7 +566,6 @@ export default defineComponent({
             ]
           }
         ]
-        // width: 360
       },
       // review
       {
@@ -604,7 +597,6 @@ export default defineComponent({
       {
         label: $t('$operate'),
         width: 55,
-        // fixed: 'right',
         render(h, scope) {
           return h(
             ElTooltip,
@@ -661,7 +653,6 @@ export default defineComponent({
         },
         label: $t('$choose'),
         width: 30,
-        // fixed: 'right',
         render(h, scope) {
           const vnode = h('input', {
             type: 'checkbox',
