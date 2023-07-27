@@ -55,7 +55,7 @@ export default defineComponent({
     Condition,
     Result
   },
-  provides: ['done'],
+  provides: ['trendSalesApiGetDone'],
   setup(props, { emit }) {
     const route = useRoute()
 

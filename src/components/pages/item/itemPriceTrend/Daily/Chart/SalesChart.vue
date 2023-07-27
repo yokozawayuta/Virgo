@@ -46,7 +46,7 @@ export default defineComponent({
     resultState: { require: true },
     chartResize: { require: true }
   },
-  injects: ['done'],
+  injects: ['trendSalesApiGetDone'],
   setup(props, { emit }) {
     const salesChartId = 'sales-trend-line-chart'
 
