@@ -191,20 +191,34 @@ export default defineComponent({
           render(h, scope) {
             const img = scope.item_image ? scope.item_image : ''
             const url = getSmallImg(state.market, img)
-            return h('img', {
-              src: url,
-              class: 'search-image',
-              onClick: () => {
-                if (checkInclude(scope.unique_item_code)) {
-                  pushItems({
-                    item_image: scope.item_image,
-                    unique_item_code: scope.unique_item_code
-                  })
-                } else {
-                  ElMessage({ message: $t('$compare_info3'), type: 'warning' })
-                }
-              }
-            })
+            return h(
+              ElTooltip,
+              {
+                content: $t('$compareItem'),
+                effect: 'light',
+                offset: 1,
+                'popper-class': 'tooltip'
+              },
+              () => [
+                h('img', {
+                  src: url,
+                  class: 'search-image',
+                  onClick: () => {
+                    if (checkInclude(scope.unique_item_code)) {
+                      pushItems({
+                        item_image: scope.item_image,
+                        unique_item_code: scope.unique_item_code
+                      })
+                    } else {
+                      ElMessage({
+                        message: $t('$compare_info3'),
+                        type: 'warning'
+                      })
+                    }
+                  }
+                })
+              ]
+            )
           }
         },
         // itemTitle

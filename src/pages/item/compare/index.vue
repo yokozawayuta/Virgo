@@ -27,7 +27,8 @@ import {
   ref,
   provide,
   watch,
-  nextTick
+  nextTick,
+  onMounted
 } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -37,6 +38,7 @@ import {
   ITEM_URL,
   RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
+import { $t } from 'src/boot/i18n'
 import { NDownLoad } from 'src/util/download'
 
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
@@ -206,6 +208,12 @@ export default defineComponent({
         state.modified = checkedUniqueItemCodesRef.value
       }
     )
+
+    onMounted(() => {
+      if (route.query.Cpage === 'amazon') {
+        document.title = $t('$asinAnalysis') + '- Nint'
+      }
+    })
 
     return {
       validate,
