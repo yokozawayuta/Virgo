@@ -38,22 +38,35 @@ export default defineComponent({
           </div>
         </div>`
     }
+    const colors = [
+      '#7aace6',
+      '#3b3b3f',
+      '#9ae57a',
+      '#ea9c5a',
+      '#747de1',
+      '#de5e75',
+      '#decc58',
+      '#3e8283',
+      '#e15d54',
+      '#98e1dc'
+    ]
     const updateOption = () => {
       const list = props.asinList
       const option = {
         ...PieBaseOption,
         type: 'pie',
-        height: 280,
+        height: 260,
         radius: '50%',
         tooltip: { formatter: tooltipHtml },
         series: [
           {
             type: 'pie',
             name: '',
-            data: list.slice(0, 10).map((item) => {
+            data: list.slice(0, 10).map((item, index) => {
               return {
                 name: item.asin,
-                value: item.sales
+                value: item.sales,
+                itemStyle: { color: colors[index] }
               }
             })
           }
@@ -88,11 +101,14 @@ export default defineComponent({
 
 <style scoped lang="scss">
 #asin-top-10-pie-chart {
-  height: 300px;
+  height: 260px;
+  margin: 0 auto;
   width: 500px;
 }
 
 .asin-top-10-chart-title {
+  margin-bottom: 0;
+  margin-top: 10px;
   text-align: center;
 }
 
@@ -100,7 +116,7 @@ export default defineComponent({
   background-color: #fff;
   border-radius: 4px;
   border-style: solid;
-  border-width: 1px;
+  border-width: 0;
   box-shadow: rgba(0 0 0 / 20%) 1px 2px 10px;
   color: #666;
   display: block;
@@ -123,7 +139,7 @@ export default defineComponent({
 
   .tooltip-label-box {
     color: #666;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 400;
     margin-left: 2px;
   }
@@ -137,13 +153,13 @@ export default defineComponent({
   }
 
   .tooltip-label-title {
-    font-size: 12px;
+    font-size: 16px;
     font-weight: bold;
   }
 
   .tooltip-body {
-    font-size: 12px;
-    line-height: 1.25;
+    font-size: 16px;
+    line-height: 1.48;
     padding: 5px;
   }
 }

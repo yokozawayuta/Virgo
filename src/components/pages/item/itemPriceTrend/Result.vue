@@ -26,11 +26,6 @@
         @downloadMonth="downloadMonth"
       />
     </div>
-    <!-- <SellerSales
-      :resultState="resultState"
-      @get-result-sales="getResultSales"
-      @downloadSeller="downloadSeller"
-    /> -->
   </ResultFrame>
 </template>
 
@@ -43,7 +38,6 @@ import DailyTable from 'src/components/pages/item/itemPriceTrend/Daily/DailyTabl
 import MonthlyChart from 'src/components/pages/item/itemPriceTrend/Monthly/MonthlyChart.vue'
 import MonthlyCondition from 'src/components/pages/item/itemPriceTrend/Monthly/MonthlyCondition.vue'
 import MonthlyTable from 'src/components/pages/item/itemPriceTrend/Monthly/MonthlyTable.vue'
-// import SellerSales from 'src/components/pages/item/itemPriceTrend/SellerSales.vue'
 export default defineComponent({
   components: {
     DailyChart,
@@ -52,7 +46,6 @@ export default defineComponent({
     MonthlyCondition,
     MonthlyTable,
     ResultFrame
-    // SellerSales
   },
   emits: [
     'get-result-month',
@@ -76,17 +69,13 @@ export default defineComponent({
   },
   setup(props, { emit }) {
     const getResultMonth = () => emit('get-result-month')
-    const getResultSales = () => emit('get-result-sales')
     const download = (type) => emit('download', type)
     const downloadMonth = (option) => emit('downloadMonth', option)
-    const downloadSeller = () => emit('downloadSeller')
 
     return {
       getResultMonth,
-      getResultSales,
       download,
-      downloadMonth,
-      downloadSeller
+      downloadMonth
     }
   }
 })

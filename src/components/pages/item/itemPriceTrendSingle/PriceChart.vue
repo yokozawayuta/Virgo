@@ -6,6 +6,7 @@
 <script>
 import { defineComponent, onMounted, reactive, watch } from 'vue'
 
+import { numFormat } from 'src/util'
 import { useChart } from 'src/util/chart.js'
 export default defineComponent({
   props: {
@@ -38,6 +39,26 @@ export default defineComponent({
         trigger: 'axis',
         axisPointer: {
           type: 'shadow'
+        },
+        textStyle: {
+          color: 'black',
+          width: '200px'
+        },
+        borderWidth: 1,
+        borderColor: '#fff',
+        backgroundColor: '#fff',
+        formatter: (params) => {
+          const date = params[0].axisValue
+          let html = `<div style="color:black; font-weight:700; font-size: 16px;"><div>${date}:</div><table>`
+          params.forEach((item) => {
+            html += `<tr><td style="color:${item.color}">${item.seriesName}</td>
+            <td style="width:30px">&nbsp;</td>
+            <td align="right">
+             ${numFormat(item.data)}
+            </td></tr>`
+          })
+          html += '</table></div>'
+          return html
         }
       },
       yAxis: {
@@ -64,7 +85,8 @@ export default defineComponent({
           fontStyle: 'normal',
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
-          rotate: 30
+          rotate: 30,
+          interval: 1
         }
       },
       series: []

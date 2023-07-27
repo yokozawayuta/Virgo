@@ -6,13 +6,13 @@
       width="600px"
       :before-close="hideDialog"
     >
-      <span>【</span>
-      <span v-for="(item, index) in checkedName" :key="index">
-        {{ trim(item) }}
-        <!---->
-        <span v-if="index != Object.keys(checkedName).length - 1">・</span>
+      <span v-if="checkedName.length == 1">
+        <span v-for="(item, index) in checkedName" :key="index">
+          {{ trim(item) }}
+          <span v-if="index != Object.keys(checkedName).length - 1">・</span>
+        </span>
       </span>
-      <span>】</span>
+      <span v-else>{{ checkedName.length }}{{ $t('$item') }}</span>
       <span>{{ $t('$confirmNoticeItem') }}</span>
       <template #footer>
         <span class="dialog-footer orange">
@@ -65,7 +65,11 @@ export default defineComponent({
       }
       noticeItems(params)
         .then((res) => {
-          ElMessage.success(res.data.data.success + $t('$itemTrackSuccess'))
+          if (res.data.data.success > 0) {
+            ElMessage.success(res.data.data.success + $t('$itemTrackSuccess'))
+          } else {
+            ElMessage.warning($t('$itemTrackAlreadyInFolder'))
+          }
           clearAllCheckbox()
         })
         .catch((res) => {
