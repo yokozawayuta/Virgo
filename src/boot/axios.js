@@ -1,9 +1,11 @@
 import axios from 'axios'
 // import router from 'src/router/index.js'
 // import { ElMessage } from 'element-plus'
+import { ElMessageBox } from 'element-plus'
 import JSEncrypt from 'jsencrypt'
 import { boot } from 'quasar/wrappers'
 
+import { BASE_URL } from 'src/api/base.js'
 import { DASHBOARDURL } from 'src/api/dashboard'
 import { $t } from 'src/boot/i18n'
 import { messageBox } from 'src/util/messagebox'
@@ -95,9 +97,33 @@ const api = axios.create({
     // Authorization: 'Basic bmludF93ZWI6TG9uZ0xpdmVOaW50MjAxOQ=='
   }
 })
+let authAlertCount = 0
+
 api.interceptors.response.use(
   (response) => {
     response.data.data = superLongPrivateKeyDecrypt(response.data.data)
+    const excludeApi = [BASE_URL.GETALLAUTH]
+
+    if (
+      response.data.authVersion !== localStorage.getItem('-version') * 1 &&
+      !authAlertCount &&
+      !excludeApi.includes(response.config.url)
+    ) {
+      authAlertCount++
+
+      ElMessageBox.confirm('权限变更', '', {
+        confirmButtonText: 'ok',
+        customClass: 'warning-dialog1',
+        showCancelButton: false,
+        showClose: false,
+        center: true,
+        dangerouslyUseHTMLString: true
+      }).then(() => {
+        localStorage.removeItem('-auth')
+        localStorage.removeItem('-version')
+        window.location.reload(true)
+      })
+    }
     return Promise.resolve(response)
   },
   (err) => {

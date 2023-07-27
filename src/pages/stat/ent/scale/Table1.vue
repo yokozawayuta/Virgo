@@ -123,7 +123,7 @@ export default {
           label: '',
           width: 'auto',
           prop: 'title',
-          minWidth: 400,
+          minWidth: '',
           render(h, row) {
             return <div style="font-weight:700">{row.title}</div>
           }
@@ -133,13 +133,13 @@ export default {
             props.showType === 'sales'
               ? $t('$trend_table4')
               : $t('$trend_table5'),
-          width: 400,
+          width: '10%',
           fitColumn: true,
           prop: props.showType
         },
         {
           label: $t('$trend_table3'),
-          width: 400,
+          width: '10%',
           fitColumn: true,
           prop: props.showType + '_share'
         }

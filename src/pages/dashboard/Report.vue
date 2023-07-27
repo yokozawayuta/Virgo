@@ -267,7 +267,7 @@
       <template #footer>
         <div class="b-flex b-justify-end">
           <NButton
-            @click="() => deleteReport()"
+            @click="() => debounceDeleteReport()"
             colorType="blue"
             class="q-mr-xs"
           >
@@ -748,6 +748,10 @@ export default {
       }
     }
 
+    const debounceDeleteReport = debounce(() => {
+      deleteReport()
+    }, 500)
+
     async function fetchCondition() {
       const params = {
         report_id: props.reportId,
@@ -810,7 +814,7 @@ export default {
       setVisible,
       setReport,
       fetchReportData,
-      deleteReport,
+      debounceDeleteReport,
       fetchCondition,
       resize,
       debounceSetReport,
