@@ -104,14 +104,6 @@ export default defineComponent({
           fontSize: 11,
           width: 50,
           overflow: 'truncate',
-          // formatter: function (value) {
-          //   if (value >= 1000) {
-          //     // 1000以上の場合は"k"単位で表示
-          //     return (value / 1000).toFixed(0) + 'k'
-          //   } else {
-          //     return value
-          //   }
-          // }
           formatter: function (value) {
             return formatSalesUnitModify(value)
           }
@@ -129,7 +121,6 @@ export default defineComponent({
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
           rotate: 45
-          // align: ''
         }
       },
       series: []
