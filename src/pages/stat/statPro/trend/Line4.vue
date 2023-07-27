@@ -164,6 +164,8 @@ export default {
       const mergedOption = getOption()
       mergedOption.legend.show = true
       mergedOption.legend.bottom = 0
+      mergedOption.legend.itemHeight = 8
+      mergedOption.legend.itemWidth = 14
 
       mergedOption.legend.selected = {}
       state.legend.forEach((item) => {

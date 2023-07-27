@@ -93,7 +93,7 @@ export default {
 
       const myChart = getMyChart()
       myChart.on('click', function (params) {
-        if (params.data.cid) {
+        if (params?.data?.cid) {
           emit('search', params.data.cid)
         }
       })

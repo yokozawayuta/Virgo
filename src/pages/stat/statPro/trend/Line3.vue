@@ -156,6 +156,8 @@ export default {
       mergedOption.legend.selected = {}
       mergedOption.legend.show = true
       mergedOption.legend.bottom = 0
+      mergedOption.legend.itemHeight = 8
+      mergedOption.legend.itemWidth = 14
 
       state.legend.forEach((item) => {
         mergedOption.legend.selected[item.title] = item.isActive

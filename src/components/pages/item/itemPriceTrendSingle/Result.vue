@@ -54,7 +54,13 @@ export default defineComponent({
     MonthlyTable,
     SellerSales
   },
-  emits: ['get-result', 'download', 'downloadMonth', 'get-result-sales'],
+  emits: [
+    'get-result',
+    'download',
+    'downloadMonth',
+    'get-result-sales',
+    'downloadSeller'
+  ],
   props: {
     isLoading: {
       type: Boolean,
@@ -100,11 +106,16 @@ export default defineComponent({
       emit('downloadMonth', option)
     }
 
+    const downloadSeller = (type) => {
+      emit('downloadSeller', type)
+    }
+
     return {
       getResultSales,
       getResult,
       download,
-      downloadMonth
+      downloadMonth,
+      downloadSeller
     }
   }
 })
