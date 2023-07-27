@@ -360,7 +360,7 @@ export default {
             },
             {
               label: $t('$category'),
-              width: 280,
+              minWidth: 150,
               render(h, scope) {
                 return h(
                   <div class="table-category">
@@ -386,14 +386,14 @@ export default {
             },
             {
               label: $t('$price2'),
-              width: 100,
+              width: 80,
               prop: 'price',
               sortable: 'custom',
               fitColumn: true
             },
             {
               label: $t('$point'),
-              width: 40,
+              width: 50,
               prop: 'point',
               sortable: 'custom',
               fitColumn: true,
@@ -424,7 +424,7 @@ export default {
             },
             {
               prop: 'lv1rank',
-              width: 80,
+              width: 90,
               sortable: 'custom',
               fitColumn: true,
               headerRender(h, scope) {
@@ -438,7 +438,7 @@ export default {
             },
             {
               prop: 'lv2rank',
-              width: 80,
+              width: 90,
               sortable: 'custom',
               fitColumn: true,
               headerRender(h, scope) {
@@ -452,7 +452,7 @@ export default {
             },
             {
               prop: 'lv3rank',
-              width: 80,
+              width: 90,
               sortable: 'custom',
               fitColumn: true,
               headerRender(h, scope) {
@@ -500,7 +500,7 @@ export default {
             },
             {
               label: $t('$category'),
-              width: 280,
+              width: 180,
               render(h, scope) {
                 return h(
                   <div class="table-category">
@@ -533,10 +533,18 @@ export default {
             },
             {
               label: $t('$hotShop_table14'),
-              width: 120,
+              width: 180,
               prop: 'sales_total',
               sortable: 'custom',
-              fitColumn: true
+              fitColumn: true,
+              headerRender(h, scope) {
+                return (
+                  <span>
+                    <span>{$t('$hotShop_table14')}</span>
+                    <Tooltip msg={$t('$shop_detail_40')}></Tooltip>
+                  </span>
+                )
+              }
             },
             {
               label: $t('$hotShop_table25'),
@@ -572,7 +580,7 @@ export default {
             },
             {
               label: $t('$category'),
-              width: 280,
+              minWidth: 150,
               render(h, scope) {
                 return h(
                   <div class="table-category">
@@ -598,17 +606,16 @@ export default {
             },
             {
               label: $t('$price2'),
-              width: 100,
+              width: 60,
               prop: 'price',
               sortable: 'custom',
               fitColumn: true
             },
             {
               label: $t('$point'),
-              width: 150,
+              width: 30,
               prop: 'point',
               sortable: 'custom',
-              fitColumn: true,
               render(h, scope) {
                 return h(
                   <div>
@@ -622,7 +629,7 @@ export default {
             },
             {
               prop: 'lv0rank',
-              width: 80,
+              width: 50,
               sortable: 'custom',
               fitColumn: true,
               headerRender(h, scope) {
@@ -636,7 +643,7 @@ export default {
             },
             {
               prop: 'lv1rank',
-              width: 80,
+              width: 50,
               sortable: 'custom',
               fitColumn: true,
               headerRender(h, scope) {
@@ -650,7 +657,7 @@ export default {
             },
             {
               prop: 'lv2rank',
-              width: 80,
+              width: 50,
               sortable: 'custom',
               fitColumn: true,
               headerRender(h, scope) {
@@ -664,7 +671,7 @@ export default {
             },
             {
               prop: 'lv3rank',
-              width: 80,
+              width: 50,
               sortable: 'custom',
               fitColumn: true,
               headerRender(h, scope) {
@@ -678,7 +685,7 @@ export default {
             },
             {
               label: $t('$hotShop_table14'),
-              width: 120,
+              width: 70,
               prop: 'sales_total',
               sortable: 'custom',
               fitColumn: true,
@@ -693,7 +700,7 @@ export default {
             },
             {
               label: $t('$hotShop_table25'),
-              width: 120,
+              width: 70,
               prop: 'num_total',
               sortable: 'custom',
               fitColumn: true

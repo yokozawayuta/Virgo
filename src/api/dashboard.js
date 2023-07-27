@@ -127,7 +127,7 @@ export function setReport(params) {
 
       rules.push({
         key: 'fixed_date_start',
-        rules: ['dayRangIn14Day'],
+        rules: ['dayRangIn14Week'],
         params: ['fixed_date_start', 'fixed_date_end'],
         errorHandle: () => {
           messageBox($t('$dashboard_warning5'))

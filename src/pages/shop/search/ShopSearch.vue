@@ -413,7 +413,7 @@ export default {
     const tableNameList = [
       {
         label: $t('$shop_search_25'),
-        width: 160,
+        width: 140,
         render(h, row) {
           return h(
             <div>
@@ -429,7 +429,7 @@ export default {
       },
       {
         label: $t('$shop_search_27'),
-        width: 60,
+        width: 40,
         prop: 'region'
       },
       {
@@ -452,8 +452,7 @@ export default {
       },
       {
         label: '',
-        minWidth: '320',
-
+        minWidth: 320,
         render(h, row) {
           return h(
             <div>
@@ -470,7 +469,7 @@ export default {
       },
       {
         label: $t('$shop_search_26'),
-        width: 200,
+        minWidth: 120,
         render(h, row) {
           const arr = []
           row.cid_path_title?.forEach((item, index) => {
@@ -484,12 +483,12 @@ export default {
       },
       {
         label: $t('$shop_search_51'),
-        width: 100,
+        width: 60,
         prop: 'price',
         fitColumn: true
       },
       {
-        width: 100,
+        width: 80,
         prop: 'last_30_sales',
         headerRender() {
           return (
@@ -502,12 +501,12 @@ export default {
         fitColumn: true
       },
       {
-        width: 100,
+        width: 70,
         prop: 'hot_item_sales',
         fitColumn: true
       },
       {
-        width: 90,
+        width: 50,
         headerRender() {
           return (
             <div class="table-checkbox-header">

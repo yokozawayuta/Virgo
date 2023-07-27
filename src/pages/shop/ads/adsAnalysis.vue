@@ -198,7 +198,7 @@ export default {
       state.tableName = [
         {
           label: $t('$logDate'),
-          width: 120,
+          minWidth: 50,
           prop: 'date',
           fitCloumn: true
         }
@@ -207,9 +207,8 @@ export default {
         data[0].category_rank.forEach((item, index) => {
           const obj = {
             label: item.rank_name,
-            width: 100,
+            minWidth: 80,
             prop: 'rank' + index,
-            fitCloumn: true,
             headerRender(h, scope) {
               return h(
                 <span>
@@ -243,9 +242,8 @@ export default {
       state.tableName.push(
         {
           prop: 'shop_count',
-          width: 180,
+          minWidth: 140,
           label: $t('$shop_item_ads'),
-          fitColumn: true,
           render(h, scope) {
             return h(
               <div>
@@ -269,10 +267,8 @@ export default {
         },
         {
           label: $t('$addChangeName'),
-          width: 'auto',
-          minWidth: 300,
+          minWidth: 250,
           prop: 'ads_title',
-          fitCloumn: true,
           render(h, scope) {
             return h(
               <div>
@@ -289,9 +285,8 @@ export default {
         },
         {
           label: $t('$shop_tableName5'),
-          width: 120,
+          minWidth: 100,
           prop: 'ads_url',
-          fitCloumn: true,
           render(h, scope) {
             return (
               <span>
@@ -303,9 +298,7 @@ export default {
           }
         },
         {
-          width: 120,
-          prop: 'ads_content',
-          fitCloumn: true,
+          width: 100,
           headerRender(h, scope) {
             return h(
               <span>
