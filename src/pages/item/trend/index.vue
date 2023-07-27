@@ -89,6 +89,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { getCatalogTrend, ITEM_URL } from 'src/api/item'
 import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
+import { $t } from 'src/boot/i18n'
 import { getMonthsInRange, NDownLoad, numFormat } from 'src/util/'
 
 import { ItemBreadcrumbOld, ItemBreadCrumb } from 'src/components/pages/item/'
@@ -288,6 +289,9 @@ export default defineComponent({
 
     onMounted(() => {
       initialSetUp()
+      if (route.query.Cpage === 'amazon') {
+        document.title = $t('$asinAnalysis') + '- Nint'
+      }
     })
 
     const handleDownload = (type) => {

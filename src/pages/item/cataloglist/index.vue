@@ -23,8 +23,10 @@
 </template>
 
 <script>
-import { defineComponent, ref, provide, reactive } from 'vue'
+import { defineComponent, ref, provide, reactive, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+
+import { $t } from 'src/boot/i18n'
 
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
 import Condition from 'src/components/pages/item/catalogList/Condition.vue'
@@ -59,6 +61,11 @@ export default defineComponent({
         query: { Cpage: state.market, catalogId: state.catalogId }
       })
     }
+    onMounted(() => {
+      if (route.query.Cpage === 'amazon') {
+        document.title = $t('$asinAnalysis') + '- Nint'
+      }
+    })
     return {
       filterKeyword,
       linkTo
