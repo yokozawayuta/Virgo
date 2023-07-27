@@ -111,7 +111,7 @@ export default {
       sort_type: 'order',
       order_type: 'desc'
     })
-
+    const Width = window.innerWidth / 1218
     const state = reactive({
       defaultSort: { prop: '', order: '' },
       headerStyle: null,
@@ -124,9 +124,7 @@ export default {
     const tableNameList = [
       {
         label: $t('$shop_list_20'),
-        width: 'auto',
-        fixed: true,
-        minWidth: 300,
+        minWidth: 130,
         render(h, row) {
           let paypay = ''
           if (row.is_paypay * 1) {
@@ -165,8 +163,7 @@ export default {
       },
       {
         prop: 'main_category_title',
-        width: 100,
-        fitColumn: true,
+        minWidth: 110,
         label: '',
         children: [],
         headerRender() {
@@ -179,7 +176,8 @@ export default {
         }
       },
       {
-        width: 100,
+        width: 50 * (Width + 0.2),
+        fitColumn: true,
         headerRender() {
           let msg = ''
           if (state.market === 'rakuten') {
@@ -205,17 +203,21 @@ export default {
           )
         }
       },
-      { label: $t('$shop_list_50'), prop: 'explosive_date', width: 100 },
+      {
+        label: $t('$shop_list_50'),
+        prop: 'explosive_date',
+        width: 50 * (Width + 0.2) > 100 ? 100 : 50 * (Width + 0.2)
+      },
       {
         label: $t('$shop_list_51'),
         prop: 'item_num',
-        width: 100,
+        minWidth: 70 * Width,
         fitColumn: true,
         sortable: state.market === 'amazon' ? 'custom' : false
       },
       {
         prop: 'hot_item_num',
-        width: 100,
+        minWidth: 70 * Width,
         fitColumn: true,
         sortable: state.market === 'amazon' ? 'custom' : false,
         headerRender() {
@@ -236,7 +238,7 @@ export default {
             children: [
               {
                 prop: 'last_7_sales',
-                width: 100,
+                minWidth: 70 * Width,
                 fitColumn: true,
                 sortable: 'custom',
                 headerRender() {
@@ -256,15 +258,14 @@ export default {
                   )
                 }
               }
-            ],
-            width: 100
+            ]
           },
           {
             label: $t('$shop_list_59'),
             children: [
               {
                 prop: 'last_14_sales',
-                width: 100,
+                minWidth: 70 * Width,
                 fitColumn: true,
                 sortable: 'custom',
                 headerRender() {
@@ -284,15 +285,14 @@ export default {
                   )
                 }
               }
-            ],
-            width: 100
+            ]
           },
           {
             label: $t('$shop_list_60'),
             children: [
               {
                 prop: 'last_30_sales',
-                width: 100,
+                minWidth: 70 * Width,
                 fitColumn: true,
                 sortable: 'custom',
                 headerRender() {
@@ -312,20 +312,18 @@ export default {
                   )
                 }
               }
-            ],
-            width: 100
+            ]
           }
-        ],
-        width: 300
+        ]
       },
       {
         label: $t('$shop_list_61'),
         prop: 'notice_date',
-        width: 100,
+        width: 50 * (Width + 0.3) > 100 ? 100 : 50 * (Width + 0.3),
         sortable: 'custom'
       },
       {
-        width: 200,
+        width: 190,
         headerRender() {
           return (
             <div>
@@ -338,7 +336,6 @@ export default {
         render(h, row) {
           return (
             <div>
-              {' '}
               <Chart data={row.trend} key={row}></Chart>
             </div>
           )
@@ -347,7 +344,6 @@ export default {
       {
         label: $t('$shop_list_41'),
         width: 80,
-        fixed: 'right',
         render(h, row) {
           return (
             <div style="display: flex;justify-content: center;">
@@ -377,7 +373,6 @@ export default {
           return vnode
         },
         label: $t('$choose'),
-        fixed: 'right',
         width: 90,
         render(h, scope) {
           if (selectable(scope)) {
