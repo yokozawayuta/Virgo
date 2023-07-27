@@ -717,15 +717,31 @@ export default {
             !getAllAuthPro('AmazonStatSimpleInvisible')
         }
       }
-      allAuthLoaded.value = true
+    }
+    function handleVersion(version) {
+      localStorage.setItem('-version', version)
     }
 
     async function initAuth() {
+      const authRes = await getAllAuth()
+      if (authRes.data.code === 20000) {
+        const resData = authRes.data.data
+        handleAuth(resData)
+        handleVersion(authRes.data.authVersion)
+      }
+
       const res = await getNotices()
 
       if (res.data.code === 20000) {
         noticeMessage.value = res.data.data
       }
+
+      const params = JSON.stringify({
+        authData: authRes.data.data,
+        noticeMessage: res.data.data
+      })
+      const key = '-auth'
+      localStorage.setItem(key, params)
 
       const dateRes = await getDateRange()
       if (dateRes.data.code === 20000) {
@@ -743,18 +759,7 @@ export default {
         document.cookie = `${key}=${params}; expires=Thu, 18 Dec 2043 12:00:00 GMT; path=/; secure: true`
       }
 
-      const authRes = await getAllAuth()
-      if (authRes.data.code === 20000) {
-        const resData = authRes.data.data
-        handleAuth(resData)
-      }
-
-      const params = JSON.stringify({
-        authData: authRes.data.data,
-        noticeMessage: res.data.data
-      })
-      const key = '-auth'
-      localStorage.setItem(key, params)
+      allAuthLoaded.value = true
     }
     function clearLocalStorage() {
       for (let i = 0; i < localStorage.length; i++) {
@@ -762,12 +767,15 @@ export default {
           localStorage.removeItem(localStorage.key(i))
         }
       }
+
+      localStorage.removeItem('-version')
     }
     async function getBaseAuth() {
       const localStorageAuth = localStorage.getItem('-auth')
       if (localStorage.getItem('-auth') != null) {
         noticeMessage.value = JSON.parse(localStorageAuth).noticeMessage
         handleAuth(JSON.parse(localStorageAuth).authData)
+        allAuthLoaded.value = true
       } else {
         clearLocalStorage()
         await initAuth()

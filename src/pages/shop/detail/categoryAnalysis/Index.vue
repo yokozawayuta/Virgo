@@ -146,6 +146,7 @@ export default {
         state.level = 'leaf'
       }
       state.cidPath = cidPath
+      setMixParams()
       const params = {
         ...mixParams,
         cid_path: cidPath

@@ -1,6 +1,6 @@
 import { _post } from 'boot/axios'
 
-const BASE_URL = {
+export const BASE_URL = {
   GETALLAUTH: '/auth/get-all-auths',
   NOTICE: 'site/get-notice'
 }
