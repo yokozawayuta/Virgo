@@ -62,7 +62,7 @@ import { numFormat } from 'src/util/numFormat.js'
 import { ChartFrame, NButton } from 'src/components/'
 
 export default defineComponent({
-  name: 'NewLineChart',
+  name: 'AmazonChart',
   components: {
     ChartFrame,
     NButton
@@ -75,12 +75,12 @@ export default defineComponent({
     const route = useRoute()
     const state = reactive({
       market: route.query.Cpage || 'rakuten',
-      title: $t('$monthly') + $t('$salesIndexUnitOfYen'),
+      title: $t('$daily') + $t('$salesIndexUnitOfYen'),
       showNoData: false,
       chartId: 'day',
       result: inject('trendDailySales'),
       option: {
-        xAxis: { data: [], axisLabel: { rotate: 45 } },
+        xAxis: { data: [], axisLabel: {} },
         series: [],
         tooltip: {
           trigger: 'axis',
@@ -140,13 +140,16 @@ export default defineComponent({
     }
     const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
     const colors = [
-      '#000000',
-      '#000000',
-      '#000000',
-      '#000000',
-      '#000000',
-      '#000000',
-      '#000000'
+      '#7aace6',
+      '#3b3b3f',
+      '#9ae57a',
+      '#ea9c5a',
+      '#747de1',
+      '#de5e75',
+      '#decc58',
+      '#3e8283',
+      '#e15d54',
+      '#98e1dc'
     ]
     const generateChart = () => {
       const list = state.result
@@ -159,22 +162,19 @@ export default defineComponent({
       state.option.xAxis.data = xAxisDate
 
       const all = []
-
       state.option.series = all
-      const arrays = []
 
       list.forEach((item, index) => {
         const data = []
         item.trend?.forEach((i) => {
           data.push(i.sales)
         })
-        arrays.push(data)
         state.option.series.push({
           name: trim(item.info.item_title, 20),
           type: 'line',
           data,
           symbol: symbols[index],
-          symbolSize: 7,
+          symbolSize: 9,
           z: 999,
           smooth: false,
           itemStyle: {
@@ -205,11 +205,10 @@ export default defineComponent({
         }
       }
 
-      mergedOption.grid.bottom = '50px'
       mergedOption.yAxis = [
         {
           type: 'value',
-          name: $t('$monthly') + $t('$salesIndexUnitOfYen'),
+          name: $t('$daily') + $t('$salesIndexUnitOfYen'),
           position: 'left',
           nameLocation: 'middle',
           nameGap: 60,
@@ -230,7 +229,6 @@ export default defineComponent({
         }
       ]
       setOption(mergedOption)
-      console.log(mergedOption)
       init()
     }
 
@@ -280,7 +278,7 @@ export default defineComponent({
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
           fontSize: 12,
-          interval: 0,
+          interval: 2,
           formatter: function (value) {
             if (value.length > 11) {
               return value.slice(0, 11) + '...'
@@ -312,10 +310,10 @@ export default defineComponent({
         }
       },
       grid: {
-        left: '2.5%',
-        right: '2%',
-        top: '5%',
-        bottom: '1%',
+        left: '30px',
+        right: '0.5%',
+        top: '3%',
+        bottom: '80px',
         containLabel: true
       },
       graphic: [
@@ -323,7 +321,7 @@ export default defineComponent({
           type: 'image',
           id: 'logo',
           right: 'center',
-          bottom: '40%',
+          bottom: '55%',
           z: 3,
           bounding: 'all',
           style: {
@@ -340,7 +338,7 @@ export default defineComponent({
     }
 
     const excludePaleBlue = (color) => {
-      if (color === 'rgba(63,144,237,0.2)') {
+      if (color === 'rgba(63,144,237,0.2)' || color === '#98e1dc') {
         return '#333333'
       } else {
         return color

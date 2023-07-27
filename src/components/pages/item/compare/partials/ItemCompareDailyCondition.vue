@@ -40,6 +40,7 @@ import NButton from 'src/components/NButton.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 
 export default defineComponent({
+  name: 'AmazonCondition',
   components: {
     ConditionFrame,
     NButton,

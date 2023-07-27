@@ -14,7 +14,7 @@
     />
     <ItemCompareResultTable
       @download="handleDownload"
-      @emitSearch="fetchData"
+      @emitSearch="fetchDailyData"
       @validate="validate"
     />
   </div>
@@ -64,7 +64,8 @@ export default defineComponent({
       loading: false,
       loading2: false,
       isShop: route.path.indexOf('/shop/') > -1,
-      passValidate: true
+      passValidate: true,
+      modified: []
     })
     const dateStartRef = ref('')
     provide('dateStart', dateStartRef)
@@ -113,6 +114,8 @@ export default defineComponent({
       uic = itemData.map((item) => {
         return item.unique_item_code
       })
+      // selected item by checkbox
+      uic = state.modified?.length > 0 ? state.modified : uic
 
       const params = {
         market: state.market,
@@ -195,6 +198,12 @@ export default defineComponent({
         if (dayStartRef.value) {
           fetchDailyData()
         }
+      }
+    )
+    watch(
+      () => checkedUniqueItemCodesRef.value,
+      () => {
+        state.modified = checkedUniqueItemCodesRef.value
       }
     )
 

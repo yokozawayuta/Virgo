@@ -4,7 +4,6 @@
     :conditionState="conditionState"
     @get-result="getTrendSales"
   />
-  {{ isLoading }}
   <ItemCompareDailyChart
     v-if="market == 'amazon'"
     type="day"
@@ -24,7 +23,7 @@ import ItemCompareDailyCondition from 'src/components/pages/item/compare/partial
 
 import { initDate } from 'src/pages/shop/commonJs/date'
 export default defineComponent({
-  name: 'ItemCompareIndex',
+  name: 'ItemCompareAmazon',
   components: {
     ItemCompareDailyCondition,
     ItemCompareDailyChart
@@ -36,7 +35,6 @@ export default defineComponent({
       market: route.query?.Cpage || 'rakuten',
       uniqueItemCodes: history.state.uniqueItemCodes
     })
-    // for amazon
     const trendDailySalesRef = ref('')
     provide('trendDailySales', trendDailySalesRef)
     const isLoading = ref(false)

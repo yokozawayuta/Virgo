@@ -213,7 +213,7 @@ export default defineComponent({
           name: $t('$monthly') + $t('$salesIndexUnitOfYen'),
           position: 'left',
           nameLocation: 'middle',
-          nameGap: 50,
+          nameGap: 60,
           nameRotate: 90,
           splitLine: {
             show: true
@@ -226,7 +226,7 @@ export default defineComponent({
             fontStyle: 'normal',
             fontWeight: 'normal',
             fontFamily: 'Helvetica',
-            fontSize: 10
+            fontSize: 12
           }
         }
       ]
@@ -276,7 +276,7 @@ export default defineComponent({
           fontStyle: 'normal',
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
-          fontSize: 10,
+          fontSize: 12,
           interval: 0,
           formatter: function (value) {
             if (value.length > 11) {
@@ -304,9 +304,9 @@ export default defineComponent({
       series: [],
       legend: { show: false },
       grid: {
-        left: '2%',
-        right: '2%',
-        top: '5%',
+        left: '30px',
+        right: '0.5%',
+        top: '3%',
         bottom: '1%',
         containLabel: true
       },
