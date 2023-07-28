@@ -170,17 +170,27 @@ export default defineComponent({
     const showingType = ref(initialMarket === 'amazon' ? 1 : 2)
 
     const getMonthOptions = async () => {
+      const fourteenMonthsAgo = new Date()
+      fourteenMonthsAgo.setMonth(fourteenMonthsAgo.getMonth() - 13)
       try {
         const { data } = await getDateRangeApi({
           market: 'rakuten'
         })
         const { startMonth, endMonth } = data.data
-        const startMonthDate = new Date(startMonth)
         const endMonthDate = new Date(endMonth)
-        conditionState.monthOption = getMonthsInRange(
-          startMonthDate,
-          endMonthDate
-        )
+        if (new Date(startMonth) < fourteenMonthsAgo) {
+          const startMonthDate = fourteenMonthsAgo
+          conditionState.monthOption = getMonthsInRange(
+            startMonthDate,
+            endMonthDate
+          )
+        } else {
+          const startMonthDate = new Date(startMonth)
+          conditionState.monthOption = getMonthsInRange(
+            startMonthDate,
+            endMonthDate
+          )
+        }
       } catch (e) {
         //
       }
