@@ -132,7 +132,7 @@ function downloadExcel(oriData, fileName, sheetName = 'Sheet1') {
   for (const item in ws) {
     if (ws[item].v) {
       ws[item].s = {
-        font: { size: 32, bold: true, color: { rgb: 'FFFAA00' } },
+        font: { sz: 14, bold: true, color: { rgb: 'FFFFAA00' } },
         fill: { bgColor: { indexed: 64 }, fgColor: { rgb: 'FFFF00' } }
       }
       if (ws[item].t === 'n') {
