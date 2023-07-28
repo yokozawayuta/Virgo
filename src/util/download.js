@@ -116,10 +116,11 @@ function NDownLoad(params, url, type) {
 //   [value1,value2,value3,value4],
 //   [value1,value2,value3,value4],
 // ]
-function downloadExcle(oriData, fileName, sheetName = 'Sheet1') {
+function downloadExcel(oriData, fileName, sheetName = 'Sheet1') {
   if (!fileName) {
-    const date = new Date().toLocaleDateString()
-    fileName = date + '.xlsx'
+    const date = new Date().getTime()
+    const dateFloor = Math.floor(date / 1000)
+    fileName = `${dateFloor}.xlsx`
   } else {
     fileName = fileName + '.xlsx'
   } // 文件名称
@@ -131,8 +132,11 @@ function downloadExcle(oriData, fileName, sheetName = 'Sheet1') {
   for (const item in ws) {
     if (ws[item].v) {
       ws[item].s = {
-        font: { sz: 14, bold: true, color: { rgb: 'FFFFAA00' } },
+        font: { size: 32, bold: true, color: { rgb: 'FFFAA00' } },
         fill: { bgColor: { indexed: 64 }, fgColor: { rgb: 'FFFF00' } }
+      }
+      if (ws[item].t === 'n') {
+        ws[item].z = '#,##0'
       }
     }
   }
@@ -153,16 +157,15 @@ function downloadCsv(oriData, fileName) {
   // 链接赋值
   el.href = url
   if (!fileName) {
-    const date = new Date().toLocaleDateString()
-    fileName = date
+    fileName = new Date().getTime()
   }
-  el.download = fileName + '.csv'
+  el.download = `${fileName}.csv`
   // 必须点击否则不会下载
   el.click()
   // 移除链接释放资源
   urlObject.revokeObjectURL(url)
 }
 
-export { downloadExcle, downloadCsv }
+export { downloadExcel, downloadCsv }
 
 export { NDownLoad }
