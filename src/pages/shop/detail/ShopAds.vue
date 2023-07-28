@@ -96,10 +96,10 @@ export default {
       {
         label: $t('$shop_detail_1'),
         prop: 'date',
-        width: 120
+        minWidth: 50
       },
       {
-        width: 150,
+        minWidth: 120,
         headerRender() {
           let msg
           if (state.market === 'rakuten') {
@@ -125,7 +125,7 @@ export default {
             </div>
           )
         },
-        width: 120,
+        width: 80,
         render(h, row) {
           if (row.explosive_index >= 2) {
             return (
@@ -155,7 +155,7 @@ export default {
       {
         label: $t('$shop_detail_10'),
         prop: 'date',
-        minWidth: 150,
+        minWidth: 70,
         fitColumn: true,
         render(h, row) {
           if (row.rakuten_event && row.rakuten_event.length > 0) {
@@ -174,8 +174,7 @@ export default {
       },
       {
         label: $t('$shop_detail_11'),
-        prop: 'date',
-        minWidth: 150,
+        minWidth: 130,
         render(h, row) {
           const result = []
           Object.keys(row.shop_ad || {}).forEach((key) => {
@@ -193,8 +192,7 @@ export default {
       },
       {
         label: $t('$shop_detail_12'),
-        prop: 'date',
-        minWidth: 150,
+        minWidth: 130,
         render(h, row) {
           const result = []
           Object.keys(row.item_ad || {}).forEach((key) => {
@@ -212,7 +210,7 @@ export default {
       },
       {
         label: $t('$shop_detail_13'),
-        width: 100,
+        width: 80,
         fitColumn: true,
         render(h, row) {
           return (
@@ -227,7 +225,7 @@ export default {
       },
       {
         label: $t('$shop_detail_14'),
-        width: 100,
+        width: 80,
         fitColumn: true,
         render(h, row) {
           return (
@@ -241,7 +239,7 @@ export default {
         }
       },
       {
-        width: 150,
+        minWidth: 100,
         render(h, row) {
           return (
             <span
@@ -266,7 +264,7 @@ export default {
         }
       },
       {
-        width: 150,
+        minWidth: 100,
         render(h, row) {
           return (
             <span
@@ -289,11 +287,11 @@ export default {
       {
         label: $t('$shop_detail_19'),
         prop: 'shop_point',
-        width: 140
+        minWidth: 70
       },
       {
         label: $t('$shop_detail_20'),
-        width: 150,
+        minWidth: 80,
         render(h, row) {
           return (
             <span

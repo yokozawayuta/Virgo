@@ -140,7 +140,16 @@ export default defineComponent({
               class: 'each-check',
               style: 'transform: scale(1.4);'
             })
-            return vnode
+            return h(
+              ElTooltip,
+              {
+                content: $t('$displayToggleSwitch'),
+                effect: 'light',
+                offset: 1,
+                'popper-class': 'tooltip'
+              },
+              () => [h(vnode)]
+            )
           }
         },
         // operation
@@ -163,13 +172,23 @@ export default defineComponent({
                   {
                     class: 'shop-operate',
                     onClick: () => {
+                      const myState = {
+                        catalogId: state.catalogId,
+                        catalogTitle: state.catalogTitle,
+                        item_title: scope.item_title,
+                        unique_item_code: scope.unique_item_code
+                      }
                       const query = {
                         Cpage: state.market,
                         catalogId: state.catalogId,
                         unique_item_code: scope.unique_item_code,
                         platform_shop_code: ''
                       }
-                      linkTo('itemRankTrend', query)
+                      if (state.market !== 'amazon') {
+                        linkTo('itemRankTrend', myState, query)
+                      } else {
+                        linkTo('itemPriceTrend', myState, query)
+                      }
                     }
                   },
                   $t('$shop_operate')
@@ -316,8 +335,8 @@ export default defineComponent({
     const count = () => {
       return i++
     }
-    const linkTo = (name, query) => {
-      router.push({ name, query })
+    const linkTo = (name, state, query) => {
+      router.push({ name, state, query })
     }
 
     const emitSearch = () => {

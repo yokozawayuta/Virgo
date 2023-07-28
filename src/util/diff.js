@@ -83,39 +83,33 @@ export function setShopSession(key, data) {
     sessionStorage.setItem('shopCode', JSON.stringify(obj))
   }
 }
-// 节流
-export function _throttle(fn) {
-  let last
-  let timer
-  return function () {
-    const th = this
-    const args = arguments
-    const now = +new Date()
-    if (last && now - last < 1000) {
-      clearTimeout(timer)
-      timer = setTimeout(function () {
-        last = now
-        fn.apply(th, args)
-      }, 1000)
+
+// 日期间隔必须小于等于m個月
+export function dayRangInMonth(dateStart, dateEnd, m) {
+  const diffyear =
+    new Date(dateEnd).getFullYear() - new Date(dateStart).getFullYear()
+  const diffmonth =
+    diffyear * 12 +
+    new Date(dateEnd).getMonth() -
+    new Date(dateStart).getMonth()
+  if (diffmonth > m) {
+    return false
+  } else {
+    const diffDay = new Date(dateEnd).getDate() - new Date(dateStart).getDate()
+    if (diffmonth < m || (diffmonth === m && diffDay <= 0)) {
+      return true
     } else {
-      last = now
-      fn.apply(th, args)
+      return false
     }
   }
 }
-// 防抖
-export function _debounce(fn) {
-  const delay = 1000
-  let timer
-  return function () {
-    const th = this
-    const args = arguments
-    if (timer) {
-      clearTimeout(timer)
-    }
-    timer = setTimeout(function () {
-      timer = null
-      fn.apply(th, args)
-    }, delay)
+// 传入的日期必须都有值, 结束日期比开始日期大
+export function dateIsSameOrBefore(dateStart, dateEnd, param) {
+  dateStart = new Date(dateStart).getTime()
+  dateEnd = new Date(dateEnd).getTime()
+  if (dateStart > dateEnd) {
+    return false
+  } else {
+    return true
   }
 }

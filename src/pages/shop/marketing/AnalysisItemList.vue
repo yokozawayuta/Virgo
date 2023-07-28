@@ -169,7 +169,6 @@ export default {
       // img 商品名 category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
       {
         label: $t('$itemName'),
-        fixed: true,
         width: 70,
         render(h, scope) {
           return <img src={scope.item_image} width="60" height="60" />
@@ -177,9 +176,7 @@ export default {
       },
       {
         label: $t('$itemName'),
-        width: 'auto',
-        fixed: true,
-        minWidth: 260,
+        minWidth: 170,
         render(h, scope) {
           return (
             <div class="table-title">
@@ -194,7 +191,7 @@ export default {
       },
       {
         label: $t('$category'),
-        width: 180,
+        minWidth: 120,
         render(h, scope) {
           return h(
             <div class="table-category">
@@ -221,13 +218,12 @@ export default {
       {
         label: $t('$price2'),
         prop: 'price',
-        width: 100,
-        fitColumn: true
+        minWidth: 60
       },
       {
         label: $t('$point'),
         prop: 'point',
-        width: 80,
+        minWidth: 30,
         render(h, scope) {
           return h(
             <div>
@@ -239,12 +235,12 @@ export default {
           )
         }
       },
-      { label: $t('$shop_tableName12'), prop: 'category_title', width: 120 },
-      { label: $t('$shop_tableName12'), prop: 'now_rank', width: 100 },
+      { label: $t('$shop_tableName12'), prop: 'category_title', minWidth: 80 },
+      { label: $t('$shop_tableName12'), prop: 'now_rank', minWidth: 60 },
       {
         label: $t('$shop_tableName12'),
         prop: 'change_rank',
-        width: 100,
+        minWidth: 60,
         render(h, scope) {
           return h(
             <span class="table-price">
@@ -268,8 +264,7 @@ export default {
       {
         label: $t('$shop_tableName13'),
         prop: 'title_change_count',
-        width: 120,
-        fitColumn: true,
+        minWidth: 70,
         render(h, scope) {
           return h(
             <span
@@ -284,8 +279,7 @@ export default {
       {
         label: $t('$shop_tableName14'),
         prop: 'price_change_count',
-        width: 120,
-        fitColumn: true,
+        minWidth: 70,
         render(h, scope) {
           return h(
             <span
@@ -300,8 +294,7 @@ export default {
       {
         label: $t('$shop_tableName15'),
         prop: 'point_change_count',
-        width: 120,
-        fitColumn: true,
+        minWidth: 70,
         render(h, scope) {
           return h(
             <span
@@ -315,8 +308,7 @@ export default {
       },
       {
         prop: 'shop_count',
-        minWidth: 200,
-        fixed: 'right',
+        minWidth: 140,
         label: $t('$shop_item_ads'),
         render(h, scope) {
           return h(
@@ -343,7 +335,6 @@ export default {
       {
         label: $t('$operate'),
         width: 100,
-        fixed: 'right',
         render(h, scope) {
           return h(
             <div>

@@ -279,18 +279,16 @@ export default {
       state.tableName = [
         {
           label: $t('$logDate'),
-          width: 120,
-          prop: 'date',
-          fitCloumn: true
+          minWidth: 40,
+          prop: 'date'
         }
       ]
       if (data[0].category_rank.length > 0) {
         data[0].category_rank.forEach((item, index) => {
           const obj = {
             label: item.rank_name,
-            minWidth: 120,
-            prop: 'rank' + index,
-            fitCloumn: true
+            minWidth: 70,
+            prop: 'rank' + index
           }
           state.tableName.push(obj)
         })
@@ -299,18 +297,17 @@ export default {
         state.tableName.push(
           {
             label: $t('$shop_tableName1'),
-            width: 150,
+            minWidth: 100,
             prop: 'ads_type'
           },
           {
             label: $t('$shop_tableName2'),
-            width: 'auto',
-            minWidth: 200,
+            minWidth: 120,
             prop: 'ads_title'
           },
           {
             label: $t('$shop_tableName3'),
-            width: 140,
+            minWidth: 140,
             prop: 'ads_url',
             render(h, scope) {
               return (
@@ -322,7 +319,7 @@ export default {
           },
           {
             label: $t('$shop_tableName4'),
-            width: 200,
+            minWidth: 140,
             prop: 'ads_content'
           }
         )
@@ -336,7 +333,7 @@ export default {
           {
             label: $t('$shop_tableName2'),
             width: 'auto',
-            minWidth: 200,
+            minWidth: 150,
             prop: 'ads_title'
           }
         )
@@ -347,7 +344,7 @@ export default {
               state.market === 'yahoo'
                 ? $t('$shop_marketing_18')
                 : $t('$itemName'),
-            minWidth: 150,
+            minWidth: 180,
             prop: 'item_title'
           },
           {
@@ -355,7 +352,7 @@ export default {
               state.market === 'yahoo'
                 ? $t('$shop_marketing_19')
                 : $t('$shop_tableName23'),
-            width: 70,
+            width: 80,
             render(h, scope) {
               if (scope.item_image) {
                 return <img src={scope.item_image} width="60" height="60" />
@@ -366,16 +363,16 @@ export default {
         if (state.market === 'rakuten') {
           state.tableName.push({
             label: $t('$shop_tableName24'),
-            minWidth: 70,
+            minWidth: 120,
             children: [
               {
                 label: $t('$shop_tableName25'),
-                minWidth: 200,
+                minWidth: 150,
                 prop: 'charge_word'
               },
               {
                 label: $t('$shop_tableName26'),
-                minWidth: 200,
+                minWidth: 180,
                 prop: 'rpp_word',
                 render(h, scope) {
                   return h(

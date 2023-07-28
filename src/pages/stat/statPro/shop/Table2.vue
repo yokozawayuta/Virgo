@@ -123,15 +123,12 @@ export default {
           label: props.isSimple
             ? $t('$hotShop_table2')
             : $t('$hotShop_table13'),
-          width: 60,
-          fixed: true,
+          minWidth: 30,
           prop: 'index'
         },
         {
           label: $t('$hotShop_table3'),
-          width: 'auto',
-          minWidth: 300,
-          fixed: true,
+          minWidth: 200,
           prop: 'shop',
           render(h, row) {
             return (
@@ -147,42 +144,41 @@ export default {
         },
         {
           label: $t('$hotShop_table6'),
-          width: 100,
+          minWidth: 40,
           prop: 'region'
         },
         {
           label: $t('$trend_index9'),
-          width: 90,
+          minWidth: 60,
           fitColumn: true,
           prop: 'price'
         },
         {
           label: $t('$hotShop_table14'),
-          width: 130,
+          minWidth: 80,
           fitColumn: true,
           prop: 'sales'
         },
         {
           label: $t('$hotShop_table15'),
-          width: 100,
+          minWidth: 80,
           fitColumn: true,
           prop: 'num'
         },
         {
           label: $t('$hotShop_table16'),
-          width: 100,
+          minWidth: 80,
           fitColumn: true,
           prop: 'sales_share'
         },
         {
           label: $t('$hotShop_table17'),
-          width: 130,
+          minWidth: 80,
           fitColumn: true,
           prop: 'num_share'
         },
         {
-          width: 150,
-          fixed: 'right',
+          width: 120,
           headerRender() {
             return (
               <div>
@@ -237,7 +233,7 @@ export default {
       if (!props.isTag && props.market !== 'amazontree') {
         state.tableName.splice(8, 0, {
           label: $t('$hotShop_table18'),
-          width: 150,
+          width: 100,
           fitColumn: true,
           prop: 'hot_item_num'
         })

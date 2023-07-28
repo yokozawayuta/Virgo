@@ -63,6 +63,8 @@ import {
 } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
+import { $t } from 'src/boot/i18n'
+
 import { ItemBreadcrumbOld, ItemBreadCrumb } from 'src/components/pages/item/'
 import Condition from 'src/components/pages/item/itemList/Condition.vue'
 import ResultTable from 'src/components/pages/item/itemList/Table.vue'
@@ -142,9 +144,11 @@ export default defineComponent({
       if (status.length) {
         compareItemsRef.value = status
       }
+      if (route.query.Cpage === 'amazon') {
+        document.title = $t('$asinAnalysis') + '- Nint'
+      }
     })
-    // FIXME:
-    // 古いパンくずリストを使うかどうか
+
     const isOld = true
     const currentBreadCrumb = ref([])
     return {

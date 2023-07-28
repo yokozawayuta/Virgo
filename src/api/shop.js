@@ -54,7 +54,7 @@ export function getShopTrendSales(params) {
   if (params.date_type === 'day') {
     rules.push({
       key: 'date_start',
-      rules: ['dayRangInTwoMonth'],
+      rules: ['dayRangIn14Month'],
       params: ['date_start', 'date_end'],
       errorHandle: () => {
         messageBox($t('$compare_info5'))
