@@ -1,6 +1,13 @@
 <template>
   <ConditionFrame icon="fas fa-sliders-h">
-    <el-form class="shop-form" label-position="left" label-width="70px">
+    <el-form
+      class="shop-form"
+      label-position="left"
+      label-width="70px"
+      :model="ruleForm"
+      :rules="rules"
+      ref="formRef"
+    >
       <el-form-item prop="Col.prop" :label="$t('$shop_ads_type')">
         <NSelect
           v-model="adType"
@@ -13,12 +20,12 @@
           class="select-Width3"
         ></NSelect>
       </el-form-item>
-      <el-form-item :label="$t('$logDate')">
+      <el-form-item :label="$t('$logDate')" prop="date">
         <NDatePicker v-model="dateStart" :clearable="false"></NDatePicker>
         <span class="b-margin10">〜</span>
         <NDatePicker v-model="dateEnd" :clearable="false"></NDatePicker>
       </el-form-item>
-      <span @click="getData('search', '')" class="shop-search">
+      <span @click="submitForm" class="shop-search">
         {{ $t('$search') }}
       </span>
     </el-form>
@@ -59,10 +66,11 @@ import { useRouter } from 'vue-router'
 
 import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
-import { cloneDeep } from 'lodash'
+import { cloneDeep, debounce } from 'lodash'
 
 import { getAnalysisItemAd } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
+import { dateIsSameOrBefore, dayRangInMonth } from 'src/util'
 import { NDownLoad } from 'src/util/download'
 
 import ChartFrame from 'src/components/ChartFrame'
@@ -111,7 +119,37 @@ export default {
         : '',
       platform_shop_code: route.currentRoute.value.query?.platform_shop_code
         ? decodeURIComponent(route.currentRoute.value.query?.platform_shop_code)
-        : ''
+        : '',
+      ruleForm: {
+        dateStart: '',
+        dateEnd: ''
+      },
+      formRef: null
+    })
+    const validatePass = (rule, value, callback) => {
+      if (!state.dateStart || !state.dateEnd) {
+        callback(new Error($t('$compare_info7')))
+      } else {
+        const flag1 = dateIsSameOrBefore(state.dateStart, state.dateEnd)
+        if (!flag1) {
+          callback(new Error($t('$compare_info7')))
+          return
+        }
+        const flag2 = dayRangInMonth(state.dateStart, state.dateEnd, 14)
+        if (!flag2) {
+          callback(new Error($t('$compare_info6')))
+          return
+        }
+        callback()
+      }
+    }
+    const rules = reactive({
+      date: [
+        {
+          validator: validatePass,
+          trigger: 'blur'
+        }
+      ]
     })
     if (route.currentRoute.value.query.ad_type) {
       state.adType = route.currentRoute.value.query.ad_type.split('-')[0] * 1
@@ -237,25 +275,13 @@ export default {
           info
         )
       } else {
-        if (
-          params.date_start === state.dateStart &&
-          params.date_end === state.dateEnd &&
-          params.ad_type === state.adType + '-' + state.adType1
-        ) {
-          // 页面条件不变
-          state.loading = true
-          setTimeout(() => {
-            state.loading = false
-          }, 1000)
-        } else {
-          params.ad_type = state.adType + '-' + state.adType1
-          params.date_start = state.dateStart
-          params.date_end = state.dateEnd
-          params.unique_item_codes = state.unique_item_code
-            ? [state.unique_item_code]
-            : []
-          getTableData()
-        }
+        params.ad_type = state.adType + '-' + state.adType1
+        params.date_start = state.dateStart
+        params.date_end = state.dateEnd
+        params.unique_item_codes = state.unique_item_code
+          ? [state.unique_item_code]
+          : []
+        getTableData()
       }
     }
     function getTableData() {
@@ -409,10 +435,20 @@ export default {
         }
       }
     }
+    const submitForm = debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          getData('search', '')
+        } catch (error) {}
+      }
+    }, 1000)
     return {
       ...toRefs(state),
       spanMethod,
-      getData
+      getData,
+      submitForm,
+      rules
     }
   }
 }

@@ -1,6 +1,13 @@
 <template>
   <ConditionFrame icon="fas fa-sliders-h">
-    <el-form class="shop-form" label-position="left" label-width="70px">
+    <el-form
+      class="shop-form"
+      label-position="left"
+      label-width="70px"
+      :model="ruleForm"
+      :rules="rules"
+      ref="formRef"
+    >
       <el-form-item :label="$t('$trackType')">
         <NSelect
           v-model="type"
@@ -8,14 +15,14 @@
           class="select-Width1"
         ></NSelect>
       </el-form-item>
-      <el-form-item :label="$t('$logDate')">
+      <el-form-item :label="$t('$logDate')" prop="date">
         <div class="table-checkbox-header">
           <NDatePicker v-model="dateStart" :clearable="false"></NDatePicker>
           <span class="b-margin10">〜</span>
           <NDatePicker v-model="dateEnd" :clearable="false"></NDatePicker>
         </div>
       </el-form-item>
-      <span @click="getData('search', '')" class="shop-search">
+      <span @click="submitForm" class="shop-search">
         {{ $t('$search') }}
       </span>
     </el-form>
@@ -74,11 +81,17 @@ import { computed, reactive, toRefs } from 'vue'
 import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
+import { debounce } from 'lodash'
 
 import { getTrackData } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
-import { getHtml, filterParams } from 'src/util/diff'
+import {
+  getHtml,
+  filterParams,
+  dateIsSameOrBefore,
+  dayRangInMonth
+} from 'src/util/diff'
 import { NDownLoad } from 'src/util/download'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
@@ -138,7 +151,37 @@ export default {
         ? route.query?.date_end
         : route.query?.date
         ? route.query?.date
-        : ''
+        : '',
+      ruleForm: {
+        dateStart: '',
+        dateEnd: ''
+      },
+      formRef: null
+    })
+    const validatePass = (rule, value, callback) => {
+      if (!state.dateStart || !state.dateEnd) {
+        callback(new Error($t('$compare_info7')))
+      } else {
+        const flag1 = dateIsSameOrBefore(state.dateStart, state.dateEnd)
+        if (!flag1) {
+          callback(new Error($t('$compare_info7')))
+          return
+        }
+        const flag2 = dayRangInMonth(state.dateStart, state.dateEnd, 14)
+        if (!flag2) {
+          callback(new Error($t('$compare_info6')))
+          return
+        }
+        callback()
+      }
+    }
+    const rules = reactive({
+      date: [
+        {
+          validator: validatePass,
+          trigger: 'blur'
+        }
+      ]
     })
     if (state.market === 'yahoo') {
       state.typeList = [
@@ -491,12 +534,6 @@ export default {
       if (type === 'download') {
         NDownLoad({ ...params, dl_type: info }, '/shop/get-track-data', info)
       } else if (type === 'search') {
-        if (
-          new Date(state.dateStart).getTime() >
-          new Date(state.dateEnd).getTime()
-        ) {
-          state.dateEnd = state.dateStart
-        }
         params.cid_path = ''
         state.cidPath = ''
         params.date_start = state.dateStart
@@ -576,6 +613,14 @@ export default {
       state.dateStart = params.date_start
       state.dateEnd = params.date_end
     }
+    const submitForm = debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          getData('search', '')
+        } catch (error) {}
+      }
+    }, 1000)
     return {
       ...toRefs(state),
       loading,
@@ -588,7 +633,9 @@ export default {
       getData,
       goToCompare,
       headerMethod,
-      handleCurrentChange
+      handleCurrentChange,
+      rules,
+      submitForm
     }
   }
 }
