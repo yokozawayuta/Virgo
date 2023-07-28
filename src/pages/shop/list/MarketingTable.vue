@@ -149,7 +149,7 @@ export default {
           }
         },
         {
-          width: 65 * Width,
+          width: 110,
           children: [],
           headerRender() {
             let msg = ''
@@ -380,7 +380,7 @@ export default {
         },
         {
           label: $t('$shop_list_41'),
-          width: 80,
+          width: 110,
           render(h, row) {
             if (!row.marketing_flag) {
               return (

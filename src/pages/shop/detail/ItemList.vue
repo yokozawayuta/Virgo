@@ -566,7 +566,7 @@ export default {
         },
         {
           label: $t('$operate'),
-          width: 50,
+          width: 60,
           render(h, scope) {
             return h(
               <span
