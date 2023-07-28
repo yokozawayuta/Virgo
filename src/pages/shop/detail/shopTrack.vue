@@ -220,7 +220,7 @@ export default {
           {
             label: $t('$itemName'),
             width: 'auto',
-            minWidth: 300,
+            minWidth: 250,
             render(h, scope) {
               return (
                 <div class="table-title">
@@ -235,8 +235,7 @@ export default {
           },
           {
             label: $t('$confirmItem'),
-            minWidth: 100,
-            fitColumn: true,
+            minWidth: 30,
             render(h, scope) {
               return (
                 <span
@@ -252,7 +251,7 @@ export default {
           },
           {
             label: $t('$category'),
-            width: 280,
+            minWidth: 150,
             render(h, scope) {
               return h(
                 <div class="table-category">
@@ -278,13 +277,13 @@ export default {
           },
           {
             label: $t('$oldPrice'),
-            width: 150,
+            width: 100,
             prop: 'pre_price',
             fitColumn: true
           },
           {
             label: $t('$newPrice'),
-            width: 150,
+            width: 100,
             prop: 'after_price',
             fitColumn: true,
             render(h, scope) {
@@ -313,15 +312,14 @@ export default {
           // img 商品名 单品确认 category 旧商品名， 現在価格 日期
           {
             label: $t('$itemName'),
-            minWidth: 70,
+            width: 80,
             render(h, scope) {
               return <img src={scope.item_image} width="60" height="60" />
             }
           },
           {
             label: $t('$shop_tableName16'),
-            width: 'auto',
-            minWidth: 300,
+            minWidth: 250,
             render(h, scope) {
               return (
                 <div class="table-title">
@@ -336,8 +334,7 @@ export default {
           },
           {
             label: $t('$confirmItem'),
-            minWidth: 100,
-            fitColumn: true,
+            minWidth: 40,
             render(h, scope) {
               return (
                 <span
@@ -353,7 +350,7 @@ export default {
           },
           {
             label: $t('$category'),
-            width: 280,
+            minWidth: 150,
             render(h, scope) {
               return h(
                 <div class="table-category">
@@ -379,7 +376,7 @@ export default {
           },
           {
             label: $t('$shop_old_item_name'),
-            width: 300,
+            minWidth: 250,
             prop: 'after_title',
             render(h, scope) {
               return h(
@@ -398,7 +395,7 @@ export default {
           {
             label: $t('$AdjustDate'),
             prop: 'update_date',
-            width: 120
+            width: 100
           }
         ]
       } else {
@@ -406,15 +403,14 @@ export default {
           // img 商品名 category 日期
           {
             label: $t('$itemName'),
-            minWidth: 70,
+            width: 70,
             render(h, scope) {
               return <img src={scope.item_image} width="60" height="60" />
             }
           },
           {
             label: $t('$itemName'),
-            width: 'auto',
-            minWidth: 300,
+            minWidth: 250,
             render(h, scope) {
               return (
                 <div class="table-title">
@@ -429,7 +425,7 @@ export default {
           },
           {
             label: $t('$category'),
-            width: 280,
+            minWidth: 200,
             render(h, scope) {
               return h(
                 <div class="table-category">
@@ -455,13 +451,13 @@ export default {
           },
           {
             label: $t('$price2'),
-            width: 150,
+            width: 100,
             prop: 'price',
             fitColumn: true
           },
           {
             label: $t('$logDate'),
-            width: 200,
+            width: 100,
             prop: 'update_date',
             fitColumn: true
           }

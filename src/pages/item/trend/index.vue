@@ -36,7 +36,18 @@
       </div>
     </div>
     <div class="main-box">
+      <AmazonCondition
+        v-if="initialMarket == 'amazon'"
+        icon="fas fa-sliders-h"
+        :conditionState="conditionState"
+        @update-start-month="updateStartMonth"
+        @update-end-month="updateEndMonth"
+        @update-report-type="updateReportType"
+        @get-result="getResult"
+        :passValidate="passValidate"
+      />
       <Condition
+        v-else
         icon="fas fa-sliders-h"
         :conditionState="conditionState"
         @update-start-month="updateStartMonth"
@@ -47,9 +58,17 @@
         @get-result="getResult"
         :passValidate="passValidate"
       />
-      <Result
+      <AmazonResult
+        v-if="initialMarket == 'amazon'"
         :isLoading="isLoading"
-        :reportType="conditionState.reportType"
+        :reportType="showingType"
+        :resultState="resultState"
+        @download="handleDownload"
+      />
+      <Result
+        v-else
+        :isLoading="isLoading"
+        :reportType="showingType"
         :resultState="resultState"
         @download="handleDownload"
       />
@@ -70,9 +89,12 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { getCatalogTrend, ITEM_URL } from 'src/api/item'
 import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
+import { $t } from 'src/boot/i18n'
 import { getMonthsInRange, NDownLoad, numFormat } from 'src/util/'
 
 import { ItemBreadcrumbOld, ItemBreadCrumb } from 'src/components/pages/item/'
+import AmazonCondition from 'src/components/pages/item/trend/AmazonCondition.vue'
+import AmazonResult from 'src/components/pages/item/trend/AmazonResult.vue'
 import Condition from 'src/components/pages/item/trend/Condition.vue'
 import Result from 'src/components/pages/item/trend/Result.vue'
 
@@ -83,6 +105,8 @@ export default defineComponent({
     ItemBreadcrumbOld,
     ItemBreadCrumb,
     Condition,
+    AmazonCondition,
+    AmazonResult,
     Result
   },
   inheritAttrs: false,
@@ -136,12 +160,14 @@ export default defineComponent({
       endMonth: '',
       endDate: '',
       market: initialMarket,
-      reportType: 2,
+      reportType: initialMarket === 'amazon' ? 1 : 2,
       startDate: '',
       startMonth: '',
       monthOption: [],
       passValidate: true
     })
+
+    const showingType = ref(initialMarket === 'amazon' ? 1 : 2)
 
     const getMonthOptions = async () => {
       try {
@@ -227,7 +253,14 @@ export default defineComponent({
         params.date_start = conditionState.startMonth
         params.date_end = conditionState.endMonth
       }
+      // amazonの場合は常にmonth
+      if (initialMarket === 'amazon') {
+        params.date_type = 'month'
+        params.date_start = conditionState.startMonth
+        params.date_end = conditionState.endMonth
+      }
       try {
+        showingType.value = conditionState.reportType
         const { data } = await getCatalogTrend(params)
         resultState.value = formatter(data.data.list).reverse()
       } catch (e) {
@@ -256,6 +289,9 @@ export default defineComponent({
 
     onMounted(() => {
       initialSetUp()
+      if (route.query.Cpage === 'amazon') {
+        document.title = $t('$asinAnalysis') + '- Nint'
+      }
     })
 
     const handleDownload = (type) => {
@@ -270,6 +306,12 @@ export default defineComponent({
         dl_type: type
       }
       if (conditionState.reportType === 1) {
+        params.date_start = conditionState.startMonth
+        params.date_end = conditionState.endMonth
+      }
+      // amazonの場合は常にmonth
+      if (initialMarket === 'amazon') {
+        params.date_type = 'month'
         params.date_start = conditionState.startMonth
         params.date_end = conditionState.endMonth
       }
@@ -310,6 +352,8 @@ export default defineComponent({
       conditionState,
       resultState,
       isLoading,
+      initialMarket,
+      showingType,
       updateStartMonth,
       updateEndMonth,
       updateStartDate,

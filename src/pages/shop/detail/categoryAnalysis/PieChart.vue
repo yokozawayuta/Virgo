@@ -1,11 +1,13 @@
 <template>
   <div>
     <div v-if="showType === 'sales'" class="total">
+      {{ data.summary.cid_path_name }}
       {{
         $t('$shop_detail_44', { value: formatSalesUnit(data.summary.sales, 2) })
       }}
     </div>
     <div v-else class="total">
+      {{ data.summary.cid_path_name }}
       {{
         $t('$shop_detail_45', { value: numFormat(data.summary.hot_item_num) })
       }}

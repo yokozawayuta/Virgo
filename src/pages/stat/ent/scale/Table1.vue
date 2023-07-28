@@ -28,6 +28,13 @@
       >
         <NormalBtn
           class="btn"
+          label="XLS ALL"
+          iconLeft="fas fa-download"
+          @click.stop="emitDownload('xls_all')"
+          v-if="getAllAuthEnt('XLSall')"
+        ></NormalBtn>
+        <NormalBtn
+          class="btn"
           label="XLS DL"
           iconLeft="fas fa-download"
           @click.stop="emitDownload('xls')"
@@ -37,13 +44,6 @@
           label="CSV DL"
           iconLeft="fas fa-download"
           @click.stop="emitDownload('csv')"
-        ></NormalBtn>
-        <NormalBtn
-          class="btn"
-          label="XLS ALL"
-          iconLeft="fas fa-download"
-          @click.stop="emitDownload('xls_all')"
-          v-if="getAllAuthEnt('XLSall')"
         ></NormalBtn>
       </template>
     </ChartFrame>
@@ -121,9 +121,8 @@ export default {
       state.tableName = [
         {
           label: '',
-          width: 'auto',
           prop: 'title',
-          minWidth: '',
+          minWidth: '40%',
           render(h, row) {
             return <div style="font-weight:700">{row.title}</div>
           }
@@ -133,13 +132,13 @@ export default {
             props.showType === 'sales'
               ? $t('$trend_table4')
               : $t('$trend_table5'),
-          width: '10%',
+          minWidth: '30%',
           fitColumn: true,
           prop: props.showType
         },
         {
           label: $t('$trend_table3'),
-          width: '10%',
+          minWidth: '30%',
           fitColumn: true,
           prop: props.showType + '_share'
         }

@@ -75,6 +75,7 @@ export default defineComponent({
       chartId: 'rankline',
       styleHeight: { height: 'auto', minHeight: '550px' },
       result: inject('trendRankResult'),
+      max: 0,
       option: {
         xAxis: { data: [], axisLabel: { rotate: 45 } },
         series: []
@@ -104,6 +105,9 @@ export default defineComponent({
         item?.category_rank.forEach((i, index2) => {
           const data = []
           i.trend.forEach((item3, index3) => {
+            if (item3.rank > state.max) {
+              state.max = item3.rank
+            }
             const rank = item3.rank === 0 ? 1005 : item3.rank
             data.push(rank)
           })
@@ -173,20 +177,23 @@ export default defineComponent({
 
       mergedOption.legend =
         state.option.series?.length > 29 ? noLegend : normalLegend
-
       const bottomMargin = () => {
         if (state.option.series?.length > 29) {
           return '10px'
+        } else if (state.option.series?.length > 14) {
+          return '120px'
         } else if (state.option.series?.length > 9) {
-          return '170px'
+          return '100px'
         } else {
-          return '90px'
+          return '80px'
         }
       }
       mergedOption.grid.bottom = bottomMargin()
 
       const fitHeight = () => {
         if (state.option.series?.length > 29) {
+          return { height: 'auto', minHeight: '550px' }
+        } else if (state.option.series?.length > 14) {
           return { height: 'auto', minHeight: '550px' }
         } else if (state.option.series?.length > 9) {
           return { height: 'auto', minHeight: '550px' }
@@ -213,11 +220,11 @@ export default defineComponent({
           type: 'value',
           inverse: true,
           min: 1,
-          max: 1000,
+          max: state.max,
           name: $t('$daily') + $t('$ranking'),
           position: 'left',
           nameLocation: 'middle',
-          nameGap: 40,
+          nameGap: 35,
           nameRotate: 90,
           splitLine: {
             show: true
@@ -285,7 +292,7 @@ export default defineComponent({
           fontStyle: 'normal',
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
-          fontSize: 10,
+          fontSize: 12,
           interval: 0,
           formatter: function (value) {
             if (value.length > 11) {
@@ -313,9 +320,9 @@ export default defineComponent({
       series: [],
       legend: { show: true },
       grid: {
-        left: '2%',
-        right: '2%',
-        top: '5%',
+        left: '30px',
+        right: '0.5%',
+        top: '3%',
         bottom: '1%',
         containLabel: true
       },

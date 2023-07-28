@@ -33,12 +33,12 @@
 <script>
 import { computed, defineComponent } from 'vue'
 
+import { $t } from 'src/boot/i18n'
 import { ChartFrame } from 'src/components'
 import store from 'src/store/index.js'
 
 import NButton from 'src/components/NButton.vue'
 import NTable from 'src/components/NTable.vue'
-
 export default defineComponent({
   components: {
     NButton,
@@ -99,13 +99,30 @@ export default defineComponent({
           ]
         }
       }
-
+      const getScopedValue = (scope, index) => {
+        const fontStyle =
+          scope['genre_rank_' + index] === $t('$outOfRange')
+            ? 'color:red'
+            : 'color:inherit'
+        return [scope['genre_rank_' + index], fontStyle]
+      }
       // 下層ジャンルのヘッダー
       const allGenresHeader = categoryRanks
         .map((element, index) => {
           return {
             label: element.cid_path_title,
-            prop: `genre_rank_${index}`
+            prop: `genre_rank_${index}`,
+            render(h, scope) {
+              return h(() => [
+                h(
+                  'span',
+                  {
+                    style: getScopedValue(scope, index)[1]
+                  },
+                  getScopedValue(scope, index)[0]
+                )
+              ])
+            }
           }
         })
         .splice(1, categoryRanks.length - 1)
@@ -117,16 +134,16 @@ export default defineComponent({
           price: prices[index].value,
           minPrice: minPrices[index].value
         }
-
         for (let i = 0; i < categoryRanks.length; i++) {
           const rankIndex = `genre_rank_${i}`
           data[rankIndex] =
             categoryRanks[i].trend[index].rank === 0
-              ? '圏外'
+              ? $t('$outOfRange')
               : categoryRanks[i].trend[index].rank
         }
         return data
       })
+      console.log(result)
 
       const tableName = [
         {
@@ -153,7 +170,22 @@ export default defineComponent({
               children: [
                 {
                   label: categoryRanks[0].cid_path_title,
-                  prop: 'genre_rank_0'
+                  prop: 'genre_rank_0',
+                  render(h, scope) {
+                    const fontStyle =
+                      scope.genre_rank_0 === $t('$outOfRange')
+                        ? 'color:red'
+                        : 'color:inherit'
+                    return h(() => [
+                      h(
+                        'span',
+                        {
+                          style: fontStyle
+                        },
+                        scope.genre_rank_0
+                      )
+                    ])
+                  }
                 }
               ]
             },

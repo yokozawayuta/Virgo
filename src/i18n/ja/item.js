@@ -139,6 +139,7 @@ export default {
   $filteredByCategoryLv1: '第1階層ジャンルでフィルタしました。',
   $confirmNoticeItem: 'を追跡しますか?',
   $itemTrackSuccess: '件の追跡に成功しました',
+  $itemTrackAlreadyInFolder: '商品は既にフォルダに入っています。',
   $gotoItemDetail: '商品詳細',
   $gotoItemInCatalog: '商品一覧',
   $gotoItemTrend: '商品情勢',
@@ -189,5 +190,8 @@ export default {
   $searchByAsin: 'ASINで検索します。',
   $noSalesInLastThirtyDays:
     'この商品はデータベースにありません。直近の売上が少ないなどが原因として挙げられます。暫く経ってから再度お試し下さい。',
-  $totaling: '集計'
+  $totaling: '集計',
+  $compareItem: '商品比較',
+  $filterByGenre: 'ジャンルでフィルタする',
+  $displayToggleSwitch: '表示/非表示を切替'
 }

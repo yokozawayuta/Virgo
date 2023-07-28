@@ -180,7 +180,7 @@ export default {
           // img 商品名 单品确认 category 旧价格 新价格 日期
           {
             label: $t('$itemName'),
-            width: 70,
+            width: 80,
             render(h, scope) {
               return <img src={scope.item_image} width="60" height="60" />
             }
@@ -212,7 +212,7 @@ export default {
           // },
           {
             label: $t('$category'),
-            minWidth: 250,
+            minWidth: 200,
             render(h, scope) {
               return h(
                 <div class="table-category">
@@ -238,13 +238,13 @@ export default {
           },
           {
             label: $t('$oldPrice'),
-            width: 150,
+            width: 120,
             prop: 'pre_price',
             fitColumn: true
           },
           {
             label: $t('$newPrice'),
-            width: 150,
+            width: 120,
             prop: 'after_price',
             fitColumn: true,
             render(h, scope) {
@@ -265,7 +265,7 @@ export default {
           {
             label: $t('$AdjustDate'),
             prop: 'update_date',
-            minWidth: 120
+            minWidth: 100
           }
         ]
       } else if (params.track_type === 'title') {
@@ -273,7 +273,7 @@ export default {
           // img 商品名 单品确认 category 旧商品名， 現在価格 日期
           {
             label: $t('$itemName'),
-            width: 70,
+            width: 80,
             render(h, scope) {
               return <img src={scope.item_image} width="60" height="60" />
             }
@@ -305,7 +305,7 @@ export default {
           // },
           {
             label: $t('$category'),
-            minWidth: 280,
+            minWidth: 150,
             render(h, scope) {
               return h(
                 <div class="table-category">
@@ -331,7 +331,7 @@ export default {
           },
           {
             label: $t('$shop_old_item_name'),
-            minWidth: 250,
+            minWidth: 300,
             prop: 'pre_title',
             render(h, scope) {
               return h(
@@ -350,7 +350,7 @@ export default {
           {
             label: $t('$AdjustDate'),
             prop: 'update_date',
-            width: 120
+            width: 100
           }
         ]
       } else {
@@ -358,7 +358,7 @@ export default {
           // img 商品名 category 日期
           {
             label: $t('$itemName'),
-            width: 70,
+            width: 80,
             render(h, scope) {
               return <img src={scope.item_image} width="60" height="60" />
             }
@@ -381,7 +381,7 @@ export default {
           },
           {
             label: $t('$category'),
-            minWidth: 280,
+            minWidth: 200,
             render(h, scope) {
               return h(
                 <div class="table-category">
@@ -407,7 +407,7 @@ export default {
           },
           {
             label: $t('$shop_tableName7'),
-            width: 200,
+            width: 120,
             fitColumn: true,
             prop: 'pre_point',
             render(h, scope) {
@@ -422,7 +422,7 @@ export default {
           },
           {
             label: $t('$shop_tableName8'),
-            width: 200,
+            width: 120,
             prop: 'after_point',
             headerRender(h, scope) {
               return h(
@@ -445,7 +445,7 @@ export default {
           {
             label: $t('$AdjustDate'),
             prop: 'update_date',
-            with: 120
+            with: 100
           }
         ]
       }
