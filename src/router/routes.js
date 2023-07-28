@@ -115,11 +115,17 @@ const routes = [
           {
             path: 'groupDetail',
             name: 'itemPriceTrend',
+            meta: {
+              title: $t('$asinAnalysis')
+            },
             component: () => import('pages/item/itemPriceTrend.vue')
           },
           {
             path: 'asinDetail',
             name: 'itemPriceTrendSingle',
+            meta: {
+              title: $t('$asinAnalysis')
+            },
             component: () => import('pages/item/itemPriceTrendSingle.vue')
           },
           {

@@ -7,7 +7,6 @@
 import { defineComponent, onMounted, reactive, watch } from 'vue'
 
 import { useChart } from 'src/util/chart.js'
-// import { $t } from 'src/boot/i18n'
 
 export default defineComponent({
   props: {
@@ -32,20 +31,6 @@ export default defineComponent({
       type: 'line',
       id: 'ranking-trend-line-chart'
     })
-    // const tooltipHtml = (params) => {
-    //   const toolHtml = `
-    //   <div style="font-size:10px; font-weight: 700; color:#000">
-    //     <div>
-    //       <p>${params.data.date}</p>
-    //     </div>
-    //     ---------
-    //     <div>
-    //       <p>${$t('$trend_table4')}:${params.data.value}</p>
-    //     </div>
-    //   </div>
-    //   `
-    //   return toolHtml
-    // }
     const option = {
       title: {
         text: '',
@@ -64,6 +49,26 @@ export default defineComponent({
         trigger: 'axis',
         axisPointer: {
           type: 'shadow'
+        },
+        textStyle: {
+          color: 'black',
+          width: '200px'
+        },
+        borderWidth: 1,
+        borderColor: '#fff',
+        backgroundColor: '#fff',
+        formatter: (params) => {
+          const date = params[0].axisValue
+          let html = `<div style="color:black; font-weight:700; font-size: 14px;"><div>${date}:</div><table>`
+          params.forEach((item) => {
+            html += `<tr><td style="color:${item.color}">${item.seriesName}</td>
+            <td style="width:30px">&nbsp;</td>
+            <td align="right">${
+              item.data <= 1000 ? `${item.data}位` : '圏外'
+            }</td></tr>`
+          })
+          html += '</table></div>'
+          return html
         }
       },
       yAxis: {
@@ -89,21 +94,25 @@ export default defineComponent({
           fontStyle: 'normal',
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
-          rotate: 30
+          rotate: 30,
+          interval: 1
         }
       },
       series: []
     }
+    const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
     const updateOption = () => {
       const updatedOption = getOption()
 
-      const rankingState = state.categoryRanks.map((value) => {
+      const rankingState = state.categoryRanks.map((value, index) => {
         const rankingData = value.trend.map((rankValue) => {
           return rankValue.rank === 0 ? '圏外' : rankValue.rank
         })
         return {
           name: value.cid_path_title,
-          data: rankingData
+          data: rankingData,
+          symbol: symbols[index],
+          symbolSize: 6
         }
       })
       updatedOption.series = rankingState
