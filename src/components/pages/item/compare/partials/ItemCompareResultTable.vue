@@ -40,7 +40,7 @@
       </template>
     </ChartFrame>
   </div>
-  <p class="q-mt-xs caption">
+  <p class="q-mt-xs caption" :class="[market == 'amazon' ? 'hide' : '']">
     {{ $t('$compareCaption') }}
   </p>
 </template>
@@ -120,38 +120,43 @@ export default defineComponent({
     }
     const generateName = () => {
       const all = []
-      all.push(
-        // checkbox
-        {
-          label: $t('$choose'),
-          width: 50,
-          fixed: true,
-          render(h, scope) {
-            const vnode = h('input', {
-              type: 'checkbox',
-              onChange(event) {
-                selectEachCheckBox(
-                  scope.unique_item_code,
-                  scope.item_title,
-                  event.srcElement.checked
-                )
-              },
-              value: scope.item_code,
-              class: 'each-check',
-              style: 'transform: scale(1.4);'
-            })
-            return h(
-              ElTooltip,
-              {
-                content: $t('$displayToggleSwitch'),
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [h(vnode)]
-            )
+
+      if (state.market !== 'amazon') {
+        all.push(
+          // checkbox
+          {
+            label: $t('$choose'),
+            width: 50,
+            fixed: true,
+            render(h, scope) {
+              const vnode = h('input', {
+                type: 'checkbox',
+                onChange(event) {
+                  selectEachCheckBox(
+                    scope.unique_item_code,
+                    scope.item_title,
+                    event.srcElement.checked
+                  )
+                },
+                value: scope.item_code,
+                class: 'each-check',
+                style: 'transform: scale(1.4);'
+              })
+              return h(
+                ElTooltip,
+                {
+                  content: $t('$displayToggleSwitch'),
+                  effect: 'light',
+                  offset: 1,
+                  'popper-class': 'tooltip'
+                },
+                () => [h(vnode)]
+              )
+            }
           }
-        },
+        )
+      }
+      all.push(
         // operation
         {
           label: $t('$operate'),
@@ -259,37 +264,41 @@ export default defineComponent({
               ]
             )
           }
-        },
-        // shop name
-        {
-          label: $t('$shopName'),
-          width: 100,
-          fixed: true,
-          prop: 'shop_url',
-          render(h, scope) {
-            return h(
-              ElTooltip,
-              {
-                content: $t('$externalLink'),
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [
-                h('div', {}, [
-                  h(
-                    'a',
-                    { target: '_blank', href: scope.shop_url },
-                    h(Vhtml, {
-                      msg: scope.shop_title
-                    })
-                  )
-                ])
-              ]
-            )
-          }
         }
       )
+      if (state.market !== 'amazon') {
+        all.push(
+          // shop name
+          {
+            label: $t('$shopName'),
+            width: 100,
+            fixed: true,
+            prop: 'shop_url',
+            render(h, scope) {
+              return h(
+                ElTooltip,
+                {
+                  content: $t('$externalLink'),
+                  effect: 'light',
+                  offset: 1,
+                  'popper-class': 'tooltip'
+                },
+                () => [
+                  h('div', {}, [
+                    h(
+                      'a',
+                      { target: '_blank', href: scope.shop_url },
+                      h(Vhtml, {
+                        msg: scope.shop_title
+                      })
+                    )
+                  ])
+                ]
+              )
+            }
+          }
+        )
+      }
       const dates = state.result.dates
       const monthsObject = {}
       dates.forEach((month, index) => {
@@ -386,5 +395,9 @@ export default defineComponent({
   color: #666;
   font-size: 12px;
   margin-bottom: 0;
+}
+
+.hide {
+  display: none;
 }
 </style>
