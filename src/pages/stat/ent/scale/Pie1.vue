@@ -132,7 +132,9 @@ export default {
       const list = cloneDeep(props.data.list)
       const data = []
       if (props.containOther) {
-        list.push(props.data.total_data.other_sum)
+        if (props.data.total_data) {
+          list.push(props.data.total_data.other_sum)
+        }
       }
       list.forEach((item) => {
         data.push({ value: item[props.showType], name: item.title })

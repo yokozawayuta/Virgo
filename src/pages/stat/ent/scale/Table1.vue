@@ -90,16 +90,19 @@ export default {
       if (dataTmp.length === 0) {
         return
       }
-      if (props.segmentType === 'maker') {
-        dataTmp.push(props.data.total_data.top_sum)
-        dataTmp.push(props.data.total_data.other_sum)
-      }
-      if (props.segmentType !== 'maker') {
-        dataTmp.push(props.data.total_data.condition_sum)
+      if (props.data.total_data) {
+        if (props.segmentType === 'maker') {
+          dataTmp.push(props.data.total_data.top_sum)
+          dataTmp.push(props.data.total_data.other_sum)
+        }
+        if (props.segmentType !== 'maker') {
+          dataTmp.push(props.data.total_data.condition_sum)
+        }
+
+        dataTmp.push(props.data.total_data.category_sum)
+        dataTmp.push(props.data.total_data.category_sum_cut)
       }
 
-      dataTmp.push(props.data.total_data.category_sum)
-      dataTmp.push(props.data.total_data.category_sum_cut)
       dataTmp.forEach((item, index) => {
         const dataObj = {
           title: item.title,
