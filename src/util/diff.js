@@ -1,3 +1,4 @@
+import dayjs from 'dayjs'
 import { diff_match_patch as DiffMatchPatch } from 'diff_match_patch'
 
 const diffText = function (prevText, currentText) {
@@ -111,5 +112,105 @@ export function dateIsSameOrBefore(dateStart, dateEnd, param) {
     return false
   } else {
     return true
+  }
+}
+// 日期间隔必须小于等于m周
+export function dayRangInWeek(dateStart, dateEnd, week) {
+  if (dateEnd * 1 && dateStart * 1) {
+    if (dateEnd - dateStart > week) {
+      return false
+    } else {
+      return true
+    }
+  } else {
+    return false
+  }
+}
+// 选定周次必须小于当前日期的周次
+export function weekIsNotFuture(start, end) {
+  function getYearWeek(dateString) {
+    const da = dateString // 日期格式2015-12-30
+    // 当前日期
+    const date1 = new Date(
+      da.substring(0, 4),
+      parseInt(da.substring(5, 7)) - 1,
+      da.substring(8, 10)
+    )
+    // 1月1号
+    const date2 = new Date(da.substring(0, 4), 0, 1)
+    // 获取1月1号星期（以周一为第一天，0周一~6周日）
+    let dateWeekNum = date2.getDay() - 1
+    if (dateWeekNum < 0) {
+      dateWeekNum = 6
+    }
+    if (dateWeekNum < 4) {
+      // 前移日期
+      date2.setDate(date2.getDate() - dateWeekNum)
+    } else {
+      // 后移日期
+      date2.setDate(date2.getDate() + 7 - dateWeekNum)
+    }
+    const d = Math.round((date1.valueOf() - date2.valueOf()) / 86400000)
+    if (d < 0) {
+      const date3 = date1.getFullYear() - 1 + '-12-31'
+      return getYearWeek(date3)
+    } else {
+      // 得到年数周数
+      const year = date1.getFullYear()
+      const week = Math.ceil((d + 1) / 7)
+      return { year, week }
+    }
+  }
+  const now = new Date()
+  let { week, year } = getYearWeek(dayjs(now).format('YYYY-MM-DD'))
+  if (week * 1 < 10) {
+    week = '0' + week * 1
+  }
+  const date = year + '' + week
+
+  if (start > date || end > date) {
+    return false
+  } else {
+    return true
+  }
+}
+// 有且仅有当两个值都存在时 且 前者比后者大时才返回false
+export function endIsBiggerThanStart(start, end) {
+  if ((start || start === 0) && (end || end === 0)) {
+    if (start * 1 > end * 1) {
+      return false
+    } else {
+      return true
+    }
+  } else {
+    return true
+  }
+}
+export function maxNumber(...value) {
+  const max = 2 ** 31
+  let flag = true
+  value.forEach((item) => {
+    if (item > max) {
+      flag = false
+    }
+  })
+  if (flag) {
+    return true
+  } else {
+    return false
+  }
+}
+// 日期间隔必须小于等于day天 且必传
+export function dayRangInDay(dateStart, dateEnd, day) {
+  if (dateStart && dateEnd) {
+    const date1 = dayjs(dateEnd)
+    const diffDay = date1.diff(dateStart, 'day') + 1
+    if (diffDay > day) {
+      return false
+    } else {
+      return true
+    }
+  } else {
+    return false
   }
 }
