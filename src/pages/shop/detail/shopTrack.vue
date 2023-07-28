@@ -446,7 +446,7 @@ export default {
           // img 商品名 category 日期
           {
             label: $t('$itemName'),
-            width: 70,
+            width: 80,
             render(h, scope) {
               return <img src={scope.item_image} width="60" height="60" />
             }
