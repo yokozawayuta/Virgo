@@ -1,6 +1,8 @@
 <template>
-  <ItemCompareRankingChart :loading="loading" @download="handleDownload" />
-  <ItemCompareRankingCondition @emitSearch="emitSearch" />
+  <div :class="[market == 'amazon' ? 'hide' : '']">
+    <ItemCompareRankingChart :loading="loading" @download="handleDownload" />
+    <ItemCompareRankingCondition @emitSearch="emitSearch" />
+  </div>
 </template>
 <script>
 import { defineComponent, reactive, toRefs, ref, provide, inject } from 'vue'
@@ -72,3 +74,8 @@ export default defineComponent({
   }
 })
 </script>
+<style scope lang="scss">
+.hide {
+  display: none;
+}
+</style>

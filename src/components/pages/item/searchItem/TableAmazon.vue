@@ -313,7 +313,8 @@ export default defineComponent({
           prop: 'price',
           sortable: 'custom',
           render(_, scope) {
-            return numFormat(scope.price)
+            const price = scope.price <= 0 ? '-' : numFormat(scope.price)
+            return price
           }
         },
         // sales
@@ -522,7 +523,12 @@ export default defineComponent({
           label: $t('$fba') + $t('$visitors'),
           minWidth: 36,
           prop: 'shop_fba_count',
-          sortable: 'custom'
+          sortable: 'custom',
+          render(_, scope) {
+            const count =
+              scope.shop_fba_count === 0 ? '-' : scope.shop_fba_count
+            return count
+          }
         },
         // track_count
         {
