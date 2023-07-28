@@ -1,14 +1,21 @@
 <template>
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
-      <el-form label-width="120px" label-position="left" class="shop-form">
-        <el-form-item :label="$t('$shop_detail_1')">
+      <el-form
+        label-width="120px"
+        label-position="left"
+        class="shop-form"
+        :model="ruleForm"
+        :rules="rules"
+        ref="formRef"
+      >
+        <el-form-item :label="$t('$shop_detail_1')" prop="date">
           <NDatePicker v-model="dateStart"></NDatePicker>
           〜
           <NDatePicker v-model="dateEnd"></NDatePicker>
         </el-form-item>
         <div class="b-flex">
-          <NButton colorType="blue" @click="getData">
+          <NButton colorType="blue" @click="submitForm">
             {{ $t('$shop_detail_2') }}
           </NButton>
         </div>
@@ -44,12 +51,16 @@
 import { reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { cloneDeep } from 'lodash'
+import { cloneDeep, debounce } from 'lodash'
 
 import { shopAdsAnalysis, MARKETING_URL } from 'src/api/marketing.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
-import { filterParams } from 'src/util/diff.js'
+import {
+  dateIsSameOrBefore,
+  dayRangInMonth,
+  filterParams
+} from 'src/util/diff.js'
 import { NDownLoad } from 'src/util/download'
 import { numFormat } from 'src/util/numFormat.js'
 
@@ -89,9 +100,46 @@ export default {
       platform_shop_code: decodeURIComponent(route.query.platform_shop_code),
       tableData: [],
       tableName: [],
-      loading: false
+      loading: false,
+      ruleForm: {
+        dateStart: '',
+        dateEnd: ''
+      },
+      formRef: null
     })
-
+    const validatePass = (rule, value, callback) => {
+      if (!state.dateStart || !state.dateEnd) {
+        callback(new Error($t('$compare_info7')))
+      } else {
+        const flag1 = dateIsSameOrBefore(state.dateStart, state.dateEnd)
+        if (!flag1) {
+          callback(new Error($t('$compare_info7')))
+          return
+        }
+        const flag2 = dayRangInMonth(state.dateStart, state.dateEnd, 14)
+        if (!flag2) {
+          callback(new Error($t('$compare_info6')))
+          return
+        }
+        callback()
+      }
+    }
+    const rules = reactive({
+      date: [
+        {
+          validator: validatePass,
+          trigger: 'blur'
+        }
+      ]
+    })
+    const submitForm = debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          getData()
+        } catch (error) {}
+      }
+    }, 1000)
     const tableNameList = [
       {
         label: $t('$shop_detail_1'),
@@ -411,7 +459,9 @@ export default {
       ...toRefs(state),
       getData,
       download,
-      disabledDate
+      disabledDate,
+      rules,
+      submitForm
     }
   }
 }
