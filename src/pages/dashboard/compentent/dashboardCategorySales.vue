@@ -84,6 +84,7 @@ export default {
         })
         obj.cidPath = obj.list[0].cid_path
         state.categoryList.push(obj)
+        emit('callback', '')
       } else {
         // 开始调用接口
         open()
@@ -111,6 +112,7 @@ export default {
             })
             obj.cidPath = obj.list[0].cid_path
             state.categoryList.push(obj)
+            emit('callback', '')
             return
           } else {
             init(true)
@@ -134,6 +136,7 @@ export default {
           obj.cidPath = obj.list[0].cid_path
           state.categoryList.push(obj)
           close()
+          emit('callback', '')
           return
         }
         // 能返回cid_paths 表示传入的cid_path 与 shops 没问题 cid_paths指传入的cid_path的父类目以及本身

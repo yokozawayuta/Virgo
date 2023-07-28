@@ -1,6 +1,13 @@
 <template>
   <ConditionFrame icon="fas fa-sliders-h">
-    <el-form class="shop-form" label-position="left" label-width="70px">
+    <el-form
+      class="shop-form"
+      label-position="left"
+      label-width="70px"
+      :model="ruleForm"
+      :rules="rules"
+      ref="formRef"
+    >
       <el-form-item prop="Col.prop" :label="$t('$category')">
         <CategoryCascadeSales
           :cidPath="cidPath"
@@ -16,12 +23,12 @@
           class="select-Width1"
         ></NSelect>
       </el-form-item>
-      <el-form-item :label="$t('$logDate')">
+      <el-form-item :label="$t('$logDate')" prop="date">
         <NDatePicker v-model="dateStart" :clearable="false"></NDatePicker>
         <span class="b-margin10">〜</span>
         <NDatePicker v-model="dateEnd" :clearable="false"></NDatePicker>
       </el-form-item>
-      <span @click="getData('search', '')" class="shop-search">
+      <span @click="submitForm" class="shop-search">
         {{ $t('$search') }}
       </span>
     </el-form>
@@ -72,12 +79,18 @@ import { computed, nextTick, reactive, ref, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
 
 import dayjs from 'dayjs'
+import { debounce } from 'lodash'
 
 import { getTrack } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
-import { getHtml, setShopSession } from 'src/util/diff'
+import {
+  dateIsSameOrBefore,
+  dayRangInMonth,
+  getHtml,
+  setShopSession
+} from 'src/util/diff'
 import { NDownLoad } from 'src/util/download'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
@@ -137,8 +150,46 @@ export default {
         ? decodeURIComponent(route.currentRoute.value.query.cid_path)
         : '',
       is_superdeal: route.currentRoute.value.query?.is_superdeal || '',
-      adsType: route.currentRoute.value.query?.type || 'price'
+      adsType: route.currentRoute.value.query?.type || 'price',
+      ruleForm: {
+        dateStart: '',
+        dateEnd: ''
+      },
+      formRef: null
     })
+    const validatePass = (rule, value, callback) => {
+      if (!state.dateStart || !state.dateEnd) {
+        callback(new Error($t('$compare_info7')))
+      } else {
+        const flag1 = dateIsSameOrBefore(state.dateStart, state.dateEnd)
+        if (!flag1) {
+          callback(new Error($t('$compare_info7')))
+          return
+        }
+        const flag2 = dayRangInMonth(state.dateStart, state.dateEnd, 14)
+        if (!flag2) {
+          callback(new Error($t('$compare_info6')))
+          return
+        }
+        callback()
+      }
+    }
+    const rules = reactive({
+      date: [
+        {
+          validator: validatePass,
+          trigger: 'blur'
+        }
+      ]
+    })
+    const submitForm = debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          getData('search', '')
+        } catch (error) {}
+      }
+    }, 1000)
     if (state.market === 'yahoo') {
       state.typeList.splice(3, 1)
     }
@@ -612,25 +663,12 @@ export default {
           info
         )
       } else if (type === 'search') {
-        if (
-          params.date_start === state.dateStart &&
-          params.date_end === state.dateEnd &&
-          params.track_type === state.type &&
-          params.cid_path === state.cidPath
-        ) {
-          // 页面条件不变
-          loading.value = true
-          setTimeout(() => {
-            loading.value = false
-          }, 1000)
-        } else {
-          params.date_start = state.dateStart
-          params.date_end = state.dateEnd
-          params.track_type = state.type
-          params.cid_path = state.cidPath
-          getTableName()
-          queryData(1, true)
-        }
+        params.date_start = state.dateStart
+        params.date_end = state.dateEnd
+        params.track_type = state.type
+        params.cid_path = state.cidPath
+        getTableName()
+        queryData(1, true)
       }
     }
     function getCategory(category, title, flag) {
@@ -702,7 +740,9 @@ export default {
       resData,
       getData,
       headerMethod,
-      defaultSort
+      defaultSort,
+      rules,
+      submitForm
     }
   }
 }

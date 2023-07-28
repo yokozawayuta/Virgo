@@ -105,7 +105,9 @@ export default {
       let xAxisHasGened = false
       const list = cloneDeep(props.data.list)
       if (props.segmentType === 'maker') {
-        list.push(props.data.total_data.other_sum)
+        if (props.data.total_data) {
+          list.push(props.data.total_data.other_sum)
+        }
       }
       list.forEach((item, index) => {
         legend.push({

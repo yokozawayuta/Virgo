@@ -475,8 +475,17 @@ export default {
       apiDialogMsg: '',
       apiDialogBtnFunc: null
     })
-    function setVisible(key, status) {
-      dialogState[key] = status
+    async function setVisible(key, status) {
+      if (key === 'confirmVisible') {
+        if (state['ref' + props.reportType].formRef) {
+          try {
+            await state['ref' + props.reportType].formRef.validate()
+            dialogState[key] = status
+          } catch (error) {}
+        }
+      } else {
+        dialogState[key] = status
+      }
     }
 
     async function setReport(type) {

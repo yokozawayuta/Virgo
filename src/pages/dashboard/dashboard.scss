@@ -140,30 +140,39 @@ body {
     margin: 0;
     display: flex;
     flex-flow: row nowrap;
-    .condition-title {
-      display: inline-block;
-      width: 150px;
-      text-align: left;
-      font-weight: bold;
-      color: black;
-      font-size: 14px;
-    }
-    .condition-input {
-      width: 250px;
-      height: 36px;
-    }
-    .condition-input1 {
-      width: 170px;
-    }
-    .condition-select {
-      width: 250px;
-    }
-    .datepicker {
-      .el-date-editor {
-        margin: 10px 0;
-        width: 210px;
-        height: 34px;
-      }
+  }
+  .condition-title {
+    display: inline-block;
+    width: 120px;
+    text-align: left;
+    font-weight: bold;
+    color: black;
+    font-size: 14px;
+  }
+  .conidtion-tootip {
+    margin-bottom: 10px !important;
+  }
+  .b-flex-start {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: flex-start;
+  }
+  .condition-input {
+    width: 250px;
+    height: 36px;
+  }
+  .condition-input1 {
+    width: 170px;
+  }
+  .condition-select {
+    width: 250px;
+  }
+  .datepicker {
+    .el-date-editor {
+      margin: 10px 0;
+      width: 210px;
+      height: 34px;
     }
   }
 }
@@ -374,5 +383,10 @@ body {
     .el-checkbox__label {
       color: #ff0000 !important;
     }
+  }
+}
+.b-left-150 {
+  .condition-title {
+    width: 150px !important;
   }
 }

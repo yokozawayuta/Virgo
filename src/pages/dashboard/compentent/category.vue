@@ -7,9 +7,12 @@
     style="display: block"
   >
     <template v-if="showLastLevel || index !== categoryList.length - 1">
-      <span class="condition-title">{{ categoryNameList[index] }}</span>
+      <span class="condition-title b-paddingLeft10">
+        {{ categoryNameList[index] }}
+      </span>
       <el-select
         v-model="item.cidPath"
+        class="condition-select"
         @change="changeCategoey(item.cidPath, item.list, item.level)"
       >
         <el-option
