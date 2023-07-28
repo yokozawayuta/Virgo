@@ -87,10 +87,15 @@ import {
 } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { getCatalogTrend, ITEM_URL } from 'src/api/item'
+import { getCatalogTrend } from 'src/api/item'
 import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
-import { getMonthsInRange, NDownLoad, numFormat } from 'src/util/'
+import {
+  downloadCsv,
+  downloadExcel,
+  getMonthsInRange,
+  numFormat
+} from 'src/util/'
 
 import { ItemBreadcrumbOld, ItemBreadCrumb } from 'src/components/pages/item/'
 import AmazonCondition from 'src/components/pages/item/trend/AmazonCondition.vue'
@@ -304,29 +309,46 @@ export default defineComponent({
       }
     })
 
-    const handleDownload = (type) => {
-      isLoading.value = true
-
-      const params = {
-        market: conditionState.market,
-        catalog_id: catalogId.value,
-        date_type: conditionState.reportType === 1 ? 'month' : 'day',
-        date_start: conditionState.startDate,
-        date_end: conditionState.endDate,
-        dl_type: type
-      }
-      if (conditionState.reportType === 1) {
-        params.date_start = conditionState.startMonth
-        params.date_end = conditionState.endMonth
-      }
-      // amazonの場合は常にmonth
+    const handleDownload = async (type) => {
       if (initialMarket === 'amazon') {
-        params.date_type = 'month'
-        params.date_start = conditionState.startMonth
-        params.date_end = conditionState.endMonth
+        const header = ['日時', '売上指数（千円）']
+
+        if (type === 'xls') {
+          const outputData = resultState.value.reverse().map((element) => {
+            return [element.date, Math.round(element.sales / 1000)]
+          })
+
+          const resultExcelData = [header, ...outputData]
+          downloadExcel(resultExcelData)
+        } else {
+          const outputData = resultState.value.reverse().map((element) => {
+            return [element.date, element.salesFormatted]
+          })
+
+          const resultExcelData = [header, ...outputData]
+          downloadCsv(resultExcelData)
+        }
+      } else {
+        const header = ['日時', '売上指数（千円）', 'ランク入り商品数']
+
+        if (type === 'xls') {
+          const outputData = resultState.value.reverse().map((element) => {
+            return [
+              element.date,
+              Math.round(element.sales / 1000),
+              element.hot_item_num
+            ]
+          })
+          const resultExcelData = [header, ...outputData]
+          downloadExcel(resultExcelData)
+        } else {
+          const outputData = resultState.value.reverse().map((element) => {
+            return [element.date, element.salesFormatted, element.hot_item_num]
+          })
+          const resultCsvData = [header, ...outputData]
+          downloadCsv(resultCsvData)
+        }
       }
-      NDownLoad(params, ITEM_URL.CATALOGTREND, type)
-      isLoading.value = false
     }
     watch(
       () => conditionState.endDate,
