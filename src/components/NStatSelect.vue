@@ -42,42 +42,48 @@ export default defineComponent({
 </script>
 <style lang="scss" scoped>
 .select-content {
-  width: 100%;
   text-align: center;
+  width: 100%;
 }
+
 .title {
-  margin: 4px 0;
-  color: rgba(0, 0, 0, 0.4);
+  color: rgb(0 0 0 / 40%);
   font-size: 12px;
   font-weight: 700;
+  margin: 4px 0;
 }
+
 .select {
-  -webkit-appearance: none;
-  width: 100%;
-  height: auto;
-  min-height: 97px;
-  -webkit-min-height: 82px;
-  margin-bottom: 10px;
+  appearance: none;
   border: 1px solid #ccc;
   border-radius: 4px;
   color: #555;
   font-size: 14px;
+  height: auto;
+  margin-bottom: 10px;
+  -webkit-min-height: 82px;
+  min-height: 97px;
   overflow-y: scroll;
+  width: 100%;
+
   option {
-    padding: 4px 10px;
     color: #666;
+    padding: 4px 10px;
     text-shadow: none;
   }
 }
+
 .select:focus {
-  outline: none;
   border-color: #66afe9;
+  outline: none;
 }
+
 :disabled {
   background: #eee;
   color: black;
   opacity: 1 !important;
 }
+
 select::-webkit-scrollbar {
   width: 10px;
 }
@@ -86,6 +92,7 @@ select::-webkit-scrollbar-thumb {
   background-color: #ccc;
   border-radius: 3px;
 }
+
 ::-webkit-scrollbar-track {
   background: #f5f5f5;
 }

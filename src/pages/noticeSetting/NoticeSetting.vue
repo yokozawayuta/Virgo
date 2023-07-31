@@ -211,27 +211,32 @@ export default {
 .noticeSettingTitle {
   font-weight: 500;
 }
+
 .saveBtn {
   background: #337ab7;
   color: white;
 }
+
 .userInput {
-  width: 500px;
   margin-left: 30px;
+  width: 500px;
+
   :deep(.el-input) {
     max-width: unset !important;
   }
 }
+
 .marginTop {
   margin-top: 25px;
 }
 
 .link {
-  text-decoration: none;
   color: #409eff;
+  text-decoration: none;
 }
+
 .title {
-  font-size: 18px;
   color: #777;
+  font-size: 18px;
 }
 </style>

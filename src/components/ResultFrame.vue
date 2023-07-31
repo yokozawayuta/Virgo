@@ -21,9 +21,10 @@ export default defineComponent({
 </script>
 <style lang="scss" scoped>
 .title {
-  color: #777777;
+  color: #777;
   font-size: 18px;
-  margin: 10px 0 10px 0;
+  margin: 10px 0;
+
   span {
     margin-left: 8px;
   }

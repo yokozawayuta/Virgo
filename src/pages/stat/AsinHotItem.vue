@@ -585,37 +585,41 @@ export default {
 <style scoped lang="scss">
 .mainBox {
   margin-top: -20px;
+
   :deep(.main) {
+    padding: 0;
     width: 100%;
-    padding: 0px;
   }
 }
 
 .frame-title {
   :deep(.main) {
-    width: calc(100% - 30px);
     margin: 0 15px !important;
+    width: calc(100% - 30px);
   }
 }
+
 .el-col {
-  padding: 0 15px;
   font-size: 12px;
+  padding: 0 15px;
 }
 
 .category {
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  align-items: center;
   justify-content: flex-start;
+
   .question-mark {
+    background: url("src/assets/img/question-mark.png") no-repeat;
+    cursor: pointer;
     display: inline-block;
-    width: 19px;
     height: 22px;
     margin: 0 2px;
-    background: url(src/assets/img/question-mark.png) no-repeat;
-    cursor: pointer;
     vertical-align: middle;
+    width: 19px;
   }
+
   .text-black {
     margin-left: 400px;
   }
