@@ -7,7 +7,6 @@
       :empty-text="$t('$stat_no_data')"
       :data="tableData"
       v-stickyHeader="{ cancel: cancelSticky }"
-      v-horizontalScroll="always"
       @sort-change="changeSort"
       :span-method="arraySpanMethod"
       :header-cell-style="headerMethod"
