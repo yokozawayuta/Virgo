@@ -136,8 +136,12 @@ function downloadExcel(oriData, fileName, sheetName = 'Sheet1') {
         font: { sz: 14, bold: true, color: { rgb: 'FFFFAA00' } },
         fill: { bgColor: { indexed: 64 }, fgColor: { rgb: 'FFFF00' } }
       }
-      if (ws[item].t === 'n') {
+      if (ws[item].t === 'n' && Number.isInteger(ws[item].v)) {
         ws[item].z = '#,##0'
+      }
+    } else {
+      if (ws[item].v === 0) {
+        ws[item].z = '#-'
       }
     }
   }
