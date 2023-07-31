@@ -9,8 +9,7 @@
       :modelValue="modelValue"
       @update:modelValue="changeSelect"
       :clearable="false"
-    >
-    </el-date-picker>
+    ></el-date-picker>
   </div>
 </template>
 <script>
@@ -25,7 +24,10 @@ export default {
     }
     const dayRange = getCompareShop('shop-dateRange').dayRange
     const disabledDate = (time) => {
-      if (time.getTime() > new Date(dayRange.end).getTime() || time.getTime() < new Date(dayRange.start).getTime() - 3600 * 24 * 1000) {
+      if (
+        time.getTime() > new Date(dayRange.end).getTime() ||
+        time.getTime() < new Date(dayRange.start).getTime() - 3600 * 24 * 1000
+      ) {
         return true
       }
       return false
@@ -38,20 +40,23 @@ export default {
 }
 </script>
 <style scoped lang="scss">
-.datepicker{
+.datepicker {
   :deep(.el-date-editor) {
+    padding: 0;
     position: relative;
     width: 148px;
-    padding: 0px ;
+
     .el-input__prefix {
       display: none;
     }
-    .el-input__wrapper{
-      padding: 0 0px 0 12px
+
+    .el-input__wrapper {
+      padding: 0 0 0 12px;
     }
+
     .el-input__inner {
       background: url('src/assets/img/datepicker-icon.png') no-repeat;
-      background-position-x:right;
+      background-position-x: right;
     }
   }
 }

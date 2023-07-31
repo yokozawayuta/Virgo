@@ -232,16 +232,16 @@ export default {
 </script>
 <style lang="scss" scoped>
 .content {
+  background: #fff;
+  border: 1px solid #ccc;
   min-height: 500px;
-  background: #ffffff;
-  border: 1px solid #cccccc;
   padding: 20px;
 }
 
 .mainBox {
-  border: 1px solid transparent;
-  padding: 20px 10px 60px;
   background: white;
+  border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+  padding: 20px 10px 60px;
 }
 </style>

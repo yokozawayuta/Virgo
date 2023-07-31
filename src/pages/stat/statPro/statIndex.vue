@@ -470,49 +470,55 @@ export default {
 </script>
 <style scoped lang="scss">
 .content {
+  align-items: stretch;
   display: flex;
   flex-flow: row nowrap;
-  align-items: stretch;
   justify-content: center;
 
   .left-content {
-    width: 285px;
     margin: 0 15px 0 0;
+    width: 285px;
+
     .category-search {
       color: #777;
       font-size: 18px;
-      margin: 26px 0 10px 0;
+      margin: 26px 0 10px;
     }
   }
+
   .right-content {
-    width: 0;
     flex: 1;
     min-height: 766px;
+    width: 0;
   }
 }
+
 .tab-content {
+  background: #fff;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
   min-height: 666px;
-  background: #ffffff;
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.15);
   padding: 20px;
 }
+
 .blue {
   color: #337ab7;
   text-decoration: none;
 }
+
 .blue:hover {
-  text-decoration: underline;
   cursor: pointer;
+  text-decoration: underline;
 }
+
 .dateRange {
+  color: rgb(0 0 0 / 40%);
   display: flex;
-  justify-content: center;
   font-size: 12px;
   font-weight: 700;
-
-  margin-bottom: 0px;
-  color: rgba(0, 0, 0, 0.4);
+  justify-content: center;
+  margin-bottom: 0;
 }
+
 .el-col {
   padding: 0 15px;
 }

@@ -259,14 +259,14 @@
             <div class="dialog-footer" style="margin-bottom: 1.75em">
               <NButton
                 colorType="orange"
-                style="width: 120px; color: black"
+                style=" color: black;width: 120px"
                 @click="cancelDialog('dialogShow')"
               >
                 Cancel
               </NButton>
               <NButton
                 colorType="orange"
-                style="width: 120px; color: black"
+                style=" color: black;width: 120px"
                 @click="addNoticeShop"
                 class="q-ml-md"
               >
@@ -292,7 +292,7 @@
             <div class="dialog-footer">
               <NButton
                 colorType="orange"
-                style="width: 120px; color: black"
+                style=" color: black;width: 120px"
                 @click="apiDialogBtnFunc"
               >
                 OK
@@ -1204,7 +1204,8 @@ export default {
 }
 </script>
 <style scoped lang="scss">
-@import url(./search.scss);
+@import url("./search.scss");
+
 :deep(.el-input) {
   width: 200px;
 }
@@ -1212,29 +1213,33 @@ export default {
 :deep(.el-form-item) {
   margin-bottom: 15px;
 }
+
 :deep(.el-form-item .el-form-item__label),
 .itemLabel {
-  font-weight: 900;
   color: #333;
+  font-weight: 900;
 }
 
 .autoWidth-select {
   min-width: 200px;
 }
+
 :deep(.autoWidth-select .el-input__prefix) {
-  position: relative;
-  left: 0px;
+  border: 1px solid #fff0;
   box-sizing: border-box;
-  border: 1px solid #ffffff00;
   height: 32px;
+  left: 0;
   line-height: 32px;
-  visibility: hidden;
   min-width: 142px;
+  position: relative;
+  visibility: hidden;
 }
+
 :deep(.autoWidth-select input) {
-  position: absolute;
   left: 20px;
+  position: absolute;
 }
+
 :deep(.autoWidth-select .el-input) {
   width: unset !important;
 }

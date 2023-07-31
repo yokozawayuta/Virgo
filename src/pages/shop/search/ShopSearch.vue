@@ -208,14 +208,14 @@
             <div class="dialog-footer" style="margin-bottom: 1.75em">
               <NButton
                 colorType="orange"
-                style="width: 120px; color: black"
+                style=" color: black;width: 120px"
                 @click="cancelDialog('dialogShow')"
               >
                 Cancel
               </NButton>
               <NButton
                 colorType="orange"
-                style="width: 120px; color: black"
+                style=" color: black;width: 120px"
                 @click="addNoticeShop"
                 class="q-ml-md"
               >
@@ -241,7 +241,7 @@
             <div class="dialog-footer">
               <NButton
                 colorType="orange"
-                style="width: 120px; color: black"
+                style=" color: black;width: 120px"
                 @click="apiDialogBtnFunc"
               >
                 OK
@@ -867,15 +867,18 @@ export default {
 }
 </script>
 <style scoped lang="scss">
-@import url(./search.scss);
+@import url("./search.scss");
+
 :deep(.el-input) {
   width: 200px;
 }
+
 :deep(.el-form-item) {
   margin-bottom: 15px;
 }
+
 :deep(.el-form-item .el-form-item__label) {
-  font-weight: 900;
   color: #333;
+  font-weight: 900;
 }
 </style>

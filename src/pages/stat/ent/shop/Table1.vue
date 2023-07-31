@@ -300,7 +300,8 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@import url(./collectIcon.scss);
+@import url("./collectIcon.scss");
+
 :deep(.q-btn) {
   border-radius: 5px;
   margin-right: 5px;

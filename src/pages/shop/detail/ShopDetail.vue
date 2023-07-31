@@ -86,98 +86,112 @@ export default {
 
 <style scoped lang="scss">
 .shop_detail {
-  width: 900px;
-  margin-top: 10px;
   margin-left: 5%;
+  margin-top: 10px;
+  width: 900px;
+
   .title {
     font-weight: bold;
   }
+
   a {
     &:hover {
       text-decoration: underline;
     }
   }
+
   .border {
+    border: 1px solid #ddd;
     padding: 5px 30px;
 
-    border: 1px solid #ddd;
     div {
       margin-bottom: 4px;
     }
+
     &:first-child {
-      border-radius: 15px 15px 0 0;
       border-bottom: 0;
+      border-radius: 15px 15px 0 0;
     }
+
     &:nth-child(2) {
       padding: 10px 40px;
     }
+
     .rate_div {
+      align-items: center;
+      background: linear-gradient(top, #fefefe, #ececec);
+      display: flex;
+      flex-direction: column;
       height: 240px;
+      margin-top: 10px;
       padding: 10px 40px;
       width: fit-content;
-      margin-top: 10px;
-      display: flex;
-      background: -webkit-linear-gradient(top, #fefefe, #ececec);
-      flex-direction: column;
-      align-items: center;
+
       h4 {
+        font-size: 18px;
         font-weight: bold;
         margin: 25px 0 15px;
-        font-size: 18px;
       }
+
       .rate {
         color: #fe0000;
-        font-weight: bold;
         font-size: 18px;
+        font-weight: bold;
       }
+
       .star {
-        background-image: url(../../../assets/img/star.png);
-        background-repeat: no-repeat;
         background-color: transparent;
+        background-image: url("../../../assets/img/star.png");
+        background-position: 0 -29px;
+        background-repeat: no-repeat;
+        display: block;
         height: 27px;
         width: 145px;
-        display: block;
-        background-position: 0 -29px;
+
         .star-value {
-          background-image: url(../../../assets/img/star.png);
-          background-repeat: no-repeat;
           background-color: transparent;
-          height: 27px;
+          background-image: url("../../../assets/img/star.png");
+          background-repeat: no-repeat;
           display: block;
+          height: 27px;
         }
       }
     }
-    .rate_div2 {
-      padding: 0px 40px;
-      width: fit-content;
-      display: flex;
 
-      flex-direction: column;
+    .rate_div2 {
       align-items: center;
+      display: flex;
+      flex-direction: column;
+      padding: 0 40px;
+      width: fit-content;
+
       h4 {
+        font-size: 18px;
         font-weight: bold;
         margin: 0;
-        font-size: 18px;
       }
+
       .rate {
         color: #fe0000;
-        font-weight: bold;
         font-size: 18px;
+        font-weight: bold;
       }
+
       .star {
-        background-image: url(../../../assets/img/star.png);
-        background-repeat: no-repeat;
         background-color: transparent;
+        background-image: url("../../../assets/img/star.png");
+        background-position: 0 -29px;
+        background-repeat: no-repeat;
+        display: block;
         height: 27px;
         width: 145px;
-        display: block;
-        background-position: 0 -29px;
+
         .star-value {
-          background-image: url(../../../assets/img/star.png);
-          background-repeat: no-repeat;
           background-color: transparent;
-          height: 27px;
+          background-image: url("../../../assets/img/star.png");
+          background-repeat: no-repeat;
           display: block;
+          height: 27px;
         }
       }
     }

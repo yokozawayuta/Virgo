@@ -673,5 +673,5 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@import url(./list.scss);
+@import url("./list.scss");
 </style>

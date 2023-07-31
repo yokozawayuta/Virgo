@@ -229,7 +229,7 @@ export default defineComponent({
 </script>
 <style lang="scss" scoped>
 .showNoData {
-  text-align: center;
   padding: 10px;
+  text-align: center;
 }
 </style>

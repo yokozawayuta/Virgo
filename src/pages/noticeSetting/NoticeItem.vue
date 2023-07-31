@@ -919,100 +919,121 @@ export default defineComponent({
 </script>
 <style lang="scss" scoped>
 .mainBox {
-  border: 1px solid #cccccc;
-  padding: 0 20px 20px 20px;
   background: white;
+  border: 1px solid #ccc;
+  padding: 0 20px 20px;
 }
+
 .cateSelect {
   margin-top: 10px;
+
   :deep(.big) {
     width: 260px;
+
     .el-input__wrapper {
       height: 42px;
     }
   }
 }
+
 .notice {
   margin-top: 20px;
 }
+
 .delete {
-  width: 18px;
-  font-size: 18px;
   color: black;
+  font-size: 18px;
+  width: 18px;
 }
+
 .blueBtn {
   background: #337ab7;
   color: white;
   font-size: 14px;
   font-weight: 700;
 }
+
 .q-ml-md {
   :deep(.block) {
     margin-left: 5px;
   }
 }
+
 .search {
-  width: 150px;
   margin-left: 5px;
+  width: 150px;
 }
+
 .table-content {
   margin-top: 10px;
 }
+
 .pagination-content {
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  align-items: center;
   justify-content: flex-end;
   margin-top: 5px;
 }
+
 :deep(#notice .el-dialog__header) {
-  background: #ffffff;
-  padding: 14px 16px;
+  background: #fff;
+  border-bottom: 1px solid #ccc;
   font-weight: bold;
-  margin-right: 0px;
-  border-bottom: 1px solid #cccccc;
+  margin-right: 0;
+  padding: 14px 16px;
 }
+
 :deep(.el-dialog__headerbtn) {
   top: 2px;
 }
+
 .notice-obj {
+  align-items: flex-start;
   display: flex;
   flex-flow: column;
-  align-items: flex-start;
   justify-content: flex-start;
+
   :deep(.el-radio) {
     margin-bottom: 10px;
   }
+
   :deep(.el-radio__label) {
+    align-items: center;
     display: flex;
     flex-flow: row nowrap;
-    align-items: center;
     justify-content: flex-start;
   }
 }
+
 .small {
-  width: 90px;
   height: 30px;
+  width: 90px;
 }
+
 .error {
   :deep(.el-input__wrapper) {
     border: 1px solid red;
   }
 }
+
 .title {
-  font-size: 18px;
   color: #777;
+  font-size: 18px;
 }
+
 .noticeItemTitle {
   font-weight: 500;
 }
+
 .noData {
-  height: 200px;
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  align-items: center;
+  height: 200px;
   justify-content: center;
 }
+
 .displayNone {
   display: none;
 }

@@ -21,26 +21,27 @@ export default {
 </script>
 <style lang="scss" scoped>
 .q-btn {
-  background: #ffffff;
+  background: #fff;
   border: 1px solid #95abd0;
-  box-sizing: border-box;
   border-radius: 8px;
-  padding: 4px 20px 4px 20px;
-  height: 36px;
-  min-height: unset;
-  font-size: 12px;
+  box-sizing: border-box;
   color: #131523;
-  font-family: Noto Sans;
+  font-family: "Noto Sans";
+  font-size: 12px;
   font-style: normal;
   font-weight: normal;
-  font-size: 12px;
+  height: 36px;
   line-height: 16px;
+  min-height: unset;
+  padding: 4px 20px;
+
   :deep(.q-icon) {
     font-size: 12px;
-    margin-right: 0px;
+    margin-right: 0;
   }
 }
-.q-btn:before {
+
+.q-btn::before {
   box-shadow: unset;
 }
 </style>

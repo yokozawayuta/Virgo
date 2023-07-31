@@ -6,7 +6,7 @@ import { messageBox } from 'src/util/messagebox'
 import Validator from './validator'
 export const MARKETING_URL = {
   NOTICESHOPLIST: '/marketing/get-notice-shop-list',
-  ODERSHOP: '/marketing/order-shop',
+  ORDERSHOP: '/marketing/order-shop',
   DELETESHOP: '/marketing/del-notice-shop',
   ADDNOTICESHOP: '/marketing/add-notice',
   SHOPADANALYSIS: '/marketing/notice-shop-ad-analysis',
@@ -20,7 +20,7 @@ export function noticeShopList(params) {
 }
 
 export function orderShop(params) {
-  return _post(MARKETING_URL.ODERSHOP, params)
+  return _post(MARKETING_URL.ORDERSHOP, params)
 }
 
 export function deleteNoticeShop(params) {

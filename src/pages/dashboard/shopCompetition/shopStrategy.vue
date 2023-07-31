@@ -462,6 +462,6 @@ export default {
 </script>
 <style scoped lang="scss">
 .red {
-  color: rgb(255, 0, 0);
+  color: rgb(255 0 0);
 }
 </style>
