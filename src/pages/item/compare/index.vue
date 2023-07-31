@@ -149,7 +149,7 @@ export default defineComponent({
       const itemData = state.isShop
         ? getCompareShop((route.query.Cpage || 'rakuten') + 'NewItemIds')
         : JSON.parse(
-            localStorage.getItem(state.market + '-item-compareItems') || '[]'
+            localStorage.getItem(state.market + 'CompareItems') || '[]'
           )
       uic = itemData.map((item) => {
         return item.unique_item_code

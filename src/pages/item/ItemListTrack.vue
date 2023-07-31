@@ -735,14 +735,14 @@ export default {
       () => pickupItems.value.length,
       (newVal) => {
         localStorage.setItem(
-          state.market + '-item-compareItems',
+          state.market + 'CompareItems',
           JSON.stringify(pickupItems.value)
         )
       }
     )
     onMounted(() => {
       const status = JSON.parse(
-        localStorage.getItem(state.market + '-item-compareItems') || '[]'
+        localStorage.getItem(state.market + 'CompareItems') || '[]'
       )
       if (status.length) {
         pickupItems.value = status
