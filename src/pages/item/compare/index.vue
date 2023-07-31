@@ -107,19 +107,10 @@ export default defineComponent({
       }
 
       let uic = []
-<<<<<<< .mine
       const itemData = localStorage.getItem(state.market + 'CompareItems')
         ? JSON.parse(localStorage.getItem(state.market + 'CompareItems'))
         : []
 
-
-=======
-      const itemData = state.isShop
-        ? getCompareShop((route.query.Cpage || 'rakuten') + 'NewItemIds')
-        : JSON.parse(
-            localStorage.getItem(state.market + 'CompareItems') || '[]'
-          )
->>>>>>> .theirs
       uic = itemData.map((item) => {
         return item.unique_item_code
       })
