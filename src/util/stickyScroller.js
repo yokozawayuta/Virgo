@@ -7,6 +7,7 @@ function handleScroll(el, newDomId) {
   const width = el.getBoundingClientRect().width + 'px'
   const height = el.getBoundingClientRect().height
   const clientHeight = window.innerHeight
+  const thumb = el.getElementsByClassName('el-scrollbar__thumb')[0]
 
   if (dom) {
     if (
@@ -27,6 +28,9 @@ function handleScroll(el, newDomId) {
       dom.style.zIndex = ''
       dom.scrollLeft = bodyDom2.scrollLeft
       dom.style.left = 0
+    }
+    if (thumb.getBoundingClientRect().width) {
+      dom.style.background = '#b2b2b2'
     }
   }
 }

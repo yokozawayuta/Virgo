@@ -28,14 +28,7 @@
   </div>
 </template>
 <script>
-import {
-  defineComponent,
-  nextTick,
-  onUpdated,
-  ref,
-  watch,
-  onMounted
-} from 'vue'
+import { defineComponent, nextTick, onUpdated, ref, watch } from 'vue'
 
 import { cloneDeep } from 'lodash'
 
@@ -250,7 +243,6 @@ export default defineComponent({
       TableRef.value.setScrollTop(0)
     }
 
-    onMounted(() => {})
     return {
       TableRef,
       columnList,
@@ -294,6 +286,5 @@ export default defineComponent({
 }
 :deep(.el-table .el-scrollbar .is-horizontal) {
   height: 10px;
-  background: #b2b2b2;
 }
 </style>

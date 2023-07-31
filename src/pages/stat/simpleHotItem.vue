@@ -110,7 +110,7 @@ export default {
         // 顺位 asin 商品名 店铺名 价格 销售额 销售量 销售额占比 销售量占比 评价数 评分 选择
         {
           label: $t('$hotShop_table13'),
-          width: 35,
+          width: 40,
           prop: 'index'
         },
         {
