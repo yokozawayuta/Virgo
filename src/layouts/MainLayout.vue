@@ -740,8 +740,8 @@ export default {
         authData: authRes.data.data,
         noticeMessage: res.data.data
       })
-      const key = '-auth'
-      localStorage.setItem(key, params)
+      const key = '-htua'
+      localStorage.setItem(key, btoa(params))
 
       const dateRes = await getDateRange()
       if (dateRes.data.code === 20000) {
@@ -763,7 +763,7 @@ export default {
     }
     function clearLocalStorage() {
       for (let i = 0; i < localStorage.length; i++) {
-        if (localStorage.key(i).includes('-auth')) {
+        if (localStorage.key(i).includes('-htua')) {
           localStorage.removeItem(localStorage.key(i))
         }
       }
@@ -771,8 +771,8 @@ export default {
       localStorage.removeItem('-version')
     }
     async function getBaseAuth() {
-      const localStorageAuth = localStorage.getItem('-auth')
-      if (localStorage.getItem('-auth') != null) {
+      const localStorageAuth = atob(localStorage.getItem('-htua'))
+      if (localStorage.getItem('-htua') != null) {
         noticeMessage.value = JSON.parse(localStorageAuth).noticeMessage
         handleAuth(JSON.parse(localStorageAuth).authData)
         allAuthLoaded.value = true

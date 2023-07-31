@@ -294,5 +294,6 @@ export default defineComponent({
 }
 :deep(.el-table .el-scrollbar .is-horizontal) {
   height: 10px;
+  background: #b2b2b2;
 }
 </style>

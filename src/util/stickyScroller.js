@@ -1,9 +1,10 @@
 function handleScroll(el, newDomId) {
   const heightTop = el.getBoundingClientRect().top // 距离顶部高度
   const dom = el.getElementsByClassName('el-scrollbar__bar is-horizontal')[0]
-  const bodyDom = el.getElementsByClassName('el-table__body-wrapper')[0]
+  // const bodyDom = el.getElementsByClassName('el-table__body-wrapper')[0]
   const bodyDom2 = el.getElementsByClassName('el-scrollbar__wrap')[0]
   const windowScrollLeft = el.getBoundingClientRect().left + 'px'
+  const width = el.getBoundingClientRect().width + 'px'
   const height = el.getBoundingClientRect().height
   const clientHeight = window.innerHeight
 
@@ -19,14 +20,13 @@ function handleScroll(el, newDomId) {
 
       dom.scrollLeft = bodyDom2.scrollLeft
       dom.style.left = windowScrollLeft
+      dom.style.width = width
     } else {
-      bodyDom.style.marginTop = 0
       dom.style.position = ''
-      dom.style.top = ''
+      dom.style.bottom = ''
       dom.style.zIndex = ''
-      dom.style.width = ''
       dom.scrollLeft = bodyDom2.scrollLeft
-      dom.style.left = windowScrollLeft
+      dom.style.left = 0
     }
   }
 }
