@@ -1108,8 +1108,8 @@ export default {
         tab.value = 'item'
       } else if (route.path.indexOf('/statEnt') > -1) {
         if (
-          !authVisibleMap.value.rakuten.stat &&
-          authVisibleMap.value.rakuten.ent
+          !authVisibleMap.value[market.value].stat &&
+          authVisibleMap.value[market.value].ent
         ) {
           tab.value = 'ent'
         } else {
