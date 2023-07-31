@@ -52,9 +52,10 @@ function NDownLoad(params, url, type) {
         let fileName = ''
         const filenameMatchArr =
           // eslint-disable-next-line no-useless-escape
-          resp.headers['content-disposition'].match(/(?<=')(.+?)(?=')/g)
+          resp.headers['content-disposition'].match(/filename=(.+)/g)
         if (filenameMatchArr.length > 0) {
-          fileName = decodeURIComponent(filenameMatchArr[0])
+          const tmp = filenameMatchArr[0].replace('filename=', '')
+          fileName = decodeURIComponent(tmp)
         }
         try {
           let data = {}

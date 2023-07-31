@@ -7,12 +7,14 @@
       :empty-text="$t('$stat_no_data')"
       :data="tableData"
       v-stickyHeader="{ cancel: cancelSticky }"
+      v-stickyScroller
       @sort-change="changeSort"
       :span-method="arraySpanMethod"
       :header-cell-style="headerMethod"
       @select="selectHandle"
       :default-sort="defaultSort"
       @select-all="selectAllHandle"
+      :scrollbar-always-on="true"
     >
       <TableColumn
         v-for="item in columnList"
@@ -26,7 +28,14 @@
   </div>
 </template>
 <script>
-import { defineComponent, nextTick, onUpdated, ref, watch } from 'vue'
+import {
+  defineComponent,
+  nextTick,
+  onUpdated,
+  ref,
+  watch,
+  onMounted
+} from 'vue'
 
 import { cloneDeep } from 'lodash'
 
@@ -140,6 +149,7 @@ export default defineComponent({
       nextTick(() => {
         if (prop.tableData.length > 0) {
           adjustColumnWidth()
+          TableRef.value.setScrollLeft(10000)
         }
       })
     })
@@ -239,6 +249,8 @@ export default defineComponent({
     function scrollToTop() {
       TableRef.value.setScrollTop(0)
     }
+
+    onMounted(() => {})
     return {
       TableRef,
       columnList,
@@ -273,5 +285,12 @@ export default defineComponent({
 
 :deep(.el-table.r-table .el-table__body-wrapper) {
   overflow-x: auto;
+}
+:deep(.el-table .el-scrollbar .is-horizontal .el-scrollbar__thumb) {
+  background: #0d54ac;
+  opacity: 1;
+}
+:deep(.el-table .el-scrollbar .is-horizontal) {
+  height: 10px;
 }
 </style>
