@@ -66,10 +66,10 @@ export default defineComponent({
     NButton
   },
   provides: [],
-  props: {},
+  props: ['isShop'],
   emits: ['download', 'emitSearch'],
   injnects: ['monthlySalesResult', 'checkedUniqueItemCodes'],
-  setup(_, { emit }) {
+  setup(props, { emit }) {
     const router = useRouter()
     const route = useRoute()
     const state = reactive({
@@ -290,6 +290,12 @@ export default defineComponent({
           }
         }
       )
+      if (state.market === 'amazon' && !props.isShop) {
+        all.splice(5, 1)
+      }
+      if (state.market === 'amazon' && props.isShop) {
+        all.splice(0, 1)
+      }
       const dates = state.result.dates
       const monthsObject = {}
       dates.forEach((month, index) => {

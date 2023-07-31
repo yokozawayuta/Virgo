@@ -9,7 +9,7 @@
       ref="formRef"
     >
       <el-form-item :label="$t('$dashboard_report_type')">
-        <span class="condition-title">{{ $t('$dashboard_report_1') }}</span>
+        <span class="condition-title1">{{ $t('$dashboard_report_1') }}</span>
       </el-form-item>
       <el-form-item :label="$t('$dashboard_report_title')" prop="name">
         <el-input

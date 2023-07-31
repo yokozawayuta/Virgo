@@ -11,7 +11,8 @@
         </span>
       </template>
     </div>
-    <ItemCompare></ItemCompare>
+    <AmazonShopCompare v-if="market === 'amazon'"></AmazonShopCompare>
+    <ItemCompare v-else>545545</ItemCompare>
   </div>
 </template>
 <script>
@@ -25,8 +26,10 @@ import { getShopSession } from 'src/util'
 
 import ItemCompare from 'src/pages/item/compare/index.vue'
 
+import AmazonShopCompare from './AmazonShopCompare.vue'
+
 export default {
-  components: { ItemCompare },
+  components: { ItemCompare, AmazonShopCompare },
   setup() {
     const route = useRoute()
     const state = reactive({
