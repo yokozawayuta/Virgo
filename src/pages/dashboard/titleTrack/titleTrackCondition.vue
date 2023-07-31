@@ -15,7 +15,7 @@
       ref="formRef"
     >
       <el-form-item :label="$t('$dashboard_report_type')">
-        <span class="condition-title">
+        <span class="condition-title1">
           {{ reportType === 7 ? $t('$report_title') : $t('$report_title1') }}
         </span>
       </el-form-item>
