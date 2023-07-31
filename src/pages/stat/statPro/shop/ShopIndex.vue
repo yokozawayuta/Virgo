@@ -61,7 +61,7 @@
 <script>
 import { reactive, toRefs } from 'vue'
 
-import { getTrendData, STAT_URL } from 'src/api/stat.js'
+import { getScaleData, STAT_URL } from 'src/api/stat.js'
 import { NDownLoad } from 'src/util/download'
 import { numFormat, getShare } from 'src/util/numFormat.js'
 
@@ -98,7 +98,7 @@ export default {
       state.dataShowType = params.show_type
       state.loading = true
       state.finish = false
-      getTrendData(params)
+      getScaleData(params)
         .then((res) => {
           if (res.data.code === 20000) {
             state.data = res.data.data
@@ -117,7 +117,7 @@ export default {
         segment_type: 'shop',
         dl_type: type
       }
-      NDownLoad(params, STAT_URL.GETTRENDDATA, type)
+      NDownLoad(params, STAT_URL.GETSCALEDATA, type)
     }
     return {
       ...toRefs(state),
