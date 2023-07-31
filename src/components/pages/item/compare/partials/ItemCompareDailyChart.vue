@@ -1,45 +1,47 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="mResize" @download="emitDownload">
-      <template #title>
-        <div class="title">
-          <q-icon name="fas fa-chart-line"></q-icon>
-          {{ $t('$splineChart') }}
-        </div>
-      </template>
-      <template #btns>
-        <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
-          <NButton
-            colorType="white"
-            class="btn"
-            @click.stop="emitDownload('xls')"
-          >
-            <q-icon class="fas fa-download q-mr-xs"></q-icon>
-            XLS DL
-          </NButton>
-        </div>
-        <div class="q-mr-md" v-if="!getAllAuthPro('CsvDownloadForbidden')">
-          <NButton
-            colorType="white"
-            class="btn"
-            @click.stop="emitDownload('csv')"
-          >
-            <q-icon class="fas fa-download q-mr-xs"></q-icon>
-            CSV DL
-          </NButton>
-        </div>
-      </template>
-      <template #content>
-        <template v-if="!showNoData">
-          <div class="chart-title">{{ title }}</div>
-          <div
-            id="Amazon"
-            :style="{ height: '400px', minHeight: '400px' }"
-          ></div>
+    <ResultFrame>
+      <ChartFrame :chartId="chartId" @resize="mResize" @download="emitDownload">
+        <template #title>
+          <div class="title">
+            <q-icon name="fas fa-chart-line"></q-icon>
+            {{ $t('$splineChart') }}
+          </div>
         </template>
-        <div v-else class="showNoData">{{ $t('$noData') }}</div>
-      </template>
-    </ChartFrame>
+        <template #btns>
+          <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+            <NButton
+              colorType="white"
+              class="btn"
+              @click.stop="emitDownload('xls')"
+            >
+              <q-icon class="fas fa-download q-mr-xs"></q-icon>
+              XLS DL
+            </NButton>
+          </div>
+          <div class="q-mr-md" v-if="!getAllAuthPro('CsvDownloadForbidden')">
+            <NButton
+              colorType="white"
+              class="btn"
+              @click.stop="emitDownload('csv')"
+            >
+              <q-icon class="fas fa-download q-mr-xs"></q-icon>
+              CSV DL
+            </NButton>
+          </div>
+        </template>
+        <template #content>
+          <template v-if="!showNoData">
+            <div class="chart-title">{{ title }}</div>
+            <div
+              id="Amazon"
+              :style="{ height: '400px', minHeight: '400px' }"
+            ></div>
+          </template>
+          <div v-else class="showNoData">{{ $t('$noData') }}</div>
+        </template>
+      </ChartFrame>
+    </ResultFrame>
   </div>
 </template>
 <script>
@@ -59,11 +61,12 @@ import store from 'src/store/index.js'
 import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
 
-import { ChartFrame, NButton } from 'src/components/'
+import { ResultFrame, ChartFrame, NButton } from 'src/components/'
 
 export default defineComponent({
   name: 'AmazonChart',
   components: {
+    ResultFrame,
     ChartFrame,
     NButton
   },

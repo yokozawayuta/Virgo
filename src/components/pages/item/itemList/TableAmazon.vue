@@ -390,7 +390,9 @@ export default defineComponent({
           prop: 'avg_price',
           sortable: 'custom',
           render(_, scope) {
-            return numFormat(scope.avg_price)
+            const price =
+              scope.avg_price <= 0 ? '-' : numFormat(scope.avg_price)
+            return price
           }
         },
         // sales
@@ -594,7 +596,12 @@ export default defineComponent({
           label: $t('$fba') + $t('$visitors'),
           minWidth: 40,
           prop: 'shop_fba_count',
-          sortable: 'custom'
+          sortable: 'custom',
+          render(_, scope) {
+            const count =
+              scope.shop_fba_count === 0 ? '-' : scope.shop_fba_count
+            return count
+          }
         },
         // updated_at
         {

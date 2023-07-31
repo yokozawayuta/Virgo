@@ -40,7 +40,7 @@
       </template>
     </ChartFrame>
   </div>
-  <p class="q-mt-xs caption">
+  <p class="q-mt-xs caption" :class="[market == 'amazon' ? 'hide' : '']">
     {{ $t('$compareCaption') }}
   </p>
 </template>
@@ -120,6 +120,7 @@ export default defineComponent({
     }
     const generateName = () => {
       const all = []
+
       all.push(
         // checkbox
         {
@@ -259,35 +260,6 @@ export default defineComponent({
               ]
             )
           }
-        },
-        // shop name
-        {
-          label: $t('$shopName'),
-          width: 100,
-          fixed: true,
-          prop: 'shop_url',
-          render(h, scope) {
-            return h(
-              ElTooltip,
-              {
-                content: $t('$externalLink'),
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [
-                h('div', {}, [
-                  h(
-                    'a',
-                    { target: '_blank', href: scope.shop_url },
-                    h(Vhtml, {
-                      msg: scope.shop_title
-                    })
-                  )
-                ])
-              ]
-            )
-          }
         }
       )
       if (state.market === 'amazon' && !props.isShop) {
@@ -392,5 +364,9 @@ export default defineComponent({
   color: #666;
   font-size: 12px;
   margin-bottom: 0;
+}
+
+.hide {
+  display: none;
 }
 </style>

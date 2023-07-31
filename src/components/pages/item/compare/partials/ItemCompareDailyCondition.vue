@@ -1,5 +1,5 @@
 <template>
-  <ConditionFrame>
+  <ConditionFrame icon="fas fa-sliders-h">
     <el-row>
       <el-col :span="24">
         <el-form label-position="left">
