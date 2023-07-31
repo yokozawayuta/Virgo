@@ -66,10 +66,10 @@ export default defineComponent({
     NButton
   },
   provides: [],
-  props: {},
+  props: ['isShop'],
   emits: ['download', 'emitSearch'],
   injnects: ['monthlySalesResult', 'checkedUniqueItemCodes'],
-  setup(_, { emit }) {
+  setup(props, { emit }) {
     const router = useRouter()
     const route = useRoute()
     const state = reactive({
@@ -121,42 +121,38 @@ export default defineComponent({
     const generateName = () => {
       const all = []
 
-      if (state.market !== 'amazon') {
-        all.push(
-          // checkbox
-          {
-            label: $t('$choose'),
-            width: 50,
-            fixed: true,
-            render(h, scope) {
-              const vnode = h('input', {
-                type: 'checkbox',
-                onChange(event) {
-                  selectEachCheckBox(
-                    scope.unique_item_code,
-                    scope.item_title,
-                    event.srcElement.checked
-                  )
-                },
-                value: scope.item_code,
-                class: 'each-check',
-                style: 'transform: scale(1.4);'
-              })
-              return h(
-                ElTooltip,
-                {
-                  content: $t('$displayToggleSwitch'),
-                  effect: 'light',
-                  offset: 1,
-                  'popper-class': 'tooltip'
-                },
-                () => [h(vnode)]
-              )
-            }
-          }
-        )
-      }
       all.push(
+        // checkbox
+        {
+          label: $t('$choose'),
+          width: 50,
+          fixed: true,
+          render(h, scope) {
+            const vnode = h('input', {
+              type: 'checkbox',
+              onChange(event) {
+                selectEachCheckBox(
+                  scope.unique_item_code,
+                  scope.item_title,
+                  event.srcElement.checked
+                )
+              },
+              value: scope.item_code,
+              class: 'each-check',
+              style: 'transform: scale(1.4);'
+            })
+            return h(
+              ElTooltip,
+              {
+                content: $t('$displayToggleSwitch'),
+                effect: 'light',
+                offset: 1,
+                'popper-class': 'tooltip'
+              },
+              () => [h(vnode)]
+            )
+          }
+        },
         // operation
         {
           label: $t('$operate'),
@@ -266,38 +262,11 @@ export default defineComponent({
           }
         }
       )
-      if (state.market !== 'amazon') {
-        all.push(
-          // shop name
-          {
-            label: $t('$shopName'),
-            width: 100,
-            fixed: true,
-            prop: 'shop_url',
-            render(h, scope) {
-              return h(
-                ElTooltip,
-                {
-                  content: $t('$externalLink'),
-                  effect: 'light',
-                  offset: 1,
-                  'popper-class': 'tooltip'
-                },
-                () => [
-                  h('div', {}, [
-                    h(
-                      'a',
-                      { target: '_blank', href: scope.shop_url },
-                      h(Vhtml, {
-                        msg: scope.shop_title
-                      })
-                    )
-                  ])
-                ]
-              )
-            }
-          }
-        )
+      if (state.market === 'amazon' && !props.isShop) {
+        all.splice(5, 1)
+      }
+      if (state.market === 'amazon' && props.isShop) {
+        all.splice(0, 1)
       }
       const dates = state.result.dates
       const monthsObject = {}

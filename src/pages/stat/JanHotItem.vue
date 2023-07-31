@@ -108,7 +108,8 @@ export default {
       keyword: '',
       tableData: [],
       tableName: [],
-      resultList: []
+      resultList: [],
+      isNeedTotal: true
     })
     function getData(downloadType) {
       if (downloadType) {
@@ -354,12 +355,15 @@ export default {
       })
       const TotalArr = []
       if (data.total_data) {
+        state.isNeedTotal = true
         TotalArr.push(
           data.total_data.top_sum,
           data.total_data.condition_sum,
           data.total_data.category_sum,
           data.total_data.category_sum_cut
         )
+      } else {
+        state.isNeedTotal = false
       }
 
       TotalArr.forEach((item) => {
@@ -464,12 +468,12 @@ export default {
     }
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
       if (columnIndex === 3) {
-        if (rowIndex >= state.tableData.length - 4) {
+        if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
           return [1, 2]
         }
       }
       if (columnIndex === 4) {
-        if (rowIndex >= state.tableData.length - 4) {
+        if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
           return [0, 0]
         }
       }

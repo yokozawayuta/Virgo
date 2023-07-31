@@ -70,7 +70,7 @@ export default defineComponent({
     const route = useRoute()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
-      title: $t('$monthly') + $t('$salesIndexUnitOfYen'),
+      title: $t('$salesIndexUnitOfThousandYen'),
       showNoData: false,
       chartId: 'month',
       result: inject('monthlySalesResult'),
@@ -102,14 +102,7 @@ export default defineComponent({
                       </td>
                       <td align="right">
                         <span style="font-size:14px;">
-                        ${numFormat(data)}円</span>
-                      </td>
-                      <td align="left">
-                        <span style="font-weight:normal; font-size:8px; color:#666">
-                          (${
-                            data > 0 ? $t('$about') : ''
-                          }${formatSalesUnitModify(data)})
-                        </span>
+                        ${numFormat(data / 1000)}千円</span>
                       </td>
                     </tr>`,
               ''
