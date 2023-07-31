@@ -105,6 +105,7 @@ import {
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
+import { downloadCsv, downloadExcel } from 'src/util/'
 import { NDownLoad } from 'src/util/download'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
@@ -835,7 +836,7 @@ export default defineComponent({
       }
     }
 
-    const fetchItemData = (type, info) => {
+    const fetchItemData = async (type, info) => {
       if (type === 'order') {
         state.params.sort_type = info.prop
         state.params.order_type = info.order === 'descending' ? 'desc' : 'asc'
@@ -845,12 +846,91 @@ export default defineComponent({
         mixParams.params = data
         queryData(1, true)
       } else if (type === 'download') {
-        NDownLoad({ ...state.params, dl_type: info }, ITEM_URL.SEARCHITEM, info)
+        if (state.market === 'amazon') {
+          NDownLoad(
+            { ...state.params, dl_type: info },
+            ITEM_URL.SEARCHITEM,
+            info
+          )
+        } else {
+          const downloadData = await getDownloadData()
+          download(downloadData, info)
+        }
       } else if (type === 'search') {
         const data = cloneDeep(state.params)
         mixParams.params = data
         queryData(1, true)
       }
+    }
+
+    const download = (data, info) => {
+      if (info === 'csv') {
+        downloadCsv(data)
+      } else {
+        downloadExcel(data)
+      }
+    }
+
+    const getDownloadData = async () => {
+      state.params.page_size = totalNum
+      const { data } = await searchItem(state.params)
+
+      const header = [
+        'JAN',
+        '商品名',
+        'ショップ名',
+        'ジャンル',
+        '価格',
+        '広告出稿',
+        '送料',
+        '在庫',
+        'ポイント',
+        '最近7日売上指数（千円）',
+        '最近7日販売量（個数）',
+        '最近14日売上指数（千円）',
+        '最近14日販売量（個数）',
+        '最近30日売上指数（千円）',
+        '最近30日販売量（個数）',
+        'レビュー数',
+        '商品評価',
+        'URL',
+        '画像URL',
+        state.market === 'rakuten' ? 'タグ' : ''
+      ]
+      const contentData = data.data.list.map((element) => {
+        let categoryString = ''
+        let categoryIndex = 0
+        Object.values(element.category).forEach(function (value) {
+          categoryString += value
+          categoryIndex += 1
+          if (categoryIndex === Object.values(element.category).length - 1) {
+            categoryString += ' » '
+          }
+        })
+        return [
+          String(element.jan),
+          element.item_title,
+          element.shop_title,
+          categoryString,
+          element.price,
+          element.has_ads ? '有' : '無',
+          element.free_postage ? '別' : '込',
+          element.has_inventory ? '有' : '無',
+          `${element.point}倍`,
+          Math.round(element.last_7_sales / 1000),
+          element.last_7_num,
+          Math.round(element.last_14_sales / 1000),
+          element.last_14_num,
+          Math.round(element.last_30_sales / 1000),
+          element.last_30_num,
+          element.review_num,
+          element.review_rate,
+          element.item_url,
+          element.item_image,
+          state.market === 'rakuten' ? element.tag : ''
+        ]
+      })
+      return [header, ...contentData]
     }
 
     function insertLineBreaks(text, length) {
