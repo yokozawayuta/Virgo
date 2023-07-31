@@ -1,12 +1,20 @@
 <template>
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
-      <el-form label-width="120px" label-position="left" class="shop-form">
-        <el-form-item :label="$t('$shop_compareShop_13')">
+      <el-form
+        label-width="120px"
+        label-position="left"
+        class="shop-form"
+        :model="ruleForm"
+        :rules="rules"
+        ref="formRef"
+      >
+        <el-form-item :label="$t('$shop_compareShop_13')" prop="date">
           <DateRange
             v-model:startMonth="dateStart"
             v-model:endMonth="dateEnd"
             :monthArr="monthOption"
+            :needError="false"
           />
         </el-form-item>
         <el-form-item label="ジャンル">
@@ -18,7 +26,7 @@
           ></CategoryCascadeSales>
         </el-form-item>
         <div class="b-flex">
-          <NButton colorType="blue" @click="fakeSearch">
+          <NButton colorType="blue" @click="submitForm">
             {{ $t('$shop_compareShop_15') }}
           </NButton>
         </div>
@@ -44,8 +52,12 @@
 import { reactive, toRefs, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { debounce } from 'lodash'
+
 import { getStrategyCompare, SHOP_URL } from 'src/api/shop.js'
+import { $t } from 'src/boot/i18n.js'
 import { getMonthsInRange } from 'src/util/date.js'
+import { dateIsSameOrBefore } from 'src/util/diff.js'
 import { NDownLoad } from 'src/util/download'
 
 import ConditionFrame from 'src/components/ConditionFrame'
@@ -82,8 +94,41 @@ export default {
       cid_path: '',
       platform_shop_codes: [],
       searchedCid: '',
-      categoryRef: null
+      categoryRef: null,
+      ruleForm: {
+        dateStart: '',
+        dateEnd: ''
+      },
+      formRef: null
     })
+    const validatePass = (rule, value, callback) => {
+      if (!state.dateStart || !state.dateEnd) {
+        callback(new Error($t('$compare_info7')))
+      } else {
+        const flag1 = dateIsSameOrBefore(state.dateStart, state.dateEnd)
+        if (!flag1) {
+          callback(new Error($t('$compare_info7')))
+          return
+        }
+        callback()
+      }
+    }
+    const rules = reactive({
+      date: [
+        {
+          validator: validatePass,
+          trigger: 'blur'
+        }
+      ]
+    })
+    const submitForm = debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          fakeSearch()
+        } catch (error) {}
+      }
+    }, 1000)
     const categoryRef = ref(null)
 
     const result = getCompareShop(
@@ -193,7 +238,9 @@ export default {
       fakeSearch,
       categoryRef,
       resetBreadcrumb,
-      getCid
+      getCid,
+      rules,
+      submitForm
       // initData
     }
   }

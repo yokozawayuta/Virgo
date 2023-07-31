@@ -126,6 +126,7 @@ export default {
       tableName: [],
       categoryNum: [],
       resultList: [],
+      isNeedTotal: true,
       isShow:
         route.currentRoute.value.query?.Cpage === 'rakuten'
           ? getAllAuthEnt('RakutenShopSearch')
@@ -578,12 +579,18 @@ export default {
         state.tableData.push(obj)
       })
       const TotalArr = []
-      TotalArr.push(
-        data.total_data.top_sum,
-        data.total_data.condition_sum,
-        data.total_data.category_sum,
-        data.total_data.category_sum_cut
-      )
+      if (data.total_data) {
+        state.isNeedTotal = true
+        TotalArr.push(
+          data.total_data.top_sum,
+          data.total_data.condition_sum,
+          data.total_data.category_sum,
+          data.total_data.category_sum_cut
+        )
+      } else {
+        state.isNeedTotal = false
+      }
+
       TotalArr.forEach((item) => {
         const obj = {
           index: item.index,
@@ -691,35 +698,35 @@ export default {
       if (state.market === 'amazon') {
         // ent版亚马逊
         if (columnIndex === 1) {
-          if (rowIndex >= state.tableData.length - 4) {
+          if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
             return [1, 2]
           }
         }
         if (columnIndex === 2) {
-          if (rowIndex >= state.tableData.length - 4) {
+          if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
             return [0, 0]
           }
         }
         if (getAllAuthEnt('HotItemJanMaker')) {
           // 有jan，maker 权限
           if (columnIndex === 4) {
-            if (rowIndex >= state.tableData.length - 4) {
+            if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
               return [1, 4]
             }
           }
           if (columnIndex === 5 || columnIndex === 6 || columnIndex === 7) {
-            if (rowIndex >= state.tableData.length - 4) {
+            if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
               return [0, 0]
             }
           }
         } else {
           if (columnIndex === 4) {
-            if (rowIndex >= state.tableData.length - 4) {
+            if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
               return [1, 2]
             }
           }
           if (columnIndex === 5) {
-            if (rowIndex >= state.tableData.length - 4) {
+            if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
               return [0, 0]
             }
           }
@@ -728,12 +735,12 @@ export default {
         if (getAllAuthEnt('HotItemJanMaker')) {
           // 有jan，maker 权限
           if (columnIndex === 3) {
-            if (rowIndex >= state.tableData.length - 4) {
+            if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
               return [1, 3]
             }
           }
           if (columnIndex === 4 || columnIndex === 5) {
-            if (rowIndex >= state.tableData.length - 4) {
+            if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
               return [0, 0]
             }
           }

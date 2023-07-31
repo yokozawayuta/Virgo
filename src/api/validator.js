@@ -60,14 +60,45 @@ class ValidatorRules {
     }
   }
 
-  // 日期间隔必须小于等于60天
+  // 日期间隔必须小于等于2个月
   dayRangInTwoMonth(dateStart, dateEnd) {
-    const date1 = dayjs(dateEnd)
-    const diffDay = date1.diff(dateStart, 'day') + 1
-    if (diffDay > 60) {
+    const diffyear =
+      new Date(dateEnd).getFullYear() - new Date(dateStart).getFullYear()
+    const diffmonth =
+      diffyear * 12 +
+      new Date(dateEnd).getMonth() -
+      new Date(dateStart).getMonth()
+    if (diffmonth > 2) {
       return false
     } else {
-      return true
+      const diffDay =
+        new Date(dateEnd).getDate() - new Date(dateStart).getDate()
+      if (diffmonth < 2 || (diffmonth === 2 && diffDay <= 0)) {
+        return true
+      } else {
+        return false
+      }
+    }
+  }
+
+  // 日期间隔必须小于等于14個月
+  dayRangIn14Month(dateStart, dateEnd) {
+    const diffyear =
+      new Date(dateEnd).getFullYear() - new Date(dateStart).getFullYear()
+    const diffmonth =
+      diffyear * 12 +
+      new Date(dateEnd).getMonth() -
+      new Date(dateStart).getMonth()
+    if (diffmonth > 14) {
+      return false
+    } else {
+      const diffDay =
+        new Date(dateEnd).getDate() - new Date(dateStart).getDate()
+      if (diffmonth < 14 || (diffmonth === 14 && diffDay <= 0)) {
+        return true
+      } else {
+        return false
+      }
     }
   }
 

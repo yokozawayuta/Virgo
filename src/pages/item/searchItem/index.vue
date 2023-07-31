@@ -41,6 +41,8 @@ import {
 } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
+import { $t } from 'src/boot/i18n'
+
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
 import Condition from 'src/components/pages/item/searchItem/Condition.vue'
 import ConditionAmazon from 'src/components/pages/item/searchItem/ConditionAmazon.vue'
@@ -135,6 +137,9 @@ export default defineComponent({
       )
       if (status.length) {
         compareItemsRef.value = status
+      }
+      if (route.query.Cpage === 'amazon') {
+        document.title = $t('$asinAnalysis') + '- Nint'
       }
     })
 

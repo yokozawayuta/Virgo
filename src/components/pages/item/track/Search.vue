@@ -19,7 +19,7 @@
       </el-form-item>
       <el-form-item :label="$t('$logDate')">
         <NDatePicker v-model="state.dateStart" :clearable="false"></NDatePicker>
-        <span class="b-margin10">〜</span>
+        <span class="b-margin10">&nbsp;〜&nbsp;</span>
         <NDatePicker v-model="state.dateEnd" :clearable="false"></NDatePicker>
         <div class="errorMsg errorMsg1 q-ml-md" v-if="!state.passValidate">
           {{ $t('$errorMsg') }}
@@ -153,7 +153,7 @@ const state = reactive({
     arrayToString(route.query.track_type) ||
     defaultTrackType,
   dateStart:
-    arrayToString(route.query.dateStart) ||
+    arrayToString(route.query.date_start) ||
     dayjs(getAddDate(now, 'month', -1).setDate(1)).format(dateFormat),
   dateEnd:
     arrayToString(route.query.date_end) ||

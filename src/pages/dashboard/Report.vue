@@ -267,7 +267,7 @@
       <template #footer>
         <div class="b-flex b-justify-end">
           <NButton
-            @click="() => deleteReport()"
+            @click="() => debounceDeleteReport()"
             colorType="blue"
             class="q-mr-xs"
           >
@@ -475,8 +475,17 @@ export default {
       apiDialogMsg: '',
       apiDialogBtnFunc: null
     })
-    function setVisible(key, status) {
-      dialogState[key] = status
+    async function setVisible(key, status) {
+      if (key === 'confirmVisible') {
+        if (state['ref' + props.reportType].formRef) {
+          try {
+            await state['ref' + props.reportType].formRef.validate()
+            dialogState[key] = status
+          } catch (error) {}
+        }
+      } else {
+        dialogState[key] = status
+      }
     }
 
     async function setReport(type) {
@@ -748,6 +757,10 @@ export default {
       }
     }
 
+    const debounceDeleteReport = debounce(() => {
+      deleteReport()
+    }, 500)
+
     async function fetchCondition() {
       const params = {
         report_id: props.reportId,
@@ -810,7 +823,7 @@ export default {
       setVisible,
       setReport,
       fetchReportData,
-      deleteReport,
+      debounceDeleteReport,
       fetchCondition,
       resize,
       debounceSetReport,

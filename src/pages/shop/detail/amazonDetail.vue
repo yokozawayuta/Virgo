@@ -280,7 +280,16 @@ export default {
         market: state.market,
         unique_item_codes: [state.uniqueItemCode]
       }
-      if (getShopSession(state.platformShopCode)) {
+      if (state.uniqueItemCode !== '' && state.platformShopCode !== '') {
+        getItemInfo(params).then((res) => {
+          if (res.data.code === 20000) {
+            state.breadCrumb.push(
+              { title: res.data.data.list[0].item_title },
+              { title: $t('$shop_tableName27') }
+            )
+          }
+        })
+      } else if (getShopSession(state.platformShopCode)) {
         state.breadCrumb.push(
           { title: getShopSession(state.platformShopCode) },
           { title: $t('$shop_tableName27') }

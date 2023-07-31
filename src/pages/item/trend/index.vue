@@ -36,7 +36,18 @@
       </div>
     </div>
     <div class="main-box">
+      <AmazonCondition
+        v-if="initialMarket == 'amazon'"
+        icon="fas fa-sliders-h"
+        :conditionState="conditionState"
+        @update-start-month="updateStartMonth"
+        @update-end-month="updateEndMonth"
+        @update-report-type="updateReportType"
+        @get-result="getResult"
+        :passValidate="passValidate"
+      />
       <Condition
+        v-else
         icon="fas fa-sliders-h"
         :conditionState="conditionState"
         @update-start-month="updateStartMonth"
@@ -47,9 +58,17 @@
         @get-result="getResult"
         :passValidate="passValidate"
       />
-      <Result
+      <AmazonResult
+        v-if="initialMarket == 'amazon'"
         :isLoading="isLoading"
-        :reportType="conditionState.reportType"
+        :reportType="showingType"
+        :resultState="resultState"
+        @download="handleDownload"
+      />
+      <Result
+        v-else
+        :isLoading="isLoading"
+        :reportType="showingType"
         :resultState="resultState"
         @download="handleDownload"
       />
@@ -68,11 +87,19 @@ import {
 } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { getCatalogTrend, ITEM_URL } from 'src/api/item'
+import { getCatalogTrend } from 'src/api/item'
 import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
-import { getMonthsInRange, NDownLoad, numFormat } from 'src/util/'
+import { $t } from 'src/boot/i18n'
+import {
+  downloadCsv,
+  downloadExcel,
+  getMonthsInRange,
+  numFormat
+} from 'src/util/'
 
 import { ItemBreadcrumbOld, ItemBreadCrumb } from 'src/components/pages/item/'
+import AmazonCondition from 'src/components/pages/item/trend/AmazonCondition.vue'
+import AmazonResult from 'src/components/pages/item/trend/AmazonResult.vue'
 import Condition from 'src/components/pages/item/trend/Condition.vue'
 import Result from 'src/components/pages/item/trend/Result.vue'
 
@@ -83,6 +110,8 @@ export default defineComponent({
     ItemBreadcrumbOld,
     ItemBreadCrumb,
     Condition,
+    AmazonCondition,
+    AmazonResult,
     Result
   },
   inheritAttrs: false,
@@ -136,25 +165,37 @@ export default defineComponent({
       endMonth: '',
       endDate: '',
       market: initialMarket,
-      reportType: 2,
+      reportType: initialMarket === 'amazon' ? 1 : 2,
       startDate: '',
       startMonth: '',
       monthOption: [],
       passValidate: true
     })
 
+    const showingType = ref(initialMarket === 'amazon' ? 1 : 2)
+
     const getMonthOptions = async () => {
+      const fourteenMonthsAgo = new Date()
+      fourteenMonthsAgo.setMonth(fourteenMonthsAgo.getMonth() - 13)
       try {
         const { data } = await getDateRangeApi({
           market: 'rakuten'
         })
         const { startMonth, endMonth } = data.data
-        const startMonthDate = new Date(startMonth)
         const endMonthDate = new Date(endMonth)
-        conditionState.monthOption = getMonthsInRange(
-          startMonthDate,
-          endMonthDate
-        )
+        if (new Date(startMonth) < fourteenMonthsAgo) {
+          const startMonthDate = fourteenMonthsAgo
+          conditionState.monthOption = getMonthsInRange(
+            startMonthDate,
+            endMonthDate
+          )
+        } else {
+          const startMonthDate = new Date(startMonth)
+          conditionState.monthOption = getMonthsInRange(
+            startMonthDate,
+            endMonthDate
+          )
+        }
       } catch (e) {
         //
       }
@@ -227,7 +268,14 @@ export default defineComponent({
         params.date_start = conditionState.startMonth
         params.date_end = conditionState.endMonth
       }
+      // amazonの場合は常にmonth
+      if (initialMarket === 'amazon') {
+        params.date_type = 'month'
+        params.date_start = conditionState.startMonth
+        params.date_end = conditionState.endMonth
+      }
       try {
+        showingType.value = conditionState.reportType
         const { data } = await getCatalogTrend(params)
         resultState.value = formatter(data.data.list).reverse()
       } catch (e) {
@@ -256,25 +304,51 @@ export default defineComponent({
 
     onMounted(() => {
       initialSetUp()
+      if (route.query.Cpage === 'amazon') {
+        document.title = $t('$asinAnalysis') + '- Nint'
+      }
     })
 
-    const handleDownload = (type) => {
-      isLoading.value = true
+    const handleDownload = async (type) => {
+      if (initialMarket === 'amazon') {
+        const header = ['日時', '売上指数（千円）']
 
-      const params = {
-        market: conditionState.market,
-        catalog_id: catalogId.value,
-        date_type: conditionState.reportType === 1 ? 'month' : 'day',
-        date_start: conditionState.startDate,
-        date_end: conditionState.endDate,
-        dl_type: type
+        if (type === 'xls') {
+          const outputData = resultState.value.reverse().map((element) => {
+            return [element.date, Math.round(element.sales / 1000)]
+          })
+
+          const resultExcelData = [header, ...outputData]
+          downloadExcel(resultExcelData)
+        } else {
+          const outputData = resultState.value.reverse().map((element) => {
+            return [element.date, element.salesFormatted]
+          })
+
+          const resultExcelData = [header, ...outputData]
+          downloadCsv(resultExcelData)
+        }
+      } else {
+        const header = ['日時', '売上指数（千円）', 'ランク入り商品数']
+
+        if (type === 'xls') {
+          const outputData = resultState.value.reverse().map((element) => {
+            return [
+              element.date,
+              Math.round(element.sales / 1000),
+              element.hot_item_num
+            ]
+          })
+          const resultExcelData = [header, ...outputData]
+          downloadExcel(resultExcelData)
+        } else {
+          const outputData = resultState.value.reverse().map((element) => {
+            return [element.date, element.salesFormatted, element.hot_item_num]
+          })
+          const resultCsvData = [header, ...outputData]
+          downloadCsv(resultCsvData)
+        }
       }
-      if (conditionState.reportType === 1) {
-        params.date_start = conditionState.startMonth
-        params.date_end = conditionState.endMonth
-      }
-      NDownLoad(params, ITEM_URL.CATALOGTREND, type)
-      isLoading.value = false
     }
     watch(
       () => conditionState.endDate,
@@ -310,6 +384,8 @@ export default defineComponent({
       conditionState,
       resultState,
       isLoading,
+      initialMarket,
+      showingType,
       updateStartMonth,
       updateEndMonth,
       updateStartDate,

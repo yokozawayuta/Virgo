@@ -17,3 +17,9 @@ export function getAllAuthPro(state) {
     return state.allAuth.pro.includes(auth)
   }
 }
+
+export function getAllAuthOther(state) {
+  return (auth) => {
+    return state.allAuth.other[auth]
+  }
+}

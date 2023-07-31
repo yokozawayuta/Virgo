@@ -151,10 +151,13 @@ export default {
       if (dataTmp.length === 0) {
         return
       }
-      dataTmp.push(props.data.total_data.top_sum)
-      dataTmp.push(props.data.total_data.condition_sum)
-      dataTmp.push(props.data.total_data.category_sum)
-      dataTmp.push(props.data.total_data.category_sum_cut)
+      if (props.data.total_data) {
+        dataTmp.push(props.data.total_data.top_sum)
+        dataTmp.push(props.data.total_data.condition_sum)
+        dataTmp.push(props.data.total_data.category_sum)
+        dataTmp.push(props.data.total_data.category_sum_cut)
+      }
+
       let xAxisHasGened = false
       dataTmp.forEach((item, index) => {
         const trendObj = {

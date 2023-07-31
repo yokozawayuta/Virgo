@@ -104,6 +104,12 @@ export default defineComponent({
           return [{ xAxis: index }, { xAxis: index + 1, itemStyle: { color } }]
         }) || []
 
+      const yahooInventoryColor =
+        prop.data.inventory?.map((item, index) => {
+          const color = item.value === 0 ? '#EEEEEE' : 'transparent'
+          return [{ xAxis: index }, { xAxis: index + 1, itemStyle: { color } }]
+        }) || []
+
       const symbolSizes = []
       prop.data.ad_count?.forEach((item, index) => {
         if (prop.data.title_change[index].value === 1 && item.value === 1) {
@@ -142,7 +148,10 @@ export default defineComponent({
           }
         },
         markArea: {
-          data: hasInventoryColor,
+          data:
+            state.market === 'rakuten'
+              ? hasInventoryColor
+              : yahooInventoryColor,
           emphasis: {
             itemStyle: {
               color: 'inherit'

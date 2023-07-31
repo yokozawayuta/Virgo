@@ -81,3 +81,12 @@
   box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
   margin-bottom: 20px;
 }
+/*超出4行显示省略号*/
+.line-clamp-4 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  line-height: 1.5;
+}

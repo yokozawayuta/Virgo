@@ -412,12 +412,18 @@ export default {
         state.tableData.push(obj)
       })
       const TotalArr = []
-      TotalArr.push(
-        data.total_data.top_sum,
-        data.total_data.condition_sum,
-        data.total_data.category_sum,
-        data.total_data.category_sum_cut
-      )
+      if (data.total_data) {
+        state.isNeedTotal = true
+        TotalArr.push(
+          data.total_data.top_sum,
+          data.total_data.condition_sum,
+          data.total_data.category_sum,
+          data.total_data.category_sum_cut
+        )
+      } else {
+        state.isNeedTotal = false
+      }
+
       TotalArr.forEach((item) => {
         const obj = {
           index: item.index,
@@ -527,23 +533,23 @@ export default {
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
       if (getAllAuthEnt('AsinVisble')) {
         if (columnIndex === 4) {
-          if (rowIndex >= state.tableData.length - 4) {
+          if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
             return [1, 3]
           }
         }
         if (columnIndex === 6 || columnIndex === 5) {
-          if (rowIndex >= state.tableData.length - 4) {
+          if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
             return [0, 0]
           }
         }
       } else {
         if (columnIndex === 4) {
-          if (rowIndex >= state.tableData.length - 4) {
+          if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
             return [1, 2]
           }
         }
         if (columnIndex === 5) {
-          if (rowIndex >= state.tableData.length - 4) {
+          if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
             return [0, 0]
           }
         }

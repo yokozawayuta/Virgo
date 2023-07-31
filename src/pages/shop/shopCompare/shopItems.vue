@@ -269,14 +269,13 @@ export default {
       // img 商品名 asin category 价格 广告出稿 包邮 在库 point (7 14 30) 评价 评分 出品者数 fba出品者数 追击 操作
       {
         label: $t('$itemName'),
-        wdth: 70,
+        width: 80,
         render(h, scope) {
           return <img src={scope.item_image} width="60" height="60" />
         }
       },
       {
         label: $t('$itemName'),
-        width: 'auto',
         minWidth: 300,
         render(h, scope) {
           return (
@@ -292,7 +291,7 @@ export default {
       },
       {
         label: $t('$category'),
-        width: 180,
+        minWidth: 120,
         render(h, scope) {
           return h(
             <div class="table-category">
@@ -317,7 +316,7 @@ export default {
       },
       {
         label: $t('$shopName'),
-        width: 180,
+        width: 130,
         prop: 'shop_title',
         render(h, scope) {
           return (
@@ -341,7 +340,7 @@ export default {
       {
         label: $t('$point'),
         prop: 'point',
-        width: 40,
+        width: 30,
         sortable: 'custom',
         headerRender(h, scope) {
           if (state.market === 'amazon') {
@@ -372,7 +371,7 @@ export default {
       },
       {
         prop: 'lv0rank',
-        width: 80,
+        width: 50,
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {
@@ -386,7 +385,7 @@ export default {
       },
       {
         prop: 'lv1rank',
-        width: 80,
+        width: 40,
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {
@@ -400,7 +399,7 @@ export default {
       },
       {
         prop: 'lv2rank',
-        width: 80,
+        width: 40,
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {
@@ -414,7 +413,7 @@ export default {
       },
       {
         prop: 'lv3rank',
-        width: 80,
+        width: 40,
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {
@@ -428,7 +427,7 @@ export default {
       },
       {
         prop: 'sales_total',
-        width: 80,
+        width: 50,
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {
@@ -448,7 +447,7 @@ export default {
       },
       {
         prop: 'num_total',
-        width: 80,
+        width: 50,
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {

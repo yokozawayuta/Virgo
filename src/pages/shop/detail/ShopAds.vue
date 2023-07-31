@@ -1,14 +1,21 @@
 <template>
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
-      <el-form label-width="120px" label-position="left" class="shop-form">
-        <el-form-item :label="$t('$shop_detail_1')">
+      <el-form
+        label-width="120px"
+        label-position="left"
+        class="shop-form"
+        :model="ruleForm"
+        :rules="rules"
+        ref="formRef"
+      >
+        <el-form-item :label="$t('$shop_detail_1')" prop="date">
           <NDatePicker v-model="dateStart"></NDatePicker>
           〜
           <NDatePicker v-model="dateEnd"></NDatePicker>
         </el-form-item>
         <div class="b-flex">
-          <NButton colorType="blue" @click="getData">
+          <NButton colorType="blue" @click="submitForm">
             {{ $t('$shop_detail_2') }}
           </NButton>
         </div>
@@ -44,12 +51,16 @@
 import { reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { cloneDeep } from 'lodash'
+import { cloneDeep, debounce } from 'lodash'
 
 import { shopAdsAnalysis, MARKETING_URL } from 'src/api/marketing.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
-import { filterParams } from 'src/util/diff.js'
+import {
+  dateIsSameOrBefore,
+  dayRangInMonth,
+  filterParams
+} from 'src/util/diff.js'
 import { NDownLoad } from 'src/util/download'
 import { numFormat } from 'src/util/numFormat.js'
 
@@ -89,17 +100,54 @@ export default {
       platform_shop_code: decodeURIComponent(route.query.platform_shop_code),
       tableData: [],
       tableName: [],
-      loading: false
+      loading: false,
+      ruleForm: {
+        dateStart: '',
+        dateEnd: ''
+      },
+      formRef: null
     })
-
+    const validatePass = (rule, value, callback) => {
+      if (!state.dateStart || !state.dateEnd) {
+        callback(new Error($t('$compare_info7')))
+      } else {
+        const flag1 = dateIsSameOrBefore(state.dateStart, state.dateEnd)
+        if (!flag1) {
+          callback(new Error($t('$compare_info7')))
+          return
+        }
+        const flag2 = dayRangInMonth(state.dateStart, state.dateEnd, 14)
+        if (!flag2) {
+          callback(new Error($t('$compare_info6')))
+          return
+        }
+        callback()
+      }
+    }
+    const rules = reactive({
+      date: [
+        {
+          validator: validatePass,
+          trigger: 'blur'
+        }
+      ]
+    })
+    const submitForm = debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          getData()
+        } catch (error) {}
+      }
+    }, 1000)
     const tableNameList = [
       {
         label: $t('$shop_detail_1'),
         prop: 'date',
-        width: 120
+        minWidth: 50
       },
       {
-        width: 150,
+        minWidth: 120,
         headerRender() {
           let msg
           if (state.market === 'rakuten') {
@@ -125,7 +173,7 @@ export default {
             </div>
           )
         },
-        width: 120,
+        width: 80,
         render(h, row) {
           if (row.explosive_index >= 2) {
             return (
@@ -155,7 +203,7 @@ export default {
       {
         label: $t('$shop_detail_10'),
         prop: 'date',
-        minWidth: 150,
+        minWidth: 70,
         fitColumn: true,
         render(h, row) {
           if (row.rakuten_event && row.rakuten_event.length > 0) {
@@ -174,8 +222,7 @@ export default {
       },
       {
         label: $t('$shop_detail_11'),
-        prop: 'date',
-        minWidth: 150,
+        minWidth: 130,
         render(h, row) {
           const result = []
           Object.keys(row.shop_ad || {}).forEach((key) => {
@@ -193,8 +240,7 @@ export default {
       },
       {
         label: $t('$shop_detail_12'),
-        prop: 'date',
-        minWidth: 150,
+        minWidth: 130,
         render(h, row) {
           const result = []
           Object.keys(row.item_ad || {}).forEach((key) => {
@@ -212,7 +258,7 @@ export default {
       },
       {
         label: $t('$shop_detail_13'),
-        width: 100,
+        width: 80,
         fitColumn: true,
         render(h, row) {
           return (
@@ -227,7 +273,7 @@ export default {
       },
       {
         label: $t('$shop_detail_14'),
-        width: 100,
+        width: 80,
         fitColumn: true,
         render(h, row) {
           return (
@@ -241,7 +287,7 @@ export default {
         }
       },
       {
-        width: 150,
+        minWidth: 100,
         render(h, row) {
           return (
             <span
@@ -266,7 +312,7 @@ export default {
         }
       },
       {
-        width: 150,
+        minWidth: 100,
         render(h, row) {
           return (
             <span
@@ -289,11 +335,11 @@ export default {
       {
         label: $t('$shop_detail_19'),
         prop: 'shop_point',
-        width: 140
+        minWidth: 70
       },
       {
         label: $t('$shop_detail_20'),
-        width: 150,
+        minWidth: 80,
         render(h, row) {
           return (
             <span
@@ -413,7 +459,9 @@ export default {
       ...toRefs(state),
       getData,
       download,
-      disabledDate
+      disabledDate,
+      rules,
+      submitForm
     }
   }
 }

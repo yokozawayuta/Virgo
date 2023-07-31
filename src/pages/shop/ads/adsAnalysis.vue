@@ -1,12 +1,19 @@
 <template>
   <ConditionFrame icon="fas fa-sliders-h">
-    <el-form class="shop-form" label-position="left" label-width="70px">
-      <el-form-item :label="$t('$logDate')">
+    <el-form
+      class="shop-form"
+      label-position="left"
+      label-width="70px"
+      :model="ruleForm"
+      :rules="rules"
+      ref="formRef"
+    >
+      <el-form-item :label="$t('$logDate')" prop="date">
         <NDatePicker v-model="dateStart" :clearable="false"></NDatePicker>
         <span class="b-margin10">〜</span>
         <NDatePicker v-model="dateEnd" :clearable="false"></NDatePicker>
       </el-form-item>
-      <span @click="getData('search', '')" class="shop-search">
+      <span @click="submitForm" class="shop-search">
         {{ $t('$search') }}
       </span>
     </el-form>
@@ -41,11 +48,17 @@ import { useRouter } from 'vue-router'
 
 import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
+import { debounce } from 'lodash'
 
 import { getAnalysisItemDetail } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
-import { getHtml, filterParams } from 'src/util/diff'
+import {
+  getHtml,
+  filterParams,
+  dateIsSameOrBefore,
+  dayRangInMonth
+} from 'src/util/diff'
 import { NDownLoad } from 'src/util/download'
 
 import ChartFrame from 'src/components/ChartFrame'
@@ -80,8 +93,46 @@ export default {
         : '',
       unique_item_code: route.currentRoute.value.query.unique_item_code
         ? decodeURIComponent(route.currentRoute.value.query.unique_item_code)
-        : ''
+        : '',
+      ruleForm: {
+        dateStart: '',
+        dateEnd: ''
+      },
+      formRef: null
     })
+    const validatePass = (rule, value, callback) => {
+      if (!state.dateStart || !state.dateEnd) {
+        callback(new Error($t('$compare_info7')))
+      } else {
+        const flag1 = dateIsSameOrBefore(state.dateStart, state.dateEnd)
+        if (!flag1) {
+          callback(new Error($t('$compare_info7')))
+          return
+        }
+        const flag2 = dayRangInMonth(state.dateStart, state.dateEnd, 14)
+        if (!flag2) {
+          callback(new Error($t('$compare_info6')))
+          return
+        }
+        callback()
+      }
+    }
+    const rules = reactive({
+      date: [
+        {
+          validator: validatePass,
+          trigger: 'blur'
+        }
+      ]
+    })
+    const submitForm = debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          getData('search', '')
+        } catch (error) {}
+      }
+    }, 1000)
     function getDisabledDate(time) {
       const date = new Date(time)
       const year = date.getFullYear()
@@ -164,20 +215,9 @@ export default {
           info
         )
       } else {
-        if (
-          params.date_start === state.dateStart &&
-          params.date_end === state.dateEnd
-        ) {
-          // 页面条件不变
-          state.loading = true
-          setTimeout(() => {
-            state.loading = false
-          }, 1000)
-        } else {
-          params.date_start = state.dateStart
-          params.date_end = state.dateEnd
-          getTableData()
-        }
+        params.date_start = state.dateStart
+        params.date_end = state.dateEnd
+        getTableData()
       }
     }
     function getTableData() {
@@ -198,7 +238,7 @@ export default {
       state.tableName = [
         {
           label: $t('$logDate'),
-          width: 120,
+          minWidth: 50,
           prop: 'date',
           fitCloumn: true
         }
@@ -207,9 +247,8 @@ export default {
         data[0].category_rank.forEach((item, index) => {
           const obj = {
             label: item.rank_name,
-            width: 100,
+            minWidth: 80,
             prop: 'rank' + index,
-            fitCloumn: true,
             headerRender(h, scope) {
               return h(
                 <span>
@@ -243,9 +282,8 @@ export default {
       state.tableName.push(
         {
           prop: 'shop_count',
-          width: 180,
+          minWidth: 140,
           label: $t('$shop_item_ads'),
-          fitColumn: true,
           render(h, scope) {
             return h(
               <div>
@@ -269,10 +307,8 @@ export default {
         },
         {
           label: $t('$addChangeName'),
-          width: 'auto',
-          minWidth: 300,
+          minWidth: 250,
           prop: 'ads_title',
-          fitCloumn: true,
           render(h, scope) {
             return h(
               <div>
@@ -289,9 +325,8 @@ export default {
         },
         {
           label: $t('$shop_tableName5'),
-          width: 120,
+          minWidth: 100,
           prop: 'ads_url',
-          fitCloumn: true,
           render(h, scope) {
             return (
               <span>
@@ -303,9 +338,7 @@ export default {
           }
         },
         {
-          width: 120,
-          prop: 'ads_content',
-          fitCloumn: true,
+          width: 100,
           headerRender(h, scope) {
             return h(
               <span>
@@ -346,7 +379,9 @@ export default {
     }
     return {
       ...toRefs(state),
-      getData
+      getData,
+      submitForm,
+      rules
     }
   }
 }

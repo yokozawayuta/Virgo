@@ -10,7 +10,7 @@
       </el-form-item>
       <el-form-item :label="$t('$logDate')">
         <NDatePicker v-model="state.dateStart" :clearable="false"></NDatePicker>
-        <span class="b-margin10">〜</span>
+        <span class="b-margin10">&nbsp;〜&nbsp;</span>
         <NDatePicker v-model="state.dateEnd" :clearable="false"></NDatePicker>
         <div class="errorMsg errorMsg1 q-ml-md" v-if="!state.passValidate">
           {{ $t('$errorMsg') }}
@@ -78,7 +78,6 @@
             @size-change="handleSizeChange"
           />
         </div>
-
         <div class="margin-collapse"></div>
       </template>
     </ChartFrame>
@@ -94,13 +93,7 @@ import dayjs from 'dayjs'
 import { ITEM_URL, getItemTrackData, getItemInfo } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import {
-  arrayToString,
-  getAddDate,
-  NDownLoad,
-  usePagination
-  // useMixPagination
-} from 'src/util'
+import { arrayToString, getAddDate, NDownLoad, usePagination } from 'src/util'
 
 import ChartFrame from 'src/components/ChartFrame.vue'
 import ConditionFrame from 'src/components/ConditionFrame.vue'
@@ -146,7 +139,7 @@ const state = reactive({
     arrayToString(route.query.track_type) ||
     defaultTrackType,
   dateStart:
-    arrayToString(route.query.dateStart) ||
+    arrayToString(route.query.date_start) ||
     dayjs(getAddDate(now, 'month', -1).setDate(1)).format(dateFormat),
   dateEnd:
     arrayToString(route.query.date_end) ||
@@ -184,6 +177,7 @@ function nullOrArray(value) {
   if (value == null || !value.length) return undefined
   return [value]
 }
+
 function getParams() {
   const uic = nullOrArray(state.unique_item_codes)
   const clid = uic ? undefined : catalogId
@@ -247,13 +241,10 @@ function getData(type, info) {
 
   switch (type) {
     case 'download':
-      // delete params.page
-      // delete params.pageSize
       params.dl_type = info
       NDownLoad(params, ITEM_URL.GETTRACKDATA, info)
       break
     case 'search':
-      // apiとpageのparameterの違いを吸収
       delete params.market
 
       router.push({ path: route.path, query: params })

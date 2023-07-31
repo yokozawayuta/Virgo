@@ -38,12 +38,12 @@
             @change="onChangeLv5Selector"
           ></NSelect>
         </el-col>
-        <el-col :span="4">
+        <el-col :span="4" v-if="hasJANController">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$jancode') }}
           </span>
         </el-col>
-        <el-col :span="5">
+        <el-col :span="5" v-if="hasJANController">
           <NInput
             v-model="jancode"
             class="userInput"
@@ -567,6 +567,19 @@ export default defineComponent({
       store.getters['example/getAllAuthPro']('StatSimpleController')
     )
 
+    // JANCODE
+    const hasJANController = computed(() => {
+      let result
+      if (state.market === 'rakuten') {
+        result = store.getters['example/getAllAuthPro']('DLFileHasJan')
+      } else if (state.market === 'yahoo') {
+        result = store.getters['example/getAllAuthPro']('YahooDLFileHasJan')
+      } else {
+        result = store.getters['example/getAllAuthPro']('AmazonDLFileHasJan')
+      }
+      return result
+    })
+
     onMounted(() => {
       if (route?.query?.shop_title || route?.query?.item_keyword_like) {
         search()
@@ -581,6 +594,7 @@ export default defineComponent({
       onChangeLv4Selector,
       onChangeLv5Selector,
       handleValidate,
+      hasJANController,
       statSimpleController,
       ...toRefs(state)
     }

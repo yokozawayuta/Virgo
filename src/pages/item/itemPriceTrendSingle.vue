@@ -1,27 +1,30 @@
 <template>
-  <div v-loading="isLoadingAll">
-    <ItemPriceTrendBreadCrumb :current-bread-crumb="currentBreadCrumb" />
+  <ItemPriceTrendBreadCrumb :current-bread-crumb="currentBreadCrumb" />
 
-    <ItemPriceTrendTab :selectedTab="selectedTab" :listOfAsin="listOfAsin" >
-      <div class="main-box">
-        <Condition
-          :conditionState="conditionState"
-          :itemState="itemState"
-          @get-result="getItemDetail"
-        />
-        <Result
-          :isLoading="isLoading"
-          :conditionState="conditionState"
-          :resultState="resultState"
-          :monthlyConditionState="monthlyConditionState"
-          :showingType="showingType"
-          @get-result="getTrendSales"
-          @download="download"
-          @downloadMonth="downloadMonth"
-        />
-      </div>
-    </ItemPriceTrendTab>
-  </div>
+  <ItemPriceTrendTab :selectedTab="selectedTab" :listOfAsin="listOfAsin">
+    <div class="main-box item">
+      <Condition
+        :conditionState="conditionState"
+        :itemState="itemState"
+        @get-result="getItemDetail"
+      />
+      <Result
+        :isLoading="isLoading"
+        :isLoading2="isLoading2"
+        :isLoading3="isLoading3"
+        :isLoading4="isLoading4"
+        :conditionState="conditionState"
+        :resultState="resultState"
+        :monthlyConditionState="monthlyConditionState"
+        :showingType="showingType"
+        @get-result="getTrendSales"
+        @get-result-sales="getSales"
+        @download="download"
+        @downloadMonth="downloadMonth"
+        @downloadSeller="downloadSeller"
+      />
+    </div>
+  </ItemPriceTrendTab>
 </template>
 
 <script>
@@ -31,6 +34,7 @@ import { useRoute } from 'vue-router'
 import dayjs from 'dayjs'
 
 import {
+  getAmazonShopSales,
   getItemsTrendSales,
   getItemTrendDetail,
   getRelationAsins,
@@ -45,7 +49,6 @@ import Condition from 'src/components/pages/item/itemPriceTrendSingle/Condition.
 import Result from 'src/components/pages/item/itemPriceTrendSingle/Result.vue'
 import ItemPriceTrendTab from 'src/components/pages/item/tab/ItemPriceTrendTab.vue'
 
-// FIXME: use shop,but current page is item
 import { initDate } from 'src/pages/shop/commonJs/date'
 
 export default defineComponent({
@@ -62,10 +65,12 @@ export default defineComponent({
     const market = 'amazon'
 
     const listOfAsin = ref([])
-    const isLoadingAll = ref(false)
     const selectedTab = ref('')
     const currentBreadCrumb = ref([])
     const isLoading = ref(false)
+    const isLoading2 = ref(false)
+    const isLoading3 = ref(false)
+    const isLoading4 = ref(false)
     const showingType = ref(1)
 
     const uic = decodeURIComponent(
@@ -109,10 +114,12 @@ export default defineComponent({
       prices: [],
       minPrices: [],
       monthly: [],
-      categoryRanks: []
+      categoryRanks: [],
+      item_title: ''
     })
 
     const getItemsAsin = async () => {
+      isLoading.value = true
       const toDay = new Date()
       const last30Day = getAddDate(toDay, 'day', -30)
       const params = {
@@ -134,10 +141,11 @@ export default defineComponent({
           sales: list.sales || 0
         }
       })
+      isLoading.value = false
     }
 
     const getItemDetail = async () => {
-      isLoading.value = true
+      isLoading2.value = true
       const params = {
         market,
         unique_item_code: conditionState.unique_item_code,
@@ -158,6 +166,7 @@ export default defineComponent({
       itemState.updatedAt = info.updated_at
       selectedTab.value = info.asin
 
+      resultState.item_title = info.item_title
       resultState.prices = data.data.price
       resultState.minPrices = data.data.min_price
       resultState.categoryRanks = data.data.category_rank
@@ -169,11 +178,11 @@ export default defineComponent({
         { linkName: info.item_title },
         { linkName: $t('$gotoItemDetail') }
       ]
-      isLoading.value = false
+      isLoading2.value = false
     }
 
     const getTrendSales = async () => {
-      isLoading.value = true
+      isLoading3.value = true
       const params = {
         market,
         unique_item_codes: [conditionState.unique_item_code],
@@ -190,7 +199,20 @@ export default defineComponent({
         }
       })
       resultState.monthly = salesData
-      isLoading.value = false
+      isLoading3.value = false
+    }
+
+    const getSales = async () => {
+      isLoading4.value = true
+      const params = {
+        unique_item_code: conditionState.unique_item_code,
+        sort_type: conditionState.sort_type,
+        order_type: conditionState.order_type
+      }
+      const { data } = await getAmazonShopSales(params)
+
+      resultState.seller = data.data
+      isLoading4.value = false
     }
 
     const download = async (option) => {
@@ -217,13 +239,25 @@ export default defineComponent({
       NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, option)
     }
 
+    const downloadSeller = async (option) => {
+      const params = {
+        unique_item_code: conditionState.unique_item_code,
+        sort_type: conditionState.sort_type,
+        order_type: conditionState.order_type,
+        dl_type: option
+      }
+      NDownLoad(params, ITEM_URL.GET_AMAZON_SHOP_SALES, option)
+    }
+
     onMounted(() => {
-      isLoadingAll.value = true
-      Promise.all([getItemsAsin(), getItemDetail(), getTrendSales()]).finally(
-        () => {
-          isLoadingAll.value = false
-        }
-      )
+      Promise.all([
+        getItemsAsin(),
+        getItemDetail(),
+        getTrendSales(),
+        getSales()
+      ]).finally(() => {
+        //
+      })
     })
     return {
       conditionState,
@@ -234,12 +268,16 @@ export default defineComponent({
       itemState,
       resultState,
       isLoading,
-      isLoadingAll,
+      isLoading2,
+      isLoading3,
+      isLoading4,
       showingType,
       download,
       getItemDetail,
       getTrendSales,
-      downloadMonth
+      getSales,
+      downloadMonth,
+      downloadSeller
     }
   }
 })

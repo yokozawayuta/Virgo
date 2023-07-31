@@ -542,14 +542,16 @@ export default {
         'calculation',
         computed(
           () =>
-            ['rakuten', 'amazon'].includes(props.market) &&
             ['ent'].includes(props.type) &&
             (props.market === 'amazon'
               ? getAllAuthEnt('AmazonCalculationOrigin') ||
                 getAllAuthEnt('AmazonCalculationFormal') ||
                 getAllAuthEnt('AmazonCalculationBeta')
-              : getAllAuthEnt('RakutenCalculationV1') ||
-                getAllAuthEnt('RakutenCalculationV2'))
+              : props.market === 'rakuten'
+              ? getAllAuthEnt('RakutenCalculationV1') ||
+                getAllAuthEnt('RakutenCalculationV2')
+              : getAllAuthEnt('YahooCalculationV1') ||
+                getAllAuthEnt('YahooCalculationV2'))
         )
       ],
       [
@@ -637,6 +639,24 @@ export default {
         rDefault = 'v2'
       }
 
+      const ylist = []
+      let yDefault = ''
+
+      if (getAllAuthEnt('YahooCalculationV1')) {
+        ylist.push({ label: $t('$condition35'), value: 'v1' })
+        yDefault = 'v1'
+      }
+      if (getAllAuthEnt('YahooCalculationV2')) {
+        ylist.push({ label: $t('$condition36'), value: 'v2' })
+        yDefault = 'v2'
+      }
+      if (getAllAuthEnt('YahooCalculationV1Default')) {
+        yDefault = 'v1'
+      }
+      if (getAllAuthEnt('YahooCalculationV2Default')) {
+        yDefault = 'v2'
+      }
+
       calculationMap = new Map([
         [
           'amazon',
@@ -652,6 +672,14 @@ export default {
             list: rlist,
             tooltip: '',
             default: rDefault
+          }
+        ],
+        [
+          'yahoo',
+          {
+            list: ylist,
+            tooltip: '',
+            default: yDefault
           }
         ]
       ])

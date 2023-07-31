@@ -70,7 +70,7 @@ export default defineComponent({
     const route = useRoute()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
-      title: $t('$monthly') + $t('$salesIndexUnitOfYen'),
+      title: $t('$salesIndexUnitOfThousandYen'),
       showNoData: false,
       chartId: 'month',
       result: inject('monthlySalesResult'),
@@ -102,14 +102,7 @@ export default defineComponent({
                       </td>
                       <td align="right">
                         <span style="font-size:14px;">
-                        ${numFormat(data)}円</span>
-                      </td>
-                      <td align="left">
-                        <span style="font-weight:normal; font-size:8px; color:#666">
-                          (${
-                            data > 0 ? $t('$about') : ''
-                          }${formatSalesUnitModify(data)})
-                        </span>
+                        ${numFormat(data / 1000)}千円</span>
                       </td>
                     </tr>`,
               ''
@@ -213,7 +206,7 @@ export default defineComponent({
           name: $t('$monthly') + $t('$salesIndexUnitOfYen'),
           position: 'left',
           nameLocation: 'middle',
-          nameGap: 50,
+          nameGap: 60,
           nameRotate: 90,
           splitLine: {
             show: true
@@ -226,7 +219,7 @@ export default defineComponent({
             fontStyle: 'normal',
             fontWeight: 'normal',
             fontFamily: 'Helvetica',
-            fontSize: 10
+            fontSize: 12
           }
         }
       ]
@@ -276,7 +269,7 @@ export default defineComponent({
           fontStyle: 'normal',
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
-          fontSize: 10,
+          fontSize: 12,
           interval: 0,
           formatter: function (value) {
             if (value.length > 11) {
@@ -304,9 +297,9 @@ export default defineComponent({
       series: [],
       legend: { show: false },
       grid: {
-        left: '2%',
-        right: '2%',
-        top: '5%',
+        left: '30px',
+        right: '0.5%',
+        top: '3%',
         bottom: '1%',
         containLabel: true
       },

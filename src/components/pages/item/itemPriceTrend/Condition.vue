@@ -1,7 +1,7 @@
 <template>
   <ConditionFrame>
     <el-row>
-      <el-col :span="6">
+      <el-col :span="8">
         <el-form label-position="left">
           <el-form-item :label="$t('$logDate')">
             <NDatePicker
@@ -28,7 +28,7 @@
               <NButton
                 id=""
                 type="default"
-                class=""
+                class="q-mt-xs"
                 colorType="blue"
                 @click="getResult"
               >
@@ -38,10 +38,10 @@
           </el-row>
         </el-form>
       </el-col>
-      <el-col :span="8">
+      <el-col :span="6">
         <el-row align="middle">
           <el-col :span="18">
-            <div>
+            <div class="title">
               <span>{{ $t('$asinList') }}:</span>
             </div>
 
@@ -175,6 +175,10 @@ export default defineComponent({
   }
 }
 
+.title {
+  margin-top: 10px;
+}
+
 .asin-link {
   &:hover {
     text-decoration: underline;
@@ -202,5 +206,16 @@ export default defineComponent({
 .errorMsg1 {
   height: 44px;
   line-height: 22px;
+}
+
+:deep(.el-form-item) {
+  margin-bottom: 0;
+}
+
+:deep(.el-form-item__label) {
+  color: black;
+  font-weight: bold;
+  height: 44px;
+  line-height: 44px;
 }
 </style>

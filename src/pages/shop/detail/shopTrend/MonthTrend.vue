@@ -1,16 +1,27 @@
 <template>
   <div class="main-box" id="dayFrame">
     <ConditionFrame icon="fas fa-sliders-h">
-      <el-form label-width="120px" label-position="left">
-        <el-form-item :label="$t('$shop_detail_37')" class="shop-form">
+      <el-form
+        label-width="120px"
+        label-position="left"
+        :model="ruleForm"
+        :rules="rules"
+        ref="formRef"
+      >
+        <el-form-item
+          :label="$t('$shop_detail_37')"
+          class="shop-form"
+          prop="date"
+        >
           <DateRange
             v-model:startMonth="dateStart"
             v-model:endMonth="dateEnd"
             :monthArr="monthOption"
+            :needError="false"
           />
         </el-form-item>
         <div class="b-flex">
-          <NButton colorType="blue" @click.stop="scrollAndGetData">
+          <NButton colorType="blue" @click.stop="submitForm">
             {{ $t('$shop_detail_2') }}
           </NButton>
         </div>
@@ -41,9 +52,13 @@
 import { reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { debounce } from 'lodash'
+
 import { getShopTrendSales, SHOP_URL } from 'src/api/shop.js'
+import { $t } from 'src/boot/i18n.js'
 import router from 'src/router/index.js'
 import { getMonthsInRange } from 'src/util/date.js'
+import { dateIsSameOrBefore } from 'src/util/diff.js'
 import { NDownLoad } from 'src/util/download'
 
 import ConditionFrame from 'src/components/ConditionFrame'
@@ -77,12 +92,41 @@ export default {
       result: null,
       loading: false,
       chartKey: 0,
-      monthOption: []
+      monthOption: [],
+      ruleForm: {
+        dateStart: '',
+        dateEnd: ''
+      },
+      formRef: null
     })
-
-    function scrollAndGetData() {
-      getData(true)
+    const validatePass = (rule, value, callback) => {
+      if (!state.dateStart || !state.dateEnd) {
+        callback(new Error($t('$compare_info7')))
+      } else {
+        const flag1 = dateIsSameOrBefore(state.dateStart, state.dateEnd)
+        if (!flag1) {
+          callback(new Error($t('$compare_info7')))
+          return
+        }
+        callback()
+      }
     }
+    const rules = reactive({
+      date: [
+        {
+          validator: validatePass,
+          trigger: 'blur'
+        }
+      ]
+    })
+    const submitForm = debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          getData(true)
+        } catch (error) {}
+      }
+    }, 1000)
 
     function getData(needScroll) {
       const params = {
@@ -169,7 +213,8 @@ export default {
       getData,
       handleDownload,
       handleJump,
-      scrollAndGetData
+      rules,
+      submitForm
     }
   }
 }

@@ -1,6 +1,7 @@
 <template>
   <ItemBreadcrumbOld v-if="!isShop" />
   <div class="main-box item">
+    <AmazonChart v-if="market == 'amazon'" />
     <Sales
       :loading="loading"
       @download="handleDownload"
@@ -13,7 +14,7 @@
     />
     <ItemCompareResultTable
       @download="handleDownload"
-      @emitSearch="fetchData"
+      @emitSearch="fetchDailyData"
       @validate="validate"
     />
   </div>
@@ -26,11 +27,10 @@ import {
   ref,
   provide,
   watch,
-  nextTick
+  nextTick,
+  onMounted
 } from 'vue'
 import { useRoute } from 'vue-router'
-
-// import { cloneDeep } from 'lodash'
 
 import {
   getItemsTrendRank,
@@ -38,9 +38,11 @@ import {
   ITEM_URL,
   RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
+import { $t } from 'src/boot/i18n'
 import { NDownLoad } from 'src/util/download'
 
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
+import AmazonChart from 'src/components/pages/item/compare/Amazon.vue'
 import Ranking from 'src/components/pages/item/compare/Ranking.vue'
 import Sales from 'src/components/pages/item/compare/Sales.vue'
 import ItemCompareResultTable from 'src/components/pages/item/compare/partials/ItemCompareResultTable.vue'
@@ -52,6 +54,7 @@ export default defineComponent({
     ItemBreadcrumbOld,
     Sales,
     Ranking,
+    AmazonChart,
     ItemCompareResultTable
   },
   provides: ['dateStart', 'dateEnd', 'monthlySalesResult', 'trendRankResult'],
@@ -63,16 +66,14 @@ export default defineComponent({
       loading: false,
       loading2: false,
       isShop: route.path.indexOf('/shop/') > -1,
-      passValidate: true
+      passValidate: true,
+      modified: []
     })
     const dateStartRef = ref('')
     provide('dateStart', dateStartRef)
     const dateEndRef = ref('')
     provide('dateEnd', dateEndRef)
-    const monthlySalesResultRef = ref('')
-    provide('monthlySalesResult', monthlySalesResultRef)
-    const trendRankResultRef = ref('')
-    provide('trendRankResult', trendRankResultRef)
+
     const checkedUniqueItemCodesRef = ref([])
     provide('checkedUniqueItemCodes', checkedUniqueItemCodesRef)
 
@@ -94,6 +95,9 @@ export default defineComponent({
       NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, type)
     }
 
+    // Ranking
+    const trendRankResultRef = ref('')
+    provide('trendRankResult', trendRankResultRef)
     const fetchDailyData = () => {
       if (!dayStartRef.value) {
         return
@@ -102,7 +106,7 @@ export default defineComponent({
       if (state.result) {
         state.result.value = null
       }
-      // const checked = cloneDeep(checkedUniqueItemCodesRef.value)
+
       let uic = []
       const itemData = state.isShop
         ? getCompareShop((route.query.Cpage || 'rakuten') + 'NewItemIds')
@@ -112,15 +116,8 @@ export default defineComponent({
       uic = itemData.map((item) => {
         return item.unique_item_code
       })
-      // if (state.isShop) {
-
-      // } else {
-      //   uic =
-      //     checked?.length !== 0 &&
-      //     checked?.length < state.uniqueItemCodes?.length
-      //       ? checked
-      //       : state.uniqueItemCodes
-      // }
+      // selected item by checkbox
+      uic = state.modified?.length > 0 ? state.modified : uic
 
       const params = {
         market: state.market,
@@ -141,6 +138,9 @@ export default defineComponent({
         })
     }
 
+    // Sales
+    const monthlySalesResultRef = ref('')
+    provide('monthlySalesResult', monthlySalesResultRef)
     const fetchMonthlyData = () => {
       if (!state.passValidate) {
         return
@@ -157,19 +157,6 @@ export default defineComponent({
       if (!dayStartRef.value || !dayEndRef.value || !uic) {
         return
       }
-      // if (!state.isShop) {
-      //   if (!dayStartRef.value || !dayEndRef.value || !state.uniqueItemCodes) {
-      //     return
-      //   }
-      //   const checked = cloneDeep(checkedUniqueItemCodesRef.value)
-      //   uic =
-      //     checked?.length !== 0 &&
-      //     checked?.length < state.uniqueItemCodes?.length
-      //       ? checked
-      //       : state.uniqueItemCodes
-      // } else {
-
-      // }
 
       const params = {
         market: state.market,
@@ -194,11 +181,6 @@ export default defineComponent({
         })
     }
 
-    const fetchData = () => {
-      fetchDailyData()
-      fetchMonthlyData()
-    }
-
     const validate = () => {
       nextTick(() => {
         state.passValidate = true
@@ -220,11 +202,22 @@ export default defineComponent({
         }
       }
     )
+    watch(
+      () => checkedUniqueItemCodesRef.value,
+      () => {
+        state.modified = checkedUniqueItemCodesRef.value
+      }
+    )
+
+    onMounted(() => {
+      if (route.query.Cpage === 'amazon') {
+        document.title = $t('$asinAnalysis') + '- Nint'
+      }
+    })
 
     return {
       validate,
       handleDownload,
-      fetchData,
       fetchDailyData,
       fetchMonthlyData,
       ...toRefs(state)

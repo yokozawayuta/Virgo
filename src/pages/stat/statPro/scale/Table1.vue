@@ -25,6 +25,13 @@
       >
         <NormalBtn
           class="btn"
+          label="XLS ALL"
+          iconLeft="fas fa-download"
+          @click.stop="emitDownload('xls_all')"
+          v-if="getAllAuthEnt('XLSall')"
+        ></NormalBtn>
+        <NormalBtn
+          class="btn"
           label="XLS DL"
           iconLeft="fas fa-download"
           @click.stop="emitDownload('xls')"
@@ -34,13 +41,6 @@
           label="CSV DL"
           iconLeft="fas fa-download"
           @click.stop="emitDownload('csv')"
-        ></NormalBtn>
-        <NormalBtn
-          class="btn"
-          label="XLS ALL"
-          iconLeft="fas fa-download"
-          @click.stop="emitDownload('xls_all')"
-          v-if="getAllAuthEnt('XLSall')"
         ></NormalBtn>
       </template>
     </ChartFrame>
@@ -117,7 +117,7 @@ export default {
             {
               label: $t('$trend_table7'),
               width: 'auto',
-              minWidth: 300,
+              minWidth: '40%',
               prop: 'title',
               render(h, row) {
                 return <div style="font-weight:700">{row.title}</div>
@@ -125,7 +125,7 @@ export default {
             },
             {
               label: '',
-              width: 400,
+              minWidth: '30%',
               headerRender() {
                 if (props.market === 'rakuten') {
                   if (props.showType === 'sales') {
@@ -156,7 +156,7 @@ export default {
             },
             {
               label: '',
-              width: 400,
+              minWidth: '30%',
               headerRender() {
                 if (props.market === 'rakuten') {
                   return (

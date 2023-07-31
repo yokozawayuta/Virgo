@@ -1,5 +1,4 @@
 import { _post } from 'boot/axios'
-import { ElMessage } from 'element-plus'
 
 import { $t } from 'src/boot/i18n'
 import { messageBox } from 'src/util/messagebox'
@@ -46,21 +45,19 @@ export function getShopTrendSales(params) {
       key: 'date_start',
       rules: ['dateIsSameOrBefore'],
       params: ['date_start', 'date_end'],
-      errorHandle: 'errorParams'
+      errorHandle: () => {
+        messageBox($t('$compare_info7'))
+      }
     }
   ]
 
   if (params.date_type === 'day') {
     rules.push({
       key: 'date_start',
-      rules: ['dayRangInTwoMonth'],
+      rules: ['dayRangIn14Month'],
       params: ['date_start', 'date_end'],
       errorHandle: () => {
-        ElMessage({
-          message: $t('$compare_info5'),
-          type: 'error',
-          dangerouslyUseHTMLString: true
-        })
+        messageBox($t('$compare_info5'))
       }
     })
   }
@@ -81,27 +78,6 @@ export function searchShop(params) {
   if (params.last_30_sales_end !== '') {
     params.last_30_sales_end = params.last_30_sales_end * 1000
   }
-
-  const rules = [
-    {
-      key: 'price_start',
-      rules: ['endIsBiggerThanStart'],
-      params: ['price_start', 'price_end'],
-      errorHandle: messageBox($t('$shop_search_24'))
-    },
-    {
-      key: 'last_30_sales_start',
-      rules: ['endIsBiggerThanStart'],
-      params: ['last_30_sales_start', 'last_30_sales_end'],
-      errorHandle: messageBox($t('$shop_search_24'))
-    }
-  ]
-  const validator = new Validator(rules, params)
-  const result = validator.validate()
-  if (!result) {
-    return Promise.reject()
-  }
-
   return _post(SHOP_URL.SEARCHSHOP, params)
 }
 
@@ -117,11 +93,7 @@ export function getStrategyCompare(params) {
       rules: ['dateIsSameOrBefore'],
       params: ['date_start', 'date_end'],
       errorHandle: () => {
-        ElMessage({
-          message: $t('$errorMsg'),
-          type: 'error',
-          dangerouslyUseHTMLString: true
-        })
+        messageBox($t('$compare_info7'))
       }
     }
   ]
@@ -153,7 +125,9 @@ export function getCategorySales(params) {
       key: 'date_start',
       rules: ['dateIsSameOrBefore'],
       params: ['date_start', 'date_end'],
-      errorHandle: 'errorParams'
+      errorHandle: () => {
+        messageBox($t('$compare_info7'))
+      }
     }
   ]
   const validator = new Validator(rules, params)

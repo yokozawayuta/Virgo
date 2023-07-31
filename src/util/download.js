@@ -38,10 +38,10 @@ function NDownLoad(params, url, type) {
   if (!isSupported('ArrayBuffer') || !isSupported('Blob')) {
     let query = ''
     Object.keys(params).forEach((key) => {
-      query += 'data[' + key + ']=' + params[key] + '&'
+      query += 'data[' + key + ']=' + encodeURIComponent(params[key]) + '&'
     })
-    query += 'data[error_url]=' + `${process.env.BASEURL}/v/error`
-    window.open(`${process.env.BASEURL}${url}?${query}`)
+    // query += 'data[error_url]=' + `${process.env.BASEURL}/v/error`
+    window.open(`${process.env.BASEURL}/api${url}?${query}`)
   } else {
     _post(url, params, {
       headers: { 'X-Requested-With': 'XMLHttpRequest' },
@@ -49,6 +49,14 @@ function NDownLoad(params, url, type) {
       timeout: 180000
     })
       .then((resp) => {
+        let fileName = ''
+        const filenameMatchArr =
+          // eslint-disable-next-line no-useless-escape
+          resp.headers['content-disposition'].match(/filename=(.+)/g)
+        if (filenameMatchArr.length > 0) {
+          const tmp = filenameMatchArr[0].replace('filename=', '')
+          fileName = decodeURIComponent(tmp)
+        }
         try {
           let data = {}
           const res = resp.data
@@ -70,20 +78,29 @@ function NDownLoad(params, url, type) {
         } catch {
           const arrayBufferView = new Uint8Array(resp.data)
           if (type === 'csv') {
+            if (!fileName) {
+              fileName = new Date().getTime() + '.csv'
+            }
             download(
               new Blob([resp.data], { type: 'text/csv;charset=utf-8' }),
-              new Date().getTime() + '.csv'
+              fileName
             )
           } else if (type === 'xls') {
+            if (!fileName) {
+              fileName = new Date().getTime() + '.xlsx'
+            }
             const result = new Blob([arrayBufferView], {
               type: 'application/vnd.ms-excel;charset=utf-8'
             })
-            download(result, new Date().getTime() + '.xlsx')
+            download(result, fileName)
           } else if (type === 'xls_all') {
+            if (!fileName) {
+              fileName = new Date().getTime() + '.xlsx'
+            }
             const result = new Blob([arrayBufferView], {
               type: 'application/vnd.ms-excel;charset=utf-8'
             })
-            download(result, new Date().getTime() + '.xlsx')
+            download(result, fileName)
           }
           close()
         }
@@ -100,10 +117,11 @@ function NDownLoad(params, url, type) {
 //   [value1,value2,value3,value4],
 //   [value1,value2,value3,value4],
 // ]
-function downloadExcle(oriData, fileName, sheetName = 'Sheet1') {
+function downloadExcel(oriData, fileName, sheetName = 'Sheet1') {
   if (!fileName) {
-    const date = new Date().toLocaleDateString()
-    fileName = date + '.xlsx'
+    const date = new Date().getTime()
+    const dateFloor = Math.floor(date / 1000)
+    fileName = `${dateFloor}.xlsx`
   } else {
     fileName = fileName + '.xlsx'
   } // 文件名称
@@ -117,6 +135,9 @@ function downloadExcle(oriData, fileName, sheetName = 'Sheet1') {
       ws[item].s = {
         font: { sz: 14, bold: true, color: { rgb: 'FFFFAA00' } },
         fill: { bgColor: { indexed: 64 }, fgColor: { rgb: 'FFFF00' } }
+      }
+      if (ws[item].t === 'n') {
+        ws[item].z = '#,##0'
       }
     }
   }
@@ -137,16 +158,15 @@ function downloadCsv(oriData, fileName) {
   // 链接赋值
   el.href = url
   if (!fileName) {
-    const date = new Date().toLocaleDateString()
-    fileName = date
+    fileName = new Date().getTime()
   }
-  el.download = fileName + '.csv'
+  el.download = `${fileName}.csv`
   // 必须点击否则不会下载
   el.click()
   // 移除链接释放资源
   urlObject.revokeObjectURL(url)
 }
 
-export { downloadExcle, downloadCsv }
+export { downloadExcel, downloadCsv }
 
 export { NDownLoad }
