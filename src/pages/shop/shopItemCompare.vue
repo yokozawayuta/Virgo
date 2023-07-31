@@ -12,7 +12,7 @@
       </template>
     </div>
     <AmazonShopCompare v-if="market === 'amazon'"></AmazonShopCompare>
-    <ItemCompare v-else>545545</ItemCompare>
+    <ItemCompare v-else></ItemCompare>
   </div>
 </template>
 <script>
@@ -61,7 +61,6 @@ export default {
           },
           { title: $t('$shop_tableName35'), path: 'itemList' }
         )
-        console.log(state.breadCrumb)
       } else {
         const params = {
           market: state.market,

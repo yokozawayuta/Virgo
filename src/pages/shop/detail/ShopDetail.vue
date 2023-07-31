@@ -119,7 +119,7 @@ export default {
 
     .rate_div {
       align-items: center;
-      background: linear-gradient(top, #fefefe, #ececec);
+      background: linear-gradient(to bottom, #fefefe, #ececec);
       display: flex;
       flex-direction: column;
       height: 240px;
@@ -141,7 +141,7 @@ export default {
 
       .star {
         background-color: transparent;
-        background-image: url("../../../assets/img/star.png");
+        background-image: url('../../../assets/img/star.png');
         background-position: 0 -29px;
         background-repeat: no-repeat;
         display: block;
@@ -150,7 +150,7 @@ export default {
 
         .star-value {
           background-color: transparent;
-          background-image: url("../../../assets/img/star.png");
+          background-image: url('../../../assets/img/star.png');
           background-repeat: no-repeat;
           display: block;
           height: 27px;
@@ -179,7 +179,7 @@ export default {
 
       .star {
         background-color: transparent;
-        background-image: url("../../../assets/img/star.png");
+        background-image: url('../../../assets/img/star.png');
         background-position: 0 -29px;
         background-repeat: no-repeat;
         display: block;
@@ -188,7 +188,7 @@ export default {
 
         .star-value {
           background-color: transparent;
-          background-image: url("../../../assets/img/star.png");
+          background-image: url('../../../assets/img/star.png');
           background-repeat: no-repeat;
           display: block;
           height: 27px;

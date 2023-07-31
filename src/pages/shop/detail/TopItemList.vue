@@ -83,6 +83,7 @@
         </div>
         <div class="margin-collapse"></div>
         <ItemCompare
+          :isShop="true"
           ref="compareRef"
           @compare="goToCompare"
           @stopMove="stopMove"

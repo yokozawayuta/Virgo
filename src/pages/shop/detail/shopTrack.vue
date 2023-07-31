@@ -69,7 +69,11 @@
         <div class="margin-collapse"></div>
       </template>
     </ChartFrame>
-    <ItemCompare ref="compareRef" @compare="goToCompare"></ItemCompare>
+    <ItemCompare
+      :isShop="true"
+      ref="compareRef"
+      @compare="goToCompare"
+    ></ItemCompare>
     <ItemNoticePanel
       v-if="tableData.length > 0"
       class="notice-track2"

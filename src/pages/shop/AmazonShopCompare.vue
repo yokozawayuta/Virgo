@@ -19,7 +19,6 @@ import { RESPONSE_CODE_SUCCESS, getItemsTrendSales } from 'src/api/item.js'
 import Sales from 'src/components/pages/item/compare/Sales.vue'
 import ItemCompareResultTable from 'src/components/pages/item/compare/partials/ItemCompareResultTable.vue'
 
-import { getCompareShop } from 'src/pages/shop/list/compare/compare.js'
 export default {
   components: { Sales, ItemCompareResultTable },
   setup() {
@@ -39,7 +38,9 @@ export default {
         return
       }
       let uic = []
-      const itemData = getCompareShop('amazonNewItemIds')
+      const itemData = JSON.parse(
+        localStorage.getItem('amazonShopCompareItems')
+      )
       uic = itemData.map((item) => {
         return item.unique_item_code
       })
