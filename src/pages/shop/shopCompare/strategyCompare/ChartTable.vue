@@ -45,7 +45,7 @@
         >
           <NButton
             colorType="orange"
-            style="width: 120px; color: black"
+            style=" color: black;width: 120px"
             @click="dialogShow = false"
           >
             OK
@@ -748,79 +748,92 @@ export default {
 
 <style>
 .question-mark {
-  display: inline-block;
-  width: 19px;
-  height: 22px;
-  margin: 0 2px;
   background: url('../../../../assets/img/question-mark.png') no-repeat;
   cursor: pointer;
+  display: inline-block;
+  height: 22px;
+  margin: 0 2px;
   vertical-align: bottom;
+  width: 19px;
 }
+
 #strategyCompare {
   .tooltipTr {
     line-height: 14px;
   }
+
   .tooltipTr td {
     padding-left: 10px;
   }
+
   .bold {
-    font-weight: 700;
     color: black;
     font-size: 12px;
+    font-weight: 700;
   }
+
   .mbutton {
     background: white;
-    color: #7cb5ecba;
     border: 1px solid #7cb5ecba;
+    color: #7cb5ecba;
+    cursor: pointer;
     float: right;
-    cursor: pointer;
   }
+
   .mlink {
-    text-decoration: underline;
     cursor: pointer;
+    text-decoration: underline;
   }
+
   .color-red {
     color: #f47459;
   }
+
   .color-green {
     color: #5cb85c;
   }
 }
 
 #chartTable {
+  background: #fafbfd;
   display: flex;
   flex-direction: row-reverse;
-  background: #fafbfd;
 }
 
 #chartTable table {
   border-collapse: collapse;
   border-spacing: 0;
 }
+
 #chartTable .shopName {
   background: #224996;
-  color: #ffffff;
+  color: #fff;
 }
+
 #chartTable .shopName td:first-child {
-  font-weight: 700;
+  cursor: pointer;
   font-size: 12px;
+  font-weight: 700;
   line-height: 17px;
   padding-left: 8px;
-  cursor: pointer;
 }
+
 #chartTable .myTd {
-  text-align: right;
+  box-shadow: 1px 0 #d7dbec;
   padding: 0;
   padding-right: 5px;
-  box-shadow: 1px 0px #d7dbec;
+  text-align: right;
 }
+
 #chartTable .mylabel {
-  font-weight: 900;
-  font-size: 12px;
-  line-height: 17px;
   color: #131523;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 17px;
+
   /* padding-left: 5px; */
 }
+
 #chartTable .bg1 {
   background: #eff3fa;
 }
@@ -828,12 +841,15 @@ export default {
 #chartTable .bg2 {
   background: #e6e9f4;
 }
+
 #chartTable .label2 {
   padding-left: 15px;
 }
+
 #chartTable tr {
   height: 28px;
 }
+
 #chartTable td {
   vertical-align: middle;
 }
@@ -843,38 +859,46 @@ export default {
 }
 
 #chartTable .dateLabel {
-  font-weight: 700;
   font-size: 16px;
+  font-weight: 700;
   line-height: 23px;
 }
+
 #chartTable .clickRow {
-  background: rgba(255, 189, 175, 0.5);
+  background: rgb(255 189 175 / 50%);
 }
+
 #chartTable .clickRow2 {
   background: #d5e8ff;
 }
+
 #chartTable .bg1 .noBoxShadow {
   box-shadow: none;
 }
+
 #chartTable .bg2 .noBoxShadow {
   box-shadow: none;
 }
+
 #chartTable .shopName .noBoxShadow {
   box-shadow: none;
 }
+
 #chartTable .bg1 .blue {
   color: #224996;
   font-size: 14px;
 }
+
 #chartTable tr .noAds {
-  font-size: 12px;
   color: #d7dbec;
-  text-align: left;
   cursor: pointer;
+  font-size: 12px;
+  text-align: left;
 }
+
 #chartTable .myTd .numHighlight {
   color: #224996;
-  text-decoration: underline;
   cursor: pointer;
+  text-decoration: underline;
 }
 </style>

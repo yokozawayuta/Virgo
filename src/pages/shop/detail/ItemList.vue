@@ -779,7 +779,7 @@ export default {
 </script>
 <style lang="scss" scoped>
 .notice-track1 {
-  top: 663px !important;
   left: 11px !important;
+  top: 663px !important;
 }
 </style>

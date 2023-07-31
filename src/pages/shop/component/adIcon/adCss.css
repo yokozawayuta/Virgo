@@ -1,27 +1,2397 @@
+.ads_icon {
+  cursor: pointer;
+  float: left;
+  margin-right: 5px;
+  margin-top: 5px;
+  position: relative;
+}
 
-.ads_icon{
-    position:relative;
-    float: left;
-    margin-top: 5px;
-    margin-right:5px;
-    cursor: pointer;
+.ads_icon b {
+  background: url('../../../../assets/img/adType_icon/final.png') no-repeat;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: bold;
+  height: 20px;
+  overflow: hidden;
+  position: absolute;
+  right: 0;
+  text-indent: -9999px;
+  top: -8px;
+  width: 24px;
 }
-.ads_icon b{
-    font-size: 12px;
-    font-style: normal;
-    font-weight: bold;
-    height: 20px;
-    text-indent: -9999px;
-    overflow: hidden;
-    position: absolute;
-    right: 0px;
-    top: -8px;
-    width: 24px;
-    background: url('../../../../assets/img/adType_icon/final.png') no-repeat;
+
+.ads_icon .color-common-1 {
+  background-position: 0 0;
 }
-.ads_icon .color-common-1{background-position: 0 0px;}.ads_icon .color-common-2{background-position: 0 -20px;}.ads_icon .color-common-3{background-position: 0 -40px;}.ads_icon .color-common-4{background-position: 0 -60px;}.ads_icon .color-common-5{background-position: 0 -80px;}.ads_icon .color-common-6{background-position: 0 -100px;}.ads_icon .color-common-7{background-position: 0 -120px;}.ads_icon .color-common-8{background-position: 0 -140px;}.ads_icon .color-common-9{background-position: 0 -160px;}.ads_icon .color-common-10{background-position: 0 -180px;}.ads_icon .color-common-11{background-position: 0 -200px;}.ads_icon .color-common-12{background-position: 0 -220px;}.ads_icon .color-common-13{background-position: 0 -240px;}.ads_icon .color-common-14{background-position: 0 -260px;}.ads_icon .color-common-15{background-position: 0 -280px;}.ads_icon .color-common-16{background-position: 0 -300px;}.ads_icon .color-common-17{background-position: 0 -320px;}.ads_icon .color-common-18{background-position: 0 -340px;}.ads_icon .color-common-19{background-position: 0 -360px;}.ads_icon .color-common-20{background-position: 0 -380px;}.ads_icon .color-common-21{background-position: 0 -400px;}.ads_icon .color-common-22{background-position: 0 -420px;}.ads_icon .color-common-23{background-position: 0 -440px;}.ads_icon .color-common-24{background-position: 0 -460px;}.ads_icon .color-common-25{background-position: 0 -480px;}.ads_icon .color-common-26{background-position: 0 -500px;}.ads_icon .color-common-27{background-position: 0 -520px;}.ads_icon .color-common-28{background-position: 0 -540px;}.ads_icon .color-common-29{background-position: 0 -560px;}.ads_icon .color-common-30{background-position: 0 -580px;}.ads_icon .color-common-31{background-position: 0 -600px;}.ads_icon .color-common-32{background-position: 0 -620px;}.ads_icon .color-common-33{background-position: 0 -640px;}.ads_icon .color-common-34{background-position: 0 -660px;}.ads_icon .color-common-35{background-position: 0 -680px;}.ads_icon .color-common-36{background-position: 0 -700px;}.ads_icon .color-common-37{background-position: 0 -720px;}.ads_icon .color-common-38{background-position: 0 -740px;}.ads_icon .color-common-39{background-position: 0 -760px;}.ads_icon .color-common-40{background-position: 0 -780px;}.ads_icon .color-common-41{background-position: 0 -800px;}.ads_icon .color-common-42{background-position: 0 -820px;}.ads_icon .color-common-43{background-position: 0 -840px;}.ads_icon .color-common-44{background-position: 0 -860px;}.ads_icon .color-common-45{background-position: 0 -880px;}.ads_icon .color-common-46{background-position: 0 -900px;}.ads_icon .color-common-47{background-position: 0 -920px;}.ads_icon .color-common-48{background-position: 0 -940px;}.ads_icon .color-common-49{background-position: 0 -960px;}.ads_icon .color-common-50{background-position: 0 -980px;}.ads_icon .color-common-51{background-position: 0 -1000px;}.ads_icon .color-common-52{background-position: 0 -1020px;}.ads_icon .color-common-53{background-position: 0 -1040px;}.ads_icon .color-common-54{background-position: 0 -1060px;}.ads_icon .color-common-55{background-position: 0 -1080px;}.ads_icon .color-common-56{background-position: 0 -1100px;}.ads_icon .color-common-57{background-position: 0 -1120px;}.ads_icon .color-common-58{background-position: 0 -1140px;}.ads_icon .color-common-59{background-position: 0 -1160px;}.ads_icon .color-common-60{background-position: 0 -1180px;}.ads_icon .color-common-61{background-position: 0 -1200px;}.ads_icon .color-common-62{background-position: 0 -1220px;}.ads_icon .color-common-63{background-position: 0 -1240px;}.ads_icon .color-common-64{background-position: 0 -1260px;}.ads_icon .color-common-65{background-position: 0 -1280px;}.ads_icon .color-common-66{background-position: 0 -1300px;}.ads_icon .color-common-67{background-position: 0 -1320px;}.ads_icon .color-common-68{background-position: 0 -1340px;}.ads_icon .color-common-69{background-position: 0 -1360px;}.ads_icon .color-common-70{background-position: 0 -1380px;}.ads_icon .color-common-71{background-position: 0 -1400px;}.ads_icon .color-common-72{background-position: 0 -1420px;}.ads_icon .color-common-73{background-position: 0 -1440px;}.ads_icon .color-common-74{background-position: 0 -1460px;}.ads_icon .color-common-75{background-position: 0 -1480px;}.ads_icon .color-common-76{background-position: 0 -1500px;}.ads_icon .color-common-77{background-position: 0 -1520px;}.ads_icon .color-common-78{background-position: 0 -1540px;}.ads_icon .color-common-79{background-position: 0 -1560px;}.ads_icon .color-common-80{background-position: 0 -1580px;}.ads_icon .color-common-81{background-position: 0 -1600px;}.ads_icon .color-common-82{background-position: 0 -1620px;}.ads_icon .color-common-83{background-position: 0 -1640px;}.ads_icon .color-common-84{background-position: 0 -1660px;}.ads_icon .color-common-85{background-position: 0 -1680px;}.ads_icon .color-common-86{background-position: 0 -1700px;}.ads_icon .color-common-87{background-position: 0 -1720px;}.ads_icon .color-common-88{background-position: 0 -1740px;}.ads_icon .color-common-89{background-position: 0 -1760px;}.ads_icon .color-common-90{background-position: 0 -1780px;}.ads_icon .color-common-91{background-position: 0 -1800px;}.ads_icon .color-common-92{background-position: 0 -1820px;}.ads_icon .color-common-93{background-position: 0 -1840px;}.ads_icon .color-common-94{background-position: 0 -1860px;}.ads_icon .color-common-95{background-position: 0 -1880px;}.ads_icon .color-common-96{background-position: 0 -1900px;}.ads_icon .color-common-97{background-position: 0 -1920px;}.ads_icon .color-common-98{background-position: 0 -1940px;}.ads_icon .color-common-99{background-position: 0 -1960px;}
-.ads_icon .color-topevent-1{background-position: -48px 0px;}.ads_icon .color-topevent-2{background-position: -48px -20px;}.ads_icon .color-topevent-3{background-position: -48px -40px;}.ads_icon .color-topevent-4{background-position: -48px -60px;}.ads_icon .color-topevent-5{background-position: -48px -80px;}.ads_icon .color-topevent-6{background-position: -48px -100px;}.ads_icon .color-topevent-7{background-position: -48px -120px;}.ads_icon .color-topevent-8{background-position: -48px -140px;}.ads_icon .color-topevent-9{background-position: -48px -160px;}.ads_icon .color-topevent-10{background-position: -48px -180px;}.ads_icon .color-topevent-11{background-position: -48px -200px;}.ads_icon .color-topevent-12{background-position: -48px -220px;}.ads_icon .color-topevent-13{background-position: -48px -240px;}.ads_icon .color-topevent-14{background-position: -48px -260px;}.ads_icon .color-topevent-15{background-position: -48px -280px;}.ads_icon .color-topevent-16{background-position: -48px -300px;}.ads_icon .color-topevent-17{background-position: -48px -320px;}.ads_icon .color-topevent-18{background-position: -48px -340px;}.ads_icon .color-topevent-19{background-position: -48px -360px;}.ads_icon .color-topevent-20{background-position: -48px -380px;}.ads_icon .color-topevent-21{background-position: -48px -400px;}.ads_icon .color-topevent-22{background-position: -48px -420px;}.ads_icon .color-topevent-23{background-position: -48px -440px;}.ads_icon .color-topevent-24{background-position: -48px -460px;}.ads_icon .color-topevent-25{background-position: -48px -480px;}.ads_icon .color-topevent-26{background-position: -48px -500px;}.ads_icon .color-topevent-27{background-position: -48px -520px;}.ads_icon .color-topevent-28{background-position: -48px -540px;}.ads_icon .color-topevent-29{background-position: -48px -560px;}.ads_icon .color-topevent-30{background-position: -48px -580px;}.ads_icon .color-topevent-31{background-position: -48px -600px;}.ads_icon .color-topevent-32{background-position: -48px -620px;}.ads_icon .color-topevent-33{background-position: -48px -640px;}.ads_icon .color-topevent-34{background-position: -48px -660px;}.ads_icon .color-topevent-35{background-position: -48px -680px;}.ads_icon .color-topevent-36{background-position: -48px -700px;}.ads_icon .color-topevent-37{background-position: -48px -720px;}.ads_icon .color-topevent-38{background-position: -48px -740px;}.ads_icon .color-topevent-39{background-position: -48px -760px;}.ads_icon .color-topevent-40{background-position: -48px -780px;}.ads_icon .color-topevent-41{background-position: -48px -800px;}.ads_icon .color-topevent-42{background-position: -48px -820px;}.ads_icon .color-topevent-43{background-position: -48px -840px;}.ads_icon .color-topevent-44{background-position: -48px -860px;}.ads_icon .color-topevent-45{background-position: -48px -880px;}.ads_icon .color-topevent-46{background-position: -48px -900px;}.ads_icon .color-topevent-47{background-position: -48px -920px;}.ads_icon .color-topevent-48{background-position: -48px -940px;}.ads_icon .color-topevent-49{background-position: -48px -960px;}.ads_icon .color-topevent-50{background-position: -48px -980px;}.ads_icon .color-topevent-51{background-position: -48px -1000px;}.ads_icon .color-topevent-52{background-position: -48px -1020px;}.ads_icon .color-topevent-53{background-position: -48px -1040px;}.ads_icon .color-topevent-54{background-position: -48px -1060px;}.ads_icon .color-topevent-55{background-position: -48px -1080px;}.ads_icon .color-topevent-56{background-position: -48px -1100px;}.ads_icon .color-topevent-57{background-position: -48px -1120px;}.ads_icon .color-topevent-58{background-position: -48px -1140px;}.ads_icon .color-topevent-59{background-position: -48px -1160px;}.ads_icon .color-topevent-60{background-position: -48px -1180px;}.ads_icon .color-topevent-61{background-position: -48px -1200px;}.ads_icon .color-topevent-62{background-position: -48px -1220px;}.ads_icon .color-topevent-63{background-position: -48px -1240px;}.ads_icon .color-topevent-64{background-position: -48px -1260px;}.ads_icon .color-topevent-65{background-position: -48px -1280px;}.ads_icon .color-topevent-66{background-position: -48px -1300px;}.ads_icon .color-topevent-67{background-position: -48px -1320px;}.ads_icon .color-topevent-68{background-position: -48px -1340px;}.ads_icon .color-topevent-69{background-position: -48px -1360px;}.ads_icon .color-topevent-70{background-position: -48px -1380px;}.ads_icon .color-topevent-71{background-position: -48px -1400px;}.ads_icon .color-topevent-72{background-position: -48px -1420px;}.ads_icon .color-topevent-73{background-position: -48px -1440px;}.ads_icon .color-topevent-74{background-position: -48px -1460px;}.ads_icon .color-topevent-75{background-position: -48px -1480px;}.ads_icon .color-topevent-76{background-position: -48px -1500px;}.ads_icon .color-topevent-77{background-position: -48px -1520px;}.ads_icon .color-topevent-78{background-position: -48px -1540px;}.ads_icon .color-topevent-79{background-position: -48px -1560px;}.ads_icon .color-topevent-80{background-position: -48px -1580px;}.ads_icon .color-topevent-81{background-position: -48px -1600px;}.ads_icon .color-topevent-82{background-position: -48px -1620px;}.ads_icon .color-topevent-83{background-position: -48px -1640px;}.ads_icon .color-topevent-84{background-position: -48px -1660px;}.ads_icon .color-topevent-85{background-position: -48px -1680px;}.ads_icon .color-topevent-86{background-position: -48px -1700px;}.ads_icon .color-topevent-87{background-position: -48px -1720px;}.ads_icon .color-topevent-88{background-position: -48px -1740px;}.ads_icon .color-topevent-89{background-position: -48px -1760px;}.ads_icon .color-topevent-90{background-position: -48px -1780px;}.ads_icon .color-topevent-91{background-position: -48px -1800px;}.ads_icon .color-topevent-92{background-position: -48px -1820px;}.ads_icon .color-topevent-93{background-position: -48px -1840px;}.ads_icon .color-topevent-94{background-position: -48px -1860px;}.ads_icon .color-topevent-95{background-position: -48px -1880px;}.ads_icon .color-topevent-96{background-position: -48px -1900px;}.ads_icon .color-topevent-97{background-position: -48px -1920px;}.ads_icon .color-topevent-98{background-position: -48px -1940px;}.ads_icon .color-topevent-99{background-position: -48px -1960px;}
-.ads_icon .color-cpc-1{background-position: -72px 0px;}.ads_icon .color-cpc-2{background-position: -72px -20px;}.ads_icon .color-cpc-3{background-position: -72px -40px;}.ads_icon .color-cpc-4{background-position: -72px -60px;}.ads_icon .color-cpc-5{background-position: -72px -80px;}.ads_icon .color-cpc-6{background-position: -72px -100px;}.ads_icon .color-cpc-7{background-position: -72px -120px;}.ads_icon .color-cpc-8{background-position: -72px -140px;}.ads_icon .color-cpc-9{background-position: -72px -160px;}.ads_icon .color-cpc-10{background-position: -72px -180px;}.ads_icon .color-cpc-11{background-position: -72px -200px;}.ads_icon .color-cpc-12{background-position: -72px -220px;}.ads_icon .color-cpc-13{background-position: -72px -240px;}.ads_icon .color-cpc-14{background-position: -72px -260px;}.ads_icon .color-cpc-15{background-position: -72px -280px;}.ads_icon .color-cpc-16{background-position: -72px -300px;}.ads_icon .color-cpc-17{background-position: -72px -320px;}.ads_icon .color-cpc-18{background-position: -72px -340px;}.ads_icon .color-cpc-19{background-position: -72px -360px;}.ads_icon .color-cpc-20{background-position: -72px -380px;}.ads_icon .color-cpc-21{background-position: -72px -400px;}.ads_icon .color-cpc-22{background-position: -72px -420px;}.ads_icon .color-cpc-23{background-position: -72px -440px;}.ads_icon .color-cpc-24{background-position: -72px -460px;}.ads_icon .color-cpc-25{background-position: -72px -480px;}.ads_icon .color-cpc-26{background-position: -72px -500px;}.ads_icon .color-cpc-27{background-position: -72px -520px;}.ads_icon .color-cpc-28{background-position: -72px -540px;}.ads_icon .color-cpc-29{background-position: -72px -560px;}.ads_icon .color-cpc-30{background-position: -72px -580px;}.ads_icon .color-cpc-31{background-position: -72px -600px;}.ads_icon .color-cpc-32{background-position: -72px -620px;}.ads_icon .color-cpc-33{background-position: -72px -640px;}.ads_icon .color-cpc-34{background-position: -72px -660px;}.ads_icon .color-cpc-35{background-position: -72px -680px;}.ads_icon .color-cpc-36{background-position: -72px -700px;}.ads_icon .color-cpc-37{background-position: -72px -720px;}.ads_icon .color-cpc-38{background-position: -72px -740px;}.ads_icon .color-cpc-39{background-position: -72px -760px;}.ads_icon .color-cpc-40{background-position: -72px -780px;}.ads_icon .color-cpc-41{background-position: -72px -800px;}.ads_icon .color-cpc-42{background-position: -72px -820px;}.ads_icon .color-cpc-43{background-position: -72px -840px;}.ads_icon .color-cpc-44{background-position: -72px -860px;}.ads_icon .color-cpc-45{background-position: -72px -880px;}.ads_icon .color-cpc-46{background-position: -72px -900px;}.ads_icon .color-cpc-47{background-position: -72px -920px;}.ads_icon .color-cpc-48{background-position: -72px -940px;}.ads_icon .color-cpc-49{background-position: -72px -960px;}.ads_icon .color-cpc-50{background-position: -72px -980px;}.ads_icon .color-cpc-51{background-position: -72px -1000px;}.ads_icon .color-cpc-52{background-position: -72px -1020px;}.ads_icon .color-cpc-53{background-position: -72px -1040px;}.ads_icon .color-cpc-54{background-position: -72px -1060px;}.ads_icon .color-cpc-55{background-position: -72px -1080px;}.ads_icon .color-cpc-56{background-position: -72px -1100px;}.ads_icon .color-cpc-57{background-position: -72px -1120px;}.ads_icon .color-cpc-58{background-position: -72px -1140px;}.ads_icon .color-cpc-59{background-position: -72px -1160px;}.ads_icon .color-cpc-60{background-position: -72px -1180px;}.ads_icon .color-cpc-61{background-position: -72px -1200px;}.ads_icon .color-cpc-62{background-position: -72px -1220px;}.ads_icon .color-cpc-63{background-position: -72px -1240px;}.ads_icon .color-cpc-64{background-position: -72px -1260px;}.ads_icon .color-cpc-65{background-position: -72px -1280px;}.ads_icon .color-cpc-66{background-position: -72px -1300px;}.ads_icon .color-cpc-67{background-position: -72px -1320px;}.ads_icon .color-cpc-68{background-position: -72px -1340px;}.ads_icon .color-cpc-69{background-position: -72px -1360px;}.ads_icon .color-cpc-70{background-position: -72px -1380px;}.ads_icon .color-cpc-71{background-position: -72px -1400px;}.ads_icon .color-cpc-72{background-position: -72px -1420px;}.ads_icon .color-cpc-73{background-position: -72px -1440px;}.ads_icon .color-cpc-74{background-position: -72px -1460px;}.ads_icon .color-cpc-75{background-position: -72px -1480px;}.ads_icon .color-cpc-76{background-position: -72px -1500px;}.ads_icon .color-cpc-77{background-position: -72px -1520px;}.ads_icon .color-cpc-78{background-position: -72px -1540px;}.ads_icon .color-cpc-79{background-position: -72px -1560px;}.ads_icon .color-cpc-80{background-position: -72px -1580px;}.ads_icon .color-cpc-81{background-position: -72px -1600px;}.ads_icon .color-cpc-82{background-position: -72px -1620px;}.ads_icon .color-cpc-83{background-position: -72px -1640px;}.ads_icon .color-cpc-84{background-position: -72px -1660px;}.ads_icon .color-cpc-85{background-position: -72px -1680px;}.ads_icon .color-cpc-86{background-position: -72px -1700px;}.ads_icon .color-cpc-87{background-position: -72px -1720px;}.ads_icon .color-cpc-88{background-position: -72px -1740px;}.ads_icon .color-cpc-89{background-position: -72px -1760px;}.ads_icon .color-cpc-90{background-position: -72px -1780px;}.ads_icon .color-cpc-91{background-position: -72px -1800px;}.ads_icon .color-cpc-92{background-position: -72px -1820px;}.ads_icon .color-cpc-93{background-position: -72px -1840px;}.ads_icon .color-cpc-94{background-position: -72px -1860px;}.ads_icon .color-cpc-95{background-position: -72px -1880px;}.ads_icon .color-cpc-96{background-position: -72px -1900px;}.ads_icon .color-cpc-97{background-position: -72px -1920px;}.ads_icon .color-cpc-98{background-position: -72px -1940px;}.ads_icon .color-cpc-99{background-position: -72px -1960px;}
-.ads_icon .color-m_cpc-1{background-position: -72px 0px;}.ads_icon .color-m_cpc-2{background-position: -72px -20px;}.ads_icon .color-m_cpc-3{background-position: -72px -40px;}.ads_icon .color-m_cpc-4{background-position: -72px -60px;}.ads_icon .color-m_cpc-5{background-position: -72px -80px;}.ads_icon .color-m_cpc-6{background-position: -72px -100px;}.ads_icon .color-m_cpc-7{background-position: -72px -120px;}.ads_icon .color-m_cpc-8{background-position: -72px -140px;}.ads_icon .color-m_cpc-9{background-position: -72px -160px;}.ads_icon .color-m_cpc-10{background-position: -72px -180px;}.ads_icon .color-m_cpc-11{background-position: -72px -200px;}.ads_icon .color-m_cpc-12{background-position: -72px -220px;}.ads_icon .color-m_cpc-13{background-position: -72px -240px;}.ads_icon .color-m_cpc-14{background-position: -72px -260px;}.ads_icon .color-m_cpc-15{background-position: -72px -280px;}.ads_icon .color-m_cpc-16{background-position: -72px -300px;}.ads_icon .color-m_cpc-17{background-position: -72px -320px;}.ads_icon .color-m_cpc-18{background-position: -72px -340px;}.ads_icon .color-m_cpc-19{background-position: -72px -360px;}.ads_icon .color-m_cpc-20{background-position: -72px -380px;}.ads_icon .color-m_cpc-21{background-position: -72px -400px;}.ads_icon .color-m_cpc-22{background-position: -72px -420px;}.ads_icon .color-m_cpc-23{background-position: -72px -440px;}.ads_icon .color-m_cpc-24{background-position: -72px -460px;}.ads_icon .color-m_cpc-25{background-position: -72px -480px;}.ads_icon .color-m_cpc-26{background-position: -72px -500px;}.ads_icon .color-m_cpc-27{background-position: -72px -520px;}.ads_icon .color-m_cpc-28{background-position: -72px -540px;}.ads_icon .color-m_cpc-29{background-position: -72px -560px;}.ads_icon .color-m_cpc-30{background-position: -72px -580px;}.ads_icon .color-m_cpc-31{background-position: -72px -600px;}.ads_icon .color-m_cpc-32{background-position: -72px -620px;}.ads_icon .color-m_cpc-33{background-position: -72px -640px;}.ads_icon .color-m_cpc-34{background-position: -72px -660px;}.ads_icon .color-m_cpc-35{background-position: -72px -680px;}.ads_icon .color-m_cpc-36{background-position: -72px -700px;}.ads_icon .color-m_cpc-37{background-position: -72px -720px;}.ads_icon .color-m_cpc-38{background-position: -72px -740px;}.ads_icon .color-m_cpc-39{background-position: -72px -760px;}.ads_icon .color-m_cpc-40{background-position: -72px -780px;}.ads_icon .color-m_cpc-41{background-position: -72px -800px;}.ads_icon .color-m_cpc-42{background-position: -72px -820px;}.ads_icon .color-m_cpc-43{background-position: -72px -840px;}.ads_icon .color-m_cpc-44{background-position: -72px -860px;}.ads_icon .color-m_cpc-45{background-position: -72px -880px;}.ads_icon .color-m_cpc-46{background-position: -72px -900px;}.ads_icon .color-m_cpc-47{background-position: -72px -920px;}.ads_icon .color-m_cpc-48{background-position: -72px -940px;}.ads_icon .color-m_cpc-49{background-position: -72px -960px;}.ads_icon .color-m_cpc-50{background-position: -72px -980px;}.ads_icon .color-m_cpc-51{background-position: -72px -1000px;}.ads_icon .color-m_cpc-52{background-position: -72px -1020px;}.ads_icon .color-m_cpc-53{background-position: -72px -1040px;}.ads_icon .color-m_cpc-54{background-position: -72px -1060px;}.ads_icon .color-m_cpc-55{background-position: -72px -1080px;}.ads_icon .color-m_cpc-56{background-position: -72px -1100px;}.ads_icon .color-m_cpc-57{background-position: -72px -1120px;}.ads_icon .color-m_cpc-58{background-position: -72px -1140px;}.ads_icon .color-m_cpc-59{background-position: -72px -1160px;}.ads_icon .color-m_cpc-60{background-position: -72px -1180px;}.ads_icon .color-m_cpc-61{background-position: -72px -1200px;}.ads_icon .color-m_cpc-62{background-position: -72px -1220px;}.ads_icon .color-m_cpc-63{background-position: -72px -1240px;}.ads_icon .color-m_cpc-64{background-position: -72px -1260px;}.ads_icon .color-m_cpc-65{background-position: -72px -1280px;}.ads_icon .color-m_cpc-66{background-position: -72px -1300px;}.ads_icon .color-m_cpc-67{background-position: -72px -1320px;}.ads_icon .color-m_cpc-68{background-position: -72px -1340px;}.ads_icon .color-m_cpc-69{background-position: -72px -1360px;}.ads_icon .color-m_cpc-70{background-position: -72px -1380px;}.ads_icon .color-m_cpc-71{background-position: -72px -1400px;}.ads_icon .color-m_cpc-72{background-position: -72px -1420px;}.ads_icon .color-m_cpc-73{background-position: -72px -1440px;}.ads_icon .color-m_cpc-74{background-position: -72px -1460px;}.ads_icon .color-m_cpc-75{background-position: -72px -1480px;}.ads_icon .color-m_cpc-76{background-position: -72px -1500px;}.ads_icon .color-m_cpc-77{background-position: -72px -1520px;}.ads_icon .color-m_cpc-78{background-position: -72px -1540px;}.ads_icon .color-m_cpc-79{background-position: -72px -1560px;}.ads_icon .color-m_cpc-80{background-position: -72px -1580px;}.ads_icon .color-m_cpc-81{background-position: -72px -1600px;}.ads_icon .color-m_cpc-82{background-position: -72px -1620px;}.ads_icon .color-m_cpc-83{background-position: -72px -1640px;}.ads_icon .color-m_cpc-84{background-position: -72px -1660px;}.ads_icon .color-m_cpc-85{background-position: -72px -1680px;}.ads_icon .color-m_cpc-86{background-position: -72px -1700px;}.ads_icon .color-m_cpc-87{background-position: -72px -1720px;}.ads_icon .color-m_cpc-88{background-position: -72px -1740px;}.ads_icon .color-m_cpc-89{background-position: -72px -1760px;}.ads_icon .color-m_cpc-90{background-position: -72px -1780px;}.ads_icon .color-m_cpc-91{background-position: -72px -1800px;}.ads_icon .color-m_cpc-92{background-position: -72px -1820px;}.ads_icon .color-m_cpc-93{background-position: -72px -1840px;}.ads_icon .color-m_cpc-94{background-position: -72px -1860px;}.ads_icon .color-m_cpc-95{background-position: -72px -1880px;}.ads_icon .color-m_cpc-96{background-position: -72px -1900px;}.ads_icon .color-m_cpc-97{background-position: -72px -1920px;}.ads_icon .color-m_cpc-98{background-position: -72px -1940px;}.ads_icon .color-m_cpc-99{background-position: -72px -1960px;}
-.ads_icon .color-email_0-1{background-position: -96px 0px;}.ads_icon .color-email_0-2{background-position: -96px -20px;}.ads_icon .color-email_0-3{background-position: -96px -40px;}.ads_icon .color-email_0-4{background-position: -96px -60px;}.ads_icon .color-email_0-5{background-position: -96px -80px;}.ads_icon .color-email_0-6{background-position: -96px -100px;}.ads_icon .color-email_0-7{background-position: -96px -120px;}.ads_icon .color-email_0-8{background-position: -96px -140px;}.ads_icon .color-email_0-9{background-position: -96px -160px;}.ads_icon .color-email_0-10{background-position: -96px -180px;}.ads_icon .color-email_0-11{background-position: -96px -200px;}.ads_icon .color-email_0-12{background-position: -96px -220px;}.ads_icon .color-email_0-13{background-position: -96px -240px;}.ads_icon .color-email_0-14{background-position: -96px -260px;}.ads_icon .color-email_0-15{background-position: -96px -280px;}.ads_icon .color-email_0-16{background-position: -96px -300px;}.ads_icon .color-email_0-17{background-position: -96px -320px;}.ads_icon .color-email_0-18{background-position: -96px -340px;}.ads_icon .color-email_0-19{background-position: -96px -360px;}.ads_icon .color-email_0-20{background-position: -96px -380px;}.ads_icon .color-email_0-21{background-position: -96px -400px;}.ads_icon .color-email_0-22{background-position: -96px -420px;}.ads_icon .color-email_0-23{background-position: -96px -440px;}.ads_icon .color-email_0-24{background-position: -96px -460px;}.ads_icon .color-email_0-25{background-position: -96px -480px;}.ads_icon .color-email_0-26{background-position: -96px -500px;}.ads_icon .color-email_0-27{background-position: -96px -520px;}.ads_icon .color-email_0-28{background-position: -96px -540px;}.ads_icon .color-email_0-29{background-position: -96px -560px;}.ads_icon .color-email_0-30{background-position: -96px -580px;}.ads_icon .color-email_0-31{background-position: -96px -600px;}.ads_icon .color-email_0-32{background-position: -96px -620px;}.ads_icon .color-email_0-33{background-position: -96px -640px;}.ads_icon .color-email_0-34{background-position: -96px -660px;}.ads_icon .color-email_0-35{background-position: -96px -680px;}.ads_icon .color-email_0-36{background-position: -96px -700px;}.ads_icon .color-email_0-37{background-position: -96px -720px;}.ads_icon .color-email_0-38{background-position: -96px -740px;}.ads_icon .color-email_0-39{background-position: -96px -760px;}.ads_icon .color-email_0-40{background-position: -96px -780px;}.ads_icon .color-email_0-41{background-position: -96px -800px;}.ads_icon .color-email_0-42{background-position: -96px -820px;}.ads_icon .color-email_0-43{background-position: -96px -840px;}.ads_icon .color-email_0-44{background-position: -96px -860px;}.ads_icon .color-email_0-45{background-position: -96px -880px;}.ads_icon .color-email_0-46{background-position: -96px -900px;}.ads_icon .color-email_0-47{background-position: -96px -920px;}.ads_icon .color-email_0-48{background-position: -96px -940px;}.ads_icon .color-email_0-49{background-position: -96px -960px;}.ads_icon .color-email_0-50{background-position: -96px -980px;}.ads_icon .color-email_0-51{background-position: -96px -1000px;}.ads_icon .color-email_0-52{background-position: -96px -1020px;}.ads_icon .color-email_0-53{background-position: -96px -1040px;}.ads_icon .color-email_0-54{background-position: -96px -1060px;}.ads_icon .color-email_0-55{background-position: -96px -1080px;}.ads_icon .color-email_0-56{background-position: -96px -1100px;}.ads_icon .color-email_0-57{background-position: -96px -1120px;}.ads_icon .color-email_0-58{background-position: -96px -1140px;}.ads_icon .color-email_0-59{background-position: -96px -1160px;}.ads_icon .color-email_0-60{background-position: -96px -1180px;}.ads_icon .color-email_0-61{background-position: -96px -1200px;}.ads_icon .color-email_0-62{background-position: -96px -1220px;}.ads_icon .color-email_0-63{background-position: -96px -1240px;}.ads_icon .color-email_0-64{background-position: -96px -1260px;}.ads_icon .color-email_0-65{background-position: -96px -1280px;}.ads_icon .color-email_0-66{background-position: -96px -1300px;}.ads_icon .color-email_0-67{background-position: -96px -1320px;}.ads_icon .color-email_0-68{background-position: -96px -1340px;}.ads_icon .color-email_0-69{background-position: -96px -1360px;}.ads_icon .color-email_0-70{background-position: -96px -1380px;}.ads_icon .color-email_0-71{background-position: -96px -1400px;}.ads_icon .color-email_0-72{background-position: -96px -1420px;}.ads_icon .color-email_0-73{background-position: -96px -1440px;}.ads_icon .color-email_0-74{background-position: -96px -1460px;}.ads_icon .color-email_0-75{background-position: -96px -1480px;}.ads_icon .color-email_0-76{background-position: -96px -1500px;}.ads_icon .color-email_0-77{background-position: -96px -1520px;}.ads_icon .color-email_0-78{background-position: -96px -1540px;}.ads_icon .color-email_0-79{background-position: -96px -1560px;}.ads_icon .color-email_0-80{background-position: -96px -1580px;}.ads_icon .color-email_0-81{background-position: -96px -1600px;}.ads_icon .color-email_0-82{background-position: -96px -1620px;}.ads_icon .color-email_0-83{background-position: -96px -1640px;}.ads_icon .color-email_0-84{background-position: -96px -1660px;}.ads_icon .color-email_0-85{background-position: -96px -1680px;}.ads_icon .color-email_0-86{background-position: -96px -1700px;}.ads_icon .color-email_0-87{background-position: -96px -1720px;}.ads_icon .color-email_0-88{background-position: -96px -1740px;}.ads_icon .color-email_0-89{background-position: -96px -1760px;}.ads_icon .color-email_0-90{background-position: -96px -1780px;}.ads_icon .color-email_0-91{background-position: -96px -1800px;}.ads_icon .color-email_0-92{background-position: -96px -1820px;}.ads_icon .color-email_0-93{background-position: -96px -1840px;}.ads_icon .color-email_0-94{background-position: -96px -1860px;}.ads_icon .color-email_0-95{background-position: -96px -1880px;}.ads_icon .color-email_0-96{background-position: -96px -1900px;}.ads_icon .color-email_0-97{background-position: -96px -1920px;}.ads_icon .color-email_0-98{background-position: -96px -1940px;}.ads_icon .color-email_0-99{background-position: -96px -1960px;}
-.ads_icon .color-email_1-1{background-position: -24px 0px;}.ads_icon .color-email_1-2{background-position: -24px -20px;}.ads_icon .color-email_1-3{background-position: -24px -40px;}.ads_icon .color-email_1-4{background-position: -24px -60px;}.ads_icon .color-email_1-5{background-position: -24px -80px;}.ads_icon .color-email_1-6{background-position: -24px -100px;}.ads_icon .color-email_1-7{background-position: -24px -120px;}.ads_icon .color-email_1-8{background-position: -24px -140px;}.ads_icon .color-email_1-9{background-position: -24px -160px;}.ads_icon .color-email_1-10{background-position: -24px -180px;}.ads_icon .color-email_1-11{background-position: -24px -200px;}.ads_icon .color-email_1-12{background-position: -24px -220px;}.ads_icon .color-email_1-13{background-position: -24px -240px;}.ads_icon .color-email_1-14{background-position: -24px -260px;}.ads_icon .color-email_1-15{background-position: -24px -280px;}.ads_icon .color-email_1-16{background-position: -24px -300px;}.ads_icon .color-email_1-17{background-position: -24px -320px;}.ads_icon .color-email_1-18{background-position: -24px -340px;}.ads_icon .color-email_1-19{background-position: -24px -360px;}.ads_icon .color-email_1-20{background-position: -24px -380px;}.ads_icon .color-email_1-21{background-position: -24px -400px;}.ads_icon .color-email_1-22{background-position: -24px -420px;}.ads_icon .color-email_1-23{background-position: -24px -440px;}.ads_icon .color-email_1-24{background-position: -24px -460px;}.ads_icon .color-email_1-25{background-position: -24px -480px;}.ads_icon .color-email_1-26{background-position: -24px -500px;}.ads_icon .color-email_1-27{background-position: -24px -520px;}.ads_icon .color-email_1-28{background-position: -24px -540px;}.ads_icon .color-email_1-29{background-position: -24px -560px;}.ads_icon .color-email_1-30{background-position: -24px -580px;}.ads_icon .color-email_1-31{background-position: -24px -600px;}.ads_icon .color-email_1-32{background-position: -24px -620px;}.ads_icon .color-email_1-33{background-position: -24px -640px;}.ads_icon .color-email_1-34{background-position: -24px -660px;}.ads_icon .color-email_1-35{background-position: -24px -680px;}.ads_icon .color-email_1-36{background-position: -24px -700px;}.ads_icon .color-email_1-37{background-position: -24px -720px;}.ads_icon .color-email_1-38{background-position: -24px -740px;}.ads_icon .color-email_1-39{background-position: -24px -760px;}.ads_icon .color-email_1-40{background-position: -24px -780px;}.ads_icon .color-email_1-41{background-position: -24px -800px;}.ads_icon .color-email_1-42{background-position: -24px -820px;}.ads_icon .color-email_1-43{background-position: -24px -840px;}.ads_icon .color-email_1-44{background-position: -24px -860px;}.ads_icon .color-email_1-45{background-position: -24px -880px;}.ads_icon .color-email_1-46{background-position: -24px -900px;}.ads_icon .color-email_1-47{background-position: -24px -920px;}.ads_icon .color-email_1-48{background-position: -24px -940px;}.ads_icon .color-email_1-49{background-position: -24px -960px;}.ads_icon .color-email_1-50{background-position: -24px -980px;}.ads_icon .color-email_1-51{background-position: -24px -1000px;}.ads_icon .color-email_1-52{background-position: -24px -1020px;}.ads_icon .color-email_1-53{background-position: -24px -1040px;}.ads_icon .color-email_1-54{background-position: -24px -1060px;}.ads_icon .color-email_1-55{background-position: -24px -1080px;}.ads_icon .color-email_1-56{background-position: -24px -1100px;}.ads_icon .color-email_1-57{background-position: -24px -1120px;}.ads_icon .color-email_1-58{background-position: -24px -1140px;}.ads_icon .color-email_1-59{background-position: -24px -1160px;}.ads_icon .color-email_1-60{background-position: -24px -1180px;}.ads_icon .color-email_1-61{background-position: -24px -1200px;}.ads_icon .color-email_1-62{background-position: -24px -1220px;}.ads_icon .color-email_1-63{background-position: -24px -1240px;}.ads_icon .color-email_1-64{background-position: -24px -1260px;}.ads_icon .color-email_1-65{background-position: -24px -1280px;}.ads_icon .color-email_1-66{background-position: -24px -1300px;}.ads_icon .color-email_1-67{background-position: -24px -1320px;}.ads_icon .color-email_1-68{background-position: -24px -1340px;}.ads_icon .color-email_1-69{background-position: -24px -1360px;}.ads_icon .color-email_1-70{background-position: -24px -1380px;}.ads_icon .color-email_1-71{background-position: -24px -1400px;}.ads_icon .color-email_1-72{background-position: -24px -1420px;}.ads_icon .color-email_1-73{background-position: -24px -1440px;}.ads_icon .color-email_1-74{background-position: -24px -1460px;}.ads_icon .color-email_1-75{background-position: -24px -1480px;}.ads_icon .color-email_1-76{background-position: -24px -1500px;}.ads_icon .color-email_1-77{background-position: -24px -1520px;}.ads_icon .color-email_1-78{background-position: -24px -1540px;}.ads_icon .color-email_1-79{background-position: -24px -1560px;}.ads_icon .color-email_1-80{background-position: -24px -1580px;}.ads_icon .color-email_1-81{background-position: -24px -1600px;}.ads_icon .color-email_1-82{background-position: -24px -1620px;}.ads_icon .color-email_1-83{background-position: -24px -1640px;}.ads_icon .color-email_1-84{background-position: -24px -1660px;}.ads_icon .color-email_1-85{background-position: -24px -1680px;}.ads_icon .color-email_1-86{background-position: -24px -1700px;}.ads_icon .color-email_1-87{background-position: -24px -1720px;}.ads_icon .color-email_1-88{background-position: -24px -1740px;}.ads_icon .color-email_1-89{background-position: -24px -1760px;}.ads_icon .color-email_1-90{background-position: -24px -1780px;}.ads_icon .color-email_1-91{background-position: -24px -1800px;}.ads_icon .color-email_1-92{background-position: -24px -1820px;}.ads_icon .color-email_1-93{background-position: -24px -1840px;}.ads_icon .color-email_1-94{background-position: -24px -1860px;}.ads_icon .color-email_1-95{background-position: -24px -1880px;}.ads_icon .color-email_1-96{background-position: -24px -1900px;}.ads_icon .color-email_1-97{background-position: -24px -1920px;}.ads_icon .color-email_1-98{background-position: -24px -1940px;}.ads_icon .color-email_1-99{background-position: -24px -1960px;}
+
+.ads_icon .color-common-2 {
+  background-position: 0 -20px;
+}
+
+.ads_icon .color-common-3 {
+  background-position: 0 -40px;
+}
+
+.ads_icon .color-common-4 {
+  background-position: 0 -60px;
+}
+
+.ads_icon .color-common-5 {
+  background-position: 0 -80px;
+}
+
+.ads_icon .color-common-6 {
+  background-position: 0 -100px;
+}
+
+.ads_icon .color-common-7 {
+  background-position: 0 -120px;
+}
+
+.ads_icon .color-common-8 {
+  background-position: 0 -140px;
+}
+
+.ads_icon .color-common-9 {
+  background-position: 0 -160px;
+}
+
+.ads_icon .color-common-10 {
+  background-position: 0 -180px;
+}
+
+.ads_icon .color-common-11 {
+  background-position: 0 -200px;
+}
+
+.ads_icon .color-common-12 {
+  background-position: 0 -220px;
+}
+
+.ads_icon .color-common-13 {
+  background-position: 0 -240px;
+}
+
+.ads_icon .color-common-14 {
+  background-position: 0 -260px;
+}
+
+.ads_icon .color-common-15 {
+  background-position: 0 -280px;
+}
+
+.ads_icon .color-common-16 {
+  background-position: 0 -300px;
+}
+
+.ads_icon .color-common-17 {
+  background-position: 0 -320px;
+}
+
+.ads_icon .color-common-18 {
+  background-position: 0 -340px;
+}
+
+.ads_icon .color-common-19 {
+  background-position: 0 -360px;
+}
+
+.ads_icon .color-common-20 {
+  background-position: 0 -380px;
+}
+
+.ads_icon .color-common-21 {
+  background-position: 0 -400px;
+}
+
+.ads_icon .color-common-22 {
+  background-position: 0 -420px;
+}
+
+.ads_icon .color-common-23 {
+  background-position: 0 -440px;
+}
+
+.ads_icon .color-common-24 {
+  background-position: 0 -460px;
+}
+
+.ads_icon .color-common-25 {
+  background-position: 0 -480px;
+}
+
+.ads_icon .color-common-26 {
+  background-position: 0 -500px;
+}
+
+.ads_icon .color-common-27 {
+  background-position: 0 -520px;
+}
+
+.ads_icon .color-common-28 {
+  background-position: 0 -540px;
+}
+
+.ads_icon .color-common-29 {
+  background-position: 0 -560px;
+}
+
+.ads_icon .color-common-30 {
+  background-position: 0 -580px;
+}
+
+.ads_icon .color-common-31 {
+  background-position: 0 -600px;
+}
+
+.ads_icon .color-common-32 {
+  background-position: 0 -620px;
+}
+
+.ads_icon .color-common-33 {
+  background-position: 0 -640px;
+}
+
+.ads_icon .color-common-34 {
+  background-position: 0 -660px;
+}
+
+.ads_icon .color-common-35 {
+  background-position: 0 -680px;
+}
+
+.ads_icon .color-common-36 {
+  background-position: 0 -700px;
+}
+
+.ads_icon .color-common-37 {
+  background-position: 0 -720px;
+}
+
+.ads_icon .color-common-38 {
+  background-position: 0 -740px;
+}
+
+.ads_icon .color-common-39 {
+  background-position: 0 -760px;
+}
+
+.ads_icon .color-common-40 {
+  background-position: 0 -780px;
+}
+
+.ads_icon .color-common-41 {
+  background-position: 0 -800px;
+}
+
+.ads_icon .color-common-42 {
+  background-position: 0 -820px;
+}
+
+.ads_icon .color-common-43 {
+  background-position: 0 -840px;
+}
+
+.ads_icon .color-common-44 {
+  background-position: 0 -860px;
+}
+
+.ads_icon .color-common-45 {
+  background-position: 0 -880px;
+}
+
+.ads_icon .color-common-46 {
+  background-position: 0 -900px;
+}
+
+.ads_icon .color-common-47 {
+  background-position: 0 -920px;
+}
+
+.ads_icon .color-common-48 {
+  background-position: 0 -940px;
+}
+
+.ads_icon .color-common-49 {
+  background-position: 0 -960px;
+}
+
+.ads_icon .color-common-50 {
+  background-position: 0 -980px;
+}
+
+.ads_icon .color-common-51 {
+  background-position: 0 -1000px;
+}
+
+.ads_icon .color-common-52 {
+  background-position: 0 -1020px;
+}
+
+.ads_icon .color-common-53 {
+  background-position: 0 -1040px;
+}
+
+.ads_icon .color-common-54 {
+  background-position: 0 -1060px;
+}
+
+.ads_icon .color-common-55 {
+  background-position: 0 -1080px;
+}
+
+.ads_icon .color-common-56 {
+  background-position: 0 -1100px;
+}
+
+.ads_icon .color-common-57 {
+  background-position: 0 -1120px;
+}
+
+.ads_icon .color-common-58 {
+  background-position: 0 -1140px;
+}
+
+.ads_icon .color-common-59 {
+  background-position: 0 -1160px;
+}
+
+.ads_icon .color-common-60 {
+  background-position: 0 -1180px;
+}
+
+.ads_icon .color-common-61 {
+  background-position: 0 -1200px;
+}
+
+.ads_icon .color-common-62 {
+  background-position: 0 -1220px;
+}
+
+.ads_icon .color-common-63 {
+  background-position: 0 -1240px;
+}
+
+.ads_icon .color-common-64 {
+  background-position: 0 -1260px;
+}
+
+.ads_icon .color-common-65 {
+  background-position: 0 -1280px;
+}
+
+.ads_icon .color-common-66 {
+  background-position: 0 -1300px;
+}
+
+.ads_icon .color-common-67 {
+  background-position: 0 -1320px;
+}
+
+.ads_icon .color-common-68 {
+  background-position: 0 -1340px;
+}
+
+.ads_icon .color-common-69 {
+  background-position: 0 -1360px;
+}
+
+.ads_icon .color-common-70 {
+  background-position: 0 -1380px;
+}
+
+.ads_icon .color-common-71 {
+  background-position: 0 -1400px;
+}
+
+.ads_icon .color-common-72 {
+  background-position: 0 -1420px;
+}
+
+.ads_icon .color-common-73 {
+  background-position: 0 -1440px;
+}
+
+.ads_icon .color-common-74 {
+  background-position: 0 -1460px;
+}
+
+.ads_icon .color-common-75 {
+  background-position: 0 -1480px;
+}
+
+.ads_icon .color-common-76 {
+  background-position: 0 -1500px;
+}
+
+.ads_icon .color-common-77 {
+  background-position: 0 -1520px;
+}
+
+.ads_icon .color-common-78 {
+  background-position: 0 -1540px;
+}
+
+.ads_icon .color-common-79 {
+  background-position: 0 -1560px;
+}
+
+.ads_icon .color-common-80 {
+  background-position: 0 -1580px;
+}
+
+.ads_icon .color-common-81 {
+  background-position: 0 -1600px;
+}
+
+.ads_icon .color-common-82 {
+  background-position: 0 -1620px;
+}
+
+.ads_icon .color-common-83 {
+  background-position: 0 -1640px;
+}
+
+.ads_icon .color-common-84 {
+  background-position: 0 -1660px;
+}
+
+.ads_icon .color-common-85 {
+  background-position: 0 -1680px;
+}
+
+.ads_icon .color-common-86 {
+  background-position: 0 -1700px;
+}
+
+.ads_icon .color-common-87 {
+  background-position: 0 -1720px;
+}
+
+.ads_icon .color-common-88 {
+  background-position: 0 -1740px;
+}
+
+.ads_icon .color-common-89 {
+  background-position: 0 -1760px;
+}
+
+.ads_icon .color-common-90 {
+  background-position: 0 -1780px;
+}
+
+.ads_icon .color-common-91 {
+  background-position: 0 -1800px;
+}
+
+.ads_icon .color-common-92 {
+  background-position: 0 -1820px;
+}
+
+.ads_icon .color-common-93 {
+  background-position: 0 -1840px;
+}
+
+.ads_icon .color-common-94 {
+  background-position: 0 -1860px;
+}
+
+.ads_icon .color-common-95 {
+  background-position: 0 -1880px;
+}
+
+.ads_icon .color-common-96 {
+  background-position: 0 -1900px;
+}
+
+.ads_icon .color-common-97 {
+  background-position: 0 -1920px;
+}
+
+.ads_icon .color-common-98 {
+  background-position: 0 -1940px;
+}
+
+.ads_icon .color-common-99 {
+  background-position: 0 -1960px;
+}
+
+.ads_icon .color-topevent-1 {
+  background-position: -48px 0;
+}
+
+.ads_icon .color-topevent-2 {
+  background-position: -48px -20px;
+}
+
+.ads_icon .color-topevent-3 {
+  background-position: -48px -40px;
+}
+
+.ads_icon .color-topevent-4 {
+  background-position: -48px -60px;
+}
+
+.ads_icon .color-topevent-5 {
+  background-position: -48px -80px;
+}
+
+.ads_icon .color-topevent-6 {
+  background-position: -48px -100px;
+}
+
+.ads_icon .color-topevent-7 {
+  background-position: -48px -120px;
+}
+
+.ads_icon .color-topevent-8 {
+  background-position: -48px -140px;
+}
+
+.ads_icon .color-topevent-9 {
+  background-position: -48px -160px;
+}
+
+.ads_icon .color-topevent-10 {
+  background-position: -48px -180px;
+}
+
+.ads_icon .color-topevent-11 {
+  background-position: -48px -200px;
+}
+
+.ads_icon .color-topevent-12 {
+  background-position: -48px -220px;
+}
+
+.ads_icon .color-topevent-13 {
+  background-position: -48px -240px;
+}
+
+.ads_icon .color-topevent-14 {
+  background-position: -48px -260px;
+}
+
+.ads_icon .color-topevent-15 {
+  background-position: -48px -280px;
+}
+
+.ads_icon .color-topevent-16 {
+  background-position: -48px -300px;
+}
+
+.ads_icon .color-topevent-17 {
+  background-position: -48px -320px;
+}
+
+.ads_icon .color-topevent-18 {
+  background-position: -48px -340px;
+}
+
+.ads_icon .color-topevent-19 {
+  background-position: -48px -360px;
+}
+
+.ads_icon .color-topevent-20 {
+  background-position: -48px -380px;
+}
+
+.ads_icon .color-topevent-21 {
+  background-position: -48px -400px;
+}
+
+.ads_icon .color-topevent-22 {
+  background-position: -48px -420px;
+}
+
+.ads_icon .color-topevent-23 {
+  background-position: -48px -440px;
+}
+
+.ads_icon .color-topevent-24 {
+  background-position: -48px -460px;
+}
+
+.ads_icon .color-topevent-25 {
+  background-position: -48px -480px;
+}
+
+.ads_icon .color-topevent-26 {
+  background-position: -48px -500px;
+}
+
+.ads_icon .color-topevent-27 {
+  background-position: -48px -520px;
+}
+
+.ads_icon .color-topevent-28 {
+  background-position: -48px -540px;
+}
+
+.ads_icon .color-topevent-29 {
+  background-position: -48px -560px;
+}
+
+.ads_icon .color-topevent-30 {
+  background-position: -48px -580px;
+}
+
+.ads_icon .color-topevent-31 {
+  background-position: -48px -600px;
+}
+
+.ads_icon .color-topevent-32 {
+  background-position: -48px -620px;
+}
+
+.ads_icon .color-topevent-33 {
+  background-position: -48px -640px;
+}
+
+.ads_icon .color-topevent-34 {
+  background-position: -48px -660px;
+}
+
+.ads_icon .color-topevent-35 {
+  background-position: -48px -680px;
+}
+
+.ads_icon .color-topevent-36 {
+  background-position: -48px -700px;
+}
+
+.ads_icon .color-topevent-37 {
+  background-position: -48px -720px;
+}
+
+.ads_icon .color-topevent-38 {
+  background-position: -48px -740px;
+}
+
+.ads_icon .color-topevent-39 {
+  background-position: -48px -760px;
+}
+
+.ads_icon .color-topevent-40 {
+  background-position: -48px -780px;
+}
+
+.ads_icon .color-topevent-41 {
+  background-position: -48px -800px;
+}
+
+.ads_icon .color-topevent-42 {
+  background-position: -48px -820px;
+}
+
+.ads_icon .color-topevent-43 {
+  background-position: -48px -840px;
+}
+
+.ads_icon .color-topevent-44 {
+  background-position: -48px -860px;
+}
+
+.ads_icon .color-topevent-45 {
+  background-position: -48px -880px;
+}
+
+.ads_icon .color-topevent-46 {
+  background-position: -48px -900px;
+}
+
+.ads_icon .color-topevent-47 {
+  background-position: -48px -920px;
+}
+
+.ads_icon .color-topevent-48 {
+  background-position: -48px -940px;
+}
+
+.ads_icon .color-topevent-49 {
+  background-position: -48px -960px;
+}
+
+.ads_icon .color-topevent-50 {
+  background-position: -48px -980px;
+}
+
+.ads_icon .color-topevent-51 {
+  background-position: -48px -1000px;
+}
+
+.ads_icon .color-topevent-52 {
+  background-position: -48px -1020px;
+}
+
+.ads_icon .color-topevent-53 {
+  background-position: -48px -1040px;
+}
+
+.ads_icon .color-topevent-54 {
+  background-position: -48px -1060px;
+}
+
+.ads_icon .color-topevent-55 {
+  background-position: -48px -1080px;
+}
+
+.ads_icon .color-topevent-56 {
+  background-position: -48px -1100px;
+}
+
+.ads_icon .color-topevent-57 {
+  background-position: -48px -1120px;
+}
+
+.ads_icon .color-topevent-58 {
+  background-position: -48px -1140px;
+}
+
+.ads_icon .color-topevent-59 {
+  background-position: -48px -1160px;
+}
+
+.ads_icon .color-topevent-60 {
+  background-position: -48px -1180px;
+}
+
+.ads_icon .color-topevent-61 {
+  background-position: -48px -1200px;
+}
+
+.ads_icon .color-topevent-62 {
+  background-position: -48px -1220px;
+}
+
+.ads_icon .color-topevent-63 {
+  background-position: -48px -1240px;
+}
+
+.ads_icon .color-topevent-64 {
+  background-position: -48px -1260px;
+}
+
+.ads_icon .color-topevent-65 {
+  background-position: -48px -1280px;
+}
+
+.ads_icon .color-topevent-66 {
+  background-position: -48px -1300px;
+}
+
+.ads_icon .color-topevent-67 {
+  background-position: -48px -1320px;
+}
+
+.ads_icon .color-topevent-68 {
+  background-position: -48px -1340px;
+}
+
+.ads_icon .color-topevent-69 {
+  background-position: -48px -1360px;
+}
+
+.ads_icon .color-topevent-70 {
+  background-position: -48px -1380px;
+}
+
+.ads_icon .color-topevent-71 {
+  background-position: -48px -1400px;
+}
+
+.ads_icon .color-topevent-72 {
+  background-position: -48px -1420px;
+}
+
+.ads_icon .color-topevent-73 {
+  background-position: -48px -1440px;
+}
+
+.ads_icon .color-topevent-74 {
+  background-position: -48px -1460px;
+}
+
+.ads_icon .color-topevent-75 {
+  background-position: -48px -1480px;
+}
+
+.ads_icon .color-topevent-76 {
+  background-position: -48px -1500px;
+}
+
+.ads_icon .color-topevent-77 {
+  background-position: -48px -1520px;
+}
+
+.ads_icon .color-topevent-78 {
+  background-position: -48px -1540px;
+}
+
+.ads_icon .color-topevent-79 {
+  background-position: -48px -1560px;
+}
+
+.ads_icon .color-topevent-80 {
+  background-position: -48px -1580px;
+}
+
+.ads_icon .color-topevent-81 {
+  background-position: -48px -1600px;
+}
+
+.ads_icon .color-topevent-82 {
+  background-position: -48px -1620px;
+}
+
+.ads_icon .color-topevent-83 {
+  background-position: -48px -1640px;
+}
+
+.ads_icon .color-topevent-84 {
+  background-position: -48px -1660px;
+}
+
+.ads_icon .color-topevent-85 {
+  background-position: -48px -1680px;
+}
+
+.ads_icon .color-topevent-86 {
+  background-position: -48px -1700px;
+}
+
+.ads_icon .color-topevent-87 {
+  background-position: -48px -1720px;
+}
+
+.ads_icon .color-topevent-88 {
+  background-position: -48px -1740px;
+}
+
+.ads_icon .color-topevent-89 {
+  background-position: -48px -1760px;
+}
+
+.ads_icon .color-topevent-90 {
+  background-position: -48px -1780px;
+}
+
+.ads_icon .color-topevent-91 {
+  background-position: -48px -1800px;
+}
+
+.ads_icon .color-topevent-92 {
+  background-position: -48px -1820px;
+}
+
+.ads_icon .color-topevent-93 {
+  background-position: -48px -1840px;
+}
+
+.ads_icon .color-topevent-94 {
+  background-position: -48px -1860px;
+}
+
+.ads_icon .color-topevent-95 {
+  background-position: -48px -1880px;
+}
+
+.ads_icon .color-topevent-96 {
+  background-position: -48px -1900px;
+}
+
+.ads_icon .color-topevent-97 {
+  background-position: -48px -1920px;
+}
+
+.ads_icon .color-topevent-98 {
+  background-position: -48px -1940px;
+}
+
+.ads_icon .color-topevent-99 {
+  background-position: -48px -1960px;
+}
+
+.ads_icon .color-cpc-1 {
+  background-position: -72px 0;
+}
+
+.ads_icon .color-cpc-2 {
+  background-position: -72px -20px;
+}
+
+.ads_icon .color-cpc-3 {
+  background-position: -72px -40px;
+}
+
+.ads_icon .color-cpc-4 {
+  background-position: -72px -60px;
+}
+
+.ads_icon .color-cpc-5 {
+  background-position: -72px -80px;
+}
+
+.ads_icon .color-cpc-6 {
+  background-position: -72px -100px;
+}
+
+.ads_icon .color-cpc-7 {
+  background-position: -72px -120px;
+}
+
+.ads_icon .color-cpc-8 {
+  background-position: -72px -140px;
+}
+
+.ads_icon .color-cpc-9 {
+  background-position: -72px -160px;
+}
+
+.ads_icon .color-cpc-10 {
+  background-position: -72px -180px;
+}
+
+.ads_icon .color-cpc-11 {
+  background-position: -72px -200px;
+}
+
+.ads_icon .color-cpc-12 {
+  background-position: -72px -220px;
+}
+
+.ads_icon .color-cpc-13 {
+  background-position: -72px -240px;
+}
+
+.ads_icon .color-cpc-14 {
+  background-position: -72px -260px;
+}
+
+.ads_icon .color-cpc-15 {
+  background-position: -72px -280px;
+}
+
+.ads_icon .color-cpc-16 {
+  background-position: -72px -300px;
+}
+
+.ads_icon .color-cpc-17 {
+  background-position: -72px -320px;
+}
+
+.ads_icon .color-cpc-18 {
+  background-position: -72px -340px;
+}
+
+.ads_icon .color-cpc-19 {
+  background-position: -72px -360px;
+}
+
+.ads_icon .color-cpc-20 {
+  background-position: -72px -380px;
+}
+
+.ads_icon .color-cpc-21 {
+  background-position: -72px -400px;
+}
+
+.ads_icon .color-cpc-22 {
+  background-position: -72px -420px;
+}
+
+.ads_icon .color-cpc-23 {
+  background-position: -72px -440px;
+}
+
+.ads_icon .color-cpc-24 {
+  background-position: -72px -460px;
+}
+
+.ads_icon .color-cpc-25 {
+  background-position: -72px -480px;
+}
+
+.ads_icon .color-cpc-26 {
+  background-position: -72px -500px;
+}
+
+.ads_icon .color-cpc-27 {
+  background-position: -72px -520px;
+}
+
+.ads_icon .color-cpc-28 {
+  background-position: -72px -540px;
+}
+
+.ads_icon .color-cpc-29 {
+  background-position: -72px -560px;
+}
+
+.ads_icon .color-cpc-30 {
+  background-position: -72px -580px;
+}
+
+.ads_icon .color-cpc-31 {
+  background-position: -72px -600px;
+}
+
+.ads_icon .color-cpc-32 {
+  background-position: -72px -620px;
+}
+
+.ads_icon .color-cpc-33 {
+  background-position: -72px -640px;
+}
+
+.ads_icon .color-cpc-34 {
+  background-position: -72px -660px;
+}
+
+.ads_icon .color-cpc-35 {
+  background-position: -72px -680px;
+}
+
+.ads_icon .color-cpc-36 {
+  background-position: -72px -700px;
+}
+
+.ads_icon .color-cpc-37 {
+  background-position: -72px -720px;
+}
+
+.ads_icon .color-cpc-38 {
+  background-position: -72px -740px;
+}
+
+.ads_icon .color-cpc-39 {
+  background-position: -72px -760px;
+}
+
+.ads_icon .color-cpc-40 {
+  background-position: -72px -780px;
+}
+
+.ads_icon .color-cpc-41 {
+  background-position: -72px -800px;
+}
+
+.ads_icon .color-cpc-42 {
+  background-position: -72px -820px;
+}
+
+.ads_icon .color-cpc-43 {
+  background-position: -72px -840px;
+}
+
+.ads_icon .color-cpc-44 {
+  background-position: -72px -860px;
+}
+
+.ads_icon .color-cpc-45 {
+  background-position: -72px -880px;
+}
+
+.ads_icon .color-cpc-46 {
+  background-position: -72px -900px;
+}
+
+.ads_icon .color-cpc-47 {
+  background-position: -72px -920px;
+}
+
+.ads_icon .color-cpc-48 {
+  background-position: -72px -940px;
+}
+
+.ads_icon .color-cpc-49 {
+  background-position: -72px -960px;
+}
+
+.ads_icon .color-cpc-50 {
+  background-position: -72px -980px;
+}
+
+.ads_icon .color-cpc-51 {
+  background-position: -72px -1000px;
+}
+
+.ads_icon .color-cpc-52 {
+  background-position: -72px -1020px;
+}
+
+.ads_icon .color-cpc-53 {
+  background-position: -72px -1040px;
+}
+
+.ads_icon .color-cpc-54 {
+  background-position: -72px -1060px;
+}
+
+.ads_icon .color-cpc-55 {
+  background-position: -72px -1080px;
+}
+
+.ads_icon .color-cpc-56 {
+  background-position: -72px -1100px;
+}
+
+.ads_icon .color-cpc-57 {
+  background-position: -72px -1120px;
+}
+
+.ads_icon .color-cpc-58 {
+  background-position: -72px -1140px;
+}
+
+.ads_icon .color-cpc-59 {
+  background-position: -72px -1160px;
+}
+
+.ads_icon .color-cpc-60 {
+  background-position: -72px -1180px;
+}
+
+.ads_icon .color-cpc-61 {
+  background-position: -72px -1200px;
+}
+
+.ads_icon .color-cpc-62 {
+  background-position: -72px -1220px;
+}
+
+.ads_icon .color-cpc-63 {
+  background-position: -72px -1240px;
+}
+
+.ads_icon .color-cpc-64 {
+  background-position: -72px -1260px;
+}
+
+.ads_icon .color-cpc-65 {
+  background-position: -72px -1280px;
+}
+
+.ads_icon .color-cpc-66 {
+  background-position: -72px -1300px;
+}
+
+.ads_icon .color-cpc-67 {
+  background-position: -72px -1320px;
+}
+
+.ads_icon .color-cpc-68 {
+  background-position: -72px -1340px;
+}
+
+.ads_icon .color-cpc-69 {
+  background-position: -72px -1360px;
+}
+
+.ads_icon .color-cpc-70 {
+  background-position: -72px -1380px;
+}
+
+.ads_icon .color-cpc-71 {
+  background-position: -72px -1400px;
+}
+
+.ads_icon .color-cpc-72 {
+  background-position: -72px -1420px;
+}
+
+.ads_icon .color-cpc-73 {
+  background-position: -72px -1440px;
+}
+
+.ads_icon .color-cpc-74 {
+  background-position: -72px -1460px;
+}
+
+.ads_icon .color-cpc-75 {
+  background-position: -72px -1480px;
+}
+
+.ads_icon .color-cpc-76 {
+  background-position: -72px -1500px;
+}
+
+.ads_icon .color-cpc-77 {
+  background-position: -72px -1520px;
+}
+
+.ads_icon .color-cpc-78 {
+  background-position: -72px -1540px;
+}
+
+.ads_icon .color-cpc-79 {
+  background-position: -72px -1560px;
+}
+
+.ads_icon .color-cpc-80 {
+  background-position: -72px -1580px;
+}
+
+.ads_icon .color-cpc-81 {
+  background-position: -72px -1600px;
+}
+
+.ads_icon .color-cpc-82 {
+  background-position: -72px -1620px;
+}
+
+.ads_icon .color-cpc-83 {
+  background-position: -72px -1640px;
+}
+
+.ads_icon .color-cpc-84 {
+  background-position: -72px -1660px;
+}
+
+.ads_icon .color-cpc-85 {
+  background-position: -72px -1680px;
+}
+
+.ads_icon .color-cpc-86 {
+  background-position: -72px -1700px;
+}
+
+.ads_icon .color-cpc-87 {
+  background-position: -72px -1720px;
+}
+
+.ads_icon .color-cpc-88 {
+  background-position: -72px -1740px;
+}
+
+.ads_icon .color-cpc-89 {
+  background-position: -72px -1760px;
+}
+
+.ads_icon .color-cpc-90 {
+  background-position: -72px -1780px;
+}
+
+.ads_icon .color-cpc-91 {
+  background-position: -72px -1800px;
+}
+
+.ads_icon .color-cpc-92 {
+  background-position: -72px -1820px;
+}
+
+.ads_icon .color-cpc-93 {
+  background-position: -72px -1840px;
+}
+
+.ads_icon .color-cpc-94 {
+  background-position: -72px -1860px;
+}
+
+.ads_icon .color-cpc-95 {
+  background-position: -72px -1880px;
+}
+
+.ads_icon .color-cpc-96 {
+  background-position: -72px -1900px;
+}
+
+.ads_icon .color-cpc-97 {
+  background-position: -72px -1920px;
+}
+
+.ads_icon .color-cpc-98 {
+  background-position: -72px -1940px;
+}
+
+.ads_icon .color-cpc-99 {
+  background-position: -72px -1960px;
+}
+
+.ads_icon .color-m_cpc-1 {
+  background-position: -72px 0;
+}
+
+.ads_icon .color-m_cpc-2 {
+  background-position: -72px -20px;
+}
+
+.ads_icon .color-m_cpc-3 {
+  background-position: -72px -40px;
+}
+
+.ads_icon .color-m_cpc-4 {
+  background-position: -72px -60px;
+}
+
+.ads_icon .color-m_cpc-5 {
+  background-position: -72px -80px;
+}
+
+.ads_icon .color-m_cpc-6 {
+  background-position: -72px -100px;
+}
+
+.ads_icon .color-m_cpc-7 {
+  background-position: -72px -120px;
+}
+
+.ads_icon .color-m_cpc-8 {
+  background-position: -72px -140px;
+}
+
+.ads_icon .color-m_cpc-9 {
+  background-position: -72px -160px;
+}
+
+.ads_icon .color-m_cpc-10 {
+  background-position: -72px -180px;
+}
+
+.ads_icon .color-m_cpc-11 {
+  background-position: -72px -200px;
+}
+
+.ads_icon .color-m_cpc-12 {
+  background-position: -72px -220px;
+}
+
+.ads_icon .color-m_cpc-13 {
+  background-position: -72px -240px;
+}
+
+.ads_icon .color-m_cpc-14 {
+  background-position: -72px -260px;
+}
+
+.ads_icon .color-m_cpc-15 {
+  background-position: -72px -280px;
+}
+
+.ads_icon .color-m_cpc-16 {
+  background-position: -72px -300px;
+}
+
+.ads_icon .color-m_cpc-17 {
+  background-position: -72px -320px;
+}
+
+.ads_icon .color-m_cpc-18 {
+  background-position: -72px -340px;
+}
+
+.ads_icon .color-m_cpc-19 {
+  background-position: -72px -360px;
+}
+
+.ads_icon .color-m_cpc-20 {
+  background-position: -72px -380px;
+}
+
+.ads_icon .color-m_cpc-21 {
+  background-position: -72px -400px;
+}
+
+.ads_icon .color-m_cpc-22 {
+  background-position: -72px -420px;
+}
+
+.ads_icon .color-m_cpc-23 {
+  background-position: -72px -440px;
+}
+
+.ads_icon .color-m_cpc-24 {
+  background-position: -72px -460px;
+}
+
+.ads_icon .color-m_cpc-25 {
+  background-position: -72px -480px;
+}
+
+.ads_icon .color-m_cpc-26 {
+  background-position: -72px -500px;
+}
+
+.ads_icon .color-m_cpc-27 {
+  background-position: -72px -520px;
+}
+
+.ads_icon .color-m_cpc-28 {
+  background-position: -72px -540px;
+}
+
+.ads_icon .color-m_cpc-29 {
+  background-position: -72px -560px;
+}
+
+.ads_icon .color-m_cpc-30 {
+  background-position: -72px -580px;
+}
+
+.ads_icon .color-m_cpc-31 {
+  background-position: -72px -600px;
+}
+
+.ads_icon .color-m_cpc-32 {
+  background-position: -72px -620px;
+}
+
+.ads_icon .color-m_cpc-33 {
+  background-position: -72px -640px;
+}
+
+.ads_icon .color-m_cpc-34 {
+  background-position: -72px -660px;
+}
+
+.ads_icon .color-m_cpc-35 {
+  background-position: -72px -680px;
+}
+
+.ads_icon .color-m_cpc-36 {
+  background-position: -72px -700px;
+}
+
+.ads_icon .color-m_cpc-37 {
+  background-position: -72px -720px;
+}
+
+.ads_icon .color-m_cpc-38 {
+  background-position: -72px -740px;
+}
+
+.ads_icon .color-m_cpc-39 {
+  background-position: -72px -760px;
+}
+
+.ads_icon .color-m_cpc-40 {
+  background-position: -72px -780px;
+}
+
+.ads_icon .color-m_cpc-41 {
+  background-position: -72px -800px;
+}
+
+.ads_icon .color-m_cpc-42 {
+  background-position: -72px -820px;
+}
+
+.ads_icon .color-m_cpc-43 {
+  background-position: -72px -840px;
+}
+
+.ads_icon .color-m_cpc-44 {
+  background-position: -72px -860px;
+}
+
+.ads_icon .color-m_cpc-45 {
+  background-position: -72px -880px;
+}
+
+.ads_icon .color-m_cpc-46 {
+  background-position: -72px -900px;
+}
+
+.ads_icon .color-m_cpc-47 {
+  background-position: -72px -920px;
+}
+
+.ads_icon .color-m_cpc-48 {
+  background-position: -72px -940px;
+}
+
+.ads_icon .color-m_cpc-49 {
+  background-position: -72px -960px;
+}
+
+.ads_icon .color-m_cpc-50 {
+  background-position: -72px -980px;
+}
+
+.ads_icon .color-m_cpc-51 {
+  background-position: -72px -1000px;
+}
+
+.ads_icon .color-m_cpc-52 {
+  background-position: -72px -1020px;
+}
+
+.ads_icon .color-m_cpc-53 {
+  background-position: -72px -1040px;
+}
+
+.ads_icon .color-m_cpc-54 {
+  background-position: -72px -1060px;
+}
+
+.ads_icon .color-m_cpc-55 {
+  background-position: -72px -1080px;
+}
+
+.ads_icon .color-m_cpc-56 {
+  background-position: -72px -1100px;
+}
+
+.ads_icon .color-m_cpc-57 {
+  background-position: -72px -1120px;
+}
+
+.ads_icon .color-m_cpc-58 {
+  background-position: -72px -1140px;
+}
+
+.ads_icon .color-m_cpc-59 {
+  background-position: -72px -1160px;
+}
+
+.ads_icon .color-m_cpc-60 {
+  background-position: -72px -1180px;
+}
+
+.ads_icon .color-m_cpc-61 {
+  background-position: -72px -1200px;
+}
+
+.ads_icon .color-m_cpc-62 {
+  background-position: -72px -1220px;
+}
+
+.ads_icon .color-m_cpc-63 {
+  background-position: -72px -1240px;
+}
+
+.ads_icon .color-m_cpc-64 {
+  background-position: -72px -1260px;
+}
+
+.ads_icon .color-m_cpc-65 {
+  background-position: -72px -1280px;
+}
+
+.ads_icon .color-m_cpc-66 {
+  background-position: -72px -1300px;
+}
+
+.ads_icon .color-m_cpc-67 {
+  background-position: -72px -1320px;
+}
+
+.ads_icon .color-m_cpc-68 {
+  background-position: -72px -1340px;
+}
+
+.ads_icon .color-m_cpc-69 {
+  background-position: -72px -1360px;
+}
+
+.ads_icon .color-m_cpc-70 {
+  background-position: -72px -1380px;
+}
+
+.ads_icon .color-m_cpc-71 {
+  background-position: -72px -1400px;
+}
+
+.ads_icon .color-m_cpc-72 {
+  background-position: -72px -1420px;
+}
+
+.ads_icon .color-m_cpc-73 {
+  background-position: -72px -1440px;
+}
+
+.ads_icon .color-m_cpc-74 {
+  background-position: -72px -1460px;
+}
+
+.ads_icon .color-m_cpc-75 {
+  background-position: -72px -1480px;
+}
+
+.ads_icon .color-m_cpc-76 {
+  background-position: -72px -1500px;
+}
+
+.ads_icon .color-m_cpc-77 {
+  background-position: -72px -1520px;
+}
+
+.ads_icon .color-m_cpc-78 {
+  background-position: -72px -1540px;
+}
+
+.ads_icon .color-m_cpc-79 {
+  background-position: -72px -1560px;
+}
+
+.ads_icon .color-m_cpc-80 {
+  background-position: -72px -1580px;
+}
+
+.ads_icon .color-m_cpc-81 {
+  background-position: -72px -1600px;
+}
+
+.ads_icon .color-m_cpc-82 {
+  background-position: -72px -1620px;
+}
+
+.ads_icon .color-m_cpc-83 {
+  background-position: -72px -1640px;
+}
+
+.ads_icon .color-m_cpc-84 {
+  background-position: -72px -1660px;
+}
+
+.ads_icon .color-m_cpc-85 {
+  background-position: -72px -1680px;
+}
+
+.ads_icon .color-m_cpc-86 {
+  background-position: -72px -1700px;
+}
+
+.ads_icon .color-m_cpc-87 {
+  background-position: -72px -1720px;
+}
+
+.ads_icon .color-m_cpc-88 {
+  background-position: -72px -1740px;
+}
+
+.ads_icon .color-m_cpc-89 {
+  background-position: -72px -1760px;
+}
+
+.ads_icon .color-m_cpc-90 {
+  background-position: -72px -1780px;
+}
+
+.ads_icon .color-m_cpc-91 {
+  background-position: -72px -1800px;
+}
+
+.ads_icon .color-m_cpc-92 {
+  background-position: -72px -1820px;
+}
+
+.ads_icon .color-m_cpc-93 {
+  background-position: -72px -1840px;
+}
+
+.ads_icon .color-m_cpc-94 {
+  background-position: -72px -1860px;
+}
+
+.ads_icon .color-m_cpc-95 {
+  background-position: -72px -1880px;
+}
+
+.ads_icon .color-m_cpc-96 {
+  background-position: -72px -1900px;
+}
+
+.ads_icon .color-m_cpc-97 {
+  background-position: -72px -1920px;
+}
+
+.ads_icon .color-m_cpc-98 {
+  background-position: -72px -1940px;
+}
+
+.ads_icon .color-m_cpc-99 {
+  background-position: -72px -1960px;
+}
+
+.ads_icon .color-email_0-1 {
+  background-position: -96px 0;
+}
+
+.ads_icon .color-email_0-2 {
+  background-position: -96px -20px;
+}
+
+.ads_icon .color-email_0-3 {
+  background-position: -96px -40px;
+}
+
+.ads_icon .color-email_0-4 {
+  background-position: -96px -60px;
+}
+
+.ads_icon .color-email_0-5 {
+  background-position: -96px -80px;
+}
+
+.ads_icon .color-email_0-6 {
+  background-position: -96px -100px;
+}
+
+.ads_icon .color-email_0-7 {
+  background-position: -96px -120px;
+}
+
+.ads_icon .color-email_0-8 {
+  background-position: -96px -140px;
+}
+
+.ads_icon .color-email_0-9 {
+  background-position: -96px -160px;
+}
+
+.ads_icon .color-email_0-10 {
+  background-position: -96px -180px;
+}
+
+.ads_icon .color-email_0-11 {
+  background-position: -96px -200px;
+}
+
+.ads_icon .color-email_0-12 {
+  background-position: -96px -220px;
+}
+
+.ads_icon .color-email_0-13 {
+  background-position: -96px -240px;
+}
+
+.ads_icon .color-email_0-14 {
+  background-position: -96px -260px;
+}
+
+.ads_icon .color-email_0-15 {
+  background-position: -96px -280px;
+}
+
+.ads_icon .color-email_0-16 {
+  background-position: -96px -300px;
+}
+
+.ads_icon .color-email_0-17 {
+  background-position: -96px -320px;
+}
+
+.ads_icon .color-email_0-18 {
+  background-position: -96px -340px;
+}
+
+.ads_icon .color-email_0-19 {
+  background-position: -96px -360px;
+}
+
+.ads_icon .color-email_0-20 {
+  background-position: -96px -380px;
+}
+
+.ads_icon .color-email_0-21 {
+  background-position: -96px -400px;
+}
+
+.ads_icon .color-email_0-22 {
+  background-position: -96px -420px;
+}
+
+.ads_icon .color-email_0-23 {
+  background-position: -96px -440px;
+}
+
+.ads_icon .color-email_0-24 {
+  background-position: -96px -460px;
+}
+
+.ads_icon .color-email_0-25 {
+  background-position: -96px -480px;
+}
+
+.ads_icon .color-email_0-26 {
+  background-position: -96px -500px;
+}
+
+.ads_icon .color-email_0-27 {
+  background-position: -96px -520px;
+}
+
+.ads_icon .color-email_0-28 {
+  background-position: -96px -540px;
+}
+
+.ads_icon .color-email_0-29 {
+  background-position: -96px -560px;
+}
+
+.ads_icon .color-email_0-30 {
+  background-position: -96px -580px;
+}
+
+.ads_icon .color-email_0-31 {
+  background-position: -96px -600px;
+}
+
+.ads_icon .color-email_0-32 {
+  background-position: -96px -620px;
+}
+
+.ads_icon .color-email_0-33 {
+  background-position: -96px -640px;
+}
+
+.ads_icon .color-email_0-34 {
+  background-position: -96px -660px;
+}
+
+.ads_icon .color-email_0-35 {
+  background-position: -96px -680px;
+}
+
+.ads_icon .color-email_0-36 {
+  background-position: -96px -700px;
+}
+
+.ads_icon .color-email_0-37 {
+  background-position: -96px -720px;
+}
+
+.ads_icon .color-email_0-38 {
+  background-position: -96px -740px;
+}
+
+.ads_icon .color-email_0-39 {
+  background-position: -96px -760px;
+}
+
+.ads_icon .color-email_0-40 {
+  background-position: -96px -780px;
+}
+
+.ads_icon .color-email_0-41 {
+  background-position: -96px -800px;
+}
+
+.ads_icon .color-email_0-42 {
+  background-position: -96px -820px;
+}
+
+.ads_icon .color-email_0-43 {
+  background-position: -96px -840px;
+}
+
+.ads_icon .color-email_0-44 {
+  background-position: -96px -860px;
+}
+
+.ads_icon .color-email_0-45 {
+  background-position: -96px -880px;
+}
+
+.ads_icon .color-email_0-46 {
+  background-position: -96px -900px;
+}
+
+.ads_icon .color-email_0-47 {
+  background-position: -96px -920px;
+}
+
+.ads_icon .color-email_0-48 {
+  background-position: -96px -940px;
+}
+
+.ads_icon .color-email_0-49 {
+  background-position: -96px -960px;
+}
+
+.ads_icon .color-email_0-50 {
+  background-position: -96px -980px;
+}
+
+.ads_icon .color-email_0-51 {
+  background-position: -96px -1000px;
+}
+
+.ads_icon .color-email_0-52 {
+  background-position: -96px -1020px;
+}
+
+.ads_icon .color-email_0-53 {
+  background-position: -96px -1040px;
+}
+
+.ads_icon .color-email_0-54 {
+  background-position: -96px -1060px;
+}
+
+.ads_icon .color-email_0-55 {
+  background-position: -96px -1080px;
+}
+
+.ads_icon .color-email_0-56 {
+  background-position: -96px -1100px;
+}
+
+.ads_icon .color-email_0-57 {
+  background-position: -96px -1120px;
+}
+
+.ads_icon .color-email_0-58 {
+  background-position: -96px -1140px;
+}
+
+.ads_icon .color-email_0-59 {
+  background-position: -96px -1160px;
+}
+
+.ads_icon .color-email_0-60 {
+  background-position: -96px -1180px;
+}
+
+.ads_icon .color-email_0-61 {
+  background-position: -96px -1200px;
+}
+
+.ads_icon .color-email_0-62 {
+  background-position: -96px -1220px;
+}
+
+.ads_icon .color-email_0-63 {
+  background-position: -96px -1240px;
+}
+
+.ads_icon .color-email_0-64 {
+  background-position: -96px -1260px;
+}
+
+.ads_icon .color-email_0-65 {
+  background-position: -96px -1280px;
+}
+
+.ads_icon .color-email_0-66 {
+  background-position: -96px -1300px;
+}
+
+.ads_icon .color-email_0-67 {
+  background-position: -96px -1320px;
+}
+
+.ads_icon .color-email_0-68 {
+  background-position: -96px -1340px;
+}
+
+.ads_icon .color-email_0-69 {
+  background-position: -96px -1360px;
+}
+
+.ads_icon .color-email_0-70 {
+  background-position: -96px -1380px;
+}
+
+.ads_icon .color-email_0-71 {
+  background-position: -96px -1400px;
+}
+
+.ads_icon .color-email_0-72 {
+  background-position: -96px -1420px;
+}
+
+.ads_icon .color-email_0-73 {
+  background-position: -96px -1440px;
+}
+
+.ads_icon .color-email_0-74 {
+  background-position: -96px -1460px;
+}
+
+.ads_icon .color-email_0-75 {
+  background-position: -96px -1480px;
+}
+
+.ads_icon .color-email_0-76 {
+  background-position: -96px -1500px;
+}
+
+.ads_icon .color-email_0-77 {
+  background-position: -96px -1520px;
+}
+
+.ads_icon .color-email_0-78 {
+  background-position: -96px -1540px;
+}
+
+.ads_icon .color-email_0-79 {
+  background-position: -96px -1560px;
+}
+
+.ads_icon .color-email_0-80 {
+  background-position: -96px -1580px;
+}
+
+.ads_icon .color-email_0-81 {
+  background-position: -96px -1600px;
+}
+
+.ads_icon .color-email_0-82 {
+  background-position: -96px -1620px;
+}
+
+.ads_icon .color-email_0-83 {
+  background-position: -96px -1640px;
+}
+
+.ads_icon .color-email_0-84 {
+  background-position: -96px -1660px;
+}
+
+.ads_icon .color-email_0-85 {
+  background-position: -96px -1680px;
+}
+
+.ads_icon .color-email_0-86 {
+  background-position: -96px -1700px;
+}
+
+.ads_icon .color-email_0-87 {
+  background-position: -96px -1720px;
+}
+
+.ads_icon .color-email_0-88 {
+  background-position: -96px -1740px;
+}
+
+.ads_icon .color-email_0-89 {
+  background-position: -96px -1760px;
+}
+
+.ads_icon .color-email_0-90 {
+  background-position: -96px -1780px;
+}
+
+.ads_icon .color-email_0-91 {
+  background-position: -96px -1800px;
+}
+
+.ads_icon .color-email_0-92 {
+  background-position: -96px -1820px;
+}
+
+.ads_icon .color-email_0-93 {
+  background-position: -96px -1840px;
+}
+
+.ads_icon .color-email_0-94 {
+  background-position: -96px -1860px;
+}
+
+.ads_icon .color-email_0-95 {
+  background-position: -96px -1880px;
+}
+
+.ads_icon .color-email_0-96 {
+  background-position: -96px -1900px;
+}
+
+.ads_icon .color-email_0-97 {
+  background-position: -96px -1920px;
+}
+
+.ads_icon .color-email_0-98 {
+  background-position: -96px -1940px;
+}
+
+.ads_icon .color-email_0-99 {
+  background-position: -96px -1960px;
+}
+
+.ads_icon .color-email_1-1 {
+  background-position: -24px 0;
+}
+
+.ads_icon .color-email_1-2 {
+  background-position: -24px -20px;
+}
+
+.ads_icon .color-email_1-3 {
+  background-position: -24px -40px;
+}
+
+.ads_icon .color-email_1-4 {
+  background-position: -24px -60px;
+}
+
+.ads_icon .color-email_1-5 {
+  background-position: -24px -80px;
+}
+
+.ads_icon .color-email_1-6 {
+  background-position: -24px -100px;
+}
+
+.ads_icon .color-email_1-7 {
+  background-position: -24px -120px;
+}
+
+.ads_icon .color-email_1-8 {
+  background-position: -24px -140px;
+}
+
+.ads_icon .color-email_1-9 {
+  background-position: -24px -160px;
+}
+
+.ads_icon .color-email_1-10 {
+  background-position: -24px -180px;
+}
+
+.ads_icon .color-email_1-11 {
+  background-position: -24px -200px;
+}
+
+.ads_icon .color-email_1-12 {
+  background-position: -24px -220px;
+}
+
+.ads_icon .color-email_1-13 {
+  background-position: -24px -240px;
+}
+
+.ads_icon .color-email_1-14 {
+  background-position: -24px -260px;
+}
+
+.ads_icon .color-email_1-15 {
+  background-position: -24px -280px;
+}
+
+.ads_icon .color-email_1-16 {
+  background-position: -24px -300px;
+}
+
+.ads_icon .color-email_1-17 {
+  background-position: -24px -320px;
+}
+
+.ads_icon .color-email_1-18 {
+  background-position: -24px -340px;
+}
+
+.ads_icon .color-email_1-19 {
+  background-position: -24px -360px;
+}
+
+.ads_icon .color-email_1-20 {
+  background-position: -24px -380px;
+}
+
+.ads_icon .color-email_1-21 {
+  background-position: -24px -400px;
+}
+
+.ads_icon .color-email_1-22 {
+  background-position: -24px -420px;
+}
+
+.ads_icon .color-email_1-23 {
+  background-position: -24px -440px;
+}
+
+.ads_icon .color-email_1-24 {
+  background-position: -24px -460px;
+}
+
+.ads_icon .color-email_1-25 {
+  background-position: -24px -480px;
+}
+
+.ads_icon .color-email_1-26 {
+  background-position: -24px -500px;
+}
+
+.ads_icon .color-email_1-27 {
+  background-position: -24px -520px;
+}
+
+.ads_icon .color-email_1-28 {
+  background-position: -24px -540px;
+}
+
+.ads_icon .color-email_1-29 {
+  background-position: -24px -560px;
+}
+
+.ads_icon .color-email_1-30 {
+  background-position: -24px -580px;
+}
+
+.ads_icon .color-email_1-31 {
+  background-position: -24px -600px;
+}
+
+.ads_icon .color-email_1-32 {
+  background-position: -24px -620px;
+}
+
+.ads_icon .color-email_1-33 {
+  background-position: -24px -640px;
+}
+
+.ads_icon .color-email_1-34 {
+  background-position: -24px -660px;
+}
+
+.ads_icon .color-email_1-35 {
+  background-position: -24px -680px;
+}
+
+.ads_icon .color-email_1-36 {
+  background-position: -24px -700px;
+}
+
+.ads_icon .color-email_1-37 {
+  background-position: -24px -720px;
+}
+
+.ads_icon .color-email_1-38 {
+  background-position: -24px -740px;
+}
+
+.ads_icon .color-email_1-39 {
+  background-position: -24px -760px;
+}
+
+.ads_icon .color-email_1-40 {
+  background-position: -24px -780px;
+}
+
+.ads_icon .color-email_1-41 {
+  background-position: -24px -800px;
+}
+
+.ads_icon .color-email_1-42 {
+  background-position: -24px -820px;
+}
+
+.ads_icon .color-email_1-43 {
+  background-position: -24px -840px;
+}
+
+.ads_icon .color-email_1-44 {
+  background-position: -24px -860px;
+}
+
+.ads_icon .color-email_1-45 {
+  background-position: -24px -880px;
+}
+
+.ads_icon .color-email_1-46 {
+  background-position: -24px -900px;
+}
+
+.ads_icon .color-email_1-47 {
+  background-position: -24px -920px;
+}
+
+.ads_icon .color-email_1-48 {
+  background-position: -24px -940px;
+}
+
+.ads_icon .color-email_1-49 {
+  background-position: -24px -960px;
+}
+
+.ads_icon .color-email_1-50 {
+  background-position: -24px -980px;
+}
+
+.ads_icon .color-email_1-51 {
+  background-position: -24px -1000px;
+}
+
+.ads_icon .color-email_1-52 {
+  background-position: -24px -1020px;
+}
+
+.ads_icon .color-email_1-53 {
+  background-position: -24px -1040px;
+}
+
+.ads_icon .color-email_1-54 {
+  background-position: -24px -1060px;
+}
+
+.ads_icon .color-email_1-55 {
+  background-position: -24px -1080px;
+}
+
+.ads_icon .color-email_1-56 {
+  background-position: -24px -1100px;
+}
+
+.ads_icon .color-email_1-57 {
+  background-position: -24px -1120px;
+}
+
+.ads_icon .color-email_1-58 {
+  background-position: -24px -1140px;
+}
+
+.ads_icon .color-email_1-59 {
+  background-position: -24px -1160px;
+}
+
+.ads_icon .color-email_1-60 {
+  background-position: -24px -1180px;
+}
+
+.ads_icon .color-email_1-61 {
+  background-position: -24px -1200px;
+}
+
+.ads_icon .color-email_1-62 {
+  background-position: -24px -1220px;
+}
+
+.ads_icon .color-email_1-63 {
+  background-position: -24px -1240px;
+}
+
+.ads_icon .color-email_1-64 {
+  background-position: -24px -1260px;
+}
+
+.ads_icon .color-email_1-65 {
+  background-position: -24px -1280px;
+}
+
+.ads_icon .color-email_1-66 {
+  background-position: -24px -1300px;
+}
+
+.ads_icon .color-email_1-67 {
+  background-position: -24px -1320px;
+}
+
+.ads_icon .color-email_1-68 {
+  background-position: -24px -1340px;
+}
+
+.ads_icon .color-email_1-69 {
+  background-position: -24px -1360px;
+}
+
+.ads_icon .color-email_1-70 {
+  background-position: -24px -1380px;
+}
+
+.ads_icon .color-email_1-71 {
+  background-position: -24px -1400px;
+}
+
+.ads_icon .color-email_1-72 {
+  background-position: -24px -1420px;
+}
+
+.ads_icon .color-email_1-73 {
+  background-position: -24px -1440px;
+}
+
+.ads_icon .color-email_1-74 {
+  background-position: -24px -1460px;
+}
+
+.ads_icon .color-email_1-75 {
+  background-position: -24px -1480px;
+}
+
+.ads_icon .color-email_1-76 {
+  background-position: -24px -1500px;
+}
+
+.ads_icon .color-email_1-77 {
+  background-position: -24px -1520px;
+}
+
+.ads_icon .color-email_1-78 {
+  background-position: -24px -1540px;
+}
+
+.ads_icon .color-email_1-79 {
+  background-position: -24px -1560px;
+}
+
+.ads_icon .color-email_1-80 {
+  background-position: -24px -1580px;
+}
+
+.ads_icon .color-email_1-81 {
+  background-position: -24px -1600px;
+}
+
+.ads_icon .color-email_1-82 {
+  background-position: -24px -1620px;
+}
+
+.ads_icon .color-email_1-83 {
+  background-position: -24px -1640px;
+}
+
+.ads_icon .color-email_1-84 {
+  background-position: -24px -1660px;
+}
+
+.ads_icon .color-email_1-85 {
+  background-position: -24px -1680px;
+}
+
+.ads_icon .color-email_1-86 {
+  background-position: -24px -1700px;
+}
+
+.ads_icon .color-email_1-87 {
+  background-position: -24px -1720px;
+}
+
+.ads_icon .color-email_1-88 {
+  background-position: -24px -1740px;
+}
+
+.ads_icon .color-email_1-89 {
+  background-position: -24px -1760px;
+}
+
+.ads_icon .color-email_1-90 {
+  background-position: -24px -1780px;
+}
+
+.ads_icon .color-email_1-91 {
+  background-position: -24px -1800px;
+}
+
+.ads_icon .color-email_1-92 {
+  background-position: -24px -1820px;
+}
+
+.ads_icon .color-email_1-93 {
+  background-position: -24px -1840px;
+}
+
+.ads_icon .color-email_1-94 {
+  background-position: -24px -1860px;
+}
+
+.ads_icon .color-email_1-95 {
+  background-position: -24px -1880px;
+}
+
+.ads_icon .color-email_1-96 {
+  background-position: -24px -1900px;
+}
+
+.ads_icon .color-email_1-97 {
+  background-position: -24px -1920px;
+}
+
+.ads_icon .color-email_1-98 {
+  background-position: -24px -1940px;
+}
+
+.ads_icon .color-email_1-99 {
+  background-position: -24px -1960px;
+}

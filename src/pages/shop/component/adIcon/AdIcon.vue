@@ -256,5 +256,5 @@ export default {
 }
 </script>
 <style lang="scss" scoped>
-@import url(./adCss.css);
+@import url("./adCss.css");
 </style>
