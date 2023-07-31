@@ -1,4 +1,3 @@
-import horizontalScroll from 'el-table-horizontal-scroll'
 import { boot } from 'quasar/wrappers'
 
 import autoFitColumn from 'src/util/autoFitColumn'
@@ -11,7 +10,6 @@ export default boot(({ app }) => {
   // something to do
   app.directive('stickyHeader', stickyHeader)
   app.directive('fit-column', autoFitColumn)
-  app.directive('horizontalScroll', horizontalScroll)
   app.directive('drag', drag)
   app.config.warnHandler = () => null
 })
