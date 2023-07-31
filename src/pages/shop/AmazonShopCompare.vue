@@ -38,7 +38,9 @@ export default {
         return
       }
       let uic = []
-      const itemData = JSON.parse(localStorage.getItem('amazonCompareItems'))
+      const itemData = JSON.parse(
+        localStorage.getItem('amazonShopCompareItems')
+      )
       uic = itemData.map((item) => {
         return item.unique_item_code
       })

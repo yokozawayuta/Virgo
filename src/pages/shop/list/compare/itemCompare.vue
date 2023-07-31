@@ -88,7 +88,8 @@ export default {
     NButton
   },
   props: {
-    itemNumberMax: { default: 20 }
+    itemNumberMax: { default: 20 },
+    isShop: { default: false }
   },
   emits: ['compare'],
   setup(props, { emit }) {
@@ -208,7 +209,10 @@ export default {
     function setToLocalstorage() {
       const market = route.query.Cpage || 'rakuten'
       const value = JSON.stringify(state.itemData)
-      const key = market + 'CompareItems'
+      let key = market + 'CompareItems'
+      if (market === 'amazon' && props.isShop) {
+        key = 'amazonShopCompareItems'
+      }
       localStorage.setItem(key, value)
       nextTick(() => {
         state.imgRef.scrollLeft =
@@ -219,9 +223,15 @@ export default {
     function getFromLocalstorage() {
       const market = route.query.Cpage || 'rakuten'
       const key = market + 'CompareItems'
-      state.itemData = localStorage.getItem(key)
-        ? JSON.parse(localStorage.getItem(key))
-        : []
+      if (market === 'amazon' && props.isShop) {
+        state.itemData = localStorage.getItem('amazonShopCompareItems')
+          ? JSON.parse(localStorage.getItem('amazonShopCompareItems'))
+          : []
+      } else {
+        state.itemData = localStorage.getItem(key)
+          ? JSON.parse(localStorage.getItem(key))
+          : []
+      }
     }
     function emitCompare() {
       emit('compare')

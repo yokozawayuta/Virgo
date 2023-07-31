@@ -103,7 +103,11 @@
         v-model="showDialog"
         @callback="showDialog = false"
       ></ItemCompareDialog>
-      <ItemCompare ref="compareRef" @compare="goToCompare"></ItemCompare>
+      <ItemCompare
+        :isShop="true"
+        ref="compareRef"
+        @compare="goToCompare"
+      ></ItemCompare>
       <ItemNoticePanel
         v-if="tableData.length > 0"
         class="notice-track"
