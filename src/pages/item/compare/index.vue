@@ -47,7 +47,6 @@ import Ranking from 'src/components/pages/item/compare/Ranking.vue'
 import Sales from 'src/components/pages/item/compare/Sales.vue'
 import ItemCompareResultTable from 'src/components/pages/item/compare/partials/ItemCompareResultTable.vue'
 
-import { getCompareShop } from 'src/pages/shop/list/compare/compare.js'
 export default defineComponent({
   name: 'ItemCompareIndex',
   components: {
@@ -108,11 +107,10 @@ export default defineComponent({
       }
 
       let uic = []
-      const itemData = state.isShop
-        ? getCompareShop((route.query.Cpage || 'rakuten') + 'NewItemIds')
-        : JSON.parse(
-            localStorage.getItem(state.market + 'CompareItems') || '[]'
-          )
+      const itemData = localStorage.getItem(state.market + 'CompareItems')
+        ? JSON.parse(localStorage.getItem(state.market + 'CompareItems'))
+        : []
+
       uic = itemData.map((item) => {
         return item.unique_item_code
       })
@@ -146,11 +144,9 @@ export default defineComponent({
         return
       }
       let uic = []
-      const itemData = state.isShop
-        ? getCompareShop((route.query.Cpage || 'rakuten') + 'NewItemIds')
-        : JSON.parse(
-            localStorage.getItem(state.market + 'CompareItems') || '[]'
-          )
+      const itemData = localStorage.getItem(state.market + 'CompareItems')
+        ? JSON.parse(localStorage.getItem(state.market + 'CompareItems'))
+        : []
       uic = itemData.map((item) => {
         return item.unique_item_code
       })

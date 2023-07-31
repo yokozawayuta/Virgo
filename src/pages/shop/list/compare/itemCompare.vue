@@ -82,8 +82,6 @@ import { ElMessage } from 'element-plus'
 import { $t } from 'src/boot/i18n'
 
 import NButton from 'src/components/NButton'
-
-import { getCompareShop } from './compare.js'
 export default {
   name: 'Compare',
   components: {
@@ -209,9 +207,9 @@ export default {
 
     function setToLocalstorage() {
       const market = route.query.Cpage || 'rakuten'
-      const value = encodeURIComponent(JSON.stringify(state.itemData))
-      const key = market + 'NewItemIds'
-      document.cookie = `${key}=${value}; expires=Thu, 18 Dec 2043 12:00:00 GMT; path=/; secure: true`
+      const value = JSON.stringify(state.itemData)
+      const key = market + 'CompareItems'
+      localStorage.setItem(key, value)
       nextTick(() => {
         state.imgRef.scrollLeft =
           document.getElementById('compare-shop-ul').scrollWidth
@@ -220,9 +218,10 @@ export default {
 
     function getFromLocalstorage() {
       const market = route.query.Cpage || 'rakuten'
-
-      const key = market + 'NewItemIds'
-      state.itemData = getCompareShop(key)
+      const key = market + 'CompareItems'
+      state.itemData = localStorage.getItem(key)
+        ? JSON.parse(localStorage.getItem(key))
+        : []
     }
     function emitCompare() {
       emit('compare')
@@ -246,5 +245,5 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@import url("./shopCompare.css");
+@import url('./shopCompare.css');
 </style>

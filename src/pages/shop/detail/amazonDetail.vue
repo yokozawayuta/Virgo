@@ -155,6 +155,7 @@ import { getShopDetail } from 'src/api/shop'
 import { getAmazonItemTrend } from 'src/api/shop/shop'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
+import { colorArr } from 'src/util/chart'
 import { filterParams, getShopSession } from 'src/util/diff'
 import { lineOption } from 'src/util/echartsOption'
 import { numFormat } from 'src/util/numFormat'
@@ -280,16 +281,7 @@ export default {
         market: state.market,
         unique_item_codes: [state.uniqueItemCode]
       }
-      if (state.uniqueItemCode !== '' && state.platformShopCode !== '') {
-        getItemInfo(params).then((res) => {
-          if (res.data.code === 20000) {
-            state.breadCrumb.push(
-              { title: res.data.data.list[0].item_title },
-              { title: $t('$shop_tableName27') }
-            )
-          }
-        })
-      } else if (getShopSession(state.platformShopCode)) {
+      if (getShopSession(state.platformShopCode)) {
         state.breadCrumb.push(
           { title: getShopSession(state.platformShopCode) },
           { title: $t('$shop_tableName27') }
@@ -425,11 +417,33 @@ export default {
                   value: []
                 })
                 item.trend.forEach((items) => {
-                  categoryList[index].value.push(items.rank)
+                  categoryList[index].value.push(
+                    items.rank * 1 > 0 ? items.rank : 150
+                  )
                   categoryList[index].xData.push(items.date)
                 })
               })
               state.lineCompareOption2 = lineOption(categoryList)
+              state.lineCompareOption2.tooltip.formatter = function (params) {
+                let data = ''
+                params.forEach((item, index) => {
+                  data += `<div>
+                        <div>
+                          <span style="display:inline-block;margin-right:5px;border-radius:10px;width:10px;height:10px;background-color:${
+                            colorArr[index]
+                          }"></span>
+                          <span>${item.seriesName}:</span>
+                          <span>${item.value > 100 ? '圈外' : item.value}</span>
+                        </div>
+                      </div>
+                  `
+                })
+                const html =
+                  '<div style="font-size:10px; font-weight: 700; color:#000">' +
+                  data +
+                  '</div>'
+                return html
+              }
               state.lineCompareOption2.tooltip.position = function (
                 point,
                 params,
@@ -484,6 +498,30 @@ export default {
                 bottom: '20%',
                 containLabel: true
               }
+              state.lineCompareOption2.yAxis.inverse = true
+              state.lineCompareOption2.series[0].markLine = {
+                silent: true,
+                symbol: ['none', 'none'], // none为标线两端的样式为无，可更改
+                lineStyle: {
+                  normal: {
+                    color: 'red', // 这儿设置安全基线颜色
+                    type: 'dashed', // 虚线
+                    width: 2
+                  }
+                },
+                data: [
+                  {
+                    silent: false,
+                    yAxis: 100
+                  }
+                ],
+                label: {
+                  normal: {
+                    padding: [6, 3, 16, -20]
+                  },
+                  name: ''
+                }
+              }
             }
             nextTick(() => {
               const myChart1 = echarts.init(document.getElementById('line1'))
@@ -491,6 +529,42 @@ export default {
               myChart1.group = 'group1'
               myChart2.group = 'group1'
               echarts.connect('group1')
+              state.lineCompareOption2.xAxis = {
+                ...state.lineCompareOption2.xAxis,
+                axisLabel: {
+                  fontSize: 11,
+                  color: '#000',
+                  fontStyle: 'normal',
+                  fontWeight: 'normal',
+                  fontFamily: 'Helvetica',
+                  rotate: 45
+                }
+              }
+              state.lineCompareOption2.yAxis = {
+                ...state.lineCompareOption2.yAxis,
+                axisLabel: {
+                  formatter: function (value) {
+                    const texts = []
+                    if (value > 100) {
+                      texts.push('')
+                    } else {
+                      texts.push(value)
+                    }
+                    return texts
+                  }
+                }
+              }
+              state.lineCompareOption1.xAxis = {
+                ...state.lineCompareOption1.xAxis,
+                axisLabel: {
+                  fontSize: 11,
+                  color: '#000',
+                  fontStyle: 'normal',
+                  fontWeight: 'normal',
+                  fontFamily: 'Helvetica',
+                  rotate: 45
+                }
+              }
               myChart1.setOption(state.lineCompareOption1)
               myChart2.setOption(state.lineCompareOption2)
             })

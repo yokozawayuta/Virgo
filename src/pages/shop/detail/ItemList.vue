@@ -677,7 +677,9 @@ export default {
 
         queryData(1, true)
       } else if (type === 'itemDetail') {
+        console.log(code)
         setShopSession(code.unique_item_code, code.item_title)
+        setShopSession(state.platform_shop_code, code.shop_title)
         if (state.market === 'amazon') {
           router.push({
             name: 'amazonDetail',

@@ -136,8 +136,12 @@ function downloadExcel(oriData, fileName, sheetName = 'Sheet1') {
         font: { sz: 14, bold: true, color: { rgb: 'FFFFAA00' } },
         fill: { bgColor: { indexed: 64 }, fgColor: { rgb: 'FFFF00' } }
       }
-      if (ws[item].t === 'n') {
+      if (ws[item].t === 'n' && Number.isInteger(ws[item].v)) {
         ws[item].z = '#,##0'
+      }
+    } else {
+      if (ws[item].v === 0) {
+        ws[item].z = '#-'
       }
     }
   }
@@ -148,8 +152,9 @@ function downloadExcel(oriData, fileName, sheetName = 'Sheet1') {
 
 function downloadCsv(oriData, fileName) {
   const csv = Papa.unparse(oriData)
+  const bom = new Uint8Array([0xef, 0xbb, 0xbf])
   // 定义文件内容，类型必须为Blob 否则createObjectURL会报错
-  const content = new Blob([csv])
+  const content = new Blob([bom, csv])
   // 生成url对象
   const urlObject = window.URL || window.webkitURL || window
   const url = urlObject.createObjectURL(content)

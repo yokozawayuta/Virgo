@@ -12,7 +12,7 @@
       </template>
     </div>
     <AmazonShopCompare v-if="market === 'amazon'"></AmazonShopCompare>
-    <ItemCompare v-else>545545</ItemCompare>
+    <ItemCompare v-else></ItemCompare>
   </div>
 </template>
 <script>
@@ -40,9 +40,14 @@ export default {
       breadCrumb: []
     })
     state.breadCrumb.push(
-      { title: state.market },
+      {
+        title: state.market.replace(
+          state.market[0],
+          state.market[0].toUpperCase()
+        )
+      },
       { title: $t('$shopAnalysis') },
-      { title: $t('$shop_all'), path: 'shopList' },
+      { title: $t('$shop_all'), path: 'list' },
       { title: $t('$pastData') }
     )
     if (state.platform_shop_code) {
@@ -52,11 +57,10 @@ export default {
           0,
           {
             title: getShopSession(state.platform_shop_code),
-            path: 'list'
+            path: 'shopList'
           },
           { title: $t('$shop_tableName35'), path: 'itemList' }
         )
-        console.log(state.breadCrumb)
       } else {
         const params = {
           market: state.market,
@@ -84,13 +88,17 @@ export default {
       })
     }
     function goToPath(path) {
-      if (path === 'shopList') {
-        router.push({ name: 'shopList' })
-      } else {
+      if (path === 'list') {
         router.push({
           name: 'shopList',
+          Cpage: state.market
+        })
+      } else {
+        router.push({
+          name: path,
           query: {
-            platform_shop_code: encodeURIComponent(state.platform_shop_code)
+            platform_shop_code: encodeURIComponent(state.platform_shop_code),
+            Cpage: state.market
           }
         })
       }
