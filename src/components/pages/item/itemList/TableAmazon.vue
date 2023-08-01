@@ -277,7 +277,11 @@ export default defineComponent({
             return h(
               ElTooltip,
               {
-                content: scope.item_title + ' (' + $t('$externalLink') + ')',
+                content:
+                  unescapeHtml(scope.item_title) +
+                  ' (' +
+                  $t('$externalLink') +
+                  ')',
                 effect: 'light',
                 offset: 1,
                 'popper-class': 'tooltip'
@@ -1096,6 +1100,32 @@ export default defineComponent({
         clearAllCheckbox()
       }
     )
+
+    const unescapeHtml = (str) => {
+      if (typeof str !== 'string') return str
+
+      const patterns = {
+        '&lt;': '<',
+        '&gt;': '>',
+        '&amp;': '&',
+        '&quot;': '"',
+        '&#x27;': "'",
+        '&#x60;': '`',
+        '&times;': '×',
+        '&plusmn;': '±',
+        '&copy;': '©',
+        '&reg;': '®',
+        '&yen;': '¥',
+        '&deg;': '°'
+      }
+      return str.replace(
+        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg);/g,
+        function (match) {
+          return patterns[match]
+        }
+      )
+    }
+
     const {
       loading,
       curPage,
@@ -1112,6 +1142,7 @@ export default defineComponent({
     })
 
     return {
+      unescapeHtml,
       resize,
       emitDownload,
       catalogId,
