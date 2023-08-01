@@ -395,8 +395,19 @@ export default defineComponent({
         },
         // price
         {
-          label:
-            route.query?.Cpage === 'amazon' ? $t('$price3') : $t('$price2'),
+          label: $t('$price3'),
+          headerRender(h, _) {
+            return (
+              'span',
+              {},
+              [
+                h('span', { style: 'line-height:20px;' }, $t('$price3')),
+                h(Tooltip, {
+                  msg: $t('$averagePriceDescription')
+                })
+              ]
+            )
+          },
           minWidth: 50,
           prop: 'avg_price',
           sortable: 'custom',
@@ -415,32 +426,16 @@ export default defineComponent({
             {
               label: $t('$7days'),
               headerRender(h, _) {
-                const messageFor7days = () => {
-                  switch (state.market) {
-                    case 'rakuten':
-                      return $t('$salesDescription', {
-                        market: '楽天',
-                        date: '7'
-                      })
-                    case 'yahoo':
-                      return $t('$salesDescription', {
-                        market: 'Yahoo',
-                        date: '7'
-                      })
-                    default:
-                      return $t('$salesDescription', {
-                        market: 'Amazon',
-                        date: '7'
-                      })
-                  }
-                }
                 return (
                   'span',
                   {},
                   [
                     h('span', { style: 'line-height:20px;' }, $t('$7days')),
                     h(Tooltip, {
-                      msg: messageFor7days()
+                      msg: $t('$salesDescription', {
+                        market: 'Amazon',
+                        date: '7'
+                      })
                     })
                   ]
                 )
@@ -472,32 +467,16 @@ export default defineComponent({
             {
               label: $t('$14days'),
               headerRender(h, _) {
-                const messageFor14days = () => {
-                  switch (state.market) {
-                    case 'rakuten':
-                      return $t('$salesDescription', {
-                        market: '楽天',
-                        date: '14'
-                      })
-                    case 'yahoo':
-                      return $t('$salesDescription', {
-                        market: 'Yahoo',
-                        date: '14'
-                      })
-                    default:
-                      return $t('$salesDescription', {
-                        market: 'Amazon',
-                        date: '14'
-                      })
-                  }
-                }
                 return (
                   'span',
                   {},
                   [
                     h('span', { style: 'line-height:20px;' }, $t('$14days')),
                     h(Tooltip, {
-                      msg: messageFor14days()
+                      msg: $t('$salesDescription', {
+                        market: 'Amazon',
+                        date: '14'
+                      })
                     })
                   ]
                 )
@@ -529,29 +508,13 @@ export default defineComponent({
             {
               label: $t('$30days'),
               headerRender(h, _) {
-                const messageFor30days = () => {
-                  switch (state.market) {
-                    case 'rakuten':
-                      return $t('$salesDescription', {
-                        market: '楽天',
-                        date: '30'
-                      })
-                    case 'yahoo':
-                      return $t('$salesDescription', {
-                        market: 'Yahoo',
-                        date: '30'
-                      })
-                    default:
-                      return $t('$salesDescription', {
-                        market: 'Amazon',
-                        date: '30'
-                      })
-                  }
-                }
                 return h('span', {}, [
                   h('span', { style: 'line-height:20px;' }, $t('$30days')),
                   h(Tooltip, {
-                    msg: messageFor30days()
+                    msg: $t('$salesDescription', {
+                      market: 'Amazon',
+                      date: '30'
+                    })
                   })
                 ])
               },
