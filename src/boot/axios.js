@@ -110,7 +110,7 @@ api.interceptors.response.use(
     ) {
       authAlertCount++
 
-      localStorage.removeItem('-auth')
+      localStorage.removeItem('-htua')
       localStorage.removeItem('-version')
       window.location.reload(true)
     }
