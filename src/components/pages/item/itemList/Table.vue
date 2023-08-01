@@ -1034,9 +1034,7 @@ export default defineComponent({
     }
 
     const getItemListData = async () => {
-      console.log(totalNum.value, 'totalNum')
       params.page_size = totalNum.value
-      console.log(params)
       const { data } = await getItemList(params)
 
       console.log(data)
