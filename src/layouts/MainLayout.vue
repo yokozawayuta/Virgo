@@ -247,11 +247,7 @@
         <a
           :class="['navItem', tab === 'G' ? 'navItemActive' : '']"
           :href="url.url8"
-          v-if="
-            !getAllAuthPro('BrandInvisible') ||
-            getAllAuthPro('ServicePackSuperAdmin') ||
-            getAllAuthPro('ServicePackAdmin')
-          "
+          v-if="!getAllAuthPro('BrandInvisible')"
         >
           ブランド分析
         </a>
@@ -741,7 +737,8 @@ export default {
         noticeMessage: res.data.data
       })
       const key = '-htua'
-      localStorage.setItem(key, btoa(params))
+
+      localStorage.setItem(key, btoa(unescape(encodeURIComponent(params))))
 
       const dateRes = await getDateRange()
       if (dateRes.data.code === 20000) {
@@ -771,8 +768,10 @@ export default {
       localStorage.removeItem('-version')
     }
     async function getBaseAuth() {
-      const localStorageAuth = atob(localStorage.getItem('-htua'))
       if (localStorage.getItem('-htua') != null) {
+        const localStorageAuth = decodeURIComponent(
+          escape(atob(localStorage.getItem('-htua')))
+        )
         noticeMessage.value = JSON.parse(localStorageAuth).noticeMessage
         handleAuth(JSON.parse(localStorageAuth).authData)
         allAuthLoaded.value = true
