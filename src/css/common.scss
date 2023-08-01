@@ -1,0 +1,171 @@
+.n-pointer {
+  cursor: pointer;
+}
+.n-width-full {
+  width: 100%;
+}
+
+.n-height-full {
+  height: 100%;
+}
+/*flex布局*/
+.n-row-nowarp {
+  display: flex;
+  flex-flow: row nowrap;
+}
+.n-row-wrap {
+  display: flex;
+  flex-flow: row wrap;
+}
+.n-column {
+  display: flex;
+  flex-flow: column;
+}
+.n-a-center {
+  align-items: center;
+}
+
+.n-a-start {
+  align-items: flex-start;
+}
+
+.n-a-end {
+  align-items: flex-end;
+}
+.n-j-center {
+  justify-content: center;
+}
+
+.n-j-end {
+  justify-content: flex-end;
+}
+
+.n-j-start {
+  justify-content: flex-start;
+}
+
+.n-j-around {
+  justify-content: space-around;
+}
+
+.n-j-between {
+  justify-content: space-between;
+}
+/*全局公共样式*/
+a {
+  color: #337ab7;
+  text-decoration: none;
+}
+/*表格中包邮，point，广告*/
+.n-postage-green {
+  background-color: #0b0;
+  color: #fff;
+}
+
+.n-postage-red {
+  background-color: #bf0000;
+  color: #fff;
+}
+
+.n-postage-orange {
+  background-color: #f0ad4e;
+  color: #fff;
+}
+
+.n-postage-blue {
+  background-color: #1473cb;
+  color: #fff;
+}
+/*系统中公用颜色*/
+.n-blue {
+  color: #208ee3;
+}
+.n-a-color {
+  color: #337ab7;
+}
+.n-orange {
+  color: #ff9000;
+}
+
+.n-red {
+  color: #f00;
+}
+.n-green {
+  color: #3c763d;
+}
+.n-low-red {
+  color: #a94442;
+}
+.n-grey {
+  color: #ccc;
+}
+.n-white {
+  color: white;
+}
+/* 面包屑样式 */
+.n-breadCrumb {
+  padding-bottom: 26px;
+  padding-top: 26px;
+  span {
+    color: #333;
+    font-size: 14px;
+
+    &.link {
+      color: #337ab7;
+      cursor: pointer;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+  .split {
+    color: #ccc;
+    margin: 0 5px;
+  }
+}
+/* tab导航栏样式 */
+.tab,
+.tab2 {
+  align-items: center;
+  background: white;
+  border: 1px solid #ccc;
+  bottom: -1px;
+  color: #777;
+  cursor: pointer;
+  display: flex;
+  // box-shadow:0 -1px 1px rgb(0 0 0 / 8%);
+  font-weight: 700;
+  padding: 10px;
+  position: relative;
+
+  i {
+    color: #777;
+    font-size: 12px;
+    margin-right: 2px;
+  }
+  a {
+    color: #777;
+  }
+}
+
+.tab:hover {
+  border-bottom: 0;
+  border-top: 2px solid #0f55ad;
+  color: #0f55ad;
+  opacity: 0.7;
+
+  i {
+    color: #0f55ad;
+  }
+}
+
+.tab-active {
+  border-bottom: 0;
+  border-top: 2px solid #0f55ad;
+  color: #0f55ad;
+
+  i {
+    color: #0f55ad;
+  }
+}

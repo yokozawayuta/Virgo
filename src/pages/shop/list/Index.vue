@@ -176,14 +176,14 @@
         <div class="dialog-footer" style="margin-bottom: 1.75em">
           <NButton
             colorType="orange"
-            style=" color: black;width: 120px"
+            style="color: black; width: 120px"
             @click="cancelDialog('dialogShow')"
           >
             Cancel
           </NButton>
           <NButton
             colorType="orange"
-            style=" color: black;width: 120px"
+            style="color: black; width: 120px"
             @click="addNoticeShop"
             class="q-ml-md"
           >
@@ -206,14 +206,14 @@
         <div class="dialog-footer" style="margin-bottom: 1.75em">
           <NButton
             colorType="orange"
-            style=" color: black;width: 120px"
+            style="color: black; width: 120px"
             @click="cancelDialog('deleteDialogShow')"
           >
             Cancel
           </NButton>
           <NButton
             colorType="orange"
-            style=" color: black;width: 120px"
+            style="color: black; width: 120px"
             @click="deleteNoticeShop"
             class="q-ml-md"
           >
@@ -240,7 +240,7 @@
         <div class="dialog-footer">
           <NButton
             colorType="orange"
-            style=" color: black;width: 120px"
+            style="color: black; width: 120px"
             @click="apiDialogBtnFunc"
           >
             OK

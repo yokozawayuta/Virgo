@@ -37,14 +37,17 @@ body {
  * b-row-nowrap
 */
 .b-row-nowarp {
+  display: flex;
   flex-flow: row nowrap;
 }
 
 .b-row-warp {
+  display: flex;
   flex-flow: row wrap;
 }
 
 .b-column {
+  display: flex;
   flex-flow: column;
 }
 
