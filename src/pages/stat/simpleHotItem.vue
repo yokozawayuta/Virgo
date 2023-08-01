@@ -54,7 +54,7 @@
             :tableData="tableData"
             @checkSelect="checkSelect"
           ></NTable>
-          <div v-else style="padding: 10px 0px 10px 10px; text-align: center">
+          <div v-else style="padding: 10px 0 10px 10px; text-align: center">
             {{ $t('$stat_no_data') }}
           </div>
         </template>
@@ -64,7 +64,7 @@
   </div>
 </template>
 <script>
-import { reactive, ref, toRefs } from 'vue'
+import { nextTick, reactive, ref, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
@@ -105,204 +105,202 @@ export default {
       checked: [],
       market: route.currentRoute.value.query?.Cpage || 'rakuten'
     })
-    state.tableName = [
-      // 顺位 asin 商品名 店铺名 价格 销售额 销售量 销售额占比 销售量占比 评价数 评分 选择
-      {
-        label: $t('$stat_rank'),
-        width: 60,
-        fixed: true,
-        prop: 'index'
-      },
-      {
-        label: $t('$stat_ASIN'),
-        width: 120,
-        fixed: true,
-        fitColumn: true,
-        prop: 'asin'
-      },
-      {
-        label: $t('$stat_item_name'),
-        width: 'auto',
-        fixed: true,
-        minWidth: 250,
-        render(h, scope) {
-          return (
-            <div style="display:flex;flex-flow: column; alige-item: flex-start;justify-content:flex-start;">
-              <div style="display:flex;flex-flow: row nowarp; alige-item: flex-start;justify-content:flex-start;">
-                <img src={scope.item_image} width="60" height="60" />
-                <a
-                  style="margin-left: 20px;flex:1;width:0;"
-                  class="shop-hover-underline"
-                  target="_blank"
-                  href={scope.item_url}
-                  title={scope?.title?.length > 100 ? scope.title : ''}
-                >
-                  {' '}
-                  {scope?.title?.length > 100
-                    ? scope?.title?.substring(0, 100) + '...'
-                    : scope.title}
-                </a>
-              </div>
-            </div>
-          )
-        }
-      },
-      {
-        label: $t('$shopName'),
-        width: 180,
-        render(h, scope) {
-          return (
-            <div class="maker-table">
-              <a
-                target="_blank"
-                class="shop-hover-underline"
-                href={scope.shop_url}
-                title={scope?.shop_title?.length > 100 ? scope.shop_title : ''}
-              >
-                {' '}
-                {scope?.shop_title?.length > 100
-                  ? scope?.shop_title?.substring(0, 100) + '...'
-                  : scope.shop_title}
-              </a>
-            </div>
-          )
-        }
-      },
-      {
-        label: $t('$trend_index9'),
-        width: 100,
-        prop: 'price',
-        fitColumn: true
-      },
-      {
-        label: $t('$trend_table4'),
-        width: 140,
-        fitColumn: true,
-        prop: 'sales',
-        headerRender(h, scope) {
-          return (
-            <div>
-              <span>{$t('$trend_table4')}</span>
-              <Tooltip msg={$t('$stat_sales_tootip')}></Tooltip>
-            </div>
-          )
-        }
-      },
-      {
-        label: $t('$stat_sales_num_price'),
-        width: 100,
-        prop: 'num',
-        fitColumn: true
-      },
-      {
-        label: $t('$stat_sales_share'),
-        width: 120,
-        fitColumn: true,
-        prop: 'sales_share'
-      },
-      {
-        label: $t('$stat_num_share'),
-        width: 120,
-        fitColumn: true,
-        prop: 'num_share'
-      },
-      {
-        width: 60,
-        prop: 'review_num',
-        fitColumn: true,
-        headerRender(h, scope) {
-          return (
-            <div class="flex-column">
-              <span>{$t('$stat_review_num1')}</span>
-              <span>{$t('$stat_review_num2')}</span>
-            </div>
-          )
-        }
-      },
-      {
-        width: 50,
-        prop: 'review_rate',
-        fitColumn: true,
-        headerRender(h, scope) {
-          return (
-            <div class="flex-column">
-              <span>{$t('$stat_product')}</span>
-              <span>{$t('$stat_review_rate')}</span>
-            </div>
-          )
-        }
-      },
-      {
-        type: 'selection',
-        width: 200,
-        fitColumn: true,
-        fixed: 'right',
-        render(h, scope) {
-          if (scope.shop_noticeable > 0) {
-            // 可追击
-            if (scope.shop_noticed > 0) {
-              // 已追击
-              return (
-                <div>
-                  <span
-                    onClick={() => goToShop(scope.platform_shop_code)}
-                    class="shop-hover-underline"
-                  >
-                    {$t('$hotShop_table20')}
-                  </span>
-                </div>
-              )
-            } else {
-              // 还未追击
-              return (
-                <div style="display:flex; flex-flow: row nowrap; align-items:center;">
-                  <input
-                    type="checkbox"
-                    checked={scope.shop_is_noticed}
-                    onChange={() => goToInfo(scope)}
-                  ></input>
-                  <span>{$t('$stat_shopAnalysis')}</span>
-                </div>
-              )
-            }
-          } else {
-            // 不可追击
+    function getTableName() {
+      state.tableName = [
+        // 顺位 asin 商品名 店铺名 价格 销售额 销售量 销售额占比 销售量占比 评价数 评分 选择
+        {
+          label: $t('$hotShop_table13'),
+          width: 40,
+          prop: 'index'
+        },
+        {
+          label: $t('$stat_ASIN'),
+          width: 80,
+          fitColumn: true,
+          prop: 'asin'
+        },
+        {
+          label: $t('$stat_item_name'),
+          minWidth: 140,
+          render(h, scope) {
             return (
-              <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
-                <input type="checkbox" disabled={true}></input>
-                <span>{$t('$stat_shopAnalysis')}</span>
-                <Tooltip msg={$t('$stat_shopAnalysis_tootip')}></Tooltip>
+              <div style="display:flex;flex-flow: column; alige-item: flex-start;justify-content:flex-start;">
+                <div style="display:flex;flex-flow: row nowarp; alige-item: flex-start;justify-content:flex-start;">
+                  <img src={scope.item_image} width="60" height="60" />
+                  <a
+                    style="margin-left: 20px;flex:1;width:0;"
+                    class="shop-hover-underline line-clamp-4"
+                    target="_blank"
+                    href={scope.item_url}
+                    title={scope?.title?.length > 100 ? scope.title : ''}
+                  >
+                    {' '}
+                    {scope?.title?.length > 100
+                      ? scope?.title?.substring(0, 100) + '...'
+                      : scope.title}
+                  </a>
+                </div>
               </div>
             )
           }
+        },
+        {
+          label: $t('$shopName'),
+          width: 100,
+          render(h, scope) {
+            return (
+              <div class="maker-table">
+                <a
+                  target="_blank"
+                  class="shop-hover-underline"
+                  href={scope.shop_url}
+                  title={
+                    scope?.shop_title?.length > 100 ? scope.shop_title : ''
+                  }
+                >
+                  {' '}
+                  {scope?.shop_title?.length > 100
+                    ? scope?.shop_title?.substring(0, 100) + '...'
+                    : scope.shop_title}
+                </a>
+              </div>
+            )
+          }
+        },
+        {
+          label: $t('$trend_index9'),
+          width: 50,
+          prop: 'price',
+          fitColumn: true
+        },
+        {
+          label: $t('$trend_table4'),
+          width: 60,
+          fitColumn: true,
+          prop: 'sales',
+          headerRender(h, scope) {
+            return (
+              <div>
+                <span>{$t('$trend_table4')}</span>
+                <Tooltip msg={$t('$stat_sales_tootip')}></Tooltip>
+              </div>
+            )
+          }
+        },
+        {
+          label: $t('$stat_sales_num_price'),
+          width: 50,
+          prop: 'num',
+          fitColumn: true
+        },
+        {
+          label: $t('$stat_sales_share'),
+          width: 50,
+          fitColumn: true,
+          prop: 'sales_share'
+        },
+        {
+          label: $t('$stat_num_share'),
+          width: 50,
+          fitColumn: true,
+          prop: 'num_share'
+        },
+        {
+          width: 50,
+          prop: 'review_num',
+          fitColumn: true,
+          headerRender(h, scope) {
+            return (
+              <div class="flex-column">
+                <span>{$t('$stat_review_num1')}</span>
+                <span>{$t('$stat_review_num2')}</span>
+              </div>
+            )
+          }
+        },
+        {
+          width: 50,
+          prop: 'review_rate',
+          fitColumn: true,
+          headerRender(h, scope) {
+            return (
+              <div class="flex-column">
+                <span>{$t('$stat_product')}</span>
+                <span>{$t('$stat_review_rate')}</span>
+              </div>
+            )
+          }
+        },
+        {
+          type: 'selection',
+          width: 100,
+          render(h, scope) {
+            if (scope.shop_noticeable > 0) {
+              // 可追击
+              if (scope.shop_noticed > 0) {
+                // 已追击
+                return (
+                  <div>
+                    <span
+                      onClick={() => goToShop(scope.platform_shop_code)}
+                      class="shop-hover-underline"
+                    >
+                      {$t('$hotShop_table20')}
+                    </span>
+                  </div>
+                )
+              } else {
+                // 还未追击
+                return (
+                  <div>
+                    <input
+                      type="checkbox"
+                      checked={scope.shop_is_noticed}
+                      onChange={() => goToInfo(scope)}
+                    ></input>
+                    <span>{$t('$stat_shopAnalysis')}</span>
+                  </div>
+                )
+              }
+            } else {
+              // 不可追击
+              return (
+                <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
+                  <input type="checkbox" disabled={true}></input>
+                  <span>{$t('$stat_shopAnalysis')}</span>
+                  <Tooltip msg={$t('$stat_shopAnalysis_tootip')}></Tooltip>
+                </div>
+              )
+            }
+          }
         }
-      }
-    ]
-    if (
-      state.market === 'amazon' &&
-      !(
-        getAllAuthPro('Version20150605') ||
-        getAllAuthPro('AmazonCategorySearch')
-      )
-    ) {
-      state.tableName.splice(7, 2)
-    }
-    if (state.market !== 'amazon') {
-      state.tableName.splice(1, 1)
+      ]
       if (
-        state.market === 'rakuten' &&
-        !(getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch'))
-      ) {
-        state.tableName.splice(6, 2)
-      }
-      if (
-        state.market === 'yahoo' &&
+        state.market === 'amazon' &&
         !(
           getAllAuthPro('Version20150605') ||
-          getAllAuthPro('YahooCategorySearch')
+          getAllAuthPro('AmazonCategorySearch')
         )
       ) {
-        state.tableName.splice(6, 2)
+        state.tableName.splice(7, 2)
+      }
+      if (state.market !== 'amazon') {
+        state.tableName.splice(1, 1)
+        if (
+          state.market === 'rakuten' &&
+          !(getAllAuthPro('Version20150605') || getAllAuthPro('CategorySearch'))
+        ) {
+          state.tableName.splice(6, 2)
+        }
+        if (
+          state.market === 'yahoo' &&
+          !(
+            getAllAuthPro('Version20150605') ||
+            getAllAuthPro('YahooCategorySearch')
+          )
+        ) {
+          state.tableName.splice(6, 2)
+        }
       }
     }
     function getDate() {
@@ -328,6 +326,9 @@ export default {
         if (res.data.code === 20000) {
           if (res.data.data.list?.length > 0) {
             formatterData(res.data.data)
+            nextTick(() => {
+              getTableName()
+            })
           }
           if (getAllAuthPro('StatSimpleController')) {
             // 判断权限
@@ -503,42 +504,55 @@ export default {
 .search-condition {
   height: 150px;
   text-align: center;
+
   .title {
-    margin: 4px 0;
-    color: rgba(0, 0, 0, 0.4);
+    color: rgb(0 0 0 / 40%);
     font-size: 12px;
     font-weight: 700;
+    margin: 4px 0;
   }
 }
+
 .el-col {
   padding: 0 15px;
 }
+
 .btn {
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  align-items: center;
   justify-content: center;
+
   span {
-    display: inline-block;
-    height: 45px;
-    padding: 9px 16px;
-    cursor: pointer;
-    font-size: 18px;
-    color: #ffffff;
-    font-weight: 600;
     background: #46b8da;
-    border-radius: 6px;
     border: 1px solid #46b8da;
+    border-radius: 6px;
+    color: #fff;
+    cursor: pointer;
+    display: inline-block;
+    font-size: 18px;
+    font-weight: 600;
+    height: 45px;
     margin-right: 20px;
+    padding: 9px 16px;
   }
 }
+
 .down-right {
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  align-items: center;
   justify-content: flex-end;
 }
+
 .select-sales {
   min-height: 93px !important;
+}
+:deep(
+    .el-table__body-wrapper .el-table-column--selection > .cell,
+    .el-table__header-wrapper .el-table-column--selection > .cell
+  ) {
+  display: block;
+  height: 100%;
 }
 </style>

@@ -480,54 +480,63 @@ export default defineComponent({
 }
 
 .dialogTitle {
+  text-align: center;
   width: 100%;
-  text-align: center;
 }
+
 .dialogContent {
-  text-align: center;
   color: black;
+  text-align: center;
 }
+
 .wordKeep {
   word-break: keep-all;
 }
+
 .dialog-footer {
-  width: 100%;
   display: flex;
+  width: 100%;
 }
+
 .notice {
   color: red;
 }
+
 .blueBtn {
   background: #5bc0dd;
   color: white;
 }
+
 .colorBlack {
   color: black;
 }
+
 .item {
-  display: inline-block;
-  padding: 0px 11px;
-  margin: 2px;
-  border: 1px solid #cccccc;
+  border: 1px solid #ccc;
   border-radius: 16px;
   color: black;
+  display: inline-block;
+  margin: 2px;
+  padding: 0 11px;
+
   :deep(.q-icon) {
     cursor: pointer;
   }
 }
 
 .itemUnClickable {
-  background: #dddddd;
-  color: #777777;
+  background: #ddd;
+  color: #777;
 }
 
 .tableWrap {
+  border: 1px solid #ccc;
   box-shadow: inset 3px 3px #898989;
-  padding-top: 3px;
-  padding-left: 3px;
   margin-top: 10px;
-  border: 1px solid #cccccc;
+  padding-left: 3px;
+  padding-top: 3px;
 }
+
 .searchInput {
   max-width: 43% !important;
 }

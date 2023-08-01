@@ -126,6 +126,7 @@ export default {
       tableName: [],
       categoryNum: [],
       resultList: [],
+      isNeedTotal: true,
       isShow:
         route.currentRoute.value.query?.Cpage === 'rakuten'
           ? getAllAuthEnt('RakutenShopSearch')
@@ -578,12 +579,18 @@ export default {
         state.tableData.push(obj)
       })
       const TotalArr = []
-      TotalArr.push(
-        data.total_data.top_sum,
-        data.total_data.condition_sum,
-        data.total_data.category_sum,
-        data.total_data.category_sum_cut
-      )
+      if (data.total_data) {
+        state.isNeedTotal = true
+        TotalArr.push(
+          data.total_data.top_sum,
+          data.total_data.condition_sum,
+          data.total_data.category_sum,
+          data.total_data.category_sum_cut
+        )
+      } else {
+        state.isNeedTotal = false
+      }
+
       TotalArr.forEach((item) => {
         const obj = {
           index: item.index,
@@ -691,35 +698,35 @@ export default {
       if (state.market === 'amazon') {
         // ent版亚马逊
         if (columnIndex === 1) {
-          if (rowIndex >= state.tableData.length - 4) {
+          if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
             return [1, 2]
           }
         }
         if (columnIndex === 2) {
-          if (rowIndex >= state.tableData.length - 4) {
+          if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
             return [0, 0]
           }
         }
         if (getAllAuthEnt('HotItemJanMaker')) {
           // 有jan，maker 权限
           if (columnIndex === 4) {
-            if (rowIndex >= state.tableData.length - 4) {
+            if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
               return [1, 4]
             }
           }
           if (columnIndex === 5 || columnIndex === 6 || columnIndex === 7) {
-            if (rowIndex >= state.tableData.length - 4) {
+            if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
               return [0, 0]
             }
           }
         } else {
           if (columnIndex === 4) {
-            if (rowIndex >= state.tableData.length - 4) {
+            if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
               return [1, 2]
             }
           }
           if (columnIndex === 5) {
-            if (rowIndex >= state.tableData.length - 4) {
+            if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
               return [0, 0]
             }
           }
@@ -728,12 +735,12 @@ export default {
         if (getAllAuthEnt('HotItemJanMaker')) {
           // 有jan，maker 权限
           if (columnIndex === 3) {
-            if (rowIndex >= state.tableData.length - 4) {
+            if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
               return [1, 3]
             }
           }
           if (columnIndex === 4 || columnIndex === 5) {
-            if (rowIndex >= state.tableData.length - 4) {
+            if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
               return [0, 0]
             }
           }
@@ -784,98 +791,109 @@ export default {
 <style scoped lang="scss">
 .mainBox {
   margin-top: -20px;
+
   :deep(.main) {
+    padding: 0;
     width: 100%;
-    padding: 0px;
   }
 }
 
 .frame-title {
   :deep(.main) {
-    width: calc(100% - 30px);
     margin: 0 15px !important;
+    width: calc(100% - 30px);
   }
 }
+
 .search-condition {
-  height: 150px;
+  align-items: flex-start;
   display: flex;
   flex-flow: column;
-  align-items: flex-start;
+  height: 150px;
   justify-content: flex-start;
+
   .title {
-    margin: 4px 0;
+    color: rgb(0 0 0 / 40%);
     display: inline-block;
-    width: 100%;
-    text-align: center;
-    color: rgba(0, 0, 0, 0.4);
     font-size: 12px;
     font-weight: 700;
+    margin: 4px 0;
+    text-align: center;
+    width: 100%;
   }
+
   .keyWord {
-    height: 34px;
-    margin-top: 20px;
+    align-items: center;
     display: flex;
     flex-flow: row nowrap;
-    align-items: center;
+    height: 34px;
     justify-content: flex-start;
+    margin-top: 20px;
     width: 100%;
+
     .el-input {
-      min-width: 285px;
       margin-right: 30px;
+      min-width: 285px;
     }
   }
+
   .search-key {
-    display: inline-block;
-    padding: 6px 12px 7px 12px;
-    font-weight: normal;
-    text-align: center;
-    vertical-align: middle;
-    touch-action: manipulation;
-    cursor: pointer;
+    background: #f0f0f0;
     background-image: none;
     border: 1px solid transparent;
-    white-space: nowrap;
-    padding: 6px 12px;
-    font-size: 14px;
-    line-height: 1.42857;
     border-radius: 4px;
-    background: #f0f0f0;
+    cursor: pointer;
+    display: inline-block;
+    font-size: 14px;
+    font-weight: normal;
+    line-height: 1.42857;
+    padding: 6px 12px 7px;
+    padding: 6px 12px;
+    text-align: center;
+    touch-action: manipulation;
+    vertical-align: middle;
+    white-space: nowrap;
   }
+
   .select {
-    width: 100%;
-    height: auto;
-    margin-bottom: 10px;
     border: 1px solid #ccc;
     border-radius: 4px;
     color: #555;
     font-size: 14px;
+    height: auto;
+    margin-bottom: 10px;
     overflow-y: scroll;
+    width: 100%;
+
     option {
-      padding: 4px 10px;
       color: #666;
+      padding: 4px 10px;
       text-shadow: none;
     }
   }
+
   .select:focus {
-    outline: none;
     border-color: #66afe9;
+    outline: none;
   }
 }
 
 .category {
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  align-items: center;
   justify-content: flex-start;
+
   .question-mark {
+    background: url("src/assets/img/question-mark.png") no-repeat;
+    cursor: pointer;
     display: inline-block;
-    width: 19px;
     height: 22px;
     margin: 0 2px;
-    background: url(src/assets/img/question-mark.png) no-repeat;
-    cursor: pointer;
     vertical-align: middle;
+    width: 19px;
   }
+
   .text-black {
     margin-left: 400px;
   }

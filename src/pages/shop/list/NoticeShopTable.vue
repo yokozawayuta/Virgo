@@ -66,7 +66,7 @@
   </ChartFrame>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
@@ -111,303 +111,325 @@ export default {
       sort_type: 'order',
       order_type: 'desc'
     })
-    const Width = window.innerWidth / 1218
+    onMounted(() => {
+      window.onresize = () => {
+        return (() => {
+          state.screenWidth =
+            window.innerWidth / 1218 ||
+            document.documentElement.clientWidth / 1218 ||
+            document.body.clientWidth / 1218
+          getTableName()
+        })()
+      }
+    })
     const state = reactive({
       defaultSort: { prop: '', order: '' },
       headerStyle: null,
       isOrderStatus: false,
       checked: [],
       market: route.query?.Cpage || 'rakuten',
-      tableName: []
+      tableName: [],
+      screenWidth: window.innerWidth / 1218,
+      tableNameList: []
     })
-
-    const tableNameList = [
-      {
-        label: $t('$shop_list_20'),
-        minWidth: 130,
-        render(h, row) {
-          let paypay = ''
-          if (row.is_paypay * 1) {
-            paypay = (
-              <span>
-                <span class="badge" style="background-color:#F0AD4E">
-                  P
+    function formatterTableName() {
+      state.tableNameList = [
+        {
+          label: $t('$shop_list_20'),
+          minWidth: 100,
+          render(h, row) {
+            let paypay = ''
+            if (row.is_paypay * 1) {
+              paypay = (
+                <span>
+                  <span class="badge" style="background-color:#F0AD4E">
+                    P
+                  </span>
+                  <QTooltip class="bg-pink text-black" max-width="300px">
+                    {$t('$shop_list_43')}
+                  </QTooltip>
                 </span>
-                <QTooltip class="bg-pink text-black" max-width="300px">
-                  {$t('$shop_list_43')}
-                </QTooltip>
+              )
+            }
+            return h(
+              <div style="width: 100%; display: flex; align-items: center; white-space: break-spaces;">
+                <div style="display: block;width: 80%;">
+                  {paypay}
+                  <a
+                    class="shop-hover-underline"
+                    href={row.shop_url}
+                    target="_blank"
+                    v-html={row.shop_title}
+                  ></a>
+                </div>
+                <NButton
+                  colorType="orange"
+                  style="float:right"
+                  onClick={(e) => addToCompare(e, row)}
+                >
+                  {$t('$shop_list_44')}
+                </NButton>
+              </div>
+            )
+          }
+        },
+        {
+          prop: 'main_category_title',
+          minWidth: 70,
+          label: '',
+          children: [],
+          headerRender() {
+            return (
+              <div>
+                <span>{$t('$shop_search_26')}</span>
+                <ToolTip msg={$t('$shop_list_45')}></ToolTip>
+              </div>
+            )
+          }
+        },
+        {
+          width: 50 * (state.screenWidth > 1 ? state.screenWidth + 0.2 : 1),
+          fitColumn: true,
+          headerRender() {
+            let msg = ''
+            if (state.market === 'rakuten') {
+              msg = $t('$shop_list_46')
+            } else if (state.market === 'yahoo') {
+              msg = $t('$shop_list_47')
+            }
+
+            return (
+              <div>
+                <span>{$t('$shop_list_48')}</span>
+                <br />
+                <span>{$t('$shop_list_49')}</span>
+                <ToolTip msg={msg}></ToolTip>
+              </div>
+            )
+          },
+          render(h, row) {
+            return (
+              <div class={colorExplosive(row.explosive_index)}>
+                {row.explosive_index}
+              </div>
+            )
+          }
+        },
+        {
+          label: $t('$shop_list_50'),
+          prop: 'explosive_date',
+          width:
+            50 * (state.screenWidth > 1 ? state.screenWidth + 0.7 : 1) > 100
+              ? 100
+              : 50 * (state.screenWidth > 1 ? state.screenWidth + 0.2 : 1)
+        },
+        {
+          label: $t('$shop_list_51'),
+          prop: 'item_num',
+          minWidth: 70 * state.screenWidth,
+          fitColumn: true,
+          sortable: state.market === 'amazon' ? 'custom' : false
+        },
+        {
+          prop: 'hot_item_num',
+          minWidth: 70 * state.screenWidth,
+          fitColumn: true,
+          sortable: state.market === 'amazon' ? 'custom' : false,
+          headerRender() {
+            return (
+              <span>
+                <span>{$t('$shop_list_52')}</span>
+                <br />
+                <span>{$t('$shop_list_51')}</span>
               </span>
             )
           }
-          return h(
-            <div style="width: 100%; display: flex; align-items: center; white-space: break-spaces;">
-              <div style="display: block;width: 80%;">
-                {paypay}
-                <a
-                  class="shop-hover-underline"
-                  href={row.shop_url}
-                  target="_blank"
-                  v-html={row.shop_title}
-                ></a>
-              </div>
-              <NButton
-                colorType="orange"
-                style="float:right"
-                onClick={(e) => addToCompare(e, row)}
-              >
-                {$t('$shop_list_44')}
-              </NButton>
-            </div>
-          )
-        }
-      },
-      {
-        prop: 'main_category_title',
-        minWidth: 110,
-        label: '',
-        children: [],
-        headerRender() {
-          return (
-            <div>
-              <span>{$t('$shop_search_26')}</span>
-              <ToolTip msg={$t('$shop_list_45')}></ToolTip>
-            </div>
-          )
-        }
-      },
-      {
-        width: 50 * (Width + 0.2),
-        fitColumn: true,
-        headerRender() {
-          let msg = ''
-          if (state.market === 'rakuten') {
-            msg = $t('$shop_list_46')
-          } else if (state.market === 'yahoo') {
-            msg = $t('$shop_list_47')
-          }
-
-          return (
-            <div>
-              <span>{$t('$shop_list_48')}</span>
-              <br />
-              <span>{$t('$shop_list_49')}</span>
-              <ToolTip msg={msg}></ToolTip>
-            </div>
-          )
         },
-        render(h, row) {
-          return (
-            <div class={colorExplosive(row.explosive_index)}>
-              {row.explosive_index}
-            </div>
-          )
-        }
-      },
-      {
-        label: $t('$shop_list_50'),
-        prop: 'explosive_date',
-        width: 50 * (Width + 0.2) > 100 ? 100 : 50 * (Width + 0.2)
-      },
-      {
-        label: $t('$shop_list_51'),
-        prop: 'item_num',
-        minWidth: 70 * Width,
-        fitColumn: true,
-        sortable: state.market === 'amazon' ? 'custom' : false
-      },
-      {
-        prop: 'hot_item_num',
-        minWidth: 70 * Width,
-        fitColumn: true,
-        sortable: state.market === 'amazon' ? 'custom' : false,
-        headerRender() {
-          return (
-            <span>
-              <span>{$t('$shop_list_52')}</span>
-              <br />
-              <span>{$t('$shop_list_51')}</span>
-            </span>
-          )
-        }
-      },
-      {
-        label: $t('$shop_list_53'),
-        children: [
-          {
-            label: $t('$shop_list_54'),
-            children: [
-              {
-                prop: 'last_7_sales',
-                minWidth: 70 * Width,
-                fitColumn: true,
-                sortable: 'custom',
-                headerRender() {
-                  let msg = ''
-                  if (state.market === 'rakuten') {
-                    msg = $t('$shop_list_55', { value: 7 })
-                  } else if (state.market === 'yahoo') {
-                    msg = $t('$shop_list_56', { value: 7 })
-                  } else if (state.market === 'amazon') {
-                    msg = $t('$shop_list_57', { value: 7 })
+        {
+          label: $t('$shop_list_53'),
+          children: [
+            {
+              label: $t('$shop_list_54'),
+              children: [
+                {
+                  prop: 'last_7_sales',
+                  minWidth: 70 * state.screenWidth,
+                  fitColumn: true,
+                  sortable: 'custom',
+                  headerRender() {
+                    let msg = ''
+                    if (state.market === 'rakuten') {
+                      msg = $t('$shop_list_55', { value: 7 })
+                    } else if (state.market === 'yahoo') {
+                      msg = $t('$shop_list_56', { value: 7 })
+                    } else if (state.market === 'amazon') {
+                      msg = $t('$shop_list_57', { value: 7 })
+                    }
+                    return (
+                      <span>
+                        <span>{$t('$shop_list_58')}</span>
+                        <ToolTip msg={msg}></ToolTip>
+                      </span>
+                    )
                   }
-                  return (
-                    <span>
-                      <span>{$t('$shop_list_58')}</span>
-                      <ToolTip msg={msg}></ToolTip>
-                    </span>
-                  )
                 }
-              }
-            ]
-          },
-          {
-            label: $t('$shop_list_59'),
-            children: [
-              {
-                prop: 'last_14_sales',
-                minWidth: 70 * Width,
-                fitColumn: true,
-                sortable: 'custom',
-                headerRender() {
-                  let msg = ''
-                  if (state.market === 'rakuten') {
-                    msg = $t('$shop_list_55', { value: 14 })
-                  } else if (state.market === 'yahoo') {
-                    msg = $t('$shop_list_56', { value: 14 })
-                  } else if (state.market === 'amazon') {
-                    msg = $t('$shop_list_57', { value: 14 })
+              ]
+            },
+            {
+              label: $t('$shop_list_59'),
+              children: [
+                {
+                  prop: 'last_14_sales',
+                  minWidth: 70 * state.screenWidth,
+                  fitColumn: true,
+                  sortable: 'custom',
+                  headerRender() {
+                    let msg = ''
+                    if (state.market === 'rakuten') {
+                      msg = $t('$shop_list_55', { value: 14 })
+                    } else if (state.market === 'yahoo') {
+                      msg = $t('$shop_list_56', { value: 14 })
+                    } else if (state.market === 'amazon') {
+                      msg = $t('$shop_list_57', { value: 14 })
+                    }
+                    return (
+                      <span>
+                        <span>{$t('$shop_list_58')}</span>
+                        <ToolTip msg={msg}></ToolTip>
+                      </span>
+                    )
                   }
-                  return (
-                    <span>
-                      <span>{$t('$shop_list_58')}</span>
-                      <ToolTip msg={msg}></ToolTip>
-                    </span>
-                  )
                 }
-              }
-            ]
-          },
-          {
-            label: $t('$shop_list_60'),
-            children: [
-              {
-                prop: 'last_30_sales',
-                minWidth: 70 * Width,
-                fitColumn: true,
-                sortable: 'custom',
-                headerRender() {
-                  let msg = ''
-                  if (state.market === 'rakuten') {
-                    msg = $t('$shop_list_55', { value: 30 })
-                  } else if (state.market === 'yahoo') {
-                    msg = $t('$shop_list_56', { value: 30 })
-                  } else if (state.market === 'amazon') {
-                    msg = $t('$shop_list_57', { value: 30 })
+              ]
+            },
+            {
+              label: $t('$shop_list_60'),
+              children: [
+                {
+                  prop: 'last_30_sales',
+                  minWidth: 70 * state.screenWidth,
+                  fitColumn: true,
+                  sortable: 'custom',
+                  headerRender() {
+                    let msg = ''
+                    if (state.market === 'rakuten') {
+                      msg = $t('$shop_list_55', { value: 30 })
+                    } else if (state.market === 'yahoo') {
+                      msg = $t('$shop_list_56', { value: 30 })
+                    } else if (state.market === 'amazon') {
+                      msg = $t('$shop_list_57', { value: 30 })
+                    }
+                    return (
+                      <span>
+                        <span>{$t('$shop_list_58')}</span>
+                        <ToolTip msg={msg}></ToolTip>
+                      </span>
+                    )
                   }
-                  return (
-                    <span>
-                      <span>{$t('$shop_list_58')}</span>
-                      <ToolTip msg={msg}></ToolTip>
-                    </span>
-                  )
                 }
-              }
-            ]
-          }
-        ]
-      },
-      {
-        label: $t('$shop_list_61'),
-        prop: 'notice_date',
-        width: 50 * (Width + 0.3) > 100 ? 100 : 50 * (Width + 0.3),
-        sortable: 'custom'
-      },
-      {
-        width: 190,
-        headerRender() {
-          return (
-            <div>
-              <span>{$t('$shop_list_62')}</span>
-              <br />
-              <span>{$t('$shop_list_63')}</span>
-            </div>
-          )
+              ]
+            }
+          ]
         },
-        render(h, row) {
-          return (
-            <div>
-              <Chart data={row.trend} key={row}></Chart>
-            </div>
-          )
-        }
-      },
-      {
-        label: $t('$shop_list_41'),
-        width: 80,
-        render(h, row) {
-          return (
-            <div style="display: flex;justify-content: center;">
-              <NButton colorType="white" onClick={(e) => jumpToDetail(e, row)}>
-                {$t('$shop_list_42')}
-              </NButton>
-            </div>
-          )
-        }
-      },
-
-      // selector Checkbox
-      {
-        headerRender(h) {
-          const vnode = h('div', [
-            h('input', {
-              type: 'checkbox',
-              onChange(event) {
-                selectAllCheckBox(event.srcElement.checked)
-              },
-              class: 'all-check',
-              style:
-                'margin-right: 4px; vertical-align: -0.06em; transform: scale(1.4);'
-            }),
-            h('span', $t('$choose'))
-          ])
-          return vnode
+        {
+          label: $t('$shop_list_61'),
+          prop: 'notice_date',
+          width:
+            50 * (state.screenWidth > 1 ? state.screenWidth + 0.3 : 1) > 100
+              ? 100
+              : 50 * (state.screenWidth + 0.3),
+          sortable: 'custom'
         },
-        label: $t('$choose'),
-        width: 90,
-        render(h, scope) {
-          if (selectable(scope)) {
-            const vnode = h('input', {
-              type: 'checkbox',
-              onChange(event) {
-                selectEachCheckBox(
-                  scope.platform_shop_code,
-                  event.srcElement.checked
-                )
-              },
-              class: 'each-check',
-              style: 'transform: scale(1.4);'
-            })
-            return vnode
-          } else {
+        {
+          width: 190,
+          headerRender() {
             return (
               <div>
-                <input type="checkbox" disabled={true} />
-                <ToolTip
-                  msg={
-                    dayjs(
-                      getAddDate(new Date(scope.notice_date), 'month', +1)
-                    ).format('YYYY-MM-DD') + 'より変更可'
-                  }
-                ></ToolTip>
+                <span>{$t('$shop_list_62')}</span>
+                <br />
+                <span>{$t('$shop_list_63')}</span>
+              </div>
+            )
+          },
+          render(h, row) {
+            return (
+              <div>
+                <Chart data={row.trend} key={row}></Chart>
               </div>
             )
           }
-        }
-      }
-    ]
+        },
+        {
+          label: $t('$shop_list_41'),
+          width: 80,
+          render(h, row) {
+            return (
+              <div style="display: flex;justify-content: center;">
+                <NButton
+                  colorType="white"
+                  onClick={(e) => jumpToDetail(e, row)}
+                >
+                  {$t('$shop_list_42')}
+                </NButton>
+              </div>
+            )
+          }
+        },
 
+        // selector Checkbox
+        {
+          headerRender(h) {
+            const vnode = h('div', [
+              h('input', {
+                type: 'checkbox',
+                onChange(event) {
+                  selectAllCheckBox(event.srcElement.checked)
+                },
+                class: 'all-check',
+                style:
+                  'margin-right: 4px; vertical-align: -0.06em; transform: scale(1.4);'
+              }),
+              h('span', $t('$choose'))
+            ])
+            return vnode
+          },
+          label: $t('$choose'),
+          width: 70 * state.screenWidth,
+          render(h, scope) {
+            if (selectable(scope)) {
+              const vnode = h('input', {
+                type: 'checkbox',
+                onChange(event) {
+                  selectEachCheckBox(
+                    scope.platform_shop_code,
+                    event.srcElement.checked
+                  )
+                },
+                class: 'each-check',
+                style: 'transform: scale(1.4);'
+              })
+              return vnode
+            } else {
+              return (
+                <div>
+                  <input type="checkbox" disabled={true} />
+                  <ToolTip
+                    msg={
+                      dayjs(
+                        getAddDate(new Date(scope.notice_date), 'month', +1)
+                      ).format('YYYY-MM-DD') + 'より変更可'
+                    }
+                  ></ToolTip>
+                </div>
+              )
+            }
+          }
+        }
+      ]
+    }
     function getTableName() {
-      state.tableName = cloneDeep(tableNameList)
+      formatterTableName()
+      state.tableName = cloneDeep(state.tableNameList)
       if (state.market === 'yahoo') {
         state.tableName.splice(3, 1)
       } else if (state.market === 'amazon') {
@@ -455,7 +477,6 @@ export default {
         state.tableName.unshift({
           label: '',
           width: 50,
-          fixed: true,
           render(h, row) {
             const top = (
               <div
@@ -652,5 +673,5 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@import url(./list.scss);
+@import url("./list.scss");
 </style>

@@ -21,7 +21,12 @@ const dashboard = {
   $dashboard_reportFrame_20: 'レポート名が変更されました',
   $dashboard_reportFrame_21: '削除されました',
   $dashboard_reportFrame_22: 'のコピー',
-  $dashboard_reportFrame_23: 'レポート追加'
+  $warning_market: 'モールを選択してください',
+  $warning_shop: 'ショップを選択してください',
+  $warning_date: '期間を選択してください',
+  $warning_category: 'ジャンルを選択してください',
+  $warning_max: '文字数制限を超えています。',
+  $warning_shops_5: '最大5ショップまで追加できます。'
 }
 
 const dashboard2 = {
@@ -191,6 +196,7 @@ export default {
   $dashboard_warning3: 'ジャンルを選択してください',
   $dashboard_warning4: '比較するショップを選択してください。',
   $dashboard_warning5: '14週間以上の選択はできません',
+  $dashboard_warning9: '14日間以上の選択はできません',
   $dashboard_warning6: '選択日に誤りがあります。',
   $dashboard_warning7: '未来日の選択はできません',
   $dashboard_warning8:

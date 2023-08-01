@@ -23,7 +23,7 @@
         @click="validate"
       />
     </el-select>
-    <div class="errorMsg errorMsg1" v-if="!passValidate">
+    <div class="errorMsg errorMsg1" v-if="!passValidate && needError">
       {{ $t('$errorMsg') }}
     </div>
   </div>
@@ -39,7 +39,9 @@ export default {
         return ['2021-01', '2021-02', '2021-03']
       }
     },
-
+    needError: {
+      default: true
+    },
     startMonth: {},
     endMonth: {},
     vertical: {
@@ -94,21 +96,24 @@ export default {
 </script>
 <style scoped lang="scss">
 .dateRangeLayout_horizontal {
-  display: flex;
   align-items: center;
+  display: flex;
 }
+
 .dateRangeLayout_vertical {
+  align-items: center;
   display: flex;
   flex-direction: column;
-  align-items: center;
 }
 
 .margin_10 {
   margin: 6px;
 }
+
 .errorMsg {
   color: red;
 }
+
 .errorMsg1 {
   height: 44px;
   line-height: 22px;

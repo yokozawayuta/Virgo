@@ -33,6 +33,7 @@
           class="max-table max-table1"
           :style="{ height: emptyReport ? '350px' : '100%' }"
           :cancelSticky="true"
+          :cancelStickyScroller="true"
         >
           <template #empty>
             <span>{{ $t('$dashboard_noData') }}</span>

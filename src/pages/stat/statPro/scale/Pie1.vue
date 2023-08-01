@@ -50,6 +50,13 @@
       >
         <NormalBtn
           class="btn"
+          label="XLS ALL"
+          iconLeft="fas fa-download"
+          @click.stop="emitDownload('xls_all')"
+          v-if="getAllAuthEnt('XLSall')"
+        ></NormalBtn>
+        <NormalBtn
+          class="btn"
           label="XLS DL"
           iconLeft="fas fa-download"
           @click.stop="emitDownload('xls')"
@@ -59,13 +66,6 @@
           label="CSV DL"
           iconLeft="fas fa-download"
           @click.stop="emitDownload('csv')"
-        ></NormalBtn>
-        <NormalBtn
-          class="btn"
-          label="XLS ALL"
-          iconLeft="fas fa-download"
-          @click.stop="emitDownload('xls_all')"
-          v-if="getAllAuthEnt('XLSall')"
         ></NormalBtn>
       </template>
     </ChartFrame>
@@ -198,15 +198,17 @@ export default {
 </script>
 <style scoped lang="scss">
 .title {
-  display: flex;
   align-items: center;
+  display: flex;
 }
+
 .total {
-  padding-top: 20px;
-  text-align: center;
   font-size: 16px;
   font-weight: 600;
+  padding-top: 20px;
+  text-align: center;
 }
+
 .btn {
   margin-right: 8px;
 }

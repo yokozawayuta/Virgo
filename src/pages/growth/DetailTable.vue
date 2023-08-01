@@ -13,6 +13,8 @@
           :cell-style="top"
           v-stickyHeader
           v-fit-column
+          v-stickyScroller
+          :scrollbar-always-on="true"
         >
           <template #empty>
             <span class="textBlack">{{ $t('$noData') }}</span>
@@ -553,21 +555,23 @@ export default defineComponent({
 </script>
 <style lang="scss" scoped>
 .showNoData {
-  text-align: center;
   padding: 10px;
+  text-align: center;
 }
+
 :deep(.table .q-btn) {
   border: 1px solid #cdcdcd;
-  padding: 0px 5px 0px 5px;
-  height: 27px;
   border-radius: 3px;
-  margin-right: 2px;
   font-size: 13px;
+  height: 27px;
+  margin-right: 2px;
+  padding: 0 5px;
 }
 
 .up {
   color: #37bc7b;
 }
+
 .down {
   color: #fb597b;
 }
@@ -576,6 +580,7 @@ export default defineComponent({
   color: black;
   transform: rotate(-90deg);
 }
+
 .textBlack {
   color: black;
 }
@@ -587,36 +592,53 @@ export default defineComponent({
 .chanceLossTip {
   border-collapse: collapse;
   color: black;
+
   td {
     border: 1px solid #7f7f7f;
     padding: 5px;
   }
+
   .center {
     text-align: center;
   }
+
   .col1 {
     width: 160px;
   }
+
   .col2 {
     width: 125px;
   }
+
   .col3 {
     width: 400px;
   }
+
   .col4 {
     width: 82px;
   }
+
   .bold {
     font-weight: 900;
   }
+
   .top {
     background: #accd44;
   }
+
   .bgGrey {
     background: #f1f1f1;
   }
 }
+
 .black {
   color: black;
+}
+:deep(.el-table .el-scrollbar .is-horizontal .el-scrollbar__thumb) {
+  background: #0d54ac;
+  opacity: 1;
+}
+:deep(.el-table .el-scrollbar .is-horizontal) {
+  height: 10px;
 }
 </style>

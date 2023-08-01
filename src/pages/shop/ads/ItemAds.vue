@@ -1,6 +1,13 @@
 <template>
   <ConditionFrame icon="fas fa-sliders-h">
-    <el-form class="shop-form" label-position="left" label-width="70px">
+    <el-form
+      class="shop-form"
+      label-position="left"
+      label-width="70px"
+      :model="ruleForm"
+      :rules="rules"
+      ref="formRef"
+    >
       <el-form-item prop="Col.prop" :label="$t('$shop_ads_type')">
         <NSelect
           v-model="adType"
@@ -13,12 +20,12 @@
           class="select-Width3"
         ></NSelect>
       </el-form-item>
-      <el-form-item :label="$t('$logDate')">
+      <el-form-item :label="$t('$logDate')" prop="date">
         <NDatePicker v-model="dateStart" :clearable="false"></NDatePicker>
         <span class="b-margin10">〜</span>
         <NDatePicker v-model="dateEnd" :clearable="false"></NDatePicker>
       </el-form-item>
-      <span @click="getData('search', '')" class="shop-search">
+      <span @click="submitForm" class="shop-search">
         {{ $t('$search') }}
       </span>
     </el-form>
@@ -59,10 +66,11 @@ import { useRouter } from 'vue-router'
 
 import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
-import { cloneDeep } from 'lodash'
+import { cloneDeep, debounce } from 'lodash'
 
 import { getAnalysisItemAd } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
+import { dateIsSameOrBefore, dayRangInMonth } from 'src/util'
 import { NDownLoad } from 'src/util/download'
 
 import ChartFrame from 'src/components/ChartFrame'
@@ -111,7 +119,37 @@ export default {
         : '',
       platform_shop_code: route.currentRoute.value.query?.platform_shop_code
         ? decodeURIComponent(route.currentRoute.value.query?.platform_shop_code)
-        : ''
+        : '',
+      ruleForm: {
+        dateStart: '',
+        dateEnd: ''
+      },
+      formRef: null
+    })
+    const validatePass = (rule, value, callback) => {
+      if (!state.dateStart || !state.dateEnd) {
+        callback(new Error($t('$compare_info7')))
+      } else {
+        const flag1 = dateIsSameOrBefore(state.dateStart, state.dateEnd)
+        if (!flag1) {
+          callback(new Error($t('$compare_info7')))
+          return
+        }
+        const flag2 = dayRangInMonth(state.dateStart, state.dateEnd, 14)
+        if (!flag2) {
+          callback(new Error($t('$compare_info6')))
+          return
+        }
+        callback()
+      }
+    }
+    const rules = reactive({
+      date: [
+        {
+          validator: validatePass,
+          trigger: 'blur'
+        }
+      ]
     })
     if (route.currentRoute.value.query.ad_type) {
       state.adType = route.currentRoute.value.query.ad_type.split('-')[0] * 1
@@ -237,25 +275,13 @@ export default {
           info
         )
       } else {
-        if (
-          params.date_start === state.dateStart &&
-          params.date_end === state.dateEnd &&
-          params.ad_type === state.adType + '-' + state.adType1
-        ) {
-          // 页面条件不变
-          state.loading = true
-          setTimeout(() => {
-            state.loading = false
-          }, 1000)
-        } else {
-          params.ad_type = state.adType + '-' + state.adType1
-          params.date_start = state.dateStart
-          params.date_end = state.dateEnd
-          params.unique_item_codes = state.unique_item_code
-            ? [state.unique_item_code]
-            : []
-          getTableData()
-        }
+        params.ad_type = state.adType + '-' + state.adType1
+        params.date_start = state.dateStart
+        params.date_end = state.dateEnd
+        params.unique_item_codes = state.unique_item_code
+          ? [state.unique_item_code]
+          : []
+        getTableData()
       }
     }
     function getTableData() {
@@ -279,18 +305,16 @@ export default {
       state.tableName = [
         {
           label: $t('$logDate'),
-          width: 120,
-          prop: 'date',
-          fitCloumn: true
+          minWidth: 40,
+          prop: 'date'
         }
       ]
       if (data[0].category_rank.length > 0) {
         data[0].category_rank.forEach((item, index) => {
           const obj = {
             label: item.rank_name,
-            minWidth: 120,
-            prop: 'rank' + index,
-            fitCloumn: true
+            minWidth: 70,
+            prop: 'rank' + index
           }
           state.tableName.push(obj)
         })
@@ -299,18 +323,17 @@ export default {
         state.tableName.push(
           {
             label: $t('$shop_tableName1'),
-            width: 150,
+            minWidth: 100,
             prop: 'ads_type'
           },
           {
             label: $t('$shop_tableName2'),
-            width: 'auto',
-            minWidth: 200,
+            minWidth: 120,
             prop: 'ads_title'
           },
           {
             label: $t('$shop_tableName3'),
-            width: 140,
+            minWidth: 140,
             prop: 'ads_url',
             render(h, scope) {
               return (
@@ -322,7 +345,7 @@ export default {
           },
           {
             label: $t('$shop_tableName4'),
-            width: 200,
+            minWidth: 140,
             prop: 'ads_content'
           }
         )
@@ -336,7 +359,7 @@ export default {
           {
             label: $t('$shop_tableName2'),
             width: 'auto',
-            minWidth: 200,
+            minWidth: 150,
             prop: 'ads_title'
           }
         )
@@ -347,7 +370,7 @@ export default {
               state.market === 'yahoo'
                 ? $t('$shop_marketing_18')
                 : $t('$itemName'),
-            minWidth: 150,
+            minWidth: 180,
             prop: 'item_title'
           },
           {
@@ -355,7 +378,7 @@ export default {
               state.market === 'yahoo'
                 ? $t('$shop_marketing_19')
                 : $t('$shop_tableName23'),
-            width: 70,
+            width: 80,
             render(h, scope) {
               if (scope.item_image) {
                 return <img src={scope.item_image} width="60" height="60" />
@@ -366,16 +389,16 @@ export default {
         if (state.market === 'rakuten') {
           state.tableName.push({
             label: $t('$shop_tableName24'),
-            minWidth: 70,
+            minWidth: 120,
             children: [
               {
                 label: $t('$shop_tableName25'),
-                minWidth: 200,
+                minWidth: 150,
                 prop: 'charge_word'
               },
               {
                 label: $t('$shop_tableName26'),
-                minWidth: 200,
+                minWidth: 180,
                 prop: 'rpp_word',
                 render(h, scope) {
                   return h(
@@ -412,10 +435,20 @@ export default {
         }
       }
     }
+    const submitForm = debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          getData('search', '')
+        } catch (error) {}
+      }
+    }, 1000)
     return {
       ...toRefs(state),
       spanMethod,
-      getData
+      getData,
+      submitForm,
+      rules
     }
   }
 }

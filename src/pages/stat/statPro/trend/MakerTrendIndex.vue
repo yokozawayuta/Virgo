@@ -101,12 +101,11 @@ export default {
 
 <style scoped lang="scss">
 .dateRange {
+  color: rgb(0 0 0 / 40%);
   display: flex;
-  justify-content: center;
   font-size: 12px;
   font-weight: 700;
-
-  margin-bottom: 0px;
-  color: rgba(0, 0, 0, 0.4);
+  justify-content: center;
+  margin-bottom: 0;
 }
 </style>

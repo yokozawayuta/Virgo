@@ -106,7 +106,7 @@ export default defineComponent({
 
       const yahooInventoryColor =
         prop.data.inventory?.map((item, index) => {
-          const color = 'transparent'
+          const color = item.value === 0 ? '#EEEEEE' : 'transparent'
           return [{ xAxis: index }, { xAxis: index + 1, itemStyle: { color } }]
         }) || []
 
@@ -270,10 +270,7 @@ export default defineComponent({
               ${$t('$trackTypeTitle')}
               </td><td align="right">${rename}</td></tr>`
           }
-          if (
-            hasInventory[params[0].dataIndex] === 0 &&
-            state.market === 'rakuten'
-          ) {
+          if (hasInventory[params[0].dataIndex] === 0) {
             html += `<tr><td style="font-weight: bold;">
               ${$t('$inventory')}
               </td><td align="right">${inventory}</td></tr>`

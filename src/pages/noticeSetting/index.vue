@@ -122,9 +122,9 @@ export default defineComponent({
 </script>
 <style scoped lang="scss">
 .content {
+  background: #fff;
+  border: 1px solid #ccc;
   min-height: 500px;
-  background: #ffffff;
-  border: 1px solid #cccccc;
   padding: 20px;
 }
 </style>

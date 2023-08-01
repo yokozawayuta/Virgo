@@ -1,9 +1,8 @@
 <template>
-  <!-- <div v-loading="isLoadingAll"> -->
   <ItemPriceTrendBreadCrumb :current-bread-crumb="currentBreadCrumb" />
 
   <ItemPriceTrendTab :selectedTab="selectedTab" :listOfAsin="listOfAsin">
-    <div class="main-box">
+    <div class="main-box item">
       <Condition
         :conditionState="conditionState"
         :itemState="itemState"
@@ -22,10 +21,10 @@
         @get-result-sales="getSales"
         @download="download"
         @downloadMonth="downloadMonth"
+        @downloadSeller="downloadSeller"
       />
     </div>
   </ItemPriceTrendTab>
-  <!-- </div> -->
 </template>
 
 <script>
@@ -50,7 +49,6 @@ import Condition from 'src/components/pages/item/itemPriceTrendSingle/Condition.
 import Result from 'src/components/pages/item/itemPriceTrendSingle/Result.vue'
 import ItemPriceTrendTab from 'src/components/pages/item/tab/ItemPriceTrendTab.vue'
 
-// FIXME: use shop,but current page is item
 import { initDate } from 'src/pages/shop/commonJs/date'
 
 export default defineComponent({
@@ -67,7 +65,6 @@ export default defineComponent({
     const market = 'amazon'
 
     const listOfAsin = ref([])
-    // const isLoadingAll = ref(false)
     const selectedTab = ref('')
     const currentBreadCrumb = ref([])
     const isLoading = ref(false)
@@ -117,7 +114,8 @@ export default defineComponent({
       prices: [],
       minPrices: [],
       monthly: [],
-      categoryRanks: []
+      categoryRanks: [],
+      item_title: ''
     })
 
     const getItemsAsin = async () => {
@@ -145,7 +143,6 @@ export default defineComponent({
       })
       isLoading.value = false
     }
-    // getItemsAsin()
 
     const getItemDetail = async () => {
       isLoading2.value = true
@@ -169,6 +166,7 @@ export default defineComponent({
       itemState.updatedAt = info.updated_at
       selectedTab.value = info.asin
 
+      resultState.item_title = info.item_title
       resultState.prices = data.data.price
       resultState.minPrices = data.data.min_price
       resultState.categoryRanks = data.data.category_rank
@@ -182,7 +180,6 @@ export default defineComponent({
       ]
       isLoading2.value = false
     }
-    // getItemDetail()
 
     const getTrendSales = async () => {
       isLoading3.value = true
@@ -204,7 +201,6 @@ export default defineComponent({
       resultState.monthly = salesData
       isLoading3.value = false
     }
-    // getTrendSales()
 
     const getSales = async () => {
       isLoading4.value = true
@@ -218,7 +214,6 @@ export default defineComponent({
       resultState.seller = data.data
       isLoading4.value = false
     }
-    // getSales()
 
     const download = async (option) => {
       const params = {
@@ -244,15 +239,24 @@ export default defineComponent({
       NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, option)
     }
 
+    const downloadSeller = async (option) => {
+      const params = {
+        unique_item_code: conditionState.unique_item_code,
+        sort_type: conditionState.sort_type,
+        order_type: conditionState.order_type,
+        dl_type: option
+      }
+      NDownLoad(params, ITEM_URL.GET_AMAZON_SHOP_SALES, option)
+    }
+
     onMounted(() => {
-      // isLoadingAll.value = true
       Promise.all([
         getItemsAsin(),
         getItemDetail(),
         getTrendSales(),
         getSales()
       ]).finally(() => {
-        // isLoadingAll.value = false
+        //
       })
     })
     return {
@@ -267,13 +271,13 @@ export default defineComponent({
       isLoading2,
       isLoading3,
       isLoading4,
-      // isLoadingAll,
       showingType,
       download,
       getItemDetail,
       getTrendSales,
       getSales,
-      downloadMonth
+      downloadMonth,
+      downloadSeller
     }
   }
 })

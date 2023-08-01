@@ -33,6 +33,7 @@
 <script>
 import { defineComponent, onMounted, reactive, watch } from 'vue'
 
+import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { numFormat } from 'src/util'
 import { useChart } from 'src/util/chart.js'
@@ -125,31 +126,33 @@ export default defineComponent({
           width: 100, // ラベルの幅を60ピクセルに指定
           overflow: 'truncate',
           formatter: function (value) {
-            // 1000以上の場合は"k"単位で表示
-            return value >= 1000 ? `${(value / 1000).toFixed(0)}k` : value
+            return formatSalesUnitModify(value)
           }
         }
       },
       xAxis: {
         axisLabel: {
-          fontSize: 11,
+          fontSize: 12,
           color: '#000',
           fontStyle: 'normal',
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
-          rotate: 30
+          // rotate: 30,
+          interval: 1
         }
       },
       series: []
     }
-
+    const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
     const updateOption = () => {
       const updatedOption = getOption()
       if (!state.prices?.list?.length) return
 
-      const series = state.prices.list?.map((item) => ({
+      const series = state.prices.list?.map((item, index) => ({
         name: item.asin,
-        data: item.price.map((price) => price.value)
+        data: item.price.map((price) => price.value),
+        symbol: symbols[index],
+        symbolSize: 6
       }))
 
       updatedOption.series = series
@@ -176,7 +179,27 @@ export default defineComponent({
     const download = (type) => emit('download', type)
 
     const getAllAuthPro = (auth) => store.getters['example/getAllAuthPro'](auth)
-
+    function formatSalesUnitModify(item, decimals = 0, isAxisUnit = false) {
+      if (item >= 95000000) {
+        return (
+          numFormat(item / 100000000, decimals) + $t('$oneHundredMillionYen')
+        )
+      } else if (item > 9500000) {
+        return numFormat(item / 10000000, decimals) + $t('$tenMillionYen')
+      } else if (item > 950000) {
+        return numFormat(item / 1000000, decimals) + $t('$millionYen')
+      } else if (item > 95000) {
+        return numFormat(item / 100000, decimals) + $t('$oneHundredThousandYen')
+      } else if (item >= 9500) {
+        return numFormat(item / 10000, decimals) + $t('$tenThousandYen')
+      } else if (item >= 950) {
+        return numFormat(item / 1000, decimals) + $t('$thousandYen')
+      } else if (isAxisUnit) {
+        return numFormat(item, decimals) + $t('$yen')
+      } else {
+        return numFormat(item) + $t('$yen')
+      }
+    }
     return {
       download,
       getAllAuthPro,
@@ -188,10 +211,11 @@ export default defineComponent({
 
 <style scoped lang="scss">
 :deep(.tooltip) {
-  font-size: 12px;
+  font-size: 16px;
+  font-weight: bold;
 
   .tooltip-header {
-    font-size: 14px;
+    font-size: 16px;
   }
 
   .tooltip-body {

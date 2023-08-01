@@ -208,14 +208,14 @@
             <div class="dialog-footer" style="margin-bottom: 1.75em">
               <NButton
                 colorType="orange"
-                style="width: 120px; color: black"
+                style=" color: black;width: 120px"
                 @click="cancelDialog('dialogShow')"
               >
                 Cancel
               </NButton>
               <NButton
                 colorType="orange"
-                style="width: 120px; color: black"
+                style=" color: black;width: 120px"
                 @click="addNoticeShop"
                 class="q-ml-md"
               >
@@ -241,7 +241,7 @@
             <div class="dialog-footer">
               <NButton
                 colorType="orange"
-                style="width: 120px; color: black"
+                style=" color: black;width: 120px"
                 @click="apiDialogBtnFunc"
               >
                 OK
@@ -258,7 +258,7 @@
 import { reactive, toRefs, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { cloneDeep } from 'lodash'
+import { cloneDeep, debounce } from 'lodash'
 
 import {
   searchShop,
@@ -268,7 +268,6 @@ import {
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
-import { _debounce } from 'src/util/diff'
 import { NDownLoad } from 'src/util/download'
 import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
@@ -413,7 +412,7 @@ export default {
     const tableNameList = [
       {
         label: $t('$shop_search_25'),
-        width: 160,
+        width: 140,
         render(h, row) {
           return h(
             <div>
@@ -429,7 +428,7 @@ export default {
       },
       {
         label: $t('$shop_search_27'),
-        width: 60,
+        width: 40,
         prop: 'region'
       },
       {
@@ -452,8 +451,7 @@ export default {
       },
       {
         label: '',
-        minWidth: '320',
-
+        minWidth: 320,
         render(h, row) {
           return h(
             <div>
@@ -470,7 +468,7 @@ export default {
       },
       {
         label: $t('$shop_search_26'),
-        width: 200,
+        minWidth: 120,
         render(h, row) {
           const arr = []
           row.cid_path_title?.forEach((item, index) => {
@@ -484,12 +482,12 @@ export default {
       },
       {
         label: $t('$shop_search_51'),
-        width: 100,
+        width: 60,
         prop: 'price',
         fitColumn: true
       },
       {
-        width: 100,
+        width: 80,
         prop: 'last_30_sales',
         headerRender() {
           return (
@@ -502,12 +500,12 @@ export default {
         fitColumn: true
       },
       {
-        width: 100,
+        width: 70,
         prop: 'hot_item_sales',
         fitColumn: true
       },
       {
-        width: 90,
+        width: 50,
         headerRender() {
           return (
             <div class="table-checkbox-header">
@@ -635,15 +633,15 @@ export default {
       setMixParams(state.condition)
       queryData(1, true)
     }
-    const submitForm = _debounce(async () => {
+    const submitForm = debounce(async () => {
       if (state.formRef) {
         try {
           await state.formRef.validate()
           setMixParams(state.condition)
-          await queryData(1, true)
+          queryData(1, true)
         } catch (error) {}
       }
-    })
+    }, 1000)
     function handleNotice() {
       if (state.checked.length === 0) {
         apiDialogState.apiDialogHeader = $t('$shop_search_38')
@@ -869,15 +867,18 @@ export default {
 }
 </script>
 <style scoped lang="scss">
-@import url(./search.scss);
+@import url("./search.scss");
+
 :deep(.el-input) {
   width: 200px;
 }
+
 :deep(.el-form-item) {
   margin-bottom: 15px;
 }
+
 :deep(.el-form-item .el-form-item__label) {
-  font-weight: 900;
   color: #333;
+  font-weight: 900;
 }
 </style>

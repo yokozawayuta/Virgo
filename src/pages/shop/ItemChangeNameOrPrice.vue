@@ -103,7 +103,11 @@
         v-model="showDialog"
         @callback="showDialog = false"
       ></ItemCompareDialog>
-      <ItemCompare ref="compareRef" @compare="goToCompare"></ItemCompare>
+      <ItemCompare
+        :isShop="true"
+        ref="compareRef"
+        @compare="goToCompare"
+      ></ItemCompare>
       <ItemNoticePanel
         v-if="tableData.length > 0"
         class="notice-track"
@@ -112,7 +116,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, ref, computed, nextTick } from 'vue'
+import { reactive, toRefs, ref, computed, nextTick, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { getItemListTrack } from 'src/api/shop/shop.js'
@@ -168,7 +172,19 @@ export default {
       shopTitle: route.currentRoute.value.query?.shop_title || '',
       cidPath: route.currentRoute.value.query?.cid_path
         ? decodeURIComponent(route.currentRoute.value.query.cid_path)
-        : ''
+        : '',
+      screenWidth: window.innerWidth / 1218
+    })
+    onMounted(() => {
+      window.onresize = () => {
+        return (() => {
+          state.screenWidth =
+            window.innerWidth / 1218 ||
+            document.documentElement.clientWidth / 1218 ||
+            document.body.clientWidth / 1218
+          getTableName()
+        })()
+      }
     })
     if (state.market !== 'rakuten' && state.market !== 'yahoo') {
       // 权限判断
@@ -206,8 +222,7 @@ export default {
       state.tableName = [
         {
           label: $t('$shopName'),
-          width: 100,
-          fixed: true,
+          width: 80 * state.screenWidth > 120 ? 120 : 80 * state.screenWidth,
           prop: 'shop_title',
           render(h, scope) {
             return (
@@ -224,7 +239,6 @@ export default {
         {
           label: $t('$itemName'),
           width: 80,
-          fixed: true,
           render(h, scope) {
             return (
               <div class="img-div">
@@ -241,13 +255,13 @@ export default {
         },
         {
           label: $t('$itemName'),
-          minWidth: 310,
-          fixed: true,
+          minWidth: 150,
           render(h, scope) {
             return (
-              <div class="table-title">
+              <div class="table-title line-clamp-4">
                 <a
                   target="_blank"
+                  title={scope.item_title}
                   href={scope.item_url}
                   v-html={scope.item_title}
                 ></a>
@@ -257,7 +271,7 @@ export default {
         },
         {
           label: $t('$category'),
-          width: 180,
+          minWidth: 90,
           render(h, scope) {
             return h(
               <div class="table-category">
@@ -284,14 +298,14 @@ export default {
         {
           label: state.market === 'amazon' ? $t('$price3') : $t('$price2'),
           prop: 'price',
-          width: 70,
+          width: 50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
           sortable: 'custom',
           fitColumn: true
         },
         {
           label: $t('$freePostage'),
           prop: 'free_postage',
-          width: 40,
+          width: 30,
           render(h, scope) {
             return h(
               <div>
@@ -312,7 +326,7 @@ export default {
         {
           label: $t('$inventory'),
           prop: 'has_inventory',
-          width: 40,
+          width: 30,
           render(h, scope) {
             return h(
               <div>
@@ -333,7 +347,7 @@ export default {
         {
           label: $t('$point'),
           prop: 'point',
-          width: 40,
+          width: 30,
           sortable: 'custom',
           render(h, scope) {
             return h(
@@ -352,7 +366,6 @@ export default {
           children: [
             {
               label: $t('$7days'),
-              width: 100,
               prop: 'last_7',
               headerRender(h, scope) {
                 return (
@@ -375,21 +388,22 @@ export default {
                   label: $t('$sales'),
                   prop: 'last_7_sales',
                   sortable: 'custom',
-                  width: 70,
+                  width:
+                    50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
                   fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
                   prop: 'last_7_num',
                   sortable: 'custom',
-                  width: 70,
+                  width:
+                    50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
                   fitColumn: true
                 }
               ]
             },
             {
               label: $t('$14days'),
-              width: 60,
               prop: 'last_14',
               headerRender(h, scope) {
                 return (
@@ -411,14 +425,16 @@ export default {
                 {
                   label: $t('$sales'),
                   prop: 'last_14_sales',
-                  width: 70,
+                  width:
+                    50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
                   sortable: 'custom',
                   fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
                   prop: 'last_14_num',
-                  width: 70,
+                  width:
+                    50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
                   sortable: 'custom',
                   fitColumn: true
                 }
@@ -426,7 +442,6 @@ export default {
             },
             {
               label: $t('$30days'),
-              width: 100,
               prop: 'last_30',
               headerRender(h, scope) {
                 return (
@@ -448,40 +463,40 @@ export default {
                 {
                   label: $t('$sales'),
                   prop: 'last_30_sales',
-                  width: 100,
+                  width:
+                    50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
                   sortable: 'custom',
                   fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
                   prop: 'last_30_num',
-                  width: 70,
+                  width:
+                    50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
                   sortable: 'custom',
                   fitColumn: true
                 }
               ]
             }
-          ],
-          width: 540
+          ]
         },
         {
           label: $t('$reviewNum2'),
           prop: 'review_num',
-          width: 65,
+          width: 50,
           sortable: 'custom',
           fitColumn: true
         },
         {
           label: $t('$evaluation'),
           prop: 'review_rate',
-          width: 50,
+          width: 30,
           sortable: 'custom',
           fitColumn: true
         },
         {
           label: $t('$track'),
-          width: 80,
-          fixed: 'right',
+          width: 70 * state.screenWidth > 90 ? 90 : 70 * state.screenWidth,
           render(h, scope) {
             if (state.type === 'price') {
               return h(
@@ -520,8 +535,7 @@ export default {
         },
         {
           label: $t('$operate'),
-          width: 60,
-          fixed: 'right',
+          width: 50 * state.screenWidth > 60 ? 60 : 50 * state.screenWidth,
           render(h, scope) {
             return h(
               <span
@@ -720,7 +734,7 @@ export default {
 </script>
 <style lang="scss" scoped>
 .notice-track {
-  top: 596px !important;
   left: 109px !important;
+  top: 596px !important;
 }
 </style>

@@ -314,13 +314,13 @@ export default {
 </script>
 <style>
 .question-mark {
-  display: inline-block;
-  width: 19px;
-  height: 22px;
-  margin: 0 2px;
   background: url('../../../../assets/img/question-mark.png') no-repeat;
   cursor: pointer;
+  display: inline-block;
+  height: 22px;
+  margin: 0 2px;
   vertical-align: bottom;
+  width: 19px;
 }
 
 #categorybar {
@@ -328,12 +328,12 @@ export default {
 }
 
 .button-container {
+  height: 100%;
+  left: 0;
+  pointer-events: none;
   position: absolute;
   top: 0;
-  left: 0;
   width: 100%;
-  height: 100%;
-  pointer-events: none;
 }
 
 .strategy_btn_position {
@@ -341,27 +341,27 @@ export default {
 }
 
 .strategy_btn {
-  pointer-events: all;
-  width: 39px;
-  height: 24px;
-  font-family: 'Noto Sans JP';
-  font-style: normal;
-  font-weight: 700;
-  font-size: 12px;
-  line-height: 21px;
-  color: #7e84a3;
-  background: #ffffff;
+  background: #fff;
   border: 1px solid #7e84a3;
   border-radius: 3px;
+  color: #7e84a3;
   cursor: pointer;
-  text-align: center;
   display: inline-block;
+  font-family: 'Noto Sans JP';
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  height: 24px;
+  line-height: 21px;
+  pointer-events: all;
+  text-align: center;
+  width: 39px;
 }
 </style>
 <style scoped lang="scss">
 .tip {
-  margin: 10px 30px;
-  font-weight: 700;
   font-size: 10px;
+  font-weight: 700;
+  margin: 10px 30px;
 }
 </style>

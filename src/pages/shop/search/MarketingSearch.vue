@@ -18,7 +18,13 @@
       </div>
       <div class="shop-condition-content">
         <ConditionFrame icon="fas fa-sliders-h">
-          <el-form label-width="200px" label-position="left" :rules="rules">
+          <el-form
+            label-width="200px"
+            label-position="left"
+            :model="ruleForm"
+            :rules="rules"
+            ref="formRef"
+          >
             <el-row>
               <el-form-item :label="$t('$shop_search_1')">
                 <el-select v-model="condition.notice_month">
@@ -152,7 +158,7 @@
             </el-row>
 
             <div class="q-ml-md">
-              <NButton colorType="green" @click="getData">
+              <NButton colorType="green" @click="submitForm('ruleForm')">
                 <q-icon name="fas fa-search"></q-icon>
                 {{ $t('$shop_search_10') }}
               </NButton>
@@ -253,14 +259,14 @@
             <div class="dialog-footer" style="margin-bottom: 1.75em">
               <NButton
                 colorType="orange"
-                style="width: 120px; color: black"
+                style=" color: black;width: 120px"
                 @click="cancelDialog('dialogShow')"
               >
                 Cancel
               </NButton>
               <NButton
                 colorType="orange"
-                style="width: 120px; color: black"
+                style=" color: black;width: 120px"
                 @click="addNoticeShop"
                 class="q-ml-md"
               >
@@ -286,7 +292,7 @@
             <div class="dialog-footer">
               <NButton
                 colorType="orange"
-                style="width: 120px; color: black"
+                style=" color: black;width: 120px"
                 @click="apiDialogBtnFunc"
               >
                 OK
@@ -303,7 +309,7 @@
 import { reactive, toRefs, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { cloneDeep } from 'lodash'
+import { cloneDeep, debounce } from 'lodash'
 
 import { getChildrenList as getCategoryApi } from 'src/api/genre.js'
 import {
@@ -345,7 +351,6 @@ export default {
   },
   setup() {
     const route = useRoute()
-
     const state = reactive({
       condition: {
         market: route.query?.Cpage || 'rakuten',
@@ -359,6 +364,11 @@ export default {
         notice_month: '',
         rakuten_event: ''
       },
+      ruleForm: {
+        explosive_index_start: '',
+        explosive_index_end: ''
+      },
+      formRef: null,
       mainType: '',
       subType: '',
       tableName: [],
@@ -380,7 +390,9 @@ export default {
         { title: $t('$shop_search_22') },
         { title: $t('$shop_search_55') }
       ],
-      mixParams: {}
+      mixParams: {},
+      screenWidth: window.innerWidth / 1218,
+      tableNameList: []
     })
 
     function setMixParams(params) {
@@ -388,7 +400,6 @@ export default {
         state.mixParams[key] = params[key]
       })
     }
-
     const geneValidatePass = (type) => {
       const start = type + '_start'
       const end = type + '_end'
@@ -761,152 +772,155 @@ export default {
       state.condition.explosive_index_start = '2'
       setMixParams(state.condition)
     }
+    function formatterTableName() {
+      state.tableNameList = [
+        {
+          label: $t('$shop_search_25'),
+          minWidth: 150,
+          render(h, row) {
+            return h(
+              <div>
+                <a
+                  href={row.shop_url}
+                  class="shop-hover-underline"
+                  target="_blank"
+                  v-html={row.shop_title}
+                ></a>
+              </div>
+            )
+          }
+        },
 
-    const tableNameList = [
-      {
-        label: $t('$shop_search_25'),
-        minWidth: 150,
-        fixed: true,
-        render(h, row) {
-          return h(
-            <div>
-              <a
-                href={row.shop_url}
-                class="shop-hover-underline"
-                target="_blank"
-                v-html={row.shop_title}
-              ></a>
-            </div>
-          )
-        }
-      },
-
-      {
-        label: $t('$shop_search_26'),
-        width: 150,
-        prop: 'main_category_title'
-      },
-      {
-        label: $t('$shop_search_27'),
-        width: 120,
-        prop: 'region'
-      },
-      {
-        label: $t('$shop_search_28'),
-        width: 100,
-        prop: 'date'
-      },
-      {
-        label: $t('$shop_search_29'),
-        width: 120,
-        render(h, row) {
-          return (
-            <div class={colorExplosive(row.explosive_index)}>
-              {row.explosive_index}
-            </div>
-          )
-        }
-      },
-      {
-        label: $t('$shop_search_30'),
-        width: 150,
-        render(h, row) {
-          if (row.rakuten_event && row.rakuten_event.length > 0) {
+        {
+          label: $t('$shop_search_26'),
+          minWidth: 150,
+          prop: 'main_category_title'
+        },
+        {
+          label: $t('$shop_search_27'),
+          width: 50,
+          prop: 'region'
+        },
+        {
+          label: $t('$shop_search_28'),
+          width: 60 * state.screenWidth > 100 ? 100 : 60 * state.screenWidth,
+          prop: 'date'
+        },
+        {
+          label: $t('$shop_search_29'),
+          width: 70 * state.screenWidth,
+          fitColumn: true,
+          render(h, row) {
+            return (
+              <div class={colorExplosive(row.explosive_index)}>
+                {row.explosive_index}
+              </div>
+            )
+          }
+        },
+        {
+          label: $t('$shop_search_30'),
+          width: 70 * state.screenWidth,
+          render(h, row) {
+            if (row.rakuten_event && row.rakuten_event.length > 0) {
+              const result = []
+              row.rakuten_event.forEach((item) => {
+                result.push(
+                  <RakutenPlanIcon
+                    type={item.type}
+                    title={item.title}
+                  ></RakutenPlanIcon>
+                )
+              })
+              return result
+            }
+          }
+        },
+        {
+          label: $t('$shop_search_31'),
+          minWidth: 110,
+          render(h, row) {
             const result = []
-            row.rakuten_event.forEach((item) => {
-              result.push(
-                <RakutenPlanIcon
-                  type={item.type}
-                  title={item.title}
-                ></RakutenPlanIcon>
-              )
+            Object.keys(row.shop_ad || {}).forEach((key) => {
+              result.push(<AdIcon type={key} value={row.shop_ad[key]}></AdIcon>)
             })
             return result
           }
-        }
-      },
-      {
-        label: $t('$shop_search_31'),
-        width: 150,
-        render(h, row) {
-          const result = []
-          Object.keys(row.shop_ad || {}).forEach((key) => {
-            result.push(<AdIcon type={key} value={row.shop_ad[key]}></AdIcon>)
-          })
-          return result
-        }
-      },
-      {
-        label: $t('$shop_search_32'),
-        width: 150,
-        render(h, row) {
-          const result = []
-          Object.keys(row.item_ad || {}).forEach((key) => {
-            result.push(<AdIcon type={key} value={row.item_ad[key]}></AdIcon>)
-          })
-          return result
-        }
-      },
-      {
-        label: $t('$shop_search_33'),
-        width: 120,
-        prop: 'title_change_count'
-      },
-      {
-        label: $t('$shop_search_34'),
-        width: 120,
-        prop: 'price_change_count'
-      },
-      {
-        width: 120,
-        prop: 'point_change_count',
-        label: $t('$shop_search_35')
-      },
-      {
-        width: 100,
-        fixed: 'right',
-        headerRender() {
-          return (
-            <div>
-              {$t('$shop_search_36')}
-              <input
-                type="checkbox"
-                checked={state.checkedAll}
-                onChange={(e) => toggleRowAllSelection(e.currentTarget.checked)}
-              ></input>
-            </div>
-          )
         },
-        render(h, row) {
-          if (row.shop_noticeable > 0) {
-            if (row.shop_noticed) {
-              return <span> {$t('$shop_search_37')}</span>
-            }
+        {
+          label: $t('$shop_search_32'),
+          minWidth: 160,
+          render(h, row) {
+            const result = []
+            Object.keys(row.item_ad || {}).forEach((key) => {
+              result.push(<AdIcon type={key} value={row.item_ad[key]}></AdIcon>)
+            })
+            return result
+          }
+        },
+        {
+          label: $t('$shop_search_33'),
+          minWidth: 70,
+          prop: 'title_change_count'
+        },
+        {
+          label: $t('$shop_search_34'),
+          minWidth: 70,
+          prop: 'price_change_count'
+        },
+        {
+          minWidth: 70,
+          prop: 'point_change_count',
+          label: $t('$shop_search_35')
+        },
+        {
+          width: 100,
+          headerRender() {
             return (
-              <div style="display:flex; flex-flow: row nowrap;align-items:center; justify-content: center;">
+              <div>
+                {$t('$shop_search_36')}
                 <input
                   type="checkbox"
-                  checked={row.is_checked}
+                  checked={state.checkedAll}
                   onChange={(e) =>
-                    toggleRowSelection(row, e.currentTarget.checked)
+                    toggleRowAllSelection(e.currentTarget.checked)
                   }
                 ></input>
               </div>
             )
-          } else {
-            return (
-              <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
-                <input type="checkbox" disabled={true}></input>
-                <Tooltip msg={$t('$stat_shopAnalysis_tootip')}></Tooltip>
-              </div>
-            )
+          },
+          render(h, row) {
+            if (row.shop_noticeable > 0) {
+              if (row.shop_noticed) {
+                return <span> {$t('$shop_search_37')}</span>
+              }
+              return (
+                <div style="display:flex; flex-flow: row nowrap;align-items:center; justify-content: center;">
+                  <input
+                    type="checkbox"
+                    checked={row.is_checked}
+                    onChange={(e) =>
+                      toggleRowSelection(row, e.currentTarget.checked)
+                    }
+                  ></input>
+                </div>
+              )
+            } else {
+              return (
+                <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
+                  <input type="checkbox" disabled={true}></input>
+                  <Tooltip msg={$t('$stat_shopAnalysis_tootip')}></Tooltip>
+                </div>
+              )
+            }
           }
         }
-      }
-    ]
+      ]
+    }
 
     function getTableName() {
-      state.tableName = cloneDeep(tableNameList)
+      formatterTableName()
+      state.tableName = cloneDeep(state.tableNameList)
       if (state.condition.market === 'yahoo') {
         state.tableName.splice(5, 1)
       }
@@ -966,7 +980,15 @@ export default {
       setMixParams(state.condition)
       queryData(1, true)
     }
-
+    const submitForm = debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          setMixParams(state.condition)
+          queryData(1, true)
+        } catch (error) {}
+      }
+    }, 1000)
     function handleNotice() {
       if (state.checked.length === 0) {
         apiDialogState.apiDialogHeader = $t('$shop_search_38')
@@ -1115,6 +1137,15 @@ export default {
     }
 
     onMounted(() => {
+      window.onresize = () => {
+        return (() => {
+          state.screenWidth =
+            window.innerWidth / 1218 ||
+            document.documentElement.clientWidth / 1218 ||
+            document.body.clientWidth / 1218
+          getTableName()
+        })()
+      }
       // open()
       initOptions()
         .then(() => {
@@ -1166,13 +1197,15 @@ export default {
       goToPath,
       hanldeDownload,
       getAllAuthPro,
-      scrollIntoView
+      scrollIntoView,
+      submitForm
     }
   }
 }
 </script>
 <style scoped lang="scss">
-@import url(./search.scss);
+@import url("./search.scss");
+
 :deep(.el-input) {
   width: 200px;
 }
@@ -1180,29 +1213,33 @@ export default {
 :deep(.el-form-item) {
   margin-bottom: 15px;
 }
+
 :deep(.el-form-item .el-form-item__label),
 .itemLabel {
-  font-weight: 900;
   color: #333;
+  font-weight: 900;
 }
 
 .autoWidth-select {
   min-width: 200px;
 }
+
 :deep(.autoWidth-select .el-input__prefix) {
-  position: relative;
-  left: 0px;
+  border: 1px solid #fff0;
   box-sizing: border-box;
-  border: 1px solid #ffffff00;
   height: 32px;
+  left: 0;
   line-height: 32px;
-  visibility: hidden;
   min-width: 142px;
+  position: relative;
+  visibility: hidden;
 }
+
 :deep(.autoWidth-select input) {
-  position: absolute;
   left: 20px;
+  position: absolute;
 }
+
 :deep(.autoWidth-select .el-input) {
   width: unset !important;
 }

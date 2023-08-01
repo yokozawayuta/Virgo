@@ -117,13 +117,15 @@ export default {
           })
         }
 
-        if (route.currentRoute.value.path.indexOf('/itemAds') > -1) {
+        if (route.currentRoute.value.path.indexOf('/item/adList') > -1) {
           state.tab = '1'
           state.breadCrumb.push({ title: $t('$shop_item_ads') })
-        } else if (route.currentRoute.value.path.indexOf('/adsAnalysis') > -1) {
+        } else if (
+          route.currentRoute.value.path.indexOf('/item/adAnalysis') > -1
+        ) {
           state.tab = '2'
           state.breadCrumb.push({ title: $t('$advertisementAnalysis') })
-        } else if (route.currentRoute.value.path.indexOf('/itemAdd') > -1) {
+        } else if (route.currentRoute.value.path.indexOf('/item/track') > -1) {
           state.tab = '3'
           state.breadCrumb.push({ title: $t('$trackItem') })
         }
@@ -265,16 +267,16 @@ export default {
 </script>
 <style lang="scss" scoped>
 .content {
+  background: #fff;
+  border: 1px solid #ccc;
   min-height: 500px;
-  background: #ffffff;
-  border: 1px solid #cccccc;
   padding: 20px;
 }
 
 .mainBox {
-  border: 1px solid transparent;
-  padding: 20px 10px 60px;
   background: white;
+  border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+  padding: 20px 10px 60px;
 }
 </style>

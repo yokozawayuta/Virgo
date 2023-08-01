@@ -5,8 +5,10 @@
       {{ $t('$scale_bar4') }}
     </template>
     <template #content>
-      <div class="chart-title">売上指数（日）</div>
-      <div :id="salesChartId" :style="{ minHeight: '400px' }"></div>
+      <div class="chart-title">
+        {{ $t('$daily') + $t('$salesIndexUnitOfYen') }}
+      </div>
+      <div :id="salesChartId" :style="{ minHeight: '370px' }"></div>
     </template>
     <template #btns>
       <div class="q-mr-xs" v-if="getAllAuthPro('CsvDownload')">
@@ -26,7 +28,7 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive, watch } from 'vue'
+import { defineComponent, reactive, watch, inject } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -46,6 +48,7 @@ export default defineComponent({
     resultState: { require: true },
     chartResize: { require: true }
   },
+  injects: ['trendSalesApiGetDone'],
   setup(props, { emit }) {
     const salesChartId = 'sales-trend-line-chart'
 
@@ -57,31 +60,26 @@ export default defineComponent({
         id: salesChartId
       })
 
-    const tooltipHtml = (params) => {
-      const { date, value } = params[0].data
-      const toolHtml = `
-        <div style="font-size:10px; font-weight: 700; color:#000">
-          <div>
-            <p>${date}</p>
-          </div>
-          <div>
-            <p>${$t('$sales')}:${numFormat(value)}${$t('$yen')}</p>
-          </div>
-        </div>
-      `
-      return toolHtml
+    const excludePaleBlue = (color) => {
+      if (color === 'rgba(63,144,237,0.2)') {
+        return '#333333'
+      } else {
+        return color
+      }
     }
     const option = {
       title: { text: '', left: 'center' },
-      grid: {
-        top: '40px',
-        left: '30px',
-        bottom: '30px'
-      },
-      tooltip: {
-        trigger: 'axis',
-        axisPointer: { type: 'shadow' },
-        formatter: tooltipHtml
+      xAxis: {
+        type: 'category',
+        splitLine: { show: false },
+        axisLabel: {
+          fontSize: 12,
+          color: '#000',
+          fontStyle: 'normal',
+          fontWeight: 'normal',
+          fontFamily: 'Helvetica',
+          rotate: 45
+        }
       },
       yAxis: {
         data: [],
@@ -100,53 +98,132 @@ export default defineComponent({
           width: 50,
           overflow: 'truncate',
           formatter: function (value) {
-            // 1000以上の場合は"k"単位で表示
-            return value >= 1000 ? `${(value / 1000).toFixed(0)}k` : value
+            return formatSalesUnitModify(value)
           }
         }
       },
-      xAxis: {
-        type: 'category',
-        splitLine: { show: false },
-        axisLabel: {
-          fontSize: 11,
-          color: '#000',
-          fontStyle: 'normal',
-          fontWeight: 'normal',
-          fontFamily: 'Helvetica',
-          rotate: 45
-          // align: ''
+      series: [],
+      legend: {
+        show: true,
+        textStyle: {
+          fontWeight: 'bold'
         }
       },
-      series: []
+      grid: {
+        top: '20px',
+        left: '30px',
+        bottom: '30px'
+      },
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: {
+          type: 'shadow'
+        },
+        textStyle: {
+          color: 'black',
+          width: '200px'
+        },
+        borderWidth: 1,
+        borderColor: '#fff',
+        backgroundColor: '#fff',
+        formatter: (params) => {
+          const date = params[0].axisValue
+          const html = params.reduce(
+            (html, { color, seriesName, data }) =>
+              `${html}
+                    <tr>
+                      <td style="color:${excludePaleBlue(color)}">
+                        ${seriesName}
+                      </td>
+                      <td style="width:30px;">
+                        &nbsp;
+                      </td>
+                      <td align="right">
+                        <span style="font-size:16px;">
+                        ${numFormat(data.value)}円</span>
+                      </td>
+                      <td align="left">
+                        <span style="font-weight:normal; font-size:8px; color:#666">
+                          (${
+                            data.value > 0 ? $t('$about') : ''
+                          }${formatSalesUnitModify(data.value)})
+                        </span>
+                      </td>
+                    </tr>`,
+            ''
+          )
+          return `
+            <div style="color:black; font-weight:700; font-size: 16px;">
+              <div>${date}:</div>
+              <table>${html}</table>
+            </div>`
+        }
+      }
     }
     const updateOption = () => {
       const updatedOption = getOption()
-
       const salesData = state.sales.map((value) => ({
         date: value.date,
         value: value.sales
       }))
 
-      updatedOption.series = [{ name: '', data: salesData }]
+      updatedOption.series = [
+        {
+          name: $t('$sales'),
+          data: salesData,
+          itemStyle: {
+            color: '#7aace6',
+            normal: {
+              color: '#7aace6'
+            }
+          }
+        }
+      ]
+      updatedOption.xAxis.axisLabel.rotate = 45
       const dateArr = state.sales.map((value) => value.date)
       updatedOption.xAxis.data = dateArr
       const oriOption = getOption()
-
       mergeOption(updatedOption)
-      setOption(oriOption)
 
+      updatedOption.legend = {
+        show: true,
+        bottom: '10',
+        textStyle: {
+          fontWeight: 'bold'
+        }
+      }
+      oriOption.grid.bottom = '50px'
+      oriOption.yAxis = [
+        {
+          type: 'value',
+          name: $t('$daily') + $t('$salesIndexUnitOfYen'),
+          position: 'left',
+          nameLocation: 'middle',
+          nameGap: 60,
+          nameRotate: 90,
+          splitLine: {
+            show: true
+          },
+          axisLabel: {
+            formatter: function (value) {
+              return formatSalesUnitModify(value)
+            },
+            color: '#000',
+            fontStyle: 'normal',
+            fontWeight: 'normal',
+            fontFamily: 'Helvetica',
+            fontSize: 11
+          }
+        }
+      ]
+      setOption(oriOption)
       const dom = document.getElementById('sales-trend-line-chart')
       drawChart(dom)
     }
 
-    onMounted(() => {
-      // setOption(option)
+    const done = inject('trendSalesApiGetDone')
+    watch(done, (_) => {
       mergeOption(option)
-      updateOption()
-    })
-
-    watch(state, (_) => {
       updateOption()
     })
 
@@ -154,7 +231,30 @@ export default defineComponent({
 
     const getAllAuthPro = (auth) => store.getters['example/getAllAuthPro'](auth)
 
+    function formatSalesUnitModify(item, decimals = 0, isAxisUnit = false) {
+      if (item >= 95000000) {
+        return (
+          numFormat(item / 100000000, decimals) + $t('$oneHundredMillionYen')
+        )
+      } else if (item > 9500000) {
+        return numFormat(item / 10000000, decimals) + $t('$tenMillionYen')
+      } else if (item > 950000) {
+        return numFormat(item / 1000000, decimals) + $t('$millionYen')
+      } else if (item > 95000) {
+        return numFormat(item / 100000, decimals) + $t('$oneHundredThousandYen')
+      } else if (item >= 9500) {
+        return numFormat(item / 10000, decimals) + $t('$tenThousandYen')
+      } else if (item >= 950) {
+        return numFormat(item / 1000, decimals) + $t('$thousandYen')
+      } else if (isAxisUnit) {
+        return numFormat(item, decimals) + $t('$yen')
+      } else {
+        return numFormat(item) + $t('$yen')
+      }
+    }
+
     return {
+      formatSalesUnitModify,
       download,
       getAllAuthPro,
       getMyChart,

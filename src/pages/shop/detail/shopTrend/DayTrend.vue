@@ -1,8 +1,15 @@
 <template>
   <div class="main-box">
     <ConditionFrame icon="fas fa-sliders-h">
-      <el-form label-width="120px" label-position="left" class="shop-form">
-        <el-form-item :label="$t('$shop_detail_1')">
+      <el-form
+        label-width="120px"
+        label-position="left"
+        class="shop-form"
+        :model="ruleForm"
+        :rules="rules"
+        ref="formRef"
+      >
+        <el-form-item :label="$t('$shop_detail_1')" prop="date">
           <div class="table-checkbox-header">
             <NDatePicker v-model="dateStart"></NDatePicker>
             <span class="b-margin10">〜</span>
@@ -20,7 +27,7 @@
           </el-radio-group>
         </el-form-item>
         <div class="b-flex">
-          <NButton colorType="blue" @click.stop="getData">
+          <NButton colorType="blue" @click.stop="submitForm">
             {{ $t('$shop_detail_2') }}
           </NButton>
         </div>
@@ -51,8 +58,12 @@
 import { reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { debounce } from 'lodash'
+
 import { getShopTrendSales, SHOP_URL } from 'src/api/shop.js'
+import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
+import { dateIsSameOrBefore, dayRangInMonth } from 'src/util/diff.js'
 import { NDownLoad } from 'src/util/download'
 
 import ConditionFrame from 'src/components/ConditionFrame'
@@ -84,9 +95,38 @@ export default {
       showType: 'chart',
       result: null,
       loading: false,
-      chartKey: 0
+      chartKey: 0,
+      ruleForm: {
+        dateStart: '',
+        dateEnd: ''
+      },
+      formRef: null
     })
-
+    const validatePass = (rule, value, callback) => {
+      if (!state.dateStart || !state.dateEnd) {
+        callback(new Error($t('$compare_info7')))
+      } else {
+        const flag1 = dateIsSameOrBefore(state.dateStart, state.dateEnd)
+        if (!flag1) {
+          callback(new Error($t('$compare_info7')))
+          return
+        }
+        const flag2 = dayRangInMonth(state.dateStart, state.dateEnd, 14)
+        if (!flag2) {
+          callback(new Error($t('$compare_info6')))
+          return
+        }
+        callback()
+      }
+    }
+    const rules = reactive({
+      date: [
+        {
+          validator: validatePass,
+          trigger: 'blur'
+        }
+      ]
+    })
     function getData() {
       const params = {
         market: route.query?.Cpage || 'rakuten',
@@ -115,7 +155,14 @@ export default {
           state.loading = false
         })
     }
-
+    const submitForm = debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          getData()
+        } catch (error) {}
+      }
+    }, 1000)
     onMounted(() => {
       getData()
     })
@@ -151,9 +198,10 @@ export default {
       getData,
       handleDownload,
       handleJump,
-      disabledDate
+      disabledDate,
+      rules,
+      submitForm
     }
   }
 }
 </script>
-<style lang="scss" scoped></style>

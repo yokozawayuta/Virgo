@@ -7,12 +7,14 @@
       :empty-text="$t('$stat_no_data')"
       :data="tableData"
       v-stickyHeader="{ cancel: cancelSticky }"
+      v-stickyScroller="{ cancel: cancelStickyScroller }"
       @sort-change="changeSort"
       :span-method="arraySpanMethod"
       :header-cell-style="headerMethod"
       @select="selectHandle"
       :default-sort="defaultSort"
       @select-all="selectAllHandle"
+      :scrollbar-always-on="true"
     >
       <TableColumn
         v-for="item in columnList"
@@ -65,6 +67,9 @@ export default defineComponent({
       type: Function
     },
     cancelSticky: {
+      default: false
+    },
+    cancelStickyScroller: {
       default: false
     }
   },
@@ -140,6 +145,9 @@ export default defineComponent({
       nextTick(() => {
         if (prop.tableData.length > 0) {
           adjustColumnWidth()
+          if (!prop.cancelStickyScroller) {
+            TableRef.value.setScrollLeft(10000)
+          }
         }
       })
     })
@@ -239,6 +247,7 @@ export default defineComponent({
     function scrollToTop() {
       TableRef.value.setScrollTop(0)
     }
+
     return {
       TableRef,
       columnList,
@@ -254,24 +263,33 @@ export default defineComponent({
 })
 </script>
 <style lang="scss" scoped>
-:deep(.el-table__header .el-table-column--selection .cell .el-checkbox:after) {
+:deep(.el-table__header .el-table-column--selection .cell .el-checkbox::after) {
   color: #333;
   content: '選択';
   font-size: 14px;
-  margin-left: 5px;
   font-weight: bold;
+  margin-left: 5px;
 }
+
 :deep(.displayNone) {
   display: none;
 }
+
 :deep(.el-table.r-table td:not(.leave-alone) .cell) {
   display: inline-block;
+  overflow: auto;
   white-space: nowrap;
   width: auto;
-  overflow: auto;
 }
 
 :deep(.el-table.r-table .el-table__body-wrapper) {
   overflow-x: auto;
+}
+:deep(.el-table .el-scrollbar .is-horizontal .el-scrollbar__thumb) {
+  background: #0d54ac;
+  opacity: 1;
+}
+:deep(.el-table .el-scrollbar .is-horizontal) {
+  height: 10px;
 }
 </style>

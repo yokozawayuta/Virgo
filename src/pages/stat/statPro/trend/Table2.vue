@@ -210,9 +210,9 @@ export default {
       })
 
       state.tableName = [...tableName1, ...tableName2, ...tableName3]
-      state.tableName = [
-        { label: $t('$trend_table10'), children: state.tableName }
-      ]
+      // state.tableName = [
+      //   { label: $t('$trend_table10'), children: state.tableName, fixed: true }
+      // ]
     }
 
     nextTick(() => {

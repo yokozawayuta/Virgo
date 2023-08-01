@@ -118,12 +118,12 @@
           ></NTable>
           <div
             id="line1"
-            style="width: 100%; height: 400px"
+            style=" height: 400px;width: 100%"
             v-show="searchType === 'chart'"
           ></div>
           <div
             id="line2"
-            style="width: 100%; height: 400px"
+            style=" height: 400px;width: 100%"
             v-show="searchType === 'chart'"
           ></div>
         </div>
@@ -155,6 +155,7 @@ import { getShopDetail } from 'src/api/shop'
 import { getAmazonItemTrend } from 'src/api/shop/shop'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
+import { colorArr } from 'src/util/chart'
 import { filterParams, getShopSession } from 'src/util/diff'
 import { lineOption } from 'src/util/echartsOption'
 import { numFormat } from 'src/util/numFormat'
@@ -416,11 +417,33 @@ export default {
                   value: []
                 })
                 item.trend.forEach((items) => {
-                  categoryList[index].value.push(items.rank)
+                  categoryList[index].value.push(
+                    items.rank * 1 > 0 ? items.rank : 150
+                  )
                   categoryList[index].xData.push(items.date)
                 })
               })
               state.lineCompareOption2 = lineOption(categoryList)
+              state.lineCompareOption2.tooltip.formatter = function (params) {
+                let data = ''
+                params.forEach((item, index) => {
+                  data += `<div>
+                        <div>
+                          <span style="display:inline-block;margin-right:5px;border-radius:10px;width:10px;height:10px;background-color:${
+                            colorArr[index]
+                          }"></span>
+                          <span>${item.seriesName}:</span>
+                          <span>${item.value > 100 ? '圈外' : item.value}</span>
+                        </div>
+                      </div>
+                  `
+                })
+                const html =
+                  '<div style="font-size:10px; font-weight: 700; color:#000">' +
+                  data +
+                  '</div>'
+                return html
+              }
               state.lineCompareOption2.tooltip.position = function (
                 point,
                 params,
@@ -475,6 +498,30 @@ export default {
                 bottom: '20%',
                 containLabel: true
               }
+              state.lineCompareOption2.yAxis.inverse = true
+              state.lineCompareOption2.series[0].markLine = {
+                silent: true,
+                symbol: ['none', 'none'], // none为标线两端的样式为无，可更改
+                lineStyle: {
+                  normal: {
+                    color: 'red', // 这儿设置安全基线颜色
+                    type: 'dashed', // 虚线
+                    width: 2
+                  }
+                },
+                data: [
+                  {
+                    silent: false,
+                    yAxis: 100
+                  }
+                ],
+                label: {
+                  normal: {
+                    padding: [6, 3, 16, -20]
+                  },
+                  name: ''
+                }
+              }
             }
             nextTick(() => {
               const myChart1 = echarts.init(document.getElementById('line1'))
@@ -482,6 +529,42 @@ export default {
               myChart1.group = 'group1'
               myChart2.group = 'group1'
               echarts.connect('group1')
+              state.lineCompareOption2.xAxis = {
+                ...state.lineCompareOption2.xAxis,
+                axisLabel: {
+                  fontSize: 11,
+                  color: '#000',
+                  fontStyle: 'normal',
+                  fontWeight: 'normal',
+                  fontFamily: 'Helvetica',
+                  rotate: 45
+                }
+              }
+              state.lineCompareOption2.yAxis = {
+                ...state.lineCompareOption2.yAxis,
+                axisLabel: {
+                  formatter: function (value) {
+                    const texts = []
+                    if (value > 100) {
+                      texts.push('')
+                    } else {
+                      texts.push(value)
+                    }
+                    return texts
+                  }
+                }
+              }
+              state.lineCompareOption1.xAxis = {
+                ...state.lineCompareOption1.xAxis,
+                axisLabel: {
+                  fontSize: 11,
+                  color: '#000',
+                  fontStyle: 'normal',
+                  fontWeight: 'normal',
+                  fontFamily: 'Helvetica',
+                  rotate: 45
+                }
+              }
               myChart1.setOption(state.lineCompareOption1)
               myChart2.setOption(state.lineCompareOption2)
             })
@@ -586,34 +669,39 @@ export default {
 </script>
 <style scoped lang="scss">
 .condition-right {
+  align-items: flex-start;
   display: flex;
   flex-flow: row nowrap;
-  align-items: flex-start;
   justify-content: flex-start;
+
   img {
-    width: 160px;
     height: 160px;
+    width: 160px;
   }
+
   .asin-info {
-    width: 0;
     flex: 1;
+    width: 0;
+
     .el-col {
       height: 30px;
       line-height: 30px;
     }
   }
+
   .item-title {
-    text-overflow: -o-ellipsis-lastline;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    -webkit-box-orient: vertical;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     line-clamp: 2;
-    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: -o-ellipsis-lastline;
+    text-overflow: ellipsis;
   }
 }
+
 .table-content {
-  margin-top: 10px;
   margin-bottom: 20px;
+  margin-top: 10px;
 }
 </style>

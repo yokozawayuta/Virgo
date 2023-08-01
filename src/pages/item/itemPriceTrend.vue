@@ -3,7 +3,7 @@
     <ItemPriceTrendBreadCrumb :current-bread-crumb="currentBreadCrumb" />
 
     <ItemPriceTrendTab :selectedTab="selectedTab" :listOfAsin="top10Asin">
-      <div class="main-box">
+      <div class="main-box item">
         <Condition
           :top10Asin="top10Asin"
           :listOfAsin="listOfAsin"
@@ -17,17 +17,15 @@
           :monthlyConditionState="monthlyConditionState"
           :showingType="showingType"
           @get-result-month="getMonthlyTrendSales"
-          @get-result-sales="getSales"
           @download="download"
           @downloadMonth="downloadMonth"
-          @downloadSeller="downloadSeller"
         />
       </div>
     </ItemPriceTrendTab>
   </div>
 </template>
 <script>
-import { defineComponent, onMounted, reactive, ref } from 'vue'
+import { defineComponent, onMounted, reactive, ref, provide } from 'vue'
 import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
@@ -57,6 +55,7 @@ export default defineComponent({
     Condition,
     Result
   },
+  provides: ['trendSalesApiGetDone'],
   setup(props, { emit }) {
     const route = useRoute()
 
@@ -149,25 +148,34 @@ export default defineComponent({
     }
 
     const getItemDetail = async () => {
-      const params = {
-        market,
-        unique_item_code: conditionState.unique_item_code,
-        date_start: conditionState.startDate,
-        date_end: conditionState.endDate,
-        with_sales: 1 // amazonの場合は常に1で取得
+      if (history.state?.item_title) {
+        currentBreadCrumb.value = [
+          { linkName: history.state.item_title },
+          { linkName: $t('$gotoItemDetail') }
+        ]
+      } else {
+        const params = {
+          market,
+          unique_item_code: conditionState.unique_item_code,
+          date_start: conditionState.startDate,
+          date_end: conditionState.endDate,
+          with_sales: 1 // amazonの場合は常に1で取得
+        }
+
+        const { data } = await getItemTrendDetail(params)
+        const info = data.data.info
+
+        showingType.value = conditionState.reportType
+
+        currentBreadCrumb.value = [
+          { linkName: info.item_title },
+          { linkName: $t('$gotoItemDetail') }
+        ]
       }
-
-      const { data } = await getItemTrendDetail(params)
-      const info = data.data.info
-
-      showingType.value = conditionState.reportType
-
-      currentBreadCrumb.value = [
-        { linkName: info.item_title },
-        { linkName: $t('$gotoItemDetail') }
-      ]
     }
 
+    const trendSalesApiGetDoneRef = ref([])
+    provide('trendSalesApiGetDone', trendSalesApiGetDoneRef)
     const getTrendSales = async () => {
       const params = {
         market,
@@ -181,6 +189,7 @@ export default defineComponent({
       const { data } = await getAsinGroupTrendSales(params)
 
       resultState.sales = data.data.trend
+      trendSalesApiGetDoneRef.value = resultState.sales
     }
 
     const getDailyResult = async () => {
@@ -235,16 +244,6 @@ export default defineComponent({
       NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, option)
     }
 
-    const downloadSeller = async (option) => {
-      const params = {
-        unique_item_code: conditionState.unique_item_code,
-        sort_type: conditionState.sort_type,
-        order_type: conditionState.order_type,
-        dl_type: option
-      }
-      NDownLoad(params, ITEM_URL.GET_AMAZON_SHOP_SALES, option)
-    }
-
     onMounted(async () => {
       isLoadingAll.value = true
       await Promise.all([
@@ -263,7 +262,6 @@ export default defineComponent({
       currentBreadCrumb,
       download,
       downloadMonth,
-      downloadSeller,
       getDailyResult,
       getMonthlyTrendSales,
       isLoading,

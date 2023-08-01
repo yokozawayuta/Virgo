@@ -6,7 +6,7 @@ import { messageBox } from 'src/util/messagebox'
 import Validator from './validator'
 export const SHOP_URL = {
   NOTICESHOPLIST: '/shop/get-notice-shop-list',
-  ODERSHOP: '/shop/order-shop',
+  ORDERSHOP: '/shop/order-shop',
   DELETESHOP: '/shop/del-notice-shop',
   ADDNOTICESHOP: '/shop/add-notice',
   GETSHOPTRENDSALES: '/shop/get-shop-trend-sales',
@@ -23,7 +23,7 @@ export function noticeShopList(params) {
 }
 
 export function orderShop(params) {
-  return _post(SHOP_URL.ODERSHOP, params)
+  return _post(SHOP_URL.ORDERSHOP, params)
 }
 
 export function deleteNoticeShop(params) {
@@ -54,7 +54,7 @@ export function getShopTrendSales(params) {
   if (params.date_type === 'day') {
     rules.push({
       key: 'date_start',
-      rules: ['dayRangInTwoMonth'],
+      rules: ['dayRangIn14Month'],
       params: ['date_start', 'date_end'],
       errorHandle: () => {
         messageBox($t('$compare_info5'))

@@ -105,7 +105,9 @@ export default {
       let xAxisHasGened = false
       const list = cloneDeep(props.data.list)
       if (props.segmentType === 'maker') {
-        list.push(props.data.total_data.other_sum)
+        if (props.data.total_data) {
+          list.push(props.data.total_data.other_sum)
+        }
       }
       list.forEach((item, index) => {
         legend.push({
@@ -167,6 +169,8 @@ export default {
       mergedOption.legend.selected = {}
       mergedOption.legend.show = true
       mergedOption.legend.bottom = 0
+      mergedOption.legend.itemHeight = 8
+      mergedOption.legend.itemWidth = 14
       state.legend.forEach((item) => {
         mergedOption.legend.selected[item.title] = item.isActive
       })
@@ -189,12 +193,13 @@ export default {
 </script>
 <style scoped lang="scss">
 .title {
-  display: flex;
   align-items: center;
+  display: flex;
 
   .tooltip {
     height: 45px;
     vertical-align: middle;
+
     :deep(.q-icon) {
       color: white !important;
     }

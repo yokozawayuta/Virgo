@@ -28,6 +28,13 @@
       >
         <NormalBtn
           class="btn"
+          label="XLS ALL"
+          iconLeft="fas fa-download"
+          @click.stop="emitDownload('xls_all')"
+          v-if="getAllAuthEnt('XLSall')"
+        ></NormalBtn>
+        <NormalBtn
+          class="btn"
           label="XLS DL"
           iconLeft="fas fa-download"
           @click.stop="emitDownload('xls')"
@@ -37,13 +44,6 @@
           label="CSV DL"
           iconLeft="fas fa-download"
           @click.stop="emitDownload('csv')"
-        ></NormalBtn>
-        <NormalBtn
-          class="btn"
-          label="XLS ALL"
-          iconLeft="fas fa-download"
-          @click.stop="emitDownload('xls_all')"
-          v-if="getAllAuthEnt('XLSall')"
         ></NormalBtn>
       </template>
     </ChartFrame>
@@ -90,16 +90,19 @@ export default {
       if (dataTmp.length === 0) {
         return
       }
-      if (props.segmentType === 'maker') {
-        dataTmp.push(props.data.total_data.top_sum)
-        dataTmp.push(props.data.total_data.other_sum)
-      }
-      if (props.segmentType !== 'maker') {
-        dataTmp.push(props.data.total_data.condition_sum)
+      if (props.data.total_data) {
+        if (props.segmentType === 'maker') {
+          dataTmp.push(props.data.total_data.top_sum)
+          dataTmp.push(props.data.total_data.other_sum)
+        }
+        if (props.segmentType !== 'maker') {
+          dataTmp.push(props.data.total_data.condition_sum)
+        }
+
+        dataTmp.push(props.data.total_data.category_sum)
+        dataTmp.push(props.data.total_data.category_sum_cut)
       }
 
-      dataTmp.push(props.data.total_data.category_sum)
-      dataTmp.push(props.data.total_data.category_sum_cut)
       dataTmp.forEach((item, index) => {
         const dataObj = {
           title: item.title,
@@ -121,9 +124,8 @@ export default {
       state.tableName = [
         {
           label: '',
-          width: 'auto',
           prop: 'title',
-          minWidth: 400,
+          minWidth: '40%',
           render(h, row) {
             return <div style="font-weight:700">{row.title}</div>
           }
@@ -133,13 +135,13 @@ export default {
             props.showType === 'sales'
               ? $t('$trend_table4')
               : $t('$trend_table5'),
-          width: 400,
+          minWidth: '30%',
           fitColumn: true,
           prop: props.showType
         },
         {
           label: $t('$trend_table3'),
-          width: 400,
+          minWidth: '30%',
           fitColumn: true,
           prop: props.showType + '_share'
         }

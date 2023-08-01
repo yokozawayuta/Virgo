@@ -335,30 +335,33 @@ export default defineComponent({
 </script>
 <style lang="scss" scoped>
 .mainBox {
-  border: 1px solid #cccccc;
-  padding: 0 20px 20px 20px;
   background: white;
+  border: 1px solid #ccc;
+  padding: 0 20px 20px;
 }
+
 .tab {
-  padding: 10px;
-  border: 1px solid #cccccc;
-  font-weight: 700;
-  color: #777777;
+  align-items: center;
   background: white;
+  border: 1px solid #ccc;
+  bottom: -1px;
+  color: #777;
   cursor: pointer;
   display: flex;
-  align-items: center;
+  font-weight: 700;
+  padding: 10px;
   position: relative;
-  bottom: -1px;
+
   i {
     font-size: 16px;
   }
 }
 
 .active {
+  border-bottom: 0;
   border-top: 2px solid #0f55ad;
   color: #0f55ad;
-  border-bottom: 0;
+
   i {
     color: #0f55ad;
   }

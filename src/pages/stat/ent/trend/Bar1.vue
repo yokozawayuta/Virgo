@@ -107,8 +107,7 @@ export default {
       const legend = []
       const seriesData = []
       const yAxisData = []
-
-      const trend = props.data.total_data.condition_sum.trend
+      const trend = props.data.total_data?.condition_sum?.trend || []
       const label =
         props.showType === 'sales' ? $t('$trend_bar6') : $t('$trend_bar7')
       legend.push({
@@ -157,13 +156,14 @@ export default {
 </script>
 <style scoped lang="scss">
 .title {
-  display: flex;
   align-items: center;
+  display: flex;
 }
+
 .total {
+  font-size: 16px;
+  font-weight: 600;
   padding-top: 20px;
   text-align: center;
-  font-weight: 600;
-  font-size: 16px;
 }
 </style>

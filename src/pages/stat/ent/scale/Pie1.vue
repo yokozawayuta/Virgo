@@ -28,6 +28,13 @@
       >
         <NormalBtn
           class="btn"
+          label="XLS ALL"
+          iconLeft="fas fa-download"
+          @click.stop="emitDownload('xls_all')"
+          v-if="getAllAuthEnt('XLSall')"
+        ></NormalBtn>
+        <NormalBtn
+          class="btn"
           label="XLS DL"
           iconLeft="fas fa-download"
           @click.stop="emitDownload('xls')"
@@ -37,13 +44,6 @@
           label="CSV DL"
           iconLeft="fas fa-download"
           @click.stop="emitDownload('csv')"
-        ></NormalBtn>
-        <NormalBtn
-          class="btn"
-          label="XLS ALL"
-          iconLeft="fas fa-download"
-          @click.stop="emitDownload('xls_all')"
-          v-if="getAllAuthEnt('XLSall')"
         ></NormalBtn>
       </template>
     </ChartFrame>
@@ -132,7 +132,9 @@ export default {
       const list = cloneDeep(props.data.list)
       const data = []
       if (props.containOther) {
-        list.push(props.data.total_data.other_sum)
+        if (props.data.total_data) {
+          list.push(props.data.total_data.other_sum)
+        }
       }
       list.forEach((item) => {
         data.push({ value: item[props.showType], name: item.title })
@@ -178,14 +180,16 @@ export default {
 </script>
 <style scoped lang="scss">
 .title {
-  display: flex;
   align-items: center;
+  display: flex;
 }
+
 .total {
+  font-weight: 600;
   padding-top: 20px;
   text-align: center;
-  font-weight: 600;
 }
+
 .btn {
   margin-right: 8px;
 }

@@ -542,14 +542,16 @@ export default {
         'calculation',
         computed(
           () =>
-            ['rakuten', 'amazon'].includes(props.market) &&
             ['ent'].includes(props.type) &&
             (props.market === 'amazon'
               ? getAllAuthEnt('AmazonCalculationOrigin') ||
                 getAllAuthEnt('AmazonCalculationFormal') ||
                 getAllAuthEnt('AmazonCalculationBeta')
-              : getAllAuthEnt('RakutenCalculationV1') ||
-                getAllAuthEnt('RakutenCalculationV2'))
+              : props.market === 'rakuten'
+              ? getAllAuthEnt('RakutenCalculationV1') ||
+                getAllAuthEnt('RakutenCalculationV2')
+              : getAllAuthEnt('YahooCalculationV1') ||
+                getAllAuthEnt('YahooCalculationV2'))
         )
       ],
       [
@@ -637,6 +639,24 @@ export default {
         rDefault = 'v2'
       }
 
+      const ylist = []
+      let yDefault = ''
+
+      if (getAllAuthEnt('YahooCalculationV1')) {
+        ylist.push({ label: $t('$condition35'), value: 'v1' })
+        yDefault = 'v1'
+      }
+      if (getAllAuthEnt('YahooCalculationV2')) {
+        ylist.push({ label: $t('$condition36'), value: 'v2' })
+        yDefault = 'v2'
+      }
+      if (getAllAuthEnt('YahooCalculationV1Default')) {
+        yDefault = 'v1'
+      }
+      if (getAllAuthEnt('YahooCalculationV2Default')) {
+        yDefault = 'v2'
+      }
+
       calculationMap = new Map([
         [
           'amazon',
@@ -652,6 +672,14 @@ export default {
             list: rlist,
             tooltip: '',
             default: rDefault
+          }
+        ],
+        [
+          'yahoo',
+          {
+            list: ylist,
+            tooltip: '',
+            default: yDefault
           }
         ]
       ])
@@ -1099,18 +1127,18 @@ export default {
     }
 
     const statMap = {
-      rakuten: getAllAuthPro('StatController')
+      rakuten: getAllAuthPro('StatSimpleController')
         ? !getAllAuthPro('StatSimpleInvisible')
         : !getAllAuthPro('StatInvisible'),
-      yahoo: getAllAuthPro('StatController')
+      yahoo: getAllAuthPro('StatSimpleController')
         ? !getAllAuthPro('YahooStatSimpleInvisible')
         : !getAllAuthPro('YahooStatInvisible'),
 
-      amazon: getAllAuthPro('StatController')
+      amazon: getAllAuthPro('StatSimpleController')
         ? !getAllAuthPro('AmazonStatSimpleInvisible')
         : !getAllAuthPro('AmazonStatInvisible'),
 
-      amazontree: getAllAuthPro('StatController')
+      amazontree: getAllAuthPro('StatSimpleController')
         ? !getAllAuthPro('AmazonStatSimpleInvisible')
         : !getAllAuthPro('AmazonStatInvisible')
     }
@@ -1400,46 +1428,51 @@ export default {
 </script>
 <style lang="scss" scoped>
 .condition {
-  width: 100%;
-  padding: 15px;
   background: white;
-  margin-bottom: 20px;
-  border: 0px solid transparent;
+  border: 0 solid transparent;
   border-radius: 4px;
-  -webkit-box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
+  margin-bottom: 20px;
+  padding: 15px;
+  width: 100%;
+
   h6 {
-    margin: 0;
     color: #337ab7;
+    cursor: pointer;
     font-size: 15px;
     font-weight: 700;
-    cursor: pointer;
+    margin: 0;
+
     &:hover {
       text-decoration: underline;
     }
   }
+
   div p {
-    display: flex;
     align-items: center;
+    display: flex;
   }
 
   p {
-    margin-bottom: 0px;
     color: #333;
-    font-weight: bold;
     font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 0;
   }
 
   :deep(.el-select) {
     width: 100%;
   }
+
   :deep(.el-input__wrapper) {
     border-radius: 4px;
   }
+
   :deep(.el-radio) {
     color: #333;
-    font-weight: bold;
     font-size: 14px;
+    font-weight: bold;
     margin-right: 5px;
   }
 
@@ -1449,51 +1482,51 @@ export default {
   }
 
   :deep(.el-tree-node) {
-    position: relative;
     padding-left: 16px;
+    position: relative;
   }
 
   :deep(.el-tree-node__children) {
     // padding-left: 16px;
   }
 
-  :deep(.el-tree-node :last-child:before) {
+  :deep(.el-tree-node :last-child::before) {
     height: 38px;
   }
 
-  :deep(.el-tree > .el-tree-node:before) {
+  :deep(.el-tree > .el-tree-node::before) {
     border-left: none;
   }
 
-  :deep(.el-tree > .el-tree-node:after) {
+  :deep(.el-tree > .el-tree-node::after) {
     border-top: none;
   }
 
-  :deep(.el-tree-node:before) {
+  :deep(.el-tree-node::before) {
+    border-width: 1px;
     content: '';
     left: 10px;
     position: absolute;
     right: auto;
-    border-width: 1px;
   }
 
-  :deep(.el-tree-node:after) {
+  :deep(.el-tree-node::after) {
+    border-width: 1px;
     content: '';
     left: 10px;
     position: absolute;
     right: auto;
-    border-width: 1px;
   }
 
-  :deep(.el-tree-node:before) {
+  :deep(.el-tree-node::before) {
     border-left: 1px dashed #ddd;
-    bottom: 0px;
+    bottom: 0;
     height: 100%;
     top: -26px;
     width: 1px;
   }
 
-  :deep(.el-tree-node:after) {
+  :deep(.el-tree-node::after) {
     border-top: 1px dashed #ddd;
     height: 20px;
     top: 12px;
@@ -1503,6 +1536,7 @@ export default {
   :deep(.el-tree-node__content) {
     padding-left: 0 !important;
   }
+
   :deep(.el-tree) {
     margin-left: -14px;
   }
@@ -1522,9 +1556,9 @@ export default {
   //   color: #0d54ac;
   // }
   :deep(.is-leaf) {
-    visibility: hidden;
     padding: 0 3px;
-    width: 0px;
+    visibility: hidden;
+    width: 0;
   }
 
   // :deep(.el-tree-node__expand-icon.expanded) {
@@ -1539,23 +1573,27 @@ export default {
     color: #0d54ac;
     padding: 2px 4px;
   }
+
   :deep(
       .el-tree--highlight-current
         .el-tree-node.is-current
         > .el-tree-node__content
     ) {
     background: #f0f0f0;
+
     span {
       color: black;
     }
   }
+
   :deep(.btnInput .el-button) {
     background-color: #5bc0de;
     border: none;
   }
+
   :deep(.btnInput .el-input__wrapper) {
-    border-top-right-radius: 0;
     border-bottom-right-radius: 0;
+    border-top-right-radius: 0;
   }
 
   :deep(.tree) {
@@ -1566,14 +1604,16 @@ export default {
   }
 
   .expand {
-    color: #23527c;
-    font-size: 12px;
-    display: flex;
     align-items: center;
+    color: #23527c;
+    cursor: pointer;
+    display: flex;
+    font-size: 12px;
+
     img {
       width: 15px;
     }
-    cursor: pointer;
+
     &:hover {
       text-decoration: underline;
     }
@@ -1582,19 +1622,23 @@ export default {
   :deep(.el-tree-node) {
     white-space: normal;
   }
+
   :deep(.el-tree-node__content) {
-    height: unset;
     align-items: flex-start;
+    height: unset;
   }
 }
+
 .item {
   color: #0d54ac;
-  font-size: 12px;
   cursor: pointer;
+  font-size: 12px;
+
   &:hover {
     text-decoration: underline;
   }
 }
+
 .errorMsg {
   text-align: center;
 }

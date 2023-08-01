@@ -717,15 +717,31 @@ export default {
             !getAllAuthPro('AmazonStatSimpleInvisible')
         }
       }
-      allAuthLoaded.value = true
+    }
+    function handleVersion(version) {
+      localStorage.setItem('-version', version)
     }
 
     async function initAuth() {
+      const authRes = await getAllAuth()
+      if (authRes.data.code === 20000) {
+        const resData = authRes.data.data
+        handleAuth(resData)
+        handleVersion(authRes.data.authVersion)
+      }
+
       const res = await getNotices()
 
       if (res.data.code === 20000) {
         noticeMessage.value = res.data.data
       }
+
+      const params = JSON.stringify({
+        authData: authRes.data.data,
+        noticeMessage: res.data.data
+      })
+      const key = '-htua'
+      localStorage.setItem(key, btoa(params))
 
       const dateRes = await getDateRange()
       if (dateRes.data.code === 20000) {
@@ -743,31 +759,23 @@ export default {
         document.cookie = `${key}=${params}; expires=Thu, 18 Dec 2043 12:00:00 GMT; path=/; secure: true`
       }
 
-      const authRes = await getAllAuth()
-      if (authRes.data.code === 20000) {
-        const resData = authRes.data.data
-        handleAuth(resData)
-      }
-
-      const params = JSON.stringify({
-        authData: authRes.data.data,
-        noticeMessage: res.data.data
-      })
-      const key = '-auth'
-      localStorage.setItem(key, params)
+      allAuthLoaded.value = true
     }
     function clearLocalStorage() {
       for (let i = 0; i < localStorage.length; i++) {
-        if (localStorage.key(i).includes('-auth')) {
+        if (localStorage.key(i).includes('-htua')) {
           localStorage.removeItem(localStorage.key(i))
         }
       }
+
+      localStorage.removeItem('-version')
     }
     async function getBaseAuth() {
-      const localStorageAuth = localStorage.getItem('-auth')
-      if (localStorage.getItem('-auth') != null) {
+      const localStorageAuth = atob(localStorage.getItem('-htua'))
+      if (localStorage.getItem('-htua') != null) {
         noticeMessage.value = JSON.parse(localStorageAuth).noticeMessage
         handleAuth(JSON.parse(localStorageAuth).authData)
+        allAuthLoaded.value = true
       } else {
         clearLocalStorage()
         await initAuth()
@@ -1100,8 +1108,8 @@ export default {
         tab.value = 'item'
       } else if (route.path.indexOf('/statEnt') > -1) {
         if (
-          !authVisibleMap.value.rakuten.stat &&
-          authVisibleMap.value.rakuten.ent
+          !authVisibleMap.value[market.value].stat &&
+          authVisibleMap.value[market.value].ent
         ) {
           tab.value = 'ent'
         } else {
@@ -1165,9 +1173,11 @@ export default {
 .footer {
   background: #0d54ac;
 }
+
 .header {
   background: $dark;
 }
+
 .footer,
 .container {
   padding-left: 19px;
@@ -1177,113 +1187,125 @@ export default {
 .container {
   padding-bottom: 39px !important;
 }
+
 .logo {
   height: 30px;
 }
 
 .market {
-  color: black;
   background-color: white;
+  color: black;
   font-size: 14px;
   font-weight: normal;
   margin-right: 15px;
   width: 92px;
 }
+
 .user {
-  font-weight: normal;
   color: #9d9d9d;
   font-size: 14px;
+  font-weight: normal;
   margin-right: 10px;
 }
+
 .user:hover {
   color: white;
 }
-.footer-btn {
-  color: rgba(255, 255, 255, 0.6);
-  padding: 17px 15px;
 
+.footer-btn {
+  color: rgb(255 255 255 / 60%);
+  padding: 17px 15px;
   text-decoration: none;
 }
 
 .footer-btn:hover {
-  background-color: rgba(17, 107, 219, 0.8);
+  background-color: rgb(17 107 219 / 80%);
 }
 
 .navigate {
+  background-color: white;
   background-image: linear-gradient(
     to right bottom,
-    rgba(15, 96, 196, 0.8) 0%,
-    rgba(13, 84, 172, 0.8) 100%
+    rgb(15 96 196 / 80%) 0%,
+    rgb(13 84 172 / 80%) 100%
   );
-  background-color: white;
 }
 
 .imgPadding {
   padding: 10px 15px 5px 0;
 }
+
 .serviceTime {
-  width: 165px;
-  padding: 15px;
   color: #9d9d9d;
   font-size: 13px;
+  padding: 15px;
+  width: 165px;
 }
+
 .serviceTime:hover {
   color: white;
   cursor: pointer;
 }
 
 :deep(.user .q-icon) {
-  margin-left: 0;
   font-size: 17px;
+  margin-left: 0;
 }
+
 :deep(.market .q-icon) {
-  margin-left: 0;
   font-size: 17px;
+  margin-left: 0;
 }
 
 :deep(.mqitem) {
-  padding: 4px 20px;
   font-size: 14px;
-  min-height: unset;
   line-height: unset !important;
+  min-height: unset;
+  padding: 4px 20px;
 }
+
 :deep(.mqitem:hover) {
-  background-color: rgba(13, 84, 172);
+  background-color: rgb(13 84 172);
   color: #fff;
+
   a {
     color: #fff;
   }
+
   span {
     color: #fff;
   }
 }
+
 .menu {
-  font-size: 14px;
   color: white;
+  font-size: 14px;
 }
+
 .nav {
+  background-color: white;
   background-image: linear-gradient(
     to right bottom,
-    rgba(15, 96, 196, 0.8) 0%,
-    rgba(13, 84, 172, 0.8) 100%
+    rgb(15 96 196 / 80%) 0%,
+    rgb(13 84 172 / 80%) 100%
   );
-  background-color: white;
   padding: 0 30px;
 }
+
 .nav .navItem {
+  color: white;
+  cursor: pointer;
+  display: inline-block;
   max-width: 198px;
-  width: 8.33333%;
   min-width: 121px;
   padding: 14px 0;
   text-align: center;
-  cursor: pointer;
-  display: inline-block;
   text-decoration: none;
-  color: white;
+  width: 8.33333%;
 }
 
 .nav .navItem:hover {
-  background-color: rgba(13, 84, 172, 0.8);
+  background-color: rgb(13 84 172 / 80%);
 }
 
 .nav .navItemActive {
@@ -1291,32 +1313,38 @@ export default {
 }
 
 .noDecoration {
-  text-decoration: none;
   color: black;
+  text-decoration: none;
   width: 100%;
 }
+
 .logout {
   border-top: 2px solid #eee;
 }
+
 .mlist {
-  margin-top: 5px;
   margin-bottom: 5px;
+  margin-top: 5px;
 }
+
 .marketActive {
   background-color: #0d54ac;
+
   a {
     color: #fff;
   }
 }
+
 .market:hover {
-  background-color: rgba(13, 84, 172, 0.8);
-  color: #fff;
+  background-color: rgb(13 84 172 / 80%);
   border: 1px solid white;
+  color: #fff;
 }
 
 .mbgBlue {
   background: #0c4d9e;
 }
+
 .mbgWhite {
   background: #f6f5f6;
 }

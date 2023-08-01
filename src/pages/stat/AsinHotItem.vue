@@ -412,12 +412,18 @@ export default {
         state.tableData.push(obj)
       })
       const TotalArr = []
-      TotalArr.push(
-        data.total_data.top_sum,
-        data.total_data.condition_sum,
-        data.total_data.category_sum,
-        data.total_data.category_sum_cut
-      )
+      if (data.total_data) {
+        state.isNeedTotal = true
+        TotalArr.push(
+          data.total_data.top_sum,
+          data.total_data.condition_sum,
+          data.total_data.category_sum,
+          data.total_data.category_sum_cut
+        )
+      } else {
+        state.isNeedTotal = false
+      }
+
       TotalArr.forEach((item) => {
         const obj = {
           index: item.index,
@@ -527,23 +533,23 @@ export default {
     function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
       if (getAllAuthEnt('AsinVisble')) {
         if (columnIndex === 4) {
-          if (rowIndex >= state.tableData.length - 4) {
+          if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
             return [1, 3]
           }
         }
         if (columnIndex === 6 || columnIndex === 5) {
-          if (rowIndex >= state.tableData.length - 4) {
+          if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
             return [0, 0]
           }
         }
       } else {
         if (columnIndex === 4) {
-          if (rowIndex >= state.tableData.length - 4) {
+          if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
             return [1, 2]
           }
         }
         if (columnIndex === 5) {
-          if (rowIndex >= state.tableData.length - 4) {
+          if (rowIndex >= state.tableData.length - 4 && state.isNeedTotal) {
             return [0, 0]
           }
         }
@@ -579,37 +585,41 @@ export default {
 <style scoped lang="scss">
 .mainBox {
   margin-top: -20px;
+
   :deep(.main) {
+    padding: 0;
     width: 100%;
-    padding: 0px;
   }
 }
 
 .frame-title {
   :deep(.main) {
-    width: calc(100% - 30px);
     margin: 0 15px !important;
+    width: calc(100% - 30px);
   }
 }
+
 .el-col {
-  padding: 0 15px;
   font-size: 12px;
+  padding: 0 15px;
 }
 
 .category {
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  align-items: center;
   justify-content: flex-start;
+
   .question-mark {
+    background: url("src/assets/img/question-mark.png") no-repeat;
+    cursor: pointer;
     display: inline-block;
-    width: 19px;
     height: 22px;
     margin: 0 2px;
-    background: url(src/assets/img/question-mark.png) no-repeat;
-    cursor: pointer;
     vertical-align: middle;
+    width: 19px;
   }
+
   .text-black {
     margin-left: 400px;
   }

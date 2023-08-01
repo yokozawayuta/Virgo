@@ -63,9 +63,9 @@ export default defineComponent({
 
     const generateMonthOption = () => {
       const now = new Date()
-      const last12Month = new Date()
-      last12Month.setMonth(last12Month.getMonth() - 11)
-      const range = getMonthsInRange(last12Month, now)
+      const last14Month = new Date()
+      last14Month.setMonth(last14Month.getMonth() - 13)
+      const range = getMonthsInRange(last14Month, now)
       state.monthOption = range.map((item) => {
         return {
           label: item,

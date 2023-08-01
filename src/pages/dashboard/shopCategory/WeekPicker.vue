@@ -64,7 +64,7 @@
       </div>
       <div
         class="dialog-btn"
-        style="width: 160px; margin-left: 50px"
+        style=" margin-left: 50px;width: 160px"
         @click="confirm('StartDialog')"
       >
         {{ $t('$dashboard_shopCategory_4') }}
@@ -111,7 +111,7 @@
       </div>
       <div
         class="dialog-btn"
-        style="width: 160px; margin-left: 50px"
+        style=" margin-left: 50px;width: 160px"
         @click="confirm('EndDialog')"
       >
         {{ $t('$dashboard_shopCategory_4') }}
@@ -307,39 +307,46 @@ export default {
 </script>
 <style lang="scss" scoped>
 .week {
-  width: 200px;
+  align-items: center;
   border-bottom: 1px solid #ccc;
   display: flex;
   justify-content: space-around;
-  align-items: center;
+  width: 200px;
+
   .week-change {
     padding: 5px 10px;
+
     &:hover {
       cursor: pointer;
     }
   }
 }
+
 .split {
   padding: 5px 30px;
 }
+
 .dialog-week-change {
-  padding: 1px 6px;
   border: 1px solid #ccc;
+  padding: 1px 6px;
+
   &:hover {
     cursor: pointer;
   }
 }
+
 :deep(.el-input) {
   height: 27px;
 }
 
 .dialog-btn {
-  display: inline-block;
   background-color: #1da8fc;
-  color: #fff;
-  margin-top: 12px;
   border-radius: 3px;
+  color: #fff;
+  display: inline-block;
+  margin-top: 12px;
   text-align: center;
+
   &:hover {
     cursor: pointer;
   }

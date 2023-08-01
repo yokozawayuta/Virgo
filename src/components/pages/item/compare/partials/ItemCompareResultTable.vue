@@ -40,7 +40,7 @@
       </template>
     </ChartFrame>
   </div>
-  <p class="q-mt-xs caption">
+  <p class="q-mt-xs caption" :class="[market == 'amazon' ? 'hide' : '']">
     {{ $t('$compareCaption') }}
   </p>
 </template>
@@ -66,10 +66,10 @@ export default defineComponent({
     NButton
   },
   provides: [],
-  props: {},
+  props: ['isShop'],
   emits: ['download', 'emitSearch'],
   injnects: ['monthlySalesResult', 'checkedUniqueItemCodes'],
-  setup(_, { emit }) {
+  setup(props, { emit }) {
     const router = useRouter()
     const route = useRoute()
     const state = reactive({
@@ -120,6 +120,7 @@ export default defineComponent({
     }
     const generateName = () => {
       const all = []
+
       all.push(
         // checkbox
         {
@@ -140,7 +141,16 @@ export default defineComponent({
               class: 'each-check',
               style: 'transform: scale(1.4);'
             })
-            return vnode
+            return h(
+              ElTooltip,
+              {
+                content: $t('$displayToggleSwitch'),
+                effect: 'light',
+                offset: 1,
+                'popper-class': 'tooltip'
+              },
+              () => [h(vnode)]
+            )
           }
         },
         // operation
@@ -163,13 +173,23 @@ export default defineComponent({
                   {
                     class: 'shop-operate',
                     onClick: () => {
+                      const myState = {
+                        catalogId: state.catalogId,
+                        catalogTitle: state.catalogTitle,
+                        item_title: scope.item_title,
+                        unique_item_code: scope.unique_item_code
+                      }
                       const query = {
                         Cpage: state.market,
                         catalogId: state.catalogId,
                         unique_item_code: scope.unique_item_code,
                         platform_shop_code: ''
                       }
-                      linkTo('itemRankTrend', query)
+                      if (state.market !== 'amazon') {
+                        linkTo('itemRankTrend', myState, query)
+                      } else {
+                        linkTo('itemPriceTrend', myState, query)
+                      }
                     }
                   },
                   $t('$shop_operate')
@@ -240,37 +260,14 @@ export default defineComponent({
               ]
             )
           }
-        },
-        // shop name
-        {
-          label: $t('$shopName'),
-          width: 100,
-          fixed: true,
-          prop: 'shop_url',
-          render(h, scope) {
-            return h(
-              ElTooltip,
-              {
-                content: $t('$externalLink'),
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [
-                h('div', {}, [
-                  h(
-                    'a',
-                    { target: '_blank', href: scope.shop_url },
-                    h(Vhtml, {
-                      msg: scope.shop_title
-                    })
-                  )
-                ])
-              ]
-            )
-          }
         }
       )
+      if (state.market === 'amazon' && !props.isShop) {
+        all.splice(5, 1)
+      }
+      if (state.market === 'amazon' && props.isShop) {
+        all.splice(0, 1)
+      }
       const dates = state.result.dates
       const monthsObject = {}
       dates.forEach((month, index) => {
@@ -316,8 +313,8 @@ export default defineComponent({
     const count = () => {
       return i++
     }
-    const linkTo = (name, query) => {
-      router.push({ name, query })
+    const linkTo = (name, state, query) => {
+      router.push({ name, state, query })
     }
 
     const emitSearch = () => {
@@ -367,5 +364,9 @@ export default defineComponent({
   color: #666;
   font-size: 12px;
   margin-bottom: 0;
+}
+
+.hide {
+  display: none;
 }
 </style>

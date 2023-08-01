@@ -1,7 +1,7 @@
 <template>
   <ConditionFrame>
     <el-row>
-      <el-col :span="4" style="min-width: 160px">
+      <el-col :span="3" style="min-width: 160px">
         <NStatSelect
           v-model="segment_type"
           :dataList="segment"

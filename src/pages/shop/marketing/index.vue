@@ -113,26 +113,28 @@ export default {
           { title: $t('$shopAnalysis') },
           { title: $t('$shop_all'), path: 'shopList' }
         )
-        if (route.currentRoute.value.path.indexOf('/analysisItemList') > -1) {
+        if (route.currentRoute.value.path.indexOf('/ad/itemList') > -1) {
           state.tab = '1'
           state.breadCrumb.push({
             title: state.date + '  ' + $t('$itemAdvertisement')
           })
         } else if (
-          route.currentRoute.value.path.indexOf('/analysisShopAd') > -1
+          route.currentRoute.value.path.indexOf('/ad/shopAdList') > -1
         ) {
           state.tab = '2'
           state.breadCrumb.push({
             title: state.date + '  ' + $t('$shop_tableName9')
           })
         } else if (
-          route.currentRoute.value.path.indexOf('/analysisItemAd') > -1
+          route.currentRoute.value.path.indexOf('/ad/itemAdList') > -1
         ) {
           state.tab = '3'
           state.breadCrumb.push({
             title: state.date + '  ' + $t('$shop_item_ads')
           })
-        } else if (route.currentRoute.value.path.indexOf('/marketTrack') > -1) {
+        } else if (
+          route.currentRoute.value.path.indexOf('/ad/itemTrack') > -1
+        ) {
           state.tab = '4'
           state.breadCrumb.push({ title: state.date + '  ' + $t('$trackItem') })
         }
@@ -270,16 +272,16 @@ export default {
 </script>
 <style lang="scss" scoped>
 .content {
+  background: #fff;
+  border: 1px solid #ccc;
   min-height: 500px;
-  background: #ffffff;
-  border: 1px solid #cccccc;
   padding: 20px;
 }
 
 .mainBox {
-  border: 1px solid transparent;
-  padding: 20px 10px 60px;
   background: white;
+  border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
+  padding: 20px 10px 60px;
 }
 </style>

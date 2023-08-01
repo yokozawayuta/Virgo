@@ -156,6 +156,8 @@ export default {
       mergedOption.legend.selected = {}
       mergedOption.legend.show = true
       mergedOption.legend.bottom = 0
+      mergedOption.legend.itemHeight = 8
+      mergedOption.legend.itemWidth = 14
 
       state.legend.forEach((item) => {
         mergedOption.legend.selected[item.title] = item.isActive
@@ -182,21 +184,23 @@ export default {
 </script>
 <style scoped lang="scss">
 .title {
-  display: flex;
   align-items: center;
+  display: flex;
 
   .tooltip {
     height: 45px;
     vertical-align: middle;
+
     :deep(.q-icon) {
       color: white !important;
     }
   }
 }
+
 .total {
+  font-size: 16px;
+  font-weight: 600;
   padding-top: 20px;
   text-align: center;
-  font-weight: 600;
-  font-size: 16px;
 }
 </style>
