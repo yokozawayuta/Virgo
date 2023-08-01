@@ -113,7 +113,8 @@ import {
   ref,
   watch,
   toRaw,
-  nextTick
+  nextTick,
+  computed
 } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
@@ -962,6 +963,15 @@ export default defineComponent({
       state.unique_item_codes.splice(index3, 1)
     }
 
+    const TrialTask = computed(() =>
+      store.getters['example/getAllAuthPro']('TrialTask')
+    )
+    const ServicePackSuperAdmin = computed(() =>
+      store.getters['example/getAllAuthPro']('ServicePackSuperAdmin')
+    )
+    const ServicePackAdmin = computed(() =>
+      store.getters['example/getAllAuthPro']('ServicePackAdmin')
+    )
     const openDialog = () => {
       if (state.unique_item_codes.length > 0) {
         const today = dayjs()
@@ -978,7 +988,9 @@ export default defineComponent({
             }
           })
         })
-        if (count > 0) {
+        if (TrialTask.value || ServicePackSuperAdmin || ServicePackAdmin) {
+          state.showDialog = true
+        } else if (count > 0) {
           const title = state.catalogTitle ? state.catalogTitle : 'ALL'
           ElMessage.error(
             $t('$deleteCatalogError', {
@@ -1036,7 +1048,6 @@ export default defineComponent({
         params.cid_path = info
       } else if (type === 'download') {
         const outputData = await getItemListData()
-        console.log(outputData)
         download(outputData, info)
       }
       queryData(1, true)
@@ -1045,9 +1056,6 @@ export default defineComponent({
     const getItemListData = async () => {
       params.page_size = totalNum.value
       const { data } = await getItemList(params)
-
-      console.log(data)
-
       const header = [
         'item_code',
         '商品名',
@@ -1198,6 +1206,7 @@ export default defineComponent({
     })
 
     return {
+      TrialTask,
       unescapeHtml,
       generateNgList,
       resize,

@@ -525,7 +525,6 @@ export default defineComponent({
         const findArray = state.categoryListLv1.find(
           (item) => item.value === state.categoryLv1
         )
-        console.log(findArray.is_parent)
         if (findArray.is_parent) {
           state.isShowLv2 = true
         }

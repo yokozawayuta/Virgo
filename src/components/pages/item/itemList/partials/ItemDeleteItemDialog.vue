@@ -8,7 +8,7 @@
     >
       <span v-if="checkedName.length == 1">
         <span v-for="(item, index) in checkedName" :key="index">
-          {{ trim(item) }}
+          {{ unescapeHtml(trim(item)) }}
           <span v-if="index != Object.keys(checkedName).length - 1">・</span>
         </span>
       </span>
@@ -65,7 +65,34 @@ export default defineComponent({
         return string
       }
     }
+
+    const unescapeHtml = (str) => {
+      if (typeof str !== 'string') return str
+
+      const patterns = {
+        '&lt;': '<',
+        '&gt;': '>',
+        '&amp;': '&',
+        '&quot;': '"',
+        '&#x27;': "'",
+        '&#x60;': '`',
+        '&times;': '×',
+        '&plusmn;': '±',
+        '&copy;': '©',
+        '&reg;': '®',
+        '&yen;': '¥',
+        '&deg;': '°'
+      }
+      return str.replace(
+        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg);/g,
+        function (match) {
+          return patterns[match]
+        }
+      )
+    }
+
     return {
+      unescapeHtml,
       trim,
       isShow,
       delItem,

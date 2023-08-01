@@ -113,7 +113,8 @@ import {
   ref,
   watch,
   toRaw,
-  nextTick
+  nextTick,
+  computed
 } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
@@ -881,7 +882,15 @@ export default defineComponent({
       const index3 = state.unique_item_codes.indexOf(uniqueItemCode)
       state.unique_item_codes.splice(index3, 1)
     }
-
+    const TrialTask = computed(() =>
+      store.getters['example/getAllAuthPro']('TrialTask')
+    )
+    const ServicePackSuperAdmin = computed(() =>
+      store.getters['example/getAllAuthPro']('ServicePackSuperAdmin')
+    )
+    const ServicePackAdmin = computed(() =>
+      store.getters['example/getAllAuthPro']('ServicePackAdmin')
+    )
     const openDialog = () => {
       if (state.unique_item_codes.length > 0) {
         const today = dayjs()
@@ -898,7 +907,9 @@ export default defineComponent({
             }
           })
         })
-        if (count > 0) {
+        if (TrialTask.value || ServicePackSuperAdmin || ServicePackAdmin) {
+          state.showDialog = true
+        } else if (count > 0) {
           const title = state.catalogTitle ? state.catalogTitle : 'ALL'
           ElMessage.error(
             $t('$deleteCatalogError', {
