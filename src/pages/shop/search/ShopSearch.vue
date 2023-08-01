@@ -53,12 +53,7 @@
                 </el-form-item>
               </el-col>
             </el-row>
-            <el-row
-              v-if="
-                getAllAuthPro('Version20150605') ||
-                getAllAuthPro(categorySearchAuth[condition.market])
-              "
-            >
+            <el-row>
               <el-col :span="24">
                 <el-form-item
                   :label="$t('$shop_search_43')"
@@ -116,11 +111,7 @@
                 colorType="white"
                 class="btn-margin-left"
                 @click="hanldeDownload('xls')"
-                v-if="
-                  (getAllAuthPro('Version20150605') ||
-                    getAllAuthPro(categorySearchAuth[condition.market])) &&
-                  !getAllAuthPro('CsvDownloadForbidden')
-                "
+                v-if="!getAllAuthPro('CsvDownloadForbidden')"
               >
                 <q-icon name="fas fa-download"></q-icon>
                 XLS DL
@@ -129,11 +120,7 @@
                 colorType="white"
                 class="btn-margin-left"
                 @click="hanldeDownload('csv')"
-                v-if="
-                  (getAllAuthPro('Version20150605') ||
-                    getAllAuthPro(categorySearchAuth[condition.market])) &&
-                  !getAllAuthPro('CsvDownloadForbidden')
-                "
+                v-if="!getAllAuthPro('CsvDownloadForbidden')"
               >
                 <q-icon name="fas fa-download"></q-icon>
                 CSV DL
@@ -208,14 +195,14 @@
             <div class="dialog-footer" style="margin-bottom: 1.75em">
               <NButton
                 colorType="orange"
-                style=" color: black;width: 120px"
+                style="color: black; width: 120px"
                 @click="cancelDialog('dialogShow')"
               >
                 Cancel
               </NButton>
               <NButton
                 colorType="orange"
-                style=" color: black;width: 120px"
+                style="color: black; width: 120px"
                 @click="addNoticeShop"
                 class="q-ml-md"
               >
@@ -241,7 +228,7 @@
             <div class="dialog-footer">
               <NButton
                 colorType="orange"
-                style=" color: black;width: 120px"
+                style="color: black; width: 120px"
                 @click="apiDialogBtnFunc"
               >
                 OK
@@ -295,12 +282,6 @@ export default {
   },
   setup() {
     const route = useRoute()
-
-    const categorySearchAuth = {
-      rakuten: 'CategorySearch',
-      yahoo: 'YahooCategorySearch',
-      amazon: 'AmazonCategorySearch'
-    }
 
     const state = reactive({
       condition: {
@@ -554,12 +535,6 @@ export default {
 
     function getTableName() {
       state.tableName = cloneDeep(tableNameList)
-      if (
-        !getAllAuthPro('Version20150605') &&
-        !getAllAuthPro(categorySearchAuth[state.condition.market])
-      ) {
-        state.tableName.splice(7, 1)
-      }
       if (state.condition.market === 'amazon') {
         state.tableName.splice(1, 1)
       }
@@ -577,11 +552,7 @@ export default {
           shop_title: item.shop_title,
           shop_url: item.shop_url,
           region: item.region,
-          hot_item_sales:
-            getAllAuthPro('Version20150605') ||
-            getAllAuthPro(categorySearchAuth[state.condition.market])
-              ? numFormat(item.hot_item_sales / 1000)
-              : '',
+          hot_item_sales: numFormat(item.hot_item_sales / 1000),
           shop_noticeable: item.shop_noticeable,
           shop_noticed: item.shop_noticed,
           is_checked: false
@@ -592,14 +563,8 @@ export default {
             state.condition.market,
             item2.item_image
           )
-          if (
-            !getAllAuthPro('Version20150605') &&
-            !getAllAuthPro(categorySearchAuth[state.condition.market])
-          ) {
-            item2.last_30_sales = '***'
-          } else {
-            item2.last_30_sales = numFormat(item2.last_30_sales / 1000)
-          }
+
+          item2.last_30_sales = numFormat(item2.last_30_sales / 1000)
 
           resultTmp.push({
             ...resultObj,
@@ -719,28 +684,17 @@ export default {
         if (columnIndex === 3 + diff) {
           return { display: 'none' }
         }
-
-        if (
-          getAllAuthPro('Version20150605') ||
-          getAllAuthPro(categorySearchAuth[state.condition.market])
-        ) {
-          row[6 + diff].colSpan = 2
-          row[7 + diff].colSpan = 0
-          if (columnIndex === 7 + diff) {
-            return { display: 'none' }
-          }
+        row[6 + diff].colSpan = 2
+        row[7 + diff].colSpan = 0
+        if (columnIndex === 7 + diff) {
+          return { display: 'none' }
         }
       }
     }
 
     function spanMethod({ row, column, rowIndex, columnIndex }) {
       let colmap = [0, 1, 7, 8]
-      if (
-        !getAllAuthPro('Version20150605') &&
-        !getAllAuthPro(categorySearchAuth[state.condition.market])
-      ) {
-        colmap.splice(2, 1)
-      }
+
       if (state.condition.market === 'amazon') {
         colmap = [0, 6, 7]
       }
@@ -859,7 +813,7 @@ export default {
       goToPath,
       getAllAuthPro,
       scrollIntoView,
-      categorySearchAuth,
+
       formatterNum,
       submitForm
     }
@@ -867,7 +821,7 @@ export default {
 }
 </script>
 <style scoped lang="scss">
-@import url("./search.scss");
+@import url('./search.scss');
 
 :deep(.el-input) {
   width: 200px;
