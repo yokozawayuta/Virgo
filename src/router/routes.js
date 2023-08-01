@@ -354,65 +354,43 @@ const routes = [
           },
           {
             path: 'detail',
-            name: 'detail',
-            redirect: { name: 'error' },
-            children: [
-              {
-                path: 'itemList',
-                name: 'itemList',
-                component: () => import('pages/shop/detail/index.vue')
-              },
-              {
-                path: 'trend',
-                name: 'trend',
-                component: () => import('pages/shop/detail/index.vue')
-              },
-              {
-                path: 'shopTrack',
-                name: 'shopTrack',
-                component: () => import('pages/shop/detail/index.vue')
-              },
-              {
-                path: 'shopDetail',
-                name: 'shopDetail',
-                component: () => import('pages/shop/detail/index.vue')
-              },
-              {
-                path: 'salesTotal',
-                name: 'salesTotal',
-                component: () => import('pages/shop/detail/index.vue')
-              },
-              {
-                path: 'category',
-                name: 'category',
-                component: () => import('pages/shop/detail/index.vue')
-              },
-              {
-                path: 'topItemList',
-                name: 'topItemList',
-                component: () => import('pages/shop/detail/index.vue')
-              },
-              {
-                path: 'analysis',
-                name: 'analysis',
-                component: () => import('pages/shop/detail/index.vue'),
-                beforeRouteEnter(to, from, next) {
-                  if (to.query?.Cpage === 'amazon') {
-                    next({ name: 'error' })
-                  }
-                }
-              },
-              {
-                path: 'trendDetail',
-                name: 'trendDetail',
-                component: () => import('pages/shop/detail/TrendDetail.vue')
-              },
-              {
-                path: 'amazonDetail',
-                name: 'amazonDetail',
-                component: () => import('pages/shop/detail/amazonDetail.vue')
-              }
-            ]
+            name: 'shopDetail',
+            component: () => import('src/pages/shop/detail/index.vue')
+          },
+          {
+            path: 'itemList',
+            name: 'itemList',
+            component: () => import('pages/shop/detail/index.vue')
+          },
+          {
+            path: 'trend',
+            name: 'trend',
+            component: () => import('pages/shop/detail/index.vue')
+          },
+          {
+            path: 'shopTrack',
+            name: 'shopTrack',
+            component: () => import('pages/shop/detail/index.vue')
+          },
+          {
+            path: 'salesTotal',
+            name: 'salesTotal',
+            component: () => import('pages/shop/detail/index.vue')
+          },
+          {
+            path: 'category',
+            name: 'category',
+            component: () => import('pages/shop/detail/index.vue')
+          },
+          {
+            path: 'trendDetail',
+            name: 'trendDetail',
+            component: () => import('pages/shop/detail/TrendDetail.vue')
+          },
+          {
+            path: 'amazonDetail',
+            name: 'amazonDetail',
+            component: () => import('pages/shop/detail/amazonDetail.vue')
           },
           {
             path: 'compare',
@@ -440,33 +418,6 @@ const routes = [
                 component: () => import('pages/shop/shopCompare/index.vue')
               }
             ]
-          },
-          {
-            path: 'marketing',
-            name: 'marketing',
-            redirect: { name: 'analysisItemList' },
-            children: [
-              {
-                path: 'analysisItemList',
-                name: 'analysisItemList',
-                component: () => import('pages/shop/marketing/index.vue')
-              },
-              {
-                path: 'analysisShopAd',
-                name: 'analysisShopAd',
-                component: () => import('pages/shop/marketing/index.vue')
-              },
-              {
-                path: 'analysisItemAd',
-                name: 'analysisItemAd',
-                component: () => import('pages/shop/marketing/index.vue')
-              },
-              {
-                path: 'marketTrack',
-                name: 'marketTrack',
-                component: () => import('pages/shop/marketing/index.vue')
-              }
-            ]
           }
         ]
       },
@@ -484,27 +435,74 @@ const routes = [
             component: () => import('pages/shop/list/Index.vue')
           },
           {
+            path: 'itemList',
+            name: 'topItemList',
+            component: () => import('pages/shop/detail/index.vue'),
+            beforeRouteEnter(to, from, next) {
+              if (to.query?.Cpage === 'amazon') {
+                next({ name: 'error' })
+              }
+            }
+          },
+          {
             path: 'search',
             name: 'marketingSearch',
             component: () => import('pages/shop/search/MarketingSearch.vue')
           },
           {
-            path: 'ads',
-            name: 'ads',
+            path: 'adAnalysis',
+            name: 'analysis',
+            component: () => import('pages/shop/detail/index.vue'),
+            beforeRouteEnter(to, from, next) {
+              if (to.query?.Cpage === 'amazon') {
+                next({ name: 'error' })
+              }
+            }
+          },
+          {
+            path: 'ad',
+            name: 'ad',
+            redirect: { name: 'itemList' },
+            children: [
+              {
+                path: 'itemList',
+                name: 'analysisItemList',
+                component: () => import('pages/shop/marketing/index.vue')
+              },
+              {
+                path: 'shopAdList',
+                name: 'analysisShopAd',
+                component: () => import('pages/shop/marketing/index.vue')
+              },
+              {
+                path: 'itemAdList',
+                name: 'analysisItemAd',
+                component: () => import('pages/shop/marketing/index.vue')
+              },
+              {
+                path: 'itemTrack',
+                name: 'marketTrack',
+                component: () => import('pages/shop/marketing/index.vue')
+              }
+            ]
+          },
+          {
+            path: 'item',
+            name: 'item',
             redirect: { name: 'shopItems' },
             children: [
               {
-                path: 'itemAds',
+                path: 'adList',
                 name: 'itemAds',
                 component: () => import('pages/shop/ads/index.vue')
               },
               {
-                path: 'adsAnalysis',
+                path: 'adAnalysis',
                 name: 'adsAnalysis',
                 component: () => import('pages/shop/ads/index.vue')
               },
               {
-                path: 'itemAdd',
+                path: 'track',
                 name: 'itemAdd',
                 component: () => import('pages/shop/ads/index.vue')
               }

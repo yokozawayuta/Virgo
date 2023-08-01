@@ -117,13 +117,15 @@ export default {
           })
         }
 
-        if (route.currentRoute.value.path.indexOf('/itemAds') > -1) {
+        if (route.currentRoute.value.path.indexOf('/item/adList') > -1) {
           state.tab = '1'
           state.breadCrumb.push({ title: $t('$shop_item_ads') })
-        } else if (route.currentRoute.value.path.indexOf('/adsAnalysis') > -1) {
+        } else if (
+          route.currentRoute.value.path.indexOf('/item/adAnalysis') > -1
+        ) {
           state.tab = '2'
           state.breadCrumb.push({ title: $t('$advertisementAnalysis') })
-        } else if (route.currentRoute.value.path.indexOf('/itemAdd') > -1) {
+        } else if (route.currentRoute.value.path.indexOf('/item/track') > -1) {
           state.tab = '3'
           state.breadCrumb.push({ title: $t('$trackItem') })
         }

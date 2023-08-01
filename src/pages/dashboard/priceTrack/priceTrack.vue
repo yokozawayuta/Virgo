@@ -93,7 +93,7 @@ export default {
       {
         label: $t('$itemName'),
         prop: 'item_title',
-        width: '180',
+        minWidth: '180',
         render(h, scope) {
           if (prop.emptyReport) {
             return <span>{scope.item_title}</span>
@@ -111,7 +111,7 @@ export default {
       {
         label: $t('$category'),
         prop: 'category',
-        minWidth: '280',
+        minWidth: '120',
         render(h, scope) {
           if (scope?.category) {
             return h(
@@ -129,7 +129,7 @@ export default {
       },
       {
         label: $t('$dashboard_price_change'),
-        wdth: '140',
+        width: '140',
         render(h, scope) {
           return h(
             <div class="title-change">
@@ -155,7 +155,7 @@ export default {
       {
         label: $t('$AdjustDate'),
         prop: 'update_date',
-        minWidth: '100'
+        width: '120'
       }
     ]
     function goToItemTrack() {

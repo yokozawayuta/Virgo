@@ -167,7 +167,7 @@ export default {
           { title: $t('$shopAnalysis') },
           { title: $t('$shop_all'), path: 'shopList' }
         )
-        if (route.currentRoute.value.path.indexOf('/itemList') > -1) {
+        if (route.currentRoute.value.path.indexOf('/shop/itemList') > -1) {
           state.tab = '1'
           state.breadCrumb.push({ title: $t('$itemAll') })
         } else if (route.currentRoute.value.path.indexOf('/trend') > -1) {
@@ -185,7 +185,7 @@ export default {
           } else {
             state.breadCrumb.push({ title: $t('$price2') })
           }
-        } else if (route.currentRoute.value.path.indexOf('/shopDetail') > -1) {
+        } else if (route.currentRoute.value.path.indexOf('/detail') > -1) {
           state.tab = '4'
           state.breadCrumb.push({ title: $t('$shopDetail') })
         } else if (route.currentRoute.value.path.indexOf('/salesTotal') > -1) {
@@ -194,13 +194,17 @@ export default {
         } else if (route.currentRoute.value.path.indexOf('/category') > -1) {
           state.tab = '6'
           state.breadCrumb.push({ title: $t('$categoryAnalysis') })
-        } else if (route.currentRoute.value.path.indexOf('/topItemList') > -1) {
+        } else if (
+          route.currentRoute.value.path.indexOf('/marketing/itemList') > -1
+        ) {
           if (getAllAuthPro(marketingInvisibleAuth[state.market])) {
             router.push({ name: 'noAuth' })
           }
           state.tab = '7'
           state.breadCrumb.push({ title: $t('$itemAdvertisement') })
-        } else if (route.currentRoute.value.path.indexOf('/analysis') > -1) {
+        } else if (
+          route.currentRoute.value.path.indexOf('/marketing/adAnalysis') > -1
+        ) {
           if (getAllAuthPro(marketingInvisibleAuth[state.market])) {
             router.push({ name: 'noAuth' })
           }
