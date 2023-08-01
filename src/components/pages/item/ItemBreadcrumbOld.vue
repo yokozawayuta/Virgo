@@ -35,6 +35,7 @@ import { defineComponent, reactive, toRefs, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
+import { toCamelize } from 'src/util'
 
 import Render from 'src/components/pages/item/RenderOld'
 
@@ -61,7 +62,7 @@ export default defineComponent({
   setup(props) {
     const router = useRouter()
     const route = useRoute()
-    const market = route.query?.Cpage || 'Rakuten'
+    const market = route.query?.Cpage || 'rakuten'
 
     const linkTo = (name, param) => {
       const market = route.query?.Cpage || 'rakuten'
@@ -75,10 +76,12 @@ export default defineComponent({
     const path = router.currentRoute.value.path
     const query = route.query
 
-    const analysisName = {
-      rakuten: $t('$itemAnalysis'),
-      yahoo: $t('$itemAnalysis'),
-      amazon: $t('$asinAnalysis')
+    const analysisName = (market) => {
+      if (market === 'rakuten' || market === 'yahoo') {
+        return $t('$itemAnalysis')
+      } else {
+        return $t('$asinAnalysis')
+      }
     }
 
     const init = () => {
@@ -87,13 +90,13 @@ export default defineComponent({
           style: { cursor: 'unset', color: '#333' },
           linkName: '',
           linkParam: { catalogId: props.catalogId },
-          title: market
+          title: toCamelize(market)
         },
         {
           style: { cursor: 'pointer', color: '#337ab7' },
           linkName: 'catalogList',
           linkParam: { catalogId: props.catalogId },
-          title: analysisName[market]
+          title: analysisName(market)
         }
       )
       switch (path) {

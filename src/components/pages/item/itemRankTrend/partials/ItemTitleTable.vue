@@ -10,7 +10,7 @@
       <template #btns>
         <div class="q-mr-md">
           <a
-            class="text-white text-bold text-subtitle1"
+            class="text-white text-bold text-subtitle1 pointer"
             @click="
               linkTo(
                 'itemTrackFromItemList',
@@ -91,7 +91,7 @@ export default defineComponent({
 
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
-      uniqueItemCode: route?.query?.unique_item_code,
+      uniqueItemCode: route.query?.unique_item_code,
       catalogId,
       typeList: [
         { label: $t('$trackTypePrice'), value: 'price' },
@@ -132,9 +132,9 @@ export default defineComponent({
         render: (h, scope) => {
           if (scope?.pre_title == null && scope?.item_title == null) return ''
           const preTitle = scope.pre_title ?? scope.item_title
-          const itemTitle = scope.item_title ?? scope.pre_title
+          const afterTitle = scope.after_title ?? scope.item_title
           try {
-            const diffs = dmp.diff_main(preTitle, itemTitle, 0)
+            const diffs = dmp.diff_main(preTitle, afterTitle, 0)
             const html = diffs.map(([diff, text]) => {
               if (diff === 0) return <>{text}</>
               if (diff === 1) return <span class="diff-add">{text}</span>
@@ -169,9 +169,9 @@ export default defineComponent({
         render: (_h, scope) => {
           if (scope?.pre_title == null && scope?.item_title == null) return ''
           const preTitle = scope.pre_title ?? scope.item_title
-          const itemTitle = scope.item_title ?? scope.pre_title
+          const afterTitle = scope.after_title ?? scope.item_title
           try {
-            const diffs = dmp.diff_main(itemTitle, preTitle, 0)
+            const diffs = dmp.diff_main(afterTitle, preTitle, 0)
             const html = diffs.map(([diff, text]) => {
               if (diff === 0) return <>{text}</>
               if (diff === 1) return <span class="diff-del">{text}</span>
@@ -270,5 +270,9 @@ export default defineComponent({
 :deep(.diff-del) {
   color: #080;
   text-decoration: line-through;
+}
+
+.pointer {
+  cursor: pointer;
 }
 </style>

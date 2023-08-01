@@ -241,7 +241,11 @@ export default defineComponent({
           return h(
             ElTooltip,
             {
-              content: scope.item_title + ' (' + $t('$externalLink') + ')',
+              content:
+                unescapeHtml(scope.item_title) +
+                ' (' +
+                $t('$externalLink') +
+                ')',
               effect: 'light',
               offset: 1,
               'popper-class': 'tooltip'
@@ -631,7 +635,8 @@ export default defineComponent({
                     const myState = {
                       Cpage: state.market,
                       catalogId: state.catalogId,
-                      unique_item_code: scope.unique_item_code
+                      unique_item_code: scope.unique_item_code,
+                      itemTitle: scope.item_title
                     }
                     const query = {
                       Cpage: state.market,
@@ -707,7 +712,9 @@ export default defineComponent({
       router.push({
         name: 'itemCompareItem',
         state: { uniqueItemCodes: uic },
-        query: {}
+        query: {
+          Cpage: route.query?.Cpage || 'rakuten'
+        }
       })
     }
 
@@ -962,6 +969,31 @@ export default defineComponent({
       }
     )
 
+    const unescapeHtml = (str) => {
+      if (typeof str !== 'string') return str
+
+      const patterns = {
+        '&lt;': '<',
+        '&gt;': '>',
+        '&amp;': '&',
+        '&quot;': '"',
+        '&#x27;': "'",
+        '&#x60;': '`',
+        '&times;': '×',
+        '&plusmn;': '±',
+        '&copy;': '©',
+        '&reg;': '®',
+        '&yen;': '¥',
+        '&deg;': '°'
+      }
+      return str.replace(
+        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg);/g,
+        function (match) {
+          return patterns[match]
+        }
+      )
+    }
+
     const {
       loading,
       curPage,
@@ -973,6 +1005,7 @@ export default defineComponent({
     } = useMixPagination(mixParams)
 
     return {
+      unescapeHtml,
       insertLineBreaks,
       resize,
       emitDownload,
