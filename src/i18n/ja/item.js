@@ -16,6 +16,7 @@ export default {
   $searchFolder: 'フォルダを検索',
   $searchItem: '商品検索',
   $amountItem: '商品数',
+  $amountAsin: 'ASIN数',
   $sort: '並替',
   $delete3: '削除',
   $move: '移動',
