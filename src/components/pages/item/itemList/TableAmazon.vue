@@ -127,12 +127,17 @@ import {
   getCatalogList,
   deleteItems,
   moveItem,
-  ITEM_URL,
   RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { NDownLoad, getSmallImg, useMixPagination, numFormat } from 'src/util/'
+import {
+  getSmallImg,
+  useMixPagination,
+  downloadCsv,
+  downloadExcel,
+  numFormat
+} from 'src/util/'
 
 import {
   ChartFrame,
@@ -934,7 +939,7 @@ export default defineComponent({
       order_type: 'desc'
     })
 
-    const fetchItemData = (type, info) => {
+    const fetchItemData = async (type, info) => {
       if (type === 'order') {
         params.sort_type = info.prop
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'
@@ -943,12 +948,85 @@ export default defineComponent({
       } else if (type === 'category') {
         params.cid_path = info
       } else if (type === 'download') {
-        NDownLoad({ ...params, dl_type: info }, ITEM_URL.GETITEMLIST, info)
+        const itemListData = await getItemListData()
+        download(itemListData, info)
       }
       nextTick(() => {
         queryData(1, true)
       })
     }
+
+    const getItemListData = async () => {
+      params.page_size = totalNum.value
+
+      const { data } = await getItemList(params)
+
+      const header = [
+        'asin',
+        '商品名',
+        '商品URL',
+        'ジャンル',
+        '価格',
+        '広告出稿',
+        '最近7日売上指数（千円）',
+        '最近7日販売量（個数）',
+        '最近14日売上指数（千円）',
+        '最近14日販売量（個数）',
+        '最近30日売上指数（千円）',
+        '最近30日販売量（個数）',
+        'レビュー数',
+        '商品評価',
+        '出品者数',
+        'FBA数',
+        'データ更新日時',
+        '追加日時',
+        '画像URL'
+      ]
+      const contentData = data.data.list.map((element) => {
+        let categoryString = ''
+        if (element.category) {
+          let categoryIndex = 0
+          Object.values(element.category).forEach(function (value) {
+            categoryString += value
+            categoryIndex += 1
+            if (categoryIndex === Object.values(element.category).length - 1) {
+              categoryString += ' » '
+            }
+          })
+        }
+        return [
+          element.asin,
+          element.item_title,
+          element.item_url,
+          categoryString,
+          element.avg_price,
+          element.has_ads ? '有' : '無',
+          Math.round(element.last_7_sales / 1000),
+          element.last_7_num,
+          Math.round(element.last_14_sales / 1000),
+          element.last_14_num,
+          Math.round(element.last_30_sales / 1000),
+          element.last_30_num,
+          element.review_num,
+          element.review_rate,
+          Number(element.shop_count),
+          element.shop_fba_count,
+          element.updated_at,
+          element.notice_date,
+          element.item_image
+        ]
+      })
+      return [header, ...contentData]
+    }
+
+    const download = (data, info) => {
+      if (info === 'csv') {
+        downloadCsv(data)
+      } else {
+        downloadExcel(data)
+      }
+    }
+
     const generateNgList = (data) => {
       data.forEach((item) => {
         state.ngList.push(item.item_url)
