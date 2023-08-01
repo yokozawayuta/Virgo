@@ -58,11 +58,9 @@ import { useRoute } from 'vue-router'
 import {
   getItemTrendDetail,
   getItemTrackData,
-  ITEM_URL,
   RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
-import { NDownLoad } from 'src/util/download'
-// import { getShopTrackData } from 'src/api/shop.js'
+import { downloadCsv, downloadExcel } from 'src/util/'
 
 import { ConditionFrame, NButton, ResultFrame } from 'src/components/'
 import NDatePicker from 'src/components/form/NDatePicker'
@@ -218,15 +216,36 @@ export default defineComponent({
     }
 
     const handleDownload = (type) => {
-      const params = {
-        market: state.market,
-        unique_item_code: state.unique_item_codes[0],
-        date_type: 'day',
-        date_start: state.dateStart,
-        date_end: state.dateEnd,
-        dl_type: type
+      const categoryTitles = state.result.category_rank.map((element) => {
+        return element.cid_path_title
+      })
+      const header = [
+        '日時',
+        ...categoryTitles,
+        '価格',
+        'ポイント',
+        'ポイント備考'
+      ]
+
+      const contentData = state.result.dates.map((element) => {
+        return [element]
+      })
+
+      contentData.forEach((element, index) => {
+        state.result.category_rank.forEach((categoryElement) => {
+          element.push(categoryElement.trend[index].rank)
+        })
+        element.push(state.result.price[index].value)
+        element.push(state.result.point[index].value)
+      })
+
+      const outputData = [header, ...contentData]
+
+      if (type === 'csv') {
+        downloadCsv(outputData)
+      } else {
+        downloadExcel(outputData)
       }
-      NDownLoad(params, ITEM_URL.GETITEMTRENDDETAIL, type)
     }
 
     initDate()

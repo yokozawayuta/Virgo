@@ -32,13 +32,9 @@
 import { defineComponent, reactive, toRefs, onMounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 
-import {
-  getItemsTrendSales,
-  ITEM_URL,
-  RESPONSE_CODE_SUCCESS
-} from 'src/api/item.js'
+import { getItemsTrendSales, RESPONSE_CODE_SUCCESS } from 'src/api/item.js'
+import { downloadCsv, downloadExcel } from 'src/util/'
 import { getMonthsInRange } from 'src/util/date.js'
-import { NDownLoad } from 'src/util/download'
 
 import {
   ConditionFrame,
@@ -124,16 +120,56 @@ export default defineComponent({
         })
     }
 
+    const downloadData = () => {
+      const monthlySalesTitles = state.result.total_data.top_sum.trend.map(
+        (element) => {
+          const replacedDate = element.date.replace('-', '')
+          return `${replacedDate}売上指数`
+        }
+      )
+      const monthlyNumTitles = state.result.total_data.top_sum.trend.map(
+        (element) => {
+          const replacedDate = element.date.replace('-', '')
+          return `${replacedDate}販売個数（個）`
+        }
+      )
+
+      const header = [
+        '商品名',
+        'ショップ名',
+        'url',
+        '画像URL',
+        ...monthlySalesTitles,
+        ...monthlyNumTitles
+      ]
+
+      const contentData = state.result.list.map((element) => {
+        const sales = element.trend.map((trendElement) => {
+          return trendElement.sales
+        })
+        const itemNumbers = element.trend.map((trendElement) => {
+          return trendElement.num
+        })
+        return [
+          element.info.item_title,
+          element.info.shop_title,
+          element.info.item_url,
+          element.info.item_image,
+          ...sales,
+          ...itemNumbers
+        ]
+      })
+
+      return [header, ...contentData]
+    }
+
     const handleDownload = (type) => {
-      const params = {
-        market: route.query?.Cpage || 'rakuten',
-        unique_item_codes: state.unique_item_codes,
-        date_type: 'month',
-        date_start: state.dateStart,
-        date_end: state.dateEnd,
-        dl_type: type
+      const outputData = downloadData()
+      if (type === 'csv') {
+        downloadCsv(outputData)
+      } else {
+        downloadExcel(outputData)
       }
-      NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, type)
     }
     const validate = () => {
       nextTick(() => {

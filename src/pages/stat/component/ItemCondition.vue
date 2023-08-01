@@ -19,7 +19,7 @@
           Id="showSortId"
         ></NStatSelect>
       </el-col>
-      <el-col :span="10">
+      <el-col :span="11">
         <div class="search-condition">
           <span class="title">{{ $t('$stat_search_key') }}</span>
           <div class="keyWord">
@@ -31,8 +31,9 @@
           </div>
         </div>
       </el-col>
-      <el-col :span="6">
-        <div class="search-brand">
+      <el-col :span="4">
+        <div class="search-condition">
+          <span class="title">&nbsp;</span>
           <span class="search-key" @click="openDialog">
             {{ $t('$stat_search_btn') }}
           </span>
@@ -248,15 +249,11 @@ export default {
   }
 }
 
-.search-brand {
-  align-items: center;
-  display: flex;
-  height: 100%;
-}
-
 .search-key {
+  width: 120px;
   background: #f0f0f0;
   background-image: none;
+  margin-top: 20px;
   border: 1px solid transparent;
   border-radius: 4px;
   cursor: pointer;
@@ -295,10 +292,15 @@ export default {
     justify-content: flex-start;
     margin-top: 20px;
     width: 100%;
+    height: 34px;
 
     .el-input {
-      margin-right: 30px;
       min-width: 285px;
+      width: 100%;
+    }
+    :deep(.el-input__wrapper) {
+      height: 40px;
+      border-radius: 6px;
     }
   }
 
