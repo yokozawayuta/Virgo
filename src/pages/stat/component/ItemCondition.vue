@@ -32,7 +32,8 @@
         </div>
       </el-col>
       <el-col :span="6">
-        <div class="search-brand">
+        <div class="search-condition">
+          <span class="title">&nbsp;</span>
           <span class="search-key" @click="openDialog">
             {{ $t('$stat_search_btn') }}
           </span>
@@ -248,15 +249,10 @@ export default {
   }
 }
 
-.search-brand {
-  align-items: center;
-  display: flex;
-  height: 100%;
-}
-
 .search-key {
   background: #f0f0f0;
   background-image: none;
+  margin-top: 20px;
   border: 1px solid transparent;
   border-radius: 4px;
   cursor: pointer;
@@ -295,10 +291,15 @@ export default {
     justify-content: flex-start;
     margin-top: 20px;
     width: 100%;
+    height: 34px;
 
     .el-input {
       margin-right: 30px;
       min-width: 285px;
+    }
+    :deep(.el-input__wrapper) {
+      height: 40px;
+      border-radius: 4px;
     }
   }
 
