@@ -384,6 +384,8 @@ export default defineComponent({
         minWidth: 90,
         prop: 'shop_title',
         render(h, scope) {
+          const name = scope.shop_title !== '' ? scope.shop_title : '-'
+          const url = scope.shop_url !== '' ? scope.shop_url : '#'
           return h(
             ElTooltip,
             {
@@ -394,9 +396,9 @@ export default defineComponent({
             },
             () => [
               h('div', {}, [
-                h('a', { target: '_blank', href: scope.shop_url }, [
+                h('a', { target: '_blank', href: url }, [
                   h(Vhtml, {
-                    msg: scope.shop_title
+                    msg: name
                   })
                 ])
               ])
@@ -742,7 +744,8 @@ export default defineComponent({
                       Cpage: state.market,
                       catalogId: state.catalogId,
                       catalogTitle: state.catalogTitle,
-                      unique_item_code: scope.unique_item_code
+                      unique_item_code: scope.unique_item_code,
+                      itemTitle: scope.item_title
                     }
                     const query = {
                       Cpage: state.market,

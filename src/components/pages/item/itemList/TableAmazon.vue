@@ -663,7 +663,8 @@ export default defineComponent({
                         catalogId,
                         catalogTitle: state.catalogTitle,
                         item_title: scope.item_title,
-                        unique_item_code: scope.unique_item_code
+                        unique_item_code: scope.unique_item_code,
+                        itemTitle: scope.item_title
                       }
 
                       const query = {

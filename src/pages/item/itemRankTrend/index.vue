@@ -94,14 +94,23 @@ export default defineComponent({
           market: route.query?.Cpage || 'rakuten',
           unique_item_codes: [uic]
         })
-        state.itemTitle = res.data.data.list[0].item_title
+        setItemTitle(res)
       } else if (query?.unique_item_code !== '') {
         const uic = checkEncoded(query.unique_item_code)
         const res = await getItemInfo({
           market: route.query?.Cpage || 'rakuten',
           unique_item_codes: [uic]
         })
+        setItemTitle(res)
+      }
+    }
+    const setItemTitle = (res) => {
+      if (res.data.data.list[0]?.item_title) {
         state.itemTitle = res.data.data.list[0].item_title
+      } else if (history.state?.itemTitle) {
+        state.itemTitle = history.state.itemTitle
+      } else {
+        state.itemTitle = '(not set)'
       }
     }
     checkParams()

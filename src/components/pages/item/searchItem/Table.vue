@@ -631,7 +631,8 @@ export default defineComponent({
                     const myState = {
                       Cpage: state.market,
                       catalogId: state.catalogId,
-                      unique_item_code: scope.unique_item_code
+                      unique_item_code: scope.unique_item_code,
+                      itemTitle: scope.item_title
                     }
                     const query = {
                       Cpage: state.market,
