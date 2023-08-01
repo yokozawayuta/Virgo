@@ -62,7 +62,7 @@ export default defineComponent({
   setup(props) {
     const router = useRouter()
     const route = useRoute()
-    const market = route.query?.Cpage || 'Rakuten'
+    const market = route.query?.Cpage || 'rakuten'
 
     const linkTo = (name, param) => {
       const market = route.query?.Cpage || 'rakuten'
