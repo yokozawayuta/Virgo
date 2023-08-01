@@ -13,6 +13,8 @@
           :cell-style="top"
           v-stickyHeader
           v-fit-column
+          v-stickyScroller
+          :scrollbar-always-on="true"
         >
           <template #empty>
             <span class="textBlack">{{ $t('$noData') }}</span>
@@ -631,5 +633,12 @@ export default defineComponent({
 
 .black {
   color: black;
+}
+:deep(.el-table .el-scrollbar .is-horizontal .el-scrollbar__thumb) {
+  background: #0d54ac;
+  opacity: 1;
+}
+:deep(.el-table .el-scrollbar .is-horizontal) {
+  height: 10px;
 }
 </style>

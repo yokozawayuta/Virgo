@@ -18,6 +18,7 @@
           :tableData="tableData"
           class="max-table"
           :cancelSticky="true"
+          :cancelStickyScroller="true"
         >
           <template #empty>
             <span>{{ $t('$dashboard_noData') }}</span>

@@ -7,7 +7,7 @@
       :empty-text="$t('$stat_no_data')"
       :data="tableData"
       v-stickyHeader="{ cancel: cancelSticky }"
-      v-stickyScroller
+      v-stickyScroller="{ cancel: cancelStickyScroller }"
       @sort-change="changeSort"
       :span-method="arraySpanMethod"
       :header-cell-style="headerMethod"
@@ -67,6 +67,9 @@ export default defineComponent({
       type: Function
     },
     cancelSticky: {
+      default: false
+    },
+    cancelStickyScroller: {
       default: false
     }
   },
@@ -142,7 +145,9 @@ export default defineComponent({
       nextTick(() => {
         if (prop.tableData.length > 0) {
           adjustColumnWidth()
-          TableRef.value.setScrollLeft(10000)
+          if (!prop.cancelStickyScroller) {
+            TableRef.value.setScrollLeft(10000)
+          }
         }
       })
     })
