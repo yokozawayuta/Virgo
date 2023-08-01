@@ -114,6 +114,7 @@ export default defineComponent({
       isActive: false,
       showDialog: inject('showDialog'),
       refresh: inject('refresh'),
+      catalogTitles: inject('catalogTitles'),
       tableName: [
         // image
         {
@@ -500,6 +501,7 @@ export default defineComponent({
       }
     }
     const resultFunction = (data) => {
+      state.catalogTitles = data.map((item) => item.catalog_title)
       clearAllCheckbox()
       state.refresh = false
       moveToTop()

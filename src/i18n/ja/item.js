@@ -193,5 +193,6 @@ export default {
   $totaling: '集計',
   $compareItem: '商品比較',
   $filterByGenre: 'ジャンルでフィルタする',
-  $displayToggleSwitch: '表示/非表示を切替'
+  $displayToggleSwitch: '表示/非表示を切替',
+  $folderAlreadyExist: 'このフォルダは既に存在します。'
 }
