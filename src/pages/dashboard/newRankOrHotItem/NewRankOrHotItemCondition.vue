@@ -270,7 +270,7 @@ export default {
           }
         }
         if (type === 'rate') {
-          if (condition.rate && condition.rate < 100) {
+          if (condition.rate && condition.rate <= 100) {
             callback(new Error($t('$dashboard_warning8')))
           }
         }
