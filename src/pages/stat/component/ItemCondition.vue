@@ -107,6 +107,8 @@
 <script>
 import { reactive, toRefs } from 'vue'
 
+import { trim } from 'lodash'
+
 import { $t } from 'src/boot/i18n'
 
 import NDialog from 'src/components/NDialog.vue'
@@ -161,16 +163,16 @@ export default {
         }
       }
       if (dialogObj.keywordLike !== '') {
-        obj.key += dialogObj.keywordLike
-        obj.value.have = dialogObj.keywordLike
+        obj.key += trim(dialogObj.keywordLike)
+        obj.value.have = trim(dialogObj.keywordLike)
       }
       if (dialogObj.keywordAll !== '') {
         obj.key += '&&' + '"' + dialogObj.keywordAll + '"'
-        obj.value.all = dialogObj.keywordAll
+        obj.value.all = trim(dialogObj.keywordAll)
       }
       if (dialogObj.keywordOr !== '') {
         const arr = dialogObj.keywordOr.split(' ')
-        obj.value.or = dialogObj.keywordOr
+        obj.value.or = trim(dialogObj.keywordOr)
         arr.forEach((item, index) => {
           if (item !== '') {
             if (index === 0) {
@@ -182,7 +184,7 @@ export default {
         })
       }
       if (dialogObj.keywordNot !== '') {
-        obj.value.not = dialogObj.keywordNot
+        obj.value.not = trim(dialogObj.keywordNot)
         const arr = dialogObj.keywordNot.split(' ')
         arr.forEach((item, index) => {
           if (item !== '') {
@@ -198,10 +200,10 @@ export default {
       state.showKey = false
     }
     function setKeyWord(param) {
-      dialogObj.keywordAll = param.value.all
-      dialogObj.keywordOr = param.value.or
-      dialogObj.keywordLike = param.value.have
-      dialogObj.keywordNot = param.value.not
+      dialogObj.keywordAll = trim(param.value.all)
+      dialogObj.keywordOr = trim(param.value.or)
+      dialogObj.keywordLike = trim(param.value.have)
+      dialogObj.keywordNot = trim(param.value.not)
     }
     function search() {
       emit('callback', state)
