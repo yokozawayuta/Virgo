@@ -24,6 +24,7 @@
           @changeSort="changeSort($event)"
           class="max-table max-table1"
           :cancelSticky="true"
+          :cancelStickyScroller="true"
         >
           <template #empty>
             <span>{{ $t('$dashboard_noData') }}</span>

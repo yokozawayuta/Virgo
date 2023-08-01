@@ -1127,18 +1127,18 @@ export default {
     }
 
     const statMap = {
-      rakuten: getAllAuthPro('StatController')
+      rakuten: getAllAuthPro('StatSimpleController')
         ? !getAllAuthPro('StatSimpleInvisible')
         : !getAllAuthPro('StatInvisible'),
-      yahoo: getAllAuthPro('StatController')
+      yahoo: getAllAuthPro('StatSimpleController')
         ? !getAllAuthPro('YahooStatSimpleInvisible')
         : !getAllAuthPro('YahooStatInvisible'),
 
-      amazon: getAllAuthPro('StatController')
+      amazon: getAllAuthPro('StatSimpleController')
         ? !getAllAuthPro('AmazonStatSimpleInvisible')
         : !getAllAuthPro('AmazonStatInvisible'),
 
-      amazontree: getAllAuthPro('StatController')
+      amazontree: getAllAuthPro('StatSimpleController')
         ? !getAllAuthPro('AmazonStatSimpleInvisible')
         : !getAllAuthPro('AmazonStatInvisible')
     }
