@@ -250,6 +250,7 @@ export default {
 }
 
 .search-key {
+  width: 120px;
   background: #f0f0f0;
   background-image: none;
   margin-top: 20px;
@@ -294,8 +295,8 @@ export default {
     height: 34px;
 
     .el-input {
-      margin-right: 30px;
       min-width: 285px;
+      width: 100%;
     }
     :deep(.el-input__wrapper) {
       height: 40px;
