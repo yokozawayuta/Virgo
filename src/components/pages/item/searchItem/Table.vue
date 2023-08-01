@@ -79,7 +79,7 @@
     :showDialog="showDialog"
   />
   <ItemNoticeDialog />
-  <ItemCompare />
+  <ItemCompare @compare="compare" ref="compareRef"></ItemCompare>
 </template>
 <script>
 import {
@@ -120,12 +120,12 @@ import {
 } from 'src/components/'
 import { NSelect } from 'src/components/form/'
 import {
-  ItemCompare,
   ItemNoticeDialog,
   ItemNoticePanel,
   Vhtml
 } from 'src/components/pages/item/'
 
+import ItemCompare from 'src/pages/shop/list/compare/itemCompare.vue'
 export default defineComponent({
   inheritAttrs: false,
   name: 'searchItemTable',
@@ -179,7 +179,8 @@ export default defineComponent({
       showDialog: inject('showDialog'),
       formSize: inject('formSize'),
       tableName: [],
-      myCurPage: null
+      myCurPage: null,
+      compareRef: null
     })
 
     // stat or statSimple
@@ -695,7 +696,7 @@ export default defineComponent({
     }
     const pushItems = (params) => {
       if (pickupItems.value?.length < 20) {
-        pickupItems.value.push(params)
+        state.compareRef.addItem(params)
       }
     }
     const clearItems = () => {
