@@ -87,7 +87,7 @@
       </ResultFrame>
     </div>
   </div>
-  <ItemCompare @compare="compare" @clearItems="clearItems"></ItemCompare>
+  <ItemCompare @compare="compare" ref="compareRef"></ItemCompare>
   <ItemCompareDialog
     v-model="showDialog2"
     @callback="showDialog2 = false"
@@ -116,14 +116,13 @@ import {
 } from 'src/components/'
 import {
   ItemBreadcrumbOld,
-  ItemCompare,
   ItemSetTrackItemBtn,
   ItemNoticePanel,
   Vhtml
 } from 'src/components/pages/item/'
 
 import ItemCompareDialog from 'src/pages/shop/compare/ItemCompareDialog.vue'
-
+import ItemCompare from 'src/pages/shop/list/compare/itemCompare.vue'
 export default {
   components: {
     ResultFrame,
@@ -148,7 +147,8 @@ export default {
       market: route.query?.Cpage || 'rakuten',
       catalog: route.query?.catalog || 'price', // price, title
       track_type: route.query?.type || 'price',
-      showDialog2: false
+      showDialog2: false,
+      compareRef: null
     })
     const params = reactive({
       market: route.query?.Cpage || 'rakuten',
@@ -178,7 +178,7 @@ export default {
     }
     const pushItems = (params) => {
       if (pickupItems.value?.length < 20) {
-        pickupItems.value.push(params)
+        state.compareRef.addItem(params)
       }
     }
     const clearItems = () => {

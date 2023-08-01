@@ -79,7 +79,7 @@
     :showDialog="showDialog"
   />
   <ItemNoticeDialog />
-  <ItemCompare @compare="compare" @clearItems="clearItems"></ItemCompare>
+  <ItemCompare @compare="compare" ref="compareRef"></ItemCompare>
 </template>
 <script>
 import { defineComponent, inject, reactive, toRefs, ref, watch } from 'vue'
@@ -108,12 +108,12 @@ import {
 } from 'src/components/'
 import NSelect from 'src/components/form/NSelect'
 import {
-  ItemCompare,
   ItemNoticeDialog,
   ItemNoticePanel,
   Vhtml
 } from 'src/components/pages/item/'
 
+import ItemCompare from 'src/pages/shop/list/compare/itemCompare.vue'
 export default defineComponent({
   inheritAttrs: false,
   name: 'searchItemTableAmazon',
@@ -166,6 +166,7 @@ export default defineComponent({
       showDialog: inject('showDialog'),
       formSize: inject('formSize'),
       myCurPage: null,
+      compareRef: null,
       tableName: [
         // asin
         {
@@ -626,7 +627,7 @@ export default defineComponent({
     }
     const pushItems = (params) => {
       if (pickupItems.value?.length < 20) {
-        pickupItems.value.push(params)
+        state.compareRef.addItem(params)
       }
     }
     const clearItems = () => {

@@ -102,7 +102,7 @@
   ></ItemCompareDialog>
   <ItemConfirmDialog @moveItem="setMoveItem" />
   <ItemNoticePanel v-if="tableData.length > 0" />
-  <ItemCompare />
+  <ItemCompare @compare="compare" ref="compareRef"></ItemCompare>
 </template>
 <script>
 import {
@@ -142,12 +142,12 @@ import {
   Tooltip
 } from 'src/components/'
 import NSelect from 'src/components/form/NSelect'
-import { ItemCompare, ItemNoticePanel, Vhtml } from 'src/components/pages/item/'
+import { ItemNoticePanel, Vhtml } from 'src/components/pages/item/'
 import ItemConfirmDialog from 'src/components/pages/item/itemList/partials/ItemConfirmDialog.vue'
 import ItemDeleteItemDialog from 'src/components/pages/item/itemList/partials/ItemDeleteItemDialog.vue'
 
 import ItemCompareDialog from 'src/pages/shop/compare/ItemCompareDialog.vue'
-
+import ItemCompare from 'src/pages/shop/list/compare/itemCompare.vue'
 export default defineComponent({
   name: 'ItemList',
   components: {
@@ -203,6 +203,7 @@ export default defineComponent({
       refresh: inject('refresh'),
       ngList: inject('ngList'),
       myCurPage: null,
+      compareRef: null,
       tableName: [
         // asin
         {
@@ -725,7 +726,7 @@ export default defineComponent({
     }
     const pushItems = (params) => {
       if (pickupItems.value?.length < 20) {
-        pickupItems.value.push(params)
+        state.compareRef.addItem(params)
       }
     }
     const clearItems = () => {
