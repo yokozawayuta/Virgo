@@ -772,11 +772,10 @@ export default {
       localStorage.removeItem('-version')
     }
     async function getBaseAuth() {
-      const localStorageAuth = decodeURIComponent(
-        escape(atob(localStorage.getItem('-htua')))
-      )
-
       if (localStorage.getItem('-htua') != null) {
+        const localStorageAuth = decodeURIComponent(
+          escape(atob(localStorage.getItem('-htua')))
+        )
         noticeMessage.value = JSON.parse(localStorageAuth).noticeMessage
         handleAuth(JSON.parse(localStorageAuth).authData)
         allAuthLoaded.value = true
