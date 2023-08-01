@@ -6,13 +6,13 @@
       width="600px"
       :before-close="hideDialog"
     >
-      <span>【</span>
-      <span v-for="(item, index) in checkedName" :key="index">
-        {{ item }}
-        <!---->
-        <span v-if="index != Object.keys(checkedName).length - 1">・</span>
+      <span v-if="checkedName.length == 1">
+        <span v-for="(item, index) in checkedName" :key="index">
+          {{ trim(item) }}
+          <span v-if="index != Object.keys(checkedName).length - 1">・</span>
+        </span>
       </span>
-      <span>】</span>
+      <span v-else>{{ checkedName.length }}{{ $t('$item') }}</span>
       <span>{{ $t('$deleteItem') }}</span>
       <template #footer>
         <span class="dialog-footer orange">
@@ -57,7 +57,16 @@ export default defineComponent({
     const hideDialog = () => {
       isShow.value = false
     }
+    const trim = (string) => {
+      if (string?.length > 50) {
+        const trimmed = string.slice(0, 50) + '...'
+        return trimmed
+      } else {
+        return string
+      }
+    }
     return {
+      trim,
       isShow,
       delItem,
       hideDialog
