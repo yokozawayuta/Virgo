@@ -865,6 +865,9 @@ export default defineComponent({
           download(downloadData, info)
         }
       } else if (type === 'search') {
+        state.params.sort_type = defaultSort.value.prop
+        state.params.order_type =
+          defaultSort.value.order === 'descending' ? 'desc' : 'asc'
         const data = cloneDeep(state.params)
         mixParams.params = data
         queryData(1, true)

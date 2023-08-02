@@ -196,5 +196,5 @@ export default {
   $compareItem: '商品比較',
   $filterByGenre: 'ジャンルでフィルタする',
   $displayToggleSwitch: '表示/非表示を切替',
-  $folderAlreadyExist: 'このフォルダは既に存在します。'
+  $folderAlreadyExist: 'このフォルダ名は既に存在します。'
 }
