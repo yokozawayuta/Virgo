@@ -372,7 +372,8 @@ export default {
                 ')',
           width: 'auto',
           minWidth: 400,
-          prop: 'maker_name'
+          prop: 'maker_name',
+          fixed: true
         }
       ]
       if (data[0]?.data?.length > 0) {

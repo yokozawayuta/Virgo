@@ -200,7 +200,8 @@ export default {
           value: getXox(trendData[props.showType + '_yoy'], 0),
           yoy: addPercent(
             numFormat(getXox(trendData[props.showType + '_yoy'], 0), 2)
-          )
+          ),
+          valueSign: getUpOrDown(trendData[props.showType + '_yoy'])
         })
       })
       seriesData.push({
