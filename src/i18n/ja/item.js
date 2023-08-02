@@ -16,6 +16,7 @@ export default {
   $searchFolder: 'フォルダを検索',
   $searchItem: '商品検索',
   $amountItem: '商品数',
+  $amountAsin: 'ASIN数',
   $sort: '並替',
   $delete3: '削除',
   $move: '移動',
@@ -64,6 +65,7 @@ export default {
     '該当商品が総合ランキングでランク入りした際の最高順位を確認することができます。',
   $dailyTotalRankingDescrioption:
     '該当商品が総合ランキングでランク入りした際の順位を確認することができます。',
+  $averagePriceDescription: '最近30日平均価格',
   $itemOmit: '商',
   $detail: '詳細',
   $detailOmit: '詳',
@@ -194,5 +196,5 @@ export default {
   $compareItem: '商品比較',
   $filterByGenre: 'ジャンルでフィルタする',
   $displayToggleSwitch: '表示/非表示を切替',
-  $folderAlreadyExist: 'このフォルダは既に存在します。'
+  $folderAlreadyExist: 'このフォルダ名は既に存在します。'
 }
