@@ -102,7 +102,7 @@
   ></ItemCompareDialog>
   <ItemConfirmDialog @moveItem="setMoveItem" />
   <ItemNoticePanel v-if="tableData.length > 0" />
-  <ItemCompare />
+  <ItemCompare @compare="compare" ref="compareRef"></ItemCompare>
 </template>
 <script>
 import {
@@ -113,7 +113,8 @@ import {
   ref,
   watch,
   toRaw,
-  nextTick
+  nextTick,
+  computed
 } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
@@ -149,7 +150,6 @@ import {
 } from 'src/components/'
 import NSelect from 'src/components/form/NSelect'
 import {
-  ItemCompare,
   ItemSetTrackItemBtn,
   ItemNoticePanel,
   Vhtml
@@ -158,7 +158,7 @@ import ItemConfirmDialog from 'src/components/pages/item/itemList/partials/ItemC
 import ItemDeleteItemDialog from 'src/components/pages/item/itemList/partials/ItemDeleteItemDialog.vue'
 
 import ItemCompareDialog from 'src/pages/shop/compare/ItemCompareDialog.vue'
-
+import ItemCompare from 'src/pages/shop/list/compare/itemCompare.vue'
 export default defineComponent({
   name: 'ItemList',
   components: {
@@ -215,7 +215,8 @@ export default defineComponent({
       ngList: inject('ngList'),
       tableName: [],
       cid_path: route.query?.cid_path,
-      myCurPage: null
+      myCurPage: null,
+      compareRef: null
     })
     // end of state
 
@@ -270,7 +271,11 @@ export default defineComponent({
           return h(
             ElTooltip,
             {
-              content: scope.item_title + '(' + $t('$externalLink') + ')',
+              content:
+                unescapeHtml(scope.item_title) +
+                '(' +
+                $t('$externalLink') +
+                ')',
               effect: 'light',
               offset: 1,
               'popper-class': 'tooltip'
@@ -384,6 +389,8 @@ export default defineComponent({
         minWidth: 90,
         prop: 'shop_title',
         render(h, scope) {
+          const name = scope.shop_title !== '' ? scope.shop_title : '-'
+          const url = scope.shop_url !== '' ? scope.shop_url : '#'
           return h(
             ElTooltip,
             {
@@ -394,9 +401,9 @@ export default defineComponent({
             },
             () => [
               h('div', {}, [
-                h('a', { target: '_blank', href: scope.shop_url }, [
+                h('a', { target: '_blank', href: url }, [
                   h(Vhtml, {
-                    msg: scope.shop_title
+                    msg: name
                   })
                 ])
               ])
@@ -742,7 +749,8 @@ export default defineComponent({
                       Cpage: state.market,
                       catalogId: state.catalogId,
                       catalogTitle: state.catalogTitle,
-                      unique_item_code: scope.unique_item_code
+                      unique_item_code: scope.unique_item_code,
+                      itemTitle: scope.item_title
                     }
                     const query = {
                       Cpage: state.market,
@@ -809,7 +817,7 @@ export default defineComponent({
     }
     const pushItems = (params) => {
       if (pickupItems.value?.length < 20) {
-        pickupItems.value.push(params)
+        state.compareRef.addItem(params)
       }
     }
     const clearItems = () => {
@@ -820,7 +828,9 @@ export default defineComponent({
       router.push({
         name: 'itemCompareItem',
         state: { uniqueItemCodes: uic },
-        query: {}
+        query: {
+          Cpage: route.query?.Cpage || 'rakuten'
+        }
       })
     }
 
@@ -953,6 +963,15 @@ export default defineComponent({
       state.unique_item_codes.splice(index3, 1)
     }
 
+    const TrialTask = computed(() =>
+      store.getters['example/getAllAuthPro']('TrialTask')
+    )
+    const ServicePackSuperAdmin = computed(() =>
+      store.getters['example/getAllAuthPro']('ServicePackSuperAdmin')
+    )
+    const ServicePackAdmin = computed(() =>
+      store.getters['example/getAllAuthPro']('ServicePackAdmin')
+    )
     const openDialog = () => {
       if (state.unique_item_codes.length > 0) {
         const today = dayjs()
@@ -969,7 +988,9 @@ export default defineComponent({
             }
           })
         })
-        if (count > 0) {
+        if (TrialTask.value || ServicePackSuperAdmin || ServicePackAdmin) {
+          state.showDialog = true
+        } else if (count > 0) {
           const title = state.catalogTitle ? state.catalogTitle : 'ALL'
           ElMessage.error(
             $t('$deleteCatalogError', {
@@ -1027,7 +1048,6 @@ export default defineComponent({
         params.cid_path = info
       } else if (type === 'download') {
         const outputData = await getItemListData()
-        console.log(outputData)
         download(outputData, info)
       }
       queryData(1, true)
@@ -1036,9 +1056,6 @@ export default defineComponent({
     const getItemListData = async () => {
       params.page_size = totalNum.value
       const { data } = await getItemList(params)
-
-      console.log(data)
-
       const header = [
         'item_code',
         '商品名',
@@ -1148,6 +1165,31 @@ export default defineComponent({
       }
     )
 
+    const unescapeHtml = (str) => {
+      if (typeof str !== 'string') return str
+
+      const patterns = {
+        '&lt;': '<',
+        '&gt;': '>',
+        '&amp;': '&',
+        '&quot;': '"',
+        '&#x27;': "'",
+        '&#x60;': '`',
+        '&times;': '×',
+        '&plusmn;': '±',
+        '&copy;': '©',
+        '&reg;': '®',
+        '&yen;': '¥',
+        '&deg;': '°'
+      }
+      return str.replace(
+        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg);/g,
+        function (match) {
+          return patterns[match]
+        }
+      )
+    }
+
     const {
       loading,
       curPage,
@@ -1164,6 +1206,8 @@ export default defineComponent({
     })
 
     return {
+      TrialTask,
+      unescapeHtml,
       generateNgList,
       resize,
       emitDownload,

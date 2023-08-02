@@ -270,15 +270,15 @@ export default defineComponent({
     const route = useRoute()
     const state = reactive({
       categoryLv1: '',
-      categoryListLv1: [{ label: 'ALL', value: '' }],
+      categoryListLv1: [{ label: 'ALL', value: '', is_parent: 0 }],
       categoryLv2: '',
-      categoryListLv2: [{ label: 'ALL', value: '' }],
+      categoryListLv2: [{ label: 'ALL', value: '', is_parent: 0 }],
       categoryLv3: '',
-      categoryListLv3: [{ label: 'ALL', value: '' }],
+      categoryListLv3: [{ label: 'ALL', value: '', is_parent: 0 }],
       categoryLv4: '',
-      categoryListLv4: [{ label: 'ALL', value: '' }],
+      categoryListLv4: [{ label: 'ALL', value: '', is_parent: 0 }],
       categoryLv5: '',
-      categoryListLv5: [{ label: 'ALL', value: '' }],
+      categoryListLv5: [{ label: 'ALL', value: '', is_parent: 0 }],
       selectedCategory: '',
       jancode: '',
       shopName: '',
@@ -311,7 +311,7 @@ export default defineComponent({
       isShowLv3: false,
       isShowLv4: false,
       isShowLv5: false,
-      defaultSelectorValue: { label: 'ALL', value: '' },
+      defaultSelectorValue: { label: 'ALL', value: '', is_parent: 0 },
       formSize: inject('formSize')
     })
 
@@ -399,12 +399,13 @@ export default defineComponent({
       getChildrenList(genreParams)
         .then((res) => {
           const children = res.data.data.children
-          const selectorArray = [{ label: 'ALL', value: '' }]
+          const selectorArray = [{ label: 'ALL', value: '', is_parent: 0 }]
           Object.keys(children).forEach((key) => {
             if (children[key]?.status?.type === 0) {
               selectorArray.push({
                 label: children[key].title,
-                value: children[key].cid_path
+                value: children[key].cid_path,
+                is_parent: children[key].is_parent
               })
             }
           })
@@ -432,60 +433,59 @@ export default defineComponent({
     // init
     getGenre(state.market, '', 'lv1')
 
+    const reset = (from, to) => {
+      for (let i = from; i <= to; i++) {
+        state['isShowLv' + i] = false
+        state['categoryLv' + i] = state.defaultSelectorValue
+      }
+    }
+
     const onChangeLv1Selector = () => {
       if (state.categoryLv1 === '') {
         state.isShowLv2 = false
-      } else {
-        state.isShowLv2 = true
-        getGenre(state.market, state.categoryLv1, 'lv2')
-      }
-      state.isShowLv3 = false
-      state.isShowLv4 = false
-      state.isShowLv5 = false
-      state.categoryLv2 = state.defaultSelectorValue
-      state.categoryLv3 = state.defaultSelectorValue
-      state.categoryLv4 = state.defaultSelectorValue
-      state.categoryLv5 = state.defaultSelectorValue
-      state.selectedCategory = state.categoryLv1
-    }
-    const onChangeLv2Selector = () => {
-      if (state.categoryLv2 === '') {
-        state.isShowLv3 = false
         state.selectedCategory = state.categoryLv1
       } else {
-        state.isShowLv3 = true
-        getGenre(state.market, state.categoryLv2, 'lv3')
-        state.selectedCategory = state.categoryLv2
+        const findArray = state.categoryListLv1.find(
+          (item) => item.value === state.categoryLv1
+        )
+        if (findArray.is_parent) {
+          state.isShowLv2 = true
+        }
+        state.selectedCategory = state.categoryLv1
+        getGenre(state.market, state.categoryLv1, 'lv2')
       }
-      state.isShowLv4 = false
-      state.isShowLv5 = false
-      state.categoryLv3 = state.defaultSelectorValue
-      state.categoryLv4 = state.defaultSelectorValue
-      state.categoryLv5 = state.defaultSelectorValue
+      state.categoryLv2 = state.defaultSelectorValue
+      reset(3, 5)
+    }
+
+    const setSelector = (b) => {
+      const a = b - 1
+      const c = b + 1
+      if (state['categoryLv' + b] === '') {
+        state['isShowLv' + c] = false
+        state.selectedCategory = state['categoryLv' + a]
+      } else {
+        const findArray = state['categoryListLv' + b].find(
+          (item) => item.value === state['categoryLv' + b]
+        )
+        if (findArray.is_parent) {
+          state['isShowLv' + c] = true
+        }
+        state.selectedCategory = state['categoryLv' + b]
+        getGenre(state.market, state['categoryLv' + b], 'lv' + c)
+      }
+      state['categoryLv' + c] = state.defaultSelectorValue
+    }
+    const onChangeLv2Selector = () => {
+      setSelector(2)
+      reset(4, 5)
     }
     const onChangeLv3Selector = () => {
-      if (state.categoryLv3 === '') {
-        state.isShowLv4 = false
-        state.selectedCategory = state.categoryLv2
-      } else {
-        state.isShowLv4 = true
-        getGenre(state.market, state.categoryLv3, 'lv4')
-        state.selectedCategory = state.categoryLv3
-      }
-      state.isShowLv5 = false
-      state.categoryLv4 = state.defaultSelectorValue
-      state.categoryLv5 = state.defaultSelectorValue
+      setSelector(3)
+      reset(5, 5)
     }
     const onChangeLv4Selector = () => {
-      if (state.categoryLv4 === '') {
-        state.isShowLv5 = false
-        state.selectedCategory = state.categoryLv3
-      } else {
-        state.isShowLv5 = true
-        getGenre(state.market, state.categoryLv4, 'lv5')
-        state.selectedCategory = state.categoryLv4
-      }
-      state.categoryLv5 = state.defaultSelectorValue
+      setSelector(4)
     }
     const onChangeLv5Selector = () => {
       if (state.categoryLv5 === '') {

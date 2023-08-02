@@ -87,7 +87,7 @@
       </ResultFrame>
     </div>
   </div>
-  <ItemCompare @compare="compare" @clearItems="clearItems"></ItemCompare>
+  <ItemCompare @compare="compare" ref="compareRef"></ItemCompare>
   <ItemCompareDialog
     v-model="showDialog2"
     @callback="showDialog2 = false"
@@ -102,10 +102,16 @@ import { useRouter, useRoute } from 'vue-router'
 import dayjs from 'dayjs'
 import { ElMessage, ElTooltip } from 'element-plus'
 
-import { getItemList, ITEM_URL } from 'src/api/item'
+import { getItemList } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { NDownLoad, getSmallImg, useMixPagination, numFormat } from 'src/util/'
+import {
+  getSmallImg,
+  useMixPagination,
+  numFormat,
+  downloadCsv,
+  downloadExcel
+} from 'src/util/'
 
 import {
   ChartFrame,
@@ -116,14 +122,13 @@ import {
 } from 'src/components/'
 import {
   ItemBreadcrumbOld,
-  ItemCompare,
   ItemSetTrackItemBtn,
   ItemNoticePanel,
   Vhtml
 } from 'src/components/pages/item/'
 
 import ItemCompareDialog from 'src/pages/shop/compare/ItemCompareDialog.vue'
-
+import ItemCompare from 'src/pages/shop/list/compare/itemCompare.vue'
 export default {
   components: {
     ResultFrame,
@@ -148,7 +153,8 @@ export default {
       market: route.query?.Cpage || 'rakuten',
       catalog: route.query?.catalog || 'price', // price, title
       track_type: route.query?.type || 'price',
-      showDialog2: false
+      showDialog2: false,
+      compareRef: null
     })
     const params = reactive({
       market: route.query?.Cpage || 'rakuten',
@@ -178,7 +184,7 @@ export default {
     }
     const pushItems = (params) => {
       if (pickupItems.value?.length < 20) {
-        pickupItems.value.push(params)
+        state.compareRef.addItem(params)
       }
     }
     const clearItems = () => {
@@ -189,7 +195,9 @@ export default {
       router.push({
         name: 'itemCompareItem',
         state: { uniqueItemCodes: uic },
-        query: {}
+        query: {
+          Cpage: route.query?.Cpage || 'rakuten'
+        }
       })
     }
 
@@ -650,7 +658,7 @@ export default {
       state.breadCrumb.push($t('$itemListTrackTitle'))
     }
 
-    function getItemData(type, info) {
+    async function getItemData(type, info) {
       if (type === 'order') {
         params.sort_type = info.prop
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'
@@ -659,12 +667,78 @@ export default {
       } else if (type === 'category') {
         params.cid_path = info
       } else if (type === 'download') {
-        params.dl_type = info
-        NDownLoad(params, ITEM_URL.GETITEMLIST, info)
+        const downloadData = await getDownloadData()
+        if (info === 'csv') {
+          downloadCsv(downloadData)
+        } else {
+          downloadExcel(downloadData)
+        }
         return
       }
       queryData(1, true)
     }
+
+    const getDownloadData = async () => {
+      params.page_size = totalNum
+      const { data } = await getItemList(params)
+      const header = [
+        'item_code',
+        '商品名',
+        'URL',
+        'ショップ名',
+        'ジャンル',
+        '価格',
+        '広告出稿',
+        '送料',
+        '在庫',
+        'ポイント',
+        '最近7日売上指数（千円）',
+        '最近7日販売数量（個数）',
+        '最近14日売上指数（千円）',
+        '最近14日販売数量（個数）',
+        '最近30日売上指数（千円）',
+        '最近30日販売数量（個数）',
+        'レビュー数',
+        '商品評価',
+        '商品URL'
+      ]
+      const contentData = data.data.list.map((element) => {
+        let categoryString = ''
+        if (element.category) {
+          let categoryIndex = 0
+          Object.values(element.category).forEach(function (value) {
+            categoryString += value
+            categoryIndex += 1
+            if (categoryIndex === Object.values(element.category).length - 1) {
+              categoryString += ' » '
+            }
+          })
+        }
+        return [
+          element.item_code,
+          element.item_title,
+          element.item_url,
+          element.shop_title,
+          categoryString,
+          element.price,
+          element.has_ads ? '有' : '無',
+          element.free_postage ? '別' : '込',
+          element.has_inventory ? '有' : '無',
+          `${element.point}倍`,
+          Math.round(element.last_7_sales / 1000),
+          element.last_7_num,
+          Math.round(element.last_14_sales / 1000),
+          element.last_14_num,
+          Math.round(element.last_30_sales / 1000),
+          element.last_30_num,
+          element.review_num,
+          element.review_rate,
+          element.item_image
+        ]
+      })
+      return [header, ...contentData]
+    }
+
     const {
       loading,
       curPage,
