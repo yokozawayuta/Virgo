@@ -102,7 +102,7 @@
   ></ItemCompareDialog>
   <ItemConfirmDialog @moveItem="setMoveItem" />
   <ItemNoticePanel v-if="tableData.length > 0" />
-  <ItemCompare />
+  <ItemCompare @compare="compare" ref="compareRef"></ItemCompare>
 </template>
 <script>
 import {
@@ -113,7 +113,8 @@ import {
   ref,
   watch,
   toRaw,
-  nextTick
+  nextTick,
+  computed
 } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
@@ -147,12 +148,12 @@ import {
   Tooltip
 } from 'src/components/'
 import NSelect from 'src/components/form/NSelect'
-import { ItemCompare, ItemNoticePanel, Vhtml } from 'src/components/pages/item/'
+import { ItemNoticePanel, Vhtml } from 'src/components/pages/item/'
 import ItemConfirmDialog from 'src/components/pages/item/itemList/partials/ItemConfirmDialog.vue'
 import ItemDeleteItemDialog from 'src/components/pages/item/itemList/partials/ItemDeleteItemDialog.vue'
 
 import ItemCompareDialog from 'src/pages/shop/compare/ItemCompareDialog.vue'
-
+import ItemCompare from 'src/pages/shop/list/compare/itemCompare.vue'
 export default defineComponent({
   name: 'ItemList',
   components: {
@@ -208,6 +209,7 @@ export default defineComponent({
       refresh: inject('refresh'),
       ngList: inject('ngList'),
       myCurPage: null,
+      compareRef: null,
       tableName: [
         // asin
         {
@@ -276,7 +278,11 @@ export default defineComponent({
             return h(
               ElTooltip,
               {
-                content: scope.item_title + ' (' + $t('$externalLink') + ')',
+                content:
+                  unescapeHtml(scope.item_title) +
+                  ' (' +
+                  $t('$externalLink') +
+                  ')',
                 effect: 'light',
                 offset: 1,
                 'popper-class': 'tooltip'
@@ -389,8 +395,19 @@ export default defineComponent({
         },
         // price
         {
-          label:
-            route.query?.Cpage === 'amazon' ? $t('$price3') : $t('$price2'),
+          label: $t('$price3'),
+          headerRender(h, _) {
+            return (
+              'span',
+              {},
+              [
+                h('span', { style: 'line-height:20px;' }, $t('$price3')),
+                h(Tooltip, {
+                  msg: $t('$averagePriceDescription')
+                })
+              ]
+            )
+          },
           minWidth: 50,
           prop: 'avg_price',
           sortable: 'custom',
@@ -409,32 +426,16 @@ export default defineComponent({
             {
               label: $t('$7days'),
               headerRender(h, _) {
-                const messageFor7days = () => {
-                  switch (state.market) {
-                    case 'rakuten':
-                      return $t('$salesDescription', {
-                        market: '楽天',
-                        date: '7'
-                      })
-                    case 'yahoo':
-                      return $t('$salesDescription', {
-                        market: 'Yahoo',
-                        date: '7'
-                      })
-                    default:
-                      return $t('$salesDescription', {
-                        market: 'Amazon',
-                        date: '7'
-                      })
-                  }
-                }
                 return (
                   'span',
                   {},
                   [
                     h('span', { style: 'line-height:20px;' }, $t('$7days')),
                     h(Tooltip, {
-                      msg: messageFor7days()
+                      msg: $t('$salesDescription', {
+                        market: 'Amazon',
+                        date: '7'
+                      })
                     })
                   ]
                 )
@@ -466,32 +467,16 @@ export default defineComponent({
             {
               label: $t('$14days'),
               headerRender(h, _) {
-                const messageFor14days = () => {
-                  switch (state.market) {
-                    case 'rakuten':
-                      return $t('$salesDescription', {
-                        market: '楽天',
-                        date: '14'
-                      })
-                    case 'yahoo':
-                      return $t('$salesDescription', {
-                        market: 'Yahoo',
-                        date: '14'
-                      })
-                    default:
-                      return $t('$salesDescription', {
-                        market: 'Amazon',
-                        date: '14'
-                      })
-                  }
-                }
                 return (
                   'span',
                   {},
                   [
                     h('span', { style: 'line-height:20px;' }, $t('$14days')),
                     h(Tooltip, {
-                      msg: messageFor14days()
+                      msg: $t('$salesDescription', {
+                        market: 'Amazon',
+                        date: '14'
+                      })
                     })
                   ]
                 )
@@ -523,29 +508,13 @@ export default defineComponent({
             {
               label: $t('$30days'),
               headerRender(h, _) {
-                const messageFor30days = () => {
-                  switch (state.market) {
-                    case 'rakuten':
-                      return $t('$salesDescription', {
-                        market: '楽天',
-                        date: '30'
-                      })
-                    case 'yahoo':
-                      return $t('$salesDescription', {
-                        market: 'Yahoo',
-                        date: '30'
-                      })
-                    default:
-                      return $t('$salesDescription', {
-                        market: 'Amazon',
-                        date: '30'
-                      })
-                  }
-                }
                 return h('span', {}, [
                   h('span', { style: 'line-height:20px;' }, $t('$30days')),
                   h(Tooltip, {
-                    msg: messageFor30days()
+                    msg: $t('$salesDescription', {
+                      market: 'Amazon',
+                      date: '30'
+                    })
                   })
                 ])
               },
@@ -662,7 +631,8 @@ export default defineComponent({
                         catalogId,
                         catalogTitle: state.catalogTitle,
                         item_title: scope.item_title,
-                        unique_item_code: scope.unique_item_code
+                        unique_item_code: scope.unique_item_code,
+                        itemTitle: scope.item_title
                       }
 
                       const query = {
@@ -730,7 +700,7 @@ export default defineComponent({
     }
     const pushItems = (params) => {
       if (pickupItems.value?.length < 20) {
-        pickupItems.value.push(params)
+        state.compareRef.addItem(params)
       }
     }
     const clearItems = () => {
@@ -741,7 +711,9 @@ export default defineComponent({
       router.push({
         name: 'itemCompareItem',
         state: { uniqueItemCodes: uic },
-        query: {}
+        query: {
+          Cpage: route.query?.Cpage || 'rakuten'
+        }
       })
     }
 
@@ -873,7 +845,15 @@ export default defineComponent({
       const index3 = state.unique_item_codes.indexOf(uniqueItemCode)
       state.unique_item_codes.splice(index3, 1)
     }
-
+    const TrialTask = computed(() =>
+      store.getters['example/getAllAuthPro']('TrialTask')
+    )
+    const ServicePackSuperAdmin = computed(() =>
+      store.getters['example/getAllAuthPro']('ServicePackSuperAdmin')
+    )
+    const ServicePackAdmin = computed(() =>
+      store.getters['example/getAllAuthPro']('ServicePackAdmin')
+    )
     const openDialog = () => {
       if (state.unique_item_codes.length > 0) {
         const today = dayjs()
@@ -890,7 +870,9 @@ export default defineComponent({
             }
           })
         })
-        if (count > 0) {
+        if (TrialTask.value || ServicePackSuperAdmin || ServicePackAdmin) {
+          state.showDialog = true
+        } else if (count > 0) {
           const title = state.catalogTitle ? state.catalogTitle : 'ALL'
           ElMessage.error(
             $t('$deleteCatalogError', {
@@ -1092,6 +1074,32 @@ export default defineComponent({
         clearAllCheckbox()
       }
     )
+
+    const unescapeHtml = (str) => {
+      if (typeof str !== 'string') return str
+
+      const patterns = {
+        '&lt;': '<',
+        '&gt;': '>',
+        '&amp;': '&',
+        '&quot;': '"',
+        '&#x27;': "'",
+        '&#x60;': '`',
+        '&times;': '×',
+        '&plusmn;': '±',
+        '&copy;': '©',
+        '&reg;': '®',
+        '&yen;': '¥',
+        '&deg;': '°'
+      }
+      return str.replace(
+        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg);/g,
+        function (match) {
+          return patterns[match]
+        }
+      )
+    }
+
     const {
       loading,
       curPage,
@@ -1108,6 +1116,7 @@ export default defineComponent({
     })
 
     return {
+      unescapeHtml,
       resize,
       emitDownload,
       catalogId,

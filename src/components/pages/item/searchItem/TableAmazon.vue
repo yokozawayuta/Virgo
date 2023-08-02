@@ -79,7 +79,7 @@
     :showDialog="showDialog"
   />
   <ItemNoticeDialog />
-  <ItemCompare @compare="compare" @clearItems="clearItems"></ItemCompare>
+  <ItemCompare @compare="compare" ref="compareRef"></ItemCompare>
 </template>
 <script>
 import { defineComponent, inject, reactive, toRefs, ref, watch } from 'vue'
@@ -108,12 +108,12 @@ import {
 } from 'src/components/'
 import NSelect from 'src/components/form/NSelect'
 import {
-  ItemCompare,
   ItemNoticeDialog,
   ItemNoticePanel,
   Vhtml
 } from 'src/components/pages/item/'
 
+import ItemCompare from 'src/pages/shop/list/compare/itemCompare.vue'
 export default defineComponent({
   inheritAttrs: false,
   name: 'searchItemTableAmazon',
@@ -166,6 +166,7 @@ export default defineComponent({
       showDialog: inject('showDialog'),
       formSize: inject('formSize'),
       myCurPage: null,
+      compareRef: null,
       tableName: [
         // asin
         {
@@ -235,7 +236,11 @@ export default defineComponent({
             return h(
               ElTooltip,
               {
-                content: scope.item_title + ' (' + $t('$externalLink') + ')',
+                content:
+                  unescapeHtml(scope.item_title) +
+                  ' (' +
+                  $t('$externalLink') +
+                  ')',
                 effect: 'light',
                 offset: 1,
                 'popper-class': 'tooltip'
@@ -559,7 +564,8 @@ export default defineComponent({
                         catalogId: state.catalogId,
                         catalogTitle: state.catalogTitle,
                         item_title: scope.item_title,
-                        unique_item_code: scope.unique_item_code
+                        unique_item_code: scope.unique_item_code,
+                        itemTitle: scope.item_title
                       }
                       const query = {
                         Cpage: state.market,
@@ -626,7 +632,7 @@ export default defineComponent({
     }
     const pushItems = (params) => {
       if (pickupItems.value?.length < 20) {
-        pickupItems.value.push(params)
+        state.compareRef.addItem(params)
       }
     }
     const clearItems = () => {
@@ -637,7 +643,9 @@ export default defineComponent({
       router.push({
         name: 'itemCompareItem',
         state: { uniqueItemCodes: uic },
-        query: {}
+        query: {
+          Cpage: route.query?.Cpage || 'rakuten'
+        }
       })
     }
 
@@ -805,6 +813,31 @@ export default defineComponent({
       }
     )
 
+    const unescapeHtml = (str) => {
+      if (typeof str !== 'string') return str
+
+      const patterns = {
+        '&lt;': '<',
+        '&gt;': '>',
+        '&amp;': '&',
+        '&quot;': '"',
+        '&#x27;': "'",
+        '&#x60;': '`',
+        '&times;': '×',
+        '&plusmn;': '±',
+        '&copy;': '©',
+        '&reg;': '®',
+        '&yen;': '¥',
+        '&deg;': '°'
+      }
+      return str.replace(
+        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg);/g,
+        function (match) {
+          return patterns[match]
+        }
+      )
+    }
+
     const {
       loading,
       curPage,
@@ -816,6 +849,7 @@ export default defineComponent({
     } = useMixPagination(mixParams)
 
     return {
+      unescapeHtml,
       resize,
       emitDownload,
       loading,

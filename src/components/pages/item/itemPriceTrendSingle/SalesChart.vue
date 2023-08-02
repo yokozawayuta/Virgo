@@ -20,7 +20,6 @@ export default defineComponent({
     const salesChartId = 'sales-trend-line-chart'
 
     const state = reactive(props.resultState)
-    console.log(state)
 
     const { mergeOption, drawChart, resize, getOption, setOption, getMyChart } =
       useChart({
