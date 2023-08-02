@@ -132,7 +132,17 @@ export default {
       let xAxisHasGened = false
       const list = props.data.list
       const avg = props.data.total_data.avg
+
+      const nameMap = {}
+
       list.forEach((item, index) => {
+        if (nameMap[item.title]) {
+          item.title = nameMap[item.title]++
+          item.title = item.title + nameMap[item.title]
+        } else {
+          nameMap[item.title] = 1
+        }
+
         legend.push({
           title: item.title,
           isActive: index < 10,

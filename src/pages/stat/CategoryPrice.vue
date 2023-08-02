@@ -132,13 +132,7 @@
           {{ $t('$stat_category_price_table') }}
         </template>
         <template #content>
-          <NTable
-            show-summary
-            border
-            :tableName="tableName"
-            :tableData="tableData"
-            :summary-method="getSummaries"
-          ></NTable>
+          <NTable border :tableName="tableName" :tableData="tableData"></NTable>
         </template>
       </ChartFrame>
     </ResultFrame>
@@ -315,11 +309,13 @@ export default {
           state.tableData = []
           if (res.data.code === 20000) {
             if (res.data.data.list?.length > 0) {
+              let dataColNum = 0
               res.data.data.list.forEach((item) => {
                 const obj = {
                   maker_name: item.maker_name,
                   total: 0
                 }
+                dataColNum = item.data.length
                 item.data.forEach((items, index) => {
                   obj['data' + index] =
                     state.showType === 'sales' ? items.sales : items.num
@@ -328,6 +324,24 @@ export default {
                 })
                 state.tableData.push(obj)
               })
+
+              const totalObj = {
+                maker_name: '合計',
+                total: 0
+              }
+
+              for (let i = 0; i < dataColNum; i++) {
+                totalObj['data' + i] = 0
+                state.tableData.forEach((item) => {
+                  totalObj['data' + i] += item['data' + i] * 1
+                })
+              }
+
+              state.tableData.forEach((item) => {
+                totalObj.total += item.total * 1
+              })
+              state.tableData.push(totalObj)
+
               nextTick(() => {
                 getOption(res.data.data.list)
               })
@@ -576,50 +590,7 @@ export default {
         }
       }
     )
-    function getSummaries(param) {
-      const { columns, data } = param
-      const sumDic = {}
-      columns.forEach((column, index) => {
-        // 第 1 列
-        if (index === 0) {
-          sumDic[column.property] = $t('$stat_amount_to')
-          return
-        }
-        // 其他列默认求和
-        const values = data.map((item) => Number(item[column.property]))
 
-        if (!values.every((value) => isNaN(value))) {
-          // 可以求和的列
-          if (state.showType === 'sales') {
-            sumDic[column.property] = numFormat(
-              values.reduce((prev, curr) => {
-                const value = Number(curr)
-                if (!isNaN(value)) {
-                  return prev + curr
-                } else {
-                  return prev
-                }
-              }, 0) / 1000
-            )
-          } else {
-            sumDic[column.property] = numFormat(
-              values.reduce((prev, curr) => {
-                const value = Number(curr)
-                if (!isNaN(value)) {
-                  return prev + curr
-                } else {
-                  return prev
-                }
-              }, 0)
-            )
-          }
-        } else {
-          // 无法求和的列
-          sumDic[column.property] = '——'
-        }
-      })
-      return Object.values(sumDic)
-    }
     watch(
       () => state.differNum,
       (newVal, oldVal) => {
@@ -811,7 +782,6 @@ export default {
       changePriceMax,
       changePriceMin,
       changeDifferPrice,
-      getSummaries,
       getDefault,
       goTo,
       getAllAuthEnt
@@ -950,5 +920,10 @@ export default {
     margin-right: 20px;
     padding: 6px 12px 7px;
   }
+}
+</style>
+<style>
+.highcharts-point-hover {
+  cursor: pointer;
 }
 </style>

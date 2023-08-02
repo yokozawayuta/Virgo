@@ -236,14 +236,12 @@ export default {
       router.push({ name: 'strategyCompare', query: { ...params } })
     }
 
-    function searchNext(cid) {
-      const params = {
-        Cpage: route.query?.Cpage || 'rakuten',
-        date_start: state.dateStart,
-        date_end: state.dateEnd,
-        cid_path: cid
-      }
-      router.push({ name: 'categoryCompare', query: { ...params } })
+    async function searchNext(cid) {
+      await categoryRef.value.changeCategoeyByLevel(
+        cid,
+        (cid + '').split('@').length - 2
+      )
+      fakeSearch()
     }
     function getCid() {
       return state.cid_path
