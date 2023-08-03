@@ -619,7 +619,12 @@ export default {
       state.isFinished = false
       state.condition = params
       nextTick(() => {
-        state.conditionRef.initTreeByCid(params.cid_path)
+        if (params.cid_path) {
+          state.conditionRef.initTreeByCid(params.cid_path)
+        } else {
+          state.conditionRef.initOption()
+        }
+
         state.isFinished = true
       })
     }

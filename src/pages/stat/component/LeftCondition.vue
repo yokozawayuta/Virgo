@@ -1422,7 +1422,8 @@ export default {
       shopDisabled,
       customNodeClass,
       expandAndNodeClick,
-      initTreeByCid
+      initTreeByCid,
+      initOption
     }
   }
 }

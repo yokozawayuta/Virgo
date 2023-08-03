@@ -54,7 +54,8 @@
           @click="goTo('3')"
           v-if="
             (market === 'rakuten' && getAllAuthEnt('RakutenProduct')) ||
-            (market === 'yahoo' && getAllAuthEnt('YahooProduct'))
+            (market === 'yahoo' && getAllAuthEnt('YahooProduct')) ||
+            market === 'amazon'
           "
         >
           {{
@@ -261,7 +262,9 @@ export default {
     function formatter(downloadType) {
       const obj = {
         market:
-          prop.condition.market === 'amazon' ? 'amazontree' : state.market, // 市场
+          prop.condition.market === 'amazon'
+            ? 'amazontree'
+            : prop.condition.market, // 市场
         cid_path: prop.condition?.cid_path, // 类目id
         date_start: prop.condition?.date_start, // 开始日期
         date_end: prop.condition?.date_end, // 结束日期

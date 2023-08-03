@@ -576,6 +576,10 @@ export default {
     function getDefault(flag) {
       getDefaultMaxPrice({
         ...props.condition,
+        market:
+          props.condition.market === 'amazon'
+            ? 'amazontree'
+            : props.condition.market,
         show_type: state.show_type
       }).then((res) => {
         if (res.data.code === 20000) {
