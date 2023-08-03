@@ -286,6 +286,7 @@ export default defineComponent({
                 {
                   href: scope.item_url,
                   target: '_blank',
+                  class: 'table-title',
                   title: trimmed
                 },
                 [
@@ -401,7 +402,7 @@ export default defineComponent({
             },
             () => [
               h('div', {}, [
-                h('a', { target: '_blank', href: url }, [
+                h('a', { target: '_blank', class: 'table-title', href: url }, [
                   h(Vhtml, {
                     msg: name
                   })
@@ -709,18 +710,18 @@ export default defineComponent({
             h(ItemSetTrackItemBtn, {
               market: state.market,
               unique_item_code: scope.unique_item_code,
-              track_type: 'price',
-              value: scope.status?.price_track ? $t('$open') : $t('$close'),
-              bool: scope.status?.price_track,
-              type: $t('$priceOmit')
-            }),
-            h(ItemSetTrackItemBtn, {
-              market: state.market,
-              unique_item_code: scope.unique_item_code,
               track_type: 'title',
               value: scope.status?.price_title ? $t('$open') : $t('$close'),
               bool: scope.status?.title_track,
               type: $t('$nameOmit')
+            }),
+            h(ItemSetTrackItemBtn, {
+              market: state.market,
+              unique_item_code: scope.unique_item_code,
+              track_type: 'price',
+              value: scope.status?.price_track ? $t('$open') : $t('$close'),
+              bool: scope.status?.price_track,
+              type: $t('$priceOmit')
             })
           ])
         }
@@ -1253,8 +1254,12 @@ export default defineComponent({
   line-height: 250%;
 }
 
-:deep(.el-table .cell a) {
+:deep(.el-table .cell a.table-title) {
   color: #3a6fab;
+}
+
+:deep(.el-table .cell a.table-title:hover) {
+  color: #23527c;
 }
 
 :deep(.el-table .cell .genre) {

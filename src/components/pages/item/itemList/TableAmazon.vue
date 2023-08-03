@@ -292,7 +292,8 @@ export default defineComponent({
                   'a',
                   {
                     href: scope.item_url,
-                    target: '_blank'
+                    target: '_blank',
+                    class: 'table-title'
                   },
                   [
                     h(Vhtml, {
@@ -318,7 +319,7 @@ export default defineComponent({
                     h(
                       'span',
                       {
-                        class: 'genre-text',
+                        class: 'table-title',
                         onClick: () => {
                           const query = () => {
                             if (index === 0) {
@@ -1166,12 +1167,12 @@ export default defineComponent({
   padding: 4px 0;
 }
 
-:deep(.el-table .cell a) {
+:deep(.el-table .cell a.table-title) {
   color: #3a6fab;
 }
 
-:deep(.el-table .cell .genre-text) {
-  color: #3a6fab;
+:deep(.el-table .cell a.table-title:hover) {
+  color: #23527c;
 }
 
 :deep(.el-table .cell .genre) {
