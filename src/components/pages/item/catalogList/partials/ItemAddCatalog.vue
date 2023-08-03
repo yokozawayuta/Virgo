@@ -124,7 +124,7 @@ export default defineComponent({
   border-left: 0;
   border-radius: 0 5px 5px 0 !important;
   color: #fff;
-  height: 34px !important;
+  height: 32px !important;
   margin-left: 0;
   padding: 7px 12px !important;
 }
