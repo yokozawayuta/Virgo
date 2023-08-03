@@ -120,39 +120,42 @@ export default defineComponent({
     }
     const generateName = () => {
       const all = []
-
-      all.push(
-        // checkbox
-        {
-          label: $t('$choose'),
-          width: 50,
-          fixed: true,
-          render(h, scope) {
-            const vnode = h('input', {
-              type: 'checkbox',
-              onChange(event) {
-                selectEachCheckBox(
-                  scope.unique_item_code,
-                  scope.item_title,
-                  event.srcElement.checked
-                )
-              },
-              value: scope.item_code,
-              class: 'each-check',
-              style: 'transform: scale(1.4);'
-            })
-            return h(
-              ElTooltip,
-              {
-                content: $t('$displayToggleSwitch'),
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [h(vnode)]
-            )
+      if (state.market !== 'amazon') {
+        all.push(
+          // checkbox
+          {
+            label: $t('$choose'),
+            width: 50,
+            fixed: true,
+            render(h, scope) {
+              const vnode = h('input', {
+                type: 'checkbox',
+                onChange(event) {
+                  selectEachCheckBox(
+                    scope.unique_item_code,
+                    scope.item_title,
+                    event.srcElement.checked
+                  )
+                },
+                value: scope.item_code,
+                class: 'each-check',
+                style: 'transform: scale(1.4);'
+              })
+              return h(
+                ElTooltip,
+                {
+                  content: $t('$displayToggleSwitch'),
+                  effect: 'light',
+                  offset: 1,
+                  'popper-class': 'tooltip'
+                },
+                () => [h(vnode)]
+              )
+            }
           }
-        },
+        )
+      }
+      all.push(
         // operation
         {
           label: $t('$operate'),
@@ -263,11 +266,42 @@ export default defineComponent({
           }
         }
       )
-      if (state.market === 'amazon' && !props.isShop) {
-        all.splice(5, 1)
-      }
-      if (state.market === 'amazon' && props.isShop) {
-        all.splice(0, 1)
+      if (state.market !== 'amazon') {
+        all.push(
+          // shop_title
+          {
+            label: $t('$shopName'),
+            width: 80,
+            fixed: true,
+            prop: 'shop_title',
+            render(h, scope) {
+              return h(
+                ElTooltip,
+                {
+                  content: $t('$externalLink'),
+                  effect: 'light',
+                  offset: 1,
+                  'popper-class': 'tooltip'
+                },
+                () => [
+                  h(
+                    'a',
+                    {
+                      href: scope.shop_url,
+                      target: '_blank',
+                      title: scope.shop_title
+                    },
+                    [
+                      h(Vhtml, {
+                        msg: scope.shop_title
+                      })
+                    ]
+                  )
+                ]
+              )
+            }
+          }
+        )
       }
       const dates = state.result.dates
       const monthsObject = {}

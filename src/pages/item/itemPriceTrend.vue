@@ -89,7 +89,7 @@ export default defineComponent({
     const thisYearDateEnd = new Date(dayjs(dateEnd).format('YYYY-MM'))
     const lastYear = getAddDate(thisYear, 'year', -1)
     const toDay = new Date()
-    const last30Day = getAddDate(toDay, 'day', -30)
+    const last420Day = getAddDate(toDay, 'day', -420)
 
     const monthlyConditionState = reactive({
       market,
@@ -111,13 +111,18 @@ export default defineComponent({
       const params = {
         unique_item_code: conditionState.unique_item_code,
         date_type: 'day',
-        date_start: dayjs(last30Day).format('YYYY-MM-DD'),
+        date_start: dayjs(last420Day).format('YYYY-MM-DD'),
         date_end: dayjs(toDay).format('YYYY-MM-DD')
       }
 
       const {
         data: { data }
       } = await getRelationAsins(params)
+
+      // if no data
+      if (data?.top10?.length === 0) {
+        return
+      }
 
       const normalizeAsinList = (list) => {
         return {
@@ -136,12 +141,14 @@ export default defineComponent({
       const uicList = [...data.top10, ...data.top11_20].map(
         (item) => item.unique_item_code
       )
+
       const trendPriceParams = {
         market,
         unique_item_codes: uicList,
         date_start: conditionState.startDate,
         date_end: conditionState.endDate
       }
+
       const { data: res } = await getItemsTrendPrice(trendPriceParams)
 
       resultState.prices = res.data

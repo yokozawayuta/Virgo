@@ -292,7 +292,8 @@ export default defineComponent({
                   'a',
                   {
                     href: scope.item_url,
-                    target: '_blank'
+                    target: '_blank',
+                    class: 'table-title'
                   },
                   [
                     h(Vhtml, {
@@ -318,7 +319,7 @@ export default defineComponent({
                     h(
                       'span',
                       {
-                        class: 'genre-text',
+                        class: 'table-title',
                         onClick: () => {
                           const query = () => {
                             if (index === 0) {
@@ -413,7 +414,7 @@ export default defineComponent({
           sortable: 'custom',
           render(_, scope) {
             const price =
-              scope.avg_price <= 0 ? '-' : numFormat(scope.avg_price)
+              scope.avg_price <= 0 ? '--' : numFormat(scope.avg_price)
             return price
           }
         },
@@ -573,7 +574,7 @@ export default defineComponent({
           sortable: 'custom',
           render(_, scope) {
             const count =
-              scope.shop_fba_count === 0 ? '-' : scope.shop_fba_count
+              scope.shop_fba_count === 0 ? '--' : scope.shop_fba_count
             return count
           }
         },
@@ -589,7 +590,7 @@ export default defineComponent({
               { style: 'word-break: break-all' },
               scope?.updated_at
                 ? dayjs(scope.updated_at).format('YYYY-MM-DD')
-                : '-'
+                : '--'
             )
           }
         },
@@ -1025,7 +1026,8 @@ export default defineComponent({
         const filtered = data.filter(
           (data) =>
             data.item_title.includes(prop.filterKeywordRef) ||
-            data.item_url.includes(prop.filterKeywordRef)
+            data.item_url.includes(prop.filterKeywordRef) ||
+            data.asin.includes(prop.filterKeywordRef)
         )
         return filtered
       } else {
@@ -1091,10 +1093,15 @@ export default defineComponent({
         '&copy;': '©',
         '&reg;': '®',
         '&yen;': '¥',
-        '&deg;': '°'
+        '&deg;': '°',
+        '&larr;': '←',
+        '&uarr;': '↑',
+        '&rarr;': '→',
+        '&darr;': '↓',
+        '&hellip;': '…'
       }
       return str.replace(
-        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg);/g,
+        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg|larr|uarr|rarr|darr|hellip);/g,
         function (match) {
           return patterns[match]
         }
@@ -1161,12 +1168,12 @@ export default defineComponent({
   padding: 4px 0;
 }
 
-:deep(.el-table .cell a) {
+:deep(.el-table .cell a.table-title) {
   color: #3a6fab;
 }
 
-:deep(.el-table .cell .genre-text) {
-  color: #3a6fab;
+:deep(.el-table .cell a.table-title:hover) {
+  color: #23527c;
 }
 
 :deep(.el-table .cell .genre) {
