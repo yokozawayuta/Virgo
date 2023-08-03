@@ -114,7 +114,15 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, computed, nextTick } from 'vue'
+import {
+  reactive,
+  toRefs,
+  computed,
+  nextTick,
+  ref,
+  onMounted,
+  onUnmounted
+} from 'vue'
 import { useRouter } from 'vue-router'
 
 import { isEqual } from 'lodash'
@@ -242,13 +250,32 @@ export default {
         })
       }
     }
+    const keyDownKey = ref(0)
+    const keyDown = (e) => {
+      keyDownKey.value = e.keyCode
+    }
+    onMounted(() => {
+      window.addEventListener('keydown', keyDown)
+    })
+    onUnmounted(() => {
+      window.removeEventListener('keydown', keyDown, false)
+    })
     function switchTab(type) {
       state.tab = type
       searchData()
-      // route.push({
-      //   name: 'stat',
-      //   query: { type: state.tab, Cpage: state.market }
-      // })
+      if (keyDownKey.value === 17) {
+        window.open(
+          `${process.env.BASEURL}/v/statPro?Cpage=${
+            route.query?.Cpage || 'rakuten'
+          }&type=1`,
+          '_blank'
+        )
+      } else {
+        route.push({
+          name: 'stat',
+          query: { type: state.tab, Cpage: state.market }
+        })
+      }
     }
     function handleResearch(params) {
       if (params.segmentType === 'category') {

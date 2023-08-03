@@ -583,7 +583,6 @@ export default {
       }
     )
     function getDefault(flag) {
-      console.log(props.condition.priceEnd)
       if (!props.condition.priceEnd) {
         getDefaultMaxPrice({
           ...props.condition,
