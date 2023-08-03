@@ -1,15 +1,6 @@
 <template>
   <div class="grid-content">
     <span class="label">{{ $t('$searchInTrack') }}</span>
-    <!-- <NInputWithBtn
-      v-model="filterWordRef"
-      :buttonLabel="$t('$search')"
-      @click="handleFilterItem('itemListItem')"
-      :placeholder="$t('$itemNameOrUrl')"
-      :initValue="queryParam"
-      class="calc-width"
-      clearable
-    ></NInputWithBtn> -->
     <div class="n-input-wrapper calc-width">
       <el-input
         v-model="filterWordRef"
@@ -41,7 +32,8 @@ export default defineComponent({
       market: route.query?.Cpage || 'rakuten',
       queryParam: route.query.catalogName,
       filterWordRef: '',
-      catalogId: route.query?.catalogId
+      catalogId: route.query?.catalogId,
+      beforeKey: null
     })
     if (state.queryParam) {
       state.filterWordRef = state.queryParam
@@ -49,30 +41,46 @@ export default defineComponent({
     const urlParams = computed(() => {
       return state.market === 'rakuten'
         ? {
-            catalogName: state.filterWordRef,
+            catalogName: removeProtcol(state.filterWordRef),
             catalogId: state.catalogId
           }
         : {
             Cpage: state.market,
-            catalogName: state.filterWordRef,
+            catalogName: removeProtcol(state.filterWordRef),
             catalogId: state.catalogId
           }
     })
 
     const onKeyup = (e) => {
-      if (e.key === 'Enter') {
+      if (state.beforeKey === 'Enter' && e.key === 'Enter') {
         handleFilterItem()
       }
+      state.beforeKey = e.key
     }
 
     const handleFilterItem = (name) => {
-      const catalogName = state.filterWordRef ? state.filterWordRef : ''
+      const catalogName = state.filterWordRef
+        ? removeProtcol(state.filterWordRef)
+        : ''
+      console.log(catalogName)
       router.push({
         name,
         state: { catalogName },
         query: urlParams.value
       })
     }
+
+    const removeProtcol = (word) => {
+      let str = word.replace(/https?/g, '')
+      if (str.endsWith('/')) {
+        str = str.slice(0, -1)
+      }
+      if (str.endsWith('.html')) {
+        str = str.slice(0, -5)
+      }
+      return str
+    }
+
     return {
       onKeyup,
       handleFilterItem,
