@@ -136,8 +136,9 @@ export default defineComponent({
           try {
             const diffs = dmp.diff_main(preTitle, afterTitle, 0)
             const html = diffs.map(([diff, text]) => {
-              if (diff === 0) return <>{text}</>
-              if (diff === 1) return <span class="diff-add">{text}</span>
+              if (diff === 0) return <>{unescapeHtml(text)}</>
+              if (diff === 1)
+                return <span class="diff-add">{unescapeHtml(text)}</span>
               return ''
             })
             return h(
@@ -173,8 +174,9 @@ export default defineComponent({
           try {
             const diffs = dmp.diff_main(afterTitle, preTitle, 0)
             const html = diffs.map(([diff, text]) => {
-              if (diff === 0) return <>{text}</>
-              if (diff === 1) return <span class="diff-del">{text}</span>
+              if (diff === 0) return <>{unescapeHtml(text)}</>
+              if (diff === 1)
+                return <span class="diff-del">{unescapeHtml(text)}</span>
               return ''
             })
             return <>{html}</>
@@ -251,7 +253,38 @@ export default defineComponent({
       }
     )
 
+    const unescapeHtml = (str) => {
+      if (typeof str !== 'string') return str
+
+      const patterns = {
+        '&lt;': '<',
+        '&gt;': '>',
+        '&amp;': '&',
+        '&quot;': '"',
+        '&#x27;': "'",
+        '&#x60;': '`',
+        '&times;': '×',
+        '&plusmn;': '±',
+        '&copy;': '©',
+        '&reg;': '®',
+        '&yen;': '¥',
+        '&deg;': '°',
+        '&larr;': '←',
+        '&uarr;': '↑',
+        '&rarr;': '→',
+        '&darr;': '↓',
+        '&hellip;': '…'
+      }
+      return str.replace(
+        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg|larr|uarr|rarr|darr|hellip);/g,
+        function (match) {
+          return patterns[match]
+        }
+      )
+    }
+
     return {
+      unescapeHtml,
       tableData,
       linkTo,
       arraySpanMethod,

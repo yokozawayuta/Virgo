@@ -1091,10 +1091,15 @@ export default defineComponent({
         '&copy;': '©',
         '&reg;': '®',
         '&yen;': '¥',
-        '&deg;': '°'
+        '&deg;': '°',
+        '&larr;': '←',
+        '&uarr;': '↑',
+        '&rarr;': '→',
+        '&darr;': '↓',
+        '&hellip;': '…'
       }
       return str.replace(
-        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg);/g,
+        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg|larr|uarr|rarr|darr|hellip);/g,
         function (match) {
           return patterns[match]
         }
