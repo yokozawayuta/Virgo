@@ -192,7 +192,13 @@ export default {
               return (
                 <div style="display:flex;flex-flow: row nowarp; alige-item: flex-start;justify-content:flex-start;">
                   <img src={scope.item_image} width="60" height="60" />
-                  <span style="margin-left: 20px;">{scope.title}</span>
+                  <span
+                    class="line-clamp-4"
+                    style="margin-left: 20px;"
+                    title={scope.title}
+                  >
+                    {scope.title}
+                  </span>
                 </div>
               )
             }
@@ -438,7 +444,7 @@ export default {
       const arr = []
       data.forEach((item, index) => {
         const data = {
-          name: item.info.item_title + '    ' + (index + 1),
+          name: index + 1 + '.  ' + item.info.item_title,
           value: [item.total.price, item.total.num]
         }
         arr.push(data)

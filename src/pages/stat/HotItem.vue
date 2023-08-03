@@ -205,8 +205,10 @@ export default {
           render(h, scope) {
             if (scope?.maker_title === $t('$stat_all')) {
               return (
-                <div class="table-column">
-                  <span style="margin-left: 20px;">{scope.title}</span>
+                <div class="table-column line-clamp-4">
+                  <span style="margin-left: 20px;" title={scope.title}>
+                    {scope.title}
+                  </span>
                 </div>
               )
             } else {
@@ -237,8 +239,9 @@ export default {
                     <img src={scope.item_image} width="60" height="60" />
                     <a
                       style="margin-left: 20px;flex:1;width:0;"
-                      class="shop-hover-underline"
+                      class="shop-hover-underline line-clamp-4"
                       target="_blank"
+                      title={scope.title}
                       href={scope.item_url}
                     >
                       {' '}
@@ -703,7 +706,7 @@ export default {
       const arr = []
       data.forEach((item, index) => {
         const data = {
-          name: item.info.item_title + index,
+          name: index + 1 + '.  ' + item.info.item_title,
           value: [item.total.price, item.total.num]
         }
         arr.push(data)

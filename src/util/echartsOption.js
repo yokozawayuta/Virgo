@@ -92,6 +92,7 @@ export const statScatterOption = function (data) {
       padding: 0,
       confine: true,
       formatter: function (param) {
+        console.log(param)
         return `<div class="scatter-tootip">
         <p class="title">${param.seriesName}</p>
         <p>販売数:${param.data[1].toLocaleString()}個</p>
