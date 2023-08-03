@@ -117,7 +117,7 @@
 import { reactive, toRefs, computed, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 
-// import { isEqual } from 'lodash'
+import { isEqual } from 'lodash'
 
 import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
@@ -166,12 +166,12 @@ export default {
       },
       monthOption: []
     })
-    // const list = localStorage.getItem('proSearchCondition')
-    //   ? JSON.parse(localStorage.getItem('proSearchCondition'))
-    //   : []
-    // if (list.length > 0) {
-    //   state.condition = list[list.length - 1]
-    // }
+    const list = localStorage.getItem('proSearchCondition')
+      ? JSON.parse(localStorage.getItem('proSearchCondition'))
+      : []
+    if (list.length > 0) {
+      state.condition = list[list.length - 1]
+    }
     const isSimple = store.getters['example/getAllAuthPro'](
       'StatSimpleController'
     )
@@ -248,36 +248,36 @@ export default {
       searchData($event)
     }
     function searchData(categoryArr) {
-      // if (a > 1) {
-      //   const conditionList = localStorage.getItem('proSearchCondition')
-      //     ? JSON.parse(localStorage.getItem('proSearchCondition'))
-      //     : []
-      //   if (conditionList.length < 1) {
-      //     conditionList.push(state.condition)
-      //   } else {
-      //     let flag = true
-      //     conditionList.forEach((item, index) => {
-      //       if (isEqual(item, state.condition)) {
-      //         const obj = conditionList[4]
-      //         flag = false
-      //         conditionList[4] = item
-      //         conditionList[index] = obj
-      //       }
-      //     })
-      //     if (flag) {
-      //       if (conditionList.length > 4) {
-      //         conditionList.splice(0, 1)
-      //         conditionList.push(state.condition)
-      //       } else {
-      //         conditionList.push(state.condition)
-      //       }
-      //     }
-      //   }
-      //   localStorage.setItem(
-      //     'proSearchCondition',
-      //     JSON.stringify(conditionList)
-      //   )
-      // }
+      if (a > 1) {
+        const conditionList = localStorage.getItem('proSearchCondition')
+          ? JSON.parse(localStorage.getItem('proSearchCondition'))
+          : []
+        if (conditionList.length < 1) {
+          conditionList.push(state.condition)
+        } else {
+          let flag = true
+          conditionList.forEach((item, index) => {
+            if (isEqual(item, state.condition)) {
+              const obj = conditionList[conditionList.length - 1]
+              flag = false
+              conditionList[conditionList.length - 1] = item
+              conditionList[index] = obj
+            }
+          })
+          if (flag) {
+            if (conditionList.length > 4) {
+              conditionList.splice(0, 1)
+              conditionList.push(state.condition)
+            } else {
+              conditionList.push(state.condition)
+            }
+          }
+        }
+        localStorage.setItem(
+          'proSearchCondition',
+          JSON.stringify(conditionList)
+        )
+      }
       if (isTagGroup.value) {
         state.tabList = [
           { type: '1', name: $t('$maker6'), icon: 'far fa-dot-circle' },
