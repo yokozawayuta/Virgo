@@ -35,12 +35,9 @@ import { useRoute } from 'vue-router'
 import {
   getItemsTrendRank,
   getItemsTrendSales,
-  // ITEM_URL,
   RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
-// import { NDownLoad } from 'src/util/download'
-
 import { downloadCsv, downloadExcel } from 'src/util'
 
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
@@ -158,8 +155,8 @@ export default defineComponent({
         market: state.market,
         unique_item_codes: uic,
         date_type: 'day',
-        date_start: dayStartRef.value,
-        date_end: dayEndRef.value
+        date_start: dateStartRef.value,
+        date_end: dateEndRef.value
       }
       getItemsTrendRank(params)
         .then((res) => {
