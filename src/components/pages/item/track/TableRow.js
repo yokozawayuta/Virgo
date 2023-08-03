@@ -68,6 +68,8 @@ class TableRow {
           page: undefined,
           unique_item_codes: this.route.query?.unique_item_code
             ? this.route.query?.unique_item_code
+            : this.route.query?.unique_item_codes
+            ? this.route.query?.unique_item_codes
             : undefined
         }
       })

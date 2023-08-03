@@ -143,7 +143,6 @@ export default defineComponent({
         }
         return data
       })
-      console.log(result)
 
       const tableName = [
         {

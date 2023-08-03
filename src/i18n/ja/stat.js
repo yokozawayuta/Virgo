@@ -153,7 +153,7 @@ const condition = {
   $condition24: '男',
   $condition25: '推測アルゴリズム',
   $condition26: '削除',
-  $condition27: '移動',
+  $condition27: '削除',
   $condition28: '旧',
 
   $condition29: 'ver2017',

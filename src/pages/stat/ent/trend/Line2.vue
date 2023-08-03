@@ -132,7 +132,17 @@ export default {
       let xAxisHasGened = false
       const list = props.data.list
       const avg = props.data.total_data.avg
+
+      const nameMap = {}
+
       list.forEach((item, index) => {
+        if (nameMap[item.title]) {
+          item.title = nameMap[item.title]++
+          item.title = item.title + nameMap[item.title]
+        } else {
+          nameMap[item.title] = 1
+        }
+
         legend.push({
           title: item.title,
           isActive: index < 10,
@@ -190,7 +200,8 @@ export default {
           value: getXox(trendData[props.showType + '_yoy'], 0),
           yoy: addPercent(
             numFormat(getXox(trendData[props.showType + '_yoy'], 0), 2)
-          )
+          ),
+          valueSign: getUpOrDown(trendData[props.showType + '_yoy'])
         })
       })
       seriesData.push({

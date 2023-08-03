@@ -46,6 +46,8 @@ export default defineComponent({
     provide('showDialog', showDialogRef)
     const refreshRef = ref(false)
     provide('refresh', refreshRef)
+    const catalogTitlesRef = ref(false)
+    provide('catalogTitles', catalogTitlesRef)
     const filterKeyword = ref(history.state?.catalogName)
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',

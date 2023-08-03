@@ -89,7 +89,14 @@ export default {
       const xAxisData = []
       let xAxisHasGened = false
       const list = props.data.list
+      const nameMap = {}
       list.forEach((item, index) => {
+        if (nameMap[item.title]) {
+          item.title = nameMap[item.title]++
+          item.title = item.title + nameMap[item.title]
+        } else {
+          nameMap[item.title] = 1
+        }
         legend.push({
           title: item.title,
           isActive: index < 10,
