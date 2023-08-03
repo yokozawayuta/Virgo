@@ -1421,7 +1421,8 @@ export default {
       ageDisabled,
       shopDisabled,
       customNodeClass,
-      expandAndNodeClick
+      expandAndNodeClick,
+      initTreeByCid
     }
   }
 }

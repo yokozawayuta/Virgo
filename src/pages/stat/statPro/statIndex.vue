@@ -51,40 +51,16 @@
         <div class="mainBox">
           <div class="frame-title">
             <ConditionFrame icon="fas fa-sliders-h">
-              <el-row>
-                <el-col :span="3" style="min-width: 150px">
-                  <div class="search-condition">
-                    <span class="dateRange">{{ $t('$trend_index16') }}</span>
-                    <DateRange
-                      :vertical="true"
-                      v-model:startMonth="dateStart"
-                      v-model:endMonth="dateEnd"
-                      :monthArr="monthOption"
-                    />
-                  </div>
-                </el-col>
-                <el-col
-                  :span="3"
-                  style="min-width: 180px"
-                  v-if="
-                    !(tab === '2' && isSimple) &&
-                    !(tab === '2' && isTagGroup) &&
-                    !(tab === '1' && isTagGroup)
-                  "
-                >
-                  <NStatSelect
-                    class="select-sales"
-                    :title="$t('$trend_index17')"
-                    size="2"
-                    v-model="condition.show_type"
-                    :dataList="showList"
-                    Id="showListId"
-                  ></NStatSelect>
-                </el-col>
-              </el-row>
-              <div class="search-btn">
-                <span @click="searchData('')">{{ $t('$stat_search') }}</span>
-              </div>
+              <ProTopCondition
+                v-if="conditionFinish"
+                :isSimple="isSimple"
+                :isTagGroup="isTagGroup"
+                :tab="tab"
+                :monthOption="monthOption"
+                :condition="condition"
+                @changeCondition="changeCondition"
+                @searchData="getReload"
+              ></ProTopCondition>
             </ConditionFrame>
           </div>
           <div>
@@ -141,17 +117,18 @@
 import { reactive, toRefs, computed, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 
+// import { isEqual } from 'lodash'
+
 import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { getMonthsInRange } from 'src/util/date.js'
 
 import ConditionFrame from 'src/components/ConditionFrame.vue'
-import DateRange from 'src/components/DateRange'
-import NStatSelect from 'src/components/NStatSelect.vue'
 import Tooltip from 'src/components/Tooltip.vue'
 
 import LeftCondition from '../component/LeftCondition.vue'
+import ProTopCondition from '../component/ProTopCondition.vue'
 import SimpleHotItem from '../simpleHotItem.vue'
 import MakerScale from './scale/MakerScaleIndex'
 import Scale from './scale/ScaleIndex'
@@ -169,15 +146,13 @@ export default {
     MakerTrend,
     SimpleHotItem,
     ConditionFrame,
-    DateRange,
-    NStatSelect
+    ProTopCondition
   },
   setup() {
     const route = useRouter()
     const state = reactive({
+      conditionFinish: false,
       conditionRef: null,
-      dateStart: '',
-      dateEnd: '',
       scaleRef: null,
       hotItemRef: null,
       hotShopRef: null,
@@ -189,34 +164,14 @@ export default {
       condition: {
         show_type: 'sales'
       },
-      monthOption: [],
-      showList: []
+      monthOption: []
     })
-    state.showList = computed(() => {
-      if (state.tab === '5' || state.tab === '4') {
-        return [
-          {
-            value: 'sales',
-            label: $t('$trend_index10')
-          },
-          {
-            value: 'num',
-            label: $t('$trend_index11')
-          }
-        ]
-      } else {
-        return [
-          {
-            value: 'sales',
-            label: $t('$trend_table4')
-          },
-          {
-            value: 'num',
-            label: $t('$trend_table8')
-          }
-        ]
-      }
-    })
+    // const list = localStorage.getItem('proSearchCondition')
+    //   ? JSON.parse(localStorage.getItem('proSearchCondition'))
+    //   : []
+    // if (list.length > 0) {
+    //   state.condition = list[list.length - 1]
+    // }
     const isSimple = store.getters['example/getAllAuthPro'](
       'StatSimpleController'
     )
@@ -226,7 +181,11 @@ export default {
         route.currentRoute.value.query.cid_path
       )
     }
-
+    function changeCondition(params) {
+      state.condition.date_start = params.date_start
+      state.condition.date_end = params.date_end
+      state.condition.show_type = params.show_type
+    }
     function getCategoryListArr(arr) {
       if (arr?.length > 0) {
         state.breadCrumb = [
@@ -254,9 +213,6 @@ export default {
     }
     function switchTab(type) {
       state.tab = type
-      state.condition.show_type = 'sales'
-      state.dateStart = state.condition.date_start
-      state.dateEnd = state.condition.date_end
       searchData()
       route.push({
         name: 'stat',
@@ -292,8 +248,36 @@ export default {
       searchData($event)
     }
     function searchData(categoryArr) {
-      state.condition.date_start = state.dateStart
-      state.condition.date_end = state.dateEnd
+      // if (a > 1) {
+      //   const conditionList = localStorage.getItem('proSearchCondition')
+      //     ? JSON.parse(localStorage.getItem('proSearchCondition'))
+      //     : []
+      //   if (conditionList.length < 1) {
+      //     conditionList.push(state.condition)
+      //   } else {
+      //     let flag = true
+      //     conditionList.forEach((item, index) => {
+      //       if (isEqual(item, state.condition)) {
+      //         const obj = conditionList[4]
+      //         flag = false
+      //         conditionList[4] = item
+      //         conditionList[index] = obj
+      //       }
+      //     })
+      //     if (flag) {
+      //       if (conditionList.length > 4) {
+      //         conditionList.splice(0, 1)
+      //         conditionList.push(state.condition)
+      //       } else {
+      //         conditionList.push(state.condition)
+      //       }
+      //     }
+      //   }
+      //   localStorage.setItem(
+      //     'proSearchCondition',
+      //     JSON.stringify(conditionList)
+      //   )
+      // }
       if (isTagGroup.value) {
         state.tabList = [
           { type: '1', name: $t('$maker6'), icon: 'far fa-dot-circle' },
@@ -424,28 +408,43 @@ export default {
       state.breadCrumb.splice(index, 0, ...tmpArr)
     }
     async function getDateRange() {
-      await getDateRangeApi({
-        market: state.condition?.market || 'rakuten'
-      }).then((res) => {
-        if (res.data.code === 20000) {
-          const startMonth = new Date(res.data.data.startMonth)
-          const endMonth = new Date(res.data.data.endMonth)
-          state.monthOption = getMonthsInRange(startMonth, endMonth)
-          if (state.monthOption.length >= 14) {
-            state.condition.date_start =
-              state.monthOption[state.monthOption.length - 3]
-            state.condition.date_end =
-              state.monthOption[state.monthOption.length - 1]
-          } else if (state.monthOption.length >= 1) {
-            state.condition.date_start = state.monthOption[0]
-            state.condition.date_end =
-              state.monthOption[state.monthOption.length - 1]
-          }
-          state.dateStart = state.condition.date_start
-          state.dateEnd = state.condition.date_end
-          state.conditionFinish = true
+      if (!localStorage.getItem('stat-DataRange')) {
+        const { data } = await getDateRangeApi({
+          market: state.condition?.market || 'rakuten'
+        })
+        state.monthOption = getMonthsInRange(
+          data.data.startMonth,
+          data.data.endMonth
+        )
+        const startMonth = new Date(data.data.startMonth)
+        const endMonth = new Date(data.data.endMonth)
+        state.monthOption = getMonthsInRange(startMonth, endMonth)
+        if (state.monthOption.length >= 3) {
+          state.condition.date_start =
+            state.monthOption[state.monthOption.length - 3]
+          state.condition.date_end =
+            state.monthOption[state.monthOption.length - 1]
+        } else {
+          state.condition.date_start = state.monthOption[0]
+          state.condition.date_end =
+            state.monthOption[state.monthOption.length - 1]
         }
-      })
+        state.conditionFinish = true
+      } else {
+        const date = JSON.parse(localStorage.getItem('stat-DataRange'))
+        state.monthOption = getMonthsInRange(date.startMonth, date.endMonth)
+        if (state.monthOption.length >= 3) {
+          state.condition.date_start =
+            state.monthOption[state.monthOption.length - 3]
+          state.condition.date_end =
+            state.monthOption[state.monthOption.length - 1]
+        } else if (state.monthOption.length >= 1) {
+          state.condition.date_start = state.monthOption[0]
+          state.condition.date_end =
+            state.monthOption[state.monthOption.length - 1]
+        }
+        state.conditionFinish = true
+      }
     }
 
     function changeBreadcrumb(categoryArr) {
@@ -463,7 +462,8 @@ export default {
       changeCid,
       addTagBreadcrumb,
       clickBreadcrumb,
-      changeBreadcrumb
+      changeBreadcrumb,
+      changeCondition
     }
   }
 }

@@ -1,17 +1,5 @@
 <template>
   <div class="mainBox">
-    <div class="frame-title">
-      <ConditionFrame icon="fas fa-sliders-h">
-        <ItemCondition
-          @callback="callback"
-          :placeholder="
-            market === 'amazon'
-              ? $t('$stat_key_placholder1')
-              : $t('$stat_placholder_item')
-          "
-        ></ItemCondition>
-      </ConditionFrame>
-    </div>
     <ResultFrame>
       <div>
         <el-row>
@@ -82,7 +70,6 @@ import { statScatterOption } from 'src/util/echartsOption'
 import { numFormat } from 'src/util/numFormat'
 
 import ChartFrame from 'src/components/ChartFrame'
-import ConditionFrame from 'src/components/ConditionFrame'
 import JanDialog from 'src/components/JanDialog.vue'
 import MakerDialog from 'src/components/MakerDialog.vue'
 import NTable from 'src/components/NTable'
@@ -91,7 +78,6 @@ import ResultFrame from 'src/components/ResultFrame'
 import Tooltip from 'src/components/Tooltip.vue'
 
 import CategoryList from './component/CategoryList'
-import ItemCondition from './component/ItemCondition.vue'
 import Scatter from './component/Scatter.vue'
 import Total from './component/Total.vue'
 import AddItemDialogVue from './component/addItemDialog.vue'
@@ -100,14 +86,12 @@ import AddShopDialogVue from './component/addShopDialog.vue'
 export default {
   name: 'HotItem',
   components: {
-    ConditionFrame,
     ResultFrame,
     ChartFrame,
     NTable,
     JanDialog,
     MakerDialog,
     Scatter,
-    ItemCondition,
     Total,
     CategoryList
   },
@@ -119,9 +103,6 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       lineCompareOption: null,
       showcharts: false,
-      showType: 'sales',
-      sortType: 'total',
-      keyword: '',
       tableData: [],
       tableName: [],
       categoryNum: [],
@@ -154,7 +135,7 @@ export default {
             {
               title:
                 $t('$stat_specified_condition') +
-                (state.showType === 'sales'
+                (prop.condition.show_type === 'sales'
                   ? $t('$stat_k_money_unit')
                   : $t('$stat_k_mum_unit')),
               value: 0,
@@ -164,7 +145,7 @@ export default {
             {
               title:
                 $t('$stat_item_top300', { value: isDouble ? 300 : 150 }) +
-                (state.showType === 'sales'
+                (prop.condition.show_type === 'sales'
                   ? $t('$stat_k_money_unit')
                   : $t('$stat_k_mum_unit')),
               value: 0,
@@ -176,11 +157,11 @@ export default {
             { title: $t('$stat_avg_price'), value: 0, span: 4 }
           ]
           state.resultList[0].value =
-            state.showType === 'sales'
+            prop.condition.show_type === 'sales'
               ? numFormat(res.data.data.summary.condition_total / 1000)
               : numFormat(res.data.data.summary.condition_total)
           state.resultList[1].value =
-            state.showType === 'sales'
+            prop.condition.show_type === 'sales'
               ? numFormat(res.data.data.summary.top_total / 1000)
               : numFormat(res.data.data.summary.top_total)
           state.resultList[2].value = res.data.data.summary.top_share
@@ -200,29 +181,6 @@ export default {
             formatterData(res.data.data)
           }
           formatterTableName(res.data.data.dates)
-          if (state.keyword.key !== '') {
-            const keywordList =
-              JSON.parse(localStorage.getItem('keyWordList')) || []
-            if (keywordList.length < 1) {
-              keywordList.unshift(state.keyword)
-            } else {
-              let flag = true
-              keywordList.forEach((item) => {
-                if (item.key === state.keyword.key) {
-                  flag = false
-                }
-              })
-              if (flag) {
-                keywordList.unshift(state.keyword)
-              }
-            }
-            keywordList.forEach((item, index) => {
-              if (item === '') {
-                keywordList.splice(index, 1)
-              }
-            })
-            localStorage.setItem('keyWordList', JSON.stringify(keywordList))
-          }
         } else {
           ElMessage.error(res.data.message)
         }
@@ -418,7 +376,7 @@ export default {
               return (
                 <div class="table-column">
                   <span>
-                    {state.showType === 'sales'
+                    {prop.condition.show_type === 'sales'
                       ? $t('$stat_sales_price')
                       : $t('$stat_sales_num_price')}
                   </span>
@@ -467,7 +425,7 @@ export default {
               return (
                 <div class="table-column">
                   <span>
-                    {state.showType === 'sales'
+                    {prop.condition.show_type === 'sales'
                       ? $t('$stat_sales_price')
                       : $t('$stat_sales_num_price')}
                   </span>
@@ -493,7 +451,7 @@ export default {
               return (
                 <div class="table-column">
                   <span>
-                    {state.showType === 'sales'
+                    {prop.condition.show_type === 'sales'
                       ? $t('$stat_sales_price')
                       : $t('$stat_sales_num_price')}
                   </span>
@@ -512,7 +470,7 @@ export default {
         },
         {
           label:
-            state.showType === 'sales'
+            prop.condition.show_type === 'sales'
               ? getAllAuthEnt('RateVisible')
                 ? $t('$stat_jan_sales_table')
                 : $t('$stat_jan_sales_table1')
@@ -541,12 +499,6 @@ export default {
         }
         state.tableName = arr1
       }
-    }
-    function callback(params) {
-      state.showType = params.showType
-      state.sortType = params.sortType
-      state.keyword = params.keyword
-      getData()
     }
     function formatterData(data) {
       let arr = []
@@ -621,7 +573,7 @@ export default {
             return (
               <div class="table-column">
                 <span>
-                  {state.showType === 'sales'
+                  {prop.condition.show_type === 'sales'
                     ? numFormat(scope['date' + index]?.sales / 1000)
                     : numFormat(scope['date' + index]?.num)}
                 </span>
@@ -629,7 +581,7 @@ export default {
                   {numFormat(scope['date' + index]?.price)}
                 </span>
                 <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>
-                  {state.showType === 'sales'
+                  {prop.condition.show_type === 'sales'
                     ? numFormat(scope['date' + index]?.sales_share * 100, 2) +
                       '%'
                     : numFormat(scope['date' + index]?.num_share * 100, 2) +
@@ -648,7 +600,7 @@ export default {
           return (
             <div class="table-column">
               <span>
-                {state.showType === 'sales'
+                {prop.condition.show_type === 'sales'
                   ? numFormat(scope['date' + dates.length]?.sales / 1000)
                   : numFormat(scope['date' + dates.length]?.num)}
               </span>
@@ -656,7 +608,7 @@ export default {
                 {numFormat(scope['date' + dates.length]?.price)}
               </span>
               <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>
-                {state.showType === 'sales'
+                {prop.condition.show_type === 'sales'
                   ? numFormat(
                       scope['date' + dates.length]?.sales_share * 100,
                       2
@@ -688,9 +640,9 @@ export default {
         gender: prop.condition?.gender, // 性别
         calculation: prop.condition?.calculation, // 算法
         segment_type: 'item',
-        show_type: state.showType,
-        sort_type: state.sortType,
-        item_keyword: state.keyword.key,
+        show_type: prop.condition.show_type,
+        sort_type: prop.condition.sort_type,
+        item_keyword: prop.condition?.keyword?.key,
         dl_type: download // 下载方式
       }
     }
@@ -782,8 +734,7 @@ export default {
       janRef,
       makerRef,
       arraySpanMethod,
-      getData,
-      callback
+      getData
     }
   }
 }
@@ -885,7 +836,7 @@ export default {
   justify-content: flex-start;
 
   .question-mark {
-    background: url("src/assets/img/question-mark.png") no-repeat;
+    background: url('src/assets/img/question-mark.png') no-repeat;
     cursor: pointer;
     display: inline-block;
     height: 22px;
