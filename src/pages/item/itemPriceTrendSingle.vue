@@ -121,17 +121,22 @@ export default defineComponent({
     const getItemsAsin = async () => {
       isLoading.value = true
       const toDay = new Date()
-      const last30Day = getAddDate(toDay, 'day', -30)
+      const last420Day = getAddDate(toDay, 'day', -420)
       const params = {
         unique_item_code: conditionState.unique_item_code,
         date_type: 'day',
-        date_start: dayjs(last30Day).format('YYYY-MM-DD'),
+        date_start: dayjs(last420Day).format('YYYY-MM-DD'),
         date_end: dayjs(toDay).format('YYYY-MM-DD')
       }
 
       const {
         data: { data }
       } = await getRelationAsins(params)
+
+      // if no data
+      if (data?.top10?.length === 0) {
+        return
+      }
 
       listOfAsin.value = data.top10.map((list) => {
         return {
