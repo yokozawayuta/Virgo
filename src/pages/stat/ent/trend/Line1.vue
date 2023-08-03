@@ -109,7 +109,14 @@ export default {
           list.push(props.data.total_data.other_sum)
         }
       }
+      const nameMap = {}
       list.forEach((item, index) => {
+        if (nameMap[item.title]) {
+          nameMap[item.title]++
+          item.title = item.title + nameMap[item.title]
+        } else {
+          nameMap[item.title] = 1
+        }
         legend.push({
           title: item.title,
           isActive: index < 10,

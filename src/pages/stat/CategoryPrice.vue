@@ -39,13 +39,7 @@
           {{ $t('$stat_category_price_table') }}
         </template>
         <template #content>
-          <NTable
-            show-summary
-            border
-            :tableName="tableName"
-            :tableData="tableData"
-            :summary-method="getSummaries"
-          ></NTable>
+          <NTable border :tableName="tableName" :tableData="tableData"></NTable>
         </template>
       </ChartFrame>
     </ResultFrame>
@@ -149,11 +143,13 @@ export default {
           state.tableData = []
           if (res.data.code === 20000) {
             if (res.data.data.list?.length > 0) {
+              let dataColNum = 0
               res.data.data.list.forEach((item) => {
                 const obj = {
                   maker_name: item.maker_name,
                   total: 0
                 }
+                dataColNum = item.data.length
                 item.data.forEach((items, index) => {
                   obj['data' + index] =
                     prop.condition.showType === 'sales'
@@ -166,6 +162,24 @@ export default {
                 })
                 state.tableData.push(obj)
               })
+
+              const totalObj = {
+                maker_name: '合計',
+                total: 0
+              }
+
+              for (let i = 0; i < dataColNum; i++) {
+                totalObj['data' + i] = 0
+                state.tableData.forEach((item) => {
+                  totalObj['data' + i] += item['data' + i] * 1
+                })
+              }
+
+              state.tableData.forEach((item) => {
+                totalObj.total += item.total * 1
+              })
+              state.tableData.push(totalObj)
+
               nextTick(() => {
                 getOption(res.data.data.list)
               })
@@ -196,7 +210,8 @@ export default {
                 ')',
           width: 'auto',
           minWidth: 400,
-          prop: 'maker_name'
+          prop: 'maker_name',
+          fixed: true
         }
       ]
       if (data[0]?.data?.length > 0) {
@@ -615,5 +630,10 @@ export default {
     margin-right: 20px;
     padding: 6px 12px 7px;
   }
+}
+</style>
+<style>
+.highcharts-point-hover {
+  cursor: pointer;
 }
 </style>

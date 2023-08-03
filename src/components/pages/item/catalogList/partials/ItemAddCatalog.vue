@@ -39,13 +39,16 @@ export default defineComponent({
       init: '',
       refresh: inject('refresh'),
       market: route.query?.Cpage || 'rakuten',
-      catalogId: route.query?.catalogId ? String(route.query.catalogId) : '0'
+      catalogId: route.query?.catalogId ? String(route.query.catalogId) : '0',
+      beforeKey: null,
+      catalogTitles: inject('catalogTitles')
     })
 
     const onKeyup = (e) => {
-      if (e.key === 'Enter') {
+      if (state.beforeKey === 'Enter' && e.key === 'Enter') {
         addCatalogAndRefresh()
       }
+      state.beforeKey = e.key
     }
 
     const onFocus = () => {
@@ -62,6 +65,10 @@ export default defineComponent({
     }
 
     const addCatalogAndRefresh = () => {
+      if (state.catalogTitles.includes(state.folderNameRef)) {
+        ElMessage.warning($t('$folderAlreadyExist'))
+        return
+      }
       const params = {
         market: state.market,
         catalog_title: state.folderNameRef

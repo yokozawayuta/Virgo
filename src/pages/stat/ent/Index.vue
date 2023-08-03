@@ -352,7 +352,9 @@ export default {
         other_price: params.other_price,
         other_maker: params.other_maker,
         sort_type: params.sort_type,
-        keyword: params.keyword
+        keyword: params.keyword,
+        cutType: params.cutType,
+        defaultPrice: params.defaultPrice
       }
     }
     let a = 0

@@ -30,7 +30,7 @@ function handleScroll(el, newDomId) {
       dom.style.left = 0
     }
     if (thumb.getBoundingClientRect().width) {
-      dom.style.background = '#b2b2b2'
+      dom.style.background = 'rgb(230 230 230)'
     } else {
       dom.style.background = ''
     }

@@ -245,10 +245,10 @@ export default {
       showTypeList: [],
       priceStart: cloneDeep(props.condition.priceStart) || 0,
       priceEnd: cloneDeep(props.condition.priceEnd) || null,
-      defaultPrice: '',
+      defaultPrice: cloneDeep(props.condition.defaultPrice) || null,
       maker_num: cloneDeep(props.condition.maker_num) || 10,
       makerList: [],
-      cutType: '0',
+      cutType: cloneDeep(props.condition.cutType) || 0,
       cutList: [
         { label: $t('$stat_cut_auto_calculate'), value: '0' },
         { label: $t('$stat_cut_auto_max'), value: '1' },
@@ -402,7 +402,9 @@ export default {
         other_price: state.other_price,
         other_maker: state.other_maker,
         keyword: state.keyword,
-        sort_type: state.sort_type
+        sort_type: state.sort_type,
+        cutType: state.cutType,
+        default: state.defaultPrice
       }
     })
     // 改变最大值
@@ -539,6 +541,10 @@ export default {
           state.differPriceDisabled = false
           watchDifferNum()
         }
+      },
+      {
+        deep: true,
+        immediate: true
       }
     )
     watch(
