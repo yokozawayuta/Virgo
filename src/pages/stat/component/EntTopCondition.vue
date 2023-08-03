@@ -15,7 +15,7 @@
     </el-col>
     <el-col
       :span="3"
-      v-if="segment_type === 'price_segment'"
+      v-if="segment_type === 'price_segment' && (tab === '1' || tab === '2')"
       style="min-width: 200px"
     >
       <NStatSelect
@@ -500,6 +500,12 @@ export default {
     }
     function changeDifferPrice() {
       state.differ_price = state.differ_price.replace(/\D/g, '')
+      if (!state.differ_price) {
+        state.differ_price =
+          Math.floor(state.priceEnd ? state.priceEnd / 1000 : 0) * 100 > 100
+            ? Math.floor(state.priceEnd ? state.priceEnd / 1000 : 0) * 100
+            : 100
+      }
       if (state.cutType === '1') {
         watchPriceEnd()
       } else if (state.cutType === '3') {
@@ -508,6 +514,9 @@ export default {
     }
     function changePriceMax() {
       state.priceEnd = state.priceEnd.replace(/\D/g, '')
+      if (!state.priceEnd) {
+        state.priceEnd = state.defaultPrice
+      }
       if (state.cutType === '2') {
         watchDifferPrice()
       } else if (state.cutType === '3') {
@@ -574,28 +583,75 @@ export default {
       }
     )
     function getDefault(flag) {
-      getDefaultMaxPrice({
-        ...props.condition,
-        market:
-          props.condition.market === 'amazon'
-            ? 'amazontree'
-            : props.condition.market,
-        show_type: state.show_type
-      }).then((res) => {
-        if (res.data.code === 20000) {
-          state.defaultPrice = res.data.data.max_price * 1
-          state.priceEnd = res.data.data.max_price * 1
-          state.differ_price =
-            Math.floor(state.priceEnd ? state.priceEnd / 1000 : 0) * 100 > 100
-              ? Math.floor(state.priceEnd ? state.priceEnd / 1000 : 0) * 100
-              : 100
-          searchData()
-        }
-      })
+      console.log(props.condition.priceEnd)
+      if (!props.condition.priceEnd) {
+        getDefaultMaxPrice({
+          ...props.condition,
+          market:
+            props.condition.market === 'amazon'
+              ? 'amazontree'
+              : props.condition.market,
+          show_type: state.show_type
+        }).then((res) => {
+          if (res.data.code === 20000) {
+            state.defaultPrice = res.data.data.max_price * 1
+            state.priceEnd = res.data.data.max_price * 1
+            state.differ_price =
+              Math.floor(state.priceEnd ? state.priceEnd / 1000 : 0) * 100 > 100
+                ? Math.floor(state.priceEnd ? state.priceEnd / 1000 : 0) * 100
+                : 100
+            searchData()
+          }
+        })
+      }
     }
     watch(
       () => isChange,
       (newVal, oldVal) => {
+        if (props.tab === '7') {
+          if (state.priceEnd * 1 > 1000000000) {
+            return
+          }
+          if (state.differ_price <= 0) {
+            return
+          } else if (state.differ_price % 100 > 0) {
+            return
+          }
+          if (state.priceStart * 1 > state.priceEnd * 1) {
+            return
+          }
+          if (
+            state.differ_price * 1 >=
+            state.priceEnd * 1 - state.priceStart * 1
+          ) {
+            return
+          }
+        }
+        if (props.tab === '3' || props.tab === '5') {
+          if (state.keyword.key !== '') {
+            const keywordList =
+              JSON.parse(localStorage.getItem('keyWordList')) || []
+            if (keywordList.length < 1) {
+              keywordList.unshift(state.keyword)
+            } else {
+              let flag = true
+              keywordList.forEach((item) => {
+                if (item.key === state.keyword.key) {
+                  flag = false
+                }
+              })
+              if (flag) {
+                keywordList.unshift(state.keyword)
+              }
+            }
+            keywordList.forEach((item, index) => {
+              if (item.key === '') {
+                keywordList.splice(index, 1)
+              }
+            })
+            localStorage.setItem('keyWordList', JSON.stringify(keywordList))
+          }
+        }
         emit('changeCondition', state)
       },
       {
@@ -668,7 +724,6 @@ export default {
     getDefault()
 
     function openDialog() {
-      console.log(state.keyword)
       state.showKey = true
       dialogObj.keywordAll = state.keyword.value.all
       dialogObj.keywordLike = state.keyword.value.have
@@ -720,7 +775,6 @@ export default {
         })
       }
       state.keyword = obj
-      console.log(state.keyword)
       state.showKey = false
     }
     function setKeyWord(param) {

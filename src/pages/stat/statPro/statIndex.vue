@@ -43,7 +43,7 @@
           @click="switchTab(item.type)"
         >
           <i :class="item.icon"></i>
-          {{ item.name }}
+          <a :href="item.url">{{ item.name }}</a>
           <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
         </div>
       </div>
@@ -166,12 +166,43 @@ export default {
       },
       monthOption: []
     })
-    const list = localStorage.getItem('proSearchCondition')
-      ? JSON.parse(localStorage.getItem('proSearchCondition'))
+    const list = localStorage.getItem(state.market + 'proSearchCondition')
+      ? JSON.parse(localStorage.getItem(state.market + 'proSearchCondition'))
       : []
     if (list.length > 0) {
       state.condition = list[list.length - 1]
     }
+    if (state.condition.tagInfo.type === 'tag_group_id') {
+      const breadCrumbParams = [
+        {
+          type: 'tagGroup',
+          value: state.condition.tagInfo.tgId,
+          tgId: state.condition.tagInfo.tgId,
+          tgLabel: state.condition.tagInfo.tgLabel,
+          tLabel: '',
+          tId: ''
+        }
+      ]
+      addTagBreadcrumb(breadCrumbParams)
+    } else if (state.condition.tagInfo.type === 'tag_id') {
+      const breadCrumbParams = [
+        {
+          type: 'tagGroup',
+          value: state.condition.tagInfo.tgId,
+          tgId: state.condition.tagInfo.tgId,
+          tgLabel: state.condition.tagInfo.tgLabel,
+          tLabel: '',
+          tId: ''
+        },
+        {
+          type: 'tag',
+          tId: state.condition.tagInfo.tId,
+          tLabel: state.condition.tagInfo.tLabel
+        }
+      ]
+      addTagBreadcrumb(breadCrumbParams)
+    }
+
     const isSimple = store.getters['example/getAllAuthPro'](
       'StatSimpleController'
     )
@@ -248,42 +279,70 @@ export default {
       searchData($event)
     }
     function searchData(categoryArr) {
-      if (a > 1) {
-        const conditionList = localStorage.getItem('proSearchCondition')
-          ? JSON.parse(localStorage.getItem('proSearchCondition'))
-          : []
-        if (conditionList.length < 1) {
-          conditionList.push(state.condition)
-        } else {
-          let flag = true
-          conditionList.forEach((item, index) => {
-            if (isEqual(item, state.condition)) {
-              const obj = conditionList[conditionList.length - 1]
-              flag = false
-              conditionList[conditionList.length - 1] = item
-              conditionList[index] = obj
-            }
-          })
-          if (flag) {
-            if (conditionList.length > 4) {
-              conditionList.splice(0, 1)
-              conditionList.push(state.condition)
-            } else {
-              conditionList.push(state.condition)
-            }
+      const conditionList = localStorage.getItem(
+        state.market + 'proSearchCondition'
+      )
+        ? JSON.parse(localStorage.getItem(state.market + 'proSearchCondition'))
+        : []
+      if (conditionList.length < 1) {
+        conditionList.push(state.condition)
+      } else {
+        let flag = true
+        conditionList.forEach((item, index) => {
+          if (isEqual(item, state.condition)) {
+            const obj = conditionList[conditionList.length - 1]
+            flag = false
+            conditionList[conditionList.length - 1] = item
+            conditionList[index] = obj
+          }
+        })
+        if (flag) {
+          if (conditionList.length > 4) {
+            conditionList.splice(0, 1)
+            conditionList.push(state.condition)
+          } else {
+            conditionList.push(state.condition)
           }
         }
-        localStorage.setItem(
-          'proSearchCondition',
-          JSON.stringify(conditionList)
-        )
       }
+      localStorage.setItem(
+        state.market + 'proSearchCondition',
+        JSON.stringify(conditionList)
+      )
       if (isTagGroup.value) {
         state.tabList = [
-          { type: '1', name: $t('$maker6'), icon: 'far fa-dot-circle' },
-          { type: '2', name: $t('$maker7'), icon: 'fas fa-chart-line' },
-          { type: '5', name: $t('$stat_hotItem'), icon: 'fas fa-cube' },
-          { type: '4', name: $t('$stat_hotShop'), icon: 'fas fa-shopping-cart' }
+          {
+            type: '1',
+            name: $t('$maker6'),
+            icon: 'far fa-dot-circle',
+            url: `${process.env.BASEURL}/v/statPro?Cpage=${
+              route.query?.Cpage || 'rakuten'
+            }&type=1`
+          },
+          {
+            type: '2',
+            name: $t('$maker7'),
+            icon: 'fas fa-chart-line',
+            url: `${process.env.BASEURL}/v/statPro?Cpage=${
+              route.query?.Cpage || 'rakuten'
+            }&type=2`
+          },
+          {
+            type: '5',
+            name: $t('$stat_hotItem'),
+            icon: 'fas fa-cube',
+            url: `${process.env.BASEURL}/v/statPro?Cpage=${
+              route.query?.Cpage || 'rakuten'
+            }&type=5`
+          },
+          {
+            type: '4',
+            name: $t('$stat_hotShop'),
+            icon: 'fas fa-shopping-cart',
+            url: `${process.env.BASEURL}/v/statPro?Cpage=${
+              route.query?.Cpage || 'rakuten'
+            }&type=4`
+          }
         ]
       } else if (isTag.value) {
         state.tabList = [
@@ -292,20 +351,54 @@ export default {
             name: $t('$stat_hotItem'),
             icon: 'fas fa-cube',
             tootip: true,
-            msg: $t('$stat_hotItem_tootip')
+            msg: $t('$stat_hotItem_tootip'),
+            url: `${process.env.BASEURL}/v/statPro?Cpage=${
+              route.query?.Cpage || 'rakuten'
+            }&type=5`
           },
-          { type: '4', name: $t('$stat_hotShop'), icon: 'fas fa-shopping-cart' }
+          {
+            type: '4',
+            name: $t('$stat_hotShop'),
+            icon: 'fas fa-shopping-cart',
+            url: `${process.env.BASEURL}/v/statPro?Cpage=${
+              route.query?.Cpage || 'rakuten'
+            }&type=4`
+          }
         ]
       } else {
         state.tabList = [
-          { type: '1', name: $t('$stat_shopScale'), icon: 'far fa-dot-circle' },
+          {
+            type: '1',
+            name: $t('$stat_shopScale'),
+            icon: 'far fa-dot-circle',
+            url: `${process.env.BASEURL}/v/statPro?Cpage=${
+              route.query?.Cpage || 'rakuten'
+            }&type=1`
+          },
           {
             type: '2',
             name: $t('$stat_shopSituation'),
-            icon: 'fas fa-chart-line'
+            icon: 'fas fa-chart-line',
+            url: `${process.env.BASEURL}/v/statPro?Cpage=${
+              route.query?.Cpage || 'rakuten'
+            }&type=2`
           },
-          { type: '5', name: $t('$stat_hotItem'), icon: 'fas fa-cube' },
-          { type: '4', name: $t('$stat_hotShop'), icon: 'fas fa-shopping-cart' }
+          {
+            type: '5',
+            name: $t('$stat_hotItem'),
+            icon: 'fas fa-cube',
+            url: `${process.env.BASEURL}/v/statPro?Cpage=${
+              route.query?.Cpage || 'rakuten'
+            }&type=5`
+          },
+          {
+            type: '4',
+            name: $t('$stat_hotShop'),
+            icon: 'fas fa-shopping-cart',
+            url: `${process.env.BASEURL}/v/statPro?Cpage=${
+              route.query?.Cpage || 'rakuten'
+            }&type=4`
+          }
         ]
         if (isSimple) {
           state.tabList.splice(0, 1)

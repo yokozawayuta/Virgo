@@ -57,7 +57,9 @@
           @click="switchTab(item.type)"
         >
           <i :class="item.icon"></i>
-          {{ item.name }}
+          <a :href="item.url">
+            {{ item.name }}
+          </a>
           <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
         </div>
       </div>
@@ -197,11 +199,21 @@ export default {
       market: route.query?.Cpage || 'rakuten',
       tab: route.query?.type || '1',
       tabList: [
-        { type: '1', name: $t('$stat_shopScale'), icon: 'far fa-dot-circle' },
+        {
+          type: '1',
+          name: $t('$stat_shopScale'),
+          icon: 'far fa-dot-circle',
+          url: `${process.env.BASEURL}/v/statEnt?Cpage=${
+            route.query?.Cpage || 'rakuten'
+          }&type=1`
+        },
         {
           type: '2',
           name: $t('$stat_shopSituation'),
-          icon: 'fas fa-chart-line'
+          icon: 'fas fa-chart-line',
+          url: `${process.env.BASEURL}/v/statEnt?Cpage=${
+            route.query?.Cpage || 'rakuten'
+          }&type=2`
         }
       ]
     })
@@ -218,7 +230,10 @@ export default {
       state.tabList.push({
         type: '7',
         name: $t('$stat_shopPrice'),
-        icon: 'fas fa-chart-line'
+        icon: 'fas fa-chart-line',
+        url: `${process.env.BASEURL}/v/statEnt?Cpage=${
+          route.query?.Cpage || 'rakuten'
+        }&type=7`
       })
     }
     if (state.market === 'amazon' && getAllAuthEnt('AmazonProduct')) {
@@ -228,7 +243,10 @@ export default {
         name: $t('$stat_asinHotItem'),
         icon: 'far fa-hdd',
         tootip: true,
-        msg: $t('$stat_asinHotItem_tootip')
+        msg: $t('$stat_asinHotItem_tootip'),
+        url: `${process.env.BASEURL}/v/statEnt?Cpage=${
+          route.query?.Cpage || 'rakuten'
+        }&type=3`
       })
     }
     if (
@@ -241,7 +259,10 @@ export default {
         name: $t('$stat_janHotItem'),
         icon: 'far fa-hdd',
         tootip: true,
-        msg: $t('$stat_janHotItem_tootip')
+        msg: $t('$stat_janHotItem_tootip'),
+        url: `${process.env.BASEURL}/v/statEnt?Cpage=${
+          route.query?.Cpage || 'rakuten'
+        }&type=3`
       })
     }
     if (
@@ -255,7 +276,10 @@ export default {
         name: $t('$stat_hotItem'),
         icon: 'fas fa-cube',
         tootip: true,
-        msg: $t('$stat_hotItem_tootip')
+        msg: $t('$stat_hotItem_tootip'),
+        url: `${process.env.BASEURL}/v/statEnt?Cpage=${
+          route.query?.Cpage || 'rakuten'
+        }&type=5`
       })
     }
     if (
@@ -267,7 +291,10 @@ export default {
       state.tabList.push({
         type: '4',
         name: $t('$stat_hotShop'),
-        icon: 'fas fa-shopping-cart'
+        icon: 'fas fa-shopping-cart',
+        url: `${process.env.BASEURL}/v/statEnt?Cpage=${
+          route.query?.Cpage || 'rakuten'
+        }&type=4`
       })
     }
     if (route.query?.cid_path) {
@@ -402,11 +429,21 @@ export default {
       () => state.condition.calculation,
       (newVal, oldval) => {
         state.tabList = [
-          { type: '1', name: $t('$stat_shopScale'), icon: 'far fa-dot-circle' },
+          {
+            type: '1',
+            name: $t('$stat_shopScale'),
+            icon: 'far fa-dot-circle',
+            url: `${process.env.BASEURL}/v/statEnt?Cpage=${
+              route.query?.Cpage || 'rakuten'
+            }&type=1`
+          },
           {
             type: '2',
             name: $t('$stat_shopSituation'),
-            icon: 'fas fa-chart-line'
+            icon: 'fas fa-chart-line',
+            url: `${process.env.BASEURL}/v/statEnt?Cpage=${
+              route.query?.Cpage || 'rakuten'
+            }&type=2`
           }
         ]
         if (getAllAuthEnt('AttributePrice')) {
@@ -414,7 +451,10 @@ export default {
           state.tabList.push({
             type: '7',
             name: $t('$stat_shopPrice'),
-            icon: 'fas fa-chart-line'
+            icon: 'fas fa-chart-line',
+            url: `${process.env.BASEURL}/v/statEnt?Cpage=${
+              route.query?.Cpage || 'rakuten'
+            }&type=7`
           })
         }
         if (state.market === 'amazon' && getAllAuthEnt('AmazonProduct')) {
@@ -424,7 +464,10 @@ export default {
             name: $t('$stat_asinHotItem'),
             icon: 'far fa-hdd',
             tootip: true,
-            msg: $t('$stat_asinHotItem_tootip')
+            msg: $t('$stat_asinHotItem_tootip'),
+            url: `${process.env.BASEURL}/v/statEnt?Cpage=${
+              route.query?.Cpage || 'rakuten'
+            }&type=3`
           })
         }
         if (
@@ -437,7 +480,10 @@ export default {
             name: $t('$stat_janHotItem'),
             icon: 'far fa-hdd',
             tootip: true,
-            msg: $t('$stat_janHotItem_tootip')
+            msg: $t('$stat_janHotItem_tootip'),
+            url: `${process.env.BASEURL}/v/statEnt?Cpage=${
+              route.query?.Cpage || 'rakuten'
+            }&type=3`
           })
         }
         if (
@@ -451,7 +497,10 @@ export default {
             name: $t('$stat_hotItem'),
             icon: 'fas fa-cube',
             tootip: true,
-            msg: $t('$stat_hotItem_tootip')
+            msg: $t('$stat_hotItem_tootip'),
+            url: `${process.env.BASEURL}/v/statEnt?Cpage=${
+              route.query?.Cpage || 'rakuten'
+            }&type=5`
           })
         }
         if (
@@ -463,7 +512,10 @@ export default {
           state.tabList.push({
             type: '4',
             name: $t('$stat_hotShop'),
-            icon: 'fas fa-shopping-cart'
+            icon: 'fas fa-shopping-cart',
+            url: `${process.env.BASEURL}/v/statEnt?Cpage=${
+              route.query?.Cpage || 'rakuten'
+            }&type=4`
           })
         }
         if (state.condition.calculation === 'v1' && state.market === 'amazon') {
