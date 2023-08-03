@@ -47,7 +47,12 @@ import { $t } from 'src/boot/i18n'
 
 export default defineComponent({
   name: 'DeleteDialog',
-  injects: ['showDialog', 'refresh', 'checkedName'],
+  injects: [
+    'showDialog',
+    'checkedName',
+    'uniqueItemCodes',
+    'selectedCatalogId'
+  ],
   setup(_, { emit }) {
     const route = useRoute()
     const isShow = ref(inject('showDialog'))
@@ -73,15 +78,11 @@ export default defineComponent({
           clearAllCheckbox()
         })
         .catch((res) => {
-          errorHandler(res)
+          //
         })
       hideDialog()
     }
-    const errorHandler = (res) => {
-      if (!res) {
-        ElMessage.error($t('$catchError'))
-      }
-    }
+
     const hideDialog = () => {
       isShow.value = false
     }

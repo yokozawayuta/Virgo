@@ -149,6 +149,7 @@ export default defineComponent({
     'showDialog',
     'formSize'
   ],
+  emits: ['download'],
   setup(_, { emit }) {
     const router = useRouter()
     const route = useRoute()
@@ -970,6 +971,14 @@ export default defineComponent({
       () => state.myCurPage,
       () => {
         clearAllCheckbox()
+      }
+    )
+    watch(
+      () => state.showDialog,
+      (newVal) => {
+        if (newVal === false) {
+          fetchItemData('search', state.params)
+        }
       }
     )
 
