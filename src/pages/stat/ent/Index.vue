@@ -401,10 +401,10 @@ export default {
         state.condition.shop_title = param.shop_title
         state.condition.platform_shop_code = param.platform_shop_code
       }
-      router.push({
-        name: 'ent',
-        query: { type: state.tab, Cpage: state.market }
-      })
+      // router.push({
+      //   name: 'ent',
+      //   query: { type: state.tab, Cpage: state.market }
+      // })
       searchData()
     }
 

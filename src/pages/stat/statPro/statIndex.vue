@@ -172,32 +172,32 @@ export default {
     if (list.length > 0) {
       state.condition = list[list.length - 1]
     }
-    if (state.condition.tagInfo.type === 'tag_group_id') {
+    if (state.condition?.tagInfo?.type === 'tag_group_id') {
       const breadCrumbParams = [
         {
           type: 'tagGroup',
-          value: state.condition.tagInfo.tgId,
-          tgId: state.condition.tagInfo.tgId,
-          tgLabel: state.condition.tagInfo.tgLabel,
+          value: state.condition?.tagInfo?.tgId,
+          tgId: state.condition?.tagInfo?.tgId,
+          tgLabel: state.condition?.tagInfo?.tgLabel,
           tLabel: '',
           tId: ''
         }
       ]
       addTagBreadcrumb(breadCrumbParams)
-    } else if (state.condition.tagInfo.type === 'tag_id') {
+    } else if (state.condition?.tagInfo?.type === 'tag_id') {
       const breadCrumbParams = [
         {
           type: 'tagGroup',
-          value: state.condition.tagInfo.tgId,
-          tgId: state.condition.tagInfo.tgId,
-          tgLabel: state.condition.tagInfo.tgLabel,
+          value: state.condition?.tagInfo?.tgId,
+          tgId: state.condition?.tagInfo?.tgId,
+          tgLabel: state.condition?.tagInfo?.tgLabel,
           tLabel: '',
           tId: ''
         },
         {
           type: 'tag',
-          tId: state.condition.tagInfo.tId,
-          tLabel: state.condition.tagInfo.tLabel
+          tId: state.condition?.tagInfo?.tId,
+          tLabel: state.condition?.tagInfo?.tLabel
         }
       ]
       addTagBreadcrumb(breadCrumbParams)
@@ -245,10 +245,10 @@ export default {
     function switchTab(type) {
       state.tab = type
       searchData()
-      route.push({
-        name: 'stat',
-        query: { type: state.tab, Cpage: state.market }
-      })
+      // route.push({
+      //   name: 'stat',
+      //   query: { type: state.tab, Cpage: state.market }
+      // })
     }
     function handleResearch(params) {
       if (params.segmentType === 'category') {
