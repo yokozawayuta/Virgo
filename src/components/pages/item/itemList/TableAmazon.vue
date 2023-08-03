@@ -413,7 +413,7 @@ export default defineComponent({
           sortable: 'custom',
           render(_, scope) {
             const price =
-              scope.avg_price <= 0 ? '-' : numFormat(scope.avg_price)
+              scope.avg_price <= 0 ? '--' : numFormat(scope.avg_price)
             return price
           }
         },
@@ -573,7 +573,7 @@ export default defineComponent({
           sortable: 'custom',
           render(_, scope) {
             const count =
-              scope.shop_fba_count === 0 ? '-' : scope.shop_fba_count
+              scope.shop_fba_count === 0 ? '--' : scope.shop_fba_count
             return count
           }
         },
@@ -589,7 +589,7 @@ export default defineComponent({
               { style: 'word-break: break-all' },
               scope?.updated_at
                 ? dayjs(scope.updated_at).format('YYYY-MM-DD')
-                : '-'
+                : '--'
             )
           }
         },
