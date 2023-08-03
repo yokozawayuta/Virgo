@@ -681,6 +681,7 @@ export default {
     const getDownloadData = async () => {
       params.page_size = totalNum
       const { data } = await getItemList(params)
+      params.page_size = 20
       const header = [
         'item_code',
         '商品名',
