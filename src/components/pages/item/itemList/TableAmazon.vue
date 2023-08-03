@@ -1026,7 +1026,8 @@ export default defineComponent({
         const filtered = data.filter(
           (data) =>
             data.item_title.includes(prop.filterKeywordRef) ||
-            data.item_url.includes(prop.filterKeywordRef)
+            data.item_url.includes(prop.filterKeywordRef) ||
+            data.asin.includes(prop.filterKeywordRef)
         )
         return filtered
       } else {

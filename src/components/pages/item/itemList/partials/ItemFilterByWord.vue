@@ -6,7 +6,7 @@
         v-model="filterWordRef"
         v-bind="$attrs"
         @keyup="onKeyup"
-        :placeholder="$t('$itemNameOrUrl')"
+        :placeholder="placeholder"
         :initValue="queryParam"
         class="input"
         clearable
@@ -22,6 +22,7 @@
 import { defineComponent, reactive, toRefs, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
+import { $t } from 'src/boot/i18n'
 export default defineComponent({
   name: 'FilterForm',
   components: {},
@@ -33,7 +34,11 @@ export default defineComponent({
       queryParam: route.query.catalogName,
       filterWordRef: '',
       catalogId: route.query?.catalogId,
-      beforeKey: null
+      beforeKey: null,
+      placeholder:
+        route.query?.Cpage === 'amazon'
+          ? $t('$itemNameOrAsin')
+          : $t('$itemNameOrUrl')
     })
     if (state.queryParam) {
       state.filterWordRef = state.queryParam
