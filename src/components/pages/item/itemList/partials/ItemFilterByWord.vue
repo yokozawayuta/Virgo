@@ -41,12 +41,12 @@ export default defineComponent({
     const urlParams = computed(() => {
       return state.market === 'rakuten'
         ? {
-            catalogName: removeProtcol(state.filterWordRef),
+            catalogName: removeProtocol(state.filterWordRef),
             catalogId: state.catalogId
           }
         : {
             Cpage: state.market,
-            catalogName: removeProtcol(state.filterWordRef),
+            catalogName: removeProtocol(state.filterWordRef),
             catalogId: state.catalogId
           }
     })
@@ -60,9 +60,8 @@ export default defineComponent({
 
     const handleFilterItem = (name) => {
       const catalogName = state.filterWordRef
-        ? removeProtcol(state.filterWordRef)
+        ? removeProtocol(state.filterWordRef)
         : ''
-      console.log(catalogName)
       router.push({
         name,
         state: { catalogName },
@@ -70,8 +69,13 @@ export default defineComponent({
       })
     }
 
-    const removeProtcol = (word) => {
-      let str = word.replace(/https?/g, '')
+    const removeProtocol = (word) => {
+      let str
+      if (state.market === 'rakuten' || state.market === 'amazon') {
+        str = word.replace(/https?/g, 'http')
+      } else {
+        str = word
+      }
       if (str.endsWith('/')) {
         str = str.slice(0, -1)
       }
