@@ -148,15 +148,14 @@ export default defineComponent({
       uic = itemData.map((item) => {
         return item.unique_item_code
       })
-      // selected item by checkbox
       uic = state.modified?.length > 0 ? state.modified : uic
 
       const params = {
         market: state.market,
         unique_item_codes: uic,
         date_type: 'day',
-        date_start: dateStartRef.value,
-        date_end: dateEndRef.value
+        date_start: dayStartRef.value, // do not enter "dateStartRef"
+        date_end: dayEndRef.value // do not enter "dateEndRef"
       }
       getItemsTrendRank(params)
         .then((res) => {
