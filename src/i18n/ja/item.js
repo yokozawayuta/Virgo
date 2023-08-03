@@ -196,5 +196,7 @@ export default {
   $compareItem: '商品比較',
   $filterByGenre: 'ジャンルでフィルタする',
   $displayToggleSwitch: '表示/非表示を切替',
-  $folderAlreadyExist: 'このフォルダ名は既に存在します。'
+  $folderAlreadyExist: 'このフォルダ名は既に存在します。',
+  $rakutenPointDescription:
+    '赤く表示されるものは「楽天スーパーDEAL」によるポイントバック、それ以外は通常購入のポイント倍率になります'
 }
