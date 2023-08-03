@@ -117,15 +117,29 @@ export default {
               state.categoryList.push(obj)
             }
           } else {
-            const obj = {
-              cidPath:
-                i === state.lastData.cid_paths.length - 1
-                  ? ''
-                  : state.lastData.cid_paths[i + 1],
-              list: formatter(lastList),
-              level: i + 1
+            title = state.lastData.cid_path_title
+            params.cid_path = prop.cidPath
+            if (title !== 'all') {
+              state.selectCategory.push({
+                cid_path_title: state.lastData.cid_path_title,
+                cid_path: prop.cidPath,
+                level: i
+              })
             }
-            state.categoryList.push(obj)
+
+            if (lastList.length > 0) {
+              const obj = {
+                cidPath:
+                  i === state.lastData.cid_paths.length - 1
+                    ? ''
+                    : state.lastData.cid_paths[i + 1],
+                list: [],
+                level: i + 1
+              }
+
+              obj.list = formatter(lastList)
+              state.categoryList.push(obj)
+            }
           }
         }
         state.disabled = false
@@ -181,6 +195,7 @@ export default {
       state.disabled = true
       emit('callback', cidPath, '', false)
       state.categoryList.splice(level, state.categoryList.length)
+      state.categoryList[state.categoryList.length - 1].cidPath = cidPath
       state.selectCategory.splice(level - 1, state.selectCategory.length)
       let isParent = true
       let title = ''
@@ -221,6 +236,7 @@ export default {
     async function changeCategoeyByLevel(cid, level) {
       await changeCategoey(cid, state.categoryList[level - 1].list, level)
     }
+
     return {
       ...toRefs(state),
       changeCategoey,

@@ -885,6 +885,7 @@ export default defineComponent({
     const getDownloadData = async () => {
       state.params.page_size = totalNum
       const { data } = await searchItem(state.params)
+      state.params.pageSize = 20
 
       const header = [
         'JAN',
