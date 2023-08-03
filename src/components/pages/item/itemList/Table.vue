@@ -1056,6 +1056,7 @@ export default defineComponent({
     const getItemListData = async () => {
       params.page_size = totalNum.value
       const { data } = await getItemList(params)
+      params.page_size = 20
       const header = [
         'item_code',
         '商品名',

@@ -942,6 +942,7 @@ export default defineComponent({
       params.page_size = totalNum.value
 
       const { data } = await getItemList(params)
+      params.page_size = 20
 
       const header = [
         'asin',
