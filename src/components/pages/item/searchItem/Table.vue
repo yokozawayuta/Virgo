@@ -334,7 +334,7 @@ export default defineComponent({
         minWidth: 24,
         prop: 'has_ads',
         render(h, scope) {
-          return h('div', {}, [
+          return h('div', { class: 'test' }, [
             h(
               'span',
               {

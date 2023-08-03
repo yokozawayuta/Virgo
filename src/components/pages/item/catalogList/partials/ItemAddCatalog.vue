@@ -68,6 +68,9 @@ export default defineComponent({
       if (state.catalogTitles.includes(state.folderNameRef)) {
         ElMessage.warning($t('$folderAlreadyExist'))
         return
+      } else if (state.folderNameRef === '') {
+        ElMessage.warning($t('$emptyIsNotAllowed'))
+        return
       }
       const params = {
         market: state.market,
@@ -84,13 +87,8 @@ export default defineComponent({
           document.getElementById('addCatalogInput').value = ''
         })
         .catch((res) => {
-          errorHandler(res)
+          //
         })
-    }
-    const errorHandler = (res) => {
-      if (!res) {
-        ElMessage.warning($t('$emptyIsNotAllowed'))
-      }
     }
 
     return {
