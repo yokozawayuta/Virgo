@@ -349,6 +349,7 @@ export default defineComponent({
           downloadCsv(resultCsvData)
         }
       }
+      resultState.value.reverse()
     }
     watch(
       () => conditionState.endDate,
