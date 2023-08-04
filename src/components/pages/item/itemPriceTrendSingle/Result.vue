@@ -1,35 +1,40 @@
 <template>
   <ResultFrame>
-    <DailyChart
-      v-if="showingType === 1"
-      :isLoading="isLoading"
-      :resultState="resultState"
-      :showingType="showingType"
-      @download="download"
-    />
-    <DailyTable v-else :resultState="resultState" @download="download" />
+    <div v-loading="isLoadingDaily">
+      <DailyChart
+        v-if="showingType === 1"
+        :resultState="resultState"
+        :showingType="showingType"
+        @download="download"
+      />
+      <DailyTable v-else :resultState="resultState" @download="download" />
+    </div>
   </ResultFrame>
   <MonthlyCondition
     :monthlyConditionState="monthlyConditionState"
     @get-result="getResult"
   />
-  <MonthlyChart
-    v-if="showingType === 1"
-    :isLoading="isLoading2"
-    :resultState="resultState"
-    @downloadMonth="downloadMonth"
-  />
-  <MonthlyTable
-    v-else
-    :resultState="resultState"
-    @downloadMonth="downloadMonth"
-  />
-  <SellerSales
-    :resultState="resultState"
-    :isLoading="isLoading4"
-    @get-result-sales="getResultSales"
-    @downloadSeller="downloadSeller"
-  />
+  <div v-loading="isLoadingMonthly">
+    <MonthlyChart
+      v-if="showingType === 1"
+      :isLoading="isLoading2"
+      :resultState="resultState"
+      @downloadMonth="downloadMonth"
+    />
+    <MonthlyTable
+      v-else
+      :resultState="resultState"
+      @downloadMonth="downloadMonth"
+    />
+  </div>
+  <div :isLoadingSeller="isLoadingSeller">
+    <SellerSales
+      :resultState="resultState"
+      :isLoading="isLoading4"
+      @get-result-sales="getResultSales"
+      @downloadSeller="downloadSeller"
+    />
+  </div>
 </template>
 
 <script>
@@ -62,19 +67,15 @@ export default defineComponent({
     'downloadSeller'
   ],
   props: {
-    isLoading: {
+    isLoadingDaily: {
       type: Boolean,
       require: true
     },
-    isLoading2: {
+    isLoadingMonthly: {
       type: Boolean,
       require: true
     },
-    isLoading3: {
-      type: Boolean,
-      require: true
-    },
-    isLoading4: {
+    isLoadingSeller: {
       type: Boolean,
       require: true
     },
