@@ -600,18 +600,18 @@ export default {
               h(ItemSetTrackItemBtn, {
                 market: state.market,
                 unique_item_code: scope.unique_item_code,
-                track_type: 'price',
-                value: priceValue(),
-                bool: scope.status?.price_track,
-                type: $t('$priceOmit')
-              }),
-              h(ItemSetTrackItemBtn, {
-                market: state.market,
-                unique_item_code: scope.unique_item_code,
                 track_type: 'title',
                 value: titleValue(),
                 bool: scope.status?.title_track,
                 type: $t('$nameOmit')
+              }),
+              h(ItemSetTrackItemBtn, {
+                market: state.market,
+                unique_item_code: scope.unique_item_code,
+                track_type: 'price',
+                value: priceValue(),
+                bool: scope.status?.price_track,
+                type: $t('$priceOmit')
               })
             ])
           }

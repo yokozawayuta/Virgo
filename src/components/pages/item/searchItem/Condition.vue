@@ -12,30 +12,35 @@
             v-model="categoryLv1"
             :dataList="categoryListLv1"
             @change="onChangeLv1Selector"
+            name="categoryLv1"
           ></NSelect>
           <NSelect
             v-if="isShowLv2"
             v-model="categoryLv2"
             :dataList="categoryListLv2"
             @change="onChangeLv2Selector"
+            name="categoryLv2"
           ></NSelect>
           <NSelect
             v-if="isShowLv3"
             v-model="categoryLv3"
             :dataList="categoryListLv3"
             @change="onChangeLv3Selector"
+            name="categoryLv3"
           ></NSelect>
           <NSelect
             v-if="isShowLv4"
             v-model="categoryLv4"
             :dataList="categoryListLv4"
             @change="onChangeLv4Selector"
+            name="categoryLv4"
           ></NSelect>
           <NSelect
             v-if="isShowLv5"
             v-model="categoryLv5"
             :dataList="categoryListLv5"
             @change="onChangeLv5Selector"
+            name="categoryLv5"
           ></NSelect>
         </el-col>
         <el-col :span="4" v-if="hasJANController">
@@ -49,6 +54,7 @@
             class="userInput"
             @focus="handleValidate(jancode)"
             :style="`width:${formSize * 1}px`"
+            name="jancode"
           ></NInput>
         </el-col>
       </el-row>
@@ -60,12 +66,14 @@
           </span>
         </el-col>
         <el-col :span="11">
-          <NInput
-            v-model="shopName"
-            class="userInput"
-            @focus="handleValidate(shopName)"
-            :style="`width:${formSize * 1}px`"
-          ></NInput>
+          <div class="n-input-wrapper">
+            <el-input
+              v-model="shopName"
+              name="shopName"
+              @focus="handleValidate(shopName)"
+              :style="`width:${formSize * 1}px`"
+            ></el-input>
+          </div>
         </el-col>
         <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
@@ -73,12 +81,14 @@
           </span>
         </el-col>
         <el-col :span="5">
-          <NInput
-            v-model="shopNameExcludeKeyword"
-            class="userInput"
-            @focus="handleValidate(shopNameExcludeKeyword)"
-            :style="`width:${formSize * 1}px`"
-          ></NInput>
+          <div class="n-input-wrapper">
+            <el-input
+              v-model="shopNameExcludeKeyword"
+              name="shopNameExcludeKeyword"
+              @focus="handleValidate(shopNameExcludeKeyword)"
+              :style="`width:${formSize * 1}px`"
+            ></el-input>
+          </div>
         </el-col>
       </el-row>
 
@@ -89,12 +99,14 @@
           </span>
         </el-col>
         <el-col :span="11">
-          <NInput
-            v-model="itemIncludeKeyword"
-            class="userInput"
-            @focus="handleValidate(itemIncludeKeyword)"
-            :style="`width:${formSize * 1}px`"
-          ></NInput>
+          <div class="n-input-wrapper">
+            <el-input
+              v-model="itemIncludeKeyword"
+              name="itemIncludeKeyword"
+              @focus="handleValidate(itemIncludeKeyword)"
+              :style="`width:${formSize * 1}px`"
+            ></el-input>
+          </div>
         </el-col>
         <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
@@ -102,12 +114,14 @@
           </span>
         </el-col>
         <el-col :span="5">
-          <NInput
-            v-model="itemExcludeKeyword"
-            class="userInput"
-            @focus="handleValidate(itemExcludeKeyword)"
-            :style="`width:${formSize * 1}px`"
-          ></NInput>
+          <div class="n-input-wrapper">
+            <el-input
+              v-model="itemExcludeKeyword"
+              name="itemExcludeKeyword"
+              @focus="handleValidate(itemExcludeKeyword)"
+              :style="`width:${formSize * 1}px`"
+            ></el-input>
+          </div>
         </el-col>
       </el-row>
 
@@ -123,6 +137,7 @@
             class="userInput"
             @focus="handleValidate(price1)"
             :style="`width:${formSize * 1}px`"
+            name="price1"
           ></NInput>
           <span class="q-ml-xs q-mr-xs">〜</span>
           <NInput
@@ -130,6 +145,7 @@
             class="userInput"
             @focus="handleValidate(price2)"
             :style="`width:${formSize * 1}px`"
+            name="price2"
           ></NInput>
         </el-col>
         <el-col :span="4">
@@ -144,6 +160,7 @@
             class="userInput"
             @focus="handleValidate(tag)"
             :style="`width:${formSize * 1}px`"
+            name="tag"
           ></NInput>
         </el-col>
       </el-row>
@@ -160,6 +177,7 @@
             class="userInput"
             @focus="handleValidate(sale1)"
             :style="`width:${formSize * 1}px`"
+            name="sale1"
           ></NInput>
           <span class="q-ml-xs q-mr-xs">〜</span>
           <NInput
@@ -167,6 +185,7 @@
             class="userInput"
             @focus="handleValidate(sale2)"
             :style="`width:${formSize * 1}px`"
+            name="sale2"
           ></NInput>
         </el-col>
         <el-col :span="4" v-if="statSimpleController">
@@ -180,6 +199,7 @@
             v-model="inventory"
             :dataList="inventoryList"
             class="small"
+            name="inventory"
           ></NSelect>
         </el-col>
       </el-row>
@@ -195,6 +215,7 @@
             class="userInput"
             @focus="handleValidate(review1)"
             :style="`width:${formSize * 1}px`"
+            name="review1"
           ></NInput>
           <span class="q-ml-xs q-mr-xs">〜</span>
           <NInput
@@ -202,6 +223,7 @@
             class="userInput"
             @focus="handleValidate(review2)"
             :style="`width:${formSize * 1}px`"
+            name="review2"
           ></NInput>
         </el-col>
         <el-col :span="4">
@@ -211,7 +233,11 @@
         </el-col>
         <el-col :span="5">
           <div class="small">
-            <NSelect v-model="advertise" :dataList="advertiseList"></NSelect>
+            <NSelect
+              v-model="advertise"
+              :dataList="advertiseList"
+              name="advertise"
+            ></NSelect>
           </div>
         </el-col>
       </el-row>

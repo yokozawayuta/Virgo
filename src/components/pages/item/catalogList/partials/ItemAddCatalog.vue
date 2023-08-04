@@ -68,6 +68,9 @@ export default defineComponent({
       if (state.catalogTitles.includes(state.folderNameRef)) {
         ElMessage.warning($t('$folderAlreadyExist'))
         return
+      } else if (state.folderNameRef === '') {
+        ElMessage.warning($t('$emptyIsNotAllowed'))
+        return
       }
       const params = {
         market: state.market,
@@ -84,13 +87,8 @@ export default defineComponent({
           document.getElementById('addCatalogInput').value = ''
         })
         .catch((res) => {
-          errorHandler(res)
+          //
         })
-    }
-    const errorHandler = (res) => {
-      if (!res) {
-        ElMessage.warning($t('$emptyIsNotAllowed'))
-      }
     }
 
     return {
@@ -124,7 +122,7 @@ export default defineComponent({
   border-left: 0;
   border-radius: 0 5px 5px 0 !important;
   color: #fff;
-  height: 34px !important;
+  height: 32px !important;
   margin-left: 0;
   padding: 7px 12px !important;
 }

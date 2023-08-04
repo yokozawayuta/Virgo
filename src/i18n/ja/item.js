@@ -111,6 +111,7 @@ export default {
   $deleteCatalog: 'フォルダを削除しますか？',
   $deleteItem: 'をフォルダから削除しますか？',
   $checkboxIsEmpty: '最低一件以上フォルダを選択して下さい。',
+  $allFoldersAreSelected: 'フォルダは最低１つは一覧に残す必要があります。',
   $itemCheckboxIsEmpty: '最低一件商品を選択して下さい。',
   $AdjustDate: '調整日時',
   $toTop: '先頭へ',
@@ -120,6 +121,7 @@ export default {
   $removeFilter: 'キーワードでの絞り込みを解除します。',
   $deleteCatalogComplete: 'フォルダを削除しました。',
   $deleteCatalogFailed: 'フォルダの削除に失敗しました。',
+  $includeCannotDeleteItem: '削除できない商品が含まれています。',
   $deleteItemComplete: '追跡商品を削除しました。',
   $deleteItemFailed: '追跡商品の削除に失敗しました。',
   $operationIncomplete: '操作を完了できませんでした。',
@@ -197,6 +199,14 @@ export default {
   $filterByGenre: 'ジャンルでフィルタする',
   $displayToggleSwitch: '表示/非表示を切替',
   $folderAlreadyExist: 'このフォルダ名は既に存在します。',
+  $confirmDelete:
+    'フォルダ【{folder}】の{total}商品のうち、<br/>{cannot_delete}商品は登録日から30日以上経過していないため削除できません。<br/>{can_delete}商品は削除可能です。',
+  $confirmDeleteOK: '【{folder}】フォルダを削除可能です。<br/>',
+  $confirmDeleteShort:
+    '【{folder}】削除可能商品：{can_delete} / 削除不可商品：{cannot_delete}<br/>',
+  $confirmDelete2: '続行しますか？<br/>(フォルダは削除されません)。',
+  $confirmDelete3:
+    '続行しますか？<br/>(削除可能な商品は削除され、削除不可能な商品がある場合は、フォルダは削除されません)。',
   $rakutenPointDescription:
     '赤く表示されるものは「楽天スーパーDEAL」によるポイントバック、それ以外は通常購入のポイント倍率になります'
 }

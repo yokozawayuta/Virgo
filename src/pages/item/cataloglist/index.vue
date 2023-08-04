@@ -48,6 +48,13 @@ export default defineComponent({
     provide('refresh', refreshRef)
     const catalogTitlesRef = ref(false)
     provide('catalogTitles', catalogTitlesRef)
+    const canDeleteItemCountRef = ref([])
+    provide('can_delete_item_count', canDeleteItemCountRef)
+    const canNotDeleteItemCountRef = ref([])
+    provide('cannot_delete_item_count', canNotDeleteItemCountRef)
+    const isAllDeleteRef = ref([])
+    provide('isAllDelete', isAllDeleteRef)
+
     const filterKeyword = ref(history.state?.catalogName)
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
