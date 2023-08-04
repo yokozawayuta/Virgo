@@ -374,8 +374,6 @@ export default {
       if (a === 0) {
         state.isFinished = true
         getCategoryListArr($event)
-        a++
-        return
       }
       a++
       searchData($event)
