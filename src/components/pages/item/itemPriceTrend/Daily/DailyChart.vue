@@ -11,7 +11,7 @@
     :resultState="resultState"
     ref="priceChart"
     :chartResize="chartResize"
-    @download="download"
+    @download="priceDownload"
   />
 </template>
 
@@ -43,7 +43,21 @@ export default defineComponent({
     const salesChart = ref(null)
     const priceChart = ref(null)
 
-    const download = (type) => emit('download', { type })
+    const download = (type) => {
+      const option = {
+        type,
+        isPrice: false
+      }
+      emit('download', option)
+    }
+
+    const priceDownload = (type) => {
+      const option = {
+        type,
+        isPrice: true
+      }
+      emit('download', option)
+    }
 
     const chartResize = () => {
       salesChart.value.resize()
@@ -52,6 +66,7 @@ export default defineComponent({
 
     return {
       download,
+      priceDownload,
       chartResize,
       salesChart,
       priceChart
