@@ -258,7 +258,7 @@ export default {
       differ_num: cloneDeep(props.condition.differ_num) || 10,
       differList: [],
       differ_price: cloneDeep(props.condition.differ_price) || 0,
-      other_price: cloneDeep(props.condition.other_start) || 0,
+      other_price: cloneDeep(props.condition.other_price) || 0,
       priceList: [
         { label: $t('$stat_include'), value: 1 },
         { label: $t('$stat_not_include'), value: 0 }

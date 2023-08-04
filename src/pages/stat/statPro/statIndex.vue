@@ -513,9 +513,11 @@ export default {
           data.data.startMonth,
           data.data.endMonth
         )
-        const startMonth = new Date(data.data.startMonth)
-        const endMonth = new Date(data.data.endMonth)
-        state.monthOption = getMonthsInRange(startMonth, endMonth)
+      } else {
+        const date = JSON.parse(localStorage.getItem('stat-DataRange'))
+        state.monthOption = getMonthsInRange(date.startMonth, date.endMonth)
+      }
+      if (!state.condition.date_start || !state.condition.date_end) {
         if (state.monthOption.length >= 3) {
           state.condition.date_start =
             state.monthOption[state.monthOption.length - 3]
@@ -526,22 +528,8 @@ export default {
           state.condition.date_end =
             state.monthOption[state.monthOption.length - 1]
         }
-        state.conditionFinish = true
-      } else {
-        const date = JSON.parse(localStorage.getItem('stat-DataRange'))
-        state.monthOption = getMonthsInRange(date.startMonth, date.endMonth)
-        if (state.monthOption.length >= 3) {
-          state.condition.date_start =
-            state.monthOption[state.monthOption.length - 3]
-          state.condition.date_end =
-            state.monthOption[state.monthOption.length - 1]
-        } else if (state.monthOption.length >= 1) {
-          state.condition.date_start = state.monthOption[0]
-          state.condition.date_end =
-            state.monthOption[state.monthOption.length - 1]
-        }
-        state.conditionFinish = true
       }
+      state.conditionFinish = true
     }
 
     function changeBreadcrumb(categoryArr) {
