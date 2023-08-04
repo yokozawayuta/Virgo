@@ -1037,7 +1037,6 @@ export default defineComponent({
       sort_type: 'last_30_sales',
       order_type: 'desc',
       cid_path: state.cid_path,
-      page_size: '20',
       title: undefined
     })
 
