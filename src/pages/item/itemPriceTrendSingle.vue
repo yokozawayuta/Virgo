@@ -37,17 +37,10 @@ import {
   getAmazonShopSales,
   getItemsTrendSales,
   getItemTrendDetail,
-  getRelationAsins,
-  ITEM_URL
+  getRelationAsins
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
-import {
-  NDownLoad,
-  arrayToString,
-  getAddDate,
-  downloadCsv,
-  downloadExcel
-} from 'src/util'
+import { arrayToString, getAddDate, downloadCsv, downloadExcel } from 'src/util'
 import { getMonthsInRange } from 'src/util/date.js'
 
 import ItemPriceTrendBreadCrumb from 'src/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
@@ -284,14 +277,45 @@ export default defineComponent({
       }
     }
 
-    const downloadSeller = async (option) => {
+    const sellerData = async () => {
       const params = {
         unique_item_code: conditionState.unique_item_code,
         sort_type: conditionState.sort_type,
         order_type: conditionState.order_type,
-        dl_type: option
+        page_size: resultState.seller.total_num
       }
-      NDownLoad(params, ITEM_URL.GET_AMAZON_SHOP_SALES, option)
+      const { data } = await getAmazonShopSales(params)
+      const header = [
+        'asin',
+        '商品URL',
+        '価格',
+        'ショップ名',
+        '最近7日売上指数（千円）',
+        '最近14日売上指数（千円）',
+        '最近30日売上指数（千円）'
+      ]
+      const content = data.data.list.map((element) => {
+        return [
+          itemState.asin,
+          itemState.itemUrl,
+          element.last_30_price,
+          element.shop_title,
+          element.last_7_sales,
+          element.last_14_sales,
+          element.last_30_sales
+        ]
+      })
+
+      return [header, ...content]
+    }
+
+    const downloadSeller = async (option) => {
+      const outputData = await sellerData()
+      if (option === 'csv') {
+        downloadCsv(outputData)
+      } else {
+        downloadExcel(outputData)
+      }
     }
 
     onMounted(() => {
