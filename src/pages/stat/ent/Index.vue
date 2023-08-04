@@ -158,6 +158,7 @@ import { useRoute } from 'vue-router'
 import { isEqual } from 'lodash'
 
 import { $t } from 'src/boot/i18n'
+import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 
 import ConditionFrame from 'src/components/ConditionFrame.vue'
@@ -379,15 +380,20 @@ export default {
       a++
       searchData($event)
     }
-    const keyDownKey = ref(0)
+    const keyDownKey = ref(false)
     const keyDown = (e) => {
       keyDownKey.value = e.keyCode
     }
+    const keyDown1 = (e) => {
+      keyDownKey.value = 0
+    }
     onMounted(() => {
       window.addEventListener('keydown', keyDown)
+      window.addEventListener('keyup', keyDown1)
     })
     onUnmounted(() => {
       window.removeEventListener('keydown', keyDown, false)
+      window.removeEventListener('keyup', keyDown1, false)
     })
     function switchTab(type, param) {
       state.tab = type
@@ -403,7 +409,7 @@ export default {
           '_blank'
         )
       } else {
-        route.push({
+        router.push({
           name: 'ent',
           query: { type: state.tab, Cpage: state.market }
         })
@@ -624,7 +630,7 @@ export default {
       state.condition.price_start = param.minPrice
       state.condition.price_end = param.maxPrice
       state.tab = param.tab
-      route.push({
+      router.push({
         name: 'ent',
         query: { type: state.tab, Cpage: state.market }
       })
