@@ -266,16 +266,22 @@ export default defineComponent({
       return [header, ...content]
     }
 
+    const monthlyData = () => {
+      const header = ['日時', '売上指数（千円）']
+      const content = resultState.monthly.map((element) => {
+        return [element.date, element.sales]
+      })
+
+      return [header, ...content]
+    }
+
     const downloadMonth = async (option) => {
-      const params = {
-        market,
-        unique_item_codes: [conditionState.unique_item_code],
-        date_type: 'month',
-        date_start: monthlyConditionState.startDate,
-        date_end: monthlyConditionState.endDate,
-        dl_type: option
+      const outputData = monthlyData()
+      if (option === 'csv') {
+        downloadCsv(outputData)
+      } else {
+        downloadExcel(outputData)
       }
-      NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, option)
     }
 
     const downloadSeller = async (option) => {
