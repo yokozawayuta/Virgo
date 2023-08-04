@@ -309,7 +309,7 @@ const routes = [
           },
           {
             path: 'item',
-            name: 'item',
+            name: 'notificationItem',
             component: () => import('pages/noticeSetting/index.vue')
           },
           {

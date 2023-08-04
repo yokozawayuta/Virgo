@@ -237,12 +237,11 @@ export default {
     })
     function switchTab(type) {
       state.tab = type
-      searchData()
       if (keyDownKey.value === 17) {
         window.open(
           `${process.env.BASEURL}/v/statPro?Cpage=${
             route.query?.Cpage || 'rakuten'
-          }&type=1`,
+          }&type=${state.tab}`,
           '_blank'
         )
       } else {
@@ -250,6 +249,7 @@ export default {
           name: 'stat',
           query: { type: state.tab, Cpage: state.market }
         })
+        searchData()
       }
     }
     function handleResearch(params) {

@@ -403,7 +403,7 @@ export default {
         window.open(
           `${process.env.BASEURL}/v/statEnt?Cpage=${
             route.query?.Cpage || 'rakuten'
-          }&type=1`,
+          }&type=${state.tab}`,
           '_blank'
         )
       } else {
@@ -411,8 +411,8 @@ export default {
           name: 'ent',
           query: { type: state.tab, Cpage: state.market }
         })
+        searchData()
       }
-      searchData()
     }
 
     async function handleResearch(params) {
