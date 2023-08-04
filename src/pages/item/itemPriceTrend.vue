@@ -37,11 +37,17 @@ import {
   getAsinGroupTrendSales,
   getItemsTrendPrice,
   getItemTrendDetail,
-  getRelationAsins,
-  ITEM_URL
+  getRelationAsins
+  // ITEM_URL
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
-import { NDownLoad, arrayToString, getAddDate } from 'src/util'
+import {
+  // NDownLoad,
+  arrayToString,
+  getAddDate,
+  downloadCsv,
+  downloadExcel
+} from 'src/util'
 import { getMonthsInRange } from 'src/util/date.js'
 
 import ItemPriceTrendBreadCrumb from 'src/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
@@ -237,31 +243,62 @@ export default defineComponent({
       isLoadingMonthlySales.value = false
     }
 
-    const download = async (option) => {
-      const params = {
-        market,
-        unique_item_code: conditionState.unique_item_code,
-        date_start: conditionState.startDate,
-        date_end: conditionState.endDate,
-        with_sales: 1, // amazonの場合は常に1で取得
-        dl_type: option.type
+    const download = (option) => {
+      let outputData
+      if (option.isPrice) {
+        outputData = dailyPriceData()
+      } else {
+        outputData = dailySalesData()
       }
-      NDownLoad(params, ITEM_URL.GETITEMTRENDDETAIL, option.type)
+      if (option.type === 'csv') {
+        downloadCsv(outputData)
+      } else {
+        downloadExcel(outputData)
+      }
+    }
+
+    const dailySalesData = () => {
+      const header = ['日時', '売上指数']
+      const content = resultState.sales.map((element) => {
+        return [element.date, Number(element.sales)]
+      })
+      return [header, ...content]
+    }
+
+    const dailyPriceData = () => {
+      const asins = resultState.prices.list.map((element) => {
+        return element.asin
+      })
+      const header = ['日時', ...asins]
+      const content = resultState.prices.dates.map((element) => {
+        return [element]
+      })
+      resultState.prices.list.forEach((element, index) => {
+        element.price.forEach((priceElement, priceIndex) => {
+          content[priceIndex].push(priceElement.value)
+        })
+      })
+      return [header, ...content]
+    }
+
+    const monthlyData = () => {
+      const header = ['日時', '売上指数（千円）']
+      const content = resultState.monthly.map((element) => {
+        return [element.date, element.sales]
+      })
+      return [header, ...content]
     }
 
     const downloadMonth = async (option) => {
-      const params = {
-        market,
-        unique_item_codes: [conditionState.unique_item_code],
-        date_type: 'month',
-        date_start: monthlyConditionState.startDate,
-        date_end: monthlyConditionState.endDate,
-        dl_type: option
+      const outputData = monthlyData()
+      if (option === 'csv') {
+        downloadCsv(outputData)
+      } else {
+        downloadExcel(outputData)
       }
-      NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, option)
     }
 
-    onMounted(async () => {
+    onMounted(() => {
       getItemDetail()
       getDailyResult()
       getMonthlyTrendSales()

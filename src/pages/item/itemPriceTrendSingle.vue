@@ -4,15 +4,15 @@
   <ItemPriceTrendTab :selectedTab="selectedTab" :listOfAsin="listOfAsin">
     <div class="main-box item">
       <Condition
+        :isLoadingAsinContent="isLoadingAsinContent"
         :conditionState="conditionState"
         :itemState="itemState"
         @get-result="getItemDetail"
       />
       <Result
-        :isLoading="isLoading"
-        :isLoading2="isLoading2"
-        :isLoading3="isLoading3"
-        :isLoading4="isLoading4"
+        :isLoadingDaily="isLoadingDaily"
+        :isLoadingMonthly="isLoadingMonthly"
+        :isLoadingSeller="isLoadingSeller"
         :conditionState="conditionState"
         :resultState="resultState"
         :monthlyConditionState="monthlyConditionState"
@@ -67,10 +67,10 @@ export default defineComponent({
     const listOfAsin = ref([])
     const selectedTab = ref('')
     const currentBreadCrumb = ref([])
-    const isLoading = ref(false)
-    const isLoading2 = ref(false)
-    const isLoading3 = ref(false)
-    const isLoading4 = ref(false)
+    const isLoadingAsinContent = ref(false)
+    const isLoadingDaily = ref(false)
+    const isLoadingMonthly = ref(false)
+    const isLoadingSeller = ref(false)
     const showingType = ref(1)
 
     const uic = decodeURIComponent(
@@ -119,7 +119,6 @@ export default defineComponent({
     })
 
     const getItemsAsin = async () => {
-      isLoading.value = true
       const toDay = new Date()
       const last420Day = getAddDate(toDay, 'day', -420)
       const params = {
@@ -146,11 +145,11 @@ export default defineComponent({
           sales: list.sales || 0
         }
       })
-      isLoading.value = false
     }
 
     const getItemDetail = async () => {
-      isLoading2.value = true
+      isLoadingAsinContent.value = true
+      isLoadingDaily.value = true
       const params = {
         market,
         unique_item_code: conditionState.unique_item_code,
@@ -183,11 +182,12 @@ export default defineComponent({
         { linkName: info.item_title },
         { linkName: $t('$gotoItemDetail') }
       ]
-      isLoading2.value = false
+      isLoadingAsinContent.value = false
+      isLoadingDaily.value = false
     }
 
     const getTrendSales = async () => {
-      isLoading3.value = true
+      isLoadingMonthly.value = true
       const params = {
         market,
         unique_item_codes: [conditionState.unique_item_code],
@@ -204,11 +204,11 @@ export default defineComponent({
         }
       })
       resultState.monthly = salesData
-      isLoading3.value = false
+      isLoadingMonthly.value = false
     }
 
     const getSales = async () => {
-      isLoading4.value = true
+      isLoadingSeller.value = true
       const params = {
         unique_item_code: conditionState.unique_item_code,
         sort_type: conditionState.sort_type,
@@ -217,7 +217,7 @@ export default defineComponent({
       const { data } = await getAmazonShopSales(params)
 
       resultState.seller = data.data
-      isLoading4.value = false
+      isLoadingSeller.value = true
     }
 
     const download = async (option) => {
@@ -255,14 +255,10 @@ export default defineComponent({
     }
 
     onMounted(() => {
-      Promise.all([
-        getItemsAsin(),
-        getItemDetail(),
-        getTrendSales(),
-        getSales()
-      ]).finally(() => {
-        //
-      })
+      getItemsAsin()
+      getItemDetail()
+      getTrendSales()
+      getSales()
     })
     return {
       conditionState,
@@ -272,10 +268,10 @@ export default defineComponent({
       monthlyConditionState,
       itemState,
       resultState,
-      isLoading,
-      isLoading2,
-      isLoading3,
-      isLoading4,
+      isLoadingAsinContent,
+      isLoadingDaily,
+      isLoadingMonthly,
+      isLoadingSeller,
       showingType,
       download,
       getItemDetail,
