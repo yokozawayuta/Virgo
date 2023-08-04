@@ -2,7 +2,7 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-row :gutter="20">
       <el-col :span="8">
-        <ItemFilterByWord />
+        <ItemFilterByWord @search="search" />
       </el-col>
       <el-col
         :span="8"
@@ -42,18 +42,23 @@ export default defineComponent({
     ItemNoticeByUrl,
     NButton
   },
-  setup() {
+  setup(_, { emit }) {
     const router = useRouter()
     const route = useRoute()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
       catalogId: route.query?.catalogId
     })
+
+    const search = (filterWord) => {
+      emit('search', filterWord)
+    }
     const linkTo = (name, param) => {
       const mall = state.market !== 'rakuten' ? { Cpage: state.market } : {}
       router.push({ name, state: param, query: mall })
     }
     return {
+      search,
       linkTo,
       ...toRefs(state)
     }

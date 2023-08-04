@@ -913,13 +913,15 @@ export default defineComponent({
     }
 
     const catalogId = route.query?.catalogId
+    // const catalogName = route.query?.catalogName
 
     const params = reactive({
       market: route.query?.Cpage,
       catalog_id: route.query?.catalogId,
       track_type: route.query?.type ? route.query?.type : '',
       sort_type: 'last_30_sales',
-      order_type: 'desc'
+      order_type: 'desc',
+      initPage: route.query?.catalogName ? 100 : 20
     })
 
     const fetchItemData = async (type, info) => {
@@ -928,15 +930,29 @@ export default defineComponent({
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
+        nextTick(() => {
+          queryData(1, true)
+        })
       } else if (type === 'category') {
         params.cid_path = info
+        nextTick(() => {
+          queryData(1, true)
+        })
       } else if (type === 'download') {
         const itemListData = await getItemListData()
         download(itemListData, info)
+      } else if (type === 'search') {
+        const asinPattern = /^[A-Z0-9]{10}$/
+        const isAsin = asinPattern.test(info)
+        if (isAsin) {
+          //
+        } else {
+          params.title = info
+          nextTick(() => {
+            queryData(1, true)
+          })
+        }
       }
-      nextTick(() => {
-        queryData(1, true)
-      })
     }
 
     const getItemListData = async () => {
@@ -1117,7 +1133,7 @@ export default defineComponent({
       resData,
       queryData
     } = useMixPagination({
-      step: 1,
+      step: 10,
       apiFunc: getItemList,
       params,
       resultFunc: resultFunction
