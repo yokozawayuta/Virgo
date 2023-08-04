@@ -37,12 +37,12 @@ import {
   getAsinGroupTrendSales,
   getItemsTrendPrice,
   getItemTrendDetail,
-  getRelationAsins,
-  ITEM_URL
+  getRelationAsins
+  // ITEM_URL
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
 import {
-  NDownLoad,
+  // NDownLoad,
   arrayToString,
   getAddDate,
   downloadCsv,
@@ -244,14 +244,12 @@ export default defineComponent({
     }
 
     const download = (option) => {
-      console.log(resultState)
       let outputData
       if (option.isPrice) {
         outputData = dailyPriceData()
       } else {
         outputData = dailySalesData()
       }
-      console.log(outputData)
       if (option.type === 'csv') {
         downloadCsv(outputData)
       } else {
@@ -283,19 +281,24 @@ export default defineComponent({
       return [header, ...content]
     }
 
-    const downloadMonth = async (option) => {
-      const params = {
-        market,
-        unique_item_codes: [conditionState.unique_item_code],
-        date_type: 'month',
-        date_start: monthlyConditionState.startDate,
-        date_end: monthlyConditionState.endDate,
-        dl_type: option
-      }
-      NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, option)
+    const monthlyData = () => {
+      const header = ['日時', '売上指数（千円）']
+      const content = resultState.monthly.map((element) => {
+        return [element.date, element.sales]
+      })
+      return [header, ...content]
     }
 
-    onMounted(async () => {
+    const downloadMonth = async (option) => {
+      const outputData = monthlyData()
+      if (option === 'csv') {
+        downloadCsv(outputData)
+      } else {
+        downloadExcel(outputData)
+      }
+    }
+
+    onMounted(() => {
       getItemDetail()
       getDailyResult()
       getMonthlyTrendSales()
