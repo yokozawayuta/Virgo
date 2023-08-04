@@ -1,11 +1,13 @@
 <template>
   <SalesChart
+    v-loading="isLoadingDailySales"
     :resultState="resultState"
     ref="salesChart"
     :chartResize="chartResize"
     @download="download"
   />
   <PriceChart
+    v-loading="isLoadingPriceTransition"
     :resultState="resultState"
     ref="priceChart"
     :chartResize="chartResize"
@@ -27,7 +29,15 @@ export default defineComponent({
   emits: ['download'],
   props: {
     resultState: { require: true },
-    showingType: { require: 1 }
+    showingType: { require: 1 },
+    isLoadingDailySales: {
+      require: true,
+      type: Boolean
+    },
+    isLoadingPriceTransition: {
+      require: true,
+      type: Boolean
+    }
   },
   setup(props, { emit }) {
     const salesChart = ref(null)

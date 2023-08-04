@@ -1,17 +1,20 @@
 <template>
-  <div v-loading="isLoadingAll">
+  <div>
     <ItemPriceTrendBreadCrumb :current-bread-crumb="currentBreadCrumb" />
 
     <ItemPriceTrendTab :selectedTab="selectedTab" :listOfAsin="top10Asin">
       <div class="main-box item">
         <Condition
+          :isLoadingAsinContent="isLoadingAsinContent"
           :top10Asin="top10Asin"
           :listOfAsin="listOfAsin"
           :conditionState="conditionState"
           @get-result="getDailyResult"
         />
         <Result
-          :isLoading="isLoading"
+          :isLoadingDailySales="isLoadingDailySales"
+          :isLoadingPriceTransition="isLoadingPriceTransition"
+          :isLoadingMonthlySales="isLoadingMonthlySales"
           :conditionState="conditionState"
           :resultState="resultState"
           :monthlyConditionState="monthlyConditionState"
@@ -64,10 +67,12 @@ export default defineComponent({
 
     const listOfAsin = ref([])
     const top10Asin = ref([])
-    const isLoadingAll = ref(false)
     const selectedTab = ref('itemPriceTrend')
     const currentBreadCrumb = ref([])
-    const isLoading = ref(false)
+    const isLoadingAsinContent = ref(false)
+    const isLoadingDailySales = ref(false)
+    const isLoadingPriceTransition = ref(false)
+    const isLoadingMonthlySales = ref(false)
     const showingType = ref(1)
 
     const uic = decodeURIComponent(
@@ -108,6 +113,8 @@ export default defineComponent({
     })
 
     const getItemsAsin = async () => {
+      isLoadingAsinContent.value = true
+      isLoadingPriceTransition.value = true
       const params = {
         unique_item_code: conditionState.unique_item_code,
         date_type: 'day',
@@ -118,6 +125,7 @@ export default defineComponent({
       const {
         data: { data }
       } = await getRelationAsins(params)
+      isLoadingAsinContent.value = false
 
       // if no data
       if (data?.top10?.length === 0) {
@@ -150,8 +158,8 @@ export default defineComponent({
       }
 
       const { data: res } = await getItemsTrendPrice(trendPriceParams)
-
       resultState.prices = res.data
+      isLoadingPriceTransition.value = false
     }
 
     const getItemDetail = async () => {
@@ -184,6 +192,7 @@ export default defineComponent({
     const trendSalesApiGetDoneRef = ref([])
     provide('trendSalesApiGetDone', trendSalesApiGetDoneRef)
     const getTrendSales = async () => {
+      isLoadingDailySales.value = true
       const params = {
         market,
         unique_item_code: conditionState.unique_item_code,
@@ -197,18 +206,19 @@ export default defineComponent({
 
       resultState.sales = data.data.trend
       trendSalesApiGetDoneRef.value = resultState.sales
+      isLoadingDailySales.value = false
     }
 
     const getDailyResult = async () => {
       showingType.value = conditionState.reportType
-      isLoading.value = true
+      isLoadingMonthlySales.value = true
 
       await Promise.all([getItemsAsin(), getTrendSales()])
-      isLoading.value = false
+      isLoadingMonthlySales.value = false
     }
 
     const getMonthlyTrendSales = async () => {
-      isLoading.value = true
+      isLoadingMonthlySales.value = true
       const params = {
         unique_item_code: conditionState.unique_item_code,
         date_type: 'month',
@@ -224,7 +234,7 @@ export default defineComponent({
         }
       })
       resultState.monthly = salesData
-      isLoading.value = false
+      isLoadingMonthlySales.value = false
     }
 
     const download = async (option) => {
@@ -252,26 +262,22 @@ export default defineComponent({
     }
 
     onMounted(async () => {
-      isLoadingAll.value = true
-      await Promise.all([
-        getItemDetail(),
-        getDailyResult(),
-        getMonthlyTrendSales()
-      ])
-
-      isLoading.value = false
-      isLoadingAll.value = false
+      getItemDetail()
+      getDailyResult()
+      getMonthlyTrendSales()
     })
 
     return {
-      isLoadingAll,
+      isLoadingDailySales,
+      isLoadingPriceTransition,
+      isLoadingMonthlySales,
+      isLoadingAsinContent,
       conditionState,
       currentBreadCrumb,
       download,
       downloadMonth,
       getDailyResult,
       getMonthlyTrendSales,
-      isLoading,
       listOfAsin,
       top10Asin,
       monthlyConditionState,
