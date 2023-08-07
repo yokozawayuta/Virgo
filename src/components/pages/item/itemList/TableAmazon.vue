@@ -168,11 +168,6 @@ export default defineComponent({
     ItemNoticePanel,
     ItemCompare
   },
-  props: {
-    filterKeywordRef: {
-      default: ''
-    }
-  },
   injects: [
     'showDialog',
     'showDialog2',
@@ -1037,39 +1032,28 @@ export default defineComponent({
       nextTick(() => {
         generateNgList(data)
       })
-      // filter word
-      if (prop.filterKeywordRef !== '') {
-        const filtered = data.filter(
-          (data) =>
-            data.item_title.includes(prop.filterKeywordRef) ||
-            data.item_url.includes(prop.filterKeywordRef) ||
-            data.asin.includes(prop.filterKeywordRef)
-        )
-        return filtered
-      } else {
-        const lvCid = ['lv5cid', 'lv4cid', 'lv3cid', 'lv2cid', 'lv1cid']
-        const lvMessages = [
-          '$filteredByCategoryLv5',
-          '$filteredByCategoryLv4',
-          '$filteredByCategoryLv3',
-          '$filteredByCategoryLv2',
-          '$filteredByCategoryLv1'
-        ]
+      const lvCid = ['lv5cid', 'lv4cid', 'lv3cid', 'lv2cid', 'lv1cid']
+      const lvMessages = [
+        '$filteredByCategoryLv5',
+        '$filteredByCategoryLv4',
+        '$filteredByCategoryLv3',
+        '$filteredByCategoryLv2',
+        '$filteredByCategoryLv1'
+      ]
 
-        for (let i = 0; i < lvCid.length; i++) {
-          if (route.query[lvCid[i]]) {
-            const filtered = data.filter((data) =>
-              JSON.stringify(data.category).includes(
-                String(route.query[lvCid[i]])
-              )
+      for (let i = 0; i < lvCid.length; i++) {
+        if (route.query[lvCid[i]]) {
+          const filtered = data.filter((data) =>
+            JSON.stringify(data.category).includes(
+              String(route.query[lvCid[i]])
             )
-            ElMessage.success($t(lvMessages[i]))
-            return filtered
-          }
+          )
+          ElMessage.success($t(lvMessages[i]))
+          return filtered
         }
-
-        return data
       }
+
+      return data
     }
 
     const getAllAuthPro = (auth) => {
@@ -1124,6 +1108,13 @@ export default defineComponent({
       )
     }
 
+    const isCancel = () => {
+      if (route.query?.catalogName) {
+        return true
+      } else {
+        return false
+      }
+    }
     const {
       loading,
       curPage,
@@ -1136,8 +1127,12 @@ export default defineComponent({
       step: 10,
       apiFunc: getItemList,
       params,
-      resultFunc: resultFunction
+      resultFunc: resultFunction,
+      cancelMountedQuery: isCancel()
     })
+    if (isCancel) {
+      fetchItemData('search', route.query.catalogName)
+    }
 
     return {
       unescapeHtml,

@@ -44,14 +44,9 @@
       <Condition @search="search" />
       <ResultTable
         v-if="market === 'rakuten' || market === 'yahoo'"
-        :filterKeywordRef="filterKeywordRef"
         ref="child"
       />
-      <ResultTableAmazon
-        v-else
-        :filterKeywordRef="filterKeywordRef"
-        ref="child"
-      />
+      <ResultTableAmazon v-else ref="child" />
     </div>
   </div>
 </template>
