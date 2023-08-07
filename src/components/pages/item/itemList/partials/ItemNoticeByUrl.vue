@@ -82,7 +82,8 @@ export default defineComponent({
         item_url: trimmed(state.inputUrl),
         catalog_id: state.catalogId
       }).then((res) => {
-        if (state.ngList.includes(state.inputUrl)) {
+        const formattedUrl = removeProtocol(state.inputUrl)
+        if (state.ngList.includes(formattedUrl)) {
           ElMessage.error($t('$alreadyTracked'))
         } else if (res.data.data.failure) {
           ElMessage.error($t('$noSalesInLastThirtyDays'))
@@ -95,6 +96,22 @@ export default defineComponent({
       })
     }
 
+    const removeProtocol = (word) => {
+      let str
+      if (state.market === 'rakuten' || state.market === 'amazon') {
+        str = word.replace(/https?/g, 'http')
+      } else {
+        str = word
+      }
+      if (str.endsWith('/')) {
+        str = str.slice(0, -1)
+      }
+      if (str.endsWith('.html')) {
+        str = str.slice(0, -5)
+      }
+      return str
+    }
+
     const linkTo = (name) => {
       router.push({
         name,
@@ -104,6 +121,7 @@ export default defineComponent({
     }
 
     return {
+      removeProtocol,
       linkTo,
       onKeyup,
       trimmed,

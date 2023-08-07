@@ -1,6 +1,6 @@
 <template>
   <ConditionFrame>
-    <el-row>
+    <el-row v-loading="isLoadingAsinContent">
       <el-col :span="10">
         <el-form label-position="left">
           <el-form-item :label="$t('$logDate')">
@@ -106,6 +106,10 @@ export default defineComponent({
     },
     itemState: {
       require: true
+    },
+    isLoadingAsinContent: {
+      require: true,
+      type: Boolean
     }
   },
   setup(props, { emit }) {

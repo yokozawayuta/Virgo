@@ -111,6 +111,7 @@ api.interceptors.response.use(
       authAlertCount++
 
       localStorage.removeItem('-htua')
+      localStorage.removeItem('-stat-DateRange')
       localStorage.removeItem('-version')
       window.location.reload(true)
     }

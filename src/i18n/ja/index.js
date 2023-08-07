@@ -183,6 +183,7 @@ export default {
   $delete: '解除',
   $deleted: '解除しました',
   $itemNameOrUrl: '商品名を入力 or 商品URLを入力',
+  $itemNameOrAsin: 'ASIN or 商品名を入力',
   $filter: 'フィルター',
   $itemAddTitle: '価格通知条件の編集（残り',
   $noticeDialog: '通知条件を設定して下さい。',

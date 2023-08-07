@@ -1,13 +1,5 @@
 <template>
   <div class="mainBox">
-    <div class="frame-title">
-      <ConditionFrame icon="fas fa-sliders-h">
-        <ItemCondition
-          @callback="callback"
-          :placeholder="$t('$stat_placholder_jan')"
-        ></ItemCondition>
-      </ConditionFrame>
-    </div>
     <ResultFrame>
       <div>
         <el-row>
@@ -72,25 +64,21 @@ import { statScatterOption } from 'src/util/echartsOption'
 import { numFormat } from 'src/util/numFormat'
 
 import ChartFrame from 'src/components/ChartFrame'
-import ConditionFrame from 'src/components/ConditionFrame'
 import JanDialog from 'src/components/JanDialog.vue'
 import MakerDialog from 'src/components/MakerDialog.vue'
 import NTable from 'src/components/NTable'
 import ResultFrame from 'src/components/ResultFrame'
 
-import ItemCondition from './component/ItemCondition.vue'
 import Scatter from './component/Scatter.vue'
 import Total from './component/Total.vue'
 
 export default {
   name: 'JanHotItem',
   components: {
-    ConditionFrame,
     ResultFrame,
     ChartFrame,
     NTable,
     JanDialog,
-    ItemCondition,
     MakerDialog,
     Total,
     Scatter
@@ -103,9 +91,6 @@ export default {
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       lineCompareOption: null,
       showcharts: false,
-      showType: 'sales',
-      sortType: 'total',
-      keyword: '',
       tableData: [],
       tableName: [],
       resultList: [],
@@ -135,7 +120,7 @@ export default {
             {
               title:
                 $t('$stat_specified_condition') +
-                (state.showType === 'sales'
+                (prop.condition.show_type === 'sales'
                   ? $t('$stat_k_money_unit')
                   : $t('$stat_k_mum_unit')),
               value: 0,
@@ -145,7 +130,7 @@ export default {
             {
               title:
                 $t('$stat_jan_top300', { value: isDouble ? 300 : 150 }) +
-                (state.showType === 'sales'
+                (prop.condition.show_type === 'sales'
                   ? $t('$stat_k_money_unit')
                   : $t('$stat_k_mum_unit')),
               value: 0,
@@ -157,11 +142,11 @@ export default {
             { title: $t('$stat_avg_price'), value: 0, span: 4 }
           ]
           state.resultList[0].value =
-            state.showType === 'sales'
+            prop.condition.show_type === 'sales'
               ? numFormat(res.data.data.summary.condition_total / 1000)
               : numFormat(res.data.data.summary.condition_total)
           state.resultList[1].value =
-            state.showType === 'sales'
+            prop.condition.show_type === 'sales'
               ? numFormat(res.data.data.summary.top_total / 1000)
               : numFormat(res.data.data.summary.top_total)
           state.resultList[2].value = res.data.data.summary.top_share
@@ -176,29 +161,6 @@ export default {
           state.resultList[5].value = res.data.data.summary.avg_price
             ? numFormat(res.data.data.summary.avg_price)
             : 0
-          if (state.keyword.key !== '') {
-            const keywordList =
-              JSON.parse(localStorage.getItem('keyWordList')) || []
-            if (keywordList.length < 1) {
-              keywordList.unshift(state.keyword)
-            } else {
-              let flag = true
-              keywordList.forEach((item) => {
-                if (item.key === state.keyword.key) {
-                  flag = false
-                }
-              })
-              if (flag) {
-                keywordList.unshift(state.keyword)
-              }
-            }
-            keywordList.forEach((item, index) => {
-              if (item === '') {
-                keywordList.splice(index, 1)
-              }
-            })
-            localStorage.setItem('keyWordList', JSON.stringify(keywordList))
-          }
         } else {
           ElMessage.error(res.data.message)
         }
@@ -230,7 +192,13 @@ export default {
               return (
                 <div style="display:flex;flex-flow: row nowarp; alige-item: flex-start;justify-content:flex-start;">
                   <img src={scope.item_image} width="60" height="60" />
-                  <span style="margin-left: 20px;">{scope.title}</span>
+                  <span
+                    class="line-clamp-4"
+                    style="margin-left: 20px;"
+                    title={scope.title}
+                  >
+                    {scope.title}
+                  </span>
                 </div>
               )
             }
@@ -271,7 +239,7 @@ export default {
               return (
                 <div class="table-column">
                   <span>
-                    {state.showType === 'sales'
+                    {prop.condition.show_type === 'sales'
                       ? $t('$stat_sales_price')
                       : $t('$stat_sales_num_price')}
                   </span>
@@ -314,7 +282,7 @@ export default {
         },
         {
           label:
-            state.showType === 'sales'
+            prop.condition.show_type === 'sales'
               ? getAllAuthEnt('RateVisible')
                 ? $t('$stat_jan_sales_table')
                 : $t('$stat_jan_sales_table1')
@@ -326,12 +294,6 @@ export default {
           children: getChildren(dates)
         }
       ]
-    }
-    function callback(params) {
-      state.showType = params.showType
-      state.sortType = params.sortType
-      state.keyword = params.keyword
-      getData('')
     }
     function formatterData(data) {
       let arr = []
@@ -394,7 +356,7 @@ export default {
             return (
               <div class="table-column">
                 <span>
-                  {state.showType === 'sales'
+                  {prop.condition.show_type === 'sales'
                     ? numFormat(scope['date' + index]?.sales / 1000)
                     : numFormat(scope['date' + index]?.num)}
                 </span>
@@ -402,7 +364,7 @@ export default {
                   {numFormat(scope['date' + index]?.price)}
                 </span>
                 <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>
-                  {state.showType === 'sales'
+                  {prop.condition.show_type === 'sales'
                     ? numFormat(scope['date' + index]?.sales_share * 100, 2) +
                       '%'
                     : numFormat(scope['date' + index]?.num_share * 100, 2) +
@@ -421,7 +383,7 @@ export default {
           return (
             <div class="table-column">
               <span>
-                {state.showType === 'sales'
+                {prop.condition.show_type === 'sales'
                   ? numFormat(scope['date' + dates.length]?.sales / 1000)
                   : numFormat(scope['date' + dates.length]?.num)}
               </span>
@@ -429,7 +391,7 @@ export default {
                 {numFormat(scope['date' + dates.length]?.price)}
               </span>
               <span class={getAllAuthEnt('RateVisible') ? '' : 'none'}>
-                {state.showType === 'sales'
+                {prop.condition.show_type === 'sales'
                   ? numFormat(
                       (scope['date' + dates.length]?.sales_share || 0) * 100,
                       2
@@ -460,9 +422,9 @@ export default {
         gender: prop.condition?.gender, // 性别
         calculation: prop.condition?.calculation, // 算法
         segment_type: 'jan',
-        show_type: state.showType,
-        sort_type: state.sortType,
-        item_keyword: state.keyword.key,
+        show_type: prop.condition.show_type,
+        sort_type: prop.condition.sort_type,
+        item_keyword: prop.condition?.keyword?.key,
         dl_type: download // 下载方式
       }
     }
@@ -482,7 +444,7 @@ export default {
       const arr = []
       data.forEach((item, index) => {
         const data = {
-          name: item.info.item_title + index,
+          name: index + 1 + '.  ' + item.info.item_title,
           value: [item.total.price, item.total.num]
         }
         arr.push(data)
@@ -502,8 +464,7 @@ export default {
       janRef,
       makerRef,
       arraySpanMethod,
-      getData,
-      callback
+      getData
     }
   }
 }

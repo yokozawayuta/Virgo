@@ -75,6 +75,7 @@ import { ElMessage, ElTooltip } from 'element-plus'
 import {
   getCatalogList,
   orderCatalog,
+  deleteCatalog,
   RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
@@ -115,7 +116,10 @@ export default defineComponent({
       showDialog: inject('showDialog'),
       refresh: inject('refresh'),
       catalogTitles: inject('catalogTitles'),
-      tableName: []
+      tableName: [],
+      can_delete_item_count: inject('can_delete_item_count'),
+      cannot_delete_item_count: inject('cannot_delete_item_count'),
+      isAllDelete: inject('isAllDelete')
     })
 
     state.tableName.push(
@@ -389,8 +393,6 @@ export default defineComponent({
         }
       }
     )
-    // end of state
-
     const showOrder = () => {
       state.isOrderStatus = !state.isOrderStatus
       state.isActive = !state.isActive
@@ -510,12 +512,51 @@ export default defineComponent({
       state.checkedName.splice(index2, 1)
     }
     const openDialog = () => {
-      if (state.checked.length > 0) {
-        state.showDialog = true
-      } else {
+      if (state.checked.length === totalNum.value) {
+        ElMessage.error($t('$allFoldersAreSelected'))
+      } else if (state.checked.length === 0) {
         ElMessage.error($t('$checkboxIsEmpty'))
+      } else if (state.checked.length > 0) {
+        const checkedArray = []
+        for (const item of state.checked) {
+          checkedArray.push(item)
+        }
+        const params = {
+          market: state.market,
+          catalog_ids: checkedArray,
+          is_force: 0
+        }
+        deleteCatalog(params)
+          .then((res) => {
+            if (res.data.code === RESPONSE_CODE_SUCCESS) {
+              const list = res.data.data.list
+              let count = 0
+              list.forEach((item, _) => {
+                if (item.cannot_delete_item_count > 0) {
+                  count++
+                }
+                state.can_delete_item_count.push(item.can_delete_item_count)
+                state.cannot_delete_item_count.push(
+                  item.cannot_delete_item_count
+                )
+              })
+              console.log(count)
+              if (count > 0) {
+                state.isAllDelete = false
+              } else {
+                state.isAllDelete = true
+              }
+              state.showDialog = true
+            } else {
+              ElMessage.error($t('$deleteCatalogFailed'))
+            }
+          })
+          .catch((res) => {
+            errorHandler(res)
+          })
       }
     }
+
     const resultFunction = (data) => {
       state.catalogTitles = data.map((item) => item.catalog_title)
       clearAllCheckbox()
