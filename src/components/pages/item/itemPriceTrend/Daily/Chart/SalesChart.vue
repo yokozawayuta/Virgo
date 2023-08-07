@@ -67,6 +67,7 @@ export default defineComponent({
         return color
       }
     }
+
     const option = {
       title: { text: '', left: 'center' },
       xAxis: {
@@ -78,7 +79,7 @@ export default defineComponent({
           fontStyle: 'normal',
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
-          rotate: 45
+          interval: 1
         }
       },
       yAxis: {
@@ -111,7 +112,7 @@ export default defineComponent({
       },
       grid: {
         top: '20px',
-        left: '30px',
+        left: '50px',
         bottom: '30px'
       },
       tooltip: {
@@ -199,7 +200,7 @@ export default defineComponent({
           name: $t('$daily') + $t('$salesIndexUnitOfYen'),
           position: 'left',
           nameLocation: 'middle',
-          nameGap: 60,
+          nameGap: 65,
           nameRotate: 90,
           splitLine: {
             show: true

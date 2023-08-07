@@ -10,7 +10,7 @@
       {{ $t('$price2') }}
     </template>
     <template #content>
-      <div class="chart-title">{{ $t('$price2') }}</div>
+      <div class="chart-title">{{ $t('$price2') }}({{ $t('$yen') }})</div>
       <div id="price-trend-line-chart" :style="{ minHeight: '400px' }"></div>
     </template>
     <template #btns>
@@ -62,24 +62,31 @@ export default defineComponent({
       const tooltipBody = data
         .map((item) => {
           return `
-                      <div>
-                        <span class="tooltip-series-name" style="color:${
-                          item.color
-                        };">
-                          ${item.marker}${item.seriesName}:
-                        </span>
-                        <span>${numFormat(item.value)}</span>
-                      </div>
-                    `
+            <tr>
+              <td>
+                <span class="tooltip-series-name" style="color:${item.color};">
+                  ${item.marker}${item.seriesName}:
+                </span>
+              </td>
+              <td style="width:30px;">
+                &nbsp;
+              </td>
+              <td align="right">
+                <span style="font-size:16px;">${numFormat(item.value)}円</span>
+              </td>
+            </tr>
+          `
         })
         .join('')
       return `
         <div class="tooltip">
           <div class="tooltip-box">
             <div class="tooltip-box">
-              <div class="tooltip-header">${data[0].axisValueLabel}</div>
+              <div class="tooltip-header">${data[0].axisValueLabel}:</div>
               <div class="tooltip-body">
-                ${tooltipBody}
+                <table>
+                  ${tooltipBody}
+                </table>
               </div>
             </div>
           </div>
@@ -92,14 +99,12 @@ export default defineComponent({
         left: 'center'
       },
       grid: {
-        top: '40px',
-        left: '30px',
-        bottom: '30px',
-        height: '70%'
+        top: '15px',
+        left: '45px'
       },
       legend: {
         show: true,
-        bottom: '0'
+        bottom: '5px'
       },
       tooltip: {
         trigger: 'axis',
@@ -112,8 +117,11 @@ export default defineComponent({
       },
       yAxis: {
         data: [],
+        name: $t('$price2') + '(' + $t('$yen') + ')',
         position: 'left',
         nameLocation: 'middle',
+        nameGap: 65,
+        nameRotate: 90,
         splitLine: {
           show: true
         },
@@ -137,7 +145,6 @@ export default defineComponent({
           fontStyle: 'normal',
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
-          // rotate: 30,
           interval: 1
         }
       },
@@ -152,13 +159,20 @@ export default defineComponent({
         name: item.asin,
         data: item.price.map((price) => price.value),
         symbol: symbols[index],
-        symbolSize: 6
+        symbolSize: 8
       }))
 
       updatedOption.series = series
 
       updatedOption.xAxis.data = state.prices.dates || []
       const oriOption = getOption()
+      if (series.length <= 8) {
+        oriOption.grid.bottom = '30px'
+      } else if (series.length <= 16) {
+        oriOption.grid.bottom = '60px'
+      } else {
+        oriOption.grid.bottom = '90px'
+      }
 
       mergeOption(updatedOption)
       setOption(oriOption)
@@ -211,6 +225,7 @@ export default defineComponent({
 
 <style scoped lang="scss">
 :deep(.tooltip) {
+  color: black;
   font-size: 16px;
   font-weight: bold;
 
