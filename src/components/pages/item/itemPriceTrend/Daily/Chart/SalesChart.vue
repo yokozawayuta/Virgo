@@ -28,7 +28,7 @@
 </template>
 
 <script>
-import { defineComponent, reactive, watch, inject } from 'vue'
+import { defineComponent, reactive, watch, inject, onMounted } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -70,50 +70,16 @@ export default defineComponent({
 
     const option = {
       title: { text: '', left: 'center' },
-      xAxis: {
-        type: 'category',
-        splitLine: { show: false },
-        axisLabel: {
-          fontSize: 12,
-          color: '#000',
-          fontStyle: 'normal',
-          fontWeight: 'normal',
-          fontFamily: 'Helvetica',
-          interval: 1
-        }
+      grid: {
+        top: '20px',
+        left: '50px',
+        bottom: '30px'
       },
-      yAxis: {
-        data: [],
-        position: 'left',
-        inverse: false,
-        type: 'value',
-        nameLocation: 'middle',
-        nameGap: 40,
-        splitLine: { show: true },
-        axisLabel: {
-          color: '#000',
-          fontStyle: 'normal',
-          fontWeight: 'normal',
-          fontFamily: 'Helvetica',
-          fontSize: 11,
-          width: 50,
-          overflow: 'truncate',
-          formatter: function (value) {
-            return formatSalesUnitModify(value)
-          }
-        }
-      },
-      series: [],
       legend: {
         show: true,
         textStyle: {
           fontWeight: 'bold'
         }
-      },
-      grid: {
-        top: '20px',
-        left: '50px',
-        bottom: '30px'
       },
       tooltip: {
         trigger: 'axis',
@@ -159,7 +125,41 @@ export default defineComponent({
               <table>${html}</table>
             </div>`
         }
-      }
+      },
+      yAxis: {
+        data: [],
+        position: 'left',
+        inverse: false,
+        type: 'value',
+        nameLocation: 'middle',
+        nameGap: 40,
+        splitLine: { show: true },
+        axisLabel: {
+          color: '#000',
+          fontStyle: 'normal',
+          fontWeight: 'normal',
+          fontFamily: 'Helvetica',
+          fontSize: 11,
+          width: 50,
+          overflow: 'truncate',
+          formatter: function (value) {
+            return formatSalesUnitModify(value)
+          }
+        }
+      },
+      xAxis: {
+        type: 'category',
+        splitLine: { show: false },
+        axisLabel: {
+          fontSize: 12,
+          color: '#000',
+          fontStyle: 'normal',
+          fontWeight: 'normal',
+          fontFamily: 'Helvetica',
+          interval: 1
+        }
+      },
+      series: []
     }
     const updateOption = () => {
       const updatedOption = getOption()
@@ -180,7 +180,7 @@ export default defineComponent({
           }
         }
       ]
-      updatedOption.xAxis.axisLabel.rotate = 45
+
       const dateArr = state.sales.map((value) => value.date)
       updatedOption.xAxis.data = dateArr
       const oriOption = getOption()
@@ -224,6 +224,10 @@ export default defineComponent({
 
     const done = inject('trendSalesApiGetDone')
     watch(done, (_) => {
+      updateOption()
+    })
+
+    onMounted(() => {
       mergeOption(option)
       updateOption()
     })
