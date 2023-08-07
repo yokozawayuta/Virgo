@@ -399,7 +399,12 @@ export default {
         state.condition.shop_title = param.shop_title
         state.condition.platform_shop_code = param.platform_shop_code
       }
-      if (keyDownKey.value === 17) {
+      const isMac = /macintosh|mac os x/i.test(navigator.userAgent)
+      console.log(isMac)
+      if (
+        (keyDownKey.value === 17 && !isMac) ||
+        (keyDownKey.value === 43 && isMac)
+      ) {
         window.open(
           `${process.env.BASEURL}/v/statEnt?Cpage=${
             route.query?.Cpage || 'rakuten'

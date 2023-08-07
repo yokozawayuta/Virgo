@@ -237,7 +237,11 @@ export default {
     })
     function switchTab(type) {
       state.tab = type
-      if (keyDownKey.value === 17) {
+      const isMac = /macintosh|mac os x/i.test(navigator.userAgent)
+      if (
+        (keyDownKey.value === 17 && !isMac) ||
+        (keyDownKey.value === 43 && isMac)
+      ) {
         window.open(
           `${process.env.BASEURL}/v/statPro?Cpage=${
             route.query?.Cpage || 'rakuten'
@@ -269,11 +273,11 @@ export default {
     }
     let a = 0
     async function getReload($event) {
-      if (isTagGroup.value) {
-        state.tab = '1'
-      } else if (isTag.value) {
-        state.tab = '5'
-      }
+      // if (isTagGroup.value) {
+      //   state.tab = '1'
+      // } else if (isTag.value) {
+      //   state.tab = '5'
+      // }
       if (a === 0) {
         await getDateRange()
       }
@@ -281,6 +285,13 @@ export default {
       searchData($event)
     }
     function searchData(categoryArr) {
+      if (state.tab === '') {
+        if (isTagGroup.value) {
+          state.tab = '1'
+        } else if (isTag.value) {
+          state.tab = '5'
+        }
+      }
       const conditionList = localStorage.getItem(
         state.market + 'proSearchCondition'
       )
@@ -379,6 +390,7 @@ export default {
           }
         }
       }
+      console.log(state.tabList)
       getCategoryListArr(categoryArr)
       if (state.condition.tag_group_id) {
         const breadCrumbParams = [
@@ -417,12 +429,8 @@ export default {
           state.hotItemRef.getDate('')
         })
       } else if (state.tab === '1') {
-        nextTick(async () => {
-          if (state.scaleRef?.conditionFinish) {
-            state.scaleRef.getData()
-          } else {
-            state.scaleRef.getData()
-          }
+        nextTick(() => {
+          state.scaleRef.getData()
         })
       } else if (state.tab === '2') {
         nextTick(async () => {
@@ -452,14 +460,19 @@ export default {
 
     async function changeCid(param) {
       if (!param.unique_key) {
-        state.condition.cid_path = param.cid_path
-        state.conditionRef.setCurrentKey(null)
-        Object.keys(state.conditionRef.treeRef.store.nodesMap).forEach(
-          (key) => {
-            state.conditionRef.treeRef.store.nodesMap[key].expanded = false
-          }
-        )
-        searchData([param])
+        // state.condition.cid_path = param.cid_path
+        // state.conditionRef.setCurrentKey(null)
+        // Object.keys(state.conditionRef.treeRef.store.nodesMap).forEach(
+        //   (key) => {
+        //     state.conditionRef.treeRef.store.nodesMap[key].expanded = false
+        //   }
+        // )
+        // searchData([param])
+        state.conditionRef.clickAll()
+        state.tab = '1'
+        if (isSimple) {
+          state.tab = '2'
+        }
       } else {
         const data = state.conditionRef.getCurrentNode(param.unique_key).data
         const node = state.conditionRef.getCurrentNode(param.unique_key)
@@ -513,6 +526,11 @@ export default {
           data.data.startMonth,
           data.data.endMonth
         )
+        const obj = {
+          startMonth: data.data.startMonth,
+          endMonth: data.data.endMonth
+        }
+        localStorage.setItem('stat-DataRange', JSON.stringify(obj))
       } else {
         const date = JSON.parse(localStorage.getItem('stat-DataRange'))
         state.monthOption = getMonthsInRange(date.startMonth, date.endMonth)

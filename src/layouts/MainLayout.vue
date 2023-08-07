@@ -160,6 +160,9 @@
                   お知らせ
                 </a>
               </q-item>
+              <q-item clickable v-close-popup class="mqitem">
+                <a href="#" class="noDecoration">自社ショップ確認／変更</a>
+              </q-item>
               <q-item
                 clickable
                 v-close-popup
@@ -552,6 +555,7 @@ import store from 'src/store/index.js'
 import Error from 'src/pages/Error'
 import ErrorExpired from 'src/pages/ErrorExpired'
 import ErrorNoAuth from 'src/pages/ErrorNoAuth'
+import { getLocal } from 'src/pages/shop/list/compare/compare'
 
 export default {
   name: 'MainLayout',
@@ -753,8 +757,7 @@ export default {
             end: dateRes.data.data.day.end
           }
         })
-        const key = 'shop-dateRange'
-        document.cookie = `${key}=${params}; expires=Thu, 18 Dec 2043 12:00:00 GMT; path=/; secure: true`
+        localStorage.setItem('shop-dateRange', params)
       }
 
       allAuthLoaded.value = true
@@ -775,6 +778,22 @@ export default {
         )
         noticeMessage.value = JSON.parse(localStorageAuth).noticeMessage
         handleAuth(JSON.parse(localStorageAuth).authData)
+        if (!getLocal('shop-dateRange')) {
+          const dateRes = await getDateRange()
+          if (dateRes.data.code === 20000) {
+            const params = JSON.stringify({
+              monthRange: {
+                start: dateRes.data.data.month.start,
+                end: dateRes.data.data.month.end
+              },
+              dayRange: {
+                start: dateRes.data.data.day.start,
+                end: dateRes.data.data.day.end
+              }
+            })
+            localStorage.setItem('shop-dateRange', params)
+          }
+        }
         allAuthLoaded.value = true
       } else {
         clearLocalStorage()

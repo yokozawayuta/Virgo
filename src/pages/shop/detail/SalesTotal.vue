@@ -92,7 +92,7 @@ import ConditionFrame from 'src/components/ConditionFrame'
 import ResultFrame from 'src/components/ResultFrame'
 import NSelect from 'src/components/form/NSelect.vue'
 
-import { getCompareShop } from '../list/compare/compare'
+import { getLocal } from '../list/compare/compare'
 
 //  路由接收参数 platform_shop_code, date
 export default {
@@ -111,7 +111,7 @@ export default {
       chartKey: 0,
       noData: false
     })
-    const monthRange = getCompareShop('shop-dateRange').monthRange
+    const monthRange = getLocal('shop-dateRange').monthRange
     const arr = getMonthsInRange(monthRange.start, monthRange.end)
     arr.forEach((item) => {
       state.monthList.push({ value: item, label: item })
