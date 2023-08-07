@@ -237,7 +237,12 @@ export default {
     })
     function switchTab(type) {
       state.tab = type
-      if (keyDownKey.value === 17) {
+      const isMac = /macintosh|mac os x/i.test(navigator.userAgent)
+      console.log(isMac)
+      if (
+        (keyDownKey.value === 17 && !isMac) ||
+        (keyDownKey.value === 43 && isMac)
+      ) {
         window.open(
           `${process.env.BASEURL}/v/statPro?Cpage=${
             route.query?.Cpage || 'rakuten'
