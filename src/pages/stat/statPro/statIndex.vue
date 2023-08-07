@@ -466,7 +466,10 @@ export default {
         // )
         // searchData([param])
         state.conditionRef.clickAll()
-        state.tags = []
+        state.tab = '1'
+        if (isSimple) {
+          state.tab = '2'
+        }
       } else {
         const data = state.conditionRef.getCurrentNode(param.unique_key).data
         const node = state.conditionRef.getCurrentNode(param.unique_key)
