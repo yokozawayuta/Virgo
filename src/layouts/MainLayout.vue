@@ -473,9 +473,10 @@
     <q-footer class="footer row items-center">
       <div class="col-3 vertical-center">
         <img
-          class="logo"
+          class="logo b-pointer"
           src="~assets/img/logoEC_white_landscape.png"
           alt="Logo"
+          @click="() => getDefaultPage(market)"
         />
       </div>
       <q-space />
@@ -1162,7 +1163,8 @@ export default {
       authVisibleMap,
       getAllAuthEnt,
       noticeMessage,
-      getAllAuthOther
+      getAllAuthOther,
+      getDefaultPage
     }
   }
 }
