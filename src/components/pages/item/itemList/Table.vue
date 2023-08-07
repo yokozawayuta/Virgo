@@ -1036,7 +1036,8 @@ export default defineComponent({
       track_type: route.query?.type ? route.query?.type : '',
       sort_type: 'last_30_sales',
       order_type: 'desc',
-      cid_path: state.cid_path
+      cid_path: state.cid_path,
+      title: undefined
     })
 
     const fetchItemData = async (type, info) => {
@@ -1050,6 +1051,8 @@ export default defineComponent({
       } else if (type === 'download') {
         const outputData = await getItemListData()
         download(outputData, info)
+      } else if (type === 'search') {
+        params.title = info
       }
       queryData(1, true)
     }
