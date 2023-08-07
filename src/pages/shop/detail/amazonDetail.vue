@@ -118,12 +118,12 @@
           ></NTable>
           <div
             id="line1"
-            style=" height: 400px;width: 100%"
+            style="height: 400px; width: 100%"
             v-show="searchType === 'chart'"
           ></div>
           <div
             id="line2"
-            style=" height: 400px;width: 100%"
+            style="height: 400px; width: 100%"
             v-show="searchType === 'chart'"
           ></div>
         </div>
@@ -167,7 +167,7 @@ import ResultFrame from 'src/components/ResultFrame'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 import NRadio from 'src/components/form/NRadio.vue'
 
-import { getCompareShop } from '../list/compare/compare'
+import { getLocal } from '../list/compare/compare'
 
 export default {
   components: {
@@ -210,14 +210,14 @@ export default {
       ).format('YYYY-MM-DD')
       if (
         new Date(state.dateStart).getTime() <
-          new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() ||
+          new Date(getLocal('shop-dateRange').dayRange.start).getTime() ||
         new Date(state.dateStart).getTime() >
-          new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()
+          new Date(getLocal('shop-dateRange').dayRange.end).getTime()
       ) {
         state.dateStart = dayjs(
           new Date(
-            getCompareShop('shop-dateRange').dayRange.end.getFullYear(),
-            getCompareShop('shop-dateRange').dayRange.end.getMonth() - 1,
+            getLocal('shop-dateRange').dayRange.end.getFullYear(),
+            getLocal('shop-dateRange').dayRange.end.getMonth() - 1,
             1
           )
         ).format('YYYY-MM-DD')
@@ -230,12 +230,12 @@ export default {
       if (
         !state.dateEnd ||
         new Date(state.dateEnd).getTime() >
-          new Date(getCompareShop('shop-dateRange').dayRange.end).getTime() ||
+          new Date(getLocal('shop-dateRange').dayRange.end).getTime() ||
         new Date(state.dateEnd).getTime() <
-          new Date(getCompareShop('shop-dateRange').dayRange.start).getTime()
+          new Date(getLocal('shop-dateRange').dayRange.start).getTime()
       ) {
         state.dateEnd = dayjs(
-          getCompareShop('shop-dateRange').dayRange.end.getTime() -
+          getLocal('shop-dateRange').dayRange.end.getTime() -
             3600 * 24 * 5 * 1000
         ).format('YYYY-MM-DD')
       }

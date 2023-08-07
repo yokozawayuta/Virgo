@@ -27,7 +27,7 @@ import { getShopScaleSales } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
 import { getMonthsInRange } from 'src/util/date'
 
-import { getCompareShop } from 'src/pages/shop/list/compare/compare'
+import { getLocal } from 'src/pages/shop/list/compare/compare'
 // import { cloneDeep } from 'lodash'
 export default {
   name: 'CategoryCascadeSales',
@@ -63,7 +63,7 @@ export default {
       params.date_start = cloneDeep(prop.date_start)
       params.date_end = cloneDeep(prop.date_end)
     } else {
-      const monthRange = getCompareShop('shop-dateRange').monthRange
+      const monthRange = getLocal('shop-dateRange').monthRange
       const arr = getMonthsInRange(monthRange.start, monthRange.end)
       params.date_start = arr[0]
       params.date_end = arr[arr.length - 1]

@@ -67,7 +67,7 @@ import NButton from 'src/components/NButton'
 import ResultFrame from 'src/components/ResultFrame'
 
 import { getShopMonth } from '../../commonJs/date.js'
-import { getCompareShop } from '../../list/compare/compare'
+import { getLocal } from '../../list/compare/compare'
 import Chart from './Chart'
 import TrendTable from './Table'
 
@@ -197,7 +197,7 @@ export default {
       // const last14Month = new Date()
       // last14Month.setMonth(last14Month.getMonth() - 13)
       // state.monthOption = getMonthsInRange(last14Month, now)
-      const monthRange = getCompareShop('shop-dateRange').monthRange
+      const monthRange = getLocal('shop-dateRange').monthRange
       state.monthOption = getMonthsInRange(monthRange.start, monthRange.end)
       state.dateStart = state.monthOption[0]
       state.dateEnd = getShopMonth(route.query?.Cpage || 'rakuten')

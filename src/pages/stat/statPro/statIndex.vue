@@ -237,7 +237,12 @@ export default {
     })
     function switchTab(type) {
       state.tab = type
-      if (keyDownKey.value === 17) {
+      const isMac = /macintosh|mac os x/i.test(navigator.userAgent)
+      console.log(isMac)
+      if (
+        (keyDownKey.value === 17 && !isMac) ||
+        (keyDownKey.value === 43 && isMac)
+      ) {
         window.open(
           `${process.env.BASEURL}/v/statPro?Cpage=${
             route.query?.Cpage || 'rakuten'
@@ -513,6 +518,11 @@ export default {
           data.data.startMonth,
           data.data.endMonth
         )
+        const obj = {
+          startMonth: data.data.startMonth,
+          endMonth: data.data.endMonth
+        }
+        localStorage.setItem('stat-DataRange', JSON.stringify(obj))
       } else {
         const date = JSON.parse(localStorage.getItem('stat-DataRange'))
         state.monthOption = getMonthsInRange(date.startMonth, date.endMonth)
