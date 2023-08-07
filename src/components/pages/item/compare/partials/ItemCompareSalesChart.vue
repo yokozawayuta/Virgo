@@ -35,7 +35,7 @@
             </div>
             <div
               :id="chartId + 'line'"
-              :style="{ height: '400px', minHeight: '400px' }"
+              :style="{ height: '500px', minHeight: '500px' }"
             ></div>
           </div>
         </template>
@@ -70,7 +70,7 @@ export default defineComponent({
     const route = useRoute()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
-      title: $t('$salesIndexUnitOfThousandYen'),
+      title: $t('$monthly') + $t('$salesIndexUnitOfThousandYen'),
       showNoData: false,
       chartId: 'month',
       result: inject('monthlySalesResult'),
@@ -104,6 +104,13 @@ export default defineComponent({
                         <span style="font-size:14px;">
                         ${numFormat(data / 1000)}千円</span>
                       </td>
+                      <td align="right">
+                        <span style="font-weight:normal; font-size:8px; color:#666">
+                          (${
+                            data > 0 ? $t('$about') : ''
+                          }${formatSalesUnitModify(data)})
+                        </span>
+                      </td>
                     </tr>`,
               ''
             )
@@ -125,7 +132,7 @@ export default defineComponent({
         return str
       }
     }
-
+    const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
     const generateChart = () => {
       const dates = state.result?.dates
       const list = state.result?.list
@@ -139,7 +146,15 @@ export default defineComponent({
 
       const all = []
 
-      list?.forEach((item) => {
+      const isManyLine = () => {
+        if (list.length > 2) {
+          return true
+        } else {
+          return false
+        }
+      }
+
+      list?.forEach((item, index) => {
         const data = []
         dates?.forEach((_, index) => {
           data.push(item.trend[index].sales)
@@ -149,9 +164,10 @@ export default defineComponent({
           name: trim(item.info.item_title, 20),
           type: 'line',
           data,
-          symbol: 'circle',
+          symbol: symbols[index],
           symbolSize: 10,
           z: 999,
+          yAxisIndex: isManyLine() ? 0 : undefined,
           emphasis: {
             itemStyle: {
               borderColor: 'rgba(100, 100, 100, 0.3)',
@@ -169,12 +185,11 @@ export default defineComponent({
         name: '合計',
         type: 'bar',
         data: sum,
-        symbol: 'circle',
-        symbolSize: 10,
         z: 999,
         itemStyle: {
           color: 'rgba(63,144,237,0.2)'
         },
+        yAxisIndex: isManyLine() ? 1 : 0,
         emphasis: {
           itemStyle: {
             borderColor: 'rgba(100, 100, 100, 0.3)',
@@ -206,7 +221,7 @@ export default defineComponent({
           name: $t('$monthly') + $t('$salesIndexUnitOfYen'),
           position: 'left',
           nameLocation: 'middle',
-          nameGap: 60,
+          nameGap: 65,
           nameRotate: 90,
           splitLine: {
             show: true
@@ -223,6 +238,29 @@ export default defineComponent({
           }
         }
       ]
+      if (isManyLine()) {
+        mergedOption.yAxis.push({
+          type: 'value',
+          name: '合計（棒グラフ）',
+          position: 'right',
+          nameLocation: 'middle',
+          nameGap: 65,
+          nameRotate: -90,
+          axisLabel: {
+            formatter: function (value) {
+              return formatSalesUnitModify(value)
+            },
+            color: '#000',
+            fontStyle: 'normal',
+            fontWeight: 'normal',
+            fontFamily: 'Helvetica',
+            fontSize: 12
+          },
+          splitLine: {
+            show: false
+          }
+        })
+      }
 
       setOption(mergedOption)
       init()
@@ -297,8 +335,8 @@ export default defineComponent({
       series: [],
       legend: { show: false },
       grid: {
-        left: '30px',
-        right: '0.5%',
+        left: '45px',
+        right: '45px',
         top: '3%',
         bottom: '1%',
         containLabel: true
