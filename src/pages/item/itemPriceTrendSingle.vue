@@ -4,15 +4,15 @@
   <ItemPriceTrendTab :selectedTab="selectedTab" :listOfAsin="listOfAsin">
     <div class="main-box item">
       <Condition
+        :isLoadingAsinContent="isLoadingAsinContent"
         :conditionState="conditionState"
         :itemState="itemState"
         @get-result="getItemDetail"
       />
       <Result
-        :isLoading="isLoading"
-        :isLoading2="isLoading2"
-        :isLoading3="isLoading3"
-        :isLoading4="isLoading4"
+        :isLoadingDaily="isLoadingDaily"
+        :isLoadingMonthly="isLoadingMonthly"
+        :isLoadingSeller="isLoadingSeller"
         :conditionState="conditionState"
         :resultState="resultState"
         :monthlyConditionState="monthlyConditionState"
@@ -37,11 +37,10 @@ import {
   getAmazonShopSales,
   getItemsTrendSales,
   getItemTrendDetail,
-  getRelationAsins,
-  ITEM_URL
+  getRelationAsins
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
-import { NDownLoad, arrayToString, getAddDate } from 'src/util'
+import { arrayToString, getAddDate, downloadCsv, downloadExcel } from 'src/util'
 import { getMonthsInRange } from 'src/util/date.js'
 
 import ItemPriceTrendBreadCrumb from 'src/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
@@ -67,10 +66,10 @@ export default defineComponent({
     const listOfAsin = ref([])
     const selectedTab = ref('')
     const currentBreadCrumb = ref([])
-    const isLoading = ref(false)
-    const isLoading2 = ref(false)
-    const isLoading3 = ref(false)
-    const isLoading4 = ref(false)
+    const isLoadingAsinContent = ref(false)
+    const isLoadingDaily = ref(false)
+    const isLoadingMonthly = ref(false)
+    const isLoadingSeller = ref(false)
     const showingType = ref(1)
 
     const uic = decodeURIComponent(
@@ -119,19 +118,23 @@ export default defineComponent({
     })
 
     const getItemsAsin = async () => {
-      isLoading.value = true
       const toDay = new Date()
-      const last30Day = getAddDate(toDay, 'day', -30)
+      const last420Day = getAddDate(toDay, 'day', -420)
       const params = {
         unique_item_code: conditionState.unique_item_code,
         date_type: 'day',
-        date_start: dayjs(last30Day).format('YYYY-MM-DD'),
+        date_start: dayjs(last420Day).format('YYYY-MM-DD'),
         date_end: dayjs(toDay).format('YYYY-MM-DD')
       }
 
       const {
         data: { data }
       } = await getRelationAsins(params)
+
+      // if no data
+      if (data?.top10?.length === 0) {
+        return
+      }
 
       listOfAsin.value = data.top10.map((list) => {
         return {
@@ -141,11 +144,11 @@ export default defineComponent({
           sales: list.sales || 0
         }
       })
-      isLoading.value = false
     }
 
     const getItemDetail = async () => {
-      isLoading2.value = true
+      isLoadingAsinContent.value = true
+      isLoadingDaily.value = true
       const params = {
         market,
         unique_item_code: conditionState.unique_item_code,
@@ -178,11 +181,12 @@ export default defineComponent({
         { linkName: info.item_title },
         { linkName: $t('$gotoItemDetail') }
       ]
-      isLoading2.value = false
+      isLoadingAsinContent.value = false
+      isLoadingDaily.value = false
     }
 
     const getTrendSales = async () => {
-      isLoading3.value = true
+      isLoadingMonthly.value = true
       const params = {
         market,
         unique_item_codes: [conditionState.unique_item_code],
@@ -199,11 +203,11 @@ export default defineComponent({
         }
       })
       resultState.monthly = salesData
-      isLoading3.value = false
+      isLoadingMonthly.value = false
     }
 
     const getSales = async () => {
-      isLoading4.value = true
+      isLoadingSeller.value = true
       const params = {
         unique_item_code: conditionState.unique_item_code,
         sort_type: conditionState.sort_type,
@@ -212,52 +216,113 @@ export default defineComponent({
       const { data } = await getAmazonShopSales(params)
 
       resultState.seller = data.data
-      isLoading4.value = false
+      isLoadingSeller.value = true
     }
 
     const download = async (option) => {
-      const params = {
-        market,
-        unique_item_code: conditionState.unique_item_code,
-        date_start: conditionState.startDate,
-        date_end: conditionState.endDate,
-        with_sales: 1, // amazonの場合は常に1で取得
-        dl_type: option.type
+      const outputData = dailyData()
+      if (option === 'csv') {
+        downloadCsv(outputData)
+      } else {
+        downloadExcel(outputData)
       }
-      NDownLoad(params, ITEM_URL.GETITEMTRENDDETAIL, option.type)
+    }
+
+    const dailyData = () => {
+      const categories = resultState.categoryRanks.map((element) => {
+        return element.cid_path_title
+      })
+      // 一番最初のカテゴリである’総合ランキング’は必要でないので削除
+      categories.shift()
+      const header = ['日時', '売上指数', '価格', '最低価格', ...categories]
+      const content = resultState.sales.map((element) => {
+        return [element.date, element.sales]
+      })
+
+      // 価格の情報を入れる
+      resultState.prices.forEach((element, index) => {
+        content[index].push(element.value)
+      })
+      // 最低価格の情報を入れる
+      resultState.minPrices.forEach((element, index) => {
+        content[index].push(element.value)
+      })
+      // ランキング情報を入れる
+      resultState.categoryRanks.forEach((element, index) => {
+        if (index > 0) {
+          element.trend.forEach((rankElement, rankIndex) => {
+            const ranking = rankElement.rank > 0 ? rankElement.rank : '圏外'
+            content[rankIndex].push(ranking)
+          })
+        }
+      })
+      return [header, ...content]
+    }
+
+    const monthlyData = () => {
+      const header = ['日時', '売上指数（千円）']
+      const content = resultState.monthly.map((element) => {
+        return [element.date, element.sales]
+      })
+
+      return [header, ...content]
     }
 
     const downloadMonth = async (option) => {
-      const params = {
-        market,
-        unique_item_codes: [conditionState.unique_item_code],
-        date_type: 'month',
-        date_start: monthlyConditionState.startDate,
-        date_end: monthlyConditionState.endDate,
-        dl_type: option
+      const outputData = monthlyData()
+      if (option === 'csv') {
+        downloadCsv(outputData)
+      } else {
+        downloadExcel(outputData)
       }
-      NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, option)
     }
 
-    const downloadSeller = async (option) => {
+    const sellerData = async () => {
       const params = {
         unique_item_code: conditionState.unique_item_code,
         sort_type: conditionState.sort_type,
         order_type: conditionState.order_type,
-        dl_type: option
+        page_size: resultState.seller.total_num
       }
-      NDownLoad(params, ITEM_URL.GET_AMAZON_SHOP_SALES, option)
+      const { data } = await getAmazonShopSales(params)
+      const header = [
+        'asin',
+        '商品URL',
+        '価格',
+        'ショップ名',
+        '最近7日売上指数（千円）',
+        '最近14日売上指数（千円）',
+        '最近30日売上指数（千円）'
+      ]
+      const content = data.data.list.map((element) => {
+        return [
+          itemState.asin,
+          itemState.itemUrl,
+          element.last_30_price,
+          element.shop_title,
+          element.last_7_sales,
+          element.last_14_sales,
+          element.last_30_sales
+        ]
+      })
+
+      return [header, ...content]
+    }
+
+    const downloadSeller = async (option) => {
+      const outputData = await sellerData()
+      if (option === 'csv') {
+        downloadCsv(outputData)
+      } else {
+        downloadExcel(outputData)
+      }
     }
 
     onMounted(() => {
-      Promise.all([
-        getItemsAsin(),
-        getItemDetail(),
-        getTrendSales(),
-        getSales()
-      ]).finally(() => {
-        //
-      })
+      getItemsAsin()
+      getItemDetail()
+      getTrendSales()
+      getSales()
     })
     return {
       conditionState,
@@ -267,10 +332,10 @@ export default defineComponent({
       monthlyConditionState,
       itemState,
       resultState,
-      isLoading,
-      isLoading2,
-      isLoading3,
-      isLoading4,
+      isLoadingAsinContent,
+      isLoadingDaily,
+      isLoadingMonthly,
+      isLoadingSeller,
       showingType,
       download,
       getItemDetail,

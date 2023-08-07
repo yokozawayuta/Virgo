@@ -503,7 +503,9 @@ export default defineComponent({
           prop: 'review_num',
           sortable: 'custom',
           render(_, scope) {
-            return numFormat(scope.review_num)
+            const count =
+              scope.review_num <= 0 ? '--' : numFormat(scope.review_num)
+            return count
           }
         },
         // rating
@@ -513,7 +515,9 @@ export default defineComponent({
           prop: 'review_rate',
           sortable: 'custom',
           render(_, scope) {
-            return numFormat(scope.review_rate, 2)
+            const count =
+              scope.review_rate <= 0 ? '--' : numFormat(scope.review_rate, 2)
+            return count
           }
         },
         // seller
@@ -521,7 +525,11 @@ export default defineComponent({
           label: $t('$visitors'),
           minWidth: 36,
           prop: 'shop_count',
-          sortable: 'custom'
+          sortable: 'custom',
+          render(_, scope) {
+            const count = scope.shop_count <= 0 ? '--' : scope.shop_count
+            return count
+          }
         },
         // FBA seller
         {
@@ -531,7 +539,7 @@ export default defineComponent({
           sortable: 'custom',
           render(_, scope) {
             const count =
-              scope.shop_fba_count === 0 ? '-' : scope.shop_fba_count
+              scope.shop_fba_count <= 0 ? '--' : scope.shop_fba_count
             return count
           }
         },
@@ -828,10 +836,15 @@ export default defineComponent({
         '&copy;': '©',
         '&reg;': '®',
         '&yen;': '¥',
-        '&deg;': '°'
+        '&deg;': '°',
+        '&larr;': '←',
+        '&uarr;': '↑',
+        '&rarr;': '→',
+        '&darr;': '↓',
+        '&hellip;': '…'
       }
       return str.replace(
-        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg);/g,
+        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg|larr|uarr|rarr|darr|hellip);/g,
         function (match) {
           return patterns[match]
         }

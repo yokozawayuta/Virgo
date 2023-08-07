@@ -141,7 +141,7 @@ export default defineComponent({
 
       if (conditionState.monthOption.length >= 2) {
         startMonth =
-          conditionState.monthOption[conditionState.monthOption.length - 2]
+          conditionState.monthOption[conditionState.monthOption.length - 14]
         endMonth =
           conditionState.monthOption[conditionState.monthOption.length - 1]
       } else {
@@ -349,6 +349,7 @@ export default defineComponent({
           downloadCsv(resultCsvData)
         }
       }
+      resultState.value.reverse()
     }
     watch(
       () => conditionState.endDate,

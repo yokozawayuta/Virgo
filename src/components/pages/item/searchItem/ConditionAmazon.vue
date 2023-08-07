@@ -12,30 +12,35 @@
             v-model="categoryLv1"
             :dataList="categoryListLv1"
             @change="onChangeLv1Selector"
+            name="categoryLv1"
           ></NSelect>
           <NSelect
             v-if="isShowLv2"
             v-model="categoryLv2"
             :dataList="categoryListLv2"
             @change="onChangeLv2Selector"
+            name="categoryLv2"
           ></NSelect>
           <NSelect
             v-if="isShowLv3"
             v-model="categoryLv3"
             :dataList="categoryListLv3"
             @change="onChangeLv3Selector"
+            name="categoryLv3"
           ></NSelect>
           <NSelect
             v-if="isShowLv4"
             v-model="categoryLv4"
             :dataList="categoryListLv4"
             @change="onChangeLv4Selector"
+            name="categoryLv4"
           ></NSelect>
           <NSelect
             v-if="isShowLv5"
             v-model="categoryLv5"
             :dataList="categoryListLv5"
             @change="onChangeLv5Selector"
+            name="categoryLv5"
           ></NSelect>
         </el-col>
       </el-row>
@@ -51,6 +56,7 @@
             class="userInput"
             @focus="handleValidate(jancode)"
             :style="`width:${formSize * 1}px`"
+            name="jancode"
           ></NInput>
         </el-col>
       </el-row>
@@ -66,6 +72,7 @@
             class="userInput"
             @focus="handleValidate(asin)"
             :style="`width:${formSize * 1}px`"
+            name="asin"
           ></NInput>
         </el-col>
         <el-col :span="4">
@@ -79,6 +86,7 @@
             class="userInput"
             @focus="handleValidate(brand)"
             :style="`width:${formSize * 1}px`"
+            name="brand"
           ></NInput>
         </el-col>
       </el-row>
@@ -89,12 +97,14 @@
           </span>
         </el-col>
         <el-col :span="11">
-          <NInput
-            v-model="itemIncludeKeyword"
-            class="userInput"
-            @focus="handleValidate(itemIncludeKeyword)"
-            :style="`width:${formSize * 1}px`"
-          ></NInput>
+          <div class="n-input-wrapper">
+            <el-input
+              v-model="itemIncludeKeyword"
+              name="itemIncludeKeyword"
+              @focus="handleValidate(itemIncludeKeyword)"
+              :style="`width:${formSize * 1}px`"
+            ></el-input>
+          </div>
         </el-col>
         <el-col :span="4">
           <span class="text-weight-bold q-mr-md">
@@ -102,12 +112,14 @@
           </span>
         </el-col>
         <el-col :span="5">
-          <NInput
-            v-model="itemExcludeKeyword"
-            class="userInput"
-            @focus="handleValidate(itemExcludeKeyword)"
-            :style="`width:${formSize * 1}px`"
-          ></NInput>
+          <div class="n-input-wrapper">
+            <el-input
+              v-model="itemExcludeKeyword"
+              name="itemExcludeKeyword"
+              @focus="handleValidate(itemExcludeKeyword)"
+              :style="`width:${formSize * 1}px`"
+            ></el-input>
+          </div>
         </el-col>
       </el-row>
       <el-row :gutter="0" class="q-mb-sm items-center">
@@ -122,6 +134,7 @@
             class="userInput"
             @focus="handleValidate(price1)"
             :style="`width:${formSize * 1}px`"
+            name="price1"
           ></NInput>
           <span class="q-ml-xs q-mr-xs">〜</span>
           <NInput
@@ -129,6 +142,7 @@
             class="userInput"
             @focus="handleValidate(price2)"
             :style="`width:${formSize * 1}px`"
+            name="price2"
           ></NInput>
         </el-col>
       </el-row>
@@ -144,6 +158,7 @@
             class="userInput"
             @focus="handleValidate(sale1)"
             :style="`width:${formSize * 1}px`"
+            name="sale1"
           ></NInput>
           <span class="q-ml-xs q-mr-xs">〜</span>
           <NInput
@@ -151,6 +166,7 @@
             class="userInput"
             @focus="handleValidate(sale2)"
             :style="`width:${formSize * 1}px`"
+            name="sale2"
           ></NInput>
         </el-col>
       </el-row>
@@ -166,6 +182,7 @@
             class="userInput"
             @focus="handleValidate(review1)"
             :style="`width:${formSize * 1}px`"
+            name="review1"
           ></NInput>
           <span class="q-ml-xs q-mr-xs">〜</span>
           <NInput
@@ -173,6 +190,7 @@
             class="userInput"
             @focus="handleValidate(review2)"
             :style="`width:${formSize * 1}px`"
+            name="review2"
           ></NInput>
         </el-col>
       </el-row>
@@ -188,6 +206,7 @@
             class="userInput"
             @focus="handleValidate(reviewRate1)"
             :style="`width:${formSize * 1}px`"
+            name="reviewRate1"
           ></NInput>
           <span class="q-ml-xs q-mr-xs">〜</span>
           <NInput
@@ -195,6 +214,7 @@
             class="userInput"
             @focus="handleValidate(reviewRate2)"
             :style="`width:${formSize * 1}px`"
+            name="reviewRate2"
           ></NInput>
         </el-col>
       </el-row>
@@ -210,6 +230,7 @@
             class="userInput"
             @focus="handleValidate(shopCount1)"
             :style="`width:${formSize * 1}px`"
+            name="shopCount1"
           ></NInput>
           <span class="q-ml-xs q-mr-xs">〜</span>
           <NInput
@@ -217,6 +238,7 @@
             class="userInput"
             @focus="handleValidate(shopCount2)"
             :style="`width:${formSize * 1}px`"
+            name="shopCount2"
           ></NInput>
         </el-col>
       </el-row>
@@ -232,6 +254,7 @@
             class="userInput"
             @focus="handleValidate(shopFbaCount1)"
             :style="`width:${formSize * 1}px`"
+            name="shopFbaCount1"
           ></NInput>
           <span class="q-ml-xs q-mr-xs">〜</span>
           <NInput
@@ -239,6 +262,7 @@
             class="userInput"
             @focus="handleValidate(shopFbaCount2)"
             :style="`width:${formSize * 1}px`"
+            name="shopFbaCount2"
           ></NInput>
         </el-col>
       </el-row>
@@ -253,6 +277,7 @@
             <NSelect
               v-model="excludeAmazonRetail"
               :dataList="excludeAmazonRetailList"
+              name="excludeAmazonRetail"
             ></NSelect>
           </div>
         </el-col>

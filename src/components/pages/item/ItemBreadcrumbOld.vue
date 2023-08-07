@@ -67,7 +67,11 @@ export default defineComponent({
     const linkTo = (name, param) => {
       const market = route.query?.Cpage || 'rakuten'
       if (name !== '') {
-        router.push({ name, query: { ...param, Cpage: market } })
+        router.push({
+          name,
+          state: { ...param, Cpage: market },
+          query: { ...param, Cpage: market }
+        })
       }
     }
     const state = reactive({
@@ -85,6 +89,25 @@ export default defineComponent({
     }
 
     const init = () => {
+      const historyCatalogId =
+        history.state?.catalogId !== 0
+          ? history.state?.catalogId
+          : props.catalogId
+
+      const historyCatalogTitle =
+        history.state?.catalogTitle !== undefined
+          ? history.state.catalogTitle
+          : props.catalogTitle !== 'ALL'
+          ? props.catalogTitle
+          : 'ALL'
+
+      const keyword =
+        props.filterKeyword !== ''
+          ? props.filterKeyword
+          : route.query?.catalogName
+          ? route.query.catalogName
+          : ''
+
       state.data.push(
         {
           style: { cursor: 'unset', color: '#333' },
@@ -101,19 +124,28 @@ export default defineComponent({
       )
       switch (path) {
         case '/item/catalogList':
-          state.data.push({
-            style: { cursor: 'unset', color: '#333' },
-            linkName: '',
-            linkParam: { catalogId: props.catalogId },
-            title: $t('$allFolders')
-          })
           // filter by Keyword
-          if (props.filterKeyword !== '') {
+          if (keyword !== '') {
+            state.data.push(
+              {
+                style: { cursor: 'unset', color: '#337ab7' },
+                linkName: 'catalogList',
+                linkParam: { catalogId: 0 },
+                title: $t('$allFolders')
+              },
+              {
+                style: { cursor: 'unset', color: '#333' },
+                linkName: '',
+                linkParam: { catalogId: props.catalogId },
+                title: `「${keyword}」で検索`
+              }
+            )
+          } else {
             state.data.push({
               style: { cursor: 'unset', color: '#333' },
               linkName: '',
               linkParam: { catalogId: props.catalogId },
-              title: `「${props.filterKeyword}」で検索`
+              title: $t('$allFolders')
             })
           }
           break
@@ -160,6 +192,11 @@ export default defineComponent({
               style: { cursor: 'pointer', color: '#337ab7' },
               linkName: 'catalogList',
               linkParam: { catalogName: props.catalogTitle },
+              // linkName: 'itemListItem',
+              // linkParam: {
+              //   catalogId: historyCatalogId,
+              //   catalogTitle: historyCatalogTitle
+              // },
               title: props.catalogTitle // フォルダの名前
             })
           } else {
@@ -167,7 +204,7 @@ export default defineComponent({
               style: { cursor: 'pointer', color: '#337ab7' },
               linkName: 'catalogList',
               linkParam: {},
-              title: 'ALL' // フォルダの名前
+              title: historyCatalogTitle
             })
           }
           state.data.push({
@@ -196,9 +233,14 @@ export default defineComponent({
               title: $t('$allFolders')
             },
             {
-              style: { cursor: 'unset', color: '#333' },
-              linkName: '',
-              linkParam: { catalogId: props.catalogId },
+              style: { cursor: 'unset', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: { catalogName: props.catalogTitle },
+              // linkName: 'itemListItem',
+              // linkParam: {
+              //   catalogId: historyCatalogId,
+              //   catalogTitle: historyCatalogTitle
+              // },
               title: props.catalogTitle
             },
             {
@@ -307,13 +349,17 @@ export default defineComponent({
             {
               style: { cursor: 'pointer', color: '#337ab7' },
               linkName: 'catalogList',
-              linkParam: { catalogId: props.catalogId },
+              linkParam: { catalogName: props.catalogTitle },
+              // linkParam: { catalogId: props.catalogId },
               title: props.catalogTitle
             },
             {
               style: { cursor: 'pointer', color: '#337ab7' },
               linkName: 'itemListItem',
-              linkParam: { catalogId: props.catalogId },
+              linkParam: {
+                catalogId: historyCatalogId,
+                catalogTitle: historyCatalogTitle
+              },
               title: $t('$itemAll')
             },
             {

@@ -357,6 +357,7 @@ function useChart(options) {
               borderColor: 'grey'
             },
             radius: '75%',
+            selectedMode: 'single',
             itemStyle: {
               normal: {
                 color: function (colors) {
