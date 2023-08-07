@@ -70,6 +70,7 @@ export default defineComponent({
       showNoData: false,
       chartId: 'day',
       styleHeight: { height: '400px', minHeight: '400px' },
+      max: 0,
       option: {
         xAxis: { data: [] },
         yAxis: {},
@@ -171,6 +172,10 @@ export default defineComponent({
       const pointData = []
       prop.data.point.forEach((item) => {
         pointData.push(item.value)
+        console.log(item)
+        if (item.value > state.max) {
+          state.max = item.value
+        }
       })
       state.option.series.push({
         name: $t('$point'),
@@ -215,7 +220,7 @@ export default defineComponent({
           name: $t('$point') + '(' + $t('$multiple') + ')',
           type: 'value',
           min: 0,
-          max: 20,
+          max: state.max + 5,
           position: 'right',
           nameLocation: 'middle',
           nameGap: 30,
