@@ -4,27 +4,51 @@
       v-if="isSimple && finish && !loading"
       :data="data"
       :showType="dataShowType"
-      @download="handleDownload"
+      @download="
+        (type) => {
+          handleDownload(type, 'type_a')
+        }
+      "
       class="q-mt-md"
     ></Line3>
     <Line4
       v-if="!isSimple && finish && !loading"
       :data="data"
       :showType="dataShowType"
-      @download="handleDownload"
+      @download="
+        (type) => {
+          handleDownload(type, 'type_a')
+        }
+      "
       class="q-mt-md"
     ></Line4>
-    <Table2
-      v-if="!isSimple && finish && !loading"
+    <Pie
+      v-if="finish && !loading && showPieAndTable"
       :data="data"
       :showType="dataShowType"
-      @download="handleDownload"
+      @download="
+        (type) => {
+          handleDownload(type, 'type_b')
+        }
+      "
+      class="q-mt-md"
+    ></Pie>
+    <Table2
+      v-if="finish && !loading && showPieAndTable"
+      :data="data"
+      :showType="dataShowType"
+      @download="
+        (type) => {
+          handleDownload(type, 'type_b')
+        }
+      "
+      :isSimple="isSimple"
       class="q-mt-md"
     ></Table2>
   </ResultFrame>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, computed } from 'vue'
 
 import { getTrendData, STAT_URL } from 'src/api/stat.js'
 import { NDownLoad } from 'src/util/download'
@@ -33,6 +57,7 @@ import ResultFrame from 'src/components/ResultFrame'
 
 import Line3 from './Line3'
 import Line4 from './Line4'
+import Pie from './Pie'
 import Table2 from './Table2'
 
 export default {
@@ -41,7 +66,8 @@ export default {
     ResultFrame,
     Line3,
     Line4,
-    Table2
+    Table2,
+    Pie
   },
   props: { condition: {}, isSimple: {} },
   setup(props) {
@@ -75,20 +101,28 @@ export default {
         })
     }
 
-    function handleDownload(type) {
+    function handleDownload(type, dlShowType) {
       const params = {
         ...props.condition,
         show_type:
           props.condition.show_type === 'num' ? 'hot_item_num' : 'sales',
         dl_type: type
       }
+      if (props.isSimple) {
+        params.dl_show_type = dlShowType
+      }
       NDownLoad(params, STAT_URL.GETTRENDDATA, type)
     }
+
+    const showPieAndTable = computed(
+      () => (props.condition.cid_path + '').split('@').length - 1 > 2
+    )
 
     return {
       ...toRefs(state),
       getData,
-      handleDownload
+      handleDownload,
+      showPieAndTable
     }
   }
 }

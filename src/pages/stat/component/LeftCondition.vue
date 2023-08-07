@@ -1304,6 +1304,9 @@ export default {
 
     async function clickAll() {
       state.isTreeByName = false
+      delete condition.value.tag_group_id
+      delete condition.value.tag_id
+      state.tags = []
       await initTreeAndDate()
       state.parentArr = []
       state.parentArr.unshift({

@@ -160,6 +160,9 @@
                   お知らせ
                 </a>
               </q-item>
+              <q-item clickable v-close-popup class="mqitem">
+                <a href="#" class="noDecoration">自社ショップ確認／変更</a>
+              </q-item>
               <q-item
                 clickable
                 v-close-popup
