@@ -518,6 +518,11 @@ export default {
           data.data.startMonth,
           data.data.endMonth
         )
+        const obj = {
+          startMonth: data.data.startMonth,
+          endMonth: data.data.endMonth
+        }
+        localStorage.setItem('stat-DataRange', JSON.stringify(obj))
       } else {
         const date = JSON.parse(localStorage.getItem('stat-DataRange'))
         state.monthOption = getMonthsInRange(date.startMonth, date.endMonth)
