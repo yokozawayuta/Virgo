@@ -238,7 +238,6 @@ export default {
     function switchTab(type) {
       state.tab = type
       const isMac = /macintosh|mac os x/i.test(navigator.userAgent)
-      console.log(isMac)
       if (
         (keyDownKey.value === 17 && !isMac) ||
         (keyDownKey.value === 43 && isMac)
@@ -274,11 +273,11 @@ export default {
     }
     let a = 0
     async function getReload($event) {
-      if (isTagGroup.value) {
-        state.tab = '1'
-      } else if (isTag.value) {
-        state.tab = '5'
-      }
+      // if (isTagGroup.value) {
+      //   state.tab = '1'
+      // } else if (isTag.value) {
+      //   state.tab = '5'
+      // }
       if (a === 0) {
         await getDateRange()
       }
@@ -286,6 +285,13 @@ export default {
       searchData($event)
     }
     function searchData(categoryArr) {
+      if (state.tab === '') {
+        if (isTagGroup.value) {
+          state.tab = '1'
+        } else if (isTag.value) {
+          state.tab = '5'
+        }
+      }
       const conditionList = localStorage.getItem(
         state.market + 'proSearchCondition'
       )
@@ -384,6 +390,7 @@ export default {
           }
         }
       }
+      console.log(state.tabList)
       getCategoryListArr(categoryArr)
       if (state.condition.tag_group_id) {
         const breadCrumbParams = [
@@ -422,12 +429,8 @@ export default {
           state.hotItemRef.getDate('')
         })
       } else if (state.tab === '1') {
-        nextTick(async () => {
-          if (state.scaleRef?.conditionFinish) {
-            state.scaleRef.getData()
-          } else {
-            state.scaleRef.getData()
-          }
+        nextTick(() => {
+          state.scaleRef.getData()
         })
       } else if (state.tab === '2') {
         nextTick(async () => {

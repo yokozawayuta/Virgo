@@ -118,7 +118,7 @@ export default {
         const trendObj = {
           title: item.title
         }
-        const trend = item.trend
+        const trend = item.trend || []
         trend.forEach((trendData, date) => {
           trendObj[trendData.date + '_' + props.showType] =
             props.showType === 'sales'
@@ -148,12 +148,16 @@ export default {
         xAxisHasGened = true
 
         const total = item.total
-        trendObj['total' + '_' + props.showType] =
-          props.showType === 'sales'
-            ? numFormat(total[props.showType] / 1000)
-            : numFormat(total[props.showType])
-        trendObj['total' + '_' + props.showType + '_share'] = getShare(
-          total[props.showType + '_' + 'share']
+        trendObj['total' + '_' + props?.showType] =
+          props?.showType === 'sales'
+            ? numFormat(
+                total?.[props.showType] ? total?.[props.showType] / 1000 : 0
+              )
+            : numFormat(total?.[props.showType] ? total?.[props.showType] : 0)
+        trendObj['total' + '_' + props?.showType + '_share'] = getShare(
+          total?.[props?.showType + '_' + 'share']
+            ? total?.[props?.showType + '_' + 'share']
+            : 0
         )
         state.result.push(trendObj)
       })
