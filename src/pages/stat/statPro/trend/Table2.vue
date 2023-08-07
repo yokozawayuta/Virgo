@@ -3,7 +3,7 @@
     <ChartFrame @download="emitDownload">
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$trend_table6') }}
+        {{ isSimple ? 'カテゴリ別シェア(月別)' : $t('$trend_table6') }}
       </template>
 
       <template #content>
@@ -51,7 +51,8 @@ export default {
     data: {},
     showType: {
       default: 'sales'
-    }
+    },
+    isSimple: {}
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -78,29 +79,31 @@ export default {
       }
     ]
     const tableName2 = []
-    const tableName3 = [
-      {
-        label: '',
-        children: [
+    const tableName3 = props.isSimple
+      ? []
+      : [
           {
-            label: $t('$trend_table2'),
-            width: 100,
-            prop: 'total_' + props.showType,
-            align: 'right',
-            fitColumn: true,
-            sortable: 'custom'
-          },
-          {
-            label: $t('$trend_table3'),
-            width: 100,
-            prop: 'total_' + props.showType + '_share',
-            align: 'right',
-            fitColumn: true,
-            sortable: 'custom'
+            label: '',
+            children: [
+              {
+                label: $t('$trend_table2'),
+                width: 100,
+                prop: 'total_' + props.showType,
+                align: 'right',
+                fitColumn: true,
+                sortable: 'custom'
+              },
+              {
+                label: $t('$trend_table3'),
+                width: 100,
+                prop: 'total_' + props.showType + '_share',
+                align: 'right',
+                fitColumn: true,
+                sortable: 'custom'
+              }
+            ]
           }
         ]
-      }
-    ]
 
     function geneData() {
       state.result = []
@@ -159,30 +162,48 @@ export default {
       geneDate.forEach((date, index) => {
         const header = {
           label: date,
-          children: [
-            {
-              label,
-              width: 150,
-              prop: date + '_' + props.showType,
-              align: 'right',
-              fitColumn: true,
-              sortable: 'custom'
-            },
-            {
-              label: $t('$trend_table3'),
-              width: 100,
-              prop: date + '_' + props.showType + '_share',
-              render(h, row) {
-                return <div>{row[date + '_' + props.showType + '_share']}</div>
-              },
-              align: 'right',
-              fitColumn: true,
-              sortable: 'custom'
-            }
-          ]
+          children: props.isSimple
+            ? [
+                {
+                  label: $t('$trend_table3'),
+                  width: 150,
+                  prop: date + '_' + props.showType + '_share',
+                  render(h, row) {
+                    return (
+                      <div>{row[date + '_' + props.showType + '_share']}</div>
+                    )
+                  },
+                  align: 'right',
+                  fitColumn: true,
+                  sortable: 'custom'
+                }
+              ]
+            : [
+                {
+                  label,
+                  width: 150,
+                  prop: date + '_' + props.showType,
+                  align: 'right',
+                  fitColumn: true,
+                  sortable: 'custom'
+                },
+                {
+                  label: $t('$trend_table3'),
+                  width: 100,
+                  prop: date + '_' + props.showType + '_share',
+                  render(h, row) {
+                    return (
+                      <div>{row[date + '_' + props.showType + '_share']}</div>
+                    )
+                  },
+                  align: 'right',
+                  fitColumn: true,
+                  sortable: 'custom'
+                }
+              ]
         }
 
-        if (index > 0) {
+        if (index > 0 && !props.isSimple) {
           header.children.push({
             label: $t('$trend_table9'),
             width: 100,
