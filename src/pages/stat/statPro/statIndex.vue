@@ -43,7 +43,7 @@
           @click="switchTab(item.type)"
         >
           <i :class="item.icon"></i>
-          <a :href="item.url">{{ item.name }}</a>
+          {{ item.name }}
           <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
         </div>
       </div>
@@ -180,36 +180,6 @@ export default {
     if (list.length > 0) {
       state.condition = list[list.length - 1]
     }
-    if (state.condition?.tagInfo?.type === 'tag_group_id') {
-      const breadCrumbParams = [
-        {
-          type: 'tagGroup',
-          value: state.condition?.tagInfo?.tgId,
-          tgId: state.condition?.tagInfo?.tgId,
-          tgLabel: state.condition?.tagInfo?.tgLabel,
-          tLabel: '',
-          tId: ''
-        }
-      ]
-      addTagBreadcrumb(breadCrumbParams)
-    } else if (state.condition?.tagInfo?.type === 'tag_id') {
-      const breadCrumbParams = [
-        {
-          type: 'tagGroup',
-          value: state.condition?.tagInfo?.tgId,
-          tgId: state.condition?.tagInfo?.tgId,
-          tgLabel: state.condition?.tagInfo?.tgLabel,
-          tLabel: '',
-          tId: ''
-        },
-        {
-          type: 'tag',
-          tId: state.condition?.tagInfo?.tId,
-          tLabel: state.condition?.tagInfo?.tLabel
-        }
-      ]
-      addTagBreadcrumb(breadCrumbParams)
-    }
 
     const isSimple = store.getters['example/getAllAuthPro'](
       'StatSimpleController'
@@ -250,24 +220,28 @@ export default {
         })
       }
     }
-    const keyDownKey = ref(0)
+    const keyDownKey = ref(false)
     const keyDown = (e) => {
       keyDownKey.value = e.keyCode
     }
+    const keyDown1 = (e) => {
+      keyDownKey.value = 0
+    }
     onMounted(() => {
       window.addEventListener('keydown', keyDown)
+      window.addEventListener('keyup', keyDown1)
     })
     onUnmounted(() => {
       window.removeEventListener('keydown', keyDown, false)
+      window.removeEventListener('keyup', keyDown1, false)
     })
     function switchTab(type) {
       state.tab = type
-      searchData()
       if (keyDownKey.value === 17) {
         window.open(
           `${process.env.BASEURL}/v/statPro?Cpage=${
             route.query?.Cpage || 'rakuten'
-          }&type=1`,
+          }&type=${state.tab}`,
           '_blank'
         )
       } else {
@@ -275,6 +249,7 @@ export default {
           name: 'stat',
           query: { type: state.tab, Cpage: state.market }
         })
+        searchData()
       }
     }
     function handleResearch(params) {
@@ -341,34 +316,22 @@ export default {
           {
             type: '1',
             name: $t('$maker6'),
-            icon: 'far fa-dot-circle',
-            url: `${process.env.BASEURL}/v/statPro?Cpage=${
-              route.query?.Cpage || 'rakuten'
-            }&type=1`
+            icon: 'far fa-dot-circle'
           },
           {
             type: '2',
             name: $t('$maker7'),
-            icon: 'fas fa-chart-line',
-            url: `${process.env.BASEURL}/v/statPro?Cpage=${
-              route.query?.Cpage || 'rakuten'
-            }&type=2`
+            icon: 'fas fa-chart-line'
           },
           {
             type: '5',
             name: $t('$stat_hotItem'),
-            icon: 'fas fa-cube',
-            url: `${process.env.BASEURL}/v/statPro?Cpage=${
-              route.query?.Cpage || 'rakuten'
-            }&type=5`
+            icon: 'fas fa-cube'
           },
           {
             type: '4',
             name: $t('$stat_hotShop'),
-            icon: 'fas fa-shopping-cart',
-            url: `${process.env.BASEURL}/v/statPro?Cpage=${
-              route.query?.Cpage || 'rakuten'
-            }&type=4`
+            icon: 'fas fa-shopping-cart'
           }
         ]
       } else if (isTag.value) {
@@ -378,18 +341,12 @@ export default {
             name: $t('$stat_hotItem'),
             icon: 'fas fa-cube',
             tootip: true,
-            msg: $t('$stat_hotItem_tootip'),
-            url: `${process.env.BASEURL}/v/statPro?Cpage=${
-              route.query?.Cpage || 'rakuten'
-            }&type=5`
+            msg: $t('$stat_hotItem_tootip')
           },
           {
             type: '4',
             name: $t('$stat_hotShop'),
-            icon: 'fas fa-shopping-cart',
-            url: `${process.env.BASEURL}/v/statPro?Cpage=${
-              route.query?.Cpage || 'rakuten'
-            }&type=4`
+            icon: 'fas fa-shopping-cart'
           }
         ]
       } else {
@@ -397,34 +354,22 @@ export default {
           {
             type: '1',
             name: $t('$stat_shopScale'),
-            icon: 'far fa-dot-circle',
-            url: `${process.env.BASEURL}/v/statPro?Cpage=${
-              route.query?.Cpage || 'rakuten'
-            }&type=1`
+            icon: 'far fa-dot-circle'
           },
           {
             type: '2',
             name: $t('$stat_shopSituation'),
-            icon: 'fas fa-chart-line',
-            url: `${process.env.BASEURL}/v/statPro?Cpage=${
-              route.query?.Cpage || 'rakuten'
-            }&type=2`
+            icon: 'fas fa-chart-line'
           },
           {
             type: '5',
             name: $t('$stat_hotItem'),
-            icon: 'fas fa-cube',
-            url: `${process.env.BASEURL}/v/statPro?Cpage=${
-              route.query?.Cpage || 'rakuten'
-            }&type=5`
+            icon: 'fas fa-cube'
           },
           {
             type: '4',
             name: $t('$stat_hotShop'),
-            icon: 'fas fa-shopping-cart',
-            url: `${process.env.BASEURL}/v/statPro?Cpage=${
-              route.query?.Cpage || 'rakuten'
-            }&type=4`
+            icon: 'fas fa-shopping-cart'
           }
         ]
         if (isSimple) {
@@ -435,6 +380,38 @@ export default {
         }
       }
       getCategoryListArr(categoryArr)
+      if (state.condition.tag_group_id) {
+        const breadCrumbParams = [
+          {
+            type: 'tagGroup',
+            value: state.condition?.tagInfo?.tgId,
+            tgId: state.condition?.tagInfo?.tgId,
+            tgLabel: state.condition?.tagInfo?.tgLabel,
+            tLabel: '',
+            tId: ''
+          }
+        ]
+        addTagBreadcrumb(breadCrumbParams)
+      } else if (state.condition.tag_id) {
+        const breadCrumbParams = [
+          {
+            type: 'tagGroup',
+            value: state.condition?.tagInfo?.tgId,
+            tgId: state.condition?.tagInfo?.tgId,
+            tgLabel: state.condition?.tagInfo?.tgLabel,
+            tLabel: '',
+            tId: '',
+            title: state.condition?.tagInfo?.tgLabel
+          },
+          {
+            type: 'tag',
+            tId: state.condition?.tagInfo?.tId,
+            tLabel: state.condition?.tagInfo?.tLabel,
+            title: state.condition?.tagInfo?.tLabel
+          }
+        ]
+        addTagBreadcrumb(breadCrumbParams)
+      }
       if (state.tab === '5') {
         nextTick(() => {
           state.hotItemRef.getDate('')
@@ -536,9 +513,11 @@ export default {
           data.data.startMonth,
           data.data.endMonth
         )
-        const startMonth = new Date(data.data.startMonth)
-        const endMonth = new Date(data.data.endMonth)
-        state.monthOption = getMonthsInRange(startMonth, endMonth)
+      } else {
+        const date = JSON.parse(localStorage.getItem('stat-DataRange'))
+        state.monthOption = getMonthsInRange(date.startMonth, date.endMonth)
+      }
+      if (!state.condition.date_start || !state.condition.date_end) {
         if (state.monthOption.length >= 3) {
           state.condition.date_start =
             state.monthOption[state.monthOption.length - 3]
@@ -549,22 +528,8 @@ export default {
           state.condition.date_end =
             state.monthOption[state.monthOption.length - 1]
         }
-        state.conditionFinish = true
-      } else {
-        const date = JSON.parse(localStorage.getItem('stat-DataRange'))
-        state.monthOption = getMonthsInRange(date.startMonth, date.endMonth)
-        if (state.monthOption.length >= 3) {
-          state.condition.date_start =
-            state.monthOption[state.monthOption.length - 3]
-          state.condition.date_end =
-            state.monthOption[state.monthOption.length - 1]
-        } else if (state.monthOption.length >= 1) {
-          state.condition.date_start = state.monthOption[0]
-          state.condition.date_end =
-            state.monthOption[state.monthOption.length - 1]
-        }
-        state.conditionFinish = true
       }
+      state.conditionFinish = true
     }
 
     function changeBreadcrumb(categoryArr) {
@@ -583,7 +548,8 @@ export default {
       addTagBreadcrumb,
       clickBreadcrumb,
       changeBreadcrumb,
-      changeCondition
+      changeCondition,
+      keyDownKey
     }
   }
 }

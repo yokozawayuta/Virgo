@@ -473,9 +473,10 @@
     <q-footer class="footer row items-center">
       <div class="col-3 vertical-center">
         <img
-          class="logo"
+          class="logo b-pointer"
           src="~assets/img/logoEC_white_landscape.png"
           alt="Logo"
+          @click="scrollToTop"
         />
       </div>
       <q-space />
@@ -1142,6 +1143,9 @@ export default {
       }
     )
 
+    function scrollToTop() {
+      window.scrollTo(0, 0)
+    }
     return {
       url,
       onItemClick,
@@ -1162,7 +1166,9 @@ export default {
       authVisibleMap,
       getAllAuthEnt,
       noticeMessage,
-      getAllAuthOther
+      getAllAuthOther,
+      getDefaultPage,
+      scrollToTop
     }
   }
 }

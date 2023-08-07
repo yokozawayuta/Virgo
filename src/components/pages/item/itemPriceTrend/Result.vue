@@ -1,20 +1,20 @@
 <template>
   <ResultFrame>
-    <div v-loading="isLoading">
-      <DailyChart
-        v-if="showingType === 1"
-        :resultState="resultState"
-        :showingType="showingType"
-        @download="download"
-      />
-      <DailyTable v-else :resultState="resultState" @download="download" />
-    </div>
+    <DailyChart
+      v-if="showingType === 1"
+      :isLoadingDailySales="isLoadingDailySales"
+      :isLoadingPriceTransition="isLoadingPriceTransition"
+      :resultState="resultState"
+      :showingType="showingType"
+      @download="download"
+    />
+    <DailyTable v-else :resultState="resultState" @download="download" />
 
     <MonthlyCondition
       :monthlyConditionState="monthlyConditionState"
       @get-result-month="getResultMonth"
     />
-    <div v-loading="isLoading">
+    <div v-loading="isLoadingMonthlySales">
       <MonthlyChart
         v-if="showingType === 1"
         :resultState="resultState"
@@ -55,7 +55,15 @@ export default defineComponent({
     'downloadSeller'
   ],
   props: {
-    isLoading: {
+    isLoadingDailySales: {
+      type: Boolean,
+      require: true
+    },
+    isLoadingPriceTransition: {
+      type: Boolean,
+      require: true
+    },
+    isLoadingMonthlySales: {
       type: Boolean,
       require: true
     },
