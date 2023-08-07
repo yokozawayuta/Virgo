@@ -476,7 +476,7 @@
           class="logo b-pointer"
           src="~assets/img/logoEC_white_landscape.png"
           alt="Logo"
-          @click="() => getDefaultPage(market)"
+          @click="scrollToTop"
         />
       </div>
       <q-space />
@@ -1143,6 +1143,9 @@ export default {
       }
     )
 
+    function scrollToTop() {
+      window.scrollTo(0, 0)
+    }
     return {
       url,
       onItemClick,
@@ -1164,7 +1167,8 @@ export default {
       getAllAuthEnt,
       noticeMessage,
       getAllAuthOther,
-      getDefaultPage
+      getDefaultPage,
+      scrollToTop
     }
   }
 }
