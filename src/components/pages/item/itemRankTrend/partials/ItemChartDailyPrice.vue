@@ -172,7 +172,6 @@ export default defineComponent({
       const pointData = []
       prop.data.point.forEach((item) => {
         pointData.push(item.value)
-        console.log(item)
         if (item.value > state.max) {
           state.max = item.value
         }
