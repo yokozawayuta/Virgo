@@ -26,7 +26,7 @@ import { $t } from 'src/boot/i18n'
 export default defineComponent({
   name: 'FilterForm',
   components: {},
-  setup() {
+  setup(_, { emit }) {
     const router = useRouter()
     const route = useRoute()
     const state = reactive({
@@ -64,6 +64,7 @@ export default defineComponent({
     }
 
     const handleFilterItem = (name) => {
+      emit('search', removeProtocol(state.filterWordRef))
       const catalogName = state.filterWordRef
         ? removeProtocol(state.filterWordRef)
         : ''
@@ -90,7 +91,12 @@ export default defineComponent({
       return str
     }
 
+    const search = () => {
+      emit('search')
+    }
+
     return {
+      search,
       onKeyup,
       handleFilterItem,
       ...toRefs(state)
