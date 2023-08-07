@@ -106,8 +106,10 @@ export default {
         ...props.condition,
         show_type:
           props.condition.show_type === 'num' ? 'hot_item_num' : 'sales',
-        dl_type: type,
-        dl_show_type: dlShowType
+        dl_type: type
+      }
+      if (props.isSimple) {
+        params.dl_show_type = dlShowType
       }
       NDownLoad(params, STAT_URL.GETTRENDDATA, type)
     }
