@@ -63,7 +63,10 @@ export default {
       finish: true,
       defaultSort: { prop: '', order: '' }
     })
-    state.dataTmp.push(props.data.total_data.condition_sum)
+
+    if (!props.isSimple) {
+      state.dataTmp.push(props.data.total_data.condition_sum)
+    }
 
     const geneDate = []
     const tableName1 = [
@@ -160,47 +163,45 @@ export default {
       const label =
         props.showType === 'sales' ? $t('$trend_table4') : $t('$trend_table8')
       geneDate.forEach((date, index) => {
-        const header = {
+        let header = {}
+
+        header = {
           label: date,
-          children: props.isSimple
-            ? [
-                {
-                  label: $t('$trend_table3'),
-                  width: 150,
-                  prop: date + '_' + props.showType + '_share',
-                  render(h, row) {
-                    return (
-                      <div>{row[date + '_' + props.showType + '_share']}</div>
-                    )
-                  },
-                  align: 'right',
-                  fitColumn: true,
-                  sortable: 'custom'
-                }
-              ]
-            : [
-                {
-                  label,
-                  width: 150,
-                  prop: date + '_' + props.showType,
-                  align: 'right',
-                  fitColumn: true,
-                  sortable: 'custom'
-                },
-                {
-                  label: $t('$trend_table3'),
-                  width: 100,
-                  prop: date + '_' + props.showType + '_share',
-                  render(h, row) {
-                    return (
-                      <div>{row[date + '_' + props.showType + '_share']}</div>
-                    )
-                  },
-                  align: 'right',
-                  fitColumn: true,
-                  sortable: 'custom'
-                }
-              ]
+          children: [
+            {
+              label,
+              width: 150,
+              prop: date + '_' + props.showType,
+              align: 'right',
+              fitColumn: true,
+              sortable: 'custom'
+            },
+            {
+              label: $t('$trend_table3'),
+              width: 100,
+              prop: date + '_' + props.showType + '_share',
+              render(h, row) {
+                return <div>{row[date + '_' + props.showType + '_share']}</div>
+              },
+              align: 'right',
+              fitColumn: true,
+              sortable: 'custom'
+            }
+          ]
+        }
+
+        if (props.isSimple) {
+          header = {
+            label: date,
+            width: 150,
+            prop: date + '_' + props.showType + '_share',
+            render(h, row) {
+              return <div>{row[date + '_' + props.showType + '_share']}</div>
+            },
+            align: 'right',
+            fitColumn: true,
+            sortable: 'custom'
+          }
         }
 
         if (index > 0 && !props.isSimple) {

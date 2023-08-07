@@ -55,9 +55,10 @@ export default {
         // confine: true,
         formatter: function (params) {
           const data = `<div>
-                           <div>${params.name}:</div>
+                           <div>${params.name}</div>
                         </div>
                         <div style="display:flex">
+                        販売シェア：
                          <div style="margin-left:30px">${getShare(
                            params.data.share
                          )}</div>

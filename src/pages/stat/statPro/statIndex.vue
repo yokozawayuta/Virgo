@@ -457,14 +457,16 @@ export default {
 
     async function changeCid(param) {
       if (!param.unique_key) {
-        state.condition.cid_path = param.cid_path
-        state.conditionRef.setCurrentKey(null)
-        Object.keys(state.conditionRef.treeRef.store.nodesMap).forEach(
-          (key) => {
-            state.conditionRef.treeRef.store.nodesMap[key].expanded = false
-          }
-        )
-        searchData([param])
+        // state.condition.cid_path = param.cid_path
+        // state.conditionRef.setCurrentKey(null)
+        // Object.keys(state.conditionRef.treeRef.store.nodesMap).forEach(
+        //   (key) => {
+        //     state.conditionRef.treeRef.store.nodesMap[key].expanded = false
+        //   }
+        // )
+        // searchData([param])
+        state.conditionRef.clickAll()
+        state.tags = []
       } else {
         const data = state.conditionRef.getCurrentNode(param.unique_key).data
         const node = state.conditionRef.getCurrentNode(param.unique_key)
