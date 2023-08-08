@@ -13,7 +13,7 @@
             <NButton
               colorType="white"
               class="btn"
-              @click.stop="emitDownload('xls')"
+              @click.stop="download('xls')"
             >
               <q-icon class="fas fa-download q-mr-xs"></q-icon>
               XLS DL
@@ -23,7 +23,7 @@
             <NButton
               colorType="white"
               class="btn"
-              @click.stop="emitDownload('csv')"
+              @click.stop="download('csv')"
             >
               <q-icon class="fas fa-download q-mr-xs"></q-icon>
               CSV DL
@@ -58,6 +58,7 @@ import { useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
+import { downloadCsv, downloadExcel } from 'src/util'
 import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
 
@@ -235,6 +236,35 @@ export default defineComponent({
       init()
     }
 
+    const downloadData = () => {
+      const headerDates = state.result[0].trend.map((element) => {
+        return element.date
+      })
+      const header = ['商品名', 'url', '画像URL', ...headerDates]
+
+      const content = state.result.map((element) => {
+        const trend = element.trend.map((trendElement) => {
+          return trendElement.sales
+        })
+        return [
+          element.info.item_title,
+          element.info.item_url,
+          element.info.item_image,
+          ...trend
+        ]
+      })
+
+      return [header, ...content]
+    }
+
+    const download = (type) => {
+      const outputData = downloadData()
+      if (type === 'csv') {
+        downloadCsv(outputData)
+      } else {
+        downloadExcel(outputData)
+      }
+    }
     onMounted(() => {
       nextTick(() => {})
     })
@@ -254,9 +284,9 @@ export default defineComponent({
       }
     }
 
-    const emitDownload = (type) => {
-      emit('download', type)
-    }
+    // const emitDownload = (type) => {
+    //   emit('download', type)
+    // }
 
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
@@ -374,8 +404,8 @@ export default defineComponent({
       excludePaleBlue,
       formatSalesUnitModify,
       lineBaseOption,
+      download,
       mResize,
-      emitDownload,
       getAllAuthPro,
       ...toRefs(state)
     }
