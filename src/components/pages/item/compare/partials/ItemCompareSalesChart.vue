@@ -147,11 +147,7 @@ export default defineComponent({
       const all = []
 
       const isManyLine = () => {
-        if (list.length > 2) {
-          return true
-        } else {
-          return false
-        }
+        return list.length > 2
       }
 
       list?.forEach((item, index) => {
