@@ -115,6 +115,7 @@ export default defineComponent({
     ]
 
     const getRankMax = () => {
+      const currentMax = state.max
       const selected = getMyChart().getOption().legend[0].selected
       const count = Object.values(selected).filter(
         (value) => value === true
@@ -151,7 +152,9 @@ export default defineComponent({
           }
         ]
         mergedOption.legend.selected = selected
-        ElMessage.success('グラフのY軸を変更します')
+        if (currentMax !== state.max) {
+          ElMessage.success('グラフのY軸を変更します')
+        }
         getMyChart().setOption(mergedOption)
       } else {
         state.currentDisplayed = count
@@ -185,7 +188,9 @@ export default defineComponent({
           }
         ]
         mergedOption.legend.selected = selected
-        ElMessage.success('グラフのY軸を変更します')
+        if (currentMax !== state.max) {
+          ElMessage.success('グラフのY軸を変更します')
+        }
         getMyChart().setOption(mergedOption)
       }
     }
