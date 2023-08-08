@@ -129,27 +129,6 @@ export function setReport(params) {
         key: 'fixed_date_start',
         rules: [
           (start, end) => {
-            if (end * 1 && start * 1) {
-              if (end - start > 13) {
-                return false
-              } else {
-                return true
-              }
-            } else {
-              return false
-            }
-          }
-        ],
-        params: ['fixed_date_start', 'fixed_date_end'],
-        errorHandle: () => {
-          messageBox($t('$dashboard_warning5'))
-        }
-      })
-
-      rules.push({
-        key: 'fixed_date_start',
-        rules: [
-          (start, end) => {
             function getYearWeek(dateString) {
               const da = dateString // 日期格式2015-12-30
               // 当前日期
