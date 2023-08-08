@@ -144,6 +144,12 @@ export default defineComponent({
     }
     const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
     const colors = [
+      '#0D54AC',
+      '#ECC81D',
+      '#E74C3C',
+      '#1ca78b',
+      '#a73dba',
+      '#808080',
       '#7aace6',
       '#3b3b3f',
       '#9ae57a',
