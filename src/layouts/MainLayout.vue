@@ -9,9 +9,14 @@
         <!-- Logo -->
         <div class="col-3 vertical-center imgPadding">
           <img
-            class="logo"
+            class="logo b-pointer"
             src="~assets/img/logoEC_white_landscape.png"
             alt="Logo"
+            @click="
+              () => {
+                getDefaultPage(market)
+              }
+            "
           />
         </div>
         <q-space />
@@ -160,9 +165,7 @@
                   お知らせ
                 </a>
               </q-item>
-              <q-item clickable v-close-popup class="mqitem">
-                <a href="#" class="noDecoration">自社ショップ確認／変更</a>
-              </q-item>
+
               <q-item
                 clickable
                 v-close-popup
