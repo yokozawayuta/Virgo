@@ -46,6 +46,8 @@ export default defineComponent({
       isToggle: true,
       market: route.query?.Cpage || 'rakuten',
       modelValue: '',
+      beforeTitle: '',
+      beforeKey: null,
       refresh: inject('refresh')
     })
     const openForm = () => {
@@ -55,8 +57,12 @@ export default defineComponent({
       element.style.display = 'none'
       state.isToggle = false
       state.modelValue = title
+      state.beforeTitle = title
     }
     function handleClick() {
+      if (state.modelValue === state.beforeTitle || state.modelValue === '') {
+        return
+      }
       const id = state.props.getAttribute('name').split(' ')[0]
       const element = document.getElementById(id)
       element.style.display = 'inline'
@@ -84,21 +90,20 @@ export default defineComponent({
     }
 
     const onKeyup = (e) => {
-      if (e.key === 'Escape') {
+      if (
+        e.key === 'Escape' ||
+        (state.beforeKey === 'Backspace' &&
+          e.key === 'Backspace' &&
+          state.modelValue === '')
+      ) {
         state.isToggle = true
         const id = state.props.getAttribute('name').split(' ')[0]
         const element = document.getElementById(id)
         element.style.display = 'inline'
-      } else if (e.key === 'Backspace') {
-        if (state.modelValue === '') {
-          state.isToggle = true
-          const id = state.props.getAttribute('name').split(' ')[0]
-          const element = document.getElementById(id)
-          element.style.display = 'inline'
-        }
-      } else if (e.key === 'Enter') {
+      } else if (state.beforeKey === 'Enter' && e.key === 'Enter') {
         handleClick()
       }
+      state.beforeKey = e.key
     }
 
     return {
