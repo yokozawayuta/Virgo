@@ -91,7 +91,6 @@ export default {
       }
     })
     function searchData() {
-      console.log(state.show_type)
       emit('searchData')
     }
     return {
