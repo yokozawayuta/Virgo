@@ -59,7 +59,7 @@
                 :monthOption="monthOption"
                 :condition="condition"
                 @changeCondition="changeCondition"
-                @searchData="getReload"
+                @searchData="searchData"
               ></ProTopCondition>
             </ConditionFrame>
           </div>
@@ -180,7 +180,6 @@ export default {
     if (list.length > 0) {
       state.condition = list[list.length - 1]
     }
-
     const isSimple = store.getters['example/getAllAuthPro'](
       'StatSimpleController'
     )
@@ -273,11 +272,11 @@ export default {
     }
     let a = 0
     async function getReload($event) {
-      // if (isTagGroup.value) {
-      //   state.tab = '1'
-      // } else if (isTag.value) {
-      //   state.tab = '5'
-      // }
+      if (isTagGroup.value) {
+        state.tab = '1'
+      } else if (isTag.value) {
+        state.tab = '5'
+      }
       if (a === 0) {
         await getDateRange()
       }
@@ -285,13 +284,6 @@ export default {
       searchData($event)
     }
     function searchData(categoryArr) {
-      if (state.tab === '') {
-        if (isTagGroup.value) {
-          state.tab = '1'
-        } else if (isTag.value) {
-          state.tab = '5'
-        }
-      }
       const conditionList = localStorage.getItem(
         state.market + 'proSearchCondition'
       )
@@ -390,7 +382,6 @@ export default {
           }
         }
       }
-      console.log(state.tabList)
       getCategoryListArr(categoryArr)
       if (state.condition.tag_group_id) {
         const breadCrumbParams = [
