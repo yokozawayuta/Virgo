@@ -13,6 +13,7 @@
           @changeSort="handleSort"
           :defaultSort="defaultSort"
           v-if="finish"
+          border
         >
           <template #empty>
             <div style="color: #000">
@@ -197,7 +198,7 @@ export default {
         if (props.isSimple) {
           header = {
             label: date,
-            width: 150,
+            width: 100,
             prop: date + '_' + props.showType + '_share',
             render(h, row) {
               return <div>{row[date + '_' + props.showType + '_share']}</div>
@@ -257,15 +258,15 @@ export default {
       const propo = prop + '_o'
       function compareFunc(a, b) {
         if (a[propo] === null || a[propo] === '-') {
-          return order === 'ascending' ? 1 : -1
+          return order === 'ascending' ? -1 : 1
         }
         if (b[propo] === null || b[propo] === '-') {
-          return order === 'ascending' ? -1 : 1
+          return order === 'ascending' ? 1 : -1
         }
         if (a[propo] > b[propo]) {
-          return order === 'ascending' ? -1 : 1
-        } else if (b[propo] > a[propo]) {
           return order === 'ascending' ? 1 : -1
+        } else if (b[propo] > a[propo]) {
+          return order === 'ascending' ? -1 : 1
         } else {
           return 0
         }
