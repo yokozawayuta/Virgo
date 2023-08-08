@@ -65,11 +65,11 @@ export default {
       const params = {
         ...props.condition,
         segment_type: 'category',
-        show_type:
-          props.condition.show_type === 'num' ? 'hot_item_num' : 'sales'
+        show_type: props.condition.show_type
       }
       state.data = {}
-      state.dataShowType = props.condition.show_type
+      state.dataShowType =
+        props.condition.show_type === 'hot_item_num' ? 'num' : 'sales'
       state.loading = true
       state.finish = false
       getScaleData(params)
@@ -88,8 +88,7 @@ export default {
       const params = {
         ...props.condition,
         segment_type: 'category',
-        show_type:
-          props.condition.show_type === 'num' ? 'hot_item_num' : 'sales',
+        show_type: props.condition.show_type,
         dl_type: type
       }
       NDownLoad(params, STAT_URL.GETSCALEDATA, type)
