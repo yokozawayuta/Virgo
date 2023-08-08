@@ -372,6 +372,9 @@ export default {
                 ? '--'
                 : state.resData?.info?.shop_fba_count
             state.loading = false
+            state.resData.info.item_image = state.resData.info.item_image
+              ? state.resData.info.item_image.replace('_AC_US60_da.', '')
+              : ''
             getTableName(res.data.data.list[0])
             formatter(res.data.data.list[0])
             const priceArr = [

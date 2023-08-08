@@ -182,6 +182,8 @@ export default defineComponent({
       const info = data.data.info
       itemState.itemTitle = info.item_title
       itemState.itemImage = info.item_image
+        ? info.item_image.replace('_AC_US60_da.', '')
+        : ''
       itemState.itemUrl = info.item_url
       itemState.asin = info.asin
       itemState.price = info.price
