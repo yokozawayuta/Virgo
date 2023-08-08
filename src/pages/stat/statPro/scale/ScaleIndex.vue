@@ -7,7 +7,6 @@
       @download="handleDownload"
       @research="handleResearch"
       class="q-mt-md"
-      :showDlall="!!condition.cid_path"
     ></Bar1>
     <Pie1
       v-if="!isSimple && finish && !loading"
@@ -15,7 +14,6 @@
       :showType="dataShowType"
       @download="handleDownload"
       class="q-mt-md"
-      :showDlall="!!condition.cid_path"
     ></Pie1>
     <Table1
       v-if="!isSimple && finish && !loading"
@@ -25,7 +23,6 @@
       :title="title"
       :market="condition.market"
       class="q-mt-md"
-      :showDlall="!!condition.cid_path"
     ></Table1>
   </ResultFrame>
 </template>
