@@ -28,7 +28,14 @@
   </div>
 </template>
 <script>
-import { defineComponent, onMounted, reactive, ref, provide } from 'vue'
+import {
+  defineComponent,
+  onMounted,
+  reactive,
+  ref,
+  provide,
+  computed
+} from 'vue'
 import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
@@ -41,13 +48,8 @@ import {
   // ITEM_URL
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
-import {
-  // NDownLoad,
-  arrayToString,
-  getAddDate,
-  downloadCsv,
-  downloadExcel
-} from 'src/util'
+import store from 'src/store/index.js'
+import { arrayToString, getAddDate, downloadCsv, downloadExcel } from 'src/util'
 import { getMonthsInRange } from 'src/util/date.js'
 
 import ItemPriceTrendBreadCrumb from 'src/components/pages/item/breadCrumb/ItemPriceTrendBreadCrumb.vue'
@@ -96,19 +98,39 @@ export default defineComponent({
       order_type: 'desc'
     })
 
-    const thisYear = new Date(dayjs(dateStart).format('YYYY-MM'))
     const thisYearDateEnd = new Date(dayjs(dateEnd).format('YYYY-MM'))
-    const lastYear = getAddDate(thisYear, 'year', -1)
     const toDay = new Date()
-    const last420Day = getAddDate(toDay, 'day', -420)
+
+    // OtherPeriod 過去14ヶ月分を表示
+    const OtherPeriod = computed(() =>
+      store.getters['example/getAllAuthPro']('OtherPeriod')
+    )
+    const lastMaxMonth = () => {
+      if (OtherPeriod.value) {
+        return 13
+      } else {
+        return 5
+      }
+    }
+    const lastMaxDay = () => {
+      if (OtherPeriod.value) {
+        return 420
+      } else {
+        return 150
+      }
+    }
+    const last420Day = getAddDate(toDay, 'day', -lastMaxDay())
+
+    const last14Month = new Date()
+    last14Month.setMonth(last14Month.getMonth() - lastMaxMonth())
 
     const monthlyConditionState = reactive({
       market,
       date_type: 'month',
       unique_item_code: uic,
-      startDate: dayjs(lastYear).format('YYYY-MM'),
+      startDate: dayjs(last14Month).format('YYYY-MM'),
       endDate: dayjs(thisYearDateEnd).format('YYYY-MM'),
-      options: getMonthsInRange(lastYear, dateEnd)
+      options: getMonthsInRange(last14Month, dateEnd)
     })
 
     const resultState = reactive({
@@ -127,7 +149,6 @@ export default defineComponent({
         date_start: dayjs(last420Day).format('YYYY-MM-DD'),
         date_end: dayjs(toDay).format('YYYY-MM-DD')
       }
-
       const {
         data: { data }
       } = await getRelationAsins(params)

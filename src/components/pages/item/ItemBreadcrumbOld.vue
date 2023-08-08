@@ -192,11 +192,6 @@ export default defineComponent({
               style: { cursor: 'pointer', color: '#337ab7' },
               linkName: 'catalogList',
               linkParam: { catalogName: props.catalogTitle },
-              // linkName: 'itemListItem',
-              // linkParam: {
-              //   catalogId: historyCatalogId,
-              //   catalogTitle: historyCatalogTitle
-              // },
               title: props.catalogTitle // フォルダの名前
             })
           } else {
@@ -207,12 +202,22 @@ export default defineComponent({
               title: historyCatalogTitle
             })
           }
-          state.data.push({
-            style: { cursor: 'unset', color: '#333' },
-            linkName: '',
-            linkParam: {},
-            title: $t('$itemAll') // 商品一覧
-          })
+
+          if (market !== 'amazon') {
+            state.data.push({
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: {},
+              title: $t('$itemAll') // 商品一覧
+            })
+          } else {
+            state.data.push({
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: {},
+              title: $t('$asinList') // ASIN一覧
+            })
+          }
           // filter by Keyword
           if (props.filterKeyword !== '') {
             state.data.push({
@@ -236,11 +241,6 @@ export default defineComponent({
               style: { cursor: 'unset', color: '#337ab7' },
               linkName: 'catalogList',
               linkParam: { catalogName: props.catalogTitle },
-              // linkName: 'itemListItem',
-              // linkParam: {
-              //   catalogId: historyCatalogId,
-              //   catalogTitle: historyCatalogTitle
-              // },
               title: props.catalogTitle
             },
             {

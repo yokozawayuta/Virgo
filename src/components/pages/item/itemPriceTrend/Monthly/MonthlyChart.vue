@@ -61,7 +61,7 @@ export default defineComponent({
       title: { text: '', left: 'center' },
       grid: {
         top: '40px',
-        left: '30px',
+        left: '50px',
         bottom: '30px'
       },
       legend: {
@@ -87,14 +87,14 @@ export default defineComponent({
               `${html}
                     <tr>
                       <td style="font-size:16px; color:${color}">
-                        ${$t('$trend_table4')}:
+                        ${$t('$sales')}:
                       </td>
                       <td style="width:30px;">
                         &nbsp;
                       </td>
                       <td align="right">
                         <span style="font-size:16px;">
-                        ${numFormat(data.value)}</span>
+                        ${numFormat(data.value)}千円</span>
                       </td>
                       <td align="left">
                         <span style="font-weight:normal; font-size:8px; color:#666">
@@ -115,10 +115,17 @@ export default defineComponent({
       },
       yAxis: {
         data: [],
+        name: $t('$monthly') + $t('$salesIndexUnitOfThousandYen'),
+        axisLine: {
+          lineStyle: {
+            color: '#6E7079'
+          }
+        },
         position: 'left',
         inverse: false,
         type: 'value',
         nameLocation: 'middle',
+        nameGap: 65,
         nameRotate: 90,
         splitLine: { show: true },
         axisLabel: {
@@ -171,7 +178,6 @@ export default defineComponent({
 
       mergeOption(updatedOption)
       setOption(oriOption)
-
       const dom = document.getElementById('monthly-trend-bar-chart')
       drawChart(dom)
     }

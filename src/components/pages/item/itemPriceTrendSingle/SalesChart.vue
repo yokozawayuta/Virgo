@@ -119,7 +119,8 @@ export default defineComponent({
           fontStyle: 'normal',
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
-          rotate: 45
+          rotate: 45,
+          interval: 1
         }
       },
       series: []

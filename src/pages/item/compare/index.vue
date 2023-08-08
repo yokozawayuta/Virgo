@@ -1,7 +1,7 @@
 <template>
   <ItemBreadcrumbOld v-if="!isShop" />
   <div class="main-box item">
-    <AmazonChart v-if="market == 'amazon'" />
+    <AmazonChart v-if="market == 'amazon'" :uniqueItemCodes="uniqueItemCodes" />
     <Sales
       :loading="loading"
       @download="handleDownload"
@@ -58,15 +58,28 @@ export default defineComponent({
   provides: ['dateStart', 'dateEnd', 'monthlySalesResult', 'trendRankResult'],
   setup(_, { emit }) {
     const route = useRoute()
+
+    const getUniqueItemCodes = () => {
+      let uic = []
+      const fastMarket = route.query?.Cpage || 'rakuten'
+      const itemData = localStorage.getItem(fastMarket + 'CompareItems')
+        ? JSON.parse(localStorage.getItem(fastMarket + 'CompareItems'))
+        : []
+      uic = itemData.map((item) => {
+        return item.unique_item_code
+      })
+      return uic
+    }
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
-      uniqueItemCodes: history.state.uniqueItemCodes,
+      uniqueItemCodes: getUniqueItemCodes(),
       loading: false,
       loading2: false,
       isShop: route.path.indexOf('/shop/') > -1,
       passValidate: true,
       modified: []
     })
+
     const dateStartRef = ref('')
     provide('dateStart', dateStartRef)
     const dateEndRef = ref('')

@@ -214,7 +214,7 @@ export default defineComponent({
           name: $t('$daily') + $t('$salesIndexUnitOfYen'),
           position: 'left',
           nameLocation: 'middle',
-          nameGap: 60,
+          nameGap: 65,
           nameRotate: 90,
           splitLine: {
             show: true
@@ -313,7 +313,7 @@ export default defineComponent({
         }
       },
       grid: {
-        left: '30px',
+        left: '50px',
         right: '0.5%',
         top: '3%',
         bottom: '80px',

@@ -173,11 +173,6 @@ export default defineComponent({
     ItemNoticePanel,
     ItemCompare
   },
-  props: {
-    filterKeywordRef: {
-      default: ''
-    }
-  },
   injects: [
     'showDialog',
     'showDialog2',
@@ -1135,17 +1130,7 @@ export default defineComponent({
       nextTick(() => {
         generateNgList(data)
       })
-      // filter word
-      if (prop.filterKeywordRef !== '') {
-        const filtered = data.filter(
-          (data) =>
-            data.item_title.includes(prop.filterKeywordRef) ||
-            data.item_url.includes(prop.filterKeywordRef)
-        )
-        return filtered
-      } else {
-        return data
-      }
+      return data
     }
 
     const getAllAuthPro = (auth) => {
@@ -1200,6 +1185,13 @@ export default defineComponent({
       )
     }
 
+    const isCancel = () => {
+      if (route.query?.catalogName) {
+        return true
+      } else {
+        return false
+      }
+    }
     const {
       loading,
       curPage,
@@ -1212,8 +1204,12 @@ export default defineComponent({
       step: 1,
       apiFunc: getItemList,
       params,
-      resultFunc: resultFunction
+      resultFunc: resultFunction,
+      cancelMountedQuery: isCancel()
     })
+    if (isCancel) {
+      fetchItemData('search', route.query.catalogName)
+    }
 
     return {
       TrialTask,
@@ -1226,9 +1222,9 @@ export default defineComponent({
       pageSize,
       tableData,
       totalNum,
-      itemLimit,
       resData,
       queryData,
+      itemLimit,
       openDialog,
       delItem,
       itemMoveToFolder,
