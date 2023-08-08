@@ -3,9 +3,9 @@
     <el-card class="box-card">
       <div>
         <p>
-          {{ state.companyName }}様の運営する{{ state.myShopTitle }}は、{{
-            state.thisMonth
-          }}において以下の結果となりました。
+          {{ result.info.company_title }}様の運営する{{
+            result.info.shop_title
+          }}は、{{ result.info.target_month }}において以下の結果となりました。
         </p>
         <p>各モールともに推定売上トップ3の第3階層を表示します。</p>
         <br />
@@ -13,43 +13,52 @@
           なお、ショップ名、商品名、金額をクリックいただけると、ショップ分析、商品分析、成長機会分析へ遷移します。
         </p>
         <br />
-        <p>{{ state.mall }}</p>
-        <p>
-          {{ state.cidLv1Name }} > {{ state.cidLv2Name }} >
-          {{ state.cidLv3Name }}
-        </p>
-        <p>{{ changeRankingText() }}</p>
-        <p>
-          ・最も近い上位ショップは{{ state.topShop.ranking }}位の
-          <el-link
-            type="primary"
-            @click="pushShopPage(state.topShop.shopTitle)"
-          >
-            {{ state.topShop.shopTitle }}
-          </el-link>
-          、 {{ state.middleShop.ranking }}位の
-          <el-link
-            type="primary"
-            @click="pushShopPage(state.middleShop.shopTitle)"
-          >
-            {{ state.middleShop.shopTitle }}
-          </el-link>
-          、 {{ state.bottomShop.ranking }}位の
-          <el-link
-            type="primary"
-            @click="pushShopPage(state.bottomShop.shopTitle)"
-          >
-            {{ state.bottomShop.shopTitle }}
-          </el-link>
-          となりました。
-        </p>
-        <p>
-          ・当該ジャンルで{{ state.myShopTitle }}を除く上位売上商品は
-          <el-link type="primary" @click="pushItemPage">
-            {{ state.itemTitle }}
-          </el-link>
-          となりました
-        </p>
+        <div
+          class="analytics-content"
+          v-for="item in result.list"
+          :key="item.competition_item.unique_item_code"
+        >
+          <p>{{ market }}</p>
+          <p>
+            <span
+              v-for="(value, key, index) in item.category_path_title"
+              :key="key"
+            >
+              <span v-if="index !== 0">></span>
+              {{ value }}
+            </span>
+          </p>
+          <p>
+            {{
+              changeRankingText(item.cur_rank, item.pre_rank, item.rank_diff)
+            }}
+          </p>
+          <p>
+            ・最も近い上位ショップは
+            <span
+              v-for="shop in item.competition_shop"
+              :key="shop.platform_shop_code"
+            >
+              {{ shop.cur_rank }}位の
+              <el-link
+                type="primary"
+                @click="pushShopPage(state.topShop.shopTitle)"
+              >
+                {{ shop.shop_title }}
+              </el-link>
+            </span>
+            となりました
+          </p>
+          <p>
+            ・当該ジャンルで{{
+              item.competition_item.shop_title
+            }}を除く上位売上商品は
+            <el-link type="primary" @click="pushItemPage">
+              {{ item.competition_item.item_title }}
+            </el-link>
+            となりました
+          </p>
+        </div>
       </div>
     </el-card>
 
@@ -178,6 +187,52 @@ const dialogType = ref('shop')
 // dialogShopName
 const dialogShopName = ref('')
 
+const result = reactive({
+  info: {
+    market: '',
+    platform_shop_code: '',
+    shop_title: 'ショップ',
+    company_title: '会社',
+    target_month: '2023-07'
+  },
+  list: [
+    {
+      category_path_title: {
+        '1#0@1#100227@': 'lv1name',
+        '1#0@1#100227@1#100228@': 'lv2name',
+        '1#0@1#100227@1#100228@1#100229@': 'lv3name'
+      },
+      cur_rank: 101,
+      pre_rank: 121,
+      rank_diff: 20,
+      competition_shop: [
+        {
+          platform_shop_code: '1#:@rakuten25',
+          shop_title: '競合ショップA',
+          cur_rank: 98
+        },
+        {
+          platform_shop_code: '1#:@rakuten26',
+          shop_title: '競合ショップB',
+          cur_rank: 99
+        },
+        {
+          platform_shop_code: '1#:@rakuten27',
+          shop_title: '競合ショップC',
+          cur_rank: 100
+        }
+      ],
+      competition_item: {
+        unique_item_code: '1#:@rakuten25#:@aaaaaaa',
+        item_title: '競合アイテム',
+        item_url: 'https://item.rakuten.co.jp/rakuten25/aaaaaaa'
+      }
+    }
+  ]
+})
+
+console.log(result)
+
 const state = reactive({
   companyName: '会社名',
   myShopTitle: 'ショップ名',
@@ -210,35 +265,25 @@ const state = reactive({
   itemId: 'dsre2'
 })
 
-const changeRankingText = () => {
+const changeRankingText = (curRank, preRank, diff) => {
   let rankText = ''
   if (
-    (state.beforeMonthRanking === 0 ||
-      state.beforeMonthRanking === undefined) &&
-    (state.thisMonthRanking === 0 || state.thisMonthRanking === undefined)
+    (preRank === 0 || preRank === undefined) &&
+    (curRank === 0 || curRank === undefined)
   ) {
     rankText = 'ショップランキングが圏外から圏外と0ランクSTAYしました。'
-  } else if (
-    state.beforeMonthRanking === 0 ||
-    state.beforeMonthRanking === undefined
-  ) {
-    rankText = `ショップランキングが圏外から${state.thisMonthRanking}位になりました。おめでとうございます。`
-  } else if (
-    state.thisMonthRanking === 0 ||
-    state.thisMonthRanking === undefined
-  ) {
-    rankText = `ショップランキングが${state.beforeMonthRanking}位から圏外になりました。`
+  } else if (preRank === 0 || preRank === undefined) {
+    rankText = `ショップランキングが圏外から${curRank}位になりました。おめでとうございます。`
+  } else if (curRank === 0 || curRank === undefined) {
+    rankText = `ショップランキングが${preRank}位から圏外になりました。`
   } else {
-    let different = 0
     let changeRank = 'STAY'
-    if (state.beforeMonthRanking > state.thisMonthRanking) {
-      different = state.beforeMonthRanking - state.thisMonthRanking
+    if (preRank > curRank) {
       changeRank = 'UP'
-    } else if (state.beforeMonthRanking < state.thisMonthRanking) {
-      different = state.thisMonthRanking - state.beforeMonthRanking
+    } else if (preRank < curRank) {
       changeRank = 'DOWN'
     }
-    rankText = `ショップランキングが${state.beforeMonthRanking}位から${state.thisMonthRanking}位と${different}ランク${changeRank}しました。`
+    rankText = `ショップランキングが${preRank}位から${curRank}位と${diff}ランク${changeRank}しました。`
   }
   return rankText
 }
