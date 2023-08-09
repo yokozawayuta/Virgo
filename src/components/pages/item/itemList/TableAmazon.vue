@@ -253,6 +253,14 @@ export default defineComponent({
                         message: $t('$compare_info3'),
                         type: 'warning'
                       })
+                      if (pickupItems.value?.length > 0) {
+                        localStorage.setItem(
+                          state.market + 'CompareItems',
+                          JSON.stringify(pickupItems.value)
+                        )
+                        state.compareRef.getFromLocalstorage()
+                        state.compareRef.open()
+                      }
                     }
                   }
                 })
