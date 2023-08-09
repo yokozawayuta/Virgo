@@ -141,7 +141,12 @@
         :emptyReport="emptyReport"
         :data="data"
       ></CategoryGrowthChart>
-      <AnalyzeShop :key="reportType + key" v-if="reportType === 9" />
+      <AnalyzeShop
+        :key="reportType + key"
+        v-if="reportType === 9"
+        :isMain="isMain"
+        :fakeDateType="fakeDateType"
+      />
     </div>
 
     <div
@@ -437,6 +442,9 @@ export default {
     },
     fakeDateType: {
       default: ''
+    },
+    isMain: {
+      type: Boolean
     }
   },
   setup(props, { emit }) {

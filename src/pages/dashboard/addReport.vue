@@ -33,6 +33,7 @@
           :fakeDateType="item.fakeDateType"
           v-for="item in reportList"
           :key="item.reportType"
+          :isMain="false"
           class="q-mb-md"
         ></Report>
       </div>

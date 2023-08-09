@@ -1,66 +1,71 @@
 <template>
-  <div>
+  <div class="chart-table">
     <el-card class="box-card">
-      <div>
-        <p>
-          {{ result.info.company_title }}様の運営する{{
-            result.info.shop_title
-          }}は、{{ result.info.target_month }}において以下の結果となりました。
-        </p>
-        <p>各モールともに推定売上トップ3の第3階層を表示します。</p>
-        <br />
-        <p>
-          なお、ショップ名、商品名、金額をクリックいただけると、ショップ分析、商品分析、成長機会分析へ遷移します。
-        </p>
-        <br />
-        <div
-          class="analytics-content"
-          v-for="item in result.list"
-          :key="item.competition_item.unique_item_code"
-        >
-          <p>{{ market }}</p>
+      <el-scrollbar height="450px">
+        <div>
           <p>
-            <span
-              v-for="(value, key, index) in item.category_path_title"
-              :key="key"
-            >
-              <span v-if="index !== 0">></span>
-              {{ value }}
-            </span>
+            {{ result.info.company_title }}様の運営する{{
+              result.info.shop_title
+            }}は、{{ result.info.target_month }}において以下の結果となりました。
           </p>
+          <p>各モールともに推定売上トップ3の第3階層を表示します。</p>
+          <br />
           <p>
-            {{
-              changeRankingText(item.cur_rank, item.pre_rank, item.rank_diff)
-            }}
+            なお、ショップ名、商品名、金額をクリックいただけると、ショップ分析、商品分析、成長機会分析へ遷移します。
           </p>
-          <p>
-            ・最も近い上位ショップは
-            <span
-              v-for="shop in item.competition_shop"
-              :key="shop.platform_shop_code"
-            >
-              {{ shop.cur_rank }}位の
-              <el-link
-                type="primary"
-                @click="pushShopPage(state.topShop.shopTitle)"
+          <br />
+          <div
+            class="analytics-content"
+            v-for="item in result.list"
+            :key="item.competition_item.unique_item_code"
+          >
+            <p>{{ market }}</p>
+            <p>
+              <span
+                v-for="(value, key, index) in item.category_path_title"
+                :key="key"
               >
-                {{ shop.shop_title }}
+                <span v-if="index !== 0">></span>
+                {{ value }}
+              </span>
+            </p>
+            <p>
+              {{
+                changeRankingText(item.cur_rank, item.pre_rank, item.rank_diff)
+              }}
+            </p>
+            <p>
+              ・最も近い上位ショップは
+              <span
+                v-for="shop in item.competition_shop"
+                :key="shop.platform_shop_code"
+              >
+                {{ shop.cur_rank }}位の
+                <el-link
+                  type="primary"
+                  @click="pushShopPage(state.topShop.shopTitle)"
+                >
+                  {{ shop.shop_title }}
+                </el-link>
+              </span>
+              となりました
+            </p>
+            <p>
+              ・当該ジャンルで{{
+                item.competition_item.shop_title
+              }}を除く上位売上商品は
+              <el-link type="primary" @click="pushItemPage">
+                {{ item.competition_item.item_title }}
               </el-link>
-            </span>
-            となりました
-          </p>
-          <p>
-            ・当該ジャンルで{{
-              item.competition_item.shop_title
-            }}を除く上位売上商品は
-            <el-link type="primary" @click="pushItemPage">
-              {{ item.competition_item.item_title }}
-            </el-link>
-            となりました
-          </p>
+              となりました
+            </p>
+          </div>
         </div>
-      </div>
+      </el-scrollbar>
     </el-card>
+    <div class="dashboard-pagination">
+      <el-button @click="openData">{{ openButtonText }}</el-button>
+    </div>
 
     <NDialog
       v-model="isShowDialog"
@@ -115,6 +120,12 @@ import shop from 'src/i18n/ja/shop'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 
+const props = defineProps(['isMain'])
+
+const state = reactive({
+  ...props
+})
+console.log(state)
 const route = useRoute()
 const market = ref(route.query.Cpage || 'rakuten')
 if (!['rakuten', 'yahoo', 'amazon'].includes(market.value)) {
@@ -187,6 +198,9 @@ const dialogType = ref('shop')
 // dialogShopName
 const dialogShopName = ref('')
 
+const isOpenAll = ref(false)
+const openButtonText = ref('全て開く')
+
 const result = reactive({
   info: {
     market: '',
@@ -231,39 +245,151 @@ const result = reactive({
   ]
 })
 
-console.log(result)
+const singleListData = [
+  {
+    category_path_title: {
+      '1#0@1#100227@': 'lv1name',
+      '1#0@1#100227@1#100228@': 'lv2name',
+      '1#0@1#100227@1#100228@1#100229@': 'lv3name'
+    },
+    cur_rank: 101,
+    pre_rank: 121,
+    rank_diff: 20,
+    competition_shop: [
+      {
+        platform_shop_code: '1#:@rakuten25',
+        shop_title: '競合ショップA',
+        cur_rank: 98
+      },
+      {
+        platform_shop_code: '1#:@rakuten26',
+        shop_title: '競合ショップB',
+        cur_rank: 99
+      },
+      {
+        platform_shop_code: '1#:@rakuten27',
+        shop_title: '競合ショップC',
+        cur_rank: 100
+      }
+    ],
+    competition_item: {
+      unique_item_code: '1#:@rakuten2aaaaa',
+      item_title: '競合アイテム',
+      item_url: 'https://item.rakuten.co.jp/rakuten25/aaaaaaa'
+    }
+  }
+]
 
-const state = reactive({
-  companyName: '会社名',
-  myShopTitle: 'ショップ名',
-  thisMonth: '当月',
-  mall: 'モール',
-  cidLv1Name: 'ジャンルLv1',
-  cidLv1Id: 12344,
-  cidLv2Name: 'ジャンルLv2',
-  cidLv2Id: 12344,
-  cidLv3Name: 'ジャンルLv3',
-  cidLv3Id: 12344,
-  beforeMonthRanking: 4,
-  thisMonthRanking: 1,
-  topShop: {
-    ranking: 1,
-    shopTitle: '競合ショップ1',
-    shopID: '12q'
+const allListData = [
+  {
+    category_path_title: {
+      '1#0@1#100227@': 'lv1name',
+      '1#0@1#100227@1#100228@': 'lv2name',
+      '1#0@1#100227@1#100228@1#100229@': 'lv3name'
+    },
+    cur_rank: 101,
+    pre_rank: 121,
+    rank_diff: 20,
+    competition_shop: [
+      {
+        platform_shop_code: '1#:@rakuten25',
+        shop_title: '競合ショップA',
+        cur_rank: 98
+      },
+      {
+        platform_shop_code: '1#:@rakuten26',
+        shop_title: '競合ショップB',
+        cur_rank: 99
+      },
+      {
+        platform_shop_code: '1#:@rakuten27',
+        shop_title: '競合ショップC',
+        cur_rank: 100
+      }
+    ],
+    competition_item: {
+      unique_item_code: '1#:@rakuten2aaaaa',
+      item_title: '競合アイテム',
+      item_url: 'https://item.rakuten.co.jp/rakuten25/aaaaaaa'
+    }
   },
-  middleShop: {
-    ranking: 2,
-    shopTitle: '競合ショップ2',
-    shopID: '12q'
+  {
+    category_path_title: {
+      '1#0@1#100227@': 'lv1name',
+      '1#0@1#100227@1#100228@': 'lv2name',
+      '1#0@1#100227@1#100228@1#100229@': 'lv3name'
+    },
+    cur_rank: 101,
+    pre_rank: 121,
+    rank_diff: 20,
+    competition_shop: [
+      {
+        platform_shop_code: '1#:@rakuten25',
+        shop_title: '競合ショップA',
+        cur_rank: 98
+      },
+      {
+        platform_shop_code: '1#:@rakuten26',
+        shop_title: '競合ショップB',
+        cur_rank: 99
+      },
+      {
+        platform_shop_code: '1#:@rakuten27',
+        shop_title: '競合ショップC',
+        cur_rank: 100
+      }
+    ],
+    competition_item: {
+      unique_item_code: '1#:@rakuten25aaa',
+      item_title: '競合アイテム',
+      item_url: 'https://item.rakuten.co.jp/rakuten25/aaaaaaa'
+    }
   },
-  bottomShop: {
-    ranking: 3,
-    shopTitle: '競合ショップ3',
-    shopID: '12q'
-  },
-  itemTitle: '商品名',
-  itemId: 'dsre2'
-})
+  {
+    category_path_title: {
+      '1#0@1#100227@': 'lv1name',
+      '1#0@1#100227@1#100228@': 'lv2name',
+      '1#0@1#100227@1#100228@1#100229@': 'lv3name'
+    },
+    cur_rank: 101,
+    pre_rank: 121,
+    rank_diff: 20,
+    competition_shop: [
+      {
+        platform_shop_code: '1#:@rakuten25',
+        shop_title: '競合ショップA',
+        cur_rank: 98
+      },
+      {
+        platform_shop_code: '1#:@rakuten26',
+        shop_title: '競合ショップB',
+        cur_rank: 99
+      },
+      {
+        platform_shop_code: '1#:@rakuten27',
+        shop_title: '競合ショップC',
+        cur_rank: 100
+      }
+    ],
+    competition_item: {
+      unique_item_code: '1#:@rakuten25#:@aaaa',
+      item_title: '競合アイテム',
+      item_url: 'https://item.rakuten.co.jp/rakuten25/aaaaaaa'
+    }
+  }
+]
+
+const openData = () => {
+  // result.list.concat(allListData)
+  if (isOpenAll.value === true) {
+    result.list = singleListData
+    openButtonText.value = '全て開く'
+  } else {
+    result.list = allListData
+    openButtonText.value = '閉じる'
+  }
+  isOpenAll.value = !isOpenAll.value
+}
 
 const changeRankingText = (curRank, preRank, diff) => {
   let rankText = ''
@@ -293,5 +419,10 @@ const changeRankingText = (curRank, preRank, diff) => {
 .el-card {
   background-color: #f2f3f5;
   margin: 10px;
+  width: 98%;
+}
+
+.box-card {
+  width: 98%;
 }
 </style>
