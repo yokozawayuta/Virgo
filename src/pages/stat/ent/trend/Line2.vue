@@ -246,7 +246,7 @@ export default {
       const mergedOption = getOption()
 
       mergedOption.series[option.series.length - 1].itemStyle = {
-        normal: { color: '#000', lineStyle: { type: 'dotted' } }
+        normal: { color: '#000', lineStyle: { type: 'dotted', width: 4 } }
       }
 
       mergedOption.yAxis.axisLabel.formatter = function (item) {

@@ -92,6 +92,7 @@
     <el-col :span="4">
       <NStatSelect
         :title="$t('$stat_maker_num')"
+        :disabled="disabled"
         size="4"
         v-model="maker_num"
         :dataList="makerList"
@@ -275,8 +276,25 @@ export default {
       ],
       keyword: {},
       keywordList: '',
-      showKey: false
+      showKey: false,
+      disabled: false
     })
+    watch(
+      () => props.condition.maker_title,
+      (newVal, oldVal) => {
+        if (props.condition.maker_title) {
+          state.maker_num = 1
+          state.disabled = true
+        } else {
+          state.maker_num = 1
+          state.disabled = false
+        }
+      },
+      {
+        deep: true,
+        immediate: true
+      }
+    )
     state.keyword = props.condition.keyword
       ? cloneDeep(props.condition.keyword)
       : {

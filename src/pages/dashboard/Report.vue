@@ -146,7 +146,7 @@
       v-model="settingVisible"
       :title="$t('$dashboard_reportFrame_2')"
       :append-to-body="true"
-      class="report-dialog"
+      class="report-dialog report-dialog-dashboard"
     >
       <!-- put 《condition》 here!!!!!!!!!-->
       <ShopCategoryCondition
@@ -188,7 +188,10 @@
         :ref="'ref' + reportType"
       ></CategoryGrowthCondition>
       <template #footer>
-        <div class="b-flex b-justify-center">
+        <div class="b-flex b-justify-end">
+          <NButton @click="setVisible('settingVisible', false)" colorType="">
+            {{ $t('$cancel') }}
+          </NButton>
           <NButton
             @click="() => setVisible('confirmVisible', true)"
             colorType="blue"
@@ -304,7 +307,7 @@
         <div class="dialog-footer b-flex b-justify-center">
           <NButton
             colorType="orange"
-            style=" color: black;width: 120px"
+            style="color: black; width: 120px"
             @click="apiDialogBtnFunc"
           >
             OK
@@ -316,10 +319,11 @@
     <NDialog
       v-model="confirmVisible"
       style="width: 360px"
+      title="注意"
       :show-close="false"
       top="30vh"
       :append-to-body="true"
-      class="report-ndialog"
+      class="warning-dialog"
       :close-on-click-modal="false"
       :close-on-press-escape="false"
     >
@@ -328,14 +332,14 @@
         <div class="dialog-footer b-flex b-justify-center">
           <NButton
             colorType="orange"
-            style=" color: black;width: 120px"
+            style="color: black; width: 120px"
             @click="() => setVisible('confirmVisible', false)"
           >
             Cancel
           </NButton>
           <NButton
             colorType="orange"
-            style=" color: black;width: 120px"
+            style="color: black; width: 120px"
             @click="() => debounceSetReport('set')"
             class="q-ml-xs"
           >

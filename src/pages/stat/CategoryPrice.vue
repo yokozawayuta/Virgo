@@ -221,7 +221,7 @@ export default {
           state.tableName.push({
             label: str,
             fitColumn: false,
-            width: str.length * 12,
+            width: str.length * 14,
             prop: 'data' + index,
             render(h, scope) {
               return (
@@ -353,17 +353,17 @@ export default {
             ? $t('$stat_item_million_total', {
                 value: numFormat(total / 1000000, 2)
               })
-            : $t('$stat_item_thousand_total', {
+            : $t('$stat_item_million_num', {
                 value: numFormat(total / 1000000, 2)
               })
       } else if (total > 100000) {
         texts =
           prop.condition.show_type === 'sales'
             ? $t('$stat_item_thousand_total', {
-                value: numFormat(total / 1000000, 2)
+                value: numFormat(total / 1000, 2)
               })
             : $t('$stat_item_thousand_num', {
-                value: numFormat(total / 1000000, 2)
+                value: numFormat(total / 1000, 2)
               })
       } else {
         texts =
