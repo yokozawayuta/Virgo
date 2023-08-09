@@ -1,7 +1,7 @@
 <template>
-  <div class="condition-history" @click="openDialog">
+  <!-- <div class="condition-history" @click="openDialog">
     <i class="fas fa-history"></i>
-  </div>
+  </div> -->
   <el-dialog v-model="showDialog" title="" width="800px" :show-close="false">
     <p
       @click="selectCondition(item)"
