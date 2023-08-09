@@ -128,7 +128,6 @@ import {
   getCatalogList,
   deleteItems,
   moveItem,
-  // ITEM_URL,
   RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
@@ -281,8 +280,7 @@ export default defineComponent({
                 {
                   href: scope.item_url,
                   target: '_blank',
-                  class: 'table-title',
-                  title: trimmed
+                  class: 'table-title'
                 },
                 [
                   h(Vhtml, {

@@ -8,7 +8,6 @@ import { computed, defineComponent, onMounted, watch } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
-
 export default defineComponent({
   props: {
     chartId: {
@@ -54,24 +53,36 @@ export default defineComponent({
         id: childChartId.value
       })
 
-    const isWeekend = (day) => {
-      if (props.type === 'month') {
+    const isSaturday = (day) => {
+      const count = props.resultState[0].date.split('-').length - 1
+      if (count === 1) {
         return false
       }
-      const date = new Date(day)
-      return !!(date.getDay() % 6 === 0 || date.getDay() % 7 === 7)
+      return new Date(day).getDay() === 6
+    }
+    const isSunday = (day) => {
+      const count = props.resultState[0].date.split('-').length - 1
+      if (count === 1) {
+        return false
+      }
+      return new Date(day).getDay() === 0
     }
 
-    const tooltipHtml = (params) => {
+    const tooltipHtml = (data) => {
       const toolHtml = `
-      <div style="font-size:10px; font-weight: 700; color:#000">
-        <div>
-          <p>${params.data.date}</p>
-        </div>
-        <div>
-          <p>${$t('$shop_detail_24')}:${params.data.value}</p>
-        </div>
-      </div>
+      <tr>
+        <td>
+          ${$t('$shop_detail_24')}:
+        </td>
+        <td style="width:5px;">
+          &nbsp;
+        </td>
+        <td align="right">
+          <span style="font-size:14px;">
+            ${data}
+          </span>
+        </td>
+      </tr>
       `
       return toolHtml
     }
@@ -82,12 +93,31 @@ export default defineComponent({
         left: 'center'
       },
       grid: {
-        top: 40
+        top: '15px',
+        left: '45px',
+        right: '0.5%'
       },
       tooltip: {
         confine: true,
+        trigger: 'axis',
+        axisPointer: {
+          type: 'shadow'
+        },
+        textStyle: {
+          color: 'black',
+          width: '200px'
+        },
+        borderWidth: 1,
+        borderColor: '#fff',
+        backgroundColor: '#fff',
         formatter: function (params) {
-          return tooltipHtml(params)
+          const date = params[0].axisValue
+          const data = params[0].data.value
+          return `
+          <div style="color:black; font-weight:700; font-size: 12px;">
+            <div>${date}:</div>
+            <table>${tooltipHtml(data)}</table>
+          </div>`
         }
       },
       yAxis: {
@@ -100,8 +130,6 @@ export default defineComponent({
       const updatedOption = getOption()
       updatedOption.series = seriesData.value
       updatedOption.xAxis.data = dateData.value
-      // updatedOption.series[0].barMinWidth = 20
-      // updatedOption.series[0].barWidth = 20
       const oriOption = getOption()
 
       mergeOption(updatedOption)
@@ -118,8 +146,22 @@ export default defineComponent({
       oriOption.xAxis = yAxis
       oriOption.yAxis = xAxis
       oriOption.yAxis.splitNumber = 5
-      oriOption.xAxis.axisLabel.color = function (value) {
-        return isWeekend(value) ? '#ff7113' : '#666666'
+      oriOption.xAxis.axisLabel.fontSize = 11
+      oriOption.yAxis.axisLabel = {
+        color: '#000',
+        fontStyle: 'normal',
+        fontWeight: 'normal',
+        fontFamily: 'Helvetica',
+        fontSize: 11
+      }
+      oriOption.xAxis.axisLabel.color = (day) => {
+        if (isSunday(day)) {
+          return '#FF7113'
+        } else if (isSaturday(day)) {
+          return '#2B5FCB'
+        } else {
+          return '#666666'
+        }
       }
       mergeOption(option)
       init()
