@@ -473,9 +473,10 @@
     <q-footer class="footer row items-center">
       <div class="col-3 vertical-center">
         <img
-          class="logo"
+          class="logo b-pointer"
           src="~assets/img/logoEC_white_landscape.png"
           alt="Logo"
+          @click="scrollToTop"
         />
       </div>
       <q-space />
@@ -551,6 +552,7 @@ import store from 'src/store/index.js'
 import Error from 'src/pages/Error'
 import ErrorExpired from 'src/pages/ErrorExpired'
 import ErrorNoAuth from 'src/pages/ErrorNoAuth'
+import { getLocal } from 'src/pages/shop/list/compare/compare'
 
 export default {
   name: 'MainLayout',
@@ -752,8 +754,7 @@ export default {
             end: dateRes.data.data.day.end
           }
         })
-        const key = 'shop-dateRange'
-        document.cookie = `${key}=${params}; expires=Thu, 18 Dec 2043 12:00:00 GMT; path=/; secure: true`
+        localStorage.setItem('shop-dateRange', params)
       }
 
       allAuthLoaded.value = true
@@ -774,6 +775,22 @@ export default {
         )
         noticeMessage.value = JSON.parse(localStorageAuth).noticeMessage
         handleAuth(JSON.parse(localStorageAuth).authData)
+        if (!getLocal('shop-dateRange')) {
+          const dateRes = await getDateRange()
+          if (dateRes.data.code === 20000) {
+            const params = JSON.stringify({
+              monthRange: {
+                start: dateRes.data.data.month.start,
+                end: dateRes.data.data.month.end
+              },
+              dayRange: {
+                start: dateRes.data.data.day.start,
+                end: dateRes.data.data.day.end
+              }
+            })
+            localStorage.setItem('shop-dateRange', params)
+          }
+        }
         allAuthLoaded.value = true
       } else {
         clearLocalStorage()
@@ -1142,6 +1159,9 @@ export default {
       }
     )
 
+    function scrollToTop() {
+      window.scrollTo(0, 0)
+    }
     return {
       url,
       onItemClick,
@@ -1162,7 +1182,9 @@ export default {
       authVisibleMap,
       getAllAuthEnt,
       noticeMessage,
-      getAllAuthOther
+      getAllAuthOther,
+      getDefaultPage,
+      scrollToTop
     }
   }
 }

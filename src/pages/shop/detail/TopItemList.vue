@@ -130,7 +130,7 @@ import { ItemNoticePanel } from 'src/components/pages/item/'
 
 import { getAdTypeList } from '../commonJs/shopAdType'
 import AdIconVue from '../component/adIcon/AdIcon.vue'
-import { getCompareShop } from '../list/compare/compare'
+import { getLocal } from '../list/compare/compare'
 import ItemCompare from '../list/compare/itemCompare.vue'
 
 // import RakutenPlanIconVue from '../component/rakutenPlanIcon/RakutenPlanIcon.vue'
@@ -192,7 +192,7 @@ export default {
     } else {
       state.adType = ''
     }
-    const monthRange = getCompareShop('shop-dateRange').monthRange
+    const monthRange = getLocal('shop-dateRange').monthRange
     const arr = getMonthsInRange(monthRange.start, monthRange.end)
     arr.forEach((item) => {
       state.monthList.push({ value: item, label: item })

@@ -104,7 +104,10 @@ export default defineComponent({
         router.push({ name: 'setting', query: { Cpage: state.market } })
       }
       if (newTab === 'item' && itemAuth.value) {
-        router.push({ name: 'item', query: { Cpage: state.market } })
+        router.push({
+          name: 'notificationItem',
+          query: { Cpage: state.market }
+        })
       }
       if (newTab === 'log') {
         router.push({ name: 'log', query: { Cpage: state.market } })

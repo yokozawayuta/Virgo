@@ -8,8 +8,7 @@
 import { defineComponent, reactive, toRefs, ref, provide, inject } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { ITEM_URL } from 'src/api/item.js'
-import { NDownLoad } from 'src/util/download'
+import { downloadCsv, downloadExcel } from 'src/util'
 
 import ItemCompareRankingChart from 'src/components/pages/item/compare/partials/ItemCompareRankingChart.vue'
 import ItemCompareRankingCondition from 'src/components/pages/item/compare/partials/ItemCompareRankingCondition.vue'
@@ -54,16 +53,48 @@ export default defineComponent({
       emit('emitSearch')
     }
 
+    const getDownloadData = () => {
+      const dateArray = state.result.dates.map((element) => {
+        return `${element}ランク（位）`
+      })
+      const header = [
+        '商品名',
+        'ショップ名',
+        'Name',
+        'Category',
+        'url',
+        '画像URL',
+        ...dateArray
+      ]
+
+      const outputData = []
+      state.result.list.forEach((element, elementIndex) => {
+        element.category_rank.forEach((categoryElement, categoryIndex) => {
+          const rankingValues = categoryElement.trend.map((rankingElement) => {
+            return rankingElement.rank
+          })
+          const contentData = [
+            element.info.item_title,
+            element.info.shop_title,
+            `${elementIndex} ${element.info.shop_title} ${element.info.compare_title}_${categoryIndex}_${categoryElement.cid_path_title}`,
+            categoryElement.cid_path_title,
+            element.info.item_url,
+            element.info.item_image,
+            ...rankingValues
+          ]
+          outputData.push(contentData)
+        })
+      })
+      return [header, ...outputData]
+    }
+
     const handleDownload = (type) => {
-      const params = {
-        market: state.market,
-        unique_item_codes: state.unique_item_codes,
-        date_type: 'day',
-        date_start: state.dayStart,
-        date_end: state.dayEnd,
-        dl_type: type
+      const downloadData = getDownloadData()
+      if (type === 'csv') {
+        downloadCsv(downloadData)
+      } else {
+        downloadExcel(downloadData)
       }
-      NDownLoad(params, ITEM_URL.GETITEMSTRENDRANK, type)
     }
 
     return {

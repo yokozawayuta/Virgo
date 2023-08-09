@@ -110,7 +110,7 @@ import NSelect from 'src/components/form/NSelect.vue'
 import { ItemNoticePanel } from 'src/components/pages/item/'
 
 import HtmlText from '../component/htmlText.vue'
-import { getCompareShop } from '../list/compare/compare'
+import { getLocal } from '../list/compare/compare'
 import ItemCompare from '../list/compare/itemCompare.vue'
 //  路由接收参数 platform_shop_code, cid_path：类目cid ，unique_item_code，type: [title, price],date_start, date_end
 export default {
@@ -202,9 +202,9 @@ export default {
     if (
       !state.dateStart ||
       new Date(state.dateStart).getTime() <
-        new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() ||
+        new Date(getLocal('shop-dateRange').dayRange.start).getTime() ||
       new Date(state.dateStart).getTime() >
-        new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()
+        new Date(getLocal('shop-dateRange').dayRange.end).getTime()
     ) {
       state.dateStart = dayjs(
         new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)
@@ -218,9 +218,9 @@ export default {
     if (
       !state.dateEnd ||
       new Date(state.dateEnd).getTime() >
-        new Date(getCompareShop('shop-dateRange').dayRange.end).getTime() ||
+        new Date(getLocal('shop-dateRange').dayRange.end).getTime() ||
       new Date(state.dateEnd).getTime() <
-        new Date(getCompareShop('shop-dateRange').dayRange.start).getTime()
+        new Date(getLocal('shop-dateRange').dayRange.start).getTime()
     ) {
       state.dateEnd = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format(
         'YYYY-MM-DD'

@@ -85,6 +85,7 @@ export default defineComponent({
     const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
 
     const generateChart = () => {
+      console.log(state.result)
       const list = state.result.list
       const dates = state.result.dates
 

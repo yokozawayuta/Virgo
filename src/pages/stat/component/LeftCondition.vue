@@ -1010,16 +1010,33 @@ export default {
           { type: 'tagGroup', tgId: params.tgId, tgLabel: params.tgLabel }
         ]
         delete condition.value.tag_id
+        condition.value.tagInfo = {
+          type: 'tag_group_id',
+          tgId: params.tgId,
+          tgLabel: params.tgLabel
+        }
+        condition.value[params.type] = params.value
       } else {
         delete condition.value.tag_group_id
         breadCrumbParams = [
           {
             type: 'tagGroup',
+            value: params.tgId,
             tgId: params.tgId,
-            tgLabel: params.tgLabel
+            tgLabel: params.tgLabel,
+            tLabel: '',
+            tId: ''
           },
           { type: 'tag', tId: params.tId, tLabel: params.tLabel }
         ]
+        condition.value.tagInfo = {
+          type: 'tag_id',
+          value: params.tgId,
+          tgId: params.tgId,
+          tgLabel: params.tgLabel,
+          tLabel: params.tLabel,
+          tId: params.tId
+        }
       }
       condition.value[params.type] = params.value
       emit('search')
@@ -1421,7 +1438,9 @@ export default {
       ageDisabled,
       shopDisabled,
       customNodeClass,
-      expandAndNodeClick
+      expandAndNodeClick,
+      initTreeByCid,
+      initOption
     }
   }
 }

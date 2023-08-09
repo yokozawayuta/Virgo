@@ -35,11 +35,10 @@ import { useRoute } from 'vue-router'
 import {
   getItemsTrendRank,
   getItemsTrendSales,
-  ITEM_URL,
   RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
-import { NDownLoad } from 'src/util/download'
+import { downloadCsv, downloadExcel } from 'src/util'
 
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
 import AmazonChart from 'src/components/pages/item/compare/Amazon.vue'
@@ -81,17 +80,52 @@ export default defineComponent({
     const dayEndRef = ref('')
     provide('dayEnd', dayEndRef)
 
+    // 表で表現しているデータを用いてcsv, excelようにデータを整形
+    const getDownloadData = () => {
+      const dateSalesArray = monthlySalesResultRef.value.dates.map(
+        (element) => {
+          return `${element.replace('-', '')}売上指数`
+        }
+      )
+      const dateNumberArray = monthlySalesResultRef.value.dates.map(
+        (element) => {
+          return `${element.replace('-', '')}販売個数（個）`
+        }
+      )
+      const header = [
+        '商品名',
+        'ショップ名',
+        'url',
+        '画像url',
+        ...dateSalesArray,
+        ...dateNumberArray
+      ]
+      const contentData = monthlySalesResultRef.value.list.map((element) => {
+        const salesArray = element.trend.map((salesElement) => {
+          return Math.round(salesElement.sales / 1000)
+        })
+        const numArray = element.trend.map((numElement) => {
+          return numElement.num
+        })
+        return [
+          element.info.item_title,
+          element.info.shop_title,
+          element.info.item_url,
+          element.info.item_image,
+          ...salesArray,
+          ...numArray
+        ]
+      })
+      return [header, ...contentData]
+    }
+
     const handleDownload = (type) => {
-      const params = {
-        market: state.market,
-        unique_item_codes: state.uniqueItemCodes,
-        date_type: 'month',
-        chartKey: 0,
-        date_start: dateStartRef.value,
-        date_end: dateEndRef.value,
-        dl_type: type
+      const downloadData = getDownloadData()
+      if (type === 'csv') {
+        downloadCsv(downloadData)
+      } else {
+        downloadExcel(downloadData)
       }
-      NDownLoad(params, ITEM_URL.GETITEMSTRENDSALES, type)
     }
 
     // Ranking
@@ -114,15 +148,14 @@ export default defineComponent({
       uic = itemData.map((item) => {
         return item.unique_item_code
       })
-      // selected item by checkbox
       uic = state.modified?.length > 0 ? state.modified : uic
 
       const params = {
         market: state.market,
         unique_item_codes: uic,
         date_type: 'day',
-        date_start: dayStartRef.value,
-        date_end: dayEndRef.value
+        date_start: dayStartRef.value, // do not enter "dateStartRef"
+        date_end: dayEndRef.value // do not enter "dateEndRef"
       }
       getItemsTrendRank(params)
         .then((res) => {
