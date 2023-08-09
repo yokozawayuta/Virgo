@@ -213,7 +213,17 @@ export default defineComponent({
       const all = []
       const info = []
 
-      list?.forEach((item, index) => {
+      const count = () => {
+        if (list?.length < 5) {
+          return list.length
+        } else {
+          return 5
+        }
+      }
+
+      // list?.forEach((item, index) => {
+      for (let index = 0; index < count(); index++) {
+        const item = list[index]
         item?.category_rank.forEach((i, index2) => {
           const data = []
           i.trend.forEach((item3, index3) => {
@@ -222,8 +232,8 @@ export default defineComponent({
                 state.max = item3.rank
               }
             }
-            // const rank = item3.rank === 0 ? 1005 : item3.rank
-            const rank = item3.rank === 0 ? null : item3.rank
+            const rank = item3.rank === 0 ? 1005 : item3.rank
+            // const rank = item3.rank === 0 ? null : item3.rank
             data.push(rank)
           })
 
@@ -272,7 +282,9 @@ export default defineComponent({
             state.legend[composedName] = false
           }
         })
-      })
+
+        // })
+      }
       all.sort(function (a, b) {
         return a.level.localeCompare(b.level)
       })
@@ -313,7 +325,7 @@ export default defineComponent({
               <td style="color:${item.color}">${info[item.seriesIndex].cid}</td>
               <td style="width:5px">&nbsp;</td>
               <td align="right" style="font-size: 14px;">${
-                item.data !== null ? `${item.data}位` : '圏外'
+                item.data < 1005 ? `${item.data}位` : '圏外'
               }</td>
               <td style="width:5px">&nbsp;</td>
               <td align="right" style="color:${item.color}">${numFormat(
