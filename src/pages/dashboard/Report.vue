@@ -146,7 +146,7 @@
       v-model="settingVisible"
       :title="$t('$dashboard_reportFrame_2')"
       :append-to-body="true"
-      class="report-dialog"
+      class="report-dialog report-dialog-dashboard"
     >
       <!-- put 《condition》 here!!!!!!!!!-->
       <ShopCategoryCondition
@@ -188,7 +188,10 @@
         :ref="'ref' + reportType"
       ></CategoryGrowthCondition>
       <template #footer>
-        <div class="b-flex b-justify-center">
+        <div class="b-flex b-justify-end">
+          <NButton @click="setVisible('settingVisible', false)" colorType="">
+            {{ $t('$cancel') }}
+          </NButton>
           <NButton
             @click="() => setVisible('confirmVisible', true)"
             colorType="blue"

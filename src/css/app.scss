@@ -619,6 +619,25 @@ a {
     font-weight: 900;
   }
 }
+.el-overlay-dialog .report-dialog-dashboard {
+  .el-dialog__header {
+    border-bottom: 1px solid #ccc;
+    margin-right: 0px;
+  }
+  .el-dialog__footer {
+    background-color: #f0f0f0;
+    border-radius: 5px;
+    padding: 10px 20px 10px 0;
+  }
+  .el-button:first-child {
+    margin-right: 20px;
+  }
+  .el-button:first-child:hover {
+    background: #337ab7;
+    border: 1px solid #2e6da4;
+    color: white;
+  }
+}
 .el-overlay-dialog .warning-dialog {
   .mo-mask {
     position: fixed;
