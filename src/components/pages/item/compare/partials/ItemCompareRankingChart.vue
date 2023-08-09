@@ -258,9 +258,9 @@ export default defineComponent({
             }
           })
           info.push({
-            shop_title: list[index].info.shop_title,
+            shop_title: trim(list[index].info.shop_title, 10),
             price: list[index].info.price,
-            title: trim(list[index].info.item_title, 40),
+            title: trim(list[index].info.item_title, 20),
             cid: 'Lv' + i.cid_path_level + '：' + i.cid_path_title,
             level: i.cid_path_level + '_'
           })
@@ -292,6 +292,8 @@ export default defineComponent({
         textStyle: {
           color: 'black'
         },
+        backgroundColor: 'rgba(255,255,255,0.8)',
+        borderColor: 'rgba(255,255,255,0.8)',
         formatter: (params) => {
           const date = params[0].axisValue
           let html = `<div style="color:black; font-weight:700; font-size: 12px;"><div>${date}:</div><table>`
@@ -314,7 +316,6 @@ export default defineComponent({
                 item.data !== null ? `${item.data}位` : '圏外'
               }</td>
               <td style="width:5px">&nbsp;</td>
-              <td align="right" style="color:${item.color}">価格：</td>
               <td align="right" style="color:${item.color}">${numFormat(
               info[item.seriesIndex].price
             )}円</td>
@@ -334,19 +335,16 @@ export default defineComponent({
         },
         selected: state.legend
       }
-      const noLegend = {
-        show: false
-      }
 
-      mergedOption.legend =
-        state.option.series?.length > 29 ? noLegend : normalLegend
+      mergedOption.legend = normalLegend
+
       const bottomMargin = () => {
         if (state.option.series?.length > 29) {
-          return '30px'
+          return '240px'
         } else if (state.option.series?.length > 14) {
-          return '140px'
+          return '200px'
         } else if (state.option.series?.length > 9) {
-          return '120px'
+          return '140px'
         } else {
           return '100px'
         }
@@ -355,9 +353,9 @@ export default defineComponent({
 
       const fitHeight = () => {
         if (state.option.series?.length > 29) {
-          return { height: 'auto', minHeight: '500px' }
+          return { height: 'auto', minHeight: '700px' }
         } else if (state.option.series?.length > 14) {
-          return { height: 'auto', minHeight: '500px' }
+          return { height: 'auto', minHeight: '550px' }
         } else if (state.option.series?.length > 9) {
           return { height: 'auto', minHeight: '500px' }
         } else {
@@ -518,11 +516,7 @@ export default defineComponent({
             height: 40
           }
         }
-      ],
-      tooltip: {
-        backgroundColor: 'rgba(235,235,235,0.8)',
-        borderColor: 'rgba(235,235,235,0.8)'
-      }
+      ]
     }
 
     return {

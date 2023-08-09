@@ -91,8 +91,8 @@ export default defineComponent({
           width: '200px'
         },
         borderWidth: 1,
-        borderColor: '#fff',
-        backgroundColor: '#fff',
+        backgroundColor: 'rgba(255,255,255,0.8)',
+        borderColor: 'rgba(255,255,255,0.8)',
         formatter: (params) => {
           const date = params[0].axisValue
           const html = params.reduce(
