@@ -8,7 +8,7 @@ import { computed, defineComponent, onMounted, watch } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
-
+import { numFormat } from 'src/util/numFormat.js'
 export default defineComponent({
   props: {
     chartId: {
@@ -28,7 +28,13 @@ export default defineComponent({
       const sales = resultData.value.map((value) => {
         return {
           date: value.date,
-          value: Math.round(value.sales / 1000)
+          value: Math.round(value.sales / 1000),
+          emphasis: {
+            itemStyle: {
+              borderColor: 'rgba(100, 100, 100, 0.3)',
+              borderWidth: 0
+            }
+          }
         }
       })
       const series = [
@@ -54,24 +60,28 @@ export default defineComponent({
       return dates
     })
 
-    const isWeekend = (day) => {
-      if (props.type === 'month') {
-        return false
-      }
-      const date = new Date(day)
-      return !!(date.getDay() % 6 === 0 || date.getDay() % 7 === 7)
-    }
-
-    const tooltipHtml = (params) => {
+    const tooltipHtml = (data) => {
       const toolHtml = `
-      <div style="font-size:10px; font-weight: 700; color:#000">
-        <div>
-          <p>${params.data.date}</p>
-        </div>
-        <div>
-          <p>${$t('$trend_table4')}:${params.data.value}</p>
-        </div>
-      </div>
+      <tr>
+        <td>
+          ${$t('$asinSalesUnit')}:
+        </td>
+        <td style="width:5px;">
+          &nbsp;
+        </td>
+        <td align="right">
+          <span style="font-size:14px;">
+            ${numFormat(data)}千円
+          </span>
+        </td>
+        <td align="right">
+          <span style="font-weight:normal; font-size:8px; color:#666">
+            (${data > 0 ? $t('$about') : ''}${formatSalesUnitModify(
+        data * 1000
+      )})
+          </span>
+        </td>
+      </tr>
       `
       return toolHtml
     }
@@ -82,12 +92,31 @@ export default defineComponent({
         left: 'center'
       },
       grid: {
-        top: 40
+        top: '15px',
+        left: '45px',
+        right: '0.5%'
       },
       tooltip: {
         confine: true,
+        trigger: 'axis',
+        axisPointer: {
+          type: 'shadow'
+        },
+        textStyle: {
+          color: 'black',
+          width: '200px'
+        },
+        borderWidth: 1,
+        borderColor: '#fff',
+        backgroundColor: '#fff',
         formatter: function (params) {
-          return tooltipHtml(params)
+          const date = params[0].axisValue
+          const data = params[0].data.value
+          return `
+          <div style="color:black; font-weight:700; font-size: 12px;">
+            <div>${date}:</div>
+            <table>${tooltipHtml(data)}</table>
+          </div>`
         }
       },
       yAxis: {
@@ -116,8 +145,40 @@ export default defineComponent({
       oriOption.xAxis = yAxis
       oriOption.yAxis = xAxis
       oriOption.yAxis.splitNumber = 5
-      oriOption.xAxis.axisLabel.color = function (value) {
-        return isWeekend(value) ? '#ff7113' : '#666666'
+      oriOption.yAxis.axisLabel = {
+        formatter: function (value) {
+          return formatSalesUnitModify(value * 1000)
+        },
+        color: '#000',
+        fontStyle: 'normal',
+        fontWeight: 'normal',
+        fontFamily: 'Helvetica',
+        fontSize: 11
+      }
+
+      const isSaturday = (day) => {
+        const count = props.resultState[0].date.split('-').length - 1
+        if (count === 1) {
+          return false
+        }
+        return new Date(day).getDay() === 6
+      }
+      const isSunday = (day) => {
+        const count = props.resultState[0].date.split('-').length - 1
+        if (count === 1) {
+          return false
+        }
+        return new Date(day).getDay() === 0
+      }
+      oriOption.xAxis.axisLabel.fontSize = 11
+      oriOption.xAxis.axisLabel.color = (day) => {
+        if (isSunday(day)) {
+          return '#FF7113'
+        } else if (isSaturday(day)) {
+          return '#2B5FCB'
+        } else {
+          return '#666666'
+        }
       }
       mergeOption(option)
       init()
@@ -127,7 +188,30 @@ export default defineComponent({
       setChart()
     })
 
+    function formatSalesUnitModify(item, decimals = 0, isAxisUnit = false) {
+      if (item >= 95000000) {
+        return (
+          numFormat(item / 100000000, decimals) + $t('$oneHundredMillionYen')
+        )
+      } else if (item > 9500000) {
+        return numFormat(item / 10000000, decimals) + $t('$tenMillionYen')
+      } else if (item > 950000) {
+        return numFormat(item / 1000000, decimals) + $t('$millionYen')
+      } else if (item > 95000) {
+        return numFormat(item / 100000, decimals) + $t('$oneHundredThousandYen')
+      } else if (item >= 9500) {
+        return numFormat(item / 10000, decimals) + $t('$tenThousandYen')
+      } else if (item >= 950) {
+        return numFormat(item / 1000, decimals) + $t('$thousandYen')
+      } else if (isAxisUnit) {
+        return numFormat(item, decimals) + $t('$yen')
+      } else {
+        return numFormat(item) + $t('$yen')
+      }
+    }
+
     return {
+      formatSalesUnitModify,
       childChartId,
       resize
     }
