@@ -284,13 +284,7 @@ export const barOption = function (data) {
         }
       }
     ],
-    color: [
-      'rgb(252, 164, 140)',
-      'rgb(84, 212, 220)',
-      'rgb(188, 172, 236)',
-      'rgb(244, 196, 140)',
-      'rgb(108, 236, 243)'
-    ],
+    color: colorArr,
     series: seriesData
   }
 
@@ -389,13 +383,7 @@ export const dashboardLineOption = function (data, categoryTitle) {
         }
       }
     },
-    color: [
-      'rgb(252, 164, 140)',
-      'rgb(84, 212, 220)',
-      'rgb(188, 172, 236)',
-      'rgb(244, 196, 140)',
-      'rgb(108, 236, 243)'
-    ],
+    color: colorArr,
     series: seriesArr
   }
   return option
