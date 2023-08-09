@@ -120,7 +120,6 @@ export default {
     const isEmpty = computed(
       () => Object.keys(props.defaultCondition).length === 0
     )
-
     const condition = reactive({
       market: isEmpty.value ? 'rakuten' : props.defaultCondition?.market,
       report_title: isEmpty.value
@@ -135,7 +134,7 @@ export default {
       is_leaf: isEmpty.value ? '1' : props.defaultCondition?.is_leaf,
       sales_start: isEmpty.value
         ? '10000'
-        : props.defaultCondition?.sales_start.trim() === ''
+        : props.defaultCondition?.sales_start === ''
         ? ''
         : Math.round((props.defaultCondition?.sales_start || 0) / 1000)
     })

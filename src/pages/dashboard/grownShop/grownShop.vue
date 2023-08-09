@@ -23,6 +23,7 @@
           :defaultSort="defaultSort"
           @changeSort="changeSort($event)"
           class="max-table max-table1"
+          :style="{ height: emptyReport ? '350px' : '100%' }"
           :cancelSticky="true"
           :cancelStickyScroller="true"
         >
@@ -215,12 +216,12 @@ export default {
         label: $t('$trend_index4'),
         prop: 'rk',
         sortable: prop.emptyReport ? '' : 'custom',
-        width: '80'
+        minWidth: '50'
       },
       {
         label: $t('$shop_search_5'),
         prop: 'shop_title',
-        minWidth: '200',
+        minWidth: '180',
         render(h, scope) {
           if (scope.shop_url) {
             return h(
@@ -242,14 +243,14 @@ export default {
       {
         label: $t('$shop_detail_4'),
         prop: 'sales',
-        minWidth: '160',
+        minWidth: '120',
         sortable: 'custom',
         fitColumn: true
       },
       {
         prop: 'sales_rise',
         sortable: 'custom',
-        minWidth: '160',
+        minWidth: '120',
         headerRender(h, scope) {
           return h(
             <span class="render-header">
@@ -266,13 +267,13 @@ export default {
       {
         label: $t('$dashboard_mom_sale_num'),
         prop: 'num',
-        minWidth: '100',
+        minWidth: '80',
         sortable: 'custom'
       },
       {
         prop: 'sales_rise_rate',
         sortable: 'custom',
-        minWidth: '140',
+        minWidth: '100',
         headerRender(h, scope) {
           return h(
             <div class="render-header">
@@ -290,7 +291,7 @@ export default {
         label: $t('$dashboard_category_rise'),
         prop: 'sales_share',
         sortable: 'custom',
-        minWidth: '140',
+        minWidth: '100',
         headerRender(h, scope) {
           return h(
             <div class="render-header">
@@ -303,7 +304,7 @@ export default {
       {
         prop: 'sales_share_growth',
         sortable: 'custom',
-        minWidth: '140',
+        minWidth: '100',
         headerRender(h, scope) {
           return h(
             <div class="render-header">
@@ -320,7 +321,7 @@ export default {
       {
         label: $t('$dashboard_look'),
         prop: 'shop_title',
-        width: '80',
+        minWidth: '50',
         render(h, scope) {
           if (prop.emptyReport) {
             return <i class="fas fa-share-square"></i>
@@ -533,3 +534,8 @@ export default {
   }
 }
 </script>
+<style lang="scss" scoped>
+:deep(.el-table .cell) {
+  line-height: 18px;
+}
+</style>
