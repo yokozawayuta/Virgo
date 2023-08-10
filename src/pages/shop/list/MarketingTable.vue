@@ -637,7 +637,7 @@ export default {
       const shopIds = state.checked
       state.checked = []
       clearAllCheckbox()
-      emit('delete', shopIds)
+      emit('delete', shopIds, 'marketing')
     }
     function jumpToDetail(e, row) {
       setShopSession(row.platform_shop_code, row.shop_title)
@@ -688,5 +688,5 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@import url("./list.scss");
+@import url('./list.scss');
 </style>

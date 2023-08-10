@@ -557,7 +557,7 @@ export default {
       const shopIds = state.checked
       state.checked = []
       clearAllCheckbox()
-      emit('delete', shopIds)
+      emit('delete', shopIds, 'shop')
     }
 
     function handleSort({ prop, order }) {
@@ -673,5 +673,5 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@import url("./list.scss");
+@import url('./list.scss');
 </style>
