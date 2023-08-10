@@ -481,7 +481,7 @@ export default {
       apiDialogBtnFunc: null
     })
     async function setVisible(key, status) {
-      if (key === 'confirmVisible') {
+      if (key === 'confirmVisible' && status === true) {
         if (state['ref' + props.reportType].formRef) {
           try {
             await state['ref' + props.reportType].formRef.validate()
@@ -780,7 +780,8 @@ export default {
       }
 
       const res = await getReportConfig(params)
-      const { code, data = {} } = res.data || {}
+      console.log(res?.data)
+      const { code, data = {} } = res?.data || {}
       if (code === 20000) {
         state.defaultCondition = data
         setVisible('settingVisible', true)

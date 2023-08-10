@@ -133,7 +133,7 @@ api.interceptors.response.use(
         }
         const code = err.response.data.code
         if ((code + '').match(/^3[0-9]*/g)) {
-          const url = encodeURI(
+          const url = encodeURIComponent(
             window.location.href.replace(process.env.BASEURL, '')
           )
           window.location.href = `${process.env.BASEURL}?redirect_url=${url}`

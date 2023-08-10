@@ -58,7 +58,10 @@
       <div class="search-condition">
         <span class="title">{{ $t('$stat_search_key') }}</span>
         <div class="keyWord">
-          <el-input v-model="keyword.key" :placeholder="placeholder"></el-input>
+          <el-input
+            v-model="keyword.key"
+            :placeholder="placeholder()"
+          ></el-input>
         </div>
       </div>
     </el-col>
@@ -282,11 +285,12 @@ export default {
     watch(
       () => props.condition.maker_title,
       (newVal, oldVal) => {
+        console.log(props.condition.maker_title)
         if (props.condition.maker_title) {
           state.maker_num = 1
           state.disabled = true
         } else {
-          state.maker_num = 1
+          state.maker_num = cloneDeep(props.condition.maker_num) || 10
           state.disabled = false
         }
       },
@@ -622,6 +626,21 @@ export default {
         })
       }
     }
+    function placeholder() {
+      if (props.tab === '5') {
+        if (props.condition.market !== 'amazon') {
+          return $t('$stat_placholder_item')
+        } else {
+          return $t('$stat_key_placholder1')
+        }
+      } else if (props.tab === '3') {
+        if (props.condition.market !== 'amazon') {
+          return $t('$stat_placholder_jan')
+        } else {
+          return $t('$stat_key_placholder')
+        }
+      }
+    }
     watch(
       () => isChange,
       (newVal, oldVal) => {
@@ -823,7 +842,8 @@ export default {
       openDialog,
       deleteKey,
       setKeyWord,
-      getKeyWord
+      getKeyWord,
+      placeholder
     }
   }
 }

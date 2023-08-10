@@ -1,5 +1,5 @@
 <template>
-  <div class="mainBox">
+  <div>
     <ResultFrame>
       <div>
         <el-row>

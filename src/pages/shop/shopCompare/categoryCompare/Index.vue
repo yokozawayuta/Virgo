@@ -66,7 +66,7 @@ import ResultFrame from 'src/components/ResultFrame'
 import CategorySales from 'src/components/categorySales'
 
 import { getShopMonth } from '../../commonJs/date.js'
-import { getLocal, getCompareShop } from '../../list/compare/compare'
+import { getLocal } from '../../list/compare/compare'
 import Chart from './Chart'
 
 export default {
@@ -127,9 +127,8 @@ export default {
       }
     }, 1000)
     const categoryRef = ref(null)
-    const result = getCompareShop(
-      (route.query?.Cpage || 'rakuten') + 'NewShopIds'
-    )
+    const result =
+      getLocal((route.query?.Cpage || 'rakuten') + 'NewShopIds') || []
     result.forEach((item) => {
       state.platform_shop_codes.push(item.platform_shop_code)
     })

@@ -56,11 +56,11 @@ export const statScatterOption = function (data) {
       itemHeight: 10,
       itemWidth: 10,
       itemGap: 7,
-      left: 60,
+      left: 50,
       top: 360 + 16 * (setSeries.length > 13 ? 0 : 13 - setSeries.length),
       bottom: 40,
       formatter: function (name) {
-        name = name.substr(0, name.length - 1)
+        name = name.substr(0, name.length)
         return name.length > 100 ? name.slice(0, 100) + '...' : name
       },
       tooltip: {
@@ -80,7 +80,7 @@ export const statScatterOption = function (data) {
       }
     },
     grid: {
-      left: '3%',
+      left: 50,
       right: '5%',
       top: 20,
       bottom: 360 - 16 * (setSeries.length > 13 ? 0 : 13 - setSeries.length),

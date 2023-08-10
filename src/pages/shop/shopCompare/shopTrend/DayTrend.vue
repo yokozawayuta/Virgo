@@ -51,7 +51,7 @@ import ResultFrame from 'src/components/ResultFrame'
 import NDatePicker from 'src/components/form/NDatePicker'
 
 import { disabledDate, initDate } from '../../commonJs/date.js'
-import { getCompareShop } from '../../list/compare/compare'
+import { getLocal } from '../../list/compare/compare'
 import Chart from './Chart'
 
 export default {
@@ -110,9 +110,8 @@ export default {
         } catch (error) {}
       }
     }, 1000)
-    const result = getCompareShop(
-      (route.query?.Cpage || 'rakuten') + 'NewShopIds'
-    )
+    const result =
+      getLocal((route.query?.Cpage || 'rakuten') + 'NewShopIds') || []
     result.forEach((item) => {
       state.platform_shop_codes.push(item.platform_shop_code)
     })
