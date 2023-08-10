@@ -151,26 +151,14 @@ export default {
       const list = props.data.list
 
       const shopObj = {
-        name:
-          props.data.info.shop_title +
-          $t('$dashboard_shopCategory_23') +
-          '（' +
-          $t('$dashboard_shopCategory_21') +
-          '）',
-
+        name: props.data.info.shop_title + $t('$dashboard_shopCategory_23'),
         type: 'bar',
         yAxisIndex: '0',
         data: [],
         itemColor: 'red'
       }
       const categoryObj = {
-        name:
-          props.data.info.category_title +
-          $t('$dashboard_shopCategory_23') +
-          '（' +
-          $t('$dashboard_shopCategory_21') +
-          '）',
-
+        name: props.data.info.category_title + $t('$dashboard_shopCategory_23'),
         type: 'line',
         yAxisIndex: '1',
         data: []
@@ -249,6 +237,7 @@ export default {
         shopMax.value,
         categoryMax.value
       )
+
       mergedOption.yAxis[0].min = 0
       mergedOption.yAxis[0].max = yAxisIntervalConfigArr[0].max
       mergedOption.yAxis[0].interval = yAxisIntervalConfigArr[0].interval

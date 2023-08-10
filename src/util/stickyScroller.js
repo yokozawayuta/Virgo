@@ -31,6 +31,7 @@ function handleScroll(el, newDomId) {
     }
     if (thumb.getBoundingClientRect().width) {
       dom.style.background = 'rgb(243 243 243)'
+      dom.style.height = '15px'
     } else {
       dom.style.background = ''
     }

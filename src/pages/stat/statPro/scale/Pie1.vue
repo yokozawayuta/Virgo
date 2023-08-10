@@ -145,7 +145,10 @@ export default {
 
     function geneData() {
       const seriesData = []
-      const list = cloneDeep(props.data.list)
+      let list = cloneDeep(props.data.list)
+      if (props.isTg) {
+        list = list.slice(0, 20)
+      }
       const data = []
       list.forEach((item, index) => {
         data.push({

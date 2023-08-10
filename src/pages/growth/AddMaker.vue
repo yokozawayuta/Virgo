@@ -170,7 +170,7 @@
 </template>
 
 <script>
-import { defineComponent, reactive, toRefs, computed } from 'vue'
+import { defineComponent, reactive, toRefs, computed, watch } from 'vue'
 
 import { $t as t } from 'boot/i18n.js'
 import { ElMessage } from 'element-plus'
@@ -228,6 +228,14 @@ export default defineComponent({
         }
       ]
     })
+
+    watch(
+      () => props.modelValue,
+      () => {
+        state.oriNotice = cloneDeep(props.noticeList)
+      }
+    )
+
     function showConfirmDialog() {
       state.dialogVisible = true
     }
