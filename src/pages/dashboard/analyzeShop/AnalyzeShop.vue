@@ -63,7 +63,7 @@
         </div>
       </el-scrollbar>
     </el-card>
-    <div class="dashboard-pagination">
+    <div class="dashboard-pagination" v-if="isMain">
       <el-button @click="openData">{{ openButtonText }}</el-button>
     </div>
 

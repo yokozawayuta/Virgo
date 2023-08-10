@@ -63,7 +63,7 @@ export default {
       router.push({ name: '404' })
     }
     const state = reactive({
-      reportArr: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+      reportArr: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
       reportList: [],
 
       market: route.query.Cpage || 'rakuten',
@@ -76,7 +76,9 @@ export default {
         { label: $t('$dashboard_report_6'), type: 6 },
         { label: $t('$dashboard_report_10'), type: 7 },
         { label: $t('$dashboard_report_9'), type: 8 },
-        { label: $t('$dashboard_report_11'), type: 9 }
+        { label: $t('$dashboard_report_11'), type: 9 },
+        { label: $t('$dashboard_report_12'), type: 10 },
+        { label: $t('$dashboard_report_13'), type: 11 }
       ],
       breadCrumb: [
         { title: $t('$dashboard') },

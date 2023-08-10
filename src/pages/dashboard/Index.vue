@@ -48,22 +48,22 @@
           @resized="resizedEvent"
           drag-allow-from=".report-frame"
         >
-          <!-- <div style="height: 100%"> -->
-          <Report
-            :key="item.reportId"
-            :reportId="item.reportId"
-            :reportType="item.reportType"
-            :reportTitle="item.reportTitle"
-            :isMain="true"
-            @refresh="(info) => handleRefresh(info)"
-            :ref="
-              (el) => {
-                reportDom.set(item.reportId, el)
-              }
-            "
-            style="height: 100%; width: 100%"
-          />
-          <!-- </div> -->
+          <div style="height: 100%">
+            <Report
+              :key="item.reportId"
+              :reportId="item.reportId"
+              :reportType="item.reportType"
+              :reportTitle="item.reportTitle"
+              :isMain="true"
+              @refresh="(info) => handleRefresh(info)"
+              :ref="
+                (el) => {
+                  reportDom.set(item.reportId, el)
+                }
+              "
+              style="height: 100%; width: 100%"
+            />
+          </div>
         </grid-item>
       </grid-layout>
     </div>
@@ -168,6 +168,18 @@ export default {
           reportTitle: 'ショップ分析'
         }
         reports.value.push(mockObj)
+        const mockShopObj = {
+          reportType: 10,
+          reportId: 32434,
+          reportTitle: 'AIショップレポート'
+        }
+        reports.value.push(mockShopObj)
+        const mockOtemObj = {
+          reportType: 11,
+          reportId: 324222,
+          reportTitle: 'AI商品レポート'
+        }
+        reports.value.push(mockOtemObj)
         // ここまでを削除必須
       } else if (data?.reports?.length === 0) {
         noReports.value = true

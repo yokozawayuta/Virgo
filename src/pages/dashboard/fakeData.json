@@ -716,5 +716,20 @@
       },
       "list": []
     }
+  },
+  "10": {
+    "code": 20000,
+    "message": "",
+    "success": true,
+    "data": {
+      "info": {
+        "market": "rakuten",
+        "date_range": "2020-09",
+        "date_type": "月次",
+        "compare_type": "mom",
+        "is_increased": "1"
+      },
+      "list": []
+    }
   }
 }

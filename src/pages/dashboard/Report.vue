@@ -147,6 +147,18 @@
         :isMain="isMain"
         :fakeDateType="fakeDateType"
       />
+      <AIAnalyzeShop
+        :key="reportType + key"
+        v-if="reportType === 10"
+        :isMain="isMain"
+        :fakeDateType="fakeDateType"
+      />
+      <AIAnalyzeItem
+        :key="reportType + key"
+        v-if="reportType === 11"
+        :isMain="isMain"
+        :fakeDateType="fakeDateType"
+      />
     </div>
 
     <div
@@ -203,6 +215,16 @@
       ></CategoryGrowthCondition>
       <AnalyzeShopCondition
         v-if="reportType === 9 && settingVisible"
+        :defaultCondition="defaultCondition"
+        :ref="'ref' + reportType"
+      />
+      <AIAnalyzeShopCondition
+        v-if="reportType === 10 && settingVisible"
+        :defaultCondition="defaultCondition"
+        :ref="'ref' + reportType"
+      />
+      <AIAnalyzeItemCondition
+        v-if="reportType === 11 && settingVisible"
         :defaultCondition="defaultCondition"
         :ref="'ref' + reportType"
       />
@@ -400,7 +422,11 @@ import {
   CategoryGrowthChart,
   CategoryGrowthCondition,
   AnalyzeShop,
-  AnalyzeShopCondition
+  AnalyzeShopCondition,
+  AIAnalyzeShop,
+  AIAnalyzeShopCondition,
+  AIAnalyzeItem,
+  AIAnalyzeItemCondition
 } from './dashboard.js'
 import fakeData from './fakeData.json'
 import ShopCompetitionCondition from './shopCompetition/shopCompetitionCondition.vue'
@@ -426,7 +452,11 @@ export default {
     CategoryGrowthChart,
     CategoryGrowthCondition,
     AnalyzeShop,
-    AnalyzeShopCondition
+    AnalyzeShopCondition,
+    AIAnalyzeShop,
+    AIAnalyzeShopCondition,
+    AIAnalyzeItem,
+    AIAnalyzeItemCondition
   },
   emits: ['refresh'],
   props: {
