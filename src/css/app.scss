@@ -753,3 +753,7 @@ a {
   align-items: center;
   justify-content: flex-start;
 }
+
+.nint-dialog-parent--hidden {
+  overflow: hidden; // fix bug multi dialog important don't delele
+}

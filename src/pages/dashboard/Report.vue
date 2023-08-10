@@ -189,10 +189,7 @@
       ></CategoryGrowthCondition>
       <template #footer>
         <div class="b-flex b-justify-center">
-          <NButton
-            @click="() => setVisible('confirmVisible', true)"
-            colorType="blue"
-          >
+          <NButton @click="() => debounceSetReport('set')" colorType="blue">
             {{ $t('$dashboard_reportFrame_8') }}
           </NButton>
         </div>
@@ -304,40 +301,8 @@
         <div class="dialog-footer b-flex b-justify-center">
           <NButton
             colorType="orange"
-            style=" color: black;width: 120px"
+            style="color: black; width: 120px"
             @click="apiDialogBtnFunc"
-          >
-            OK
-          </NButton>
-        </div>
-      </template>
-    </NDialog>
-
-    <NDialog
-      v-model="confirmVisible"
-      style="width: 360px"
-      :show-close="false"
-      top="30vh"
-      :append-to-body="true"
-      class="report-ndialog"
-      :close-on-click-modal="false"
-      :close-on-press-escape="false"
-    >
-      <div>{{ $t('$dashboard_reportFrame_18') }}</div>
-      <template #footer>
-        <div class="dialog-footer b-flex b-justify-center">
-          <NButton
-            colorType="orange"
-            style=" color: black;width: 120px"
-            @click="() => setVisible('confirmVisible', false)"
-          >
-            Cancel
-          </NButton>
-          <NButton
-            colorType="orange"
-            style=" color: black;width: 120px"
-            @click="() => debounceSetReport('set')"
-            class="q-ml-xs"
           >
             OK
           </NButton>
@@ -466,7 +431,6 @@ export default {
     // dialog--start
     const dialogState = reactive({
       settingVisible: false,
-      confirmVisible: false,
       renameVisible: false,
       copyVisible: false,
       deleteVisible: false,
@@ -476,16 +440,7 @@ export default {
       apiDialogBtnFunc: null
     })
     async function setVisible(key, status) {
-      if (key === 'confirmVisible') {
-        if (state['ref' + props.reportType].formRef) {
-          try {
-            await state['ref' + props.reportType].formRef.validate()
-            dialogState[key] = status
-          } catch (error) {}
-        }
-      } else {
-        dialogState[key] = status
-      }
+      dialogState[key] = status
     }
 
     async function setReport(type) {
@@ -508,6 +463,13 @@ export default {
           break
 
         case 'set':
+          if (state['ref' + props.reportType].formRef) {
+            try {
+              await state['ref' + props.reportType].formRef.validate()
+            } catch (error) {
+              return
+            }
+          }
           params = {
             ...state['ref' + props.reportType].condition,
             report_id: emptyReport.value ? null : props.reportId,
@@ -544,7 +506,6 @@ export default {
           }
           dialogState.apiDialogBtnFunc = () => {
             setVisible('apiDialogVisible', false)
-            setVisible('confirmVisible', false)
             setVisible('copyVisible', false)
             setVisible('settingVisible', false)
             setVisible('renameVisible', false)
@@ -579,9 +540,7 @@ export default {
           }
           setVisible('apiDialogVisible', true)
         }
-      } catch {
-        setVisible('confirmVisible', false)
-      }
+      } catch {}
     }
 
     const debounceSetReport = debounce((type) => {
