@@ -167,7 +167,6 @@
 
   <!-- 弹框部分 -->
   <AddMaker
-    v-if="dialogVisible"
     v-model="dialogVisible"
     :noticeList="noticeOption"
     @updateNotice="handleUpdateNotice"

@@ -81,10 +81,7 @@ export default {
             categoryObj = params[1]
             categoryRow = ` <tr>
             <td style="color:${categoryObj.color}">${
-              categoryObj.seriesName +
-              '（' +
-              $t('$dashboard_shopCategory_21') +
-              '）'
+              categoryObj.seriesName
             }:</td>
             <td class="bold-font">${numFormat(
               categoryObj?.data?.value / 1000
@@ -98,9 +95,7 @@ export default {
           <table class="tooltip-table">
           <tr><td>${mainObj.data.date}<td></tr>
           <tr>
-            <td style="color:${mainObj.color}">${
-            mainObj.seriesName + '（' + $t('$dashboard_shopCategory_21') + '）'
-          }:</td>
+            <td style="color:${mainObj.color}">${mainObj.seriesName}:</td>
             <td class="bold-font">${numFormat(mainObj.data.value / 1000)}${$t(
             '$dashboard_shopCategory_21'
           )}<td>
