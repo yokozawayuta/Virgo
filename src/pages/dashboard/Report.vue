@@ -146,7 +146,7 @@
       v-model="settingVisible"
       :title="$t('$dashboard_reportFrame_2')"
       :append-to-body="true"
-      class="report-dialog"
+      class="report-dialog report-dialog-dashboard"
     >
       <!-- put 《condition》 here!!!!!!!!!-->
       <ShopCategoryCondition
@@ -188,7 +188,10 @@
         :ref="'ref' + reportType"
       ></CategoryGrowthCondition>
       <template #footer>
-        <div class="b-flex b-justify-center">
+        <div class="b-flex b-justify-end">
+          <NButton @click="setVisible('settingVisible', false)" colorType="">
+            {{ $t('$cancel') }}
+          </NButton>
           <NButton @click="() => debounceSetReport('set')" colorType="blue">
             {{ $t('$dashboard_reportFrame_8') }}
           </NButton>
@@ -257,6 +260,7 @@
       :title="$t('$dashboard_reportFrame_14', { value: reportTitleVal })"
       :append-to-body="true"
       class="report-dialog"
+      @close="setVisible('deleteVisible', false)"
     >
       <div class="blod-text">{{ $t('$dashboard_reportFrame_15') }}</div>
       <div class="blod-text">{{ $t('$dashboard_reportFrame_16') }}</div>
@@ -440,9 +444,26 @@ export default {
       apiDialogBtnFunc: null
     })
     async function setVisible(key, status) {
-      dialogState[key] = status
+      if (key === 'confirmVisible') {
+        if (state['ref' + props.reportType].formRef) {
+          try {
+            await state['ref' + props.reportType].formRef.validate()
+            dialogState[key] = status
+          } catch (error) {}
+        }
+      } else {
+        if (key === 'deleteVisible' && status === true) {
+          window.addEventListener('keydown', keyDown)
+        }
+        dialogState[key] = status
+      }
     }
-
+    const keyDown = (e) => {
+      if (e.keyCode === 13 && dialogState.deleteVisible === true) {
+        debounceDeleteReport()
+        window.removeEventListener('keydown', keyDown, false)
+      }
+    }
     async function setReport(type) {
       let params = null
       switch (type) {
@@ -712,7 +733,7 @@ export default {
           emit('refresh', { type: 'delete', reportId: props.reportId })
         }
         setVisible('apiDialogVisible', true)
-        setVisible('deleteVisible', true)
+        setVisible('deleteVisible', false)
       }
     }
 

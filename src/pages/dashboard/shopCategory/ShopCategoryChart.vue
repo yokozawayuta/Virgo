@@ -223,12 +223,12 @@ export default {
       mergedOption.yAxis = [cloneDeep(yAxis), cloneDeep(yAxis)]
       mergedOption.xAxis.axisLabel.formatter = (val) => val
 
-      mergedOption.series[0].itemStyle = {
-        normal: { color: '#84c4fc' }
-      }
-      mergedOption.series[1].itemStyle = {
-        normal: { color: '#fca48c' }
-      }
+      // mergedOption.series[0].itemStyle = {
+      //   normal: { color: '#84c4fc' }
+      // }
+      // mergedOption.series[1].itemStyle = {
+      //   normal: { color: '#fca48c' }
+      // }
       mergedOption.legend = {
         show: true,
         // y: 'bottom',

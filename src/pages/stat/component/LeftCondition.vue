@@ -192,7 +192,12 @@
       <p>{{ calculationMap.get(market).tooltip }}</p>
     </div>
   </div>
-  <Tag :tags="tags" v-if="tags.length > 0" @getTags="handleGetTag"></Tag>
+  <Tag
+    :tags="tags"
+    v-if="tags.length > 0"
+    @getTags="handleGetTag"
+    ref="tagRef"
+  ></Tag>
 
   <div class="condition" v-if="entTreeOption.length > 0">
     <div>
@@ -325,7 +330,8 @@ export default {
       conditionFinish: false,
       amazontreeOptions: [],
       parentArr: [],
-      filterTreeLabel: false
+      filterTreeLabel: false,
+      tagRef: null
     })
     const customNodeClass = (data, node) => {
       if (
@@ -1169,12 +1175,19 @@ export default {
 
     onMounted(async () => {
       if (condition.value.cid_path) {
+        setTreeHeightAuto()
         await initTreeByCid(condition.value.cid_path)
         if (props.market === 'rakuten' && props.type === 'pro') {
           getTags({ cid_path: condition.value.cid_path })
             .then((res) => {
               if (res.data.code === 20000) {
                 state.tags = res.data.data.list
+                if (condition.value.tag_group_id || condition.value.tag_id) {
+                  setTimeout(
+                    () => state.tagRef.expandTag(condition.value.tagInfo),
+                    200
+                  )
+                }
               }
             })
             .catch(() => {

@@ -129,8 +129,8 @@ export default defineComponent({
       prop.data.category_rank.forEach((item, index) => {
         const data = []
         item.trend?.forEach((i) => {
-          // const rank = i.rank === 0 ? 1005 : i.rank
-          const rank = i.rank === 0 ? null : i.rank
+          const rank = i.rank === 0 ? 1005 : i.rank
+          // const rank = i.rank === 0 ? null : i.rank
           data.push(rank)
         })
         state.option.series.push({
@@ -180,6 +180,8 @@ export default defineComponent({
         textStyle: {
           color: 'black'
         },
+        backgroundColor: 'rgba(255,255,255,0.8)',
+        borderColor: 'rgba(255,255,255,0.8)',
         formatter: (params) => {
           const date = params[0].axisValue
           const ads =
@@ -196,7 +198,7 @@ export default defineComponent({
             html += `<tr><td style="color:${item.color}">${item.seriesName}</td>
             <td style="width:5px">&nbsp;</td>
             <td align="right" style="font-size: 14px;">${
-              item.data !== null ? `${item.data}位` : $t('$outOfRange')
+              item.data < 1005 ? `${item.data}位` : $t('$outOfRange')
             }</td></tr>`
           })
           if (hasAds[params[0].dataIndex] === 1) {

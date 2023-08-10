@@ -149,7 +149,10 @@ export default {
       const seriesData = []
       const yAxisData = []
 
-      const list = props.data.list
+      let list = props.data.list
+      if (props.isTg) {
+        list = list.slice(0, 20)
+      }
 
       const data = []
       list.forEach((item) => {

@@ -245,6 +245,8 @@ export default defineComponent({
         textStyle: {
           color: 'black'
         },
+        backgroundColor: 'rgba(255,255,255,0.8)',
+        borderColor: 'rgba(255,255,255,0.8)',
         formatter: (params) => {
           const date = params[0].axisValue
           const ads =

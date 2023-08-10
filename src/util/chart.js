@@ -290,12 +290,14 @@ function useChart(options) {
       data = data.replace('.00', '')
       return data
     }
+    baseOption[axis].min = 1
   } else if (options.unitType === 'num') {
     baseOption[axis].axisLabel.formatter = function (value) {
       let data = formatNumUnit(value, 2, true)
       data = data.replace('.00', '')
       return data
     }
+    baseOption[axis].min = 1
   }
 
   function drawChart(dom) {
