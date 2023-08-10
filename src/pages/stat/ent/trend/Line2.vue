@@ -43,6 +43,8 @@ import {
 
 import ChartFrame from 'src/components/ChartFrame'
 import Tooltip from 'src/components/Tooltip'
+
+import { symbolList } from '../../component/lineSymbol.js'
 export default {
   name: 'Line2',
   components: {
@@ -183,7 +185,8 @@ export default {
         xAxisHasGened = true
         seriesData.push({
           name: item.title,
-          data: trendArr
+          data: trendArr,
+          ...symbolList[index % 5]
         })
       })
 

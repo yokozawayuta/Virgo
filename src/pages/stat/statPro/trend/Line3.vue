@@ -27,6 +27,9 @@ import { useChart } from 'src/util/chart.js'
 import { numFormat, addPercent, getXox } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
+
+import { symbolList } from '../../component/lineSymbol.js'
+
 export default {
   name: 'Line3',
   components: {
@@ -105,7 +108,7 @@ export default {
 
         const trend = item.trend
         const trendArr = []
-        trend.forEach((trendData) => {
+        trend.forEach((trendData, index) => {
           trendArr.push({
             value: trendData.sales,
             sales_yoy: addPercent(numFormat(getXox(trendData.sales_yoy, '-'))),
@@ -118,7 +121,8 @@ export default {
         xAxisHasGened = true
         seriesData.push({
           name: item.title,
-          data: trendArr
+          data: trendArr,
+          ...symbolList[index % 5]
         })
       })
 

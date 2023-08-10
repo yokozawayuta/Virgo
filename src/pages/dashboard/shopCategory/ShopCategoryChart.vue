@@ -81,7 +81,10 @@ export default {
             categoryObj = params[1]
             categoryRow = ` <tr>
             <td style="color:${categoryObj.color}">${
-              categoryObj.seriesName
+              categoryObj.seriesName +
+              '（' +
+              $t('$dashboard_shopCategory_21') +
+              '）'
             }:</td>
             <td class="bold-font">${numFormat(
               categoryObj?.data?.value / 1000
@@ -95,7 +98,9 @@ export default {
           <table class="tooltip-table">
           <tr><td>${mainObj.data.date}<td></tr>
           <tr>
-            <td style="color:${mainObj.color}">${mainObj.seriesName}:</td>
+            <td style="color:${mainObj.color}">${
+            mainObj.seriesName + '（' + $t('$dashboard_shopCategory_21') + '）'
+          }:</td>
             <td class="bold-font">${numFormat(mainObj.data.value / 1000)}${$t(
             '$dashboard_shopCategory_21'
           )}<td>
@@ -151,26 +156,14 @@ export default {
       const list = props.data.list
 
       const shopObj = {
-        name:
-          props.data.info.shop_title +
-          $t('$dashboard_shopCategory_23') +
-          '（' +
-          $t('$dashboard_shopCategory_21') +
-          '）',
-
+        name: props.data.info.shop_title + $t('$dashboard_shopCategory_23'),
         type: 'bar',
         yAxisIndex: '0',
         data: [],
         itemColor: 'red'
       }
       const categoryObj = {
-        name:
-          props.data.info.category_title +
-          $t('$dashboard_shopCategory_23') +
-          '（' +
-          $t('$dashboard_shopCategory_21') +
-          '）',
-
+        name: props.data.info.category_title + $t('$dashboard_shopCategory_23'),
         type: 'line',
         yAxisIndex: '1',
         data: []
@@ -249,6 +242,7 @@ export default {
         shopMax.value,
         categoryMax.value
       )
+
       mergedOption.yAxis[0].min = 0
       mergedOption.yAxis[0].max = yAxisIntervalConfigArr[0].max
       mergedOption.yAxis[0].interval = yAxisIntervalConfigArr[0].interval

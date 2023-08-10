@@ -444,19 +444,10 @@ export default {
       apiDialogBtnFunc: null
     })
     async function setVisible(key, status) {
-      if (key === 'confirmVisible') {
-        if (state['ref' + props.reportType].formRef) {
-          try {
-            await state['ref' + props.reportType].formRef.validate()
-            dialogState[key] = status
-          } catch (error) {}
-        }
-      } else {
-        if (key === 'deleteVisible' && status === true) {
-          window.addEventListener('keydown', keyDown)
-        }
-        dialogState[key] = status
+      if (key === 'deleteVisible' && status === true) {
+        window.addEventListener('keydown', keyDown)
       }
+      dialogState[key] = status
     }
     const keyDown = (e) => {
       if (e.keyCode === 13 && dialogState.deleteVisible === true) {

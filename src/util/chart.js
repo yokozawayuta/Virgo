@@ -286,18 +286,22 @@ function useChart(options) {
 
   if (options.unitType === 'sales') {
     baseOption[axis].axisLabel.formatter = function (value) {
+      if (value < 5 && value > 0) {
+        return ''
+      }
       let data = formatSalesUnit(value, 2, true)
       data = data.replace('.00', '')
       return data
     }
-    baseOption[axis].min = 1
   } else if (options.unitType === 'num') {
     baseOption[axis].axisLabel.formatter = function (value) {
+      if (value < 5 && value > 0) {
+        return ''
+      }
       let data = formatNumUnit(value, 2, true)
       data = data.replace('.00', '')
       return data
     }
-    baseOption[axis].min = 1
   }
 
   function drawChart(dom) {
