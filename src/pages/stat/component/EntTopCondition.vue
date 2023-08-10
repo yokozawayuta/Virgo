@@ -60,7 +60,7 @@
         <div class="keyWord">
           <el-input
             v-model="keyword.key"
-            :placeholder="placeholder()"
+            :placeholder="placeholderValue"
           ></el-input>
         </div>
       </div>
@@ -626,21 +626,29 @@ export default {
         })
       }
     }
-    function placeholder() {
+    const placeholderValue = computed(() => {
+      let str = ''
       if (props.tab === '5') {
-        if (props.condition.market !== 'amazon') {
-          return $t('$stat_placholder_item')
+        if (
+          props.condition.market !== 'amazon' &&
+          props.condition.market !== 'amazontree'
+        ) {
+          str = $t('$stat_placholder_item')
         } else {
-          return $t('$stat_key_placholder1')
+          str = $t('$stat_key_placholder1')
         }
       } else if (props.tab === '3') {
-        if (props.condition.market !== 'amazon') {
-          return $t('$stat_placholder_jan')
+        if (
+          props.condition.market !== 'amazon' &&
+          props.condition.market !== 'amazontree'
+        ) {
+          str = $t('$stat_placholder_jan')
         } else {
-          return $t('$stat_key_placholder')
+          str = $t('$stat_key_placholder')
         }
       }
-    }
+      return str
+    })
     watch(
       () => isChange,
       (newVal, oldVal) => {
@@ -843,7 +851,7 @@ export default {
       deleteKey,
       setKeyWord,
       getKeyWord,
-      placeholder
+      placeholderValue
     }
   }
 }
