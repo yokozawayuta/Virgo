@@ -757,7 +757,6 @@ export default {
       }
       const res = await deleteReportApi(params)
       const { data = {} } = res.data || {}
-
       if (data.success) {
         dialogState.apiDialogHeader = ''
         dialogState.apiDialogMsg = $t('$dashboard_reportFrame_21')
