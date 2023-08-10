@@ -113,6 +113,7 @@ export const statScatterOption = function (data) {
       name: '販売数(個)',
       nameRotate: 90,
       nameGap: 60,
+      minInterval: 1,
       axisLine: {
         show: false
       },
@@ -166,7 +167,8 @@ export const lineOption = function (data) {
       data: data[0].xData
     },
     yAxis: {
-      type: 'value'
+      type: 'value',
+      minInterval: 1
     },
     color: colorArr,
     series: seriesArr
@@ -275,6 +277,7 @@ export const barOption = function (data) {
       {
         type: 'value',
         show: true,
+        minInterval: 1,
         axisLabel: {
           formatter: function (value) {
             let data = formatSalesUnit(value, 2, true)
@@ -375,6 +378,7 @@ export const dashboardLineOption = function (data, categoryTitle) {
     yAxis: {
       type: 'value',
       show: true,
+      minInterval: 1,
       axisLabel: {
         formatter: function (value) {
           let data = formatSalesUnit(value, 2, true)

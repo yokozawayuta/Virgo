@@ -253,8 +253,8 @@ function deepMerge(target, source) {
 
 const colorBases_ec = [
   '#0D54AC',
-  '#ECC81D',
   '#E74C3C',
+  '#ECC81D',
   '#1ca78b',
   '#a73dba',
   '#808080'

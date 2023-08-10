@@ -62,8 +62,6 @@ import { ElMessage } from 'element-plus'
 import { $t } from 'src/boot/i18n'
 
 import NButton from 'src/components/NButton'
-
-import { getCompareShop } from './compare.js'
 export default {
   name: 'Compare',
   components: {
@@ -122,16 +120,18 @@ export default {
 
     function setToLocalstorage() {
       const market = route.query.Cpage || 'rakuten'
-      const value = encodeURIComponent(JSON.stringify(state.shopData))
+      const value = JSON.stringify(state.shopData)
       const key = market + 'NewShopIds'
-      document.cookie = `${key}=${value}; expires=Thu, 18 Dec 2043 12:00:00 GMT; path=/; secure: true`
+      localStorage.setItem(key, value)
     }
 
     function getFromLocalstorage() {
       const market = route.query.Cpage || 'rakuten'
 
       const key = market + 'NewShopIds'
-      state.shopData = getCompareShop(key)
+      state.shopData = localStorage.getItem(key)
+        ? JSON.parse(localStorage.getItem(key))
+        : []
     }
 
     function emitCompare() {
@@ -157,5 +157,5 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@import url("./shopCompare.css");
+@import url('./shopCompare.css');
 </style>

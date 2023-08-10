@@ -97,68 +97,84 @@ const api = axios.create({
   }
 })
 let authAlertCount = 0
-
+let BoxShow = false
 api.interceptors.response.use(
   (response) => {
     response.data.data = superLongPrivateKeyDecrypt(response.data.data)
     const excludeApi = [BASE_URL.GETALLAUTH]
-    if (
-      response.data.authVersion !== localStorage.getItem('-version') * 1 &&
-      !authAlertCount &&
-      !excludeApi.includes(response.config.url) &&
-      !JSON.parse(response.config.data).data.dl_type
-    ) {
-      authAlertCount++
+    if (!BoxShow) {
+      BoxShow = true
+      if (
+        response.data.authVersion !== localStorage.getItem('-version') * 1 &&
+        !authAlertCount &&
+        !excludeApi.includes(response.config.url) &&
+        !JSON.parse(response.config.data).data.dl_type
+      ) {
+        authAlertCount++
 
-      localStorage.removeItem('-htua')
-      localStorage.removeItem('shop-DateRange')
-      localStorage.removeItem('stat-DateRange')
-      localStorage.removeItem('-version')
-      window.location.reload(true)
+        localStorage.removeItem('-htua')
+        localStorage.removeItem('shop-DateRange')
+        localStorage.removeItem('stat-DateRange')
+        localStorage.removeItem('-version')
+        window.location.reload(true)
+      }
+      BoxShow = false
+      return Promise.resolve(response)
     }
-    return Promise.resolve(response)
   },
   (err) => {
     if (err.response?.data) {
-      if (err.response.config.responseType === 'arraybuffer') {
-        const enc = new TextDecoder('utf-8')
-        err.response.data =
-          JSON.parse(enc.decode(new Uint8Array(err.response.data))) || {}
-      }
-      const code = err.response.data.code
-      if ((code + '').match(/^3[0-9]*/g)) {
-        const url = encodeURI(
-          window.location.href.replace(process.env.BASEURL, '')
-        )
-        window.location.href = `${process.env.BASEURL}?redirect_url=${url}`
-      } else if ((code + '').match(/^4[0-9]*/g)) {
-        // ElMessage.error($t('$stat_params_error'))
-        messageBox($t('$stat_params_error'))
-      } else if ((code + '').match(/^6[0-9]*/g)) {
-        const excludeApi = [DASHBOARDURL.GETREPORTDATA]
-        if (!excludeApi.includes(err.response.config.url)) {
-          messageBox(err.response.data.message)
-          // ElMessage({
-          //   message: err.response.data.message,
-          //   type: 'error',
-          //   dangerouslyUseHTMLString: true
-          // })
+      if (!BoxShow) {
+        BoxShow = true
+        if (err.response.config.responseType === 'arraybuffer') {
+          const enc = new TextDecoder('utf-8')
+          err.response.data =
+            JSON.parse(enc.decode(new Uint8Array(err.response.data))) || {}
         }
-      } else if ((code + '').match(/^70003/g)) {
-        messageBox('接続タイムアウト')
-      } else {
-        messageBox($t('$stat_network_error'))
-        // ElMessage.error()
+        const code = err.response.data.code
+        if ((code + '').match(/^3[0-9]*/g)) {
+          const url = encodeURI(
+            window.location.href.replace(process.env.BASEURL, '')
+          )
+          window.location.href = `${process.env.BASEURL}?redirect_url=${url}`
+        } else if ((code + '').match(/^4[0-9]*/g)) {
+          messageBox($t('$stat_params_error'))
+            .then(() => {
+              BoxShow = false
+            })
+            .catch(() => {
+              BoxShow = false
+            })
+        } else if ((code + '').match(/^6[0-9]*/g)) {
+          const excludeApi = [DASHBOARDURL.GETREPORTDATA]
+          if (!excludeApi.includes(err.response.config.url)) {
+            messageBox(err.response.data.message)
+              .then(() => {
+                BoxShow = false
+              })
+              .catch(() => {
+                BoxShow = false
+              })
+          }
+        } else if ((code + '').match(/^70003/g)) {
+          messageBox('接続タイムアウト')
+            .then(() => {
+              BoxShow = false
+            })
+            .catch(() => {
+              BoxShow = false
+            })
+        } else {
+          messageBox($t('$stat_network_error'))
+            .then(() => {
+              BoxShow = false
+            })
+            .catch(() => {
+              BoxShow = false
+            })
+        }
       }
     }
-
-    // if (err.response.status === 504 || err.response.status === 404) {
-    //   console.error({ message: '服务器被吃了⊙﹏⊙∥' })
-    // } else if (err.response.status === 403) {
-    //   console.error({ message: '权限不足,请联系管理员!' })
-    // } else {
-    //   console.error({ message: '未知错误!' })
-    // }
     return Promise.reject(err)
   }
 )
