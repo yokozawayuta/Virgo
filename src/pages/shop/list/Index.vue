@@ -537,9 +537,13 @@ export default {
       deleteNoticeShopAPI(queryParams)
         .then((res) => {
           if (res.data.code === 20000) {
-            state.deletePlatformShopCodes.forEach((item) => {
-              state.compareRef.deleteShop(item)
-            })
+            if (state.needDeleteLocal) {
+              state.deletePlatformShopCodes.forEach((item) => {
+                state.compareRef.deleteShop(item)
+              })
+            } else {
+              state.needDeleteLocal = false
+            }
 
             apiDialogState.apiDialogHeader = ''
             let msg = ''
