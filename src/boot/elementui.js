@@ -1,9 +1,11 @@
 import VueGridLayout from 'vue-grid-layout'
 
 import 'element-plus/dist/index.css'
-import ElementPlus, { ElDialog } from 'element-plus'
+import ElementPlus from 'element-plus'
 import ja from 'element-plus/es/locale/lang/ja'
 import { boot } from 'quasar/wrappers'
+
+import ElDialogV2 from '../components/ElDialogV2'
 
 export default boot(({ app }) => {
   // something to do
@@ -13,8 +15,5 @@ export default boot(({ app }) => {
       locale: ja
     })
     .use(VueGridLayout)
-  console.log(ElDialog)
-
-  app.component(ElDialog)
-  console.log(app)
+  app.component('el-dialog-v2', ElDialogV2)
 })
