@@ -800,21 +800,61 @@ a {
       top: 5px;
     }
   }
-
-  .el-message-box__container {
-    color: black;
-    font-size: 14px;
-  }
-
-  .el-message-box__btns {
+}
+.n-dialog-warning.el-message-box {
+  border-radius: 10px;
+  background: #fff;
+  border: solid 1px #ccc;
+  color: #000;
+  box-shadow: 0 0px 14px 0px rgba(0, 0, 0, 0.4);
+  position: fixed;
+  top: 30vh;
+  min-width: 300px;
+  max-width: 500px;
+  left: calc(50% - 200px);
+  .el-message-box__header {
+    border-radius: 10px 10px 0 0;
+    background: #1062cb;
+    color: white;
+    display: flex;
+    font-size: 16px;
+    font-weight: 700;
+    height: 40px;
+    margin-right: 0;
     justify-content: center;
-
-    .el-button {
-      background-color: #f0ad4e;
-      border-color: #eea236;
-      color: black;
-      width: 120px;
+    padding: 8px 8px 8px 8px;
+  }
+  .el-message-box__title {
+    color: white;
+  }
+  .el-message-box__headerbtn {
+    .el-message-box__close {
+      color: white;
     }
+
+    top: 5px;
+  }
+  .el-button:first-child {
+    color: white;
+    border-color: #337ab7;
+    width: 60px;
+    background: #337ab7;
+    border-radius: 5px;
+  }
+}
+.el-message-box__container {
+  color: black;
+  font-size: 14px;
+}
+
+.el-message-box__btns {
+  justify-content: center;
+
+  .el-button {
+    background-color: #f0ad4e;
+    border-color: #eea236;
+    color: black;
+    width: 120px;
   }
 }
 

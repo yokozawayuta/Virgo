@@ -233,7 +233,7 @@ import { trim, cloneDeep } from 'lodash'
 import { getDefaultMaxPrice } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { warnMessageBox } from 'src/util/messagebox'
+import { messageBox, warnMessageBox } from 'src/util/messagebox'
 import { numFormat } from 'src/util/numFormat'
 
 import NDialog from 'src/components/NDialog.vue'
@@ -705,10 +705,7 @@ export default {
     function searchData() {
       if (props.tab === '7') {
         if (state.priceEnd * 1 > 1000000000) {
-          return warnMessageBox(
-            $t('$stat_priceEnd_max'),
-            $t('$stat_warn_title')
-          )
+          return messageBox($t('$stat_priceEnd_max'), $t('$stat_warn_title'))
         }
         if (state.differ_price <= 0) {
           return warnMessageBox(
