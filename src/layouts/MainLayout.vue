@@ -766,13 +766,17 @@ export default {
       allAuthLoaded.value = true
     }
     function clearLocalStorage() {
-      for (let i = 0; i < localStorage.length; i++) {
-        if (localStorage.key(i).includes('-htua')) {
-          localStorage.removeItem(localStorage.key(i))
-        }
-      }
-
+      localStorage.removeItem('-htua')
+      localStorage.removeItem('shop-DateRange')
+      localStorage.removeItem('stat-DateRange')
       localStorage.removeItem('-version')
+
+      localStorage.removeItem('rakutenproSearchCondition')
+      localStorage.removeItem('rakutenentSearchCondition')
+      localStorage.removeItem('yahooproSearchCondition')
+      localStorage.removeItem('yahooentSearchCondition')
+      localStorage.removeItem('amazonproSearchCondition')
+      localStorage.removeItem('amazonentSearchCondition')
     }
     async function getBaseAuth() {
       if (localStorage.getItem('-htua') != null) {
