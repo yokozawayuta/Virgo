@@ -203,7 +203,7 @@
       v-model="copyVisible"
       :title="$t('$dashboard_reportFrame_9')"
       :append-to-body="true"
-      class="report-dialog"
+      class="report-dialog report-dialog-dashboard"
     >
       <div class="blod-text">{{ $t('$dashboard_reportFrame_10') }}</div>
       <NInput v-model="copyReportTitle"></NInput>
@@ -211,17 +211,17 @@
       <template #footer>
         <div class="b-flex b-justify-end">
           <NButton
+            @click="() => setVisible('copyVisible', false)"
+            colorType="white"
+          >
+            {{ $t('$dashboard_reportFrame_12') }}
+          </NButton>
+          <NButton
             @click="() => debounceSetReport('copy')"
             colorType="blue"
             class="q-mr-xs"
           >
             {{ $t('$dashboard_reportFrame_11') }}
-          </NButton>
-          <NButton
-            @click="() => setVisible('copyVisible', false)"
-            colorType="white"
-          >
-            {{ $t('$dashboard_reportFrame_12') }}
           </NButton>
         </div>
       </template>
@@ -231,7 +231,7 @@
       v-model="renameVisible"
       :title="$t('$dashboard_reportFrame_13')"
       :append-to-body="true"
-      class="report-dialog"
+      class="report-dialog report-dialog-dashboard"
     >
       <div class="blod-text">{{ $t('$dashboard_reportFrame_10') }}</div>
       <NInput v-model="renameReportTitleVal" :maxlength="50"></NInput>
@@ -239,17 +239,17 @@
       <template #footer>
         <div class="b-flex b-justify-end">
           <NButton
+            @click="() => setVisible('renameVisible', false)"
+            colorType="white"
+          >
+            {{ $t('$dashboard_reportFrame_12') }}
+          </NButton>
+          <NButton
             @click="() => debounceSetReport('rename')"
             colorType="blue"
             class="q-mr-xs"
           >
             {{ $t('$dashboard_reportFrame_4') }}
-          </NButton>
-          <NButton
-            @click="() => setVisible('renameVisible', false)"
-            colorType="white"
-          >
-            {{ $t('$dashboard_reportFrame_12') }}
           </NButton>
         </div>
       </template>
@@ -259,7 +259,7 @@
       v-model="deleteVisible"
       :title="$t('$dashboard_reportFrame_14', { value: reportTitleVal })"
       :append-to-body="true"
-      class="report-dialog"
+      class="report-dialog report-dialog-dashboard"
       @close="setVisible('deleteVisible', false)"
     >
       <div class="blod-text">{{ $t('$dashboard_reportFrame_15') }}</div>
@@ -268,17 +268,13 @@
       <template #footer>
         <div class="b-flex b-justify-end">
           <NButton
-            @click="() => debounceDeleteReport()"
-            colorType="blue"
-            class="q-mr-xs"
-          >
-            {{ $t('$dashboard_reportFrame_17') }}
-          </NButton>
-          <NButton
             @click="() => setVisible('deleteVisible', false)"
             colorType="white"
           >
             {{ $t('$dashboard_reportFrame_12') }}
+          </NButton>
+          <NButton @click="() => debounceDeleteReport()" colorType="blue">
+            {{ $t('$dashboard_reportFrame_17') }}
           </NButton>
         </div>
       </template>
