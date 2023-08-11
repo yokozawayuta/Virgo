@@ -345,9 +345,9 @@ export default {
 
 .dialog-week-change {
   border: 1px solid #ccc;
-  padding: 1px 6px;
-  height: 23px;
-  line-height: 23px;
+  padding: 0px 6px;
+  height: 24px;
+  line-height: 20px;
   &:hover {
     cursor: pointer;
   }
