@@ -37,7 +37,7 @@
   </div>
   <el-dialog-v2
     :title="$t('$dashboard_grow_title10')"
-    class="growShop-dialog"
+    class="report-dialog report-dialog-dashboard"
     v-model="showDialog"
     style="width: 800px"
     :append-to-body="true"
