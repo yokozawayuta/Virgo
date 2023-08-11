@@ -43,7 +43,7 @@
         </template>
       </ChartFrame>
     </ResultFrame>
-    <el-dialog
+    <el-dialog-v2
       v-model="showDialog"
       :title="$t('$stat_route_change')"
       width="600px"
@@ -89,7 +89,7 @@
           {{ $t('$stat_hotShop') }}
         </span>
       </div>
-    </el-dialog>
+    </el-dialog-v2>
   </div>
 </template>
 <script>
@@ -153,11 +153,11 @@ export default {
                 dataColNum = item.data.length
                 item.data.forEach((items, index) => {
                   obj['data' + index] =
-                    prop.condition.showType === 'sales'
+                    prop.condition.show_type === 'sales'
                       ? items.sales
                       : items.num
                   obj.total +=
-                    prop.condition.showType === 'sales'
+                    prop.condition.show_type === 'sales'
                       ? items.sales * 1
                       : items.num * 1
                 })
@@ -196,7 +196,7 @@ export default {
       state.tableName = [
         {
           label:
-            prop.condition.showType === 'sales'
+            prop.condition.show_type === 'sales'
               ? $t('$stat_maker') +
                 '/' +
                 $t('$stat_sale') +
@@ -221,14 +221,14 @@ export default {
           state.tableName.push({
             label: str,
             fitColumn: false,
-            width: str.length * 12,
+            width: str.length * 14,
             prop: 'data' + index,
             render(h, scope) {
               return (
                 <div>
                   <span>
                     {numFormat(
-                      prop.condition.showType === 'sales'
+                      prop.condition.show_type === 'sales'
                         ? scope['data' + index] / 1000
                         : scope['data' + index]
                     )}
@@ -248,7 +248,7 @@ export default {
               <div>
                 <span>
                   {numFormat(
-                    prop.condition.showType === 'sales'
+                    prop.condition.show_type === 'sales'
                       ? scope.total / 1000
                       : scope.total
                   )}
@@ -301,7 +301,7 @@ export default {
 
         if (!values.every((value) => isNaN(value))) {
           // 可以求和的列
-          if (prop.condition.showType === 'sales') {
+          if (prop.condition.show_type === 'sales') {
             sumDic[column.property] = numFormat(
               values.reduce((prev, curr) => {
                 const value = Number(curr)
@@ -338,36 +338,36 @@ export default {
       const totalArr = []
       data.forEach((item) => {
         total +=
-          prop.condition.showType === 'sales' ? item.sales * 1 : item.num * 1
+          prop.condition.show_type === 'sales' ? item.sales * 1 : item.num * 1
         item.data.forEach((items, index) => {
           totalArr[index] =
             (totalArr[index] ? totalArr[index] : 0) +
-            (prop.condition.showType === 'sales'
+            (prop.condition.show_type === 'sales'
               ? items.sales * 1
               : items.num * 1)
         })
       })
       if (total > 100000000) {
         texts =
-          prop.condition.showType === 'sales'
+          prop.condition.show_type === 'sales'
             ? $t('$stat_item_million_total', {
                 value: numFormat(total / 1000000, 2)
               })
-            : $t('$stat_item_thousand_total', {
+            : $t('$stat_item_million_num', {
                 value: numFormat(total / 1000000, 2)
               })
       } else if (total > 100000) {
         texts =
-          prop.condition.showType === 'sales'
+          prop.condition.show_type === 'sales'
             ? $t('$stat_item_thousand_total', {
-                value: numFormat(total / 1000000, 2)
+                value: numFormat(total / 1000, 2)
               })
             : $t('$stat_item_thousand_num', {
-                value: numFormat(total / 1000000, 2)
+                value: numFormat(total / 1000, 2)
               })
       } else {
         texts =
-          prop.condition.showType === 'sales'
+          prop.condition.show_type === 'sales'
             ? $t('$stat_item_total', { value: numFormat(total) })
             : $t('$stat_item_num_total', { value: numFormat(total) })
       }
@@ -383,7 +383,7 @@ export default {
               '%)',
             totalArr[index] > 0
               ? numFormat(
-                  ((prop.condition.showType === 'sales'
+                  ((prop.condition.show_type === 'sales'
                     ? items.sales * 1
                     : items.num * 1) /
                     totalArr[index]) *

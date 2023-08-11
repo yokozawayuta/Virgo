@@ -84,14 +84,35 @@ export default {
             label: $t('$trend_table4')
           },
           {
-            value: 'num',
+            value: 'hot_item_num',
             label: $t('$trend_table8')
           }
         ]
       }
     })
+    if (props.tab === '5' || props.tab === '4') {
+      state.show_type = props.condition.show_type === 'sales' ? 'sales' : 'num'
+    } else {
+      state.show_type =
+        props.condition.show_type === 'sales' ? 'sales' : 'hot_item_num'
+    }
+    watch(
+      () => props.tab,
+      (newVal, oldVal) => {
+        if (props.tab === '5' || props.tab === '4') {
+          state.show_type =
+            props.condition.show_type === 'sales' ? 'sales' : 'num'
+        } else {
+          state.show_type =
+            props.condition.show_type === 'sales' ? 'sales' : 'hot_item_num'
+        }
+      },
+      {
+        immediate: true,
+        deep: true
+      }
+    )
     function searchData() {
-      console.log(state.show_type)
       emit('searchData')
     }
     return {

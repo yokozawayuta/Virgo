@@ -120,9 +120,9 @@ export default defineComponent({
           prop.data.title_change[index].value === 1 ||
           item.value === 1
         ) {
-          symbolSizes.push('12')
+          symbolSizes.push('15')
         } else {
-          symbolSizes.push('7')
+          symbolSizes.push('8')
         }
       })
 
@@ -130,6 +130,7 @@ export default defineComponent({
         const data = []
         item.trend?.forEach((i) => {
           const rank = i.rank === 0 ? 1005 : i.rank
+          // const rank = i.rank === 0 ? null : i.rank
           data.push(rank)
         })
         state.option.series.push({
@@ -179,6 +180,8 @@ export default defineComponent({
         textStyle: {
           color: 'black'
         },
+        backgroundColor: 'rgba(255,255,255,0.8)',
+        borderColor: 'rgba(255,255,255,0.8)',
         formatter: (params) => {
           const date = params[0].axisValue
           const ads =
@@ -192,26 +195,32 @@ export default defineComponent({
 
           let html = `<div style="color:black; font-weight:700; font-size: 12px;"><div>${date}:</div><table>`
           params.forEach((item) => {
-            html += `<tr><td style="color:${item.color}">${
-              item.seriesName
-            }</td><td align="right">${
-              item.data <= 1000 ? `${item.data}位` : $t('$outOfRange')
+            html += `<tr><td style="color:${item.color}">${item.seriesName}</td>
+            <td style="width:5px">&nbsp;</td>
+            <td align="right" style="font-size: 14px;">${
+              item.data < 1005 ? `${item.data}位` : $t('$outOfRange')
             }</td></tr>`
           })
           if (hasAds[params[0].dataIndex] === 1) {
             html += `<tr><td style="font-weight: bold;">
               ${$t('$advertisement')}
-            </td><td align="right">${ads}</td></tr>`
+            </td
+            <td style="width:5px">&nbsp;</td>
+            ><td align="right">${ads}</td></tr>`
           }
           if (hasRename[params[0].dataIndex] === 1) {
             html += `<tr><td style="font-weight: bold;">
               ${$t('$trackTypeTitle')}
-              </td><td align="right">${rename}</td></tr>`
+              </td>
+              <td style="width:5px">&nbsp;</td>
+              <td align="right">${rename}</td></tr>`
           }
           if (hasInventory[params[0].dataIndex] === 0) {
             html += `<tr><td style="font-weight: bold;">
               ${$t('$inventory')}
-              </td><td align="right">${inventory}</td></tr>`
+              </td>
+              <td style="width:5px">&nbsp;</td>
+              <td align="right">${inventory}</td></tr>`
           }
           html += '</table></div>'
           return html
@@ -263,7 +272,6 @@ export default defineComponent({
         }
       ]
       setOption(mergedOption)
-
       init()
     }
 

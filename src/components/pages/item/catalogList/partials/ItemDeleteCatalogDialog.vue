@@ -1,6 +1,6 @@
 <template>
   <div id="dialog">
-    <el-dialog
+    <el-dialog-v2
       v-model="isShow"
       :title="$t('$caution')"
       :width="width"
@@ -80,7 +80,7 @@
           </el-button>
         </span>
       </template>
-    </el-dialog>
+    </el-dialog-v2>
   </div>
 </template>
 <script>

@@ -58,7 +58,10 @@
       <div class="search-condition">
         <span class="title">{{ $t('$stat_search_key') }}</span>
         <div class="keyWord">
-          <el-input v-model="keyword.key" :placeholder="placeholder"></el-input>
+          <el-input
+            v-model="keyword.key"
+            :placeholder="placeholderValue"
+          ></el-input>
         </div>
       </div>
     </el-col>
@@ -92,6 +95,7 @@
     <el-col :span="4">
       <NStatSelect
         :title="$t('$stat_maker_num')"
+        :disabled="disabled"
         size="4"
         v-model="maker_num"
         :dataList="makerList"
@@ -229,7 +233,7 @@ import { trim, cloneDeep } from 'lodash'
 import { getDefaultMaxPrice } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { warnMessageBox } from 'src/util/messagebox'
+import { messageBox } from 'src/util/messagebox'
 import { numFormat } from 'src/util/numFormat'
 
 import NDialog from 'src/components/NDialog.vue'
@@ -275,8 +279,26 @@ export default {
       ],
       keyword: {},
       keywordList: '',
-      showKey: false
+      showKey: false,
+      disabled: false
     })
+    watch(
+      () => props.condition.maker_title,
+      (newVal, oldVal) => {
+        console.log(props.condition.maker_title)
+        if (props.condition.maker_title) {
+          state.maker_num = 1
+          state.disabled = true
+        } else {
+          state.maker_num = cloneDeep(props.condition.maker_num) || 10
+          state.disabled = false
+        }
+      },
+      {
+        deep: true,
+        immediate: true
+      }
+    )
     state.keyword = props.condition.keyword
       ? cloneDeep(props.condition.keyword)
       : {
@@ -604,6 +626,29 @@ export default {
         })
       }
     }
+    const placeholderValue = computed(() => {
+      let str = ''
+      if (props.tab === '5') {
+        if (
+          props.condition.market !== 'amazon' &&
+          props.condition.market !== 'amazontree'
+        ) {
+          str = $t('$stat_placholder_item')
+        } else {
+          str = $t('$stat_key_placholder1')
+        }
+      } else if (props.tab === '3') {
+        if (
+          props.condition.market !== 'amazon' &&
+          props.condition.market !== 'amazontree'
+        ) {
+          str = $t('$stat_placholder_jan')
+        } else {
+          str = $t('$stat_key_placholder')
+        }
+      }
+      return str
+    })
     watch(
       () => isChange,
       (newVal, oldVal) => {
@@ -660,24 +705,15 @@ export default {
     function searchData() {
       if (props.tab === '7') {
         if (state.priceEnd * 1 > 1000000000) {
-          return warnMessageBox(
-            $t('$stat_priceEnd_max'),
-            $t('$stat_warn_title')
-          )
+          return messageBox($t('$stat_priceEnd_max'), $t('$stat_warn_title'))
         }
         if (state.differ_price <= 0) {
-          return warnMessageBox(
-            $t('$stat_messageError1'),
-            $t('$stat_warn_title')
-          )
+          return messageBox($t('$stat_messageError1'), $t('$stat_warn_title'))
         } else if (state.differ_price % 100 > 0) {
-          return warnMessageBox(
-            $t('$stat_messageError'),
-            $t('$stat_warn_title')
-          )
+          return messageBox($t('$stat_messageError'), $t('$stat_warn_title'))
         }
         if (state.priceStart * 1 > state.priceEnd * 1) {
-          return warnMessageBox(
+          return messageBox(
             $t('$stat_priceEnd_placeholder1'),
             $t('$stat_warn_title')
           )
@@ -686,7 +722,7 @@ export default {
           state.differ_price * 1 >=
           state.priceEnd * 1 - state.priceStart * 1
         ) {
-          return warnMessageBox(
+          return messageBox(
             $t('$stat_differPrice_error'),
             $t('$stat_warn_title')
           )
@@ -805,7 +841,8 @@ export default {
       openDialog,
       deleteKey,
       setKeyWord,
-      getKeyWord
+      getKeyWord,
+      placeholderValue
     }
   }
 }

@@ -208,5 +208,7 @@ export default {
   $confirmDelete3:
     '続行しますか？<br/>(削除可能な商品は削除され、削除不可能な商品がある場合は、フォルダは削除されません)。',
   $rakutenPointDescription:
-    '赤く表示されるものは「楽天スーパーDEAL」によるポイントバック、それ以外は通常購入のポイント倍率になります'
+    '赤く表示されるものは「楽天スーパーDEAL」によるポイントバック、それ以外は通常購入のポイント倍率になります',
+  $nowSearchingByAsin: 'ASINを検索します',
+  $nowNoticingByAsin: 'ASINが特定できました、追跡処理を行ないます'
 }

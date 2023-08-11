@@ -28,12 +28,17 @@ export default defineComponent({
     ItemCompareDailyCondition,
     ItemCompareDailyChart
   },
+  props: {
+    uniqueItemCodes: {
+      default: []
+    }
+  },
   provides: ['dateStart', 'dateEnd', 'monthlySalesResult', 'trendRankResult'],
-  setup(_, { emit }) {
+  setup(prop, { emit }) {
     const route = useRoute()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
-      uniqueItemCodes: history.state.uniqueItemCodes
+      uniqueItemCodes: prop.uniqueItemCodes
     })
     const trendDailySalesRef = ref('')
     provide('trendDailySales', trendDailySalesRef)

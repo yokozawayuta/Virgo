@@ -26,21 +26,14 @@
   </ConditionFrame>
 </template>
 <script>
-import {
-  defineComponent,
-  reactive,
-  toRefs,
-  watch,
-  onMounted,
-  inject
-} from 'vue'
+import { defineComponent, reactive, toRefs, watch, inject, computed } from 'vue'
 import { useRoute } from 'vue-router'
 
+import store from 'src/store/index.js'
 import { getMonthsInRange } from 'src/util/date.js'
 
 import { ConditionFrame, NButton } from 'src/components/'
 import NSelect from 'src/components/form/NSelect'
-
 export default defineComponent({
   name: 'RankingCondition',
   components: {
@@ -61,10 +54,22 @@ export default defineComponent({
       monthOption: []
     })
 
+    // OtherPeriod 過去14ヶ月分を表示
+    const OtherPeriod = computed(() =>
+      store.getters['example/getAllAuthPro']('OtherPeriod')
+    )
+    const lastMax = () => {
+      if (OtherPeriod.value) {
+        return 13
+      } else {
+        return 5
+      }
+    }
+
     const generateMonthOption = () => {
       const now = new Date()
       const last14Month = new Date()
-      last14Month.setMonth(last14Month.getMonth() - 13)
+      last14Month.setMonth(last14Month.getMonth() - lastMax())
       const range = getMonthsInRange(last14Month, now)
       state.monthOption = range.map((item) => {
         return {
@@ -81,7 +86,8 @@ export default defineComponent({
       const endDate = new Date(year, month, 1)
       const today = new Date()
       const oneDay = 24 * 60 * 60 * 1000
-      const twoDaysAgo = new Date(today.getTime() - 1 * oneDay)
+      const timeZone = 9 * 60 * 60 * 1000
+      const twoDaysAgo = new Date(today.getTime() - 2 * oneDay + timeZone)
       const startStr = startDate.toISOString().substr(0, 10)
       const endStr = endDate.toISOString().substr(0, 10)
       const twoDaysAgoStr = twoDaysAgo.toISOString().substr(0, 10)
@@ -114,10 +120,6 @@ export default defineComponent({
         }
       }
     )
-
-    onMounted(() => {
-      //
-    })
 
     return {
       getMonthDateRange,

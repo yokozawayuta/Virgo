@@ -1,8 +1,8 @@
 <template>
-  <div class="condition-history" @click="openDialog">
+  <!-- <div class="condition-history" @click="openDialog">
     <i class="fas fa-history"></i>
-  </div>
-  <el-dialog v-model="showDialog" title="" width="800px" :show-close="false">
+  </div> -->
+  <el-dialog-v2 v-model="showDialog" title="" width="800px" :show-close="false">
     <p
       @click="selectCondition(item)"
       v-for="(item, index) in consitionlist"
@@ -11,7 +11,7 @@
     >
       {{ item }}
     </p>
-  </el-dialog>
+  </el-dialog-v2>
   <div class="main-content">
     <div class="left-content">
       <p class="category-search">
@@ -71,6 +71,7 @@
                 :condition="condition"
                 @changeCondition="changeCondition"
                 @searchData="searchData"
+                ref="topConditionRef"
               ></EntTopCondition>
             </ConditionFrame>
           </div>
@@ -199,6 +200,7 @@ export default {
       janItemRef: null,
       asinItemRef: null,
       priceRef: null,
+      topConditionRef: null,
       showDialog: false,
       breadCrumb: [],
       condition: {},
@@ -425,10 +427,16 @@ export default {
         await state.conditionRef.nextCid(params.info.cid_path)
       } else if (params.segmentType === 'maker') {
         state.condition.maker_title = params.info.maker_title
+        state.topConditionRef.segment_type = 'category'
+        state.condition.segment_type = 'category'
       } else if (params.segmentType === 'age') {
         state.condition.age = params.info.age_key
+        state.topConditionRef.segment_type = 'category'
+        state.condition.segment_type = 'category'
       } else if (params.segmentType === 'gender') {
         state.condition.gender = params.info.gender_key
+        state.topConditionRef.segment_type = 'category'
+        state.condition.segment_type = 'category'
       } else if (params.segmentType === 'price_segment') {
         state.condition.price_start = params.info.price_start
         state.condition.price_end = params.info.price_end

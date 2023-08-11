@@ -337,7 +337,7 @@ export default {
             myChart.on('click', function (params) {
               if (params.data.item_code) {
                 window.open(
-                  `${process.env.BASEURL}/v/shop/detail/itemList?Cpage=${
+                  `${process.env.BASEURL}/v/shop/itemList?Cpage=${
                     state.market
                   }&platform_shop_code=${encodeURIComponent(
                     state.platform_shop_code

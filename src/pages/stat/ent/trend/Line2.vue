@@ -43,6 +43,8 @@ import {
 
 import ChartFrame from 'src/components/ChartFrame'
 import Tooltip from 'src/components/Tooltip'
+
+import { symbolList } from '../../component/lineSymbol.js'
 export default {
   name: 'Line2',
   components: {
@@ -183,7 +185,8 @@ export default {
         xAxisHasGened = true
         seriesData.push({
           name: item.title,
-          data: trendArr
+          data: trendArr,
+          ...symbolList[index % 5]
         })
       })
 
@@ -246,7 +249,7 @@ export default {
       const mergedOption = getOption()
 
       mergedOption.series[option.series.length - 1].itemStyle = {
-        normal: { color: '#000', lineStyle: { type: 'dotted' } }
+        normal: { color: '#000', lineStyle: { type: 'dotted', width: 4 } }
       }
 
       mergedOption.yAxis.axisLabel.formatter = function (item) {

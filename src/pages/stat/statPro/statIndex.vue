@@ -59,7 +59,7 @@
                 :monthOption="monthOption"
                 :condition="condition"
                 @changeCondition="changeCondition"
-                @searchData="getReload"
+                @searchData="searchData"
               ></ProTopCondition>
             </ConditionFrame>
           </div>
@@ -180,7 +180,6 @@ export default {
     if (list.length > 0) {
       state.condition = list[list.length - 1]
     }
-
     const isSimple = store.getters['example/getAllAuthPro'](
       'StatSimpleController'
     )
@@ -238,7 +237,6 @@ export default {
     function switchTab(type) {
       state.tab = type
       const isMac = /macintosh|mac os x/i.test(navigator.userAgent)
-      console.log(isMac)
       if (
         (keyDownKey.value === 17 && !isMac) ||
         (keyDownKey.value === 43 && isMac)
@@ -422,12 +420,8 @@ export default {
           state.hotItemRef.getDate('')
         })
       } else if (state.tab === '1') {
-        nextTick(async () => {
-          if (state.scaleRef?.conditionFinish) {
-            state.scaleRef.getData()
-          } else {
-            state.scaleRef.getData()
-          }
+        nextTick(() => {
+          state.scaleRef.getData()
         })
       } else if (state.tab === '2') {
         nextTick(async () => {
@@ -457,14 +451,19 @@ export default {
 
     async function changeCid(param) {
       if (!param.unique_key) {
-        state.condition.cid_path = param.cid_path
-        state.conditionRef.setCurrentKey(null)
-        Object.keys(state.conditionRef.treeRef.store.nodesMap).forEach(
-          (key) => {
-            state.conditionRef.treeRef.store.nodesMap[key].expanded = false
-          }
-        )
-        searchData([param])
+        // state.condition.cid_path = param.cid_path
+        // state.conditionRef.setCurrentKey(null)
+        // Object.keys(state.conditionRef.treeRef.store.nodesMap).forEach(
+        //   (key) => {
+        //     state.conditionRef.treeRef.store.nodesMap[key].expanded = false
+        //   }
+        // )
+        // searchData([param])
+        state.conditionRef.clickAll()
+        state.tab = '1'
+        if (isSimple) {
+          state.tab = '2'
+        }
       } else {
         const data = state.conditionRef.getCurrentNode(param.unique_key).data
         const node = state.conditionRef.getCurrentNode(param.unique_key)

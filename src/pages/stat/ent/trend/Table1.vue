@@ -104,6 +104,7 @@ export default {
           dataTmp.push(props.data.total_data.category_sum)
           dataTmp.push(props.data.total_data.category_sum_cut)
         } else {
+          dataTmp.push(props.data.total_data.top_sum)
           dataTmp.push(props.data.total_data.other_sum)
           dataTmp.push(props.data.total_data.category_sum)
           dataTmp.push(props.data.total_data.category_sum_cut)

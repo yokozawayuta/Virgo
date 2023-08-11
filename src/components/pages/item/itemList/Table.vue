@@ -128,7 +128,6 @@ import {
   getCatalogList,
   deleteItems,
   moveItem,
-  // ITEM_URL,
   RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
@@ -172,11 +171,6 @@ export default defineComponent({
     ItemConfirmDialog,
     ItemNoticePanel,
     ItemCompare
-  },
-  props: {
-    filterKeywordRef: {
-      default: ''
-    }
   },
   injects: [
     'showDialog',
@@ -251,6 +245,14 @@ export default defineComponent({
                       message: $t('$compare_info3'),
                       type: 'warning'
                     })
+                    if (pickupItems.value?.length > 0) {
+                      localStorage.setItem(
+                        state.market + 'CompareItems',
+                        JSON.stringify(pickupItems.value)
+                      )
+                      state.compareRef.getFromLocalstorage()
+                      state.compareRef.open()
+                    }
                   }
                 }
               })
@@ -286,8 +288,7 @@ export default defineComponent({
                 {
                   href: scope.item_url,
                   target: '_blank',
-                  class: 'table-title',
-                  title: trimmed
+                  class: 'table-title'
                 },
                 [
                   h(Vhtml, {
@@ -1135,17 +1136,7 @@ export default defineComponent({
       nextTick(() => {
         generateNgList(data)
       })
-      // filter word
-      if (prop.filterKeywordRef !== '') {
-        const filtered = data.filter(
-          (data) =>
-            data.item_title.includes(prop.filterKeywordRef) ||
-            data.item_url.includes(prop.filterKeywordRef)
-        )
-        return filtered
-      } else {
-        return data
-      }
+      return data
     }
 
     const getAllAuthPro = (auth) => {
@@ -1200,6 +1191,13 @@ export default defineComponent({
       )
     }
 
+    const isCancel = () => {
+      if (route.query?.catalogName) {
+        return true
+      } else {
+        return false
+      }
+    }
     const {
       loading,
       curPage,
@@ -1212,8 +1210,12 @@ export default defineComponent({
       step: 1,
       apiFunc: getItemList,
       params,
-      resultFunc: resultFunction
+      resultFunc: resultFunction,
+      cancelMountedQuery: isCancel()
     })
+    if (isCancel) {
+      fetchItemData('search', route.query.catalogName)
+    }
 
     return {
       TrialTask,
@@ -1226,9 +1228,9 @@ export default defineComponent({
       pageSize,
       tableData,
       totalNum,
-      itemLimit,
       resData,
       queryData,
+      itemLimit,
       openDialog,
       delItem,
       itemMoveToFolder,

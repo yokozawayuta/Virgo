@@ -1,9 +1,13 @@
 <template>
-  <div class="mainBox">
+  <div>
     <ResultFrame>
       <div>
         <el-row>
-          <el-col :span="4" v-for="(item, index) in resultList" :key="index">
+          <el-col
+            :span="item.span"
+            v-for="(item, index) in resultList"
+            :key="index"
+          >
             <Total
               :title="item.title"
               :value="item.value"
@@ -125,6 +129,7 @@ export default {
                   ? $t('$stat_k_money_unit')
                   : $t('$stat_k_mum_unit')),
               value: 0,
+              span: 5,
               msg: $t('$hotShop_index2')
             },
             {
@@ -133,12 +138,13 @@ export default {
                 (prop.condition.show_type === 'sales'
                   ? $t('$stat_k_money_unit')
                   : $t('$stat_k_mum_unit')),
-              value: 0
+              value: 0,
+              span: 5
             },
-            { title: $t('$stat_share'), value: 0 },
-            { title: $t('$stat_shop_num'), value: 0 },
-            { title: $t('$stat_item_num'), value: 0 },
-            { title: $t('$stat_avg_price'), value: 0 }
+            { title: $t('$stat_share'), value: 0, span: 3 },
+            { title: $t('$stat_shop_num'), value: 0, span: 3 },
+            { title: $t('$stat_item_num'), value: 0, span: 4 },
+            { title: $t('$stat_avg_price'), value: 0, span: 4 }
           ]
           state.resultList[0].value =
             prop.condition.show_type === 'sales'
@@ -198,13 +204,15 @@ export default {
               return (
                 <div style="display:flex;flex-flow: row nowarp; alige-item: flex-start;justify-content:flex-start;">
                   <img src={scope.item_image} width="60" height="60" />
-                  <span
-                    style="margin-left: 20px;"
+                  <a
+                    style="margin-left: 20px;flex:1;width:0;"
+                    class="shop-hover-underline line-clamp-4"
+                    target="_blank"
                     title={scope.title}
-                    class="line-clamp-4"
+                    href={scope.item_url}
                   >
                     {scope.title}
-                  </span>
+                  </a>
                 </div>
               )
             }
@@ -356,6 +364,7 @@ export default {
       arr.forEach((item) => {
         const obj = {
           index: item.index,
+          item_url: item.info.item_url,
           item_image: item.info.item_image,
           title: item.title?.substring(0, 200),
           maker_title: item.info.maker_title,

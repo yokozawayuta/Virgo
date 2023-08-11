@@ -28,7 +28,7 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive, ref } from 'vue'
+import { defineComponent, onMounted, reactive, ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
@@ -40,6 +40,7 @@ import {
   getRelationAsins
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 import { arrayToString, getAddDate, downloadCsv, downloadExcel } from 'src/util'
 import { getMonthsInRange } from 'src/util/date.js'
 
@@ -76,6 +77,25 @@ export default defineComponent({
       arrayToString(route.query?.unique_item_code) || ''
     )
 
+    // OtherPeriod 過去14ヶ月分を表示
+    const OtherPeriod = computed(() =>
+      store.getters['example/getAllAuthPro']('OtherPeriod')
+    )
+    const lastMaxMonth = () => {
+      if (OtherPeriod.value) {
+        return 13
+      } else {
+        return 5
+      }
+    }
+    const lastMaxDay = () => {
+      if (OtherPeriod.value) {
+        return 420
+      } else {
+        return 150
+      }
+    }
+
     const conditionState = reactive({
       market,
       date_type: 'day',
@@ -85,16 +105,17 @@ export default defineComponent({
       endDate: dateEnd
     })
 
-    const thisYear = new Date(dayjs(dateStart).format('YYYY-MM'))
-    const lastYear = getAddDate(thisYear, 'year', -1)
+    const thisYearDateEnd = new Date(dayjs(dateEnd).format('YYYY-MM'))
+    const last14Month = new Date()
+    last14Month.setMonth(last14Month.getMonth() - lastMaxMonth())
 
     const monthlyConditionState = reactive({
       market,
       date_type: 'month',
       unique_item_code: uic,
-      startDate: dayjs(lastYear).format('YYYY-MM'),
-      endDate: dayjs(thisYear).format('YYYY-MM'),
-      options: getMonthsInRange(lastYear, dateEnd)
+      startDate: dayjs(last14Month).format('YYYY-MM'),
+      endDate: dayjs(thisYearDateEnd).format('YYYY-MM'),
+      options: getMonthsInRange(last14Month, dateEnd)
     })
 
     const itemState = reactive({
@@ -119,7 +140,7 @@ export default defineComponent({
 
     const getItemsAsin = async () => {
       const toDay = new Date()
-      const last420Day = getAddDate(toDay, 'day', -420)
+      const last420Day = getAddDate(toDay, 'day', -lastMaxDay())
       const params = {
         unique_item_code: conditionState.unique_item_code,
         date_type: 'day',
@@ -161,6 +182,8 @@ export default defineComponent({
       const info = data.data.info
       itemState.itemTitle = info.item_title
       itemState.itemImage = info.item_image
+        ? info.item_image.replace('_AC_US60_da.', '')
+        : ''
       itemState.itemUrl = info.item_url
       itemState.asin = info.asin
       itemState.price = info.price

@@ -322,6 +322,7 @@ export default {
       marketingTableRef: null,
       activeTab: route.path.indexOf('shop') > -1 ? 'shop' : 'marketing',
       deletePlatformShopCodes: [],
+      needDeleteLocal: false,
       shopCodes: [],
       shopName: '',
       breadCrumb: []
@@ -502,7 +503,7 @@ export default {
       })
     }
 
-    function showDeleteShopDialog(params) {
+    function showDeleteShopDialog(params, type) {
       if (params.length === 0) {
         apiDialogState.apiDialogHeader = $t('$shop_search_38')
         apiDialogState.apiDialogMsg = $t('$shop_list_17')
@@ -511,6 +512,11 @@ export default {
         }
         dialogState.apiDialogShow = true
       } else {
+        if (type === 'shop') {
+          state.needDeleteLocal = true
+        } else {
+          state.needDeleteLocal = false
+        }
         state.deletePlatformShopCodes = params
         dialogState.deleteDialogShow = true
       }
@@ -531,6 +537,14 @@ export default {
       deleteNoticeShopAPI(queryParams)
         .then((res) => {
           if (res.data.code === 20000) {
+            if (state.needDeleteLocal) {
+              state.deletePlatformShopCodes.forEach((item) => {
+                state.compareRef.deleteShop(item)
+              })
+            } else {
+              state.needDeleteLocal = false
+            }
+
             apiDialogState.apiDialogHeader = ''
             let msg = ''
             if (res.data.data.result > 0) {

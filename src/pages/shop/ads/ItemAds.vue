@@ -80,8 +80,8 @@ import ResultFrame from 'src/components/ResultFrame'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 import NSelect from 'src/components/form/NSelect.vue'
 
+import { initDate } from '../commonJs/date.js'
 import { getAdTypeList } from '../commonJs/shopAdType'
-import { getLocal } from '../list/compare/compare'
 export default {
   //   路由接收参数 platform_shop_code, ad_type, date_start, date_end,unique_item_code
   components: {
@@ -95,6 +95,7 @@ export default {
   setup() {
     const route = useRouter()
     const state = reactive({
+      ...initDate(route.query?.Cpage || 'rakuten'),
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tableName: [],
       tableData: [],
@@ -107,13 +108,6 @@ export default {
       adType: '',
       adType1: 'all',
       loading: true,
-      date: route.currentRoute.value.query?.date || '',
-      dateStart: route.currentRoute.value.query?.date_start
-        ? route.currentRoute.value.query?.date_start
-        : '',
-      dateEnd: route.currentRoute.value.query?.date_end
-        ? route.currentRoute.value.query?.date_end
-        : '',
       unique_item_code: route.currentRoute.value.query?.unique_item_code
         ? decodeURIComponent(route.currentRoute.value.query?.unique_item_code)
         : '',
@@ -157,64 +151,6 @@ export default {
     } else {
       state.adType = 1
     }
-    function getDisabledDate(time) {
-      const date = new Date(time)
-      const year = date.getFullYear()
-      const month = date.getMonth() //
-      const day2 = new Date(year, month + 1, 0)
-      const a = dayjs(`${year}-${month}-01`).format('YYYY-MM-DD')
-      const b = dayjs(
-        `${day2.getFullYear()}-${day2.getMonth() + 1}-${day2.getDate()}`
-      ).format('YYYY-MM-DD')
-      return [a, b]
-    }
-    if (!state.dateStart && state.date) {
-      state.dateStart = getDisabledDate(state.date)[0]
-      state.dateEnd = getDisabledDate(state.date)[1]
-      if (
-        new Date(state.dateEnd) >
-        new Date(getLocal('shop-dateRange').dayRange.end)
-      ) {
-        state.dateEnd = getLocal('shop-dateRange').dayRange.end
-      }
-    } else {
-      if (
-        !state.dateStart ||
-        new Date(state.dateStart).getTime() <
-          new Date(getLocal('shop-dateRange').dayRange.start).getTime() ||
-        new Date(state.dateStart).getTime() >
-          new Date(getLocal('shop-dateRange').dayRange.end).getTime()
-      ) {
-        state.dateStart = dayjs(
-          new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)
-        ).format('YYYY-MM-DD')
-        if (
-          new Date(state.dateStart).getTime() >
-          new Date(state.dateEnd).getTime()
-        ) {
-          state.dateEnd = state.dateStart
-        }
-      }
-      if (
-        !state.dateEnd ||
-        new Date(state.dateEnd).getTime() >
-          new Date(getLocal('shop-dateRange').dayRange.end).getTime() ||
-        new Date(state.dateEnd).getTime() <
-          new Date(getLocal('shop-dateRange').dayRange.start).getTime()
-      ) {
-        const now = new Date()
-        state.dateEnd = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format(
-          'YYYY-MM-DD'
-        )
-        if (
-          new Date(state.dateStart).getTime() >
-          new Date(state.dateEnd).getTime()
-        ) {
-          state.dateEnd = state.dateStart
-        }
-      }
-    }
-
     const params = reactive({
       ad_type: state.adType === '' ? '' : state.adType + '-' + state.adType1,
       date_start: state.dateStart,

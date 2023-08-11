@@ -35,9 +35,9 @@
       </em>
     </div>
   </div>
-  <el-dialog
+  <el-dialog-v2
     :title="$t('$dashboard_grow_title10')"
-    class="growShop-dialog"
+    class="report-dialog report-dialog-dashboard"
     v-model="showDialog"
     style="width: 800px"
     :append-to-body="true"
@@ -56,7 +56,7 @@
       :tableData="dialogArr"
       class="max-table2"
     ></NTable>
-  </el-dialog>
+  </el-dialog-v2>
 </template>
 <script>
 import { onMounted, reactive, toRefs } from 'vue'

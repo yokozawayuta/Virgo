@@ -7,7 +7,6 @@
       @download="handleDownload"
       @research="handleResearch"
       class="q-mt-md"
-      :showDlall="!!condition.cid_path"
     ></Bar1>
     <Pie1
       v-if="!isSimple && finish && !loading"
@@ -15,7 +14,6 @@
       :showType="dataShowType"
       @download="handleDownload"
       class="q-mt-md"
-      :showDlall="!!condition.cid_path"
     ></Pie1>
     <Table1
       v-if="!isSimple && finish && !loading"
@@ -25,7 +23,6 @@
       :title="title"
       :market="condition.market"
       class="q-mt-md"
-      :showDlall="!!condition.cid_path"
     ></Table1>
   </ResultFrame>
 </template>
@@ -65,11 +62,11 @@ export default {
       const params = {
         ...props.condition,
         segment_type: 'category',
-        show_type:
-          props.condition.show_type === 'num' ? 'hot_item_num' : 'sales'
+        show_type: props.condition.show_type
       }
       state.data = {}
-      state.dataShowType = props.condition.show_type
+      state.dataShowType =
+        props.condition.show_type === 'hot_item_num' ? 'num' : 'sales'
       state.loading = true
       state.finish = false
       getScaleData(params)
@@ -88,8 +85,7 @@ export default {
       const params = {
         ...props.condition,
         segment_type: 'category',
-        show_type:
-          props.condition.show_type === 'num' ? 'hot_item_num' : 'sales',
+        show_type: props.condition.show_type,
         dl_type: type
       }
       NDownLoad(params, STAT_URL.GETSCALEDATA, type)

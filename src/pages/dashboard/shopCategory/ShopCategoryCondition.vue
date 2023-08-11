@@ -81,7 +81,7 @@ import { reactive, toRefs, toRaw, ref, watch } from 'vue'
 
 import { getNoticeShopList } from 'src/api/dashboard.js'
 import { $t } from 'src/boot/i18n'
-import { dateIsSameOrBefore, dayRangInWeek, weekIsNotFuture } from 'src/util'
+import { dateIsSameOrBefore, weekIsNotFuture } from 'src/util'
 
 import Category from '../compentent/category.vue'
 import WeekPicker from './WeekPicker'
@@ -141,7 +141,7 @@ export default {
               callback(new Error($t('$compare_info7')))
             }
             if (
-              !dayRangInWeek(
+              !weekChange(
                 condition.fixed_date_start,
                 condition.fixed_date_end,
                 14
@@ -337,6 +337,57 @@ export default {
 
     function getCategory(cid) {
       condition.cid_path = cid
+    }
+    function weekChange(dateStart, dateEnd, weekDay) {
+      let diff = 0
+      if (dateEnd.substring(0, 4) === dateStart.substring(0, 4)) {
+        diff = dateEnd - dateStart + 1
+      } else if (dateEnd.substring(0, 4) - dateStart.substring(0, 4) === 1) {
+        const { week } = getYearWeek(dateStart.substring(0, 4) + '-12-31')
+        diff =
+          week - dateStart.substring(4, 6) + dateEnd.substring(4, 6) * 1 + 1
+      } else {
+        return false
+      }
+      console.log(diff)
+      if (diff > weekDay) {
+        return false
+      } else {
+        return true
+      }
+    }
+    function getYearWeek(dateString) {
+      const da = dateString // 日期格式2015-12-30
+      // 当前日期
+      const date1 = new Date(
+        da.substring(0, 4),
+        parseInt(da.substring(5, 7)) - 1,
+        da.substring(8, 10)
+      )
+      // 1月1号
+      const date2 = new Date(da.substring(0, 4), 0, 1)
+      // 获取1月1号星期（以周一为第一天，0周一~6周日）
+      let dateWeekNum = date2.getDay() - 1
+      if (dateWeekNum < 0) {
+        dateWeekNum = 6
+      }
+      if (dateWeekNum < 4) {
+        // 前移日期
+        date2.setDate(date2.getDate() - dateWeekNum)
+      } else {
+        // 后移日期
+        date2.setDate(date2.getDate() + 7 - dateWeekNum)
+      }
+      const d = Math.round((date1.valueOf() - date2.valueOf()) / 86400000)
+      if (d < 0) {
+        const date3 = date1.getFullYear() - 1 + '-12-31'
+        return getYearWeek(date3)
+      } else {
+        // 得到年数周数
+        const year = date1.getFullYear()
+        const week = Math.ceil((d + 1) / 7)
+        return { year, week }
+      }
     }
 
     return {

@@ -56,11 +56,11 @@ export const statScatterOption = function (data) {
       itemHeight: 10,
       itemWidth: 10,
       itemGap: 7,
-      left: 60,
+      left: 50,
       top: 360 + 16 * (setSeries.length > 13 ? 0 : 13 - setSeries.length),
       bottom: 40,
       formatter: function (name) {
-        name = name.substr(0, name.length - 1)
+        name = name.substr(0, name.length)
         return name.length > 100 ? name.slice(0, 100) + '...' : name
       },
       tooltip: {
@@ -80,7 +80,7 @@ export const statScatterOption = function (data) {
       }
     },
     grid: {
-      left: '3%',
+      left: 50,
       right: '5%',
       top: 20,
       bottom: 360 - 16 * (setSeries.length > 13 ? 0 : 13 - setSeries.length),
@@ -113,6 +113,7 @@ export const statScatterOption = function (data) {
       name: '販売数(個)',
       nameRotate: 90,
       nameGap: 60,
+      minInterval: 1,
       axisLine: {
         show: false
       },
@@ -166,7 +167,8 @@ export const lineOption = function (data) {
       data: data[0].xData
     },
     yAxis: {
-      type: 'value'
+      type: 'value',
+      minInterval: 1
     },
     color: colorArr,
     series: seriesArr
@@ -275,6 +277,7 @@ export const barOption = function (data) {
       {
         type: 'value',
         show: true,
+        minInterval: 1,
         axisLabel: {
           formatter: function (value) {
             let data = formatSalesUnit(value, 2, true)
@@ -284,13 +287,7 @@ export const barOption = function (data) {
         }
       }
     ],
-    color: [
-      'rgb(252, 164, 140)',
-      'rgb(84, 212, 220)',
-      'rgb(188, 172, 236)',
-      'rgb(244, 196, 140)',
-      'rgb(108, 236, 243)'
-    ],
+    color: colorArr,
     series: seriesData
   }
 
@@ -381,6 +378,7 @@ export const dashboardLineOption = function (data, categoryTitle) {
     yAxis: {
       type: 'value',
       show: true,
+      minInterval: 1,
       axisLabel: {
         formatter: function (value) {
           let data = formatSalesUnit(value, 2, true)
@@ -389,13 +387,7 @@ export const dashboardLineOption = function (data, categoryTitle) {
         }
       }
     },
-    color: [
-      'rgb(252, 164, 140)',
-      'rgb(84, 212, 220)',
-      'rgb(188, 172, 236)',
-      'rgb(244, 196, 140)',
-      'rgb(108, 236, 243)'
-    ],
+    color: colorArr,
     series: seriesArr
   }
   return option

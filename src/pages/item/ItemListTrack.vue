@@ -4,8 +4,14 @@
     <div class="b-flex">
       <div
         class="tab2"
-        :class="track_type === 'price' ? 'active2' : 'link'"
-        @click="linkTo('itemListTracks', {}, { catalogId: 0, type: 'price' })"
+        @click="
+          linkTo(
+            'itemListTracks',
+            { catalogId: 0, type: 'price', Cpage: market },
+            { catalogId: 0, type: 'price', Cpage: market }
+          )
+        "
+        :class="[track_type === 'price' ? 'active2' : 'link']"
       >
         <span>
           <q-icon name="fas fa-cubes"></q-icon>
@@ -14,8 +20,14 @@
       </div>
       <div
         class="tab2"
-        :class="track_type === 'title' ? 'active2' : 'link'"
-        @click="linkTo('itemListTracks', {}, { catalogId: 0, type: 'title' })"
+        @click="
+          linkTo(
+            'itemListTracks',
+            { catalogId: 0, type: 'title', Cpage: market },
+            { catalogId: 0, type: 'title', Cpage: market }
+          )
+        "
+        :class="[track_type === 'title' ? 'active2' : 'link']"
       >
         <span>
           <q-icon name="fas fa-chart-line"></q-icon>
@@ -146,7 +158,6 @@ export default {
     const resize = () => {
       //
     }
-
     const state = reactive({
       chartId: 'itemTrack',
       breadCrumb: [],
@@ -168,12 +179,10 @@ export default {
       order: 'descending'
     })
 
-    // amazon has no price track or title track
     if (state.market === 'amazon') {
       router.push({ name: 'mainlayout', query: { Cpage: 'amazon' } })
     }
 
-    // item compare
     const pickupItems = ref([])
     provide('compareItems', pickupItems)
     const checkInclude = (code) => {
@@ -232,6 +241,14 @@ export default {
                         message: $t('$compare_info3'),
                         type: 'warning'
                       })
+                      if (pickupItems.value?.length > 0) {
+                        localStorage.setItem(
+                          state.market + 'CompareItems',
+                          JSON.stringify(pickupItems.value)
+                        )
+                        state.compareRef.getFromLocalstorage()
+                        state.compareRef.open()
+                      }
                     }
                   }
                 })
@@ -634,7 +651,17 @@ export default {
                   {
                     class: 'shop-operate',
                     onClick: () => {
-                      goToPath('detail', scope.unique_item_code)
+                      linkTo(
+                        'itemRankTrend',
+                        {
+                          Cpage: state.market,
+                          unique_item_code: scope.unique_item_code
+                        },
+                        {
+                          Cpage: state.market,
+                          unique_item_code: scope.unique_item_code
+                        }
+                      )
                     }
                   },
                   $t('$shop_operate')
@@ -782,22 +809,6 @@ export default {
       return data
     }
 
-    function openSetDialog() {
-      state.dialogShow = true
-    }
-
-    function changeFolder() {
-      router.push({ name: 'catalogList', query: { Cpage: state.market } })
-    }
-
-    function goToPath(type, code) {
-      if (type === 'detail') {
-        router.push({
-          name: 'itemRankTrend',
-          query: { Cpage: state.market, unique_item_code: code }
-        })
-      }
-    }
     const linkTo = (name, state, query) => {
       router.push({ name, state, query })
     }
@@ -825,7 +836,6 @@ export default {
     })
     return {
       ...toRefs(state),
-      params,
       loading,
       curPage,
       pageSize,
@@ -834,13 +844,9 @@ export default {
       resData,
       defaultSort,
       compare,
-      pickupItems,
       clearItems,
       getItemData,
       getNameList,
-      openSetDialog,
-      changeFolder,
-      goToPath,
       linkTo,
       getAllAuthPro,
       resize,
@@ -917,10 +923,6 @@ export default {
 
 :deep(.el-table th .cell) {
   line-height: 110% !important;
-}
-
-:deep(.el-table td.el-table__cell) {
-  // padding: 2px 0;
 }
 
 .tab2 {

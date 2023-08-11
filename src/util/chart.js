@@ -253,13 +253,13 @@ function deepMerge(target, source) {
 
 const colorBases_ec = [
   '#0D54AC',
-  '#ECC81D',
   '#E74C3C',
+  '#ECC81D',
   '#1ca78b',
   '#a73dba',
   '#808080'
 ]
-const COLOR_STEP1 = 6
+const COLOR_STEP1 = 4
 // const COLOR_STEP2 = 8
 const colorArr = createColors(colorBases_ec, COLOR_STEP1)
 // const colorArr = createColors(colorArr1, COLOR_STEP2)
@@ -286,12 +286,18 @@ function useChart(options) {
 
   if (options.unitType === 'sales') {
     baseOption[axis].axisLabel.formatter = function (value) {
+      if (value < 5 && value > 0) {
+        return ''
+      }
       let data = formatSalesUnit(value, 2, true)
       data = data.replace('.00', '')
       return data
     }
   } else if (options.unitType === 'num') {
     baseOption[axis].axisLabel.formatter = function (value) {
+      if (value < 5 && value > 0) {
+        return ''
+      }
       let data = formatNumUnit(value, 2, true)
       data = data.replace('.00', '')
       return data

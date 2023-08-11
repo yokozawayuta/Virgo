@@ -23,9 +23,13 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { noticeItemByUrl } from 'src/api/item.js'
+import {
+  noticeItemByUrl,
+  searchItem,
+  noticeItems,
+  RESPONSE_CODE_SUCCESS
+} from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
-
 export default defineComponent({
   name: 'FilterForm',
   components: {},
@@ -63,14 +67,36 @@ export default defineComponent({
       if (isUrl) {
         doNoticeItemByUrl()
       } else if (isAsin && route.query?.Cpage === 'amazon') {
-        ElMessage.success($t('$searchByAsin'))
-        router.push({
-          name: 'searchItem',
-          state: {},
-          query: {
-            Cpage: 'amazon',
-            asin: state.inputUrl,
-            catalogId: state.catalogId
+        const asin = state.inputUrl
+        const params = {
+          market: 'amazon',
+          asin
+        }
+        ElMessage.success($t('$nowSearchingByAsin'))
+        searchItem(params).then((res) => {
+          if (
+            res.data.code === RESPONSE_CODE_SUCCESS &&
+            res.data.data.list.length === 1
+          ) {
+            ElMessage.success($t('$nowNoticingByAsin'))
+            const params = {
+              market: state.market,
+              unique_item_codes: [res.data.data.list[0].unique_item_code],
+              catalog_id: state.catalogId
+            }
+            noticeItems(params).then((res) => {
+              if (res.data.data.success > 0) {
+                state.refresh = true
+                ElMessage.success(
+                  res.data.data.success + $t('$itemTrackSuccess')
+                )
+                state.inputUrl = ''
+              } else {
+                ElMessage.warning($t('$itemTrackAlreadyInFolder'))
+              }
+            })
+          } else {
+            ElMessage.error($t('$noSalesInLastThirtyDays'))
           }
         })
       }

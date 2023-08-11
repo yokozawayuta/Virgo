@@ -249,7 +249,7 @@ export default {
         if (type === 'shopName' && !condition.platform_shop_codes) {
           callback(new Error($t('$warning_shop')))
         }
-        if (type === 'shopName' && condition.platform_shop_codes.length > 8) {
+        if (type === 'shopName' && condition.platform_shop_codes.length > 5) {
           callback(new Error($t('$warning_shops_5')))
         }
         if (type === 'date_range') {
