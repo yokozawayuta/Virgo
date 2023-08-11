@@ -83,8 +83,8 @@ export default defineComponent({
             width: '200px'
           },
           borderWidth: 1,
-          borderColor: '#fff',
-          backgroundColor: '#fff',
+          backgroundColor: 'rgba(255,255,255,0.8)',
+          borderColor: 'rgba(255,255,255,0.8)',
           formatter: (params) => {
             const date = params[0].axisValue
             const html = params.reduce(
@@ -92,7 +92,7 @@ export default defineComponent({
                 `${html}
                     <tr>
                       <td style="color:${excludePaleBlue(color)}">
-                        ${trim(seriesName, 20)}
+                        ${trim(seriesName, 30)}
                       </td>
                       <td style="width:30px;">
                         &nbsp;
@@ -144,7 +144,7 @@ export default defineComponent({
         })
         arrays.push(data)
         state.option.series.push({
-          name: trim(item.info.item_title, 50),
+          name: trim(item.info.shop_title + ' ' + item.info.item_title, 50),
           type: 'line',
           data,
           symbol: 'circle',

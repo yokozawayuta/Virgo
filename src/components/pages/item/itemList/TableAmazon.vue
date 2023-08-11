@@ -168,11 +168,6 @@ export default defineComponent({
     ItemNoticePanel,
     ItemCompare
   },
-  props: {
-    filterKeywordRef: {
-      default: ''
-    }
-  },
   injects: [
     'showDialog',
     'showDialog2',
@@ -258,6 +253,14 @@ export default defineComponent({
                         message: $t('$compare_info3'),
                         type: 'warning'
                       })
+                      if (pickupItems.value?.length > 0) {
+                        localStorage.setItem(
+                          state.market + 'CompareItems',
+                          JSON.stringify(pickupItems.value)
+                        )
+                        state.compareRef.getFromLocalstorage()
+                        state.compareRef.open()
+                      }
                     }
                   }
                 })
@@ -292,7 +295,8 @@ export default defineComponent({
                   'a',
                   {
                     href: scope.item_url,
-                    target: '_blank'
+                    target: '_blank',
+                    class: 'table-title'
                   },
                   [
                     h(Vhtml, {
@@ -318,7 +322,7 @@ export default defineComponent({
                     h(
                       'span',
                       {
-                        class: 'genre-text',
+                        class: 'table-title',
                         onClick: () => {
                           const query = () => {
                             if (index === 0) {
@@ -413,7 +417,7 @@ export default defineComponent({
           sortable: 'custom',
           render(_, scope) {
             const price =
-              scope.avg_price <= 0 ? '-' : numFormat(scope.avg_price)
+              scope.avg_price <= 0 ? '--' : numFormat(scope.avg_price)
             return price
           }
         },
@@ -573,7 +577,7 @@ export default defineComponent({
           sortable: 'custom',
           render(_, scope) {
             const count =
-              scope.shop_fba_count === 0 ? '-' : scope.shop_fba_count
+              scope.shop_fba_count === 0 ? '--' : scope.shop_fba_count
             return count
           }
         },
@@ -589,7 +593,7 @@ export default defineComponent({
               { style: 'word-break: break-all' },
               scope?.updated_at
                 ? dayjs(scope.updated_at).format('YYYY-MM-DD')
-                : '-'
+                : '--'
             )
           }
         },
@@ -912,13 +916,15 @@ export default defineComponent({
     }
 
     const catalogId = route.query?.catalogId
+    // const catalogName = route.query?.catalogName
 
     const params = reactive({
       market: route.query?.Cpage,
       catalog_id: route.query?.catalogId,
       track_type: route.query?.type ? route.query?.type : '',
       sort_type: 'last_30_sales',
-      order_type: 'desc'
+      order_type: 'desc',
+      initPage: route.query?.catalogName ? 100 : 20
     })
 
     const fetchItemData = async (type, info) => {
@@ -927,21 +933,36 @@ export default defineComponent({
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
+        nextTick(() => {
+          queryData(1, true)
+        })
       } else if (type === 'category') {
         params.cid_path = info
+        nextTick(() => {
+          queryData(1, true)
+        })
       } else if (type === 'download') {
         const itemListData = await getItemListData()
         download(itemListData, info)
+      } else if (type === 'search') {
+        const asinPattern = /^[A-Z0-9]{10}$/
+        const isAsin = asinPattern.test(info)
+        if (isAsin) {
+          //
+        } else {
+          params.title = info
+          nextTick(() => {
+            queryData(1, true)
+          })
+        }
       }
-      nextTick(() => {
-        queryData(1, true)
-      })
     }
 
     const getItemListData = async () => {
       params.page_size = totalNum.value
 
       const { data } = await getItemList(params)
+      params.page_size = 20
 
       const header = [
         'asin',
@@ -1019,38 +1040,28 @@ export default defineComponent({
       nextTick(() => {
         generateNgList(data)
       })
-      // filter word
-      if (prop.filterKeywordRef !== '') {
-        const filtered = data.filter(
-          (data) =>
-            data.item_title.includes(prop.filterKeywordRef) ||
-            data.item_url.includes(prop.filterKeywordRef)
-        )
-        return filtered
-      } else {
-        const lvCid = ['lv5cid', 'lv4cid', 'lv3cid', 'lv2cid', 'lv1cid']
-        const lvMessages = [
-          '$filteredByCategoryLv5',
-          '$filteredByCategoryLv4',
-          '$filteredByCategoryLv3',
-          '$filteredByCategoryLv2',
-          '$filteredByCategoryLv1'
-        ]
+      const lvCid = ['lv5cid', 'lv4cid', 'lv3cid', 'lv2cid', 'lv1cid']
+      const lvMessages = [
+        '$filteredByCategoryLv5',
+        '$filteredByCategoryLv4',
+        '$filteredByCategoryLv3',
+        '$filteredByCategoryLv2',
+        '$filteredByCategoryLv1'
+      ]
 
-        for (let i = 0; i < lvCid.length; i++) {
-          if (route.query[lvCid[i]]) {
-            const filtered = data.filter((data) =>
-              JSON.stringify(data.category).includes(
-                String(route.query[lvCid[i]])
-              )
+      for (let i = 0; i < lvCid.length; i++) {
+        if (route.query[lvCid[i]]) {
+          const filtered = data.filter((data) =>
+            JSON.stringify(data.category).includes(
+              String(route.query[lvCid[i]])
             )
-            ElMessage.success($t(lvMessages[i]))
-            return filtered
-          }
+          )
+          ElMessage.success($t(lvMessages[i]))
+          return filtered
         }
-
-        return data
       }
+
+      return data
     }
 
     const getAllAuthPro = (auth) => {
@@ -1090,16 +1101,28 @@ export default defineComponent({
         '&copy;': '©',
         '&reg;': '®',
         '&yen;': '¥',
-        '&deg;': '°'
+        '&deg;': '°',
+        '&larr;': '←',
+        '&uarr;': '↑',
+        '&rarr;': '→',
+        '&darr;': '↓',
+        '&hellip;': '…'
       }
       return str.replace(
-        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg);/g,
+        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg|larr|uarr|rarr|darr|hellip);/g,
         function (match) {
           return patterns[match]
         }
       )
     }
 
+    const isCancel = () => {
+      if (route.query?.catalogName) {
+        return true
+      } else {
+        return false
+      }
+    }
     const {
       loading,
       curPage,
@@ -1109,11 +1132,15 @@ export default defineComponent({
       resData,
       queryData
     } = useMixPagination({
-      step: 1,
+      step: 10,
       apiFunc: getItemList,
       params,
-      resultFunc: resultFunction
+      resultFunc: resultFunction,
+      cancelMountedQuery: isCancel()
     })
+    if (isCancel) {
+      fetchItemData('search', route.query.catalogName)
+    }
 
     return {
       unescapeHtml,
@@ -1160,12 +1187,12 @@ export default defineComponent({
   padding: 4px 0;
 }
 
-:deep(.el-table .cell a) {
+:deep(.el-table .cell a.table-title) {
   color: #3a6fab;
 }
 
-:deep(.el-table .cell .genre-text) {
-  color: #3a6fab;
+:deep(.el-table .cell a.table-title:hover) {
+  color: #23527c;
 }
 
 :deep(.el-table .cell .genre) {

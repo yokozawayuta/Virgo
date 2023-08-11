@@ -66,7 +66,7 @@ import ResultFrame from 'src/components/ResultFrame'
 import CategorySales from 'src/components/categorySales'
 
 import { getShopMonth } from '../../commonJs/date.js'
-import { getCompareShop } from '../../list/compare/compare'
+import { getLocal } from '../../list/compare/compare'
 import Chart from './Chart'
 
 export default {
@@ -127,9 +127,8 @@ export default {
       }
     }, 1000)
     const categoryRef = ref(null)
-    const result = getCompareShop(
-      (route.query?.Cpage || 'rakuten') + 'NewShopIds'
-    )
+    const result =
+      getLocal((route.query?.Cpage || 'rakuten') + 'NewShopIds') || []
     result.forEach((item) => {
       state.platform_shop_codes.push(item.platform_shop_code)
     })
@@ -215,7 +214,7 @@ export default {
       // const last14Month = new Date()
       // last14Month.setMonth(last14Month.getMonth() - 13)
       // state.monthOption = getMonthsInRange(last14Month, now)
-      const monthRange = getCompareShop('shop-dateRange').monthRange
+      const monthRange = getLocal('shop-dateRange').monthRange
       state.monthOption = getMonthsInRange(monthRange.start, monthRange.end)
       if (!state.dateStart) {
         state.dateStart = state.monthOption[0]

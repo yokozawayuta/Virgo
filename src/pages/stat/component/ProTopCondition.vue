@@ -1,0 +1,202 @@
+<template>
+  <el-row>
+    <el-col :span="3" style="min-width: 150px">
+      <div class="search-condition">
+        <span class="dateRange">{{ $t('$trend_index16') }}</span>
+        <DateRange
+          :vertical="true"
+          v-model:startMonth="date_start"
+          v-model:endMonth="date_end"
+          :monthArr="monthOption"
+        />
+      </div>
+    </el-col>
+    <el-col
+      :span="3"
+      style="min-width: 180px"
+      v-if="
+        !(tab === '2' && isSimple) &&
+        !(tab === '2' && isTagGroup) &&
+        !(tab === '1' && isTagGroup)
+      "
+    >
+      <NStatSelect
+        class="select-sales"
+        :title="$t('$trend_index17')"
+        size="2"
+        v-model="show_type"
+        :dataList="showList"
+        Id="showListId"
+      ></NStatSelect>
+    </el-col>
+  </el-row>
+  <div class="search-btn">
+    <span @click="searchData">{{ $t('$stat_search') }}</span>
+  </div>
+</template>
+<script>
+import { reactive, computed, toRefs, watch } from 'vue'
+
+import { cloneDeep } from 'lodash'
+
+import { $t } from 'src/boot/i18n'
+
+import DateRange from 'src/components/DateRange'
+import NStatSelect from 'src/components/NStatSelect.vue'
+export default {
+  components: { DateRange, NStatSelect },
+  props: ['isSimple', 'isTagGroup', 'tab', 'condition', 'monthOption'],
+  setup(props, { emit }) {
+    const state = reactive({
+      date_start: cloneDeep(props.condition.date_start),
+      date_end: cloneDeep(props.condition.date_end),
+      show_type: cloneDeep(props.condition.show_type) || 'sales',
+      showList: []
+    })
+    const isChange = computed(() => {
+      return state.date_end + state.date_start + state.show_type
+    })
+    watch(
+      () => isChange,
+      (newVal, oldVal) => {
+        emit('changeCondition', state)
+      },
+      {
+        deep: true
+      }
+    )
+    state.showList = computed(() => {
+      if (props.tab === '5' || props.tab === '4') {
+        return [
+          {
+            value: 'sales',
+            label: $t('$trend_index10')
+          },
+          {
+            value: 'num',
+            label: $t('$trend_index11')
+          }
+        ]
+      } else {
+        return [
+          {
+            value: 'sales',
+            label: $t('$trend_table4')
+          },
+          {
+            value: 'hot_item_num',
+            label: $t('$trend_table8')
+          }
+        ]
+      }
+    })
+    if (props.tab === '5' || props.tab === '4') {
+      state.show_type = props.condition.show_type === 'sales' ? 'sales' : 'num'
+    } else {
+      state.show_type =
+        props.condition.show_type === 'sales' ? 'sales' : 'hot_item_num'
+    }
+    watch(
+      () => props.tab,
+      (newVal, oldVal) => {
+        if (props.tab === '5' || props.tab === '4') {
+          state.show_type =
+            props.condition.show_type === 'sales' ? 'sales' : 'num'
+        } else {
+          state.show_type =
+            props.condition.show_type === 'sales' ? 'sales' : 'hot_item_num'
+        }
+      },
+      {
+        immediate: true,
+        deep: true
+      }
+    )
+    function searchData() {
+      emit('searchData')
+    }
+    return {
+      ...toRefs(state),
+      searchData
+    }
+  }
+}
+</script>
+<style lang="scss" scoped>
+.search-condition {
+  align-items: flex-start;
+  display: flex;
+  flex-flow: column;
+  height: 150px;
+  justify-content: flex-start;
+
+  .title {
+    color: rgb(0 0 0 / 40%);
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    margin: 4px 0;
+    text-align: center;
+    width: 100%;
+  }
+
+  .keyWord {
+    align-items: center;
+    display: flex;
+    flex-flow: row nowrap;
+    height: 34px;
+    justify-content: flex-start;
+    margin-top: 20px;
+    width: 100%;
+
+    .el-input {
+      margin-right: 30px;
+      min-width: 285px;
+    }
+  }
+
+  .search-key {
+    background: #f0f0f0;
+    background-image: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    display: inline-block;
+    font-size: 14px;
+    font-weight: normal;
+    line-height: 1.42857;
+    padding: 6px 12px 7px;
+    padding: 6px 12px;
+    text-align: center;
+    touch-action: manipulation;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .select {
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    color: #555;
+    font-size: 14px;
+    height: auto;
+    margin-bottom: 10px;
+    overflow-y: scroll;
+    width: 100%;
+
+    option {
+      color: #666;
+      padding: 4px 10px;
+      text-shadow: none;
+    }
+  }
+
+  .select:focus {
+    border-color: #66afe9;
+    outline: none;
+  }
+}
+.el-col {
+  font-size: 12px;
+  padding: 0 15px;
+}
+</style>

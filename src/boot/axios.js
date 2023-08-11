@@ -111,8 +111,19 @@ api.interceptors.response.use(
       authAlertCount++
 
       localStorage.removeItem('-htua')
+      localStorage.removeItem('shop-DateRange')
+      localStorage.removeItem('stat-DateRange')
       localStorage.removeItem('-version')
+
+      localStorage.removeItem('rakutenproSearchCondition')
+      localStorage.removeItem('rakutenentSearchCondition')
+      localStorage.removeItem('yahooproSearchCondition')
+      localStorage.removeItem('yahooentSearchCondition')
+      localStorage.removeItem('amazonproSearchCondition')
+      localStorage.removeItem('amazonentSearchCondition')
+
       window.location.reload(true)
+      return
     }
     return Promise.resolve(response)
   },
@@ -123,9 +134,35 @@ api.interceptors.response.use(
         err.response.data =
           JSON.parse(enc.decode(new Uint8Array(err.response.data))) || {}
       }
+
+      const excludeApi = [BASE_URL.GETALLAUTH]
+      if (
+        err.response.data.authVersion !==
+          localStorage.getItem('-version') * 1 &&
+        !authAlertCount &&
+        !excludeApi.includes(err.response.config.url) &&
+        !JSON.parse(err.response.config.data).data.dl_type
+      ) {
+        authAlertCount++
+
+        localStorage.removeItem('-htua')
+        localStorage.removeItem('shop-DateRange')
+        localStorage.removeItem('stat-DateRange')
+        localStorage.removeItem('-version')
+
+        localStorage.removeItem('rakutenproSearchCondition')
+        localStorage.removeItem('rakutenentSearchCondition')
+        localStorage.removeItem('yahooproSearchCondition')
+        localStorage.removeItem('yahooentSearchCondition')
+        localStorage.removeItem('amazonproSearchCondition')
+        localStorage.removeItem('amazonentSearchCondition')
+
+        window.location.reload(true)
+        return
+      }
       const code = err.response.data.code
       if ((code + '').match(/^3[0-9]*/g)) {
-        const url = encodeURI(
+        const url = encodeURIComponent(
           window.location.href.replace(process.env.BASEURL, '')
         )
         window.location.href = `${process.env.BASEURL}?redirect_url=${url}`

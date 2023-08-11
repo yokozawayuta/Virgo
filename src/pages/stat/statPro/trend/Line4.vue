@@ -32,6 +32,8 @@ import { useChart } from 'src/util/chart.js'
 import { numFormat, addPercent, getXox } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
+
+import { symbolList } from '../../component/lineSymbol.js'
 export default {
   name: 'Line4',
   components: {
@@ -128,7 +130,8 @@ export default {
         xAxisHasGened = true
         seriesData.push({
           name: item.title,
-          data: trendArr
+          data: trendArr,
+          ...symbolList[index % 5]
         })
       })
 

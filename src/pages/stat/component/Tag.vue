@@ -7,7 +7,11 @@
       </p>
     </div>
 
-    <div v-for="tagGroup in tags" :key="tagGroup.tg_id" class="tagGroup">
+    <div
+      v-for="tagGroup in filterTop5Tags"
+      :key="tagGroup.tg_id"
+      class="tagGroup"
+    >
       <p
         class="groupTitle"
         @click="
@@ -47,6 +51,16 @@
         {{ $t('$condition2') }}
         <q-icon name="fas fa-caret-square-right"></q-icon>
       </div>
+    </div>
+    <div @click="expandFunc" class="expand">
+      <template v-if="!expand">
+        {{ $t('$condition7') }}
+        <img src="../../../assets/img/down-circle.png" />
+      </template>
+      <template v-else>
+        {{ $t('$condition8') }}
+        <img src="../../../assets/img/up-circle.png" />
+      </template>
     </div>
   </div>
   <NDialog
@@ -99,7 +113,8 @@ export default {
       checkedGroup: undefined,
       detailInput: '',
       searchDetailInput: '',
-      tagGroupTitle: ''
+      tagGroupTitle: '',
+      expand: false
     })
 
     function search() {
@@ -153,6 +168,25 @@ export default {
         tgId: arr?.[0]?.tg_id
       })
     }
+
+    const filterTop5Tags = computed(() => {
+      if (!state.expand) {
+        return props.tags.slice(0, 5)
+      } else {
+        return props.tags
+      }
+    })
+    function expandFunc() {
+      state.expand = !state.expand
+    }
+    function expandTag(tagInfo) {
+      const tgId = tagInfo.tgId
+      const top5 = props.tags.slice(0, 5)
+      if (!top5.map((item) => item.tg_id).includes(tgId)) {
+        state.expand = true
+      }
+    }
+
     return {
       ...toRefs(state),
       detailTag,
@@ -160,7 +194,10 @@ export default {
       closeDialog,
       emitTag,
       showDialog,
-      selectTag
+      selectTag,
+      filterTop5Tags,
+      expandFunc,
+      expandTag
     }
   }
 }
@@ -264,6 +301,21 @@ p {
     &:hover {
       text-decoration: underline;
     }
+  }
+}
+.expand {
+  align-items: center;
+  color: #23527c;
+  cursor: pointer;
+  display: flex;
+  font-size: 12px;
+
+  img {
+    width: 15px;
+  }
+
+  &:hover {
+    text-decoration: underline;
   }
 }
 </style>

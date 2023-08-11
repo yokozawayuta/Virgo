@@ -290,6 +290,7 @@ export default {
     }
     getShopInfo()
     function goToPath(type, code) {
+      console.log(type)
       if (type === 'shopTrack') {
         router.push({
           name: 'shopTrack',
@@ -298,8 +299,7 @@ export default {
             platform_shop_code: encodeURIComponent(state.platform_shop_code)
           })
         })
-      }
-      if (type === 'list') {
+      } else if (type === 'list') {
         if (state.tab * 1 > 6) {
           router.push({
             name: 'marketingList',
@@ -336,6 +336,7 @@ export default {
     function changeBreadCrumb(type, title) {
       if (type === 3) {
         state.breadCrumb[5].title = title
+        state.breadCrumb.length = 6
       }
     }
     return {

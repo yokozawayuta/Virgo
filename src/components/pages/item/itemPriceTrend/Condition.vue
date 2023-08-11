@@ -1,91 +1,97 @@
 <template>
   <ConditionFrame>
-    <el-row>
-      <el-col :span="8">
-        <el-form label-position="left">
-          <el-form-item :label="$t('$logDate')">
-            <NDatePicker
-              v-model="condition.startDate"
-              @change="updateStartDate"
-            ></NDatePicker>
-            &nbsp;~&nbsp;
-            <NDatePicker
-              v-model="condition.endDate"
-              @change="updateEndDate"
-            ></NDatePicker>
-            <div class="errorMsg errorMsg1 q-ml-md" v-if="!passValidate">
-              {{ $t('$errorMsg') }}
-            </div>
-          </el-form-item>
-          <el-form-item :label="$t('$shop_detail_34')">
-            <el-radio-group v-model="condition.reportType">
-              <el-radio :label="1">{{ $t('$shop_detail_35') }}</el-radio>
-              <el-radio :label="2">{{ $t('$shop_detail_36') }}</el-radio>
-            </el-radio-group>
-          </el-form-item>
-          <el-row :gutter="10" class="btn-wrapper">
-            <el-col :span="24">
-              <NButton
-                id=""
-                type="default"
-                class="q-mt-xs"
-                colorType="blue"
-                @click="getResult"
-              >
-                {{ $t('$search') }}
-              </NButton>
+    <div v-loading="isLoadingAsinContent">
+      <el-row>
+        <el-col :span="8">
+          <el-form label-position="left">
+            <el-form-item :label="$t('$logDate')">
+              {{ isLoadingAsinContent }}
+              <NDatePicker
+                v-model="condition.startDate"
+                @change="updateStartDate"
+              ></NDatePicker>
+              &nbsp;~&nbsp;
+              <NDatePicker
+                v-model="condition.endDate"
+                @change="updateEndDate"
+              ></NDatePicker>
+              <div class="errorMsg errorMsg1 q-ml-md" v-if="!passValidate">
+                {{ $t('$errorMsg') }}
+              </div>
+            </el-form-item>
+            <el-form-item :label="$t('$shop_detail_34')">
+              <el-radio-group v-model="condition.reportType">
+                <el-radio :label="1">{{ $t('$shop_detail_35') }}</el-radio>
+                <el-radio :label="2">{{ $t('$shop_detail_36') }}</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-row :gutter="10" class="btn-wrapper">
+              <el-col :span="24">
+                <NButton
+                  id=""
+                  type="default"
+                  class="q-mt-xs"
+                  colorType="blue"
+                  @click="getResult"
+                >
+                  {{ $t('$search') }}
+                </NButton>
+              </el-col>
+            </el-row>
+          </el-form>
+        </el-col>
+        <el-col :span="6">
+          <el-row align="middle">
+            <el-col :span="18">
+              <div class="title">
+                <span>{{ $t('$asinList') }}:</span>
+              </div>
+
+              <div class="asin-list">
+                <a
+                  class="asin-link"
+                  :href="list.item_url"
+                  target="_blank"
+                  v-bind:key="list.asin"
+                  v-for="list in listOfAsin.slice(0, 20)"
+                >
+                  {{ list.asin }}
+                </a>
+              </div>
+
+              <div v-if="listOfAsin.length > 20">
+                <el-button
+                  class="open-more-dialog"
+                  text
+                  @click="showMoreAsinDialog"
+                >
+                  MORE
+                </el-button>
+              </div>
             </el-col>
           </el-row>
-        </el-form>
-      </el-col>
-      <el-col :span="6">
-        <el-row align="middle">
-          <el-col :span="18">
-            <div class="title">
-              <span>{{ $t('$asinList') }}:</span>
-            </div>
+        </el-col>
+        <el-col :span="10">
+          <Top10PieChart :asinList="top10Asin" />
+        </el-col>
+      </el-row>
 
-            <div class="asin-list">
-              <a
-                class="asin-link"
-                :href="list.item_url"
-                target="_blank"
-                v-bind:key="list.asin"
-                v-for="list in listOfAsin.slice(0, 20)"
-              >
-                {{ list.asin }}
-              </a>
-            </div>
-
-            <div v-if="listOfAsin.length > 20">
-              <el-button
-                class="open-more-dialog"
-                text
-                @click="showMoreAsinDialog"
-              >
-                MORE
-              </el-button>
-            </div>
-          </el-col>
-        </el-row>
-      </el-col>
-      <el-col :span="10">
-        <Top10PieChart :asinList="top10Asin" />
-      </el-col>
-    </el-row>
-
-    <el-dialog v-model="dialogMoreAsinVisible" :close-on-click-modal="false">
-      <div class="asin-more-dialog-body">
-        <a
-          :href="list.item_url"
-          target="_blank"
-          v-bind:key="list.asin"
-          v-for="list in listOfAsin.slice(20)"
-        >
-          {{ list.asin }}
-        </a>
-      </div>
-    </el-dialog>
+      <el-dialog-v2
+        v-model="dialogMoreAsinVisible"
+        :close-on-click-modal="false"
+      >
+        <div class="asin-more-dialog-body">
+          <a
+            :href="list.item_url"
+            target="_blank"
+            v-bind:key="list.asin"
+            v-for="list in listOfAsin.slice(20)"
+          >
+            {{ list.asin }}
+          </a>
+        </div>
+      </el-dialog-v2>
+    </div>
   </ConditionFrame>
 </template>
 
@@ -108,7 +114,11 @@ export default defineComponent({
   props: {
     top10Asin: { require: true },
     listOfAsin: { require: true },
-    conditionState: { require: true }
+    conditionState: { require: true },
+    isLoadingAsinContent: {
+      type: Boolean,
+      require: true
+    }
   },
   setup(props, { emit }) {
     const dialogMoreAsinVisible = ref(false)

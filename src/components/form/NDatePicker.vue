@@ -13,7 +13,7 @@
   </div>
 </template>
 <script>
-import { getCompareShop } from 'src/pages/shop/list/compare/compare'
+import { getLocal } from 'src/pages/shop/list/compare/compare'
 export default {
   name: 'NDatePicker',
   props: ['modelValue'],
@@ -22,7 +22,7 @@ export default {
     function changeSelect(value) {
       emit('update:modelValue', value)
     }
-    const dayRange = getCompareShop('shop-dateRange').dayRange
+    const dayRange = getLocal('shop-dateRange').dayRange
     const disabledDate = (time) => {
       if (
         time.getTime() > new Date(dayRange.end).getTime() ||

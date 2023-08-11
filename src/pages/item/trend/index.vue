@@ -83,13 +83,15 @@ import {
   onMounted,
   toRefs,
   nextTick,
-  watch
+  watch,
+  computed
 } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { getCatalogTrend } from 'src/api/item'
 import { getDateRange as getDateRangeApi } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 import {
   downloadCsv,
   downloadExcel,
@@ -133,6 +135,18 @@ export default defineComponent({
     const isLoading = ref(true)
 
     const isOld = true
+
+    // OtherPeriod 過去14ヶ月分を表示
+    const OtherPeriod = computed(() =>
+      store.getters['example/getAllAuthPro']('OtherPeriod')
+    )
+    const lastMax = () => {
+      if (OtherPeriod.value) {
+        return 13
+      } else {
+        return 5
+      }
+    }
     // 初期月に関するvalidateした結果を返す
     // parameter not support
     const setInitialMonth = () => {
@@ -141,7 +155,9 @@ export default defineComponent({
 
       if (conditionState.monthOption.length >= 2) {
         startMonth =
-          conditionState.monthOption[conditionState.monthOption.length - 2]
+          conditionState.monthOption[
+            conditionState.monthOption.length - (lastMax() + 1)
+          ]
         endMonth =
           conditionState.monthOption[conditionState.monthOption.length - 1]
       } else {
@@ -176,7 +192,7 @@ export default defineComponent({
 
     const getMonthOptions = async () => {
       const fourteenMonthsAgo = new Date()
-      fourteenMonthsAgo.setMonth(fourteenMonthsAgo.getMonth() - 13)
+      fourteenMonthsAgo.setMonth(fourteenMonthsAgo.getMonth() - lastMax())
       try {
         const { data } = await getDateRangeApi({
           market: 'rakuten'
@@ -349,6 +365,7 @@ export default defineComponent({
           downloadCsv(resultCsvData)
         }
       }
+      resultState.value.reverse()
     }
     watch(
       () => conditionState.endDate,

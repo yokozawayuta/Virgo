@@ -20,3 +20,11 @@ export function getCompareShop(key) {
     return []
   }
 }
+export function getLocal(key) {
+  const result = localStorage.getItem(key)
+  if (result) {
+    return JSON.parse(result)
+  } else {
+    return false
+  }
+}

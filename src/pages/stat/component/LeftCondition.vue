@@ -192,7 +192,12 @@
       <p>{{ calculationMap.get(market).tooltip }}</p>
     </div>
   </div>
-  <Tag :tags="tags" v-if="tags.length > 0" @getTags="handleGetTag"></Tag>
+  <Tag
+    :tags="tags"
+    v-if="tags.length > 0"
+    @getTags="handleGetTag"
+    ref="tagRef"
+  ></Tag>
 
   <div class="condition" v-if="entTreeOption.length > 0">
     <div>
@@ -325,7 +330,8 @@ export default {
       conditionFinish: false,
       amazontreeOptions: [],
       parentArr: [],
-      filterTreeLabel: false
+      filterTreeLabel: false,
+      tagRef: null
     })
     const customNodeClass = (data, node) => {
       if (
@@ -1010,16 +1016,33 @@ export default {
           { type: 'tagGroup', tgId: params.tgId, tgLabel: params.tgLabel }
         ]
         delete condition.value.tag_id
+        condition.value.tagInfo = {
+          type: 'tag_group_id',
+          tgId: params.tgId,
+          tgLabel: params.tgLabel
+        }
+        condition.value[params.type] = params.value
       } else {
         delete condition.value.tag_group_id
         breadCrumbParams = [
           {
             type: 'tagGroup',
+            value: params.tgId,
             tgId: params.tgId,
-            tgLabel: params.tgLabel
+            tgLabel: params.tgLabel,
+            tLabel: '',
+            tId: ''
           },
           { type: 'tag', tId: params.tId, tLabel: params.tLabel }
         ]
+        condition.value.tagInfo = {
+          type: 'tag_id',
+          value: params.tgId,
+          tgId: params.tgId,
+          tgLabel: params.tgLabel,
+          tLabel: params.tLabel,
+          tId: params.tId
+        }
       }
       condition.value[params.type] = params.value
       emit('search')
@@ -1152,12 +1175,19 @@ export default {
 
     onMounted(async () => {
       if (condition.value.cid_path) {
+        setTreeHeightAuto()
         await initTreeByCid(condition.value.cid_path)
         if (props.market === 'rakuten' && props.type === 'pro') {
           getTags({ cid_path: condition.value.cid_path })
             .then((res) => {
               if (res.data.code === 20000) {
                 state.tags = res.data.data.list
+                if (condition.value.tag_group_id || condition.value.tag_id) {
+                  setTimeout(
+                    () => state.tagRef.expandTag(condition.value.tagInfo),
+                    200
+                  )
+                }
               }
             })
             .catch(() => {
@@ -1287,6 +1317,9 @@ export default {
 
     async function clickAll() {
       state.isTreeByName = false
+      delete condition.value.tag_group_id
+      delete condition.value.tag_id
+      state.tags = []
       await initTreeAndDate()
       state.parentArr = []
       state.parentArr.unshift({
@@ -1421,7 +1454,9 @@ export default {
       ageDisabled,
       shopDisabled,
       customNodeClass,
-      expandAndNodeClick
+      expandAndNodeClick,
+      initTreeByCid,
+      initOption
     }
   }
 }

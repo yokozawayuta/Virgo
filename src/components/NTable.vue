@@ -286,8 +286,9 @@ export default defineComponent({
   overflow-x: auto;
 }
 :deep(.el-table .el-scrollbar .is-horizontal .el-scrollbar__thumb) {
-  background: #116bdb;
-  opacity: 1;
+  // background: #116bdb;
+  opacity: 0.3;
+  height: 50%;
 }
 :deep(.el-table .el-scrollbar .is-horizontal) {
   height: 10px;

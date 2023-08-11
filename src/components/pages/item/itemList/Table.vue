@@ -128,7 +128,6 @@ import {
   getCatalogList,
   deleteItems,
   moveItem,
-  // ITEM_URL,
   RESPONSE_CODE_SUCCESS
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
@@ -172,11 +171,6 @@ export default defineComponent({
     ItemConfirmDialog,
     ItemNoticePanel,
     ItemCompare
-  },
-  props: {
-    filterKeywordRef: {
-      default: ''
-    }
   },
   injects: [
     'showDialog',
@@ -251,6 +245,14 @@ export default defineComponent({
                       message: $t('$compare_info3'),
                       type: 'warning'
                     })
+                    if (pickupItems.value?.length > 0) {
+                      localStorage.setItem(
+                        state.market + 'CompareItems',
+                        JSON.stringify(pickupItems.value)
+                      )
+                      state.compareRef.getFromLocalstorage()
+                      state.compareRef.open()
+                    }
                   }
                 }
               })
@@ -286,7 +288,7 @@ export default defineComponent({
                 {
                   href: scope.item_url,
                   target: '_blank',
-                  title: trimmed
+                  class: 'table-title'
                 },
                 [
                   h(Vhtml, {
@@ -401,7 +403,7 @@ export default defineComponent({
             },
             () => [
               h('div', {}, [
-                h('a', { target: '_blank', href: url }, [
+                h('a', { target: '_blank', class: 'table-title', href: url }, [
                   h(Vhtml, {
                     msg: name
                   })
@@ -709,18 +711,18 @@ export default defineComponent({
             h(ItemSetTrackItemBtn, {
               market: state.market,
               unique_item_code: scope.unique_item_code,
-              track_type: 'price',
-              value: scope.status?.price_track ? $t('$open') : $t('$close'),
-              bool: scope.status?.price_track,
-              type: $t('$priceOmit')
-            }),
-            h(ItemSetTrackItemBtn, {
-              market: state.market,
-              unique_item_code: scope.unique_item_code,
               track_type: 'title',
               value: scope.status?.price_title ? $t('$open') : $t('$close'),
               bool: scope.status?.title_track,
               type: $t('$nameOmit')
+            }),
+            h(ItemSetTrackItemBtn, {
+              market: state.market,
+              unique_item_code: scope.unique_item_code,
+              track_type: 'price',
+              value: scope.status?.price_track ? $t('$open') : $t('$close'),
+              bool: scope.status?.price_track,
+              type: $t('$priceOmit')
             })
           ])
         }
@@ -1035,7 +1037,8 @@ export default defineComponent({
       track_type: route.query?.type ? route.query?.type : '',
       sort_type: 'last_30_sales',
       order_type: 'desc',
-      cid_path: state.cid_path
+      cid_path: state.cid_path,
+      title: undefined
     })
 
     const fetchItemData = async (type, info) => {
@@ -1049,6 +1052,8 @@ export default defineComponent({
       } else if (type === 'download') {
         const outputData = await getItemListData()
         download(outputData, info)
+      } else if (type === 'search') {
+        params.title = info
       }
       queryData(1, true)
     }
@@ -1056,6 +1061,7 @@ export default defineComponent({
     const getItemListData = async () => {
       params.page_size = totalNum.value
       const { data } = await getItemList(params)
+      params.page_size = 20
       const header = [
         'item_code',
         '商品名',
@@ -1130,17 +1136,7 @@ export default defineComponent({
       nextTick(() => {
         generateNgList(data)
       })
-      // filter word
-      if (prop.filterKeywordRef !== '') {
-        const filtered = data.filter(
-          (data) =>
-            data.item_title.includes(prop.filterKeywordRef) ||
-            data.item_url.includes(prop.filterKeywordRef)
-        )
-        return filtered
-      } else {
-        return data
-      }
+      return data
     }
 
     const getAllAuthPro = (auth) => {
@@ -1180,16 +1176,28 @@ export default defineComponent({
         '&copy;': '©',
         '&reg;': '®',
         '&yen;': '¥',
-        '&deg;': '°'
+        '&deg;': '°',
+        '&larr;': '←',
+        '&uarr;': '↑',
+        '&rarr;': '→',
+        '&darr;': '↓',
+        '&hellip;': '…'
       }
       return str.replace(
-        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg);/g,
+        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg|larr|uarr|rarr|darr|hellip);/g,
         function (match) {
           return patterns[match]
         }
       )
     }
 
+    const isCancel = () => {
+      if (route.query?.catalogName) {
+        return true
+      } else {
+        return false
+      }
+    }
     const {
       loading,
       curPage,
@@ -1202,8 +1210,12 @@ export default defineComponent({
       step: 1,
       apiFunc: getItemList,
       params,
-      resultFunc: resultFunction
+      resultFunc: resultFunction,
+      cancelMountedQuery: isCancel()
     })
+    if (isCancel) {
+      fetchItemData('search', route.query.catalogName)
+    }
 
     return {
       TrialTask,
@@ -1216,9 +1228,9 @@ export default defineComponent({
       pageSize,
       tableData,
       totalNum,
-      itemLimit,
       resData,
       queryData,
+      itemLimit,
       openDialog,
       delItem,
       itemMoveToFolder,
@@ -1247,8 +1259,12 @@ export default defineComponent({
   line-height: 250%;
 }
 
-:deep(.el-table .cell a) {
+:deep(.el-table .cell a.table-title) {
   color: #3a6fab;
+}
+
+:deep(.el-table .cell a.table-title:hover) {
+  color: #23527c;
 }
 
 :deep(.el-table .cell .genre) {

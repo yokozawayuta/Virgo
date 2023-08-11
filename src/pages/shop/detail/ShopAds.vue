@@ -116,9 +116,9 @@ export default {
           callback(new Error($t('$compare_info7')))
           return
         }
-        const flag2 = dayRangInMonth(state.dateStart, state.dateEnd, 14)
+        const flag2 = dayRangInMonth(state.dateStart, state.dateEnd, 2)
         if (!flag2) {
-          callback(new Error($t('$compare_info6')))
+          callback(new Error($t('$compare_info5')))
           return
         }
         callback()

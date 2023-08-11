@@ -1,19 +1,66 @@
 <template>
   <div id="dialog">
-    <el-dialog
+    <el-dialog-v2
       v-model="isShow"
       :title="$t('$caution')"
-      width="360px"
+      :width="width"
       :before-close="hideDialog"
     >
-      <span>【</span>
-      <span v-for="(item, index) in checkedName" :key="index">
-        {{ item }}
-        <!---->
-        <span v-if="index != Object.keys(checked).length - 1">・</span>
+      <span v-if="isAllDelete">
+        <span>【</span>
+        <span v-for="(item, index) in checkedName" :key="index">
+          {{ item }}
+          <!---->
+          <span v-if="index != Object.keys(checked).length - 1">・</span>
+        </span>
+        <span>】</span>
+        <span>{{ $t('$deleteCatalog') }}</span>
       </span>
-      <span>】</span>
-      <span>{{ $t('$deleteCatalog') }}</span>
+      <span v-else>
+        <span v-for="(item, index) in cannot_delete_item_count" :key="index">
+          <span
+            v-if="cannot_delete_item_count.length === 1"
+            v-html="
+              $t('$confirmDelete', {
+                folder: checkedName[index],
+                total: item * 1 + can_delete_item_count[index] * 1,
+                can_delete: can_delete_item_count[index],
+                cannot_delete: item
+              })
+            "
+          ></span>
+          <span v-else>
+            <span
+              v-if="item > 0"
+              v-html="
+                $t('$confirmDeleteShort', {
+                  folder: checkedName[index],
+                  total: item * 1 + can_delete_item_count[index] * 1,
+                  can_delete: can_delete_item_count[index],
+                  cannot_delete: item
+                })
+              "
+            ></span>
+            <span
+              v-else
+              v-html="
+                $t('$confirmDeleteOK', {
+                  folder: checkedName[index]
+                })
+              "
+            ></span>
+          </span>
+        </span>
+        <span>
+          <br />
+          <span
+            v-if="checkedName.length === 1"
+            v-html="$t('$confirmDelete2')"
+          ></span>
+          <span v-else v-html="$t('$confirmDelete3')"></span>
+        </span>
+      </span>
+
       <template #footer>
         <span class="dialog-footer orange">
           <el-button
@@ -33,7 +80,7 @@
           </el-button>
         </span>
       </template>
-    </el-dialog>
+    </el-dialog-v2>
   </div>
 </template>
 <script>
@@ -62,7 +109,11 @@ export default defineComponent({
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
       refresh: inject('refresh'),
-      isShow: inject('showDialog')
+      isShow: inject('showDialog'),
+      width: '475px',
+      can_delete_item_count: inject('can_delete_item_count'),
+      cannot_delete_item_count: inject('cannot_delete_item_count'),
+      isAllDelete: inject('isAllDelete')
     })
     const delCatalog = () => {
       const checkedArray = []
@@ -72,22 +123,23 @@ export default defineComponent({
       const delParams = {
         market: state.market,
         catalog_ids: checkedArray,
-        is_force: 0
+        is_force: 1
       }
       deleteCatalog(delParams)
         .then((res) => {
           if (res.data.code === RESPONSE_CODE_SUCCESS) {
-            state.refresh = true
             ElMessage.success($t('$deleteCatalogComplete'))
+            state.refresh = true
           } else {
             ElMessage.error($t('$deleteCatalogFailed'))
           }
+          hideDialog()
         })
         .catch((res) => {
           errorHandler(res)
         })
-      hideDialog()
     }
+
     const errorHandler = (res) => {
       if (!res) {
         ElMessage.error($t('$catchError'))
@@ -95,6 +147,9 @@ export default defineComponent({
     }
     const hideDialog = () => {
       state.isShow = !state.isShow
+      state.cannot_delete_item_count = []
+      state.can_delete_item_count = []
+      state.isAllDelete = false
       emit('reset')
     }
     return {

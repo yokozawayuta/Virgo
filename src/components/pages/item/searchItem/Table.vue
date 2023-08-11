@@ -149,6 +149,7 @@ export default defineComponent({
     'showDialog',
     'formSize'
   ],
+  emits: ['download'],
   setup(_, { emit }) {
     const router = useRouter()
     const route = useRoute()
@@ -219,6 +220,14 @@ export default defineComponent({
                       message: $t('$compare_info3'),
                       type: 'warning'
                     })
+                    if (pickupItems.value?.length > 0) {
+                      localStorage.setItem(
+                        state.market + 'CompareItems',
+                        JSON.stringify(pickupItems.value)
+                      )
+                      state.compareRef.getFromLocalstorage()
+                      state.compareRef.open()
+                    }
                   }
                 }
               })
@@ -334,7 +343,7 @@ export default defineComponent({
         minWidth: 24,
         prop: 'has_ads',
         render(h, scope) {
-          return h('div', {}, [
+          return h('div', { class: 'test' }, [
             h(
               'span',
               {
@@ -885,6 +894,7 @@ export default defineComponent({
     const getDownloadData = async () => {
       state.params.page_size = totalNum
       const { data } = await searchItem(state.params)
+      state.params.pageSize = 20
 
       const header = [
         'JAN',
@@ -971,6 +981,14 @@ export default defineComponent({
         clearAllCheckbox()
       }
     )
+    watch(
+      () => state.showDialog,
+      (newVal) => {
+        if (newVal === false) {
+          fetchItemData('search', state.params)
+        }
+      }
+    )
 
     const unescapeHtml = (str) => {
       if (typeof str !== 'string') return str
@@ -987,10 +1005,15 @@ export default defineComponent({
         '&copy;': '©',
         '&reg;': '®',
         '&yen;': '¥',
-        '&deg;': '°'
+        '&deg;': '°',
+        '&larr;': '←',
+        '&uarr;': '↑',
+        '&rarr;': '→',
+        '&darr;': '↓',
+        '&hellip;': '…'
       }
       return str.replace(
-        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg);/g,
+        /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg|larr|uarr|rarr|darr|hellip);/g,
         function (match) {
           return patterns[match]
         }

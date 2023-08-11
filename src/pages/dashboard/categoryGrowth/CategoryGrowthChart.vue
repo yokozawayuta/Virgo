@@ -106,12 +106,12 @@ export default {
       {
         label: $t('$dashboard_shopCategory_10'),
         prop: 'cid_path_title',
-        width: 'auto'
+        minWidth: '150'
       },
       {
         label: $t('$dashboard_categoryGrowth_2'),
         prop: 'sales',
-        width: '250',
+        minWidth: '120',
         sortable: 'custom'
       },
       {
@@ -120,7 +120,7 @@ export default {
             ? $t('$dashboard_categoryGrowth_3')
             : $t('$dashboard_categoryGrowth_4'),
         prop: 'sales_growth',
-        width: '250',
+        minWidth: '150',
         sortable: 'custom'
       },
       {
@@ -129,14 +129,14 @@ export default {
             ? $t('$dashboard_categoryGrowth_5')
             : $t('$dashboard_categoryGrowth_6'),
         prop: 'sales_growth_rate',
-        width: '200',
+        minWidth: '70',
         sortable: 'custom'
       },
 
       {
-        label: $t('$dashboard_look'),
+        label: $t('$dashboard_info'),
         prop: 'shop_title',
-        width: '80',
+        minWidth: '50',
         render(h, row) {
           if (props.emptyReport) {
             return <i class="fas fa-share-square"></i>

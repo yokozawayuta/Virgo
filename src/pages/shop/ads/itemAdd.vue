@@ -72,7 +72,6 @@
 import { computed, reactive, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
 
-import dayjs from 'dayjs'
 import { debounce } from 'lodash'
 
 import { getTrack } from 'src/api/shop/shop.js'
@@ -91,8 +90,8 @@ import Tooltip from 'src/components/Tooltip.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 import NSelect from 'src/components/form/NSelect.vue'
 
+import { initDate } from '../commonJs/date.js'
 import HtmlText from '../component/htmlText.vue'
-import { getCompareShop } from '../list/compare/compare'
 export default {
   //   路由接收参数 platform_shop_code, type, date_start, date_end,unique_item_code
   components: {
@@ -106,23 +105,13 @@ export default {
   setup() {
     const route = useRouter()
     const state = reactive({
+      ...initDate(route.query?.Cpage || 'rakuten'),
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       typeList: [
         { label: $t('$price2'), value: 'price' },
         { label: $t('$shop_change_name'), value: 'title' },
         { label: $t('$point'), value: 'point' }
       ],
-      date: route.currentRoute.value.query?.date || '',
-      dateStart: route.currentRoute.value.query?.date_start
-        ? route.currentRoute.value.query?.date_start
-        : route.currentRoute.value.query?.date
-        ? route.currentRoute.value.query?.date
-        : '',
-      dateEnd: route.currentRoute.value.query?.date_end
-        ? route.currentRoute.value.query?.date_end
-        : route.currentRoute.value.query?.date
-        ? route.currentRoute.value.query?.date
-        : '',
       isSuperdeal: route.currentRoute.value.query?.is_superdeal || '',
       type: route.currentRoute.value.query?.type || 'price',
       unique_item_code: route.currentRoute.value.query.unique_item_code
@@ -131,9 +120,7 @@ export default {
       platform_shop_code: route.currentRoute.value.query.platform_shop_code
         ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code)
         : '',
-      cidPath: route.currentRoute.value.query.cid_path
-        ? decodeURIComponent(route.currentRoute.value.query.cid_path)
-        : '',
+      cidPath: '',
       ruleForm: {
         dateStart: '',
         dateEnd: ''
@@ -173,39 +160,6 @@ export default {
         } catch (error) {}
       }
     }, 1000)
-    const now = new Date()
-    if (
-      !state.dateStart ||
-      new Date(state.dateStart).getTime() <
-        new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() ||
-      new Date(state.dateStart).getTime() >
-        new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()
-    ) {
-      state.dateStart = dayjs(
-        new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)
-      ).format('YYYY-MM-DD')
-      if (
-        new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()
-      ) {
-        state.dateEnd = state.dateStart
-      }
-    }
-    if (
-      !state.dateEnd ||
-      new Date(state.dateEnd).getTime() >
-        new Date(getCompareShop('shop-dateRange').dayRange.end).getTime() ||
-      new Date(state.dateEnd).getTime() <
-        new Date(getCompareShop('shop-dateRange').dayRange.start).getTime()
-    ) {
-      state.dateEnd = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format(
-        'YYYY-MM-DD'
-      )
-      if (
-        new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()
-      ) {
-        state.dateEnd = state.dateStart
-      }
-    }
     const params = reactive({
       date_start: state.dateStart,
       date_end: state.dateEnd || '',

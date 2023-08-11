@@ -248,7 +248,8 @@ export default {
       open,
       addItem,
       deleteShop,
-      emitCompare
+      emitCompare,
+      getFromLocalstorage
     }
   }
 }

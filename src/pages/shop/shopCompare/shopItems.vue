@@ -127,7 +127,7 @@ import CategoryCascadeSales from 'src/components/categorySales.vue'
 import NSelect from 'src/components/form/NSelect.vue'
 
 import ItemCompareDialog from '../compare/ItemCompareDialog.vue'
-import { getCompareShop } from '../list/compare/compare'
+import { getLocal } from '../list/compare/compare'
 export default {
   // 接受路由参数 cid_path， shop， date
   name: 'shopItems',
@@ -228,12 +228,12 @@ export default {
         state.shops = JSON.parse(decodeURIComponent(route.query.shops))
       } else {
         // shop初始化
-        const monthRange = getCompareShop('shop-dateRange').monthRange
+        const monthRange = getLocal('shop-dateRange').monthRange
         const arr = getMonthsInRange(monthRange.start, monthRange.end)
         arr.forEach((item) => {
           state.monthList.push({ value: item, label: item })
         })
-        state.shopList = getCompareShop(state.market + 'NewShopIds')
+        state.shopList = getLocal(state.market + 'NewShopIds') || []
         if (state.shops.length < 1) {
           state.shopList.forEach((item) => {
             state.shops.push(item.platform_shop_code)

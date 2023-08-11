@@ -12,7 +12,7 @@
           <div class="total" v-if="showType === 'sales'">
             {{
               $t('$scale_bar6', {
-                value: formatSalesUnit(data.summary.condition_total)
+                value: formatSalesUnit(data.summary.condition_total, 2)
               })
             }}
           </div>
@@ -28,8 +28,8 @@
           <div class="total" v-if="showType === 'sales'">
             {{
               $t('$maker1', {
-                value1: formatSalesUnit(data.summary.top_total),
-                value2: formatSalesUnit(data.summary.condition_total)
+                value1: formatSalesUnit(data.summary.top_total, 2),
+                value2: formatSalesUnit(data.summary.condition_total, 2)
               })
             }}
           </div>
@@ -145,7 +145,10 @@ export default {
 
     function geneData() {
       const seriesData = []
-      const list = cloneDeep(props.data.list)
+      let list = cloneDeep(props.data.list)
+      if (props.isTg) {
+        list = list.slice(0, 20)
+      }
       const data = []
       list.forEach((item, index) => {
         data.push({

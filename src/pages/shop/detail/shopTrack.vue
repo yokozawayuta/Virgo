@@ -84,12 +84,12 @@
 import { computed, reactive, toRefs } from 'vue'
 import { useRoute } from 'vue-router'
 
-import dayjs from 'dayjs'
 import { debounce } from 'lodash'
 
 import { getTrackData } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
+import { setShopSession } from 'src/util'
 import {
   getHtml,
   filterParams,
@@ -109,8 +109,8 @@ import NDatePicker from 'src/components/form/NDatePicker.vue'
 import NSelect from 'src/components/form/NSelect.vue'
 import { ItemNoticePanel } from 'src/components/pages/item/'
 
+import { initDate } from '../commonJs/date.js'
 import HtmlText from '../component/htmlText.vue'
-import { getCompareShop } from '../list/compare/compare'
 import ItemCompare from '../list/compare/itemCompare.vue'
 //  路由接收参数 platform_shop_code, cid_path：类目cid ，unique_item_code，type: [title, price],date_start, date_end
 export default {
@@ -127,6 +127,7 @@ export default {
   setup(prop, { emit }) {
     const route = useRoute()
     const state = reactive({
+      ...initDate(route.query?.Cpage || 'rakuten'),
       market: route.query?.Cpage || 'rakuten',
       compareRef: null,
       typeList: [
@@ -144,17 +145,6 @@ export default {
         : '',
       uniqueItemCode: route.query.unique_item_code
         ? decodeURIComponent(route.query.unique_item_code)
-        : '',
-      date: route.query?.date || '',
-      dateStart: route.query?.date_start
-        ? route.query?.date_start
-        : route.query?.date
-        ? route.query?.date
-        : '',
-      dateEnd: route.query?.date_end
-        ? route.query?.date_end
-        : route.query?.date
-        ? route.query?.date
         : '',
       ruleForm: {
         dateStart: '',
@@ -196,40 +186,6 @@ export default {
     }
     if (state.uniqueItemCode) {
       state.typeList.splice(2, 2)
-    }
-
-    const now = new Date()
-    if (
-      !state.dateStart ||
-      new Date(state.dateStart).getTime() <
-        new Date(getCompareShop('shop-dateRange').dayRange.start).getTime() ||
-      new Date(state.dateStart).getTime() >
-        new Date(getCompareShop('shop-dateRange').dayRange.end).getTime()
-    ) {
-      state.dateStart = dayjs(
-        new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)
-      ).format('YYYY-MM-DD')
-      if (
-        new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()
-      ) {
-        state.dateEnd = state.dateStart
-      }
-    }
-    if (
-      !state.dateEnd ||
-      new Date(state.dateEnd).getTime() >
-        new Date(getCompareShop('shop-dateRange').dayRange.end).getTime() ||
-      new Date(state.dateEnd).getTime() <
-        new Date(getCompareShop('shop-dateRange').dayRange.start).getTime()
-    ) {
-      state.dateEnd = dayjs(now.getTime() - 3600 * 24 * 2 * 1000).format(
-        'YYYY-MM-DD'
-      )
-      if (
-        new Date(state.dateStart).getTime() > new Date(state.dateEnd).getTime()
-      ) {
-        state.dateEnd = state.dateStart
-      }
     }
     const params = reactive({
       cid_path: state.cidPath,
@@ -288,7 +244,7 @@ export default {
                 <span
                   class="shop-hover-underline"
                   onClick={() => {
-                    goToPath('confirm', scope.unique_item_code)
+                    goToPath('confirm', scope)
                   }}
                 >
                   {$t('$confirmItem')}
@@ -387,7 +343,7 @@ export default {
                 <span
                   class="shop-hover-underline"
                   onClick={() => {
-                    goToPath('confirm', scope.unique_item_code)
+                    goToPath('confirm', scope)
                   }}
                 >
                   {$t('$confirmItem')}
@@ -543,6 +499,7 @@ export default {
         params.date_start = state.dateStart
         params.date_end = state.dateEnd
         params.track_type = state.type
+        params.unique_item_codes = ''
         getTableName()
         queryData(1, true)
         if (params.track_type === 'title') {
@@ -554,6 +511,13 @@ export default {
         } else {
           emit('changeBreadCrumb', 3, $t('$price2'))
         }
+        router.push({
+          name: 'shopTrack',
+          query: {
+            Cpage: state.market,
+            platform_shop_code: encodeURIComponent(state.platform_shop_code)
+          }
+        })
       }
     }
     const tableTitle = computed(() => {
@@ -585,15 +549,14 @@ export default {
         params.cid_path = code
         queryData(1, true)
       } else if (type === 'confirm') {
+        setShopSession(code.unique_item_code, code.item_title)
         router.push({
           name: 'shopTrack',
           query: filterParams({
             Cpage: state.market,
             platform_shop_code: encodeURIComponent(state.platform_shop_code),
             type: params.track_type,
-            unique_item_code: encodeURIComponent(code),
-            date_start: params.date_start,
-            date_end: params.date_end,
+            unique_item_code: encodeURIComponent(code.unique_item_code),
             cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : ''
           })
         })

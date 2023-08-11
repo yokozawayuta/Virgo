@@ -48,7 +48,7 @@
 import { defineComponent, reactive, toRefs, watch, inject, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { ElTooltip } from 'element-plus'
+import { ElTooltip, ElMessage } from 'element-plus'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -106,6 +106,7 @@ export default defineComponent({
           const keyName = item2
           sales[keyName] = numFormat(item.trend[index2].sales / 1000)
         })
+
         all.push({
           unique_item_code: item.info.unique_item_code,
           item_title: item.info.item_title,
@@ -120,39 +121,42 @@ export default defineComponent({
     }
     const generateName = () => {
       const all = []
-
-      all.push(
-        // checkbox
-        {
-          label: $t('$choose'),
-          width: 50,
-          fixed: true,
-          render(h, scope) {
-            const vnode = h('input', {
-              type: 'checkbox',
-              onChange(event) {
-                selectEachCheckBox(
-                  scope.unique_item_code,
-                  scope.item_title,
-                  event.srcElement.checked
-                )
-              },
-              value: scope.item_code,
-              class: 'each-check',
-              style: 'transform: scale(1.4);'
-            })
-            return h(
-              ElTooltip,
-              {
-                content: $t('$displayToggleSwitch'),
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [h(vnode)]
-            )
+      if (state.market !== 'amazon') {
+        all.push(
+          // checkbox
+          {
+            label: $t('$choose'),
+            width: 50,
+            fixed: true,
+            render(h, scope) {
+              const vnode = h('input', {
+                type: 'checkbox',
+                onChange(event) {
+                  selectEachCheckBox(
+                    scope.unique_item_code,
+                    scope.item_title,
+                    event.srcElement.checked
+                  )
+                },
+                value: scope.item_code,
+                class: 'each-check',
+                style: 'transform: scale(1.4);'
+              })
+              return h(
+                ElTooltip,
+                {
+                  content: $t('$displayToggleSwitch'),
+                  effect: 'light',
+                  offset: 1,
+                  'popper-class': 'tooltip'
+                },
+                () => [h(vnode)]
+              )
+            }
           }
-        },
+        )
+      }
+      all.push(
         // operation
         {
           label: $t('$operate'),
@@ -263,11 +267,42 @@ export default defineComponent({
           }
         }
       )
-      if (state.market === 'amazon' && !props.isShop) {
-        all.splice(5, 1)
-      }
-      if (state.market === 'amazon' && props.isShop) {
-        all.splice(0, 1)
+      if (state.market !== 'amazon') {
+        all.push(
+          // shop_title
+          {
+            label: $t('$shopName'),
+            width: 80,
+            fixed: true,
+            prop: 'shop_title',
+            render(h, scope) {
+              return h(
+                ElTooltip,
+                {
+                  content: $t('$externalLink'),
+                  effect: 'light',
+                  offset: 1,
+                  'popper-class': 'tooltip'
+                },
+                () => [
+                  h(
+                    'a',
+                    {
+                      href: scope.shop_url,
+                      target: '_blank',
+                      title: scope.shop_title
+                    },
+                    [
+                      h(Vhtml, {
+                        msg: scope.shop_title
+                      })
+                    ]
+                  )
+                ]
+              )
+            }
+          }
+        )
       }
       const dates = state.result.dates
       const monthsObject = {}
@@ -288,6 +323,16 @@ export default defineComponent({
 
       return all
     }
+    const countChecked = () => {
+      const el = document.getElementsByClassName('each-check')
+      let count = 0
+      for (const element of el) {
+        if (element.checked === true) {
+          count++
+        }
+      }
+      return count
+    }
 
     const selectEachCheckBox = (uniqueItemCode, name, checked) => {
       if (checked) {
@@ -296,7 +341,13 @@ export default defineComponent({
         const index = state.unique_item_codes.indexOf(uniqueItemCode)
         state.unique_item_codes.splice(index, 1)
       }
-      emitSearch()
+      if (countChecked() <= 5) {
+        emitSearch()
+      } else {
+        ElMessage.warning(
+          countChecked() + '個選択されました。同時に5つ以上選択できません。'
+        )
+      }
     }
     const checkAllCheckbox = () => {
       state.unique_item_codes = []
@@ -307,6 +358,24 @@ export default defineComponent({
       const el = document.getElementsByClassName('each-check')
       for (const element of el) {
         element.checked = true
+      }
+    }
+    const checkFiveCheckbox = () => {
+      const count = () => {
+        if (state.result?.list?.length < 5) {
+          return state.result.list.length
+        } else {
+          return 5
+        }
+      }
+
+      state.unique_item_codes = []
+      for (let i = 0, length = count(); i < length; i++) {
+        state.unique_item_codes.push(state.tableData[i]?.unique_item_code)
+      }
+      const el = document.getElementsByClassName('each-check')
+      for (let i = 1, length = count() + 1; i < length; i++) {
+        el[i].checked = true
       }
     }
 
@@ -332,7 +401,8 @@ export default defineComponent({
             state.tableData = generateData()
             state.tableName = generateName()
             nextTick(() => {
-              checkAllCheckbox()
+              // checkAllCheckbox()
+              checkFiveCheckbox()
             })
           }
           setted = true
@@ -341,6 +411,7 @@ export default defineComponent({
     )
 
     return {
+      checkAllCheckbox,
       count,
       resize,
       generateData,

@@ -56,7 +56,9 @@
   margin-right: 2px;
   padding: 10px;
   position: relative;
-
+  a {
+    color: #777;
+  }
   i {
     color: #777;
     font-size: 12px;
@@ -70,7 +72,9 @@
   border-top: solid 2px #116bdb;
   box-shadow: 0 -1px 2px rgb(0 0 0 / 20%);
   color: #116bdb;
-
+  a {
+    color: #116bdb;
+  }
   i {
     color: #116bdb;
   }

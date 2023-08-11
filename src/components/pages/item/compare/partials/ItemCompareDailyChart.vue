@@ -13,7 +13,7 @@
             <NButton
               colorType="white"
               class="btn"
-              @click.stop="emitDownload('xls')"
+              @click.stop="download('xls')"
             >
               <q-icon class="fas fa-download q-mr-xs"></q-icon>
               XLS DL
@@ -23,7 +23,7 @@
             <NButton
               colorType="white"
               class="btn"
-              @click.stop="emitDownload('csv')"
+              @click.stop="download('csv')"
             >
               <q-icon class="fas fa-download q-mr-xs"></q-icon>
               CSV DL
@@ -58,6 +58,7 @@ import { useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
+import { downloadCsv, downloadExcel } from 'src/util'
 import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
 
@@ -95,8 +96,8 @@ export default defineComponent({
             width: '200px'
           },
           borderWidth: 1,
-          borderColor: '#fff',
-          backgroundColor: '#fff',
+          backgroundColor: 'rgba(255,255,255,0.8)',
+          borderColor: 'rgba(255,255,255,0.8)',
           formatter: (params) => {
             const date = params[0].axisValue
             const html = params.reduce(
@@ -143,6 +144,12 @@ export default defineComponent({
     }
     const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
     const colors = [
+      '#0D54AC',
+      '#ECC81D',
+      '#E74C3C',
+      '#1ca78b',
+      '#a73dba',
+      '#808080',
       '#7aace6',
       '#3b3b3f',
       '#9ae57a',
@@ -214,7 +221,7 @@ export default defineComponent({
           name: $t('$daily') + $t('$salesIndexUnitOfYen'),
           position: 'left',
           nameLocation: 'middle',
-          nameGap: 60,
+          nameGap: 65,
           nameRotate: 90,
           splitLine: {
             show: true
@@ -235,6 +242,35 @@ export default defineComponent({
       init()
     }
 
+    const downloadData = () => {
+      const headerDates = state.result[0].trend.map((element) => {
+        return element.date
+      })
+      const header = ['商品名', 'url', '画像URL', ...headerDates]
+
+      const content = state.result.map((element) => {
+        const trend = element.trend.map((trendElement) => {
+          return trendElement.sales
+        })
+        return [
+          element.info.item_title,
+          element.info.item_url,
+          element.info.item_image,
+          ...trend
+        ]
+      })
+
+      return [header, ...content]
+    }
+
+    const download = (type) => {
+      const outputData = downloadData()
+      if (type === 'csv') {
+        downloadCsv(outputData)
+      } else {
+        downloadExcel(outputData)
+      }
+    }
     onMounted(() => {
       nextTick(() => {})
     })
@@ -254,9 +290,9 @@ export default defineComponent({
       }
     }
 
-    const emitDownload = (type) => {
-      emit('download', type)
-    }
+    // const emitDownload = (type) => {
+    //   emit('download', type)
+    // }
 
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
@@ -313,7 +349,7 @@ export default defineComponent({
         }
       },
       grid: {
-        left: '30px',
+        left: '50px',
         right: '0.5%',
         top: '3%',
         bottom: '80px',
@@ -374,8 +410,8 @@ export default defineComponent({
       excludePaleBlue,
       formatSalesUnitModify,
       lineBaseOption,
+      download,
       mResize,
-      emitDownload,
       getAllAuthPro,
       ...toRefs(state)
     }
