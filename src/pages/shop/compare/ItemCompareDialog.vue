@@ -1,5 +1,5 @@
 <template>
-  <el-dialog
+  <el-dialog-v2
     title="商品比較方法"
     class="compare-dialog"
     @keyup.enter="callback"
@@ -15,7 +15,7 @@
         {{ $t('$confirm2') }}
       </el-button>
     </p>
-  </el-dialog>
+  </el-dialog-v2>
 </template>
 <script>
 export default {

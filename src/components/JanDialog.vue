@@ -1,6 +1,6 @@
 <template>
   <div id="dialog">
-    <el-dialog
+    <el-dialog-v2
       v-model="showDialog"
       :title="$t('$stat_item_history')"
       width="700px"
@@ -11,7 +11,7 @@
           <span>{{ $t('$stat_add_item_title19') }}</span>
         </template>
       </NTable>
-    </el-dialog>
+    </el-dialog-v2>
   </div>
 </template>
 <script>

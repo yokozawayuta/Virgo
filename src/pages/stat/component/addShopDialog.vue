@@ -5,7 +5,7 @@
     :iconLeft="iconLeft"
     @click.stop="addDialog"
   ></NormalBtn>
-  <el-dialog
+  <el-dialog-v2
     v-model="showDialog"
     :title="$t('$caution')"
     width="350px"
@@ -39,8 +39,8 @@
         {{ $t('$confirm2') }}
       </el-button>
     </span>
-  </el-dialog>
-  <el-dialog
+  </el-dialog-v2>
+  <el-dialog-v2
     v-model="successDialog"
     width="350px"
     :title="$t('$warning')"
@@ -54,8 +54,8 @@
         {{ $t('$confirm2') }}
       </el-button>
     </span>
-  </el-dialog>
-  <el-dialog
+  </el-dialog-v2>
+  <el-dialog-v2
     v-model="errorDialog"
     :title="$t('$warning')"
     width="350px"
@@ -69,7 +69,7 @@
         {{ $t('$confirm2') }}
       </el-button>
     </span>
-  </el-dialog>
+  </el-dialog-v2>
 </template>
 <script>
 import { defineComponent, reactive, toRefs, watch } from 'vue'

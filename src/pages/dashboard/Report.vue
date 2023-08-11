@@ -142,7 +142,7 @@
       {{ $t('$dashboard_reportFrame_7') }}
     </div>
 
-    <el-dialog
+    <el-dialog-v2
       v-model="settingVisible"
       :title="$t('$dashboard_reportFrame_2')"
       :append-to-body="true"
@@ -197,9 +197,9 @@
           </NButton>
         </div>
       </template>
-    </el-dialog>
+    </el-dialog-v2>
 
-    <el-dialog
+    <el-dialog-v2
       v-model="copyVisible"
       :title="$t('$dashboard_reportFrame_9')"
       :append-to-body="true"
@@ -225,9 +225,9 @@
           </NButton>
         </div>
       </template>
-    </el-dialog>
+    </el-dialog-v2>
 
-    <el-dialog
+    <el-dialog-v2
       v-model="renameVisible"
       :title="$t('$dashboard_reportFrame_13')"
       :append-to-body="true"
@@ -253,9 +253,9 @@
           </NButton>
         </div>
       </template>
-    </el-dialog>
+    </el-dialog-v2>
 
-    <el-dialog
+    <el-dialog-v2
       v-model="deleteVisible"
       :title="$t('$dashboard_reportFrame_14', { value: reportTitleVal })"
       :append-to-body="true"
@@ -282,7 +282,7 @@
           </NButton>
         </div>
       </template>
-    </el-dialog>
+    </el-dialog-v2>
 
     <NDialog
       v-model="apiDialogVisible"
