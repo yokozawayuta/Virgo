@@ -12,7 +12,7 @@
           <div class="total" v-if="showType === 'sales'">
             {{
               $t('$scale_bar6', {
-                value: formatSalesUnit(data.summary.condition_total)
+                value: formatSalesUnit(data.summary.condition_total, 2)
               })
             }}
           </div>
@@ -28,8 +28,8 @@
           <div class="total" v-if="showType === 'sales'">
             {{
               $t('$maker1', {
-                value1: formatSalesUnit(data.summary.top_total),
-                value2: formatSalesUnit(data.summary.condition_total)
+                value1: formatSalesUnit(data.summary.top_total, 2),
+                value2: formatSalesUnit(data.summary.condition_total, 2)
               })
             }}
           </div>
