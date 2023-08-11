@@ -134,7 +134,7 @@ export default {
       },
 
       {
-        label: $t('$dashboard_look'),
+        label: $t('$dashboard_info'),
         prop: 'shop_title',
         minWidth: '50',
         render(h, row) {
