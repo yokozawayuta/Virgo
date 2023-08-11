@@ -47,7 +47,7 @@
   <!-- 成长要因 -->
   <el-dialog-v2
     :title="dialogTitle"
-    class="growShop-dialog"
+    class="report-dialog report-dialog-dashboard"
     v-model="showDialog"
     style="width: 800px"
     :append-to-body="true"
@@ -67,26 +67,29 @@
       :tableData="dialogTableData"
       class="max-table2"
     ></NTable>
-    <div class="grown-btn">
-      <el-button @click="goToItemSearch">
-        {{ $t('$dashboard_grow_title6') }}
-      </el-button>
-      <AddShopDialogVue
-        class="is-add"
-        v-if="isNoticed * 1 < 1"
-        :label="$t('$track')"
-        :checked="[{ platform_shop_code: dialogData.platform_shop_code }]"
-        :key="dialogData.platform_shop_code"
-        :market="market"
-        @addSuccess="showDialog = false"
-      ></AddShopDialogVue>
-      <el-button class="is-add" v-else>
-        {{ $t('$shop_search_37') }}
-      </el-button>
-      <span class="go-back" @click="showDialog = false">
-        {{ $t('$dashboard_grow_title7') }}
-      </span>
-    </div>
+
+    <template #footer>
+      <div class="grown-btn">
+        <el-button @click="goToItemSearch">
+          {{ $t('$dashboard_grow_title6') }}
+        </el-button>
+        <AddShopDialogVue
+          class="is-add"
+          v-if="isNoticed * 1 < 1"
+          :label="$t('$track')"
+          :checked="[{ platform_shop_code: dialogData.platform_shop_code }]"
+          :key="dialogData.platform_shop_code"
+          :market="market"
+          @addSuccess="showDialog = false"
+        ></AddShopDialogVue>
+        <el-button class="is-add" v-else>
+          {{ $t('$shop_search_37') }}
+        </el-button>
+        <span class="go-back" @click="showDialog = false">
+          {{ $t('$dashboard_grow_title7') }}
+        </span>
+      </div>
+    </template>
   </el-dialog-v2>
 </template>
 <script>
