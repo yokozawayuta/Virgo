@@ -336,6 +336,7 @@ export default {
     function changeBreadCrumb(type, title) {
       if (type === 3) {
         state.breadCrumb[5].title = title
+        state.breadCrumb.length = 6
       }
     }
     return {

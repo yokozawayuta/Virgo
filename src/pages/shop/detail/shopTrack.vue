@@ -499,6 +499,7 @@ export default {
         params.date_start = state.dateStart
         params.date_end = state.dateEnd
         params.track_type = state.type
+        params.unique_item_codes = ''
         getTableName()
         queryData(1, true)
         if (params.track_type === 'title') {
@@ -510,6 +511,13 @@ export default {
         } else {
           emit('changeBreadCrumb', 3, $t('$price2'))
         }
+        router.push({
+          name: 'shopTrack',
+          query: {
+            Cpage: state.market,
+            platform_shop_code: encodeURIComponent(state.platform_shop_code)
+          }
+        })
       }
     }
     const tableTitle = computed(() => {
