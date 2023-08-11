@@ -605,6 +605,45 @@ a {
   right: 10px;
   top: 8px;
 }
+.n-dialog-warning {
+  .el-overlay-dialog {
+    .el-dialog {
+      border-radius: 10px;
+      background: #fff;
+      border: solid 1px #ccc;
+      color: #000;
+      box-shadow: 0 0px 14px 0px rgba(0, 0, 0, 0.4);
+    }
+    .el-dialog__header {
+      border-radius: 10px 10px 0 0;
+      background: #1062cb;
+      color: white;
+      display: flex;
+      font-size: 16px;
+      font-weight: 700;
+      height: 40px;
+      margin-right: 0;
+      justify-content: center;
+      padding: 8px 8px 8px 8px;
+    }
+    .el-dialog__title {
+      color: white;
+    }
+    .el-dialog__headerbtn .el-dialog__close {
+      color: white;
+      top: -12px;
+    }
+    .el-dialog__footer {
+      text-align: center;
+    }
+    .el-button:first-child {
+      color: white;
+      width: 100px;
+      background: #337ab7;
+      border-radius: 5px;
+    }
+  }
+}
 
 .el-overlay-dialog .report-dialog {
   border-radius: 5px;
@@ -638,6 +677,7 @@ a {
     color: white;
   }
 }
+
 .el-overlay-dialog .warning-dialog {
   .mo-mask {
     position: fixed;
