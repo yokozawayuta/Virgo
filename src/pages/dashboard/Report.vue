@@ -463,6 +463,14 @@ export default {
       }
 
       try {
+        if (props.reportType === 5 || props.reportType === 6) {
+          params.last_7_sales_start = params.last_7_sales_start
+            ? params.last_7_sales_start * 1000
+            : ''
+          params.last_7_sales_end = params.last_7_sales_end
+            ? params.last_7_sales_end * 1000
+            : ''
+        }
         const res = await finalSetReportApi(params)
         const { code, data = {} } = res.data || {}
         if (code === 20000) {
@@ -676,7 +684,10 @@ export default {
         report_id: props.reportId,
         report_type: props.reportType
       }
-
+      if (state.authError) {
+        setVisible('settingVisible', true)
+        return
+      }
       const res = await getReportConfig(params)
       console.log(res?.data)
       const { code, data = {} } = res?.data || {}
