@@ -6,6 +6,7 @@
       :showType="dataShowType"
       @download="handleDownload"
       @research="handleResearch"
+      :showDlall="!!condition.cid_path"
       class="q-mt-md"
     ></Bar1>
     <Pie1
@@ -13,6 +14,7 @@
       :data="data"
       :showType="dataShowType"
       @download="handleDownload"
+      :showDlall="!!condition.cid_path"
       class="q-mt-md"
     ></Pie1>
     <Table1
@@ -22,6 +24,7 @@
       @download="handleDownload"
       :title="title"
       :market="condition.market"
+      :showDlall="!!condition.cid_path"
       class="q-mt-md"
     ></Table1>
   </ResultFrame>

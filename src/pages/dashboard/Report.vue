@@ -680,6 +680,10 @@ export default {
     }, 500)
 
     async function fetchCondition() {
+      if (state.authError) {
+        setVisible('settingVisible', true)
+        return
+      }
       const params = {
         report_id: props.reportId,
         report_type: props.reportType

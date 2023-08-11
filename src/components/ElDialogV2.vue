@@ -15,7 +15,7 @@ export default {
   name: 'ElDialogV2',
   setup(props, ctx) {
     const closeAutoFocus = () => {
-      let nintCount = document.body.getAttribute('nint-count')
+      let nintCount = document.body.getAttribute('nint-count') * 1
       const needDeleteHiddenClass = nintCount === 1
 
       if (needDeleteHiddenClass) {
@@ -34,7 +34,7 @@ export default {
       return true
     }
     const openAutoFocus = () => {
-      let nintCount = document.body.getAttribute('nint-count')
+      let nintCount = document.body.getAttribute('nint-count') * 1
       const classList = document.body.getAttribute('class')
       if (!classList.includes('nint-dialog-parent--hidden')) {
         document.body.setAttribute(
