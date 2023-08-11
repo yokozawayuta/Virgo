@@ -233,7 +233,7 @@ import { trim, cloneDeep } from 'lodash'
 import { getDefaultMaxPrice } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { messageBox, warnMessageBox } from 'src/util/messagebox'
+import { messageBox } from 'src/util/messagebox'
 import { numFormat } from 'src/util/numFormat'
 
 import NDialog from 'src/components/NDialog.vue'
@@ -708,18 +708,12 @@ export default {
           return messageBox($t('$stat_priceEnd_max'), $t('$stat_warn_title'))
         }
         if (state.differ_price <= 0) {
-          return warnMessageBox(
-            $t('$stat_messageError1'),
-            $t('$stat_warn_title')
-          )
+          return messageBox($t('$stat_messageError1'), $t('$stat_warn_title'))
         } else if (state.differ_price % 100 > 0) {
-          return warnMessageBox(
-            $t('$stat_messageError'),
-            $t('$stat_warn_title')
-          )
+          return messageBox($t('$stat_messageError'), $t('$stat_warn_title'))
         }
         if (state.priceStart * 1 > state.priceEnd * 1) {
-          return warnMessageBox(
+          return messageBox(
             $t('$stat_priceEnd_placeholder1'),
             $t('$stat_warn_title')
           )
@@ -728,7 +722,7 @@ export default {
           state.differ_price * 1 >=
           state.priceEnd * 1 - state.priceStart * 1
         ) {
-          return warnMessageBox(
+          return messageBox(
             $t('$stat_differPrice_error'),
             $t('$stat_warn_title')
           )
