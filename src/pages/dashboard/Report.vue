@@ -283,36 +283,6 @@
         </div>
       </template>
     </el-dialog-v2>
-
-    <NDialog
-      v-model="apiDialogVisible"
-      style="width: 360px"
-      :show-close="false"
-      top="30vh"
-      :append-to-body="true"
-      class="report-ndialog"
-      :close-on-click-modal="false"
-      :close-on-press-escape="false"
-    >
-      <template #header>
-        <div class="dialog-title">{{ apiDialogHeader }}</div>
-      </template>
-      <div class="dialog-text" v-if="Array.isArray(apiDialogMsg)">
-        <p v-for="item in apiDialogMsg" :key="item">{{ item }}</p>
-      </div>
-      <div class="dialog-text" v-else>{{ apiDialogMsg }}</div>
-      <template #footer>
-        <div class="dialog-footer b-flex b-justify-center">
-          <NButton
-            colorType="orange"
-            style="color: black; width: 120px"
-            @click="apiDialogBtnFunc"
-          >
-            OK
-          </NButton>
-        </div>
-      </template>
-    </NDialog>
   </div>
 </template>
 
@@ -335,7 +305,7 @@ import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { NDownLoad } from 'src/util/index.js'
 
-import { NButton, NInput, NDialog } from 'src/components/index.js'
+import { NButton, NInput } from 'src/components/index.js'
 
 import {
   TitleTrack,
@@ -359,7 +329,6 @@ export default {
   components: {
     NButton,
     NInput,
-    NDialog,
     TitleTrack,
     PriceTrack,
     GrownShop,
@@ -438,7 +407,6 @@ export default {
       renameVisible: false,
       copyVisible: false,
       deleteVisible: false,
-      apiDialogVisible: false,
       apiDialogHeader: '',
       apiDialogMsg: '',
       apiDialogBtnFunc: null
@@ -502,55 +470,37 @@ export default {
         const res = await finalSetReportApi(params)
         const { code, data = {} } = res.data || {}
         if (code === 20000) {
-          dialogState.apiDialogHeader = ''
-          switch (type) {
-            case 'copy':
-              dialogState.apiDialogMsg = $t('$dashboard_reportFrame_19')
-              break
+          setVisible('copyVisible', false)
+          setVisible('settingVisible', false)
+          setVisible('renameVisible', false)
+          // 刷新页面
+          if (!emptyReport.value) {
+            switch (type) {
+              case 'copy':
+                emit('refresh', {
+                  type: 'copy',
+                  reportId: data.report_id,
+                  reportTitle: state.copyReportTitle,
+                  reportType: props.reportType
+                })
+                break
 
-            case 'rename':
-              dialogState.apiDialogMsg = $t('$dashboard_reportFrame_20')
-              break
-
-            case 'set':
-              dialogState.apiDialogMsg = $t('$dashboard_reportFrame_19')
-              break
-          }
-          dialogState.apiDialogBtnFunc = () => {
-            setVisible('apiDialogVisible', false)
-            setVisible('copyVisible', false)
-            setVisible('settingVisible', false)
-            setVisible('renameVisible', false)
-            // 刷新页面
-            if (!emptyReport.value) {
-              switch (type) {
-                case 'copy':
-                  emit('refresh', {
-                    type: 'copy',
-                    reportId: data.report_id,
-                    reportTitle: state.copyReportTitle,
-                    reportType: props.reportType
-                  })
-                  break
-
-                case 'rename':
-                  state.reportTitleVal = state.renameReportTitleVal
-                  state.renameReportTitleVal = state.reportTitleVal
-                  state.copyReportTitle =
-                    state.reportTitleVal + $t('$dashboard_reportFrame_22')
-                  break
-                case 'set':
-                  fetchReportData('search')
-                  state.reportTitleVal =
-                    state['ref' + props.reportType].condition.report_title
-                  state.renameReportTitleVal = state.reportTitleVal
-                  state.copyReportTitle =
-                    state.reportTitleVal + $t('$dashboard_reportFrame_22')
-                  break
-              }
+              case 'rename':
+                state.reportTitleVal = state.renameReportTitleVal
+                state.renameReportTitleVal = state.reportTitleVal
+                state.copyReportTitle =
+                  state.reportTitleVal + $t('$dashboard_reportFrame_22')
+                break
+              case 'set':
+                fetchReportData('search')
+                state.reportTitleVal =
+                  state['ref' + props.reportType].condition.report_title
+                state.renameReportTitleVal = state.reportTitleVal
+                state.copyReportTitle =
+                  state.reportTitleVal + $t('$dashboard_reportFrame_22')
+                break
             }
           }
-          setVisible('apiDialogVisible', true)
         }
       } catch {}
     }
@@ -716,13 +666,7 @@ export default {
       const res = await deleteReportApi(params)
       const { data = {} } = res.data || {}
       if (data.success) {
-        dialogState.apiDialogHeader = ''
-        dialogState.apiDialogMsg = $t('$dashboard_reportFrame_21')
-        dialogState.apiDialogBtnFunc = () => {
-          setVisible('apiDialogVisible', false)
-          emit('refresh', { type: 'delete', reportId: props.reportId })
-        }
-        setVisible('apiDialogVisible', true)
+        emit('refresh', { type: 'delete', reportId: props.reportId })
         setVisible('deleteVisible', false)
       }
     }
