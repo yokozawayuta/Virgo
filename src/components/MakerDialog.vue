@@ -1,6 +1,6 @@
 <template>
   <div id="dialog">
-    <el-dialog
+    <el-dialog-v2
       v-model="showDialog"
       :title="markerObj.maker_title"
       width="800px"
@@ -39,7 +39,7 @@
           </template>
         </el-select>
       </div>
-    </el-dialog>
+    </el-dialog-v2>
   </div>
 </template>
 <script>

@@ -1,10 +1,10 @@
 <template>
   <div id="dialog">
-    <el-dialog v-bind="$attrs">
+    <el-dialog-v2 v-bind="$attrs">
       <template v-for="(index, name) in $slots" v-slot:[name]>
         <slot :name="name"></slot>
       </template>
-    </el-dialog>
+    </el-dialog-v2>
   </div>
 </template>
 <script>

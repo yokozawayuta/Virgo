@@ -45,7 +45,7 @@
     </div>
   </div>
   <!-- 成长要因 -->
-  <el-dialog
+  <el-dialog-v2
     :title="dialogTitle"
     class="growShop-dialog"
     v-model="showDialog"
@@ -87,7 +87,7 @@
         {{ $t('$dashboard_grow_title7') }}
       </span>
     </div>
-  </el-dialog>
+  </el-dialog-v2>
 </template>
 <script>
 import { computed, reactive, toRefs, ref } from 'vue'

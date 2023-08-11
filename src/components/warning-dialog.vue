@@ -1,5 +1,5 @@
 <template>
-  <el-dialog
+  <el-dialog-v2
     v-model="showDialog"
     style="width: 360px"
     :title="title"
@@ -15,7 +15,7 @@
         <el-button>{{ $t('$confirm') }}</el-button>
       </div>
     </template>
-  </el-dialog>
+  </el-dialog-v2>
 </template>
 <script>
 import { reactive, toRefs } from 'vue'

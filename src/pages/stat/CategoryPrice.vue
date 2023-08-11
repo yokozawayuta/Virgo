@@ -43,7 +43,7 @@
         </template>
       </ChartFrame>
     </ResultFrame>
-    <el-dialog
+    <el-dialog-v2
       v-model="showDialog"
       :title="$t('$stat_route_change')"
       width="600px"
@@ -89,7 +89,7 @@
           {{ $t('$stat_hotShop') }}
         </span>
       </div>
-    </el-dialog>
+    </el-dialog-v2>
   </div>
 </template>
 <script>

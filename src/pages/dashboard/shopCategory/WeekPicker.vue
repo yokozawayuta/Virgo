@@ -20,7 +20,7 @@
       <span class="week-change" @click="() => changeDate('End', +1)">&gt;</span>
     </div>
 
-    <el-dialog v-model="changeStartVisible" width="400px">
+    <el-dialog-v2 v-model="changeStartVisible" width="400px">
       <span>{{ $t('$dashboard_shopCategory_2') }}：</span>
 
       <div class="b-flex b-align-center">
@@ -64,14 +64,14 @@
       </div>
       <div
         class="dialog-btn"
-        style=" margin-left: 50px;width: 160px"
+        style="margin-left: 50px; width: 160px"
         @click="confirm('StartDialog')"
       >
         {{ $t('$dashboard_shopCategory_4') }}
       </div>
-    </el-dialog>
+    </el-dialog-v2>
 
-    <el-dialog v-model="changeEndVisible" width="400px">
+    <el-dialog-v2 v-model="changeEndVisible" width="400px">
       <span>{{ $t('$dashboard_shopCategory_2') }}：</span>
 
       <div class="b-flex b-align-center">
@@ -111,12 +111,12 @@
       </div>
       <div
         class="dialog-btn"
-        style=" margin-left: 50px;width: 160px"
+        style="margin-left: 50px; width: 160px"
         @click="confirm('EndDialog')"
       >
         {{ $t('$dashboard_shopCategory_4') }}
       </div>
-    </el-dialog>
+    </el-dialog-v2>
   </div>
 </template>
 <script>
