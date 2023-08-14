@@ -339,7 +339,8 @@ export default {
   $stat_network_error: 'リクエストが失敗しました。再試行してください。',
   $stat_params_error: 'パラメータエラー、条件をチェックしてください。',
   $stat_item_table_simple: '商品売上ランキング',
-  $stat_item_table_stat: '追加済みショップ分析 (4/4), 追加済み広告分析 (4/4)',
+  $stat_item_table_stat:
+    '追加済みショップ分析 ({value}/{value1}), 追加済み広告分析 ({value2}/{value3})',
   $stat_add_shop_title: '既に登録済みの店舗',
   $stat_add_shop_title1: '[ショップ分析：',
   $stat_add_shop_title4: '店舗]',

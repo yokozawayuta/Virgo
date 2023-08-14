@@ -64,11 +64,12 @@
   </div>
 </template>
 <script>
-import { nextTick, reactive, ref, toRefs } from 'vue'
+import { computed, nextTick, reactive, ref, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
+import { getNoticeInfo, getMarketingNoticeInfo } from 'src/api/shop'
 import { getScaleData } from 'src/api/stat'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -98,13 +99,49 @@ export default {
     const route = useRouter()
     const state = reactive({
       canSelect: 0,
-      tableTitle: '',
       resultList: [],
       tableName: [],
       tableData: [],
       checked: [],
+      noticeNum: 0,
+      totalNum: 0,
+      marketNum: 0,
+      marketTotal: 0,
       market: route.currentRoute.value.query?.Cpage || 'rakuten'
     })
+    function getShopNotice() {
+      getNoticeInfo({
+        market: prop.market
+          ? prop.market
+          : route.currentRoute.value.query?.Cpage
+          ? route.currentRoute.value.query?.Cpage
+          : 'rakuten'
+      }).then((res) => {
+        if (res.data.code === 20000) {
+          state.noticeNum = res.data.data.notice_shop_count
+          state.totalNum = res.data.data.notice_shop_limit
+        }
+      })
+    }
+    function getMarketingNotice() {
+      getMarketingNoticeInfo({
+        market: prop.market
+          ? prop.market
+          : route.currentRoute.value.query?.Cpage
+          ? route.currentRoute.value.query?.Cpage
+          : 'rakuten'
+      }).then((res) => {
+        if (res.data.code === 20000) {
+          state.marketNum = res.data.data.notice_shop_count
+          state.marketTotal = res.data.data.notice_shop_limit
+        }
+      })
+    }
+    function getNum() {
+      getShopNotice()
+      getMarketingNotice()
+    }
+    getNum()
     function getTableName() {
       state.tableName = [
         // 顺位 asin 商品名 店铺名 价格 销售额 销售量 销售额占比 销售量占比 评价数 评分 选择
@@ -306,6 +343,18 @@ export default {
     function getDate() {
       getData()
     }
+    const tableTitle = computed(() => {
+      if (getAllAuthPro('StatSimpleController')) {
+        return $t('$stat_item_table_simple')
+      } else {
+        return $t('$stat_item_table_stat', {
+          value: state.totalNum,
+          value1: state.noticeNum,
+          value2: state.marketTotal,
+          value3: state.marketNum
+        })
+      }
+    })
     function goToShop(code) {
       route.push({
         name: 'shopList',
@@ -343,7 +392,6 @@ export default {
               },
               { title: $t('$stat_top100_price'), value: 0, col: 8 }
             ]
-            state.tableTitle = $t('$stat_item_table_simple')
             state.resultList[0].value =
               prop.condition.show_type === 'sales'
                 ? numFormat(res.data.data.summary.top_total / 1000)
@@ -372,7 +420,6 @@ export default {
               { title: $t('$stat_share'), value: 0, col: 6 },
               { title: $t('$stat_average_price'), value: 0, col: 6 }
             ]
-            state.tableTitle = $t('$stat_item_table_stat')
             state.resultList[0].value =
               prop.condition.show_type === 'sales'
                 ? numFormat(res.data.data.summary.condition_total / 1000)
@@ -495,7 +542,8 @@ export default {
       getData,
       getDate,
       checkSelect,
-      getAllAuthPro
+      getAllAuthPro,
+      tableTitle
     }
   }
 }
