@@ -164,6 +164,9 @@
           </ChartFrame>
         </ResultFrame>
         <NDialog
+          @keyup.enter="addNoticeShop"
+          modal-class="n-dialog-warning"
+          :modal="false"
           v-model="dialogShow"
           style="width: 360px"
           :show-close="false"
@@ -192,28 +195,20 @@
               <span class="add-text">30</span>
               {{ $t('$shop_search_20') }})
             </p>
-            <div class="dialog-footer" style="margin-bottom: 1.75em">
-              <NButton
-                colorType="orange"
-                style="color: black; width: 120px"
-                @click="cancelDialog('dialogShow')"
-              >
-                Cancel
-              </NButton>
-              <NButton
-                colorType="orange"
-                style="color: black; width: 120px"
-                @click="addNoticeShop"
-                class="q-ml-md"
-              >
-                OK
-              </NButton>
-            </div>
           </div>
+          <template #footer>
+            <el-button @click="cancelDialog('dialogShow')">
+              {{ $t('$cancel') }}
+            </el-button>
+            <el-button @click="addNoticeShop">{{ $t('$confirm') }}</el-button>
+          </template>
         </NDialog>
         <NDialog
+          @keyup.enter="apiDialogBtnFunc"
           v-model="apiDialogShow"
           style="width: 360px"
+          modal-class="n-dialog-warning"
+          :modal="false"
           :show-close="false"
           top="30vh"
         >
@@ -225,15 +220,12 @@
           </div>
           <div class="dialog-text" v-else>{{ apiDialogMsg }}</div>
           <template #footer>
-            <div class="dialog-footer">
-              <NButton
-                colorType="orange"
-                style="color: black; width: 120px"
-                @click="apiDialogBtnFunc"
-              >
-                OK
-              </NButton>
-            </div>
+            <el-button @click="cancelDialog('dialogShow')">
+              {{ $t('$cancel') }}
+            </el-button>
+            <el-button @click="apiDialogBtnFunc">
+              {{ $t('$confirm') }}
+            </el-button>
           </template>
         </NDialog>
       </div>
