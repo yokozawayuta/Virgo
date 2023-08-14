@@ -348,10 +348,10 @@ export default {
         return $t('$stat_item_table_simple')
       } else {
         return $t('$stat_item_table_stat', {
-          value: state.totalNum,
-          value1: state.noticeNum,
-          value2: state.marketTotal,
-          value3: state.marketNum
+          value: state.noticeNum,
+          value1: state.totalNum,
+          value2: state.marketNum,
+          value3: state.marketTotal
         })
       }
     })
