@@ -3,17 +3,45 @@
     <div v-if="state.isCreating">
       <AIAnalyzeEmpty />
     </div>
-    <div v-else>
-      <el-card class="box-card">
-        <el-scrollbar :height="450">
-          <div>
-            <p v-html="showingText"></p>
-          </div>
-        </el-scrollbar>
-      </el-card>
-    </div>
-    <div class="dashboard-pagination" v-if="isMain">
-      <el-button @click="openData">{{ openButtonText }}</el-button>
+    <div v-else class="chart-table-content">
+      <div class="table-content" ref="cartTable">
+        <el-row>
+          <el-col :span="12">
+            <el-card class="box-card" :style="{ height: cardHeight + 'px' }">
+              <el-scrollbar :height="scrollHeight" :always="true">
+                <div>
+                  <p v-html="showingText"></p>
+                </div>
+              </el-scrollbar>
+            </el-card>
+          </el-col>
+          <el-col :span="12">
+            <div
+              :style="{
+                height: chartHeight + 'px;'
+              }"
+            >
+              <el-scrollbar :height="chartScrollHeight" :always="true">
+                <el-card class="box-card">
+                  <NewRankOrHotItemChart
+                    :data="hotItemData()"
+                    :emptyReport="hotItemData()"
+                    :reportType="5"
+                  />
+                  <!-- {{ hotItemData() }} -->
+                </el-card>
+                <el-card class="box-card">
+                  <NewRankOrHotItemChart
+                    :data="hotItemData()"
+                    :emptyReport="emptyReport"
+                    reportType="6"
+                  />
+                </el-card>
+              </el-scrollbar>
+            </div>
+          </el-col>
+        </el-row>
+      </div>
     </div>
   </div>
 </template>
@@ -21,6 +49,9 @@
 <script setup>
 import { defineProps, onMounted, reactive, ref } from 'vue'
 
+import dayjs from 'dayjs'
+
+import NewRankOrHotItemChart from '../newRankOrHotItem/NewRankOrHotItemChart.vue'
 import AIAnalyzeEmpty from './AIAnalyzeEmpty.vue'
 const props = defineProps(['isMain'])
 
@@ -29,21 +60,21 @@ const state = reactive({
 })
 
 const isCreating = ref(true)
-const isOpenAll = ref(false)
-const openButtonText = ref('全て開く')
+// const isOpenAll = ref(false)
+// const openButtonText = ref('全て開く')
 
-const openData = () => {
-  // result.list.concat(allListData)
-  if (isOpenAll.value === true) {
-    showingText.value = initText.value
-    openButtonText.value = '全て開く'
-  } else {
-    showingText.value = resultText.value
-    openButtonText.value = '閉じる'
-  }
-  isOpenAll.value = !isOpenAll.value
-  showingText.value = showingText.value.replace(/\r?\n/g, '<br>')
-}
+// const openData = () => {
+//   // result.list.concat(allListData)
+//   if (isOpenAll.value === true) {
+//     showingText.value = initText.value
+//     openButtonText.value = '全て開く'
+//   } else {
+//     showingText.value = resultText.value
+//     openButtonText.value = '閉じる'
+//   }
+//   isOpenAll.value = !isOpenAll.value
+//   showingText.value = showingText.value.replace(/\r?\n/g, '<br>')
+// }
 
 // 初期表示用のテキスト
 const initText = ref(`
@@ -102,17 +133,83 @@ ECコンサルタントとして、該当のショップの売上向上のため
 3. ヒット商品の価格帯の特徴：
 最近のヒット商品の価格帯は、高価なものから手頃なものまで幅広いです。特に脱毛器やドライヤー・ヘアアイロンなどの美容家電は、高価な商品が多い傾向があります。一方、扇風機や洗濯機などの生活家電は、比較的手頃な価格帯の商品が多いです。
 `)
+
+const hotItemData = () => {
+  const lastDay = new Date().setDate(new Date().getDate() - 1)
+  const last7Day = new Date().setDate(new Date().getDate() - 7)
+  const rkDate = dayjs(new Date().setDate(new Date().getDate() - 3)).format(
+    'YYYY-MM-DD'
+  )
+  const data = {
+    total_num: 300,
+    info: {
+      market: 'rakuten',
+      date_range: '2023/6/18~2023/6/24',
+      date_type: '最近7日間'
+    },
+    list: []
+  }
+  data.info.date_range =
+    dayjs(last7Day).format('YYYY/M/DD') +
+    '~' +
+    dayjs(lastDay).format('YYYY/M/DD')
+  for (let i = 0; i < 300; i++) {
+    data.list.push({
+      market: 'Rakuten',
+      unique_item_code: 'xx',
+      item_image: '~assets/img/sample_img_4@1x.png',
+      item_title:
+        'ノートパソコン 新品 Microsoft TFZ-00011 Surface Go 2 LTE m3 8GB 128GB プラチナ ノートpc ノート パソコン',
+      item_url: 'xx',
+      cid_path: 'xxx',
+      cid_name: 'ノートPC',
+      platform_shop_code: 'xx',
+      shop_title: 'shop' + i,
+      shop_url: 'xx',
+      free_postage: 'xx',
+      sold_out: 'xx',
+      point: '10',
+      price: 104184,
+      last_7_days_sales_index: 23094000,
+      last_7_days_sales_num: 'xx',
+      review_num: 1,
+      review_rate: 4,
+      rank_date: rkDate
+    })
+  }
+  console.log(data)
+
+  return data
+}
+
+// const emptyReport = {
+//   type: 'copy',
+//   reportId: 5,
+//   reportTitle: state.copyReportTitle,
+//   reportType: props.reportType
+// }
+
 // 表示に使用するテキスト
 const showingText = ref('')
+const cardHeight = ref(550)
+const chartHeight = ref(550)
+const scrollHeight = ref(550)
+const chartScrollHeight = ref(550)
+const cartTable = ref()
 
 onMounted(() => {
   if (!state.isMain) {
     isCreating.value = false
     showingText.value = initText.value
   } else {
-    showingText.value = initText.value
+    showingText.value = resultText.value
   }
   showingText.value = showingText.value.replace(/\r?\n/g, '<br>')
+
+  cardHeight.value = cartTable.value.clientHeight * 0.92
+  chartHeight.value = cartTable.value.clientHeight * 1
+  scrollHeight.value = cartTable.value.clientHeight * 0.9
+  chartScrollHeight.value = cartTable.value.clientHeight * 0.94
 })
 </script>
 
@@ -125,6 +222,7 @@ onMounted(() => {
 }
 
 .box-card {
+  height: 100%;
   width: 98%;
 }
 </style>

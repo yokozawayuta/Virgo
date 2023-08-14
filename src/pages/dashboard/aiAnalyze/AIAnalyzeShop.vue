@@ -3,17 +3,41 @@
     <div v-if="state.isCreating">
       <AIAnalyzeEmpty />
     </div>
-    <div ref="cardContent" v-else>
-      <el-card class="box-card">
-        <el-scrollbar :height="cardHeight">
-          <div>
-            <p v-html="showingText"></p>
-          </div>
-        </el-scrollbar>
-      </el-card>
-    </div>
-    <div class="dashboard-pagination" v-if="isMain">
-      <el-button @click="openData">{{ openButtonText }}</el-button>
+    <div v-else class="chart-table-content">
+      <div class="table-content" ref="cartTable">
+        <div>
+          <el-row>
+            <el-col :span="12">
+              <div
+                :style="{
+                  height: chartHeight + 'px;'
+                }"
+              >
+                <el-scrollbar :height="chartScrollHeight" :always="true">
+                  <el-card class="box-card">
+                    <ShopCategoryChart :data="shopCartData()" reportId="1432" />
+                  </el-card>
+                  <el-card class="box-card">
+                    <grownShop :data="growthShopData()" reportId="1234" />
+                  </el-card>
+                </el-scrollbar>
+              </div>
+            </el-col>
+            <el-col :span="12">
+              <el-card
+                class="box-card box-narrative"
+                :style="{ height: cardHeight + 'px' }"
+              >
+                <el-scrollbar :height="scrollHeight" :always="true">
+                  <div>
+                    <p v-html="showingText"></p>
+                  </div>
+                </el-scrollbar>
+              </el-card>
+            </el-col>
+          </el-row>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -21,6 +45,8 @@
 <script setup>
 import { defineProps, onMounted, reactive, ref, watch } from 'vue'
 
+import grownShop from '../grownShop/grownShop.vue'
+import ShopCategoryChart from '../shopCategory/ShopCategoryChart.vue'
 import AIAnalyzeEmpty from './AIAnalyzeEmpty.vue'
 const props = defineProps(['isMain'])
 
@@ -29,21 +55,21 @@ const state = reactive({
 })
 
 const isCreating = ref(true)
-const isOpenAll = ref(false)
-const openButtonText = ref('全て開く')
+// const isOpenAll = ref(false)
+// const openButtonText = ref('全て開く')
 
-const openData = () => {
-  // result.list.concat(allListData)
-  if (isOpenAll.value === true) {
-    showingText.value = initText.value
-    openButtonText.value = '全て開く'
-  } else {
-    showingText.value = resultText.value
-    openButtonText.value = '閉じる'
-  }
-  isOpenAll.value = !isOpenAll.value
-  showingText.value = showingText.value.replace(/\r?\n/g, '<br>')
-}
+// const openData = () => {
+//   // result.list.concat(allListData)
+//   if (isOpenAll.value === true) {
+//     showingText.value = initText.value
+//     openButtonText.value = '全て開く'
+//   } else {
+//     showingText.value = resultText.value
+//     openButtonText.value = '閉じる'
+//   }
+//   isOpenAll.value = !isOpenAll.value
+//   showingText.value = showingText.value.replace(/\r?\n/g, '<br>')
+// }
 
 // 初期表示用のテキスト
 const initText = ref(`
@@ -100,35 +126,179 @@ const resultText = ref(`
 
 以上の結果から、上位ショップと下位ショップの違いは、売上や販売数量、成長率、ジャンル内シェアなどの指標で明確に現れています。上位ショップは、より多くの商品を売り上げ、市場シェアを拡大し、成長していることが分かります。これらの要素を参考にして、下位ショップが成長するための戦略を検討することが重要です。
 `)
+
+const shopCartData = () => {
+  const data = {
+    report_id: 10001,
+    report_title: 'report1',
+    report_type: 1,
+    info: {
+      shop_title: 'ショップ売上指数',
+      category_title: 'モール売上指数',
+      market: 'rakuten',
+      date_range: '過去13ヶ月',
+      date_type: 'month'
+    },
+    list: [
+      {
+        date: '202001',
+        shop_sales: 279000,
+        category_sales: 12842029000,
+        shop_sales_share: 0,
+        share_dod: 0,
+        share_yoy: 0.6818
+      },
+      {
+        date: '202002',
+        shop_sales: 345000,
+        category_sales: 10299247000,
+        shop_sales_share: 0,
+        share_dod: 0.1237,
+        share_yoy: 0
+      },
+      {
+        date: '202003',
+        shop_sales: 460000,
+        category_sales: 8875027000,
+        shop_sales_share: 0.001,
+        share_dod: 0.1333,
+        share_yoy: 0.2
+      },
+      {
+        date: '202004',
+        shop_sales: 600000,
+        category_sales: 9898741000,
+        shop_sales_share: 0.001,
+        share_dod: 0.1304,
+        share_yoy: 0.2
+      },
+      {
+        date: '202005',
+        shop_sales: 343000,
+        category_sales: 9118498000,
+        shop_sales_share: 0.0,
+        share_dod: 0.0527,
+        share_yoy: 0.07
+      },
+      {
+        date: '202006',
+        shop_sales: 685000,
+        category_sales: 12842029000,
+        shop_sales_share: 0.001,
+        share_dod: 0.02,
+        share_yoy: 0.08
+      },
+      {
+        date: '202007',
+        shop_sales: 321000,
+        category_sales: 10299847000,
+        shop_sales_share: 0.0,
+        share_dod: 0.0469,
+        share_yoy: 0.02
+      },
+      {
+        date: '202008',
+        shop_sales: 231000,
+        category_sales: 9118498000,
+        shop_sales_share: 0.0,
+        share_dod: 0.072,
+        share_yoy: 0.05
+      },
+      {
+        date: '202009',
+        shop_sales: 143000,
+        category_sales: 10386656000,
+        shop_sales_share: 0.0,
+        share_dod: 0.0619,
+        share_yoy: 0.07
+      },
+      {
+        date: '202010',
+        shop_sales: 341000,
+        category_sales: 8875027000,
+        shop_sales_share: 0.0,
+        share_dod: 0.2385,
+        share_yoy: 0.02
+      },
+      {
+        date: '202011',
+        shop_sales: 324000,
+        category_sales: 9898741000,
+        shop_sales_share: 0.0,
+        share_dod: 0.095,
+        share_yoy: 0.08
+      },
+      {
+        date: '202012',
+        shop_sales: 42000,
+        category_sales: 9880538000,
+        shop_sales_share: 0.0,
+        share_dod: 0.013,
+        share_yoy: 0.09
+      },
+      {
+        date: '202101',
+        shop_sales: 22000,
+        category_sales: 10299847000,
+        shop_sales_share: 0.0,
+        share_dod: 0.0524,
+        share_yoy: 0.03
+      }
+    ]
+  }
+  return data
+}
+const growthShopData = () => {
+  const data = {
+    report_id: 10001,
+    report_title: 'report1',
+    report_type: 1,
+    info: {
+      category_name: '类目1',
+      market: 'rakuten',
+      date_range: '2023-05前年同月比',
+      date_type: 'month',
+      compare_type: 'yoy',
+      compare_date: '2022-02',
+      target_date: '2022-01'
+    },
+    list: []
+  }
+  return data
+}
+
 // 表示に使用するテキスト
 const showingText = ref('')
-const cardContent = ref()
-const cardHeight = ref(450)
+const cardHeight = ref(550)
+const chartHeight = ref(550)
+const scrollHeight = ref(550)
+const chartScrollHeight = ref(550)
+const cartTable = ref()
 onMounted(() => {
   if (!state.isMain) {
     isCreating.value = false
     showingText.value = initText.value
   } else {
-    showingText.value = initText.value
+    showingText.value = resultText.value
   }
   showingText.value = showingText.value.replace(/\r?\n/g, '<br>')
 
-  // cardHeight.value = cardContent.value.clientHeight
-  console.log(cardContent.value.clientHeight)
+  cardHeight.value = cartTable.value.clientHeight * 0.92
+  chartHeight.value = cartTable.value.clientHeight * 1
+  scrollHeight.value = cartTable.value.clientHeight * 0.9
+  chartScrollHeight.value = cartTable.value.clientHeight * 0.94
+
+  console.log(
+    cartTable.value.clientHeight,
+    cardHeight.value,
+    scrollHeight.value
+  )
 })
 
-watch(
-  cardContent.value ? cardContent.value.clientHeight : cardContent.value,
-  (_) => {
-    if (cardContent.value) {
-      console.log(cardContent)
-    }
-  }
-)
-// const cardContent = ref()
-// const cardHeight = ref(cardContent.value.clientHeight)
-// console.log(cardContent.value)
-// console.log(cardHeight)
+watch(cartTable.value, (_) => {
+  console.log(cartTable)
+  console.log('変更')
+})
 </script>
 
 <style scoped>
@@ -140,5 +310,9 @@ watch(
 
 .box-card {
   width: 98%;
+}
+
+.box-narrative {
+  height: 98%;
 }
 </style>

@@ -63,9 +63,6 @@
         </div>
       </el-scrollbar>
     </el-card>
-    <div class="dashboard-pagination" v-if="isMain">
-      <el-button @click="openData">{{ openButtonText }}</el-button>
-    </div>
 
     <NDialog
       v-model="isShowDialog"
@@ -112,7 +109,7 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { NDialog } from 'src/components'
@@ -198,8 +195,8 @@ const dialogType = ref('shop')
 // dialogShopName
 const dialogShopName = ref('')
 
-const isOpenAll = ref(false)
-const openButtonText = ref('全て開く')
+// const isOpenAll = ref(false)
+// const openButtonText = ref('全て開く')
 
 const result = reactive({
   info: {
@@ -244,41 +241,6 @@ const result = reactive({
     }
   ]
 })
-
-const singleListData = [
-  {
-    category_path_title: {
-      '1#0@1#100227@': 'lv1name',
-      '1#0@1#100227@1#100228@': 'lv2name',
-      '1#0@1#100227@1#100228@1#100229@': 'lv3name'
-    },
-    cur_rank: 101,
-    pre_rank: 121,
-    rank_diff: 20,
-    competition_shop: [
-      {
-        platform_shop_code: '1#:@rakuten25',
-        shop_title: '競合ショップA',
-        cur_rank: 98
-      },
-      {
-        platform_shop_code: '1#:@rakuten26',
-        shop_title: '競合ショップB',
-        cur_rank: 99
-      },
-      {
-        platform_shop_code: '1#:@rakuten27',
-        shop_title: '競合ショップC',
-        cur_rank: 100
-      }
-    ],
-    competition_item: {
-      unique_item_code: '1#:@rakuten2aaaaa',
-      item_title: '競合アイテム',
-      item_url: 'https://item.rakuten.co.jp/rakuten25/aaaaaaa'
-    }
-  }
-]
 
 const allListData = [
   {
@@ -379,17 +341,17 @@ const allListData = [
   }
 ]
 
-const openData = () => {
-  // result.list.concat(allListData)
-  if (isOpenAll.value === true) {
-    result.list = singleListData
-    openButtonText.value = '全て開く'
-  } else {
-    result.list = allListData
-    openButtonText.value = '閉じる'
-  }
-  isOpenAll.value = !isOpenAll.value
-}
+// const openData = () => {
+//   // result.list.concat(allListData)
+//   if (isOpenAll.value === true) {
+//     result.list = singleListData
+//     openButtonText.value = '全て開く'
+//   } else {
+//     result.list = allListData
+//     openButtonText.value = '閉じる'
+//   }
+//   isOpenAll.value = !isOpenAll.value
+// }
 
 const changeRankingText = (curRank, preRank, diff) => {
   let rankText = ''
@@ -413,6 +375,12 @@ const changeRankingText = (curRank, preRank, diff) => {
   }
   return rankText
 }
+
+onMounted(() => {
+  if (state.isMain) {
+    result.list = allListData
+  }
+})
 </script>
 
 <style scoped>
@@ -423,6 +391,7 @@ const changeRankingText = (curRank, preRank, diff) => {
 }
 
 .box-card {
+  height: 100%;
   width: 98%;
 }
 </style>
