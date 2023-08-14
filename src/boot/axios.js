@@ -123,6 +123,7 @@ api.interceptors.response.use(
       localStorage.removeItem('amazonentSearchCondition')
 
       window.location.reload(true)
+      return
     }
     return Promise.resolve(response)
   },
@@ -157,6 +158,7 @@ api.interceptors.response.use(
         localStorage.removeItem('amazonentSearchCondition')
 
         window.location.reload(true)
+        return
       }
       const code = err.response.data.code
       if ((code + '').match(/^3[0-9]*/g)) {
