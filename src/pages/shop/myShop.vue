@@ -21,7 +21,7 @@
                   {{ shop.shop_title }}
                 </li>
               </ul>
-              <div v-else>登録ショップがありません</div>
+              <div v-else>登録している自社ショップがありません</div>
             </div>
           </el-card>
         </el-col>
@@ -38,7 +38,7 @@
                   {{ shop.shop_title }}
                 </li>
               </ul>
-              <div v-else>登録ショップがありません</div>
+              <div v-else>登録している自社ショップがありません</div>
             </div>
           </el-card>
         </el-col>
@@ -55,7 +55,7 @@
                   {{ shop.shop_title }}
                 </li>
               </ul>
-              <div v-else>登録ショップがありません</div>
+              <div v-else>登録している自社ショップがありません</div>
             </div>
           </el-card>
         </el-col>
