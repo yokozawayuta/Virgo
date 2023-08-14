@@ -1,6 +1,7 @@
 import axios from 'axios'
 // import router from 'src/router/index.js'
 // import { ElMessage } from 'element-plus'
+import { ElMessageBox } from 'element-plus'
 import JSEncrypt from 'jsencrypt'
 import { boot } from 'quasar/wrappers'
 
@@ -8,7 +9,6 @@ import { BASE_URL } from 'src/api/base.js'
 import { DASHBOARDURL } from 'src/api/dashboard'
 import { $t } from 'src/boot/i18n'
 import { clearNintLocalStorage } from 'src/util/localstorage.js'
-import { messageBox } from 'src/util/messagebox'
 
 // 加密处理
 const PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
@@ -153,7 +153,15 @@ api.interceptors.response.use(
         // ElMessage.error($t('$stat_params_error'))
         if (!showBox) {
           showBox = true
-          messageBox($t('$stat_params_error'))
+          ElMessageBox.confirm($t('$stat_params_error'), $t('$warning'), {
+            confirmButtonText: $t('$confirm'),
+            customClass: 'n-dialog-warning',
+            showCancelButton: false,
+            showClose: false,
+            modal: false,
+            center: true,
+            dangerouslyUseHTMLString: true
+          })
             .then(() => {
               showBox = false
             })
@@ -166,7 +174,15 @@ api.interceptors.response.use(
         if (!excludeApi.includes(err.response.config.url)) {
           if (!showBox) {
             showBox = true
-            messageBox(err.response.data.message)
+            ElMessageBox.confirm(err.response.data.message, $t('$warning'), {
+              confirmButtonText: $t('$confirm'),
+              customClass: 'n-dialog-warning',
+              showCancelButton: false,
+              showClose: false,
+              modal: false,
+              center: true,
+              dangerouslyUseHTMLString: true
+            })
               .then(() => {
                 showBox = false
               })
@@ -178,7 +194,15 @@ api.interceptors.response.use(
       } else if ((code + '').match(/^70003/g)) {
         if (!showBox) {
           showBox = true
-          messageBox('接続タイムアウト')
+          ElMessageBox.confirm('接続タイムアウト', $t('$warning'), {
+            confirmButtonText: $t('$confirm'),
+            customClass: 'n-dialog-warning',
+            showCancelButton: false,
+            showClose: false,
+            modal: false,
+            center: true,
+            dangerouslyUseHTMLString: true
+          })
             .then(() => {
               showBox = false
             })
@@ -189,7 +213,15 @@ api.interceptors.response.use(
       } else {
         if (!showBox) {
           showBox = true
-          messageBox($t('$stat_network_error'))
+          ElMessageBox.confirm($t('$stat_network_error'), $t('$warning'), {
+            confirmButtonText: $t('$confirm'),
+            customClass: 'n-dialog-warning',
+            showCancelButton: false,
+            showClose: false,
+            modal: false,
+            center: true,
+            dangerouslyUseHTMLString: true
+          })
             .then(() => {
               showBox = false
             })

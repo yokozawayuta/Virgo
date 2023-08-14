@@ -140,10 +140,13 @@
     ></Compare>
 
     <NDialog
+      @keyup.enter="addNoticeShop"
       v-model="dialogShow"
       style="width: 360px"
       :show-close="false"
       top="30vh"
+      modal-class="n-dialog-warning"
+      :modal="false"
     >
       <template #header>
         <div class="dialog-title">{{ $t('$shop_search_13') }}</div>
@@ -173,27 +176,19 @@
           <span class="add-text">30</span>
           {{ $t('$shop_search_20') }})
         </p>
-        <div class="dialog-footer" style="margin-bottom: 1.75em">
-          <NButton
-            colorType="orange"
-            style="color: black; width: 120px"
-            @click="cancelDialog('dialogShow')"
-          >
-            Cancel
-          </NButton>
-          <NButton
-            colorType="orange"
-            style="color: black; width: 120px"
-            @click="addNoticeShop"
-            class="q-ml-md"
-          >
-            OK
-          </NButton>
-        </div>
       </div>
+      <template #footer>
+        <el-button @click="cancelDialog('dialogShow')">
+          {{ $t('$cancel') }}
+        </el-button>
+        <el-button @click="addNoticeShop">{{ $t('$confirm') }}</el-button>
+      </template>
     </NDialog>
     <NDialog
+      @keyup.enter="deleteNoticeShop"
       v-model="deleteDialogShow"
+      modal-class="n-dialog-warning"
+      :modal="false"
       style="width: 360px"
       :show-close="false"
       top="30vh"
@@ -203,31 +198,23 @@
       </template>
       <div class="dialog-text">
         <p>{{ $t('$shop_list_15') }}</p>
-        <div class="dialog-footer" style="margin-bottom: 1.75em">
-          <NButton
-            colorType="orange"
-            style="color: black; width: 120px"
-            @click="cancelDialog('deleteDialogShow')"
-          >
-            Cancel
-          </NButton>
-          <NButton
-            colorType="orange"
-            style="color: black; width: 120px"
-            @click="deleteNoticeShop"
-            class="q-ml-md"
-          >
-            OK
-          </NButton>
-        </div>
       </div>
+      <template #footer>
+        <el-button @click="cancelDialog('deleteDialogShow')">
+          {{ $t('$cancel') }}
+        </el-button>
+        <el-button @click="deleteNoticeShop">{{ $t('$confirm') }}</el-button>
+      </template>
     </NDialog>
 
     <NDialog
+      @keyup.enter="apiDialogBtnFunc"
       v-model="apiDialogShow"
       style="width: 360px"
       :show-close="false"
       top="30vh"
+      modal-class="n-dialog-warning"
+      :modal="false"
     >
       <template #header>
         <div class="dialog-title">{{ apiDialogHeader }}</div>
@@ -237,15 +224,7 @@
       </div>
       <div class="dialog-text" v-else>{{ apiDialogMsg }}</div>
       <template #footer>
-        <div class="dialog-footer">
-          <NButton
-            colorType="orange"
-            style="color: black; width: 120px"
-            @click="apiDialogBtnFunc"
-          >
-            OK
-          </NButton>
-        </div>
+        <el-button @click="apiDialogBtnFunc">{{ $t('$confirm') }}</el-button>
       </template>
     </NDialog>
   </div>

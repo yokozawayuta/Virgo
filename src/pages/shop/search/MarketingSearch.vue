@@ -228,7 +228,10 @@
           </ChartFrame>
         </ResultFrame>
         <NDialog
+          @keyup.enter="addNoticeShop"
           v-model="dialogShow"
+          modal-class="n-dialog-warning"
+          :modal="false"
           style="width: 360px"
           :show-close="false"
           top="30vh"
@@ -256,27 +259,19 @@
               <span class="add-text">30</span>
               {{ $t('$shop_search_20') }})
             </p>
-            <div class="dialog-footer" style="margin-bottom: 1.75em">
-              <NButton
-                colorType="orange"
-                style=" color: black;width: 120px"
-                @click="cancelDialog('dialogShow')"
-              >
-                Cancel
-              </NButton>
-              <NButton
-                colorType="orange"
-                style=" color: black;width: 120px"
-                @click="addNoticeShop"
-                class="q-ml-md"
-              >
-                OK
-              </NButton>
-            </div>
           </div>
+          <template #footer>
+            <el-button @click="cancelDialog('dialogShow')">
+              {{ $t('$cancel') }}
+            </el-button>
+            <el-button @click="addNoticeShop">{{ $t('$confirm') }}</el-button>
+          </template>
         </NDialog>
         <NDialog
           v-model="apiDialogShow"
+          modal-class="n-dialog-warning"
+          :modal="false"
+          @keyup.enter="apiDialogBtnFunc"
           style="width: 360px"
           :show-close="false"
           top="30vh"
@@ -289,15 +284,9 @@
           </div>
           <div class="dialog-text" v-else>{{ apiDialogMsg }}</div>
           <template #footer>
-            <div class="dialog-footer">
-              <NButton
-                colorType="orange"
-                style=" color: black;width: 120px"
-                @click="apiDialogBtnFunc"
-              >
-                OK
-              </NButton>
-            </div>
+            <el-button @click="apiDialogBtnFunc">
+              {{ $t('$confirm') }}
+            </el-button>
           </template>
         </NDialog>
       </div>
@@ -1204,7 +1193,7 @@ export default {
 }
 </script>
 <style scoped lang="scss">
-@import url("./search.scss");
+@import url('./search.scss');
 
 :deep(.el-input) {
   width: 200px;
