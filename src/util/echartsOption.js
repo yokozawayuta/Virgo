@@ -253,7 +253,7 @@ export const barOption = function (data) {
       icon: 'circle'
     },
     grid: {
-      left: '6%',
+      left: 50,
       right: '4%',
       bottom: '15%',
       containLabel: true
@@ -343,7 +343,7 @@ export const dashboardLineOption = function (data, categoryTitle) {
       bottom: 10
     },
     grid: {
-      left: '5%',
+      left: 50,
       right: '4%',
       bottom: '10%',
       containLabel: true
