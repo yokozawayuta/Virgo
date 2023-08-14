@@ -1,5 +1,5 @@
 <template>
-  <div class="shop_detail">
+  <div class="shop_detail" v-loading="loading">
     <div class="border">
       <div>
         <span class="title">{{ $t('$shop_detail_21') }}: &nbsp;</span>
@@ -64,17 +64,23 @@ export default {
     const route = useRoute()
     const state = reactive({
       market: route.query.Cpage || 'rakuten',
-      result: {}
+      result: {},
+      loading: false
     })
     onMounted(() => {
+      state.loading = true
       getShopDetail({
         market: state.market,
         platform_shop_code: decodeURIComponent(route.query?.platform_shop_code)
-      }).then((res) => {
-        if (res.data.code === 20000) {
-          state.result = res.data.data
-        }
       })
+        .then((res) => {
+          if (res.data.code === 20000) {
+            state.result = res.data.data
+          }
+        })
+        .finally(() => {
+          state.loading = false
+        })
     })
     return {
       ...toRefs(state),
