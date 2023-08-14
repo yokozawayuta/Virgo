@@ -7,6 +7,7 @@ import { boot } from 'quasar/wrappers'
 import { BASE_URL } from 'src/api/base.js'
 import { DASHBOARDURL } from 'src/api/dashboard'
 import { $t } from 'src/boot/i18n'
+import { clearNintLocalStorage } from 'src/util/localstorage.js'
 import { messageBox } from 'src/util/messagebox'
 
 // 加密处理
@@ -110,17 +111,7 @@ api.interceptors.response.use(
     ) {
       authAlertCount++
 
-      localStorage.removeItem('-htua')
-      localStorage.removeItem('shop-DateRange')
-      localStorage.removeItem('stat-DateRange')
-      localStorage.removeItem('-version')
-
-      localStorage.removeItem('rakutenproSearchCondition')
-      localStorage.removeItem('rakutenentSearchCondition')
-      localStorage.removeItem('yahooproSearchCondition')
-      localStorage.removeItem('yahooentSearchCondition')
-      localStorage.removeItem('amazonproSearchCondition')
-      localStorage.removeItem('amazonentSearchCondition')
+      clearNintLocalStorage()
 
       window.location.reload(true)
       return
@@ -137,6 +128,8 @@ api.interceptors.response.use(
 
       const excludeApi = [BASE_URL.GETALLAUTH]
       if (
+        err.response.data &&
+        err.response.data.authVersion &&
         err.response.data.authVersion !==
           localStorage.getItem('-version') * 1 &&
         !authAlertCount &&
@@ -145,17 +138,7 @@ api.interceptors.response.use(
       ) {
         authAlertCount++
 
-        localStorage.removeItem('-htua')
-        localStorage.removeItem('shop-DateRange')
-        localStorage.removeItem('stat-DateRange')
-        localStorage.removeItem('-version')
-
-        localStorage.removeItem('rakutenproSearchCondition')
-        localStorage.removeItem('rakutenentSearchCondition')
-        localStorage.removeItem('yahooproSearchCondition')
-        localStorage.removeItem('yahooentSearchCondition')
-        localStorage.removeItem('amazonproSearchCondition')
-        localStorage.removeItem('amazonentSearchCondition')
+        clearNintLocalStorage()
 
         window.location.reload(true)
         return

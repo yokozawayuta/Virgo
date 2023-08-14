@@ -554,6 +554,7 @@ import { getDateRange } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
+import { clearNintLocalStorage } from 'src/util/localstorage.js'
 
 import Error from 'src/pages/Error'
 import ErrorExpired from 'src/pages/ErrorExpired'
@@ -622,7 +623,7 @@ export default {
     })
 
     function logout() {
-      clearLocalStorage()
+      clearNintLocalStorage()
       form.value.submit()
     }
 
@@ -765,19 +766,7 @@ export default {
 
       allAuthLoaded.value = true
     }
-    function clearLocalStorage() {
-      localStorage.removeItem('-htua')
-      localStorage.removeItem('shop-DateRange')
-      localStorage.removeItem('stat-DateRange')
-      localStorage.removeItem('-version')
 
-      localStorage.removeItem('rakutenproSearchCondition')
-      localStorage.removeItem('rakutenentSearchCondition')
-      localStorage.removeItem('yahooproSearchCondition')
-      localStorage.removeItem('yahooentSearchCondition')
-      localStorage.removeItem('amazonproSearchCondition')
-      localStorage.removeItem('amazonentSearchCondition')
-    }
     async function getBaseAuth() {
       if (localStorage.getItem('-htua') != null) {
         const localStorageAuth = decodeURIComponent(
@@ -803,7 +792,7 @@ export default {
         }
         allAuthLoaded.value = true
       } else {
-        clearLocalStorage()
+        clearNintLocalStorage()
         await initAuth()
       }
     }
