@@ -253,7 +253,7 @@ export const barOption = function (data) {
       icon: 'circle'
     },
     grid: {
-      left: '3%',
+      left: '6%',
       right: '4%',
       bottom: '15%',
       containLabel: true
@@ -275,6 +275,11 @@ export const barOption = function (data) {
     },
     yAxis: [
       {
+        name: '売上指数(円)',
+        nameRotate: 90,
+        nameGap: 60,
+        nameLocation: 'middle',
+        boundaryGap: false,
         type: 'value',
         show: true,
         minInterval: 1,
@@ -376,6 +381,11 @@ export const dashboardLineOption = function (data, categoryTitle) {
       })
     },
     yAxis: {
+      name: '売上指数(円)',
+      nameRotate: 90,
+      nameGap: 60,
+      nameLocation: 'middle',
+      boundaryGap: false,
       type: 'value',
       show: true,
       minInterval: 1,

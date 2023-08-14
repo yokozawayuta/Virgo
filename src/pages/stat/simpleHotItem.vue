@@ -347,12 +347,19 @@ export default {
       if (getAllAuthPro('StatSimpleController')) {
         return $t('$stat_item_table_simple')
       } else {
-        return $t('$stat_item_table_stat', {
-          value: state.noticeNum,
-          value1: state.totalNum,
-          value2: state.marketNum,
-          value3: state.marketTotal
-        })
+        if (state.market === 'amazon' || state.market === 'amazontree') {
+          return $t('$stat_item_table_stat1', {
+            value: state.noticeNum,
+            value1: state.totalNum
+          })
+        } else {
+          return $t('$stat_item_table_stat', {
+            value: state.noticeNum,
+            value1: state.totalNum,
+            value2: state.marketNum,
+            value3: state.marketTotal
+          })
+        }
       }
     })
     function goToShop(code) {
