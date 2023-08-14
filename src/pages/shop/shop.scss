@@ -138,28 +138,6 @@
   font-weight: 500;
 }
 .compare-dialog {
-  max-width: 360px;
-  border: solid 3px #999;
-  font-size: 12px;
-  background: #fff;
-  color: #000;
-  border-radius: 3px;
-  box-shadow: 0 0 3px #ccc;
-  .el-dialog__header {
-    font-weight: bold;
-    text-align: center;
-    line-height: 30px;
-    height: 30px;
-    background: #116bdb;
-    border-bottom: solid 1px #999;
-    cursor: default;
-    padding: 0em;
-    margin: 0em;
-    .el-dialog__title {
-      color: #fff;
-      font-size: 14px;
-    }
-  }
   .el-dialog__body {
     padding: 12px 21px;
     font-size: 12px;
