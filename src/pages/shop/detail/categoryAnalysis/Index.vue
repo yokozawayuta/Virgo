@@ -41,12 +41,14 @@
         @search="chartSearch"
         v-if="searchLevel <= 3"
         @download="handleDownload"
+        v-loading="loading"
       ></Pie>
       <CategoryTable
         :data="data"
         :searchLevel="searchLevel"
         v-else
         @download="handleDownload"
+        v-loading="loading"
       ></CategoryTable>
     </ResultFrame>
   </div>
@@ -122,7 +124,8 @@ export default {
         dateStart: '',
         dateEnd: ''
       },
-      formRef: null
+      formRef: null,
+      loading: false
     })
     const validatePass = (rule, value, callback) => {
       if (!state.dateStart || !state.dateEnd) {
@@ -167,6 +170,7 @@ export default {
 
     function search(params) {
       state.searchLevel = params.cid_level
+      state.loading = true
       getCategorySales(params)
         .then((res) => {
           if (res.data.code === 20000) {
@@ -174,6 +178,9 @@ export default {
           }
         })
         .catch(() => {})
+        .finally(() => {
+          state.loading = false
+        })
     }
 
     function clickSearch() {

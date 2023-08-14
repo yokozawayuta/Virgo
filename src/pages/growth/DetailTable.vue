@@ -326,6 +326,7 @@
     width="800px"
     :show-close="true"
     align-center
+    modal-class="n-dialog-warning"
   >
     <template #header>
       <div>{{ $t('$chanceLossTipTableTitle') }}</div>

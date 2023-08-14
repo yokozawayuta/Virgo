@@ -666,6 +666,7 @@ export default {
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
     }
+
     return {
       ...toRefs(state),
       resData,

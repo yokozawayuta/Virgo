@@ -5,6 +5,7 @@
     @update:modelValue="update($event)"
     width="50%"
     :show-close="false"
+    modal-class="n-dialog-warning"
   >
     <template #header>
       <div>
@@ -100,27 +101,31 @@
           {{ tab === 'maker' ? $t('$addMakerNotice') : $t('$addShopNotice') }}
         </div>
         <q-space />
-
-        <NormalBtn
-          :label="$t('$confirm')"
-          class="orangeBtn q-mr-md"
+        <el-button @click="update(false)">
+          {{ $t('$cancel') }}
+        </el-button>
+        <el-button
+          class="q-mr-md"
           @click="showConfirmDialog"
           :disable="
             (picked.length !== 0 && auth !== 'manager') || auth === 'manager'
               ? false
               : true
           "
-        ></NormalBtn>
-        <NormalBtn
-          :label="$t('$cancel')"
-          class="orangeBtn"
-          @click="update(false)"
-        ></NormalBtn>
+        >
+          {{ $t('$confirm') }}
+        </el-button>
       </div>
     </template>
   </NDialog>
 
-  <NDialog v-model="dialogVisible" width="30%" :show-close="false" align-center>
+  <NDialog
+    v-model="dialogVisible"
+    width="30%"
+    :show-close="false"
+    align-center
+    modal-class="n-dialog-warning"
+  >
     <template #header>
       <div class="dialogTitle">{{ $t('$notice1') }}</div>
     </template>
@@ -154,16 +159,15 @@
     </div>
     <template #footer>
       <div class="dialog-footer b-justify-center">
-        <NormalBtn
-          :label="$t('$confirm2')"
-          class="orangeBtn q-mr-md"
+        <el-button class="" @click="() => (dialogVisible = false)">
+          {{ $t('$cancel2') }}
+        </el-button>
+        <el-button
+          class="q-mr-md"
           @click="auth === 'manager' ? managerAddNotice() : addNotice()"
-        ></NormalBtn>
-        <NormalBtn
-          :label="$t('$cancel2')"
-          class="orangeBtn"
-          @click="() => (dialogVisible = false)"
-        ></NormalBtn>
+        >
+          {{ $t('$confirm2') }}
+        </el-button>
       </div>
     </template>
   </NDialog>

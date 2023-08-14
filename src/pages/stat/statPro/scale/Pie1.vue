@@ -146,7 +146,7 @@ export default {
     function geneData() {
       const seriesData = []
       let list = cloneDeep(props.data.list)
-      if (props.isTg) {
+      if (props.isTg && !getAllAuthPro('StatSimpleController')) {
         list = list.slice(0, 20)
       }
       const data = []
@@ -185,6 +185,10 @@ export default {
     const store = useStore()
     const getAllAuthEnt = (auth) => {
       return store.getters['example/getAllAuthEnt'](auth)
+    }
+
+    const getAllAuthPro = (auth) => {
+      return store.getters['example/getAllAuthPro'](auth)
     }
 
     return {
