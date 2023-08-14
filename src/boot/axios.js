@@ -98,7 +98,7 @@ const api = axios.create({
   }
 })
 let authAlertCount = 0
-
+let showBox = false
 api.interceptors.response.use(
   (response) => {
     response.data.data = superLongPrivateKeyDecrypt(response.data.data)
@@ -151,22 +151,52 @@ api.interceptors.response.use(
         window.location.href = `${process.env.BASEURL}?redirect_url=${url}`
       } else if ((code + '').match(/^4[0-9]*/g)) {
         // ElMessage.error($t('$stat_params_error'))
-        messageBox($t('$stat_params_error'))
+        if (!showBox) {
+          showBox = true
+          messageBox($t('$stat_params_error'))
+            .then(() => {
+              showBox = false
+            })
+            .catch(() => {
+              showBox = false
+            })
+        }
       } else if ((code + '').match(/^6[0-9]*/g)) {
         const excludeApi = [DASHBOARDURL.GETREPORTDATA]
         if (!excludeApi.includes(err.response.config.url)) {
-          messageBox(err.response.data.message)
-          // ElMessage({
-          //   message: err.response.data.message,
-          //   type: 'error',
-          //   dangerouslyUseHTMLString: true
-          // })
+          if (!showBox) {
+            showBox = true
+            messageBox(err.response.data.message)
+              .then(() => {
+                showBox = false
+              })
+              .catch(() => {
+                showBox = false
+              })
+          }
         }
       } else if ((code + '').match(/^70003/g)) {
-        messageBox('接続タイムアウト')
+        if (!showBox) {
+          showBox = true
+          messageBox('接続タイムアウト')
+            .then(() => {
+              showBox = false
+            })
+            .catch(() => {
+              showBox = false
+            })
+        }
       } else {
-        messageBox($t('$stat_network_error'))
-        // ElMessage.error()
+        if (!showBox) {
+          showBox = true
+          messageBox($t('$stat_network_error'))
+            .then(() => {
+              showBox = false
+            })
+            .catch(() => {
+              showBox = false
+            })
+        }
       }
     }
 
