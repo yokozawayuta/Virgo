@@ -132,6 +132,15 @@ export default {
         y: 'bottom'
       }
       mergedOption.grid.bottom = '30px'
+      mergedOption.grid.left = '5%'
+      mergedOption.yAxis = {
+        ...mergedOption.yAxis,
+        name: $t('$asinSalesUnit'),
+        nameRotate: 90,
+        nameGap: 60,
+        nameLocation: 'middle',
+        boundaryGap: false
+      }
       setOption(mergedOption)
       init()
       // console.log(getMyChart()._dom.children[0].children[0].children[1].children[0].getBoundingClientRect().width)

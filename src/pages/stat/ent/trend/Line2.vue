@@ -267,6 +267,16 @@ export default {
         mergedOption.legend.selected[item.title] = item.isActive
       })
       mergedOption.animation = false
+      mergedOption.grid.left = '5%'
+      mergedOption.yAxis = {
+        ...mergedOption.yAxis,
+        name: $t('$trend_line15'),
+        nameRotate: 90,
+        nameGap: 40,
+        nameLocation: 'middle',
+        boundaryGap: false
+      }
+
       setOption(mergedOption)
 
       init()

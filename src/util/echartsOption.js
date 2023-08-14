@@ -275,7 +275,7 @@ export const barOption = function (data) {
     },
     yAxis: [
       {
-        name: '売上指数(円)',
+        name: '売上指数',
         nameRotate: 90,
         nameGap: 60,
         nameLocation: 'middle',
@@ -381,7 +381,7 @@ export const dashboardLineOption = function (data, categoryTitle) {
       })
     },
     yAxis: {
-      name: '売上指数(円)',
+      name: '売上指数',
       nameRotate: 90,
       nameGap: 60,
       nameLocation: 'middle',
