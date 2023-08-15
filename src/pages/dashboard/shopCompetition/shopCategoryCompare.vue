@@ -1,13 +1,13 @@
 <template>
+  <div class="shop-breadCrumb1">
+    <template v-for="(item, index) in breadCrumb" :key="index">
+      <span class="split" v-if="index !== 0">></span>
+      <span>
+        {{ item.title }}
+      </span>
+    </template>
+  </div>
   <div class="main-box">
-    <div class="shop-breadCrumb1">
-      <template v-for="(item, index) in breadCrumb" :key="index">
-        <span class="split" v-if="index !== 0">></span>
-        <span>
-          {{ item.title }}
-        </span>
-      </template>
-    </div>
     <ConditionFrame icon="fas fa-sliders-h">
       <el-form label-width="120px" label-position="left" class="shop-form">
         <el-form-item :label="$t('$shop_compareShop_13')">
@@ -196,5 +196,11 @@ export default {
   :deep(.el-select) {
     width: 100px;
   }
+}
+.main-box {
+  background: #fff;
+  border: 1px solid transparent;
+  margin-bottom: 40px;
+  padding: 0 20px 20px;
 }
 </style>

@@ -605,7 +605,6 @@ a {
   right: 10px;
   top: 8px;
 }
-
 .n-dialog-warning {
   .el-overlay-dialog {
     .el-dialog {
@@ -660,7 +659,13 @@ a {
     }
   }
 }
-
+.delete-notice-item {
+  .el-dialog__body {
+    p {
+      margin: 0px;
+    }
+  }
+}
 .el-overlay-dialog .report-dialog {
   border-radius: 5px;
   width: 600px;
@@ -920,4 +925,7 @@ a {
 
 .nint-dialog-parent--hidden {
   overflow: hidden; // fix bug multi dialog important don't delele
+}
+.margin-bottom40 {
+  margin-bottom: 40px;
 }
