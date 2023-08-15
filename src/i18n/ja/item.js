@@ -107,7 +107,7 @@ export default {
   $oldPrice: '旧価格',
   $newPrice: '新価格',
   $caution: '要注意！',
-  $warning: '警告',
+  $warning: '注意',
   $deleteCatalog: 'フォルダを削除しますか？',
   $deleteItem: 'をフォルダから削除しますか？',
   $checkboxIsEmpty: '最低一件以上フォルダを選択して下さい。',
