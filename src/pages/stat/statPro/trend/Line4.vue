@@ -90,7 +90,9 @@ export default {
           return html
         }
       },
+      grid: {},
       xAxis: { data: [] },
+      yAxis: {},
       series: []
     }
 
@@ -167,6 +169,13 @@ export default {
       const { legend, seriesData, xAxisData } = geneData()
       option.series = seriesData
       option.xAxis.data = xAxisData
+      option.yAxis.name =
+        props.showType === 'sales' ? $t('$asinSalesUnit') : $t('$trend_table8')
+      option.yAxis.nameRotate = 90
+      option.yAxis.nameGap = 60
+      option.yAxis.nameLocation = 'middle'
+      option.yAxis.boundaryGap = false
+      option.grid.left = '4%'
       state.legend = legend
 
       mergeOption(option)

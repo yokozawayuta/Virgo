@@ -4,7 +4,7 @@
       v-model="showDialog"
       :title="$t('$stat_item_history')"
       width="700px"
-      :show-close="false"
+      modal-class="n-dialog-warning"
     >
       <NTable :tableName="tableName" :tableData="tableData" border stripe>
         <template #empty>
@@ -68,35 +68,4 @@ export default defineComponent({
   }
 })
 </script>
-<style lang="scss" scoped>
-#dialog {
-  :deep(.el-dialog__body) {
-    padding: 5px;
-    z-index: 999;
-  }
-
-  :deep(.el-dialog__header) {
-    background: #3346ba;
-    color: white;
-    height: 47px;
-    margin-right: 0;
-    padding: 8px 8px 8px 16px;
-    text-align: center;
-  }
-
-  :deep(.el-dialog__footer) {
-    padding-top: 0;
-  }
-
-  :deep(.el-dialog__title) {
-    color: white;
-    font-size: 18px;
-    font-weight: 500;
-  }
-
-  :deep(.el-dialog__headerbtn .el-dialog__close) {
-    color: white;
-    top: -13px;
-  }
-}
-</style>
+<style lang="scss" scoped></style>

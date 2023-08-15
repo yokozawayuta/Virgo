@@ -150,7 +150,7 @@ export default {
       const yAxisData = []
 
       let list = props.data.list
-      if (props.isTg) {
+      if (props.isTg && !getAllAuthPro('StatSimpleController')) {
         list = list.slice(0, 20)
       }
 
@@ -201,6 +201,9 @@ export default {
     const store = useStore()
     const getAllAuthEnt = (auth) => {
       return store.getters['example/getAllAuthEnt'](auth)
+    }
+    const getAllAuthPro = (auth) => {
+      return store.getters['example/getAllAuthPro'](auth)
     }
     return {
       ...toRefs(state),

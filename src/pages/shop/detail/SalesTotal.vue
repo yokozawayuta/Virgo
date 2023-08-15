@@ -132,7 +132,8 @@ export default {
         left: 'center'
       },
       grid: {
-        top: 40
+        top: 40,
+        left: '4%'
       },
       tooltip: {
         confine: true,
@@ -327,6 +328,14 @@ export default {
             oriOption.series[0].barWidth = 20
             oriOption.series[0].barMinHeight = 0
             delete oriOption.yAxis.splitNumber
+            oriOption.yAxis = {
+              ...oriOption.yAxis,
+              name: $t('$asinSalesUnit'),
+              nameRotate: 90,
+              nameGap: 60,
+              nameLocation: 'middle',
+              boundaryGap: false
+            }
             setOption(oriOption)
             setOption1(oriOption1)
             init()

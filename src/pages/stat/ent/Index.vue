@@ -2,7 +2,7 @@
   <!-- <div class="condition-history" @click="openDialog">
     <i class="fas fa-history"></i>
   </div> -->
-  <el-dialog-v2 v-model="showDialog" title="" width="800px" :show-close="false">
+  <!-- <el-dialog-v2 v-model="showDialog" title="" width="800px" :show-close="false">
     <p
       @click="selectCondition(item)"
       v-for="(item, index) in consitionlist"
@@ -11,7 +11,7 @@
     >
       {{ item }}
     </p>
-  </el-dialog-v2>
+  </el-dialog-v2> -->
   <div class="main-content">
     <div class="left-content">
       <p class="category-search">
@@ -201,7 +201,7 @@ export default {
       asinItemRef: null,
       priceRef: null,
       topConditionRef: null,
-      showDialog: false,
+      // showDialog: false,
       breadCrumb: [],
       condition: {},
       market: route.query?.Cpage || 'rakuten',
@@ -657,28 +657,28 @@ export default {
     function changeBreadcrumb(categoryArr) {
       getCategoryListArr(categoryArr)
     }
-    function openDialog() {
-      state.showDialog = true
-      consitionlist.value = localStorage.getItem(
-        state.market + 'entSearchCondition'
-      )
-        ? JSON.parse(localStorage.getItem(state.market + 'entSearchCondition'))
-        : []
-    }
-    function selectCondition(params) {
-      state.showDialog = false
-      state.isFinished = false
-      state.condition = params
-      nextTick(() => {
-        if (params.cid_path) {
-          state.conditionRef.initTreeByCid(params.cid_path)
-        } else {
-          state.conditionRef.initOption()
-        }
+    // function openDialog() {
+    //   state.showDialog = true
+    //   consitionlist.value = localStorage.getItem(
+    //     state.market + 'entSearchCondition'
+    //   )
+    //     ? JSON.parse(localStorage.getItem(state.market + 'entSearchCondition'))
+    //     : []
+    // }
+    // function selectCondition(params) {
+    //   state.showDialog = false
+    //   state.isFinished = false
+    //   state.condition = params
+    //   nextTick(() => {
+    //     if (params.cid_path) {
+    //       state.conditionRef.initTreeByCid(params.cid_path)
+    //     } else {
+    //       state.conditionRef.initOption()
+    //     }
 
-        state.isFinished = true
-      })
-    }
+    //     state.isFinished = true
+    //   })
+    // }
     return {
       ...toRefs(state),
       switchTab,
@@ -691,9 +691,9 @@ export default {
       changeBreadcrumb,
       changeCondition,
       getReload,
-      selectCondition,
-      consitionlist,
-      openDialog
+      // selectCondition,
+      consitionlist
+      // openDialog
     }
   }
 }

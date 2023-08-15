@@ -63,11 +63,12 @@
       </template>
     </div>
   </div>
-  <NDialog
+  <el-dialog
     v-model="dialogVisible"
     width="688px"
     align-center
     @close="closeDialog"
+    modal-class="n-dialog-warning"
   >
     <template #header>
       <div class="dialogTitle">{{ tagGroupTitle }}</div>
@@ -87,18 +88,14 @@
         {{ item.title }}
       </div>
     </div>
-  </NDialog>
+  </el-dialog>
 </template>
 <script>
 import { reactive, toRefs, computed } from 'vue'
 
-import NDialog from 'src/components/NDialog'
-
 export default {
   name: 'Tag',
-  components: {
-    NDialog
-  },
+  components: {},
   props: {
     tags: {
       default() {

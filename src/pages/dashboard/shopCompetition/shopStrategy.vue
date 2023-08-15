@@ -170,7 +170,7 @@ export default {
       report_id: route.query.report_id,
       date: route.query.date,
       breadCrumb: [],
-      shops: [route.query.platform_shop_codes],
+      shops: [decodeURIComponent(route.query.platform_shop_codes)],
       shopList: [],
       dateRange: [],
       checkAll: false,
@@ -316,6 +316,8 @@ export default {
       }
       const res = await getReportConfig(param)
       state.shopList = res.data.data.shops
+      console.log(state.shopList)
+      console.log(state.shops)
       state.dateRange = [res.data.data.date_start, res.data.data.date_end]
       getData()
     }

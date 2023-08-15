@@ -21,7 +21,10 @@
     </ChartFrame>
 
     <NDialog
+      @keyup.enter="dialogShow = false"
       v-model="dialogShow"
+      modal-class="n-dialog-warning"
+      :modal="false"
       style="width: 360px"
       :show-close="false"
       top="30vh"
@@ -42,16 +45,13 @@
         <div
           class="dialog-footer b-flex b-justify-center"
           style="margin-bottom: 1.75em"
-        >
-          <NButton
-            colorType="orange"
-            style=" color: black;width: 120px"
-            @click="dialogShow = false"
-          >
-            OK
-          </NButton>
-        </div>
+        ></div>
       </div>
+      <template #footer>
+        <el-button @click="dialogShow = false">
+          {{ $t('$confirm') }}
+        </el-button>
+      </template>
     </NDialog>
   </div>
 </template>
@@ -69,7 +69,6 @@ import { useChart } from 'src/util/chart.js'
 import { numFormat, addPercent } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
-import NButton from 'src/components/NButton'
 import NDialog from 'src/components/NDialog'
 
 import { init as initQuestionMark } from './question-mark.js'
@@ -77,8 +76,7 @@ export default {
   name: 'ChartTable',
   components: {
     ChartFrame,
-    NDialog,
-    NButton
+    NDialog
   },
   props: {
     data: {},
@@ -246,6 +244,14 @@ export default {
       mergedOption.grid.bottom = '50px'
       mergedOption.grid.right = 0
       mergedOption.grid.left = '10%'
+      mergedOption.yAxis = {
+        ...mergedOption.yAxis,
+        name: $t('$asinSalesUnit'),
+        nameRotate: 90,
+        nameGap: 60,
+        nameLocation: 'middle',
+        boundaryGap: false
+      }
       setOption(mergedOption)
       init()
       const myChart = getMyChart()

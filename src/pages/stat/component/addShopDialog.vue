@@ -7,11 +7,12 @@
   ></NormalBtn>
   <el-dialog-v2
     v-model="showDialog"
+    modal-class="n-dialog-warning dialog-content"
+    @keyup.enter="addShop"
     :title="$t('$caution')"
     width="350px"
     :show-close="false"
     :append-to-body="true"
-    class="dialog-content"
   >
     <p>{{ $t('$stat_add_shop_title') }}</p>
     <p>
@@ -31,14 +32,14 @@
       {{ $t('$stat_add_shop_title4') }}
     </p>
     <p>{{ $t('$stat_sure_add') }}</p>
-    <span class="center">
-      <el-button @click="showDialog = false" class="popu-button">
+    <template #footer>
+      <el-button @click="showDialog = false">
         {{ $t('$cancel2') }}
       </el-button>
-      <el-button @click="addShop" class="popu-button">
+      <el-button @click="addShop">
         {{ $t('$confirm2') }}
       </el-button>
-    </span>
+    </template>
   </el-dialog-v2>
   <el-dialog-v2
     v-model="successDialog"
@@ -46,14 +47,15 @@
     :title="$t('$warning')"
     :show-close="false"
     :append-to-body="true"
-    class="dialog-content success-dialog"
+    modal-class="n-dialog-warning"
+    @keyup.enter="callback"
   >
     <p>{{ errText }}</p>
-    <span class="center">
-      <el-button @click="callback" class="popu-button">
+    <template #footer>
+      <el-button @click="callback">
         {{ $t('$confirm2') }}
       </el-button>
-    </span>
+    </template>
   </el-dialog-v2>
   <el-dialog-v2
     v-model="errorDialog"
@@ -61,14 +63,15 @@
     width="350px"
     :show-close="false"
     :append-to-body="true"
-    class="dialog-content"
+    modal-class="n-dialog-warning"
+    @keyup.enter="errorDialog = false"
   >
     <p>{{ $t('$stat_add_item_title6') }}</p>
-    <span class="center">
-      <el-button @click="errorDialog = false" class="popu-button">
+    <template #footer>
+      <el-button @click="errorDialog = false">
         {{ $t('$confirm2') }}
       </el-button>
-    </span>
+    </template>
   </el-dialog-v2>
 </template>
 <script>

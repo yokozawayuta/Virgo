@@ -14,10 +14,6 @@ export default {
 </script>
 <style scoped lang="scss">
 #dialog {
-  :deep(.el-dialog) {
-    border: 2px solid #999;
-  }
-
   :deep(.el-dialog__body) {
     padding: 20px;
     z-index: 999;

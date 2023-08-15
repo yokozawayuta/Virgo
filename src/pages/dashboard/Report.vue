@@ -286,6 +286,7 @@
 import { computed, toRefs, reactive, onMounted } from 'vue'
 
 import dayjs from 'dayjs'
+import { ElMessage } from 'element-plus'
 import { debounce } from 'quasar'
 
 import {
@@ -477,6 +478,19 @@ export default {
           setVisible('copyVisible', false)
           setVisible('settingVisible', false)
           setVisible('renameVisible', false)
+          switch (type) {
+            case 'copy':
+              ElMessage.success($t('$dashboard_reportFrame_19'))
+              break
+
+            case 'rename':
+              ElMessage.success($t('$dashboard_reportFrame_20'))
+              break
+
+            case 'set':
+              ElMessage.success($t('$dashboard_reportFrame_19'))
+              break
+          }
           // 刷新页面
           if (!emptyReport.value) {
             switch (type) {

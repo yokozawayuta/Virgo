@@ -15,7 +15,8 @@ export const SHOP_URL = {
   NOTICESHOPDETAIL: '/shop/notice-shop-detail',
   GETSHOPTITLE: '/shop/get-shop-title',
   CATEGORYSALES: '/shop/notice-shop-category-sales',
-  GETNOTICEINFO: '/shop/get-notice-info'
+  GETNOTICEINFO: '/shop/get-notice-info',
+  GETMARKETINGNOTICEINFO: '/marketing/get-notice-info'
 }
 
 export function noticeShopList(params) {
@@ -139,4 +140,7 @@ export function getCategorySales(params) {
 }
 export function getNoticeInfo(params) {
   return _post(SHOP_URL.GETNOTICEINFO, params)
+}
+export function getMarketingNoticeInfo(params) {
+  return _post(SHOP_URL.GETMARKETINGNOTICEINFO, params)
 }

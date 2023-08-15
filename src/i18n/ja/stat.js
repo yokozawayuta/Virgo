@@ -11,6 +11,7 @@ const trend = {
   $trend_line2:
     '2021年2月以降の「年齢」別セグメント条件に関しては反映されておりません。過去の情報をご参考下さい。',
   $trend_line3: '前年比成長率推移',
+  $trend_line15: '前年比成長率',
   $trend_line4:
     '※このグラフは過去1年分のデータを比較に使用します。過去データを追加すると、長期間の比較が可能です。',
   $trend_line5: '前年成長率',
@@ -339,7 +340,9 @@ export default {
   $stat_network_error: 'リクエストが失敗しました。再試行してください。',
   $stat_params_error: 'パラメータエラー、条件をチェックしてください。',
   $stat_item_table_simple: '商品売上ランキング',
-  $stat_item_table_stat: '追加済みショップ分析 (4/4), 追加済み広告分析 (4/4)',
+  $stat_item_table_stat:
+    '追加済みショップ分析 ({value}/{value1}), 追加済み広告分析 ({value2}/{value3})',
+  $stat_item_table_stat1: '追加済みショップ分析 ({value}/{value1})',
   $stat_add_shop_title: '既に登録済みの店舗',
   $stat_add_shop_title1: '[ショップ分析：',
   $stat_add_shop_title4: '店舗]',

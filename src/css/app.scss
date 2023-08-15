@@ -524,7 +524,7 @@ a {
 .dialog-content .el-dialog__body {
   color: #000;
   font-family: Arial, sans-serif;
-  font-size: 18px;
+  font-size: 14px;
   padding: 18px 30px;
   text-align: center;
 }
@@ -605,6 +605,7 @@ a {
   right: 10px;
   top: 8px;
 }
+
 .n-dialog-warning {
   .el-overlay-dialog {
     .el-dialog {
@@ -626,6 +627,9 @@ a {
       justify-content: center;
       padding: 8px 8px 8px 8px;
     }
+    .el-dialog__body {
+      text-align: center;
+    }
     .el-dialog__title {
       color: white;
     }
@@ -637,6 +641,18 @@ a {
       text-align: center;
     }
     .el-button:first-child {
+      color: black;
+      width: 100px;
+      background: white;
+      border-radius: 5px;
+    }
+    .el-button:last-child {
+      color: white;
+      width: 100px;
+      background: #337ab7;
+      border-radius: 5px;
+    }
+    .el-button:first-child:hover {
       color: white;
       width: 100px;
       background: #337ab7;
