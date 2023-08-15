@@ -11,7 +11,7 @@
     width="350px"
     :show-close="false"
     :append-to-body="true"
-    modal-class="n-dialog-warning"
+    modal-class="n-dialog-warning dialog-content"
     @keyup.enter="addItem"
   >
     <p>{{ $t('$stat_select_folder') }}</p>

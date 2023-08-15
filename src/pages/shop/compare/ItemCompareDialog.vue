@@ -5,7 +5,7 @@
     modal-class="n-dialog-warning compare-dialog"
     v-bind="$attrs"
     :modal="false"
-    width="500px"
+    width="400px"
     :show-close="false"
   >
     <p>{{ $t('$shop_compare_item1') }}</p>

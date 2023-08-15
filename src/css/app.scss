@@ -524,7 +524,7 @@ a {
 .dialog-content .el-dialog__body {
   color: #000;
   font-family: Arial, sans-serif;
-  font-size: 18px;
+  font-size: 14px;
   padding: 18px 30px;
   text-align: center;
 }
@@ -605,6 +605,7 @@ a {
   right: 10px;
   top: 8px;
 }
+
 .n-dialog-warning {
   .el-overlay-dialog {
     .el-dialog {
@@ -625,6 +626,9 @@ a {
       margin-right: 0;
       justify-content: center;
       padding: 8px 8px 8px 8px;
+    }
+    .el-dialog__body {
+      text-align: center;
     }
     .el-dialog__title {
       color: white;

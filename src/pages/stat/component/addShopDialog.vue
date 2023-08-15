@@ -7,7 +7,7 @@
   ></NormalBtn>
   <el-dialog-v2
     v-model="showDialog"
-    modal-class="n-dialog-warning"
+    modal-class="n-dialog-warning dialog-content"
     @keyup.enter="addShop"
     :title="$t('$caution')"
     width="350px"
