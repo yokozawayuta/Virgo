@@ -719,7 +719,6 @@ export default {
         shop_title: param.shop_title,
         platform_shop_code: param.platform_shop_code
       }
-      console.log(params)
       emit('callback', params)
     }
     function getAllAuthEnt(auth) {

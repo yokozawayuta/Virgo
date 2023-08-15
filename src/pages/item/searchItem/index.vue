@@ -84,7 +84,6 @@ export default defineComponent({
     provide('compareItems', compareItemsRef)
     const searchParamsRef = ref({
       market: route.query?.Cpage || 'rakuten',
-      cid_path: '',
       shop_keyword_like: '',
       shop_keyword_cut: '',
       item_keyword_like: '',

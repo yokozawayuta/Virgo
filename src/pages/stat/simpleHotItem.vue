@@ -13,7 +13,7 @@
           </el-col>
         </el-row>
       </div>
-      <ChartFrame :chartId="chartId" @resize="resize" :collapse="true">
+      <ChartFrame :chartId="chartId" @:collapse="true">
         <template #title>
           <q-icon
             name="fa fa-fw aj_panel-header-icon-primary fa-th-list"

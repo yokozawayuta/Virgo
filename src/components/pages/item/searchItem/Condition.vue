@@ -474,7 +474,7 @@ export default defineComponent({
         const findArray = state.categoryListLv1.find(
           (item) => item.value === state.categoryLv1
         )
-        if (findArray.is_parent) {
+        if (findArray?.is_parent) {
           state.isShowLv2 = true
         }
         state.selectedCategory = state.categoryLv1
@@ -494,7 +494,7 @@ export default defineComponent({
         const findArray = state['categoryListLv' + b].find(
           (item) => item.value === state['categoryLv' + b]
         )
-        if (findArray.is_parent) {
+        if (findArray?.is_parent) {
           state['isShowLv' + c] = true
         }
         state.selectedCategory = state['categoryLv' + b]
@@ -524,6 +524,7 @@ export default defineComponent({
     const cidPath = route?.query?.cid_path
     if (cidPath) {
       const pathCount = (cidPath.match(/@/g) || []).length
+      console.log(pathCount, 4654646)
       if (pathCount === 6) {
         state.isShowLv2 = true
         state.isShowLv3 = true
