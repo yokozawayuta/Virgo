@@ -133,7 +133,7 @@ export default {
       },
       grid: {
         top: 40,
-        left: '4%'
+        left: 120
       },
       tooltip: {
         confine: true,
@@ -332,9 +332,11 @@ export default {
               ...oriOption.yAxis,
               name: $t('$asinSalesUnit'),
               nameRotate: 90,
-              nameGap: 60,
               nameLocation: 'middle',
-              boundaryGap: false
+              boundaryGap: false,
+              nameTextStyle: {
+                padding: [0, 0, 60, 0]
+              }
             }
             setOption(oriOption)
             setOption1(oriOption1)

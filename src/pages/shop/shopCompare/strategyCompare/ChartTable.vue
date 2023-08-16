@@ -240,12 +240,10 @@ export default {
       }
       mergedOption.grid.bottom = '50px'
       mergedOption.grid.right = 0
-      mergedOption.grid.left = '10%'
       mergedOption.yAxis = {
         ...mergedOption.yAxis,
         name: $t('$asinSalesUnit'),
         nameRotate: 90,
-        nameGap: 60,
         nameLocation: 'middle',
         boundaryGap: false
       }

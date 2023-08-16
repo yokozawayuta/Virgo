@@ -185,12 +185,10 @@ export default {
         mergedOption.legend.selected[item.title] = item.isActive
       })
       mergedOption.animation = false
-      mergedOption.grid.left = '5%'
       mergedOption.yAxis = {
         ...mergedOption.yAxis,
         name: props.showType === 'sales' ? $t('$sales') : $t('$trend_index11'),
         nameRotate: 90,
-        nameGap: 60,
         nameLocation: 'middle',
         boundaryGap: false
       }
