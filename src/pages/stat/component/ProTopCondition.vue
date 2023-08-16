@@ -37,7 +37,7 @@
 <script>
 import { reactive, computed, toRefs, watch } from 'vue'
 
-import { cloneDeep } from 'lodash'
+import { cloneDeep, debounce } from 'lodash'
 
 import { $t } from 'src/boot/i18n'
 
@@ -112,9 +112,9 @@ export default {
         deep: true
       }
     )
-    function searchData() {
+    const searchData = debounce(function searchData() {
       emit('searchData')
-    }
+    }, 500)
     return {
       ...toRefs(state),
       searchData

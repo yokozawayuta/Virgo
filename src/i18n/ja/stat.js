@@ -93,7 +93,7 @@ const hotShop = {
   $hotShop_table17: '販売量シェア率',
   $hotShop_table18: '商品ランク入り数',
   $hotShop_table19: '選択',
-  $hotShop_table20: '追跡済み【ショップ分析】',
+  $hotShop_table20: '追跡済み',
   $hotShop_table21: 'ショップ分析',
   $hotShop_table22: 'ご契約が必要です。お問い合わせください。',
   $hotShop_index12: 'ショップ(Top100)累計(個)'
@@ -257,7 +257,9 @@ export default {
   $stat_average_price: '平均価格',
   $stat_price_category_chart: '価格帯分布(販売数ｘ平均価格)',
   $stat_sale_top_item: '売上上位商品(製品別)',
+  $stat_sale_top_item_num: '販売量上位商品(製品別)',
   $stat_sale_top: '売上上位商品',
+  $stat_sale_top_num: '販売量上位商品',
   $stat_maker: 'メーカー名',
   $stat_JAN: 'JAN',
   $stat_ASIN: 'ASIN',
