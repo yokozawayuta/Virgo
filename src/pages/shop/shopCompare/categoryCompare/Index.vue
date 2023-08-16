@@ -148,7 +148,8 @@ export default {
         platform_shop_codes: state.platform_shop_codes,
         date_start: state.dateStart,
         date_end: state.dateEnd,
-        cid_path: state.cid_path
+        cid_path: state.cid_path,
+        ignore_self: 0
       }
 
       getShopScaleSales(params)

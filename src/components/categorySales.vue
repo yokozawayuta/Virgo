@@ -203,11 +203,13 @@ export default {
         if (item.cid_path === cidPath) {
           isParent = item.is_parent
           title = item.title
-          state.selectCategory.push({
-            cid_path_title: title,
-            cid_path: cidPath,
-            level
-          })
+          if (level === 1 || title !== 'All') {
+            state.selectCategory.push({
+              cid_path_title: title,
+              cid_path: cidPath,
+              level
+            })
+          }
         }
       })
       if (isParent > 0) {
