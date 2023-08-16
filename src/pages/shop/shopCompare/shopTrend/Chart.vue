@@ -129,7 +129,7 @@ export default {
       // }
       mergedOption.legend = {
         show: true,
-        y: 'bottom'
+        bottom: 10
       }
       mergedOption.grid.bottom = '30px'
       mergedOption.grid.containLabel = true
@@ -137,6 +137,7 @@ export default {
         ...mergedOption.yAxis,
         name: $t('$asinSalesUnit'),
         nameRotate: 90,
+        nameGap: 60,
         nameLocation: 'middle',
         boundaryGap: false
       }

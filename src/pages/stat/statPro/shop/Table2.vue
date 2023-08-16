@@ -3,7 +3,12 @@
     <ChartFrame @download="emitDownload">
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$hotShop_table12') }}
+        {{
+          $t('$hotShop_table12') +
+          (showType === 'sales'
+            ? $t('$hotShop_table26')
+            : $t('$hotShop_table27'))
+        }}
       </template>
       <template #btns>
         <NButton
@@ -78,7 +83,8 @@ export default {
     data: {},
     isSimple: {},
     isTag: {},
-    market: {}
+    market: {},
+    showType: {}
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -184,12 +190,13 @@ export default {
               <div>
                 <input
                   type="checkbox"
+                  id="checkboxAll"
                   checked={state.checkedAll}
                   onChange={(e) =>
                     toggleRowAllSelection(e.currentTarget.checked)
                   }
                 ></input>
-                {$t('$hotShop_table19')}
+                <label for="checkboxAll">{$t('$hotShop_table19')}</label>
               </div>
             )
           },
@@ -210,12 +217,15 @@ export default {
                 <div style="display:flex; flex-flow: row nowrap;align-items:center; justify-content: center;">
                   <input
                     type="checkbox"
+                    id={'checkbox' + row.index}
                     checked={row.is_checked}
                     onChange={(e) =>
                       toggleRowSelection(row, e.currentTarget.checked)
                     }
                   ></input>
-                  {$t('$hotShop_table21')}
+                  <label for={'checkbox' + row.index}>
+                    {$t('$hotShop_table21')}
+                  </label>
                 </div>
               )
             } else {

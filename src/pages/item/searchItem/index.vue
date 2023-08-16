@@ -1,13 +1,13 @@
 <template>
   <ItemBreadcrumbOld :catalogId="catalogId" :catalogTitle="catalogTitle" />
   <div class="b-flex">
-    <div class="tab2 link" @click="linkTo('catalogList')">
+    <div class="stat-tab link" @click="linkTo('catalogList')">
       <span>
         <q-icon name="fas fa-cubes"></q-icon>
         {{ $t('$allFolders') }}
       </span>
     </div>
-    <div class="tab2 active2">
+    <div class="stat-tab stat-tab-active">
       <span>
         <q-icon name="fas fa-search"></q-icon>
         {{ $t('$searchItem') }}

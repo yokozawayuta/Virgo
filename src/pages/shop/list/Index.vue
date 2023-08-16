@@ -92,7 +92,9 @@
       </ConditionFrame>
       <ResultFrame>
         <div class="b-flex">
-          <div :class="['tab2', activeTab === 'shop' ? 'active2' : '']">
+          <div
+            :class="['stat-tab', activeTab === 'shop' ? 'stat-tab-active' : '']"
+          >
             <span @click="switchTab('shop')">
               <q-icon name="fas fa-cubes"></q-icon>
               {{ $t('$shop_list_12') }}
@@ -100,9 +102,8 @@
           </div>
           <div
             :class="[
-              'tab2',
-              'noborderLeft',
-              activeTab === 'marketing' ? 'active2' : ''
+              'stat-tab',
+              activeTab === 'marketing' ? 'stat-tab-active' : ''
             ]"
             v-if="
               condition.market !== 'amazon' &&
