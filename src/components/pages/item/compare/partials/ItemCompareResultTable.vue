@@ -267,7 +267,12 @@ export default defineComponent({
           }
         }
       )
-      if (state.market !== 'amazon') {
+      if (
+        route.query.platform_shop_code === undefined &&
+        state.market === 'amazon'
+      ) {
+        //
+      } else {
         all.push(
           // shop_title
           {
