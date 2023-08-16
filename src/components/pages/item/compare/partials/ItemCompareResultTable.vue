@@ -373,14 +373,15 @@ export default defineComponent({
           return 5
         }
       }
-
-      state.unique_item_codes = []
-      for (let i = 0, length = count(); i < length; i++) {
-        state.unique_item_codes.push(state.tableData[i]?.unique_item_code)
-      }
-      const el = document.getElementsByClassName('each-check')
-      for (let i = 1, length = count() + 1; i < length; i++) {
-        el[i].checked = true
+      if (state.market !== 'amazon') {
+        state.unique_item_codes = []
+        for (let i = 0, length = count(); i < length; i++) {
+          state.unique_item_codes.push(state.tableData[i]?.unique_item_code)
+        }
+        const el = document.getElementsByClassName('each-check')
+        for (let i = 1, length = count() + 1; i < length; i++) {
+          el[i].checked = true
+        }
       }
     }
 
