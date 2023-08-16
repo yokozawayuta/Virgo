@@ -1,19 +1,16 @@
 <template>
   <el-row class="report-content">
     <el-col :span="4">
-      <el-checkbox-group
-        v-model="reportArr"
-        class="report-check"
-        @change="getReport"
-      >
-        <el-checkbox
+      <div class="report-check" style="position: sticky; top: 60px">
+        <div
           v-for="(item, index) in reportTypeList"
           :label="item.type"
           :key="index"
+          @click="scrollIntoView(item.type)"
         >
           {{ item.label }}
-        </el-checkbox>
-      </el-checkbox-group>
+        </div>
+      </div>
     </el-col>
     <el-col :span="20">
       <div class="stat-breadCrumb report-title">
@@ -34,6 +31,7 @@
           v-for="item in reportList"
           :key="item.reportType"
           class="q-mb-md"
+          :id="item.id"
         ></Report>
       </div>
     </el-col>
@@ -92,12 +90,14 @@ export default {
       state.reportArr.forEach((item) => {
         const obj = {
           reportType: item,
-          fakeDateType: ''
+          fakeDateType: '',
+          id: item
         }
         if (item === 3 || item === 1) {
           state.reportList.push({
             reportType: item,
-            fakeDateType: 'month'
+            fakeDateType: 'month',
+            id: item
           })
 
           state.reportList.push({
@@ -110,10 +110,15 @@ export default {
       })
     }
     getReport()
+
+    function scrollIntoView(id) {
+      document.getElementById(id).scrollIntoView()
+    }
     return {
       ...toRefs(state),
       goTo,
-      getReport
+      getReport,
+      scrollIntoView
     }
   }
 }

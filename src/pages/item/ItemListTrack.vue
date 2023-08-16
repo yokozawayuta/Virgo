@@ -3,7 +3,7 @@
     <ItemBreadcrumbOld />
     <div class="b-flex">
       <div
-        class="tab2"
+        class="stat-tab"
         @click="
           linkTo(
             'itemListTracks',
@@ -11,7 +11,7 @@
             { catalogId: 0, type: 'price', Cpage: market }
           )
         "
-        :class="[track_type === 'price' ? 'active2' : 'link']"
+        :class="[track_type === 'price' ? 'stat-tab-active' : 'link']"
       >
         <span>
           <q-icon name="fas fa-cubes"></q-icon>
@@ -19,7 +19,7 @@
         </span>
       </div>
       <div
-        class="tab2"
+        class="stat-tab"
         @click="
           linkTo(
             'itemListTracks',
@@ -27,7 +27,7 @@
             { catalogId: 0, type: 'title', Cpage: market }
           )
         "
-        :class="[track_type === 'title' ? 'active2' : 'link']"
+        :class="[track_type === 'title' ? 'stat-tab-active' : 'link']"
       >
         <span>
           <q-icon name="fas fa-chart-line"></q-icon>

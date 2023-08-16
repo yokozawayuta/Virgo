@@ -3,7 +3,12 @@
     <ChartFrame @download="emitDownload" :collapse="true">
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$hotShop_table1') }}
+        {{
+          $t('$hotShop_table1') +
+          (showType === 'sales'
+            ? $t('$hotShop_table26')
+            : $t('$hotShop_table27'))
+        }}
       </template>
       <template #content>
         <NTable :tableName="tableName" :tableData="result">
@@ -300,7 +305,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@import url("./collectIcon.scss");
+@import url('./collectIcon.scss');
 
 :deep(.q-btn) {
   border-radius: 5px;

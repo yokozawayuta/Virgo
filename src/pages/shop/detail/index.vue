@@ -24,7 +24,7 @@
           <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
         </div>
       </div>
-      <div class="shop-condition-content">
+      <div class="tab-contents">
         <ItemList v-if="tab === '1'"></ItemList>
         <ShopTrend v-if="tab === '2'"></ShopTrend>
         <ShopTrack

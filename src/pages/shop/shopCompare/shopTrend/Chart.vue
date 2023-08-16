@@ -129,9 +129,9 @@ export default {
       // }
       mergedOption.legend = {
         show: true,
-        y: 'bottom'
+        bottom: 10
       }
-      mergedOption.grid.bottom = '30px'
+      mergedOption.grid.bottom = '50px'
       mergedOption.grid.left = '5%'
       mergedOption.yAxis = {
         ...mergedOption.yAxis,

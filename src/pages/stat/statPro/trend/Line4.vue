@@ -153,7 +153,7 @@ export default {
       const legendModel = mychart.getModel().getComponent('legend')
       const legendView = mychart.getViewOfComponentModel(legendModel)
       const { height } = legendView.group.getBoundingRect()
-      return height + 16
+      return height + 40
     }
     function resizeLegendPosition() {
       const mergedOption = getOption()
@@ -182,7 +182,7 @@ export default {
 
       const mergedOption = getOption()
       mergedOption.legend.show = true
-      mergedOption.legend.bottom = 0
+      mergedOption.legend.bottom = 20
       mergedOption.legend.itemHeight = 8
       mergedOption.legend.itemWidth = 14
 

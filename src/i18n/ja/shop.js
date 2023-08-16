@@ -177,7 +177,7 @@ const compareShop = {
   $shop_compareShop_23: 'ショップ名',
   $shop_compareShop_24: '月',
   $shop_compareShop_25: '期間選択',
-  $shop_compareShop_26: 'アクセス権限がありません!',
+  $shop_compareShop_26: 'アクセス権限がありません',
   $shop_compareShop_27: 'このショップに広告分析の権限がありません',
   $shop_compareShop_28: 'ショップ分析の',
   $shop_compareShop_29: '「広告・施策状況」',
