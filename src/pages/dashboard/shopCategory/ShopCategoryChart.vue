@@ -76,65 +76,66 @@ export default {
             key1 = $t('$dashboard_shopCategory_19')
             key2 = $t('$dashboard_shopCategory_20')
           }
-          let categoryObj, categoryRow
+          let categoryObj,
+            categoryRow = ''
           if (params.length === 2) {
             categoryObj = params[1]
             categoryRow = ` <tr>
-            <td style="color:${categoryObj.color}">${
+              <td style="color:${categoryObj.color}">${
               categoryObj.seriesName
             }:</td>
-            <td class="bold-font">${numFormat(
-              categoryObj?.data?.value / 1000
-            )}${$t('$dashboard_shopCategory_21')}<td>
-          </tr>`
+              <td class="bold-font">${numFormat(
+                categoryObj?.data?.value / 1000
+              )}${$t('$dashboard_shopCategory_21')}<td>
+            </tr>`
           }
 
           const mainObj = params[0]
 
           const html = `
-          <table class="tooltip-table">
-          <tr><td>${mainObj.data.date}<td></tr>
-          <tr>
-            <td style="color:${mainObj.color}">${mainObj.seriesName}:</td>
-            <td class="bold-font">${numFormat(mainObj.data.value / 1000)}${$t(
+            <table class="tooltip-table">
+            <tr><td>${mainObj.data.date}<td></tr>
+            <tr>
+              <td style="color:${mainObj.color}">${mainObj.seriesName}:</td>
+              <td class="bold-font">${numFormat(mainObj.data.value / 1000)}${$t(
             '$dashboard_shopCategory_21'
           )}<td>
-          </tr>
+            </tr>
          ${categoryRow}
-          <tr>
-            <td>${key1}: </td>
-            <td class="bold-font">${getShare(mainObj.data.share)}<td>
-          </tr>
-          <tr>
-            <td>${key2}: </td>
-            <td class="bold-font" style="color:${
-              mainObj.data.dod < 0
-                ? '#F47459'
-                : mainObj.data.dod > 0
-                ? '#5cb85c'
-                : 'black'
-            }">${
+            <tr>
+              <td>${key1}: </td>
+              <td class="bold-font">${getShare(mainObj.data.share)}<td>
+            </tr>
+            <tr>
+              <td>${key2}: </td>
+              <td class="bold-font" style="color:${
+                mainObj.data.dod < 0
+                  ? '#F47459'
+                  : mainObj.data.dod > 0
+                  ? '#5cb85c'
+                  : 'black'
+              }">${
             mainObj.data.dod * 1 === 0
               ? '0%'
               : addPercent(numFormat(mainObj.data.dod * 100, 2))
           }<td>
-          </tr>
-          <tr>
-            <td>${$t('$dashboard_shopCategory_22')}: </td>
-            <td class="bold-font" style="color:${
-              mainObj.data.yoy < 0
-                ? '#F47459'
-                : mainObj.data.yoy > 0
-                ? '#5cb85c'
-                : 'black'
-            }">${
+            </tr>
+            <tr>
+              <td>${$t('$dashboard_shopCategory_22')}: </td>
+              <td class="bold-font" style="color:${
+                mainObj.data.yoy < 0
+                  ? '#F47459'
+                  : mainObj.data.yoy > 0
+                  ? '#5cb85c'
+                  : 'black'
+              }">${
             mainObj.data.yoy * 1 === 0
               ? '0%'
               : addPercent(numFormat(mainObj.data.yoy * 100, 2))
           }<td>
-          </tr>
-          </table>
-          `
+            </tr>
+            </table>
+            `
           return html
         }
       },

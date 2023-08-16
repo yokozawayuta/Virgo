@@ -144,7 +144,7 @@
 
     <el-dialog-v2
       v-model="settingVisible"
-      :title="$t('$dashboard_reportFrame_2')"
+      :title="$t('$dashboard_reportFrame_23')"
       :append-to-body="true"
       class="report-dialog report-dialog-dashboard"
     >
