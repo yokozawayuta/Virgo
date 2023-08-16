@@ -7,14 +7,14 @@
   </div>
   <div class="b-flex">
     <div
-      :class="[tab === 'setting' ? 'tab-active' : '', 'tab']"
+      :class="[tab === 'setting' ? 'stat-tab-active' : '', 'stat-tab']"
       @click="switchTab('setting')"
     >
       <i class="fas fa-envelope"></i>
       {{ $t('$noticeSetting') }}
     </div>
     <div
-      :class="[tab === 'item' ? 'tab-active' : '', 'tab', 'noborder']"
+      :class="[tab === 'item' ? 'stat-tab-active' : '', 'stat-tab', '']"
       @click="switchTab('item')"
       v-if="itemAuth"
     >
@@ -22,14 +22,14 @@
       {{ $t('$itemNoticeSetting') }}
     </div>
     <div
-      :class="[tab === 'log' ? 'tab-active' : '', 'tab']"
+      :class="[tab === 'log' ? 'stat-tab-active' : '', 'stat-tab']"
       @click="switchTab('log')"
     >
       <i class="fas fa-clipboard-list"></i>
       {{ $t('$noticeLog') }}
     </div>
   </div>
-  <div class="content" v-if="statSimpleController">
+  <div class="tab-contents" v-if="statSimpleController">
     <NoticeSetting v-if="tab === 'setting'"></NoticeSetting>
     <notice-item v-if="tab === 'item' && itemAuth"></notice-item>
     <notice-log v-if="tab === 'log'"></notice-log>
