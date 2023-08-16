@@ -905,4 +905,7 @@ export default {
   cursor: pointer;
   text-decoration: underline;
 }
+.colorRed {
+  color: #f47459;
+}
 </style>

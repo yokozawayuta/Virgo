@@ -40,10 +40,7 @@
       <el-tree
         id="tree"
         ref="treeRef"
-        :class="[
-          type === 'ent' ? 'tree' : '',
-          filterTreeLabel ? '' : 'needHidden'
-        ]"
+        :class="['tree', filterTreeLabel ? '' : 'needHidden']"
         :data="treeOption"
         :props="defaultProps"
         :highlight-current="true"
