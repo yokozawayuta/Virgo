@@ -397,7 +397,7 @@ export default defineComponent({
           name: $t('$daily') + $t('$ranking'),
           position: 'left',
           nameLocation: 'middle',
-          nameGap: 35,
+          nameGap: 45,
           nameRotate: 90,
           splitLine: {
             show: true
@@ -508,7 +508,7 @@ export default defineComponent({
       series: [],
       legend: { show: true },
       grid: {
-        left: '30px',
+        left: '45px',
         right: '0.5%',
         top: '3%',
         bottom: '1%',
