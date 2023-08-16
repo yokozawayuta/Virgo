@@ -42,10 +42,7 @@ import { getShare, numFormat, addPercent } from 'src/util/index.js'
 import { calChartAxis } from './calChartAxis.js'
 export default {
   name: 'ShopCategoryChart',
-  props: {
-    data: {},
-    reportId: {}
-  },
+  props: ['data', 'reportId', 'emptyReport'],
   setup(props, { emit }) {
     const state = reactive({
       market: props?.data?.info?.market || 'rakuten'
@@ -228,15 +225,17 @@ export default {
       mergedOption.grid.bottom = '50px'
       mergedOption.grid = {
         ...mergedOption.grid,
-        left: 60
+        left: 120,
+        right: '4%',
+        bottom: '15%'
       }
+      console.log(mergedOption.grid)
       mergedOption.yAxis[0] = {
         ...mergedOption.yAxis[0],
         name: $t('$asinSalesUnit'),
         nameRotate: 90,
-        nameGap: 50,
         nameLocation: 'middle',
-        boundaryGap: false
+        boundaryGap: true
       }
       setOption(mergedOption)
 

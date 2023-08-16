@@ -141,6 +141,9 @@ export default {
           return html
         }
       },
+      grid: {
+        left: 200
+      },
       yAxis: { data: [] },
       series: []
     }

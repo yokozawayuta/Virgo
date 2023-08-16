@@ -44,7 +44,7 @@ const trend = {
   $trend_line10: '前年同月比',
   $trend_line11: '曲線グラフ',
   $trend_line12: '売上推移図',
-  $trend_line13: 'ランク入り商品数推移図',
+  $trend_line13: '商品ランク入り数推移図',
   $trend_table6: 'リスト',
   $trend_table7: 'ジャンル名',
   $trend_table8: '商品ランク入り数',

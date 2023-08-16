@@ -200,13 +200,14 @@ export default {
         ...oriOption.yAxis,
         name: $t('$asinSalesUnit'),
         nameRotate: 90,
-        nameGap: 60,
+        nameTextStyle: {
+          padding: [0, 0, 60, 0]
+        },
         nameLocation: 'middle',
         boundaryGap: false
       }
       oriOption.grid = {
-        ...oriOption.grid,
-        left: '5%'
+        bottom: 50
       }
       useObj.setOption(oriOption)
       useObj.init()

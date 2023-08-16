@@ -172,10 +172,9 @@ export default {
       option.yAxis.name =
         props.showType === 'sales' ? $t('$asinSalesUnit') : $t('$trend_table8')
       option.yAxis.nameRotate = 90
-      option.yAxis.nameGap = 60
       option.yAxis.nameLocation = 'middle'
       option.yAxis.boundaryGap = false
-      option.grid.left = '4%'
+      option.grid.left = 120
       state.legend = legend
 
       mergeOption(option)
