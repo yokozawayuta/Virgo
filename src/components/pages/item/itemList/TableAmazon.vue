@@ -849,14 +849,9 @@ export default defineComponent({
       const index3 = state.unique_item_codes.indexOf(uniqueItemCode)
       state.unique_item_codes.splice(index3, 1)
     }
-    const TrialTask = computed(() =>
-      store.getters['example/getAllAuthPro']('TrialTask')
-    )
-    const ServicePackSuperAdmin = computed(() =>
-      store.getters['example/getAllAuthPro']('ServicePackSuperAdmin')
-    )
-    const ServicePackAdmin = computed(() =>
-      store.getters['example/getAllAuthPro']('ServicePackAdmin')
+
+    const NormalMember = computed(() =>
+      store.getters['example/getAllAuthPro']('NormalMember')
     )
     const openDialog = () => {
       if (state.unique_item_codes.length > 0) {
@@ -874,9 +869,7 @@ export default defineComponent({
             }
           })
         })
-        if (TrialTask.value || ServicePackSuperAdmin || ServicePackAdmin) {
-          state.showDialog = true
-        } else if (count > 0) {
+        if (NormalMember.value && count > 0) {
           const title = state.catalogTitle ? state.catalogTitle : 'ALL'
           ElMessage.error(
             $t('$deleteCatalogError', {
