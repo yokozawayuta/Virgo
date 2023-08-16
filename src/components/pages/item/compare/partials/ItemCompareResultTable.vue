@@ -267,47 +267,45 @@ export default defineComponent({
           }
         }
       )
+      // shop_title
       if (
         route.query.platform_shop_code === undefined &&
         state.market === 'amazon'
       ) {
-        //
+        // not set
       } else {
-        all.push(
-          // shop_title
-          {
-            label: $t('$shopName'),
-            width: 80,
-            fixed: true,
-            prop: 'shop_title',
-            render(h, scope) {
-              return h(
-                ElTooltip,
-                {
-                  content: $t('$externalLink'),
-                  effect: 'light',
-                  offset: 1,
-                  'popper-class': 'tooltip'
-                },
-                () => [
-                  h(
-                    'a',
-                    {
-                      href: scope.shop_url,
-                      target: '_blank',
-                      title: scope.shop_title
-                    },
-                    [
-                      h(Vhtml, {
-                        msg: scope.shop_title
-                      })
-                    ]
-                  )
-                ]
-              )
-            }
+        all.push({
+          label: $t('$shopName'),
+          width: 80,
+          fixed: true,
+          prop: 'shop_title',
+          render(h, scope) {
+            return h(
+              ElTooltip,
+              {
+                content: $t('$externalLink'),
+                effect: 'light',
+                offset: 1,
+                'popper-class': 'tooltip'
+              },
+              () => [
+                h(
+                  'a',
+                  {
+                    href: scope.shop_url,
+                    target: '_blank',
+                    title: scope.shop_title
+                  },
+                  [
+                    h(Vhtml, {
+                      msg: scope.shop_title
+                    })
+                  ]
+                )
+              ]
+            )
           }
-        )
+        })
       }
       const dates = state.result.dates
       const monthsObject = {}
@@ -397,6 +395,30 @@ export default defineComponent({
       emit('emitSearch')
     }
 
+    const disabledCheckbox = () => {
+      const count = state.result?.list?.length
+      if (state.market !== 'amazon') {
+        const el = document.getElementsByClassName('each-check')
+        for (let i = 1, length = count + 1; i < length; i++) {
+          if (el[i].checked !== true) {
+            el[i].disabled = true
+          }
+        }
+      }
+    }
+
+    const availableCheckbox = () => {
+      const count = state.result?.list?.length
+      if (state.market !== 'amazon') {
+        const el = document.getElementsByClassName('each-check')
+        for (let i = 1, length = count + 1; i < length; i++) {
+          if (el[i].checked !== true) {
+            el[i].disabled = false
+          }
+        }
+      }
+    }
+
     let setted = false
     watch(
       () => state.result,
@@ -407,11 +429,20 @@ export default defineComponent({
             state.tableData = generateData()
             state.tableName = generateName()
             nextTick(() => {
-              // checkAllCheckbox()
               checkFiveCheckbox()
             })
           }
           setted = true
+        }
+      }
+    )
+    watch(
+      () => state.unique_item_codes.length,
+      (newVal) => {
+        if (newVal >= 5) {
+          disabledCheckbox()
+        } else {
+          availableCheckbox()
         }
       }
     )
