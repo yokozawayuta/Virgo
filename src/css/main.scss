@@ -69,15 +69,18 @@
 .stat-tab-active,
 .stat-tab:hover {
   background: #fff;
-  border-top: solid 2px #116bdb;
+  border-top: solid 2px #0f55ad;
   box-shadow: 0 -1px 2px rgb(0 0 0 / 20%);
-  color: #116bdb;
+  color: #0f55ad;
   a {
-    color: #116bdb;
+    color: #0f55ad;
   }
   i {
-    color: #116bdb;
+    color: #0f55ad;
   }
+}
+.stat-tab:hover {
+  opacity: 0.7;
 }
 
 .n-margin-bottom20 {

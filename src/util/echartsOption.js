@@ -3,6 +3,8 @@ import dayjs from 'dayjs'
 
 import { $t } from 'src/boot/i18n'
 
+const img = new Image()
+img.src = require('../assets/img/graph_backtile_logo-plane-glay.png')
 import { colorArr } from './chart'
 import { formatSalesUnit, numFormat } from './numFormat'
 
@@ -80,7 +82,7 @@ export const statScatterOption = function (data) {
       }
     },
     grid: {
-      left: 50,
+      left: 80,
       right: '5%',
       top: 20,
       bottom: 360 - 16 * (setSeries.length > 13 ? 0 : 13 - setSeries.length),
@@ -112,7 +114,9 @@ export const statScatterOption = function (data) {
     yAxis: {
       name: '販売数(個)',
       nameRotate: 90,
-      nameGap: 45,
+      nameTextStyle: {
+        padding: [0, 0, 60, 0]
+      },
       minInterval: 1,
       axisLine: {
         show: false
@@ -231,7 +235,7 @@ export const barOption = function (data) {
         <p class="title">${param[0].name}</p>`
         param.forEach((item, index) => {
           str += `<p>
-          <span class="${'tootip' + index}">${item.seriesName}:</span>
+          <span style="color:${item.color}">${item.seriesName}:</span>
           <span>${numFormat(item.value / 1000)}${$t('$kunit')}</span>
           </p>`
         })
@@ -252,11 +256,25 @@ export const barOption = function (data) {
       bottom: '3%',
       icon: 'circle'
     },
+    graphic: [
+      {
+        type: 'image', // 图形元素类型
+        id: 'logo', // 更新或删除图形元素时指定更新哪个图形元素，如果不需要用可以忽略。
+        right: 'center', // 根据父元素进行定位 （居中）
+        bottom: '40%', // 根据父元素进行定位   （0%）, 如果bottom的值是 0，也可以删除该bottom属性值。
+        z: 3, // 层叠
+        bounding: 'all', // 决定此图形元素在定位时，对自身的包围盒计算方式
+        style: {
+          image: img, // 这里一定要注意、注意，必须是https开头的图片路径地址
+          width: 140,
+          height: 40
+        }
+      }
+    ],
     grid: {
-      left: 50,
+      left: 120,
       right: '4%',
-      bottom: '15%',
-      containLabel: true
+      bottom: 70
     },
     calculable: true,
     xAxis: {
@@ -276,14 +294,17 @@ export const barOption = function (data) {
     yAxis: [
       {
         name: '売上指数',
+        nameTextStyle: {
+          padding: [0, 0, 60, 0]
+        },
         nameRotate: 90,
-        nameGap: 60,
         nameLocation: 'middle',
-        boundaryGap: false,
+        boundaryGap: true,
         type: 'value',
         show: true,
         minInterval: 1,
         axisLabel: {
+          width: 100,
           formatter: function (value) {
             let data = formatSalesUnit(value, 2, true)
             data = data.replace('.00', '')
@@ -342,11 +363,25 @@ export const dashboardLineOption = function (data, categoryTitle) {
       itemWidth: 11,
       bottom: 10
     },
+    graphic: [
+      {
+        type: 'image', // 图形元素类型
+        id: 'logo', // 更新或删除图形元素时指定更新哪个图形元素，如果不需要用可以忽略。
+        right: 'center', // 根据父元素进行定位 （居中）
+        bottom: '40%', // 根据父元素进行定位   （0%）, 如果bottom的值是 0，也可以删除该bottom属性值。
+        z: 3, // 层叠
+        bounding: 'all', // 决定此图形元素在定位时，对自身的包围盒计算方式
+        style: {
+          image: img, // 这里一定要注意、注意，必须是https开头的图片路径地址
+          width: 140,
+          height: 40
+        }
+      }
+    ],
     grid: {
-      left: 50,
+      left: 120,
       right: '4%',
-      bottom: '10%',
-      containLabel: true
+      bottom: '60'
     },
     tooltip: {
       trigger: 'axis',
@@ -366,7 +401,7 @@ export const dashboardLineOption = function (data, categoryTitle) {
         `
         param.forEach((item, index) => {
           str += `<p>
-          <span class="${'tootip' + index}">${item.seriesName}:</span>
+          <span style="color:${item.color}">${item.seriesName}:</span>
           <span>${numFormat(item.value / 1000)}${$t('$kunit')}</span>
           </p>`
         })
@@ -383,9 +418,10 @@ export const dashboardLineOption = function (data, categoryTitle) {
     yAxis: {
       name: '売上指数',
       nameRotate: 90,
-      nameGap: 60,
+      nameTextStyle: {
+        padding: [0, 0, 60, 0]
+      },
       nameLocation: 'middle',
-      boundaryGap: false,
       type: 'value',
       show: true,
       minInterval: 1,

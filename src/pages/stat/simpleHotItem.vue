@@ -13,7 +13,7 @@
           </el-col>
         </el-row>
       </div>
-      <ChartFrame :chartId="chartId" @:collapse="true">
+      <ChartFrame :chartId="chartId" @:collapse="true" v-if="!loading">
         <template #title>
           <q-icon
             name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
@@ -99,6 +99,7 @@ export default {
     const route = useRouter()
     const state = reactive({
       canSelect: 0,
+      loading: false,
       resultList: [],
       tableName: [],
       tableData: [],
@@ -219,7 +220,13 @@ export default {
             return (
               <div>
                 <span>{$t('$trend_table4')}</span>
-                <Tooltip msg={$t('$stat_sales_tootip')}></Tooltip>
+                <Tooltip
+                  msg={
+                    state.market === 'rakuten'
+                      ? $t('$stat_sales_tootip')
+                      : $t('$shop_detail_5')
+                  }
+                ></Tooltip>
               </div>
             )
           }
@@ -292,10 +299,13 @@ export default {
                   <div>
                     <input
                       type="checkbox"
+                      id={'input' + scope.index}
                       checked={scope.shop_is_noticed}
                       onChange={() => goToInfo(scope)}
                     ></input>
-                    <span>{$t('$stat_shopAnalysis')}</span>
+                    <label for={'input' + scope.index}>
+                      {$t('$stat_shopAnalysis')}
+                    </label>
                   </div>
                 )
               }
@@ -376,76 +386,81 @@ export default {
         NDownLoad(formatter(downloadType), '/stat/get-scale-data', downloadType)
         return
       }
+      state.loading = true
       state.tableData = []
       state.checked = []
-      getScaleData(formatter(downloadType)).then((res) => {
-        if (res.data.code === 20000) {
-          if (res.data.data.list?.length > 0) {
-            formatterData(res.data.data)
-            nextTick(() => {
-              getTableName()
-            })
-          }
-          if (getAllAuthPro('StatSimpleController')) {
-            // 判断权限
-            state.resultList = [
-              {
-                title:
-                  prop.condition.show_type === 'sales'
-                    ? $t('$stat_item_top100_sales')
-                    : $t('$stat_item_top100_num'),
-                value: 0,
-                col: 8
-              },
-              { title: $t('$stat_top100_price'), value: 0, col: 8 }
-            ]
-            state.resultList[0].value =
-              prop.condition.show_type === 'sales'
-                ? numFormat(res.data.data.summary.top_total / 1000)
-                : numFormat(res.data.data.summary.top_total)
-            state.resultList[1].value = res.data.data.summary.avg_price
-              ? numFormat(res.data.data.summary.avg_price)
-              : 0
+      getScaleData(formatter(downloadType))
+        .then((res) => {
+          if (res.data.code === 20000) {
+            if (res.data.data.list?.length > 0) {
+              formatterData(res.data.data)
+              nextTick(() => {
+                getTableName()
+              })
+            }
+            if (getAllAuthPro('StatSimpleController')) {
+              // 判断权限
+              state.resultList = [
+                {
+                  title:
+                    prop.condition.show_type === 'sales'
+                      ? $t('$stat_item_top100_sales')
+                      : $t('$stat_item_top100_num'),
+                  value: 0,
+                  col: 8
+                },
+                { title: $t('$stat_top100_price'), value: 0, col: 8 }
+              ]
+              state.resultList[0].value =
+                prop.condition.show_type === 'sales'
+                  ? numFormat(res.data.data.summary.top_total / 1000)
+                  : numFormat(res.data.data.summary.top_total)
+              state.resultList[1].value = res.data.data.summary.avg_price
+                ? numFormat(res.data.data.summary.avg_price)
+                : 0
+            } else {
+              state.resultList = [
+                {
+                  title:
+                    prop.condition.show_type === 'sales'
+                      ? $t('$stat_category_total_sales')
+                      : $t('$stat_category_total_num'),
+                  value: 0,
+                  col: 6
+                },
+                {
+                  title:
+                    prop.condition.show_type === 'sales'
+                      ? $t('$stat_item_top100_sales')
+                      : $t('$stat_item_top100_num'),
+                  value: 0,
+                  col: 6
+                },
+                { title: $t('$stat_share'), value: 0, col: 6 },
+                { title: $t('$stat_average_price'), value: 0, col: 6 }
+              ]
+              state.resultList[0].value =
+                prop.condition.show_type === 'sales'
+                  ? numFormat(res.data.data.summary.condition_total / 1000)
+                  : numFormat(res.data.data.summary.condition_total)
+              state.resultList[1].value =
+                prop.condition.show_type === 'sales'
+                  ? numFormat(res.data.data.summary.top_total / 1000)
+                  : numFormat(res.data.data.summary.top_total)
+              state.resultList[2].value = res.data.data.summary.top_share
+                ? numFormat(res.data.data.summary.top_share, 2) + '%'
+                : '0%'
+              state.resultList[3].value = res.data.data.summary.avg_price
+                ? numFormat(res.data.data.summary.avg_price)
+                : 0
+            }
           } else {
-            state.resultList = [
-              {
-                title:
-                  prop.condition.show_type === 'sales'
-                    ? $t('$stat_category_total_sales')
-                    : $t('$stat_category_total_num'),
-                value: 0,
-                col: 6
-              },
-              {
-                title:
-                  prop.condition.show_type === 'sales'
-                    ? $t('$stat_item_top100_sales')
-                    : $t('$stat_item_top100_num'),
-                value: 0,
-                col: 6
-              },
-              { title: $t('$stat_share'), value: 0, col: 6 },
-              { title: $t('$stat_average_price'), value: 0, col: 6 }
-            ]
-            state.resultList[0].value =
-              prop.condition.show_type === 'sales'
-                ? numFormat(res.data.data.summary.condition_total / 1000)
-                : numFormat(res.data.data.summary.condition_total)
-            state.resultList[1].value =
-              prop.condition.show_type === 'sales'
-                ? numFormat(res.data.data.summary.top_total / 1000)
-                : numFormat(res.data.data.summary.top_total)
-            state.resultList[2].value = res.data.data.summary.top_share
-              ? numFormat(res.data.data.summary.top_share, 2) + '%'
-              : '0%'
-            state.resultList[3].value = res.data.data.summary.avg_price
-              ? numFormat(res.data.data.summary.avg_price)
-              : 0
+            ElMessage.error(res.data.message)
           }
-        } else {
-          ElMessage.error(res.data.message)
-        }
-      })
+        })
+        .finally(() => {
+          state.loading = false
+        })
     }
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)

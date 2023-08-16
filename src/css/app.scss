@@ -880,9 +880,9 @@ a {
 
 #loader {
   animation: spin 2s linear infinite;
-  border: 5px solid #f3f3f3;
+  border: 2px solid transparent;
   border-radius: 50%;
-  border-top: 5px solid #79bbff;
+  border-top: 2px solid #0d54ac;
   display: inline-block;
   height: 50px;
   left: calc(50% - 25px);
@@ -928,4 +928,15 @@ a {
 }
 .margin-bottom40 {
   margin-bottom: 40px;
+}
+.el-loading-mask {
+  background: rgba(255, 255, 255, 0) !important;
+}
+.el-loading-spinner .path {
+  stroke: #0d54ac !important;
+  animation: unset !important;
+  stroke-dasharray: 30, 150 !important;
+}
+label {
+  cursor: pointer;
 }

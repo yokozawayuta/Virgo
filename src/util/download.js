@@ -74,7 +74,6 @@ function NDownLoad(params, url, type) {
             }
             return
           }
-          close()
         } catch {
           const arrayBufferView = new Uint8Array(resp.data)
           if (type === 'csv') {
@@ -102,7 +101,6 @@ function NDownLoad(params, url, type) {
             })
             download(result, fileName)
           }
-          close()
         }
       })
       .finally(() => {

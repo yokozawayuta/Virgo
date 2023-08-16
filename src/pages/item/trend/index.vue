@@ -12,13 +12,13 @@
       </template>
     </Suspense>
     <div class="b-flex">
-      <div class="tab2 link" @click="linkTo('itemList')">
+      <div class="stat-tab link" @click="linkTo('itemList')">
         <span>
           <q-icon name="fas fa-cubes"></q-icon>
           {{ $t('$itemAll') }}
         </span>
       </div>
-      <div class="tab2 active2">
+      <div class="stat-tab stat-tab-active">
         <span>
           <q-icon name="fas fa-chart-line"></q-icon>
           {{ $t('$trendItem') }}
@@ -26,7 +26,7 @@
       </div>
       <div
         v-if="market !== 'amazon'"
-        class="tab2 link"
+        class="stat-tab link"
         @click="linkTo('track')"
       >
         <span>

@@ -232,7 +232,9 @@ export default {
         cidPath = state.categoryList[state.categoryList.length - 2].cidPath
       }
       state.disabled = false
-      emit('callback', cidPath, title, false)
+      const titleChart =
+        state.selectCategory[state.selectCategory.length - 1].cid_path_title
+      emit('callback', cidPath, titleChart, false)
     }
 
     async function changeCategoeyByLevel(cid, level) {

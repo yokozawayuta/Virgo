@@ -20,24 +20,14 @@ body {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
   padding: 15px;
   border-radius: 4px;
-  .el-checkbox__inner {
-    --el-checkbox-input-height: 20px;
-    --el-checkbox-input-width: 20px;
-    --el-font-size-base: 20px;
-  }
-  .el-checkbox__label {
+
+  div {
     font-size: 15px;
     color: black;
     font-weight: bold;
-  }
-  .el-checkbox__inner::after {
-    border: 3px solid var(--el-checkbox-checked-icon-color);
-    border-left: 0;
-    border-top: 0;
-    height: 11px;
-    left: 5px;
-    top: 1px;
-    width: 4px;
+    &:hover {
+      cursor: pointer;
+    }
   }
 }
 .report-title {
@@ -253,16 +243,6 @@ body {
 }
 .grown-info {
   margin: -10px 0 10px 0;
-}
-.max-table2 {
-  .el-table__header-wrapper {
-    thead {
-      th {
-        background-color: #e2e2e2;
-        padding: 5px 0;
-      }
-    }
-  }
 }
 .grown-btn {
   display: flex;

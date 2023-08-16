@@ -7,14 +7,14 @@
   </div>
   <div class="b-flex">
     <div
-      :class="[tab === 'maker' ? 'active' : '', 'tab']"
+      :class="[tab === 'maker' ? 'stat-tab-active' : '', 'stat-tab']"
       @click="switchTab('maker')"
     >
       <q-icon name="factory"></q-icon>
       {{ $t('$makerGrowthLoss') }}
     </div>
     <div
-      :class="[tab === 'shop' ? 'active' : '', 'tab']"
+      :class="[tab === 'shop' ? 'stat-tab-active' : '', 'stat-tab']"
       @click="switchTab('shop')"
       v-if="shopAnalysisVisiable"
     >
@@ -23,7 +23,7 @@
     </div>
   </div>
 
-  <div class="mainBox" v-loading="loading">
+  <div class="tab-contents" v-loading="loading">
     <Condition @search="handleSearch" ref="conditionRef" :tab="tab"></Condition>
     <Result
       :categoryColumns="categoryColumns"

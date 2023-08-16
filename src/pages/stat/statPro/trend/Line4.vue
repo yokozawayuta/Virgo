@@ -90,7 +90,9 @@ export default {
           return html
         }
       },
-      grid: {},
+      grid: {
+        bottom: '15%'
+      },
       xAxis: { data: [] },
       yAxis: {},
       series: []
@@ -153,7 +155,7 @@ export default {
       const legendModel = mychart.getModel().getComponent('legend')
       const legendView = mychart.getViewOfComponentModel(legendModel)
       const { height } = legendView.group.getBoundingRect()
-      return height + 16
+      return height + 40
     }
     function resizeLegendPosition() {
       const mergedOption = getOption()
@@ -172,17 +174,16 @@ export default {
       option.yAxis.name =
         props.showType === 'sales' ? $t('$asinSalesUnit') : $t('$trend_table8')
       option.yAxis.nameRotate = 90
-      option.yAxis.nameGap = 60
       option.yAxis.nameLocation = 'middle'
       option.yAxis.boundaryGap = false
-      option.grid.left = '4%'
+      option.grid.left = 120
       state.legend = legend
 
       mergeOption(option)
 
       const mergedOption = getOption()
       mergedOption.legend.show = true
-      mergedOption.legend.bottom = 0
+      mergedOption.legend.bottom = 20
       mergedOption.legend.itemHeight = 8
       mergedOption.legend.itemWidth = 14
 

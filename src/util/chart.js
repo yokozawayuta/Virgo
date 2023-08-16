@@ -38,6 +38,9 @@ const barBaseOption = {
   yAxis: {
     type: 'category',
     inverse: true,
+    nameTextStyle: {
+      padding: [0, 0, 60, 0]
+    },
     axisLine: {
       lineStyle: {
         color: '#CCD6EB',
@@ -59,7 +62,7 @@ const barBaseOption = {
   series: [],
   legend: { show: false },
   grid: {
-    left: '2%',
+    left: '4%',
     right: '2%',
     top: '2%',
     bottom: '1%',
@@ -105,6 +108,9 @@ const lineBaseOption = {
     splitLine: {
       show: true
     },
+    nameTextStyle: {
+      padding: [0, 0, 60, 0]
+    },
     zlevel: 0,
     axisLabel: {
       color: '#000',
@@ -117,7 +123,7 @@ const lineBaseOption = {
   series: [],
   legend: { show: false },
   grid: {
-    left: '2%',
+    left: '4%',
     right: '2%',
     top: '5%',
     bottom: '1%',
@@ -148,7 +154,7 @@ const PieBaseOption = {
   series: [],
   legend: { show: false },
   grid: {
-    left: '2%',
+    left: '4%',
     right: '2%',
     top: '1%',
     bottom: '1%',

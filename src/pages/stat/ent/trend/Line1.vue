@@ -155,7 +155,7 @@ export default {
       const legendModel = mychart.getModel().getComponent('legend')
       const legendView = mychart.getViewOfComponentModel(legendModel)
       const { height } = legendView.group.getBoundingRect()
-      return height + 16
+      return height + 40
     }
     function resizeLegendPosition() {
       const mergedOption = getOption()
@@ -178,19 +178,17 @@ export default {
 
       mergedOption.legend.selected = {}
       mergedOption.legend.show = true
-      mergedOption.legend.bottom = 0
+      mergedOption.legend.bottom = 20
       mergedOption.legend.itemHeight = 8
       mergedOption.legend.itemWidth = 14
       state.legend.forEach((item) => {
         mergedOption.legend.selected[item.title] = item.isActive
       })
       mergedOption.animation = false
-      mergedOption.grid.left = '5%'
       mergedOption.yAxis = {
         ...mergedOption.yAxis,
         name: props.showType === 'sales' ? $t('$sales') : $t('$trend_index11'),
         nameRotate: 90,
-        nameGap: 60,
         nameLocation: 'middle',
         boundaryGap: false
       }

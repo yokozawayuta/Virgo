@@ -228,7 +228,7 @@
 <script>
 import { reactive, computed, toRefs, watch, ref } from 'vue'
 
-import { trim, cloneDeep } from 'lodash'
+import { trim, cloneDeep, debounce } from 'lodash'
 
 import { getDefaultMaxPrice } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
@@ -702,7 +702,7 @@ export default {
         deep: true
       }
     )
-    function searchData() {
+    const searchData = debounce(function () {
       if (props.tab === '7') {
         if (state.priceEnd * 1 > 1000000000) {
           return messageBox($t('$stat_priceEnd_max'), $t('$stat_warn_title'))
@@ -754,7 +754,7 @@ export default {
         }
       }
       emit('searchData')
-    }
+    }, 500)
     emit('changeCondition', state)
     getDefault()
 

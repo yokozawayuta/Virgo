@@ -7,13 +7,13 @@
     </template>
   </Suspense>
   <div class="b-flex">
-    <div class="tab2 link" @click="linkTo('itemRankTrend')">
+    <div class="stat-tab link" @click="linkTo('itemRankTrend')">
       <span>
         <q-icon name="fas fa-cubes"></q-icon>
         {{ $t('$gotoItemDetail') }}
       </span>
     </div>
-    <div class="tab2 active2">
+    <div class="stat-tab stat-tab-active">
       <span>
         <q-icon name="fas fa-chart-line"></q-icon>
         {{ $t('$trackItem') }}
