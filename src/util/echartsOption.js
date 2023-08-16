@@ -235,7 +235,7 @@ export const barOption = function (data) {
         <p class="title">${param[0].name}</p>`
         param.forEach((item, index) => {
           str += `<p>
-          <span class="${'tootip' + index}">${item.seriesName}:</span>
+          <span style="color:${item.color}">${item.seriesName}:</span>
           <span>${numFormat(item.value / 1000)}${$t('$kunit')}</span>
           </p>`
         })
@@ -274,7 +274,7 @@ export const barOption = function (data) {
     grid: {
       left: 120,
       right: '4%',
-      bottom: '15%'
+      bottom: 70
     },
     calculable: true,
     xAxis: {
@@ -381,7 +381,7 @@ export const dashboardLineOption = function (data, categoryTitle) {
     grid: {
       left: 120,
       right: '4%',
-      bottom: '15%'
+      bottom: '60'
     },
     tooltip: {
       trigger: 'axis',
@@ -401,7 +401,7 @@ export const dashboardLineOption = function (data, categoryTitle) {
         `
         param.forEach((item, index) => {
           str += `<p>
-          <span class="${'tootip' + index}">${item.seriesName}:</span>
+          <span style="color:${item.color}">${item.seriesName}:</span>
           <span>${numFormat(item.value / 1000)}${$t('$kunit')}</span>
           </p>`
         })

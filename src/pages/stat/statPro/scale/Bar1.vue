@@ -142,7 +142,8 @@ export default {
         }
       },
       grid: {
-        left: 200
+        left: 200,
+        bottom: '15%'
       },
       yAxis: { data: [] },
       series: []

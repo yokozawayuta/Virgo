@@ -223,12 +223,11 @@ export default {
         },
         bottom: '16px'
       }
-      mergedOption.grid.bottom = '50px'
       mergedOption.grid = {
         ...mergedOption.grid,
         left: 120,
         right: '4%',
-        bottom: '15%'
+        bottom: 100
       }
       console.log(mergedOption.grid)
       mergedOption.yAxis[0] = {
