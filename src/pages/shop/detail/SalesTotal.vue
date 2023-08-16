@@ -133,7 +133,8 @@ export default {
       },
       grid: {
         top: 40,
-        left: 120
+        left: 120,
+        containLabel: false
       },
       tooltip: {
         confine: true,

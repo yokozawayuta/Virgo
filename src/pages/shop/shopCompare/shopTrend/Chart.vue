@@ -132,6 +132,7 @@ export default {
         y: 'bottom'
       }
       mergedOption.grid.bottom = '30px'
+      mergedOption.grid.containLabel = true
       mergedOption.yAxis = {
         ...mergedOption.yAxis,
         name: $t('$asinSalesUnit'),

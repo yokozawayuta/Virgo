@@ -90,7 +90,9 @@ export default {
           return html
         }
       },
-      grid: {},
+      grid: {
+        bottom: '15%'
+      },
       xAxis: { data: [] },
       yAxis: {},
       series: []
@@ -175,7 +177,6 @@ export default {
       option.yAxis.nameLocation = 'middle'
       option.yAxis.boundaryGap = false
       option.grid.left = 120
-      option.grid.bottom = '15%'
       state.legend = legend
 
       mergeOption(option)

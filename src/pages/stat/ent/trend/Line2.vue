@@ -123,6 +123,10 @@ export default {
           return html
         }
       },
+      grid: {
+        left: 80,
+        containLabel: true
+      },
       xAxis: { data: [] },
       series: []
     }
