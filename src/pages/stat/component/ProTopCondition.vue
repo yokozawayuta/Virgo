@@ -1,8 +1,8 @@
 <template>
   <el-row>
     <el-col :span="3" style="min-width: 150px">
-      <div class="search-condition">
-        <span class="dateRange">{{ $t('$trend_index16') }}</span>
+      <div class="select-content">
+        <span class="title">{{ $t('$trend_index16') }}</span>
         <DateRange
           :vertical="true"
           v-model:startMonth="date_start"
@@ -198,5 +198,14 @@ export default {
 .el-col {
   font-size: 12px;
   padding: 0 15px;
+}
+.select-content {
+  text-align: center;
+  .title {
+    color: rgba(0, 0, 0, 0.4);
+    font-size: 12px;
+    font-weight: 700;
+    margin: 4px 0;
+  }
 }
 </style>

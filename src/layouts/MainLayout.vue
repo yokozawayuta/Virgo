@@ -470,7 +470,7 @@
     </q-page-container>
 
     <q-page-container :class="['container', 'mbgWhite']" v-else>
-      <q-page class="q-mb-md">
+      <q-page class="q-mb-md margin-bottom40">
         <router-view v-if="$route.fullPath.includes('stat')" />
         <router-view v-else :key="$route.fullPath" />
       </q-page>

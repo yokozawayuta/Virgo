@@ -50,12 +50,6 @@ h3 {
   text-decoration: none;
   transition: all 0.3s;
   transition: all 0.3s;
-
-  &:hover {
-    background-color: #cfcfcf;
-    color: #888;
-    cursor: pointer;
-  }
 }
 
 @media screen and (width <= 1300px) {

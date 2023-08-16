@@ -13,7 +13,7 @@
           </el-col>
         </el-row>
       </div>
-      <ChartFrame :chartId="chartId" @resize="resize" :collapse="true">
+      <ChartFrame :chartId="chartId" @:collapse="true">
         <template #title>
           <q-icon
             name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
@@ -146,7 +146,7 @@ export default {
       state.tableName = [
         // 顺位 asin 商品名 店铺名 价格 销售额 销售量 销售额占比 销售量占比 评价数 评分 选择
         {
-          label: $t('$hotShop_table13'),
+          label: $t('$hotShop_table2'),
           width: 40,
           prop: 'index'
         },

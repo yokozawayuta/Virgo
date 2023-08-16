@@ -1,6 +1,7 @@
 const dashboard = {
   $dashboard_reportFrame_1: 'レポート設定',
   $dashboard_reportFrame_2: '設定を変更',
+  $dashboard_reportFrame_23: '設定',
   $dashboard_reportFrame_3: '複製',
   $dashboard_reportFrame_4: '名前を変更',
   $dashboard_reportFrame_5: 'ダッシュボー',

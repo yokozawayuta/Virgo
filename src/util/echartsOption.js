@@ -112,7 +112,7 @@ export const statScatterOption = function (data) {
     yAxis: {
       name: '販売数(個)',
       nameRotate: 90,
-      nameGap: 60,
+      nameGap: 45,
       minInterval: 1,
       axisLine: {
         show: false

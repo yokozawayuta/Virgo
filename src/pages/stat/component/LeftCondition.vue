@@ -40,10 +40,7 @@
       <el-tree
         id="tree"
         ref="treeRef"
-        :class="[
-          type === 'ent' ? 'tree' : '',
-          filterTreeLabel ? '' : 'needHidden'
-        ]"
+        :class="['tree', filterTreeLabel ? '' : 'needHidden']"
         :data="treeOption"
         :props="defaultProps"
         :highlight-current="true"
@@ -58,11 +55,7 @@
         @node-click="expandAndNodeClick"
         v-loading="treeLoading"
       />
-      <div
-        @click="expandFunc"
-        class="expand"
-        v-if="treeOption.length > 0 && type !== 'pro'"
-      >
+      <div @click="expandFunc" class="expand" v-if="treeOption.length > 0">
         <template v-if="!expand">
           {{ $t('$condition7') }}
           <img src="../../../assets/img/down-circle.png" />

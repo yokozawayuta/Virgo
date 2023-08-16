@@ -107,7 +107,7 @@ export default {
   $oldPrice: '旧価格',
   $newPrice: '新価格',
   $caution: '要注意！',
-  $warning: '警告',
+  $warning: '注意',
   $deleteCatalog: 'フォルダを削除しますか？',
   $deleteItem: 'をフォルダから削除しますか？',
   $checkboxIsEmpty: '最低一件以上フォルダを選択して下さい。',
@@ -210,5 +210,12 @@ export default {
   $rakutenPointDescription:
     '赤く表示されるものは「楽天スーパーDEAL」によるポイントバック、それ以外は通常購入のポイント倍率になります',
   $nowSearchingByAsin: 'ASINを検索します',
-  $nowNoticingByAsin: 'ASINが特定できました、追跡処理を行ないます'
+  $nowNoticingByAsin: 'ASINが特定できました、追跡処理を行ないます',
+  $deleteNoticeItem: 'フォルダ【{value}】の',
+  $deleteNoticeItem5: ' 商品のうち、',
+  $deleteNoticeItem1:
+    '商品は登録日から３０日以上経過していないため削除できません。',
+  $deleteNoticeItem2: '商品は削除可能です。続行しますか？',
+  $deleteNoticeItem3: '(フォルダも削除されます)',
+  $deleteNoticeItem4: '(フォルダは削除されません)'
 }
