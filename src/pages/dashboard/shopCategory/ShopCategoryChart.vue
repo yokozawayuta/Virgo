@@ -226,7 +226,7 @@ export default {
       mergedOption.grid = {
         ...mergedOption.grid,
         left: 120,
-        right: '4%',
+        right: 80,
         bottom: 100,
         containLabel: false
       }

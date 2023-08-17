@@ -358,14 +358,14 @@ export default {
   },
   setup(props, { emit }) {
     const type2TitleMap = {
-      1: '【 ' + $t('$dashboard_report_1') + '】',
-      2: '【 ' + $t('$dashboard_report_2') + '】',
-      3: '【 ' + $t('$dashboard_report_3') + '】',
-      4: '【 ' + $t('$dashboard_report_4') + '】',
-      5: '【 ' + $t('$dashboard_report_5') + '】',
-      6: '【 ' + $t('$dashboard_report_6') + '】',
-      7: '【 ' + $t('$dashboard_report_7') + '】',
-      8: '【 ' + $t('$dashboard_report_8') + '】'
+      1: '【' + $t('$dashboard_report_1') + '】',
+      2: '【' + $t('$dashboard_report_2') + '】',
+      3: '【' + $t('$dashboard_report_3') + '】',
+      4: '【' + $t('$dashboard_report_4') + '】',
+      5: '【' + $t('$dashboard_report_5') + '】',
+      6: '【' + $t('$dashboard_report_6') + '】',
+      7: '【' + $t('$dashboard_report_7') + '】',
+      8: '【' + $t('$dashboard_report_8') + '】'
     }
 
     // 如果传入reportId 就是有条件已生成的report 否则就是一个空report

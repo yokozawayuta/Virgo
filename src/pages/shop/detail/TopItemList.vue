@@ -40,7 +40,7 @@
           class="select-Width1"
         ></NSelect>
       </el-form-item>
-      <span @click="getData('search', '')" class="shop-search">
+      <span @click="submit" class="shop-search">
         {{ $t('$search') }}
       </span>
     </el-form>
@@ -108,6 +108,8 @@ import {
   onMounted
 } from 'vue'
 import { useRoute } from 'vue-router'
+
+import { debounce } from 'lodash'
 
 import { getTopItemList } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
@@ -559,26 +561,12 @@ export default {
           info
         )
       } else if (type === 'search') {
-        if (
-          params.cid_path === state.cidPath &&
-          params.date === state.date &&
-          params.item_keyword_like === state.item_title &&
-          params.ad_type ===
-            (state.adType === '' ? '' : state.adType + '-' + state.adType1)
-        ) {
-          // 页面条件不变
-          loading.value = true
-          setTimeout(() => {
-            loading.value = false
-          }, 1000)
-        } else {
-          params.cid_path = state.cidPath
-          params.date = state.date
-          params.item_keyword_like = state.item_title
-          params.ad_type =
-            state.adType === '' ? '' : state.adType + '-' + state.adType1
-          queryData(1, true)
-        }
+        params.cid_path = state.cidPath
+        params.date = state.date
+        params.item_keyword_like = state.item_title
+        params.ad_type =
+          state.adType === '' ? '' : state.adType + '-' + state.adType1
+        queryData(1, true)
       }
     }
     function getCategory(category, flag) {
@@ -658,6 +646,9 @@ export default {
         }
       })
     }
+    const submit = debounce(function () {
+      getData('search', '')
+    }, 500)
     return {
       ...toRefs(state),
       loading,
@@ -673,7 +664,8 @@ export default {
       getData,
       stopMove,
       startMove,
-      goToCompare
+      goToCompare,
+      submit
     }
   }
 }
