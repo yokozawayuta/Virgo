@@ -127,7 +127,8 @@ export const statScatterOption = function (data) {
       nameLocation: 'middle',
       boundaryGap: false
     },
-    series: setSeries
+    series: setSeries,
+    textStyle: { fontFamily: 'Noto Sans' }
   }
   return options
 }
@@ -175,7 +176,8 @@ export const lineOption = function (data) {
       minInterval: 1
     },
     color: colorArr,
-    series: seriesArr
+    series: seriesArr,
+    textStyle: { fontFamily: 'Noto Sans' }
   }
   return option
 }
@@ -314,7 +316,8 @@ export const barOption = function (data) {
       }
     ],
     color: colorArr,
-    series: seriesData
+    series: seriesData,
+    textStyle: { fontFamily: 'Noto Sans' }
   }
 
   return option
@@ -434,7 +437,8 @@ export const dashboardLineOption = function (data, categoryTitle) {
       }
     },
     color: colorArr,
-    series: seriesArr
+    series: seriesArr,
+    textStyle: { fontFamily: 'Noto Sans' }
   }
   return option
 }

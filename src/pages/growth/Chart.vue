@@ -164,7 +164,8 @@ export default defineComponent({
               data: state.seriesData,
               color: '#1054ab'
             }
-          ]
+          ],
+          textStyle: { fontFamily: 'Noto Sans' }
         }
 
         option && chartInstance.setOption(option)

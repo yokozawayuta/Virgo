@@ -131,7 +131,7 @@ export default {
         show: true,
         bottom: 10
       }
-      mergedOption.grid.bottom = '50px'
+      mergedOption.grid.bottom = '90px'
       mergedOption.grid.left = '5%'
       mergedOption.yAxis = {
         ...mergedOption.yAxis,

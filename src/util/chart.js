@@ -85,7 +85,8 @@ const barBaseOption = {
   tooltip: {
     backgroundColor: 'rgba(235,235,235,0.8)',
     borderColor: 'rgba(235,235,235,0.8)'
-  }
+  },
+  textStyle: { fontFamily: 'Noto Sans' }
 }
 const lineBaseOption = {
   xAxis: {
@@ -145,7 +146,8 @@ const lineBaseOption = {
   tooltip: {
     backgroundColor: 'rgba(235,235,235,0.8)',
     borderColor: 'rgba(235,235,235,0.8)'
-  }
+  },
+  textStyle: { fontFamily: 'Noto Sans' }
 }
 
 const PieBaseOption = {
@@ -178,7 +180,8 @@ const PieBaseOption = {
   tooltip: {
     backgroundColor: 'rgba(235,235,235,0.8)',
     borderColor: 'rgba(235,235,235,0.8)'
-  }
+  },
+  textStyle: { fontFamily: 'Noto Sans' }
 }
 
 const createColors = function (pre_colorBases, pre_color_step) {
