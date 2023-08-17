@@ -18,15 +18,10 @@
       <span>{{ $t('$deleteItem') }}</span>
       <template #footer>
         <span class="">
-          <el-button class="q-mr-md" @click="hideDialog" style="width: 120px">
+          <el-button @click="hideDialog">
             {{ $t('$cancel') }}
           </el-button>
-          <el-button
-            class="q-ml-md"
-            type="primary"
-            @click="delItem"
-            style="width: 120px"
-          >
+          <el-button class="active" @click="delItem">
             {{ $t('$confirm') }}
           </el-button>
         </span>

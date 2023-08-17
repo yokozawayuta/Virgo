@@ -25,7 +25,7 @@
       v-model="dialogShow"
       modal-class="nint-dialog"
       :modal="false"
-      style="width: 360px"
+      style="width: 600px"
       :show-close="true"
       top="30vh"
     >

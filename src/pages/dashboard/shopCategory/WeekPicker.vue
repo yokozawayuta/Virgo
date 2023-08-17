@@ -20,7 +20,11 @@
       <span class="week-change" @click="() => changeDate('End', +1)">&gt;</span>
     </div>
 
-    <el-dialog-v2 v-model="changeStartVisible" width="400px" modal-class="">
+    <el-dialog-v2
+      v-model="changeStartVisible"
+      width="400px"
+      modal-class="nint-dialog"
+    >
       <div class="b-flex">
         <span>{{ $t('$dashboard_shopCategory_2') }}：</span>
 
@@ -60,23 +64,21 @@
         </div>
       </div>
 
-      <div
-        class="dialog-btn"
-        style="width: 140px"
-        @click="today('StartDialog')"
-      >
-        {{ $t('$dashboard_shopCategory_3') }}
-      </div>
-      <div
-        class="dialog-btn"
-        style="margin-left: 50px; width: 160px"
-        @click="confirm('StartDialog')"
-      >
-        {{ $t('$dashboard_shopCategory_4') }}
-      </div>
+      <template #footer>
+        <el-button @click="today('EndDialog')">
+          {{ $t('$dashboard_shopCategory_3') }}
+        </el-button>
+        <el-button @click="confirm('EndDialog')">
+          {{ $t('$dashboard_shopCategory_4') }}
+        </el-button>
+      </template>
     </el-dialog-v2>
 
-    <el-dialog-v2 v-model="changeEndVisible" width="400px" class="">
+    <el-dialog-v2
+      v-model="changeEndVisible"
+      width="400px"
+      modal-class="nint-dialog"
+    >
       <div class="b-flex">
         <span>{{ $t('$dashboard_shopCategory_2') }}：</span>
 
@@ -114,17 +116,14 @@
           </span>
         </div>
       </div>
-
-      <div class="dialog-btn" style="width: 140px" @click="today('EndDialog')">
-        {{ $t('$dashboard_shopCategory_3') }}
-      </div>
-      <div
-        class="dialog-btn"
-        style="margin-left: 50px; width: 160px"
-        @click="confirm('EndDialog')"
-      >
-        {{ $t('$dashboard_shopCategory_4') }}
-      </div>
+      <template #footer>
+        <el-button @click="today('EndDialog')">
+          {{ $t('$dashboard_shopCategory_3') }}
+        </el-button>
+        <el-button @click="confirm('EndDialog')">
+          {{ $t('$dashboard_shopCategory_4') }}
+        </el-button>
+      </template>
     </el-dialog-v2>
   </div>
 </template>
@@ -347,23 +346,5 @@ export default {
 
 :deep(.el-input) {
   height: 27px;
-}
-
-.dialog-btn {
-  background-color: #1da8fc;
-  border-radius: 3px;
-  color: #fff;
-  display: inline-block;
-  margin-top: 12px;
-  text-align: center;
-
-  &:hover {
-    cursor: pointer;
-  }
-}
-
-:deep(.el-dialog .el-dialog__headerbtn) {
-  top: 3px;
-  height: 20px;
 }
 </style>

@@ -11,10 +11,10 @@
       <span>{{ $t('$confirmMove') }}</span>
       <template #footer>
         <span class="">
-          <el-button @click="hideDialog" style="width: 120px">
+          <el-button @click="hideDialog">
             {{ $t('$cancel') }}
           </el-button>
-          <el-button type="primary" @click="moveItem" style="width: 120px">
+          <el-button class="active" @click="moveItem">
             {{ $t('$confirm') }}
           </el-button>
         </span>

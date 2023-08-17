@@ -182,7 +182,9 @@
         <el-button @click="cancelDialog('dialogShow')">
           {{ $t('$cancel') }}
         </el-button>
-        <el-button @click="addNoticeShop">{{ $t('$confirm') }}</el-button>
+        <el-button @click="addNoticeShop" class="active">
+          {{ $t('$confirm') }}
+        </el-button>
       </template>
     </el-dialog-v2>
     <el-dialog-v2
@@ -204,7 +206,9 @@
         <el-button @click="cancelDialog('deleteDialogShow')">
           {{ $t('$cancel') }}
         </el-button>
-        <el-button @click="deleteNoticeShop">{{ $t('$confirm') }}</el-button>
+        <el-button @click="deleteNoticeShop" class="active">
+          {{ $t('$confirm') }}
+        </el-button>
       </template>
     </el-dialog-v2>
 
@@ -225,7 +229,9 @@
       </div>
       <div class="dialog-text" v-else>{{ apiDialogMsg }}</div>
       <template #footer>
-        <el-button @click="apiDialogBtnFunc">{{ $t('$confirm') }}</el-button>
+        <el-button @click="apiDialogBtnFunc" class="active">
+          {{ $t('$confirm') }}
+        </el-button>
       </template>
     </el-dialog-v2>
   </div>
@@ -667,7 +673,6 @@ export default {
 }
 
 .dialog-title {
-  text-align: center;
   width: 100%;
 }
 

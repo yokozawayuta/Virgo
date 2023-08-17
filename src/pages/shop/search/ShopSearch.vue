@@ -201,7 +201,9 @@
             <el-button @click="cancelDialog('dialogShow')">
               {{ $t('$cancel') }}
             </el-button>
-            <el-button @click="addNoticeShop">{{ $t('$confirm') }}</el-button>
+            <el-button @click="addNoticeShop" class="active">
+              {{ $t('$confirm') }}
+            </el-button>
           </template>
         </el-dialog-v2>
         <el-dialog-v2
@@ -224,7 +226,7 @@
             <el-button @click="cancelDialog('dialogShow')">
               {{ $t('$cancel') }}
             </el-button>
-            <el-button @click="apiDialogBtnFunc">
+            <el-button @click="apiDialogBtnFunc" class="active">
               {{ $t('$confirm') }}
             </el-button>
           </template>

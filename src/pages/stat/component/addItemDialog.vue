@@ -36,10 +36,10 @@
     <p>{{ $t('$stat_sure_add') }}</p>
     <template #footer>
       <el-button @click="showDialog = false">
-        {{ $t('$cancel2') }}
+        {{ $t('$cancel') }}
       </el-button>
-      <el-button @click="addItem">
-        {{ $t('$confirm2') }}
+      <el-button @click="addItem" class="active">
+        {{ $t('$confirm') }}
       </el-button>
     </template>
   </el-dialog-v2>
@@ -65,8 +65,8 @@
       </a>
     </p>
     <template #footer>
-      <el-button @click="errorDialog = false">
-        {{ $t('$confirm2') }}
+      <el-button @click="errorDialog = false" class="active">
+        {{ $t('$confirm') }}
       </el-button>
     </template>
   </el-dialog-v2>

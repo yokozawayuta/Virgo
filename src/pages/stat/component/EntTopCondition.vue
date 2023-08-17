@@ -164,7 +164,7 @@
       <span @click="searchData">{{ $t('$stat_search') }}</span>
     </div>
   </div>
-  <n-dialog
+  <el-dialog-v2
     v-model="showKey"
     width="600px"
     :show-close="true"
@@ -223,7 +223,7 @@
         </div>
       </div>
     </div>
-  </n-dialog>
+  </el-dialog-v2>
 </template>
 <script>
 import { reactive, computed, toRefs, watch, ref } from 'vue'
@@ -236,10 +236,9 @@ import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { numFormat } from 'src/util/numFormat'
 
-import NDialog from 'src/components/NDialog.vue'
 import NStatSelect from 'src/components/NStatSelect.vue'
 export default {
-  components: { NStatSelect, NDialog },
+  components: { NStatSelect },
   props: ['tab', 'condition'],
   setup(props, { emit }) {
     const state = reactive({

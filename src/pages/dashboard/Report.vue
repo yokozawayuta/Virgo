@@ -190,12 +190,12 @@
       ></CategoryGrowthCondition>
       <template #footer>
         <div class="b-flex b-justify-end">
-          <NButton @click="setVisible('settingVisible', false)" colorType="">
+          <el-button @click="setVisible('settingVisible', false)">
             {{ $t('$cancel') }}
-          </NButton>
-          <NButton @click="() => debounceSetReport('set')" colorType="blue">
+          </el-button>
+          <el-button @click="() => debounceSetReport('set')" class="active">
             {{ $t('$dashboard_reportFrame_8') }}
-          </NButton>
+          </el-button>
         </div>
       </template>
     </el-dialog-v2>
@@ -211,19 +211,12 @@
 
       <template #footer>
         <div class="b-flex b-justify-end">
-          <NButton
-            @click="() => setVisible('copyVisible', false)"
-            colorType="white"
-          >
+          <el-button @click="() => setVisible('copyVisible', false)">
             {{ $t('$dashboard_reportFrame_12') }}
-          </NButton>
-          <NButton
-            @click="() => debounceSetReport('copy')"
-            colorType="blue"
-            class="q-mr-xs"
-          >
+          </el-button>
+          <el-button @click="() => debounceSetReport('copy')" class="active">
             {{ $t('$dashboard_reportFrame_11') }}
-          </NButton>
+          </el-button>
         </div>
       </template>
     </el-dialog-v2>
@@ -239,19 +232,12 @@
 
       <template #footer>
         <div class="b-flex b-justify-end">
-          <NButton
-            @click="() => setVisible('renameVisible', false)"
-            colorType="white"
-          >
+          <el-button @click="() => setVisible('renameVisible', false)">
             {{ $t('$dashboard_reportFrame_12') }}
-          </NButton>
-          <NButton
-            @click="() => debounceSetReport('rename')"
-            colorType="blue"
-            class="q-mr-xs"
-          >
+          </el-button>
+          <el-button @click="() => debounceSetReport('rename')" class="active">
             {{ $t('$dashboard_reportFrame_4') }}
-          </NButton>
+          </el-button>
         </div>
       </template>
     </el-dialog-v2>
@@ -268,15 +254,12 @@
 
       <template #footer>
         <div class="b-flex b-justify-end">
-          <NButton
-            @click="() => setVisible('deleteVisible', false)"
-            colorType="white"
-          >
+          <el-button @click="() => setVisible('deleteVisible', false)">
             {{ $t('$dashboard_reportFrame_12') }}
-          </NButton>
-          <NButton @click="() => debounceDeleteReport()" colorType="blue">
+          </el-button>
+          <el-button @click="() => debounceDeleteReport()" class="warning">
             {{ $t('$dashboard_reportFrame_17') }}
-          </NButton>
+          </el-button>
         </div>
       </template>
     </el-dialog-v2>

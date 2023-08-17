@@ -42,15 +42,10 @@
       </div>
       <template #footer>
         <span class="">
-          <el-button class="q-mr-md" @click="hideDialog" style="width: 120px">
+          <el-button class="" @click="hideDialog">
             {{ $t('$cancel') }}
           </el-button>
-          <el-button
-            class="q-ml-md"
-            type="primary"
-            @click="delCatalog"
-            style="width: 120px"
-          >
+          <el-button class="active" @click="delCatalog">
             {{ $t('$confirm') }}
           </el-button>
         </span>
@@ -139,8 +134,4 @@ export default defineComponent({
   }
 })
 </script>
-<style scoped lang="scss">
-:deep(.delete-notice-item .el-dialog__body p) {
-  margin: 0px;
-}
-</style>
+<style scoped lang="scss"></style>

@@ -18,15 +18,10 @@
       <span>{{ $t('$confirmNoticeItem') }}</span>
       <template #footer>
         <span class="">
-          <el-button class="q-mr-md" @click="hideDialog" style="width: 120px">
+          <el-button class="" @click="hideDialog">
             {{ $t('$cancel') }}
           </el-button>
-          <el-button
-            class="q-ml-md"
-            type="primary"
-            @click="setNoticeItems"
-            style="width: 120px"
-          >
+          <el-button class="active" @click="setNoticeItems">
             {{ $t('$confirm') }}
           </el-button>
         </span>

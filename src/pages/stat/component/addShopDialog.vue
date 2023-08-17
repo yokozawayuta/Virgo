@@ -34,10 +34,10 @@
     <p>{{ $t('$stat_sure_add') }}</p>
     <template #footer>
       <el-button @click="showDialog = false">
-        {{ $t('$cancel2') }}
+        {{ $t('$cancel') }}
       </el-button>
-      <el-button @click="addShop">
-        {{ $t('$confirm2') }}
+      <el-button @click="addShop" class="active">
+        {{ $t('$confirm') }}
       </el-button>
     </template>
   </el-dialog-v2>
@@ -53,7 +53,7 @@
     <p>{{ errText }}</p>
     <template #footer>
       <el-button @click="callback">
-        {{ $t('$confirm2') }}
+        {{ $t('$confirm') }}
       </el-button>
     </template>
   </el-dialog-v2>
@@ -68,8 +68,8 @@
   >
     <p>{{ $t('$stat_add_item_title6') }}</p>
     <template #footer>
-      <el-button @click="errorDialog = false">
-        {{ $t('$confirm2') }}
+      <el-button @click="errorDialog = false" class="active">
+        {{ $t('$confirm') }}
       </el-button>
     </template>
   </el-dialog-v2>
