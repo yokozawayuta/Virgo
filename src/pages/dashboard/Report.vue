@@ -146,6 +146,7 @@
       v-model="settingVisible"
       :title="$t('$dashboard_reportFrame_23')"
       :append-to-body="true"
+      width="600px"
       modal-class="nint-dialog "
       :key="settingVisible"
     >
@@ -204,6 +205,7 @@
       v-model="copyVisible"
       :title="$t('$dashboard_reportFrame_9')"
       :append-to-body="true"
+      width="600px"
       modal-class="nint-dialog "
     >
       <div class="blod-text">{{ $t('$dashboard_reportFrame_10') }}</div>
@@ -225,6 +227,7 @@
       v-model="renameVisible"
       :title="$t('$dashboard_reportFrame_13')"
       :append-to-body="true"
+      width="600px"
       modal-class="nint-dialog "
     >
       <div class="blod-text">{{ $t('$dashboard_reportFrame_10') }}</div>
@@ -246,6 +249,7 @@
       v-model="deleteVisible"
       :title="$t('$dashboard_reportFrame_14', { value: reportTitleVal })"
       :append-to-body="true"
+      width="600px"
       modal-class="nint-dialog "
       @close="setVisible('deleteVisible', false)"
     >

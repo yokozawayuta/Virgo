@@ -3,7 +3,7 @@
   <el-dialog-v2
     :modelValue="modelValue"
     @update:modelValue="update($event)"
-    style="width=50%"
+    width="50%"
     :show-close="true"
     modal-class="nint-dialog"
     @keyup.enter="showConfirmDialog"
@@ -488,16 +488,6 @@ export default defineComponent({
 .orangeBtn {
   background: #ff9100;
   color: #041200;
-}
-
-.dialogTitle {
-  text-align: center;
-  width: 100%;
-}
-
-.dialogContent {
-  color: black;
-  text-align: center;
 }
 
 .wordKeep {

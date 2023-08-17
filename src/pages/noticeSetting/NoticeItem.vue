@@ -967,18 +967,6 @@ export default defineComponent({
   margin-top: 5px;
 }
 
-:deep(#notice .el-dialog__header) {
-  background: #fff;
-  border-bottom: 1px solid #ccc;
-  font-weight: bold;
-  margin-right: 0;
-  padding: 14px 16px;
-}
-
-:deep(.el-dialog__headerbtn) {
-  top: 2px;
-}
-
 .notice-obj {
   align-items: flex-start;
   display: flex;
