@@ -17,7 +17,7 @@
       <div v-loading="loading" v-if="!noData">
         <ChartFrame
           :chartId="chartId"
-          @resize="resize1"
+          @resize="resize"
           class="n-margin-bottom20"
           :collapse="true"
         >
@@ -42,7 +42,12 @@
             <div class="margin-collapse"></div>
           </template>
         </ChartFrame>
-        <ChartFrame @resize="resize" class="n-margin-bottom20" :collapse="true">
+        <ChartFrame
+          :chartId="chartId"
+          @resize="resize1"
+          class="n-margin-bottom20"
+          :collapse="true"
+        >
           <template #btns>
             <span></span>
           </template>
@@ -54,6 +59,7 @@
           </template>
           <template #content>
             <div class="table-content">
+              <p class="pie-title">{{ text }}</p>
               <div
                 v-if="!noData"
                 id="pieId"
@@ -73,6 +79,7 @@
 import { reactive, toRefs, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 
+// import * as echarts from 'echarts'
 import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
@@ -104,6 +111,7 @@ export default {
         ? decodeURIComponent(route.currentRoute.value.query.platform_shop_code)
         : '',
       chartKey: 0,
+      text: '',
       noData: false
     })
     const monthRange = getLocal('shop-dateRange').monthRange
@@ -270,7 +278,7 @@ export default {
             option1.series[0].data.reverse()
             if (state.market === 'amazon') {
               option.title.text = formatSalesUnit(res.data.data.total_sales, 2)
-              option1.title.text = formatSalesUnit(res.data.data.total_sales, 2)
+              state.text = formatSalesUnit(res.data.data.total_sales, 2)
             } else {
               option.title.text =
                 $t('$shop_tableName17', {
@@ -280,7 +288,7 @@ export default {
                 $t('$shop_detail_44', {
                   value: formatSalesUnit(res.data.data.total_sales, 2)
                 })
-              option1.title.text =
+              state.text =
                 $t('$shop_tableName17', {
                   value: numFormat(res.data.data.rank_item_num)
                 }) +
@@ -370,3 +378,13 @@ export default {
   }
 }
 </script>
+<style lang="scss" scoped>
+.pie-title {
+  width: 100%;
+  margin-top: 20px;
+  text-align: center;
+  font-size: 18px;
+  font-family: Noto Sans;
+  font-weight: bold;
+}
+</style>
