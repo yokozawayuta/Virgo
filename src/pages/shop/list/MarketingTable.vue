@@ -150,6 +150,7 @@ export default {
         },
         {
           width: 110,
+          align: 'right',
           children: [],
           headerRender() {
             let msg = ''
@@ -190,6 +191,7 @@ export default {
         },
         {
           width: 75 * Width,
+          align: 'right',
           headerRender() {
             return (
               <div>
@@ -206,6 +208,7 @@ export default {
         },
         {
           width: 60 * Width,
+          align: 'right',
           headerRender() {
             return (
               <div>
@@ -232,6 +235,7 @@ export default {
                 )
               },
               prop: 'web_ad_shop',
+              align: 'right',
               width: 70 * Width,
               fitColumn: true
             },
@@ -246,6 +250,7 @@ export default {
                 )
               },
               prop: 'web_ad_item',
+              align: 'right',
               width: 60 * Width,
               fitColumn: true
             },
@@ -260,6 +265,7 @@ export default {
                 )
               },
               prop: 'web_ad_click',
+              align: 'right',
               width: 80,
               fitColumn: true
             }
@@ -279,6 +285,7 @@ export default {
                 )
               },
               prop: 'search_ad_shop',
+              align: 'right',
               width: 70 * Width,
               fitColumn: true
             },
@@ -294,6 +301,7 @@ export default {
               },
               prop: 'search_ad_item',
               width: 60 * Width,
+              align: 'right',
               fitColumn: true
             }
           ]
@@ -312,6 +320,7 @@ export default {
                 )
               },
               prop: 'mail_ad_shop',
+              align: 'right',
               width: 70 * Width,
               fitColumn: true
             },
@@ -326,6 +335,7 @@ export default {
                 )
               },
               prop: 'mail_ad_item',
+              align: 'right',
               width: 60 * Width,
               fitColumn: true
             }
@@ -334,6 +344,7 @@ export default {
         {
           width: 60 * Width,
           fitColumn: true,
+          align: 'right',
           headerRender() {
             return (
               <div>
@@ -347,6 +358,7 @@ export default {
         },
         {
           width: 60 * Width,
+          align: 'right',
           fitColumn: true,
           headerRender() {
             return (
@@ -361,6 +373,7 @@ export default {
         },
         {
           width: 70 * Width,
+          align: 'right',
           fitColumn: true,
           headerRender() {
             return (

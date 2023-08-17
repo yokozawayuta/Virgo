@@ -147,7 +147,8 @@ export default {
         minWidth: 50
       },
       {
-        minWidth: 120,
+        minWidth: 60,
+        align: 'right',
         headerRender() {
           let msg
           if (state.market === 'rakuten') {
@@ -259,6 +260,7 @@ export default {
       {
         label: $t('$shop_detail_13'),
         width: 80,
+        align: 'right',
         fitColumn: true,
         render(h, row) {
           return (
@@ -274,6 +276,7 @@ export default {
       {
         label: $t('$shop_detail_14'),
         width: 80,
+        align: 'right',
         fitColumn: true,
         render(h, row) {
           return (
@@ -288,6 +291,7 @@ export default {
       },
       {
         minWidth: 100,
+        align: 'right',
         render(h, row) {
           return (
             <span
@@ -313,6 +317,7 @@ export default {
       },
       {
         minWidth: 100,
+        align: 'right',
         render(h, row) {
           return (
             <span
@@ -334,11 +339,13 @@ export default {
       },
       {
         label: $t('$shop_detail_19'),
+        align: 'right',
         prop: 'shop_point',
         minWidth: 70
       },
       {
         label: $t('$shop_detail_20'),
+        align: 'right',
         minWidth: 80,
         render(h, row) {
           return (

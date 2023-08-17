@@ -189,6 +189,7 @@ export default {
         {
           width: 50 * (state.screenWidth > 1 ? state.screenWidth + 0.2 : 1),
           fitColumn: true,
+          align: 'right',
           headerRender() {
             let msg = ''
             if (state.market === 'rakuten') {
@@ -225,6 +226,7 @@ export default {
         {
           label: $t('$shop_list_51'),
           prop: 'item_num',
+          align: 'right',
           minWidth: 70 * state.screenWidth,
           fitColumn: true,
           sortable: state.market === 'amazon' ? 'custom' : false
@@ -233,6 +235,7 @@ export default {
           prop: 'hot_item_num',
           minWidth: 70 * state.screenWidth,
           fitColumn: true,
+          align: 'right',
           sortable: state.market === 'amazon' ? 'custom' : false,
           headerRender() {
             return (
@@ -254,6 +257,7 @@ export default {
                   prop: 'last_7_sales',
                   minWidth: 70 * state.screenWidth,
                   fitColumn: true,
+                  align: 'right',
                   sortable: 'custom',
                   headerRender() {
                     let msg = ''
@@ -280,6 +284,7 @@ export default {
                 {
                   prop: 'last_14_sales',
                   minWidth: 70 * state.screenWidth,
+                  align: 'right',
                   fitColumn: true,
                   sortable: 'custom',
                   headerRender() {
@@ -307,6 +312,7 @@ export default {
                 {
                   prop: 'last_30_sales',
                   minWidth: 70 * state.screenWidth,
+                  align: 'right',
                   fitColumn: true,
                   sortable: 'custom',
                   headerRender() {

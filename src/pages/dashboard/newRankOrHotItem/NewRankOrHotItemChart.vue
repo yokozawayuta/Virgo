@@ -167,6 +167,7 @@ export default {
         label: $t('$dashboard_newItem_2'),
         prop: 'point',
         width: 70,
+        align: 'right',
         fitColumn: true
       },
       {
@@ -174,16 +175,18 @@ export default {
         prop: 'price',
         sortable: 'custom',
         width: 70,
+        align: 'right',
         fitColumn: true
       },
       {
         prop: 'last_7_days_sales_index',
         sortable: 'custom',
         width: 160,
+        align: 'right',
         fitColumn: true,
         headerRender(h, row) {
           return (
-            <div>
+            <div style="text-align:center">
               <span>{$t('$dashboard_newItem_4')}</span>
               <br />
               <span>
@@ -191,7 +194,6 @@ export default {
                 {$t('$dashboard_newItem_6')}
               </span>
               <br />
-              <span></span>
             </div>
           )
         }
@@ -200,6 +202,7 @@ export default {
         label: $t('$dashboard_newItem_7'),
         prop: 'review_num',
         sortable: 'custom',
+        align: 'right',
         width: 110,
         fitColumn: true
       },
@@ -213,6 +216,7 @@ export default {
         label: $t('$dashboard_newItem_9'),
         prop: 'review_rate',
         sortable: 'custom',
+        align: 'right',
         width: 100,
 
         fitColumn: true

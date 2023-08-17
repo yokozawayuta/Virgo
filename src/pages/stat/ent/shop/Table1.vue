@@ -228,6 +228,7 @@ export default {
         const header = {
           label: date,
           width: 150,
+          align: 'right',
           fitColumn: true,
           render(h, row) {
             let shareRow = ''
@@ -253,6 +254,7 @@ export default {
       tableName2.push({
         label: $t('$hotShop_table11'),
         width: 150,
+        align: 'right',
         fitColumn: true,
         render(h, row) {
           let shareRow = ''

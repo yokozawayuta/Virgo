@@ -139,6 +139,7 @@ export default {
       {
         label: $t('$shop_marketing_2'),
         prop: 'rank',
+        align: 'right',
         width: 90,
         render(h, row) {
           if (row.rank === '') {
@@ -151,6 +152,7 @@ export default {
       {
         label: $t('$shop_marketing_2'),
         width: 90,
+        align: 'right',
         render(h, row) {
           let icon = ''
           if (row.rank_rise_flag * 1 === 1) {

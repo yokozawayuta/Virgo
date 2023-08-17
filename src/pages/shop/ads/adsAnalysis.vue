@@ -184,6 +184,7 @@ export default {
         data[0].category_rank.forEach((item, index) => {
           const obj = {
             label: item.rank_name,
+            align: 'right',
             minWidth: 80,
             prop: 'rank' + index,
             headerRender(h, scope) {

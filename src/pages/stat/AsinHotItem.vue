@@ -428,6 +428,7 @@ export default {
       dates.forEach((item, index) => {
         arr.push({
           width: 160,
+          align: 'right',
           headerRender(h, scope) {
             return <div>{item.substring(0, 7).replace('-', '')}</div>
           },
@@ -457,6 +458,7 @@ export default {
       arr.push({
         label: $t('$stat_total'),
         width: 160,
+        align: 'right',
         prop: 'date' + dates.length,
         render(h, scope) {
           return (
