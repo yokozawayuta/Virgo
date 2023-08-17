@@ -16,8 +16,8 @@
       </div>
     </div>
     <div class="main-box item">
-      <Condition icon="fas fa-sliders-h" />
-      <ResultTable ref="listRef" />
+      <Condition icon="fas fa-sliders-h" @closeRename="closeRename" />
+      <ResultTable />
     </div>
   </div>
 </template>
@@ -70,6 +70,12 @@ export default defineComponent({
         query: { Cpage: state.market, catalogId: state.catalogId }
       })
     }
+
+    const closeRenameRef = ref(0)
+    provide('closeRename', closeRenameRef)
+    const closeRename = () => {
+      closeRenameRef.value++
+    }
     onMounted(() => {
       if (route.query.Cpage === 'amazon') {
         document.title = $t('$asinAnalysis') + '- Nint'
@@ -77,7 +83,8 @@ export default defineComponent({
     })
     return {
       filterKeyword,
-      linkTo
+      linkTo,
+      closeRename
     }
   }
 })

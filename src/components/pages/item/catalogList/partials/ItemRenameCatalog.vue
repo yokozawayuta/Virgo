@@ -28,7 +28,7 @@
   </span>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, inject } from 'vue'
+import { defineComponent, reactive, toRefs, inject, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { $t } from 'boot/i18n.js'
@@ -48,11 +48,14 @@ export default defineComponent({
       modelValue: '',
       beforeTitle: '',
       beforeKey: null,
-      refresh: inject('refresh')
+      refresh: inject('refresh'),
+      closeRename: inject('closeRename')
     })
     const openForm = () => {
       const id = state.props.getAttribute('name').split(' ')[0]
-      const title = state.props.getAttribute('name').split(' ')[1]
+      const titleSplit = state.props.getAttribute('name').split(' ')
+      titleSplit.shift()
+      const title = titleSplit.join(' ')
       const element = document.getElementById(id)
       element.style.display = 'none'
       state.isToggle = false
@@ -60,13 +63,13 @@ export default defineComponent({
       state.beforeTitle = title
     }
     function handleClick() {
-      if (state.modelValue === state.beforeTitle || state.modelValue === '') {
-        return
-      }
       const id = state.props.getAttribute('name').split(' ')[0]
       const element = document.getElementById(id)
       element.style.display = 'inline'
       state.isToggle = true
+      if (state.modelValue === state.beforeTitle || state.modelValue === '') {
+        return
+      }
       const params = {
         market: state.market,
         catalog_id: id,
@@ -105,7 +108,19 @@ export default defineComponent({
       }
       state.beforeKey = e.key
     }
-
+    watch(
+      () => state.closeRename,
+      (newVal) => {
+        if (newVal) {
+          state.isToggle = true
+          document
+            .querySelectorAll('.cell div span')
+            .forEach(function (element) {
+              element.style.display = 'inline'
+            })
+        }
+      }
+    )
     return {
       onKeyup,
       openForm,
