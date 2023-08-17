@@ -7,11 +7,11 @@
   ></NormalBtn>
   <el-dialog-v2
     v-model="showDialog"
-    modal-class="n-dialog-warning dialog-content"
+    modal-class="nint-dialog"
     @keyup.enter="addShop"
     :title="$t('$caution')"
     width="350px"
-    :show-close="false"
+    :show-close="true"
     :append-to-body="true"
   >
     <p>{{ $t('$stat_add_shop_title') }}</p>
@@ -45,9 +45,9 @@
     v-model="successDialog"
     width="350px"
     :title="$t('$warning')"
-    :show-close="false"
+    :show-close="true"
     :append-to-body="true"
-    modal-class="n-dialog-warning"
+    modal-class="nint-dialog"
     @keyup.enter="callback"
   >
     <p>{{ errText }}</p>
@@ -61,9 +61,9 @@
     v-model="errorDialog"
     :title="$t('$warning')"
     width="350px"
-    :show-close="false"
+    :show-close="true"
     :append-to-body="true"
-    modal-class="n-dialog-warning"
+    modal-class="nint-dialog"
     @keyup.enter="errorDialog = false"
   >
     <p>{{ $t('$stat_add_item_title6') }}</p>

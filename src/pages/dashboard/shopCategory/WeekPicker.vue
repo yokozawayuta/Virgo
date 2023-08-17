@@ -20,11 +20,7 @@
       <span class="week-change" @click="() => changeDate('End', +1)">&gt;</span>
     </div>
 
-    <el-dialog-v2
-      v-model="changeStartVisible"
-      width="400px"
-      class="report-dialog-dashboard"
-    >
+    <el-dialog-v2 v-model="changeStartVisible" width="400px" modal-class="">
       <div class="b-flex">
         <span>{{ $t('$dashboard_shopCategory_2') }}：</span>
 
@@ -80,11 +76,7 @@
       </div>
     </el-dialog-v2>
 
-    <el-dialog-v2
-      v-model="changeEndVisible"
-      width="400px"
-      class="report-dialog-dashboard"
-    >
+    <el-dialog-v2 v-model="changeEndVisible" width="400px" class="">
       <div class="b-flex">
         <span>{{ $t('$dashboard_shopCategory_2') }}：</span>
 

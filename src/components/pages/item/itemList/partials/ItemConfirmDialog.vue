@@ -5,15 +5,17 @@
       :title="$t('$confirm')"
       width="400px"
       :before-close="hideDialog"
-      modal-class="n-dialog-warning"
+      modal-class="nint-dialog"
       @keyup.enter="moveItem"
     >
       <span>{{ $t('$confirmMove') }}</span>
       <template #footer>
         <span class="">
-          <el-button @click="hideDialog" style="width: 120px">Cancel</el-button>
+          <el-button @click="hideDialog" style="width: 120px">
+            {{ $t('$cancel') }}
+          </el-button>
           <el-button type="primary" @click="moveItem" style="width: 120px">
-            OK
+            {{ $t('$confirm') }}
           </el-button>
         </span>
       </template>

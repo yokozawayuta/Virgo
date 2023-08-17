@@ -47,7 +47,7 @@
   <!-- 成长要因 -->
   <el-dialog-v2
     :title="dialogTitle"
-    class="report-dialog report-dialog-dashboard"
+    modal-class="nint-dialog "
     v-model="showDialog"
     style="width: 800px"
     :append-to-body="true"

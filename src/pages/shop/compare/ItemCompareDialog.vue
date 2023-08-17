@@ -2,11 +2,11 @@
   <el-dialog-v2
     title="商品比較方法"
     @keyup.enter="callback"
-    modal-class="n-dialog-warning compare-dialog"
+    modal-class="nint-dialog compare-dialog"
     v-bind="$attrs"
     :modal="false"
     width="400px"
-    :show-close="false"
+    :show-close="true"
   >
     <p>{{ $t('$shop_compare_item1') }}</p>
     <p>{{ $t('$shop_compare_item2') }}</p>

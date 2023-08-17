@@ -164,13 +164,13 @@
             </template>
           </ChartFrame>
         </ResultFrame>
-        <NDialog
+        <el-dialog-v2
           @keyup.enter="addNoticeShop"
-          modal-class="n-dialog-warning"
+          modal-class="nint-dialog"
           :modal="false"
           v-model="dialogShow"
           style="width: 360px"
-          :show-close="false"
+          :show-close="true"
           top="30vh"
         >
           <template #header>
@@ -203,14 +203,14 @@
             </el-button>
             <el-button @click="addNoticeShop">{{ $t('$confirm') }}</el-button>
           </template>
-        </NDialog>
-        <NDialog
+        </el-dialog-v2>
+        <el-dialog-v2
           @keyup.enter="apiDialogBtnFunc"
           v-model="apiDialogShow"
           style="width: 360px"
-          modal-class="n-dialog-warning"
+          modal-class="nint-dialog"
           :modal="false"
-          :show-close="false"
+          :show-close="true"
           top="30vh"
         >
           <template #header>
@@ -228,7 +228,7 @@
               {{ $t('$confirm') }}
             </el-button>
           </template>
-        </NDialog>
+        </el-dialog-v2>
       </div>
     </div>
   </div>
@@ -256,7 +256,6 @@ import { numFormat } from 'src/util/numFormat.js'
 import ChartFrame from 'src/components/ChartFrame'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
-import NDialog from 'src/components/NDialog'
 import NTable from 'src/components/NTable'
 import ResultFrame from 'src/components/ResultFrame'
 import Tooltip from 'src/components/Tooltip'
@@ -270,8 +269,7 @@ export default {
     NButton,
     ResultFrame,
     ChartFrame,
-    NTable,
-    NDialog
+    NTable
   },
   setup() {
     const route = useRoute()

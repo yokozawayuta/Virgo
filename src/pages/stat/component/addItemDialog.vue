@@ -9,9 +9,9 @@
     v-model="showDialog"
     :title="$t('$caution')"
     width="350px"
-    :show-close="false"
+    :show-close="true"
     :append-to-body="true"
-    modal-class="n-dialog-warning dialog-content"
+    modal-class="nint-dialog"
     @keyup.enter="addItem"
   >
     <p>{{ $t('$stat_select_folder') }}</p>
@@ -47,9 +47,9 @@
     v-model="errorDialog"
     :title="$t('$stat_add_item_title17')"
     width="460px"
-    :show-close="false"
+    :show-close="true"
     :append-to-body="true"
-    modal-class="n-dialog-warning"
+    modal-class="nint-dialog"
     @keyup.enter="errorDialog = false"
   >
     <p>{{ $t('$stat_add_item_title10') }}</p>

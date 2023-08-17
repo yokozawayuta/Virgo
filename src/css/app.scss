@@ -303,47 +303,6 @@ a {
   margin-bottom: -21px;
 }
 
-.warning-dialog.el-message-box {
-  border-radius: 10px 10px 0 0;
-  width: auto;
-
-  .el-message-box__header {
-    background-color: #3346ba;
-    height: 30px;
-    padding: 0;
-    text-align: center;
-
-    .el-message-box__title {
-      color: white;
-      font-size: 14px;
-      height: 30px;
-      line-height: 30px;
-    }
-
-    .el-message-box__headerbtn {
-      .el-message-box__close {
-        color: white;
-      }
-
-      top: 5px;
-    }
-  }
-
-  .el-message-box__container {
-    color: black;
-    font-size: 10px;
-  }
-
-  .el-message-box__btns {
-    justify-content: center;
-
-    .el-button {
-      background-color: #5bc0de;
-      border-color: #46b8da;
-    }
-  }
-}
-
 .ovflow-ellipsis {
   -webkit-box-orient: vertical;
   display: -webkit-box;
@@ -517,79 +476,6 @@ a {
   white-space: nowrap;
 }
 
-.dialog-content.el-dialog {
-  border: solid 3px #999 !important;
-}
-
-.dialog-content .el-dialog__body {
-  color: #000;
-  font-family: Arial, sans-serif;
-  font-size: 14px;
-  padding: 18px 30px;
-  text-align: center;
-}
-
-.dialog-content .el-dialog__header {
-  background: #116bdb;
-  color: white;
-  margin-right: 0;
-  padding: 0;
-  text-align: center;
-}
-
-.dialog-content .el-dialog__footer {
-  padding-top: 0;
-}
-
-.dialog-content .el-dialog__header .el-dialog__title {
-  color: white;
-  font-size: 20px;
-  font-weight: 900;
-  height: 30px;
-  line-height: 30px;
-}
-
-.success-dialog .el-dialog__header .el-dialog__title {
-  color: #116bdb;
-}
-
-.dialog-content .el-dialog__headerbtn .el-dialog__close {
-  color: white;
-  top: -13px;
-}
-
-.dialog-content .center .el-button {
-  background-image: linear-gradient(to bottom, #f0ad4e 0%, #eb9316 100%);
-  border-color: #e38d13;
-  color: #333;
-  height: 33px;
-  width: 121px;
-}
-
-.dialog-content1 .center .el-button {
-  background-color: #5bc0de;
-  border-color: #46b8da;
-  color: #fff;
-  padding: 6px 12px 7px;
-  width: auto;
-}
-
-.dialog-content1 .el-dialog__header .el-dialog__title {
-  font-size: 14px;
-}
-
-.dialog-content1 .el-dialog__header {
-  background-color: #3346ba;
-}
-
-.dialog-content1 .el-dialog__body {
-  font-size: 14px;
-
-  p {
-    margin-bottom: 10px;
-  }
-}
-
 .item-btn {
   width: 155px;
 }
@@ -605,185 +491,6 @@ a {
   right: 10px;
   top: 8px;
 }
-.n-dialog-warning {
-  .el-overlay-dialog {
-    .el-dialog {
-      border-radius: 10px;
-      background: #fff;
-      border: solid 1px #ccc;
-      color: #000;
-      box-shadow: 0 0px 14px 0px rgba(0, 0, 0, 0.4);
-    }
-    .el-dialog__header {
-      border-radius: 10px 10px 0 0;
-      background: #1062cb;
-      color: white;
-      display: flex;
-      font-size: 16px;
-      font-weight: 700;
-      height: 40px;
-      margin-right: 0;
-      justify-content: center;
-      padding: 8px 8px 8px 8px;
-    }
-    .el-dialog__body {
-      text-align: center;
-    }
-    .el-dialog__title {
-      color: white;
-    }
-    .el-dialog__headerbtn .el-dialog__close {
-      color: white;
-      top: -12px;
-    }
-    .el-dialog__footer {
-      text-align: center;
-    }
-    .el-button:first-child {
-      color: black;
-      width: 100px;
-      background: white;
-      border-radius: 5px;
-    }
-    .el-button:last-child {
-      color: white;
-      width: 100px;
-      background: #337ab7;
-      border-radius: 5px;
-    }
-    .el-button:first-child:hover {
-      color: white;
-      width: 100px;
-      background: #337ab7;
-      border-radius: 5px;
-    }
-  }
-}
-.delete-notice-item {
-  .el-dialog__body {
-    p {
-      margin: 0px;
-    }
-  }
-}
-.el-overlay-dialog .report-dialog {
-  border-radius: 5px;
-  width: 600px;
-
-  :deep(.el-dialog__title) {
-    color: #333;
-  }
-
-  .blod-text {
-    color: #333;
-    font-weight: 900;
-  }
-}
-.el-overlay-dialog .report-dialog-dashboard {
-  .el-dialog__header {
-    border-bottom: 1px solid #ccc;
-    margin-right: 0px;
-  }
-  .el-dialog__footer {
-    background-color: #f0f0f0;
-    border-radius: 5px;
-    padding: 10px 20px 10px 0;
-  }
-  .el-button:first-child {
-    margin-right: 20px;
-  }
-  .el-button:first-child:hover {
-    background: #337ab7;
-    border: 1px solid #2e6da4;
-    color: white;
-  }
-}
-
-.el-overlay-dialog .warning-dialog {
-  .mo-mask {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    width: 100%;
-    height: 100%;
-    background-color: white;
-  }
-  font-size: 12px;
-  width: auto;
-  min-width: 300px;
-  max-width: 600px;
-  background: #fff;
-  border: solid 1px #ccc;
-  border-radius: 10px;
-  color: #000;
-  box-shadow: 0 0px 14px 0px rgba(0, 0, 0, 0.4);
-  animation: popup-fadeUp 0.5s cubic-bezier(0, 0.51, 0, 1.79);
-  .el-dialog__body {
-    padding: 20px;
-    z-index: 999;
-  }
-  .el-dialog__header {
-    background: #1062cb;
-    color: white;
-    display: flex;
-    font-size: 16px;
-    font-weight: 700;
-    height: 40px;
-    margin-right: 0;
-    padding: 8px 8px 8px 16px;
-  }
-
-  .el-dialog__footer {
-    padding-top: 0;
-  }
-
-  .el-dialog__title {
-    color: white;
-    font-size: 16px;
-    font-weight: 700;
-  }
-
-  .el-dialog__headerbtn .el-dialog__close {
-    color: white;
-    top: -13px;
-  }
-}
-.el-overlay-dialog .report-ndialog {
-  border: 2px solid #999;
-
-  .el-dialog__body {
-    padding: 20px;
-    z-index: 999;
-  }
-
-  .el-dialog__header {
-    background: #1062cb;
-    color: white;
-    display: flex;
-    font-size: 16px;
-    font-weight: 700;
-    height: 40px;
-    margin-right: 0;
-    padding: 8px 8px 8px 16px;
-  }
-
-  .el-dialog__footer {
-    padding-top: 0;
-  }
-
-  .el-dialog__title {
-    color: white;
-    font-size: 16px;
-    font-weight: 700;
-  }
-
-  .el-dialog__headerbtn .el-dialog__close {
-    color: white;
-    top: -13px;
-  }
-}
 
 .tooltip-table {
   color: #000;
@@ -794,74 +501,6 @@ a {
   }
 }
 
-.warning-dialog1.el-message-box {
-  border: 2px solid #999;
-
-  .el-message-box__header {
-    background: #1062cb;
-    color: white;
-    display: flex;
-    font-size: 16px;
-    font-weight: 700;
-    height: 40px;
-    margin-right: 0;
-    padding: 8px 8px 8px 16px;
-
-    .el-message-box__title {
-      color: white;
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .el-message-box__headerbtn {
-      .el-message-box__close {
-        color: white;
-      }
-
-      top: 5px;
-    }
-  }
-}
-.n-dialog-warning.el-message-box {
-  border-radius: 10px;
-  background: #fff;
-  border: solid 1px #ccc;
-  color: #000;
-  box-shadow: 0 0px 14px 0px rgba(0, 0, 0, 0.4);
-  position: fixed;
-  top: 30vh;
-  min-width: 300px;
-  left: calc(50% - 200px);
-  .el-message-box__header {
-    border-radius: 10px 10px 0 0;
-    background: #1062cb;
-    color: white;
-    display: flex;
-    font-size: 16px;
-    font-weight: 700;
-    height: 40px;
-    margin-right: 0;
-    justify-content: center;
-    padding: 8px 8px 8px 8px;
-  }
-  .el-message-box__title {
-    color: white;
-  }
-  .el-message-box__headerbtn {
-    .el-message-box__close {
-      color: white;
-    }
-
-    top: 5px;
-  }
-  .el-button:first-child {
-    color: white;
-    border-color: #337ab7;
-    width: 60px;
-    background: #337ab7;
-    border-radius: 5px;
-  }
-}
 .el-message-box__container {
   color: black;
   font-size: 14px;
@@ -924,9 +563,6 @@ a {
   justify-content: flex-start;
 }
 
-.nint-dialog-parent--hidden {
-  overflow: hidden; // fix bug multi dialog important don't delele
-}
 .margin-bottom40 {
   margin-bottom: 40px;
 }
@@ -940,4 +576,63 @@ a {
 }
 label {
   cursor: pointer;
+}
+
+// finally
+.nint-dialog {
+  .el-overlay-dialog {
+    .el-dialog {
+      width: 600px;
+      border-radius: 5px;
+      .el-dialog__title,
+      .el-dialog__close {
+        color: white;
+      }
+      .el-dialog__headerbtn {
+        top: 0;
+        width: 56px;
+        height: 56px;
+      }
+      .el-dialog__footer {
+        background-color: #f0f0f0;
+        border-radius: 5px;
+        padding: 10px 20px 10px 0;
+      }
+      .el-dialog__header {
+        margin-right: 0px;
+        padding-top: 16px;
+        padding-bottom: 16px;
+        color: white;
+        background-image: linear-gradient(
+          to right bottom,
+          #116bdb 0%,
+          #0d54ac 100%
+        );
+      }
+      .el-dialog__footer {
+        border-bottom-left-radius: 5px;
+        border-bottom-right-radius: 5px;
+      }
+      .el-dialog__header {
+        border-top-left-radius: 5px;
+        border-top-right-radius: 5px;
+      }
+      .div {
+        margin-right: 20px;
+      }
+      .el-button:hover {
+        background: #337ab7;
+        border: 1px solid #2e6da4;
+        color: white;
+      }
+      p {
+        padding: 0 5px;
+        font-weight: 800;
+      }
+    }
+  }
+}
+
+.nint-dialog-parent--hidden {
+  overflow: hidden; // fix bug multi dialog important don't delele
 }

@@ -5,7 +5,7 @@
       :title="$t('$caution')"
       width="400px"
       :before-close="hideDialog"
-      modal-class="n-dialog-warning delete-notice-item"
+      modal-class="nint-dialog delete-notice-item"
       @keyup.enter="delCatalog"
     >
       <div v-for="(item, index) in checked" :key="item.catalog_title">
@@ -139,4 +139,8 @@ export default defineComponent({
   }
 })
 </script>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+:deep(.delete-notice-item .el-dialog__body p) {
+  margin: 0px;
+}
+</style>

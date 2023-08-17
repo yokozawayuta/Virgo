@@ -1,7 +1,7 @@
 import axios from 'axios'
 // import router from 'src/router/index.js'
 // import { ElMessage } from 'element-plus'
-import { ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import JSEncrypt from 'jsencrypt'
 import { boot } from 'quasar/wrappers'
 
@@ -98,7 +98,7 @@ const api = axios.create({
   }
 })
 let authAlertCount = 0
-let showBox = false
+
 api.interceptors.response.use(
   (response) => {
     response.data.data = superLongPrivateKeyDecrypt(response.data.data)
@@ -151,84 +151,41 @@ api.interceptors.response.use(
         window.location.href = `${process.env.BASEURL}?redirect_url=${url}`
       } else if ((code + '').match(/^4[0-9]*/g)) {
         // ElMessage.error($t('$stat_params_error'))
-        if (!showBox) {
-          showBox = true
-          ElMessageBox.confirm($t('$stat_params_error'), $t('$warning'), {
-            confirmButtonText: $t('$confirm'),
-            customClass: 'n-dialog-warning',
-            showCancelButton: false,
-            showClose: false,
-            modal: false,
-            center: true,
-            dangerouslyUseHTMLString: true
-          })
-            .then(() => {
-              showBox = false
-            })
-            .catch(() => {
-              showBox = false
-            })
-        }
+
+        ElMessage({
+          showClose: true,
+          message: $t('$stat_params_error'),
+          type: 'error',
+          duration: 0,
+          grouping: true
+        })
       } else if ((code + '').match(/^6[0-9]*/g)) {
         const excludeApi = [DASHBOARDURL.GETREPORTDATA]
         if (!excludeApi.includes(err.response.config.url)) {
-          if (!showBox) {
-            showBox = true
-            ElMessageBox.confirm(err.response.data.message, $t('$warning'), {
-              confirmButtonText: $t('$confirm'),
-              customClass: 'n-dialog-warning',
-              showCancelButton: false,
-              showClose: false,
-              modal: false,
-              center: true,
-              dangerouslyUseHTMLString: true
-            })
-              .then(() => {
-                showBox = false
-              })
-              .catch(() => {
-                showBox = false
-              })
-          }
+          ElMessage({
+            showClose: true,
+            message: err.response.data.message,
+            type: 'error',
+            duration: 0,
+            grouping: true
+          })
         }
       } else if ((code + '').match(/^70003/g)) {
-        if (!showBox) {
-          showBox = true
-          ElMessageBox.confirm('接続タイムアウト', $t('$warning'), {
-            confirmButtonText: $t('$confirm'),
-            customClass: 'n-dialog-warning',
-            showCancelButton: false,
-            showClose: false,
-            modal: false,
-            center: true,
-            dangerouslyUseHTMLString: true
-          })
-            .then(() => {
-              showBox = false
-            })
-            .catch(() => {
-              showBox = false
-            })
-        }
+        ElMessage({
+          showClose: true,
+          message: '接続タイムアウト',
+          type: 'error',
+          duration: 0,
+          grouping: true
+        })
       } else {
-        if (!showBox) {
-          showBox = true
-          ElMessageBox.confirm($t('$stat_network_error'), $t('$warning'), {
-            confirmButtonText: $t('$confirm'),
-            customClass: 'n-dialog-warning',
-            showCancelButton: false,
-            showClose: false,
-            modal: false,
-            center: true,
-            dangerouslyUseHTMLString: true
-          })
-            .then(() => {
-              showBox = false
-            })
-            .catch(() => {
-              showBox = false
-            })
-        }
+        ElMessage({
+          showClose: true,
+          message: $t('$stat_network_error'),
+          type: 'error',
+          duration: 0,
+          grouping: true
+        })
       }
     }
 
