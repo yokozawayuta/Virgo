@@ -335,6 +335,7 @@ export default {
       {
         label: $t('$price2'),
         prop: 'price',
+        align: 'right',
         width: 80,
         sortable: 'custom',
         fitColumn: true
@@ -374,6 +375,7 @@ export default {
       {
         prop: 'lv0rank',
         width: 50,
+        align: 'right',
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {
@@ -388,6 +390,7 @@ export default {
       {
         prop: 'lv1rank',
         width: 40,
+        align: 'right',
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {
@@ -402,6 +405,7 @@ export default {
       {
         prop: 'lv2rank',
         width: 40,
+        align: 'right',
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {
@@ -416,6 +420,7 @@ export default {
       {
         prop: 'lv3rank',
         width: 40,
+        align: 'right',
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {
@@ -430,6 +435,7 @@ export default {
       {
         prop: 'sales_total',
         width: 50,
+        align: 'right',
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {
@@ -450,6 +456,7 @@ export default {
       {
         prop: 'num_total',
         width: 50,
+        align: 'right',
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {

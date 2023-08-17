@@ -20,13 +20,13 @@
       </template>
     </ChartFrame>
 
-    <NDialog
+    <el-dialog-v2
       @keyup.enter="dialogShow = false"
       v-model="dialogShow"
-      modal-class="n-dialog-warning"
+      modal-class="nint-dialog"
       :modal="false"
-      style="width: 360px"
-      :show-close="false"
+      style="width: 600px"
+      :show-close="true"
       top="30vh"
     >
       <template #header>
@@ -48,7 +48,7 @@
           {{ $t('$confirm') }}
         </el-button>
       </template>
-    </NDialog>
+    </el-dialog-v2>
   </div>
 </template>
 <script>
@@ -65,14 +65,12 @@ import { useChart } from 'src/util/chart.js'
 import { numFormat, addPercent } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
-import NDialog from 'src/components/NDialog'
 
 import { init as initQuestionMark } from './question-mark.js'
 export default {
   name: 'ChartTable',
   components: {
-    ChartFrame,
-    NDialog
+    ChartFrame
   },
   props: {
     data: {},

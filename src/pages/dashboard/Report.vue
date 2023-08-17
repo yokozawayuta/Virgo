@@ -146,7 +146,8 @@
       v-model="settingVisible"
       :title="$t('$dashboard_reportFrame_23')"
       :append-to-body="true"
-      class="report-dialog report-dialog-dashboard"
+      width="600px"
+      modal-class="nint-dialog "
       :key="settingVisible"
     >
       <!-- put 《condition》 here!!!!!!!!!-->
@@ -190,12 +191,12 @@
       ></CategoryGrowthCondition>
       <template #footer>
         <div class="b-flex b-justify-end">
-          <NButton @click="setVisible('settingVisible', false)" colorType="">
+          <el-button @click="setVisible('settingVisible', false)">
             {{ $t('$cancel') }}
-          </NButton>
-          <NButton @click="() => debounceSetReport('set')" colorType="blue">
+          </el-button>
+          <el-button @click="() => debounceSetReport('set')" class="active">
             {{ $t('$dashboard_reportFrame_8') }}
-          </NButton>
+          </el-button>
         </div>
       </template>
     </el-dialog-v2>
@@ -204,26 +205,20 @@
       v-model="copyVisible"
       :title="$t('$dashboard_reportFrame_9')"
       :append-to-body="true"
-      class="report-dialog report-dialog-dashboard"
+      width="600px"
+      modal-class="nint-dialog "
     >
       <div class="blod-text">{{ $t('$dashboard_reportFrame_10') }}</div>
       <NInput v-model="copyReportTitle"></NInput>
 
       <template #footer>
         <div class="b-flex b-justify-end">
-          <NButton
-            @click="() => setVisible('copyVisible', false)"
-            colorType="white"
-          >
+          <el-button @click="() => setVisible('copyVisible', false)">
             {{ $t('$dashboard_reportFrame_12') }}
-          </NButton>
-          <NButton
-            @click="() => debounceSetReport('copy')"
-            colorType="blue"
-            class="q-mr-xs"
-          >
+          </el-button>
+          <el-button @click="() => debounceSetReport('copy')" class="active">
             {{ $t('$dashboard_reportFrame_11') }}
-          </NButton>
+          </el-button>
         </div>
       </template>
     </el-dialog-v2>
@@ -232,26 +227,20 @@
       v-model="renameVisible"
       :title="$t('$dashboard_reportFrame_13')"
       :append-to-body="true"
-      class="report-dialog report-dialog-dashboard"
+      width="600px"
+      modal-class="nint-dialog "
     >
       <div class="blod-text">{{ $t('$dashboard_reportFrame_10') }}</div>
       <NInput v-model="renameReportTitleVal" :maxlength="50"></NInput>
 
       <template #footer>
         <div class="b-flex b-justify-end">
-          <NButton
-            @click="() => setVisible('renameVisible', false)"
-            colorType="white"
-          >
+          <el-button @click="() => setVisible('renameVisible', false)">
             {{ $t('$dashboard_reportFrame_12') }}
-          </NButton>
-          <NButton
-            @click="() => debounceSetReport('rename')"
-            colorType="blue"
-            class="q-mr-xs"
-          >
+          </el-button>
+          <el-button @click="() => debounceSetReport('rename')" class="active">
             {{ $t('$dashboard_reportFrame_4') }}
-          </NButton>
+          </el-button>
         </div>
       </template>
     </el-dialog-v2>
@@ -260,7 +249,8 @@
       v-model="deleteVisible"
       :title="$t('$dashboard_reportFrame_14', { value: reportTitleVal })"
       :append-to-body="true"
-      class="report-dialog report-dialog-dashboard"
+      width="600px"
+      modal-class="nint-dialog "
       @close="setVisible('deleteVisible', false)"
     >
       <div class="blod-text">{{ $t('$dashboard_reportFrame_15') }}</div>
@@ -268,15 +258,12 @@
 
       <template #footer>
         <div class="b-flex b-justify-end">
-          <NButton
-            @click="() => setVisible('deleteVisible', false)"
-            colorType="white"
-          >
+          <el-button @click="() => setVisible('deleteVisible', false)">
             {{ $t('$dashboard_reportFrame_12') }}
-          </NButton>
-          <NButton @click="() => debounceDeleteReport()" colorType="blue">
+          </el-button>
+          <el-button @click="() => debounceDeleteReport()" class="warning">
             {{ $t('$dashboard_reportFrame_17') }}
-          </NButton>
+          </el-button>
         </div>
       </template>
     </el-dialog-v2>
@@ -359,14 +346,14 @@ export default {
   },
   setup(props, { emit }) {
     const type2TitleMap = {
-      1: '【' + $t('$dashboard_report_1') + '】',
-      2: '【' + $t('$dashboard_report_2') + '】',
-      3: '【' + $t('$dashboard_report_3') + '】',
-      4: '【' + $t('$dashboard_report_4') + '】',
-      5: '【' + $t('$dashboard_report_5') + '】',
-      6: '【' + $t('$dashboard_report_6') + '】',
-      7: '【' + $t('$dashboard_report_7') + '】',
-      8: '【' + $t('$dashboard_report_8') + '】'
+      1: '【 ' + $t('$dashboard_report_1') + '】',
+      2: '【 ' + $t('$dashboard_report_2') + '】',
+      3: '【 ' + $t('$dashboard_report_3') + '】',
+      4: '【 ' + $t('$dashboard_report_4') + '】',
+      5: '【 ' + $t('$dashboard_report_5') + '】',
+      6: '【 ' + $t('$dashboard_report_6') + '】',
+      7: '【 ' + $t('$dashboard_report_7') + '】',
+      8: '【 ' + $t('$dashboard_report_8') + '】'
     }
 
     // 如果传入reportId 就是有条件已生成的report 否则就是一个空report
@@ -822,5 +809,9 @@ export default {
 .report-container-div {
   height: calc(100% - 50px);
   position: relative;
+}
+.blod-text {
+  color: #333;
+  font-weight: 900;
 }
 </style>

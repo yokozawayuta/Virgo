@@ -127,6 +127,7 @@ export default {
         arrObj[year].forEach((month) => {
           obj.children.push({
             label: month + $t('$shop_compareShop_24'),
+            align: 'right',
             width: 100,
             prop: year + '-' + month
           })

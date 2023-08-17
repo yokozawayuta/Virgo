@@ -5,7 +5,7 @@
       :title="$t('$caution')"
       width="400px"
       :before-close="hideDialog"
-      modal-class="n-dialog-warning delete-notice-item"
+      modal-class="nint-dialog delete-notice-item"
       @keyup.enter="delCatalog"
     >
       <div v-for="(item, index) in checked" :key="item.catalog_title">
@@ -42,15 +42,10 @@
       </div>
       <template #footer>
         <span class="">
-          <el-button class="q-mr-md" @click="hideDialog" style="width: 120px">
+          <el-button class="" @click="hideDialog">
             {{ $t('$cancel') }}
           </el-button>
-          <el-button
-            class="q-ml-md"
-            type="primary"
-            @click="delCatalog"
-            style="width: 120px"
-          >
+          <el-button class="active" @click="delCatalog">
             {{ $t('$confirm') }}
           </el-button>
         </span>

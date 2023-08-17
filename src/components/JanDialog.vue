@@ -4,7 +4,7 @@
       v-model="showDialog"
       :title="$t('$stat_item_history')"
       width="700px"
-      modal-class="n-dialog-warning"
+      modal-class="nint-dialog"
     >
       <NTable :tableName="tableName" :tableData="tableData" border stripe>
         <template #empty>

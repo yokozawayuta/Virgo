@@ -227,13 +227,13 @@
             </template>
           </ChartFrame>
         </ResultFrame>
-        <NDialog
+        <el-dialog-v2
           @keyup.enter="addNoticeShop"
           v-model="dialogShow"
-          modal-class="n-dialog-warning"
+          modal-class="nint-dialog"
           :modal="false"
           style="width: 360px"
-          :show-close="false"
+          :show-close="true"
           top="30vh"
         >
           <template #header>
@@ -264,16 +264,18 @@
             <el-button @click="cancelDialog('dialogShow')">
               {{ $t('$cancel') }}
             </el-button>
-            <el-button @click="addNoticeShop">{{ $t('$confirm') }}</el-button>
+            <el-button @click="addNoticeShop" class="active">
+              {{ $t('$confirm') }}
+            </el-button>
           </template>
-        </NDialog>
-        <NDialog
+        </el-dialog-v2>
+        <el-dialog-v2
           v-model="apiDialogShow"
-          modal-class="n-dialog-warning"
+          modal-class="nint-dialog"
           :modal="false"
           @keyup.enter="apiDialogBtnFunc"
           style="width: 360px"
-          :show-close="false"
+          :show-close="true"
           top="30vh"
         >
           <template #header>
@@ -284,11 +286,11 @@
           </div>
           <div class="dialog-text" v-else>{{ apiDialogMsg }}</div>
           <template #footer>
-            <el-button @click="apiDialogBtnFunc">
+            <el-button @click="apiDialogBtnFunc" class="active">
               {{ $t('$confirm') }}
             </el-button>
           </template>
-        </NDialog>
+        </el-dialog-v2>
       </div>
     </div>
   </div>
@@ -318,7 +320,6 @@ import { numFormat } from 'src/util/numFormat.js'
 import ChartFrame from 'src/components/ChartFrame'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
-import NDialog from 'src/components/NDialog'
 import NTable from 'src/components/NTable'
 import ResultFrame from 'src/components/ResultFrame'
 import Tooltip from 'src/components/Tooltip'
@@ -335,8 +336,7 @@ export default {
     NButton,
     ResultFrame,
     ChartFrame,
-    NTable,
-    NDialog
+    NTable
   },
   setup() {
     const route = useRoute()
@@ -765,7 +765,7 @@ export default {
       state.tableNameList = [
         {
           label: $t('$shop_search_25'),
-          minWidth: 120,
+          minWidth: 150,
           render(h, row) {
             return h(
               <div>
@@ -782,12 +782,12 @@ export default {
 
         {
           label: $t('$shop_search_26'),
-          minWidth: 120,
+          minWidth: 150,
           prop: 'main_category_title'
         },
         {
           label: $t('$shop_search_27'),
-          width: 60,
+          width: 50,
           prop: 'region'
         },
         {
@@ -798,6 +798,7 @@ export default {
         {
           label: $t('$shop_search_29'),
           width: 70 * state.screenWidth,
+          align: 'right',
           fitColumn: true,
           render(h, row) {
             return (
@@ -850,15 +851,18 @@ export default {
         {
           label: $t('$shop_search_33'),
           minWidth: 70,
+          align: 'right',
           prop: 'title_change_count'
         },
         {
           label: $t('$shop_search_34'),
           minWidth: 70,
+          align: 'right',
           prop: 'price_change_count'
         },
         {
           minWidth: 70,
+          align: 'right',
           prop: 'point_change_count',
           label: $t('$shop_search_35')
         },

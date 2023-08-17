@@ -209,11 +209,13 @@ export default {
           label: $t('$trend_index9'),
           width: 50,
           prop: 'price',
+          align: 'right',
           fitColumn: true
         },
         {
           label: $t('$trend_table4'),
           width: 70,
+          align: 'right',
           fitColumn: true,
           prop: 'sales',
           headerRender(h, scope) {
@@ -224,7 +226,9 @@ export default {
                   msg={
                     state.market === 'rakuten'
                       ? $t('$stat_sales_tootip')
-                      : $t('$shop_detail_5')
+                      : state.market === 'rakuten'
+                      ? $t('$shop_detail_5')
+                      : $t('$shop_detail_amazon')
                   }
                 ></Tooltip>
               </div>
@@ -234,24 +238,28 @@ export default {
         {
           label: $t('$stat_sales_num_price'),
           width: 60,
+          align: 'right',
           prop: 'num',
           fitColumn: true
         },
         {
           label: $t('$stat_sales_share'),
           width: 70,
+          align: 'right',
           fitColumn: true,
           prop: 'sales_share'
         },
         {
           label: $t('$stat_num_share'),
           width: 70,
+          align: 'right',
           fitColumn: true,
           prop: 'num_share'
         },
         {
           width: 60,
           prop: 'review_num',
+          align: 'right',
           fitColumn: true,
           headerRender(h, scope) {
             return (
@@ -265,6 +273,7 @@ export default {
         {
           width: 50,
           prop: 'review_rate',
+          align: 'right',
           fitColumn: true,
           headerRender(h, scope) {
             return (

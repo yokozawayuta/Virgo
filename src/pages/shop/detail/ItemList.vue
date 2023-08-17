@@ -27,7 +27,7 @@
           :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"
         ></el-input>
       </el-form-item>
-      <span @click="getData('search', '')" class="shop-search">
+      <span @click="submit" class="shop-search">
         {{ $t('$search') }}
       </span>
     </el-form>
@@ -111,6 +111,8 @@
 <script>
 import { computed, reactive, toRefs, ref, nextTick, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+
+import { debounce } from 'lodash'
 
 import { getItemList } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
@@ -268,6 +270,7 @@ export default {
           prop: 'price',
           width: 50,
           sortable: 'custom',
+          align: 'right',
           fitColumn: true,
           headerRender(h, scope) {
             if (state.market === 'amazon') {
@@ -353,7 +356,7 @@ export default {
           width: 30,
           sortable: 'custom',
           headerRender(h, scope) {
-            if (state.market === 'amazon') {
+            if (state.market === 'rakuten') {
               return (
                 <span class="table-header">
                   <span>{$t('$point')}</span>
@@ -388,6 +391,7 @@ export default {
                 {
                   label: $t('$sales'),
                   prop: 'last_7_sales',
+                  align: 'right',
                   sortable: 'custom',
                   width:
                     60 * state.screenWidth > 80 ? 80 : 60 * state.screenWidth,
@@ -398,7 +402,7 @@ export default {
                         <span>{$t('$sales')}</span>
                         <Tooltip
                           msg={
-                            state.market === 'amrakutenazon'
+                            state.market === 'rakuten'
                               ? $t('$salesDescription7daysRakuten')
                               : state.market === 'yahoo'
                               ? $t('$salesDescription7daysYahoo')
@@ -412,6 +416,7 @@ export default {
                 {
                   label: $t('$quantity'),
                   prop: 'last_7_num',
+                  align: 'right',
                   sortable: 'custom',
                   width:
                     50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
@@ -424,6 +429,7 @@ export default {
               children: [
                 {
                   label: $t('$sales'),
+                  align: 'right',
                   prop: 'last_14_sales',
                   width:
                     60 * state.screenWidth > 80 ? 80 : 60 * state.screenWidth,
@@ -448,6 +454,7 @@ export default {
                 },
                 {
                   label: $t('$quantity'),
+                  align: 'right',
                   prop: 'last_14_num',
                   width:
                     50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
@@ -462,6 +469,7 @@ export default {
               children: [
                 {
                   label: $t('$sales'),
+                  align: 'right',
                   prop: 'last_30_sales',
                   width:
                     60 * state.screenWidth > 80 ? 80 : 60 * state.screenWidth,
@@ -487,6 +495,7 @@ export default {
                 {
                   label: $t('$quantity'),
                   prop: 'last_30_num',
+                  align: 'right',
                   width:
                     50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
                   sortable: 'custom',
@@ -499,6 +508,7 @@ export default {
         },
         {
           label: $t('$reviewNum2'),
+          align: 'right',
           prop: 'review_num',
           width: 40 * state.screenWidth > 60 ? 60 : 40 * state.screenWidth,
           sortable: 'custom',
@@ -506,6 +516,7 @@ export default {
         },
         {
           label: $t('$evaluation'),
+          align: 'right',
           prop: 'review_rate',
           width: 40 * state.screenWidth > 60 ? 60 : 40 * state.screenWidth,
           sortable: 'custom',
@@ -513,6 +524,7 @@ export default {
         },
         {
           prop: 'shop_count',
+          align: 'right',
           width: 40 * state.screenWidth > 60 ? 60 : 40 * state.screenWidth,
           fitColumn: true,
           headerRender(h, scope) {
@@ -526,6 +538,7 @@ export default {
         },
         {
           prop: 'shop_fba_count',
+          align: 'right',
           fitColumn: true,
           width: 40 * state.screenWidth > 60 ? 60 : 40 * state.screenWidth,
           headerRender(h, scope) {
@@ -763,6 +776,9 @@ export default {
         state.showCategory = true
       })
     }
+    const submit = debounce(function () {
+      getData('search', '')
+    }, 500)
     return {
       ...toRefs(state),
       getAllAuthPro,
@@ -778,7 +794,8 @@ export default {
       getCategory,
       headerMethod,
       goToCompare,
-      handleCurrentChange
+      handleCurrentChange,
+      submit
     }
   }
 }

@@ -22,7 +22,7 @@
             @click="hideDialog"
             style="color: black; width: 120px"
           >
-            {{ $t('$confirm2') }}
+            {{ $t('$confirm') }}
           </el-button>
         </span>
       </template>

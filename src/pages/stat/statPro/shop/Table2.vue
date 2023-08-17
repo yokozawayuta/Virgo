@@ -157,29 +157,34 @@ export default {
           label: $t('$trend_index9'),
           minWidth: 60,
           fitColumn: true,
+          align: 'right',
           prop: 'price'
         },
         {
           label: $t('$hotShop_table14'),
           minWidth: 80,
+          align: 'right',
           fitColumn: true,
           prop: 'sales'
         },
         {
           label: $t('$hotShop_table15'),
           minWidth: 80,
+          align: 'right',
           fitColumn: true,
           prop: 'num'
         },
         {
           label: $t('$hotShop_table16'),
           minWidth: 80,
+          align: 'right',
           fitColumn: true,
           prop: 'sales_share'
         },
         {
           label: $t('$hotShop_table17'),
           minWidth: 80,
+          align: 'right',
           fitColumn: true,
           prop: 'num_share'
         },
@@ -243,6 +248,7 @@ export default {
       if (!props.isTag && props.market !== 'amazontree') {
         state.tableName.splice(8, 0, {
           label: $t('$hotShop_table18'),
+          align: 'right',
           width: 100,
           fitColumn: true,
           prop: 'hot_item_num'

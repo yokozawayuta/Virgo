@@ -48,7 +48,7 @@
       :title="$t('$stat_route_change')"
       width="600px"
       close-on-click-modal="false"
-      modal-class="n-dialog-warning"
+      modal-class="nint-dialog"
     >
       <div class="router-content">
         <span
@@ -222,6 +222,7 @@ export default {
           state.tableName.push({
             label: str,
             fitColumn: false,
+            align: 'right',
             width: str.length * 14,
             prop: 'data' + index,
             render(h, scope) {

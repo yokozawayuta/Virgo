@@ -47,7 +47,7 @@
   <!-- 成长要因 -->
   <el-dialog-v2
     :title="dialogTitle"
-    class="report-dialog report-dialog-dashboard"
+    modal-class="nint-dialog"
     v-model="showDialog"
     style="width: 800px"
     :append-to-body="true"
@@ -246,14 +246,25 @@ export default {
       {
         label: $t('$shop_detail_4'),
         prop: 'sales',
-        minWidth: '140',
+        align: 'right',
+        minWidth: '100',
         sortable: 'custom',
-        fitColumn: true
+        fitColumn: true,
+        headerRender(h, scope) {
+          return h(
+            <span class="render-header">
+              <span>{$t('$asinSalesUnit')}</span>
+              <span>{$t('$chanceLossp2')}</span>
+            </span>
+          )
+        }
       },
       {
         prop: 'sales_rise',
         sortable: 'custom',
+        align: 'right',
         minWidth: '150',
+        fitColumn: true,
         headerRender(h, scope) {
           return h(
             <span class="render-header">
@@ -270,12 +281,16 @@ export default {
       {
         label: $t('$dashboard_mom_sale_num'),
         prop: 'num',
-        minWidth: '70',
+        align: 'right',
+        fitColumn: true,
+        width: '110',
         sortable: 'custom'
       },
       {
         prop: 'sales_rise_rate',
         sortable: 'custom',
+        align: 'right',
+        fitColumn: true,
         minWidth: '110',
         headerRender(h, scope) {
           return h(
@@ -293,6 +308,8 @@ export default {
       {
         label: $t('$dashboard_category_rise'),
         prop: 'sales_share',
+        align: 'right',
+        fitColumn: true,
         sortable: 'custom',
         minWidth: '110',
         headerRender(h, scope) {
@@ -307,6 +324,8 @@ export default {
       {
         prop: 'sales_share_growth',
         sortable: 'custom',
+        align: 'right',
+        fitColumn: true,
         minWidth: '110',
         headerRender(h, scope) {
           return h(

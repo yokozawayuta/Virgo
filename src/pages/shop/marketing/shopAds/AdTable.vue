@@ -77,10 +77,12 @@ export default {
       },
       {
         label: $t('$shop_marketing_15'),
+        align: 'right',
         prop: 'hot_item_num'
       },
       {
         label: $t('$shop_marketing_16'),
+        align: 'right',
         prop: 'sales'
       },
       {
