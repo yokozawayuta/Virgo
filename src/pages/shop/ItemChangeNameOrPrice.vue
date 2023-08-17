@@ -32,7 +32,7 @@
           <el-form-item prop="Col.prop" :label="$t('$shop_url')">
             <el-input v-model="shopUrl" class="shop-input"></el-input>
           </el-form-item>
-          <span @click="getData('search', '')" class="shop-search">
+          <span @click="submit" class="shop-search">
             {{ $t('$search') }}
           </span>
         </el-form>
@@ -118,6 +118,8 @@
 <script>
 import { reactive, toRefs, ref, computed, nextTick, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+
+import { debounce } from 'lodash'
 
 import { getItemListTrack } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
@@ -298,6 +300,7 @@ export default {
         {
           label: state.market === 'amazon' ? $t('$price3') : $t('$price2'),
           prop: 'price',
+          align: 'right',
           width: 50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
           sortable: 'custom',
           fitColumn: true
@@ -388,6 +391,7 @@ export default {
                   label: $t('$sales'),
                   prop: 'last_7_sales',
                   sortable: 'custom',
+                  align: 'right',
                   width:
                     50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
                   fitColumn: true
@@ -396,6 +400,7 @@ export default {
                   label: $t('$quantity'),
                   prop: 'last_7_num',
                   sortable: 'custom',
+                  align: 'right',
                   width:
                     50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
                   fitColumn: true
@@ -405,6 +410,7 @@ export default {
             {
               label: $t('$14days'),
               prop: 'last_14',
+              align: 'right',
               headerRender(h, scope) {
                 return (
                   <span class="flex-container">
@@ -425,6 +431,7 @@ export default {
                 {
                   label: $t('$sales'),
                   prop: 'last_14_sales',
+                  align: 'right',
                   width:
                     50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
                   sortable: 'custom',
@@ -432,6 +439,7 @@ export default {
                 },
                 {
                   label: $t('$quantity'),
+                  align: 'right',
                   prop: 'last_14_num',
                   width:
                     50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
@@ -463,6 +471,7 @@ export default {
                 {
                   label: $t('$sales'),
                   prop: 'last_30_sales',
+                  align: 'right',
                   width:
                     50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
                   sortable: 'custom',
@@ -471,6 +480,7 @@ export default {
                 {
                   label: $t('$quantity'),
                   prop: 'last_30_num',
+                  align: 'right',
                   width:
                     50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
                   sortable: 'custom',
@@ -483,6 +493,7 @@ export default {
         {
           label: $t('$reviewNum2'),
           prop: 'review_num',
+          align: 'right',
           width: 50,
           sortable: 'custom',
           fitColumn: true
@@ -490,6 +501,7 @@ export default {
         {
           label: $t('$evaluation'),
           prop: 'review_rate',
+          align: 'right',
           width: 30,
           sortable: 'custom',
           fitColumn: true
@@ -712,6 +724,9 @@ export default {
       state.shopTitle = params.shop_title
       state.shopUrl = params.shop_url
     }
+    const submit = debounce(function () {
+      getData('search', '')
+    }, 500)
     return {
       ...toRefs(state),
       loading,
@@ -727,7 +742,8 @@ export default {
       headerMethod,
       getAllAuthPro,
       goToCompare,
-      handleCurrentChange
+      handleCurrentChange,
+      submit
     }
   }
 }

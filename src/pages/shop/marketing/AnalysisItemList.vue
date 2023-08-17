@@ -218,6 +218,7 @@ export default {
       {
         label: $t('$price2'),
         prop: 'price',
+        align: 'right',
         minWidth: 60
       },
       {
@@ -236,9 +237,15 @@ export default {
         }
       },
       { label: $t('$shop_tableName12'), prop: 'category_title', minWidth: 80 },
-      { label: $t('$shop_tableName12'), prop: 'now_rank', minWidth: 60 },
       {
         label: $t('$shop_tableName12'),
+        prop: 'now_rank',
+        minWidth: 60,
+        align: 'right'
+      },
+      {
+        label: $t('$shop_tableName12'),
+        align: 'right',
         prop: 'change_rank',
         minWidth: 60,
         render(h, scope) {
@@ -263,6 +270,7 @@ export default {
       },
       {
         label: $t('$shop_tableName13'),
+        align: 'right',
         prop: 'title_change_count',
         minWidth: 70,
         render(h, scope) {
@@ -278,6 +286,7 @@ export default {
       },
       {
         label: $t('$shop_tableName14'),
+        align: 'right',
         prop: 'price_change_count',
         minWidth: 70,
         render(h, scope) {
@@ -293,6 +302,7 @@ export default {
       },
       {
         label: $t('$shop_tableName15'),
+        align: 'right',
         prop: 'point_change_count',
         minWidth: 70,
         render(h, scope) {

@@ -230,7 +230,7 @@ export default {
             y: 'bottom'
           }
           mergedOption.grid.bottom = '50px'
-          mergedOption.grid.right = '10px'
+          mergedOption.grid.right = '30px'
           mergedOption.grid.left = '5%'
           setOption(mergedOption)
           init()

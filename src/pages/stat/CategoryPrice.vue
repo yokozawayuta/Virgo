@@ -222,6 +222,7 @@ export default {
           state.tableName.push({
             label: str,
             fitColumn: false,
+            align: 'right',
             width: str.length * 14,
             prop: 'data' + index,
             render(h, scope) {

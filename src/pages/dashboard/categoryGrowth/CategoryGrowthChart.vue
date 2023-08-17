@@ -106,12 +106,14 @@ export default {
       {
         label: $t('$dashboard_shopCategory_10'),
         prop: 'cid_path_title',
-        minWidth: '150'
+        minWidth: '140'
       },
       {
         label: $t('$dashboard_categoryGrowth_2'),
         prop: 'sales',
         minWidth: '120',
+        align: 'right',
+        fitColumn: true,
         sortable: 'custom'
       },
       {
@@ -120,7 +122,9 @@ export default {
             ? $t('$dashboard_categoryGrowth_3')
             : $t('$dashboard_categoryGrowth_4'),
         prop: 'sales_growth',
-        minWidth: '150',
+        minWidth: '160',
+        align: 'right',
+        fitColumn: true,
         sortable: 'custom'
       },
       {
@@ -130,12 +134,13 @@ export default {
             : $t('$dashboard_categoryGrowth_6'),
         prop: 'sales_growth_rate',
         minWidth: '70',
+        align: 'right',
+        fitColumn: true,
         sortable: 'custom'
       },
 
       {
         label: $t('$dashboard_info'),
-        prop: 'shop_title',
         minWidth: '50',
         render(h, row) {
           if (props.emptyReport) {

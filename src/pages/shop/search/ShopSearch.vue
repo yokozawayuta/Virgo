@@ -457,12 +457,14 @@ export default {
       {
         label: $t('$shop_search_51'),
         width: 60,
+        align: 'right',
         prop: 'price',
         fitColumn: true
       },
       {
         width: 80,
         prop: 'last_30_sales',
+        align: 'right',
         headerRender() {
           return (
             <div>
@@ -475,6 +477,7 @@ export default {
       },
       {
         width: 70,
+        align: 'right',
         prop: 'hot_item_sales',
         fitColumn: true
       },

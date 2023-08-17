@@ -592,6 +592,7 @@ export default defineComponent({
         behavior: 'smooth'
       })
     }
+
     watch(
       () => state.refresh,
       (newVal) => {

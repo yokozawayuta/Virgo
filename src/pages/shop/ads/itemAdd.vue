@@ -240,12 +240,14 @@ export default {
             label: $t('$oldPrice'),
             width: 120,
             prop: 'pre_price',
+            align: 'right',
             fitColumn: true
           },
           {
             label: $t('$newPrice'),
             width: 120,
             prop: 'after_price',
+            align: 'right',
             fitColumn: true,
             render(h, scope) {
               return (
@@ -345,6 +347,7 @@ export default {
             label: $t('$shop_now_item_price'),
             width: 100,
             prop: 'price',
+            align: 'right',
             fitColumn: true
           },
           {

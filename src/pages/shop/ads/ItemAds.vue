@@ -250,6 +250,7 @@ export default {
           const obj = {
             label: item.rank_name,
             minWidth: 70,
+            align: 'right',
             prop: 'rank' + index
           }
           state.tableName.push(obj)
@@ -259,17 +260,20 @@ export default {
         state.tableName.push(
           {
             label: $t('$shop_tableName1'),
+            align: 'right',
             minWidth: 100,
             prop: 'ads_type'
           },
           {
             label: $t('$shop_tableName2'),
             minWidth: 120,
+            align: 'right',
             prop: 'ads_title'
           },
           {
             label: $t('$shop_tableName3'),
             minWidth: 140,
+            align: 'right',
             prop: 'ads_url',
             render(h, scope) {
               return (

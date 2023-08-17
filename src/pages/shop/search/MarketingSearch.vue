@@ -798,6 +798,7 @@ export default {
         {
           label: $t('$shop_search_29'),
           width: 70 * state.screenWidth,
+          align: 'right',
           fitColumn: true,
           render(h, row) {
             return (
@@ -850,15 +851,18 @@ export default {
         {
           label: $t('$shop_search_33'),
           minWidth: 70,
+          align: 'right',
           prop: 'title_change_count'
         },
         {
           label: $t('$shop_search_34'),
           minWidth: 70,
+          align: 'right',
           prop: 'price_change_count'
         },
         {
           minWidth: 70,
+          align: 'right',
           prop: 'point_change_count',
           label: $t('$shop_search_35')
         },

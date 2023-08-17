@@ -17,7 +17,7 @@
       <div v-loading="loading" v-if="!noData">
         <ChartFrame
           :chartId="chartId"
-          @resize="resize"
+          @resize="resize1"
           class="n-margin-bottom20"
           :collapse="true"
         >
@@ -42,12 +42,7 @@
             <div class="margin-collapse"></div>
           </template>
         </ChartFrame>
-        <ChartFrame
-          :chartId="chartId"
-          @resize="resize1"
-          class="n-margin-bottom20"
-          :collapse="true"
-        >
+        <ChartFrame @resize="resize" class="n-margin-bottom20" :collapse="true">
           <template #btns>
             <span></span>
           </template>
@@ -133,8 +128,8 @@ export default {
       },
       grid: {
         top: 40,
-        left: 120,
-        containLabel: false
+        left: 40,
+        containLabel: true
       },
       tooltip: {
         confine: true,
@@ -239,7 +234,7 @@ export default {
       getOption: getOption1,
       setOption: setOption1,
       init,
-      resize
+      resize: resize1
     } = useChart({
       type: 'pie',
       id: 'pieId'
@@ -250,7 +245,7 @@ export default {
       getOption,
       setOption,
       init: init1,
-      resize: resize1
+      resize
     } = useChart({
       type: 'bar',
       id: 'barId'
