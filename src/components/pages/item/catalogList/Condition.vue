@@ -2,7 +2,7 @@
   <ConditionFrame>
     <el-row :gutter="10">
       <el-col :span="8">
-        <ItemAddCatalog />
+        <ItemAddCatalog @closeRename="closeRename" />
       </el-col>
       <el-col :span="8">
         <ItemFilterCatalogByWord />
@@ -71,7 +71,8 @@ export default defineComponent({
     ItemFilterCatalogByWord,
     ItemAddCatalog
   },
-  setup() {
+  emits: ['closeRename'],
+  setup(_, { emit }) {
     const router = useRouter()
     const route = useRoute()
     const state = reactive({
@@ -81,8 +82,12 @@ export default defineComponent({
       const mall = state.market !== 'rakuten' ? { Cpage: state.market } : {}
       router.push({ name, state: param, query: { ...mall, ...param } })
     }
+    const closeRename = () => {
+      emit('closeRename')
+    }
     return {
       linkTo,
+      closeRename,
       ...toRefs(state)
     }
   }
