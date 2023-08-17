@@ -176,7 +176,7 @@ export default {
       option.yAxis.nameRotate = 90
       option.yAxis.nameLocation = 'middle'
       option.yAxis.boundaryGap = false
-      option.grid.left = 120
+      option.grid.left = 60
       state.legend = legend
 
       mergeOption(option)

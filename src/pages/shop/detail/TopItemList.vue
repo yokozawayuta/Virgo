@@ -298,7 +298,7 @@ export default {
           label: $t('$shop_last_point'),
           prop: 'point',
           sortable: 'custom',
-          minWidth: 50,
+          minWidth: 60,
           headerRender(h, scope) {
             if (state.market === 'rakuten') {
               return h(

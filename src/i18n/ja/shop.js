@@ -239,7 +239,7 @@ const detail = {
   $shop_detail_1: '日時',
   $shop_detail_2: '検索',
   $shop_detail_3: 'リスト',
-  $shop_detail_4: '売上指数（千円）',
+  $shop_detail_4: '売上指数(千円)',
   $shop_detail_5:
     'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
   $shop_detail_6: '上昇指数',

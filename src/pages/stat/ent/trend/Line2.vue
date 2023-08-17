@@ -124,8 +124,7 @@ export default {
         }
       },
       grid: {
-        left: 80,
-        containLabel: true
+        left: 100
       },
       xAxis: { data: [] },
       series: []

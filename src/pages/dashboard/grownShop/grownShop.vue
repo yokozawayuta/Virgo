@@ -224,7 +224,7 @@ export default {
       {
         label: $t('$shop_search_5'),
         prop: 'shop_title',
-        minWidth: '180',
+        minWidth: '100',
         render(h, scope) {
           if (scope.shop_url) {
             return h(
@@ -246,14 +246,14 @@ export default {
       {
         label: $t('$shop_detail_4'),
         prop: 'sales',
-        minWidth: '120',
+        minWidth: '140',
         sortable: 'custom',
         fitColumn: true
       },
       {
         prop: 'sales_rise',
         sortable: 'custom',
-        minWidth: '120',
+        minWidth: '150',
         headerRender(h, scope) {
           return h(
             <span class="render-header">
@@ -270,13 +270,13 @@ export default {
       {
         label: $t('$dashboard_mom_sale_num'),
         prop: 'num',
-        minWidth: '80',
+        minWidth: '70',
         sortable: 'custom'
       },
       {
         prop: 'sales_rise_rate',
         sortable: 'custom',
-        minWidth: '100',
+        minWidth: '110',
         headerRender(h, scope) {
           return h(
             <div class="render-header">
@@ -294,7 +294,7 @@ export default {
         label: $t('$dashboard_category_rise'),
         prop: 'sales_share',
         sortable: 'custom',
-        minWidth: '100',
+        minWidth: '110',
         headerRender(h, scope) {
           return h(
             <div class="render-header">
@@ -307,7 +307,7 @@ export default {
       {
         prop: 'sales_share_growth',
         sortable: 'custom',
-        minWidth: '100',
+        minWidth: '110',
         headerRender(h, scope) {
           return h(
             <div class="render-header">

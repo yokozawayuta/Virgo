@@ -106,7 +106,7 @@ export default {
       {
         label: $t('$dashboard_shopCategory_10'),
         prop: 'cid_path_title',
-        minWidth: '150'
+        minWidth: '140'
       },
       {
         label: $t('$dashboard_categoryGrowth_2'),
@@ -120,7 +120,7 @@ export default {
             ? $t('$dashboard_categoryGrowth_3')
             : $t('$dashboard_categoryGrowth_4'),
         prop: 'sales_growth',
-        minWidth: '150',
+        minWidth: '160',
         sortable: 'custom'
       },
       {
