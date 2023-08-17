@@ -5,7 +5,7 @@
       :title="$t('$caution')"
       width="600px"
       :before-close="hideDialog"
-      modal-class="n-dialog-warning"
+      modal-class="nint-dialog"
       @keyup.enter="setNoticeItems"
     >
       <span v-if="checkedName.length == 1">
@@ -18,16 +18,11 @@
       <span>{{ $t('$confirmNoticeItem') }}</span>
       <template #footer>
         <span class="">
-          <el-button class="q-mr-md" @click="hideDialog" style="width: 120px">
-            Cancel
+          <el-button class="" @click="hideDialog">
+            {{ $t('$cancel') }}
           </el-button>
-          <el-button
-            class="q-ml-md"
-            type="primary"
-            @click="setNoticeItems"
-            style="width: 120px"
-          >
-            OK
+          <el-button class="active" @click="setNoticeItems">
+            {{ $t('$confirm') }}
           </el-button>
         </span>
       </template>

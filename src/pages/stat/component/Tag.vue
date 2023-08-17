@@ -68,7 +68,7 @@
     width="688px"
     align-center
     @close="closeDialog"
-    modal-class="n-dialog-warning"
+    modal-class="nint-dialog"
   >
     <template #header>
       <div class="dialogTitle">{{ tagGroupTitle }}</div>

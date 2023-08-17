@@ -58,13 +58,13 @@
 import { computed, reactive, toRefs, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
+import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
 import imgURL from 'src/assets/img/sample_img_4@1x.png'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { getSmallImg } from 'src/util/index.js'
-import { messageBox } from 'src/util/messagebox'
 import { numFormat } from 'src/util/numFormat'
 
 import NTable from 'src/components/NTable.vue'
@@ -301,8 +301,12 @@ export default {
         props.data.info.market === 'rakuten' &&
         (!getAllAuthPro('ItemController') || getAllAuthPro('ItemInvisible'))
       ) {
-        messageBox($t('$dashboard_newItem_17'))
-        return
+        return ElMessage({
+          showClose: true,
+          message: $t('$dashboard_newItem_17'),
+          type: 'error',
+          duration: 0
+        })
       }
 
       if (
@@ -310,8 +314,12 @@ export default {
         (!getAllAuthPro('ItemController') ||
           getAllAuthPro('YahooItemInvisible'))
       ) {
-        messageBox($t('$dashboard_newItem_17'))
-        return
+        return ElMessage({
+          showClose: true,
+          message: $t('$dashboard_newItem_17'),
+          type: 'error',
+          duration: 0
+        })
       }
       if (props.reportType === 5) {
         const params = {

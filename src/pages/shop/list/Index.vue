@@ -140,13 +140,13 @@
       v-if="activeTab === 'shop'"
     ></Compare>
 
-    <NDialog
+    <el-dialog-v2
       @keyup.enter="addNoticeShop"
       v-model="dialogShow"
       style="width: 360px"
-      :show-close="false"
+      :show-close="true"
       top="30vh"
-      modal-class="n-dialog-warning"
+      modal-class="nint-dialog"
       :modal="false"
     >
       <template #header>
@@ -182,16 +182,18 @@
         <el-button @click="cancelDialog('dialogShow')">
           {{ $t('$cancel') }}
         </el-button>
-        <el-button @click="addNoticeShop">{{ $t('$confirm') }}</el-button>
+        <el-button @click="addNoticeShop" class="active">
+          {{ $t('$confirm') }}
+        </el-button>
       </template>
-    </NDialog>
-    <NDialog
+    </el-dialog-v2>
+    <el-dialog-v2
       @keyup.enter="deleteNoticeShop"
       v-model="deleteDialogShow"
-      modal-class="n-dialog-warning"
+      modal-class="nint-dialog"
       :modal="false"
       style="width: 360px"
-      :show-close="false"
+      :show-close="true"
       top="30vh"
     >
       <template #header>
@@ -204,17 +206,19 @@
         <el-button @click="cancelDialog('deleteDialogShow')">
           {{ $t('$cancel') }}
         </el-button>
-        <el-button @click="deleteNoticeShop">{{ $t('$confirm') }}</el-button>
+        <el-button @click="deleteNoticeShop" class="active">
+          {{ $t('$confirm') }}
+        </el-button>
       </template>
-    </NDialog>
+    </el-dialog-v2>
 
-    <NDialog
+    <el-dialog-v2
       @keyup.enter="apiDialogBtnFunc"
       v-model="apiDialogShow"
       style="width: 360px"
-      :show-close="false"
+      :show-close="true"
       top="30vh"
-      modal-class="n-dialog-warning"
+      modal-class="nint-dialog"
       :modal="false"
     >
       <template #header>
@@ -225,9 +229,11 @@
       </div>
       <div class="dialog-text" v-else>{{ apiDialogMsg }}</div>
       <template #footer>
-        <el-button @click="apiDialogBtnFunc">{{ $t('$confirm') }}</el-button>
+        <el-button @click="apiDialogBtnFunc" class="active">
+          {{ $t('$confirm') }}
+        </el-button>
       </template>
-    </NDialog>
+    </el-dialog-v2>
   </div>
 </template>
 <script>
@@ -251,7 +257,6 @@ import store from 'src/store/index.js'
 
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
-import NDialog from 'src/components/NDialog'
 import NInputWithBtn from 'src/components/NInputWithBtn'
 import ResultFrame from 'src/components/ResultFrame'
 
@@ -266,7 +271,6 @@ export default {
     NInputWithBtn,
     NButton,
     ResultFrame,
-    NDialog,
     Compare,
     NoticeShopTable,
     MarkeingTable
@@ -669,7 +673,6 @@ export default {
 }
 
 .dialog-title {
-  text-align: center;
   width: 100%;
 }
 

@@ -4,7 +4,7 @@
       v-model="showDialog"
       :title="markerObj.maker_title"
       width="800px"
-      :show-close="false"
+      :show-close="true"
     >
       <div class="select-content">
         <a class="input-title">{{ $t('$stat_right_maker') }}</a>

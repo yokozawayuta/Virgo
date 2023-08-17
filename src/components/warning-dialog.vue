@@ -5,7 +5,7 @@
     :title="title"
     top="30vh"
     :append-to-body="true"
-    modal-class="n-dialog-warning"
+    modal-class="nint-dialog"
     :modal="false"
     v-bind="$attrs"
   >

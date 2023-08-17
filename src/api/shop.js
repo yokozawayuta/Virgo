@@ -1,9 +1,5 @@
 import { _post } from 'boot/axios'
 
-import { $t } from 'src/boot/i18n'
-import { messageBox } from 'src/util/messagebox'
-
-import Validator from './validator'
 export const SHOP_URL = {
   NOTICESHOPLIST: '/shop/get-notice-shop-list',
   ORDERSHOP: '/shop/order-shop',
@@ -36,38 +32,6 @@ export function addNoticeShop(params) {
 }
 
 export function getShopTrendSales(params) {
-  const rules = [
-    {
-      key: 'platform_shop_codes',
-      rules: ['noEmptyArr'],
-      errorHandle: 'linkToParamsMissing'
-    },
-    {
-      key: 'date_start',
-      rules: ['dateIsSameOrBefore'],
-      params: ['date_start', 'date_end'],
-      errorHandle: () => {
-        messageBox($t('$compare_info7'))
-      }
-    }
-  ]
-
-  if (params.date_type === 'day') {
-    rules.push({
-      key: 'date_start',
-      rules: ['dayRangIn14Month'],
-      params: ['date_start', 'date_end'],
-      errorHandle: () => {
-        messageBox($t('$compare_info5'))
-      }
-    })
-  }
-
-  const validator = new Validator(rules, params)
-  const result = validator.validate()
-  if (!result) {
-    return Promise.reject() // need catch the error   like api().then().catch(()=>{ //do nothing //})
-  }
   return _post(SHOP_URL.GETSHOPTRENDSALES, params)
 }
 
@@ -83,26 +47,6 @@ export function searchShop(params) {
 }
 
 export function getStrategyCompare(params) {
-  const rules = [
-    {
-      key: 'platform_shop_codes',
-      rules: ['noEmptyArr'],
-      errorHandle: 'linkToParamsMissing'
-    },
-    {
-      key: 'date_start',
-      rules: ['dateIsSameOrBefore'],
-      params: ['date_start', 'date_end'],
-      errorHandle: () => {
-        messageBox($t('$compare_info7'))
-      }
-    }
-  ]
-  const validator = new Validator(rules, params)
-  const result = validator.validate()
-  if (!result) {
-    return Promise.reject()
-  }
   return _post(SHOP_URL.STRATEGYCOMPARE, params)
 }
 export function getShopDetail(params) {
@@ -116,26 +60,6 @@ export async function getShopTitle(params) {
   return res
 }
 export function getCategorySales(params) {
-  const rules = [
-    {
-      key: 'platform_shop_code',
-      rules: ['noEmpty'],
-      errorHandle: 'linkToParamsMissing'
-    },
-    {
-      key: 'date_start',
-      rules: ['dateIsSameOrBefore'],
-      params: ['date_start', 'date_end'],
-      errorHandle: () => {
-        messageBox($t('$compare_info7'))
-      }
-    }
-  ]
-  const validator = new Validator(rules, params)
-  const result = validator.validate()
-  if (!result) {
-    return Promise.reject()
-  }
   return _post(SHOP_URL.CATEGORYSALES, params)
 }
 export function getNoticeInfo(params) {

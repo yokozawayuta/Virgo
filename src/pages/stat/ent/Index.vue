@@ -2,7 +2,7 @@
   <!-- <div class="condition-history" @click="openDialog">
     <i class="fas fa-history"></i>
   </div> -->
-  <!-- <el-dialog-v2 v-model="showDialog" title="" width="800px" :show-close="false">
+  <!-- <el-dialog-v2 v-model="showDialog" title="" width="800px" :show-close="true">
     <p
       @click="selectCondition(item)"
       v-for="(item, index) in consitionlist"

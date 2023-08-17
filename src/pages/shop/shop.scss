@@ -137,33 +137,7 @@
   font-size: 14px;
   font-weight: 500;
 }
-.compare-dialog {
-  .el-dialog__body {
-    padding: 12px 21px;
-    font-size: 12px;
-    text-align: left !important;
-    p {
-      margin-bottom: 0px;
-      color: #000;
-    }
-    .red {
-      color: rgb(255, 0, 0);
-    }
-    .center {
-      width: 100%;
-      text-align: center;
-    }
-  }
-  .popu-button {
-    display: inline-block;
-    background-image: linear-gradient(to bottom, #f0ad4e 0%, #eb9316 100%);
-    background-repeat: repeat-x;
 
-    width: 121px;
-    height: 33px;
-    margin-top: 12px;
-  }
-}
 .shop-pagination-content {
   display: flex;
   flex-flow: row nowrap;

@@ -5,7 +5,7 @@
       :title="$t('$caution')"
       width="400px"
       :before-close="hideDialog"
-      modal-class="n-dialog-warning delete-notice-item"
+      modal-class="nint-dialog delete-notice-item"
       @keyup.enter="delCatalog"
     >
       <div v-for="(item, index) in checked" :key="item.catalog_title">
@@ -18,7 +18,7 @@
           <span class="add-text">
             {{
               itemList[index].can_delete_item_count * 1 +
-              itemList[index].cannot_delete_item_count
+              itemList[index].cannot_delete_item_count * 1
             }}
           </span>
           {{ $t('$deleteNoticeItem5') }}
@@ -42,15 +42,10 @@
       </div>
       <template #footer>
         <span class="">
-          <el-button class="q-mr-md" @click="hideDialog" style="width: 120px">
+          <el-button class="" @click="hideDialog">
             {{ $t('$cancel') }}
           </el-button>
-          <el-button
-            class="q-ml-md"
-            type="primary"
-            @click="delCatalog"
-            style="width: 120px"
-          >
+          <el-button class="active" @click="delCatalog">
             {{ $t('$confirm') }}
           </el-button>
         </span>
