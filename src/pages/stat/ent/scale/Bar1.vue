@@ -133,7 +133,6 @@ export default {
           return html
         }
       },
-      grid: {},
       yAxis: { data: [] },
       series: []
     }

@@ -198,15 +198,18 @@ export default {
       })
       oriOption.yAxis = {
         ...oriOption.yAxis,
-        name: $t('$asinSalesUnit'),
+        name:
+          valueKey === 'sales' ? $t('$asinSalesUnit') : $t('$shop_detail_33'),
         nameRotate: 90,
         nameTextStyle: {
-          padding: [0, 0, 60, 0]
+          padding: [0, 0, 40, 0]
         },
         nameLocation: 'middle',
         boundaryGap: false
       }
       oriOption.grid = {
+        right: '2%',
+        left: 100,
         containLabel: false
       }
       useObj.setOption(oriOption)

@@ -765,7 +765,7 @@ export default {
       state.tableNameList = [
         {
           label: $t('$shop_search_25'),
-          minWidth: 150,
+          minWidth: 120,
           render(h, row) {
             return h(
               <div>
@@ -782,12 +782,12 @@ export default {
 
         {
           label: $t('$shop_search_26'),
-          minWidth: 150,
+          minWidth: 120,
           prop: 'main_category_title'
         },
         {
           label: $t('$shop_search_27'),
-          width: 50,
+          width: 60,
           prop: 'region'
         },
         {

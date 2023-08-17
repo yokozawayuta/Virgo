@@ -159,7 +159,7 @@ export default {
         },
         {
           label: $t('$stat_item_name'),
-          minWidth: 140,
+          minWidth: 120,
           render(h, scope) {
             return (
               <div style="display:flex;flex-flow: column; alige-item: flex-start;justify-content:flex-start;">
@@ -213,7 +213,7 @@ export default {
         },
         {
           label: $t('$trend_table4'),
-          width: 60,
+          width: 70,
           fitColumn: true,
           prop: 'sales',
           headerRender(h, scope) {
@@ -233,24 +233,24 @@ export default {
         },
         {
           label: $t('$stat_sales_num_price'),
-          width: 50,
+          width: 60,
           prop: 'num',
           fitColumn: true
         },
         {
           label: $t('$stat_sales_share'),
-          width: 50,
+          width: 70,
           fitColumn: true,
           prop: 'sales_share'
         },
         {
           label: $t('$stat_num_share'),
-          width: 50,
+          width: 70,
           fitColumn: true,
           prop: 'num_share'
         },
         {
-          width: 50,
+          width: 60,
           prop: 'review_num',
           fitColumn: true,
           headerRender(h, scope) {

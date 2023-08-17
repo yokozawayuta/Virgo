@@ -161,6 +161,7 @@ export default {
       const mergedOption = getOption()
       const height = getLegendHeight()
       mergedOption.grid.bottom = height
+      mergedOption.grid.left = 80
       const div = document.getElementById(state.chartId + 'line1')
       div.style.height = div.style.height.replace('px', '') * 1 + height + 'px'
       setOption(mergedOption)

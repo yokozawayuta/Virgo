@@ -131,13 +131,13 @@ export default {
         show: true,
         bottom: 10
       }
-      mergedOption.grid.bottom = '30px'
-      mergedOption.grid.containLabel = true
+      mergedOption.grid.bottom = '100px'
+      mergedOption.grid.left = 110
+      mergedOption.grid.containLabel = false
       mergedOption.yAxis = {
         ...mergedOption.yAxis,
         name: $t('$asinSalesUnit'),
         nameRotate: 90,
-        nameGap: 60,
         nameLocation: 'middle',
         boundaryGap: false
       }

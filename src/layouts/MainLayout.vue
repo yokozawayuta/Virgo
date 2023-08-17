@@ -446,7 +446,7 @@
       :class="['container', 'mbgBlue']"
       v-if="error === 'expired'"
     >
-      <q-page class="q-pb-md">
+      <q-page class="page-padding">
         <ErrorExpired />
       </q-page>
     </q-page-container>
@@ -455,7 +455,7 @@
       :class="['container', 'mbgBlue']"
       v-else-if="error === 'error'"
     >
-      <q-page class="q-pb-md">
+      <q-page class="page-padding">
         <Error />
       </q-page>
     </q-page-container>
@@ -464,13 +464,13 @@
       :class="['container', 'mbgBlue']"
       v-else-if="error === 'noAuth'"
     >
-      <q-page class="q-pb-md">
+      <q-page class="page-padding">
         <ErrorNoAuth />
       </q-page>
     </q-page-container>
 
     <q-page-container :class="['container', 'mbgWhite']" v-else>
-      <q-page class="q-mb-md margin-bottom40">
+      <q-page class="page-padding">
         <router-view v-if="$route.fullPath.includes('stat')" />
         <router-view v-else :key="$route.fullPath" />
       </q-page>
@@ -1204,10 +1204,6 @@ export default {
   padding-right: 19px;
 }
 
-.container {
-  padding-bottom: 39px !important;
-}
-
 .logo {
   height: 30px;
 }
@@ -1367,5 +1363,8 @@ export default {
 
 .mbgWhite {
   background: #f6f5f6;
+}
+.page-padding {
+  padding-bottom: 40px;
 }
 </style>

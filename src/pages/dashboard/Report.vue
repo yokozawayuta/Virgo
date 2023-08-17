@@ -147,28 +147,29 @@
       :title="$t('$dashboard_reportFrame_23')"
       :append-to-body="true"
       class="report-dialog report-dialog-dashboard"
+      :key="settingVisible"
     >
       <!-- put 《condition》 here!!!!!!!!!-->
       <ShopCategoryCondition
-        v-if="reportType === 1 && settingVisible"
+        v-if="reportType === 1"
         :defaultCondition="defaultCondition"
         :emptyReport="emptyReport"
         :fakeDateType="fakeDateType"
         ref="ref1"
       ></ShopCategoryCondition>
       <TitleTrackCondition
-        v-if="(reportType === 7 || reportType === 8) && settingVisible"
+        v-if="reportType === 7 || reportType === 8"
         :defaultCondition="defaultCondition"
         :reportType="reportType"
         :ref="'ref' + reportType"
       ></TitleTrackCondition>
       <GrownShopCondition
-        v-if="reportType === 2 && settingVisible"
+        v-if="reportType === 2"
         :defaultCondition="defaultCondition"
         :ref="'ref' + reportType"
       ></GrownShopCondition>
       <ShopCompetitionCondition
-        v-if="reportType === 3 && settingVisible"
+        v-if="reportType === 3"
         :defaultCondition="defaultCondition"
         :emptyReport="emptyReport"
         :fakeDateType="fakeDateType"
@@ -176,14 +177,14 @@
       ></ShopCompetitionCondition>
 
       <NewRankOrHotItemCondition
-        v-if="(reportType === 5 || reportType === 6) && settingVisible"
+        v-if="reportType === 5 || reportType === 6"
         :defaultCondition="defaultCondition"
         :reportType="reportType"
         :ref="'ref' + reportType"
       ></NewRankOrHotItemCondition>
 
       <CategoryGrowthCondition
-        v-if="reportType === 4 && settingVisible"
+        v-if="reportType === 4"
         :defaultCondition="defaultCondition"
         :ref="'ref' + reportType"
       ></CategoryGrowthCondition>
@@ -358,14 +359,14 @@ export default {
   },
   setup(props, { emit }) {
     const type2TitleMap = {
-      1: '【 ' + $t('$dashboard_report_1') + '】',
-      2: '【 ' + $t('$dashboard_report_2') + '】',
-      3: '【 ' + $t('$dashboard_report_3') + '】',
-      4: '【 ' + $t('$dashboard_report_4') + '】',
-      5: '【 ' + $t('$dashboard_report_5') + '】',
-      6: '【 ' + $t('$dashboard_report_6') + '】',
-      7: '【 ' + $t('$dashboard_report_7') + '】',
-      8: '【 ' + $t('$dashboard_report_8') + '】'
+      1: '【' + $t('$dashboard_report_1') + '】',
+      2: '【' + $t('$dashboard_report_2') + '】',
+      3: '【' + $t('$dashboard_report_3') + '】',
+      4: '【' + $t('$dashboard_report_4') + '】',
+      5: '【' + $t('$dashboard_report_5') + '】',
+      6: '【' + $t('$dashboard_report_6') + '】',
+      7: '【' + $t('$dashboard_report_7') + '】',
+      8: '【' + $t('$dashboard_report_8') + '】'
     }
 
     // 如果传入reportId 就是有条件已生成的report 否则就是一个空report

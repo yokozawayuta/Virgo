@@ -29,7 +29,7 @@
     <p>
       {{ $t('$stat_add_shop_title3') }}
       <span class="red">{{ shopNum }}</span>
-      {{ $t('$stat_add_shop_title4') }}
+      {{ $t('$stat_add_shop_title17') }}
     </p>
     <p>{{ $t('$stat_sure_add') }}</p>
     <template #footer>

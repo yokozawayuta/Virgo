@@ -235,11 +235,10 @@ export default {
       }
       mergedOption.legend = {
         show: true,
-
         bottom: 10
       }
       mergedOption.grid.bottom = '50px'
-      mergedOption.grid.right = 0
+      mergedOption.grid.right = 20
       mergedOption.yAxis = {
         ...mergedOption.yAxis,
         name: $t('$asinSalesUnit'),

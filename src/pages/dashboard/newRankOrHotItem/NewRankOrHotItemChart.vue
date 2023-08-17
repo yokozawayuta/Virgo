@@ -154,13 +154,13 @@ export default {
       {
         label: $t('$dashboard_shopCategory_10'),
         prop: 'cid_name',
-        width: 120
+        width: 110
       },
 
       {
         label: $t('$dashboard_newItem_1'),
         prop: 'shop_title',
-        width: 120
+        width: 110
       },
 
       {
@@ -178,18 +178,20 @@ export default {
       },
       {
         prop: 'last_7_days_sales_index',
-
         sortable: 'custom',
-        width: 110,
+        width: 160,
         fitColumn: true,
         headerRender(h, row) {
           return (
             <div>
               <span>{$t('$dashboard_newItem_4')}</span>
               <br />
-              <span>{$t('$dashboard_newItem_5')}</span>
+              <span>
+                {$t('$dashboard_newItem_5')}
+                {$t('$dashboard_newItem_6')}
+              </span>
               <br />
-              <span>{$t('$dashboard_newItem_6')}</span>
+              <span></span>
             </div>
           )
         }
@@ -204,7 +206,7 @@ export default {
       {
         label: $t('$dashboard_newItem_8'),
         prop: 'rank_date',
-        width: 110,
+        width: 120,
         fitColumn: true
       },
       {
