@@ -83,7 +83,6 @@ export default defineComponent({
   injects: ['showDialog', 'refresh'],
   emits: ['reset'],
   setup(prop, { emit }) {
-    console.log(prop.itemList)
     const route = useRoute()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
@@ -139,4 +138,3 @@ export default defineComponent({
   }
 })
 </script>
-<style scoped lang="scss"></style>

@@ -524,7 +524,6 @@ export default defineComponent({
     const cidPath = route?.query?.cid_path
     if (cidPath) {
       const pathCount = (cidPath.match(/@/g) || []).length
-      console.log(pathCount, 4654646)
       if (pathCount === 6) {
         state.isShowLv2 = true
         state.isShowLv3 = true

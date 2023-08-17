@@ -64,15 +64,21 @@ export default defineComponent({
     }
 
     const handleFilterItem = (name) => {
-      emit('search', removeProtocol(state.filterWordRef))
-      const catalogName = state.filterWordRef
-        ? removeProtocol(state.filterWordRef)
-        : ''
-      router.push({
-        name,
-        state: { catalogName },
-        query: urlParams.value
-      })
+      const asinPattern = /^[A-Z0-9]{10}$/
+      const isAsin = asinPattern.test(state.filterWordRef)
+      if (isAsin) {
+        emit('asin', state.filterWordRef)
+      } else {
+        emit('search', removeProtocol(state.filterWordRef))
+        const catalogName = state.filterWordRef
+          ? removeProtocol(state.filterWordRef)
+          : ''
+        router.push({
+          name,
+          state: { catalogName },
+          query: urlParams.value
+        })
+      }
     }
 
     const removeProtocol = (word) => {

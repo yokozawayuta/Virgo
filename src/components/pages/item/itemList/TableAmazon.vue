@@ -205,6 +205,8 @@ export default defineComponent({
       ngList: inject('ngList'),
       myCurPage: null,
       compareRef: null,
+      isAsin: false,
+      filterData: [],
       tableName: [
         // asin
         {
@@ -938,16 +940,16 @@ export default defineComponent({
         const itemListData = await getItemListData()
         download(itemListData, info)
       } else if (type === 'search') {
-        const asinPattern = /^[A-Z0-9]{10}$/
-        const isAsin = asinPattern.test(info)
-        if (isAsin) {
-          //
-        } else {
-          params.title = info
-          nextTick(() => {
-            queryData(1, true)
-          })
-        }
+        params.title = info
+        nextTick(() => {
+          queryData(1, true)
+        })
+      } else if (type === 'asin') {
+        params.title = info
+        params.asin = info
+        nextTick(() => {
+          queryData(1, true)
+        })
       }
     }
 
@@ -1110,11 +1112,7 @@ export default defineComponent({
     }
 
     const isCancel = () => {
-      if (route.query?.catalogName) {
-        return true
-      } else {
-        return false
-      }
+      return !!route.query?.catalogName
     }
     const {
       loading,
