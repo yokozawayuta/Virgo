@@ -59,7 +59,7 @@ export default {
       }
     )
     async function init(cidPath = prop.cidPath) {
-      open()
+      open({ noMark: true })
       state.categoryList = []
       if (cidPath === '') {
         // 取一级类目
@@ -118,7 +118,7 @@ export default {
     init()
 
     async function changeCategoey(cidPath, list, level) {
-      open()
+      open({ noMark: true })
       let cid = ''
       state.categoryList.splice(level, state.categoryList.length)
       if (state.categoryList.length === 5) {

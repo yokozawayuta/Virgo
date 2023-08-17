@@ -1,7 +1,7 @@
 let num = 0
-function open() {
+function open(option) {
   if (num === 0) {
-    createLoading()
+    createLoading(option)
   }
   num++
 }
@@ -12,17 +12,22 @@ function close() {
   }
 }
 
-function createLoading() {
+function createLoading(option) {
   let dom = document.getElementById('loaderWrapper')
   if (dom) {
     return
   }
   dom = document.createElement('div')
   dom.id = 'loaderWrapper'
+  const { noMark } = option || {}
+  if (noMark) {
+    dom.style = 'background:unset !important'
+  }
   const dom2 = document.createElement('div')
   dom2.id = 'loader'
   dom.appendChild(dom2)
-  document.body.appendChild(dom)
+  const mainDom = document.getElementsByClassName('q-page')[0]
+  mainDom.appendChild(dom)
 }
 
 function deleteLoading() {
