@@ -893,12 +893,13 @@ a {
 }
 
 #loaderWrapper {
-  height: 100vh;
-  left: 0;
-  position: fixed;
+  position: absolute;
   top: 0;
-  width: 100vw;
+  left: -19px;
+  bottom: 0;
+  right: -19px;
   z-index: 999999999999;
+  background-color: rgba(255, 255, 255, 0.8);
 }
 
 @keyframes spin {
@@ -930,7 +931,7 @@ a {
   margin-bottom: 40px;
 }
 .el-loading-mask {
-  background: rgba(255, 255, 255, 0) !important;
+  // background: rgba(255, 255, 255, 0) !important;
 }
 .el-loading-spinner .path {
   stroke: #0d54ac !important;

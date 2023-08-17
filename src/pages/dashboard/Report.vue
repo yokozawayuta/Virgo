@@ -147,28 +147,29 @@
       :title="$t('$dashboard_reportFrame_23')"
       :append-to-body="true"
       class="report-dialog report-dialog-dashboard"
+      :key="settingVisible"
     >
       <!-- put 《condition》 here!!!!!!!!!-->
       <ShopCategoryCondition
-        v-if="reportType === 1 && settingVisible"
+        v-if="reportType === 1"
         :defaultCondition="defaultCondition"
         :emptyReport="emptyReport"
         :fakeDateType="fakeDateType"
         ref="ref1"
       ></ShopCategoryCondition>
       <TitleTrackCondition
-        v-if="(reportType === 7 || reportType === 8) && settingVisible"
+        v-if="reportType === 7 || reportType === 8"
         :defaultCondition="defaultCondition"
         :reportType="reportType"
         :ref="'ref' + reportType"
       ></TitleTrackCondition>
       <GrownShopCondition
-        v-if="reportType === 2 && settingVisible"
+        v-if="reportType === 2"
         :defaultCondition="defaultCondition"
         :ref="'ref' + reportType"
       ></GrownShopCondition>
       <ShopCompetitionCondition
-        v-if="reportType === 3 && settingVisible"
+        v-if="reportType === 3"
         :defaultCondition="defaultCondition"
         :emptyReport="emptyReport"
         :fakeDateType="fakeDateType"
@@ -176,14 +177,14 @@
       ></ShopCompetitionCondition>
 
       <NewRankOrHotItemCondition
-        v-if="(reportType === 5 || reportType === 6) && settingVisible"
+        v-if="reportType === 5 || reportType === 6"
         :defaultCondition="defaultCondition"
         :reportType="reportType"
         :ref="'ref' + reportType"
       ></NewRankOrHotItemCondition>
 
       <CategoryGrowthCondition
-        v-if="reportType === 4 && settingVisible"
+        v-if="reportType === 4"
         :defaultCondition="defaultCondition"
         :ref="'ref' + reportType"
       ></CategoryGrowthCondition>

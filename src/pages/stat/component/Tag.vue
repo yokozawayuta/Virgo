@@ -264,6 +264,7 @@ p {
 .dialogContent {
   align-items: center;
   display: flex;
+  margin-bottom: 10px;
 
   :deep(.el-input) {
     height: 30px;
@@ -294,6 +295,7 @@ p {
     font-size: 13px;
     margin-bottom: 10px;
     width: 33%;
+    text-align: left;
 
     &:hover {
       text-decoration: underline;
