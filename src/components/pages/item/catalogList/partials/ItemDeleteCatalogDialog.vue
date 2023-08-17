@@ -18,7 +18,7 @@
           <span class="add-text">
             {{
               itemList[index].can_delete_item_count * 1 +
-              itemList[index].cannot_delete_item_count
+              itemList[index].cannot_delete_item_count * 1
             }}
           </span>
           {{ $t('$deleteNoticeItem5') }}

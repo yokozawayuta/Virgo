@@ -119,7 +119,7 @@ export default {
   $toTheEnd: '末尾へ',
   $downOne: '1つ下へ',
   $removeFilter: 'キーワードでの絞り込みを解除します。',
-  $deleteCatalogComplete: 'フォルダを削除しました。',
+  $deleteCatalogComplete: '完了',
   $deleteCatalogFailed: 'フォルダの削除に失敗しました。',
   $includeCannotDeleteItem: '削除できない商品が含まれています。',
   $deleteItemComplete: '追跡商品を削除しました。',
