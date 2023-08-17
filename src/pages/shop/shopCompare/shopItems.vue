@@ -53,7 +53,7 @@
           class="select-Width1"
         ></NSelect>
       </el-form-item>
-      <span @click="getData('search', '')" class="shop-search">
+      <span @click="submitForm" class="shop-search">
         {{ $t('$search') }}
       </span>
     </el-form>
@@ -106,6 +106,8 @@
 <script>
 import { computed, reactive, toRefs, ref } from 'vue'
 import { useRoute } from 'vue-router'
+
+import { debounce } from 'quasar'
 
 import { getReportConfig } from 'src/api/dashboard.js'
 import { getCompareShopItems } from 'src/api/shop/shop.js'
@@ -466,7 +468,9 @@ export default {
         }
       }
     ]
-
+    const submitForm = debounce(function () {
+      getData('search')
+    }, 500)
     function getData(type, info) {
       if (type === 'order') {
         params.sort_type = info.prop
@@ -488,23 +492,10 @@ export default {
           })
           state.checkAll = true
         }
-        if (
-          params.cid_path === state.cidPath &&
-          params.date === state.date &&
-          JSON.stringify(params.platform_shop_codes) ===
-            JSON.stringify(state.shops)
-        ) {
-          // 页面条件不变
-          loading.value = true
-          setTimeout(() => {
-            loading.value = false
-          }, 1000)
-        } else {
-          params.cid_path = state.cidPath
-          params.platform_shop_codes = state.shops
-          params.date = state.date
-          queryData(1, true)
-        }
+        params.cid_path = state.cidPath
+        params.platform_shop_codes = state.shops
+        params.date = state.date
+        queryData(1, true)
       }
     }
     function formatter(data) {
@@ -606,6 +597,7 @@ export default {
       ...toRefs(state),
       loading,
       curPage,
+      submitForm,
       pageSize,
       tableData,
       tableTitle,

@@ -62,10 +62,11 @@ const barBaseOption = {
   series: [],
   legend: { show: false },
   grid: {
-    left: 120,
+    left: '4%',
     right: '2%',
     top: '2%',
-    bottom: '1%'
+    bottom: '1%',
+    containLabel: true
   },
   graphic: [
     {
@@ -123,10 +124,11 @@ const lineBaseOption = {
   series: [],
   legend: { show: false },
   grid: {
-    left: 120,
+    left: '4%',
     right: '2%',
     top: '5%',
-    bottom: '1%'
+    bottom: '1%',
+    containLabel: true
   },
   graphic: [
     {
@@ -154,10 +156,11 @@ const PieBaseOption = {
   series: [],
   legend: { show: false },
   grid: {
-    left: 120,
+    left: '4%',
     right: '2%',
     top: '1%',
-    bottom: '1%'
+    bottom: '1%',
+    containLabel: true
   },
   label: {
     fontWeight: 'bold'

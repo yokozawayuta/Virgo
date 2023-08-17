@@ -226,8 +226,9 @@ export default {
       mergedOption.grid = {
         ...mergedOption.grid,
         left: 120,
-        right: '4%',
-        bottom: 100
+        right: 80,
+        bottom: 100,
+        containLabel: false
       }
       console.log(mergedOption.grid)
       mergedOption.yAxis[0] = {

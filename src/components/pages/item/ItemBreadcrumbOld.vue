@@ -339,20 +339,28 @@ export default defineComponent({
           break
 
         case '/item/detail':
-          state.data.push(
-            {
-              style: { cursor: 'pointer', color: '#337ab7' },
-              linkName: 'catalogList',
-              linkParam: { catalogId: props.catalogId },
-              title: $t('$allFolders')
-            },
-            {
+          state.data.push({
+            style: { cursor: 'pointer', color: '#337ab7' },
+            linkName: 'catalogList',
+            linkParam: { catalogId: props.catalogId },
+            title: $t('$allFolders')
+          })
+          if (props.catalogTitle !== 'ALL') {
+            state.data.push({
               style: { cursor: 'pointer', color: '#337ab7' },
               linkName: 'catalogList',
               linkParam: { catalogName: props.catalogTitle },
-              // linkParam: { catalogId: props.catalogId },
               title: props.catalogTitle
-            },
+            })
+          } else {
+            state.data.push({
+              style: { cursor: 'pointer', color: '#337ab7' },
+              linkName: 'catalogList',
+              linkParam: { catalogId: props.catalogId },
+              title: 'ALL'
+            })
+          }
+          state.data.push(
             {
               style: { cursor: 'pointer', color: '#337ab7' },
               linkName: 'itemListItem',

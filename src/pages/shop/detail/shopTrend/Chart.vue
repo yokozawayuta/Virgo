@@ -207,7 +207,7 @@ export default {
         boundaryGap: false
       }
       oriOption.grid = {
-        bottom: 50
+        containLabel: false
       }
       useObj.setOption(oriOption)
       useObj.init()

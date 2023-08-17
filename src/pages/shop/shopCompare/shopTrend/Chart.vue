@@ -131,8 +131,8 @@ export default {
         show: true,
         bottom: 10
       }
-      mergedOption.grid.bottom = '90px'
-      mergedOption.grid.left = '5%'
+      mergedOption.grid.bottom = '30px'
+      mergedOption.grid.containLabel = true
       mergedOption.yAxis = {
         ...mergedOption.yAxis,
         name: $t('$asinSalesUnit'),
