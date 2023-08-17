@@ -148,13 +148,13 @@
             name="price2"
           ></NInput>
         </el-col>
-        <el-col :span="4">
+        <el-col :span="4" v-if="market === 'rakuten'">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$tag') }}
             <Tooltip :msg="$t('$itemTooltipRakuten1')" />
           </span>
         </el-col>
-        <el-col :span="5">
+        <el-col :span="5" v-if="market === 'rakuten'">
           <NInput
             v-model="tag"
             class="userInput"
@@ -524,7 +524,6 @@ export default defineComponent({
     const cidPath = route?.query?.cid_path
     if (cidPath) {
       const pathCount = (cidPath.match(/@/g) || []).length
-      console.log(pathCount, 4654646)
       if (pathCount === 6) {
         state.isShowLv2 = true
         state.isShowLv3 = true

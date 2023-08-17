@@ -41,7 +41,7 @@
       </div>
     </div>
     <div class="main-box">
-      <Condition @search="search" />
+      <Condition @search="search" @asin="asin" />
       <ResultTable
         v-if="market === 'rakuten' || market === 'yahoo'"
         ref="child"
@@ -153,12 +153,16 @@ export default defineComponent({
     const search = (filterWord) => {
       child.value.fetchItemData('search', filterWord)
     }
+    const asin = (filterWord) => {
+      child.value.fetchItemData('asin', filterWord)
+    }
 
     const isOld = true
     const currentBreadCrumb = ref([])
     return {
       child,
       search,
+      asin,
       ngListRef,
       isOld,
       currentBreadCrumb,
