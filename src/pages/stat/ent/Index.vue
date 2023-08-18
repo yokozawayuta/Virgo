@@ -69,8 +69,8 @@
                 v-if="isFinished"
                 :tab="tab"
                 :condition="condition"
-                @changeCondition="changeCondition"
-                @searchData="searchData"
+                @changeCondition="changeCondition('changeCondition', $event)"
+                @searchData="changeCondition('getData', $event)"
                 ref="topConditionRef"
               ></EntTopCondition>
             </ConditionFrame>
@@ -352,7 +352,7 @@ export default {
         })
       }
     }
-    function changeCondition(params) {
+    function changeCondition(type, params) {
       state.condition = {
         ...state.condition,
         segment_type: params.segment_type,
@@ -369,6 +369,9 @@ export default {
         keyword: params.keyword,
         cutType: params.cutType,
         defaultPrice: params.defaultPrice
+      }
+      if (type === 'getData') {
+        searchData()
       }
     }
     let a = 0
@@ -418,7 +421,7 @@ export default {
           name: 'ent',
           query: { type: state.tab, Cpage: state.market }
         })
-        searchData()
+        state.topConditionRef.searchData()
       }
     }
 
@@ -645,6 +648,7 @@ export default {
         name: 'ent',
         query: { type: state.tab, Cpage: state.market }
       })
+      state.topConditionRef.searchData()
       searchData()
     }
 

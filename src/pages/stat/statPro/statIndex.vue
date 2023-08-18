@@ -58,8 +58,8 @@
                 :tab="tab"
                 :monthOption="monthOption"
                 :condition="condition"
+                ref="TopconditionRef"
                 @changeCondition="changeCondition"
-                @searchData="searchData"
               ></ProTopCondition>
             </ConditionFrame>
           </div>
@@ -161,6 +161,7 @@ export default {
     const state = reactive({
       conditionFinish: false,
       conditionRef: null,
+      TopconditionRef: null,
       scaleRef: null,
       hotItemRef: null,
       hotShopRef: null,
@@ -193,6 +194,7 @@ export default {
       state.condition.date_start = params.date_start
       state.condition.date_end = params.date_end
       state.condition.show_type = params.show_type
+      searchData()
     }
     function getCategoryListArr(arr) {
       if (arr?.length > 0) {
@@ -252,7 +254,7 @@ export default {
           name: 'stat',
           query: { type: state.tab, Cpage: state.market }
         })
-        searchData()
+        state.TopconditionRef.searchData()
       }
     }
     function handleResearch(params) {
@@ -509,7 +511,7 @@ export default {
       state.breadCrumb.splice(index, 0, ...tmpArr)
     }
     async function getDateRange() {
-      if (!localStorage.getItem('stat-DateRange')) {
+      if (!localStorage.getItem(state.market + '-stat-DateRange')) {
         const { data } = await getDateRangeApi({
           market: state.condition?.market || 'rakuten'
         })
@@ -521,9 +523,14 @@ export default {
           startMonth: data.data.startMonth,
           endMonth: data.data.endMonth
         }
-        localStorage.setItem('stat-DateRange', JSON.stringify(obj))
+        localStorage.setItem(
+          state.market + 'stat-DateRange',
+          JSON.stringify(obj)
+        )
       } else {
-        const date = JSON.parse(localStorage.getItem('stat-DateRange'))
+        const date = JSON.parse(
+          localStorage.getItem(state.market + 'stat-DateRange')
+        )
         state.monthOption = getMonthsInRange(date.startMonth, date.endMonth)
       }
       if (!state.condition.date_start || !state.condition.date_end) {
