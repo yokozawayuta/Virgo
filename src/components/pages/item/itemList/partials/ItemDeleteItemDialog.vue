@@ -21,7 +21,7 @@
           <el-button @click="hideDialog">
             {{ $t('$cancel') }}
           </el-button>
-          <el-button class="active" @click="delItem">
+          <el-button class="warning" @click="delItem">
             {{ $t('$confirm') }}
           </el-button>
         </span>

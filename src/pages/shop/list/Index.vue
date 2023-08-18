@@ -206,7 +206,7 @@
         <el-button @click="cancelDialog('deleteDialogShow')">
           {{ $t('$cancel') }}
         </el-button>
-        <el-button @click="deleteNoticeShop" class="active">
+        <el-button @click="deleteNoticeShop" class="warning">
           {{ $t('$confirm') }}
         </el-button>
       </template>

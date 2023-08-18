@@ -198,7 +198,7 @@ export default {
           route.currentRoute.value.path.indexOf('/marketing/itemList') > -1
         ) {
           if (getAllAuthPro(marketingInvisibleAuth[state.market])) {
-            router.push({ name: 'noAuth' })
+            store.commit('example/setErrorNoAuth')
           }
           state.tab = '7'
           state.breadCrumb.push({ title: $t('$itemAdvertisement') })
@@ -206,7 +206,7 @@ export default {
           route.currentRoute.value.path.indexOf('/marketing/adAnalysis') > -1
         ) {
           if (getAllAuthPro(marketingInvisibleAuth[state.market])) {
-            router.push({ name: 'noAuth' })
+            store.commit('example/setErrorNoAuth')
           }
           state.tab = '8'
           state.breadCrumb.push({ title: $t('$advertisementAnalysis') })

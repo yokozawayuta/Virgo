@@ -9,7 +9,7 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-bar"></q-icon>
-          {{ $t('$scale_bar1') }}
+          {{ segmentTypeMap[segmentType] + $t('$scale_bar1') }}
         </div>
       </template>
       <template #content>
@@ -103,7 +103,13 @@ export default {
       showNoData: false,
       chartId: 'scale',
       legend: [],
-      height: 400
+      height: 400,
+      segmentTypeMap: {
+        category: $t('$trend_tablep4'),
+        maker: $t('$trend_tablep5'),
+        gender: $t('$trend_tablep6'),
+        price_segment: $t('$trend_tablep7')
+      }
     })
 
     const { getMyChart, mergeOption, init, legendToggleSelect, resize } =

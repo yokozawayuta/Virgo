@@ -44,7 +44,7 @@ export default defineComponent({
     })
 
     if (!personalVisiable.value) {
-      store.commit('example/setError', $t('$permissionDenied'))
+      store.commit('example/setErrorNoAuth')
     }
 
     if (route.currentRoute.value.fullPath.indexOf('information') > -1) {
@@ -62,7 +62,7 @@ export default defineComponent({
         $t('$personalPassword')
       )
     } else {
-      store.commit('example/setError', $t('$permissionDenied'))
+      store.commit('example/setErrorNoAuth')
     }
 
     function switchTab(newTab) {

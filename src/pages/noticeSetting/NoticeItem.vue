@@ -179,7 +179,7 @@
         <el-button @click="() => (relieve = false)">
           {{ $t('$cancel') }}
         </el-button>
-        <el-button @click="cancelItem" class="active">
+        <el-button @click="cancelItem" class="warning">
           {{ $t('$confirm') }}
         </el-button>
       </div>

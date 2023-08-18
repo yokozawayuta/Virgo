@@ -463,7 +463,7 @@ li:hover .icon-delete-img {
   top: -10px;
   transform: translateY(-100%);
   width: 300px;
-  z-index: 99999;
+  z-index: 999;
 }
 
 .my-notice-panel.removed {
