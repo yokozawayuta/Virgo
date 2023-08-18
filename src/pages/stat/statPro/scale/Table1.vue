@@ -126,6 +126,7 @@ export default {
             {
               label: '',
               minWidth: '30%',
+              align: 'right',
               headerRender() {
                 if (props.market === 'rakuten') {
                   if (props.showType === 'sales') {
@@ -157,6 +158,7 @@ export default {
             {
               label: '',
               minWidth: '30%',
+              align: 'right',
               headerRender() {
                 if (props.market === 'rakuten') {
                   return (

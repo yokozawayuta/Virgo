@@ -1,13 +1,14 @@
 import axios from 'axios'
 // import router from 'src/router/index.js'
 // import { ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import JSEncrypt from 'jsencrypt'
 import { boot } from 'quasar/wrappers'
 
 import { BASE_URL } from 'src/api/base.js'
 import { DASHBOARDURL } from 'src/api/dashboard'
 import { $t } from 'src/boot/i18n'
-import { messageBox } from 'src/util/messagebox'
+import { clearNintLocalStorage } from 'src/util/localstorage.js'
 
 // 加密处理
 const PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
@@ -110,17 +111,7 @@ api.interceptors.response.use(
     ) {
       authAlertCount++
 
-      localStorage.removeItem('-htua')
-      localStorage.removeItem('shop-DateRange')
-      localStorage.removeItem('stat-DateRange')
-      localStorage.removeItem('-version')
-
-      localStorage.removeItem('rakutenproSearchCondition')
-      localStorage.removeItem('rakutenentSearchCondition')
-      localStorage.removeItem('yahooproSearchCondition')
-      localStorage.removeItem('yahooentSearchCondition')
-      localStorage.removeItem('amazonproSearchCondition')
-      localStorage.removeItem('amazonentSearchCondition')
+      clearNintLocalStorage()
 
       window.location.reload(true)
       return
@@ -137,6 +128,8 @@ api.interceptors.response.use(
 
       const excludeApi = [BASE_URL.GETALLAUTH]
       if (
+        err.response.data &&
+        err.response.data.authVersion &&
         err.response.data.authVersion !==
           localStorage.getItem('-version') * 1 &&
         !authAlertCount &&
@@ -145,17 +138,7 @@ api.interceptors.response.use(
       ) {
         authAlertCount++
 
-        localStorage.removeItem('-htua')
-        localStorage.removeItem('shop-DateRange')
-        localStorage.removeItem('stat-DateRange')
-        localStorage.removeItem('-version')
-
-        localStorage.removeItem('rakutenproSearchCondition')
-        localStorage.removeItem('rakutenentSearchCondition')
-        localStorage.removeItem('yahooproSearchCondition')
-        localStorage.removeItem('yahooentSearchCondition')
-        localStorage.removeItem('amazonproSearchCondition')
-        localStorage.removeItem('amazonentSearchCondition')
+        clearNintLocalStorage()
 
         window.location.reload(true)
         return
@@ -168,22 +151,41 @@ api.interceptors.response.use(
         window.location.href = `${process.env.BASEURL}?redirect_url=${url}`
       } else if ((code + '').match(/^4[0-9]*/g)) {
         // ElMessage.error($t('$stat_params_error'))
-        messageBox($t('$stat_params_error'))
+
+        ElMessage({
+          showClose: true,
+          message: $t('$stat_params_error'),
+          type: 'error',
+          duration: 0,
+          grouping: true
+        })
       } else if ((code + '').match(/^6[0-9]*/g)) {
         const excludeApi = [DASHBOARDURL.GETREPORTDATA]
         if (!excludeApi.includes(err.response.config.url)) {
-          messageBox(err.response.data.message)
-          // ElMessage({
-          //   message: err.response.data.message,
-          //   type: 'error',
-          //   dangerouslyUseHTMLString: true
-          // })
+          ElMessage({
+            showClose: true,
+            message: err.response.data.message,
+            type: 'error',
+            duration: 0,
+            grouping: true
+          })
         }
       } else if ((code + '').match(/^70003/g)) {
-        messageBox('接続タイムアウト')
+        ElMessage({
+          showClose: true,
+          message: '接続タイムアウト',
+          type: 'error',
+          duration: 0,
+          grouping: true
+        })
       } else {
-        messageBox($t('$stat_network_error'))
-        // ElMessage.error()
+        ElMessage({
+          showClose: true,
+          message: $t('$stat_network_error'),
+          type: 'error',
+          duration: 0,
+          grouping: true
+        })
       }
     }
 

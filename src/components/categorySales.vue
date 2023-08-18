@@ -203,11 +203,13 @@ export default {
         if (item.cid_path === cidPath) {
           isParent = item.is_parent
           title = item.title
-          state.selectCategory.push({
-            cid_path_title: title,
-            cid_path: cidPath,
-            level
-          })
+          if (level === 1 || title !== 'All') {
+            state.selectCategory.push({
+              cid_path_title: title,
+              cid_path: cidPath,
+              level
+            })
+          }
         }
       })
       if (isParent > 0) {
@@ -230,7 +232,9 @@ export default {
         cidPath = state.categoryList[state.categoryList.length - 2].cidPath
       }
       state.disabled = false
-      emit('callback', cidPath, title, false)
+      const titleChart =
+        state.selectCategory[state.selectCategory.length - 1].cid_path_title
+      emit('callback', cidPath, titleChart, false)
     }
 
     async function changeCategoeyByLevel(cid, level) {

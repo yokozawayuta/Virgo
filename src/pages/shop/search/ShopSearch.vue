@@ -18,6 +18,7 @@
       </div>
       <div class="shop-condition-content">
         <ConditionFrame icon="fas fa-sliders-h">
+          {{ loading }}
           <el-form
             label-width="300px"
             label-position="left"
@@ -163,10 +164,13 @@
             </template>
           </ChartFrame>
         </ResultFrame>
-        <NDialog
+        <el-dialog-v2
+          @keyup.enter="addNoticeShop"
+          modal-class="nint-dialog"
+          :modal="false"
           v-model="dialogShow"
           style="width: 360px"
-          :show-close="false"
+          :show-close="true"
           top="30vh"
         >
           <template #header>
@@ -192,29 +196,23 @@
               <span class="add-text">30</span>
               {{ $t('$shop_search_20') }})
             </p>
-            <div class="dialog-footer" style="margin-bottom: 1.75em">
-              <NButton
-                colorType="orange"
-                style="color: black; width: 120px"
-                @click="cancelDialog('dialogShow')"
-              >
-                Cancel
-              </NButton>
-              <NButton
-                colorType="orange"
-                style="color: black; width: 120px"
-                @click="addNoticeShop"
-                class="q-ml-md"
-              >
-                OK
-              </NButton>
-            </div>
           </div>
-        </NDialog>
-        <NDialog
+          <template #footer>
+            <el-button @click="cancelDialog('dialogShow')">
+              {{ $t('$cancel') }}
+            </el-button>
+            <el-button @click="addNoticeShop" class="active">
+              {{ $t('$confirm') }}
+            </el-button>
+          </template>
+        </el-dialog-v2>
+        <el-dialog-v2
+          @keyup.enter="apiDialogBtnFunc"
           v-model="apiDialogShow"
           style="width: 360px"
-          :show-close="false"
+          modal-class="nint-dialog"
+          :modal="false"
+          :show-close="true"
           top="30vh"
         >
           <template #header>
@@ -225,17 +223,14 @@
           </div>
           <div class="dialog-text" v-else>{{ apiDialogMsg }}</div>
           <template #footer>
-            <div class="dialog-footer">
-              <NButton
-                colorType="orange"
-                style="color: black; width: 120px"
-                @click="apiDialogBtnFunc"
-              >
-                OK
-              </NButton>
-            </div>
+            <el-button @click="cancelDialog('dialogShow')">
+              {{ $t('$cancel') }}
+            </el-button>
+            <el-button @click="apiDialogBtnFunc" class="active">
+              {{ $t('$confirm') }}
+            </el-button>
           </template>
-        </NDialog>
+        </el-dialog-v2>
       </div>
     </div>
   </div>
@@ -263,7 +258,6 @@ import { numFormat } from 'src/util/numFormat.js'
 import ChartFrame from 'src/components/ChartFrame'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
-import NDialog from 'src/components/NDialog'
 import NTable from 'src/components/NTable'
 import ResultFrame from 'src/components/ResultFrame'
 import Tooltip from 'src/components/Tooltip'
@@ -277,8 +271,7 @@ export default {
     NButton,
     ResultFrame,
     ChartFrame,
-    NTable,
-    NDialog
+    NTable
   },
   setup() {
     const route = useRoute()
@@ -464,12 +457,14 @@ export default {
       {
         label: $t('$shop_search_51'),
         width: 60,
+        align: 'right',
         prop: 'price',
         fitColumn: true
       },
       {
         width: 80,
         prop: 'last_30_sales',
+        align: 'right',
         headerRender() {
           return (
             <div>
@@ -482,6 +477,7 @@ export default {
       },
       {
         width: 70,
+        align: 'right',
         prop: 'hot_item_sales',
         fitColumn: true
       },

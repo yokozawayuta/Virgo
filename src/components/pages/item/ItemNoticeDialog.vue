@@ -5,6 +5,8 @@
       :title="$t('$caution')"
       width="600px"
       :before-close="hideDialog"
+      modal-class="nint-dialog"
+      @keyup.enter="setNoticeItems"
     >
       <span v-if="checkedName.length == 1">
         <span v-for="(item, index) in checkedName" :key="index">
@@ -15,21 +17,12 @@
       <span v-else>{{ checkedName.length }}{{ $t('$item') }}</span>
       <span>{{ $t('$confirmNoticeItem') }}</span>
       <template #footer>
-        <span class="dialog-footer orange">
-          <el-button
-            class="q-mr-md"
-            @click="hideDialog"
-            style="color: black; width: 120px"
-          >
-            Cancel
+        <span class="">
+          <el-button class="" @click="hideDialog">
+            {{ $t('$cancel') }}
           </el-button>
-          <el-button
-            class="q-ml-md"
-            type="primary"
-            @click="setNoticeItems"
-            style="color: black; width: 120px"
-          >
-            OK
+          <el-button class="active" @click="setNoticeItems">
+            {{ $t('$confirm') }}
           </el-button>
         </span>
       </template>
@@ -116,43 +109,4 @@ export default defineComponent({
   }
 })
 </script>
-<style scoped lang="scss">
-#dialog {
-  :deep(.el-dialog) {
-    border: 2px solid #999;
-  }
-
-  :deep(.el-dialog__body) {
-    padding: 20px;
-    z-index: 999;
-  }
-
-  :deep(.el-dialog__header) {
-    background: #1062cb;
-    color: white;
-    display: flex;
-    font-size: 16px;
-    font-weight: 700;
-    height: 40px;
-    margin-right: 0;
-    padding: 8px 8px 8px 16px;
-  }
-
-  :deep(.el-dialog__footer) {
-    display: flex;
-    justify-content: center;
-    padding-top: 0;
-  }
-
-  :deep(.el-dialog__title) {
-    color: white;
-    font-size: 16px;
-    font-weight: 700;
-  }
-
-  :deep(.el-dialog__headerbtn .el-dialog__close) {
-    color: white;
-    top: -13px;
-  }
-}
-</style>
+<style scoped lang="scss"></style>

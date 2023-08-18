@@ -7,11 +7,12 @@
   ></NormalBtn>
   <el-dialog-v2
     v-model="showDialog"
+    modal-class="nint-dialog"
+    @keyup.enter="addShop"
     :title="$t('$caution')"
     width="350px"
-    :show-close="false"
+    :show-close="true"
     :append-to-body="true"
-    class="dialog-content"
   >
     <p>{{ $t('$stat_add_shop_title') }}</p>
     <p>
@@ -28,47 +29,49 @@
     <p>
       {{ $t('$stat_add_shop_title3') }}
       <span class="red">{{ shopNum }}</span>
-      {{ $t('$stat_add_shop_title4') }}
+      {{ $t('$stat_add_shop_title17') }}
     </p>
     <p>{{ $t('$stat_sure_add') }}</p>
-    <span class="center">
-      <el-button @click="showDialog = false" class="popu-button">
-        {{ $t('$cancel2') }}
+    <template #footer>
+      <el-button @click="showDialog = false">
+        {{ $t('$cancel') }}
       </el-button>
-      <el-button @click="addShop" class="popu-button">
-        {{ $t('$confirm2') }}
+      <el-button @click="addShop" class="active">
+        {{ $t('$confirm') }}
       </el-button>
-    </span>
+    </template>
   </el-dialog-v2>
   <el-dialog-v2
     v-model="successDialog"
     width="350px"
     :title="$t('$warning')"
-    :show-close="false"
+    :show-close="true"
     :append-to-body="true"
-    class="dialog-content success-dialog"
+    modal-class="nint-dialog"
+    @keyup.enter="callback"
   >
     <p>{{ errText }}</p>
-    <span class="center">
-      <el-button @click="callback" class="popu-button">
-        {{ $t('$confirm2') }}
+    <template #footer>
+      <el-button @click="callback">
+        {{ $t('$confirm') }}
       </el-button>
-    </span>
+    </template>
   </el-dialog-v2>
   <el-dialog-v2
     v-model="errorDialog"
     :title="$t('$warning')"
     width="350px"
-    :show-close="false"
+    :show-close="true"
     :append-to-body="true"
-    class="dialog-content"
+    modal-class="nint-dialog"
+    @keyup.enter="errorDialog = false"
   >
     <p>{{ $t('$stat_add_item_title6') }}</p>
-    <span class="center">
-      <el-button @click="errorDialog = false" class="popu-button">
-        {{ $t('$confirm2') }}
+    <template #footer>
+      <el-button @click="errorDialog = false" class="active">
+        {{ $t('$confirm') }}
       </el-button>
-    </span>
+    </template>
   </el-dialog-v2>
 </template>
 <script>

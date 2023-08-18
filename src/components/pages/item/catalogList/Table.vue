@@ -60,6 +60,7 @@
     </ChartFrame>
   </ResultFrame>
   <ItemDeleteCatalogDialog
+    :itemList="itemList"
     :checked="checked"
     :checkedName="checkedName"
     @reset="clearAllCheckbox"
@@ -119,7 +120,8 @@ export default defineComponent({
       tableName: [],
       can_delete_item_count: inject('can_delete_item_count'),
       cannot_delete_item_count: inject('cannot_delete_item_count'),
-      isAllDelete: inject('isAllDelete')
+      isAllDelete: inject('isAllDelete'),
+      itemList: []
     })
 
     state.tableName.push(
@@ -530,6 +532,7 @@ export default defineComponent({
           .then((res) => {
             if (res.data.code === RESPONSE_CODE_SUCCESS) {
               const list = res.data.data.list
+              state.itemList = list
               let count = 0
               list.forEach((item, _) => {
                 if (item.cannot_delete_item_count > 0) {
@@ -540,7 +543,6 @@ export default defineComponent({
                   item.cannot_delete_item_count
                 )
               })
-              console.log(count)
               if (count > 0) {
                 state.isAllDelete = false
               } else {
@@ -590,6 +592,7 @@ export default defineComponent({
         behavior: 'smooth'
       })
     }
+
     watch(
       () => state.refresh,
       (newVal) => {

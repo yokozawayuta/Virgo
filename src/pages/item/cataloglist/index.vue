@@ -2,13 +2,13 @@
   <div class="item">
     <ItemBreadcrumbOld :filterKeyword="filterKeyword" />
     <div class="b-flex">
-      <div class="tab2 active2">
+      <div class="stat-tab stat-tab-active">
         <span>
           <q-icon name="fas fa-cubes"></q-icon>
           {{ $t('$allFolders') }}
         </span>
       </div>
-      <div class="tab2 link" @click="linkTo('searchItem')">
+      <div class="stat-tab link" @click="linkTo('searchItem')">
         <span>
           <q-icon name="fas fa-search"></q-icon>
           {{ $t('$searchItem') }}
@@ -16,8 +16,8 @@
       </div>
     </div>
     <div class="main-box item">
-      <Condition icon="fas fa-sliders-h" />
-      <ResultTable ref="listRef" />
+      <Condition icon="fas fa-sliders-h" @closeRename="closeRename" />
+      <ResultTable />
     </div>
   </div>
 </template>
@@ -70,6 +70,12 @@ export default defineComponent({
         query: { Cpage: state.market, catalogId: state.catalogId }
       })
     }
+
+    const closeRenameRef = ref(0)
+    provide('closeRename', closeRenameRef)
+    const closeRename = () => {
+      closeRenameRef.value++
+    }
     onMounted(() => {
       if (route.query.Cpage === 'amazon') {
         document.title = $t('$asinAnalysis') + '- Nint'
@@ -77,7 +83,8 @@ export default defineComponent({
     })
     return {
       filterKeyword,
-      linkTo
+      linkTo,
+      closeRename
     }
   }
 })

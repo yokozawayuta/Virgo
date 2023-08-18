@@ -48,6 +48,7 @@
       :title="$t('$stat_route_change')"
       width="600px"
       close-on-click-modal="false"
+      modal-class="nint-dialog"
     >
       <div class="router-content">
         <span
@@ -221,6 +222,7 @@ export default {
           state.tableName.push({
             label: str,
             fitColumn: false,
+            align: 'right',
             width: str.length * 14,
             prop: 'data' + index,
             render(h, scope) {
@@ -596,24 +598,6 @@ export default {
 
 .conditon-header {
   padding: 45px 15px 15px;
-}
-
-:deep(.el-dialog__header) {
-  background: #3346ba;
-  height: 67px;
-  line-height: 67px;
-  margin-right: 0;
-  padding: 8px 8px 8px 16px;
-
-  .el-dialog__title {
-    color: white;
-    font-size: 30px;
-  }
-
-  .el-dialog__headerbtn .el-dialog__close {
-    color: white;
-    font-size: 28px;
-  }
 }
 
 .router-content {

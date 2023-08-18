@@ -134,7 +134,7 @@ export default {
         {
           label: $t('$shop_list_20'),
           width: 'auto',
-          minWidth: 100,
+          minWidth: 60,
           render(h, row) {
             return h(
               <div>
@@ -150,6 +150,7 @@ export default {
         },
         {
           width: 110,
+          align: 'right',
           children: [],
           headerRender() {
             let msg = ''
@@ -189,7 +190,8 @@ export default {
           }
         },
         {
-          width: 60 * Width,
+          width: 75 * Width,
+          align: 'right',
           headerRender() {
             return (
               <div>
@@ -206,6 +208,7 @@ export default {
         },
         {
           width: 60 * Width,
+          align: 'right',
           headerRender() {
             return (
               <div>
@@ -232,7 +235,8 @@ export default {
                 )
               },
               prop: 'web_ad_shop',
-              width: 60 * Width,
+              align: 'right',
+              width: 70 * Width,
               fitColumn: true
             },
             {
@@ -246,6 +250,7 @@ export default {
                 )
               },
               prop: 'web_ad_item',
+              align: 'right',
               width: 60 * Width,
               fitColumn: true
             },
@@ -260,6 +265,7 @@ export default {
                 )
               },
               prop: 'web_ad_click',
+              align: 'right',
               width: 80,
               fitColumn: true
             }
@@ -279,7 +285,8 @@ export default {
                 )
               },
               prop: 'search_ad_shop',
-              width: 60 * Width,
+              align: 'right',
+              width: 70 * Width,
               fitColumn: true
             },
             {
@@ -294,6 +301,7 @@ export default {
               },
               prop: 'search_ad_item',
               width: 60 * Width,
+              align: 'right',
               fitColumn: true
             }
           ]
@@ -312,7 +320,8 @@ export default {
                 )
               },
               prop: 'mail_ad_shop',
-              width: 60 * Width,
+              align: 'right',
+              width: 70 * Width,
               fitColumn: true
             },
             {
@@ -326,6 +335,7 @@ export default {
                 )
               },
               prop: 'mail_ad_item',
+              align: 'right',
               width: 60 * Width,
               fitColumn: true
             }
@@ -334,6 +344,7 @@ export default {
         {
           width: 60 * Width,
           fitColumn: true,
+          align: 'right',
           headerRender() {
             return (
               <div>
@@ -347,6 +358,7 @@ export default {
         },
         {
           width: 60 * Width,
+          align: 'right',
           fitColumn: true,
           headerRender() {
             return (
@@ -360,7 +372,8 @@ export default {
           prop: 'price_change_count'
         },
         {
-          width: 60 * Width,
+          width: 70 * Width,
+          align: 'right',
           fitColumn: true,
           headerRender() {
             return (
@@ -374,7 +387,7 @@ export default {
           prop: 'point_change_count'
         },
         {
-          width: 55 * Width > 100 ? 100 : 55 * Width,
+          width: 50 * Width > 100 ? 100 : 50 * Width,
           label: $t('$shop_list_40'),
           prop: 'notice_date'
         },
@@ -426,7 +439,7 @@ export default {
             return vnode
           },
           label: $t('$choose'),
-          width: 90,
+          width: 70,
           render(h, scope) {
             if (selectable(scope)) {
               const vnode = h('input', {
@@ -666,6 +679,7 @@ export default {
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
     }
+
     return {
       ...toRefs(state),
       resData,

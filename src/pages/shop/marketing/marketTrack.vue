@@ -319,6 +319,7 @@ export default {
             label: $t('$oldPrice'),
             width: 150,
             prop: 'pre_price',
+            align: 'right',
             fitColumn: true
           },
           {
@@ -326,6 +327,7 @@ export default {
             width: 150,
             prop: 'after_price',
             fitColumn: true,
+            align: 'right',
             render(h, scope) {
               return (
                 <span class="table-price">
@@ -431,6 +433,7 @@ export default {
           {
             label: $t('$shop_now_item_price'),
             width: 150,
+            align: 'right',
             prop: 'price',
             fitColumn: true
           },
@@ -514,6 +517,7 @@ export default {
             label: $t('$shop_tableName7'),
             width: 150,
             prop: 'pre_point',
+            align: 'right',
             fitColumn: true,
             render(h, scope) {
               return (
@@ -529,6 +533,7 @@ export default {
             label: $t('$shop_tableName8'),
             width: 150,
             prop: 'after_point',
+            align: 'right',
             fitColumn: true,
             headerRender(h, scope) {
               return h(

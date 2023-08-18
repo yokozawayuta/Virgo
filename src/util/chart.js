@@ -38,6 +38,9 @@ const barBaseOption = {
   yAxis: {
     type: 'category',
     inverse: true,
+    nameTextStyle: {
+      padding: [0, 0, 60, 0]
+    },
     axisLine: {
       lineStyle: {
         color: '#CCD6EB',
@@ -59,7 +62,7 @@ const barBaseOption = {
   series: [],
   legend: { show: false },
   grid: {
-    left: '2%',
+    left: '4%',
     right: '2%',
     top: '2%',
     bottom: '1%',
@@ -83,7 +86,8 @@ const barBaseOption = {
   tooltip: {
     backgroundColor: 'rgba(235,235,235,0.8)',
     borderColor: 'rgba(235,235,235,0.8)'
-  }
+  },
+  textStyle: { fontFamily: 'Noto Sans' }
 }
 const lineBaseOption = {
   xAxis: {
@@ -105,6 +109,9 @@ const lineBaseOption = {
     splitLine: {
       show: true
     },
+    nameTextStyle: {
+      padding: [0, 0, 60, 0]
+    },
     zlevel: 0,
     axisLabel: {
       color: '#000',
@@ -117,7 +124,7 @@ const lineBaseOption = {
   series: [],
   legend: { show: false },
   grid: {
-    left: '2%',
+    left: '4%',
     right: '2%',
     top: '5%',
     bottom: '1%',
@@ -141,14 +148,15 @@ const lineBaseOption = {
   tooltip: {
     backgroundColor: 'rgba(235,235,235,0.8)',
     borderColor: 'rgba(235,235,235,0.8)'
-  }
+  },
+  textStyle: { fontFamily: 'Noto Sans' }
 }
 
 const PieBaseOption = {
   series: [],
   legend: { show: false },
   grid: {
-    left: '2%',
+    left: '4%',
     right: '2%',
     top: '1%',
     bottom: '1%',
@@ -175,7 +183,8 @@ const PieBaseOption = {
   tooltip: {
     backgroundColor: 'rgba(235,235,235,0.8)',
     borderColor: 'rgba(235,235,235,0.8)'
-  }
+  },
+  textStyle: { fontFamily: 'Noto Sans' }
 }
 
 const createColors = function (pre_colorBases, pre_color_step) {

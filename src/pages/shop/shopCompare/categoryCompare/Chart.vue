@@ -78,7 +78,12 @@ export default {
             return ''
           }
           let data = ''
-          data += `<div>${params[0].data.date[0]} - ${params[0].data.date[1]}</div>`
+          if (params[0].data.date.length > 1) {
+            data += `<div>${params[0].data.date[0]} - ${params[0].data.date[1]}</div>`
+          } else {
+            data += `<div>${params[0].data.date[0]} - ${params[0].data.date[0]}</div>`
+          }
+
           data += `<div>${$t('$shop_compareShop_6')}: ${
             params[0].axisValue
           }</div>`
@@ -225,7 +230,7 @@ export default {
             y: 'bottom'
           }
           mergedOption.grid.bottom = '50px'
-          mergedOption.grid.right = '10px'
+          mergedOption.grid.right = '30px'
           mergedOption.grid.left = '5%'
           setOption(mergedOption)
           init()

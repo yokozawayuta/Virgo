@@ -13,7 +13,7 @@
           </el-col>
         </el-row>
       </div>
-      <ChartFrame :chartId="chartId" @resize="resize" :collapse="true">
+      <ChartFrame :chartId="chartId" @:collapse="true" v-if="!loading">
         <template #title>
           <q-icon
             name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
@@ -64,11 +64,12 @@
   </div>
 </template>
 <script>
-import { nextTick, reactive, ref, toRefs } from 'vue'
+import { computed, nextTick, reactive, ref, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
+import { getNoticeInfo, getMarketingNoticeInfo } from 'src/api/shop'
 import { getScaleData } from 'src/api/stat'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -98,18 +99,55 @@ export default {
     const route = useRouter()
     const state = reactive({
       canSelect: 0,
-      tableTitle: '',
+      loading: false,
       resultList: [],
       tableName: [],
       tableData: [],
       checked: [],
+      noticeNum: 0,
+      totalNum: 0,
+      marketNum: 0,
+      marketTotal: 0,
       market: route.currentRoute.value.query?.Cpage || 'rakuten'
     })
+    function getShopNotice() {
+      getNoticeInfo({
+        market: prop.market
+          ? prop.market
+          : route.currentRoute.value.query?.Cpage
+          ? route.currentRoute.value.query?.Cpage
+          : 'rakuten'
+      }).then((res) => {
+        if (res.data.code === 20000) {
+          state.noticeNum = res.data.data.notice_shop_count
+          state.totalNum = res.data.data.notice_shop_limit
+        }
+      })
+    }
+    function getMarketingNotice() {
+      getMarketingNoticeInfo({
+        market: prop.market
+          ? prop.market
+          : route.currentRoute.value.query?.Cpage
+          ? route.currentRoute.value.query?.Cpage
+          : 'rakuten'
+      }).then((res) => {
+        if (res.data.code === 20000) {
+          state.marketNum = res.data.data.notice_shop_count
+          state.marketTotal = res.data.data.notice_shop_limit
+        }
+      })
+    }
+    function getNum() {
+      getShopNotice()
+      getMarketingNotice()
+    }
+    getNum()
     function getTableName() {
       state.tableName = [
         // 顺位 asin 商品名 店铺名 价格 销售额 销售量 销售额占比 销售量占比 评价数 评分 选择
         {
-          label: $t('$hotShop_table13'),
+          label: $t('$hotShop_table2'),
           width: 40,
           prop: 'index'
         },
@@ -121,7 +159,7 @@ export default {
         },
         {
           label: $t('$stat_item_name'),
-          minWidth: 140,
+          minWidth: 120,
           render(h, scope) {
             return (
               <div style="display:flex;flex-flow: column; alige-item: flex-start;justify-content:flex-start;">
@@ -171,43 +209,57 @@ export default {
           label: $t('$trend_index9'),
           width: 50,
           prop: 'price',
+          align: 'right',
           fitColumn: true
         },
         {
           label: $t('$trend_table4'),
-          width: 60,
+          width: 70,
+          align: 'right',
           fitColumn: true,
           prop: 'sales',
           headerRender(h, scope) {
             return (
               <div>
                 <span>{$t('$trend_table4')}</span>
-                <Tooltip msg={$t('$stat_sales_tootip')}></Tooltip>
+                <Tooltip
+                  msg={
+                    state.market === 'rakuten'
+                      ? $t('$stat_sales_tootip')
+                      : state.market === 'rakuten'
+                      ? $t('$shop_detail_5')
+                      : $t('$shop_detail_amazon')
+                  }
+                ></Tooltip>
               </div>
             )
           }
         },
         {
           label: $t('$stat_sales_num_price'),
-          width: 50,
+          width: 60,
+          align: 'right',
           prop: 'num',
           fitColumn: true
         },
         {
           label: $t('$stat_sales_share'),
-          width: 50,
+          width: 70,
+          align: 'right',
           fitColumn: true,
           prop: 'sales_share'
         },
         {
           label: $t('$stat_num_share'),
-          width: 50,
+          width: 70,
+          align: 'right',
           fitColumn: true,
           prop: 'num_share'
         },
         {
-          width: 50,
+          width: 60,
           prop: 'review_num',
+          align: 'right',
           fitColumn: true,
           headerRender(h, scope) {
             return (
@@ -221,6 +273,7 @@ export default {
         {
           width: 50,
           prop: 'review_rate',
+          align: 'right',
           fitColumn: true,
           headerRender(h, scope) {
             return (
@@ -255,10 +308,13 @@ export default {
                   <div>
                     <input
                       type="checkbox"
+                      id={'input' + scope.index}
                       checked={scope.shop_is_noticed}
                       onChange={() => goToInfo(scope)}
                     ></input>
-                    <span>{$t('$stat_shopAnalysis')}</span>
+                    <label for={'input' + scope.index}>
+                      {$t('$stat_shopAnalysis')}
+                    </label>
                   </div>
                 )
               }
@@ -306,6 +362,25 @@ export default {
     function getDate() {
       getData()
     }
+    const tableTitle = computed(() => {
+      if (getAllAuthPro('StatSimpleController')) {
+        return $t('$stat_item_table_simple')
+      } else {
+        if (state.market === 'amazon' || state.market === 'amazontree') {
+          return $t('$stat_item_table_stat1', {
+            value: state.noticeNum,
+            value1: state.totalNum
+          })
+        } else {
+          return $t('$stat_item_table_stat', {
+            value: state.noticeNum,
+            value1: state.totalNum,
+            value2: state.marketNum,
+            value3: state.marketTotal
+          })
+        }
+      }
+    })
     function goToShop(code) {
       route.push({
         name: 'shopList',
@@ -320,78 +395,81 @@ export default {
         NDownLoad(formatter(downloadType), '/stat/get-scale-data', downloadType)
         return
       }
+      state.loading = true
       state.tableData = []
       state.checked = []
-      getScaleData(formatter(downloadType)).then((res) => {
-        if (res.data.code === 20000) {
-          if (res.data.data.list?.length > 0) {
-            formatterData(res.data.data)
-            nextTick(() => {
-              getTableName()
-            })
-          }
-          if (getAllAuthPro('StatSimpleController')) {
-            // 判断权限
-            state.resultList = [
-              {
-                title:
-                  prop.condition.show_type === 'sales'
-                    ? $t('$stat_item_top100_sales')
-                    : $t('$stat_item_top100_num'),
-                value: 0,
-                col: 8
-              },
-              { title: $t('$stat_top100_price'), value: 0, col: 8 }
-            ]
-            state.tableTitle = $t('$stat_item_table_simple')
-            state.resultList[0].value =
-              prop.condition.show_type === 'sales'
-                ? numFormat(res.data.data.summary.top_total / 1000)
-                : numFormat(res.data.data.summary.top_total)
-            state.resultList[1].value = res.data.data.summary.avg_price
-              ? numFormat(res.data.data.summary.avg_price)
-              : 0
+      getScaleData(formatter(downloadType))
+        .then((res) => {
+          if (res.data.code === 20000) {
+            if (res.data.data.list?.length > 0) {
+              formatterData(res.data.data)
+              nextTick(() => {
+                getTableName()
+              })
+            }
+            if (getAllAuthPro('StatSimpleController')) {
+              // 判断权限
+              state.resultList = [
+                {
+                  title:
+                    prop.condition.show_type === 'sales'
+                      ? $t('$stat_item_top100_sales')
+                      : $t('$stat_item_top100_num'),
+                  value: 0,
+                  col: 8
+                },
+                { title: $t('$stat_top100_price'), value: 0, col: 8 }
+              ]
+              state.resultList[0].value =
+                prop.condition.show_type === 'sales'
+                  ? numFormat(res.data.data.summary.top_total / 1000)
+                  : numFormat(res.data.data.summary.top_total)
+              state.resultList[1].value = res.data.data.summary.avg_price
+                ? numFormat(res.data.data.summary.avg_price)
+                : 0
+            } else {
+              state.resultList = [
+                {
+                  title:
+                    prop.condition.show_type === 'sales'
+                      ? $t('$stat_category_total_sales')
+                      : $t('$stat_category_total_num'),
+                  value: 0,
+                  col: 6
+                },
+                {
+                  title:
+                    prop.condition.show_type === 'sales'
+                      ? $t('$stat_item_top100_sales')
+                      : $t('$stat_item_top100_num'),
+                  value: 0,
+                  col: 6
+                },
+                { title: $t('$stat_share'), value: 0, col: 6 },
+                { title: $t('$stat_average_price'), value: 0, col: 6 }
+              ]
+              state.resultList[0].value =
+                prop.condition.show_type === 'sales'
+                  ? numFormat(res.data.data.summary.condition_total / 1000)
+                  : numFormat(res.data.data.summary.condition_total)
+              state.resultList[1].value =
+                prop.condition.show_type === 'sales'
+                  ? numFormat(res.data.data.summary.top_total / 1000)
+                  : numFormat(res.data.data.summary.top_total)
+              state.resultList[2].value = res.data.data.summary.top_share
+                ? numFormat(res.data.data.summary.top_share, 2) + '%'
+                : '0%'
+              state.resultList[3].value = res.data.data.summary.avg_price
+                ? numFormat(res.data.data.summary.avg_price)
+                : 0
+            }
           } else {
-            state.resultList = [
-              {
-                title:
-                  prop.condition.show_type === 'sales'
-                    ? $t('$stat_category_total_sales')
-                    : $t('$stat_category_total_num'),
-                value: 0,
-                col: 6
-              },
-              {
-                title:
-                  prop.condition.show_type === 'sales'
-                    ? $t('$stat_item_top100_sales')
-                    : $t('$stat_item_top100_num'),
-                value: 0,
-                col: 6
-              },
-              { title: $t('$stat_share'), value: 0, col: 6 },
-              { title: $t('$stat_average_price'), value: 0, col: 6 }
-            ]
-            state.tableTitle = $t('$stat_item_table_stat')
-            state.resultList[0].value =
-              prop.condition.show_type === 'sales'
-                ? numFormat(res.data.data.summary.condition_total / 1000)
-                : numFormat(res.data.data.summary.condition_total)
-            state.resultList[1].value =
-              prop.condition.show_type === 'sales'
-                ? numFormat(res.data.data.summary.top_total / 1000)
-                : numFormat(res.data.data.summary.top_total)
-            state.resultList[2].value = res.data.data.summary.top_share
-              ? numFormat(res.data.data.summary.top_share, 2) + '%'
-              : '0%'
-            state.resultList[3].value = res.data.data.summary.avg_price
-              ? numFormat(res.data.data.summary.avg_price)
-              : 0
+            ElMessage.error(res.data.message)
           }
-        } else {
-          ElMessage.error(res.data.message)
-        }
-      })
+        })
+        .finally(() => {
+          state.loading = false
+        })
     }
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
@@ -495,7 +573,8 @@ export default {
       getData,
       getDate,
       checkSelect,
-      getAllAuthPro
+      getAllAuthPro,
+      tableTitle
     }
   }
 }

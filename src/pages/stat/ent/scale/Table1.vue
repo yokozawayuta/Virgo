@@ -134,12 +134,14 @@ export default {
               ? $t('$trend_table4')
               : $t('$trend_table5'),
           minWidth: '30%',
+          align: 'right',
           fitColumn: true,
           prop: props.showType
         },
         {
           label: $t('$trend_table3'),
           minWidth: '30%',
+          align: 'right',
           fitColumn: true,
           prop: props.showType + '_share'
         }

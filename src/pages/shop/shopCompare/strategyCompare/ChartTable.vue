@@ -20,10 +20,13 @@
       </template>
     </ChartFrame>
 
-    <NDialog
+    <el-dialog-v2
+      @keyup.enter="dialogShow = false"
       v-model="dialogShow"
-      style="width: 360px"
-      :show-close="false"
+      modal-class="nint-dialog"
+      :modal="false"
+      style="width: 600px"
+      :show-close="true"
       top="30vh"
     >
       <template #header>
@@ -39,20 +42,13 @@
           {{ $t('$shop_compareShop_33') }}
         </p>
         <p>{{ $t('$shop_compareShop_31') }}</p>
-        <div
-          class="dialog-footer b-flex b-justify-center"
-          style="margin-bottom: 1.75em"
-        >
-          <NButton
-            colorType="orange"
-            style=" color: black;width: 120px"
-            @click="dialogShow = false"
-          >
-            OK
-          </NButton>
-        </div>
       </div>
-    </NDialog>
+      <template #footer>
+        <el-button @click="dialogShow = false">
+          {{ $t('$confirm') }}
+        </el-button>
+      </template>
+    </el-dialog-v2>
   </div>
 </template>
 <script>
@@ -69,16 +65,12 @@ import { useChart } from 'src/util/chart.js'
 import { numFormat, addPercent } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
-import NButton from 'src/components/NButton'
-import NDialog from 'src/components/NDialog'
 
 import { init as initQuestionMark } from './question-mark.js'
 export default {
   name: 'ChartTable',
   components: {
-    ChartFrame,
-    NDialog,
-    NButton
+    ChartFrame
   },
   props: {
     data: {},
@@ -241,11 +233,17 @@ export default {
       }
       mergedOption.legend = {
         show: true,
-        y: 'bottom'
+        bottom: 10
       }
       mergedOption.grid.bottom = '50px'
-      mergedOption.grid.right = 0
-      mergedOption.grid.left = '10%'
+      mergedOption.grid.right = 20
+      mergedOption.yAxis = {
+        ...mergedOption.yAxis,
+        name: $t('$asinSalesUnit'),
+        nameRotate: 90,
+        nameLocation: 'middle',
+        boundaryGap: false
+      }
       setOption(mergedOption)
       init()
       const myChart = getMyChart()
@@ -900,5 +898,8 @@ export default {
   color: #224996;
   cursor: pointer;
   text-decoration: underline;
+}
+.colorRed {
+  color: #f47459;
 }
 </style>

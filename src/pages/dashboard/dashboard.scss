@@ -20,24 +20,14 @@ body {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
   padding: 15px;
   border-radius: 4px;
-  .el-checkbox__inner {
-    --el-checkbox-input-height: 20px;
-    --el-checkbox-input-width: 20px;
-    --el-font-size-base: 20px;
-  }
-  .el-checkbox__label {
+
+  div {
     font-size: 15px;
     color: black;
     font-weight: bold;
-  }
-  .el-checkbox__inner::after {
-    border: 3px solid var(--el-checkbox-checked-icon-color);
-    border-left: 0;
-    border-top: 0;
-    height: 11px;
-    left: 5px;
-    top: 1px;
-    width: 4px;
+    &:hover {
+      cursor: pointer;
+    }
   }
 }
 .report-title {
@@ -212,36 +202,7 @@ body {
   font-weight: bold;
   font-size: 19px;
 }
-.growShop-dialog {
-  border: 2px solid #999999;
-  .el-dialog__body {
-    z-index: 999;
-    padding: 10px;
-  }
-  .el-dialog__header {
-    height: 50px;
-    padding: 8px 8px 8px 16px;
-    background: #1062cb;
-    margin-right: 0;
-    color: white;
-    font-size: 20px;
-    font-weight: 700;
-    display: flex;
-  }
-  .el-dialog__footer {
-    padding-top: 0px;
-  }
-  .el-dialog__title {
-    font-size: 20px;
-    line-height: 34px;
-    font-weight: 500;
-    color: white;
-  }
-  .el-dialog__headerbtn .el-dialog__close {
-    top: -13px;
-    color: white;
-  }
-}
+
 .dashboard-pagination {
   height: 50px;
   width: 100%;
@@ -253,16 +214,6 @@ body {
 }
 .grown-info {
   margin: -10px 0 10px 0;
-}
-.max-table2 {
-  .el-table__header-wrapper {
-    thead {
-      th {
-        background-color: #e2e2e2;
-        padding: 5px 0;
-      }
-    }
-  }
 }
 .grown-btn {
   display: flex;
@@ -319,19 +270,19 @@ body {
     padding: 0;
   }
   .tootip0 {
-    color: rgb(252, 164, 140);
+    color: #0d54ac;
   }
   .tootip1 {
-    color: rgb(84, 212, 220);
+    color: #e74c3c;
   }
   .tootip2 {
-    color: rgb(188, 172, 236);
+    color: #ecc81d;
   }
   .tootip3 {
-    color: rgb(244, 196, 140);
+    color: #1ca78b;
   }
   .tootip4 {
-    color: rgb(108, 236, 243);
+    color: #a73dba;
   }
   p {
     width: 100%;
@@ -378,9 +329,9 @@ body {
   width: 60px;
   height: 25px;
   color: white;
-  background: #f4b66b;
+  background: #337ab7;
   border: none;
-  border-radius: 6px;
+  border-radius: 5px;
   text-align: center;
   font-size: 16px;
   font-weight: 500;

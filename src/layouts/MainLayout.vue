@@ -446,7 +446,7 @@
       :class="['container', 'mbgBlue']"
       v-if="error === 'expired'"
     >
-      <q-page class="q-pb-md">
+      <q-page class="page-padding">
         <ErrorExpired />
       </q-page>
     </q-page-container>
@@ -455,7 +455,7 @@
       :class="['container', 'mbgBlue']"
       v-else-if="error === 'error'"
     >
-      <q-page class="q-pb-md">
+      <q-page class="page-padding">
         <Error />
       </q-page>
     </q-page-container>
@@ -464,13 +464,13 @@
       :class="['container', 'mbgBlue']"
       v-else-if="error === 'noAuth'"
     >
-      <q-page class="q-pb-md">
+      <q-page class="page-padding">
         <ErrorNoAuth />
       </q-page>
     </q-page-container>
 
     <q-page-container :class="['container', 'mbgWhite']" v-else>
-      <q-page class="q-mb-md">
+      <q-page class="page-padding">
         <router-view v-if="$route.fullPath.includes('stat')" />
         <router-view v-else :key="$route.fullPath" />
       </q-page>
@@ -554,6 +554,7 @@ import { getDateRange } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
+import { clearNintLocalStorage } from 'src/util/localstorage.js'
 
 import Error from 'src/pages/Error'
 import ErrorExpired from 'src/pages/ErrorExpired'
@@ -622,7 +623,7 @@ export default {
     })
 
     function logout() {
-      clearLocalStorage()
+      clearNintLocalStorage()
       form.value.submit()
     }
 
@@ -765,19 +766,7 @@ export default {
 
       allAuthLoaded.value = true
     }
-    function clearLocalStorage() {
-      localStorage.removeItem('-htua')
-      localStorage.removeItem('shop-DateRange')
-      localStorage.removeItem('stat-DateRange')
-      localStorage.removeItem('-version')
 
-      localStorage.removeItem('rakutenproSearchCondition')
-      localStorage.removeItem('rakutenentSearchCondition')
-      localStorage.removeItem('yahooproSearchCondition')
-      localStorage.removeItem('yahooentSearchCondition')
-      localStorage.removeItem('amazonproSearchCondition')
-      localStorage.removeItem('amazonentSearchCondition')
-    }
     async function getBaseAuth() {
       if (localStorage.getItem('-htua') != null) {
         const localStorageAuth = decodeURIComponent(
@@ -803,7 +792,7 @@ export default {
         }
         allAuthLoaded.value = true
       } else {
-        clearLocalStorage()
+        clearNintLocalStorage()
         await initAuth()
       }
     }
@@ -1215,10 +1204,6 @@ export default {
   padding-right: 19px;
 }
 
-.container {
-  padding-bottom: 39px !important;
-}
-
 .logo {
   height: 30px;
 }
@@ -1378,5 +1363,8 @@ export default {
 
 .mbgWhite {
   background: #f6f5f6;
+}
+.page-padding {
+  padding-bottom: 40px;
 }
 </style>

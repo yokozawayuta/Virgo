@@ -42,10 +42,7 @@ import { getShare, numFormat, addPercent } from 'src/util/index.js'
 import { calChartAxis } from './calChartAxis.js'
 export default {
   name: 'ShopCategoryChart',
-  props: {
-    data: {},
-    reportId: {}
-  },
+  props: ['data', 'reportId', 'emptyReport'],
   setup(props, { emit }) {
     const state = reactive({
       market: props?.data?.info?.market || 'rakuten'
@@ -76,65 +73,66 @@ export default {
             key1 = $t('$dashboard_shopCategory_19')
             key2 = $t('$dashboard_shopCategory_20')
           }
-          let categoryObj, categoryRow
+          let categoryObj,
+            categoryRow = ''
           if (params.length === 2) {
             categoryObj = params[1]
             categoryRow = ` <tr>
-            <td style="color:${categoryObj.color}">${
+              <td style="color:${categoryObj.color}">${
               categoryObj.seriesName
             }:</td>
-            <td class="bold-font">${numFormat(
-              categoryObj?.data?.value / 1000
-            )}${$t('$dashboard_shopCategory_21')}<td>
-          </tr>`
+              <td class="bold-font">${numFormat(
+                categoryObj?.data?.value / 1000
+              )}${$t('$dashboard_shopCategory_21')}<td>
+            </tr>`
           }
 
           const mainObj = params[0]
 
           const html = `
-          <table class="tooltip-table">
-          <tr><td>${mainObj.data.date}<td></tr>
-          <tr>
-            <td style="color:${mainObj.color}">${mainObj.seriesName}:</td>
-            <td class="bold-font">${numFormat(mainObj.data.value / 1000)}${$t(
+            <table class="tooltip-table">
+            <tr><td>${mainObj.data.date}<td></tr>
+            <tr>
+              <td style="color:${mainObj.color}">${mainObj.seriesName}:</td>
+              <td class="bold-font">${numFormat(mainObj.data.value / 1000)}${$t(
             '$dashboard_shopCategory_21'
           )}<td>
-          </tr>
+            </tr>
          ${categoryRow}
-          <tr>
-            <td>${key1}: </td>
-            <td class="bold-font">${getShare(mainObj.data.share)}<td>
-          </tr>
-          <tr>
-            <td>${key2}: </td>
-            <td class="bold-font" style="color:${
-              mainObj.data.dod < 0
-                ? '#F47459'
-                : mainObj.data.dod > 0
-                ? '#5cb85c'
-                : 'black'
-            }">${
+            <tr>
+              <td>${key1}: </td>
+              <td class="bold-font">${getShare(mainObj.data.share)}<td>
+            </tr>
+            <tr>
+              <td>${key2}: </td>
+              <td class="bold-font" style="color:${
+                mainObj.data.dod < 0
+                  ? '#F47459'
+                  : mainObj.data.dod > 0
+                  ? '#5cb85c'
+                  : 'black'
+              }">${
             mainObj.data.dod * 1 === 0
               ? '0%'
               : addPercent(numFormat(mainObj.data.dod * 100, 2))
           }<td>
-          </tr>
-          <tr>
-            <td>${$t('$dashboard_shopCategory_22')}: </td>
-            <td class="bold-font" style="color:${
-              mainObj.data.yoy < 0
-                ? '#F47459'
-                : mainObj.data.yoy > 0
-                ? '#5cb85c'
-                : 'black'
-            }">${
+            </tr>
+            <tr>
+              <td>${$t('$dashboard_shopCategory_22')}: </td>
+              <td class="bold-font" style="color:${
+                mainObj.data.yoy < 0
+                  ? '#F47459'
+                  : mainObj.data.yoy > 0
+                  ? '#5cb85c'
+                  : 'black'
+              }">${
             mainObj.data.yoy * 1 === 0
               ? '0%'
               : addPercent(numFormat(mainObj.data.yoy * 100, 2))
           }<td>
-          </tr>
-          </table>
-          `
+            </tr>
+            </table>
+            `
           return html
         }
       },
@@ -225,7 +223,21 @@ export default {
         },
         bottom: '16px'
       }
-      mergedOption.grid.bottom = '50px'
+      mergedOption.grid = {
+        ...mergedOption.grid,
+        left: 120,
+        right: 80,
+        bottom: 100,
+        containLabel: false
+      }
+      console.log(mergedOption.grid)
+      mergedOption.yAxis[0] = {
+        ...mergedOption.yAxis[0],
+        name: $t('$asinSalesUnit'),
+        nameRotate: 90,
+        nameLocation: 'middle',
+        boundaryGap: true
+      }
       setOption(mergedOption)
 
       init()

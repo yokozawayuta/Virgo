@@ -3,7 +3,12 @@
     <ChartFrame @download="emitDownload">
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$hotShop_table12') }}
+        {{
+          $t('$hotShop_table12') +
+          (showType === 'sales'
+            ? $t('$hotShop_table26')
+            : $t('$hotShop_table27'))
+        }}
       </template>
       <template #btns>
         <NButton
@@ -78,7 +83,8 @@ export default {
     data: {},
     isSimple: {},
     isTag: {},
-    market: {}
+    market: {},
+    showType: {}
   },
   emits: ['download'],
   setup(props, { emit }) {
@@ -151,29 +157,34 @@ export default {
           label: $t('$trend_index9'),
           minWidth: 60,
           fitColumn: true,
+          align: 'right',
           prop: 'price'
         },
         {
           label: $t('$hotShop_table14'),
           minWidth: 80,
+          align: 'right',
           fitColumn: true,
           prop: 'sales'
         },
         {
           label: $t('$hotShop_table15'),
           minWidth: 80,
+          align: 'right',
           fitColumn: true,
           prop: 'num'
         },
         {
           label: $t('$hotShop_table16'),
           minWidth: 80,
+          align: 'right',
           fitColumn: true,
           prop: 'sales_share'
         },
         {
           label: $t('$hotShop_table17'),
           minWidth: 80,
+          align: 'right',
           fitColumn: true,
           prop: 'num_share'
         },
@@ -184,12 +195,13 @@ export default {
               <div>
                 <input
                   type="checkbox"
+                  id="checkboxAll"
                   checked={state.checkedAll}
                   onChange={(e) =>
                     toggleRowAllSelection(e.currentTarget.checked)
                   }
                 ></input>
-                {$t('$hotShop_table19')}
+                <label for="checkboxAll">{$t('$hotShop_table19')}</label>
               </div>
             )
           },
@@ -210,12 +222,15 @@ export default {
                 <div style="display:flex; flex-flow: row nowrap;align-items:center; justify-content: center;">
                   <input
                     type="checkbox"
+                    id={'checkbox' + row.index}
                     checked={row.is_checked}
                     onChange={(e) =>
                       toggleRowSelection(row, e.currentTarget.checked)
                     }
                   ></input>
-                  {$t('$hotShop_table21')}
+                  <label for={'checkbox' + row.index}>
+                    {$t('$hotShop_table21')}
+                  </label>
                 </div>
               )
             } else {
@@ -233,6 +248,7 @@ export default {
       if (!props.isTag && props.market !== 'amazontree') {
         state.tableName.splice(8, 0, {
           label: $t('$hotShop_table18'),
+          align: 'right',
           width: 100,
           fitColumn: true,
           prop: 'hot_item_num'

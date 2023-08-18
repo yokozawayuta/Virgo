@@ -196,6 +196,22 @@ export default {
       oriOption.series.forEach((item) => {
         item.barMinWidth = 1
       })
+      oriOption.yAxis = {
+        ...oriOption.yAxis,
+        name:
+          valueKey === 'sales' ? $t('$asinSalesUnit') : $t('$shop_detail_33'),
+        nameRotate: 90,
+        nameTextStyle: {
+          padding: [0, 0, 40, 0]
+        },
+        nameLocation: 'middle',
+        boundaryGap: false
+      }
+      oriOption.grid = {
+        right: '2%',
+        left: 100,
+        containLabel: false
+      }
       useObj.setOption(oriOption)
       useObj.init()
       const myChart = useObj.getMyChart()

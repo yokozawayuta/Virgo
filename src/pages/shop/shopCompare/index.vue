@@ -28,7 +28,7 @@
           <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
         </div>
       </div>
-      <div class="shop-condition-content">
+      <div class="tab-contents">
         <ShopItems
           v-if="tab === '4'"
           ref="shopItemsRef"
@@ -54,6 +54,7 @@ import { reactive, toRefs, watch, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { $t } from 'boot/i18n.js'
+import { debounce } from 'lodash'
 
 import router from 'src/router/index.js'
 import { filterParams } from 'src/util/diff'
@@ -210,13 +211,13 @@ export default {
       })
     }
 
-    function clickBreadcrumb(item) {
+    const clickBreadcrumb = debounce(function clickBreadcrumb(item) {
       if (item.type === 'path') {
         goToPath(item.path)
       } else if (item.type === 'category') {
         map[state.tab].value.resetBreadcrumb(item)
       }
-    }
+    }, 500)
     return {
       ...toRefs(state),
       switchTab,

@@ -148,7 +148,7 @@ const list = {
 }
 const compareShop = {
   $shop_compareShop_1: '競合ジャンル 売上指数(千円)',
-  $shop_compareShop_60: '競合ジャンル 売上指数(百万円)',
+  $shop_compareShop_60: '競合ジャンル 売上指数',
   $shop_compareShop_2: '売上指数（{value}千円）',
   $shop_compareShop_61: '売上指数（{value}百万円）',
   $shop_compareShop_3: '施策',
@@ -177,7 +177,7 @@ const compareShop = {
   $shop_compareShop_23: 'ショップ名',
   $shop_compareShop_24: '月',
   $shop_compareShop_25: '期間選択',
-  $shop_compareShop_26: 'アクセス権限がありません!',
+  $shop_compareShop_26: 'アクセス権限がありません',
   $shop_compareShop_27: 'このショップに広告分析の権限がありません',
   $shop_compareShop_28: 'ショップ分析の',
   $shop_compareShop_29: '「広告・施策状況」',
@@ -239,9 +239,11 @@ const detail = {
   $shop_detail_1: '日時',
   $shop_detail_2: '検索',
   $shop_detail_3: 'リスト',
-  $shop_detail_4: '売上指数（千円）',
+  $shop_detail_4: '売上指数(千円)',
   $shop_detail_5:
     'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
+  $shop_detail_amazon:
+    'Amazonのランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
   $shop_detail_6: '上昇指数',
   $shop_detail_7:
     '上昇指数は、過去7日間の売上指数の平均値と該当日の売上指数の比率が確認できます。',

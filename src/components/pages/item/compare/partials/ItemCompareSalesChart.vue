@@ -210,7 +210,7 @@ export default defineComponent({
         }
       }
 
-      mergedOption.grid.bottom = '60px'
+      mergedOption.grid.bottom = '100px'
 
       mergedOption.yAxis = [
         {

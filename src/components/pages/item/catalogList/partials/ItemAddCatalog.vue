@@ -31,7 +31,8 @@ import { addCatalog, RESPONSE_CODE_SUCCESS } from 'src/api/item'
 export default defineComponent({
   name: 'AddFolderForm',
   components: {},
-  setup() {
+  emits: ['closeRename'],
+  setup(_, { emit }) {
     const router = useRouter()
     const route = useRoute()
     const state = reactive({
@@ -65,6 +66,7 @@ export default defineComponent({
     }
 
     const addCatalogAndRefresh = () => {
+      emit('closeRename')
       if (state.catalogTitles.includes(state.folderNameRef)) {
         ElMessage.warning($t('$folderAlreadyExist'))
         return

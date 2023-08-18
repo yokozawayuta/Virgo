@@ -9,9 +9,10 @@
     v-model="showDialog"
     :title="$t('$caution')"
     width="350px"
-    :show-close="false"
+    :show-close="true"
     :append-to-body="true"
-    class="dialog-content"
+    modal-class="nint-dialog"
+    @keyup.enter="addItem"
   >
     <p>{{ $t('$stat_select_folder') }}</p>
     <el-select v-model="categoryId" @change="setSubType">
@@ -33,22 +34,23 @@
       {{ $t('$stat_add_item_title3') }}
     </p>
     <p>{{ $t('$stat_sure_add') }}</p>
-    <span class="center">
-      <el-button @click="showDialog = false" class="popu-button">
-        {{ $t('$cancel2') }}
+    <template #footer>
+      <el-button @click="showDialog = false">
+        {{ $t('$cancel') }}
       </el-button>
-      <el-button @click="addItem" class="popu-button">
-        {{ $t('$confirm2') }}
+      <el-button @click="addItem" class="active">
+        {{ $t('$confirm') }}
       </el-button>
-    </span>
+    </template>
   </el-dialog-v2>
   <el-dialog-v2
     v-model="errorDialog"
     :title="$t('$stat_add_item_title17')"
     width="460px"
-    :show-close="false"
+    :show-close="true"
     :append-to-body="true"
-    class="dialog-content dialog-content1"
+    modal-class="nint-dialog"
+    @keyup.enter="errorDialog = false"
   >
     <p>{{ $t('$stat_add_item_title10') }}</p>
     <p>{{ $t('$stat_add_item_title11') }}</p>
@@ -62,11 +64,11 @@
         {{ $t('$stat_add_item_title14') }}
       </a>
     </p>
-    <span class="center">
-      <el-button @click="errorDialog = false" class="waraning-button">
-        {{ $t('$confirm2') }}
+    <template #footer>
+      <el-button @click="errorDialog = false" class="active">
+        {{ $t('$confirm') }}
       </el-button>
-    </span>
+    </template>
   </el-dialog-v2>
 </template>
 <script>

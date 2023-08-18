@@ -87,7 +87,7 @@ export default {
         emit('callback', '')
       } else {
         // 开始调用接口
-        open()
+        open({ noMark: true })
         state.categoryList = []
         const params = {
           market: prop.market,
@@ -235,7 +235,7 @@ export default {
         })
     }
     async function changeCategoey(cidPath, list, level) {
-      open()
+      open({ noMark: true })
       let cid = ''
       state.categoryList?.splice(level, state.categoryList.length)
       if (state.categoryList?.length === 5) {

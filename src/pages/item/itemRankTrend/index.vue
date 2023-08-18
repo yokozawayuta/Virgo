@@ -6,13 +6,13 @@
       v-if="!form"
     />
     <div class="b-flex" v-if="!isShop">
-      <div class="tab2 active2">
+      <div class="stat-tab stat-tab-active">
         <span>
           <q-icon name="fas fa-cubes"></q-icon>
           {{ $t('$gotoItemDetail') }}
         </span>
       </div>
-      <div class="tab2 link" @click="linkTo('itemTrackFromItemList')">
+      <div class="stat-tab link" @click="linkTo('itemTrackFromItemList')">
         <span>
           <q-icon name="fas fa-chart-line"></q-icon>
           {{ $t('$trackItem') }}

@@ -144,31 +144,33 @@
 
     <el-dialog-v2
       v-model="settingVisible"
-      :title="$t('$dashboard_reportFrame_2')"
+      :title="$t('$dashboard_reportFrame_23')"
       :append-to-body="true"
-      class="report-dialog report-dialog-dashboard"
+      width="600px"
+      modal-class="nint-dialog "
+      :key="settingVisible"
     >
       <!-- put 《condition》 here!!!!!!!!!-->
       <ShopCategoryCondition
-        v-if="reportType === 1 && settingVisible"
+        v-if="reportType === 1"
         :defaultCondition="defaultCondition"
         :emptyReport="emptyReport"
         :fakeDateType="fakeDateType"
         ref="ref1"
       ></ShopCategoryCondition>
       <TitleTrackCondition
-        v-if="(reportType === 7 || reportType === 8) && settingVisible"
+        v-if="reportType === 7 || reportType === 8"
         :defaultCondition="defaultCondition"
         :reportType="reportType"
         :ref="'ref' + reportType"
       ></TitleTrackCondition>
       <GrownShopCondition
-        v-if="reportType === 2 && settingVisible"
+        v-if="reportType === 2"
         :defaultCondition="defaultCondition"
         :ref="'ref' + reportType"
       ></GrownShopCondition>
       <ShopCompetitionCondition
-        v-if="reportType === 3 && settingVisible"
+        v-if="reportType === 3"
         :defaultCondition="defaultCondition"
         :emptyReport="emptyReport"
         :fakeDateType="fakeDateType"
@@ -176,25 +178,25 @@
       ></ShopCompetitionCondition>
 
       <NewRankOrHotItemCondition
-        v-if="(reportType === 5 || reportType === 6) && settingVisible"
+        v-if="reportType === 5 || reportType === 6"
         :defaultCondition="defaultCondition"
         :reportType="reportType"
         :ref="'ref' + reportType"
       ></NewRankOrHotItemCondition>
 
       <CategoryGrowthCondition
-        v-if="reportType === 4 && settingVisible"
+        v-if="reportType === 4"
         :defaultCondition="defaultCondition"
         :ref="'ref' + reportType"
       ></CategoryGrowthCondition>
       <template #footer>
         <div class="b-flex b-justify-end">
-          <NButton @click="setVisible('settingVisible', false)" colorType="">
+          <el-button @click="setVisible('settingVisible', false)">
             {{ $t('$cancel') }}
-          </NButton>
-          <NButton @click="() => debounceSetReport('set')" colorType="blue">
+          </el-button>
+          <el-button @click="() => debounceSetReport('set')" class="active">
             {{ $t('$dashboard_reportFrame_8') }}
-          </NButton>
+          </el-button>
         </div>
       </template>
     </el-dialog-v2>
@@ -203,26 +205,20 @@
       v-model="copyVisible"
       :title="$t('$dashboard_reportFrame_9')"
       :append-to-body="true"
-      class="report-dialog report-dialog-dashboard"
+      width="600px"
+      modal-class="nint-dialog "
     >
       <div class="blod-text">{{ $t('$dashboard_reportFrame_10') }}</div>
       <NInput v-model="copyReportTitle"></NInput>
 
       <template #footer>
         <div class="b-flex b-justify-end">
-          <NButton
-            @click="() => setVisible('copyVisible', false)"
-            colorType="white"
-          >
+          <el-button @click="() => setVisible('copyVisible', false)">
             {{ $t('$dashboard_reportFrame_12') }}
-          </NButton>
-          <NButton
-            @click="() => debounceSetReport('copy')"
-            colorType="blue"
-            class="q-mr-xs"
-          >
+          </el-button>
+          <el-button @click="() => debounceSetReport('copy')" class="active">
             {{ $t('$dashboard_reportFrame_11') }}
-          </NButton>
+          </el-button>
         </div>
       </template>
     </el-dialog-v2>
@@ -231,26 +227,20 @@
       v-model="renameVisible"
       :title="$t('$dashboard_reportFrame_13')"
       :append-to-body="true"
-      class="report-dialog report-dialog-dashboard"
+      width="600px"
+      modal-class="nint-dialog "
     >
       <div class="blod-text">{{ $t('$dashboard_reportFrame_10') }}</div>
       <NInput v-model="renameReportTitleVal" :maxlength="50"></NInput>
 
       <template #footer>
         <div class="b-flex b-justify-end">
-          <NButton
-            @click="() => setVisible('renameVisible', false)"
-            colorType="white"
-          >
+          <el-button @click="() => setVisible('renameVisible', false)">
             {{ $t('$dashboard_reportFrame_12') }}
-          </NButton>
-          <NButton
-            @click="() => debounceSetReport('rename')"
-            colorType="blue"
-            class="q-mr-xs"
-          >
+          </el-button>
+          <el-button @click="() => debounceSetReport('rename')" class="active">
             {{ $t('$dashboard_reportFrame_4') }}
-          </NButton>
+          </el-button>
         </div>
       </template>
     </el-dialog-v2>
@@ -259,7 +249,8 @@
       v-model="deleteVisible"
       :title="$t('$dashboard_reportFrame_14', { value: reportTitleVal })"
       :append-to-body="true"
-      class="report-dialog report-dialog-dashboard"
+      width="600px"
+      modal-class="nint-dialog "
       @close="setVisible('deleteVisible', false)"
     >
       <div class="blod-text">{{ $t('$dashboard_reportFrame_15') }}</div>
@@ -267,15 +258,12 @@
 
       <template #footer>
         <div class="b-flex b-justify-end">
-          <NButton
-            @click="() => setVisible('deleteVisible', false)"
-            colorType="white"
-          >
+          <el-button @click="() => setVisible('deleteVisible', false)">
             {{ $t('$dashboard_reportFrame_12') }}
-          </NButton>
-          <NButton @click="() => debounceDeleteReport()" colorType="blue">
+          </el-button>
+          <el-button @click="() => debounceDeleteReport()" class="warning">
             {{ $t('$dashboard_reportFrame_17') }}
-          </NButton>
+          </el-button>
         </div>
       </template>
     </el-dialog-v2>
@@ -286,6 +274,7 @@
 import { computed, toRefs, reactive, onMounted } from 'vue'
 
 import dayjs from 'dayjs'
+import { ElMessage } from 'element-plus'
 import { debounce } from 'quasar'
 
 import {
@@ -477,6 +466,19 @@ export default {
           setVisible('copyVisible', false)
           setVisible('settingVisible', false)
           setVisible('renameVisible', false)
+          switch (type) {
+            case 'copy':
+              ElMessage.success($t('$dashboard_reportFrame_19'))
+              break
+
+            case 'rename':
+              ElMessage.success($t('$dashboard_reportFrame_20'))
+              break
+
+            case 'set':
+              ElMessage.success($t('$dashboard_reportFrame_19'))
+              break
+          }
           // 刷新页面
           if (!emptyReport.value) {
             switch (type) {
@@ -807,5 +809,9 @@ export default {
 .report-container-div {
   height: calc(100% - 50px);
   position: relative;
+}
+.blod-text {
+  color: #333;
+  font-weight: 900;
 }
 </style>

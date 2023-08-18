@@ -1,7 +1,7 @@
 <template>
   <div>
     <ResultFrame>
-      <div>
+      <div v-if="!loading">
         <el-row>
           <el-col
             :span="item.span"
@@ -17,6 +17,7 @@
         </el-row>
       </div>
       <Scatter
+        v-if="!loading"
         :showcharts="showcharts"
         :lineCompareOption="lineCompareOption"
         class="n-margin-bottom20"
@@ -25,10 +26,11 @@
       ></Scatter>
       <CategoryList
         :categoryNum="categoryNum"
-        v-if="categoryNum.length > 0"
+        v-if="categoryNum.length > 0 && !loading"
         class="n-margin-bottom20"
       ></CategoryList>
       <ChartFrame
+        v-if="!loading"
         :chartId="chartId"
         @resize="resize"
         @download="getData"
@@ -38,7 +40,11 @@
           <q-icon
             name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
           ></q-icon>
-          {{ $t('$stat_sale_top') }}
+          {{
+            condition.show_type === 'sales'
+              ? $t('$stat_sale_top')
+              : $t('$stat_sale_top_num')
+          }}
         </template>
         <template #content>
           <NTable
@@ -106,6 +112,7 @@ export default {
       tableData: [],
       tableName: [],
       categoryNum: [],
+      loading: false,
       resultList: [],
       isNeedTotal: true,
       isShow:
@@ -124,67 +131,72 @@ export default {
       state.showcharts = false
       state.lineCompareOption = null
       state.categoryNum = []
-      getTrendData(formatter(downloadType)).then((res) => {
-        if (res.data.code === 20000) {
-          let isDouble = false
-          if (getAllAuthEnt('HotItemDouble')) {
-            isDouble = true
+      state.loading = true
+      getTrendData(formatter(downloadType))
+        .then((res) => {
+          if (res.data.code === 20000) {
+            let isDouble = false
+            if (getAllAuthEnt('HotItemDouble')) {
+              isDouble = true
+            }
+            state.categoryNum = res.data.data.summary?.category_num || []
+            state.resultList = [
+              {
+                title:
+                  $t('$stat_specified_condition') +
+                  (prop.condition.show_type === 'sales'
+                    ? $t('$stat_k_money_unit')
+                    : $t('$stat_k_mum_unit')),
+                value: 0,
+                span: 4,
+                msg: $t('$hotShop_index2')
+              },
+              {
+                title:
+                  $t('$stat_item_top300', { value: isDouble ? 300 : 150 }) +
+                  (prop.condition.show_type === 'sales'
+                    ? $t('$stat_k_money_unit')
+                    : $t('$stat_k_mum_unit')),
+                value: 0,
+                span: 4
+              },
+              { title: $t('$stat_share'), value: 0, span: 4 },
+              { title: $t('$stat_shop_num'), value: 0, span: 4 },
+              { title: $t('$stat_item_number'), value: 0, span: 4 },
+              { title: $t('$stat_avg_price'), value: 0, span: 4 }
+            ]
+            state.resultList[0].value =
+              prop.condition.show_type === 'sales'
+                ? numFormat(res.data.data.summary.condition_total / 1000)
+                : numFormat(res.data.data.summary.condition_total)
+            state.resultList[1].value =
+              prop.condition.show_type === 'sales'
+                ? numFormat(res.data.data.summary.top_total / 1000)
+                : numFormat(res.data.data.summary.top_total)
+            state.resultList[2].value = res.data.data.summary.top_share
+              ? res.data.data.summary.top_share + '%'
+              : '0%'
+            state.resultList[3].value = res.data.data.summary.shop_num
+              ? numFormat(res.data.data.summary.shop_num)
+              : 0
+            state.resultList[4].value = res.data.data.summary.item_num
+              ? numFormat(res.data.data.summary.item_num)
+              : 0
+            state.resultList[5].value = res.data.data.summary.avg_price
+              ? numFormat(res.data.data.summary.avg_price)
+              : 0
+            if (res.data.data.list?.length > 0) {
+              getCharts(res.data.data.list)
+              formatterData(res.data.data)
+            }
+            formatterTableName(res.data.data.dates)
+          } else {
+            ElMessage.error(res.data.message)
           }
-          state.categoryNum = res.data.data.summary?.category_num || []
-          state.resultList = [
-            {
-              title:
-                $t('$stat_specified_condition') +
-                (prop.condition.show_type === 'sales'
-                  ? $t('$stat_k_money_unit')
-                  : $t('$stat_k_mum_unit')),
-              value: 0,
-              span: 4,
-              msg: $t('$hotShop_index2')
-            },
-            {
-              title:
-                $t('$stat_item_top300', { value: isDouble ? 300 : 150 }) +
-                (prop.condition.show_type === 'sales'
-                  ? $t('$stat_k_money_unit')
-                  : $t('$stat_k_mum_unit')),
-              value: 0,
-              span: 4
-            },
-            { title: $t('$stat_share'), value: 0, span: 4 },
-            { title: $t('$stat_shop_num'), value: 0, span: 4 },
-            { title: $t('$stat_item_number'), value: 0, span: 4 },
-            { title: $t('$stat_avg_price'), value: 0, span: 4 }
-          ]
-          state.resultList[0].value =
-            prop.condition.show_type === 'sales'
-              ? numFormat(res.data.data.summary.condition_total / 1000)
-              : numFormat(res.data.data.summary.condition_total)
-          state.resultList[1].value =
-            prop.condition.show_type === 'sales'
-              ? numFormat(res.data.data.summary.top_total / 1000)
-              : numFormat(res.data.data.summary.top_total)
-          state.resultList[2].value = res.data.data.summary.top_share
-            ? res.data.data.summary.top_share + '%'
-            : '0%'
-          state.resultList[3].value = res.data.data.summary.shop_num
-            ? numFormat(res.data.data.summary.shop_num)
-            : 0
-          state.resultList[4].value = res.data.data.summary.item_num
-            ? numFormat(res.data.data.summary.item_num)
-            : 0
-          state.resultList[5].value = res.data.data.summary.avg_price
-            ? numFormat(res.data.data.summary.avg_price)
-            : 0
-          if (res.data.data.list?.length > 0) {
-            getCharts(res.data.data.list)
-            formatterData(res.data.data)
-          }
-          formatterTableName(res.data.data.dates)
-        } else {
-          ElMessage.error(res.data.message)
-        }
-      })
+        })
+        .finally(() => {
+          state.loading = false
+        })
     }
     const janRef = ref(null)
     const makerRef = ref(null)
@@ -569,6 +581,7 @@ export default {
       dates.forEach((item, index) => {
         arr.push({
           width: 160,
+          align: 'right',
           headerRender(h, scope) {
             return <div>{item.substring(0, 7).replace('-', '')}</div>
           },
@@ -598,6 +611,7 @@ export default {
       arr.push({
         label: $t('$stat_total'),
         width: 160,
+        align: 'right',
         prop: 'date' + dates.length,
         render(h, scope) {
           return (
@@ -719,7 +733,6 @@ export default {
         shop_title: param.shop_title,
         platform_shop_code: param.platform_shop_code
       }
-      console.log(params)
       emit('callback', params)
     }
     function getAllAuthEnt(auth) {

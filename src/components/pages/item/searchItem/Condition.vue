@@ -148,13 +148,13 @@
             name="price2"
           ></NInput>
         </el-col>
-        <el-col :span="4">
+        <el-col :span="4" v-if="market === 'rakuten'">
           <span class="text-weight-bold q-mr-md">
             {{ $t('$tag') }}
             <Tooltip :msg="$t('$itemTooltipRakuten1')" />
           </span>
         </el-col>
-        <el-col :span="5">
+        <el-col :span="5" v-if="market === 'rakuten'">
           <NInput
             v-model="tag"
             class="userInput"
@@ -474,7 +474,7 @@ export default defineComponent({
         const findArray = state.categoryListLv1.find(
           (item) => item.value === state.categoryLv1
         )
-        if (findArray.is_parent) {
+        if (findArray?.is_parent) {
           state.isShowLv2 = true
         }
         state.selectedCategory = state.categoryLv1
@@ -494,7 +494,7 @@ export default defineComponent({
         const findArray = state['categoryListLv' + b].find(
           (item) => item.value === state['categoryLv' + b]
         )
-        if (findArray.is_parent) {
+        if (findArray?.is_parent) {
           state['isShowLv' + c] = true
         }
         state.selectedCategory = state['categoryLv' + b]

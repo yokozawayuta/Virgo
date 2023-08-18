@@ -164,7 +164,7 @@
       <span @click="searchData">{{ $t('$stat_search') }}</span>
     </div>
   </div>
-  <n-dialog
+  <el-dialog-v2
     v-model="showKey"
     width="600px"
     :show-close="true"
@@ -223,23 +223,22 @@
         </div>
       </div>
     </div>
-  </n-dialog>
+  </el-dialog-v2>
 </template>
 <script>
 import { reactive, computed, toRefs, watch, ref } from 'vue'
 
-import { trim, cloneDeep } from 'lodash'
+import { ElMessage } from 'element-plus'
+import { trim, cloneDeep, debounce } from 'lodash'
 
 import { getDefaultMaxPrice } from 'src/api/stat.js'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { messageBox } from 'src/util/messagebox'
 import { numFormat } from 'src/util/numFormat'
 
-import NDialog from 'src/components/NDialog.vue'
 import NStatSelect from 'src/components/NStatSelect.vue'
 export default {
-  components: { NStatSelect, NDialog },
+  components: { NStatSelect },
   props: ['tab', 'condition'],
   setup(props, { emit }) {
     const state = reactive({
@@ -702,30 +701,49 @@ export default {
         deep: true
       }
     )
-    function searchData() {
+    const searchData = debounce(function () {
       if (props.tab === '7') {
         if (state.priceEnd * 1 > 1000000000) {
-          return messageBox($t('$stat_priceEnd_max'), $t('$stat_warn_title'))
+          return ElMessage({
+            showClose: true,
+            message: $t('$stat_priceEnd_max'),
+            type: 'error',
+            duration: 0
+          })
         }
         if (state.differ_price <= 0) {
-          return messageBox($t('$stat_messageError1'), $t('$stat_warn_title'))
+          return ElMessage({
+            showClose: true,
+            message: $t('$stat_messageError1'),
+            type: 'error',
+            duration: 0
+          })
         } else if (state.differ_price % 100 > 0) {
-          return messageBox($t('$stat_messageError'), $t('$stat_warn_title'))
+          return ElMessage({
+            showClose: true,
+            message: $t('$stat_messageError'),
+            type: 'error',
+            duration: 0
+          })
         }
         if (state.priceStart * 1 > state.priceEnd * 1) {
-          return messageBox(
-            $t('$stat_priceEnd_placeholder1'),
-            $t('$stat_warn_title')
-          )
+          return ElMessage({
+            showClose: true,
+            message: $t('$stat_priceEnd_placeholder1'),
+            type: 'error',
+            duration: 0
+          })
         }
         if (
           state.differ_price * 1 >=
           state.priceEnd * 1 - state.priceStart * 1
         ) {
-          return messageBox(
-            $t('$stat_differPrice_error'),
-            $t('$stat_warn_title')
-          )
+          return ElMessage({
+            showClose: true,
+            message: $t('$stat_differPrice_error'),
+            type: 'error',
+            duration: 0
+          })
         }
       }
       if (props.tab === '3' || props.tab === '5') {
@@ -754,7 +772,7 @@ export default {
         }
       }
       emit('searchData')
-    }
+    }, 500)
     emit('changeCondition', state)
     getDefault()
 

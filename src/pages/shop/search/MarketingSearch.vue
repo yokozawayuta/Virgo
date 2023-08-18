@@ -227,10 +227,13 @@
             </template>
           </ChartFrame>
         </ResultFrame>
-        <NDialog
+        <el-dialog-v2
+          @keyup.enter="addNoticeShop"
           v-model="dialogShow"
+          modal-class="nint-dialog"
+          :modal="false"
           style="width: 360px"
-          :show-close="false"
+          :show-close="true"
           top="30vh"
         >
           <template #header>
@@ -256,29 +259,23 @@
               <span class="add-text">30</span>
               {{ $t('$shop_search_20') }})
             </p>
-            <div class="dialog-footer" style="margin-bottom: 1.75em">
-              <NButton
-                colorType="orange"
-                style=" color: black;width: 120px"
-                @click="cancelDialog('dialogShow')"
-              >
-                Cancel
-              </NButton>
-              <NButton
-                colorType="orange"
-                style=" color: black;width: 120px"
-                @click="addNoticeShop"
-                class="q-ml-md"
-              >
-                OK
-              </NButton>
-            </div>
           </div>
-        </NDialog>
-        <NDialog
+          <template #footer>
+            <el-button @click="cancelDialog('dialogShow')">
+              {{ $t('$cancel') }}
+            </el-button>
+            <el-button @click="addNoticeShop" class="active">
+              {{ $t('$confirm') }}
+            </el-button>
+          </template>
+        </el-dialog-v2>
+        <el-dialog-v2
           v-model="apiDialogShow"
+          modal-class="nint-dialog"
+          :modal="false"
+          @keyup.enter="apiDialogBtnFunc"
           style="width: 360px"
-          :show-close="false"
+          :show-close="true"
           top="30vh"
         >
           <template #header>
@@ -289,17 +286,11 @@
           </div>
           <div class="dialog-text" v-else>{{ apiDialogMsg }}</div>
           <template #footer>
-            <div class="dialog-footer">
-              <NButton
-                colorType="orange"
-                style=" color: black;width: 120px"
-                @click="apiDialogBtnFunc"
-              >
-                OK
-              </NButton>
-            </div>
+            <el-button @click="apiDialogBtnFunc" class="active">
+              {{ $t('$confirm') }}
+            </el-button>
           </template>
-        </NDialog>
+        </el-dialog-v2>
       </div>
     </div>
   </div>
@@ -329,7 +320,6 @@ import { numFormat } from 'src/util/numFormat.js'
 import ChartFrame from 'src/components/ChartFrame'
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
-import NDialog from 'src/components/NDialog'
 import NTable from 'src/components/NTable'
 import ResultFrame from 'src/components/ResultFrame'
 import Tooltip from 'src/components/Tooltip'
@@ -346,8 +336,7 @@ export default {
     NButton,
     ResultFrame,
     ChartFrame,
-    NTable,
-    NDialog
+    NTable
   },
   setup() {
     const route = useRoute()
@@ -809,6 +798,7 @@ export default {
         {
           label: $t('$shop_search_29'),
           width: 70 * state.screenWidth,
+          align: 'right',
           fitColumn: true,
           render(h, row) {
             return (
@@ -861,15 +851,18 @@ export default {
         {
           label: $t('$shop_search_33'),
           minWidth: 70,
+          align: 'right',
           prop: 'title_change_count'
         },
         {
           label: $t('$shop_search_34'),
           minWidth: 70,
+          align: 'right',
           prop: 'price_change_count'
         },
         {
           minWidth: 70,
+          align: 'right',
           prop: 'point_change_count',
           label: $t('$shop_search_35')
         },
@@ -1204,7 +1197,7 @@ export default {
 }
 </script>
 <style scoped lang="scss">
-@import url("./search.scss");
+@import url('./search.scss');
 
 :deep(.el-input) {
   width: 200px;

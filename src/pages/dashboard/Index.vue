@@ -149,28 +149,28 @@ export default {
 
     async function listReport() {
       reports.value = []
-      const res = await listReportApi()
-      const { code, data = {} } = res.data || {}
-      if (code === 20000 && data?.reports?.length > 0) {
-        data.reports.forEach((item) => {
-          const obj = {
-            reportType: item.report_type * 1,
-            reportId: item.report_id,
-            reportTitle: item.report_title
-          }
-          reports.value.push(obj)
-        })
-      } else if (data?.reports?.length === 0) {
-        noReports.value = true
-      }
-
       try {
+        const res = await listReportApi()
+        const { code, data = {} } = res.data || {}
+        if (code === 20000 && data?.reports?.length > 0) {
+          data.reports.forEach((item) => {
+            const obj = {
+              reportType: item.report_type * 1,
+              reportId: item.report_id,
+              reportTitle: item.report_title
+            }
+            reports.value.push(obj)
+          })
+        } else if (data?.reports?.length === 0) {
+          noReports.value = true
+        }
         layoutState.layoutData = JSON.parse(data.layout) || []
         const reportsId = reports.value.map((item) => item.reportId)
         layoutState.layoutData = layoutState.layoutData.filter((item) => {
           return reportsId.includes(item.i)
         })
-      } catch {
+      } catch (error) {
+        reportsLoading.value = false
         layoutState.layoutData = []
       }
 

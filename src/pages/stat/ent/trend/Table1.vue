@@ -161,12 +161,14 @@ export default {
             {
               label,
               width: 130,
+              align: 'right',
               prop: date + '_' + props.showType,
               fitColumn: true
             },
             {
               label: $t('$trend_table3'),
               width: 100,
+              align: 'right',
               fitColumn: true,
               render(h, row) {
                 if (index > 0) {

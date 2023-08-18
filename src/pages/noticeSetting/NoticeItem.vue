@@ -106,12 +106,13 @@
       class="b-justify-end q-mt-md"
     />
   </div>
-  <n-dialog
+  <el-dialog-v2
     v-model="dialogShow"
     width="35%"
     :show-close="true"
     align-center
     id="notice"
+    modal-class="nint-dialog"
   >
     <template #header>
       <div>
@@ -150,26 +151,22 @@
     </div>
     <template #footer>
       <div class="dialog-footer b-justify-center">
-        <NormalBtn
-          :label="$t('$confirm2')"
-          class="orangeBtn q-mr-md blueBtn"
-          @click="setNotice"
-        ></NormalBtn>
-        <NormalBtn
-          :label="$t('$cancel2')"
-          no-caps
-          class=""
-          @click="() => (dialogShow = false)"
-        ></NormalBtn>
+        <el-button @click="() => (dialogShow = false)">
+          {{ $t('$cancel') }}
+        </el-button>
+        <el-button @click="setNotice" class="active">
+          {{ $t('$confirm') }}
+        </el-button>
       </div>
     </template>
-  </n-dialog>
-  <n-dialog
+  </el-dialog-v2>
+  <el-dialog-v2
     v-model="relieve"
     width="35%"
     :show-close="true"
     align-center
     id="notice"
+    modal-class="nint-dialog"
   >
     <template #header>
       <div>{{ $t('$deleteNotice') }}</div>
@@ -179,20 +176,15 @@
     </div>
     <template #footer>
       <div class="dialog-footer b-justify-center">
-        <NormalBtn
-          :label="$t('$confirm2')"
-          class="orangeBtn q-mr-md blueBtn"
-          @click="cancelItem"
-        ></NormalBtn>
-        <NormalBtn
-          :label="$t('$cancel2')"
-          no-caps
-          class=""
-          @click="() => (relieve = false)"
-        ></NormalBtn>
+        <el-button @click="() => (relieve = false)">
+          {{ $t('$cancel') }}
+        </el-button>
+        <el-button @click="cancelItem" class="active">
+          {{ $t('$confirm') }}
+        </el-button>
       </div>
     </template>
-  </n-dialog>
+  </el-dialog-v2>
 </template>
 <script>
 import { defineComponent, reactive, toRefs, watch, ref } from 'vue'
@@ -213,12 +205,11 @@ import { getSmallImg } from 'src/util/getSmallImg.js'
 import { useMixPagination } from 'src/util/mixPagination.js'
 import { numFormat } from 'src/util/numFormat'
 
-import NDialog from 'src/components/NDialog.vue'
 import NTable from 'src/components/NTable.vue'
 import NormalBtn from 'src/components/NormalBtn.vue'
 import Tooltip from 'src/components/Tooltip.vue'
 export default defineComponent({
-  components: { NormalBtn, NTable, NDialog },
+  components: { NormalBtn, NTable },
   setup() {
     const route = useRouter()
 
@@ -974,18 +965,6 @@ export default defineComponent({
   flex-flow: row nowrap;
   justify-content: flex-end;
   margin-top: 5px;
-}
-
-:deep(#notice .el-dialog__header) {
-  background: #fff;
-  border-bottom: 1px solid #ccc;
-  font-weight: bold;
-  margin-right: 0;
-  padding: 14px 16px;
-}
-
-:deep(.el-dialog__headerbtn) {
-  top: 2px;
 }
 
 .notice-obj {

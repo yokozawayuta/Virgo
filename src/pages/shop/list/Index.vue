@@ -92,7 +92,9 @@
       </ConditionFrame>
       <ResultFrame>
         <div class="b-flex">
-          <div :class="['tab2', activeTab === 'shop' ? 'active2' : '']">
+          <div
+            :class="['stat-tab', activeTab === 'shop' ? 'stat-tab-active' : '']"
+          >
             <span @click="switchTab('shop')">
               <q-icon name="fas fa-cubes"></q-icon>
               {{ $t('$shop_list_12') }}
@@ -100,9 +102,8 @@
           </div>
           <div
             :class="[
-              'tab2',
-              'noborderLeft',
-              activeTab === 'marketing' ? 'active2' : ''
+              'stat-tab',
+              activeTab === 'marketing' ? 'stat-tab-active' : ''
             ]"
             v-if="
               condition.market !== 'amazon' &&
@@ -139,11 +140,14 @@
       v-if="activeTab === 'shop'"
     ></Compare>
 
-    <NDialog
+    <el-dialog-v2
+      @keyup.enter="addNoticeShop"
       v-model="dialogShow"
       style="width: 360px"
-      :show-close="false"
+      :show-close="true"
       top="30vh"
+      modal-class="nint-dialog"
+      :modal="false"
     >
       <template #header>
         <div class="dialog-title">{{ $t('$shop_search_13') }}</div>
@@ -173,29 +177,23 @@
           <span class="add-text">30</span>
           {{ $t('$shop_search_20') }})
         </p>
-        <div class="dialog-footer" style="margin-bottom: 1.75em">
-          <NButton
-            colorType="orange"
-            style="color: black; width: 120px"
-            @click="cancelDialog('dialogShow')"
-          >
-            Cancel
-          </NButton>
-          <NButton
-            colorType="orange"
-            style="color: black; width: 120px"
-            @click="addNoticeShop"
-            class="q-ml-md"
-          >
-            OK
-          </NButton>
-        </div>
       </div>
-    </NDialog>
-    <NDialog
+      <template #footer>
+        <el-button @click="cancelDialog('dialogShow')">
+          {{ $t('$cancel') }}
+        </el-button>
+        <el-button @click="addNoticeShop" class="active">
+          {{ $t('$confirm') }}
+        </el-button>
+      </template>
+    </el-dialog-v2>
+    <el-dialog-v2
+      @keyup.enter="deleteNoticeShop"
       v-model="deleteDialogShow"
+      modal-class="nint-dialog"
+      :modal="false"
       style="width: 360px"
-      :show-close="false"
+      :show-close="true"
       top="30vh"
     >
       <template #header>
@@ -203,31 +201,25 @@
       </template>
       <div class="dialog-text">
         <p>{{ $t('$shop_list_15') }}</p>
-        <div class="dialog-footer" style="margin-bottom: 1.75em">
-          <NButton
-            colorType="orange"
-            style="color: black; width: 120px"
-            @click="cancelDialog('deleteDialogShow')"
-          >
-            Cancel
-          </NButton>
-          <NButton
-            colorType="orange"
-            style="color: black; width: 120px"
-            @click="deleteNoticeShop"
-            class="q-ml-md"
-          >
-            OK
-          </NButton>
-        </div>
       </div>
-    </NDialog>
+      <template #footer>
+        <el-button @click="cancelDialog('deleteDialogShow')">
+          {{ $t('$cancel') }}
+        </el-button>
+        <el-button @click="deleteNoticeShop" class="active">
+          {{ $t('$confirm') }}
+        </el-button>
+      </template>
+    </el-dialog-v2>
 
-    <NDialog
+    <el-dialog-v2
+      @keyup.enter="apiDialogBtnFunc"
       v-model="apiDialogShow"
       style="width: 360px"
-      :show-close="false"
+      :show-close="true"
       top="30vh"
+      modal-class="nint-dialog"
+      :modal="false"
     >
       <template #header>
         <div class="dialog-title">{{ apiDialogHeader }}</div>
@@ -237,17 +229,11 @@
       </div>
       <div class="dialog-text" v-else>{{ apiDialogMsg }}</div>
       <template #footer>
-        <div class="dialog-footer">
-          <NButton
-            colorType="orange"
-            style="color: black; width: 120px"
-            @click="apiDialogBtnFunc"
-          >
-            OK
-          </NButton>
-        </div>
+        <el-button @click="apiDialogBtnFunc" class="active">
+          {{ $t('$confirm') }}
+        </el-button>
       </template>
-    </NDialog>
+    </el-dialog-v2>
   </div>
 </template>
 <script>
@@ -271,7 +257,6 @@ import store from 'src/store/index.js'
 
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton'
-import NDialog from 'src/components/NDialog'
 import NInputWithBtn from 'src/components/NInputWithBtn'
 import ResultFrame from 'src/components/ResultFrame'
 
@@ -286,7 +271,6 @@ export default {
     NInputWithBtn,
     NButton,
     ResultFrame,
-    NDialog,
     Compare,
     NoticeShopTable,
     MarkeingTable
@@ -689,7 +673,6 @@ export default {
 }
 
 .dialog-title {
-  text-align: center;
   width: 100%;
 }
 

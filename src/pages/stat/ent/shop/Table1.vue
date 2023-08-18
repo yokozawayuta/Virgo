@@ -3,7 +3,12 @@
     <ChartFrame @download="emitDownload" :collapse="true">
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$hotShop_table1') }}
+        {{
+          $t('$hotShop_table1') +
+          (showType === 'sales'
+            ? $t('$hotShop_table26')
+            : $t('$hotShop_table27'))
+        }}
       </template>
       <template #content>
         <NTable :tableName="tableName" :tableData="result">
@@ -223,6 +228,7 @@ export default {
         const header = {
           label: date,
           width: 150,
+          align: 'right',
           fitColumn: true,
           render(h, row) {
             let shareRow = ''
@@ -248,6 +254,7 @@ export default {
       tableName2.push({
         label: $t('$hotShop_table11'),
         width: 150,
+        align: 'right',
         fitColumn: true,
         render(h, row) {
           let shareRow = ''
@@ -300,7 +307,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@import url("./collectIcon.scss");
+@import url('./collectIcon.scss');
 
 :deep(.q-btn) {
   border-radius: 5px;

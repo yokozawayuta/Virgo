@@ -1,10 +1,12 @@
 <template>
   <!-- 弹框部分 -->
-  <NDialog
+  <el-dialog-v2
     :modelValue="modelValue"
     @update:modelValue="update($event)"
     width="50%"
-    :show-close="false"
+    :show-close="true"
+    modal-class="nint-dialog"
+    @keyup.enter="showConfirmDialog"
   >
     <template #header>
       <div>
@@ -100,27 +102,31 @@
           {{ tab === 'maker' ? $t('$addMakerNotice') : $t('$addShopNotice') }}
         </div>
         <q-space />
-
-        <NormalBtn
-          :label="$t('$confirm')"
-          class="orangeBtn q-mr-md"
+        <el-button @click="update(false)">
+          {{ $t('$cancel') }}
+        </el-button>
+        <el-button
           @click="showConfirmDialog"
           :disable="
             (picked.length !== 0 && auth !== 'manager') || auth === 'manager'
               ? false
               : true
           "
-        ></NormalBtn>
-        <NormalBtn
-          :label="$t('$cancel')"
-          class="orangeBtn"
-          @click="update(false)"
-        ></NormalBtn>
+          class="active"
+        >
+          {{ $t('$confirm') }}
+        </el-button>
       </div>
     </template>
-  </NDialog>
+  </el-dialog-v2>
 
-  <NDialog v-model="dialogVisible" width="30%" :show-close="false" align-center>
+  <el-dialog-v2
+    v-model="dialogVisible"
+    width="30%"
+    :show-close="true"
+    modal-class="nint-dialog"
+    @keyup.enter="auth === 'manager' ? managerAddNotice() : addNotice()"
+  >
     <template #header>
       <div class="dialogTitle">{{ $t('$notice1') }}</div>
     </template>
@@ -153,20 +159,19 @@
       </template>
     </div>
     <template #footer>
-      <div class="dialog-footer b-justify-center">
-        <NormalBtn
-          :label="$t('$confirm2')"
-          class="orangeBtn q-mr-md"
+      <div class="b-justify-center">
+        <el-button class="" @click="() => (dialogVisible = false)">
+          {{ $t('$cancel') }}
+        </el-button>
+        <el-button
           @click="auth === 'manager' ? managerAddNotice() : addNotice()"
-        ></NormalBtn>
-        <NormalBtn
-          :label="$t('$cancel2')"
-          class="orangeBtn"
-          @click="() => (dialogVisible = false)"
-        ></NormalBtn>
+          class="active"
+        >
+          {{ $t('$confirm') }}
+        </el-button>
       </div>
     </template>
-  </NDialog>
+  </el-dialog-v2>
 </template>
 
 <script>
@@ -179,13 +184,11 @@ import { cloneDeep } from 'lodash'
 import { saveNoticeMaker, getMaker } from 'src/api/makerGrowth.js'
 import { saveNoticeShop, getShop } from 'src/api/shopGrowth.js'
 
-import NDialog from 'src/components/NDialog'
 import NormalBtn from 'src/components/NormalBtn'
 export default defineComponent({
   name: 'Condition',
   components: {
-    NormalBtn,
-    NDialog
+    NormalBtn
   },
   props: {
     modelValue: {},
@@ -487,23 +490,8 @@ export default defineComponent({
   color: #041200;
 }
 
-.dialogTitle {
-  text-align: center;
-  width: 100%;
-}
-
-.dialogContent {
-  color: black;
-  text-align: center;
-}
-
 .wordKeep {
   word-break: keep-all;
-}
-
-.dialog-footer {
-  display: flex;
-  width: 100%;
 }
 
 .notice {

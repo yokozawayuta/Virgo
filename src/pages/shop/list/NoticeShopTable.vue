@@ -118,7 +118,6 @@ export default {
             window.innerWidth / 1218 ||
             document.documentElement.clientWidth / 1218 ||
             document.body.clientWidth / 1218
-          getTableName()
         })()
       }
     })
@@ -190,6 +189,7 @@ export default {
         {
           width: 50 * (state.screenWidth > 1 ? state.screenWidth + 0.2 : 1),
           fitColumn: true,
+          align: 'right',
           headerRender() {
             let msg = ''
             if (state.market === 'rakuten') {
@@ -226,6 +226,7 @@ export default {
         {
           label: $t('$shop_list_51'),
           prop: 'item_num',
+          align: 'right',
           minWidth: 70 * state.screenWidth,
           fitColumn: true,
           sortable: state.market === 'amazon' ? 'custom' : false
@@ -234,6 +235,7 @@ export default {
           prop: 'hot_item_num',
           minWidth: 70 * state.screenWidth,
           fitColumn: true,
+          align: 'right',
           sortable: state.market === 'amazon' ? 'custom' : false,
           headerRender() {
             return (
@@ -255,6 +257,7 @@ export default {
                   prop: 'last_7_sales',
                   minWidth: 70 * state.screenWidth,
                   fitColumn: true,
+                  align: 'right',
                   sortable: 'custom',
                   headerRender() {
                     let msg = ''
@@ -281,6 +284,7 @@ export default {
                 {
                   prop: 'last_14_sales',
                   minWidth: 70 * state.screenWidth,
+                  align: 'right',
                   fitColumn: true,
                   sortable: 'custom',
                   headerRender() {
@@ -308,6 +312,7 @@ export default {
                 {
                   prop: 'last_30_sales',
                   minWidth: 70 * state.screenWidth,
+                  align: 'right',
                   fitColumn: true,
                   sortable: 'custom',
                   headerRender() {
@@ -427,6 +432,67 @@ export default {
         }
       ]
     }
+
+    function moveCol() {
+      return {
+        label: '',
+        width: 50,
+        render(h, row) {
+          const top = (
+            <div
+              onClick={() => emitOrder(row.platform_shop_code, 'top')}
+              style="background-image:url(button-group2.png); background-position: -178px -149px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
+            ></div>
+          )
+          const up = (
+            <div
+              onClick={() => emitOrder(row.platform_shop_code, 'up')}
+              style="background-image:url(button-group2.png); background-position: -200px -149px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
+            ></div>
+          )
+
+          const bottom = (
+            <div
+              onClick={() => emitOrder(row.platform_shop_code, 'bottom')}
+              style="background-image:url(button-group2.png); background-position: -178px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
+            ></div>
+          )
+
+          const down = (
+            <div
+              onClick={() => emitOrder(row.platform_shop_code, 'down')}
+              style="background-image:url(button-group2.png); background-position: -200px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
+            ></div>
+          )
+
+          if (row.index === 1) {
+            return (
+              <div>
+                {bottom}
+                {down}
+              </div>
+            )
+          } else if (row.index === totalNum.value * 1) {
+            return (
+              <div>
+                {top}
+                {up}
+              </div>
+            )
+          } else {
+            return (
+              <div>
+                {top}
+                {up}
+                <br />
+                {bottom}
+                {down}
+              </div>
+            )
+          }
+        }
+      }
+    }
     function getTableName() {
       formatterTableName()
       state.tableName = cloneDeep(state.tableNameList)
@@ -474,64 +540,7 @@ export default {
     function showOrder() {
       state.isOrderStatus = !state.isOrderStatus
       if (state.isOrderStatus) {
-        state.tableName.unshift({
-          label: '',
-          width: 50,
-          render(h, row) {
-            const top = (
-              <div
-                onClick={() => emitOrder(row.platform_shop_code, 'top')}
-                style="background-image:url(button-group2.png); background-position: -178px -149px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
-              ></div>
-            )
-            const up = (
-              <div
-                onClick={() => emitOrder(row.platform_shop_code, 'up')}
-                style="background-image:url(button-group2.png); background-position: -200px -149px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
-              ></div>
-            )
-
-            const bottom = (
-              <div
-                onClick={() => emitOrder(row.platform_shop_code, 'bottom')}
-                style="background-image:url(button-group2.png); background-position: -178px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
-              ></div>
-            )
-
-            const down = (
-              <div
-                onClick={() => emitOrder(row.platform_shop_code, 'down')}
-                style="background-image:url(button-group2.png); background-position: -200px -173px; width: 15px; height: 15px; cursor: pointer; display:inline-block"
-              ></div>
-            )
-
-            if (row.index === 1) {
-              return (
-                <div>
-                  {bottom}
-                  {down}
-                </div>
-              )
-            } else if (row.index === totalNum.value * 1) {
-              return (
-                <div>
-                  {top}
-                  {up}
-                </div>
-              )
-            } else {
-              return (
-                <div>
-                  {top}
-                  {up}
-                  <br />
-                  {bottom}
-                  {down}
-                </div>
-              )
-            }
-          }
-        })
+        state.tableName.unshift(moveCol())
         state.headerStyle = function ({ row, rowIndex, columnIndex }) {
           if (rowIndex === 0) {
             if (columnIndex === 0) {
@@ -650,6 +659,7 @@ export default {
     function getAllAuthPro(auth) {
       return store.getters['example/getAllAuthPro'](auth)
     }
+
     return {
       ...toRefs(state),
       resData,

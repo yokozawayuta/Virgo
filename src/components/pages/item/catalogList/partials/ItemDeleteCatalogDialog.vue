@@ -3,80 +3,50 @@
     <el-dialog-v2
       v-model="isShow"
       :title="$t('$caution')"
-      :width="width"
+      width="400px"
       :before-close="hideDialog"
+      modal-class="nint-dialog delete-notice-item"
+      @keyup.enter="delCatalog"
     >
-      <span v-if="isAllDelete">
-        <span>【</span>
-        <span v-for="(item, index) in checkedName" :key="index">
-          {{ item }}
-          <!---->
-          <span v-if="index != Object.keys(checked).length - 1">・</span>
-        </span>
-        <span>】</span>
-        <span>{{ $t('$deleteCatalog') }}</span>
-      </span>
-      <span v-else>
-        <span v-for="(item, index) in cannot_delete_item_count" :key="index">
-          <span
-            v-if="cannot_delete_item_count.length === 1"
-            v-html="
-              $t('$confirmDelete', {
-                folder: checkedName[index],
-                total: item * 1 + can_delete_item_count[index] * 1,
-                can_delete: can_delete_item_count[index],
-                cannot_delete: item
-              })
-            "
-          ></span>
-          <span v-else>
-            <span
-              v-if="item > 0"
-              v-html="
-                $t('$confirmDeleteShort', {
-                  folder: checkedName[index],
-                  total: item * 1 + can_delete_item_count[index] * 1,
-                  can_delete: can_delete_item_count[index],
-                  cannot_delete: item
-                })
-              "
-            ></span>
-            <span
-              v-else
-              v-html="
-                $t('$confirmDeleteOK', {
-                  folder: checkedName[index]
-                })
-              "
-            ></span>
+      <div v-for="(item, index) in checked" :key="item.catalog_title">
+        <p>
+          {{
+            $t('$deleteNoticeItem', {
+              value: checkedName[index]
+            })
+          }}
+          <span class="add-text">
+            {{
+              itemList[index].can_delete_item_count * 1 +
+              itemList[index].cannot_delete_item_count * 1
+            }}
           </span>
-        </span>
-        <span>
-          <br />
-          <span
-            v-if="checkedName.length === 1"
-            v-html="$t('$confirmDelete2')"
-          ></span>
-          <span v-else v-html="$t('$confirmDelete3')"></span>
-        </span>
-      </span>
-
+          {{ $t('$deleteNoticeItem5') }}
+        </p>
+        <p v-if="itemList[index].cannot_delete_item_count > 0">
+          <span class="add-text">
+            {{ itemList[index].cannot_delete_item_count }}
+          </span>
+          {{ $t('$deleteNoticeItem1') }}
+        </p>
+        <p>
+          <span class="add-text">
+            {{ itemList[index].can_delete_item_count }}
+          </span>
+          {{ $t('$deleteNoticeItem2') }}
+        </p>
+        <p v-if="itemList[index].can_delete_catalog">
+          {{ $t('$deleteNoticeItem3') }}
+        </p>
+        <p v-else>{{ $t('$deleteNoticeItem4') }}</p>
+      </div>
       <template #footer>
-        <span class="dialog-footer orange">
-          <el-button
-            class="q-mr-md"
-            @click="hideDialog"
-            style="color: black; width: 120px"
-          >
-            Cancel
+        <span class="">
+          <el-button class="" @click="hideDialog">
+            {{ $t('$cancel') }}
           </el-button>
-          <el-button
-            class="q-ml-md"
-            type="primary"
-            @click="delCatalog"
-            style="color: black; width: 120px"
-          >
-            OK
+          <el-button class="active" @click="delCatalog">
+            {{ $t('$confirm') }}
           </el-button>
         </span>
       </template>
@@ -99,6 +69,9 @@ export default defineComponent({
       default: []
     },
     checkedName: {
+      default: []
+    },
+    itemList: {
       default: []
     }
   },
@@ -160,43 +133,3 @@ export default defineComponent({
   }
 })
 </script>
-<style scoped lang="scss">
-#dialog {
-  :deep(.el-dialog) {
-    border: 2px solid #999;
-  }
-
-  :deep(.el-dialog__body) {
-    padding: 20px;
-    z-index: 999;
-  }
-
-  :deep(.el-dialog__header) {
-    background: #1062cb;
-    color: white;
-    display: flex;
-    font-size: 16px;
-    font-weight: 700;
-    height: 40px;
-    margin-right: 0;
-    padding: 8px 8px 8px 16px;
-  }
-
-  :deep(.el-dialog__footer) {
-    display: flex;
-    justify-content: center;
-    padding-top: 0;
-  }
-
-  :deep(.el-dialog__title) {
-    color: white;
-    font-size: 16px;
-    font-weight: 700;
-  }
-
-  :deep(.el-dialog__headerbtn .el-dialog__close) {
-    color: white;
-    top: -13px;
-  }
-}
-</style>

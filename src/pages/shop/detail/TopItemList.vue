@@ -40,7 +40,7 @@
           class="select-Width1"
         ></NSelect>
       </el-form-item>
-      <span @click="getData('search', '')" class="shop-search">
+      <span @click="submit" class="shop-search">
         {{ $t('$search') }}
       </span>
     </el-form>
@@ -108,6 +108,8 @@ import {
   onMounted
 } from 'vue'
 import { useRoute } from 'vue-router'
+
+import { debounce } from 'lodash'
 
 import { getTopItemList } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
@@ -289,6 +291,7 @@ export default {
           label: $t('$shop_last_new_price'),
           prop: 'price',
           minWidth: 50,
+          align: 'right',
           sortable: 'custom',
           fitColumn: true
         },
@@ -296,15 +299,13 @@ export default {
           label: $t('$shop_last_point'),
           prop: 'point',
           sortable: 'custom',
-          minWidth: 50,
+          align: 'right',
+          width: 60,
           headerRender(h, scope) {
             if (state.market === 'rakuten') {
               return h(
                 <span>
-                  <div class="b-flex-column">
-                    <span>{$t('$shop_last_point').substring(0, 4)}</span>
-                    <span>{$t('$shop_last_point').substring(4, 10)}</span>
-                  </div>
+                  <span>{$t('$shop_last_point')}</span>
                   <Tooltip msg={$t('$shop_point_tooltip')}></Tooltip>
                 </span>
               )
@@ -341,6 +342,7 @@ export default {
                 {
                   label: $t('$sales'),
                   prop: 'last_7_sales',
+                  align: 'right',
                   sortable: 'custom',
                   width:
                     65 * state.screenWidth > 100 ? 100 : 65 * state.screenWidth,
@@ -370,6 +372,7 @@ export default {
                 {
                   label: $t('$sales'),
                   prop: 'last_14_sales',
+                  align: 'right',
                   width:
                     65 * state.screenWidth > 100 ? 100 : 65 * state.screenWidth,
                   sortable: 'custom',
@@ -399,6 +402,7 @@ export default {
                 {
                   label: $t('$sales'),
                   prop: 'last_30_sales',
+                  align: 'right',
                   width:
                     65 * state.screenWidth > 100 ? 100 : 65 * state.screenWidth,
                   sortable: 'custom',
@@ -427,20 +431,23 @@ export default {
         {
           label: $t('$reviewNum2'),
           prop: 'review_num',
-          width: 50,
+          align: 'right',
+          width: 60,
           sortable: 'custom',
           fitColumn: true
         },
         {
           label: $t('$evaluation'),
           prop: 'review_rate',
-          width: 40 * state.screenWidth > 55 ? 55 : 40 * state.screenWidth,
+          align: 'right',
+          width: 60 * state.screenWidth > 80 ? 80 : 60 * state.screenWidth,
           sortable: 'custom',
           fitColumn: true
         },
         {
           prop: 'shop_count',
           minWidth: 120,
+          align: 'right',
           label:
             params.date === ''
               ? $t('$shop_last_ads')
@@ -559,26 +566,12 @@ export default {
           info
         )
       } else if (type === 'search') {
-        if (
-          params.cid_path === state.cidPath &&
-          params.date === state.date &&
-          params.item_keyword_like === state.item_title &&
-          params.ad_type ===
-            (state.adType === '' ? '' : state.adType + '-' + state.adType1)
-        ) {
-          // 页面条件不变
-          loading.value = true
-          setTimeout(() => {
-            loading.value = false
-          }, 1000)
-        } else {
-          params.cid_path = state.cidPath
-          params.date = state.date
-          params.item_keyword_like = state.item_title
-          params.ad_type =
-            state.adType === '' ? '' : state.adType + '-' + state.adType1
-          queryData(1, true)
-        }
+        params.cid_path = state.cidPath
+        params.date = state.date
+        params.item_keyword_like = state.item_title
+        params.ad_type =
+          state.adType === '' ? '' : state.adType + '-' + state.adType1
+        queryData(1, true)
       }
     }
     function getCategory(category, flag) {
@@ -658,6 +651,9 @@ export default {
         }
       })
     }
+    const submit = debounce(function () {
+      getData('search', '')
+    }, 500)
     return {
       ...toRefs(state),
       loading,
@@ -673,7 +669,8 @@ export default {
       getData,
       stopMove,
       startMove,
-      goToCompare
+      goToCompare,
+      submit
     }
   }
 }

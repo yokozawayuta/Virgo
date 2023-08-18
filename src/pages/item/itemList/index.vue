@@ -13,7 +13,7 @@
     </Suspense>
 
     <div class="b-flex">
-      <div class="tab2 active2">
+      <div class="stat-tab stat-tab-active">
         <span>
           <q-icon name="fas fa-cubes"></q-icon>
           {{ $t('$itemAll') }}
@@ -21,7 +21,7 @@
       </div>
       <div
         v-if="catalogId !== '0' && catalogId !== ''"
-        class="tab2 link"
+        class="stat-tab link"
         @click="linkTo('itemTrend')"
       >
         <span>
@@ -31,7 +31,7 @@
       </div>
       <div
         v-if="catalogId > 0 && market !== 'amazon'"
-        class="tab2 link"
+        class="stat-tab link"
         @click="linkTo('itemTrack')"
       >
         <span>
@@ -41,7 +41,7 @@
       </div>
     </div>
     <div class="main-box">
-      <Condition @search="search" />
+      <Condition @search="search" @asin="asin" />
       <ResultTable
         v-if="market === 'rakuten' || market === 'yahoo'"
         ref="child"
@@ -153,12 +153,16 @@ export default defineComponent({
     const search = (filterWord) => {
       child.value.fetchItemData('search', filterWord)
     }
+    const asin = (filterWord) => {
+      child.value.fetchItemData('asin', filterWord)
+    }
 
     const isOld = true
     const currentBreadCrumb = ref([])
     return {
       child,
       search,
+      asin,
       ngListRef,
       isOld,
       currentBreadCrumb,

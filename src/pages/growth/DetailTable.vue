@@ -321,11 +321,12 @@
     </template>
   </ChartFrame>
 
-  <NDialog
+  <el-dialog-v2
     v-model="dialogVisible"
     width="800px"
     :show-close="true"
     align-center
+    modal-class="nint-dialog"
   >
     <template #header>
       <div>{{ $t('$chanceLossTipTableTitle') }}</div>
@@ -429,7 +430,7 @@
         </td>
       </tr>
     </table>
-  </NDialog>
+  </el-dialog-v2>
 </template>
 
 <script>
@@ -438,7 +439,6 @@ import { defineComponent, reactive, toRefs } from 'vue'
 import { numFormat } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
-import NDialog from 'src/components/NDialog'
 import NormalBtn from 'src/components/NormalBtn'
 import ToolTip from 'src/components/Tooltip'
 export default defineComponent({
@@ -446,8 +446,7 @@ export default defineComponent({
   components: {
     ChartFrame,
     ToolTip,
-    NormalBtn,
-    NDialog
+    NormalBtn
   },
   props: {
     result: {

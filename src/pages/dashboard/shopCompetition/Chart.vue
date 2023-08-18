@@ -34,7 +34,7 @@
 import { reactive, toRefs, onMounted, nextTick } from 'vue'
 
 import { $t } from 'src/boot/i18n'
-import { useChart } from 'src/util/chart.js'
+import { useChart, colorArr } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
@@ -168,21 +168,11 @@ export default {
             show: true,
             y: 'bottom'
           }
-          mergedOption.grid.bottom = '50px'
-          mergedOption.grid.right = '10px'
-          mergedOption.grid.left = '5%'
           setOption(mergedOption)
           init()
 
           const myChart = getMyChart()
           const mergedOption1 = getOption()
-          const colorArr = [
-            'rgb(252, 164, 140)',
-            'rgb(84, 212, 220)',
-            'rgb(188, 172, 236)',
-            'rgb(244, 196, 140)',
-            'rgb(108, 236, 243)'
-          ]
           mergedOption1.series.forEach((item, index) => {
             item.itemStyle.normal.color = colorArr[index]
           })
