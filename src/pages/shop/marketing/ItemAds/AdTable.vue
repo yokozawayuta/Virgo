@@ -4,6 +4,7 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-list"></q-icon>
+          {{ $t('$shop_tableName36') }}
         </div>
       </template>
       <template #content>

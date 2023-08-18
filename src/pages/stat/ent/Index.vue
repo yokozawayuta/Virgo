@@ -56,7 +56,7 @@
           :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
           @click="switchTab(item.type)"
         >
-          <i :class="item.icon"></i>
+          <i :class="item.icon" class="b-mr-5"></i>
           {{ item.name }}
           <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
         </div>
@@ -210,7 +210,7 @@ export default {
         {
           type: '1',
           name: $t('$stat_shopScale'),
-          icon: 'far fa-dot-circle'
+          icon: 'fas fa-chart-bar'
         },
         {
           type: '2',
@@ -232,7 +232,7 @@ export default {
       state.tabList.push({
         type: '7',
         name: $t('$stat_shopPrice'),
-        icon: 'fas fa-chart-line'
+        icon: 'fas fa-table'
       })
     }
     if (state.market === 'amazon' && getAllAuthEnt('AmazonProduct')) {
@@ -240,7 +240,7 @@ export default {
       state.tabList.push({
         type: '3',
         name: $t('$stat_asinHotItem'),
-        icon: 'far fa-hdd',
+        icon: 'fa fa-fw fa-barcode',
         tootip: true,
         msg: $t('$stat_asinHotItem_tootip')
       })
@@ -253,7 +253,7 @@ export default {
       state.tabList.push({
         type: '3',
         name: $t('$stat_janHotItem'),
-        icon: 'far fa-hdd',
+        icon: ' fa fa-fw fa-barcode',
         tootip: true,
         msg: $t('$stat_janHotItem_tootip')
       })
@@ -267,7 +267,7 @@ export default {
       state.tabList.push({
         type: '5',
         name: $t('$stat_hotItem'),
-        icon: 'fas fa-cube',
+        icon: 'fas fa-shopping-cart',
         tootip: true,
         msg: $t('$stat_hotItem_tootip')
       })
@@ -281,7 +281,7 @@ export default {
       state.tabList.push({
         type: '4',
         name: $t('$stat_hotShop'),
-        icon: 'fas fa-shopping-cart'
+        icon: 'fas fa-store'
       })
     }
     if (route.query?.cid_path) {
@@ -452,7 +452,7 @@ export default {
           {
             type: '1',
             name: $t('$stat_shopScale'),
-            icon: 'far fa-dot-circle'
+            icon: 'fas fa-chart-bar'
           },
           {
             type: '2',
@@ -465,7 +465,7 @@ export default {
           state.tabList.push({
             type: '7',
             name: $t('$stat_shopPrice'),
-            icon: 'fas fa-chart-line'
+            icon: 'fas fa-table'
           })
         }
         if (state.market === 'amazon' && getAllAuthEnt('AmazonProduct')) {
@@ -473,7 +473,7 @@ export default {
           state.tabList.push({
             type: '3',
             name: $t('$stat_asinHotItem'),
-            icon: 'far fa-hdd',
+            icon: ' fa fa-fw fa-barcode',
             tootip: true,
             msg: $t('$stat_asinHotItem_tootip')
           })
@@ -486,7 +486,7 @@ export default {
           state.tabList.push({
             type: '3',
             name: $t('$stat_janHotItem'),
-            icon: 'far fa-hdd',
+            icon: ' fa fa-fw fa-barcode',
             tootip: true,
             msg: $t('$stat_janHotItem_tootip')
           })
@@ -500,7 +500,7 @@ export default {
           state.tabList.push({
             type: '5',
             name: $t('$stat_hotItem'),
-            icon: 'fas fa-cube',
+            icon: 'fas fa-shopping-cart',
             tootip: true,
             msg: $t('$stat_hotItem_tootip')
           })
@@ -514,7 +514,7 @@ export default {
           state.tabList.push({
             type: '4',
             name: $t('$stat_hotShop'),
-            icon: 'fas fa-shopping-cart'
+            icon: 'fas fa-store'
           })
         }
         if (state.condition.calculation === 'v1' && state.market === 'amazon') {

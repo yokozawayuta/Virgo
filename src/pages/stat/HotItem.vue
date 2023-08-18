@@ -332,8 +332,9 @@ export default {
                       ) : (
                         ''
                       )}
-                      <div class="item-btn">
+                      <div>
                         <AddShopDialogVue
+                          iconLeft="fas fa-plus-circle"
                           label={$t('$hotShop_table5')}
                           checked={[
                             { platform_shop_code: scope.platform_shop_code }
@@ -367,8 +368,9 @@ export default {
                     ) : (
                       ''
                     )}
-                    <p>
+                    <p class="item-btn1">
                       <NormalBtn
+                        iconLeft="fas fa-plus-circle"
                         class="btn disabled-btn"
                         label={$t('$hotShop_table5')}
                         disabled={true}

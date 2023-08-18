@@ -181,3 +181,10 @@ export default defineComponent({
   }
 })
 </script>
+<style lang="scss" scoped>
+.btn {
+  .q-btn .q-icon {
+    font-size: 14px;
+  }
+}
+</style>
