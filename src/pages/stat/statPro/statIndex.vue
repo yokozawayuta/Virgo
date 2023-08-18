@@ -42,7 +42,7 @@
           :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
           @click="switchTab(item.type)"
         >
-          <i :class="item.icon"></i>
+          <i :class="item.icon" class="b-mr-5"></i>
           {{ item.name }}
           <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
         </div>
@@ -319,7 +319,7 @@ export default {
           {
             type: '1',
             name: $t('$maker6'),
-            icon: 'far fa-dot-circle'
+            icon: 'fas fa-chart-bar'
           },
           {
             type: '2',
@@ -329,7 +329,7 @@ export default {
           {
             type: '5',
             name: $t('$stat_hotItem'),
-            icon: 'fas fa-cube'
+            icon: 'fas fa-shopping-cart'
           },
           {
             type: '4',
@@ -342,7 +342,7 @@ export default {
           {
             type: '5',
             name: $t('$stat_hotItem'),
-            icon: 'fas fa-cube',
+            icon: 'fas fa-shopping-cart',
             tootip: true,
             msg: $t('$stat_hotItem_tootip')
           },
@@ -357,7 +357,7 @@ export default {
           {
             type: '1',
             name: $t('$stat_shopScale'),
-            icon: 'far fa-dot-circle'
+            icon: 'fas fa-chart-bar'
           },
           {
             type: '2',
@@ -367,12 +367,12 @@ export default {
           {
             type: '5',
             name: $t('$stat_hotItem'),
-            icon: 'fas fa-cube'
+            icon: 'fas fa-shopping-cart'
           },
           {
             type: '4',
             name: $t('$stat_hotShop'),
-            icon: 'fas fa-shopping-cart'
+            icon: 'fas fa-store'
           }
         ]
         if (isSimple) {

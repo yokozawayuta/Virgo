@@ -39,7 +39,7 @@
             ></NormalBtn>
             <addShopDialogVue
               :label="$t('$track')"
-              iconLeft="fa fa-search"
+              iconLeft="fas fa-plus-circle"
               :checked="checked"
               @addSuccess="getData()"
             ></addShopDialogVue>

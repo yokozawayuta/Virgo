@@ -406,5 +406,6 @@ export default {
     '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の販売量です。',
   $shop_tableName34:
     'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去の販売量です。',
-  $shop_tableName35: ' 商品一覧'
+  $shop_tableName35: '商品一覧',
+  $shop_tableName36: '広告一覧'
 }

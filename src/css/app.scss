@@ -479,7 +479,12 @@ a {
 .item-btn {
   width: 155px;
 }
-
+.item-btn2 {
+  width: 170px;
+}
+.item-btn1 {
+  width: 170px;
+}
 .disabled-btn {
   opacity: 0.42 !important;
 }
@@ -650,4 +655,8 @@ label {
 
 .nint-dialog-parent--hidden {
   overflow: hidden; // fix bug multi dialog important don't delele
+}
+.b-mr-5 {
+  font-size: 14px !important;
+  margin-right: 5px !important;
 }

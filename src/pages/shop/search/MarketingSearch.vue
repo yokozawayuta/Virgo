@@ -195,6 +195,7 @@
                 class="btn-margin-left btn-margin-left2"
                 @click="handleNotice"
               >
+                <q-icon name="fas fa-plus-circle"></q-icon>
                 {{ $t('$shop_search_12') }}
               </NButton>
             </template>

@@ -12,6 +12,7 @@
         class="btn-margin-left"
         @click.stop="showOrder"
       >
+        <q-icon name="fas fa-sort"></q-icon>
         {{ $t('$shop_list_19') }}
       </NButton>
       <NButton
@@ -37,6 +38,7 @@
         class="btn-margin-left btn-margin-left2"
         @click="emitDelete"
       >
+        <q-icon name="fas fa-minus-circle"></q-icon>
         {{ $t('$shop_list_18') }}
       </NButton>
     </template>
@@ -66,7 +68,7 @@
   </ChartFrame>
 </template>
 <script>
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs } from 'vue'
 import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
@@ -111,16 +113,6 @@ export default {
       sort_type: 'order',
       order_type: 'desc'
     })
-    onMounted(() => {
-      window.onresize = () => {
-        return (() => {
-          state.screenWidth =
-            window.innerWidth / 1218 ||
-            document.documentElement.clientWidth / 1218 ||
-            document.body.clientWidth / 1218
-        })()
-      }
-    })
     const state = reactive({
       defaultSort: { prop: '', order: '' },
       headerStyle: null,
@@ -128,7 +120,6 @@ export default {
       checked: [],
       market: route.query?.Cpage || 'rakuten',
       tableName: [],
-      screenWidth: window.innerWidth / 1218,
       tableNameList: []
     })
     function formatterTableName() {
@@ -187,7 +178,7 @@ export default {
           }
         },
         {
-          width: 50 * (state.screenWidth > 1 ? state.screenWidth + 0.2 : 1),
+          minWidth: 50,
           fitColumn: true,
           align: 'right',
           headerRender() {
@@ -218,22 +209,19 @@ export default {
         {
           label: $t('$shop_list_50'),
           prop: 'explosive_date',
-          width:
-            50 * (state.screenWidth > 1 ? state.screenWidth + 0.7 : 1) > 100
-              ? 100
-              : 50 * (state.screenWidth > 1 ? state.screenWidth + 0.2 : 1)
+          width: 100
         },
         {
           label: $t('$shop_list_51'),
           prop: 'item_num',
           align: 'right',
-          minWidth: 70 * state.screenWidth,
+          minWidth: 70,
           fitColumn: true,
           sortable: state.market === 'amazon' ? 'custom' : false
         },
         {
           prop: 'hot_item_num',
-          minWidth: 70 * state.screenWidth,
+          minWidth: 70,
           fitColumn: true,
           align: 'right',
           sortable: state.market === 'amazon' ? 'custom' : false,
@@ -255,7 +243,7 @@ export default {
               children: [
                 {
                   prop: 'last_7_sales',
-                  minWidth: 70 * state.screenWidth,
+                  minWidth: 70,
                   fitColumn: true,
                   align: 'right',
                   sortable: 'custom',
@@ -283,7 +271,7 @@ export default {
               children: [
                 {
                   prop: 'last_14_sales',
-                  minWidth: 70 * state.screenWidth,
+                  minWidth: 70,
                   align: 'right',
                   fitColumn: true,
                   sortable: 'custom',
@@ -311,7 +299,7 @@ export default {
               children: [
                 {
                   prop: 'last_30_sales',
-                  minWidth: 70 * state.screenWidth,
+                  minWidth: 70,
                   align: 'right',
                   fitColumn: true,
                   sortable: 'custom',
@@ -339,10 +327,7 @@ export default {
         {
           label: $t('$shop_list_61'),
           prop: 'notice_date',
-          width:
-            50 * (state.screenWidth > 1 ? state.screenWidth + 0.3 : 1) > 100
-              ? 100
-              : 50 * (state.screenWidth + 0.3),
+          width: 100,
           sortable: 'custom'
         },
         {
@@ -399,7 +384,7 @@ export default {
             return vnode
           },
           label: $t('$choose'),
-          width: 70 * state.screenWidth,
+          width: 70,
           render(h, scope) {
             if (selectable(scope)) {
               const vnode = h('input', {

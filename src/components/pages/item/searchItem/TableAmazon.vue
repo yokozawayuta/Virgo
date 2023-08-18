@@ -43,6 +43,7 @@
         </div>
         <div class="q-mr-md">
           <NButton colorType="white" @click.stop="openDialog()">
+            <q-icon class="fas fa-plus-circle q-mr-xs"></q-icon>
             {{ $t('$track') }}
           </NButton>
         </div>
