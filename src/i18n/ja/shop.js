@@ -169,6 +169,7 @@ const compareShop = {
   $shop_compareShop_15: '検索',
   $shop_compareShop_16: '曲線グラフ',
   $shop_compareShop_17: '売上指数（千円）',
+
   $shop_compareShop_18: '日次',
   $shop_compareShop_19: '月次',
   $shop_compareShop_20: '日時',

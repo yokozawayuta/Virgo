@@ -21,7 +21,9 @@
         class="b-flex b-align-center"
         v-if="loading && index === categoryOptions.length - 1"
       >
-        <img src="~assets/img/loading.gif" style="height: 15px; width: 15px" />
+        <div id="loaderWrapper-inline">
+          <div id="loader-inline"></div>
+        </div>
       </div>
     </el-row>
   </div>

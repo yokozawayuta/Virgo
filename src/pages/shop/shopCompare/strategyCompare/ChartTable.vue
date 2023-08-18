@@ -796,6 +796,7 @@ export default {
   background: #fafbfd;
   display: flex;
   flex-direction: row-reverse;
+  border-radius: 0 0 8px 8px;
 }
 
 #chartTable table {

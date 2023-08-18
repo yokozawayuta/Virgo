@@ -377,7 +377,7 @@ export default {
           prop: 'point_change_count'
         },
         {
-          width: 100,
+          width: 110,
           label: $t('$shop_list_40'),
           prop: 'notice_date'
         },
@@ -422,9 +422,10 @@ export default {
                 },
                 class: 'all-check',
                 style:
-                  'margin-right: 4px; vertical-align: -0.06em; transform: scale(1.4);'
+                  'margin-right: 4px; vertical-align: -0.06em; transform: scale(1.4);',
+                id: 'checkAll'
               }),
-              h('span', $t('$choose'))
+              h('label', { for: 'checkAll' }, $t('$choose'))
             ])
             return vnode
           },

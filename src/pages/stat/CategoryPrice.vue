@@ -485,11 +485,13 @@ export default {
     }
     function goTo(type) {
       state.showDialog = false
-      emit('changeTab', {
-        tab: type,
-        maker_title: state.makerName,
-        minPrice: state.minPrice,
-        maxPrice: state.maxPrice
+      nextTick(() => {
+        emit('changeTab', {
+          tab: type,
+          maker_title: state.makerName,
+          minPrice: state.minPrice,
+          maxPrice: state.maxPrice
+        })
       })
     }
     function getAllAuthEnt(auth) {

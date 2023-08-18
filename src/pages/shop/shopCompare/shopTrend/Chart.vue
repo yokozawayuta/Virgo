@@ -15,7 +15,7 @@
                 ? $t('$shop_compareShop_18')
                 : $t('$shop_compareShop_19')
             }}
-            {{ $t('$shop_compareShop_17') }}
+            {{ $t('$shop_compareShop_9') }}
           </div>
           <div
             :id="chartId + 'line'"

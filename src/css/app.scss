@@ -546,6 +546,20 @@ a {
   background-color: rgba(255, 255, 255, 0.8);
 }
 
+#loaderWrapper-inline {
+  position: absolute;
+}
+
+#loader-inline {
+  animation: spin 2s linear infinite;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  border-top: 2px solid #0d54ac;
+  display: inline-block;
+}
+
 @keyframes spin {
   0% {
     transform: rotate(0deg);
