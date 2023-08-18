@@ -9,7 +9,7 @@
       </template>
       <template #content>
         <template v-if="!showNoData">
-          <div class="chart-title">{{ $t('$shop_compareShop_17') }}</div>
+          <div class="chart-title">{{ $t('$shop_compareShop_9') }}</div>
           <div
             :id="chartId + 'line'"
             :style="{ height: height + 'px', minHeight: '400px' }"
