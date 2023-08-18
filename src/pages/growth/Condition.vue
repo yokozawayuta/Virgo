@@ -683,6 +683,9 @@ export default defineComponent({
           emitSearch()
         })
       })
+      if (props.tab === 'shop') {
+        emit('clearResult')
+      }
     }
 
     function clickAmazontreeShow() {

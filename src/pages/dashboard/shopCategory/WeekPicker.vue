@@ -68,7 +68,7 @@
         <el-button @click="today('StartDialog')" class="normal">
           {{ $t('$dashboard_shopCategory_3') }}
         </el-button>
-        <el-button @click="confirm('StartDialog')">
+        <el-button @click="confirm('StartDialog')" class="active">
           {{ $t('$dashboard_shopCategory_4') }}
         </el-button>
       </template>

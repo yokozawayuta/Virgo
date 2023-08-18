@@ -423,14 +423,6 @@ export default {
       }
       addNoticeShopAPI(queryParams)
         .then((res) => {
-          if (!res.data.data.success) {
-            apiDialogState.apiDialogHeader = $t('$shop_search_38')
-            apiDialogState.apiDialogMsg = res.data.data.msg
-          } else {
-            apiDialogState.apiDialogMsg = $t('$shop_search_40')
-            apiDialogState.apiDialogHeader = ''
-          }
-
           let ref = state.shopTableRef
           if (state.activeTab === 'shop') {
             ref = state.shopTableRef
@@ -441,7 +433,13 @@ export default {
             ref.queryData(1, true)
             cancelDialog('apiDialogShow')
           }
-          dialogState.apiDialogShow = true
+          if (!res.data.data.success) {
+            apiDialogState.apiDialogHeader = $t('$shop_search_38')
+            apiDialogState.apiDialogMsg = res.data.data.msg
+            dialogState.apiDialogShow = true
+          } else {
+            ElMessage.success($t('$shop_search_40'))
+          }
         })
         .finally(() => {
           if (state.shopCodes.length > 0) {
