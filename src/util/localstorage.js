@@ -1,7 +1,9 @@
 function clearNintLocalStorage() {
   localStorage.removeItem('-htua')
   localStorage.removeItem('shop-DateRange')
-  localStorage.removeItem('stat-DateRange')
+  localStorage.removeItem('rakuten-stat-DateRange')
+  localStorage.removeItem('yahoo-stat-DateRange')
+  localStorage.removeItem('amazon-stat-DateRange')
   localStorage.removeItem('-version')
 
   localStorage.removeItem('rakutenproSearchCondition')

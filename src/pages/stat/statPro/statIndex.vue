@@ -511,7 +511,7 @@ export default {
       state.breadCrumb.splice(index, 0, ...tmpArr)
     }
     async function getDateRange() {
-      if (!localStorage.getItem('stat-DateRange')) {
+      if (!localStorage.getItem(state.market + '-stat-DateRange')) {
         const { data } = await getDateRangeApi({
           market: state.condition?.market || 'rakuten'
         })
@@ -523,9 +523,14 @@ export default {
           startMonth: data.data.startMonth,
           endMonth: data.data.endMonth
         }
-        localStorage.setItem('stat-DateRange', JSON.stringify(obj))
+        localStorage.setItem(
+          state.market + 'stat-DateRange',
+          JSON.stringify(obj)
+        )
       } else {
-        const date = JSON.parse(localStorage.getItem('stat-DateRange'))
+        const date = JSON.parse(
+          localStorage.getItem(state.market + 'stat-DateRange')
+        )
         state.monthOption = getMonthsInRange(date.startMonth, date.endMonth)
       }
       if (!state.condition.date_start || !state.condition.date_end) {

@@ -339,6 +339,7 @@ export default {
     '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
   $stat_sales_share: '売上シェア率',
   $stat_num_share: '販売量シェア率',
+  $stat_share1: 'シェア率',
   $stat_review_num1: 'レビュ',
   $stat_review_num2: 'ー数',
   $stat_review_rate: '評価',
