@@ -460,11 +460,8 @@
       </q-page>
     </q-page-container>
 
-    <q-page-container
-      :class="['container', 'mbgBlue']"
-      v-else-if="error === 'noAuth'"
-    >
-      <q-page class="page-padding">
+    <q-page-container :class="['container']" v-else-if="error === 'noAuth'">
+      <q-page class="page-padding b-flex b-align-center b-justify-center">
         <ErrorNoAuth />
       </q-page>
     </q-page-container>
@@ -551,7 +548,6 @@ import { useGtm } from '@gtm-support/vue-gtm'
 
 import { getAllAuth, getNotices } from 'src/api/base.js'
 import { getDateRange } from 'src/api/shop/shop.js'
-import { $t } from 'src/boot/i18n'
 import router from 'src/router/index.js'
 import store from 'src/store/index.js'
 import { clearNintLocalStorage } from 'src/util/localstorage.js'
@@ -1149,7 +1145,7 @@ export default {
           } else {
             load.value = true
             tab.value = ''
-            store.commit('example/setError', $t('$permissionDenied'))
+            store.commit('example/setErrorNoAuth')
           }
         }
       },

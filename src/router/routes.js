@@ -605,11 +605,6 @@ const routes = [
     component: () => import('pages/ErrorNotFoundWithoutBack.vue')
   },
   {
-    path: '/error/noAuth',
-    name: 'noAuth',
-    component: () => import('pages/ErrorNoAuth.vue')
-  },
-  {
     path: '/:catchAll(.*)*',
     name: 'error',
     component: () => import('pages/ErrorNotFound.vue')

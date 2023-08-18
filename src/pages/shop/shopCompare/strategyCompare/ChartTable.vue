@@ -44,7 +44,7 @@
         <p>{{ $t('$shop_compareShop_31') }}</p>
       </div>
       <template #footer>
-        <el-button @click="dialogShow = false">
+        <el-button @click="dialogShow = false" class="active">
           {{ $t('$confirm') }}
         </el-button>
       </template>

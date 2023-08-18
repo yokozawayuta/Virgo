@@ -72,7 +72,7 @@ export default defineComponent({
     })
 
     if (!statSimpleController.value) {
-      store.commit('example/setError', $t('$permissionDenied'))
+      store.commit('example/setErrorNoAuth')
     }
 
     if (route.currentRoute.value.fullPath.indexOf('setting') > -1) {
@@ -97,7 +97,7 @@ export default defineComponent({
         $t('$noticeLog')
       )
     } else {
-      store.commit('example/setError', $t('$permissionDenied'))
+      store.commit('example/setErrorNoAuth')
     }
     function switchTab(newTab) {
       if (newTab === 'setting') {
