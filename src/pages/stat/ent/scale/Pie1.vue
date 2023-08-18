@@ -76,7 +76,7 @@ export default {
     },
     title: {
       default() {
-        return $t('$scale_pie1')
+        return ''
       }
     },
     showDlall: {

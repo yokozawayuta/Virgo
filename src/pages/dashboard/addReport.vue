@@ -5,6 +5,7 @@
         <div
           v-for="(item, index) in reportTypeList"
           :label="item.type"
+          :class="[activeId * 1 === item.type * 1 ? 'active' : '', 'tagItem']"
           :key="index"
           @click="scrollIntoView(item.type)"
         >
@@ -38,7 +39,7 @@
   </el-row>
 </template>
 <script>
-import { reactive, toRefs } from 'vue'
+import { reactive, toRefs, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
@@ -77,8 +78,10 @@ export default {
       breadCrumb: [
         { title: $t('$dashboard') },
         { title: $t('$dashboard_add_report') }
-      ]
+      ],
+      activeId: '1'
     })
+
     function goTo(path) {
       router.push({ name: path, Cpage: state.market })
     }
@@ -112,8 +115,20 @@ export default {
     getReport()
 
     function scrollIntoView(id) {
+      state.activeId = id
       document.getElementById(id).scrollIntoView()
     }
+    const observer = new IntersectionObserver((entries) => {
+      const entry = entries[0]
+      if (entry.isIntersecting) {
+        state.activeId = entry.target.id
+      }
+    })
+    onMounted(() => {
+      state.reportTypeList.forEach((item) => {
+        observer.observe(document.getElementById(item.type))
+      })
+    })
     return {
       ...toRefs(state),
       goTo,
@@ -123,3 +138,13 @@ export default {
   }
 }
 </script>
+<style scoped lang="scss">
+.active {
+  color: rgb(13, 84, 172);
+  border-left: 5px solid rgb(13, 84, 172) !important;
+}
+.tagItem {
+  padding: 0 15px;
+  border-left: 5px solid rgba(13, 84, 172, 0);
+}
+</style>

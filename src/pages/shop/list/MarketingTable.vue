@@ -13,6 +13,7 @@
           class="btn-margin-left"
           @click.stop="showOrder"
         >
+          <q-icon name="fas fa-sort"></q-icon>
           {{ $t('$shop_list_19') }}
         </NButton>
         <NButton
@@ -38,6 +39,7 @@
           class="btn-margin-left btn-margin-left2"
           @click="emitDelete"
         >
+          <q-icon name="fas fa-minus-circle"></q-icon>
           {{ $t('$shop_list_18') }}
         </NButton>
       </template>
@@ -65,7 +67,7 @@
   </div>
 </template>
 <script>
-import { reactive, toRefs, onMounted } from 'vue'
+import { reactive, toRefs } from 'vue'
 import { useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
@@ -109,19 +111,7 @@ export default {
       market: route.query?.Cpage || 'rakuten',
       tableName: [],
       mixParams: cloneDeep(props.condition),
-      screenWidth: window.innerWidth / 1218,
       tableNameList: []
-    })
-    const Width = window.innerWidth / 1218
-    onMounted(() => {
-      window.onresize = () => {
-        return (() => {
-          state.screenWidth =
-            window.innerWidth / 1218 ||
-            document.documentElement.clientWidth / 1218 ||
-            document.body.clientWidth / 1218
-        })()
-      }
     })
     function setMixParams(params) {
       Object.keys(params).forEach((key) => {
@@ -190,7 +180,7 @@ export default {
           }
         },
         {
-          width: 75 * Width,
+          minWidth: 75,
           align: 'right',
           headerRender() {
             return (
@@ -207,7 +197,7 @@ export default {
           fitColumn: true
         },
         {
-          width: 60 * Width,
+          minWidth: 60,
           align: 'right',
           headerRender() {
             return (
@@ -236,7 +226,7 @@ export default {
               },
               prop: 'web_ad_shop',
               align: 'right',
-              width: 70 * Width,
+              minWidth: 70,
               fitColumn: true
             },
             {
@@ -251,7 +241,7 @@ export default {
               },
               prop: 'web_ad_item',
               align: 'right',
-              width: 60 * Width,
+              minWidth: 60,
               fitColumn: true
             },
             {
@@ -286,7 +276,7 @@ export default {
               },
               prop: 'search_ad_shop',
               align: 'right',
-              width: 70 * Width,
+              minWidth: 70,
               fitColumn: true
             },
             {
@@ -300,7 +290,7 @@ export default {
                 )
               },
               prop: 'search_ad_item',
-              width: 60 * Width,
+              minWidth: 60,
               align: 'right',
               fitColumn: true
             }
@@ -321,7 +311,7 @@ export default {
               },
               prop: 'mail_ad_shop',
               align: 'right',
-              width: 70 * Width,
+              minWidth: 70,
               fitColumn: true
             },
             {
@@ -336,13 +326,13 @@ export default {
               },
               prop: 'mail_ad_item',
               align: 'right',
-              width: 60 * Width,
+              minWidth: 60,
               fitColumn: true
             }
           ]
         },
         {
-          width: 60 * Width,
+          minWidth: 60,
           fitColumn: true,
           align: 'right',
           headerRender() {
@@ -357,7 +347,7 @@ export default {
           prop: 'title_change_count'
         },
         {
-          width: 60 * Width,
+          minWidth: 60,
           align: 'right',
           fitColumn: true,
           headerRender() {
@@ -372,7 +362,7 @@ export default {
           prop: 'price_change_count'
         },
         {
-          width: 70 * Width,
+          minWidth: 70,
           align: 'right',
           fitColumn: true,
           headerRender() {
@@ -387,7 +377,7 @@ export default {
           prop: 'point_change_count'
         },
         {
-          width: 50 * Width > 100 ? 100 : 50 * Width,
+          width: 100,
           label: $t('$shop_list_40'),
           prop: 'notice_date'
         },

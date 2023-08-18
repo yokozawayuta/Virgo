@@ -39,7 +39,7 @@
             ></NormalBtn>
             <addShopDialogVue
               :label="$t('$track')"
-              iconLeft="fa fa-search"
+              iconLeft="fas fa-plus-circle"
               :checked="checked"
               @addSuccess="getData()"
             ></addShopDialogVue>
@@ -153,7 +153,7 @@ export default {
         },
         {
           label: $t('$stat_ASIN'),
-          width: 80,
+          width: 100,
           fitColumn: true,
           prop: 'asin'
         },
@@ -214,7 +214,7 @@ export default {
         },
         {
           label: $t('$trend_table4'),
-          width: 70,
+          width: 90,
           align: 'right',
           fitColumn: true,
           prop: 'sales',
@@ -226,7 +226,7 @@ export default {
                   msg={
                     state.market === 'rakuten'
                       ? $t('$stat_sales_tootip')
-                      : state.market === 'rakuten'
+                      : state.market === 'yahoo'
                       ? $t('$shop_detail_5')
                       : $t('$shop_detail_amazon')
                   }
@@ -243,18 +243,32 @@ export default {
           fitColumn: true
         },
         {
-          label: $t('$stat_sales_share'),
           width: 70,
           align: 'right',
           fitColumn: true,
-          prop: 'sales_share'
+          prop: 'sales_share',
+          headerRender(h, scope) {
+            return (
+              <div class="flex-column">
+                <span>{$t('$sales')}</span>
+                <span>{$t('$stat_share1')}</span>
+              </div>
+            )
+          }
         },
         {
-          label: $t('$stat_num_share'),
           width: 70,
           align: 'right',
           fitColumn: true,
-          prop: 'num_share'
+          prop: 'num_share',
+          headerRender(h, scope) {
+            return (
+              <div class="flex-column">
+                <span>{$t('$trend_index11')}</span>
+                <span>{$t('$stat_share1')}</span>
+              </div>
+            )
+          }
         },
         {
           width: 60,

@@ -65,10 +65,10 @@
       </div>
 
       <template #footer>
-        <el-button @click="today('EndDialog')">
+        <el-button @click="today('StartDialog')">
           {{ $t('$dashboard_shopCategory_3') }}
         </el-button>
-        <el-button @click="confirm('EndDialog')">
+        <el-button @click="confirm('StartDialog')">
           {{ $t('$dashboard_shopCategory_4') }}
         </el-button>
       </template>

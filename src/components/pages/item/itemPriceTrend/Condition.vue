@@ -5,7 +5,6 @@
         <el-col :span="8">
           <el-form label-position="left">
             <el-form-item :label="$t('$logDate')">
-              {{ isLoadingAsinContent }}
               <NDatePicker
                 v-model="condition.startDate"
                 @change="updateStartDate"
@@ -79,7 +78,11 @@
       <el-dialog-v2
         v-model="dialogMoreAsinVisible"
         :close-on-click-modal="false"
+        modal-class="nint-dialog"
       >
+        <template #header>
+          {{ $t('$asinList') }}
+        </template>
         <div class="asin-more-dialog-body">
           <a
             :href="list.item_url"

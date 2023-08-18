@@ -479,7 +479,12 @@ a {
 .item-btn {
   width: 155px;
 }
-
+.item-btn2 {
+  width: 170px;
+}
+.item-btn1 {
+  width: 170px;
+}
 .disabled-btn {
   opacity: 0.42 !important;
 }
@@ -603,6 +608,7 @@ label {
         margin-right: 0px;
         padding-top: 16px;
         padding-bottom: 16px;
+        font-size: 18px;
         height: 56px;
         color: white;
         background-image: linear-gradient(
@@ -635,8 +641,8 @@ label {
         color: white;
       }
       .warning {
-        background: #f0ad4e;
-        border: 1px solid #eea236;
+        background: #f56c6c;
+        border: 1px solid #f56c6c;
         color: white;
       }
       p {
@@ -649,4 +655,8 @@ label {
 
 .nint-dialog-parent--hidden {
   overflow: hidden; // fix bug multi dialog important don't delele
+}
+.b-mr-5 {
+  font-size: 14px !important;
+  margin-right: 5px !important;
 }

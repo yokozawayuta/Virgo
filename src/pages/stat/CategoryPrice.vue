@@ -243,6 +243,7 @@ export default {
         state.tableName.push({
           label: $t('$stat_amount_to'),
           width: 80,
+          align: 'right',
           fitColumn: true,
           prop: 'total',
           render(h, scope) {

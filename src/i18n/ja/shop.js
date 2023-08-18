@@ -49,7 +49,7 @@ const search = {
   $shop_search_35: 'ポイント変更数',
   $shop_search_36: '選択',
   $shop_search_37: '追跡済み',
-  $shop_search_38: '警告',
+  $shop_search_38: '要注意!',
   $shop_search_39: '追跡しているショップが1つもありません!',
   $shop_search_40: '追跡に成功しました！',
   $shop_search_41: '商品名(キーワード含む)',
@@ -300,7 +300,7 @@ const detail = {
   $shop_detail_56: '第七階層',
   $shop_detail_53: '全階層',
   $shop_detail_54:
-    '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です'
+    '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
 }
 export default {
   ...search,
@@ -406,5 +406,6 @@ export default {
     '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の販売量です。',
   $shop_tableName34:
     'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去の販売量です。',
-  $shop_tableName35: ' 商品一覧'
+  $shop_tableName35: '商品一覧',
+  $shop_tableName36: '広告一覧'
 }

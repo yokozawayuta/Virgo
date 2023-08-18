@@ -20,7 +20,10 @@
               class="mqitem"
               @click="() => fetchCondition()"
             >
-              <span>{{ $t('$dashboard_reportFrame_2') }}</span>
+              <div class="b-flex b-align-center">
+                <font-awesome-icon :icon="['fas', 'fa-cog']" class="b-mr-5" />
+                <span>{{ $t('$dashboard_reportFrame_2') }}</span>
+              </div>
             </q-item>
             <q-item
               clickable
@@ -28,7 +31,10 @@
               class="mqitem"
               @click="() => setVisible('copyVisible', true)"
             >
-              <span>{{ $t('$dashboard_reportFrame_3') }}</span>
+              <div class="b-flex b-align-center">
+                <font-awesome-icon :icon="['fas', 'fa-copy']" class="b-mr-5" />
+                <span>{{ $t('$dashboard_reportFrame_3') }}</span>
+              </div>
             </q-item>
             <q-item
               clickable
@@ -36,7 +42,10 @@
               class="mqitem"
               @click="() => setVisible('renameVisible', true)"
             >
-              <span>{{ $t('$dashboard_reportFrame_4') }}</span>
+              <div class="b-flex b-align-center">
+                <font-awesome-icon :icon="['fas', 'fa-edit']" class="b-mr-5" />
+                <span>{{ $t('$dashboard_reportFrame_4') }}</span>
+              </div>
             </q-item>
             <q-item
               clickable
@@ -46,8 +55,8 @@
               @click="() => fetchReportData('download', 'xls')"
             >
               <div class="b-flex b-align-center">
-                <q-icon name="fas fa-download" style="font-size: 13px"></q-icon>
-                <span>&nbsp;XLS DL</span>
+                <font-awesome-icon :icon="['fas', 'download']" class="b-mr-5" />
+                <span>XLS DL</span>
               </div>
             </q-item>
             <q-item
@@ -58,8 +67,8 @@
               @click="() => fetchReportData('download', 'csv')"
             >
               <div class="b-flex b-align-center">
-                <q-icon name="fas fa-download" style="font-size: 13px"></q-icon>
-                <span>&nbsp;CSV DL</span>
+                <font-awesome-icon :icon="['fas', 'download']" class="b-mr-5" />
+                <span>CSV DL</span>
               </div>
             </q-item>
             <q-item
@@ -68,9 +77,17 @@
               class="mqitem block-box"
               @click="() => setVisible('deleteVisible', true)"
             >
-              <span>{{ $t('$dashboard_reportFrame_5') }}</span>
-              <br />
-              <span>{{ $t('$dashboard_reportFrame_6') }}</span>
+              <div class="b-flex b-align-start">
+                <font-awesome-icon
+                  :icon="['fas', 'fa-minus-circle']"
+                  class="b-mr-5"
+                />
+                <div>
+                  <span>{{ $t('$dashboard_reportFrame_5') }}</span>
+                  <br />
+                  <span>{{ $t('$dashboard_reportFrame_6') }}</span>
+                </div>
+              </div>
             </q-item>
           </q-list>
         </q-menu>

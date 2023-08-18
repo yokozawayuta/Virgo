@@ -329,7 +329,7 @@
     modal-class="nint-dialog"
   >
     <template #header>
-      <div>{{ $t('$chanceLossTipTableTitle') }}</div>
+      <span>{{ $t('$chanceLossTipTableTitle') }}</span>
     </template>
     <p class="black">{{ $t('$chanceLossTipTableText') }}</p>
     <table class="chanceLossTip" cellpadding="0" cellspacing="0">

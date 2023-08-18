@@ -10,9 +10,6 @@
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
           {{ $t('$trend_line3') }}
-          <div>
-            <Tooltip class="tooltip" :msg="$t('$trend_line2')"></Tooltip>
-          </div>
         </div>
       </template>
       <template #content>
@@ -42,14 +39,12 @@ import {
 } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
-import Tooltip from 'src/components/Tooltip'
 
 import { symbolList } from '../../component/lineSymbol.js'
 export default {
   name: 'Line2',
   components: {
-    ChartFrame,
-    Tooltip
+    ChartFrame
   },
   props: {
     data: {},

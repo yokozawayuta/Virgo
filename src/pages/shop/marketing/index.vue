@@ -83,7 +83,7 @@ export default {
         {
           type: '3',
           name: $t('$shop_item_ads'),
-          icon: 'fa fa-fw fa-eye',
+          icon: 'fas fa-list',
           path: 'analysisItemAd'
         },
         {
