@@ -21,8 +21,8 @@
         class="b-flex b-align-center"
         v-if="loading && index === categoryOptions.length - 1"
       >
-        <div id="loaderWrapper-inline">
-          <div id="loader-inline"></div>
+        <div class="loaderWrapper-inline">
+          <div class="loader-inline"></div>
         </div>
       </div>
     </el-row>

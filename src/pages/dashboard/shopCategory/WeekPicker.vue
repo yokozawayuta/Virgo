@@ -65,7 +65,7 @@
       </div>
 
       <template #footer>
-        <el-button @click="today('StartDialog')">
+        <el-button @click="today('StartDialog')" class="normal">
           {{ $t('$dashboard_shopCategory_3') }}
         </el-button>
         <el-button @click="confirm('StartDialog')">
@@ -117,7 +117,7 @@
         </div>
       </div>
       <template #footer>
-        <el-button @click="today('EndDialog')">
+        <el-button @click="today('EndDialog')" class="normal">
           {{ $t('$dashboard_shopCategory_3') }}
         </el-button>
         <el-button @click="confirm('EndDialog')">

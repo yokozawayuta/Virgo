@@ -174,6 +174,7 @@
     :auth="managerAuth"
     :limit="limit"
     :tab="tab"
+    :key="dialogVisible"
   ></AddMaker>
 </template>
 

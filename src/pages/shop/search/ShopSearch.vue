@@ -18,7 +18,6 @@
       </div>
       <div class="shop-condition-content">
         <ConditionFrame icon="fas fa-sliders-h">
-          {{ loading }}
           <el-form
             label-width="300px"
             label-position="left"

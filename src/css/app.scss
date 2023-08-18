@@ -546,11 +546,11 @@ a {
   background-color: rgba(255, 255, 255, 0.8);
 }
 
-#loaderWrapper-inline {
+.loaderWrapper-inline {
   position: absolute;
 }
 
-#loader-inline {
+.loader-inline {
   animation: spin 2s linear infinite;
   border: 2px solid transparent;
   border-radius: 50%;
@@ -658,6 +658,28 @@ label {
         background: #f56c6c;
         border: 1px solid #f56c6c;
         color: white;
+      }
+      .normal.el-button {
+        background-color: #fff;
+        border-color: #ccc;
+        color: #333;
+      }
+
+      .normal.el-button:hover {
+        background-color: rgb(13 84 172 / 80%);
+        border-color: #adadad;
+        color: #fff;
+      }
+
+      .normal.el-button:focus {
+        background-color: rgb(13 84 172 / 80%);
+        color: #fff;
+      }
+
+      .normal.el-button:active {
+        background-color: #e6e6e6;
+        border-color: #adadad;
+        color: #333;
       }
       p {
         padding: 0 5px;
