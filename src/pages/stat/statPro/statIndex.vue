@@ -58,8 +58,8 @@
                 :tab="tab"
                 :monthOption="monthOption"
                 :condition="condition"
+                ref="TopconditionRef"
                 @changeCondition="changeCondition"
-                @searchData="searchData"
               ></ProTopCondition>
             </ConditionFrame>
           </div>
@@ -161,6 +161,7 @@ export default {
     const state = reactive({
       conditionFinish: false,
       conditionRef: null,
+      TopconditionRef: null,
       scaleRef: null,
       hotItemRef: null,
       hotShopRef: null,
@@ -193,6 +194,7 @@ export default {
       state.condition.date_start = params.date_start
       state.condition.date_end = params.date_end
       state.condition.show_type = params.show_type
+      searchData()
     }
     function getCategoryListArr(arr) {
       if (arr?.length > 0) {
@@ -252,7 +254,7 @@ export default {
           name: 'stat',
           query: { type: state.tab, Cpage: state.market }
         })
-        searchData()
+        state.TopconditionRef.searchData()
       }
     }
     function handleResearch(params) {

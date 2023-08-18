@@ -410,24 +410,6 @@ export default {
         label: $t('$trend_index15', { num: 10 })
       }
     ]
-    const isChange = computed(() => {
-      return {
-        segment_type: state.segment_type,
-        price_segment_num: state.price_segment_num,
-        show_type: state.show_type,
-        priceStart: state.priceStart,
-        priceEnd: state.priceEnd,
-        maker_num: state.maker_num,
-        differ_num: state.differ_num,
-        differ_price: state.differ_price,
-        other_price: state.other_price,
-        other_maker: state.other_maker,
-        keyword: state.keyword,
-        sort_type: state.sort_type,
-        cutType: state.cutType,
-        default: state.defaultPrice
-      }
-    })
     // 改变最大值
     function watchPriceEnd() {
       if (state.other_price * 1 > 0) {
@@ -648,59 +630,6 @@ export default {
       }
       return str
     })
-    watch(
-      () => isChange,
-      (newVal, oldVal) => {
-        if (props.tab === '7') {
-          if (state.priceEnd * 1 > 1000000000) {
-            return
-          }
-          if (state.differ_price <= 0) {
-            return
-          } else if (state.differ_price % 100 > 0) {
-            return
-          }
-          if (state.priceStart * 1 > state.priceEnd * 1) {
-            return
-          }
-          if (
-            state.differ_price * 1 >=
-            state.priceEnd * 1 - state.priceStart * 1
-          ) {
-            return
-          }
-        }
-        if (props.tab === '3' || props.tab === '5') {
-          if (state.keyword.key !== '') {
-            const keywordList =
-              JSON.parse(localStorage.getItem('keyWordList')) || []
-            if (keywordList.length < 1) {
-              keywordList.unshift(state.keyword)
-            } else {
-              let flag = true
-              keywordList.forEach((item) => {
-                if (item.key === state.keyword.key) {
-                  flag = false
-                }
-              })
-              if (flag) {
-                keywordList.unshift(state.keyword)
-              }
-            }
-            keywordList.forEach((item, index) => {
-              if (item.key === '') {
-                keywordList.splice(index, 1)
-              }
-            })
-            localStorage.setItem('keyWordList', JSON.stringify(keywordList))
-          }
-        }
-        emit('changeCondition', state)
-      },
-      {
-        deep: true
-      }
-    )
     const searchData = debounce(function () {
       if (props.tab === '7') {
         if (state.priceEnd * 1 > 1000000000) {
@@ -771,7 +700,7 @@ export default {
           localStorage.setItem('keyWordList', JSON.stringify(keywordList))
         }
       }
-      emit('searchData')
+      emit('searchData', state)
     }, 500)
     emit('changeCondition', state)
     getDefault()

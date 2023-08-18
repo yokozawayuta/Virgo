@@ -226,7 +226,7 @@ export default {
                   msg={
                     state.market === 'rakuten'
                       ? $t('$stat_sales_tootip')
-                      : state.market === 'rakuten'
+                      : state.market === 'yahoo'
                       ? $t('$shop_detail_5')
                       : $t('$shop_detail_amazon')
                   }
