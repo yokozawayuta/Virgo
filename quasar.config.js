@@ -88,8 +88,8 @@ module.exports = configure(function (ctx) {
           .use(ESLintPlugin, [{ extensions: ['js', 'vue'] }])
 
         // chain.entry('/src').output.filename('js/index.js')
-        chain.output.filename('js/[name].js?v=' + new Date().getTime())
-        chain.output.chunkFilename('js/[name].js?v=' + new Date().getTime())
+        // chain.output.filename('js/[name].js?v=' + new Date().getTime())
+        // chain.output.chunkFilename('js/[name].js?v=' + new Date().getTime())
       }
     },
 
