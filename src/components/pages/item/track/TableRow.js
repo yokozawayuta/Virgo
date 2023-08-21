@@ -238,7 +238,7 @@ class TableRow {
       width: 'auto',
       minWidth: 35,
       render: (h, scope) => {
-        const isUpper = scope.after_price > scope.pre_price
+        const isUpper = scope.after_price * 1 > scope.pre_price * 1
         const iconClass = isUpper
           ? 'fa fa-2x fa-arrow-up'
           : 'fa fa-2x fa-arrow-down'
