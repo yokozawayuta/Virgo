@@ -202,7 +202,12 @@ import { cloneDeep } from 'lodash'
 
 import { getNoticeShopList } from 'src/api/dashboard'
 import { $t } from 'src/boot/i18n'
-import { dateIsSameOrBefore, dayRangInDay, getLastMonth } from 'src/util'
+import {
+  dateIsSameOrBefore,
+  dayRangInDay,
+  getDateArray,
+  getLastMonth
+} from 'src/util'
 
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 
@@ -396,6 +401,10 @@ export default {
         } else if (newVal === 'last14m') {
           condition.fixed_date_start = getLastMonth(14, 'month')[0]
           condition.fixed_date_end = getLastMonth(14, 'month')[1]
+        }
+        if (newVal === 'fixed_date') {
+          condition.fixed_date_start = getDateArray(14, 'day', 2)[0]
+          condition.fixed_date_end = getDateArray(14, 'day', 2)[13]
         }
       },
       {

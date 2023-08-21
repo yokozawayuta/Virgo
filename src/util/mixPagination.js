@@ -28,6 +28,7 @@ function useMixPagination(options) {
 
   const queryData = (curPage, isFocus) => {
     state.loading = true
+    console.log(state.loading, 1)
     const step = options.step
     let sliceFrom =
       (curPage % step ? (curPage % step) - 1 : step - 1) * state.pageSize
@@ -49,6 +50,7 @@ function useMixPagination(options) {
       }
 
       state.loading = false
+      console.log(state.loading, 2)
     } else {
       // mix分页提前获取数据
       let handlePageSize = 0
@@ -101,6 +103,7 @@ function useMixPagination(options) {
         .catch(() => {})
         .finally(() => {
           state.loading = false
+          console.log(state.loading, 3)
         })
     }
   }

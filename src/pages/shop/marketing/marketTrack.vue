@@ -189,7 +189,7 @@ export default {
           getData('search', '')
         } catch (error) {}
       }
-    }, 1000)
+    }, 500)
     if (state.market === 'yahoo') {
       state.typeList.splice(3, 1)
     }

@@ -243,7 +243,8 @@ export default defineComponent({
             i.cid_path_level +
             '：' +
             i.cid_path_title +
-            ')'
+            ')：商品' +
+            (index + 1)
           all.push({
             name: composedName,
             level: i.cid_path_level + '_',
@@ -393,6 +394,7 @@ export default defineComponent({
           type: 'value',
           inverse: true,
           min: 1,
+          minInterval: 1,
           max: state.max,
           name: $t('$daily') + $t('$ranking'),
           position: 'left',
@@ -496,6 +498,7 @@ export default defineComponent({
         splitLine: {
           show: true
         },
+        minInterval: 1,
         zlevel: 0,
         axisLabel: {
           color: '#000',

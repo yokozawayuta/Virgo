@@ -33,7 +33,7 @@
           v-if="showCategory"
         ></CategoryCascade>
       </el-form-item>
-      <span @click="getData('search', '')" class="shop-search">
+      <span @click="submitForm" class="shop-search">
         {{ $t('$search') }}
       </span>
     </el-form>
@@ -80,6 +80,8 @@
 <script>
 import { computed, nextTick, reactive, toRefs, watch } from 'vue'
 import { useRouter } from 'vue-router'
+
+import { debounce } from 'lodash'
 
 import { getAnalysisItemList } from 'src/api/shop/shop.js'
 import { $t } from 'src/boot/i18n'
@@ -427,26 +429,12 @@ export default {
           info
         )
       } else if (type === 'search') {
-        if (
-          params.date === state.date &&
-          params.cid_path === state.cidPath &&
-          params.item_keyword_like === state.item_title &&
-          params.ad_type ===
-            (state.adType === '' ? '' : state.adType + '-' + state.adType1)
-        ) {
-          // 页面条件不变
-          loading.value = true
-          setTimeout(() => {
-            loading.value = false
-          }, 1000)
-        } else {
-          params.date = state.date
-          params.cid_path = state.cidPath
-          params.item_keyword_like = state.item_title
-          params.ad_type =
-            state.adType === '' ? '' : state.adType + '-' + state.adType1
-          queryData(1, true)
-        }
+        params.date = state.date
+        params.cid_path = state.cidPath
+        params.item_keyword_like = state.item_title
+        params.ad_type =
+          state.adType === '' ? '' : state.adType + '-' + state.adType1
+        queryData(1, true)
       }
     }
     function getCategory(category, flag) {
@@ -512,6 +500,9 @@ export default {
         x[7].style.display = 'none'
       })
     }
+    const submitForm = debounce(async () => {
+      getData('search', '')
+    }, 500)
     return {
       ...toRefs(state),
       loading,
@@ -523,7 +514,8 @@ export default {
       resData,
       getCategory,
       headerMethod,
-      getData
+      getData,
+      submitForm
     }
   }
 }

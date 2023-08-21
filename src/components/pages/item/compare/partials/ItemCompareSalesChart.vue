@@ -158,7 +158,7 @@ export default defineComponent({
         })
 
         all.push({
-          name: trim(item.info.item_title, 20),
+          name: trim(item.info.item_title, 20) + '商品' + (index + 1),
           type: 'line',
           data,
           symbol: symbols[index],
@@ -219,6 +219,7 @@ export default defineComponent({
           position: 'left',
           nameLocation: 'middle',
           nameGap: 65,
+          minInterval: 1,
           nameRotate: 90,
           splitLine: {
             show: true
@@ -242,6 +243,7 @@ export default defineComponent({
           position: 'right',
           nameLocation: 'middle',
           nameGap: 65,
+          minInterval: 1,
           nameRotate: -90,
           axisLabel: {
             formatter: function (value) {
@@ -317,6 +319,7 @@ export default defineComponent({
       },
       yAxis: {
         type: 'value',
+        minInterval: 1,
         splitLine: {
           show: true
         },
@@ -330,7 +333,7 @@ export default defineComponent({
         }
       },
       series: [],
-      legend: { show: false },
+      legend: {},
       grid: {
         left: '45px',
         right: '45px',
