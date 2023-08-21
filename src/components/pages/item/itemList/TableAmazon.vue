@@ -660,12 +660,16 @@ export default defineComponent({
           headerRender(h) {
             const vnode = h('div', [
               h(
-                'span',
-                { style: 'display: inline-block; margin-bottom: 4px;' },
+                'label',
+                {
+                  style: 'display: inline-block; margin-bottom: 4px;',
+                  for: 'checkAll'
+                },
                 $t('$choose')
               ),
               h('input', {
                 type: 'checkbox',
+                id: 'checkAll',
                 onChange(event) {
                   selectAllCheckBox(event.srcElement.checked)
                 },

@@ -169,6 +169,7 @@ const compareShop = {
   $shop_compareShop_15: '検索',
   $shop_compareShop_16: '曲線グラフ',
   $shop_compareShop_17: '売上指数（千円）',
+
   $shop_compareShop_18: '日次',
   $shop_compareShop_19: '月次',
   $shop_compareShop_20: '日時',
@@ -303,7 +304,7 @@ const detail = {
   $shop_detail_56: '第七階層',
   $shop_detail_53: '全階層',
   $shop_detail_54:
-    '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です'
+    '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
 }
 export default {
   ...search,

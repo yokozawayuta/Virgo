@@ -375,10 +375,11 @@ export default {
                   selectAllCheckBox(event.srcElement.checked)
                 },
                 class: 'all-check',
+                id: 'checkAll',
                 style:
                   'margin-right: 4px; vertical-align: -0.06em; transform: scale(1.4);'
               }),
-              h('span', $t('$choose'))
+              h('label', { for: 'checkAll' }, $t('$choose'))
             ])
             return vnode
           },

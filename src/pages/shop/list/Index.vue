@@ -240,6 +240,8 @@
 import { reactive, toRefs, computed } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { ElMessage } from 'element-plus'
+
 import {
   orderShop as marketingOrderShop,
   deleteNoticeShop as marketingDeleteNoticeShopApi,
@@ -421,14 +423,6 @@ export default {
       }
       addNoticeShopAPI(queryParams)
         .then((res) => {
-          if (!res.data.data.success) {
-            apiDialogState.apiDialogHeader = $t('$shop_search_38')
-            apiDialogState.apiDialogMsg = res.data.data.msg
-          } else {
-            apiDialogState.apiDialogMsg = $t('$shop_search_40')
-            apiDialogState.apiDialogHeader = ''
-          }
-
           let ref = state.shopTableRef
           if (state.activeTab === 'shop') {
             ref = state.shopTableRef
@@ -439,7 +433,13 @@ export default {
             ref.queryData(1, true)
             cancelDialog('apiDialogShow')
           }
-          dialogState.apiDialogShow = true
+          if (!res.data.data.success) {
+            apiDialogState.apiDialogHeader = $t('$shop_search_38')
+            apiDialogState.apiDialogMsg = res.data.data.msg
+            dialogState.apiDialogShow = true
+          } else {
+            ElMessage.success($t('$shop_search_40'))
+          }
         })
         .finally(() => {
           if (state.shopCodes.length > 0) {
@@ -529,7 +529,6 @@ export default {
               state.needDeleteLocal = false
             }
 
-            apiDialogState.apiDialogHeader = ''
             let msg = ''
             if (res.data.data.result > 0) {
               msg += res.data.data.result + $t('$shop_list_64')
@@ -540,18 +539,18 @@ export default {
               }
               msg += res.data.data.fail + $t('$shop_list_65')
             }
-            apiDialogState.apiDialogMsg = msg
+
+            ElMessage.success(msg)
+
             let ref = state.shopTableRef
             if (state.activeTab === 'shop') {
               ref = state.shopTableRef
             } else {
               ref = state.marketingTableRef
             }
-            apiDialogState.apiDialogBtnFunc = () => {
-              ref.queryData(1, true)
-              cancelDialog('apiDialogShow')
-            }
-            dialogState.apiDialogShow = true
+
+            ref.queryData(1, true)
+            cancelDialog('apiDialogShow')
           }
         })
         .then(() => {

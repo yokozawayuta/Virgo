@@ -5,34 +5,41 @@
       :key="index"
       style="display: inline-block"
     >
-      <el-select
-        v-model="category[index]"
-        value-key="value"
-        class="autoWidth-select"
-      >
-        <template #prefix>
-          {{
-            (option.find((s) => s.value === category[index].value) || {}).label
-          }}
-        </template>
+      <div class="b-flex">
+        <el-select
+          v-model="category[index]"
+          value-key="value"
+          class="autoWidth-select"
+        >
+          <template #prefix>
+            {{
+              (option.find((s) => s.value === category[index].value) || {})
+                .label
+            }}
+          </template>
 
-        <el-option
-          v-for="item in option"
-          :key="index + '' + item.value"
-          :label="item.label"
-          :value="item"
-          :disabled="item.disabled"
-          @click="
-            throttleHandleClick(item.disabled, item.value, index, item.isParent)
-          "
-        />
-      </el-select>
-      <div
-        class="b-flex b-align-center"
-        style="display: inline-block"
-        v-if="loading && index === categoryOptions.length - 1"
-      >
-        <img src="~assets/img/loading.gif" style="height: 15px; width: 15px" />
+          <el-option
+            v-for="item in option"
+            :key="index + '' + item.value"
+            :label="item.label"
+            :value="item"
+            :disabled="item.disabled"
+            @click="
+              throttleHandleClick(
+                item.disabled,
+                item.value,
+                index,
+                item.isParent
+              )
+            "
+          />
+        </el-select>
+
+        <div v-if="loading && index === categoryOptions.length - 1">
+          <div class="loaderWrapper-inline">
+            <div class="loader-inline" style="width: 15px; height: 15px"></div>
+          </div>
+        </div>
       </div>
     </el-row>
   </div>

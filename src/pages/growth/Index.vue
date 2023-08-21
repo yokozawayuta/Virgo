@@ -24,7 +24,12 @@
   </div>
 
   <div class="tab-contents" v-loading="loading">
-    <Condition @search="handleSearch" ref="conditionRef" :tab="tab"></Condition>
+    <Condition
+      @search="handleSearch"
+      ref="conditionRef"
+      :tab="tab"
+      @clearResult="clearResult"
+    ></Condition>
     <Result
       :categoryColumns="categoryColumns"
       :result="result"
@@ -320,6 +325,13 @@ export default defineComponent({
         getAllAuthEnt('AmazonCalculationFormal')
     )
 
+    function clearResult() {
+      state.result = {
+        chartData: [],
+        tableData: [],
+        auth: {}
+      }
+    }
     return {
       ...toRefs(state),
       handleSearch,
@@ -328,7 +340,8 @@ export default defineComponent({
       handleJump,
       handleChartSearchNext,
       switchTab,
-      shopAnalysisVisiable
+      shopAnalysisVisiable,
+      clearResult
     }
   }
 })

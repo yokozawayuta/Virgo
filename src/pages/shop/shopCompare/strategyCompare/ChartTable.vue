@@ -9,7 +9,7 @@
       </template>
       <template #content>
         <template v-if="!showNoData">
-          <div class="chart-title">{{ $t('$shop_compareShop_17') }}</div>
+          <div class="chart-title">{{ $t('$shop_compareShop_9') }}</div>
           <div
             :id="chartId + 'line'"
             :style="{ height: height + 'px', minHeight: '400px' }"
@@ -65,6 +65,8 @@ import { useChart } from 'src/util/chart.js'
 import { numFormat, addPercent } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
+
+import { symbolList } from 'src/pages/stat/component/lineSymbol.js'
 
 import { init as initQuestionMark } from './question-mark.js'
 export default {
@@ -191,7 +193,7 @@ export default {
       const xAxisData = []
       const list = props.data.list
       let xAxisHasGened = false
-      list.forEach((item) => {
+      list.forEach((item, index) => {
         const data = []
         item.trend.forEach((item2) => {
           data.push({
@@ -210,7 +212,8 @@ export default {
         seriesData.push({
           name: item.shop_title,
           data,
-          itemColor: 'red'
+          itemColor: 'red',
+          ...symbolList[index % 5]
         })
       })
 
@@ -228,9 +231,9 @@ export default {
 
       const mergedOption = getOption()
 
-      mergedOption.series[option.series.length - 1].itemStyle = {
-        normal: { color: 'rgb(252, 164, 140)' }
-      }
+      // mergedOption.series[option.series.length - 1].itemStyle = {
+      //   // normal: { color: 'rgb(252, 164, 140)' }
+      // }
       mergedOption.legend = {
         show: true,
         bottom: 10
@@ -796,6 +799,7 @@ export default {
   background: #fafbfd;
   display: flex;
   flex-direction: row-reverse;
+  border-radius: 0 0 8px 8px;
 }
 
 #chartTable table {
