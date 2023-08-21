@@ -49,7 +49,7 @@ const search = {
   $shop_search_35: 'ポイント変更数',
   $shop_search_36: '選択',
   $shop_search_37: '追跡済み',
-  $shop_search_38: '警告',
+  $shop_search_38: '要注意!',
   $shop_search_39: '追跡しているショップが1つもありません!',
   $shop_search_40: '追跡に成功しました！',
   $shop_search_41: '商品名(キーワード含む)',
@@ -169,6 +169,7 @@ const compareShop = {
   $shop_compareShop_15: '検索',
   $shop_compareShop_16: '曲線グラフ',
   $shop_compareShop_17: '売上指数（千円）',
+
   $shop_compareShop_18: '日次',
   $shop_compareShop_19: '月次',
   $shop_compareShop_20: '日時',
@@ -258,9 +259,12 @@ const detail = {
   $shop_detail_16:
     'ポイントを変更した商品数です。(スーパーDEALによる変更も含む)',
   $shop_detail_17: 'スーパーDEAL',
+  $shop_detail_171: 'スーパー',
+  $shop_detail_172: 'DEAL',
   $shop_detail_18: 'スーパーDEALとなった商品数です',
   $shop_detail_19: 'ショップポイント',
   $shop_detail_20: '新ランク入り商品数',
+  $shop_detail_201: '新ランク入り',
   $shop_detail_21: 'ショップ名',
   $shop_detail_22: 'ジャンル',
   $shop_detail_23: '地域',
@@ -300,7 +304,7 @@ const detail = {
   $shop_detail_56: '第七階層',
   $shop_detail_53: '全階層',
   $shop_detail_54:
-    '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です'
+    '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
 }
 export default {
   ...search,
@@ -329,6 +333,8 @@ export default {
   $shop_item_codes_amazon: '商品ASIN',
   $shop_plachehodle_asin: 'ASIN or 商品名を入力',
   $shop_1v0_rank_best: '総合最高順位',
+  $shop_1v0_rank_best1: '総合最高',
+
   $shop_1v0_rank: '総合順位',
   $shop_1v0_rank_tooltip:
     '該当商品が総合ランキングでランク入りした際の最高順位を確認することができます。',
@@ -406,5 +412,6 @@ export default {
     '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の販売量です。',
   $shop_tableName34:
     'Yahooのランキング順位、レビュー数、価格、トレンドから算出した過去の販売量です。',
-  $shop_tableName35: ' 商品一覧'
+  $shop_tableName35: '商品一覧',
+  $shop_tableName36: '広告一覧'
 }

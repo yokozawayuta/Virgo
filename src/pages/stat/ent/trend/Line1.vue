@@ -9,10 +9,7 @@
       <template #title>
         <div class="title">
           <q-icon name="fas fa-chart-line"></q-icon>
-          {{ $t('$trend_line1') }}
-          <div>
-            <Tooltip class="tooltip" :msg="$t('$trend_line2')"></Tooltip>
-          </div>
+          {{ segmentTypeMap[segmentType] + $t('$trend_line1') }}
         </div>
       </template>
       <template #content>
@@ -36,15 +33,13 @@ import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
-import Tooltip from 'src/components/Tooltip'
 
 import { symbolList } from '../../component/lineSymbol.js'
 
 export default {
   name: 'Line1',
   components: {
-    ChartFrame,
-    Tooltip
+    ChartFrame
   },
   props: {
     data: {},
@@ -56,7 +51,13 @@ export default {
     const state = reactive({
       showNoData: false,
       chartId: 'trend',
-      legend: []
+      legend: [],
+      segmentTypeMap: {
+        category: $t('$trend_tablep4'),
+        maker: $t('$trend_tablep5'),
+        gender: $t('$trend_tablep6'),
+        price_segment: $t('$trend_tablep7')
+      }
     })
 
     const {

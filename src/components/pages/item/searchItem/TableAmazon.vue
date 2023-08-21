@@ -43,6 +43,7 @@
         </div>
         <div class="q-mr-md">
           <NButton colorType="white" @click.stop="openDialog()">
+            <q-icon class="fas fa-plus-circle q-mr-xs"></q-icon>
             {{ $t('$track') }}
           </NButton>
         </div>
@@ -602,12 +603,16 @@ export default defineComponent({
           headerRender(h) {
             const vueElement = h('div', [
               h(
-                'span',
-                { style: 'display: inline-block; margin-bottom: 4px;' },
+                'label',
+                {
+                  style: 'display: inline-block; margin-bottom: 4px;',
+                  for: 'checkAll'
+                },
                 $t('$choose')
               ),
               h('input', {
                 type: 'checkbox',
+                id: 'checkAll',
                 onChange(event) {
                   selectAllCheckBox(event.srcElement.checked)
                 },

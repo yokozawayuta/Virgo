@@ -1,5 +1,5 @@
 <template>
-  <div class="mainBox">
+  <div class="mainBox" v-show="!loading">
     <ResultFrame>
       <ChartFrame
         :chartId="chartId"
@@ -127,6 +127,7 @@ export default {
     const state = reactive({
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       tableName: [],
+      loading: true,
       makerName: '',
       minPrice: '',
       maxPrice: '',
@@ -141,56 +142,61 @@ export default {
           downloadType
         )
       } else {
-        getPriceDifferData(formatter()).then((res) => {
-          state.tableData = []
-          if (res.data.code === 20000) {
-            if (res.data.data.list?.length > 0) {
-              let dataColNum = 0
-              res.data.data.list.forEach((item) => {
-                const obj = {
-                  maker_name: item.maker_name,
+        state.loading = true
+        getPriceDifferData(formatter())
+          .then((res) => {
+            state.tableData = []
+            if (res.data.code === 20000) {
+              if (res.data.data.list?.length > 0) {
+                let dataColNum = 0
+                res.data.data.list.forEach((item) => {
+                  const obj = {
+                    maker_name: item.maker_name,
+                    total: 0
+                  }
+                  dataColNum = item.data.length
+                  item.data.forEach((items, index) => {
+                    obj['data' + index] =
+                      prop.condition.show_type === 'sales'
+                        ? items.sales
+                        : items.num
+                    obj.total +=
+                      prop.condition.show_type === 'sales'
+                        ? items.sales * 1
+                        : items.num * 1
+                  })
+                  state.tableData.push(obj)
+                })
+
+                const totalObj = {
+                  maker_name: '合計',
                   total: 0
                 }
-                dataColNum = item.data.length
-                item.data.forEach((items, index) => {
-                  obj['data' + index] =
-                    prop.condition.show_type === 'sales'
-                      ? items.sales
-                      : items.num
-                  obj.total +=
-                    prop.condition.show_type === 'sales'
-                      ? items.sales * 1
-                      : items.num * 1
-                })
-                state.tableData.push(obj)
-              })
 
-              const totalObj = {
-                maker_name: '合計',
-                total: 0
-              }
+                for (let i = 0; i < dataColNum; i++) {
+                  totalObj['data' + i] = 0
+                  state.tableData.forEach((item) => {
+                    totalObj['data' + i] += item['data' + i] * 1
+                  })
+                }
 
-              for (let i = 0; i < dataColNum; i++) {
-                totalObj['data' + i] = 0
                 state.tableData.forEach((item) => {
-                  totalObj['data' + i] += item['data' + i] * 1
+                  totalObj.total += item.total * 1
+                })
+                state.tableData.push(totalObj)
+
+                nextTick(() => {
+                  getOption(res.data.data.list)
                 })
               }
-
-              state.tableData.forEach((item) => {
-                totalObj.total += item.total * 1
-              })
-              state.tableData.push(totalObj)
-
-              nextTick(() => {
-                getOption(res.data.data.list)
-              })
+              formatterTableName(res.data.data.list)
+            } else {
+              ElMessage.error(res.data.message)
             }
-            formatterTableName(res.data.data.list)
-          } else {
-            ElMessage.error(res.data.message)
-          }
-        })
+          })
+          .finally(() => {
+            state.loading = false
+          })
       }
     }
     function formatterTableName(data) {
@@ -243,6 +249,7 @@ export default {
         state.tableName.push({
           label: $t('$stat_amount_to'),
           width: 80,
+          align: 'right',
           fitColumn: true,
           prop: 'total',
           render(h, scope) {
@@ -484,11 +491,13 @@ export default {
     }
     function goTo(type) {
       state.showDialog = false
-      emit('changeTab', {
-        tab: type,
-        maker_title: state.makerName,
-        minPrice: state.minPrice,
-        maxPrice: state.maxPrice
+      nextTick(() => {
+        emit('changeTab', {
+          tab: type,
+          maker_title: state.makerName,
+          minPrice: state.minPrice,
+          maxPrice: state.maxPrice
+        })
       })
     }
     function getAllAuthEnt(auth) {

@@ -174,6 +174,7 @@
     :auth="managerAuth"
     :limit="limit"
     :tab="tab"
+    :key="key"
   ></AddMaker>
 </template>
 
@@ -282,10 +283,12 @@ export default defineComponent({
       loading: false,
       managerAuth: '',
       limit: 0,
-      auth: {}
+      auth: {},
+      key: 0
     })
     function addNotice() {
       state.dialogVisible = true
+      state.key++
     }
 
     function handleValidate() {
@@ -682,6 +685,9 @@ export default defineComponent({
           emitSearch()
         })
       })
+      if (props.tab === 'shop') {
+        emit('clearResult')
+      }
     }
 
     function clickAmazontreeShow() {

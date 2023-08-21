@@ -15,7 +15,7 @@
                 ? $t('$shop_compareShop_18')
                 : $t('$shop_compareShop_19')
             }}
-            {{ $t('$shop_compareShop_17') }}
+            {{ $t('$shop_compareShop_9') }}
           </div>
           <div
             :id="chartId + 'line'"
@@ -36,6 +36,8 @@ import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
+
+import { symbolList } from 'src/pages/stat/component/lineSymbol.js'
 export default {
   name: 'LineChart',
   components: {
@@ -93,7 +95,7 @@ export default {
       const xAxisData = []
       const list = props.data.list
       let xAxisHasGened = false
-      list.forEach((item) => {
+      list.forEach((item, index) => {
         const data = []
         item.trend.forEach((item2) => {
           data.push(item2.sales)
@@ -106,7 +108,8 @@ export default {
         seriesData.push({
           name: item.shop_title,
           data,
-          itemColor: 'red'
+          itemColor: 'red',
+          ...symbolList[index % 5]
         })
       })
 

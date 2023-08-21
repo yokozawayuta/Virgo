@@ -25,7 +25,7 @@ import { $t } from 'boot/i18n.js'
 import * as echarts from 'echarts'
 
 import { getRotate } from 'src/util/chartsRotate.js'
-import { numFormat } from 'src/util/numFormat.js'
+import { numFormat, formatSalesUnit } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
 export default defineComponent({
@@ -106,7 +106,8 @@ export default defineComponent({
                 '<br/>' +
                 tar.seriesName +
                 ' : ' +
-                numFormat(tar.value / 1000)
+                numFormat(tar.value / 1000) +
+                $t('$dashboard_shopCategory_21')
               )
             }
           },
@@ -136,7 +137,12 @@ export default defineComponent({
             type: 'value',
             axisLabel: {
               formatter: function (value, index) {
-                return numFormat(value / 1000) + $t('$kunit')
+                if (value < 5 && value > 0) {
+                  return ''
+                }
+                let data = formatSalesUnit(value, 2, true)
+                data = data.replace('.00', '')
+                return data
               }
             }
           },

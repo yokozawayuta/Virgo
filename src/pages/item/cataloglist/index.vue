@@ -4,7 +4,7 @@
     <div class="b-flex">
       <div class="stat-tab stat-tab-active">
         <span>
-          <q-icon name="fas fa-cubes"></q-icon>
+          <q-icon name="fas fa-folder-open"></q-icon>
           {{ $t('$allFolders') }}
         </span>
       </div>

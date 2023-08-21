@@ -136,8 +136,10 @@ export default defineComponent({
       addNoticeShop(params).then((res) => {
         if (res.data?.code === 20000 && res.data?.data?.success) {
           state.showDialog = false
-          state.successDialog = true
-          state.errText = $t('$stat_add_item_title5')
+
+          ElMessage.success($t('$stat_add_item_title5'))
+          emit('addSuccess', state.shopList)
+
           getNotice()
         } else {
           ElMessage.error(res.data?.data?.msg)
@@ -168,9 +170,6 @@ export default defineComponent({
     }
     function callback() {
       state.successDialog = false
-      if (state.errText === $t('$stat_add_item_title5')) {
-        emit('addSuccess', state.shopList)
-      }
     }
     return {
       ...toRefs(state),
@@ -181,3 +180,10 @@ export default defineComponent({
   }
 })
 </script>
+<style lang="scss" scoped>
+.btn {
+  .q-btn .q-icon {
+    font-size: 14px;
+  }
+}
+</style>

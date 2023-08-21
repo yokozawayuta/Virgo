@@ -12,7 +12,7 @@
     ></Bar1>
     <Pie1
       v-if="finish && !loading && dataSegmentType === 'maker'"
-      :title="$t('$scale_pie1')"
+      :title="segmentTypeMap[dataSegmentType] + $t('$scale_pie1')"
       :containOther="true"
       :data="data"
       :segmentType="dataSegmentType"
@@ -24,7 +24,8 @@
     <Pie1
       v-if="finish && !loading"
       :title="
-        dataSegmentType === 'maker' ? $t('$scale_index1') : $t('$scale_pie1')
+        segmentTypeMap[dataSegmentType] +
+        (dataSegmentType === 'maker' ? $t('$scale_index1') : $t('$scale_pie1'))
       "
       :data="data"
       :segmentType="dataSegmentType"
@@ -48,6 +49,7 @@
 import { reactive, toRefs } from 'vue'
 
 import { getScaleData, STAT_URL } from 'src/api/stat.js'
+import { $t } from 'src/boot/i18n'
 import { NDownLoad } from 'src/util/download'
 
 import ResultFrame from 'src/components/ResultFrame'
@@ -72,7 +74,13 @@ export default {
       finish: false,
       data: {},
       dataSegmentType: '',
-      dataShowType: ''
+      dataShowType: '',
+      segmentTypeMap: {
+        category: $t('$trend_tablep4'),
+        maker: $t('$trend_tablep5'),
+        gender: $t('$trend_tablep6'),
+        price_segment: $t('$trend_tablep7')
+      }
     })
 
     function getData() {

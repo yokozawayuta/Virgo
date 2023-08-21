@@ -1,48 +1,40 @@
 <template>
-  <div class="bg">
-    <img style="height: 128px; width: 91px" src="~assets/img/error-man.png" />
-    <h1 class="text-center aj_white_text">error</h1>
-    <p>
-      {{errorName}}
-      <br />
-      <a href="javascript:history.go(-1);">&gt;&gt;ここをクリックで戻る</a>
-    </p>
+  <div class="error b-flex b-align-center b-column">
+    <h3>403 Forbidden</h3>
+    <h6>権限がありません</h6>
+    <p>ご不便をおかけし申し訳ございません。</p>
+    <p>お手数ですが下記のメールよりお問い合わせください。</p>
+    <a>info@nint.jp</a>
+    <div class="blue q-mt-md">
+      <el-button @click="linkTo">トップページに戻る</el-button>
+    </div>
   </div>
 </template>
 <script>
 export default {
   name: 'ErrorNoAuth',
   setup() {
-    const errorName = 'このタイプのファイルダウンロード権限はありません' // 无权限下载
+    function linkTo() {
+      window.location.href = `${process.env.BASEURL}/site/index`
+    }
     return {
-      errorName
+      linkTo
     }
   }
 }
 </script>
 <style lang="scss" scoped>
-.bg {
-  background: #0c4d9e;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 120px;
+.error {
+  p,
+  h6,
   a {
-    // text-decoration: none;
-    color: white;
+    font-weight: 700;
   }
-  h1 {
-    color: white;
-    font-size: 36px;
-    margin-top: 20px;
-    margin-bottom: 10px;
-    font-family: inherit;
-    font-weight: 500;
-    line-height: 1.1;
-  }
+
+  h3,
+  h6,
   p {
-    text-align: center;
-    color: white;
+    margin: 10px;
   }
 }
 </style>

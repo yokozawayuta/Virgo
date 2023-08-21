@@ -329,7 +329,7 @@
     modal-class="nint-dialog"
   >
     <template #header>
-      <div>{{ $t('$chanceLossTipTableTitle') }}</div>
+      <span>{{ $t('$chanceLossTipTableTitle') }}</span>
     </template>
     <p class="black">{{ $t('$chanceLossTipTableText') }}</p>
     <table class="chanceLossTip" cellpadding="0" cellspacing="0">
@@ -636,7 +636,7 @@ export default defineComponent({
 :deep(.el-table .el-scrollbar .is-horizontal .el-scrollbar__thumb) {
   // background: #116bdb;
   opacity: 0.3;
-  height: 50%;
+  height: 80%;
 }
 :deep(.el-table .el-scrollbar .is-horizontal) {
   height: 10px;

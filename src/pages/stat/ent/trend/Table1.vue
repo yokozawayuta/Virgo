@@ -3,7 +3,11 @@
     <ChartFrame @download="emitDownload" :collapse="true">
       <template #title>
         <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$trend_table1') }}
+        {{
+          segmentTypeMap[segmentType] +
+          (showType === 'sales' ? $t('$trend_tablep2') : $t('$trend_tablep3')) +
+          $t('$trend_tablep1')
+        }}
       </template>
 
       <template #content>
@@ -52,7 +56,13 @@ export default {
   setup(props, { emit }) {
     const state = reactive({
       result: [],
-      tableName: []
+      tableName: [],
+      segmentTypeMap: {
+        category: $t('$trend_tablep4'),
+        maker: $t('$trend_tablep5'),
+        gender: $t('$trend_tablep6'),
+        price_segment: $t('$trend_tablep7')
+      }
     })
 
     const geneDate = []

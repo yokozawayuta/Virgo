@@ -42,7 +42,7 @@
           :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
           @click="switchTab(item.type)"
         >
-          <i :class="item.icon"></i>
+          <i :class="item.icon" class="b-mr-5"></i>
           {{ item.name }}
           <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
         </div>
@@ -58,8 +58,8 @@
                 :tab="tab"
                 :monthOption="monthOption"
                 :condition="condition"
+                ref="TopconditionRef"
                 @changeCondition="changeCondition"
-                @searchData="searchData"
               ></ProTopCondition>
             </ConditionFrame>
           </div>
@@ -161,6 +161,7 @@ export default {
     const state = reactive({
       conditionFinish: false,
       conditionRef: null,
+      TopconditionRef: null,
       scaleRef: null,
       hotItemRef: null,
       hotShopRef: null,
@@ -193,6 +194,7 @@ export default {
       state.condition.date_start = params.date_start
       state.condition.date_end = params.date_end
       state.condition.show_type = params.show_type
+      searchData()
     }
     function getCategoryListArr(arr) {
       if (arr?.length > 0) {
@@ -252,7 +254,7 @@ export default {
           name: 'stat',
           query: { type: state.tab, Cpage: state.market }
         })
-        searchData()
+        state.TopconditionRef.searchData()
       }
     }
     function handleResearch(params) {
@@ -319,7 +321,7 @@ export default {
           {
             type: '1',
             name: $t('$maker6'),
-            icon: 'far fa-dot-circle'
+            icon: 'fas fa-chart-bar'
           },
           {
             type: '2',
@@ -329,7 +331,7 @@ export default {
           {
             type: '5',
             name: $t('$stat_hotItem'),
-            icon: 'fas fa-cube'
+            icon: 'fas fa-shopping-cart'
           },
           {
             type: '4',
@@ -342,7 +344,7 @@ export default {
           {
             type: '5',
             name: $t('$stat_hotItem'),
-            icon: 'fas fa-cube',
+            icon: 'fas fa-shopping-cart',
             tootip: true,
             msg: $t('$stat_hotItem_tootip')
           },
@@ -357,7 +359,7 @@ export default {
           {
             type: '1',
             name: $t('$stat_shopScale'),
-            icon: 'far fa-dot-circle'
+            icon: 'fas fa-chart-bar'
           },
           {
             type: '2',
@@ -367,12 +369,12 @@ export default {
           {
             type: '5',
             name: $t('$stat_hotItem'),
-            icon: 'fas fa-cube'
+            icon: 'fas fa-shopping-cart'
           },
           {
             type: '4',
             name: $t('$stat_hotShop'),
-            icon: 'fas fa-shopping-cart'
+            icon: 'fas fa-store'
           }
         ]
         if (isSimple) {
@@ -509,7 +511,7 @@ export default {
       state.breadCrumb.splice(index, 0, ...tmpArr)
     }
     async function getDateRange() {
-      if (!localStorage.getItem('stat-DataRange')) {
+      if (!localStorage.getItem(state.market + '-stat-DateRange')) {
         const { data } = await getDateRangeApi({
           market: state.condition?.market || 'rakuten'
         })
@@ -521,9 +523,14 @@ export default {
           startMonth: data.data.startMonth,
           endMonth: data.data.endMonth
         }
-        localStorage.setItem('stat-DataRange', JSON.stringify(obj))
+        localStorage.setItem(
+          state.market + 'stat-DateRange',
+          JSON.stringify(obj)
+        )
       } else {
-        const date = JSON.parse(localStorage.getItem('stat-DataRange'))
+        const date = JSON.parse(
+          localStorage.getItem(state.market + 'stat-DateRange')
+        )
         state.monthOption = getMonthsInRange(date.startMonth, date.endMonth)
       }
       if (!state.condition.date_start || !state.condition.date_end) {

@@ -7,7 +7,7 @@ const trend = {
   $trend_bar6: '総計売上指数',
   $trend_bar7: '総計販売指数',
 
-  $trend_line1: 'ジャンル別流通額推移',
+  $trend_line1: '流通額推移',
   $trend_line2:
     '2021年2月以降の「年齢」別セグメント条件に関しては反映されておりません。過去の情報をご参考下さい。',
   $trend_line3: '前年比成長率推移',
@@ -17,7 +17,15 @@ const trend = {
   $trend_line5: '前年成長率',
   $trend_line6: '全体の平均',
   $trend_line7: '平均との差分',
-  $trend_table1: 'ジャンル別売上指数、シェア推移',
+
+  $trend_tablep1: '、シェア推移',
+  $trend_tablep2: '売上指数',
+  $trend_tablep3: '販売指数',
+  $trend_tablep4: 'ジャンル別',
+  $trend_tablep5: 'Top20メーカー別',
+  $trend_tablep6: '性別別',
+  $trend_tablep7: '価格別',
+
   $trend_table2: '総計',
   $trend_table3: 'シェア',
   $trend_table4: '売上指数 (千円)',
@@ -66,7 +74,7 @@ const hotShop = {
   $hotShop_index13: '指定条件累計(個)',
   $hotShop_index14: 'ショップ(Top200)累計(個)',
   $hotShop_index15: 'ショップ(Top200)累計(個)',
-  $hotShop_table1: '売上上位ショップ',
+  $hotShop_table1: 'ショップ',
   $hotShop_table2: '順位',
   $hotShop_table3: 'ショップ名',
   $hotShop_table4: '詳細',
@@ -91,6 +99,7 @@ const hotShop = {
   $hotShop_table14: '売上指数（千円）',
   $hotShop_table15: '販売量（個）',
   $hotShop_table25: '月販売量(個)',
+  $hotShop_table29: '月販売量',
   $hotShop_table16: '売上シェア率',
   $hotShop_table17: '販売量シェア率',
   $hotShop_table18: '商品ランク入り数',
@@ -102,14 +111,20 @@ const hotShop = {
 }
 
 const scale = {
-  $scale_bar1: 'ジャンル別流通額',
+  $scale_bar1: '流通額',
   $scale_bar2: '売上指数',
   $scale_bar3: '販売指数',
-  $scale_pie1: 'ジャンル別シェア',
+  $scale_pie1: 'シェア',
+
   $scale_pie2: '売上シェア',
   $scale_pie3: '販売シェア',
-  $scale_index1: 'ジャンル別シェア（その他を除く）',
-  $scale_table1: 'ジャンル別売上指数、シェア',
+  $scale_index1: 'シェア（その他を除く）',
+
+  $scale_tablep1: '、シェア',
+  $scale_tablep2: '売上指数',
+  $scale_tablep3: '販売指数',
+  $scale_tablep4: 'ジャンル別',
+
   $scale_bar4: '棒グラフ',
   $scale_bar5: '商品ランク入り数(合計{value})',
   $scale_pie4: '円グラフ',
@@ -325,6 +340,7 @@ export default {
     '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
   $stat_sales_share: '売上シェア率',
   $stat_num_share: '販売量シェア率',
+  $stat_share1: 'シェア率',
   $stat_review_num1: 'レビュ',
   $stat_review_num2: 'ー数',
   $stat_review_rate: '評価',

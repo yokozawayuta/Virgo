@@ -53,18 +53,6 @@ export default {
       show_type: cloneDeep(props.condition.show_type) || 'sales',
       showList: []
     })
-    const isChange = computed(() => {
-      return state.date_end + state.date_start + state.show_type
-    })
-    watch(
-      () => isChange,
-      (newVal, oldVal) => {
-        emit('changeCondition', state)
-      },
-      {
-        deep: true
-      }
-    )
     state.showList = computed(() => {
       if (props.tab === '5' || props.tab === '4') {
         return [
@@ -113,7 +101,7 @@ export default {
       }
     )
     const searchData = debounce(function searchData() {
-      emit('searchData')
+      emit('changeCondition', state)
     }, 500)
     return {
       ...toRefs(state),
