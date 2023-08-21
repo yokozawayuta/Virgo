@@ -477,6 +477,11 @@ export default {
             ? params.last_7_sales_end * 1000
             : ''
         }
+        if (props.reportType === 4) {
+          params.sales_start = params.sales_start
+            ? params.sales_start * 1000
+            : ''
+        }
         const res = await finalSetReportApi(params)
         const { code, data = {} } = res.data || {}
         if (code === 20000) {

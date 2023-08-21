@@ -63,6 +63,7 @@ export default defineComponent({
       },
       yAxis: {
         data: [],
+        minInterval: 1,
         position: 'left',
         nameLocation: 'middle',
         splitLine: {
