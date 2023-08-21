@@ -6,7 +6,13 @@
       width="700px"
       modal-class="nint-dialog"
     >
-      <NTable :tableName="tableName" :tableData="tableData" border stripe>
+      <NTable
+        :tableName="tableName"
+        :tableData="tableData"
+        border
+        stripe
+        v-loading="loading"
+      >
         <template #empty>
           <span>{{ $t('$stat_add_item_title19') }}</span>
         </template>
@@ -28,6 +34,7 @@ export default defineComponent({
   setup(prop, { emit }) {
     const state = reactive({
       showDialog: false,
+      loading: true,
       tableName: [
         {
           label: $t('$stat_day'),
@@ -55,11 +62,16 @@ export default defineComponent({
       getData(jan)
     }
     function getData(JAN) {
-      getJanInfo({ jan: JAN }).then((res) => {
-        if (res.data.code === 20000) {
-          state.tableData = res.data.data.list
-        }
-      })
+      state.loading = true
+      getJanInfo({ jan: JAN })
+        .then((res) => {
+          if (res.data.code === 20000) {
+            state.tableData = res.data.data.list
+          }
+        })
+        .finally(() => {
+          state.loading = false
+        })
     }
     return {
       ...toRefs(state),

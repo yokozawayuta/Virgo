@@ -115,6 +115,7 @@ export default defineComponent({
       },
       yAxis: {
         data: [],
+        minInterval: 1,
         name: $t('$monthly') + $t('$salesIndexUnitOfThousandYen'),
         axisLine: {
           lineStyle: {

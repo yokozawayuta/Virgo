@@ -394,6 +394,7 @@ export default defineComponent({
           type: 'value',
           inverse: true,
           min: 1,
+          minInterval: 1,
           max: state.max,
           name: $t('$daily') + $t('$ranking'),
           position: 'left',
@@ -497,6 +498,7 @@ export default defineComponent({
         splitLine: {
           show: true
         },
+        minInterval: 1,
         zlevel: 0,
         axisLabel: {
           color: '#000',

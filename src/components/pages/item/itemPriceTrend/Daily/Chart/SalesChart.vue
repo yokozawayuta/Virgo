@@ -130,6 +130,7 @@ export default defineComponent({
         data: [],
         position: 'left',
         inverse: false,
+        minInterval: 1,
         type: 'value',
         nameLocation: 'middle',
         nameGap: 40,
@@ -201,6 +202,7 @@ export default defineComponent({
           position: 'left',
           nameLocation: 'middle',
           nameGap: 65,
+          minInterval: 1,
           nameRotate: 90,
           splitLine: {
             show: true

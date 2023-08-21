@@ -89,6 +89,7 @@ export default defineComponent({
         data: [],
         position: 'left',
         inverse: false,
+        minInterval: 1,
         type: 'value',
         nameLocation: 'middle',
         nameGap: 40,

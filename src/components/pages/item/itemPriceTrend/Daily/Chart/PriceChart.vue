@@ -122,6 +122,7 @@ export default defineComponent({
         nameLocation: 'middle',
         nameGap: 65,
         nameRotate: 90,
+        minInterval: 1,
         splitLine: {
           show: true
         },
