@@ -27,7 +27,9 @@ function useMixPagination(options) {
   let isTotalLessFlag = false
 
   const queryData = (curPage, isFocus) => {
-    state.loading = true
+    if (state.loading === false) {
+      state.loading = true
+    }
     console.log(state.loading, 1)
     const step = options.step
     let sliceFrom =
@@ -48,9 +50,9 @@ function useMixPagination(options) {
         const data = cloneDeep(state.result)
         state.result = options.resultFunc(data)
       }
-
-      state.loading = false
-      console.log(state.loading, 2)
+      if (state.loading === true) {
+        state.loading = false
+      }
     } else {
       // mix分页提前获取数据
       let handlePageSize = 0
@@ -102,8 +104,9 @@ function useMixPagination(options) {
         })
         .catch(() => {})
         .finally(() => {
-          state.loading = false
-          console.log(state.loading, 3)
+          if (state.loading === true) {
+            state.loading = false
+          }
         })
     }
   }
