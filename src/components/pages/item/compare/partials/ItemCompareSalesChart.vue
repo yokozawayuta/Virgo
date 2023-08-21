@@ -158,7 +158,7 @@ export default defineComponent({
         })
 
         all.push({
-          name: trim(item.info.item_title, 20),
+          name: trim(item.info.item_title, 20) + '商品' + (index + 1),
           type: 'line',
           data,
           symbol: symbols[index],
@@ -330,7 +330,7 @@ export default defineComponent({
         }
       },
       series: [],
-      legend: { show: false },
+      legend: {},
       grid: {
         left: '45px',
         right: '45px',

@@ -217,5 +217,6 @@ export default {
     '商品は登録日から３０日以上経過していないため削除できません。',
   $deleteNoticeItem2: '商品は削除可能です。続行しますか？',
   $deleteNoticeItem3: '(フォルダも削除されます)',
-  $deleteNoticeItem4: '(フォルダは削除されません)'
+  $deleteNoticeItem4: '(フォルダは削除されません)',
+  $textIsInvalid: '形式が正しくありません。'
 }

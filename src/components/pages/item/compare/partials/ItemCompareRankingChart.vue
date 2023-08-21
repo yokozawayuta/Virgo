@@ -243,7 +243,8 @@ export default defineComponent({
             i.cid_path_level +
             '：' +
             i.cid_path_title +
-            ')'
+            ')：商品' +
+            (index + 1)
           all.push({
             name: composedName,
             level: i.cid_path_level + '_',
