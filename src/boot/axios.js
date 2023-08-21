@@ -175,8 +175,7 @@ api.interceptors.response.use(
           showClose: true,
           message: $t('$stat_params_error'),
           type: 'error',
-          duration: 0,
-          grouping: true
+          duration: 0
         })
       } else if ((code + '').match(/^6[0-9]*/g)) {
         const excludeApi = [DASHBOARDURL.GETREPORTDATA]
@@ -185,8 +184,7 @@ api.interceptors.response.use(
             showClose: true,
             message: err.response.data.message,
             type: 'error',
-            duration: 0,
-            grouping: true
+            duration: 0
           })
         }
       } else if ((code + '').match(/^70003/g)) {
@@ -194,16 +192,14 @@ api.interceptors.response.use(
           showClose: true,
           message: '接続タイムアウト',
           type: 'error',
-          duration: 0,
-          grouping: true
+          duration: 0
         })
       } else {
         singleMessage({
           showClose: true,
           message: $t('$stat_network_error'),
           type: 'error',
-          duration: 0,
-          grouping: true
+          duration: 0
         })
       }
     }
