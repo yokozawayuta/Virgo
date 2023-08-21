@@ -1,6 +1,4 @@
 import axios from 'axios'
-// import router from 'src/router/index.js'
-// import { ElMessage } from 'element-plus'
 import { ElMessage } from 'element-plus'
 import JSEncrypt from 'jsencrypt'
 import { boot } from 'quasar/wrappers'
@@ -9,6 +7,27 @@ import { BASE_URL } from 'src/api/base.js'
 import { DASHBOARDURL } from 'src/api/dashboard'
 import { $t } from 'src/boot/i18n'
 import { clearNintLocalStorage } from 'src/util/localstorage.js'
+
+// elmessage 单例
+let messageInstance = null
+const singleMessage = (options) => {
+  if (messageInstance) {
+    messageInstance.close()
+  }
+  messageInstance = ElMessage(options)
+}
+const array = ['error', 'success', 'info', 'warning']
+array.forEach((type) => {
+  singleMessage[type] = (options) => {
+    if (typeof options === 'string') {
+      options = {
+        message: options
+      }
+    }
+    options.type = type
+    return singleMessage(options)
+  }
+})
 
 // 加密处理
 const PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
@@ -152,7 +171,7 @@ api.interceptors.response.use(
       } else if ((code + '').match(/^4[0-9]*/g)) {
         // ElMessage.error($t('$stat_params_error'))
 
-        ElMessage({
+        singleMessage({
           showClose: true,
           message: $t('$stat_params_error'),
           type: 'error',
@@ -162,7 +181,7 @@ api.interceptors.response.use(
       } else if ((code + '').match(/^6[0-9]*/g)) {
         const excludeApi = [DASHBOARDURL.GETREPORTDATA]
         if (!excludeApi.includes(err.response.config.url)) {
-          ElMessage({
+          singleMessage({
             showClose: true,
             message: err.response.data.message,
             type: 'error',
@@ -171,7 +190,7 @@ api.interceptors.response.use(
           })
         }
       } else if ((code + '').match(/^70003/g)) {
-        ElMessage({
+        singleMessage({
           showClose: true,
           message: '接続タイムアウト',
           type: 'error',
@@ -179,7 +198,7 @@ api.interceptors.response.use(
           grouping: true
         })
       } else {
-        ElMessage({
+        singleMessage({
           showClose: true,
           message: $t('$stat_network_error'),
           type: 'error',

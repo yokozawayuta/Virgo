@@ -363,6 +363,7 @@ export default defineComponent({
           const vnode = h('div', [
             h('input', {
               type: 'checkbox',
+              id: 'checkAll',
               onChange(event) {
                 selectAllCheckBox(event.srcElement.checked)
               },
@@ -370,7 +371,13 @@ export default defineComponent({
               style:
                 'margin-right: 4px; vertical-align: -0.06em; transform: scale(1.4);'
             }),
-            h('span', $t('$choose'))
+            h(
+              'label',
+              {
+                for: 'checkAll'
+              },
+              $t('$choose')
+            )
           ])
           return vnode
         },
