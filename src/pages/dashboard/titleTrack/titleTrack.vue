@@ -117,6 +117,13 @@ export default {
         label: $t('$dashboard_title_change'),
         align: 'left',
         minWidth: '200',
+        headerRender(h, scope) {
+          return h(
+            <span style="width: 100%;text-align: center">
+              {$t('$dashboard_title_change')}
+            </span>
+          )
+        },
         render(h, scope) {
           if (prop.emptyReport) {
             return h(
