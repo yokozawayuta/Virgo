@@ -61,12 +61,20 @@ export default defineComponent({
 
     const addItemByURL = () => {
       const asinPattern = /^[A-Z0-9]{10}$/
+      const lowerCaseAsinPattern = /^[a-z0-9]{10}$/
       const pattern = /^https?:\/\/.*$/
       const isUrl = pattern.test(state.inputUrl)
       const isAsin = asinPattern.test(state.inputUrl)
+      const isLowerCaseAsin = lowerCaseAsinPattern.test(state.inputUrl)
+      if (isLowerCaseAsin) {
+        state.inputUrl = state.inputUrl.toUpperCase()
+      }
       if (isUrl) {
         doNoticeItemByUrl()
-      } else if (isAsin && route.query?.Cpage === 'amazon') {
+      } else if (
+        (isAsin && route.query?.Cpage === 'amazon') ||
+        (isLowerCaseAsin && route.query?.Cpage === 'amazon')
+      ) {
         const asin = state.inputUrl
         const params = {
           market: 'amazon',
@@ -99,6 +107,8 @@ export default defineComponent({
             ElMessage.error($t('$noSalesInLastThirtyDays'))
           }
         })
+      } else {
+        ElMessage.error($t('$textIsInvalid'))
       }
     }
 
