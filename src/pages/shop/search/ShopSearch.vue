@@ -317,6 +317,7 @@ export default {
       ],
       mixParams: {}
     })
+
     function setMixParams(params) {
       Object.keys(params).forEach((key) => {
         state.mixParams[key] = params[key]
@@ -601,7 +602,9 @@ export default {
           await state.formRef.validate()
           setMixParams(state.condition)
           queryData(1, true)
-        } catch (error) {}
+        } catch (error) {
+          loading.value = false
+        }
       }
     }, 1000)
     function handleNotice() {
