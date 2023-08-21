@@ -57,7 +57,7 @@
             class="select-Width1"
           ></NSelect>
         </el-form-item>
-        <span @click="getData('search', '')" class="shop-search">
+        <span @click="submitForm" class="shop-search">
           {{ $t('$search') }}
         </span>
       </el-form>
@@ -109,6 +109,7 @@ import { computed, reactive, toRefs, ref, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 
 import dayjs from 'dayjs'
+import { debounce } from 'lodash'
 
 import { getShopDetail } from 'src/api/shop'
 import { getTrendDetail } from 'src/api/shop/shop.js'
@@ -751,44 +752,14 @@ export default {
         defaultSort.value.order = info.order
         queryData(1, true)
       } else if (type === 'search') {
-        if (
-          params.cid_path === state.cidPath &&
-          params.date === state.date &&
-          params.date_type === state.dateType &&
-          params.item_code === state.itemCode &&
-          params.item_keyword_like === state.itemKeywordLike &&
-          params.item_keyword_cut === state.itemKeywordCut
-        ) {
-          // 页面条件不变
-          loading.value = true
-          setTimeout(() => {
-            loading.value = false
-          }, 1000)
-        } else {
-          params.cid_path = state.cidPath
-          params.date = state.date
-          params.date_type = state.dateType
-          params.item_code = state.itemCode
-          params.item_keyword_like = state.itemKeywordLike
-          params.item_keyword_cut = state.itemKeywordCut
-          getTableName()
-          queryData(1, true)
-          // router.push({
-          //   name: 'trendDetail',
-          //   query: filterParams({
-          //     Cpage: state.market,
-          //     date: params.date,
-          //     type: params.date_type,
-          //     platform_shop_code: state.platform_shop_code ? encodeURIComponent(state.platform_shop_code) : '',
-          //     cid_path: params.cid_path ? encodeURIComponent(params.cid_path) : '',
-          //     item_keyword_like: params.item_keyword_like ? encodeURIComponent(params.item_keyword_like) : '',
-          //     item_keyword_cut: params.item_keyword_cut ? encodeURIComponent(params.item_keyword_cut) : '',
-          //     item_code: params.item_code ? encodeURIComponent(params.item_code) : '',
-          //     sort_type: params.sort_type,
-          //     order_type: params.order_type
-          //   })
-          // })
-        }
+        params.cid_path = state.cidPath
+        params.date = state.date
+        params.date_type = state.dateType
+        params.item_code = state.itemCode
+        params.item_keyword_like = state.itemKeywordLike
+        params.item_keyword_cut = state.itemKeywordCut
+        getTableName()
+        queryData(1, true)
       }
     }
     const tableTitle = computed(() => {
@@ -845,6 +816,9 @@ export default {
         })
       }
     }
+    const submitForm = debounce(function () {
+      getData('search', '')
+    }, 500)
     return {
       ...toRefs(state),
       getAllAuthPro,
@@ -859,7 +833,8 @@ export default {
       getData,
       headerMethod,
       goToPath,
-      getCategory
+      getCategory,
+      submitForm
     }
   }
 }

@@ -81,7 +81,7 @@ import { useRouter } from 'vue-router'
 
 // import * as echarts from 'echarts'
 import { ElMessage } from 'element-plus'
-import { cloneDeep } from 'lodash'
+import { cloneDeep, debounce } from 'lodash'
 
 import { getSalesTotal } from 'src/api/shop/shop'
 import { $t } from 'src/boot/i18n'
@@ -225,18 +225,10 @@ export default {
         seriesData
       }
     }
-    function getData() {
-      if (params.date === state.date) {
-        // 页面条件不变
-        state.loading = true
-        setTimeout(() => {
-          state.loading = false
-        }, 1000)
-      } else {
-        params.date = state.date
-        getTableData()
-      }
-    }
+    const getData = debounce(function () {
+      params.date = state.date
+      getTableData()
+    }, 500)
     const {
       mergeOption: mergeOption1,
       getOption: getOption1,
