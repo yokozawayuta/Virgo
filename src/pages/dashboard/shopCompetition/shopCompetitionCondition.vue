@@ -403,8 +403,8 @@ export default {
           condition.fixed_date_end = getLastMonth(14, 'month')[1]
         }
         if (newVal === 'fixed_date') {
-          condition.fixed_date_start = getDateArray(14, 'day', 2)[0]
-          condition.fixed_date_end = getDateArray(14, 'day', 2)[13]
+          condition.fixed_date_start = getDateArray(14, 'day', 2)[13]
+          condition.fixed_date_end = getDateArray(14, 'day', 2)[0]
         }
       },
       {
