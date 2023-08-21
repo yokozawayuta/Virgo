@@ -39,7 +39,7 @@
           <NButton
             colorType="white"
             class="btn"
-            @click.stop="getItemData('download', 'xls')"
+            @click.stop="getData('download', 'xls')"
           >
             <q-icon class="fas fa-download q-mr-xs"></q-icon>
             XLS DL
@@ -49,7 +49,7 @@
           <NButton
             colorType="white"
             class="btn"
-            @click.stop="getItemData('download', 'csv')"
+            @click.stop="getData('download', 'csv')"
           >
             <q-icon class="fas fa-download q-mr-xs"></q-icon>
             CSV DL
