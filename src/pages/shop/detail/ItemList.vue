@@ -418,8 +418,7 @@ export default {
                   prop: 'last_7_num',
                   align: 'right',
                   sortable: 'custom',
-                  width:
-                    50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
+                  width: 70,
                   fitColumn: true
                 }
               ]
@@ -456,8 +455,7 @@ export default {
                   label: $t('$quantity'),
                   align: 'right',
                   prop: 'last_14_num',
-                  width:
-                    50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
+                  width: 70,
                   sortable: 'custom',
                   fitColumn: true
                 }
@@ -496,8 +494,7 @@ export default {
                   label: $t('$quantity'),
                   prop: 'last_30_num',
                   align: 'right',
-                  width:
-                    50 * state.screenWidth > 70 ? 70 : 50 * state.screenWidth,
+                  width: 70,
                   sortable: 'custom',
                   fitColumn: true
                 }
@@ -510,7 +507,7 @@ export default {
           label: $t('$reviewNum2'),
           align: 'right',
           prop: 'review_num',
-          width: 40 * state.screenWidth > 60 ? 60 : 40 * state.screenWidth,
+          width: 60,
           sortable: 'custom',
           fitColumn: true
         },
@@ -518,7 +515,7 @@ export default {
           label: $t('$evaluation'),
           align: 'right',
           prop: 'review_rate',
-          width: 40 * state.screenWidth > 60 ? 60 : 40 * state.screenWidth,
+          width: 50,
           sortable: 'custom',
           fitColumn: true
         },

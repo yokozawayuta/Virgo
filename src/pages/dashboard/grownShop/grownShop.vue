@@ -21,8 +21,8 @@
           :tableName="tableName"
           :tableData="tableData"
           :defaultSort="defaultSort"
+          class="table-main"
           @changeSort="changeSort($event)"
-          class="max-table max-table1"
           :style="{ height: emptyReport ? '350px' : '100%' }"
           :cancelSticky="true"
           :cancelStickyScroller="true"
@@ -224,6 +224,7 @@ export default {
       {
         label: $t('$shop_search_5'),
         prop: 'shop_title',
+        align: 'center',
         minWidth: '100',
         render(h, scope) {
           if (scope.shop_url) {
@@ -249,10 +250,9 @@ export default {
         align: 'right',
         minWidth: '100',
         sortable: 'custom',
-        fitColumn: true,
         headerRender(h, scope) {
           return h(
-            <span class="render-header">
+            <span class="render-header-right">
               <span>{$t('$asinSalesUnit')}</span>
               <span>{$t('$chanceLossp2')}</span>
             </span>
@@ -264,10 +264,9 @@ export default {
         sortable: 'custom',
         align: 'right',
         minWidth: '150',
-        fitColumn: true,
         headerRender(h, scope) {
           return h(
-            <span class="render-header">
+            <span class="render-header-right">
               <span>
                 {state.compare_type === 'yoy'
                   ? $t('$dashboard_yoy')
@@ -282,7 +281,6 @@ export default {
         label: $t('$dashboard_mom_sale_num'),
         prop: 'num',
         align: 'right',
-        fitColumn: true,
         width: '110',
         sortable: 'custom'
       },
@@ -290,11 +288,10 @@ export default {
         prop: 'sales_rise_rate',
         sortable: 'custom',
         align: 'right',
-        fitColumn: true,
         minWidth: '110',
         headerRender(h, scope) {
           return h(
-            <div class="render-header">
+            <div class="render-header-right">
               <span>
                 {state.compare_type === 'yoy'
                   ? $t('$dashboard_yoy')
@@ -309,12 +306,11 @@ export default {
         label: $t('$dashboard_category_rise'),
         prop: 'sales_share',
         align: 'right',
-        fitColumn: true,
         sortable: 'custom',
         minWidth: '110',
         headerRender(h, scope) {
           return h(
-            <div class="render-header">
+            <div class="render-header-right">
               <span>{$t('$dashboard_category_rise')}</span>
               <span>{$t('$trend_table3')}</span>
             </div>
@@ -325,11 +321,10 @@ export default {
         prop: 'sales_share_growth',
         sortable: 'custom',
         align: 'right',
-        fitColumn: true,
         minWidth: '110',
         headerRender(h, scope) {
           return h(
-            <div class="render-header">
+            <div class="render-header-right">
               <span>
                 {state.compare_type === 'yoy'
                   ? $t('$dashboard_yoy')

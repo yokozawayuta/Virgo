@@ -219,6 +219,7 @@ export default {
         label: $t('$price2'),
         prop: 'price',
         align: 'right',
+        fitColumn: true,
         minWidth: 60
       },
       {
@@ -247,6 +248,7 @@ export default {
         label: $t('$shop_tableName12'),
         align: 'right',
         prop: 'change_rank',
+        fitColumn: true,
         minWidth: 60,
         render(h, scope) {
           return h(
@@ -269,10 +271,18 @@ export default {
         }
       },
       {
-        label: $t('$shop_tableName13'),
         align: 'right',
+        fitColumn: true,
         prop: 'title_change_count',
-        minWidth: 70,
+        width: 70,
+        headerRender(h, scope) {
+          return h(
+            <div class="render-header-right">
+              <span> {$t('$itemName')}</span>
+              <span>{$t('$shop_list_37')}</span>
+            </div>
+          )
+        },
         render(h, scope) {
           return h(
             <span
@@ -285,10 +295,18 @@ export default {
         }
       },
       {
-        label: $t('$shop_tableName14'),
         align: 'right',
+        fitColumn: true,
         prop: 'price_change_count',
-        minWidth: 70,
+        width: 70,
+        headerRender(h, scope) {
+          return h(
+            <div class="render-header-right">
+              <span> {$t('$price2')}</span>
+              <span>{$t('$shop_list_37')}</span>
+            </div>
+          )
+        },
         render(h, scope) {
           return h(
             <span
@@ -301,10 +319,18 @@ export default {
         }
       },
       {
-        label: $t('$shop_tableName15'),
         align: 'right',
+        fitColumn: true,
         prop: 'point_change_count',
-        minWidth: 70,
+        width: 70,
+        headerRender(h, scope) {
+          return h(
+            <div class="render-header-right">
+              <span> {$t('$point')}</span>
+              <span>{$t('$shop_list_37')}</span>
+            </div>
+          )
+        },
         render(h, scope) {
           return h(
             <span

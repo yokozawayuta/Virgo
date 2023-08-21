@@ -25,12 +25,12 @@
         @getData="getData"
       ></Scatter>
       <ChartFrame
-        v-if="!loading"
         :chartId="chartId"
         @resize="resize"
         @download="getData"
         class="n-margin-bottom20"
         :collapse="true"
+        v-show="!loading"
       >
         <template #title>
           <q-icon
@@ -101,7 +101,7 @@ export default {
       tableName: [],
       resultList: [],
       isNeedTotal: true,
-      loading: false
+      loading: true
     })
     function getData(downloadType) {
       if (downloadType) {
