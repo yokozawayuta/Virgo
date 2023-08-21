@@ -191,9 +191,37 @@ body {
     overflow-y: auto;
   }
 }
+.table-main {
+  .is-right {
+    .cell {
+      display: flex;
+      flex-flow: row;
+      align-items: center;
+      justify-content: flex-end;
+    }
+  }
+  // .cell {
+  //   display: flex;
+  //   flex-flow: row;
+  //   align-items: center;
+  //   justify-content: center;
+  // }
+}
 .render-header {
   display: flex;
   flex-flow: column;
+  align-items: center;
+  justify-content: center;
+}
+.render-header-right {
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+.render-header-row {
+  display: flex;
+  flex-flow: row;
   align-items: center;
   justify-content: center;
 }

@@ -258,9 +258,12 @@ const detail = {
   $shop_detail_16:
     'ポイントを変更した商品数です。(スーパーDEALによる変更も含む)',
   $shop_detail_17: 'スーパーDEAL',
+  $shop_detail_171: 'スーパー',
+  $shop_detail_172: 'DEAL',
   $shop_detail_18: 'スーパーDEALとなった商品数です',
   $shop_detail_19: 'ショップポイント',
   $shop_detail_20: '新ランク入り商品数',
+  $shop_detail_201: '新ランク入り',
   $shop_detail_21: 'ショップ名',
   $shop_detail_22: 'ジャンル',
   $shop_detail_23: '地域',
@@ -329,6 +332,8 @@ export default {
   $shop_item_codes_amazon: '商品ASIN',
   $shop_plachehodle_asin: 'ASIN or 商品名を入力',
   $shop_1v0_rank_best: '総合最高順位',
+  $shop_1v0_rank_best1: '総合最高',
+
   $shop_1v0_rank: '総合順位',
   $shop_1v0_rank_tooltip:
     '該当商品が総合ランキングでランク入りした際の最高順位を確認することができます。',

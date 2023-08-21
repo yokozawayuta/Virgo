@@ -197,13 +197,12 @@ export default {
           fitColumn: true
         },
         {
-          minWidth: 60,
+          minWidth: 90,
           align: 'right',
           headerRender() {
             return (
-              <div>
+              <div class="render-header-right">
                 <span>{$t('$shop_list_27')}</span>
-                <br />
                 <span>{$t('$shop_list_28')}</span>
               </div>
             )
@@ -217,9 +216,8 @@ export default {
             {
               headerRender() {
                 return (
-                  <div>
+                  <div class="render-header-right">
                     <span>{$t('$shop_list_30')}</span>
-                    <br />
                     <span>{$t('$shop_list_31')}</span>
                   </div>
                 )
@@ -232,9 +230,8 @@ export default {
             {
               headerRender() {
                 return (
-                  <div>
+                  <div class="render-header-right">
                     <span>{$t('$shop_list_32')}</span>
-                    <br />
                     <span>{$t('$shop_list_31')}</span>
                   </div>
                 )
@@ -247,9 +244,8 @@ export default {
             {
               headerRender() {
                 return (
-                  <div>
+                  <div class="render-header-right">
                     <span>{$t('$shop_list_33')}</span>
-                    <br />
                     <span>{$t('$shop_list_31')}</span>
                   </div>
                 )
@@ -267,9 +263,8 @@ export default {
             {
               headerRender() {
                 return (
-                  <div>
+                  <div class="render-header-right">
                     <span>{$t('$shop_list_30')}</span>
-                    <br />
                     <span>{$t('$shop_list_31')}</span>
                   </div>
                 )
@@ -282,9 +277,8 @@ export default {
             {
               headerRender() {
                 return (
-                  <div>
+                  <div class="render-header-right">
                     <span>{$t('$shop_list_32')}</span>
-                    <br />
                     <span>{$t('$shop_list_31')}</span>
                   </div>
                 )
@@ -302,9 +296,8 @@ export default {
             {
               headerRender() {
                 return (
-                  <div>
+                  <div class="render-header-right">
                     <span>{$t('$shop_list_30')}</span>
-                    <br />
                     <span>{$t('$shop_list_31')}</span>
                   </div>
                 )
@@ -317,9 +310,8 @@ export default {
             {
               headerRender() {
                 return (
-                  <div>
+                  <div class="render-header-right">
                     <span>{$t('$shop_list_32')}</span>
-                    <br />
                     <span>{$t('$shop_list_31')}</span>
                   </div>
                 )
@@ -337,9 +329,8 @@ export default {
           align: 'right',
           headerRender() {
             return (
-              <div>
+              <div class="render-header-right">
                 <span>{$t('$shop_list_36')}</span>
-                <br />
                 <span>{$t('$shop_list_37')}</span>
               </div>
             )
@@ -352,9 +343,8 @@ export default {
           fitColumn: true,
           headerRender() {
             return (
-              <div>
+              <div class="render-header-right">
                 <span>{$t('$shop_list_38')}</span>
-                <br />
                 <span>{$t('$shop_list_37')}</span>
               </div>
             )
@@ -367,9 +357,8 @@ export default {
           fitColumn: true,
           headerRender() {
             return (
-              <div>
+              <div class="render-header-right">
                 <span>{$t('$shop_list_39')}</span>
-                <br />
                 <span>{$t('$shop_list_37')}</span>
               </div>
             )

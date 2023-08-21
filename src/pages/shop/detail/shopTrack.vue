@@ -283,7 +283,12 @@ export default {
             width: 100,
             align: 'right',
             prop: 'pre_price',
-            fitColumn: true
+            fitColumn: true,
+            render(h, scope) {
+              return (
+                <span class="table-price">{numFormat(scope.pre_price)}</span>
+              )
+            }
           },
           {
             label: $t('$newPrice'),
@@ -294,10 +299,10 @@ export default {
             render(h, scope) {
               return (
                 <span class="table-price">
-                  {scope.after_price}
+                  {numFormat(scope.after_price)}
                   <i
                     class={
-                      scope.after_price > scope.pre_price
+                      scope.after_price * 1 > scope.pre_price * 1
                         ? 'fa fa-2x fa-arrow-up up-icon'
                         : 'fa fa-2x fa-arrow-down down-icon'
                     }
@@ -489,8 +494,6 @@ export default {
       data.forEach((item, index) => {
         item.item_image = getSmallImg(state.market, item.item_image)
         item.price = numFormat(item.price)
-        item.pre_price = numFormat(item.pre_price)
-        item.after_price = numFormat(item.after_price)
       })
       return data
     }
