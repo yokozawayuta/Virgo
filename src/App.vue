@@ -4,6 +4,8 @@
 
 <script>
 import { defineComponent } from 'vue'
+
+import { ElMessageBox } from 'element-plus'
 /**
  * 判断js资源是否返回404状态码
  * @param url
@@ -45,7 +47,12 @@ async function handleError(e) {
     if (!bool) {
       return
     }
-    console.log('更新版本，请刷新页面')
+    ElMessageBox.alert('更新版本，请刷新页面', '要注意！', {
+      'show-close': false,
+      'confirm-button-text': '確認'
+    }).then(() => {
+      window.location.reload(true)
+    })
   }
 }
 
