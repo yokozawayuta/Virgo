@@ -653,9 +653,11 @@ export default defineComponent({
         if (state.notice === 'price_rate') {
           state.price = ''
           state.priceError = false
+          state.percentError = false
         } else {
           state.percent = ''
-          state.percentError00 = false
+          state.percentError = false
+          state.percentError = false
         }
       },
       {
@@ -825,6 +827,8 @@ export default defineComponent({
     }
     function openSetDialog() {
       state.dialogShow = true
+      state.priceError = false
+      state.percentError = false
       state.notice = state.selectData[0].status.notification
         ? state.selectData[0].status.notification.trigger_type
         : 'price_num'
