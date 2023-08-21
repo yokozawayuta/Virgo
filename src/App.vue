@@ -58,6 +58,7 @@ async function handleError(e) {
 
 // 绑定事件
 window.addEventListener('error', handleError, true)
+
 export default defineComponent({
   name: 'App'
 })

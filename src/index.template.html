@@ -30,7 +30,35 @@
       ></iframe>
     </noscript>
     <!-- DO NOT touch the following DIV -->
-    <div id="q-app"></div>
-    <div><%= productName %></div>
+    <div id="q-app">
+      <div id="index-loaderWrapper">
+        <div id="index-loader"></div>
+      </div>
+    </div>
   </body>
 </html>
+<style>
+  #index-loader {
+    animation: spin 2s linear infinite;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    border-top: 2px solid #0d54ac;
+    display: inline-block;
+    height: 50px;
+    left: calc(50% - 25px);
+    position: fixed;
+    top: calc(50% - 25px);
+    width: 50px;
+    z-index: 999999999999;
+  }
+
+  #index-loaderWrapper {
+    position: absolute;
+    top: 0;
+    left: -19px;
+    bottom: 0;
+    right: -19px;
+    z-index: 999999999999;
+    background-color: rgba(255, 255, 255, 0.8);
+  }
+</style>
