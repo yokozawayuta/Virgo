@@ -800,6 +800,6 @@ export default {
 <style lang="scss" scoped>
 .notice-track1 {
   left: 11px !important;
-  top: 663px !important;
+  top: 600px !important;
 }
 </style>
