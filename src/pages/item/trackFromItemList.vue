@@ -107,4 +107,11 @@ defineExpose(['selectedTab', 'currentBreadCrumb', 'linkTo', 'checkParams'])
     }
   }
 }
+
+:deep(.tab-contents) {
+  .main {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
 </style>
