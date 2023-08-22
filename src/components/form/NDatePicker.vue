@@ -9,13 +9,17 @@
       :modelValue="modelValue"
       @update:modelValue="changeSelect"
       :clearable="false"
+      :prefix-icon="DateIcon"
     ></el-date-picker>
   </div>
 </template>
 <script>
 import { getLocal } from 'src/pages/shop/list/compare/compare'
+
+import DateIcon from './DateIcon'
 export default {
   name: 'NDatePicker',
+
   props: ['modelValue'],
   emits: ['update:modelValue'],
   setup(props, { emit }) {
@@ -34,7 +38,8 @@ export default {
     }
     return {
       changeSelect,
-      disabledDate
+      disabledDate,
+      DateIcon
     }
   }
 }
@@ -46,17 +51,12 @@ export default {
     position: relative;
     width: 148px;
 
-    .el-input__prefix {
-      display: none;
-    }
+    // .el-input__prefix {
+    //   display: none;
+    // }
 
     .el-input__wrapper {
       padding: 0 0 0 12px;
-    }
-
-    .el-input__inner {
-      background: url('src/assets/img/datepicker-icon.png') no-repeat;
-      background-position-x: right;
     }
   }
 }

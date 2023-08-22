@@ -4,6 +4,7 @@
     <el-select
       v-model="item.cidPath"
       @change="changeCategoey(item.cidPath, item.list, item.level)"
+      style="font-weight: 500"
     >
       <el-option
         v-for="items in item.list"
