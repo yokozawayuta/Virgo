@@ -184,7 +184,8 @@ api.interceptors.response.use(
             showClose: true,
             message: err.response.data.message,
             type: 'error',
-            duration: 0
+            duration: 0,
+            dangerouslyUseHTMLString: true
           })
         }
       } else if ((code + '').match(/^70003/g)) {

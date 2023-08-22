@@ -44,7 +44,7 @@
           :i="layoutDataMap.get(item.reportId).i"
           :key="layoutDataMap.get(item.reportId).i"
           :minW="6"
-          :minH="3"
+          :minH="4"
           @resized="resizedEvent"
           drag-allow-from=".report-frame"
         >

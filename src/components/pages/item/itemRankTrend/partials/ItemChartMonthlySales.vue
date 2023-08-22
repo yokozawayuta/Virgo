@@ -198,6 +198,7 @@ export default defineComponent({
       mergedOption.yAxis = [
         {
           type: 'value',
+          minInterval: 1,
           name: $t('$monthly') + $t('$salesIndexUnitOfYen'),
           position: 'left',
           nameLocation: 'middle',
@@ -279,6 +280,7 @@ export default defineComponent({
       },
       yAxis: {
         type: 'value',
+        minInterval: 1,
         splitLine: {
           show: true
         },

@@ -276,7 +276,7 @@ export const barOption = function (data) {
     grid: {
       left: 120,
       right: '4%',
-      bottom: 70
+      bottom: 90
     },
     calculable: true,
     xAxis: {

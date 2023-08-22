@@ -119,6 +119,7 @@ export default defineComponent({
         }
       },
       yAxis: {
+        minInterval: 1,
         data: [],
         position: 'left',
         nameLocation: 'middle',

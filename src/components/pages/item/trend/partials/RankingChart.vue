@@ -121,6 +121,7 @@ export default defineComponent({
         }
       },
       yAxis: {
+        minInterval: 1,
         data: []
       },
       series: []

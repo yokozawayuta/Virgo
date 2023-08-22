@@ -207,6 +207,7 @@ export default defineComponent({
           nameLocation: 'middle',
           nameGap: 55,
           nameRotate: 90,
+          minInterval: 1,
           axisLabel: {
             color: '#000',
             fontStyle: 'normal',
@@ -370,6 +371,7 @@ export default defineComponent({
       },
       yAxis: {
         type: 'value',
+        minInterval: 1,
         splitLine: {
           show: true
         },

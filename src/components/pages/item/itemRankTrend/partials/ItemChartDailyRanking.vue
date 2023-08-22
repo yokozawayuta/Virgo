@@ -251,6 +251,7 @@ export default defineComponent({
       mergedOption.yAxis = [
         {
           type: 'value',
+          minInterval: 1,
           inverse: true,
           min: 1,
           max: 1000,
