@@ -162,11 +162,15 @@ export default {
         { renderer: 'svg' }
       )
       chart1.on('click', (params) => {
-        if (state.date_type === 'month' && !prop.emptyReport) {
+        if (state.date_type === 'month' && !prop.emptyReport && params.name) {
           window.open(
             `${process.env.BASEURL}/v/dashboard/shopCategoryCompare?report_id=${prop.reportId}&date=${params.name}`
           )
-        } else if (state.date_type === 'day' && !prop.emptyReport) {
+        } else if (
+          state.date_type === 'day' &&
+          !prop.emptyReport &&
+          params?.data?.date
+        ) {
           openDialog(params.data.date)
         }
       })

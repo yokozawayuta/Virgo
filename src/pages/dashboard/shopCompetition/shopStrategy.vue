@@ -258,7 +258,7 @@ export default {
       },
       {
         label: $t('$itemName'),
-        width: 80,
+        width: 85,
         render(h, scope) {
           return <img src={scope.item_image} width="70" height="70" />
         }

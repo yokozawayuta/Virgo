@@ -74,7 +74,7 @@
         {{ $t('$trend_table6') }}
       </template>
       <template #content>
-        <div class="table-content" v-loading="loading">
+        <div class="table-content" v-loading="loading" ref="tableRef">
           <NTable
             class="table-main"
             border
@@ -105,7 +105,7 @@
   ></ItemCompareDialog>
 </template>
 <script>
-import { computed, reactive, toRefs, ref } from 'vue'
+import { computed, reactive, toRefs, ref, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { debounce } from 'quasar'
@@ -167,7 +167,8 @@ export default {
       date: route.query.date || '',
       date_range: '',
       showCategoey: false,
-      report_id: ''
+      report_id: '',
+      tableRef: null
     })
     const params = reactive({
       cid_path: state.cidPath,
@@ -196,6 +197,20 @@ export default {
       resultFunc: formatter,
       cancelMountedQuery: true
     })
+    watch(
+      () => loading,
+      (newVal, oldVal) => {
+        if (newVal === 'false') {
+          nextTick(() => {
+            state.tableRef.className = 'table-content'
+          })
+        }
+      },
+      {
+        deep: true,
+        immediate: true
+      }
+    )
     async function init() {
       state.report_id = route.query.report_id
       if (route.path.indexOf('/dashboard') > -1) {
