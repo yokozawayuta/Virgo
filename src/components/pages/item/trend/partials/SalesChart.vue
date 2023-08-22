@@ -21,9 +21,9 @@ export default defineComponent({
   },
   setup(props, { emit }) {
     const childChartId = computed(() => `${props.chartId}-sales-chart`)
-    // const resultData = computed(() => props.resultState)
+
     const resultData = computed(() => props.resultState)
-    // APIで返ってきたデータからsalesの値だけを抽出したもの
+
     const seriesData = computed(() => {
       const sales = resultData.value.map((value) => {
         return {
@@ -52,7 +52,6 @@ export default defineComponent({
         id: childChartId.value
       })
 
-    // APIで返ってきたデータからdateの値だけを抽出したもの
     const dateData = computed(() => {
       const dates = resultData.value.map((value) => {
         return value.date
@@ -138,7 +137,6 @@ export default defineComponent({
       drawChart(dom)
     }
 
-    // 一回だけinit()する
     onMounted(() => {
       const oriOption = getOption()
       const xAxis = oriOption.xAxis
@@ -191,8 +189,10 @@ export default defineComponent({
 
     function formatSalesUnitModify(item, decimals = 0, isAxisUnit = false) {
       if (item >= 95000000) {
+        const needDecimal =
+          Math.floor((item / 100000000) * 10) % 10 !== 0 ? 1 : 0
         return (
-          numFormat(item / 100000000, decimals) + $t('$oneHundredMillionYen')
+          numFormat(item / 100000000, needDecimal) + $t('$oneHundredMillionYen')
         )
       } else if (item > 9500000) {
         return numFormat(item / 10000000, decimals) + $t('$tenMillionYen')
@@ -201,9 +201,11 @@ export default defineComponent({
       } else if (item > 95000) {
         return numFormat(item / 100000, decimals) + $t('$oneHundredThousandYen')
       } else if (item >= 9500) {
-        return numFormat(item / 10000, decimals) + $t('$tenThousandYen')
+        const needDecimal = Math.floor((item / 10000) * 10) % 10 !== 0 ? 1 : 0
+        return numFormat(item / 10000, needDecimal) + $t('$tenThousandYen')
       } else if (item >= 950) {
-        return numFormat(item / 1000, decimals) + $t('$thousandYen')
+        const needDecimal = Math.floor((item / 1000) * 10) % 10 !== 0 ? 1 : 0
+        return numFormat(item / 1000, needDecimal) + $t('$thousandYen')
       } else if (isAxisUnit) {
         return numFormat(item, decimals) + $t('$yen')
       } else {

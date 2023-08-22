@@ -68,7 +68,7 @@ export default defineComponent({
   provides: [],
   props: ['isShop'],
   emits: ['download', 'emitSearch'],
-  injnects: ['monthlySalesResult', 'checkedUniqueItemCodes'],
+  injects: ['monthlySalesResult', 'checkedUniqueItemCodes'],
   setup(props, { emit }) {
     const router = useRouter()
     const route = useRoute()
@@ -122,42 +122,38 @@ export default defineComponent({
     const generateName = () => {
       const all = []
       if (state.market !== 'amazon') {
-        all.push(
-          // checkbox
-          {
-            label: $t('$choose'),
-            width: 50,
-            fixed: true,
-            render(h, scope) {
-              const vnode = h('input', {
-                type: 'checkbox',
-                onChange(event) {
-                  selectEachCheckBox(
-                    scope.unique_item_code,
-                    scope.item_title,
-                    event.srcElement.checked
-                  )
-                },
-                value: scope.item_code,
-                class: 'each-check',
-                style: 'transform: scale(1.4);'
-              })
-              return h(
-                ElTooltip,
-                {
-                  content: $t('$displayToggleSwitch'),
-                  effect: 'light',
-                  offset: 1,
-                  'popper-class': 'tooltip'
-                },
-                () => [h(vnode)]
-              )
-            }
+        all.push({
+          label: $t('$choose'),
+          width: 50,
+          fixed: true,
+          render(h, scope) {
+            const vnode = h('input', {
+              type: 'checkbox',
+              onChange(event) {
+                selectEachCheckBox(
+                  scope.unique_item_code,
+                  scope.item_title,
+                  event.srcElement.checked
+                )
+              },
+              value: scope.item_code,
+              class: 'each-check',
+              style: 'transform: scale(1.4);'
+            })
+            return h(
+              ElTooltip,
+              {
+                content: $t('$displayToggleSwitch'),
+                effect: 'light',
+                offset: 1,
+                'popper-class': 'tooltip'
+              },
+              () => [h(vnode)]
+            )
           }
-        )
+        })
       }
       all.push(
-        // operation
         {
           label: $t('$operate'),
           width: 60,
@@ -203,7 +199,6 @@ export default defineComponent({
             )
           }
         },
-        // item No.
         {
           label: $t('$itemNumber'),
           width: 70,
@@ -213,7 +208,6 @@ export default defineComponent({
             return h('div', {}, [h('span', {}, '商品' + count())])
           }
         },
-        // image
         {
           label: $t('$itemImg'),
           width: 80,
@@ -228,7 +222,6 @@ export default defineComponent({
             })
           }
         },
-        // itemTitle
         {
           label: $t('$itemName'),
           width: 'auto',
@@ -267,12 +260,11 @@ export default defineComponent({
           }
         }
       )
-      // shop_title
       if (
         route.query.platform_shop_code === undefined &&
         state.market === 'amazon'
       ) {
-        // not set
+        //
       } else {
         all.push({
           label: $t('$shopName'),

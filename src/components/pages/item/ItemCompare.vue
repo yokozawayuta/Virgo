@@ -305,7 +305,6 @@ ul.bul > li {
   text-align: left;
 }
 
-/* customize */
 .flex-container {
   align-items: center;
   display: flex;
@@ -443,9 +442,6 @@ li:hover .icon-delete-img {
   opacity: 1;
 }
 
-/* customize */
-
-/* tool tip */
 .my-notice-panel {
   animation: notice-show 1s ease-in-out;
   background: rgb(75 75 75);
@@ -616,6 +612,4 @@ li:hover .icon-delete-img {
   opacity: 1;
   transform: scale(1);
 }
-
-/* tool tip */
 </style>
