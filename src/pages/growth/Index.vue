@@ -10,7 +10,7 @@
       :class="[tab === 'maker' ? 'stat-tab-active' : '', 'stat-tab']"
       @click="switchTab('maker')"
     >
-      <q-icon name="factory"></q-icon>
+      <font-awesome-icon :icon="['fas', 'industry']" />
       {{ $t('$makerGrowthLoss') }}
     </div>
     <div
@@ -18,7 +18,7 @@
       @click="switchTab('shop')"
       v-if="shopAnalysisVisiable"
     >
-      <q-icon name="store"></q-icon>
+      <font-awesome-icon :icon="['fas', 'shop']" />
       {{ $t('$shopGrowthLoss') }}
     </div>
   </div>

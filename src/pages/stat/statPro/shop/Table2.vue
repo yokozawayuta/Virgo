@@ -190,6 +190,7 @@ export default {
         },
         {
           width: 120,
+          fitColumn: true,
           headerRender() {
             return (
               <div>

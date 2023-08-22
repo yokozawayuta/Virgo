@@ -237,7 +237,7 @@
 </template>
 
 <script>
-import { reactive, toRefs, onMounted, watch } from 'vue'
+import { reactive, toRefs, onMounted, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { cloneDeep, debounce } from 'lodash'
@@ -607,6 +607,20 @@ export default {
         }
       }
     }, 1000)
+    watch(
+      () => loading,
+      (newVal, oldVal) => {
+        if (newVal === false) {
+          nextTick(() => {
+            state.tableRef.className = ''
+          })
+        }
+      },
+      {
+        immediate: true,
+        deep: true
+      }
+    )
     function handleNotice() {
       if (state.checked.length === 0) {
         apiDialogState.apiDialogHeader = $t('$shop_search_38')
