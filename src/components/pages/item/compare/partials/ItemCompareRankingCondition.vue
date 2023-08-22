@@ -54,7 +54,6 @@ export default defineComponent({
       monthOption: []
     })
 
-    // OtherPeriod 過去14ヶ月分を表示
     const OtherPeriod = computed(() =>
       store.getters['example/getAllAuthPro']('OtherPeriod')
     )

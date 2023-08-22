@@ -34,6 +34,7 @@
             :tableName="tableName"
             :tableData="tableData"
             border
+            class="table-main"
             v-loading="loading"
           >
             <template #empty>
@@ -147,7 +148,7 @@ export default {
         minWidth: 50
       },
       {
-        minWidth: 60,
+        width: 100,
         align: 'right',
         headerRender() {
           let msg
@@ -157,8 +158,11 @@ export default {
             msg = $t('$shop_detail_5')
           }
           return (
-            <div>
-              <span>{$t('$shop_detail_4')}</span>
+            <div class="render-header-row ">
+              <div class="render-header-right">
+                <span>{$t('$scale_bar2')}</span>
+                <span>{$t('$stat_k_money_unit')}</span>
+              </div>
               <Tooltip msg={msg}></Tooltip>
             </div>
           )
@@ -168,13 +172,17 @@ export default {
       {
         headerRender() {
           return (
-            <div>
-              <span>{$t('$shop_detail_6')}</span>
+            <div class="render-header-row ">
+              <div class="render-header-right">
+                <span>{$t('$shop_list_48')}</span>
+                <span>{$t('$shop_list_49')}</span>
+              </div>
               <Tooltip msg={$t('$shop_detail_7')}></Tooltip>
             </div>
           )
         },
-        width: 80,
+        width: 70,
+        fitColumn: true,
         render(h, row) {
           if (row.explosive_index >= 2) {
             return (
@@ -262,6 +270,14 @@ export default {
         width: 80,
         align: 'right',
         fitColumn: true,
+        headerRender() {
+          return (
+            <div class="render-header-right">
+              <span>{$t('$itemName')}</span>
+              <span>{$t('$shop_list_37')}</span>
+            </div>
+          )
+        },
         render(h, row) {
           return (
             <span
@@ -278,6 +294,14 @@ export default {
         width: 80,
         align: 'right',
         fitColumn: true,
+        headerRender() {
+          return (
+            <div class="render-header-right">
+              <span>{$t('$price2')}</span>
+              <span>{$t('$shop_list_37')}</span>
+            </div>
+          )
+        },
         render(h, row) {
           return (
             <span
@@ -305,13 +329,23 @@ export default {
         headerRender() {
           if (state.market === 'rakuten') {
             return (
-              <div>
-                <span>{$t('$shop_detail_15')}</span>
+              <div class="render-header-row ">
+                <div class="render-header-right">
+                  <span>{$t('$point')}</span>
+                  <span>{$t('$shop_list_49')}</span>
+                </div>
                 <Tooltip msg={$t('$shop_detail_16')}></Tooltip>
               </div>
             )
           } else {
-            return <span>{$t('$shop_detail_15')}</span>
+            return (
+              <div class="render-header-row ">
+                <div class="render-header-right">
+                  <span>{$t('$point')}</span>
+                  <span>{$t('$shop_list_49')}</span>
+                </div>
+              </div>
+            )
           }
         }
       },
@@ -330,23 +364,44 @@ export default {
         },
         headerRender() {
           return (
-            <div>
-              <span>{$t('$shop_detail_17')}</span>
+            <div class="render-header-row ">
+              <div class="render-header-right">
+                <span>{$t('$shop_detail_171')}</span>
+                <span>{$t('$shop_detail_172')}</span>
+              </div>
               <Tooltip msg={$t('$shop_detail_18')}></Tooltip>
             </div>
           )
         }
       },
       {
-        label: $t('$shop_detail_19'),
         align: 'right',
         prop: 'shop_point',
-        minWidth: 70
+        minWidth: 70,
+        headerRender() {
+          return (
+            <div class="render-header-row ">
+              <div class="render-header-right">
+                <span>{$t('$shop_list_30')}</span>
+                <span>{$t('$point')}</span>
+              </div>
+            </div>
+          )
+        }
       },
       {
-        label: $t('$shop_detail_20'),
         align: 'right',
-        minWidth: 80,
+        minWidth: 90,
+        headerRender() {
+          return (
+            <div class="render-header-row ">
+              <div class="render-header-right">
+                <span>{$t('$shop_detail_201')}</span>
+                <span>{$t('$shop_list_28')}</span>
+              </div>
+            </div>
+          )
+        },
         render(h, row) {
           return (
             <span

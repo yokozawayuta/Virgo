@@ -872,9 +872,10 @@ export default {
           headerRender() {
             return (
               <div>
-                {$t('$shop_search_36')}
+                <label for="checkAll">{$t('$shop_search_36')}</label>
                 <input
                   type="checkbox"
+                  id="checkAll"
                   checked={state.checkedAll}
                   onChange={(e) =>
                     toggleRowAllSelection(e.currentTarget.checked)

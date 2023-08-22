@@ -22,7 +22,7 @@ export default defineComponent({
     const childChartId = computed(() => `${props.chartId}-ranking-chart`)
 
     const resultData = computed(() => props.resultState)
-    // APIで返ってきたデータからsalesの値だけを抽出したもの
+
     const seriesData = computed(() => {
       const itemNum = resultData.value.map((value) => {
         return {
@@ -39,7 +39,6 @@ export default defineComponent({
       return series
     })
 
-    // APIで返ってきたデータからdateの値だけを抽出したもの
     const dateData = computed(() => {
       const dates = resultData.value.map((value) => {
         return value.date
@@ -121,6 +120,7 @@ export default defineComponent({
         }
       },
       yAxis: {
+        minInterval: 1,
         data: []
       },
       series: []

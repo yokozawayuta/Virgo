@@ -74,8 +74,9 @@
         {{ $t('$trend_table6') }}
       </template>
       <template #content>
-        <div class="table-content" v-loading="loading">
+        <div class="table-content" v-loading="loading" ref="tableRef">
           <NTable
+            class="table-main"
             border
             :tableName="tableName"
             :defaultSort="defaultSort"
@@ -166,7 +167,8 @@ export default {
       date: route.query.date || '',
       date_range: '',
       showCategoey: false,
-      report_id: ''
+      report_id: '',
+      tableRef: null
     })
     const params = reactive({
       cid_path: state.cidPath,
@@ -257,9 +259,12 @@ export default {
       }
       state.checkAll = state.shops.length === state.shopList.length
       state.showCategoey = true
-      queryData(1, true)
+      if (!route.query.cid_path) {
+        queryData(1, true)
+      }
     }
     init()
+
     function changeShops() {
       if (state.shops.length === state.shopList.length) {
         state.checkAll = true
@@ -278,7 +283,7 @@ export default {
       },
       {
         label: $t('$itemName'),
-        minWidth: 300,
+        minWidth: 260,
         render(h, scope) {
           return (
             <div class="table-title">
@@ -343,7 +348,7 @@ export default {
       {
         label: $t('$point'),
         prop: 'point',
-        width: 30,
+        width: 40,
         sortable: 'custom',
         headerRender(h, scope) {
           if (state.market === 'amazon') {
@@ -374,23 +379,27 @@ export default {
       },
       {
         prop: 'lv0rank',
-        width: 50,
+        width: 100,
         align: 'right',
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {
           return (
-            <span>
-              <span>{$t('$shop_1v0_rank_best')}</span>
-              <Tooltip msg={$t('$shop_1v0_rank_tooltip')}></Tooltip>
-            </span>
+            <div class="render-header-row ">
+              <div class="render-header">
+                <span>{$t('$shop_1v0_rank_best1')}</span>
+                <span class="render-header-row">
+                  {$t('$trend_index4')}
+                  <Tooltip msg={$t('$shop_1v0_rank_tooltip')}></Tooltip>
+                </span>
+              </div>
+            </div>
           )
         }
       },
       {
         prop: 'lv1rank',
         width: 40,
-        align: 'right',
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {
@@ -400,12 +409,14 @@ export default {
               <Tooltip msg={$t('$shop_1v1_rank_tooltip')}></Tooltip>
             </span>
           )
+        },
+        render(h, scope) {
+          return <div style="text-align: right">{scope.lv1rank}</div>
         }
       },
       {
         prop: 'lv2rank',
         width: 40,
-        align: 'right',
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {
@@ -415,12 +426,18 @@ export default {
               <Tooltip msg={$t('$shop_1v2_rank_tooltip')}></Tooltip>
             </span>
           )
+        },
+        render(h, scope) {
+          return (
+            <div style="width:100%;padding:0;margin:0;text-align: right">
+              {scope.lv2rank}
+            </div>
+          )
         }
       },
       {
         prop: 'lv3rank',
         width: 40,
-        align: 'right',
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {
@@ -430,46 +447,57 @@ export default {
               <Tooltip msg={$t('$shop_1v3_rank_tooltip')}></Tooltip>
             </span>
           )
+        },
+        render(h, scope) {
+          return <div style="text-align: right">{scope.lv3rank}</div>
         }
       },
       {
         prop: 'sales_total',
-        width: 50,
+        width: 120,
         align: 'right',
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {
-          return (
-            <span>
-              <span>{$t('$hotShop_table14')}</span>
-              <Tooltip
-                msg={
-                  state.market === 'rakuten'
-                    ? $t('$scale_table4')
-                    : $t('$shop_month_tooltip_yahoo')
-                }
-              ></Tooltip>
-            </span>
+          return h(
+            <div class="render-header-row ">
+              <div class="render-header">
+                <span>{$t('$asinSalesUnit')}</span>
+                <span class="render-header-row">
+                  {$t('$chanceLossp2')}
+                  <Tooltip
+                    msg={
+                      state.market === 'rakuten'
+                        ? $t('$scale_table4')
+                        : $t('$shop_month_tooltip_yahoo')
+                    }
+                  ></Tooltip>
+                </span>
+              </div>
+            </div>
           )
         }
       },
       {
         prop: 'num_total',
-        width: 50,
+        width: 100,
         align: 'right',
         sortable: 'custom',
         fitColumn: true,
         headerRender(h, scope) {
           return (
-            <span>
-              <span>{$t('$shop_month_sales_num')}</span>
-              <Tooltip
-                msg={
-                  state.market === 'rakuten'
-                    ? $t('$shop_tableName33')
-                    : $t('$shop_tableName34')
-                }
-              ></Tooltip>
+            <span class="render-header ">
+              <span>{$t('$hotShop_table29')}</span>
+              <span class="render-header-row">
+                {$t('$stat_k_mum_unit')}
+                <Tooltip
+                  msg={
+                    state.market === 'rakuten'
+                      ? $t('$shop_tableName33')
+                      : $t('$shop_tableName34')
+                  }
+                ></Tooltip>
+              </span>
             </span>
           )
         }

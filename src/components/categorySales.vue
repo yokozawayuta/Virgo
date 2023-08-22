@@ -1,8 +1,6 @@
 <template>
-  <div>
+  <el-row v-for="(item, index) in categoryList" :key="index">
     <el-select
-      v-for="(item, index) in categoryList"
-      :key="index"
       v-model="item.cidPath"
       @change="changeCategoey(item.cidPath, item.list, item.level)"
       :disabled="disabled"
@@ -15,7 +13,15 @@
         :class="'option' + items.shopNum"
       ></el-option>
     </el-select>
-  </div>
+    <div v-if="disabled && index === categoryList.length - 1">
+      <div class="loaderWrapper-inline">
+        <div
+          class="loader-inline"
+          style="width: 20px; height: 20px; margin-top: 10px"
+        ></div>
+      </div>
+    </div>
+  </el-row>
 </template>
 <script>
 import { reactive, toRefs } from 'vue'

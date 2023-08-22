@@ -81,9 +81,6 @@ watchEffect(() => {
       {
         linkName: state.catalogInfo.catalog_title,
         routerParam: {
-          // path: '',
-          // name: 'itemListItem',
-          // query: { Cpage: market, catalogId: state.catalogInfo.catalog_id }
           name: 'catalogList',
           query: {
             catalogName: state.catalogInfo.catalog_title,

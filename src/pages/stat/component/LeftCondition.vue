@@ -102,11 +102,11 @@
             <div v-html="item.inner"></div>
           </el-option>
         </el-select>
-        <img
-          src="~assets/img/loading.gif"
-          style="height: 15px; width: 15px"
-          v-if="makerLoading"
-        />
+        <div v-if="makerLoading" class="b-flex b-align-center">
+          <div class="loaderWrapper-inline">
+            <div class="loader-inline" style="width: 15px; height: 15px"></div>
+          </div>
+        </div>
       </div>
     </div>
     <div v-if="authVisiableMap.get('shop').value" class="q-mt-md">
@@ -133,11 +133,12 @@
             <div v-html="item.inner"></div>
           </el-option>
         </el-select>
-        <img
-          src="~assets/img/loading.gif"
-          style="height: 15px; width: 15px"
-          v-if="shopLoading"
-        />
+
+        <div v-if="shopLoading" class="b-flex b-align-center">
+          <div class="loaderWrapper-inline">
+            <div class="loader-inline" style="width: 15px; height: 15px"></div>
+          </div>
+        </div>
       </div>
     </div>
 

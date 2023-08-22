@@ -10,7 +10,7 @@
       :class="[tab === 'maker' ? 'stat-tab-active' : '', 'stat-tab']"
       @click="switchTab('maker')"
     >
-      <q-icon name="factory"></q-icon>
+      <font-awesome-icon :icon="['fas', 'industry']" />
       {{ $t('$makerGrowthLoss') }}
     </div>
     <div
@@ -18,13 +18,18 @@
       @click="switchTab('shop')"
       v-if="shopAnalysisVisiable"
     >
-      <q-icon name="store"></q-icon>
+      <font-awesome-icon :icon="['fas', 'shop']" />
       {{ $t('$shopGrowthLoss') }}
     </div>
   </div>
 
   <div class="tab-contents" v-loading="loading">
-    <Condition @search="handleSearch" ref="conditionRef" :tab="tab"></Condition>
+    <Condition
+      @search="handleSearch"
+      ref="conditionRef"
+      :tab="tab"
+      @clearResult="clearResult"
+    ></Condition>
     <Result
       :categoryColumns="categoryColumns"
       :result="result"
@@ -320,6 +325,13 @@ export default defineComponent({
         getAllAuthEnt('AmazonCalculationFormal')
     )
 
+    function clearResult() {
+      state.result = {
+        chartData: [],
+        tableData: [],
+        auth: {}
+      }
+    }
     return {
       ...toRefs(state),
       handleSearch,
@@ -328,7 +340,8 @@ export default defineComponent({
       handleJump,
       handleChartSearchNext,
       switchTab,
-      shopAnalysisVisiable
+      shopAnalysisVisiable,
+      clearResult
     }
   }
 })

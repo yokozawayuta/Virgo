@@ -77,7 +77,6 @@ import { useStore } from 'vuex'
 
 import { cloneDeep } from 'lodash'
 
-import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
 import {
   getShare,
@@ -119,24 +118,19 @@ export default {
         // trigger: 'axis',
         // confine: true,
         formatter: function (params) {
-          const data = `<div>
-                           <div>${params.name}:</div>
-                        </div>
-                        <div style="display:flex">
-                          <div>${
-                            props.showType === 'sales'
-                              ? $t('$scale_pie3')
-                              : $t('$trend_table8')
-                          } </div>
-                         <div style="margin-left:30px">${getShare(
-                           params.data.share
-                         )}</div>
-                        </div>
+          const data = `<table>
+                          <tbody>
+                           <tr>
+                            <td style="color:${params.color}">${
+            params.name
+          }:</td>
+                            <td>${getShare(params.data.share)}</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                      
                         `
-          const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            data +
-            '</div>'
+          const html = '<div class="toolTip-table-div">' + data + '</div>'
           return html
         }
       },

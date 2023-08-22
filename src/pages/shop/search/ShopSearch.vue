@@ -18,7 +18,6 @@
       </div>
       <div class="shop-condition-content">
         <ConditionFrame icon="fas fa-sliders-h">
-          {{ loading }}
           <el-form
             label-width="300px"
             label-position="left"
@@ -238,7 +237,7 @@
 </template>
 
 <script>
-import { reactive, toRefs, onMounted, watch } from 'vue'
+import { reactive, toRefs, onMounted, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { cloneDeep, debounce } from 'lodash'
@@ -318,6 +317,7 @@ export default {
       ],
       mixParams: {}
     })
+
     function setMixParams(params) {
       Object.keys(params).forEach((key) => {
         state.mixParams[key] = params[key]
@@ -487,9 +487,10 @@ export default {
         headerRender() {
           return (
             <div class="table-checkbox-header">
-              {$t('$shop_search_54')}
+              <label for="checkAll">{$t('$shop_search_54')}</label>
               <input
                 class="table-checkbox "
+                id="checkAll"
                 type="checkbox"
                 checked={state.checkedAll}
                 onChange={(e) => toggleRowAllSelection(e.currentTarget.checked)}
@@ -601,9 +602,25 @@ export default {
           await state.formRef.validate()
           setMixParams(state.condition)
           queryData(1, true)
-        } catch (error) {}
+        } catch (error) {
+          loading.value = false
+        }
       }
     }, 1000)
+    watch(
+      () => loading,
+      (newVal, oldVal) => {
+        if (newVal === false) {
+          nextTick(() => {
+            state.tableRef.className = ''
+          })
+        }
+      },
+      {
+        immediate: true,
+        deep: true
+      }
+    )
     function handleNotice() {
       if (state.checked.length === 0) {
         apiDialogState.apiDialogHeader = $t('$shop_search_38')

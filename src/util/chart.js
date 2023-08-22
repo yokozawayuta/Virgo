@@ -84,8 +84,8 @@ const barBaseOption = {
     }
   ],
   tooltip: {
-    backgroundColor: 'rgba(235,235,235,0.8)',
-    borderColor: 'rgba(235,235,235,0.8)'
+    backgroundColor: 'rgba(255,255,255,0.8)',
+    borderColor: 'rgba(255,255,255,0.8)'
   },
   textStyle: { fontFamily: 'Noto Sans' }
 }
@@ -146,8 +146,8 @@ const lineBaseOption = {
     }
   ],
   tooltip: {
-    backgroundColor: 'rgba(235,235,235,0.8)',
-    borderColor: 'rgba(235,235,235,0.8)'
+    backgroundColor: 'rgba(255,255,255,0.8)',
+    borderColor: 'rgba(255,255,255,0.8)'
   },
   textStyle: { fontFamily: 'Noto Sans' }
 }
@@ -181,8 +181,8 @@ const PieBaseOption = {
     }
   ],
   tooltip: {
-    backgroundColor: 'rgba(235,235,235,0.8)',
-    borderColor: 'rgba(235,235,235,0.8)'
+    backgroundColor: 'rgba(255,255,255,0.8)',
+    borderColor: 'rgba(255,255,255,0.8)'
   },
   textStyle: { fontFamily: 'Noto Sans' }
 }

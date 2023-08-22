@@ -1,5 +1,5 @@
 <template>
-  <div class="mainBox">
+  <div class="mainBox" v-show="!loading">
     <ResultFrame>
       <!-- <CategoryList :categoryNum="categoryNum" class="stat-chartFrame"></CategoryList> -->
       <div>
@@ -13,7 +13,7 @@
           </el-col>
         </el-row>
       </div>
-      <ChartFrame :chartId="chartId" @:collapse="true" v-if="!loading">
+      <ChartFrame :chartId="chartId" @:collapse="true">
         <template #title>
           <q-icon
             name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
@@ -99,7 +99,7 @@ export default {
     const route = useRouter()
     const state = reactive({
       canSelect: 0,
-      loading: false,
+      loading: true,
       resultList: [],
       tableName: [],
       tableData: [],
@@ -374,6 +374,7 @@ export default {
       }
     }
     function getDate() {
+      state.loading = true
       getData()
     }
     const tableTitle = computed(() => {
@@ -410,7 +411,6 @@ export default {
         return
       }
       state.loading = true
-      state.tableData = []
       state.checked = []
       getScaleData(formatter(downloadType))
         .then((res) => {
@@ -478,6 +478,7 @@ export default {
                 : 0
             }
           } else {
+            state.tableData = []
             ElMessage.error(res.data.message)
           }
         })
@@ -501,6 +502,7 @@ export default {
       }
     }
     function formatterData(data) {
+      state.tableData = []
       state.canSelect = 0
       let arr = []
       if (data?.list?.length > 0) {

@@ -9,7 +9,7 @@
       </template>
       <template #content>
         <template v-if="!showNoData">
-          <div class="chart-title">{{ $t('$shop_list_25') }}</div>
+          <div class="chart-title">{{ $t('$shop_compareShop_9') }}</div>
           <div
             :id="chartId + 'bar1'"
             :style="{ height: height + 'px', minHeight: '400px' }"
@@ -103,31 +103,31 @@ export default {
               params.data.rakuten_event &&
               params.data.rakuten_event.length > 0
             ) {
-              rakutenEventStr = `
-                          <div style="display:flex"><div>${$t(
-                            '$shop_detail_10'
-                          )}:</div><div>`
               params.data.rakuten_event.forEach((item) => {
-                rakutenEventStr += `<div style="margin-left:30px">${params.data.rakuten_event}</div> `
+                rakutenEventStr += `<div>${params.data.rakuten_event}</div> `
               })
 
-              rakutenEventStr += '</div></div>'
+              rakutenEventStr = `<tr><td>${$t(
+                '$shop_detail_10'
+              )}:</td><td>${rakutenEventStr}</td></tr>`
             }
             const data = `
-                        <div>${params.data.date}:</div>
-                        <div style="display:flex">
-                           <div>${title}:</div>
-                           <div style="margin-left:30px">${numFormat(
-                             params.data.value / divideNum
-                           )}</div>
+                        <div class="toolTip-title">${params.data.date}:</div>
 
-                        </div>
-                        ${rakutenEventStr}
+                        <table>
+                          <tbody>
+                            <tr>
+                              <td>${title}:</td>
+                              <td>
+                                ${numFormat(params.data.value / divideNum)}
+                              </td>
+                            </tr>
+                            ${rakutenEventStr}
+                          </tbody>
+                        
+                        </table>
                         `
-            const html =
-              '<div style="font-size:10px; font-weight: 700; color:#000">' +
-              data +
-              '</div>'
+            const html = '<div class="toolTip-table-div">' + data + '</div>'
             return html
           }
         },

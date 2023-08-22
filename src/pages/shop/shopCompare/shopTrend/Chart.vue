@@ -36,6 +36,8 @@ import { useChart } from 'src/util/chart.js'
 import { numFormat } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
+
+import { symbolList } from 'src/pages/stat/component/lineSymbol.js'
 export default {
   name: 'LineChart',
   components: {
@@ -68,19 +70,20 @@ export default {
         // confine: true,
         formatter: function (params) {
           const date = params[0].axisValue
-          let html = '<table>'
+          let html = ''
           params.forEach((item) => {
             html += `<tr>
                      <td style="color:${item.color}">${item.seriesName}</td>
                          <td align="right">${numFormat(item.data / 1000)}</td>
                       </tr>`
           })
-          html += ' </table>'
           html =
-            `<div class="tootip-day"><span>${date}:</span><span>${$t(
+            `<table><tr><td class="toolTip-title">${date}:</td><td>${$t(
               '$dashboard_grow_title22'
-            )}</span></div>` + html
-          html = `<div style="color:black; font-weight:700; font-size: 12px;">${html}</div>`
+            )}</td><tr>` +
+            html +
+            '</table>'
+          html = `<div class="toolTip-table-div">${html}</div>`
           return html
         }
       },
@@ -93,7 +96,7 @@ export default {
       const xAxisData = []
       const list = props.data.list
       let xAxisHasGened = false
-      list.forEach((item) => {
+      list.forEach((item, index) => {
         const data = []
         item.trend.forEach((item2) => {
           data.push(item2.sales)
@@ -106,7 +109,8 @@ export default {
         seriesData.push({
           name: item.shop_title,
           data,
-          itemColor: 'red'
+          itemColor: 'red',
+          ...symbolList[index % 5]
         })
       })
 

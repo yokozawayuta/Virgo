@@ -185,13 +185,11 @@ export default defineComponent({
       compareRef: null
     })
 
-    // stat or statSimple
     const statSimpleController = computed(() =>
       store.getters['example/getAllAuthPro']('StatSimpleController')
     )
 
     state.tableName.push(
-      // image
       {
         width: 80,
         prop: 'item_image',
@@ -236,7 +234,6 @@ export default defineComponent({
           )
         }
       },
-      // itemTitle
       {
         label: $t('$itemName'),
         width: 'auto',
@@ -277,7 +274,6 @@ export default defineComponent({
           )
         }
       },
-      // shop name
       {
         label: $t('$shopName'),
         minWidth: 75,
@@ -303,7 +299,6 @@ export default defineComponent({
           )
         }
       },
-      // genre
       {
         label: $t('$category'),
         minWidth: 110,
@@ -328,7 +323,6 @@ export default defineComponent({
           return h('div', { class: 'table-category genre' }, [h(html)])
         }
       },
-      // price
       {
         label: $t('$price2'),
         minWidth: 52,
@@ -338,7 +332,6 @@ export default defineComponent({
           return numFormat(scope.price)
         }
       },
-      // advertise
       {
         label: $t('$advertise'),
         minWidth: 24,
@@ -357,57 +350,48 @@ export default defineComponent({
       }
     )
     if (state.market === 'rakuten') {
-      state.tableName.push(
-        // fee
-        {
-          label: $t('$freePostage'),
-          minWidth: 24,
-          prop: 'free_postage',
-          render(h, scope) {
-            return h('div', {}, [
-              h(
-                'span',
-                {
-                  class:
-                    scope.free_postage === true ? 'postage-red' : 'postage-blue'
-                },
-                scope.free_postage === true
-                  ? $t('$isFreePostage')
-                  : $t('$notFreePostage')
-              )
-            ])
-          }
+      state.tableName.push({
+        label: $t('$freePostage'),
+        minWidth: 24,
+        prop: 'free_postage',
+        render(h, scope) {
+          return h('div', {}, [
+            h(
+              'span',
+              {
+                class:
+                  scope.free_postage === true ? 'postage-red' : 'postage-blue'
+              },
+              scope.free_postage === true
+                ? $t('$isFreePostage')
+                : $t('$notFreePostage')
+            )
+          ])
         }
-      )
+      })
     }
     if (statSimpleController.value) {
-      state.tableName.push(
-        // stock
-        {
-          label: $t('$inventory'),
-          minWidth: 24,
-          prop: 'has_inventory',
-          render(h, scope) {
-            return h('div', {}, [
-              h(
-                'span',
-                {
-                  class:
-                    scope.has_inventory === true
-                      ? 'postage-green'
-                      : 'postage-red'
-                },
-                scope.has_inventory === true
-                  ? $t('$isInventory')
-                  : $t('$notInventory')
-              )
-            ])
-          }
+      state.tableName.push({
+        label: $t('$inventory'),
+        minWidth: 24,
+        prop: 'has_inventory',
+        render(h, scope) {
+          return h('div', {}, [
+            h(
+              'span',
+              {
+                class:
+                  scope.has_inventory === true ? 'postage-green' : 'postage-red'
+              },
+              scope.has_inventory === true
+                ? $t('$isInventory')
+                : $t('$notInventory')
+            )
+          ])
         }
-      )
+      })
     }
     state.tableName.push(
-      // point
       {
         label: $t('$point'),
         minWidth: 24,
@@ -423,12 +407,10 @@ export default defineComponent({
           ])
         }
       },
-      // sales
       {
         label: $t('$lastSaleAll'),
         prop: 'last_total',
         children: [
-          // 1week
           {
             label: $t('$7days'),
             headerRender(h, _) {
@@ -485,7 +467,6 @@ export default defineComponent({
               }
             ]
           },
-          // 2week
           {
             label: $t('$14days'),
             headerRender(h, _) {
@@ -542,7 +523,6 @@ export default defineComponent({
               }
             ]
           },
-          // 1month
           {
             label: $t('$30days'),
             headerRender(h, _) {
@@ -597,7 +577,6 @@ export default defineComponent({
           }
         ]
       },
-      // review
       {
         label: $t('$reviewNum2'),
         minWidth: 55,
@@ -607,7 +586,6 @@ export default defineComponent({
           return numFormat(scope.review_num)
         }
       },
-      // rating
       {
         label: $t('$evaluation'),
         minWidth: 36,
@@ -617,13 +595,11 @@ export default defineComponent({
           return numFormat(scope.review_rate, 2)
         }
       },
-      // track_count
       {
         label: $t('$trackCount'),
         minWidth: 24,
         prop: 'track_count'
       },
-      // operation
       {
         label: $t('$operate'),
         width: 55,
@@ -662,17 +638,20 @@ export default defineComponent({
           )
         }
       },
-      // checkbox
       {
         headerRender(h) {
           const vnode = h('div', [
             h(
-              'span',
-              { style: 'display: inline-block; margin-bottom: 4px;' },
+              'label',
+              {
+                style: 'display: inline-block; margin-bottom: 4px;',
+                for: 'checkAll'
+              },
               $t('$choose')
             ),
             h('input', {
               type: 'checkbox',
+              id: 'checkAll',
               onChange(event) {
                 selectAllCheckBox(event.srcElement.checked)
               },
@@ -728,7 +707,6 @@ export default defineComponent({
       })
     }
 
-    // init: item Limit
     const itemLimit = ref(store.state.item.limit)
     if (itemLimit.value === 0) {
       getCatalogList({
@@ -751,7 +729,6 @@ export default defineComponent({
         })
     }
 
-    // init: create Destination Folder List
     if (state.catalogList.length === 0) {
       getCatalogs({ market: state.market })
         .then((res) => {
@@ -936,7 +913,7 @@ export default defineComponent({
           categoryString,
           element.price,
           element.has_ads ? '有' : '無',
-          element.free_postage ? '別' : '込',
+          element.free_postage ? '込' : '別',
           element.has_inventory ? '有' : '無',
           `${element.point}倍`,
           Math.round(element.last_7_sales / 1000),

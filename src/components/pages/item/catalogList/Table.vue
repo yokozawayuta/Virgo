@@ -125,7 +125,6 @@ export default defineComponent({
     })
 
     state.tableName.push(
-      // image
       {
         label: $t('$itemImg'),
         width: 80,
@@ -139,7 +138,6 @@ export default defineComponent({
           })
         }
       },
-      // catalogTitle
       {
         label: $t('$folderName'),
         width: 375,
@@ -156,23 +154,18 @@ export default defineComponent({
       }
     )
     if (state.market === 'amazon') {
-      state.tableName.push(
-        // countItem
-        {
-          label: $t('$amountAsin'),
-          minWidth: 70,
-          prop: 'item_count'
-        }
-      )
+      state.tableName.push({
+        label: $t('$amountAsin'),
+        minWidth: 70,
+        prop: 'item_count'
+      })
     } else
       state.tableName.push(
-        // countItem
         {
           label: $t('$amountItem'),
           minWidth: 70,
           prop: 'item_count'
         },
-        // countShop
         {
           label: $t('$amountShop'),
           minWidth: 90,
@@ -180,7 +173,6 @@ export default defineComponent({
         }
       )
     state.tableName.push(
-      // averagePrice
       {
         label: $t('$price3'),
         width: 'auto',
@@ -189,7 +181,6 @@ export default defineComponent({
           return h(<span>{numFormat(scope.avg_price)}</span>)
         }
       },
-      // sales
       {
         label: $t('$lastSaleAll2'),
         minWidth: 210,
@@ -248,7 +239,6 @@ export default defineComponent({
           }
         ]
       },
-      // operation
       {
         label: $t('$operation'),
         width: 180,
@@ -357,12 +347,12 @@ export default defineComponent({
           ])
         }
       },
-      // selector Checkbox
       {
         headerRender(h) {
           const vnode = h('div', [
             h('input', {
               type: 'checkbox',
+              id: 'checkAll',
               onChange(event) {
                 selectAllCheckBox(event.srcElement.checked)
               },
@@ -370,7 +360,13 @@ export default defineComponent({
               style:
                 'margin-right: 4px; vertical-align: -0.06em; transform: scale(1.4);'
             }),
-            h('span', $t('$choose'))
+            h(
+              'label',
+              {
+                for: 'checkAll'
+              },
+              $t('$choose')
+            )
           ])
           return vnode
         },

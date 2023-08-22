@@ -198,6 +198,7 @@ export default defineComponent({
       mergedOption.yAxis = [
         {
           type: 'value',
+          minInterval: 1,
           name: $t('$monthly') + $t('$salesIndexUnitOfYen'),
           position: 'left',
           nameLocation: 'middle',
@@ -255,7 +256,6 @@ export default defineComponent({
         unitType: 'sales'
       })
 
-    // for Reset
     const img = new Image()
     img.src = require('src/assets/img/graph_backtile_logo-plane-glay.png')
     const lineBaseOption = {
@@ -279,6 +279,7 @@ export default defineComponent({
       },
       yAxis: {
         type: 'value',
+        minInterval: 1,
         splitLine: {
           show: true
         },
@@ -336,8 +337,10 @@ export default defineComponent({
 
     function formatSalesUnitModify(item, decimals = 0, isAxisUnit = false) {
       if (item >= 95000000) {
+        const needDecimal =
+          Math.floor((item / 100000000) * 10) % 10 !== 0 ? 1 : 0
         return (
-          numFormat(item / 100000000, decimals) + $t('$oneHundredMillionYen')
+          numFormat(item / 100000000, needDecimal) + $t('$oneHundredMillionYen')
         )
       } else if (item > 9500000) {
         return numFormat(item / 10000000, decimals) + $t('$tenMillionYen')
@@ -346,9 +349,11 @@ export default defineComponent({
       } else if (item > 95000) {
         return numFormat(item / 100000, decimals) + $t('$oneHundredThousandYen')
       } else if (item >= 9500) {
-        return numFormat(item / 10000, decimals) + $t('$tenThousandYen')
+        const needDecimal = Math.floor((item / 10000) * 10) % 10 !== 0 ? 1 : 0
+        return numFormat(item / 10000, needDecimal) + $t('$tenThousandYen')
       } else if (item >= 950) {
-        return numFormat(item / 1000, decimals) + $t('$thousandYen')
+        const needDecimal = Math.floor((item / 1000) * 10) % 10 !== 0 ? 1 : 0
+        return numFormat(item / 1000, needDecimal) + $t('$thousandYen')
       } else if (isAxisUnit) {
         return numFormat(item, decimals) + $t('$yen')
       } else {

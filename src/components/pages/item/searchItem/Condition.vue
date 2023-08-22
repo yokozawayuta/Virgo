@@ -11,35 +11,35 @@
           <NSelect
             v-model="categoryLv1"
             :dataList="categoryListLv1"
-            @change="onChangeLv1Selector"
+            @change="onChangeLv1Selector('selector')"
             name="categoryLv1"
           ></NSelect>
           <NSelect
             v-if="isShowLv2"
             v-model="categoryLv2"
             :dataList="categoryListLv2"
-            @change="onChangeLv2Selector"
+            @change="onChangeLv2Selector('selector')"
             name="categoryLv2"
           ></NSelect>
           <NSelect
             v-if="isShowLv3"
             v-model="categoryLv3"
             :dataList="categoryListLv3"
-            @change="onChangeLv3Selector"
+            @change="onChangeLv3Selector('selector')"
             name="categoryLv3"
           ></NSelect>
           <NSelect
             v-if="isShowLv4"
             v-model="categoryLv4"
             :dataList="categoryListLv4"
-            @change="onChangeLv4Selector"
+            @change="onChangeLv4Selector('selector')"
             name="categoryLv4"
           ></NSelect>
           <NSelect
             v-if="isShowLv5"
             v-model="categoryLv5"
             :dataList="categoryListLv5"
-            @change="onChangeLv5Selector"
+            @change="onChangeLv5Selector('selector')"
             name="categoryLv5"
           ></NSelect>
         </el-col>
@@ -268,19 +268,22 @@ import {
   reactive,
   toRefs,
   computed,
-  onMounted
+  onMounted,
+  nextTick
 } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { $t } from 'boot/i18n.js'
 import { ElMessage } from 'element-plus'
 
-import { getChildrenList } from 'src/api/genre.js'
+import {
+  getChildrenList
+  // , getAllList
+} from 'src/api/genre.js'
 import store from 'src/store/index.js'
 
 import { ConditionFrame, NButton, NInput, Tooltip } from 'src/components/'
 import { NSelect } from 'src/components/form/'
-
 export default defineComponent({
   name: 'FolderCondition',
   components: {
@@ -305,7 +308,6 @@ export default defineComponent({
       categoryListLv4: [{ label: 'ALL', value: '', is_parent: 0 }],
       categoryLv5: '',
       categoryListLv5: [{ label: 'ALL', value: '', is_parent: 0 }],
-      selectedCategory: '',
       jancode: '',
       shopName: '',
       shopNameExcludeKeyword: '',
@@ -338,13 +340,16 @@ export default defineComponent({
       isShowLv4: false,
       isShowLv5: false,
       defaultSelectorValue: { label: 'ALL', value: '', is_parent: 0 },
-      formSize: inject('formSize')
+      formSize: inject('formSize'),
+      cidPath: route.query.cid_path
+        ? decodeURIComponent(route.query.cid_path)
+        : '',
+      conditionLoading: false
     })
-
     const params = computed(() => {
       return {
         market: state.market,
-        cid_path: state.selectedCategory,
+        cid_path: state.cidPath,
         shop_keyword_like: state.shopName,
         shop_keyword_cut: state.shopNameExcludeKeyword,
         item_keyword_like: state.itemIncludeKeyword,
@@ -466,10 +471,10 @@ export default defineComponent({
       }
     }
 
-    const onChangeLv1Selector = () => {
+    const onChangeLv1Selector = (type) => {
       if (state.categoryLv1 === '') {
         state.isShowLv2 = false
-        state.selectedCategory = state.categoryLv1
+        state.cidPath = state.categoryLv1
       } else {
         const findArray = state.categoryListLv1.find(
           (item) => item.value === state.categoryLv1
@@ -477,11 +482,13 @@ export default defineComponent({
         if (findArray?.is_parent) {
           state.isShowLv2 = true
         }
-        state.selectedCategory = state.categoryLv1
+        state.cidPath = state.categoryLv1
         getGenre(state.market, state.categoryLv1, 'lv2')
       }
-      state.categoryLv2 = state.defaultSelectorValue
-      reset(3, 5)
+      if (type === 'selector') {
+        state.categoryLv2 = state.defaultSelectorValue
+        reset(3, 5)
+      }
     }
 
     const setSelector = (b) => {
@@ -489,7 +496,7 @@ export default defineComponent({
       const c = b + 1
       if (state['categoryLv' + b] === '') {
         state['isShowLv' + c] = false
-        state.selectedCategory = state['categoryLv' + a]
+        state.cidPath = state['categoryLv' + a]
       } else {
         const findArray = state['categoryListLv' + b].find(
           (item) => item.value === state['categoryLv' + b]
@@ -497,83 +504,39 @@ export default defineComponent({
         if (findArray?.is_parent) {
           state['isShowLv' + c] = true
         }
-        state.selectedCategory = state['categoryLv' + b]
+        state.cidPath = state['categoryLv' + b]
         getGenre(state.market, state['categoryLv' + b], 'lv' + c)
-      }
-      state['categoryLv' + c] = state.defaultSelectorValue
-    }
-    const onChangeLv2Selector = () => {
-      setSelector(2)
-      reset(4, 5)
-    }
-    const onChangeLv3Selector = () => {
-      setSelector(3)
-      reset(5, 5)
-    }
-    const onChangeLv4Selector = () => {
-      setSelector(4)
-    }
-    const onChangeLv5Selector = () => {
-      if (state.categoryLv5 === '') {
-        state.selectedCategory = state.categoryLv4
-      } else {
-        state.selectedCategory = state.categoryLv5
       }
     }
 
-    const cidPath = route?.query?.cid_path
-    if (cidPath) {
-      const pathCount = (cidPath.match(/@/g) || []).length
-      if (pathCount === 6) {
-        state.isShowLv2 = true
-        state.isShowLv3 = true
-        state.isShowLv4 = true
-        state.isShowLv5 = true
-        const split = cidPath.split('@')
-        state.categoryLv1 = `${split[0]}@${split[1]}@`
-        onChangeLv1Selector()
-        state.categoryLv2 = `${split[0]}@${split[1]}@${split[2]}@`
-        onChangeLv2Selector()
-        state.categoryLv3 = `${split[0]}@${split[1]}@${split[2]}@${split[3]}@`
-        onChangeLv3Selector()
-        state.categoryLv4 = `${split[0]}@${split[1]}@${split[2]}@${split[3]}@${split[4]}@`
-        onChangeLv4Selector()
-        state.categoryLv5 = cidPath
-        onChangeLv5Selector()
-      } else if (pathCount === 5) {
-        state.isShowLv2 = true
-        state.isShowLv3 = true
-        state.isShowLv4 = true
-        const split = cidPath.split('@')
-        state.categoryLv1 = `${split[0]}@${split[1]}@`
-        onChangeLv1Selector()
-        state.categoryLv2 = `${split[0]}@${split[1]}@${split[2]}@`
-        onChangeLv2Selector()
-        state.categoryLv3 = `${split[0]}@${split[1]}@${split[2]}@${split[3]}@`
-        onChangeLv3Selector()
-        state.categoryLv4 = `${split[0]}@${split[1]}@${split[2]}@${split[3]}@${split[4]}@`
-        onChangeLv4Selector()
-      } else if (pathCount === 4) {
-        state.isShowLv2 = true
-        state.isShowLv3 = true
-        const split = cidPath.split('@')
-        state.categoryLv1 = `${split[0]}@${split[1]}@`
-        onChangeLv1Selector()
-        state.categoryLv2 = `${split[0]}@${split[1]}@${split[2]}@`
-        onChangeLv2Selector()
-        state.categoryLv3 = `${split[0]}@${split[1]}@${split[2]}@${split[3]}@`
-        onChangeLv3Selector()
-      } else if (pathCount === 3) {
-        state.isShowLv2 = true
-        const split = cidPath.split('@')
-        state.categoryLv1 = `${split[0]}@${split[1]}@`
-        onChangeLv1Selector()
-        state.categoryLv2 = `${split[0]}@${split[1]}@${split[2]}@`
-        onChangeLv2Selector()
-      } else if (pathCount === 2) {
-        const split = cidPath.split('@')
-        state.categoryLv1 = `${split[0]}@${split[1]}@`
-        onChangeLv1Selector()
+    const onChangeLv2Selector = (type) => {
+      setSelector(2)
+      if (type === 'selector') {
+        state.categoryLv3 = state.defaultSelectorValue
+        reset(4, 5)
+      }
+    }
+
+    const onChangeLv3Selector = (type) => {
+      setSelector(3)
+      if (type === 'selector') {
+        state.categoryLv4 = state.defaultSelectorValue
+        reset(5, 5)
+      }
+    }
+
+    const onChangeLv4Selector = (type) => {
+      setSelector(4)
+      if (type === 'selector') {
+        state.categoryLv5 = state.defaultSelectorValue
+      }
+    }
+
+    const onChangeLv5Selector = () => {
+      if (state.categoryLv5 === '') {
+        state.cidPath = state.categoryLv4
+      } else {
+        state.cidPath = state.categoryLv5
       }
     }
 
@@ -606,9 +569,79 @@ export default defineComponent({
       return result
     })
 
+    const showGenreForms = (num) => {
+      state.isShowLv2 = num >= 3
+      state.isShowLv3 = num >= 4
+      state.isShowLv4 = num >= 5
+      state.isShowLv5 = num >= 6
+    }
+
+    const countAtMark = (cid) => {
+      const count = (cid.match(/@/g) || []).length
+      return count
+    }
+
+    const checkCidFormat = (str) => {
+      let countHash = 0
+      let countAt = 0
+      for (const element of str) {
+        if (element === '#') {
+          countHash++
+        } else if (element === '@') {
+          countAt++
+        }
+      }
+      return !!(countHash === countAt && str[str.length - 1] === '@')
+    }
+
+    const checkEncoded = (code) => {
+      const regex = /[@:]/
+      if (regex.test(code)) {
+        return code
+      } else {
+        return decodeURIComponent(code)
+      }
+    }
+
+    const initGenre = (cid) => {
+      if (!checkCidFormat(cid)) {
+        return
+      }
+      const count = countAtMark(cid)
+      showGenreForms(count)
+      nextTick(() => {
+        const split = cid.split('@')
+        const selectors = [
+          onChangeLv1Selector,
+          onChangeLv2Selector,
+          onChangeLv3Selector,
+          onChangeLv4Selector,
+          onChangeLv5Selector
+        ]
+        selectors.forEach((item, index) => {
+          if (count > index) {
+            if (index !== count - 1) {
+              state[`categoryLv${index + 1}`] =
+                split.slice(0, index + 2).join('@') + '@'
+            } else {
+              state[`categoryLv${index + 1}`] = split
+                .slice(0, index + 2)
+                .join('@')
+            }
+            setTimeout(() => {
+              item('init')
+            })
+          }
+        })
+      })
+    }
+
     onMounted(() => {
       if (route?.query?.shop_title || route?.query?.item_keyword_like) {
         search()
+      }
+      if (route.query?.cid_path) {
+        initGenre(checkEncoded(route.query.cid_path))
       }
     })
 

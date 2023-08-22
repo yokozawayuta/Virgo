@@ -221,15 +221,14 @@ export default {
         },
         {
           prop: 'hot_item_num',
-          minWidth: 70,
+          minWidth: 90,
           fitColumn: true,
           align: 'right',
           sortable: state.market === 'amazon' ? 'custom' : false,
           headerRender() {
             return (
-              <span>
+              <span class="render-header-right">
                 <span>{$t('$shop_list_52')}</span>
-                <br />
                 <span>{$t('$shop_list_51')}</span>
               </span>
             )
@@ -376,10 +375,11 @@ export default {
                   selectAllCheckBox(event.srcElement.checked)
                 },
                 class: 'all-check',
+                id: 'checkAll',
                 style:
                   'margin-right: 4px; vertical-align: -0.06em; transform: scale(1.4);'
               }),
-              h('span', $t('$choose'))
+              h('label', { for: 'checkAll' }, $t('$choose'))
             ])
             return vnode
           },

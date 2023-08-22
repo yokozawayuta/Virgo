@@ -122,6 +122,7 @@ export default defineComponent({
         nameLocation: 'middle',
         nameGap: 65,
         nameRotate: 90,
+        minInterval: 1,
         splitLine: {
           show: true
         },
@@ -131,7 +132,7 @@ export default defineComponent({
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
           fontSize: 11,
-          width: 100, // ラベルの幅を60ピクセルに指定
+          width: 100,
           overflow: 'truncate',
           formatter: function (value) {
             return formatSalesUnitModify(value)
@@ -193,10 +194,13 @@ export default defineComponent({
     const download = (type) => emit('download', type)
 
     const getAllAuthPro = (auth) => store.getters['example/getAllAuthPro'](auth)
+
     function formatSalesUnitModify(item, decimals = 0, isAxisUnit = false) {
       if (item >= 95000000) {
+        const needDecimal =
+          Math.floor((item / 100000000) * 10) % 10 !== 0 ? 1 : 0
         return (
-          numFormat(item / 100000000, decimals) + $t('$oneHundredMillionYen')
+          numFormat(item / 100000000, needDecimal) + $t('$oneHundredMillionYen')
         )
       } else if (item > 9500000) {
         return numFormat(item / 10000000, decimals) + $t('$tenMillionYen')
@@ -205,15 +209,18 @@ export default defineComponent({
       } else if (item > 95000) {
         return numFormat(item / 100000, decimals) + $t('$oneHundredThousandYen')
       } else if (item >= 9500) {
-        return numFormat(item / 10000, decimals) + $t('$tenThousandYen')
+        const needDecimal = Math.floor((item / 10000) * 10) % 10 !== 0 ? 1 : 0
+        return numFormat(item / 10000, needDecimal) + $t('$tenThousandYen')
       } else if (item >= 950) {
-        return numFormat(item / 1000, decimals) + $t('$thousandYen')
+        const needDecimal = Math.floor((item / 1000) * 10) % 10 !== 0 ? 1 : 0
+        return numFormat(item / 1000, needDecimal) + $t('$thousandYen')
       } else if (isAxisUnit) {
         return numFormat(item, decimals) + $t('$yen')
       } else {
         return numFormat(item) + $t('$yen')
       }
     }
+
     return {
       download,
       getAllAuthPro,

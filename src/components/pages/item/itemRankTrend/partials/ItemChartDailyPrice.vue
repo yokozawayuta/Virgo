@@ -207,6 +207,7 @@ export default defineComponent({
           nameLocation: 'middle',
           nameGap: 55,
           nameRotate: 90,
+          minInterval: 1,
           axisLabel: {
             color: '#000',
             fontStyle: 'normal',
@@ -346,7 +347,6 @@ export default defineComponent({
       return store.getters['example/getAllAuthPro'](auth)
     }
 
-    // for Reset
     const img = new Image()
     img.src = require('src/assets/img/graph_backtile_logo-plane-glay.png')
     const lineBaseOption = {
@@ -370,6 +370,7 @@ export default defineComponent({
       },
       yAxis: {
         type: 'value',
+        minInterval: 1,
         splitLine: {
           show: true
         },

@@ -251,6 +251,7 @@ export default defineComponent({
       mergedOption.yAxis = [
         {
           type: 'value',
+          minInterval: 1,
           inverse: true,
           min: 1,
           max: 1000,
@@ -305,7 +306,6 @@ export default defineComponent({
       return store.getters['example/getAllAuthPro'](auth)
     }
 
-    // for Reset
     const img = new Image()
     img.src = require('src/assets/img/graph_backtile_logo-plane-glay.png')
     const lineBaseOption = {

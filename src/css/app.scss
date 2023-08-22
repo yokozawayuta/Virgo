@@ -268,7 +268,7 @@ a {
   border-width: 0;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
   margin-right: 10px;
-  padding: 20px 25px 60px;
+  padding: 20px;
 }
 
 .noborder {
@@ -546,6 +546,20 @@ a {
   background-color: rgba(255, 255, 255, 0.8);
 }
 
+.loaderWrapper-inline {
+  position: absolute;
+}
+
+.loader-inline {
+  animation: spin 2s linear infinite;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  border-top: 2px solid #0d54ac;
+  display: inline-block;
+}
+
 @keyframes spin {
   0% {
     transform: rotate(0deg);
@@ -556,11 +570,6 @@ a {
   }
 }
 
-.trend-table {
-  tr {
-    line-height: 12px;
-  }
-}
 .b-flex-start {
   display: flex;
   flex-flow: row wrap;
@@ -645,6 +654,28 @@ label {
         border: 1px solid #f56c6c;
         color: white;
       }
+      .normal.el-button {
+        background-color: #fff;
+        border-color: #ccc;
+        color: #333;
+      }
+
+      .normal.el-button:hover {
+        background-color: rgb(13 84 172 / 80%);
+        border-color: #adadad;
+        color: #fff;
+      }
+
+      .normal.el-button:focus {
+        background-color: rgb(13 84 172 / 80%);
+        color: #fff;
+      }
+
+      .normal.el-button:active {
+        background-color: #e6e6e6;
+        border-color: #adadad;
+        color: #333;
+      }
       p {
         padding: 0 5px;
         font-weight: 800;
@@ -656,6 +687,30 @@ label {
 .nint-dialog-parent--hidden {
   overflow: hidden; // fix bug multi dialog important don't delele
 }
+
+.toolTip-table-div {
+  font-size: 10px;
+  font-weight: 700;
+  color: #000;
+
+  table {
+    tr {
+      td:not(:last-child) {
+        padding-right: 20px;
+      }
+
+      line-height: 12px;
+    }
+  }
+  .right {
+    text-align: right;
+  }
+  .toolTip-title {
+    font-size: 14px;
+  }
+}
+
+// finally
 .b-mr-5 {
   font-size: 14px !important;
   margin-right: 5px !important;

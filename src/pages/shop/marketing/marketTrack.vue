@@ -189,7 +189,7 @@ export default {
           getData('search', '')
         } catch (error) {}
       }
-    }, 1000)
+    }, 500)
     if (state.market === 'yahoo') {
       state.typeList.splice(3, 1)
     }
@@ -320,7 +320,12 @@ export default {
             width: 150,
             prop: 'pre_price',
             align: 'right',
-            fitColumn: true
+            fitColumn: true,
+            render(h, scope) {
+              return (
+                <span class="table-price">{numFormat(scope.pre_price)}</span>
+              )
+            }
           },
           {
             label: $t('$newPrice'),
@@ -331,7 +336,7 @@ export default {
             render(h, scope) {
               return (
                 <span class="table-price">
-                  {scope.after_price}
+                  {numFormat(scope.after_price)}
                   <i
                     class={
                       scope.after_price > scope.pre_price
@@ -649,8 +654,6 @@ export default {
       data.forEach((item, index) => {
         item.item_image = getSmallImg(state.market, item.item_image)
         item.price = numFormat(item.price)
-        item.pre_price = numFormat(item.pre_price)
-        item.after_price = numFormat(item.after_price)
       })
       return data
     }

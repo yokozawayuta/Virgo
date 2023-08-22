@@ -124,7 +124,6 @@ export default defineComponent({
       )
       switch (path) {
         case '/item/catalogList':
-          // filter by Keyword
           if (keyword !== '') {
             state.data.push(
               {
@@ -185,14 +184,14 @@ export default defineComponent({
             style: { cursor: 'pointer', color: '#337ab7' },
             linkName: 'catalogList',
             linkParam: {},
-            title: $t('$allFolders') // フォルダ一覧
+            title: $t('$allFolders')
           })
           if (props.catalogTitle !== 'ALL') {
             state.data.push({
               style: { cursor: 'pointer', color: '#337ab7' },
               linkName: 'catalogList',
               linkParam: { catalogName: props.catalogTitle },
-              title: props.catalogTitle // フォルダの名前
+              title: props.catalogTitle
             })
           } else {
             state.data.push({
@@ -208,17 +207,17 @@ export default defineComponent({
               style: { cursor: 'unset', color: '#333' },
               linkName: '',
               linkParam: {},
-              title: $t('$itemAll') // 商品一覧
+              title: $t('$itemAll')
             })
           } else {
             state.data.push({
               style: { cursor: 'unset', color: '#333' },
               linkName: '',
               linkParam: {},
-              title: $t('$asinList') // ASIN一覧
+              title: $t('$asinList')
             })
           }
-          // filter by Keyword
+
           if (props.filterKeyword !== '') {
             state.data.push({
               style: { cursor: 'unset', color: '#333' },

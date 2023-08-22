@@ -750,7 +750,7 @@ export default {
           categoryString,
           element.price,
           element.has_ads ? '有' : '無',
-          element.free_postage ? '別' : '込',
+          element.free_postage ? '込' : '別',
           element.has_inventory ? '有' : '無',
           `${element.point}倍`,
           Math.round(element.last_7_sales / 1000),
@@ -871,7 +871,7 @@ export default {
   background: #fff;
   border: 1px solid transparent;
   margin-bottom: 40px;
-  padding: 0 20px 20px;
+  padding: 20px;
 }
 
 .blue {

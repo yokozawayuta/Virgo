@@ -30,7 +30,7 @@
           :tableData="tableData"
           :defaultSort="defaultSort"
           @changeSort="changeSort($event)"
-          class="max-table max-table1"
+          class="table-main"
           :style="{ height: emptyReport ? '350px' : '100%' }"
           :cancelSticky="true"
           :cancelStickyScroller="true"
@@ -186,14 +186,9 @@ export default {
         fitColumn: true,
         headerRender(h, row) {
           return (
-            <div style="text-align:center">
+            <div class="render-header-right">
               <span>{$t('$dashboard_newItem_4')}</span>
-              <br />
-              <span>
-                {$t('$dashboard_newItem_5')}
-                {$t('$dashboard_newItem_6')}
-              </span>
-              <br />
+              <span>{$t('$shop_compareShop_17')}</span>
             </div>
           )
         }

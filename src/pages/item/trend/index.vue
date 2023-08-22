@@ -120,23 +120,19 @@ export default defineComponent({
   setup() {
     const route = useRoute()
     const router = useRouter()
-    // 選択されたフォルダのID
+
     const catalogId = ref(route.query?.catalogId)
-    // 選択されたフォルダのタイトル
+
     const catalogTitle = ref(history.state?.catalogTitle)
 
-    // 選択されているプラットフォーム
     const initialMarket = route.query?.Cpage || 'rakuten'
 
-    // 検索結果の保持
     const resultState = ref([])
 
-    // 検索結果のloading
     const isLoading = ref(true)
 
     const isOld = true
 
-    // OtherPeriod 過去14ヶ月分を表示
     const OtherPeriod = computed(() =>
       store.getters['example/getAllAuthPro']('OtherPeriod')
     )
@@ -147,8 +143,7 @@ export default defineComponent({
         return 5
       }
     }
-    // 初期月に関するvalidateした結果を返す
-    // parameter not support
+
     const setInitialMonth = () => {
       let startMonth = ''
       let endMonth = ''
@@ -169,8 +164,6 @@ export default defineComponent({
       conditionState.endMonth = endMonth
     }
 
-    // 初期値に関するvalidate結果を返す
-    // parameter not support
     const setInitialDate = () => {
       const { dateStart, dateEnd } = initDate()
       conditionState.startDate = dateStart
@@ -217,16 +210,10 @@ export default defineComponent({
       }
     }
 
-    // parameterにcagalobIdがなければフォルダ一覧ページに戻す
-    // PROBLEME: path
-    // そもそもpathがおかしい問題あり
-    // 本来はtrend/{catalogId}とする
-    // →catalogIDgaないと成立しないページだから
     if (!catalogId.value) {
       router.push('catalogList')
     }
 
-    // 各Tabへの遷移
     const linkTo = (name) => {
       router.push({
         path: `/item/${name}`,
@@ -240,37 +227,30 @@ export default defineComponent({
       })
     }
 
-    // 開始月を選択
     const updateStartMonth = (month) => {
       conditionState.startMonth = month
     }
 
-    // 終了月を選択
     const updateEndMonth = (month) => {
       conditionState.endMonth = month
     }
 
-    // 開始日を選択
     const updateStartDate = (date) => {
       conditionState.startDate = date
     }
 
-    // 終了日を選択
     const updateEndDate = (date) => {
       conditionState.endDate = date
     }
 
-    // レポートのタイプを変更
     const updateReportType = (type) => {
       conditionState.reportType = type
     }
 
-    // 通信で結果を取得
     const getResult = async () => {
       if (!conditionState.passValidate) {
         return
       }
-      // 検索を行うときはisLiadingをtrueにすることでloding画面を出す
       isLoading.value = true
 
       const params = {
@@ -284,7 +264,6 @@ export default defineComponent({
         params.date_start = conditionState.startMonth
         params.date_end = conditionState.endMonth
       }
-      // amazonの場合は常にmonth
       if (initialMarket === 'amazon') {
         params.date_type = 'month'
         params.date_start = conditionState.startMonth
@@ -309,9 +288,7 @@ export default defineComponent({
       return data
     }
 
-    // pageを開いた時に一回だけ走る処理
     const initialSetUp = async () => {
-      // まずは取得できる日付の範囲を取得
       await getMonthOptions()
       setInitialMonth()
       setInitialDate()
@@ -422,7 +399,7 @@ export default defineComponent({
   border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
   margin-bottom: 40px;
-  padding: 0 20px 20px;
+  padding: 20px;
 }
 
 .tab2 {

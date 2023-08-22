@@ -432,7 +432,7 @@ export default {
           label: $t('$reviewNum2'),
           prop: 'review_num',
           align: 'right',
-          width: 60,
+          width: 110,
           sortable: 'custom',
           fitColumn: true
         },
@@ -440,14 +440,13 @@ export default {
           label: $t('$evaluation'),
           prop: 'review_rate',
           align: 'right',
-          width: 60 * state.screenWidth > 80 ? 80 : 60 * state.screenWidth,
+          width: 100,
           sortable: 'custom',
           fitColumn: true
         },
         {
           prop: 'shop_count',
           minWidth: 120,
-          align: 'right',
           label:
             params.date === ''
               ? $t('$shop_last_ads')
@@ -678,6 +677,6 @@ export default {
 <style lang="scss" scoped>
 .notice-track2 {
   left: 11px !important;
-  top: 687px !important;
+  top: 637px !important;
 }
 </style>

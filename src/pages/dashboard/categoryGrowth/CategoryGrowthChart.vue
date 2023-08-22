@@ -30,7 +30,7 @@
           :tableData="tableData"
           :defaultSort="defaultSort"
           @changeSort="changeSort($event)"
-          class="max-table max-table1"
+          class="table-main"
           :style="{ height: emptyReport ? '350px' : '100%' }"
           :cancelSticky="true"
           :cancelStickyScroller="true"
@@ -113,7 +113,6 @@ export default {
         prop: 'sales',
         minWidth: '120',
         align: 'right',
-        fitColumn: true,
         sortable: 'custom'
       },
       {
@@ -124,7 +123,6 @@ export default {
         prop: 'sales_growth',
         minWidth: '160',
         align: 'right',
-        fitColumn: true,
         sortable: 'custom'
       },
       {
@@ -135,7 +133,6 @@ export default {
         prop: 'sales_growth_rate',
         minWidth: '70',
         align: 'right',
-        fitColumn: true,
         sortable: 'custom'
       },
 

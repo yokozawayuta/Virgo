@@ -64,6 +64,8 @@ export default {
           }
         },
         confine: true,
+        backgroundColor: 'rgba(255,255,255,0.8)',
+        borderColor: 'rgba(255,255,255,0.8)',
         formatter: function (params) {
           let key1, key2
           if (props.data.info.date_type === 'month') {
@@ -90,22 +92,24 @@ export default {
           const mainObj = params[0]
 
           const html = `
-            <table class="tooltip-table">
-            <tr><td>${mainObj.data.date}<td></tr>
+          <div class="toolTip-table-div">
+           <div class="toolTip-title">${mainObj.data.date}</div>
+            <table>
+           
             <tr>
               <td style="color:${mainObj.color}">${mainObj.seriesName}:</td>
-              <td class="bold-font">${numFormat(mainObj.data.value / 1000)}${$t(
+              <td >${numFormat(mainObj.data.value / 1000)}${$t(
             '$dashboard_shopCategory_21'
           )}<td>
             </tr>
          ${categoryRow}
             <tr>
               <td>${key1}: </td>
-              <td class="bold-font">${getShare(mainObj.data.share)}<td>
+              <td >${getShare(mainObj.data.share)}<td>
             </tr>
             <tr>
               <td>${key2}: </td>
-              <td class="bold-font" style="color:${
+              <td  style="color:${
                 mainObj.data.dod < 0
                   ? '#F47459'
                   : mainObj.data.dod > 0
@@ -119,7 +123,7 @@ export default {
             </tr>
             <tr>
               <td>${$t('$dashboard_shopCategory_22')}: </td>
-              <td class="bold-font" style="color:${
+              <td  style="color:${
                 mainObj.data.yoy < 0
                   ? '#F47459'
                   : mainObj.data.yoy > 0
@@ -132,6 +136,7 @@ export default {
           }<td>
             </tr>
             </table>
+            </div>
             `
           return html
         }

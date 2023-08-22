@@ -81,7 +81,7 @@ import { useRouter } from 'vue-router'
 
 // import * as echarts from 'echarts'
 import { ElMessage } from 'element-plus'
-import { cloneDeep } from 'lodash'
+import { cloneDeep, debounce } from 'lodash'
 
 import { getSalesTotal } from 'src/api/shop/shop'
 import { $t } from 'src/boot/i18n'
@@ -142,22 +142,32 @@ export default {
       tooltip: {
         confine: true,
         formatter: function (params) {
-          const data = `<div>
-                           <div>${params.data.name}</div>
-                           <div>${
-                             numFormat(params.data.value / 1000000, 2) +
-                             $t('$shop_tableName18')
-                           } ${
-            params.data.price > 0
-              ? numFormat(params.data.price) + '(' + $t('$price2') + ')'
-              : ''
-          } </div>
-                        </div>
+          const data = `
+                           <div class="toolTip-title">${params.data.name}</div>
+                           <table>
+                            <tbody>
+                              <tr>
+                                <td> ${
+                                  numFormat(params.data.value / 1000000, 2) +
+                                  $t('$shop_tableName18')
+                                } </td>
+                                <td>
+                                 ${
+                                   params.data.price > 0
+                                     ? numFormat(params.data.price) +
+                                       '(' +
+                                       $t('$price2') +
+                                       ')'
+                                     : ''
+                                 } 
+                                </td>
+                              </tr>
+                            </tbody>
+                           </table>
+                          
+                        
                         `
-          const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            data +
-            '</div>'
+          const html = '<div class="toolTip-table-div">' + data + '</div>'
           return html
         }
       },
@@ -174,25 +184,35 @@ export default {
       tooltip: {
         confine: true,
         formatter: function (params) {
-          const data = `<div>
-                           <div>${params.name}:</div>
-                           <div>${
-                             numFormat(params.data.value / 1000000, 2) +
-                             $t('$shop_tableName18')
-                           } ${
-            params.data.price > 0
-              ? numFormat(params.data.price) + $t('$price2')
-              : ''
-          }</div>
-                           <div>${
-                             $t('$stat_sale_share') + ':' + params.data.rate
-                           } </div>
-                        </div>
+          const data = `
+                           <div class="toolTip-title">${params.name}:</div>
+                            <table>
+                            <tbody>
+                              <tr>
+                                <td> ${
+                                  numFormat(params.data.value / 1000000, 2) +
+                                  $t('$shop_tableName18')
+                                } </td>
+                                <td>
+                                ${
+                                  params.data.price > 0
+                                    ? numFormat(params.data.price) +
+                                      $t('$price2')
+                                    : ''
+                                }
+                                </td>
+                              </tr>
+                              <tr>
+                              <td>
+                              ${
+                                $t('$stat_sale_share') + ':' + params.data.rate
+                              } 
+                              </td>
+                              </tr>
+                            </tbody>
+                           </table>
                         `
-          const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            data +
-            '</div>'
+          const html = '<div class="toolTip-table-div">' + data + '</div>'
           return html
         }
       },
@@ -225,18 +245,10 @@ export default {
         seriesData
       }
     }
-    function getData() {
-      if (params.date === state.date) {
-        // 页面条件不变
-        state.loading = true
-        setTimeout(() => {
-          state.loading = false
-        }, 1000)
-      } else {
-        params.date = state.date
-        getTableData()
-      }
-    }
+    const getData = debounce(function () {
+      params.date = state.date
+      getTableData()
+    }, 500)
     const {
       mergeOption: mergeOption1,
       getOption: getOption1,
