@@ -80,8 +80,6 @@ export default defineComponent({
     'getResult'
   ],
   setup(props, { emit }) {
-    // 検索条件に必要な項目
-    // 親のindex.vueから引き継ぐ
     const condition = computed(() => props.conditionState)
 
     const updateStartMonth = (month) => {

@@ -88,7 +88,6 @@ export default defineComponent({
   setup() {
     const route = useRoute()
     const router = useRouter()
-    // provides
     const showDialogRef = ref(false)
     provide('showDialog', showDialogRef)
     const showDialog2Ref = ref(false)

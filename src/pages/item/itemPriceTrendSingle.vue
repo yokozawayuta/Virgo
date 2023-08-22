@@ -77,7 +77,6 @@ export default defineComponent({
       arrayToString(route.query?.unique_item_code) || ''
     )
 
-    // OtherPeriod 過去14ヶ月分を表示
     const OtherPeriod = computed(() =>
       store.getters['example/getAllAuthPro']('OtherPeriod')
     )
@@ -152,7 +151,6 @@ export default defineComponent({
         data: { data }
       } = await getRelationAsins(params)
 
-      // if no data
       if (data?.top10?.length === 0) {
         return
       }
@@ -175,7 +173,7 @@ export default defineComponent({
         unique_item_code: conditionState.unique_item_code,
         date_start: conditionState.startDate,
         date_end: conditionState.endDate,
-        with_sales: 1 // amazonの場合は常に1で取得
+        with_sales: 1 // In case of amazon -> always 1
       }
 
       const { data } = await getItemTrendDetail(params)
@@ -255,22 +253,21 @@ export default defineComponent({
       const categories = resultState.categoryRanks.map((element) => {
         return element.cid_path_title
       })
-      // 一番最初のカテゴリである’総合ランキング’は必要でないので削除
+
       categories.shift()
       const header = ['日時', '売上指数', '価格', '最低価格', ...categories]
       const content = resultState.sales.map((element) => {
         return [element.date, element.sales]
       })
 
-      // 価格の情報を入れる
       resultState.prices.forEach((element, index) => {
         content[index].push(element.value)
       })
-      // 最低価格の情報を入れる
+
       resultState.minPrices.forEach((element, index) => {
         content[index].push(element.value)
       })
-      // ランキング情報を入れる
+
       resultState.categoryRanks.forEach((element, index) => {
         if (index > 0) {
           element.trend.forEach((rankElement, rankIndex) => {

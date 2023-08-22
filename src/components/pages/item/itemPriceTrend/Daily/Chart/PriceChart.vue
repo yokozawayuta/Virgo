@@ -132,7 +132,7 @@ export default defineComponent({
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
           fontSize: 11,
-          width: 100, // ラベルの幅を60ピクセルに指定
+          width: 100,
           overflow: 'truncate',
           formatter: function (value) {
             return formatSalesUnitModify(value)

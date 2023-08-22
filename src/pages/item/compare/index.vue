@@ -93,7 +93,6 @@ export default defineComponent({
     const dayEndRef = ref('')
     provide('dayEnd', dayEndRef)
 
-    // 表で表現しているデータを用いてcsv, excelようにデータを整形
     const getDownloadData = () => {
       const dateSalesArray = monthlySalesResultRef.value.dates.map(
         (element) => {
@@ -141,7 +140,6 @@ export default defineComponent({
       }
     }
 
-    // Ranking
     const trendRankResultRef = ref('')
     provide('trendRankResult', trendRankResultRef)
     const fetchDailyData = () => {
@@ -182,7 +180,6 @@ export default defineComponent({
         })
     }
 
-    // Sales
     const monthlySalesResultRef = ref('')
     provide('monthlySalesResult', monthlySalesResultRef)
     const fetchMonthlyData = () => {

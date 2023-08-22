@@ -21,9 +21,9 @@ export default defineComponent({
   },
   setup(props, { emit }) {
     const childChartId = computed(() => `${props.chartId}-sales-chart`)
-    // const resultData = computed(() => props.resultState)
+
     const resultData = computed(() => props.resultState)
-    // APIで返ってきたデータからsalesの値だけを抽出したもの
+
     const seriesData = computed(() => {
       const sales = resultData.value.map((value) => {
         return {
@@ -52,7 +52,6 @@ export default defineComponent({
         id: childChartId.value
       })
 
-    // APIで返ってきたデータからdateの値だけを抽出したもの
     const dateData = computed(() => {
       const dates = resultData.value.map((value) => {
         return value.date
@@ -138,7 +137,6 @@ export default defineComponent({
       drawChart(dom)
     }
 
-    // 一回だけinit()する
     onMounted(() => {
       const oriOption = getOption()
       const xAxis = oriOption.xAxis

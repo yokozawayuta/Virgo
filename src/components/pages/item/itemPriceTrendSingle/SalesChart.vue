@@ -168,7 +168,6 @@ export default defineComponent({
       drawChart(dom)
     }
     onMounted(() => {
-      // setOption(option)
       mergeOption(option)
       updateOption()
     })

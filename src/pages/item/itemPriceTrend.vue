@@ -45,7 +45,6 @@ import {
   getItemsTrendPrice,
   getItemTrendDetail,
   getRelationAsins
-  // ITEM_URL
 } from 'src/api/item.js'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -101,7 +100,6 @@ export default defineComponent({
     const thisYearDateEnd = new Date(dayjs(dateEnd).format('YYYY-MM'))
     const toDay = new Date()
 
-    // OtherPeriod 過去14ヶ月分を表示
     const OtherPeriod = computed(() =>
       store.getters['example/getAllAuthPro']('OtherPeriod')
     )
@@ -154,7 +152,6 @@ export default defineComponent({
       } = await getRelationAsins(params)
       isLoadingAsinContent.value = false
 
-      // if no data
       if (data?.top10?.length === 0) {
         return
       }
@@ -201,7 +198,7 @@ export default defineComponent({
           unique_item_code: conditionState.unique_item_code,
           date_start: conditionState.startDate,
           date_end: conditionState.endDate,
-          with_sales: 1 // amazonの場合は常に1で取得
+          with_sales: 1 // In case of amazon -> always 1
         }
 
         const { data } = await getItemTrendDetail(params)
@@ -226,7 +223,7 @@ export default defineComponent({
         date_type: 'day',
         date_start: conditionState.startDate,
         date_end: conditionState.endDate,
-        with_sales: 1 // amazonの場合は常に1で取得
+        with_sales: 1 // In case of amazon -> always 1
       }
 
       const { data } = await getAsinGroupTrendSales(params)
