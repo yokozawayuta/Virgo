@@ -1,9 +1,9 @@
 <template>
   <div>
-    <ChartFrame @download="emitDownload">
+    <ChartFrame @download="emitDownload" :collapse="true">
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-list"></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
           {{ $t('$detail') }}
         </div>
       </template>

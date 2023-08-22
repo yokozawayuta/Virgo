@@ -1,9 +1,14 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="mResize" @download="emitDownload">
+    <ChartFrame
+      :chartId="chartId"
+      @resize="mResize"
+      @download="emitDownload"
+      :collapse="true"
+    >
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-line"></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
           {{ $t('$shop_compareShop_16') }}
         </div>
       </template>
@@ -70,19 +75,20 @@ export default {
         // confine: true,
         formatter: function (params) {
           const date = params[0].axisValue
-          let html = '<table>'
+          let html = ''
           params.forEach((item) => {
             html += `<tr>
                      <td style="color:${item.color}">${item.seriesName}</td>
                          <td align="right">${numFormat(item.data / 1000)}</td>
                       </tr>`
           })
-          html += ' </table>'
           html =
-            `<div class="tooltip-day"><span>${date}:</span><span>${$t(
+            `<table><tr><td class="toolTip-title">${date}:</td><td>${$t(
               '$dashboard_grow_title22'
-            )}</span></div>` + html
-          html = `<div style="color:black; font-weight:700; font-size: 12px;">${html}</div>`
+            )}</td><tr>` +
+            html +
+            '</table>'
+          html = `<div class="toolTip-table-div">${html}</div>`
           return html
         }
       },

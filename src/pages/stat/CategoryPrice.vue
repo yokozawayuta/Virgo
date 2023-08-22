@@ -9,9 +9,7 @@
         :collapse="true"
       >
         <template #title>
-          <q-icon
-            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-          ></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
           {{ $t('$stat_shopPrice') }}
         </template>
         <template #content>
@@ -33,9 +31,7 @@
         :collapse="true"
       >
         <template #title>
-          <q-icon
-            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-          ></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
           {{ $t('$stat_category_price_table') }}
         </template>
         <template #content>
@@ -412,11 +408,11 @@ export default {
           },
           tooltip: {
             pointFormat:
-              "<span style='color:" +
+              "<tr><td style='color:" +
               colorArr[index1] +
-              "'><i class='fa fa-fw fa-circle'></i></span>" +
+              "'>" +
               item.maker_name +
-              '： <b>{point.y:.2f}%</b><br>'
+              '：</td> <td>{point.y:.2f}%</td></tr>'
           },
           color: colorArr[index1]
         })
@@ -440,11 +436,11 @@ export default {
         tooltip: {
           shared: true,
           useHTML: true, // 是否使用HTML编辑提示信息
-          headerFormat: '<small>{point.key}</small><table></br>',
-          pointFormat:
-            '<tr></tr><tr><td style="color: {series.color}">{series.name}: </td>' +
-            '<td style="text-align: right"><b>{point.y}</b></td></tr>',
-          footerFormat: '</table>',
+          borderColor: 'transparent',
+          headerFormat:
+            '<div class="toolTip-table-div"><div class="toolTip-title">{point.key}</div><table><tbody>',
+
+          footerFormat: '</tbody></table></div>',
           valueDecimals: 2 // 数据值保留小数位数
         },
         xAxis: {

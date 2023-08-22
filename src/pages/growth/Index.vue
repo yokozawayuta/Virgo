@@ -10,7 +10,7 @@
       :class="[tab === 'maker' ? 'stat-tab-active' : '', 'stat-tab']"
       @click="switchTab('maker')"
     >
-      <font-awesome-icon :icon="['fas', 'industry']" />
+      <font-awesome-icon :icon="['fas', 'industry']" class="b-mr-5" />
       {{ $t('$makerGrowthLoss') }}
     </div>
     <div
@@ -18,7 +18,7 @@
       @click="switchTab('shop')"
       v-if="shopAnalysisVisible"
     >
-      <font-awesome-icon :icon="['fas', 'shop']" />
+      <font-awesome-icon :icon="['fas', 'shop']" class="b-mr-5" />
       {{ $t('$shopGrowthLoss') }}
     </div>
   </div>

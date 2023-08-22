@@ -3,7 +3,7 @@
     <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-line"></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
           {{ $t('$trend_line11') }}
         </div>
       </template>
@@ -62,31 +62,28 @@ export default {
       tooltip: {
         trigger: 'axis',
         formatter: function (params) {
-          const title = `<div>${params[0].name}</div>`
-          let data = '<table class="trend-table">'
+          const title = `<div class="toolTip-title">${params[0].name}</div>`
+          let data = '<table>'
           params.forEach((item, index) => {
             if (state.legend[index].isActive) {
               data =
                 data +
                 `<tr><td style="color:${item.color}">${
                   item.seriesName
-                }</td><td><span style="margin-right:20px">:</span>${
+                }:</td><td class="right">${
                   props.showType === 'sales'
                     ? numFormat(item.data.value / 1000) + $t('$trend_bar4')
                     : numFormat(item.data.value) + $t('$trend_bar5')
-                }</td><td style="padding-left:20px">${$t('$trend_line9')}${
+                }</td><td>${$t('$trend_line9')}${
                   item.data.sales_dod
-                }</td><td style="padding-left:20px">${$t('$trend_line10')}${
+                }</td><td>${$t('$trend_line10')}${
                   item.data.sales_yoy
                 }</td></tr>`
             }
           })
           data = data + '</table>'
           const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            title +
-            data +
-            '</div>'
+            '<div class="toolTip-table-div">' + title + data + '</div>'
           return html
         }
       },

@@ -8,7 +8,7 @@
     >
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-line"></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
           {{ segmentTypeMap[segmentType] + $t('$trend_line1') }}
         </div>
       </template>
@@ -79,21 +79,25 @@ export default {
         trigger: 'item',
         // confine: true,
         formatter: function (params) {
-          const title = `<div>${params.name}</div>`
-          const data = `<div style="display:flex">
-                          <div style="color:${params.color}">${
+          const title = `<div class="toolTip-title">${params.name}</div>`
+          const data = `
+                        <table>
+                          <tbody>
+                           <tr>
+                            <td style="color:${params.color}">${
             params.seriesName
-          }</div> <div style="margin-left:30px">${
-            props.showType === 'sales'
-              ? numFormat(params.data / 1000) + $t('$trend_bar4')
-              : numFormat(params.data) + $t('$trend_bar5')
-          }</div>
-                        </div>`
+          }:</td>
+                            <td>${
+                              props.showType === 'sales'
+                                ? numFormat(params.data / 1000) +
+                                  $t('$trend_bar4')
+                                : numFormat(params.data) + $t('$trend_bar5')
+                            }</td>
+                            </tr>
+                            </tbody>
+                        </table>`
           const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            title +
-            data +
-            '</div>'
+            '<div class="toolTip-table-div">' + title + data + '</div>'
           return html
         }
       },

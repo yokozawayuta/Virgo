@@ -1,7 +1,12 @@
 <template>
-  <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+  <ChartFrame
+    :chartId="chartId"
+    @resize="resize"
+    @download="emitDownload"
+    :collapse="true"
+  >
     <template #title>
-      <q-icon name="fas fa-chart-line"></q-icon>
+      <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
       {{ $t('$growthLoss') }}
     </template>
     <template #content>
@@ -99,16 +104,30 @@ export default defineComponent({
             textStyle: {
               color: 'black'
             },
+            backgroundColor: 'rgba(255,255,255,0.8)',
+            borderColor: 'rgba(255,255,255,0.8)',
             formatter: function (params) {
               const tar = params[1]
-              return (
-                tar.name +
-                '<br/>' +
-                tar.seriesName +
-                ' : ' +
-                numFormat(tar.value / 1000) +
-                $t('$dashboard_shopCategory_21')
-              )
+              return `
+                <div class="toolTip-table-div">
+                  <div class="toolTip-title">${tar.name}</div>
+                  <table>
+                    <tbody>
+                      <tr>
+                        <td>
+                        ${tar.seriesName}:
+                        </td>
+                        <td>
+                        ${
+                          numFormat(tar.value / 1000) +
+                          $t('$dashboard_shopCategory_21')
+                        }
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              `
             }
           },
           grid: {

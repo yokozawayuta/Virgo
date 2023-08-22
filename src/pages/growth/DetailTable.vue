@@ -1,7 +1,7 @@
 <template>
-  <ChartFrame :chartId="chartId" @download="emitDownload">
+  <ChartFrame :chartId="chartId" @download="emitDownload" :collapse="true">
     <template #title>
-      <q-icon name="fas fa-list"></q-icon>
+      <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
       {{ $t('$growthLoss2') }}
     </template>
     <template #content>

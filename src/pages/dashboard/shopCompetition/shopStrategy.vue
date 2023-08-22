@@ -67,9 +67,7 @@
         :collapse="true"
       >
         <template #title>
-          <q-icon
-            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-          ></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
           {{ $t('$dashboard_grow_title18') }}
         </template>
         <template #content>
@@ -101,9 +99,7 @@
         :collapse="true"
       >
         <template #title>
-          <q-icon
-            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-          ></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
           {{ $t('$dashboard_grow_title19') }}
         </template>
         <template #content>

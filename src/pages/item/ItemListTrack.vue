@@ -41,12 +41,9 @@
           :chartId="chartId"
           @resize="resize"
           class="n-margin-bottom0"
-          :collapse="true"
         >
           <template #title>
-            <q-icon
-              name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-            ></q-icon>
+            <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
           </template>
           <template #btns>
             <span @click.stop="showDialog2 = true" class="compare-item">

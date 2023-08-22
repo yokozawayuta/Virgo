@@ -1,9 +1,9 @@
 <template>
   <div>
-    <ChartFrame @download="getData('download', $event)">
+    <ChartFrame @download="getData('download', $event)" :collapse="true">
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-list"></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
           {{ $t('$addChangeName') }}
         </div>
       </template>

@@ -570,11 +570,6 @@ a {
   }
 }
 
-.trend-table {
-  tr {
-    line-height: 12px;
-  }
-}
 .b-flex-start {
   display: flex;
   flex-flow: row wrap;
@@ -598,27 +593,7 @@ label {
 }
 
 // finally
-.el-message-box {
-  border: unset !important;
-}
-.el-message-box__header {
-  margin-right: 0px;
-  padding-top: 16px;
-  padding-bottom: 16px;
-  font-size: 18px;
-  height: 56px;
-  color: white;
-  background-image: linear-gradient(to right bottom, #116bdb 0%, #0d54ac 100%);
-  .el-message-box__title {
-    color: white;
-  }
-}
-.el-message-box__btns .el-button,
-.el-message-box__btns .el-button:hover {
-  background: #337ab7 !important;
-  border: 1px solid #2e6da4 !important;
-  color: white !important;
-}
+
 .nint-dialog {
   .el-overlay-dialog {
     .el-dialog {
@@ -712,7 +687,35 @@ label {
 .nint-dialog-parent--hidden {
   overflow: hidden; // fix bug multi dialog important don't delele
 }
+
+.toolTip-table-div {
+  font-size: 10px;
+  font-weight: 700;
+  color: #000;
+
+  table {
+    tr {
+      td:not(:last-child) {
+        padding-right: 20px;
+      }
+
+      line-height: 12px;
+    }
+  }
+  .right {
+    text-align: right;
+  }
+  .toolTip-title {
+    font-size: 14px;
+  }
+}
+
+// finally
 .b-mr-5 {
   font-size: 14px !important;
   margin-right: 5px !important;
+}
+.b-mr-10 {
+  font-size: 20px !important;
+  margin-right: 10px !important;
 }

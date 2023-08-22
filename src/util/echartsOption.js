@@ -69,6 +69,8 @@ export const statScatterOption = function (data) {
         show: true,
         trigger: 'item',
         padding: [10, 10],
+        backgroundColor: 'rgba(255,255,255,0.8)',
+        borderColor: 'rgba(255,255,255,0.8)',
         formatter: function (param) {
           if (param.name.length > 100) {
             let str = ''
@@ -93,12 +95,29 @@ export const statScatterOption = function (data) {
       borderWidth: '0',
       padding: 0,
       confine: true,
+      backgroundColor: 'rgba(255,255,255,0.8)',
+      borderColor: 'rgba(255,255,255,0.8)',
       formatter: function (param) {
-        return `<div class="scatter-tooltip">
-        <p class="title">${param.seriesName}</p>
-        <p>販売数:${param.data[1].toLocaleString()}個</p>
-        <p>平均価格:${param.data[0].toLocaleString()}円</p>
-        </div>`
+        return `<div class="toolTip-table-div">
+        <div class="toolTip-title">${param.seriesName}</div>
+        <table>
+        <tbody>
+        <tr>
+        <td>販売数:
+        </td>
+        <td>${param.data[1].toLocaleString()}個
+        </td>
+        </tr>
+        <tr>
+        <td>平均価格:
+        </td>
+        <td>${param.data[0].toLocaleString()}円
+        </td>
+        </tr>
+        </tbody>
+        </table>
+        </div>
+       `
       }
     },
     xAxis: {
@@ -164,7 +183,9 @@ export const lineOption = function (data) {
           width: 34,
           color: 'rgba(204,214,235,0.25)'
         }
-      }
+      },
+      backgroundColor: 'rgba(255,255,255,0.8)',
+      borderColor: 'rgba(255,255,255,0.8)'
     },
     xAxis: {
       type: 'category',
@@ -232,21 +253,25 @@ export const barOption = function (data) {
           shadowColor: '#cccccc'
         }
       },
+      backgroundColor: 'rgba(255,255,255,0.8)',
+      borderColor: 'rgba(255,255,255,0.8)',
       formatter: function (param) {
-        let str = `<div class="dashboard-bar-tooltip">
-        <p class="title">${param[0].name}</p>`
+        let str = `<div class="toolTip-table-div">
+        <div class="toolTip-title">${param[0].name}</div>`
+
+        let str1 = ''
         param.forEach((item, index) => {
-          str += `<p>
-          <span style="color:${item.color}">${item.seriesName}:</span>
-          <span>${numFormat(item.value / 1000)}${$t('$kunit')}</span>
-          </p>`
+          str1 += `<tr>
+          <td style="color:${item.color}">${item.seriesName}:</td>
+          <td>${numFormat(item.value / 1000)}${$t('$kunit')}</td>
+          </tr>`
         })
         if (param[0].data?.rakuten_event?.length > 0) {
-          str += `<p><span>${$t('$dashboard_grow_title')}:</span><span>${
+          str1 += `<tr><td>${$t('$dashboard_grow_title')}:</td><td>${
             param[0].data?.rakuten_event[0]
-          }</span></p>`
+          }</td></tr>`
         }
-        str += `</div>`
+        str += `<table><tbody>${str1}</tbody></table>`
         return str
       }
     },
@@ -394,21 +419,30 @@ export const dashboardLineOption = function (data, categoryTitle) {
           shadowColor: '#cccccc'
         }
       },
+      backgroundColor: 'rgba(255,255,255,0.8)',
+      borderColor: 'rgba(255,255,255,0.8)',
       formatter: function (param) {
-        let str = `<div class="dashboard-bar-tooltip">
-        <p class="title">${param[0].name}</p>
-        <p class="title">
-        <span class="main-red">${$t('$category')}:</span>
-        <span>${categoryTitle}</span>
-        </p>
-        `
+        let str1 = ''
         param.forEach((item, index) => {
-          str += `<p>
-          <span style="color:${item.color}">${item.seriesName}:</span>
-          <span>${numFormat(item.value / 1000)}${$t('$kunit')}</span>
-          </p>`
+          str1 += `<tr>
+          <td style="color:${item.color}">${item.seriesName}:</td>
+          <td>${numFormat(item.value / 1000)}${$t('$kunit')}</td>
+          </tr>`
         })
-        str += `</div>`
+        const str = `<div class="toolTip-table-div">
+        <div class="toolTip-title">${param[0].name}</div>
+        <table>
+          <tbody>
+          <tr>
+          <td class="main-red">${$t('$category')}:</td>
+          <td>${categoryTitle}</td>
+          </tr>
+          ${str1}
+          </tbody>
+        </table>
+
+        `
+
         return str
       }
     },

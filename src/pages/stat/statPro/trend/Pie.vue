@@ -3,7 +3,7 @@
     <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-pie"></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-pie']" class="b-mr-10" />
           カテゴリ別シェア(期間全体)
         </div>
       </template>
@@ -54,20 +54,18 @@ export default {
         // trigger: 'axis',
         // confine: true,
         formatter: function (params) {
-          const data = `<div>
-                           <div>${params.name}</div>
-                        </div>
-                        <div style="display:flex">
-                        販売シェア：
-                         <div style="margin-left:30px">${getShare(
-                           params.data.share
-                         )}</div>
-                        </div>
+          const data = `<table>
+                          <tbody>
+                          <tr>
+                            <td style="color:${params.color}">${
+            params.name
+          }:</td>
+                            <td>${getShare(params.data.share)}</td>
+                          </tr>
+                            </tbody>
+                        </table>
                         `
-          const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            data +
-            '</div>'
+          const html = '<div class="toolTip-table-div">' + data + '</div>'
           return html
         }
       },

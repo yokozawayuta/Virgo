@@ -1,7 +1,7 @@
 <template>
   <ChartFrame id="monthly-chart" @resize="resize" @download="download">
     <template #title>
-      <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+      <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
       {{ $t('$scale_bar4') }}
     </template>
     <template #btns>

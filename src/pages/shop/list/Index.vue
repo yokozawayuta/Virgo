@@ -96,7 +96,7 @@
             :class="['stat-tab', activeTab === 'shop' ? 'stat-tab-active' : '']"
           >
             <span @click="switchTab('shop')">
-              <q-icon name="fas fa-cubes"></q-icon>
+              <font-awesome-icon :icon="['fas', 'shop']" class="b-mr-5" />
               {{ $t('$shop_list_12') }}
             </span>
           </div>
@@ -111,7 +111,7 @@
             "
           >
             <span @click="switchTab('marketing')">
-              <q-icon name="fas fa-chart-line"></q-icon>
+              <font-awesome-icon :icon="['fas', 'cubes']" class="b-mr-5" />
               {{ $t('$shop_list_13') }}
             </span>
           </div>

@@ -3,7 +3,8 @@
     <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-bar"></q-icon>
+          <!-- <q-icon name="fas fa-chart-bar"></q-icon> -->
+          <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
           {{ $t('$scale_bar4') }}
         </div>
       </template>
@@ -126,18 +127,23 @@ export default {
         // trigger: 'axis',
         // confine: true,
         formatter: function (params) {
-          const data = `<div style="display:flex">
-                           <div>${params.name}:</div>
-                           <div style="margin-left:30px">${
-                             props.showType === 'sales'
-                               ? formatSalesUnit(params.data.value, 2)
-                               : formatNumUnit(params.data.value, 2)
-                           }</div>
-                        </div>`
-          const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            data +
-            '</div>'
+          const data = `<table>
+                          <tbody>
+                           <tr>
+                            <td style="color:${params.color}">${
+            params.name
+          }:</td>
+                            <td>${
+                              props.showType === 'sales'
+                                ? formatSalesUnit(params.data.value, 2)
+                                : formatNumUnit(params.data.value, 2)
+                            }</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                        
+                        `
+          const html = '<div class="toolTip-table-div">' + data + '</div>'
           return html
         }
       },

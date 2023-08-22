@@ -52,12 +52,9 @@
       @resize="resize"
       class="n-margin-bottom20"
       @download="getData('download', $event)"
-      :collapse="true"
     >
       <template #title>
-        <q-icon
-          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-        ></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ tableTitle }}
       </template>
       <template #content>
@@ -677,6 +674,6 @@ export default {
 <style lang="scss" scoped>
 .notice-track2 {
   left: 11px !important;
-  top: 687px !important;
+  top: 637px !important;
 }
 </style>

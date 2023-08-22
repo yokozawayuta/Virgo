@@ -8,7 +8,7 @@
     >
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-bar"></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
           {{ $t('$trend_bar1') }}
         </div>
       </template>
@@ -83,19 +83,21 @@ export default {
         // trigger: 'axis',
         // confine: true,
         formatter: function (params) {
-          const data = `<div style="display:flex">
-                           <div>${params.name}:</div>
-                           <div style="margin-left:30px">${
-                             props.showType === 'sales'
-                               ? numFormat(params.data / 1000) +
-                                 $t('$trend_bar4')
-                               : numFormat(params.data) + $t('$trend_bar5')
-                           }</div>
-                        </div>`
-          const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            data +
-            '</div>'
+          const data = `
+                         <table>
+                          <tbody>
+                           <tr>
+                            <td >${params.name}:</td>
+                            <td>${
+                              props.showType === 'sales'
+                                ? numFormat(params.data / 1000) +
+                                  $t('$trend_bar4')
+                                : numFormat(params.data) + $t('$trend_bar5')
+                            }</td>
+                            </tr>
+                            </tbody>
+                        </table>`
+          const html = '<div class="toolTip-table-div">' + data + '</div>'
           return html
         }
       },

@@ -19,7 +19,7 @@
           :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
           @click="switchTab(item.path)"
         >
-          <i :class="item.icon"></i>
+          <font-awesome-icon :icon="item.icon" class="b-mr-5" />
           {{ item.name }}
           <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
         </div>
@@ -71,19 +71,19 @@ export default {
         {
           type: '1',
           name: $t('$shop_item_ads'),
-          icon: 'fa fa-fw fa-cubes',
+          icon: ['fas', 'cubes'],
           path: 'itemAds'
         },
         {
           type: '2',
           name: $t('$advertisementAnalysis'),
-          icon: 'fas fa-chart-line',
+          icon: ['fas', 'calendar-days'],
           path: 'adsAnalysis'
         },
         {
           type: '3',
           name: $t('$trackItem'),
-          icon: 'fa fa-fw fa-eye',
+          icon: ['fas', 'eye'],
           path: 'itemAdd'
         }
       ]

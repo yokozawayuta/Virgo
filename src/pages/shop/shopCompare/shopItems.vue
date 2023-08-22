@@ -65,12 +65,9 @@
       @resize="resize"
       class="n-margin-bottom20"
       @download="getData('download', $event)"
-      :collapse="true"
     >
       <template #title>
-        <q-icon
-          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-        ></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ $t('$trend_table6') }}
       </template>
       <template #content>
@@ -105,7 +102,7 @@
   ></ItemCompareDialog>
 </template>
 <script>
-import { computed, reactive, toRefs, ref, watch, nextTick } from 'vue'
+import { computed, reactive, toRefs, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { debounce } from 'quasar'
@@ -197,20 +194,6 @@ export default {
       resultFunc: formatter,
       cancelMountedQuery: true
     })
-    watch(
-      () => loading,
-      (newVal, oldVal) => {
-        if (newVal === 'false') {
-          nextTick(() => {
-            state.tableRef.className = 'table-content'
-          })
-        }
-      },
-      {
-        deep: true,
-        immediate: true
-      }
-    )
     async function init() {
       state.report_id = route.query.report_id
       if (route.path.indexOf('/dashboard') > -1) {
@@ -273,9 +256,12 @@ export default {
       }
       state.checkAll = state.shops.length === state.shopList.length
       state.showCategory = true
-      queryData(1, true)
+      if (!route.query.cid_path) {
+        queryData(1, true)
+      }
     }
     init()
+
     function changeShops() {
       if (state.shops.length === state.shopList.length) {
         state.checkAll = true

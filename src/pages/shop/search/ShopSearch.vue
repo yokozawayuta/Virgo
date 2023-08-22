@@ -100,7 +100,7 @@
           <ChartFrame @download="download" chartId="searchTable">
             <template #title>
               <div class="title">
-                <q-icon name="fas fa-list"></q-icon>
+                <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
                 {{ $t('$shop_search_47') }}({{ resData?.notice_shop_count }}/{{
                   resData?.notice_shop_limit
                 }})
@@ -487,7 +487,7 @@ export default {
         headerRender() {
           return (
             <div class="table-checkbox-header">
-              <label for="checkAll">{$t('$shop_search_54')}</label>
+              <label for="checkAll">{$t('$choose')}</label>
               <input
                 class="table-checkbox "
                 id="checkAll"
