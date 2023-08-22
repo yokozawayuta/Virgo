@@ -94,7 +94,7 @@ export const statScatterOption = function (data) {
       padding: 0,
       confine: true,
       formatter: function (param) {
-        return `<div class="scatter-tootip">
+        return `<div class="scatter-tooltip">
         <p class="title">${param.seriesName}</p>
         <p>販売数:${param.data[1].toLocaleString()}個</p>
         <p>平均価格:${param.data[0].toLocaleString()}円</p>
@@ -233,7 +233,7 @@ export const barOption = function (data) {
         }
       },
       formatter: function (param) {
-        let str = `<div class="dashboard-bar-tootip">
+        let str = `<div class="dashboard-bar-tooltip">
         <p class="title">${param[0].name}</p>`
         param.forEach((item, index) => {
           str += `<p>
@@ -395,7 +395,7 @@ export const dashboardLineOption = function (data, categoryTitle) {
         }
       },
       formatter: function (param) {
-        let str = `<div class="dashboard-bar-tootip">
+        let str = `<div class="dashboard-bar-tooltip">
         <p class="title">${param[0].name}</p>
         <p class="title">
         <span class="main-red">${$t('$category')}:</span>

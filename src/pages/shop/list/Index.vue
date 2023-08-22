@@ -50,7 +50,7 @@
               activeTab === 'shop'
             "
           >
-            <a @click="gotoShopSeach('shop')">
+            <a @click="gotoShopSearch('shop')">
               <q-icon name="fas fa-search"></q-icon>
               {{ $t('$shop_list_8') }}
             </a>
@@ -81,7 +81,7 @@
                   condition.market !== 'amazon'
                 "
               >
-                <a @click="gotoShopSeach('marketing')">
+                <a @click="gotoShopSearch('marketing')">
                   <q-icon name="fas fa-search"></q-icon>
                   {{ $t('$shop_list_11') }}
                 </a>
@@ -602,7 +602,7 @@ export default {
       })
     }
 
-    function gotoShopSeach(type) {
+    function gotoShopSearch(type) {
       router.push({
         name: type + 'Search',
         query: { Cpage: state.condition.market }
@@ -636,7 +636,7 @@ export default {
       noticeNum,
       switchTab,
       goToTrack,
-      gotoShopSeach,
+      gotoShopSearch,
       goToCompare,
       getAllAuthPro,
       showAddNoticeShopDialog2,

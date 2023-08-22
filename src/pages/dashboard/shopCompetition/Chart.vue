@@ -62,11 +62,11 @@ export default {
         enterable: true,
         // confine: true,
         formatter: function (param) {
-          let str = `<div class="dashboard-bar-tootip">
+          let str = `<div class="dashboard-bar-tooltip">
           <p class="title">${param[0].name}</p>`
           param.forEach((item, index) => {
             str += `<p>
-            <span class="${'tootip' + index}">${item.seriesName}:</span>
+            <span class="${'tooltip' + index}">${item.seriesName}:</span>
             <span>${numFormat(item.value / 1000)}${$t('$kunit')}</span>
             </p>`
           })

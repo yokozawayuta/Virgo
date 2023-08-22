@@ -54,7 +54,7 @@ export const getAdTypeList = function (market, type) {
     } else if (type === 3) {
       return [
         { label: '全て', value: 'all' },
-        { label: 'Yhaooメルマガ', value: 'email_0' },
+        { label: 'Yahooメルマガ', value: 'email_0' },
         { label: 'ショップメルマガ', value: 'email_1' }
       ]
     } else {

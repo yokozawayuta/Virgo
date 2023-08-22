@@ -14,7 +14,7 @@
       {{ $t('$personalInformation') }}
     </div>
   </div>
-  <div class="content" v-if="personalVisiable">
+  <div class="content" v-if="personalVisible">
     <PersonalInformation v-if="tab === 'information'"></PersonalInformation>
   </div>
 </template>
@@ -31,8 +31,8 @@ export default defineComponent({
   components: { PersonalInformation },
   setup() {
     const route = useRouter()
-    const personalVisiable = computed(() =>
-      store.getters['example/getAllAuthPro']('personalVisiable')
+    const personalVisible = computed(() =>
+      store.getters['example/getAllAuthPro']('personalVisible')
     )
     const state = reactive({
       breadCrumb: [],
@@ -43,7 +43,7 @@ export default defineComponent({
           : 'password'
     })
 
-    if (!personalVisiable.value) {
+    if (!personalVisible.value) {
       store.commit('example/setErrorNoAuth')
     }
 
@@ -77,7 +77,7 @@ export default defineComponent({
     return {
       ...toRefs(state),
       switchTab,
-      personalVisiable
+      personalVisible
     }
   }
 })

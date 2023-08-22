@@ -79,7 +79,7 @@ export default {
           })
           html += ' </table>'
           html =
-            `<div class="tootip-day"><span>${date}:</span><span>${$t(
+            `<div class="tooltip-day"><span>${date}:</span><span>${$t(
               '$dashboard_grow_title22'
             )}</span></div>` + html
           html = `<div style="color:black; font-weight:700; font-size: 12px;">${html}</div>`

@@ -27,10 +27,16 @@
         :id="'shopCompetitionChart' + reportId"
         style="width: 100%; height: 100%; min-height: 350px"
       ></div>
-      <em v-if="!emptyReport && date_type === 'month'" class="dashboard-tootip">
+      <em
+        v-if="!emptyReport && date_type === 'month'"
+        class="dashboard-tooltip"
+      >
         {{ $t('$shop_compareShop_58') }}
       </em>
-      <em v-if="!emptyReport && date_type !== 'month'" class="dashboard-tootip">
+      <em
+        v-if="!emptyReport && date_type !== 'month'"
+        class="dashboard-tooltip"
+      >
         {{ $t('$shop_compareShop_59') }}
       </em>
     </div>

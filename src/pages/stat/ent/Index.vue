@@ -58,7 +58,7 @@
         >
           <i :class="item.icon" class="b-mr-5"></i>
           {{ item.name }}
-          <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
+          <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
         </div>
       </div>
       <div class="tab-content" v-if="tabList.length > 0">
@@ -241,8 +241,8 @@ export default {
         type: '3',
         name: $t('$stat_asinHotItem'),
         icon: 'fa fa-fw fa-barcode',
-        tootip: true,
-        msg: $t('$stat_asinHotItem_tootip')
+        tooltip: true,
+        msg: $t('$stat_asinHotItem_tooltip')
       })
     }
     if (
@@ -254,8 +254,8 @@ export default {
         type: '3',
         name: $t('$stat_janHotItem'),
         icon: ' fa fa-fw fa-barcode',
-        tootip: true,
-        msg: $t('$stat_janHotItem_tootip')
+        tooltip: true,
+        msg: $t('$stat_janHotItem_tooltip')
       })
     }
     if (
@@ -268,8 +268,8 @@ export default {
         type: '5',
         name: $t('$stat_hotItem'),
         icon: 'fas fa-shopping-cart',
-        tootip: true,
-        msg: $t('$stat_hotItem_tootip')
+        tooltip: true,
+        msg: $t('$stat_hotItem_tooltip')
       })
     }
     if (
@@ -477,8 +477,8 @@ export default {
             type: '3',
             name: $t('$stat_asinHotItem'),
             icon: ' fa fa-fw fa-barcode',
-            tootip: true,
-            msg: $t('$stat_asinHotItem_tootip')
+            tooltip: true,
+            msg: $t('$stat_asinHotItem_tooltip')
           })
         }
         if (
@@ -490,8 +490,8 @@ export default {
             type: '3',
             name: $t('$stat_janHotItem'),
             icon: ' fa fa-fw fa-barcode',
-            tootip: true,
-            msg: $t('$stat_janHotItem_tootip')
+            tooltip: true,
+            msg: $t('$stat_janHotItem_tooltip')
           })
         }
         if (
@@ -504,8 +504,8 @@ export default {
             type: '5',
             name: $t('$stat_hotItem'),
             icon: 'fas fa-shopping-cart',
-            tootip: true,
-            msg: $t('$stat_hotItem_tootip')
+            tooltip: true,
+            msg: $t('$stat_hotItem_tooltip')
           })
         }
         if (

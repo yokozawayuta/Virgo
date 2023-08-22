@@ -21,7 +21,7 @@
         </div>
       </el-form>
     </ConditionFrame>
-    <div class="date-tootip">{{ $t('$compare_info5') }}</div>
+    <div class="date-tooltip">{{ $t('$compare_info5') }}</div>
     <ResultFrame>
       <div v-loading="loading">
         <Chart
@@ -171,7 +171,7 @@ export default {
 }
 </script>
 <style lang="scss" scoped>
-.date-tootip {
+.date-tooltip {
   margin-left: 10px;
 }
 </style>

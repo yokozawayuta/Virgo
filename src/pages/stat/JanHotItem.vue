@@ -201,7 +201,7 @@ export default {
               )
             } else {
               return (
-                <div style="display:flex;flex-flow: row nowarp; alige-item: flex-start;justify-content:flex-start;">
+                <div style="display:flex;flex-flow: row nowrap; alige-item: flex-start;justify-content:flex-start;">
                   <img src={scope.item_image} width="60" height="60" />
                   <span
                     class="line-clamp-4"

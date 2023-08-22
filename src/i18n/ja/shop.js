@@ -304,7 +304,7 @@ const detail = {
   $shop_detail_56: '第七階層',
   $shop_detail_53: '全階層',
   $shop_detail_54:
-    '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
+    '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です'
 }
 export default {
   ...search,
@@ -331,7 +331,7 @@ export default {
   $shop_shop_compare: 'ショップ比較',
   $shop_item_codes: '商品番号',
   $shop_item_codes_amazon: '商品ASIN',
-  $shop_plachehodle_asin: 'ASIN or 商品名を入力',
+  $shop_placeholder_asin: 'ASIN or 商品名を入力',
   $shop_1v0_rank_best: '総合最高順位',
   $shop_1v0_rank_best1: '総合最高',
 

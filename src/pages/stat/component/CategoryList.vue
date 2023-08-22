@@ -11,9 +11,9 @@
             anchor="bottom right"
           >
             <slot>
-              <span>{{ $t('$stat_category_tootip') }}</span>
+              <span>{{ $t('$stat_category_tooltip') }}</span>
               <br />
-              <span>{{ $t('$stat_category_tootip1') }}</span>
+              <span>{{ $t('$stat_category_tooltip1') }}</span>
             </slot>
           </q-tooltip>
         </span>
