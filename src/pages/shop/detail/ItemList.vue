@@ -34,12 +34,7 @@
   </ConditionFrame>
   <div class="margin-collapse"></div>
   <ResultFrame>
-    <ChartFrame
-      :chartId="chartId"
-      @resize="resize"
-      class="n-margin-bottom20"
-      :collapse="true"
-    >
+    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20">
       <template #title>
         <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ tableTitle }}
@@ -103,7 +98,7 @@
   ></ItemCompare>
   <ItemNoticePanel
     v-if="tableData.length > 0"
-    class="notice-track1"
+    :class="market === 'rakuten' ? 'notice-track1' : 'notice-track2'"
   ></ItemNoticePanel>
 </template>
 <script>
@@ -799,5 +794,9 @@ export default {
 .notice-track1 {
   left: 11px !important;
   top: 600px !important;
+}
+.notice-track2 {
+  left: 11px !important;
+  top: 560px !important;
 }
 </style>

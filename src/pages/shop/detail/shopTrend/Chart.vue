@@ -1,6 +1,11 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+    <ChartFrame
+      :chartId="chartId"
+      @resize="resize"
+      @download="emitDownload"
+      :collapse="true"
+    >
       <template #title>
         <div class="title">
           <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
@@ -124,7 +129,7 @@ export default {
                             </tr>
                             ${rakutenEventStr}
                           </tbody>
-                        
+
                         </table>
                         `
             const html = '<div class="toolTip-table-div">' + data + '</div>'

@@ -1,5 +1,10 @@
 <template>
-  <ChartFrame :chartId="chartId" @resize="mResize" @download="emitDownload">
+  <ChartFrame
+    :chartId="chartId"
+    @resize="mResize"
+    @download="emitDownload"
+    :collapse="true"
+  >
     <template #title>
       <div class="title">
         <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />

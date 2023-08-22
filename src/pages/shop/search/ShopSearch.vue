@@ -487,7 +487,7 @@ export default {
         headerRender() {
           return (
             <div class="table-checkbox-header">
-              <label for="checkAll">{$t('$shop_search_54')}</label>
+              <label for="checkAll">{$t('$choose')}</label>
               <input
                 class="table-checkbox "
                 id="checkAll"

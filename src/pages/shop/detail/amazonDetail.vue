@@ -92,12 +92,7 @@
   </ConditionFrame>
   <div class="margin-collapse"></div>
   <ResultFrame v-loading="loading">
-    <ChartFrame
-      :chartId="chartId"
-      @resize="resize"
-      class="n-margin-bottom20"
-      :collapse="true"
-    >
+    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20">
       <template #btns>
         <spna></spna>
       </template>

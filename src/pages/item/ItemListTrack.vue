@@ -41,7 +41,6 @@
           :chartId="chartId"
           @resize="resize"
           class="n-margin-bottom0"
-          :collapse="true"
         >
           <template #title>
             <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />

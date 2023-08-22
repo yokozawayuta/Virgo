@@ -81,6 +81,10 @@ export default {
           return str
         }
       },
+      grid: {
+        bottom: 60,
+        containLabel: true
+      },
       yAxis: { data: [] },
       series: []
     }

@@ -36,7 +36,6 @@
       :chartId="chartId"
       class="n-margin-bottom20"
       @download="getData('download', $event)"
-      :collapse="true"
     >
       <template #title>
         <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
@@ -264,8 +263,15 @@ function getData(type, info) {
       params.catalogId = catalogId
       delete params.market
       delete params.catalog_id
-
-      router.push({ path: route.path, query: params })
+      if (route.query.more) {
+        console.log(route.query.more, state.more)
+        router.push({
+          path: route.path,
+          query: { ...params, more: route.query.more }
+        })
+      } else {
+        router.push({ path: route.path, query: params })
+      }
 
       state.selectedTrackType = selectedTrackType()
       breadCrumb().then((data) => {

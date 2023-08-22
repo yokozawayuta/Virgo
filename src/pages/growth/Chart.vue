@@ -1,5 +1,10 @@
 <template>
-  <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+  <ChartFrame
+    :chartId="chartId"
+    @resize="resize"
+    @download="emitDownload"
+    :collapse="true"
+  >
     <template #title>
       <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
       {{ $t('$growthLoss') }}

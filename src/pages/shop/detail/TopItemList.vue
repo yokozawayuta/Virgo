@@ -52,7 +52,6 @@
       @resize="resize"
       class="n-margin-bottom20"
       @download="getData('download', $event)"
-      :collapse="true"
     >
       <template #title>
         <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />

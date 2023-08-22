@@ -1,6 +1,6 @@
 <template>
   <div v-loading="loading" class="main q-mt-md">
-    <ChartFrame :chartId="chartId" @resize="resize" :collapse="false">
+    <ChartFrame :chartId="chartId" @resize="resize" :collapse="true">
       <template #title>
         <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ $t('$detail') }}
@@ -429,7 +429,7 @@ export default defineComponent({
       }
     )
     watch(
-      () => state.unique_item_codes.length,
+      () => state?.unique_item_codes?.length,
       (newVal) => {
         if (newVal >= 5) {
           disabledCheckbox()
