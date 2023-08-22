@@ -15,17 +15,16 @@
   </div>
 </template>
 <script>
-import { defineComponent, ref, onMounted, reactive } from 'vue'
+import { defineComponent, ref, onMounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
+
 export default defineComponent({
   name: 'MyNoticePanel',
-  setup(_) {
+  props: ['tableData'],
+  setup(prop, { emit }) {
     const route = useRoute()
-    const isShow = ref(true)
+    const isShow = ref(false)
     const status = localStorage.getItem('searchHint-' + route.path)
-    const state = reactive({
-      market: route?.query.Cpage || 'rakuten'
-    })
     const deletePanel = () => {
       isShow.value = false
     }
@@ -34,21 +33,29 @@ export default defineComponent({
       localStorage.setItem('searchHint-' + route.path, '0')
     }
     onMounted(() => {
-      if (status === '0') {
-        isShow.value = false
-      }
-      const targetElement = document.getElementsByClassName('table-content')[0]
-      const clientRect = targetElement.getBoundingClientRect()
-      const x = clientRect.left
-      const y = clientRect.top
-      const target = document.getElementById('panel')
-      target.style.top = `${y - 0}px`
-      if (state.market === 'rakuten' || state.market === 'yahoo') {
-        target.style.left = `${x - 30}px`
-      } else {
-        target.style.left = `${x + 80}px`
-      }
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+      wait(100).then(() => {
+        if (status !== '0') {
+          isShow.value = true
+        }
+        nextTick(() => {
+          const x =
+            document.getElementsByClassName('table-content')[0].offsetLeft
+          const y =
+            document.getElementsByClassName('table-content')[0].offsetTop +
+            document.getElementsByClassName('el-table__header')[0].clientHeight
+          document.getElementById('panel').style.top = `${y}px`
+          let left
+          if (route.query?.Cpage !== 'amazon') {
+            left = `${x - 10}px`
+          } else {
+            left = `${x + 110}px`
+          }
+          document.getElementById('panel').style.left = left
+        })
+      })
     })
+
     return {
       isShow,
       deletePanel,
