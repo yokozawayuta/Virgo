@@ -15,7 +15,7 @@
     <div class="b-flex">
       <div class="stat-tab stat-tab-active">
         <span>
-          <q-icon name="fas fa-cubes"></q-icon>
+          <font-awesome-icon :icon="['fas', 'rectangle-list']" />
           {{ $t('$itemAll') }}
         </span>
       </div>
@@ -25,7 +25,7 @@
         @click="linkTo('itemTrend')"
       >
         <span>
-          <q-icon name="fas fa-chart-line"></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-bar']" />
           {{ $t('$trendItem') }}
         </span>
       </div>
@@ -35,7 +35,7 @@
         @click="linkTo('itemTrack')"
       >
         <span>
-          <q-icon name="fa fa-fw fa-eye"></q-icon>
+          <font-awesome-icon :icon="['fas', 'eye']" />
           {{ $t('$trackItem') }}
         </span>
       </div>

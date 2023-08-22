@@ -3,7 +3,7 @@
     <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-bar"></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
           {{ type === 'day' ? $t('$shop_detail_30') : $t('$shop_detail_31') }}
         </div>
       </template>

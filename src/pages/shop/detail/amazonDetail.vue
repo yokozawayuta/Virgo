@@ -102,9 +102,7 @@
         <spna></spna>
       </template>
       <template #title>
-        <q-icon
-          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-        ></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ $t('$shop_list_42') }}
       </template>
       <template #content>

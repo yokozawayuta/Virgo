@@ -2,7 +2,7 @@
   <div>
     <ChartFrame @download="emitDownload">
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{
           $t('$hotShop_table12') +
           (showType === 'sales'

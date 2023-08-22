@@ -25,9 +25,7 @@
             <span></span>
           </template>
           <template #title>
-            <q-icon
-              name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-            ></q-icon>
+            <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
             {{ $t('$scale_bar4') }}
           </template>
           <template #content>
@@ -52,9 +50,7 @@
             <span></span>
           </template>
           <template #title>
-            <q-icon
-              name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-            ></q-icon>
+            <font-awesome-icon :icon="['fas', 'chart-pie']" class="b-mr-10" />
             {{ $t('$scale_pie4') }}
           </template>
           <template #content>

@@ -3,7 +3,7 @@
     <ChartFrame @resize="resize" @download="emitDownload">
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-line"></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
           {{ $t('$shop_compareShop_60') }}
         </div>
       </template>

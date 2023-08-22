@@ -18,7 +18,7 @@
       :collapse="false"
     >
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
       </template>
       <template #btns>
         <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">

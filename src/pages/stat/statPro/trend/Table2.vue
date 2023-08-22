@@ -2,7 +2,7 @@
   <div>
     <ChartFrame @download="emitDownload">
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ isSimple ? 'カテゴリ別シェア(月別)' : $t('$trend_table6') }}
       </template>
 

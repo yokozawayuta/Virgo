@@ -7,7 +7,7 @@
       :collapse="false"
     >
       <template #title>
-        <q-icon name="fas fa-list" class="q-mr-xs"></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         <span v-if="catalogId == 0">
           {{ $t('$amountItem') }}
           <el-tooltip

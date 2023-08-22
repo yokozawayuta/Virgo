@@ -7,7 +7,7 @@
       :collapse="false"
     >
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ $t('$amountItem') }}
         <el-tooltip
           class="box-item"

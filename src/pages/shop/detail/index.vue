@@ -19,7 +19,7 @@
           :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
           @click="switchTab(item.path)"
         >
-          <i :class="item.icon"></i>
+          <font-awesome-icon :icon="item.icon" class="b-mr-5" />
           {{ item.name }}
           <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
         </div>
@@ -96,49 +96,49 @@ export default {
         {
           type: '1',
           name: $t('$itemAll'),
-          icon: 'fa fa-fw fa-cubes',
+          icon: ['fas', 'cart-shopping'],
           path: 'itemList'
         },
         {
           type: '2',
           name: $t('$ShopSituation'),
-          icon: 'fas fa-chart-line',
+          icon: ['fas', 'chart-line'],
           path: 'trend'
         },
         {
           type: '3',
           name: $t('$shopAdd'),
-          icon: 'fa fa-fw fa-eye',
+          icon: ['fas', 'eye'],
           path: 'shopTrack'
         },
         {
           type: '4',
           name: $t('$shopDetail'),
-          icon: 'fa fa-fw fa-info-circle',
+          icon: ['fas', 'store'],
           path: 'shopDetail'
         },
         {
           type: '5',
           name: $t('$structuralAnalysis'),
-          icon: 'fa fa-fw fa-sitemap',
+          icon: ['fas', 'bars'],
           path: 'salesTotal'
         },
         {
           type: '6',
           name: $t('$categoryAnalysis'),
-          icon: 'fa fa-fw fa-th',
+          icon: ['fas', 'chart-pie'],
           path: 'category'
         },
         {
           type: '7',
           name: $t('$itemAdvertisement'),
-          icon: 'fa fa-fw',
+          icon: ['fas', 'cubes'],
           path: 'topItemList'
         },
         {
           type: '8',
           name: $t('$advertisementAnalysis'),
-          icon: 'fa fa-fw',
+          icon: ['fas', 'calendar-days'],
           path: 'analysis'
         }
       ]
