@@ -70,19 +70,20 @@ export default {
         // confine: true,
         formatter: function (params) {
           const date = params[0].axisValue
-          let html = '<table>'
+          let html = ''
           params.forEach((item) => {
             html += `<tr>
                      <td style="color:${item.color}">${item.seriesName}</td>
                          <td align="right">${numFormat(item.data / 1000)}</td>
                       </tr>`
           })
-          html += ' </table>'
           html =
-            `<div class="tootip-day"><span>${date}:</span><span>${$t(
+            `<table><tr><td class="toolTip-title">${date}:</td><td>${$t(
               '$dashboard_grow_title22'
-            )}</span></div>` + html
-          html = `<div style="color:black; font-weight:700; font-size: 12px;">${html}</div>`
+            )}</td><tr>` +
+            html +
+            '</table>'
+          html = `<div class="toolTip-table-div">${html}</div>`
           return html
         }
       },

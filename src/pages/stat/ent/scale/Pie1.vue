@@ -100,27 +100,25 @@ export default {
         // trigger: 'axis',
         // confine: true,
         formatter: function (params) {
-          const data = `<div>
-                           <div>${params.name}:</div>
-                        </div>
-                        <div style="display:flex">
-                          <div>${
-                            props.showType === 'sales'
-                              ? $t('$scale_pie2')
-                              : $t('$scale_pie3')
-                          } </div>
-                         <div style="margin-left:30px">${
-                           props.showType === 'sales'
-                             ? numFormat(params.data.value / 1000) +
-                               $t('$trend_bar4')
-                             : numFormat(params.data.value) + $t('$trend_bar5')
-                         }</div>
-                        </div>
+          const data = `
+                        <table>
+                          <tbody>
+                           <tr>
+                           <td style="color: ${params.color}">${
+            params.name
+          }:</td>
+                            <td>${
+                              props.showType === 'sales'
+                                ? numFormat(params.data.value / 1000) +
+                                  $t('$trend_bar4')
+                                : numFormat(params.data.value) +
+                                  $t('$trend_bar5')
+                            }</td>
+                            </tr>
+                            </tbody>
+                        </table>
                         `
-          const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            data +
-            '</div>'
+          const html = '<div class="toolTip-table-div">' + data + '</div>'
           return html
         }
       },

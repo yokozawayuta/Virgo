@@ -70,13 +70,13 @@ export default {
         // trigger: 'axis',
         // confine: true,
         formatter: function (params) {
-          const title = `<div>${params.name}</div>`
-          let data = `<table class="trend-table">
+          const title = `<div class="toolTip-title">${params.name}</div>`
+          let data = `<table>
                         <tr>
                           <td style="color:${params.color}">${
             params.seriesName
           }</td>
-                          <td style="margin-left:30px">${$t('$trend_line5')}:
+                          <td>${$t('$trend_line5')}:
                           <span class="${params.data.valueSign}">
                             ${params.data.yoy}
                           </span>
@@ -88,7 +88,7 @@ export default {
               data +
               `<tr>
                     <td>${$t('$trend_line6')}</td>
-                    <td style="margin-left:30px">${$t('$trend_line5')}:
+                    <td >${$t('$trend_line5')}:
                        <span class="${params.data.avgSign}">
                              ${params.data.avg}
                     </span>
@@ -101,7 +101,7 @@ export default {
               data +
               ` <tr>
                   <td>${$t('$trend_line7')}</td>
-                   <td style="margin-left:30px">${$t('$trend_line5')}:
+                   <td >${$t('$trend_line5')}:
                     <span class="${params.data.diffSign}">
                     ${params.data.diff}
                     </span>
@@ -111,10 +111,7 @@ export default {
           }
           data = data + ' </table>'
           const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            title +
-            data +
-            '</div>'
+            '<div class="toolTip-table-div">' + title + data + '</div>'
           return html
         }
       },

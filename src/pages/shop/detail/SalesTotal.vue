@@ -142,22 +142,32 @@ export default {
       tooltip: {
         confine: true,
         formatter: function (params) {
-          const data = `<div>
-                           <div>${params.data.name}</div>
-                           <div>${
-                             numFormat(params.data.value / 1000000, 2) +
-                             $t('$shop_tableName18')
-                           } ${
-            params.data.price > 0
-              ? numFormat(params.data.price) + '(' + $t('$price2') + ')'
-              : ''
-          } </div>
-                        </div>
+          const data = `
+                           <div class="toolTip-title">${params.data.name}</div>
+                           <table>
+                            <tbody>
+                              <tr>
+                                <td> ${
+                                  numFormat(params.data.value / 1000000, 2) +
+                                  $t('$shop_tableName18')
+                                } </td>
+                                <td>
+                                 ${
+                                   params.data.price > 0
+                                     ? numFormat(params.data.price) +
+                                       '(' +
+                                       $t('$price2') +
+                                       ')'
+                                     : ''
+                                 } 
+                                </td>
+                              </tr>
+                            </tbody>
+                           </table>
+                          
+                        
                         `
-          const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            data +
-            '</div>'
+          const html = '<div class="toolTip-table-div">' + data + '</div>'
           return html
         }
       },
@@ -174,25 +184,35 @@ export default {
       tooltip: {
         confine: true,
         formatter: function (params) {
-          const data = `<div>
-                           <div>${params.name}:</div>
-                           <div>${
-                             numFormat(params.data.value / 1000000, 2) +
-                             $t('$shop_tableName18')
-                           } ${
-            params.data.price > 0
-              ? numFormat(params.data.price) + $t('$price2')
-              : ''
-          }</div>
-                           <div>${
-                             $t('$stat_sale_share') + ':' + params.data.rate
-                           } </div>
-                        </div>
+          const data = `
+                           <div class="toolTip-title">${params.name}:</div>
+                            <table>
+                            <tbody>
+                              <tr>
+                                <td> ${
+                                  numFormat(params.data.value / 1000000, 2) +
+                                  $t('$shop_tableName18')
+                                } </td>
+                                <td>
+                                ${
+                                  params.data.price > 0
+                                    ? numFormat(params.data.price) +
+                                      $t('$price2')
+                                    : ''
+                                }
+                                </td>
+                              </tr>
+                              <tr>
+                              <td>
+                              ${
+                                $t('$stat_sale_share') + ':' + params.data.rate
+                              } 
+                              </td>
+                              </tr>
+                            </tbody>
+                           </table>
                         `
-          const html =
-            '<div style="font-size:10px; font-weight: 700; color:#000">' +
-            data +
-            '</div>'
+          const html = '<div class="toolTip-table-div">' + data + '</div>'
           return html
         }
       },

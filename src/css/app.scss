@@ -570,11 +570,6 @@ a {
   }
 }
 
-.trend-table {
-  tr {
-    line-height: 12px;
-  }
-}
 .b-flex-start {
   display: flex;
   flex-flow: row wrap;
@@ -692,6 +687,30 @@ label {
 .nint-dialog-parent--hidden {
   overflow: hidden; // fix bug multi dialog important don't delele
 }
+
+.toolTip-table-div {
+  font-size: 10px;
+  font-weight: 700;
+  color: #000;
+
+  table {
+    tr {
+      td:not(:last-child) {
+        padding-right: 20px;
+      }
+
+      line-height: 12px;
+    }
+  }
+  .right {
+    text-align: right;
+  }
+  .toolTip-title {
+    font-size: 14px;
+  }
+}
+
+// finally
 .b-mr-5 {
   font-size: 14px !important;
   margin-right: 5px !important;
