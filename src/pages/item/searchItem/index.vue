@@ -3,7 +3,7 @@
   <div class="b-flex">
     <div class="stat-tab link" @click="linkTo('catalogList')">
       <span>
-        <q-icon name="fas fa-cubes"></q-icon>
+        <q-icon name="fas fa-folder"></q-icon>
         {{ $t('$allFolders') }}
       </span>
     </div>
