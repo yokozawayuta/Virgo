@@ -3,7 +3,7 @@
     <ChartFrame @download="emitDownload">
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-list"></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         </div>
       </template>
       <template #content>

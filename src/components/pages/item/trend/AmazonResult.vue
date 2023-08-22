@@ -3,11 +3,11 @@
     <ChartFrame chartId="mainTrendChartId" @resize="chartResize">
       <template #title>
         <div v-if="showType == 1">
-          <q-icon name="fas fa-list"></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
           {{ $t('$scale_bar4') }}
         </div>
         <div v-else>
-          <q-icon name="fas fa-list"></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
           {{ $t('$trend_table6') }}
         </div>
       </template>

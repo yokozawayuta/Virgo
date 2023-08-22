@@ -2,7 +2,7 @@
   <div v-loading="loading" class="main q-mt-md">
     <ChartFrame :chartId="chartId" @resize="resize" :collapse="false">
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ $t('$detail') }}
       </template>
       <template #btns>

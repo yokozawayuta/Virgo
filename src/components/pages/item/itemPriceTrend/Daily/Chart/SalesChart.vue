@@ -1,7 +1,7 @@
 <template>
   <ChartFrame id="daily-sales-chart" @resize="chartResize" @download="download">
     <template #title>
-      <q-icon name="fas fa-list"></q-icon>
+      <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
       {{ $t('$scale_bar4') }}
     </template>
     <template #content>

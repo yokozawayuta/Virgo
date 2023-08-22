@@ -33,9 +33,7 @@
         v-show="!loading"
       >
         <template #title>
-          <q-icon
-            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-          ></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
           {{
             condition.show_type === 'sales'
               ? $t('$stat_sale_top_item')

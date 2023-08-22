@@ -3,7 +3,7 @@
     <div class="q-mb-md">
       <ChartFrame :chartId="chartId" @resize="mResize" :collapse="true">
         <template #title>
-          <q-icon name="fas fa-list"></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
           {{ $t('$splineChart') }}
         </template>
         <template #btns>

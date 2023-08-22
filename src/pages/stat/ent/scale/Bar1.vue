@@ -8,7 +8,7 @@
     >
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-bar"></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
           {{ segmentTypeMap[segmentType] + $t('$scale_bar1') }}
         </div>
       </template>

@@ -25,7 +25,7 @@
       <ChartFrame @download="download">
         <template #title>
           <div class="title">
-            <q-icon name="fas fa-list"></q-icon>
+            <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
             {{ $t('$shop_detail_3') }}
           </div>
         </template>

@@ -6,7 +6,7 @@
     @download="download"
   >
     <template #title>
-      <q-icon name="fas fa-list"></q-icon>
+      <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
       {{ $t('$price2') }}
     </template>
     <template #content>

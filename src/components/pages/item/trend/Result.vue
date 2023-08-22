@@ -2,7 +2,7 @@
   <ResultFrame>
     <ChartFrame chartId="mainTrendChartId" @resize="chartResize">
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>
+        <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
         {{ $t('$scale_bar4') }}
       </template>
       <template #btns>
@@ -46,7 +46,7 @@
     <div class="q-mt-md">
       <ChartFrame chartId="mainTrendChartId2" :resize="resize">
         <template #title>
-          <q-icon name="fas fa-list"></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
           {{ $t('$trend_table6') }}
         </template>
         <template #btns>
