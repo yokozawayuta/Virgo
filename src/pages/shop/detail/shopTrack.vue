@@ -617,6 +617,6 @@ export default {
 <style lang="scss" scoped>
 .notice-track2 {
   left: 11px !important;
-  top: 511px !important;
+  top: 460px !important;
 }
 </style>
