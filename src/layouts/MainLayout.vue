@@ -1342,7 +1342,7 @@ export default {
 .marketActive {
   background-color: #0d54ac;
 
-  a {
+  span {
     color: #fff;
   }
 }

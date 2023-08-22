@@ -5,7 +5,7 @@
 <script>
 import { defineComponent } from 'vue'
 
-import { ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 /**
  * 判断js资源是否返回404状态码
  * @param url
@@ -47,11 +47,14 @@ async function handleError(e) {
     if (!bool) {
       return
     }
-    ElMessageBox.alert('更新版本，请刷新页面', '要注意！', {
-      'show-close': false,
-      'confirm-button-text': '確認'
-    }).then(() => {
-      window.location.reload(true)
+
+    ElMessage({
+      message: '新しいバージョンが見つかりました。アップグレード中....',
+      duration: 3000,
+      type: 'warning',
+      onClose: () => {
+        window.location.reload(true)
+      }
     })
   }
 }

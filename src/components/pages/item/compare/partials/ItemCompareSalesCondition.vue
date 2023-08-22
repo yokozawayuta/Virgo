@@ -25,8 +25,6 @@ import {
   defineComponent,
   reactive,
   toRefs,
-  watch,
-  onMounted,
   inject,
   nextTick,
   computed
@@ -59,7 +57,6 @@ export default defineComponent({
       passValidate: true
     })
 
-    // OtherPeriod 過去14ヶ月分を表示
     const OtherPeriod = computed(() =>
       store.getters['example/getAllAuthPro']('OtherPeriod')
     )
@@ -101,15 +98,6 @@ export default defineComponent({
       })
       emit('validate')
     }
-
-    watch(
-      () => state.dateStart,
-      () => {}
-    )
-
-    onMounted(() => {
-      //
-    })
 
     return {
       validate,

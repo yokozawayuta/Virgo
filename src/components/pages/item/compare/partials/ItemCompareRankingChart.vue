@@ -221,7 +221,6 @@ export default defineComponent({
         }
       }
 
-      // list?.forEach((item, index) => {
       for (let index = 0; index < count(); index++) {
         const item = list[index]
         item?.category_rank.forEach((i, index2) => {
@@ -233,7 +232,6 @@ export default defineComponent({
               }
             }
             const rank = item3.rank === 0 ? 1005 : item3.rank
-            // const rank = item3.rank === 0 ? null : item3.rank
             data.push(rank)
           })
 
@@ -276,15 +274,12 @@ export default defineComponent({
             level: i.cid_path_level + '_'
           })
 
-          // Display only Lv3
           if (i.cid_path_level === 3) {
             state.legend[composedName] = true
           } else {
             state.legend[composedName] = false
           }
         })
-
-        // })
       }
       all.sort(function (a, b) {
         return a.level.localeCompare(b.level)
@@ -415,7 +410,7 @@ export default defineComponent({
       ]
       setOption(mergedOption)
       init()
-      // count
+
       const selected = getMyChart().getOption().legend[0].selected
       state.currentDisplayed = Object.values(selected).filter(
         (value) => value === true
@@ -471,7 +466,6 @@ export default defineComponent({
       })
     })
 
-    // for Reset
     const img = new Image()
     img.src = require('src/assets/img/graph_backtile_logo-plane-glay.png')
     const lineBaseOption = {

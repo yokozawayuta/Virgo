@@ -50,8 +50,6 @@ watchEffect(() => {
         {
           linkName: state.catalogInfo.catalog_title,
           routerParam: {
-            // name: 'catalogList',
-            // query: { catalogName: props.catalogTitle }
             path: '/item/catalogList',
             query: { catalogId }
           }

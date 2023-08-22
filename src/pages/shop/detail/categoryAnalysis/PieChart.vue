@@ -45,15 +45,19 @@ export default {
         // trigger: 'axis',
         // confine: true,
         formatter: function (params) {
-          const data = `<div>
-                           <div style="font-weight:900">${params.data.name}:</div>
-                        </div>
-                        <div>
-                         シェア:<span style="font-weight:900">${params.percent}%</span>
-                        </div>
+          const data = `
+                        <table>
+                        <tr>
+                          <td>${params.data.name}:</td>
+                          
+                        </tr>
+                        <tr>
+                          <td>シェア:</td>
+                          <td>${params.percent}%</td>
+                        </tr>
+                        </table>
                         `
-          const html =
-            '<div style="font-size:10px;  color:#000">' + data + '</div>'
+          const html = '<div class="toolTip-table-div">' + data + '</div>'
           return html
         }
       },

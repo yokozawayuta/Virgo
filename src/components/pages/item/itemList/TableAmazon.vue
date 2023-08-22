@@ -208,7 +208,6 @@ export default defineComponent({
       isAsin: false,
       filterData: [],
       tableName: [
-        // asin
         {
           label: $t('$asin'),
           width: 120,
@@ -225,7 +224,6 @@ export default defineComponent({
             ])
           }
         },
-        // image
         {
           width: 80,
           prop: 'item_image',
@@ -270,7 +268,6 @@ export default defineComponent({
             )
           }
         },
-        // itemTitle
         {
           label: $t('$itemName'),
           minWidth: 180,
@@ -310,7 +307,6 @@ export default defineComponent({
             )
           }
         },
-        // genre
         {
           label: $t('$category'),
           minWidth: 115,
@@ -399,7 +395,6 @@ export default defineComponent({
             )
           }
         },
-        // price
         {
           label: $t('$price3'),
           headerRender(h, _) {
@@ -423,12 +418,10 @@ export default defineComponent({
             return price
           }
         },
-        // sales
         {
           label: $t('$lastSaleAll'),
           prop: 'last_total',
           children: [
-            // 1week
             {
               label: $t('$7days'),
               headerRender(h, _) {
@@ -469,7 +462,6 @@ export default defineComponent({
                 }
               ]
             },
-            // 2week
             {
               label: $t('$14days'),
               headerRender(h, _) {
@@ -510,7 +502,6 @@ export default defineComponent({
                 }
               ]
             },
-            // 1month
             {
               label: $t('$30days'),
               headerRender(h, _) {
@@ -549,7 +540,6 @@ export default defineComponent({
             }
           ]
         },
-        // review
         {
           label: $t('$reviewNum2'),
           minWidth: 40,
@@ -557,21 +547,18 @@ export default defineComponent({
           prop: 'review_num',
           sortable: 'custom'
         },
-        // rating
         {
           label: $t('$evaluation'),
           minWidth: 40,
           prop: 'review_rate',
           sortable: 'custom'
         },
-        // seller
         {
           label: $t('$visitors'),
           minWidth: 30,
           prop: 'shop_count',
           sortable: 'custom'
         },
-        // FBA seller
         {
           label: $t('$fba') + $t('$visitors'),
           minWidth: 40,
@@ -583,7 +570,6 @@ export default defineComponent({
             return count
           }
         },
-        // updated_at
         {
           label: $t('$updateTime'),
           minWidth: 50,
@@ -599,7 +585,6 @@ export default defineComponent({
             )
           }
         },
-        // date
         {
           label: $t('$addTime'),
           minWidth: 50,
@@ -613,7 +598,6 @@ export default defineComponent({
             )
           }
         },
-        // operation
         {
           label: $t('$operate'),
           width: 55,
@@ -655,7 +639,6 @@ export default defineComponent({
             )
           }
         },
-        // checkbox
         {
           headerRender(h) {
             const vnode = h('div', [
@@ -700,7 +683,6 @@ export default defineComponent({
         }
       ]
     })
-    // end of state
 
     const checkInclude = (code) => {
       const arr = pickupItems.value || []
@@ -727,7 +709,6 @@ export default defineComponent({
       })
     }
 
-    // init: item Limit
     const itemLimit = ref(store.state.item.limit)
     if (itemLimit.value === 0) {
       getCatalogList({
@@ -754,7 +735,7 @@ export default defineComponent({
         ElMessage.error($t('$catchError'))
       }
     }
-    // init: create Destination Folder List
+
     if (state.catalogList.length === 0) {
       getCatalogs({ market: state.market })
         .then((res) => {
@@ -915,7 +896,6 @@ export default defineComponent({
     }
 
     const catalogId = route.query?.catalogId
-    // const catalogName = route.query?.catalogName
 
     const params = reactive({
       market: route.query?.Cpage,

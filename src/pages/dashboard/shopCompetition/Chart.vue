@@ -61,16 +61,23 @@ export default {
         trigger: 'axis',
         enterable: true,
         // confine: true,
+        backgroundColor: 'rgba(255,255,255,0.8)',
+        borderColor: 'rgba(255,255,255,0.8)',
         formatter: function (param) {
-          let str = `<div class="dashboard-bar-tootip">
-          <p class="title">${param[0].name}</p>`
+          let str = ''
           param.forEach((item, index) => {
-            str += `<p>
-            <span class="${'tootip' + index}">${item.seriesName}:</span>
-            <span>${numFormat(item.value / 1000)}${$t('$kunit')}</span>
-            </p>`
+            str += `<tr>
+            <td style="color:${item.color}">${item.seriesName}:</td>
+            <td>${numFormat(item.value / 1000)}${$t('$kunit')}</td>
+            </tr>`
           })
-          str += `</div>`
+          str = `<div class="toolTip-table-div">
+            <div class="toolTip-title">
+            ${param[0].name}
+            </div>
+            <table>
+            ${str}</table>
+          </div>`
           return str
         }
       },

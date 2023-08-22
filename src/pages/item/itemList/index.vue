@@ -88,7 +88,6 @@ export default defineComponent({
   setup() {
     const route = useRoute()
     const router = useRouter()
-    // provides
     const showDialogRef = ref(false)
     provide('showDialog', showDialogRef)
     const showDialog2Ref = ref(false)
@@ -180,7 +179,7 @@ export default defineComponent({
   border: 1px solid transparent;
   box-shadow: 0 2px 3px rgb(0 0 0 / 15%);
   margin-bottom: 40px;
-  padding: 0 20px 20px;
+  padding: 20px;
 }
 
 .tab2 {

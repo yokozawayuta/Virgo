@@ -212,10 +212,8 @@ export default defineComponent({
       myCurPage: null,
       compareRef: null
     })
-    // end of state
 
     state.tableName.push(
-      // image
       {
         width: 80,
         prop: 'item_image',
@@ -260,7 +258,6 @@ export default defineComponent({
           )
         }
       },
-      // itemTitle
       {
         label: $t('$itemName'),
         minWidth: 140,
@@ -300,7 +297,6 @@ export default defineComponent({
           )
         }
       },
-      // genre
       {
         label: $t('$category'),
         minWidth: 80,
@@ -385,7 +381,6 @@ export default defineComponent({
           )
         }
       },
-      // shop name
       {
         label: $t('$shopName'),
         minWidth: 90,
@@ -413,7 +408,6 @@ export default defineComponent({
           )
         }
       },
-      // price
       {
         label: route.query?.Cpage === 'amazon' ? $t('$price3') : $t('$price2'),
         minWidth: 50,
@@ -423,7 +417,6 @@ export default defineComponent({
           return numFormat(scope.price)
         }
       },
-      // ads
       {
         label: $t('$advertise'),
         minWidth: 30,
@@ -442,31 +435,27 @@ export default defineComponent({
       }
     )
     if (state.market === 'rakuten') {
-      state.tableName.push(
-        // fee
-        {
-          label: $t('$freePostage'),
-          minWidth: 30,
-          prop: 'free_postage',
-          render(h, scope) {
-            return h('div', {}, [
-              h(
-                'span',
-                {
-                  class:
-                    scope.free_postage === true ? 'postage-red' : 'postage-blue'
-                },
-                scope.free_postage === true
-                  ? $t('$isFreePostage')
-                  : $t('$notFreePostage')
-              )
-            ])
-          }
+      state.tableName.push({
+        label: $t('$freePostage'),
+        minWidth: 30,
+        prop: 'free_postage',
+        render(h, scope) {
+          return h('div', {}, [
+            h(
+              'span',
+              {
+                class:
+                  scope.free_postage === true ? 'postage-red' : 'postage-blue'
+              },
+              scope.free_postage === true
+                ? $t('$isFreePostage')
+                : $t('$notFreePostage')
+            )
+          ])
         }
-      )
+      })
     }
     state.tableName.push(
-      // stock
       {
         label: $t('$inventory'),
         minWidth: 30,
@@ -486,7 +475,6 @@ export default defineComponent({
           ])
         }
       },
-      // point
       {
         label: $t('$point'),
         minWidth: 30,
@@ -502,12 +490,10 @@ export default defineComponent({
           ])
         }
       },
-      // sales
       {
         label: $t('$lastSaleAll'),
         prop: 'last_total',
         children: [
-          // 1week
           {
             label: $t('$7days'),
             headerRender(h, _) {
@@ -564,7 +550,6 @@ export default defineComponent({
               }
             ]
           },
-          // 2week
           {
             label: $t('$14days'),
             headerRender(h, _) {
@@ -621,7 +606,6 @@ export default defineComponent({
               }
             ]
           },
-          // 1month
           {
             label: $t('$30days'),
             headerRender(h, _) {
@@ -676,7 +660,6 @@ export default defineComponent({
           }
         ]
       },
-      // review
       {
         label: $t('$reviewNum2'),
         minWidth: 45,
@@ -684,14 +667,12 @@ export default defineComponent({
         prop: 'review_num',
         sortable: 'custom'
       },
-      // rating
       {
         label: $t('$evaluation'),
         minWidth: 45,
         prop: 'review_rate',
         sortable: 'custom'
       },
-      // date
       {
         label: $t('$addTime'),
         minWidth: 45,
@@ -701,7 +682,6 @@ export default defineComponent({
           return dayjs(scope.notice_date).format('YYYY-MM-DD')
         }
       },
-      // tracking switch
       {
         label: $t('$track'),
         width: 80,
@@ -727,7 +707,6 @@ export default defineComponent({
           ])
         }
       },
-      // operation
       {
         label: $t('$operate'),
         width: 55,
@@ -768,7 +747,6 @@ export default defineComponent({
           )
         }
       },
-      // checkbox
       {
         headerRender(h) {
           const vnode = h('div', [
@@ -840,7 +818,6 @@ export default defineComponent({
       })
     }
 
-    // init: item Limit
     const itemLimit = ref(store.state.item.limit)
     if (itemLimit.value === 0) {
       getCatalogList({
@@ -867,7 +844,7 @@ export default defineComponent({
         ElMessage.error($t('$catchError'))
       }
     }
-    // init: create Destination Folder List
+
     if (state.catalogList.length === 0) {
       getCatalogs({ market: state.market })
         .then((res) => {
@@ -1188,11 +1165,7 @@ export default defineComponent({
     }
 
     const isCancel = () => {
-      if (route.query?.catalogName) {
-        return true
-      } else {
-        return false
-      }
+      return !!route.query?.catalogName
     }
     const {
       loading,

@@ -584,18 +584,14 @@ export default defineComponent({
     const checkCidFormat = (str) => {
       let countHash = 0
       let countAt = 0
-      for (let i = 0; i < str.length; i++) {
-        if (str[i] === '#') {
+      for (const element of str) {
+        if (element === '#') {
           countHash++
-        } else if (str[i] === '@') {
+        } else if (element === '@') {
           countAt++
         }
       }
-      if (countHash === countAt && str[str.length - 1] === '@') {
-        return true
-      } else {
-        return false
-      }
+      return !!(countHash === countAt && str[str.length - 1] === '@')
     }
 
     const checkEncoded = (code) => {

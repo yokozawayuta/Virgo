@@ -169,7 +169,6 @@ export default defineComponent({
       myCurPage: null,
       compareRef: null,
       tableName: [
-        // asin
         {
           label: $t('$asin'),
           width: 120,
@@ -186,7 +185,6 @@ export default defineComponent({
             ])
           }
         },
-        // image
         {
           width: 80,
           prop: 'item_image',
@@ -231,7 +229,6 @@ export default defineComponent({
             )
           }
         },
-        // itemTitle
         {
           label: $t('$itemName'),
           width: 'auto',
@@ -271,7 +268,6 @@ export default defineComponent({
             )
           }
         },
-        // genre
         {
           label: $t('$category'),
           minWidth: 115,
@@ -296,7 +292,6 @@ export default defineComponent({
             return h('div', { class: 'table-category' }, [h(html)])
           }
         },
-        // brand
         {
           label: $t('$brand'),
           minWidth: 100,
@@ -320,7 +315,6 @@ export default defineComponent({
             ])
           }
         },
-        // price
         {
           label: $t('$price3'),
           minWidth: 60,
@@ -331,12 +325,10 @@ export default defineComponent({
             return price
           }
         },
-        // sales
         {
           label: $t('$lastSaleAll'),
           prop: 'last_total',
           children: [
-            // 1week
             {
               label: $t('$7days'),
               headerRender(h, _) {
@@ -393,7 +385,6 @@ export default defineComponent({
                 }
               ]
             },
-            // 2week
             {
               label: $t('$14days'),
               headerRender(h, _) {
@@ -450,7 +441,6 @@ export default defineComponent({
                 }
               ]
             },
-            // 1month
             {
               label: $t('$30days'),
               headerRender(h, _) {
@@ -505,7 +495,6 @@ export default defineComponent({
             }
           ]
         },
-        // review
         {
           label: $t('$reviewNum2'),
           minWidth: 60,
@@ -517,7 +506,6 @@ export default defineComponent({
             return count
           }
         },
-        // rating
         {
           label: $t('$evaluation'),
           width: 45,
@@ -529,7 +517,6 @@ export default defineComponent({
             return count
           }
         },
-        // seller
         {
           label: $t('$visitors'),
           minWidth: 36,
@@ -540,7 +527,6 @@ export default defineComponent({
             return count
           }
         },
-        // FBA seller
         {
           label: $t('$fba') + $t('$visitors'),
           minWidth: 36,
@@ -552,13 +538,11 @@ export default defineComponent({
             return count
           }
         },
-        // track_count
         {
           label: $t('$trackCount'),
           minWidth: 24,
           prop: 'track_count'
         },
-        // operation
         {
           label: $t('$operate'),
           width: 55,
@@ -598,7 +582,6 @@ export default defineComponent({
             )
           }
         },
-        // checkbox
         {
           headerRender(h) {
             const vueElement = h('div', [
@@ -643,7 +626,6 @@ export default defineComponent({
         }
       ]
     })
-    // end of state
 
     const checkInclude = (code) => {
       const arr = pickupItems.value || []
@@ -670,7 +652,6 @@ export default defineComponent({
       })
     }
 
-    // init: item Limit
     const itemLimit = ref(store.state.item.limit)
     if (itemLimit.value === 0) {
       getCatalogList({
@@ -692,7 +673,7 @@ export default defineComponent({
           errorHandler(res)
         })
     }
-    // init: create Destination Folder List
+
     if (state.catalogList.length === 0) {
       getCatalogs({ market: state.market })
         .then((res) => {

@@ -38,10 +38,7 @@ const currentBreadCrumb = ref([])
 
 const route = useRoute()
 const router = useRouter()
-/**
- * パンくずを変更する
- * @param {object[]} value
- */
+
 const changeBreadCrumb = (value) => {
   currentBreadCrumb.value = value
 }
@@ -71,11 +68,10 @@ const checkParams = async () => {
 checkParams()
 
 const linkTo = (name) => {
-  // first aid (応急処置)
+  // first aid
   if (state.unique_item_codes[0] === undefined) {
     state.unique_item_codes[0] = route.query.unique_item_codes[0]
   }
-  // first aid (応急処置)
   if (state.unique_item_codes[0]?.length < 3) {
     state.unique_item_codes[0] = route.query.unique_item_codes
   }
@@ -105,6 +101,13 @@ defineExpose(['selectedTab', 'currentBreadCrumb', 'linkTo', 'checkParams'])
     &:hover {
       background: #fff;
     }
+  }
+}
+
+:deep(.tab-contents) {
+  .main {
+    margin-left: 0;
+    margin-right: 0;
   }
 }
 </style>

@@ -261,7 +261,6 @@ function getData(type, info) {
       )
       break
     case 'search':
-      // apiとpageのparameterの違いを吸収
       params.catalogId = catalogId
       delete params.market
       delete params.catalog_id
