@@ -440,6 +440,7 @@ export default {
         tooltip: {
           shared: true,
           useHTML: true, // 是否使用HTML编辑提示信息
+          borderColor: 'transparent',
           headerFormat:
             '<div class="toolTip-table-div"><div class="toolTip-title">{point.key}</div><table><tbody>',
 
