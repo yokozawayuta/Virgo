@@ -219,7 +219,9 @@ export default {
           headerRender(h, scope) {
             return (
               <div>
-                <span>{$t('$trend_table4')}</span>
+                <span>{$t('$trend_table4P1')}</span>
+                <br />
+                <span>{$t('$trend_table4P2')}</span>
                 <Tooltip
                   msg={
                     state.market === 'rakuten'
@@ -235,6 +237,15 @@ export default {
         },
         {
           label: $t('$stat_sales_num_price'),
+          headerRender(h, scope) {
+            return (
+              <div>
+                <span>{$t('$stat_sales_num_priceP1')}</span>
+                <br />
+                <span>{$t('$stat_sales_num_priceP2')}</span>
+              </div>
+            )
+          },
           width: 60,
           align: 'right',
           prop: 'num',
@@ -249,6 +260,7 @@ export default {
             return (
               <div class="flex-column">
                 <span>{$t('$sales')}</span>
+
                 <span>{$t('$stat_share1')}</span>
               </div>
             )
@@ -263,6 +275,7 @@ export default {
             return (
               <div class="flex-column">
                 <span>{$t('$trend_index11')}</span>
+
                 <span>{$t('$stat_share1')}</span>
               </div>
             )

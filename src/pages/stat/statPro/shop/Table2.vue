@@ -162,6 +162,15 @@ export default {
         },
         {
           label: $t('$hotShop_table14'),
+          headerRender() {
+            return (
+              <div>
+                <span>{$t('$hotShop_table14P1')}</span>
+                <br />
+                <span>{$t('$hotShop_table14P2')}</span>
+              </div>
+            )
+          },
           minWidth: 80,
           align: 'right',
           fitColumn: true,
@@ -169,6 +178,15 @@ export default {
         },
         {
           label: $t('$hotShop_table15'),
+          headerRender() {
+            return (
+              <div>
+                <span>{$t('$hotShop_table15P1')}</span>
+                <br />
+                <span>{$t('$hotShop_table15P2')}</span>
+              </div>
+            )
+          },
           minWidth: 80,
           align: 'right',
           fitColumn: true,
@@ -176,6 +194,15 @@ export default {
         },
         {
           label: $t('$hotShop_table16'),
+          headerRender() {
+            return (
+              <div>
+                <span>{$t('$hotShop_table16P1')}</span>
+                <br />
+                <span>{$t('$hotShop_table16P2')}</span>
+              </div>
+            )
+          },
           minWidth: 80,
           align: 'right',
           fitColumn: true,
@@ -183,6 +210,15 @@ export default {
         },
         {
           label: $t('$hotShop_table17'),
+          headerRender() {
+            return (
+              <div>
+                <span>{$t('$hotShop_table17P1')}</span>
+                <br />
+                <span>{$t('$hotShop_table17P2')}</span>
+              </div>
+            )
+          },
           minWidth: 80,
           align: 'right',
           fitColumn: true,
@@ -249,6 +285,15 @@ export default {
       if (!props.isTag && props.market !== 'amazontree') {
         state.tableName.splice(8, 0, {
           label: $t('$hotShop_table18'),
+          headerRender() {
+            return (
+              <div>
+                <span>{$t('$hotShop_table18P1')}</span>
+                <br />
+                <span>{$t('$hotShop_table18P2')}</span>
+              </div>
+            )
+          },
           align: 'right',
           width: 100,
           fitColumn: true,

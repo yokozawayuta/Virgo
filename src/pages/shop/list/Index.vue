@@ -439,6 +439,7 @@ export default {
             dialogState.apiDialogShow = true
           } else {
             ElMessage.success($t('$shop_search_40'))
+            ref.queryData(1, true)
           }
         })
         .finally(() => {

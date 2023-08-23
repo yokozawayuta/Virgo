@@ -99,11 +99,16 @@
         <div class="margin-collapse"></div>
       </template>
     </ChartFrame>
+    <ItemCompare
+      :isShop="true"
+      ref="compareRef"
+      @compare="goToCompare"
+    ></ItemCompare>
   </ResultFrame>
 </template>
 <script>
 import { computed, reactive, toRefs, ref, nextTick } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
 import { debounce } from 'lodash'
@@ -130,6 +135,7 @@ import NDatePicker from 'src/components/form/NDatePicker.vue'
 import NSelect from 'src/components/form/NSelect.vue'
 
 import { getLocal } from '../list/compare/compare'
+import ItemCompare from '../list/compare/itemCompare.vue'
 
 export default {
   components: {
@@ -139,7 +145,8 @@ export default {
     NTable,
     NDatePicker,
     CategoryCascade,
-    NSelect
+    NSelect,
+    ItemCompare
   },
   setup() {
     const route = useRouter()
@@ -167,7 +174,8 @@ export default {
       monthList: [],
       conditionLoading: false,
       tableData: [],
-      breadCrumb: []
+      breadCrumb: [],
+      compareRef: null
     })
     function getShopInfo() {
       const params = {
@@ -279,7 +287,15 @@ export default {
               label: $t('$itemName'),
               width: 70,
               render(h, scope) {
-                return <img src={scope.item_image} width="60" height="60" />
+                return (
+                  <img
+                    src={scope.item_image}
+                    width="60"
+                    height="60"
+                    class="b-pointer"
+                    onClick={() => addItem(scope)}
+                  />
+                )
               }
             },
             {
@@ -338,7 +354,15 @@ export default {
               label: $t('$itemName'),
               width: 70,
               render(h, scope) {
-                return <img src={scope.item_image} width="60" height="60" />
+                return (
+                  <img
+                    src={scope.item_image}
+                    width="60"
+                    height="60"
+                    class="b-pointer"
+                    onClick={() => addItem(scope)}
+                  />
+                )
               }
             },
             {
@@ -478,7 +502,15 @@ export default {
               label: $t('$itemName'),
               width: 70,
               render(h, scope) {
-                return <img src={scope.item_image} width="60" height="60" />
+                return (
+                  <img
+                    src={scope.item_image}
+                    width="60"
+                    height="60"
+                    class="b-pointer"
+                    onClick={() => addItem(scope)}
+                  />
+                )
               }
             },
             {
@@ -558,7 +590,15 @@ export default {
               label: $t('$itemName'),
               minWidth: 70,
               render(h, scope) {
-                return <img src={scope.item_image} width="60" height="60" />
+                return (
+                  <img
+                    src={scope.item_image}
+                    width="60"
+                    height="60"
+                    class="b-pointer"
+                    onClick={() => addItem(scope)}
+                  />
+                )
               }
             },
             {
@@ -816,6 +856,21 @@ export default {
     const submitForm = debounce(function () {
       getData('search', '')
     }, 500)
+
+    function addItem(row) {
+      state.compareRef.addItem(row)
+    }
+
+    const route1 = useRoute()
+    function goToCompare() {
+      router.push({
+        name: 'shopItemCompare',
+        query: {
+          platform_shop_code: route1.query.platform_shop_code,
+          Cpage: route1.query.Cpage
+        }
+      })
+    }
     return {
       ...toRefs(state),
       getAllAuthPro,
@@ -831,7 +886,9 @@ export default {
       headerMethod,
       goToPath,
       getCategory,
-      submitForm
+      submitForm,
+      addItem,
+      goToCompare
     }
   }
 }

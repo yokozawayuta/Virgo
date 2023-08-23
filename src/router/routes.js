@@ -602,7 +602,7 @@ const routes = [
   {
     path: '/error/404',
     name: '404',
-    component: () => import('pages/ErrorNotFoundWithoutBack.vue')
+    component: () => import('pages/ErrorNotFound.vue')
   },
   {
     path: '/:catchAll(.*)*',

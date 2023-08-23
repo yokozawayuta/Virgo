@@ -330,7 +330,8 @@ export default {
       } else {
         const params = {
           Cpage: props.data.info.market,
-          item_keyword_like: encodeURIComponent(row.item_title)
+          item_keyword_like: encodeURIComponent(row.item_title),
+          cid_path: encodeURIComponent(row.platform_cid_path)
         }
         const routeData = router.resolve({
           query: { ...params },
