@@ -170,7 +170,7 @@
           <ChartFrame @download="download" chartId="searchTable">
             <template #title>
               <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
-              <div class="title">{{ $t('$shop_search_11') }}</div>
+              <span class="title">{{ $t('$shop_search_11') }}</span>
             </template>
             <template #btns>
               <NButton

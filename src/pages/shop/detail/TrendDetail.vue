@@ -108,7 +108,7 @@
 </template>
 <script>
 import { computed, reactive, toRefs, ref, nextTick } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
 import { debounce } from 'lodash'
@@ -860,12 +860,14 @@ export default {
     function addItem(row) {
       state.compareRef.addItem(row)
     }
+
+    const route1 = useRoute()
     function goToCompare() {
       router.push({
         name: 'shopItemCompare',
         query: {
-          platform_shop_code: route.query.platform_shop_code,
-          Cpage: route.query.Cpage
+          platform_shop_code: route1.query.platform_shop_code,
+          Cpage: route1.query.Cpage
         }
       })
     }
