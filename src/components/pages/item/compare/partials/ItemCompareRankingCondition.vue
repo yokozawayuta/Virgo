@@ -29,6 +29,8 @@
 import { defineComponent, reactive, toRefs, watch, inject, computed } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { debounce } from 'quasar'
+
 import store from 'src/store/index.js'
 import { getMonthsInRange } from 'src/util/date.js'
 
@@ -107,9 +109,9 @@ export default defineComponent({
     }
     init()
 
-    const emitSearch = () => {
+    const emitSearch = debounce(() => {
       emit('emitSearch')
-    }
+    }, 500)
 
     watch(
       () => state.month,

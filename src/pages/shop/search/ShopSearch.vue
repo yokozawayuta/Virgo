@@ -606,7 +606,7 @@ export default {
           loading.value = false
         }
       }
-    }, 1000)
+    }, 500)
     watch(
       () => loading,
       (newVal, oldVal) => {

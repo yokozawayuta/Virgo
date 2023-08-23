@@ -55,6 +55,8 @@ import {
 } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { debounce } from 'lodash'
+
 import {
   getItemTrendDetail,
   getItemTrackData,
@@ -110,7 +112,7 @@ export default defineComponent({
       passValidate: true
     })
 
-    const fetchDailyData = () => {
+    const fetchDailyData = debounce(() => {
       if (!state.passValidate) {
         return
       }
@@ -139,7 +141,7 @@ export default defineComponent({
           state.loading = false
         })
       fetchDailyTitleData()
-    }
+    }, 500)
 
     const fetchDailyTitleData = () => {
       state.loading2 = true

@@ -1,6 +1,11 @@
 <template>
   <ConditionFrame>
-    <el-form label-position="left">
+    <el-form
+      label-position="left"
+      :model="ruleForm"
+      :rules="rules"
+      ref="formRef"
+    >
       <el-form-item :label="$t('$report')">
         <el-radio-group v-model="condition.reportType">
           <el-radio :label="1">{{ $t('$monthly') }}</el-radio>
@@ -8,8 +13,9 @@
         </el-radio-group>
       </el-form-item>
       <template v-if="condition.reportType == 1">
-        <el-form-item :label="$t('$selectPeriod')">
+        <el-form-item :label="$t('$selectPeriod')" prop="month">
           <DateRange
+            :needError="false"
             v-model:startMonth="condition.startMonth"
             v-model:endMonth="condition.endMonth"
             @update:startMonth="updateStartMonth"
@@ -19,7 +25,7 @@
         </el-form-item>
       </template>
       <template v-else>
-        <el-form-item :label="$t('$selectPeriod')">
+        <el-form-item :label="$t('$selectPeriod')" prop="day">
           <NDatePicker
             v-model="condition.startDate"
             @change="updateStartDate"
@@ -29,9 +35,6 @@
             v-model="condition.endDate"
             @change="updateEndDate"
           ></NDatePicker>
-          <div class="errorMsg errorMsg1 q-ml-md" v-if="!passValidate">
-            {{ $t('$errorMsg') }}
-          </div>
         </el-form-item>
       </template>
       <el-row :gutter="10" class="btn-wrapper">
@@ -41,7 +44,7 @@
             type="default"
             class=""
             colorType="blue"
-            @click="getResult"
+            @click="submitForm('ruleForm')"
           >
             {{ $t('$search') }}
           </NButton>
@@ -52,7 +55,12 @@
 </template>
 
 <script>
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, reactive, toRefs } from 'vue'
+
+import { debounce } from 'lodash'
+
+import { $t } from 'src/boot/i18n'
+import { dateIsSameOrBefore } from 'src/util'
 
 import ConditionFrame from 'src/components/ConditionFrame'
 import DateRange from 'src/components/DateRange.vue'
@@ -81,39 +89,94 @@ export default defineComponent({
   ],
   setup(props, { emit }) {
     const condition = computed(() => props.conditionState)
+    const state = reactive({
+      ruleForm: {
+        startMonth: '',
+        endMonth: '',
+        startDate: '',
+        endDate: ''
+      },
+      formRef: null
+    })
+    const geneValidatePass = (type) => {
+      const validatePass = (rule, value, callback) => {
+        if (condition.value.reportType === 1 && type === 'month') {
+          if (
+            condition.value.startMonth &&
+            condition.value.endMonth &&
+            dateIsSameOrBefore(
+              condition.value.startMonth,
+              condition.value.endMonth
+            )
+          ) {
+            callback()
+          } else {
+            callback(new Error($t('$errorMsg')))
+          }
+        }
+        if (condition.value.reportType !== 1 && type === 'day') {
+          if (
+            condition.value.startDate &&
+            condition.value.endDate &&
+            dateIsSameOrBefore(
+              condition.value.startDate,
+              condition.value.endDate
+            )
+          ) {
+            callback()
+          } else {
+            callback(new Error($t('$errorMsg')))
+          }
+        }
+      }
+      return validatePass
+    }
+    const rules = reactive({
+      day: [{ validator: geneValidatePass('day'), trigger: 'blur' }],
+      month: [{ validator: geneValidatePass('month'), trigger: 'blur' }]
+    })
 
     const updateStartMonth = (month) => {
+      state.formRef.validateField('month')
       emit('update-start-month', month)
     }
 
     const updateEndMonth = (month) => {
+      state.formRef.validateField('month')
       emit('update-end-month', month)
     }
 
     const updateStartDate = (date) => {
+      state.formRef.validateField('day')
       emit('update-start-date', date)
     }
 
     const updateEndDate = (date) => {
+      state.formRef.validateField('day')
       emit('update-end-date', date)
     }
 
     const updateReportType = (type) => {
       emit('update-report-type', type)
     }
-
-    const getResult = () => {
-      emit('get-result')
-    }
-
+    const submitForm = debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          emit('get-result')
+        } catch (error) {}
+      }
+    }, 500)
     return {
       updateStartDate,
       updateStartMonth,
       updateEndDate,
       updateEndMonth,
       updateReportType,
-      getResult,
-      condition
+      submitForm,
+      condition,
+      rules,
+      ...toRefs(state)
     }
   }
 })

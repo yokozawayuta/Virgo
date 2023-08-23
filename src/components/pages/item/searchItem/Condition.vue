@@ -167,7 +167,14 @@
 </template>
 
 <script>
-import { defineComponent, inject, reactive, toRefs, computed } from 'vue'
+import {
+  defineComponent,
+  inject,
+  reactive,
+  toRefs,
+  computed,
+  onMounted
+} from 'vue'
 import { useRoute } from 'vue-router'
 
 import { debounce } from 'lodash'
@@ -313,13 +320,17 @@ export default defineComponent({
           emit('search')
         } catch (error) {}
       }
-    }, 1000)
+    }, 500)
 
     // stat(Old) or statSimple(New)
     const statSimpleController = computed(() =>
       store.getters['example/getAllAuthPro']('StatSimpleController')
     )
-
+    onMounted(() => {
+      if (state.cidPath) {
+        submitForm()
+      }
+    })
     // JANCODE
     const hasJANController = computed(() => {
       let result

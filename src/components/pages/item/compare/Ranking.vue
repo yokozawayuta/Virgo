@@ -50,6 +50,7 @@ export default defineComponent({
     })
 
     const emitSearch = () => {
+      alert(1231)
       emit('emitSearch')
     }
 

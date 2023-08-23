@@ -87,6 +87,7 @@ import { reactive, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import dayjs from 'dayjs'
+import { debounce } from 'lodash'
 
 import { ITEM_URL, getItemTrackData, getItemInfo } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
@@ -229,7 +230,7 @@ function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
   return [1, 1]
 }
 
-function getData(type, info) {
+const getData = debounce(function (type, info) {
   if (!state.passValidate) {
     return
   }
@@ -257,7 +258,7 @@ function getData(type, info) {
       console.warn('invalid type')
       break
   }
-}
+}, 500)
 
 function selectedTrackType() {
   const { label } =

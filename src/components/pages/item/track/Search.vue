@@ -9,7 +9,18 @@
   </div>
 
   <ConditionFrame icon="fas fa-sliders-h">
-    <el-form class="item-form" label-position="left" label-width="70px">
+    <el-form
+      class="item-form"
+      label-position="left"
+      label-width="70px"
+      :model="state.ruleForm"
+      :rules="rules"
+      :ref="
+        (el) => {
+          state.formRef = el
+        }
+      "
+    >
       <el-form-item :label="$t('$trackType')" v-if="!state.more">
         <NSelect
           v-model="state.track_type"
@@ -17,15 +28,12 @@
           class="select-Width1"
         ></NSelect>
       </el-form-item>
-      <el-form-item :label="$t('$logDate')">
+      <el-form-item :label="$t('$logDate')" prop="day">
         <NDatePicker v-model="state.dateStart" :clearable="false"></NDatePicker>
         <span class="b-margin10">&nbsp;〜&nbsp;</span>
         <NDatePicker v-model="state.dateEnd" :clearable="false"></NDatePicker>
-        <div class="errorMsg errorMsg1 q-ml-md" v-if="!state.passValidate">
-          {{ $t('$errorMsg') }}
-        </div>
       </el-form-item>
-      <span @click="getData('search', '')" class="item-search">
+      <span @click="submitForm('ruleForm')" class="item-search">
         {{ $t('$search') }}
       </span>
     </el-form>
@@ -93,16 +101,23 @@
 </template>
 
 <script setup>
-import { reactive, nextTick, watch } from 'vue'
+import { reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import dayjs from 'dayjs'
+import { debounce } from 'lodash'
 
 import { DASHBOARDURL, getDashboardTrackData } from 'src/api/dashboard'
 import { ITEM_URL, getItemTrackData, getItemInfo } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
-import { arrayToString, getAddDate, NDownLoad, usePagination } from 'src/util'
+import {
+  arrayToString,
+  dateIsSameOrBefore,
+  getAddDate,
+  NDownLoad,
+  usePagination
+} from 'src/util'
 
 import ChartFrame from 'src/components/ChartFrame.vue'
 import ConditionFrame from 'src/components/ConditionFrame.vue'
@@ -162,7 +177,31 @@ const state = reactive({
   selectedTrackType: '',
   tableName: [],
   pageSize: 20,
-  passValidate: true
+  ruleForm: {
+    startDate: '',
+    endDate: ''
+  },
+  formRef: null
+})
+const geneValidatePass = (type) => {
+  const validatePass = (rule, value, callback) => {
+    if (type === 'day') {
+      if (
+        state.dateStart &&
+        state.dateEnd &&
+        dateIsSameOrBefore(state.dateStart, state.dateEnd)
+      ) {
+        callback()
+      } else {
+        callback(new Error($t('$errorMsg')))
+      }
+    }
+  }
+  return validatePass
+}
+const rules = reactive({
+  day: [{ validator: geneValidatePass('day'), trigger: 'blur' }],
+  month: [{ validator: geneValidatePass('month'), trigger: 'blur' }]
 })
 state.selectedTrackType = selectedTrackType()
 
@@ -241,9 +280,6 @@ function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
 }
 
 function getData(type, info) {
-  if (!state.passValidate) {
-    return
-  }
   const params = getParams()
 
   state.tableName = tableRow.getTable(params.track_type)
@@ -264,7 +300,6 @@ function getData(type, info) {
       delete params.market
       delete params.catalog_id
       if (route.query.more) {
-        console.log(route.query.more, state.more)
         router.push({
           path: route.path,
           query: { ...params, more: route.query.more }
@@ -297,30 +332,27 @@ function getAllAuthPro(auth) {
   return store.getters['example/getAllAuthPro'](auth)
 }
 
-watch(
-  () => state.dateEnd,
-  () => {
-    validate()
+// watch(
+//   () => state.dateEnd,
+//   () => {
+//     state.formRef.validateField('day')
+//   }
+// )
+// watch(
+//   () => state.dateStart,
+//   () => {
+//     state.formRef.validateField('day')
+//   }
+// )
+const submitForm = debounce(async () => {
+  console.log(state.formRef)
+  if (state.formRef) {
+    try {
+      await state.formRef.validate()
+      getData('search', '')
+    } catch (error) {}
   }
-)
-watch(
-  () => state.dateStart,
-  () => {
-    validate()
-  }
-)
-const validate = () => {
-  nextTick(() => {
-    state.passValidate = true
-    if (state.dateStart && state.dateEnd) {
-      const date1 = new Date(state.dateStart)
-      const date2 = new Date(state.dateEnd)
-      if (Date.parse(date1) > Date.parse(date2)) {
-        state.passValidate = false
-      }
-    }
-  })
-}
+}, 500)
 </script>
 
 <style scoped lang="scss">

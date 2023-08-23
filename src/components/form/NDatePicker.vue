@@ -24,6 +24,10 @@ export default {
   emits: ['update:modelValue'],
   setup(props, { emit }) {
     function changeSelect(value) {
+      if (!value) {
+        console.log(props.modelValue)
+        value = props.modelValue
+      }
       emit('update:modelValue', value)
     }
     const dayRange = getLocal('shop-dateRange').dayRange

@@ -6,7 +6,7 @@
   <ItemCompareSalesChart :loading="loading" @download="emitDownload" />
 </template>
 <script>
-import { defineComponent, reactive, toRefs, watch, inject, nextTick } from 'vue'
+import { defineComponent, reactive, toRefs, inject } from 'vue'
 
 import ItemCompareSalesChart from 'src/components/pages/item/compare/partials/ItemCompareSalesChart.vue'
 import ItemCompareSalesCondition from 'src/components/pages/item/compare/partials/ItemCompareSalesCondition.vue'
@@ -50,14 +50,14 @@ export default defineComponent({
       emit('validate')
     }
 
-    watch(
-      () => state.dateEnd,
-      () => {
-        nextTick(() => {
-          emitSearch()
-        })
-      }
-    )
+    // watch(
+    //   () => state.dateEnd,
+    //   () => {
+    //     nextTick(() => {
+    //       emitSearch()
+    //     })
+    //   }
+    // )
 
     return {
       emitValidate,
