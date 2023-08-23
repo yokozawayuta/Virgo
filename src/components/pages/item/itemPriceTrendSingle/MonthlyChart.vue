@@ -20,7 +20,7 @@
     </template>
     <template #content>
       <div class="chart-title">
-        {{ $t('$monthly') + $t('$salesIndexUnitOfThousandYen') }}
+        {{ $t('$monthly') + $t('$trend_tablep2') }}
       </div>
       <div id="monthly-trend-bar-chart" :style="{ minHeight: '400px' }"></div>
     </template>

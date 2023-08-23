@@ -1,5 +1,5 @@
 <template>
-  <div class="chart-title">{{ $t('$daily') + $t('$salesIndexUnitOfYen') }}</div>
+  <div class="chart-title">{{ $t('$daily') + $t('$trend_tablep2') }}</div>
   <div :id="salesChartId" :style="{ minHeight: '400px' }"></div>
 </template>
 

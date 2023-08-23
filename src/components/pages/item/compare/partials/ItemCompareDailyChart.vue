@@ -83,7 +83,7 @@ export default defineComponent({
     const route = useRoute()
     const state = reactive({
       market: route.query.Cpage || 'rakuten',
-      title: $t('$daily') + $t('$salesIndexUnitOfYen'),
+      title: $t('$daily') + $t('$trend_tablep2'),
       showNoData: false,
       chartId: 'day',
       result: inject('trendDailySales'),
@@ -222,7 +222,7 @@ export default defineComponent({
       mergedOption.yAxis = [
         {
           type: 'value',
-          name: $t('$daily') + $t('$salesIndexUnitOfYen'),
+          name: $t('$daily') + $t('$trend_tablep2'),
           position: 'left',
           nameLocation: 'middle',
           nameGap: 65,

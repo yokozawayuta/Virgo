@@ -1,5 +1,5 @@
 <template>
-  <div class="chart-title">{{ $t('$trend_table4') }}</div>
+  <div class="chart-title">{{ $t('$trend_tablep2') }}</div>
   <div :id="childChartId" :style="{ minHeight: '400px' }"></div>
 </template>
 

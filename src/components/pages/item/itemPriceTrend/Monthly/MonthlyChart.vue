@@ -20,7 +20,7 @@
     </template>
     <template #content>
       <div class="chart-title">
-        {{ $t('$monthly') + $t('$salesIndexUnitOfThousandYen') }}
+        {{ $t('$monthly') + $t('$trend_tablep2') }}
       </div>
       <div id="monthly-trend-bar-chart" :style="{ minHeight: '400px' }"></div>
     </template>
@@ -116,7 +116,7 @@ export default defineComponent({
       yAxis: {
         data: [],
         minInterval: 1,
-        name: $t('$monthly') + $t('$salesIndexUnitOfThousandYen'),
+        name: $t('$monthly') + $t('$trend_tablep2'),
         axisLine: {
           lineStyle: {
             color: '#6E7079'
