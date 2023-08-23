@@ -32,11 +32,14 @@
         </template>
         <template #content>
           <template v-if="!showNoData">
-            <div class="chart-title">{{ title }}</div>
-            <div
-              id="Amazon"
-              :style="{ height: '400px', minHeight: '400px' }"
-            ></div>
+            <div v-loading="loading">
+              <div class="chart-title">{{ title }}</div>
+
+              <div
+                id="Amazon"
+                :style="{ height: '400px', minHeight: '400px' }"
+              ></div>
+            </div>
           </template>
           <div v-else class="showNoData">{{ $t('$noData') }}</div>
         </template>
@@ -72,7 +75,8 @@ export default defineComponent({
     NButton
   },
   props: {
-    data: {}
+    data: {},
+    loading: {}
   },
   emits: ['download'],
   setup(prop, { emit }) {

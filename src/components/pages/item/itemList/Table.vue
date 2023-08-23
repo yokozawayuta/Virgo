@@ -694,7 +694,8 @@ export default defineComponent({
               track_type: 'title',
               value: scope.status?.price_title ? $t('$open') : $t('$close'),
               bool: scope.status?.title_track,
-              type: $t('$nameOmit')
+              type: $t('$nameOmit'),
+              key: scope
             }),
             h(ItemSetTrackItemBtn, {
               market: state.market,
@@ -702,7 +703,8 @@ export default defineComponent({
               track_type: 'price',
               value: scope.status?.price_track ? $t('$open') : $t('$close'),
               bool: scope.status?.price_track,
-              type: $t('$priceOmit')
+              type: $t('$priceOmit'),
+              key: scope
             })
           ])
         }
@@ -1164,9 +1166,6 @@ export default defineComponent({
       )
     }
 
-    const isCancel = () => {
-      return !!route.query?.catalogName
-    }
     const {
       loading,
       curPage,
@@ -1179,12 +1178,8 @@ export default defineComponent({
       step: 1,
       apiFunc: getItemList,
       params,
-      resultFunc: resultFunction,
-      cancelMountedQuery: isCancel()
+      resultFunc: resultFunction
     })
-    if (isCancel) {
-      fetchItemData('search', route.query.catalogName)
-    }
 
     return {
       unescapeHtml,
