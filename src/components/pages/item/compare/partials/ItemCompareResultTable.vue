@@ -3,7 +3,7 @@
     <ChartFrame :chartId="chartId" @resize="resize" :collapse="true">
       <template #title>
         <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
-        {{ $t('$detail') }}
+        売上詳細
       </template>
       <template #btns>
         <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">

@@ -32,11 +32,14 @@
         </template>
         <template #content>
           <template v-if="!showNoData">
-            <div class="chart-title">{{ title }}</div>
-            <div
-              id="Amazon"
-              :style="{ height: '400px', minHeight: '400px' }"
-            ></div>
+            <div v-loading="loading">
+              <div class="chart-title">{{ title }}</div>
+
+              <div
+                id="Amazon"
+                :style="{ height: '400px', minHeight: '400px' }"
+              ></div>
+            </div>
           </template>
           <div v-else class="showNoData">{{ $t('$noData') }}</div>
         </template>
@@ -72,14 +75,15 @@ export default defineComponent({
     NButton
   },
   props: {
-    data: {}
+    data: {},
+    loading: {}
   },
   emits: ['download'],
   setup(prop, { emit }) {
     const route = useRoute()
     const state = reactive({
       market: route.query.Cpage || 'rakuten',
-      title: $t('$daily') + $t('$salesIndexUnitOfYen'),
+      title: $t('$daily') + $t('$trend_tablep2'),
       showNoData: false,
       chartId: 'day',
       result: inject('trendDailySales'),
@@ -218,7 +222,7 @@ export default defineComponent({
       mergedOption.yAxis = [
         {
           type: 'value',
-          name: $t('$daily') + $t('$salesIndexUnitOfYen'),
+          name: $t('$daily') + $t('$trend_tablep2'),
           position: 'left',
           nameLocation: 'middle',
           nameGap: 65,

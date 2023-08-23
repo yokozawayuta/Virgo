@@ -409,7 +409,7 @@ export const dashboardLineOption = function (data, categoryTitle) {
     grid: {
       left: 120,
       right: '4%',
-      bottom: '60'
+      bottom: '80'
     },
     tooltip: {
       trigger: 'axis',

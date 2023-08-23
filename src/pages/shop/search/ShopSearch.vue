@@ -787,9 +787,7 @@ export default {
       // open()
       state.categoryRef
         .init()
-        .then(() => {
-          queryData(1, true)
-        })
+        .then(() => {})
         .finally(() => {
           // close()
         })

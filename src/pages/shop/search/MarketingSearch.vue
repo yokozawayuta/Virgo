@@ -1146,7 +1146,6 @@ export default {
       initOptions()
         .then(() => {
           initCondition()
-          queryData(1, true)
         })
         .finally(() => {
           // close()
