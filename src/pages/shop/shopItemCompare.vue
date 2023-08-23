@@ -48,7 +48,7 @@ export default {
       },
       { title: $t('$shopAnalysis') },
       { title: $t('$shop_all'), path: 'list' },
-      { title: $t('$pastData') }
+      { title: $t('$compareItem') }
     )
     if (state.platform_shop_code) {
       if (getShopSession(state.platform_shop_code)) {
