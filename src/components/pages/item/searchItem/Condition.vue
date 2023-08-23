@@ -135,6 +135,7 @@
           <NInput
             v-model="price1"
             class="userInput"
+            @input="formatterNum('price1')"
             @focus="handleValidate(price1)"
             :style="`width:${formSize * 1}px`"
             name="price1"
@@ -143,6 +144,7 @@
           <NInput
             v-model="price2"
             class="userInput"
+            @input="formatterNum('price2')"
             @focus="handleValidate(price2)"
             :style="`width:${formSize * 1}px`"
             name="price2"
@@ -175,6 +177,7 @@
           <NInput
             v-model="sale1"
             class="userInput"
+            @input="formatterNum('sale1')"
             @focus="handleValidate(sale1)"
             :style="`width:${formSize * 1}px`"
             name="sale1"
@@ -183,6 +186,7 @@
           <NInput
             v-model="sale2"
             class="userInput"
+            @input="formatterNum('sale2')"
             @focus="handleValidate(sale2)"
             :style="`width:${formSize * 1}px`"
             name="sale2"
@@ -644,7 +648,9 @@ export default defineComponent({
         initGenre(checkEncoded(route.query.cid_path))
       }
     })
-
+    function formatterNum(key) {
+      state[key] = (state[key] + '').replace(/\D/g, '')
+    }
     return {
       search,
       onChangeLv1Selector,
@@ -655,6 +661,7 @@ export default defineComponent({
       handleValidate,
       hasJANController,
       statSimpleController,
+      formatterNum,
       ...toRefs(state)
     }
   }
