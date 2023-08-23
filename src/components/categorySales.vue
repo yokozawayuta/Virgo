@@ -2,7 +2,7 @@
   <el-row v-for="(item, index) in categoryList" :key="index">
     <el-select
       v-model="item.cidPath"
-      @change="changeCategoey(item.cidPath, item.list, item.level)"
+      @change="changeCategory(item.cidPath, item.list, item.level)"
       :disabled="disabled"
     >
       <el-option
@@ -197,7 +197,7 @@ export default {
         })
         .catch(() => {})
     }
-    async function changeCategoey(cidPath, list, level) {
+    async function changeCategory(cidPath, list, level) {
       state.disabled = true
       emit('callback', cidPath, '', false)
       state.categoryList.splice(level, state.categoryList.length)
@@ -243,14 +243,14 @@ export default {
       emit('callback', cidPath, titleChart, false)
     }
 
-    async function changeCategoeyByLevel(cid, level) {
-      await changeCategoey(cid, state.categoryList[level - 1].list, level)
+    async function changeCategoryByLevel(cid, level) {
+      await changeCategory(cid, state.categoryList[level - 1].list, level)
     }
 
     return {
       ...toRefs(state),
-      changeCategoey,
-      changeCategoeyByLevel
+      changeCategory,
+      changeCategoryByLevel
     }
   }
 }

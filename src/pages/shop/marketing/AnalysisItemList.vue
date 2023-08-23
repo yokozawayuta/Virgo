@@ -10,7 +10,7 @@
         <el-input
           v-model="item_title"
           class="shop-input"
-          :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"
+          :placeholder="market === 'amazon' ? $t('$shop_placeholder_asin') : ''"
         ></el-input>
       </el-form-item>
       <el-form-item :label="$t('$shop_ads_type')">
@@ -59,7 +59,7 @@
             :headerMethod="headerMethod"
           ></NTable>
         </div>
-        <div class=".shop-pagination-contentt">
+        <div class=".shop-pagination-content">
           <el-pagination
             background
             layout="prev, pager, next"

@@ -86,7 +86,7 @@
             :defaultSort="defaultSort"
           ></NTable>
         </div>
-        <div class=".shop-pagination-contentt">
+        <div class=".shop-pagination-content">
           <el-pagination
             background
             layout="prev, pager, next"
@@ -691,7 +691,7 @@ export default {
                 return (
                   <span>
                     <span>{$t('$hotShop_table14')}</span>
-                    <Tooltip msg={$t('$stat_sales_tootip')}></Tooltip>
+                    <Tooltip msg={$t('$stat_sales_tooltip')}></Tooltip>
                   </span>
                 )
               }

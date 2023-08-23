@@ -16,7 +16,7 @@
     <div
       :class="[tab === 'shop' ? 'stat-tab-active' : '', 'stat-tab']"
       @click="switchTab('shop')"
-      v-if="shopAnalysisVisiable"
+      v-if="shopAnalysisVisible"
     >
       <font-awesome-icon :icon="['fas', 'shop']" class="b-mr-5" />
       {{ $t('$shopGrowthLoss') }}
@@ -317,7 +317,7 @@ export default defineComponent({
     function getAllAuthEnt(auth) {
       return store.getters['example/getAllAuthEnt'](auth)
     }
-    const shopAnalysisVisiable = computed(
+    const shopAnalysisVisible = computed(
       () =>
         getAllAuthEnt('RakutenPage') ||
         getAllAuthEnt('YahooPage') ||
@@ -340,7 +340,7 @@ export default defineComponent({
       handleJump,
       handleChartSearchNext,
       switchTab,
-      shopAnalysisVisiable,
+      shopAnalysisVisible,
       clearResult
     }
   }

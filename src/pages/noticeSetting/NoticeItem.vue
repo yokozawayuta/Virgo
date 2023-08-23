@@ -1,6 +1,6 @@
 <template>
   <div
-    class="b-flex b-row-nowarp b-align-center b-space-between container"
+    class="b-flex b-row-nowrap b-align-center b-space-between container"
     style="height: 23px"
   >
     <div class="title">
@@ -14,11 +14,11 @@
   </div>
   <div class="cateSelect">
     <el-select
-      v-model="catelog"
+      v-model="catalog"
       :key="reload"
       placeholder="Select"
       class="big"
-      @change="getItemData('catelog')"
+      @change="getItemData('catalog')"
     >
       <el-option
         v-for="(item, index) in cateList"
@@ -28,15 +28,15 @@
       />
     </el-select>
     <el-select
-      v-if="catelog?.child?.length > 0"
+      v-if="catalog?.child?.length > 0"
       :key="reload"
-      v-model="catelog2"
+      v-model="catalog2"
       placeholder="Select"
       size="large"
-      @change="getItemData('catelog')"
+      @change="getItemData('catalog')"
     >
       <el-option
-        v-for="(item, index) in catelog.child"
+        v-for="(item, index) in catalog.child"
         :key="index"
         :label="item.value"
         :value="item.key"
@@ -45,7 +45,7 @@
   </div>
   <div>
     <p class="notice">{{ $t('$itemNotice') }}</p>
-    <div class="b-flex b-row-nowarp b-align-center b-space-between">
+    <div class="b-flex b-row-nowrap b-align-center b-space-between">
       <span>
         <normal-btn
           :label="$t('$addUpdate')"
@@ -57,12 +57,12 @@
         <normal-btn
           :label="$t('$delete')"
           iconLeft="fas fa-minus-circle"
-          :disabled="showCancle"
+          :disabled="showCancel"
           class="blueBtn q-ml-md"
-          @click="!showCancle ? (relieve = true) : ''"
+          @click="!showCancel ? (relieve = true) : ''"
         ></normal-btn>
       </span>
-      <span class="b-flex b-row-nowarp b-align-center b-justify-start">
+      <span class="b-flex b-row-nowrap b-align-center b-justify-start">
         <el-input
           :placeholder="$t('$itemNameOrUrl')"
           v-model="params.title"
@@ -223,14 +223,14 @@ export default defineComponent({
       reload: false,
       dialogShow: false,
       relieve: false,
-      catelog: {},
-      catelog2: '',
+      catalog: {},
+      catalog2: '',
       tableName: [],
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       notice: 'price_num',
       price: '',
       priceError: false,
-      showCancle: true,
+      showCancel: true,
       percent: '',
       percentError: false,
       title: '',
@@ -418,7 +418,7 @@ export default defineComponent({
                       ? $t('$amazon')
                       : state.market === 'yahoo'
                       ? $t('$yahoo')
-                      : $t('$rakuten')) + $t('$salesTootip')
+                      : $t('$rakuten')) + $t('$salesTooltip')
                   }
                 ></Tooltip>
               </div>
@@ -673,23 +673,23 @@ export default defineComponent({
           cateList.value = res.data.data.catalog
           if (!flag) {
             if (cateList.value?.length > 0) {
-              state.catelog = cateList.value[0]
+              state.catalog = cateList.value[0]
             }
-            if (state.catelog?.child?.length > 0) {
-              state.catelog2 = state.catelog.child[0].key
+            if (state.catalog?.child?.length > 0) {
+              state.catalog2 = state.catalog.child[0].key
             }
             params.value.catalog_id =
-              state.catelog?.child?.length > 0
-                ? state.catelog2
-                : state.catelog.key
+              state.catalog?.child?.length > 0
+                ? state.catalog2
+                : state.catalog.key
           } else {
             cateList.value.forEach((item) => {
-              if (item.key === state.catelog.key) {
-                state.catelog = item
-                if (state.catelog?.child?.length > 0) {
-                  state.catelog.child?.forEach((item) => {
-                    if (item.key === state.catelog2.key) {
-                      state.catelog2 = item.key
+              if (item.key === state.catalog.key) {
+                state.catalog = item
+                if (state.catalog?.child?.length > 0) {
+                  state.catalog.child?.forEach((item) => {
+                    if (item.key === state.catalog2.key) {
+                      state.catalog2 = item.key
                     }
                   })
                 }
@@ -708,12 +708,12 @@ export default defineComponent({
         params.value.order_type = info.order === 'descending' ? 'desc' : 'asc'
         defaultSort.value.prop = info.prop
         defaultSort.value.order = info.order
-      } else if (type === 'catelog') {
+      } else if (type === 'catalog') {
         params.value.catalog_id =
-          state.catelog?.child?.length > 0 ? state.catelog2 : state.catelog.key
+          state.catalog?.child?.length > 0 ? state.catalog2 : state.catalog.key
       }
       state.selectData = []
-      state.showCancle = true
+      state.showCancel = true
       queryData(1, true)
     }
 
@@ -781,7 +781,7 @@ export default defineComponent({
       () => pageSize.value,
       (newVal, oldVal) => {
         state.selectData = []
-        state.showCancle = true
+        state.showCancel = true
       },
       {
         deep: true
@@ -791,7 +791,7 @@ export default defineComponent({
       () => curPage.value,
       (newVal, oldVal) => {
         state.selectData = []
-        state.showCancle = true
+        state.showCancel = true
       },
       {
         deep: true
@@ -800,10 +800,10 @@ export default defineComponent({
     // table勾选回调
     function checkSelect(data) {
       state.selectData = data
-      state.showCancle = true
+      state.showCancel = true
       state.selectData.forEach((item) => {
         if (item.status.notification) {
-          state.showCancle = false
+          state.showCancel = false
         }
       })
     }

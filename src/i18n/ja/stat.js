@@ -197,15 +197,15 @@ export default {
   $stat_shopSituation: 'ジャンル情勢',
   $stat_shopScale: 'ジャンル規模',
   $stat_hotItem: '人気商品',
-  $stat_hotItem_tootip:
+  $stat_hotItem_tooltip:
     '同一商品でも、販売者が異なる場合は別項目として一覧に表示されます。',
   $stat_hotShop: '人気ショップ',
   $stat_shopPrice: 'ジャンル価格分布',
   $stat_janHotItem: 'JAN別人気商品',
-  $stat_janHotItem_tootip:
+  $stat_janHotItem_tooltip:
     'JANコード別にまとめた商品一覧になります。JANコードが設定されていない場合は一覧に表示されません。',
   $stat_asinHotItem: 'ASIN別人気商品',
-  $stat_asinHotItem_tootip: 'ASINコード毎にまとめた商品一覧になります。',
+  $stat_asinHotItem_tooltip: 'ASINコード毎にまとめた商品一覧になります。',
   $stat_stat: '業種分析',
   $stat_show_category: '表示条件',
   $stat_min: '最小値',
@@ -302,7 +302,7 @@ export default {
   $stat_sure_add: '追加しますか？',
   $stat_add_shop: '既に登録済みの店舗',
   $stat_shopAnalysis: 'ショップ分析',
-  $stat_shopAnalysis_tootip: 'ご契約が必要です。お問い合わせください。',
+  $stat_shopAnalysis_tooltip: 'ご契約が必要です。お問い合わせください。',
   $stat_shop_analysis: '[ショップ分析：XX 店舗]',
   $stat_add_shop_num: '追加可能な店舗数',
   $stat_add_shop_analysis_num: '[ショップ分析を：XX 店舗]',
@@ -328,15 +328,15 @@ export default {
   $stat_item_history: '商品名履歴',
   $stat_all: '全体',
 
-  $stat_brand_tootip:
+  $stat_brand_tooltip:
     'こちらのブランド名は、Amazonの商品ページの記載内容より取得したものです',
   $stat_category_constitute: 'ジャンルー構成',
-  $stat_category_tootip:
+  $stat_category_tooltip:
     '表示されている数値は、期間選択、メーカー、ショップ、価格等の条件組み合わせには一部対応しておりません。',
-  $stat_category_tootip1:
+  $stat_category_tooltip1:
     '入力された検索キーワードの対象商品が、どのカテゴリに多いかを判断するための参考数字としてご利用下さい。',
   $stat_info: '詳細',
-  $stat_sales_tootip:
+  $stat_sales_tooltip:
     '楽天のランキング順位、レビュー数、価格、トレンドから算出した過去の売上推定値です',
   $stat_sales_share: '売上シェア率',
   $stat_num_share: '販売量シェア率',

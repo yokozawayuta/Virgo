@@ -349,7 +349,6 @@ export default {
       } else {
         return false
       }
-      console.log(diff)
       if (diff > weekDay) {
         return false
       } else {

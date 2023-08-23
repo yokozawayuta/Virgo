@@ -8,7 +8,7 @@
         <el-select
           style="width: 110px"
           v-model="condition.market"
-          v-if="authVisiableMap.get('amazontree').value"
+          v-if="authVisibleMap.get('amazontree').value"
         >
           <el-option
             v-for="item in amazontreeOptions"
@@ -67,7 +67,7 @@
       </div>
     </div>
 
-    <div v-if="authVisiableMap.get('date').value" class="q-mt-md">
+    <div v-if="authVisibleMap.get('date').value" class="q-mt-md">
       <p>
         <q-icon name="fas fa-calendar-alt"></q-icon>
         {{ $t('$condition9') }}
@@ -80,7 +80,7 @@
       />
     </div>
 
-    <div v-if="authVisiableMap.get('maker').value" class="q-mt-md">
+    <div v-if="authVisibleMap.get('maker').value" class="q-mt-md">
       <p>{{ $t('$condition10') }}</p>
       <div class="b-flex b-align-center">
         <el-select
@@ -109,7 +109,7 @@
         </div>
       </div>
     </div>
-    <div v-if="authVisiableMap.get('shop').value" class="q-mt-md">
+    <div v-if="authVisibleMap.get('shop').value" class="q-mt-md">
       <p>{{ $t('$condition11') }}</p>
       <div class="b-flex b-align-center">
         <el-select
@@ -142,7 +142,7 @@
       </div>
     </div>
 
-    <div v-if="authVisiableMap.get('price').value" class="q-mt-md">
+    <div v-if="authVisibleMap.get('price').value" class="q-mt-md">
       <p>{{ $t('$condition12') }}</p>
       <el-input
         v-model="condition.price_start"
@@ -156,7 +156,7 @@
       <div class="errorMsg" v-if="!passValidate">{{ $t('$condition34') }}</div>
     </div>
 
-    <div v-if="authVisiableMap.get('gender').value" class="q-mt-md">
+    <div v-if="authVisibleMap.get('gender').value" class="q-mt-md">
       <p>{{ $t('$condition21') }}</p>
       <el-select v-model="condition.gender" placeholder=" ">
         <el-option :label="$t('$condition22')" :value="0" />
@@ -168,7 +168,7 @@
     <!--  算法权限，后端返回 选项值？ -->
     <div
       v-if="
-        authVisiableMap.get('calculation').value &&
+        authVisibleMap.get('calculation').value &&
         calculationMap.get(market).list.length > 1
       "
       class="q-mt-md"
@@ -391,10 +391,10 @@ export default {
 
     function initCondition(force = 0) {
       if (!force) {
-        if (authVisiableMap.get('gender').value) {
+        if (authVisibleMap.get('gender').value) {
           condition.value.gender = condition.value.gender || 0
         }
-        if (authVisiableMap.get('date').value) {
+        if (authVisibleMap.get('date').value) {
           if (!condition.value.date_start) {
             if (state.monthOption.length >= 6 && props.type === 'pro') {
               condition.value.date_start =
@@ -408,7 +408,7 @@ export default {
             condition.value.date_end ||
             state.monthOption[state.monthOption.length - 1]
         }
-        if (authVisiableMap.get('calculation').value) {
+        if (authVisibleMap.get('calculation').value) {
           condition.value.calculation =
             condition.value.calculation ||
             calculationMap.get(props.market).default
@@ -418,11 +418,11 @@ export default {
           delete condition.value[key]
         })
 
-        if (authVisiableMap.get('gender').value) {
+        if (authVisibleMap.get('gender').value) {
           condition.value.gender = 0
         }
 
-        if (authVisiableMap.get('date').value) {
+        if (authVisibleMap.get('date').value) {
           if (state.monthOption.length >= 6) {
             condition.value.date_start =
               state.monthOption[state.monthOption.length - 6]
@@ -433,7 +433,7 @@ export default {
           condition.value.date_end =
             state.monthOption[state.monthOption.length - 1]
         }
-        if (authVisiableMap.get('calculation').value) {
+        if (authVisibleMap.get('calculation').value) {
           condition.value.calculation = calculationMap.get(
             props.market
           ).list[0].value
@@ -537,7 +537,7 @@ export default {
       }
     }
 
-    const authVisiableMap = new Map([
+    const authVisibleMap = new Map([
       [
         'calculation',
         computed(
@@ -1424,7 +1424,7 @@ export default {
       expandFunc,
       calculationMap,
       condition,
-      authVisiableMap,
+      authVisibleMap,
       updateShopValue,
       remoteShop,
       remoteMaker,

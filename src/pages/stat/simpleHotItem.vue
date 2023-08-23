@@ -161,7 +161,7 @@ export default {
           render(h, scope) {
             return (
               <div style="display:flex;flex-flow: column; alige-item: flex-start;justify-content:flex-start;">
-                <div style="display:flex;flex-flow: row nowarp; alige-item: flex-start;justify-content:flex-start;">
+                <div style="display:flex;flex-flow: row nowrap; alige-item: flex-start;justify-content:flex-start;">
                   <img src={scope.item_image} width="60" height="60" />
                   <a
                     style="margin-left: 20px;flex:1;width:0;"
@@ -223,7 +223,7 @@ export default {
                 <Tooltip
                   msg={
                     state.market === 'rakuten'
-                      ? $t('$stat_sales_tootip')
+                      ? $t('$stat_sales_tooltip')
                       : state.market === 'yahoo'
                       ? $t('$shop_detail_5')
                       : $t('$shop_detail_amazon')
@@ -336,7 +336,7 @@ export default {
                 <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
                   <input type="checkbox" disabled={true}></input>
                   <span>{$t('$stat_shopAnalysis')}</span>
-                  <Tooltip msg={$t('$stat_shopAnalysis_tootip')}></Tooltip>
+                  <Tooltip msg={$t('$stat_shopAnalysis_tooltip')}></Tooltip>
                 </div>
               )
             }

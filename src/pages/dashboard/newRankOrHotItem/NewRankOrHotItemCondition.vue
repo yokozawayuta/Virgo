@@ -46,7 +46,7 @@
             <span>{{ $t('$dashboard_newItem_10') }}</span>
             <Tooltip
               :msg="$t('$dashboard_newItem_11')"
-              class="conidtion-tootip"
+              class="condition-tooltip"
             ></Tooltip>
           </span>
         </template>
@@ -93,7 +93,7 @@
               {{ $t('$dashboard_newItem_15') }}
               <Tooltip
                 :msg="$t('$dashboard_newItem_16')"
-                class="conidtion-tootip"
+                class="condition-tooltip"
               ></Tooltip>
             </span>
           </span>
@@ -393,15 +393,17 @@ export default {
 :deep(.condition-input2) {
   width: 170px !important;
 }
+
 .question-mark {
+  background: url('src/assets/img/question-mark.png') no-repeat;
+  cursor: pointer;
   display: inline-block;
-  width: 19px;
   height: 22px;
   margin: 0 -4px;
-  background: url(src/assets/img/question-mark.png) no-repeat;
-  cursor: pointer;
   vertical-align: middle;
+  width: 19px;
 }
+
 .height-label {
   display: inline-block;
   line-height: 18px;

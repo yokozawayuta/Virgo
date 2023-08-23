@@ -179,7 +179,7 @@ export default {
     }
 
     async function resetBreadcrumb(item) {
-      await categoryRef.value.changeCategoeyByLevel(item.cid, item.level)
+      await categoryRef.value.changeCategoryByLevel(item.cid, item.level)
       fakeSearch()
     }
 
@@ -237,7 +237,7 @@ export default {
     }
 
     async function searchNext(cid) {
-      await categoryRef.value.changeCategoeyByLevel(
+      await categoryRef.value.changeCategoryByLevel(
         cid,
         (cid + '').split('@').length - 2
       )

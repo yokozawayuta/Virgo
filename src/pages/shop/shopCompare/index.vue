@@ -25,7 +25,7 @@
         >
           <font-awesome-icon :icon="item.icon" class="b-mr-5" />
           {{ item.name }}
-          <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
+          <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
         </div>
       </div>
       <div class="tab-contents">

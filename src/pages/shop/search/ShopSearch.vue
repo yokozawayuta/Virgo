@@ -110,7 +110,7 @@
               <NButton
                 colorType="white"
                 class="btn-margin-left"
-                @click="hanldeDownload('xls')"
+                @click="handleDownload('xls')"
                 v-if="!getAllAuthPro('CsvDownloadForbidden')"
               >
                 <q-icon name="fas fa-download"></q-icon>
@@ -119,7 +119,7 @@
               <NButton
                 colorType="white"
                 class="btn-margin-left"
-                @click="hanldeDownload('csv')"
+                @click="handleDownload('csv')"
                 v-if="!getAllAuthPro('CsvDownloadForbidden')"
               >
                 <q-icon name="fas fa-download"></q-icon>
@@ -189,7 +189,7 @@
               </span>
               {{ $t('$shop_search_17') }}
             </p>
-            <p style="marign-bottom: none">
+            <p style="margin-bottom: none">
               {{ $t('$shop_search_48') }}
               <br />
               ({{ $t('$shop_search_19') }}
@@ -523,7 +523,7 @@ export default {
                   disabled={true}
                   class="table-checkbox"
                 ></input>
-                <Tooltip msg={$t('$stat_shopAnalysis_tootip')}></Tooltip>
+                <Tooltip msg={$t('$stat_shopAnalysis_tooltip')}></Tooltip>
               </div>
             )
           }
@@ -760,7 +760,7 @@ export default {
       cancelDialog('dialogShow')
     }
 
-    function hanldeDownload(type) {
+    function handleDownload(type) {
       const param = {
         ...state.mixParams,
         dl_type: type
@@ -823,7 +823,7 @@ export default {
       cancelDialog,
       addNoticeShop,
       rules,
-      hanldeDownload,
+      handleDownload,
       goToPath,
       getAllAuthPro,
       scrollIntoView,

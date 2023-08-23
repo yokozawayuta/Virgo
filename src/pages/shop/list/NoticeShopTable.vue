@@ -18,7 +18,7 @@
       <NButton
         colorType="white"
         class="btn-margin-left"
-        @click="hanldeDownload('xls')"
+        @click="handleDownload('xls')"
         v-if="!getAllAuthPro('CsvDownloadForbidden')"
       >
         <q-icon name="fas fa-download"></q-icon>
@@ -27,7 +27,7 @@
       <NButton
         colorType="white"
         class="btn-margin-left"
-        @click="hanldeDownload('csv')"
+        @click="handleDownload('csv')"
         v-if="!getAllAuthPro('CsvDownloadForbidden')"
       >
         <q-icon name="fas fa-download"></q-icon>
@@ -514,7 +514,7 @@ export default {
         resultFunc
       })
 
-    function hanldeDownload(type) {
+    function handleDownload(type) {
       const params = {
         ...conditionState,
         dl_type: type
@@ -653,7 +653,7 @@ export default {
       curPage,
       pageSize,
       totalNum,
-      hanldeDownload,
+      handleDownload,
       emitDelete,
       showOrder,
       handleSort,

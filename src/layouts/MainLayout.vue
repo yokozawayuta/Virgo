@@ -114,7 +114,7 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="getAllAuthOther('recommandVisiable')"
+                v-if="getAllAuthOther('recommandVisible')"
               >
                 <a :href="url.url26" target="_blank" class="noDecoration">
                   お薦め購入内容
@@ -125,7 +125,7 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="getAllAuthOther('priceSimulationVisiable')"
+                v-if="getAllAuthOther('priceSimulationVisible')"
               >
                 <a :href="url.url27" target="_blank" class="noDecoration">
                   価格シミュレーション
@@ -136,7 +136,7 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="getAllAuthOther('addPriceSimulationVisiable')"
+                v-if="getAllAuthOther('addPriceSimulationVisible')"
               >
                 <a :href="url.url28" target="_blank" class="noDecoration">
                   追加購入
@@ -147,7 +147,7 @@
                 v-close-popup
                 class="mqitem"
                 v-if="
-                  getAllAuthOther('casestudyVisiable') &&
+                  getAllAuthOther('casestudyVisible') &&
                   $route.fullPath.indexOf('/growth') > -1
                 "
               >
@@ -159,7 +159,7 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="getAllAuthOther('noticeVisiable')"
+                v-if="getAllAuthOther('noticeVisible')"
               >
                 <a :href="url.url30" target="_blank" class="noDecoration">
                   お知らせ

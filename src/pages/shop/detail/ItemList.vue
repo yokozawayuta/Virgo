@@ -24,7 +24,7 @@
         <el-input
           v-model="itemTitle"
           class="shop-input"
-          :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"
+          :placeholder="market === 'amazon' ? $t('$shop_placeholder_asin') : ''"
         ></el-input>
       </el-form-item>
       <span @click="submit" class="shop-search">
@@ -72,7 +72,7 @@
             :headerMethod="headerMethod"
           ></NTable>
         </div>
-        <div class=".shop-pagination-contentt" v-if="tableData.length > 0">
+        <div class=".shop-pagination-content" v-if="tableData.length > 0">
           <el-pagination
             background
             layout="prev, pager, next"

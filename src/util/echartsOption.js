@@ -440,7 +440,7 @@ export const dashboardLineOption = function (data, categoryTitle) {
           ${str1}
           </tbody>
         </table>
-       
+
         `
 
         return str
