@@ -332,7 +332,7 @@ export default defineComponent({
               style: { cursor: 'unset', color: '#333' },
               linkName: '',
               linkParam: { catalogId: props.catalogId },
-              title: $t('$pastData')
+              title: $t('$compareItem')
             }
           )
           break

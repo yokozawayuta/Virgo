@@ -1,6 +1,6 @@
 <template>
   <div>
-    <ChartFrame @download="emitDownload">
+    <ChartFrame @download="emitDownload" :collapse="true">
       <template #title>
         <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ $t('$trend_table6') }}
