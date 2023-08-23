@@ -341,7 +341,7 @@ export default {
                               }
                             }
                           }
-                          linkTo('itemListTrack', {}, query())
+                          linkTo('itemListTracks', {}, query())
                         }
                       },
                       scope?.category[item]
