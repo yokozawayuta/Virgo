@@ -22,6 +22,8 @@
 import { defineComponent, reactive, toRefs, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
+import { debounce } from 'lodash'
+
 import { $t } from 'src/boot/i18n'
 export default defineComponent({
   name: 'FilterForm',
@@ -63,7 +65,7 @@ export default defineComponent({
       state.beforeKey = e.key
     }
 
-    const handleFilterItem = (name) => {
+    const handleFilterItem = debounce((name) => {
       const asinPattern = /^[A-Z0-9]{10}$/
       const isAsin = asinPattern.test(state.filterWordRef)
       if (isAsin) {
@@ -79,7 +81,7 @@ export default defineComponent({
           query: urlParams.value
         })
       }
-    }
+    }, 500)
 
     const removeProtocol = (word) => {
       let str

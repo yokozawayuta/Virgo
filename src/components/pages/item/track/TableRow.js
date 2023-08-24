@@ -226,8 +226,9 @@ class TableRow {
   _oldPrice() {
     return {
       label: $t('$oldPrice'),
-      width: 'auto',
-      minWidth: 35,
+      minWidth: 80,
+      fitColumn: true,
+      align: 'right',
       render: (h, scope) => numFormat(scope.pre_price)
     }
   }
@@ -236,7 +237,9 @@ class TableRow {
     return {
       label: $t('$newPrice'),
       width: 'auto',
-      minWidth: 35,
+      minWidth: 80,
+      fitColumn: true,
+      align: 'right',
       render: (h, scope) => {
         const isUpper = scope.after_price * 1 > scope.pre_price * 1
         const iconClass = isUpper

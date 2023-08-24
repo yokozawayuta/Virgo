@@ -22,6 +22,7 @@ import { defineComponent, reactive, toRefs, inject } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
+import { debounce } from 'lodash'
 
 import {
   noticeItemByUrl,
@@ -59,7 +60,7 @@ export default defineComponent({
       }
     }
 
-    const addItemByURL = () => {
+    const addItemByURL = debounce(() => {
       const asinPattern = /^[A-Z0-9]{10}$/
       const lowerCaseAsinPattern = /^[a-z0-9]{10}$/
       const pattern = /^https?:\/\/.*$/
@@ -110,7 +111,7 @@ export default defineComponent({
       } else {
         ElMessage.error($t('$textIsInvalid'))
       }
-    }
+    }, 500)
 
     const doNoticeItemByUrl = () => {
       noticeItemByUrl({

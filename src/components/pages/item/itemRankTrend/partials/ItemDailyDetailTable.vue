@@ -157,7 +157,11 @@ export default defineComponent({
           }
         })
       })
-      table.push({ label: $t('$price2'), prop: 'price' })
+      table.push({
+        label: $t('$price2'),
+        prop: 'price',
+        align: 'right'
+      })
       table.push({
         label: $t('$point'),
         prop: 'point',

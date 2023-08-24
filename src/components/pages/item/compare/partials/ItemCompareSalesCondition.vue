@@ -86,7 +86,7 @@ export default defineComponent({
       }
       emit('emitSearch')
     }, 500)
-
+    emitSearch()
     const validate = () => {
       nextTick(() => {
         state.passValidate = true

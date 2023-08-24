@@ -311,6 +311,7 @@ export default defineComponent({
         const template = {
           label: monthsObject[month],
           width: 100,
+          align: 'right',
           prop: month
         }
         all.push(template)
@@ -410,21 +411,15 @@ export default defineComponent({
         }
       }
     }
-
-    let setted = false
     watch(
       () => state.result,
       () => {
         if (state.result) {
-          i = 0
-          if (!setted) {
-            state.tableData = generateData()
-            state.tableName = generateName()
-            nextTick(() => {
-              checkFiveCheckbox()
-            })
-          }
-          setted = true
+          state.tableData = generateData()
+          state.tableName = generateName()
+          nextTick(() => {
+            checkFiveCheckbox()
+          })
         }
       }
     )

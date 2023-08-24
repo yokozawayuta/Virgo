@@ -189,7 +189,9 @@ export default defineComponent({
         label: $t('$shop_now_item_price'),
         prop: 'price',
         width: 'auto',
-        minWidth: 35,
+        align: 'right',
+        fitColumn: true,
+        minWidth: 100,
         render: (h, scope) => numFormat(scope.price)
       },
       adjustDate: {

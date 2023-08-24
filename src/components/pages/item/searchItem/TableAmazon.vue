@@ -317,8 +317,10 @@ export default defineComponent({
         },
         {
           label: $t('$price3'),
-          minWidth: 60,
+          width: 44,
           prop: 'price',
+          align: 'right',
+          fitColumn: true,
           sortable: 'custom',
           render(_, scope) {
             const price = scope.price <= 0 ? '-' : numFormat(scope.price)
@@ -365,7 +367,8 @@ export default defineComponent({
               children: [
                 {
                   label: $t('$sales'),
-                  width: 40,
+                  width: 70,
+                  align: 'right',
                   prop: 'last_7_sales',
                   sortable: 'custom',
                   fitColumn: true,
@@ -375,7 +378,8 @@ export default defineComponent({
                 },
                 {
                   label: $t('$quantity'),
-                  width: 26,
+                  width: 70,
+                  align: 'right',
                   prop: 'last_7_num',
                   sortable: 'custom',
                   fitColumn: true,
@@ -421,7 +425,8 @@ export default defineComponent({
               children: [
                 {
                   label: $t('$sales'),
-                  width: 40,
+                  width: 70,
+                  align: 'right',
                   prop: 'last_14_sales',
                   sortable: 'custom',
                   fitColumn: true,
@@ -431,7 +436,8 @@ export default defineComponent({
                 },
                 {
                   label: $t('$quantity'),
-                  width: 26,
+                  width: 70,
+                  align: 'right',
                   prop: 'last_14_num',
                   sortable: 'custom',
                   fitColumn: true,
@@ -473,7 +479,8 @@ export default defineComponent({
               children: [
                 {
                   label: $t('$sales'),
-                  width: 40,
+                  width: 70,
+                  align: 'right',
                   prop: 'last_30_sales',
                   sortable: 'custom',
                   fitColumn: true,
@@ -483,7 +490,8 @@ export default defineComponent({
                 },
                 {
                   label: $t('$quantity'),
-                  width: 26,
+                  width: 70,
+                  align: 'right',
                   prop: 'last_30_num',
                   sortable: 'custom',
                   fitColumn: true,
@@ -498,6 +506,8 @@ export default defineComponent({
         {
           label: $t('$reviewNum2'),
           minWidth: 60,
+          align: 'right',
+          fitColumn: true,
           prop: 'review_num',
           sortable: 'custom',
           render(_, scope) {
@@ -510,6 +520,8 @@ export default defineComponent({
           label: $t('$evaluation'),
           width: 45,
           prop: 'review_rate',
+          align: 'right',
+          fitColumn: true,
           sortable: 'custom',
           render(_, scope) {
             const count =
@@ -520,6 +532,8 @@ export default defineComponent({
         {
           label: $t('$visitors'),
           minWidth: 36,
+          align: 'right',
+          fitColumn: true,
           prop: 'shop_count',
           sortable: 'custom',
           render(_, scope) {
@@ -530,6 +544,8 @@ export default defineComponent({
         {
           label: $t('$fba') + $t('$visitors'),
           minWidth: 36,
+          align: 'right',
+          fitColumn: true,
           prop: 'shop_fba_count',
           sortable: 'custom',
           render(_, scope) {
