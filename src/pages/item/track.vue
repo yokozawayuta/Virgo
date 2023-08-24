@@ -1,7 +1,6 @@
 <template>
   <Suspense>
     <item-bread-crumb :current-bread-crumb="currentBreadCrumb" />
-
     <template #fallback>
       <p style="margin: 0; padding: 26px 0">Loading...</p>
     </template>
