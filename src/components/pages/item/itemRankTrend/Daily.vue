@@ -2,17 +2,20 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form label-width="120px" label-position="left" class="shop-form">
       <el-form-item :label="$t('$rankPeriod')">
-        <NDatePicker v-model="dateStart" />
-        &nbsp;〜&nbsp;
-        <div class="q-mr-md">
-          <NDatePicker v-model="dateEnd" />
+        <div class="b-width-full b-flex b-align-start b-flex-direction-row">
+          <NDatePicker v-model="dateStart" />
+          &nbsp;〜&nbsp;
+          <div class="q-mr-md">
+            <NDatePicker v-model="dateEnd" />
+          </div>
+          <NButton colorType="blue" @click="fetchDailyData()">
+            {{ $t('$search') }}
+          </NButton>
         </div>
-        <div class="errorMsg errorMsg1 q-mr-md" v-if="!passValidate">
+
+        <div class="errorMsg1 q-mr-md" v-if="!passValidate">
           {{ $t('$errorMsg') }}
         </div>
-        <NButton colorType="blue" @click="fetchDailyData()">
-          {{ $t('$search') }}
-        </NButton>
       </el-form-item>
     </el-form>
   </ConditionFrame>
@@ -300,12 +303,10 @@ export default defineComponent({
   margin-bottom: 0;
 }
 
-.errorMsg {
-  color: red;
-}
-
 .errorMsg1 {
-  height: 44px;
+  color: red;
+  height: 12px;
   line-height: 22px;
+  font-size: 12px;
 }
 </style>

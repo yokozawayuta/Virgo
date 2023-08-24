@@ -164,17 +164,20 @@ export default defineComponent({
         {
           label: $t('$amountItem'),
           minWidth: 70,
+          align: 'right',
           prop: 'item_count'
         },
         {
           label: $t('$amountShop'),
           minWidth: 90,
+          align: 'right',
           prop: 'shop_count'
         }
       )
     state.tableName.push(
       {
         label: $t('$price3'),
+        align: 'right',
         width: 'auto',
         minWidth: 80,
         render(h, scope) {
@@ -192,6 +195,7 @@ export default defineComponent({
               {
                 label: $t('$sales'),
                 width: 'auto',
+                align: 'right',
                 fitColumn: true,
                 render(h, scope) {
                   return h(
@@ -209,6 +213,7 @@ export default defineComponent({
                 label: $t('$sales'),
                 fixed: false,
                 width: 'auto',
+                align: 'right',
                 fitColumn: true,
                 render(h, scope) {
                   return h(
@@ -227,6 +232,7 @@ export default defineComponent({
                 label: $t('$sales'),
                 width: 'auto',
                 fitColumn: true,
+                align: 'right',
                 render(h, scope) {
                   return h(
                     <span>{numFormat((scope.last_30_sales * 1) / 1000)}</span>
