@@ -75,7 +75,7 @@ watchEffect(() => {
 })
 
 try {
-  if (catalogId !== 0) {
+  if (catalogId * 1 !== 0) {
     const res = await getCatalogList({ market, catalog_id: catalogId })
     const { data, code } = res.data
 
