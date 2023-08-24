@@ -12,7 +12,8 @@
                 style: scope.style,
                 onClick: () => {
                   linkTo(scope.name, scope.param)
-                }
+                },
+                class: 'b-hover-underline'
               },
               scope.title
             )
