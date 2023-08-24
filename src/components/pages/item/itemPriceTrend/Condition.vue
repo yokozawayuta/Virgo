@@ -24,18 +24,15 @@
                 <el-radio :label="2">{{ $t('$shop_detail_36') }}</el-radio>
               </el-radio-group>
             </el-form-item>
-            <el-row :gutter="10" class="btn-wrapper">
-              <el-col :span="24">
-                <NButton
-                  id=""
-                  type="default"
-                  class="q-mt-xs"
-                  colorType="blue"
-                  @click="getResult"
-                >
-                  {{ $t('$search') }}
-                </NButton>
-              </el-col>
+            <el-row class="btn-wrapper">
+              <NButton
+                type="default"
+                class="q-mt-xs"
+                colorType="blue"
+                @click="getResult"
+              >
+                {{ $t('$search') }}
+              </NButton>
             </el-row>
           </el-form>
         </el-col>
