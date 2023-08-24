@@ -53,7 +53,7 @@ onMounted(async () => {
     if (history.state?.catalogId) {
       state.catalogInfo.catalog_id = history.state?.catalogId
       state.catalogInfo.catalog_title = history.state?.catalogTitle
-    } else if (catalogId !== 0) {
+    } else if (catalogId * 1 !== 0) {
       const res = await getCatalogList({ market, catalog_id: catalogId })
       const { data, code } = res.data
 
@@ -71,7 +71,7 @@ onMounted(async () => {
 })
 
 watchEffect(() => {
-  if (catalogId !== '0') {
+  if (catalogId * 1 !== 0) {
     state.breadCrumb = [
       ...state.defaultBreadCrumb,
       {

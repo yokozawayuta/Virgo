@@ -65,7 +65,7 @@ export default defineComponent({
     const market = 'amazon'
 
     const listOfAsin = ref([])
-    const selectedTab = ref('')
+    const selectedTab = ref(route.query?.asin || '')
     const currentBreadCrumb = ref([])
     const isLoadingAsinContent = ref(false)
     const isLoadingDaily = ref(false)
@@ -175,35 +175,37 @@ export default defineComponent({
         date_end: conditionState.endDate,
         with_sales: 1 // In case of amazon -> always 1
       }
+      try {
+        const { data } = await getItemTrendDetail(params)
+        const info = data.data.info
+        itemState.itemTitle = info.item_title
+        itemState.itemImage = info.item_image
+          ? info.item_image.replace('_AC_US60_da.', '')
+          : ''
+        itemState.itemUrl = info.item_url
+        itemState.asin = info.asin
+        itemState.price = info.price
+        itemState.reviewNum = info.review_num
+        itemState.reviewRate = info.review_rate
+        itemState.updatedAt = info.updated_at
+        selectedTab.value = info.asin
 
-      const { data } = await getItemTrendDetail(params)
-      const info = data.data.info
-      itemState.itemTitle = info.item_title
-      itemState.itemImage = info.item_image
-        ? info.item_image.replace('_AC_US60_da.', '')
-        : ''
-      itemState.itemUrl = info.item_url
-      itemState.asin = info.asin
-      itemState.price = info.price
-      itemState.reviewNum = info.review_num
-      itemState.reviewRate = info.review_rate
-      itemState.updatedAt = info.updated_at
-      selectedTab.value = info.asin
+        resultState.item_title = info.item_title
+        resultState.prices = data.data.price
+        resultState.minPrices = data.data.min_price
+        resultState.categoryRanks = data.data.category_rank
+        resultState.sales = data.data.sales_data
 
-      resultState.item_title = info.item_title
-      resultState.prices = data.data.price
-      resultState.minPrices = data.data.min_price
-      resultState.categoryRanks = data.data.category_rank
-      resultState.sales = data.data.sales_data
+        showingType.value = conditionState.reportType
 
-      showingType.value = conditionState.reportType
-
-      currentBreadCrumb.value = [
-        { linkName: info.item_title },
-        { linkName: $t('$gotoItemDetail') }
-      ]
-      isLoadingAsinContent.value = false
-      isLoadingDaily.value = false
+        currentBreadCrumb.value = [
+          { linkName: info.item_title },
+          { linkName: $t('$gotoItemDetail') }
+        ]
+      } finally {
+        isLoadingAsinContent.value = false
+        isLoadingDaily.value = false
+      }
     }
 
     const getTrendSales = async () => {
@@ -215,16 +217,19 @@ export default defineComponent({
         date_start: monthlyConditionState.startDate,
         date_end: monthlyConditionState.endDate
       }
-      const response = await getItemsTrendSales(params)
-      const salesData = response.data.data.list[0].trend.map((value) => {
-        return {
-          date: value.date,
-          sales: Math.round(value.sales / 1000),
-          num: value.num
-        }
-      })
-      resultState.monthly = salesData
-      isLoadingMonthly.value = false
+      try {
+        const response = await getItemsTrendSales(params)
+        const salesData = response.data.data.list[0].trend.map((value) => {
+          return {
+            date: value.date,
+            sales: Math.round(value.sales / 1000),
+            num: value.num
+          }
+        })
+        resultState.monthly = salesData
+      } finally {
+        isLoadingMonthly.value = false
+      }
     }
 
     const getSales = async () => {
@@ -234,10 +239,12 @@ export default defineComponent({
         sort_type: conditionState.sort_type,
         order_type: conditionState.order_type
       }
-      const { data } = await getAmazonShopSales(params)
-
-      resultState.seller = data.data
-      isLoadingSeller.value = true
+      try {
+        const { data } = await getAmazonShopSales(params)
+        resultState.seller = data.data
+      } finally {
+        isLoadingSeller.value = true
+      }
     }
 
     const download = async (option) => {

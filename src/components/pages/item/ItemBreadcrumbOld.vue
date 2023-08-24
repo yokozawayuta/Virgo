@@ -13,7 +13,7 @@
                 onClick: () => {
                   linkTo(scope.name, scope.param)
                 },
-                class: 'b-hover-underline'
+                class: scope.name ? 'b-hover-underline' : ''
               },
               scope.title
             )
@@ -159,9 +159,9 @@ export default defineComponent({
               title: $t('$allFolders')
             },
             {
-              style: { cursor: 'pointer', color: '#337ab7' },
-              linkName: 'catalogList',
-              linkParam: { catalogId: props.catalogId },
+              // style: { cursor: 'pointer', color: '#337ab7' },
+              // linkName: 'catalogList',
+              // linkParam: { catalogId: props.catalogId },
               title: props.catalogTitle
             },
             {
