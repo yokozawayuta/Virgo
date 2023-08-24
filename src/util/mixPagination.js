@@ -30,7 +30,6 @@ function useMixPagination(options) {
     if (state.loading === false) {
       state.loading = true
     }
-    console.log(state.loading, 1)
     const step = options.step
     let sliceFrom =
       (curPage % step ? (curPage % step) - 1 : step - 1) * state.pageSize

@@ -95,7 +95,7 @@ export default {
           <div class="toolTip-table-div">
            <div class="toolTip-title">${mainObj.data.date}</div>
             <table>
-           
+
             <tr>
               <td style="color:${mainObj.color}">${mainObj.seriesName}:</td>
               <td >${numFormat(mainObj.data.value / 1000)}${$t(
@@ -235,7 +235,6 @@ export default {
         bottom: 100,
         containLabel: false
       }
-      console.log(mergedOption.grid)
       mergedOption.yAxis[0] = {
         ...mergedOption.yAxis[0],
         name: $t('$asinSalesUnit'),
