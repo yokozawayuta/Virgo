@@ -20,7 +20,7 @@
         </span>
       </div>
       <div
-        v-if="catalogId !== '0' && catalogId !== ''"
+        v-if="catalogId * 1 > 0"
         class="stat-tab link"
         @click="linkTo('itemTrend')"
       >

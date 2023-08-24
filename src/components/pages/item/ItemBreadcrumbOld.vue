@@ -353,9 +353,9 @@ export default defineComponent({
             })
           } else {
             state.data.push({
-              style: { cursor: 'pointer', color: '#337ab7' },
-              linkName: 'catalogList',
-              linkParam: { catalogId: props.catalogId },
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: '',
               title: 'ALL'
             })
           }

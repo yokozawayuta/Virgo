@@ -149,7 +149,7 @@ const state = reactive({
     { title: $t('$dashboard') },
     {
       title:
-        route.query.type === 'title'
+        route.query.track_type === 'title'
           ? $t('$trackTypeTitle')
           : $t('$trackTypePrice')
     }
@@ -160,10 +160,7 @@ const state = reactive({
     { label: $t('$trackTypePrice'), value: 'price' },
     { label: $t('$trackTypeTitle'), value: 'title' }
   ],
-  track_type:
-    arrayToString(route.query.type) ||
-    arrayToString(route.query.track_type) ||
-    defaultTrackType,
+  track_type: arrayToString(route.query.track_type) || defaultTrackType,
   dateStart:
     arrayToString(route.query.date_start) ||
     dayjs(getAddDate(now, 'month', -1).setDate(1)).format(dateFormat),

@@ -161,7 +161,7 @@ export default {
     ]
     function goToItemTrack() {
       window.open(
-        `${process.env.BASEURL}/v/dashboard/trackTitlePrice?Cpage=${state.market}&type=price&more=1`
+        `${process.env.BASEURL}/v/dashboard/trackTitlePrice?Cpage=${state.market}&track_type=price&more=1`
       )
     }
     return {

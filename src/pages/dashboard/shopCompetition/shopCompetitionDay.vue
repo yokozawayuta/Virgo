@@ -110,7 +110,7 @@ export default {
         {
           label: $t('$trend_table4'),
           prop: 'sales',
-          align: 'left',
+          align: 'right',
           minWidth: '140'
         },
         {
