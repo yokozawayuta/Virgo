@@ -157,7 +157,7 @@ export default defineComponent({
 
         const params = {
           market: state.market,
-          unique_item_code: uic,
+          unique_item_codes: [uic],
           date_start: state.dateStart,
           date_end: state.dateEnd,
           catalog_id: '0',
@@ -179,7 +179,7 @@ export default defineComponent({
       } else {
         const params = {
           market: state.market,
-          unique_item_code: state.unique_item_codes[0],
+          unique_item_codes: [state.unique_item_codes[0]],
           date_start: state.dateStart,
           date_end: state.dateEnd,
           catalog_id: state.catalog_id,

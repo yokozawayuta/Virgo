@@ -39,6 +39,7 @@
       <template #content>
         <div class="table-content" v-loading="loading">
           <NTable
+            ref="tableRef"
             :tableName="tableName"
             :tableData="tableData"
             :multipleSelect="true"
@@ -109,6 +110,7 @@ export default defineComponent({
     }
     const state = reactive({
       chartId: 'catalog',
+      tableRef: null,
       market: route.query?.Cpage || 'rakuten',
       checked: [],
       checkedName: [],

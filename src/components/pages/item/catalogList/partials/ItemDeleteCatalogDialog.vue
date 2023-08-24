@@ -119,11 +119,11 @@ export default defineComponent({
       }
     }
     const hideDialog = () => {
-      state.isShow = !state.isShow
       state.cannot_delete_item_count = []
       state.can_delete_item_count = []
       state.isAllDelete = false
-      emit('reset')
+      // emit('reset')
+      state.isShow = !state.isShow
     }
     return {
       delCatalog,

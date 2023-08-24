@@ -321,7 +321,15 @@ export default {
             label: $t('$itemName'),
             width: 80,
             render(h, scope) {
-              return <img src={scope.item_image} width="60" height="60" />
+              return (
+                <img
+                  class="img-pointer"
+                  src={scope.item_image}
+                  width="60"
+                  height="60"
+                  onClick={() => addItem(scope)}
+                />
+              )
             }
           },
           {
@@ -413,7 +421,15 @@ export default {
             label: $t('$itemName'),
             width: 80,
             render(h, scope) {
-              return <img src={scope.item_image} width="60" height="60" />
+              return (
+                <img
+                  class="img-pointer"
+                  src={scope.item_image}
+                  width="60"
+                  height="60"
+                  onClick={() => addItem(scope)}
+                />
+              )
             }
           },
           {

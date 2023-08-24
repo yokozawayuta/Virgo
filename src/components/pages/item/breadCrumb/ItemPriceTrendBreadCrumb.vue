@@ -71,7 +71,7 @@ onMounted(async () => {
 })
 
 watchEffect(() => {
-  if (catalogId !== 0) {
+  if (catalogId !== '0') {
     state.breadCrumb = [
       ...state.defaultBreadCrumb,
       {
