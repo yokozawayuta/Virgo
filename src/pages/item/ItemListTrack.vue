@@ -276,7 +276,8 @@ export default {
                   'a',
                   {
                     href: scope.item_url,
-                    target: '_blank'
+                    target: '_blank',
+                    class: 'shop-hover-underline'
                   },
                   [
                     h(Vhtml, {
@@ -301,47 +302,48 @@ export default {
                     h(
                       'span',
                       {
-                        class: 'genre-text',
+                        class: 'genre-text shop-hover-underline',
                         onClick: () => {
-                          const query = () => {
-                            if (index === 0) {
-                              return {
-                                Cpage: state.market,
-                                lv1cid: item.replace('@', '').split('#')[2],
-                                page: 1,
-                                catalogId: 0
-                              }
-                            } else if (index === 1) {
-                              return {
-                                Cpage: state.market,
-                                lv2cid: item.replace('@', '').split('#')[3],
-                                page: 1,
-                                catalogId: 0
-                              }
-                            } else if (index === 2) {
-                              return {
-                                Cpage: state.market,
-                                lv3cid: item.replace('@', '').split('#')[4],
-                                page: 1,
-                                catalogId: 0
-                              }
-                            } else if (index === 3) {
-                              return {
-                                Cpage: state.market,
-                                lv4cid: item.replace('@', '').split('#')[5],
-                                page: 1,
-                                catalogId: 0
-                              }
-                            } else if (index === 4) {
-                              return {
-                                Cpage: state.market,
-                                lv5cid: item.replace('@', '').split('#')[6],
-                                page: 1,
-                                catalogId: 0
-                              }
-                            }
-                          }
-                          linkTo('itemListTracks', {}, query())
+                          // const query = () => {
+                          //   if (index === 0) {
+                          //     return {
+                          //       Cpage: state.market,
+                          //       lv1cid: item.replace('@', '').split('#')[2],
+                          //       page: 1,
+                          //       catalogId: 0
+                          //     }
+                          //   } else if (index === 1) {
+                          //     return {
+                          //       Cpage: state.market,
+                          //       lv2cid: item.replace('@', '').split('#')[3],
+                          //       page: 1,
+                          //       catalogId: 0
+                          //     }
+                          //   } else if (index === 2) {
+                          //     return {
+                          //       Cpage: state.market,
+                          //       lv3cid: item.replace('@', '').split('#')[4],
+                          //       page: 1,
+                          //       catalogId: 0
+                          //     }
+                          //   } else if (index === 3) {
+                          //     return {
+                          //       Cpage: state.market,
+                          //       lv4cid: item.replace('@', '').split('#')[5],
+                          //       page: 1,
+                          //       catalogId: 0
+                          //     }
+                          //   } else if (index === 4) {
+                          //     return {
+                          //       Cpage: state.market,
+                          //       lv5cid: item.replace('@', '').split('#')[6],
+                          //       page: 1,
+                          //       catalogId: 0
+                          //     }
+                          //   }
+                          // }
+                          getItemData('category', item)
+                          // linkTo('itemListTracks', {}, query())
                         }
                       },
                       scope?.category[item]
@@ -370,11 +372,19 @@ export default {
               },
               () => [
                 h('div', {}, [
-                  h('a', { target: '_blank', href: scope.shop_url }, [
-                    h(Vhtml, {
-                      msg: scope.shop_title
-                    })
-                  ])
+                  h(
+                    'a',
+                    {
+                      target: '_blank',
+                      href: scope.shop_url,
+                      class: 'shop-hover-underline'
+                    },
+                    [
+                      h(Vhtml, {
+                        msg: scope.shop_title
+                      })
+                    ]
+                  )
                 ])
               ]
             )

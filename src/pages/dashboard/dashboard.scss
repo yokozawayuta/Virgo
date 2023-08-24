@@ -251,6 +251,9 @@ body {
 }
 .grown-info {
   margin: -10px 0 10px 0;
+  .split {
+    color: #ccc;
+  }
 }
 .grown-btn {
   display: flex;

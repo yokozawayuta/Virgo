@@ -314,8 +314,8 @@ export default defineComponent({
         item_keyword_cut: state.itemExcludeKeyword,
         price_start: state.price1,
         price_end: state.price2,
-        last_30_sales_start: state.sale1,
-        last_30_sales_end: state.sale2,
+        last_30_sales_start: state.sale1 ? state.sale1 * 1000 : '',
+        last_30_sales_end: state.sale2 ? state.sale2 * 1000 : '',
         review_num_start: state.review1,
         review_num_end: state.review2,
         review_rate_start: state.reviewRate1,
@@ -369,7 +369,9 @@ export default defineComponent({
         } catch (error) {}
       }
     }, 500)
-
+    function getCategory(category, flag) {
+      state.cidPath = category
+    }
     // JANCODE
     const hasJANController = computed(() => {
       let result
@@ -392,6 +394,7 @@ export default defineComponent({
       state[key] = (state[key] + '').replace(/\D/g, '')
     }
     return {
+      getCategory,
       rules,
       submitForm,
       params,
