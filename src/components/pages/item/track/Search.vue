@@ -243,7 +243,7 @@ async function breadCrumb() {
     })
     ret.push({
       linkName: $t('$trackItem'),
-      routerParam: { query: { catalogId } }
+      routerParam: { query: { catalogId, Cpage: state.market } }
     })
     ret.push({ linkName: response.data.list[0].item_title })
   } else {
@@ -342,7 +342,6 @@ function getAllAuthPro(auth) {
 //   }
 // )
 const submitForm = debounce(async () => {
-  console.log(state.formRef)
   if (state.formRef) {
     try {
       await state.formRef.validate()

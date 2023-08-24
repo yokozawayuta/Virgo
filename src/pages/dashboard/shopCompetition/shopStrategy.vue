@@ -312,8 +312,6 @@ export default {
       }
       const res = await getReportConfig(param)
       state.shopList = res.data.data.shops
-      console.log(state.shopList)
-      console.log(state.shops)
       state.dateRange = [res.data.data.date_start, res.data.data.date_end]
       getData()
     }

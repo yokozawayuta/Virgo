@@ -405,7 +405,6 @@ export default {
         state.condition.platform_shop_code = param.platform_shop_code
       }
       const isMac = /macintosh|mac os x/i.test(navigator.userAgent)
-      console.log(isMac)
       if (
         (keyDownKey.value === 17 && !isMac) ||
         (keyDownKey.value === 43 && isMac)

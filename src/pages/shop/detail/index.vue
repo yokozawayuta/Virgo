@@ -290,7 +290,6 @@ export default {
     }
     getShopInfo()
     function goToPath(type, code) {
-      console.log(type)
       if (type === 'shopTrack') {
         router.push({
           name: 'shopTrack',
