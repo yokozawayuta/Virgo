@@ -29,12 +29,7 @@ const state = reactive({
   defaultBreadCrumb: [
     { linkName: toCamelize(market) },
     {
-      linkName: $t('$itemAnalysis'),
-      routerParam: {
-        path: '',
-        name: 'catalogList',
-        query: filterParams({ Cpage: market })
-      }
+      linkName: market === 'amazon' ? $t('$asinAnalysis') : $t('$itemAnalysis')
     }
   ],
   breadCrumb: [],
@@ -58,9 +53,7 @@ watchEffect(() => {
           }
         }
       ]
-    : [
-        { linkName: $t('$all') }
-      ]
+    : [{ linkName: $t('$all') }]
 
   state.breadCrumb = [
     ...state.defaultBreadCrumb,
