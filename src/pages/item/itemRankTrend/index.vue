@@ -123,7 +123,7 @@ export default defineComponent({
         state: {},
         query: {
           Cpage: state.market,
-          catalogId: state.catalogId,
+          catalogId: route.query.catalogId,
           unique_item_codes: uic,
           type: 'price',
           cid_path: ''

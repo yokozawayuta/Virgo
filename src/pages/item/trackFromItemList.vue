@@ -3,7 +3,7 @@
     <item-bread-crumb :current-bread-crumb="currentBreadCrumb" />
 
     <template #fallback>
-      <p>Loading...</p>
+      <p style="margin: 0; padding: 26px 0">Loading...</p>
     </template>
   </Suspense>
   <div class="b-flex">
@@ -29,6 +29,9 @@
 import { ref, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
+import { $t } from 'src/boot/i18n'
+import { filterParams } from 'src/util/diff'
+
 import ItemBreadCrumb from 'src/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
 import ItemListTab from 'src/components/pages/item/tab/ItemListTab.vue'
 import ItemTrackSearch from 'src/components/pages/item/trackFromItemList/Search.vue'
@@ -40,6 +43,17 @@ const route = useRoute()
 const router = useRouter()
 
 const changeBreadCrumb = (value) => {
+  value.unshift({
+    linkName: $t('$gotoItemInCatalog'),
+    routerParam: {
+      path: '',
+      name: 'itemListItem',
+      query: filterParams({
+        Cpage: route.query?.Cpage || 'rakuten',
+        catalogId: route.query.catalogId
+      })
+    }
+  })
   currentBreadCrumb.value = value
 }
 
@@ -80,7 +94,7 @@ const linkTo = (name) => {
     state: {},
     query: {
       Cpage: state.market,
-      catalogId: state.catalogId,
+      catalogId: route.query.catalogId,
       unique_item_code: state.unique_item_codes[0],
       platform_shop_code: route.query?.platform_shop_code
     }

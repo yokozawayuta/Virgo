@@ -59,17 +59,7 @@ watchEffect(() => {
         }
       ]
     : [
-        { linkName: $t('$all') },
-        {
-          linkName: $t('$gotoItemInCatalog'),
-          routerParam: {
-            path: '',
-            name: 'itemListItem',
-            query: filterParams({
-              Cpage: market
-            })
-          }
-        }
+        { linkName: $t('$all') }
       ]
 
   state.breadCrumb = [
