@@ -12,7 +12,8 @@
                 style: scope.style,
                 onClick: () => {
                   linkTo(scope.name, scope.param)
-                }
+                },
+                class: 'b-hover-underline'
               },
               scope.title
             )
@@ -116,9 +117,9 @@ export default defineComponent({
           title: toCamelize(market)
         },
         {
-          style: { cursor: 'pointer', color: '#337ab7' },
-          linkName: 'catalogList',
-          linkParam: { catalogId: props.catalogId },
+          // style: { cursor: 'pointer', color: '#337ab7' },
+          // linkName: 'catalogList',
+          // linkParam: { catalogId: props.catalogId },
           title: analysisName(market)
         }
       )
