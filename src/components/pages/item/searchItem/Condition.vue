@@ -117,6 +117,15 @@
               ></NSelect>
             </el-form-item>
           </el-col>
+          <el-col :span="10" v-else>
+            <el-form-item :label="$t('$advertise')">
+              <NSelect
+                v-model="advertise"
+                :dataList="advertiseList"
+                name="advertise"
+              ></NSelect>
+            </el-form-item>
+          </el-col>
         </el-row>
 
         <el-row :gutter="0" class="q-mb-sm items-center">
@@ -135,7 +144,9 @@
               ></NInput>
             </el-form-item>
           </el-col>
-          <el-col :span="10">
+
+          <!-- statSimpleController单纯判断显示位置 -->
+          <el-col :span="10" v-if="statSimpleController">
             <el-form-item :label="$t('$advertise')">
               <NSelect
                 v-model="advertise"
