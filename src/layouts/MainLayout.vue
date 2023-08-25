@@ -1,5 +1,10 @@
 <template>
-  <q-layout view="hhh lpr fff" v-if="load" style="min-width: 1200px">
+  <q-layout
+    view="hhh lpr fff"
+    v-if="load"
+    style="min-width: 1200px"
+    :style="{ zoom: zoom }"
+  >
     <!-- header -->
     <q-header class="header">
       <q-toolbar
@@ -540,7 +545,7 @@
 </template>
 
 <script>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 // import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
 
@@ -622,7 +627,17 @@ export default {
       clearNintLocalStorage()
       form.value.submit()
     }
-
+    const zoom = ref('')
+    const keyDown = (e) => {
+      zoom.value = window.innerWidth / 1200 > 1 ? 1 : window.innerWidth / 1200
+    }
+    onMounted(() => {
+      zoom.value = window.innerWidth / 1200 > 1 ? 1 : window.innerWidth / 1200
+      window.addEventListener('resize', keyDown)
+    })
+    onUnmounted(() => {
+      window.removeEventListener('resize', keyDown, false)
+    })
     const serviceTime = ref('')
     const username = ref('')
 
@@ -1179,7 +1194,8 @@ export default {
       noticeMessage,
       getAllAuthOther,
       getDefaultPage,
-      scrollToTop
+      scrollToTop,
+      zoom
     }
   }
 }
