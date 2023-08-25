@@ -122,9 +122,9 @@ export default defineComponent({
       itemImage: '',
       itemUrl: '',
       asin: '',
-      price: 0,
+      price: '',
       reviewNum: '',
-      reviewRate: 0,
+      reviewRate: '',
       updatedAt: ''
     })
 
