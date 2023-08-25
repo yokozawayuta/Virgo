@@ -11,7 +11,7 @@
         :tableData="tableData"
         border
         stripe
-        v-loading="loading"
+        v-loading2="loading"
       >
         <template #empty>
           <span>{{ $t('$stat_add_item_title19') }}</span>

@@ -14,7 +14,7 @@
     </ConditionFrame>
     <div class="margin-collapse"></div>
     <ResultFrame>
-      <div v-loading="loading" v-if="!noData">
+      <div v-loading2="loading" v-if="!noData">
         <ChartFrame
           :chartId="chartId"
           @resize="resize"

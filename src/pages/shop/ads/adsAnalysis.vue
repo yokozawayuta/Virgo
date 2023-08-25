@@ -31,7 +31,7 @@
         {{ tableTitle }}
       </template>
       <template #content>
-        <div class="table-content" v-loading="loading">
+        <div class="table-content" v-loading2="loading">
           <NTable border :tableName="tableName" :tableData="tableData"></NTable>
         </div>
         <div class="margin-collapse"></div>

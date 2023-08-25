@@ -1,13 +1,13 @@
 <template>
   <SalesChart
-    v-loading="isLoadingDailySales"
+    v-loading2="isLoadingDailySales"
     :resultState="resultState"
     ref="salesChart"
     :chartResize="chartResize"
     @download="download"
   />
   <PriceChart
-    v-loading="isLoadingPriceTransition"
+    v-loading2="isLoadingPriceTransition"
     :resultState="resultState"
     ref="priceChart"
     :chartResize="chartResize"

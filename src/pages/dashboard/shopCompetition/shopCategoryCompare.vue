@@ -29,7 +29,7 @@
       </el-form>
     </ConditionFrame>
     <ResultFrame>
-      <div v-loading="loading">
+      <div v-loading2="loading">
         <Chart
           :dateStart="dateStart"
           :dateEnd="dateEnd"

@@ -773,7 +773,7 @@ div.alert-bottom-container.remove {
     'ヒラギノ角ゴ ProN W3', Roboto, 'Droid Sans', YuGothic, '游ゴシック', Meiryo,
     'メイリオ', Verdana, 'ＭＳ Ｐゴシック', sans-serif;
   animation: noticeShow 1s ease-in-out;
-  z-index: 99999;
+  z-index: 999;
 }
 
 .my-notice-panel.removed {

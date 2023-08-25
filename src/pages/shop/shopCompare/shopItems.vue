@@ -71,7 +71,7 @@
         {{ $t('$trend_table6') }}
       </template>
       <template #content>
-        <div class="table-content" v-loading="loading" ref="tableRef">
+        <div class="table-content" v-loading2="loading" ref="tableRef">
           <NTable
             class="table-main"
             border

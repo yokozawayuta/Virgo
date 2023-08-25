@@ -32,7 +32,7 @@
         </div>
       </template>
       <template #content>
-        <div v-loading="isLoading">
+        <div v-loading2="isLoading">
           <SalesChart
             :chartId="mainChartId"
             :resultState="resultState"
@@ -76,7 +76,7 @@
           </div>
         </template>
         <template #content>
-          <div v-loading="isLoading">
+          <div v-loading2="isLoading">
             <ItemList :resultState="resultStateRev" :isLoading="isLoading" />
           </div>
         </template>

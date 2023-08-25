@@ -23,7 +23,7 @@
     </div>
   </div>
 
-  <div class="tab-contents" v-loading="loading">
+  <div class="tab-contents" v-loading2="loading">
     <Condition
       @search="handleSearch"
       ref="conditionRef"

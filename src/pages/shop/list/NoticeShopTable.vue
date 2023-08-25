@@ -51,7 +51,7 @@
           :defaultSort="defaultSort"
           @changeSort="handleSort"
           :headerMethod="headerStyle"
-          v-loading="loading"
+          v-loading2="loading"
           border
         ></NTable>
         <el-pagination

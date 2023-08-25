@@ -4,7 +4,7 @@
       class="shop-form"
       label-position="left"
       label-width="70px"
-      v-loading="conditionLoading"
+      v-loading2="conditionLoading"
     >
       <el-form-item prop="Col.prop" :label="$t('$category')">
         <CategoryCascade
@@ -62,7 +62,7 @@
         </div>
       </template>
       <template #content>
-        <div class="table-content" v-loading="loading">
+        <div class="table-content" v-loading2="loading">
           <NTable
             border
             :tableName="tableName"

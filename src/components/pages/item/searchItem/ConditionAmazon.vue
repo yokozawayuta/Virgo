@@ -7,7 +7,7 @@
         :model="ruleForm"
         :rules="rules"
         ref="formRef"
-        v-loading="conditionLoading"
+        v-loading2="conditionLoading"
       >
         <el-row :gutter="0">
           <el-col :span="24">

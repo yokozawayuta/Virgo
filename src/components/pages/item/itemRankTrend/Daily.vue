@@ -20,7 +20,7 @@
     </el-form>
   </ConditionFrame>
   <ResultFrame>
-    <div v-loading="loading">
+    <div v-loading2="loading">
       <div class="q-mb-md">
         <ItemChartDailyRanking
           :data="result"
@@ -36,7 +36,7 @@
         ></ItemChartDailyPrice>
       </div>
     </div>
-    <div v-loading="loading2">
+    <div v-loading2="loading2">
       <div class="q-mb-md">
         <ItemDailyDetailTable :data="result" @download="handleDownload" />
       </div>

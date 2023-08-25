@@ -41,14 +41,14 @@
         @search="chartSearch"
         v-if="searchLevel <= 3"
         @download="handleDownload"
-        v-loading="loading"
+        v-loading2="loading"
       ></Pie>
       <CategoryTable
         :data="data"
         :searchLevel="searchLevel"
         v-else
         @download="handleDownload"
-        v-loading="loading"
+        v-loading2="loading"
       ></CategoryTable>
     </ResultFrame>
   </div>

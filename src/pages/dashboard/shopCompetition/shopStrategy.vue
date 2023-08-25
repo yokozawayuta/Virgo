@@ -71,7 +71,7 @@
           {{ $t('$dashboard_grow_title18') }}
         </template>
         <template #content>
-          <div class="table-content" v-loading="loading">
+          <div class="table-content" v-loading2="loading">
             <NTable border :tableName="tableName" :tableData="tableData">
               <template #empty>
                 {{ $t('$scale_table9') }}
@@ -103,7 +103,7 @@
           {{ $t('$dashboard_grow_title19') }}
         </template>
         <template #content>
-          <div class="table-content" v-loading="loading">
+          <div class="table-content" v-loading2="loading">
             <NTable
               border
               :tableName="tableName1"

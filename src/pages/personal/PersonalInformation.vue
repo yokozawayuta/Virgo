@@ -5,7 +5,7 @@
       &nbsp;&nbsp;{{ $t('$personalList') }}
     </span>
   </div>
-  <div class="mainBox" v-loading="loading">
+  <div class="mainBox" v-loading2="loading">
     <table>
       <thead>
         <tr>

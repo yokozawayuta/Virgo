@@ -1,5 +1,5 @@
 <template>
-  <div class="shop_detail" v-loading="loading">
+  <div class="shop_detail" v-loading2="loading">
     <div class="border">
       <div>
         <span class="title">{{ $t('$shop_detail_21') }}: &nbsp;</span>

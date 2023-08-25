@@ -72,7 +72,7 @@
         </div>
       </template>
       <template #content>
-        <div class="item-table-content" v-loading="loading">
+        <div class="item-table-content" v-loading2="loading">
           <NTable
             border
             :tableName="state.tableName"
