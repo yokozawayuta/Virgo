@@ -15,7 +15,6 @@
       @get-result-month="getResultMonth"
     />
     <div v-loading2="isLoadingMonthlySales">
-
       <MonthlyChart
         v-if="showingType === 1"
         :resultState="resultState"
@@ -23,7 +22,7 @@
         :key="chartKey"
       />
       <MonthlyTable
-        v-else"
+        v-else
         :resultState="resultState"
         @downloadMonth="downloadMonth"
       />
