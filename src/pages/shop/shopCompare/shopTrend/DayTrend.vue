@@ -23,7 +23,7 @@
     </ConditionFrame>
     <div class="date-tooltip">{{ $t('$compare_info5') }}</div>
     <ResultFrame>
-      <div v-loading="loading">
+      <div v-loading2="loading">
         <Chart
           :data="result"
           type="day"

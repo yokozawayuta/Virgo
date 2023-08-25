@@ -5,7 +5,7 @@
       &nbsp;&nbsp;{{ $t('$personalLetter') }}
     </span>
   </div>
-  <div v-loading="loadingRef">
+  <div v-loading2="loadingRef">
     <ul>
       <li v-for="item in itemRef" :key="item.name">
         <dl>

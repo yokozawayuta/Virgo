@@ -3,7 +3,7 @@
     <q-icon name="fas fa-sliders-h"></q-icon>
     <span class="noticeLogTitle">&nbsp;&nbsp;{{ $t('$logList') }}</span>
   </div>
-  <div v-loading="loading">
+  <div v-loading2="loading">
     <div class="b-flex header b-align-center">
       <div class="dateHeader bold">{{ $t('$logDate') }}</div>
       <div class="bold">{{ $t('$logTitle') }}</div>

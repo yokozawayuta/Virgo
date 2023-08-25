@@ -11,7 +11,7 @@
       </span>
     </div>
     <div class="chart-table-content">
-      <div class="table-content table-content1" v-loading="loading">
+      <div class="table-content table-content1" v-loading2="loading">
         <NTable
           border
           :tableName="tableName"

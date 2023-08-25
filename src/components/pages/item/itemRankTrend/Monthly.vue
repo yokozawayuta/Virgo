@@ -16,7 +16,7 @@
     </el-form>
   </ConditionFrame>
   <ResultFrame>
-    <div v-loading="loading">
+    <div v-loading2="loading">
       <div class="q-mb-md">
         <ItemChartMonthlySales
           type="month"

@@ -15,7 +15,7 @@
       </span>
     </div>
     <div class="chart-table-content">
-      <div class="table-content table-content1" v-loading="loading">
+      <div class="table-content table-content1" v-loading2="loading">
         <NTable
           border
           :tableName="tableName"
@@ -61,7 +61,7 @@
       </template>
     </div>
     <NTable
-      v-loading="dialogLoading"
+      v-loading2="dialogLoading"
       border
       :tableName="dialogTableName"
       :tableData="dialogTableData"

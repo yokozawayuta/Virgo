@@ -42,7 +42,7 @@
         @click="search"
       ></NormalBtn>
     </div>
-    <div class="tableWrap" v-loading="loading">
+    <div class="tableWrap" v-loading2="loading">
       <el-table :data="searchResult" height="300" border>
         <el-table-column
           prop="name"

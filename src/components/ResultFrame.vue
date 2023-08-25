@@ -3,7 +3,7 @@
     <q-icon name="fas fa-tachometer-alt"></q-icon>
     <span>{{ $t('$result') }}</span>
   </div>
-  <div v-loading="loading" class="main">
+  <div v-loading2="loading" class="main">
     <slot></slot>
   </div>
 </template>

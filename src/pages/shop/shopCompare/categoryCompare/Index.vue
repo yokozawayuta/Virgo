@@ -33,7 +33,7 @@
       </el-form>
     </ConditionFrame>
     <ResultFrame>
-      <div v-loading="loading">
+      <div v-loading2="loading">
         <Chart
           :data="result"
           :searchCategory="searchCategory"

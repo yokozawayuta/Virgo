@@ -49,7 +49,7 @@
             :tableName="tableName"
             :tableData="result"
             :headerMethod="headerStyle"
-            v-loading="loading"
+            v-loading2="loading"
             border
           ></NTable>
           <el-pagination

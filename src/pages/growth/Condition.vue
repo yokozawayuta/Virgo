@@ -1,7 +1,7 @@
 <template>
   <div>
     <ConditionFrame>
-      <div v-loading="loading">
+      <div v-loading2="loading">
         <el-row justify="center" :gutter="20">
           <el-col :span="4" class="borderRight">
             <div class="label">{{ $t('$market') }}</div>

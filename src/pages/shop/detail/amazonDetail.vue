@@ -91,7 +91,7 @@
     </div>
   </ConditionFrame>
   <div class="margin-collapse"></div>
-  <ResultFrame v-loading="loading">
+  <ResultFrame v-loading2="loading">
     <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20">
       <template #btns>
         <spna></spna>
@@ -101,7 +101,7 @@
         {{ $t('$shop_list_42') }}
       </template>
       <template #content>
-        <div class="table-content" v-loading="loading">
+        <div class="table-content" v-loading2="loading">
           <NTable
             border
             :tableName="tableName"

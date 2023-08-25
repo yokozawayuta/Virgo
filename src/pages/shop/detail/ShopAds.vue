@@ -35,7 +35,7 @@
             :tableData="tableData"
             border
             class="table-main"
-            v-loading="loading"
+            v-loading2="loading"
           >
             <template #empty>
               <div style="color: #000">

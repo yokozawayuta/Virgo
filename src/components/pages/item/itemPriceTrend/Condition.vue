@@ -1,6 +1,6 @@
 <template>
   <ConditionFrame>
-    <div v-loading="isLoadingAsinContent">
+    <div v-loading2="isLoadingAsinContent">
       <el-row>
         <el-col :span="8">
           <el-form label-position="left">
