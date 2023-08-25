@@ -286,7 +286,9 @@ export default {
               option.title.text = $t('$shop_detail_44', {
                 value: formatSalesUnit(res.data.data.total_sales, 2)
               })
-              state.text = formatSalesUnit(res.data.data.total_sales, 2)
+              state.text = $t('$shop_detail_44', {
+                value: formatSalesUnit(res.data.data.total_sales, 2)
+              })
             } else {
               option.title.text =
                 $t('$shop_tableName17', {
