@@ -14,6 +14,7 @@
             <el-form-item :label="$t('$category')">
               <CategoryCascade
                 :cidPath="cidPath"
+                :type="all"
                 @callback="getCategory"
               ></CategoryCascade>
             </el-form-item>
