@@ -77,7 +77,7 @@ import { useRouter } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { getCatalogList, noticeItems } from 'src/api/item'
+import { getCatalogs, noticeItems } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
 
 import NormalBtn from 'src/components/NormalBtn'
@@ -126,7 +126,7 @@ export default defineComponent({
       })
     }
     function getData() {
-      getCatalogList({
+      getCatalogs({
         market: route.currentRoute.value.query?.Cpage || 'rakuten',
         need_count: 1
       }).then((res) => {
