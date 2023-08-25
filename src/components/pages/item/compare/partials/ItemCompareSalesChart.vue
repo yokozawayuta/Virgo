@@ -29,7 +29,7 @@
           </div>
         </template>
         <template #content>
-          <div v-loading="loading">
+          <div v-loading2="loading">
             <div class="chart-title">
               {{ title }}
             </div>

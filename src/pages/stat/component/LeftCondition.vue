@@ -53,7 +53,7 @@
         @node-collapse="setTreeHeightAuto"
         :expand-on-click-node="false"
         @node-click="expandAndNodeClick"
-        v-loading="treeLoading"
+        v-loading2="treeLoading"
       />
       <div @click="expandFunc" class="expand" v-if="treeOption.length > 0">
         <template v-if="!expand">

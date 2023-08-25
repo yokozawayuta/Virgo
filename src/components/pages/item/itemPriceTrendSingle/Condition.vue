@@ -1,6 +1,6 @@
 <template>
   <ConditionFrame>
-    <el-row v-loading="isLoadingAsinContent">
+    <el-row v-loading2="isLoadingAsinContent">
       <el-col :span="10">
         <el-form label-position="left">
           <el-form-item :label="$t('$logDate')">

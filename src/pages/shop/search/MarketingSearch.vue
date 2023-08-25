@@ -205,7 +205,7 @@
                 :tableName="tableName"
                 :tableData="result"
                 :arraySpanMethod="spanMethod"
-                v-loading="loading"
+                v-loading2="loading"
                 border
                 ref="tableRef"
               >

@@ -32,7 +32,7 @@
         </template>
         <template #content>
           <template v-if="!showNoData">
-            <div v-loading="loading">
+            <div v-loading2="loading">
               <div class="chart-title">{{ title }}</div>
 
               <div

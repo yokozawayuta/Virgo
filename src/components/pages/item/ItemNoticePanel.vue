@@ -78,7 +78,7 @@ export default defineComponent({
     transform: translateY(-100%);
     transition: opacity 0.3s;
     width: 200px;
-    z-index: 99999;
+    z-index: 999;
 
     &::before {
       border-color: transparent;

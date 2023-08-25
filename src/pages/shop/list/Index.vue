@@ -10,7 +10,7 @@
       </template>
     </div>
 
-    <div class="main-box" v-loading="loading">
+    <div class="main-box" v-loading2="loading">
       <ConditionFrame icon="fas fa-sliders-h">
         <div class="shop-title-search">
           <div

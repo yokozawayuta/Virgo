@@ -1,5 +1,5 @@
 <template>
-  <div class="main-container" v-loading="reportsLoading">
+  <div class="main-container" v-loading2="reportsLoading">
     <el-row class="b-align-center b-justify-end q-mt-md q-mb-md">
       <template v-if="!noReports">
         <span class="bold-font">{{ $t('$dashboard_index_1') }}</span>

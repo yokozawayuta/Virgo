@@ -46,7 +46,7 @@
       <AdTable
         :data="data"
         :searchType="searchType"
-        v-loading="loading"
+        v-loading2="loading"
         @download="handleDownload"
       ></AdTable>
     </ResultFrame>

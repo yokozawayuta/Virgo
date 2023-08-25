@@ -34,7 +34,7 @@
         </div>
       </template>
       <template #content>
-        <div v-loading="isLoading">
+        <div v-loading2="isLoading">
           <SalesChart
             v-if="showType == 1"
             :chartId="mainChartId"

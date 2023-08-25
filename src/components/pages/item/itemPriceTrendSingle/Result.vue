@@ -1,6 +1,6 @@
 <template>
   <ResultFrame>
-    <div v-loading="isLoadingDaily">
+    <div v-loading2="isLoadingDaily">
       <DailyChart
         v-if="showingType === 1"
         :resultState="resultState"
@@ -14,7 +14,7 @@
     :monthlyConditionState="monthlyConditionState"
     @get-result="getResult"
   />
-  <div v-loading="isLoadingMonthly">
+  <div v-loading2="isLoadingMonthly">
     <MonthlyChart
       v-if="showingType === 1"
       :isLoading="isLoading2"

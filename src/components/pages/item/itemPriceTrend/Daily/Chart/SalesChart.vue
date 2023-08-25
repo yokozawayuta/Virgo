@@ -60,20 +60,13 @@ export default defineComponent({
         id: salesChartId
       })
 
-    const excludePaleBlue = (color) => {
-      if (color === 'rgba(63,144,237,0.2)') {
-        return '#333333'
-      } else {
-        return color
-      }
-    }
-
     const option = {
       title: { text: '', left: 'center' },
       grid: {
         top: '20px',
-        left: '50px',
-        bottom: '30px'
+        left: '100px',
+        bottom: '100px',
+        containLabel: false
       },
       legend: {
         show: true,
@@ -99,7 +92,7 @@ export default defineComponent({
             (html, { color, seriesName, data }) =>
               `${html}
                     <tr>
-                      <td style="color:${excludePaleBlue(color)}">
+                      <td style="color:${color}">
                         ${seriesName}
                       </td>
                       <td style="width:30px;">
@@ -133,7 +126,7 @@ export default defineComponent({
         minInterval: 1,
         type: 'value',
         nameLocation: 'middle',
-        nameGap: 40,
+        nameGap: 0,
         splitLine: { show: true },
         axisLabel: {
           color: '#000',
@@ -172,13 +165,7 @@ export default defineComponent({
       updatedOption.series = [
         {
           name: $t('$sales'),
-          data: salesData,
-          itemStyle: {
-            color: '#7aace6',
-            normal: {
-              color: '#7aace6'
-            }
-          }
+          data: salesData
         }
       ]
 
@@ -194,7 +181,7 @@ export default defineComponent({
           fontWeight: 'bold'
         }
       }
-      oriOption.grid.bottom = '50px'
+      oriOption.grid.bottom = '90px'
       oriOption.yAxis = [
         {
           type: 'value',

@@ -1,5 +1,5 @@
 <template>
-  <div v-loading="loading" class="main q-mt-md">
+  <div v-loading2="loading" class="main q-mt-md">
     <ChartFrame :chartId="chartId" @resize="resize" :collapse="true">
       <template #title>
         <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
@@ -28,7 +28,7 @@
         </div>
       </template>
       <template #content>
-        <div class="table-content" v-loading="loading">
+        <div class="table-content" v-loading2="loading">
           <NTable
             border
             stripe

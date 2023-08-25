@@ -1,5 +1,5 @@
 <template>
-  <div class="report-frame" v-loading="loading">
+  <div class="report-frame" v-loading2="loading">
     <div class="b-flex b-space-between b-align-center">
       <strong>{{ reportTitleVal }}</strong>
 
