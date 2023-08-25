@@ -596,12 +596,12 @@ export default defineComponent({
                   onClick={() => {
                     window.open(
                       state.market === 'amazon'
-                        ? `https://ec-test.nint.jp/v/item/detail?Cpage=${
+                        ? `${process.env.BASEURL}/v/item/detail?Cpage=${
                             state.market
                           }&catalogId=&unique_item_code=${encodeURIComponent(
                             scope.unique_item_code
                           )}&type=price`
-                        : `https://ec-test.nint.jp/v/item/detail?Cpage=${
+                        : `${process.env.BASEURL}/v/item/detail?Cpage=${
                             state.market
                           }&catalogId=&unique_item_code=${encodeURIComponent(
                             scope.unique_item_code
