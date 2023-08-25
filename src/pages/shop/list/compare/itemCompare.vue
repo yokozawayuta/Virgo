@@ -223,6 +223,7 @@ export default {
     function getFromLocalstorage() {
       const market = route.query.Cpage || 'rakuten'
       const key = market + 'CompareItems'
+      console.log(JSON.parse(localStorage.getItem(key)), 55555)
       if (market === 'amazon' && props.isShop) {
         state.itemData = localStorage.getItem('amazonShopCompareItems')
           ? JSON.parse(localStorage.getItem('amazonShopCompareItems'))

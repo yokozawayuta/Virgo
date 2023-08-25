@@ -8,6 +8,7 @@
     @download="handleDownload"
     @emitSearch="fetchDailyData"
     @validate="validate"
+    :loading="loading"
     :isShop="true"
   />
 </template>
@@ -25,7 +26,8 @@ export default {
     const state = reactive({
       passValidate: true,
       tableName: '',
-      tableData: ''
+      tableData: '',
+      loading: true
     })
     const dateStartRef = ref('')
     provide('dateStart', dateStartRef)
@@ -34,6 +36,7 @@ export default {
     const monthlySalesResultRef = ref('')
     provide('monthlySalesResult', monthlySalesResultRef)
     const fetchMonthlyData = () => {
+      state.loading = true
       if (!state.passValidate) {
         return
       }
@@ -56,7 +59,6 @@ export default {
         date_end: dateEndRef.value,
         is_product: 0
       }
-      state.loading = true
       if (monthlySalesResultRef.value) {
         monthlySalesResultRef.value = null
       }

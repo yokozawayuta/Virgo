@@ -69,6 +69,7 @@ export default defineComponent({
             ElMessage.warning($t('$itemTrackAlreadyInFolder'))
           }
           clearAllCheckbox()
+          emit('callback')
         })
         .catch((res) => {
           //

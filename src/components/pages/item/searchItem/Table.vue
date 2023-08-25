@@ -78,6 +78,7 @@
   <ItemNoticeDialog
     :unique_item_codes="unique_item_codes"
     :showDialog="showDialog"
+    @callback="queryData(1, true)"
   />
   <ItemNoticeDialog />
   <ItemCompare @compare="compare" ref="compareRef"></ItemCompare>
@@ -209,25 +210,7 @@ export default defineComponent({
                 src: url,
                 class: 'search-image',
                 onClick: () => {
-                  if (checkInclude(scope.unique_item_code)) {
-                    pushItems({
-                      item_image: scope.item_image,
-                      unique_item_code: scope.unique_item_code
-                    })
-                  } else {
-                    ElMessage({
-                      message: $t('$compare_info3'),
-                      type: 'warning'
-                    })
-                    if (pickupItems.value?.length > 0) {
-                      localStorage.setItem(
-                        state.market + 'CompareItems',
-                        JSON.stringify(pickupItems.value)
-                      )
-                      state.compareRef.getFromLocalstorage()
-                      state.compareRef.open()
-                    }
-                  }
+                  state.compareRef.addItem(scope)
                 }
               })
             ]
@@ -694,17 +677,17 @@ export default defineComponent({
       }
     )
 
-    const checkInclude = (code) => {
-      const arr = pickupItems.value || []
-      return (
-        arr.filter((item) => item.unique_item_code.includes(code)).length === 0
-      )
-    }
-    const pushItems = (params) => {
-      if (pickupItems.value?.length < 20) {
-        state.compareRef.addItem(params)
-      }
-    }
+    // const checkInclude = (code) => {
+    //   const arr = pickupItems.value || []
+    //   return (
+    //     arr.filter((item) => item.unique_item_code.includes(code)).length === 0
+    //   )
+    // }
+    // const pushItems = (params) => {
+    //   if (pickupItems.value?.length < 20) {
+    //     state.compareRef.addItem(params)
+    //   }
+    // }
     const clearItems = () => {
       pickupItems.value = []
     }
