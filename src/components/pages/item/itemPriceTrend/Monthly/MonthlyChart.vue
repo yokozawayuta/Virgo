@@ -30,6 +30,8 @@
 <script>
 import { defineComponent, onMounted, watch } from 'vue'
 
+import * as echarts from 'echarts'
+
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { useChart } from 'src/util/chart.js'
@@ -180,6 +182,7 @@ export default defineComponent({
       mergeOption(updatedOption)
       setOption(oriOption)
       const dom = document.getElementById('monthly-trend-bar-chart')
+      echarts.dispose(document.getElementById('monthly-trend-bar-chart'))
       drawChart(dom)
     }
 

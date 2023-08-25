@@ -66,7 +66,7 @@ export default defineComponent({
       prices?.dates.forEach((date) => tableData.push({ date }))
 
       prices?.list.forEach((list) => {
-        tableName.push({ label: list.asin, prop: list.asin })
+        tableName.push({ label: list.asin, prop: list.asin, align: 'right' })
 
         list.price.forEach((price) => {
           const row = tableData.find(({ date }) => date === price.date)

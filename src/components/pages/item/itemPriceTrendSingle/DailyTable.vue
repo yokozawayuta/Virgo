@@ -68,15 +68,18 @@ export default defineComponent({
             },
             {
               label: '売上指数',
-              prop: 'sales'
+              prop: 'sales',
+              align: 'right'
             },
             {
               label: '価格',
-              prop: 'price'
+              prop: 'price',
+              align: 'right'
             },
             {
               label: '最低価格',
-              prop: 'minPrice'
+              prop: 'minPrice',
+              align: 'right'
             },
             {
               label: 'ジャンルランク',
@@ -151,15 +154,18 @@ export default defineComponent({
         },
         {
           label: '売上指数',
-          prop: 'sales'
+          prop: 'sales',
+          align: 'right'
         },
         {
           label: '価格',
-          prop: 'price'
+          prop: 'price',
+          align: 'right'
         },
         {
           label: '最低価格',
-          prop: 'minPrice'
+          prop: 'minPrice',
+          align: 'right'
         },
         {
           label: 'ジャンルランク',
