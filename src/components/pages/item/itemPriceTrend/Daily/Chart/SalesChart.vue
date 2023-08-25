@@ -1,12 +1,12 @@
 <template>
   <ChartFrame id="daily-sales-chart" @resize="chartResize" @download="download">
     <template #title>
-      <q-icon name="fas fa-list"></q-icon>
+      <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
       {{ $t('$scale_bar4') }}
     </template>
     <template #content>
       <div class="chart-title">
-        {{ $t('$daily') + $t('$salesIndexUnitOfYen') }}
+        {{ $t('$daily') + $t('$trend_tablep2') }}
       </div>
       <div :id="salesChartId" :style="{ minHeight: '370px' }"></div>
     </template>
@@ -198,7 +198,7 @@ export default defineComponent({
       oriOption.yAxis = [
         {
           type: 'value',
-          name: $t('$daily') + $t('$salesIndexUnitOfYen'),
+          name: $t('$daily') + $t('$trend_tablep2'),
           position: 'left',
           nameLocation: 'middle',
           nameGap: 65,

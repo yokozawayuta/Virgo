@@ -7,7 +7,7 @@
       :collapse="false"
     >
       <template #title>
-        <q-icon name="fas fa-list q-mr-xs"></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         <span v-if="catalogId == 0">
           {{ $t('$amountItem') }}
           <el-tooltip
@@ -410,8 +410,10 @@ export default defineComponent({
       },
       {
         label: route.query?.Cpage === 'amazon' ? $t('$price3') : $t('$price2'),
-        minWidth: 50,
+        minWidth: 60,
         prop: 'price',
+        align: 'right',
+        fitColumn: true,
         sortable: 'custom',
         render(_, scope) {
           return numFormat(scope.price)
@@ -477,7 +479,7 @@ export default defineComponent({
       },
       {
         label: $t('$point'),
-        minWidth: 30,
+        minWidth: 25,
         prop: 'point',
         sortable: 'custom',
         render(h, scope) {
@@ -530,7 +532,8 @@ export default defineComponent({
             children: [
               {
                 label: $t('$sales'),
-                minWidth: 40,
+                minWidth: 70,
+                align: 'right',
                 prop: 'last_7_sales',
                 sortable: 'custom',
                 fitColumn: true,
@@ -540,7 +543,8 @@ export default defineComponent({
               },
               {
                 label: $t('$quantity'),
-                minWidth: 26,
+                minWidth: 70,
+                align: 'right',
                 prop: 'last_7_num',
                 sortable: 'custom',
                 fitColumn: true,
@@ -586,7 +590,8 @@ export default defineComponent({
             children: [
               {
                 label: $t('$sales'),
-                minWidth: 40,
+                minWidth: 70,
+                align: 'right',
                 prop: 'last_14_sales',
                 sortable: 'custom',
                 fitColumn: true,
@@ -596,7 +601,8 @@ export default defineComponent({
               },
               {
                 label: $t('$quantity'),
-                minWidth: 26,
+                minWidth: 70,
+                align: 'right',
                 prop: 'last_14_num',
                 sortable: 'custom',
                 fitColumn: true,
@@ -638,7 +644,8 @@ export default defineComponent({
             children: [
               {
                 label: $t('$sales'),
-                minWidth: 40,
+                minWidth: 70,
+                align: 'right',
                 prop: 'last_30_sales',
                 sortable: 'custom',
                 fitColumn: true,
@@ -648,7 +655,8 @@ export default defineComponent({
               },
               {
                 label: $t('$quantity'),
-                minWidth: 26,
+                minWidth: 70,
+                align: 'right',
                 prop: 'last_30_num',
                 sortable: 'custom',
                 fitColumn: true,
@@ -663,13 +671,19 @@ export default defineComponent({
       {
         label: $t('$reviewNum2'),
         minWidth: 45,
-
+        fitColumn: true,
+        align: 'right',
         prop: 'review_num',
-        sortable: 'custom'
+        sortable: 'custom',
+        render(_, scope) {
+          return numFormat(scope.review_num)
+        }
       },
       {
         label: $t('$evaluation'),
         minWidth: 45,
+        fitColumn: true,
+        align: 'right',
         prop: 'review_rate',
         sortable: 'custom'
       },
@@ -694,7 +708,8 @@ export default defineComponent({
               track_type: 'title',
               value: scope.status?.price_title ? $t('$open') : $t('$close'),
               bool: scope.status?.title_track,
-              type: $t('$nameOmit')
+              type: $t('$nameOmit'),
+              key: scope
             }),
             h(ItemSetTrackItemBtn, {
               market: state.market,
@@ -702,7 +717,8 @@ export default defineComponent({
               track_type: 'price',
               value: scope.status?.price_track ? $t('$open') : $t('$close'),
               bool: scope.status?.price_track,
-              type: $t('$priceOmit')
+              type: $t('$priceOmit'),
+              key: scope
             })
           ])
         }
@@ -1164,9 +1180,6 @@ export default defineComponent({
       )
     }
 
-    const isCancel = () => {
-      return !!route.query?.catalogName
-    }
     const {
       loading,
       curPage,
@@ -1179,12 +1192,8 @@ export default defineComponent({
       step: 1,
       apiFunc: getItemList,
       params,
-      resultFunc: resultFunction,
-      cancelMountedQuery: isCancel()
+      resultFunc: resultFunction
     })
-    if (isCancel) {
-      fetchItemData('search', route.query.catalogName)
-    }
 
     return {
       unescapeHtml,

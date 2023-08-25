@@ -17,7 +17,7 @@
         <el-input
           v-model="item_title"
           class="shop-input"
-          :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"
+          :placeholder="market === 'amazon' ? $t('$shop_placeholder_asin') : ''"
         ></el-input>
       </el-form-item>
       <el-form-item :label="$t('$trackType')">
@@ -52,12 +52,9 @@
       @resize="resize"
       class="n-margin-bottom20"
       @download="getData('download', $event)"
-      :collapse="true"
     >
       <template #title>
-        <q-icon
-          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-        ></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ tableTitle }}
       </template>
       <template #content>
@@ -71,7 +68,7 @@
             :headerMethod="headerMethod"
           ></NTable>
         </div>
-        <div class=".shop-pagination-contentt">
+        <div class=".shop-pagination-content">
           <el-pagination
             background
             layout="prev, pager, next"

@@ -262,7 +262,6 @@ export default {
   }
 }
 </script>
-<style></style>
 <style scoped lang="scss">
 .autoWidth-select {
   min-width: 200px;

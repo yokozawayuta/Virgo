@@ -1,29 +1,31 @@
 <template>
-  <div
-    :class="[
-      vertical ? 'dateRangeLayout_vertical' : 'dateRangeLayout_horizontal'
-    ]"
-  >
-    <el-select :modelValue="startMonth" @update:modelValue="updateStartMonth">
-      <el-option
-        v-for="item in monthArr"
-        :key="item"
-        :label="item"
-        :value="item"
-        @click="validate"
-      />
-    </el-select>
-    <span class="margin_10">〜</span>
-    <el-select :modelValue="endMonth" @update:modelValue="updateEndMonth">
-      <el-option
-        v-for="item in monthArr"
-        :key="item"
-        :label="item"
-        :value="item"
-        @click="validate"
-      />
-    </el-select>
-    <div class="errorMsg errorMsg1" v-if="!passValidate && needError">
+  <div>
+    <div
+      :class="[
+        vertical ? 'dateRangeLayout_vertical' : 'dateRangeLayout_horizontal'
+      ]"
+    >
+      <el-select :modelValue="startMonth" @update:modelValue="updateStartMonth">
+        <el-option
+          v-for="item in monthArr"
+          :key="item"
+          :label="item"
+          :value="item"
+          @click="validate"
+        />
+      </el-select>
+      <span class="margin_10">〜</span>
+      <el-select :modelValue="endMonth" @update:modelValue="updateEndMonth">
+        <el-option
+          v-for="item in monthArr"
+          :key="item"
+          :label="item"
+          :value="item"
+          @click="validate"
+        />
+      </el-select>
+    </div>
+    <div class="errorMsg1" v-if="!passValidate && needError">
       {{ $t('$errorMsg') }}
     </div>
   </div>
@@ -115,8 +117,10 @@ export default {
 }
 
 .errorMsg1 {
-  height: 44px;
-  line-height: 22px;
+  color: red;
+  height: 12px;
+  font-size: 12px;
+  line-height: 12px;
   margin-left: 5px;
 }
 </style>

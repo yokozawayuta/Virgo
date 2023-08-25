@@ -9,6 +9,27 @@
         ></NSelect>
       </el-form-item>
       <el-form-item :label="$t('$logDate')">
+        <div class="b-width-full b-flex b-align-start b-flex-direction-row">
+          <NDatePicker
+            v-model="state.dateStart"
+            :clearable="false"
+          ></NDatePicker>
+          <span class="b-margin10">&nbsp;〜&nbsp;</span>
+          <div class="q-mr-md">
+            <NDatePicker
+              v-model="state.dateEnd"
+              :clearable="false"
+            ></NDatePicker>
+          </div>
+          <NButton colorType="blue" @click="getData('search', '')">
+            {{ $t('$search') }}
+          </NButton>
+        </div>
+        <div class="errorMsg1 q-ml-md" v-if="!state.passValidate">
+          {{ $t('$errorMsg') }}
+        </div>
+      </el-form-item>
+      <!-- <el-form-item :label="$t('$logDate')">
         <NDatePicker v-model="state.dateStart" :clearable="false"></NDatePicker>
         <span class="b-margin10">&nbsp;〜&nbsp;</span>
         <NDatePicker v-model="state.dateEnd" :clearable="false"></NDatePicker>
@@ -18,7 +39,7 @@
       </el-form-item>
       <span @click="getData('search', '')" class="item-search">
         {{ $t('$search') }}
-      </span>
+      </span> -->
     </el-form>
   </ConditionFrame>
   <ResultFrame>
@@ -29,9 +50,7 @@
       :collapse="true"
     >
       <template #title>
-        <q-icon
-          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-        ></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ tableTitle }}
       </template>
       <template #btns>
@@ -89,6 +108,7 @@ import { reactive, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import dayjs from 'dayjs'
+import { debounce } from 'lodash'
 
 import { ITEM_URL, getItemTrackData, getItemInfo } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
@@ -231,7 +251,7 @@ function arraySpanMethod({ row, column, rowIndex, columnIndex }) {
   return [1, 1]
 }
 
-function getData(type, info) {
+const getData = debounce(function (type, info) {
   if (!state.passValidate) {
     return
   }
@@ -259,7 +279,7 @@ function getData(type, info) {
       console.warn('invalid type')
       break
   }
-}
+}, 500)
 
 function selectedTrackType() {
   const { label } =
@@ -325,11 +345,12 @@ const validate = () => {
 }
 
 .errorMsg {
-  color: red;
 }
 
 .errorMsg1 {
-  height: 44px;
-  line-height: 22px;
+  color: red;
+  height: 12px;
+  line-height: 12px;
+  font-size: 12px;
 }
 </style>

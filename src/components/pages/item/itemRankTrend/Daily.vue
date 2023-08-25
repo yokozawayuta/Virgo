@@ -2,17 +2,20 @@
   <ConditionFrame icon="fas fa-sliders-h">
     <el-form label-width="120px" label-position="left" class="shop-form">
       <el-form-item :label="$t('$rankPeriod')">
-        <NDatePicker v-model="dateStart" />
-        &nbsp;〜&nbsp;
-        <div class="q-mr-md">
-          <NDatePicker v-model="dateEnd" />
+        <div class="b-width-full b-flex b-align-start b-flex-direction-row">
+          <NDatePicker v-model="dateStart" />
+          &nbsp;〜&nbsp;
+          <div class="q-mr-md">
+            <NDatePicker v-model="dateEnd" />
+          </div>
+          <NButton colorType="blue" @click="fetchDailyData()">
+            {{ $t('$search') }}
+          </NButton>
         </div>
-        <div class="errorMsg errorMsg1 q-mr-md" v-if="!passValidate">
+
+        <div class="errorMsg1 q-mr-md" v-if="!passValidate">
           {{ $t('$errorMsg') }}
         </div>
-        <NButton colorType="blue" @click="fetchDailyData()">
-          {{ $t('$search') }}
-        </NButton>
       </el-form-item>
     </el-form>
   </ConditionFrame>
@@ -54,6 +57,8 @@ import {
   watch
 } from 'vue'
 import { useRoute } from 'vue-router'
+
+import { debounce } from 'lodash'
 
 import {
   getItemTrendDetail,
@@ -110,7 +115,7 @@ export default defineComponent({
       passValidate: true
     })
 
-    const fetchDailyData = () => {
+    const fetchDailyData = debounce(() => {
       if (!state.passValidate) {
         return
       }
@@ -139,7 +144,7 @@ export default defineComponent({
           state.loading = false
         })
       fetchDailyTitleData()
-    }
+    }, 500)
 
     const fetchDailyTitleData = () => {
       state.loading2 = true
@@ -152,7 +157,7 @@ export default defineComponent({
 
         const params = {
           market: state.market,
-          unique_item_code: uic,
+          unique_item_codes: [uic],
           date_start: state.dateStart,
           date_end: state.dateEnd,
           catalog_id: '0',
@@ -174,7 +179,7 @@ export default defineComponent({
       } else {
         const params = {
           market: state.market,
-          unique_item_code: state.unique_item_codes[0],
+          unique_item_codes: [state.unique_item_codes[0]],
           date_start: state.dateStart,
           date_end: state.dateEnd,
           catalog_id: state.catalog_id,
@@ -298,12 +303,10 @@ export default defineComponent({
   margin-bottom: 0;
 }
 
-.errorMsg {
-  color: red;
-}
-
 .errorMsg1 {
-  height: 44px;
+  color: red;
+  height: 12px;
   line-height: 22px;
+  font-size: 12px;
 }
 </style>

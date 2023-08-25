@@ -17,7 +17,7 @@
           :date_end="report_id ? monthList[monthList.length - 1].value : ''"
           :date_start="report_id ? monthList[0].value : ''"
           :market="market"
-          v-if="showCategoey"
+          v-if="showCategory"
           :cidPath="cidPath"
           :platform_shop_codes="
             shopList.map((item) => {
@@ -65,12 +65,9 @@
       @resize="resize"
       class="n-margin-bottom20"
       @download="getData('download', $event)"
-      :collapse="true"
     >
       <template #title>
-        <q-icon
-          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-        ></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ $t('$trend_table6') }}
       </template>
       <template #content>
@@ -85,7 +82,7 @@
             :headerMethod="headerMethod"
           ></NTable>
         </div>
-        <div class=".shop-pagination-contentt">
+        <div class=".shop-pagination-content">
           <el-pagination
             background
             layout="prev, pager, next"
@@ -166,7 +163,7 @@ export default {
         : [],
       date: route.query.date || '',
       date_range: '',
-      showCategoey: false,
+      showCategory: false,
       report_id: '',
       tableRef: null
     })
@@ -258,7 +255,7 @@ export default {
         params.date = state.date
       }
       state.checkAll = state.shops.length === state.shopList.length
-      state.showCategoey = true
+      state.showCategory = true
       if (!route.query.cid_path) {
         queryData(1, true)
       }
@@ -621,7 +618,7 @@ export default {
     }
 
     async function resetBreadcrumb(item) {
-      await categoryRef.value.changeCategoeyByLevel(item.cid, item.level)
+      await categoryRef.value.changeCategoryByLevel(item.cid, item.level)
       getData('search', '')
     }
 

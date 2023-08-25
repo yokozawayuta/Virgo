@@ -41,12 +41,9 @@
           :chartId="chartId"
           @resize="resize"
           class="n-margin-bottom0"
-          :collapse="true"
         >
           <template #title>
-            <q-icon
-              name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-            ></q-icon>
+            <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
           </template>
           <template #btns>
             <span @click.stop="showDialog2 = true" class="compare-item">
@@ -279,7 +276,8 @@ export default {
                   'a',
                   {
                     href: scope.item_url,
-                    target: '_blank'
+                    target: '_blank',
+                    class: 'shop-hover-underline'
                   },
                   [
                     h(Vhtml, {
@@ -304,47 +302,9 @@ export default {
                     h(
                       'span',
                       {
-                        class: 'genre-text',
+                        class: 'genre-text shop-hover-underline',
                         onClick: () => {
-                          const query = () => {
-                            if (index === 0) {
-                              return {
-                                Cpage: state.market,
-                                lv1cid: item.replace('@', '').split('#')[2],
-                                page: 1,
-                                catalogId: 0
-                              }
-                            } else if (index === 1) {
-                              return {
-                                Cpage: state.market,
-                                lv2cid: item.replace('@', '').split('#')[3],
-                                page: 1,
-                                catalogId: 0
-                              }
-                            } else if (index === 2) {
-                              return {
-                                Cpage: state.market,
-                                lv3cid: item.replace('@', '').split('#')[4],
-                                page: 1,
-                                catalogId: 0
-                              }
-                            } else if (index === 3) {
-                              return {
-                                Cpage: state.market,
-                                lv4cid: item.replace('@', '').split('#')[5],
-                                page: 1,
-                                catalogId: 0
-                              }
-                            } else if (index === 4) {
-                              return {
-                                Cpage: state.market,
-                                lv5cid: item.replace('@', '').split('#')[6],
-                                page: 1,
-                                catalogId: 0
-                              }
-                            }
-                          }
-                          linkTo('itemListItem', {}, query())
+                          getItemData('category', item)
                         }
                       },
                       scope?.category[item]
@@ -373,11 +333,19 @@ export default {
               },
               () => [
                 h('div', {}, [
-                  h('a', { target: '_blank', href: scope.shop_url }, [
-                    h(Vhtml, {
-                      msg: scope.shop_title
-                    })
-                  ])
+                  h(
+                    'a',
+                    {
+                      target: '_blank',
+                      href: scope.shop_url,
+                      class: 'shop-hover-underline'
+                    },
+                    [
+                      h(Vhtml, {
+                        msg: scope.shop_title
+                      })
+                    ]
+                  )
                 ])
               ]
             )
@@ -385,7 +353,9 @@ export default {
         },
         {
           label: state.market === 'amazon' ? $t('$price3') : $t('$price2'),
-          minWidth: 50,
+          minWidth: 65,
+          align: 'right',
+          fitColumn: true,
           prop: 'price',
           sortable: 'custom'
         },
@@ -482,14 +452,16 @@ export default {
                   label: $t('$sales'),
                   prop: 'last_7_sales',
                   sortable: 'custom',
-                  width: 40,
+                  width: 70,
+                  align: 'right',
                   fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
                   prop: 'last_7_num',
                   sortable: 'custom',
-                  width: 26,
+                  width: 70,
+                  align: 'right',
                   fitColumn: true
                 }
               ]
@@ -525,14 +497,16 @@ export default {
                 {
                   label: $t('$sales'),
                   prop: 'last_14_sales',
-                  width: 40,
+                  width: 70,
+                  align: 'right',
                   sortable: 'custom',
                   fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
                   prop: 'last_14_num',
-                  width: 26,
+                  width: 70,
+                  align: 'right',
                   sortable: 'custom',
                   fitColumn: true
                 }
@@ -569,14 +543,16 @@ export default {
                 {
                   label: $t('$sales'),
                   prop: 'last_30_sales',
-                  width: 40,
+                  width: 70,
+                  align: 'right',
                   sortable: 'custom',
                   fitColumn: true
                 },
                 {
                   label: $t('$quantity'),
                   prop: 'last_30_num',
-                  width: 26,
+                  width: 70,
+                  align: 'right',
                   sortable: 'custom',
                   fitColumn: true
                 }
@@ -586,19 +562,23 @@ export default {
         },
         {
           label: $t('$reviewNum2'),
-          minWidth: 44,
+          minWidth: 65,
+          fitColumn: true,
+          align: 'right',
           prop: 'review_num',
           sortable: 'custom'
         },
         {
           label: $t('$evaluation'),
           minWidth: 36,
+          fitColumn: true,
+          align: 'right',
           prop: 'review_rate',
           sortable: 'custom'
         },
         {
           label: $t('$addTime'),
-          minWidth: 48,
+          minWidth: 55,
           prop: 'notice_date',
           sortable: 'custom'
         },

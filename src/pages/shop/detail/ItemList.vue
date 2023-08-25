@@ -24,7 +24,7 @@
         <el-input
           v-model="itemTitle"
           class="shop-input"
-          :placeholder="market === 'amazon' ? $t('$shop_plachehodle_asin') : ''"
+          :placeholder="market === 'amazon' ? $t('$shop_placeholder_asin') : ''"
         ></el-input>
       </el-form-item>
       <span @click="submit" class="shop-search">
@@ -34,16 +34,9 @@
   </ConditionFrame>
   <div class="margin-collapse"></div>
   <ResultFrame>
-    <ChartFrame
-      :chartId="chartId"
-      @resize="resize"
-      class="n-margin-bottom20"
-      :collapse="true"
-    >
+    <ChartFrame :chartId="chartId" @resize="resize" class="n-margin-bottom20">
       <template #title>
-        <q-icon
-          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-        ></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ tableTitle }}
       </template>
       <template #btns>
@@ -79,7 +72,7 @@
             :headerMethod="headerMethod"
           ></NTable>
         </div>
-        <div class=".shop-pagination-contentt" v-if="tableData.length > 0">
+        <div class=".shop-pagination-content" v-if="tableData.length > 0">
           <el-pagination
             background
             layout="prev, pager, next"
@@ -105,7 +98,7 @@
   ></ItemCompare>
   <ItemNoticePanel
     v-if="tableData.length > 0"
-    class="notice-track1"
+    :class="market === 'rakuten' ? 'notice-track1' : 'notice-track2'"
   ></ItemNoticePanel>
 </template>
 <script>
@@ -691,7 +684,6 @@ export default {
 
         queryData(1, true)
       } else if (type === 'itemDetail') {
-        console.log(code)
         setShopSession(code.unique_item_code, code.item_title)
         setShopSession(state.platform_shop_code, code.shop_title)
         if (state.market === 'amazon') {
@@ -801,5 +793,9 @@ export default {
 .notice-track1 {
   left: 11px !important;
   top: 600px !important;
+}
+.notice-track2 {
+  left: 11px !important;
+  top: 560px !important;
 }
 </style>

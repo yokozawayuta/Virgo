@@ -23,9 +23,9 @@
           :class="[tab === item.type ? 'stat-tab-active' : '', 'stat-tab']"
           @click="switchTab(item.path)"
         >
-          <i :class="item.icon"></i>
+          <font-awesome-icon :icon="item.icon" class="b-mr-5" />
           {{ item.name }}
-          <Tooltip v-if="item.tootip" :msg="item.msg"></Tooltip>
+          <Tooltip v-if="item.tooltip" :msg="item.msg"></Tooltip>
         </div>
       </div>
       <div class="tab-contents">
@@ -81,18 +81,30 @@ export default {
       breadCrumb: [],
       type: '1',
       tabList: [
-        { type: '1', name: $t('$shop_shop_compare'), path: 'shopTrend' },
+        {
+          type: '1',
+          name: $t('$shop_shop_compare'),
+          icon: ['fas', 'chart-line'],
+          path: 'shopTrend'
+        },
         {
           type: '2',
           name: $t('$shop_category_compare'),
+          icon: ['fas', 'bars-progress'],
           path: 'categoryCompare'
         },
         {
           type: '3',
           name: $t('$shop_strategy_compare'),
+          icon: ['fas', 'cubes'],
           path: 'strategyCompare'
         },
-        { type: '4', name: $t('$itemAll'), path: 'shopItems' }
+        {
+          type: '4',
+          name: $t('$itemAll'),
+          icon: ['fas', 'rectangle-list'],
+          path: 'shopItems'
+        }
       ]
     })
 

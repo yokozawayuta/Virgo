@@ -17,7 +17,10 @@
           'stat-tab': true,
           'stat-tab-active': selectedTab === list.asin
         }"
-        @click="selectedTab !== list.asin && linkToAsin(list.unique_item_code)"
+        @click="
+          selectedTab !== list.asin &&
+            linkToAsin(list.unique_item_code, list.asin)
+        "
       >
         {{ list.asin }}
       </div>
@@ -63,7 +66,7 @@ const linkToItemPriceTrend = () => {
     query
   })
 }
-const linkToAsin = (itemCode) => {
+const linkToAsin = (itemCode, asin) => {
   router.push({
     name: 'itemPriceTrendSingle',
     state: {
@@ -74,7 +77,8 @@ const linkToAsin = (itemCode) => {
     },
     query: {
       ...route.query,
-      unique_item_code: itemCode
+      unique_item_code: itemCode,
+      asin
     }
   })
 }

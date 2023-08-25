@@ -9,9 +9,7 @@
         :collapse="true"
       >
         <template #title>
-          <q-icon
-            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-          ></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
           {{ $t('$stat_shopPrice') }}
         </template>
         <template #content>
@@ -33,9 +31,7 @@
         :collapse="true"
       >
         <template #title>
-          <q-icon
-            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-          ></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
           {{ $t('$stat_category_price_table') }}
         </template>
         <template #content>
@@ -440,6 +436,7 @@ export default {
         tooltip: {
           shared: true,
           useHTML: true, // 是否使用HTML编辑提示信息
+          borderColor: 'transparent',
           headerFormat:
             '<div class="toolTip-table-div"><div class="toolTip-title">{point.key}</div><table><tbody>',
 

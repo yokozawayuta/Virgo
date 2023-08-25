@@ -2,7 +2,7 @@
   <ChartFrame :chartId="chartId" @resize="resize" :collapse="true">
     <template #title>
       <div class="category">
-        <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th"></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         <span>{{ $t('$stat_category_constitute') }}</span>
         <span class="question-mark">
           <q-tooltip
@@ -11,9 +11,9 @@
             anchor="bottom right"
           >
             <slot>
-              <span>{{ $t('$stat_category_tootip') }}</span>
+              <span>{{ $t('$stat_category_tooltip') }}</span>
               <br />
-              <span>{{ $t('$stat_category_tootip1') }}</span>
+              <span>{{ $t('$stat_category_tooltip1') }}</span>
             </slot>
           </q-tooltip>
         </span>

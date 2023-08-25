@@ -16,6 +16,7 @@
   margin: 0 0 0px 0;
   margin-bottom: 20px;
   .split {
+    color: #ccc;
     margin: 0 5px;
   }
 }
@@ -263,7 +264,7 @@
   align-items: center;
   justify-content: center;
 }
-.tootip-day {
+.tooltip-day {
   display: flex;
   flex-flow: row nowrap;
   justify-content: space-between;

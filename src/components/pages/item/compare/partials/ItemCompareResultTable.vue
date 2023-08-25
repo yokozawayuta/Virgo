@@ -1,9 +1,9 @@
 <template>
   <div v-loading="loading" class="main q-mt-md">
-    <ChartFrame :chartId="chartId" @resize="resize" :collapse="false">
+    <ChartFrame :chartId="chartId" @resize="resize" :collapse="true">
       <template #title>
-        <q-icon name="fas fa-list"></q-icon>
-        {{ $t('$detail') }}
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
+        売上詳細
       </template>
       <template #btns>
         <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
@@ -311,6 +311,7 @@ export default defineComponent({
         const template = {
           label: monthsObject[month],
           width: 100,
+          align: 'right',
           prop: month
         }
         all.push(template)
@@ -410,26 +411,20 @@ export default defineComponent({
         }
       }
     }
-
-    let setted = false
     watch(
       () => state.result,
       () => {
         if (state.result) {
-          i = 0
-          if (!setted) {
-            state.tableData = generateData()
-            state.tableName = generateName()
-            nextTick(() => {
-              checkFiveCheckbox()
-            })
-          }
-          setted = true
+          state.tableData = generateData()
+          state.tableName = generateName()
+          nextTick(() => {
+            checkFiveCheckbox()
+          })
         }
       }
     )
     watch(
-      () => state.unique_item_codes.length,
+      () => state?.unique_item_codes?.length,
       (newVal) => {
         if (newVal >= 5) {
           disabledCheckbox()

@@ -7,7 +7,7 @@
     class="q-mb-lg"
   >
     <template #title>
-      <q-icon name="fas fa-list"></q-icon>
+      <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
       {{ $t('$splineChart') }}
     </template>
     <template #btns>

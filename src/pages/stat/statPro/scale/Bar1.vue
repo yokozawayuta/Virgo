@@ -1,9 +1,15 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="resize" @download="emitDownload">
+    <ChartFrame
+      :chartId="chartId"
+      @resize="resize"
+      @download="emitDownload"
+      :collapse="true"
+    >
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-bar"></q-icon>
+          <!-- <q-icon name="fas fa-chart-bar"></q-icon> -->
+          <font-awesome-icon :icon="['fas', 'chart-bar']" class="b-mr-10" />
           {{ $t('$scale_bar4') }}
         </div>
       </template>

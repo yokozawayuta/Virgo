@@ -39,6 +39,8 @@ import {
 } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { debounce } from 'lodash'
+
 import { getItemsTrendSales, RESPONSE_CODE_SUCCESS } from 'src/api/item.js'
 import store from 'src/store/index.js'
 import { downloadCsv, downloadExcel } from 'src/util/'
@@ -106,7 +108,7 @@ export default defineComponent({
       state.dateEnd = state.monthOption[state.monthOption.length - 1]
     }
 
-    const fetchMonthlyData = () => {
+    const fetchMonthlyData = debounce(() => {
       if (!state.passValidate) {
         return
       }
@@ -136,7 +138,7 @@ export default defineComponent({
         .finally(() => {
           state.loading = false
         })
-    }
+    }, 500)
 
     const downloadData = () => {
       const monthlySalesTitles = state.result.total_data.top_sum.trend.map(

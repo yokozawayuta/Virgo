@@ -4,7 +4,7 @@
       v-for="(item, index) in categoryList"
       :key="index"
       v-model="item.cidPath"
-      @change="changeCategoey(item.cidPath, item.list, item.level)"
+      @change="changeCategory(item.cidPath, item.list, item.level)"
     >
       <el-option
         v-for="items in item.list"
@@ -124,7 +124,7 @@ export default {
         }
       })
     }
-    async function changeCategoey(cidPath, list, level) {
+    async function changeCategory(cidPath, list, level) {
       emit('callback', cidPath, false)
       state.categoryList.splice(level, state.categoryList.length)
       let isParent = true
@@ -171,7 +171,7 @@ export default {
     }
     return {
       ...toRefs(state),
-      changeCategoey
+      changeCategory
     }
   }
 }

@@ -1,7 +1,7 @@
 <template>
   <ChartFrame id="daily-price-table" @download="download">
     <template #title>
-      <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+      <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
       {{ $t('$price2') }}
     </template>
     <template #btns>

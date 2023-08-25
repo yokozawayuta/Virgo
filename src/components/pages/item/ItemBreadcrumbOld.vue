@@ -12,7 +12,8 @@
                 style: scope.style,
                 onClick: () => {
                   linkTo(scope.name, scope.param)
-                }
+                },
+                class: scope.name ? 'b-hover-underline' : ''
               },
               scope.title
             )
@@ -116,9 +117,9 @@ export default defineComponent({
           title: toCamelize(market)
         },
         {
-          style: { cursor: 'pointer', color: '#337ab7' },
-          linkName: 'catalogList',
-          linkParam: { catalogId: props.catalogId },
+          // style: { cursor: 'pointer', color: '#337ab7' },
+          // linkName: 'catalogList',
+          // linkParam: { catalogId: props.catalogId },
           title: analysisName(market)
         }
       )
@@ -158,9 +159,9 @@ export default defineComponent({
               title: $t('$allFolders')
             },
             {
-              style: { cursor: 'pointer', color: '#337ab7' },
-              linkName: 'catalogList',
-              linkParam: { catalogId: props.catalogId },
+              // style: { cursor: 'pointer', color: '#337ab7' },
+              // linkName: 'catalogList',
+              // linkParam: { catalogId: props.catalogId },
               title: props.catalogTitle
             },
             {
@@ -332,7 +333,7 @@ export default defineComponent({
               style: { cursor: 'unset', color: '#333' },
               linkName: '',
               linkParam: { catalogId: props.catalogId },
-              title: $t('$pastData')
+              title: $t('$compareItem')
             }
           )
           break
@@ -353,9 +354,9 @@ export default defineComponent({
             })
           } else {
             state.data.push({
-              style: { cursor: 'pointer', color: '#337ab7' },
-              linkName: 'catalogList',
-              linkParam: { catalogId: props.catalogId },
+              style: { cursor: 'unset', color: '#333' },
+              linkName: '',
+              linkParam: '',
               title: 'ALL'
             })
           }

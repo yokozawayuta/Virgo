@@ -9,7 +9,7 @@
   height: 100%;
 }
 /*flex布局*/
-.n-row-nowarp {
+.n-row-nowrap {
   display: flex;
   flex-flow: row nowrap;
 }
@@ -120,7 +120,7 @@ a {
     }
   }
   .split {
-    color: #ccc;
+    color: #333;
     margin: 0 5px;
   }
 }

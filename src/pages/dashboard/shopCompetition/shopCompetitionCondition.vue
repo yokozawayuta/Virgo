@@ -257,6 +257,9 @@ export default {
         if (type === 'shopName' && condition.platform_shop_codes.length > 5) {
           callback(new Error($t('$warning_shops_5')))
         }
+        if (type === 'shopName' && condition.platform_shop_codes.length < 1) {
+          callback(new Error($t('$warning_shop')))
+        }
         if (type === 'date_range') {
           if (!condition.date_range) {
             callback(new Error($t('$warning_date')))
@@ -458,9 +461,11 @@ export default {
     }
     function getCategory(cidPath) {
       condition.cid_path = cidPath
+      state.formRef.validateField('cid_path')
     }
     function changeShops(param) {
       condition.platform_shop_codes = cloneDeep(state.shops)
+      state.formRef.validateField('shopName')
       if (condition.date_type === 'month') {
         nextTick(() => {
           state.categoryRef.init(true)

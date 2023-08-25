@@ -5,8 +5,8 @@
         <span class="bold-font">{{ $t('$dashboard_index_1') }}</span>
         <Tooltip :msg="$t('$dashboard_index_2')"></Tooltip>
 
-        <div class="swtich-btn" @click="swtichBtn">
-          <div class="swtich-btn-row" :style="{ marginLeft: marketLeftPX }">
+        <div class="switch-btn" @click="switchBtn">
+          <div class="switch-btn-row" :style="{ marginLeft: marketLeftPX }">
             <div>ON</div>
             <div>xx</div>
             <div>OFF</div>
@@ -131,7 +131,7 @@ export default {
     const reportsLoading = ref(true)
     // switchBtn
     const marketLeftPX = ref('-84px')
-    function swtichBtn() {
+    function switchBtn() {
       if (editable.value) {
         marketLeftPX.value = '-84px'
         editable.value = false
@@ -145,7 +145,7 @@ export default {
         layoutState.layoutConfig.isDragable = true
       }
     }
-    // swtichBtn
+    // switchBtn
 
     async function listReport() {
       reports.value = []
@@ -334,13 +334,13 @@ export default {
       recordLayout,
       handleRefresh,
       linkTo,
-      swtichBtn
+      switchBtn
     }
   }
 }
 </script>
 <style lang="scss" scoped>
-.swtich-btn {
+.switch-btn {
   border: 1px solid #ccc;
   border-radius: 4px;
   overflow: hidden;
@@ -350,7 +350,7 @@ export default {
     cursor: pointer;
   }
 
-  .swtich-btn-row {
+  .switch-btn-row {
     height: 100%;
     transition: margin-left 0.5s;
     width: 252px;

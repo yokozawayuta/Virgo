@@ -37,9 +37,7 @@
         :collapse="true"
       >
         <template #title>
-          <q-icon
-            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-          ></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
           {{
             condition.show_type === 'sales'
               ? $t('$stat_sale_top')
@@ -247,7 +245,7 @@ export default {
             } else {
               return (
                 <div style="display:flex;flex-flow: column; alige-item: flex-start;justify-content:flex-start;">
-                  <div style="display:flex;flex-flow: row nowarp; alige-item: flex-start;justify-content:flex-start;">
+                  <div style="display:flex;flex-flow: row nowrap; alige-item: flex-start;justify-content:flex-start;">
                     <img src={scope.item_image} width="60" height="60" />
                     <a
                       style="margin-left: 20px;flex:1;width:0;"
@@ -433,7 +431,7 @@ export default {
             return (
               <div>
                 <span>{$t('$stat_brand')}</span>
-                <Tooltip msg={$t('$stat_brand_tootip')}></Tooltip>
+                <Tooltip msg={$t('$stat_brand_tooltip')}></Tooltip>
               </div>
             )
           },

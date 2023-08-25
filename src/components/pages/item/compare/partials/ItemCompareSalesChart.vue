@@ -3,7 +3,7 @@
     <div class="q-mb-md">
       <ChartFrame :chartId="chartId" @resize="mResize" :collapse="true">
         <template #title>
-          <q-icon name="fas fa-list"></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
           {{ $t('$splineChart') }}
         </template>
         <template #btns>
@@ -70,7 +70,7 @@ export default defineComponent({
     const route = useRoute()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
-      title: $t('$monthly') + $t('$salesIndexUnitOfYen'),
+      title: $t('$monthly') + $t('$trend_tablep2'),
       showNoData: false,
       chartId: 'month',
       result: inject('monthlySalesResult'),
@@ -215,7 +215,7 @@ export default defineComponent({
       mergedOption.yAxis = [
         {
           type: 'value',
-          name: $t('$monthly') + $t('$salesIndexUnitOfYen'),
+          name: $t('$monthly') + $t('$trend_tablep2'),
           position: 'left',
           nameLocation: 'middle',
           nameGap: 65,

@@ -8,13 +8,13 @@
     <div class="b-flex" v-if="!isShop">
       <div class="stat-tab stat-tab-active">
         <span>
-          <q-icon name="fas fa-cubes"></q-icon>
+          <font-awesome-icon :icon="['fas', 'info-circle']" />
           {{ $t('$gotoItemDetail') }}
         </span>
       </div>
       <div class="stat-tab link" @click="linkTo('itemTrackFromItemList')">
         <span>
-          <q-icon name="fas fa-chart-line"></q-icon>
+          <font-awesome-icon :icon="['fas', 'eye']" />
           {{ $t('$trackItem') }}
         </span>
       </div>
@@ -123,7 +123,7 @@ export default defineComponent({
         state: {},
         query: {
           Cpage: state.market,
-          catalogId: state.catalogId,
+          catalogId: route.query.catalogId,
           unique_item_codes: uic,
           type: 'price',
           cid_path: ''

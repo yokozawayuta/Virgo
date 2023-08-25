@@ -35,6 +35,8 @@
 <script>
 import { defineComponent, reactive, nextTick, toRefs } from 'vue'
 
+import { debounce } from 'lodash'
+
 import ConditionFrame from 'src/components/ConditionFrame'
 import NButton from 'src/components/NButton.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
@@ -78,12 +80,12 @@ export default defineComponent({
         }
       })
     }
-    const getResult = () => {
+    const getResult = debounce(() => {
       if (!state.passValidate) {
         return
       }
       emit('get-result')
-    }
+    }, 500)
     return {
       condition,
       getResult,

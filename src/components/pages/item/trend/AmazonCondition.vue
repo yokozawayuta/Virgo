@@ -1,8 +1,14 @@
 <template>
   <ConditionFrame>
-    <el-form label-position="left">
-      <el-form-item :label="$t('$selectPeriod')">
+    <el-form
+      label-position="left"
+      :model="ruleForm"
+      :rules="rules"
+      ref="formRef"
+    >
+      <el-form-item :label="$t('$selectPeriod')" prop="date">
         <DateRange
+          :needError="false"
           v-model:startMonth="condition.startMonth"
           v-model:endMonth="condition.endMonth"
           @update:startMonth="updateStartMonth"
@@ -23,7 +29,7 @@
             type="default"
             class=""
             colorType="blue"
-            @click="getResult"
+            @click="submitForm('ruleForm')"
           >
             {{ $t('$search') }}
           </NButton>
@@ -34,7 +40,12 @@
 </template>
 
 <script>
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, reactive, toRefs } from 'vue'
+
+import { debounce } from 'lodash'
+
+import { $t } from 'src/boot/i18n'
+import { dateIsSameOrBefore } from 'src/util'
 
 import ConditionFrame from 'src/components/ConditionFrame'
 import DateRange from 'src/components/DateRange.vue'
@@ -59,29 +70,64 @@ export default defineComponent({
   ],
   setup(props, { emit }) {
     const condition = computed(() => props.conditionState)
-
+    const state = reactive({
+      ruleForm: {
+        startMonth: '',
+        endMonth: ''
+      },
+      formRef: null
+    })
+    const geneValidatePass = (type) => {
+      const validatePass = (rule, value, callback) => {
+        if (type === 'date') {
+          if (
+            condition.value.startMonth &&
+            condition.value.endMonth &&
+            dateIsSameOrBefore(
+              condition.value.startMonth,
+              condition.value.endMonth
+            )
+          ) {
+            callback()
+          } else {
+            callback(new Error($t('$errorMsg')))
+          }
+        }
+      }
+      return validatePass
+    }
+    const rules = reactive({
+      date: [{ validator: geneValidatePass('date'), trigger: 'blur' }]
+    })
     const updateStartMonth = (month) => {
+      state.formRef.validateField('date')
       emit('update-start-month', month)
     }
 
     const updateEndMonth = (month) => {
+      state.formRef.validateField('date')
       emit('update-end-month', month)
     }
 
     const updateReportType = (type) => {
       emit('update-report-type', type)
     }
-
-    const getResult = () => {
-      emit('get-result')
-    }
-
+    const submitForm = debounce(async () => {
+      if (state.formRef) {
+        try {
+          await state.formRef.validate()
+          emit('get-result')
+        } catch (error) {}
+      }
+    }, 500)
     return {
       updateStartMonth,
       updateEndMonth,
       updateReportType,
-      getResult,
-      condition
+      submitForm,
+      condition,
+      rules,
+      ...toRefs(state)
     }
   }
 })

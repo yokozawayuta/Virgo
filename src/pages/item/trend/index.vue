@@ -1,26 +1,21 @@
 <template>
   <div class="item">
-    <ItemBreadcrumbOld
-      :catalogTitle="catalogTitle"
-      :catalogId="catalogId"
-      v-if="isOld"
-    />
-    <Suspense v-else>
+    <Suspense>
       <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
       <template #fallback>
-        <p style="padding: 0 26px">Loading...</p>
+        <p style="margin: 0; padding: 26px 0">Loading...</p>
       </template>
     </Suspense>
     <div class="b-flex">
       <div class="stat-tab link" @click="linkTo('itemList')">
         <span>
-          <q-icon name="fas fa-cubes"></q-icon>
+          <font-awesome-icon :icon="['fas', 'rectangle-list']" />
           {{ $t('$itemAll') }}
         </span>
       </div>
       <div class="stat-tab stat-tab-active">
         <span>
-          <q-icon name="fas fa-chart-line"></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-bar']" />
           {{ $t('$trendItem') }}
         </span>
       </div>
@@ -30,7 +25,7 @@
         @click="linkTo('track')"
       >
         <span>
-          <q-icon name="fa fa-fw fa-eye"></q-icon>
+          <font-awesome-icon :icon="['fas', 'eye']" />
           {{ $t('$trackItem') }}
         </span>
       </div>
@@ -99,7 +94,7 @@ import {
   numFormat
 } from 'src/util/'
 
-import { ItemBreadcrumbOld, ItemBreadCrumb } from 'src/components/pages/item/'
+import ItemBreadCrumb from 'src/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
 import AmazonCondition from 'src/components/pages/item/trend/AmazonCondition.vue'
 import AmazonResult from 'src/components/pages/item/trend/AmazonResult.vue'
 import Condition from 'src/components/pages/item/trend/Condition.vue'
@@ -109,7 +104,6 @@ import { initDate } from 'src/pages/shop/commonJs/date'
 
 export default defineComponent({
   components: {
-    ItemBreadcrumbOld,
     ItemBreadCrumb,
     Condition,
     AmazonCondition,
@@ -369,6 +363,8 @@ export default defineComponent({
       })
     }
 
+    const currentBreadCrumb = ref([{ linkName: $t('$trendItem') }])
+
     return {
       validate,
       isOld,
@@ -387,7 +383,8 @@ export default defineComponent({
       updateReportType,
       getResult,
       handleDownload,
-      ...toRefs(conditionState)
+      ...toRefs(conditionState),
+      currentBreadCrumb
     }
   }
 })

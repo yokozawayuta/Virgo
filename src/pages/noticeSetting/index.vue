@@ -10,7 +10,7 @@
       :class="[tab === 'setting' ? 'stat-tab-active' : '', 'stat-tab']"
       @click="switchTab('setting')"
     >
-      <i class="fas fa-envelope"></i>
+      <font-awesome-icon :icon="['fas', 'envelope']" class="b-mr-5" />
       {{ $t('$noticeSetting') }}
     </div>
     <div
@@ -18,14 +18,14 @@
       @click="switchTab('item')"
       v-if="itemAuth"
     >
-      <i class="fas fa-table"></i>
+      <font-awesome-icon :icon="['fas', 'table']" class="b-mr-5" />
       {{ $t('$itemNoticeSetting') }}
     </div>
     <div
       :class="[tab === 'log' ? 'stat-tab-active' : '', 'stat-tab']"
       @click="switchTab('log')"
     >
-      <i class="fas fa-clipboard-list"></i>
+      <font-awesome-icon :icon="['fas', 'clipboard-list']" class="b-mr-5" />
       {{ $t('$noticeLog') }}
     </div>
   </div>

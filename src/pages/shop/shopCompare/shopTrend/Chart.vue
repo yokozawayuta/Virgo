@@ -1,9 +1,14 @@
 <template>
   <div>
-    <ChartFrame :chartId="chartId" @resize="mResize" @download="emitDownload">
+    <ChartFrame
+      :chartId="chartId"
+      @resize="mResize"
+      @download="emitDownload"
+      :collapse="true"
+    >
       <template #title>
         <div class="title">
-          <q-icon name="fas fa-chart-line"></q-icon>
+          <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
           {{ $t('$shop_compareShop_16') }}
         </div>
       </template>

@@ -13,7 +13,7 @@
       <el-select
         v-model="item.cidPath"
         class="condition-select"
-        @change="changeCategoey(item.cidPath, item.list, item.level)"
+        @change="changeCategory(item.cidPath, item.list, item.level)"
       >
         <el-option
           v-for="items in item.list"
@@ -82,7 +82,7 @@ export default {
         } else {
           obj.cidPath = obj.list[0].cid_path
           state.categoryList.push(obj)
-          changeCategoey(obj.cidPath, obj.list, 1)
+          changeCategory(obj.cidPath, obj.list, 1)
         }
       } else {
         state.categoryList = []
@@ -117,7 +117,7 @@ export default {
     }
     init()
 
-    async function changeCategoey(cidPath, list, level) {
+    async function changeCategory(cidPath, list, level) {
       open({ noMark: true })
       let cid = ''
       state.categoryList.splice(level, state.categoryList.length)
@@ -242,7 +242,7 @@ export default {
 
     return {
       ...toRefs(state),
-      changeCategoey,
+      changeCategory,
       init
     }
   }

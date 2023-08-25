@@ -40,12 +40,9 @@
       @resize="resize"
       class="n-margin-bottom20"
       @download="getData('download', $event)"
-      :collapse="true"
     >
       <template #title>
-        <q-icon
-          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-        ></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ tableTitle }}
       </template>
       <template #content>
@@ -59,7 +56,7 @@
             @changeSort="getData('order', $event)"
           ></NTable>
         </div>
-        <div class=".shop-pagination-contentt">
+        <div class=".shop-pagination-content">
           <el-pagination
             background
             layout="prev, pager, next"
@@ -72,6 +69,15 @@
         <div class="margin-collapse"></div>
       </template>
     </ChartFrame>
+    <ItemCompare
+      :isShop="true"
+      ref="compareRef"
+      @compare="goToCompare"
+    ></ItemCompare>
+    <ItemNoticePanel
+      v-if="tableData.length > 0"
+      class="notice-track2"
+    ></ItemNoticePanel>
   </ResultFrame>
 </template>
 <script>
@@ -103,9 +109,11 @@ import ResultFrame from 'src/components/ResultFrame'
 import CategoryCascadeSales from 'src/components/categorySales.vue'
 import NDatePicker from 'src/components/form/NDatePicker.vue'
 import NSelect from 'src/components/form/NSelect.vue'
+import { ItemNoticePanel } from 'src/components/pages/item/'
 
 import HtmlText from '../component/htmlText.vue'
 import { getLocal } from '../list/compare/compare'
+import ItemCompare from '../list/compare/itemCompare.vue'
 export default {
   components: {
     ConditionFrame,
@@ -114,11 +122,14 @@ export default {
     NTable,
     NSelect,
     NDatePicker,
-    CategoryCascadeSales
+    CategoryCascadeSales,
+    ItemCompare,
+    ItemNoticePanel
   },
   setup() {
     const route = useRouter()
     const state = reactive({
+      compareRef: null,
       market: route.currentRoute.value.query?.Cpage || 'rakuten',
       typeList: [
         { label: $t('$price2'), value: 'price' },
@@ -253,7 +264,17 @@ export default {
             label: $t('$itemName'),
             minWidth: 70,
             render(h, scope) {
-              return <img src={scope.item_image} width="60" height="60" />
+              return (
+                <div class="img-div">
+                  <img
+                    class="img-pointer"
+                    src={scope.item_image}
+                    width="60"
+                    height="60"
+                    onClick={() => addItem(scope)}
+                  />
+                </div>
+              )
             }
           },
           {
@@ -362,7 +383,15 @@ export default {
             label: $t('$itemName'),
             minWidth: 70,
             render(h, scope) {
-              return <img src={scope.item_image} width="60" height="60" />
+              return (
+                <img
+                  class="img-pointer"
+                  src={scope.item_image}
+                  width="60"
+                  height="60"
+                  onClick={() => addItem(scope)}
+                />
+              )
             }
           },
           {
@@ -456,7 +485,15 @@ export default {
             label: $t('$itemName'),
             minWidth: 70,
             render(h, scope) {
-              return <img src={scope.item_image} width="60" height="60" />
+              return (
+                <img
+                  class="img-pointer"
+                  src={scope.item_image}
+                  width="60"
+                  height="60"
+                  onClick={() => addItem(scope)}
+                />
+              )
             }
           },
           {
@@ -573,7 +610,15 @@ export default {
             label: $t('$itemName'),
             minWidth: 70,
             render(h, scope) {
-              return <img src={scope.item_image} width="60" height="60" />
+              return (
+                <img
+                  class="img-pointer"
+                  src={scope.item_image}
+                  width="60"
+                  height="60"
+                  onClick={() => addItem(scope)}
+                />
+              )
             }
           },
           {
@@ -735,6 +780,19 @@ export default {
         queryData(1, true)
       }
     }
+    function addItem(row) {
+      state.compareRef.addItem(row)
+    }
+    function goToCompare() {
+      router.push({
+        name: 'shopItemCompare',
+        query: {
+          platform_shop_code:
+            route.currentRoute.value.query?.platform_shop_code,
+          Cpage: route.currentRoute.value.query?.Cpage
+        }
+      })
+    }
     return {
       ...toRefs(state),
       getAllAuthPro,
@@ -750,8 +808,15 @@ export default {
       headerMethod,
       defaultSort,
       rules,
-      submitForm
+      submitForm,
+      goToCompare
     }
   }
 }
 </script>
+<style lang="scss" scoped>
+.notice-track2 {
+  left: 11px !important;
+  top: 530px !important;
+}
+</style>

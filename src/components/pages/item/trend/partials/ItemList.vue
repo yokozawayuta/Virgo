@@ -47,10 +47,12 @@ export default defineComponent({
       },
       {
         label: $t('$hotShop_table14'),
+        align: 'right',
         prop: 'salesFormatted'
       },
       {
         label: $t('$shop_detail_24'),
+        align: 'right',
         prop: 'hot_item_num'
       }
     ]
@@ -62,6 +64,7 @@ export default defineComponent({
       },
       {
         label: $t('$hotShop_table14'),
+        align: 'right',
         prop: 'salesFormatted'
       }
     ]

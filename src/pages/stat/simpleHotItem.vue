@@ -15,9 +15,7 @@
       </div>
       <ChartFrame :chartId="chartId" @:collapse="true">
         <template #title>
-          <q-icon
-            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-          ></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
           {{ tableTitle }}
         </template>
         <template #btns>
@@ -163,7 +161,7 @@ export default {
           render(h, scope) {
             return (
               <div style="display:flex;flex-flow: column; alige-item: flex-start;justify-content:flex-start;">
-                <div style="display:flex;flex-flow: row nowarp; alige-item: flex-start;justify-content:flex-start;">
+                <div style="display:flex;flex-flow: row nowrap; alige-item: flex-start;justify-content:flex-start;">
                   <img src={scope.item_image} width="60" height="60" />
                   <a
                     style="margin-left: 20px;flex:1;width:0;"
@@ -221,11 +219,13 @@ export default {
           headerRender(h, scope) {
             return (
               <div>
-                <span>{$t('$trend_table4')}</span>
+                <span>{$t('$trend_table4P1')}</span>
+                <br />
+                <span>{$t('$trend_table4P2')}</span>
                 <Tooltip
                   msg={
                     state.market === 'rakuten'
-                      ? $t('$stat_sales_tootip')
+                      ? $t('$stat_sales_tooltip')
                       : state.market === 'yahoo'
                       ? $t('$shop_detail_5')
                       : $t('$shop_detail_amazon')
@@ -237,6 +237,15 @@ export default {
         },
         {
           label: $t('$stat_sales_num_price'),
+          headerRender(h, scope) {
+            return (
+              <div>
+                <span>{$t('$stat_sales_num_priceP1')}</span>
+                <br />
+                <span>{$t('$stat_sales_num_priceP2')}</span>
+              </div>
+            )
+          },
           width: 60,
           align: 'right',
           prop: 'num',
@@ -251,6 +260,7 @@ export default {
             return (
               <div class="flex-column">
                 <span>{$t('$sales')}</span>
+
                 <span>{$t('$stat_share1')}</span>
               </div>
             )
@@ -265,6 +275,7 @@ export default {
             return (
               <div class="flex-column">
                 <span>{$t('$trend_index11')}</span>
+
                 <span>{$t('$stat_share1')}</span>
               </div>
             )
@@ -338,7 +349,7 @@ export default {
                 <div style="display:flex; flex-flow: row nowrap;align-items:center;overflow:hidden;">
                   <input type="checkbox" disabled={true}></input>
                   <span>{$t('$stat_shopAnalysis')}</span>
-                  <Tooltip msg={$t('$stat_shopAnalysis_tootip')}></Tooltip>
+                  <Tooltip msg={$t('$stat_shopAnalysis_tooltip')}></Tooltip>
                 </div>
               )
             }

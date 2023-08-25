@@ -1,11 +1,22 @@
 <template>
-  <ChartFrame :chartId="chartId" @resize="resize" @download="getData" class="stat-chartFrame" :collapse="true">
+  <ChartFrame
+    :chartId="chartId"
+    @resize="resize"
+    @download="getData"
+    class="stat-chartFrame"
+    :collapse="true"
+  >
     <template #title>
-      <q-icon name="fa fa-fw aj_panel-header-icon-primary fa-th-list"></q-icon>
+      <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
       {{ title }}
     </template>
     <template #content>
-      <charts v-if="showcharts" :options='lineCompareOption'  height='660px' style='width: 100%;'></charts>
+      <charts
+        v-if="showcharts"
+        :options="lineCompareOption"
+        height="660px"
+        style="width: 100%"
+      ></charts>
       <div v-else style="height: 20px"></div>
     </template>
   </ChartFrame>

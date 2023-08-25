@@ -31,6 +31,8 @@ import {
 } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { debounce } from 'quasar'
+
 import store from 'src/store/index.js'
 import { getMonthsInRange } from 'src/util/date.js'
 
@@ -78,13 +80,13 @@ export default defineComponent({
     }
     generateMonthOption()
 
-    const emitSearch = () => {
+    const emitSearch = debounce(() => {
       if (!state.passValidate) {
         return
       }
       emit('emitSearch')
-    }
-
+    }, 500)
+    emitSearch()
     const validate = () => {
       nextTick(() => {
         state.passValidate = true

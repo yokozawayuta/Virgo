@@ -50,7 +50,7 @@
               activeTab === 'shop'
             "
           >
-            <a @click="gotoShopSeach('shop')">
+            <a @click="gotoShopSearch('shop')">
               <q-icon name="fas fa-search"></q-icon>
               {{ $t('$shop_list_8') }}
             </a>
@@ -81,7 +81,7 @@
                   condition.market !== 'amazon'
                 "
               >
-                <a @click="gotoShopSeach('marketing')">
+                <a @click="gotoShopSearch('marketing')">
                   <q-icon name="fas fa-search"></q-icon>
                   {{ $t('$shop_list_11') }}
                 </a>
@@ -96,7 +96,7 @@
             :class="['stat-tab', activeTab === 'shop' ? 'stat-tab-active' : '']"
           >
             <span @click="switchTab('shop')">
-              <q-icon name="fas fa-cubes"></q-icon>
+              <font-awesome-icon :icon="['fas', 'shop']" class="b-mr-5" />
               {{ $t('$shop_list_12') }}
             </span>
           </div>
@@ -111,7 +111,7 @@
             "
           >
             <span @click="switchTab('marketing')">
-              <q-icon name="fas fa-chart-line"></q-icon>
+              <font-awesome-icon :icon="['fas', 'cubes']" class="b-mr-5" />
               {{ $t('$shop_list_13') }}
             </span>
           </div>
@@ -439,6 +439,7 @@ export default {
             dialogState.apiDialogShow = true
           } else {
             ElMessage.success($t('$shop_search_40'))
+            ref.queryData(1, true)
           }
         })
         .finally(() => {
@@ -602,7 +603,7 @@ export default {
       })
     }
 
-    function gotoShopSeach(type) {
+    function gotoShopSearch(type) {
       router.push({
         name: type + 'Search',
         query: { Cpage: state.condition.market }
@@ -636,7 +637,7 @@ export default {
       noticeNum,
       switchTab,
       goToTrack,
-      gotoShopSeach,
+      gotoShopSearch,
       goToCompare,
       getAllAuthPro,
       showAddNoticeShopDialog2,

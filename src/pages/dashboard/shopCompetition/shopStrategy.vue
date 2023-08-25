@@ -67,9 +67,7 @@
         :collapse="true"
       >
         <template #title>
-          <q-icon
-            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-          ></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
           {{ $t('$dashboard_grow_title18') }}
         </template>
         <template #content>
@@ -80,7 +78,7 @@
               </template>
             </NTable>
           </div>
-          <div class=".shop-pagination-contentt">
+          <div class=".shop-pagination-content">
             <el-pagination
               background
               layout="prev, pager, next"
@@ -101,9 +99,7 @@
         :collapse="true"
       >
         <template #title>
-          <q-icon
-            name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-          ></q-icon>
+          <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
           {{ $t('$dashboard_grow_title19') }}
         </template>
         <template #content>
@@ -119,7 +115,7 @@
               </template>
             </NTable>
           </div>
-          <div class=".shop-pagination-contentt">
+          <div class=".shop-pagination-content">
             <el-pagination
               background
               layout="prev, pager, next"
@@ -316,8 +312,6 @@ export default {
       }
       const res = await getReportConfig(param)
       state.shopList = res.data.data.shops
-      console.log(state.shopList)
-      console.log(state.shops)
       state.dateRange = [res.data.data.date_start, res.data.data.date_end]
       getData()
     }

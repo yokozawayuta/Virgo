@@ -29,12 +29,7 @@ const state = reactive({
   defaultBreadCrumb: [
     { linkName: toCamelize(market) },
     {
-      linkName: $t('$itemAnalysis'),
-      routerParam: {
-        path: '',
-        name: 'catalogList',
-        query: filterParams({ Cpage: market })
-      }
+      linkName: market === 'amazon' ? $t('$asinAnalysis') : $t('$itemAnalysis')
     }
   ],
   breadCrumb: [],
@@ -58,19 +53,7 @@ watchEffect(() => {
           }
         }
       ]
-    : [
-        { linkName: $t('$all') },
-        {
-          linkName: $t('$gotoItemInCatalog'),
-          routerParam: {
-            path: '',
-            name: 'itemListItem',
-            query: filterParams({
-              Cpage: market
-            })
-          }
-        }
-      ]
+    : [{ linkName: $t('$all') }]
 
   state.breadCrumb = [
     ...state.defaultBreadCrumb,
@@ -90,7 +73,7 @@ watchEffect(() => {
 })
 
 try {
-  if (catalogId !== 0) {
+  if (catalogId * 1 !== 0) {
     const res = await getCatalogList({ market, catalog_id: catalogId })
     const { data, code } = res.data
 

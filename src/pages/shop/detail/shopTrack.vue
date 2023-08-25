@@ -34,12 +34,9 @@
       @resize="resize"
       class="n-margin-bottom20"
       @download="getData('download', $event)"
-      :collapse="true"
     >
       <template #title>
-        <q-icon
-          name="fa fa-fw aj_panel-header-icon-primary fa-th-list"
-        ></q-icon>
+        <font-awesome-icon :icon="['fas', 'th-list']" class="b-mr-10" />
         {{ tableTitle }}
       </template>
       <template #content>
@@ -55,7 +52,7 @@
             </template>
           </NTable>
         </div>
-        <div class=".shop-pagination-contentt">
+        <div class=".shop-pagination-content">
           <el-pagination
             background
             layout="prev, pager, next"
@@ -324,7 +321,15 @@ export default {
             label: $t('$itemName'),
             width: 80,
             render(h, scope) {
-              return <img src={scope.item_image} width="60" height="60" />
+              return (
+                <img
+                  class="img-pointer"
+                  src={scope.item_image}
+                  width="60"
+                  height="60"
+                  onClick={() => addItem(scope)}
+                />
+              )
             }
           },
           {
@@ -416,7 +421,15 @@ export default {
             label: $t('$itemName'),
             width: 80,
             render(h, scope) {
-              return <img src={scope.item_image} width="60" height="60" />
+              return (
+                <img
+                  class="img-pointer"
+                  src={scope.item_image}
+                  width="60"
+                  height="60"
+                  onClick={() => addItem(scope)}
+                />
+              )
             }
           },
           {

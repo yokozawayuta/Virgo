@@ -284,7 +284,6 @@ export default {
     watch(
       () => props.condition.maker_title,
       (newVal, oldVal) => {
-        console.log(props.condition.maker_title)
         if (props.condition.maker_title) {
           state.maker_num = 1
           state.disabled = true
