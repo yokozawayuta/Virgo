@@ -14,7 +14,7 @@
     :monthlyConditionState="monthlyConditionState"
     @get-result="getResult"
   />
-  <div v-loading2="isLoadingMonthly">
+  <div v-loading2="isLoadingMonthly" :key="showingType">
     <MonthlyChart
       v-if="showingType === 1"
       :isLoading="isLoading2"
