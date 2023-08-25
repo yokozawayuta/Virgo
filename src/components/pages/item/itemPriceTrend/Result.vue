@@ -19,6 +19,7 @@
         v-if="showingType === 1"
         :resultState="resultState"
         @downloadMonth="downloadMonth"
+        :key="showingType"
       />
       <MonthlyTable
         v-else

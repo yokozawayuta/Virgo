@@ -211,7 +211,6 @@ export default defineComponent({
           { linkName: $t('$gotoItemDetail') }
         ]
       }
-      console.log(currentBreadCrumb.value)
     }
 
     const trendSalesApiGetDoneRef = ref([])

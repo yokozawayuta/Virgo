@@ -59,7 +59,6 @@ export default defineComponent({
       id: 'price-trend-line-chart'
     })
     const tooltipHtml = (data) => {
-      console.log(data)
       const tooltipBody = data
         .map((item) => {
           return `

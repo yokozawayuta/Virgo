@@ -348,13 +348,13 @@ export default defineComponent({
 
       const bottomMargin = () => {
         if (state.option.series?.length > 29) {
-          return '240px'
-        } else if (state.option.series?.length > 14) {
           return '200px'
+        } else if (state.option.series?.length > 14) {
+          return '160px'
         } else if (state.option.series?.length > 9) {
-          return '140px'
-        } else {
           return '100px'
+        } else {
+          return '60px'
         }
       }
       mergedOption.grid.bottom = bottomMargin()
