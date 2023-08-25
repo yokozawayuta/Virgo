@@ -22,6 +22,7 @@
       <div class="chart-title">
         {{ $t('$monthly') + $t('$trend_tablep2') }}
       </div>
+
       <div id="monthly-trend-bar-chart" :style="{ minHeight: '400px' }"></div>
     </template>
   </ChartFrame>
@@ -110,7 +111,7 @@ export default defineComponent({
             ''
           )
           return `
-            <div style="color:black; font-weight:700; font-size: 16px;">
+            <div style="color:black; font-weight:700; font-size: 10px;">
               <div>${date}:</div>
               <table>${html}</table>
             </div>`

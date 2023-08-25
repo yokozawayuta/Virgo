@@ -235,11 +235,11 @@ export default defineComponent({
 <style scoped lang="scss">
 :deep(.tooltip) {
   color: black;
-  font-size: 16px;
+  font-size: 10px;
   font-weight: bold;
 
   .tooltip-header {
-    font-size: 16px;
+    font-size: 14px;
   }
 
   .tooltip-body {

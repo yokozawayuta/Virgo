@@ -127,7 +127,7 @@ export default defineComponent({
 
   .tooltip-label-box {
     color: #666;
-    font-size: 16px;
+    font-size: 10px;
     font-weight: 400;
     margin-left: 2px;
   }
@@ -141,12 +141,12 @@ export default defineComponent({
   }
 
   .tooltip-label-title {
-    font-size: 16px;
+    font-size: 14px;
     font-weight: bold;
   }
 
   .tooltip-body {
-    font-size: 16px;
+    font-size: 10px;
     line-height: 1.48;
     padding: 5px;
   }
