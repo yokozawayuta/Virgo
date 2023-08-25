@@ -60,7 +60,8 @@ export default defineComponent({
       },
       {
         label: '売上指数（千円）',
-        prop: 'sales'
+        prop: 'sales',
+        align: 'right'
       }
     ]
 

@@ -53,7 +53,7 @@ export default defineComponent({
   setup(props, { emit }) {
     const tableName = [
       { label: '月別', prop: 'date' },
-      { label: '売上指数（千円）', prop: 'sales' }
+      { label: '売上指数（千円）', prop: 'sales', align: 'right' }
     ]
 
     const state = reactive({ data: [] })

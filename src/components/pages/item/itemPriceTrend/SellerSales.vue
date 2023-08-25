@@ -73,10 +73,10 @@ export default defineComponent({
 
     state.tableName = [
       { label: $t('$shopName'), prop: 'shop_title' },
-      { label: $t('$price2'), prop: 'last_30_price' },
-      { label: $t('$last_7_sales'), prop: 'last_7_sales' },
-      { label: $t('$last_14_sales'), prop: 'last_14_sales' },
-      { label: $t('$last_30_sales'), prop: 'last_30_sales' }
+      { label: $t('$price2'), prop: 'last_30_price', align: 'right' },
+      { label: $t('$last_7_sales'), prop: 'last_7_sales', align: 'right' },
+      { label: $t('$last_14_sales'), prop: 'last_14_sales', align: 'right' },
+      { label: $t('$last_30_sales'), prop: 'last_30_sales', align: 'right' }
     ]
 
     const download = (type) => emit('downloadSeller', type)

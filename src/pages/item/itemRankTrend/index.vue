@@ -30,7 +30,7 @@
 import { defineComponent, toRefs, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { getItemInfo } from 'src/api/item'
+import { getItemInfo, getCatalogs } from 'src/api/item'
 
 import { ItemBreadcrumbOld } from 'src/components/pages/item/'
 import Daily from 'src/components/pages/item/itemRankTrend/Daily.vue'
@@ -84,6 +84,17 @@ export default defineComponent({
       if (history.state?.catalogTitle !== '') {
         state.catalogTitle = history.state?.catalogTitle
       }
+      console.log(state.catalogTitle)
+      if (query?.catalogId !== '' && !state.catalogTitle) {
+        await getCatalogs({
+          market: state.market || 'rakuten',
+          catalog_id: query?.catalogId,
+          need_count: 0
+        }).then((res) => {
+          state.catalogTitle = res.data?.data?.list?.[0]?.catalog_title
+        })
+      }
+      console.log(state.catalogTitle)
       if (query?.unique_item_code !== '' && query?.platform_shop_code === '') {
         const uic =
           state.platform_shop_code !== ''
