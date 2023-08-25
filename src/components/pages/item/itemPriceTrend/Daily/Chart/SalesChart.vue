@@ -60,6 +60,13 @@ export default defineComponent({
         id: salesChartId
       })
 
+    const excludePaleBlue = (color) => {
+      if (color === 'rgba(63,144,237,0.2)') {
+        return '#333333'
+      } else {
+        return color
+      }
+    }
     const option = {
       title: { text: '', left: 'center' },
       grid: {
@@ -92,7 +99,7 @@ export default defineComponent({
             (html, { color, seriesName, data }) =>
               `${html}
                     <tr>
-                      <td style="color:${color}">
+                      <td style="color:${excludePaleBlue(color)}">
                         ${seriesName}
                       </td>
                       <td style="width:30px;">

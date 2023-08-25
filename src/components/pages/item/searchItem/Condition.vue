@@ -103,7 +103,7 @@
               ></NInput>
             </el-form-item>
           </el-col>
-          <el-col :span="10">
+          <el-col :span="10" v-if="statSimpleController">
             <el-form-item>
               <template #label>
                 {{ $t('$inventory') }}
