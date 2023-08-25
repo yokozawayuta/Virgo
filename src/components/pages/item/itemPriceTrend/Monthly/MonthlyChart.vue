@@ -29,7 +29,7 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, watch } from 'vue'
+import { defineComponent, onMounted } from 'vue'
 
 import * as echarts from 'echarts'
 
@@ -90,14 +90,14 @@ export default defineComponent({
             (html, { color, seriesName, data }) =>
               `${html}
                     <tr>
-                      <td style="font-size:16px; color:${color}">
+                      <td style="font-size:12px; color:${color}">
                         ${$t('$sales')}:
                       </td>
                       <td style="width:30px;">
                         &nbsp;
                       </td>
                       <td align="right">
-                        <span style="font-size:16px;">
+                        <span style="font-size:12px;">
                         ${numFormat(data.value)}千円</span>
                       </td>
                       <td align="left">
@@ -192,12 +192,12 @@ export default defineComponent({
       updateOption()
     })
 
-    watch(
-      () => props.resultState.monthly,
-      (_) => {
-        updateOption()
-      }
-    )
+    // watch(
+    //   () => props.resultState.monthly,
+    //   (_) => {
+    //     updateOption()
+    //   }
+    // )
 
     const download = (type) => emit('downloadMonth', type)
 

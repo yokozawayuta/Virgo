@@ -28,7 +28,7 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive, watch } from 'vue'
+import { defineComponent, onMounted, reactive } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -92,14 +92,14 @@ export default defineComponent({
             (html, { color, seriesName, data }) =>
               `${html}
                     <tr>
-                      <td style="font-size:16px; color:${color}">
+                      <td style="font-size:12px; color:${color}">
                         ${$t('$trend_table4')}:
                       </td>
                       <td style="width:30px;">
                         &nbsp;
                       </td>
                       <td align="right">
-                        <span style="font-size:16px;">
+                        <span style="font-size:12px;">
                         ${numFormat(data.value)}</span>
                       </td>
                       <td align="left">
@@ -194,9 +194,9 @@ export default defineComponent({
       return store.getters['example/getAllAuthPro'](auth)
     }
 
-    watch(state, (_) => {
-      updateOption()
-    })
+    // watch(state, (_) => {
+    //   updateOption()
+    // })
 
     onMounted(() => {
       const oriOption = getOption()
