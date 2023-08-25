@@ -29,9 +29,7 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, watch } from 'vue'
-
-import * as echarts from 'echarts'
+import { defineComponent, onMounted } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -90,14 +88,14 @@ export default defineComponent({
             (html, { color, seriesName, data }) =>
               `${html}
                     <tr>
-                      <td style="font-size:16px; color:${color}">
+                      <td style="font-size:12px; color:${color}">
                         ${$t('$sales')}:
                       </td>
                       <td style="width:30px;">
                         &nbsp;
                       </td>
                       <td align="right">
-                        <span style="font-size:16px;">
+                        <span style="font-size:12px;">
                         ${numFormat(data.value)}千円</span>
                       </td>
                       <td align="left">
@@ -182,7 +180,6 @@ export default defineComponent({
       mergeOption(updatedOption)
       setOption(oriOption)
       const dom = document.getElementById('monthly-trend-bar-chart')
-      echarts.dispose(document.getElementById('monthly-trend-bar-chart'))
       drawChart(dom)
     }
 
@@ -192,12 +189,12 @@ export default defineComponent({
       updateOption()
     })
 
-    watch(
-      () => props.resultState.monthly,
-      (_) => {
-        updateOption()
-      }
-    )
+    // watch(
+    //   () => props.resultState.monthly,
+    //   (_) => {
+    //     updateOption()
+    //   }
+    // )
 
     const download = (type) => emit('downloadMonth', type)
 

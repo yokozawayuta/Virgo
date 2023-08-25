@@ -14,7 +14,7 @@
     :monthlyConditionState="monthlyConditionState"
     @get-result="getResult"
   />
-  <div v-loading2="isLoadingMonthly">
+  <div v-loading2="isLoadingMonthly" v-if="chartKey">
     <MonthlyChart
       v-if="showingType === 1"
       :isLoading="isLoading2"
@@ -112,7 +112,7 @@ export default defineComponent({
       emit('downloadSeller', type)
     }
 
-    const chartKey = ref(1)
+    const chartKey = ref(0)
     watch(
       () => props.isLoadingMonthly,
       (value) => {

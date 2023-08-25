@@ -155,13 +155,13 @@ export default {
                                        $t('$price2') +
                                        ')'
                                      : ''
-                                 } 
+                                 }
                                 </td>
                               </tr>
                             </tbody>
                            </table>
-                          
-                        
+
+
                         `
           const html = '<div class="toolTip-table-div">' + data + '</div>'
           return html
@@ -200,9 +200,7 @@ export default {
                               </tr>
                               <tr>
                               <td>
-                              ${
-                                $t('$stat_sale_share') + ':' + params.data.rate
-                              } 
+                              ${$t('$stat_sale_share') + ':' + params.data.rate}
                               </td>
                               </tr>
                             </tbody>
@@ -285,8 +283,12 @@ export default {
             option1.series = cloneDeep(seriesData)
             option1.series[0].data.reverse()
             if (state.market === 'amazon') {
-              option.title.text = formatSalesUnit(res.data.data.total_sales, 2)
-              state.text = formatSalesUnit(res.data.data.total_sales, 2)
+              option.title.text = $t('$shop_detail_44', {
+                value: formatSalesUnit(res.data.data.total_sales, 2)
+              })
+              state.text = $t('$shop_detail_44', {
+                value: formatSalesUnit(res.data.data.total_sales, 2)
+              })
             } else {
               option.title.text =
                 $t('$shop_tableName17', {

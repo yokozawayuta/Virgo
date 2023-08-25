@@ -40,7 +40,7 @@ export default defineComponent({
                         &nbsp;
                       </td>
                       <td align="right">
-                        <span style="font-size:16px;">
+                        <span style="font-size:12px;">
                         ${numFormat(data.value)}円</span>
                       </td>
                       <td align="left">
