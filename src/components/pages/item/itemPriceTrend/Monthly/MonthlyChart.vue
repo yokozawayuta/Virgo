@@ -61,8 +61,9 @@ export default defineComponent({
       title: { text: '', left: 'center' },
       grid: {
         top: '40px',
-        left: '50px',
-        bottom: '30px'
+        left: '100px',
+        bottom: '50px',
+        containLabel: false
       },
       legend: {
         show: false,
@@ -126,7 +127,7 @@ export default defineComponent({
         inverse: false,
         type: 'value',
         nameLocation: 'middle',
-        nameGap: 65,
+        nameGap: 0,
         nameRotate: 90,
         splitLine: { show: true },
         axisLabel: {
@@ -161,9 +162,7 @@ export default defineComponent({
       const salesData = props.resultState.monthly.map((value) => ({
         date: value.date,
         value: value.sales,
-        itemStyle: {
-          color: '#7aace6'
-        },
+
         emphasis: {
           itemStyle: {
             borderColor: 'rgba(100, 100, 100, 0.3)',

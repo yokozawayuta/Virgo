@@ -10,7 +10,7 @@
       {{ $t('$price2') }}
     </template>
     <template #content>
-      <div class="chart-title">{{ $t('$price2') }}({{ $t('$yen') }})</div>
+      <div class="chart-title">{{ $t('$price2') }}</div>
       <div id="price-trend-line-chart" :style="{ minHeight: '400px' }"></div>
     </template>
     <template #btns>
@@ -59,13 +59,14 @@ export default defineComponent({
       id: 'price-trend-line-chart'
     })
     const tooltipHtml = (data) => {
+      console.log(data)
       const tooltipBody = data
         .map((item) => {
           return `
             <tr>
               <td>
                 <span class="tooltip-series-name" style="color:${item.color};">
-                  ${item.marker}${item.seriesName}:
+                 ${item.seriesName}:
                 </span>
               </td>
               <td style="width:30px;">
@@ -100,7 +101,9 @@ export default defineComponent({
       },
       grid: {
         top: '15px',
-        left: '45px'
+        left: '100px',
+        bottom: '100px',
+        containLabel: false
       },
       legend: {
         show: true,
@@ -111,16 +114,16 @@ export default defineComponent({
         axisPointer: {
           type: 'shadow'
         },
-        backgroundColor: 'rgba(255 255 255 / 0.95)',
-        borderColor: 'rgba(255 255 255 / 0.95)',
+        backgroundColor: 'rgba(255,255,255,0.8)',
+        borderColor: 'rgba(255,255,255,0.8)',
         formatter: tooltipHtml
       },
       yAxis: {
         data: [],
-        name: $t('$price2') + '(' + $t('$yen') + ')',
+        name: $t('$price2'),
         position: 'left',
         nameLocation: 'middle',
-        nameGap: 65,
+        nameGap: 0,
         nameRotate: 90,
         minInterval: 1,
         splitLine: {
@@ -159,7 +162,7 @@ export default defineComponent({
       const series = state.prices.list?.map((item, index) => ({
         name: item.asin,
         data: item.price.map((price) => price.value),
-        symbol: symbols[index],
+        symbol: symbols[index % 5],
         symbolSize: 8
       }))
 
@@ -168,11 +171,11 @@ export default defineComponent({
       updatedOption.xAxis.data = state.prices.dates || []
       const oriOption = getOption()
       if (series.length <= 8) {
-        oriOption.grid.bottom = '30px'
-      } else if (series.length <= 16) {
-        oriOption.grid.bottom = '60px'
-      } else {
         oriOption.grid.bottom = '90px'
+      } else if (series.length <= 16) {
+        oriOption.grid.bottom = '120px'
+      } else {
+        oriOption.grid.bottom = '150px'
       }
 
       mergeOption(updatedOption)
