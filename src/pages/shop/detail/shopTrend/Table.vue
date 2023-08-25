@@ -81,6 +81,7 @@ export default {
       },
       {
         prop: 'sales',
+        align: 'right',
         headerRender() {
           let msg = ''
           if (state.market === 'rakuten') {
@@ -102,6 +103,7 @@ export default {
       },
       {
         prop: 'hot_item_num',
+        align: 'right',
         headerRender() {
           const msg = $t('$shop_detail_41')
           return (
