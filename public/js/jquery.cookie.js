@@ -5,7 +5,7 @@
  * Copyright 2013 Klaus Hartl
  * Released under the MIT license
  */
-(function (factory) {
+;(function (factory) {
   if (typeof define === 'function' && define.amd) {
     // AMD
     define(['jquery'], factory)
@@ -14,10 +14,10 @@
     factory(require('jquery'))
   } else {
     // Browser globals
-    console.log(jQuery)
+
     factory(jQuery)
   }
-}(function ($) {
+})(function ($) {
   const pluses = /\+/g
 
   function encode(s) {
@@ -52,19 +52,22 @@
     return $.isFunction(converter) ? converter(value) : value
   }
 
-  var config = $.cookie = function (key, value, options) {
+  var config = ($.cookie = function (key, value, options) {
     // Write
 
     if (value !== undefined && !$.isFunction(value)) {
       options = $.extend({}, config.defaults, options)
 
       if (typeof options.expires === 'number') {
-        const days = options.expires, t = options.expires = new Date()
-        t.setTime(+t + days * 864e+5)
+        const days = options.expires,
+          t = (options.expires = new Date())
+        t.setTime(+t + days * 864e5)
       }
 
       return (document.cookie = [
-        encode(key), '=', stringifyCookieValue(value),
+        encode(key),
+        '=',
+        stringifyCookieValue(value),
         options.expires ? '; expires=' + options.expires.toUTCString() : '', // use expires attribute, max-age is not supported by IE
         options.path ? '; path=' + options.path : '',
         options.domain ? '; domain=' + options.domain : '',
@@ -99,7 +102,7 @@
     }
 
     return result
-  }
+  })
 
   config.defaults = {}
 
@@ -112,4 +115,4 @@
     $.cookie(key, '', $.extend({}, options, { expires: -1 }))
     return !$.cookie(key)
   }
-}))
+})

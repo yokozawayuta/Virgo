@@ -184,6 +184,7 @@ export default defineComponent({
 
     onMounted(() => {
       mergeOption(option)
+
       updateOption()
     })
 
