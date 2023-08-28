@@ -643,6 +643,10 @@ export default defineComponent({
         arr1.splice(4, 2)
         arr1.splice(7, 3)
       }
+
+      if (state.market === 'amazon') {
+        arr1.splice(-1, 1)
+      }
       state.tableName = cloneDeep(arr1)
     }
     getNameList()

@@ -243,6 +243,19 @@ export default {
                 </div>
               )
             } else {
+              let addItem = ''
+              if (state.market !== 'amazon') {
+                addItem = (
+                  <AddItemDialogVue
+                    iconLeft="fas fa-plus-circle"
+                    label={$t('$stat_add_item_analysis')}
+                    checked={[{ unique_item_code: scope.unique_item_code }]}
+                    key={scope.platform_shop_code}
+                    onAddSuccess={() => getData()}
+                  ></AddItemDialogVue>
+                )
+              }
+
               return (
                 <div style="display:flex;flex-flow: column; alige-item: flex-start;justify-content:flex-start;">
                   <div style="display:flex;flex-flow: row nowrap; alige-item: flex-start;justify-content:flex-start;">
@@ -258,15 +271,7 @@ export default {
                       {scope.title}
                     </a>
                   </div>
-                  <div class="item-btn">
-                    <AddItemDialogVue
-                      iconLeft="fas fa-plus-circle"
-                      label={$t('$stat_add_item_analysis')}
-                      checked={[{ unique_item_code: scope.unique_item_code }]}
-                      key={scope.platform_shop_code}
-                      onAddSuccess={() => getData()}
-                    ></AddItemDialogVue>
-                  </div>
+                  <div class="item-btn">{{ addItem }}</div>
                 </div>
               )
             }
