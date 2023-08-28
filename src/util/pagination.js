@@ -20,6 +20,7 @@ import { filterParams } from 'src/util/diff'
  * @param {boolean} option.cancelMountedQuery - cancelMountedQuery {default false}
  */
 const usePagination = (options = {}) => {
+  console.log(123123)
   const state = reactive({
     loading: false,
     result: [],
@@ -50,7 +51,7 @@ const usePagination = (options = {}) => {
 
         state.result = resultFunc(data.data.list)
         state.totalNum = data.data.total_num
-        state.curPage = data.data.cur_page
+        // state.curPage = data.data.cur_page
         state.pageSize = pageSize
         state.totalPage = Math.ceil(state.totalNum / state.pageSize)
       })

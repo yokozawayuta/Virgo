@@ -534,6 +534,7 @@ export default {
         })
     }
     function goToItemSearch() {
+      console.log(process.env.BASEURL)
       window.open(
         `${process.env.BASEURL}/v/item/search?Cpage=${
           state.market

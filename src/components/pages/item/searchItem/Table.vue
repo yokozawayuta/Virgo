@@ -244,7 +244,8 @@ export default defineComponent({
                 'a',
                 {
                   href: scope.item_url,
-                  target: '_blank'
+                  target: '_blank',
+                  class: 'shop-hover-underline'
                 },
                 [
                   h(Vhtml, {
@@ -271,11 +272,19 @@ export default defineComponent({
             },
             () => [
               h('div', {}, [
-                h('a', { target: '_blank', href: scope.shop_url }, [
-                  h(Vhtml, {
-                    msg: scope.shop_title
-                  })
-                ])
+                h(
+                  'a',
+                  {
+                    target: '_blank',
+                    href: scope.shop_url,
+                    class: 'shop-hover-underline'
+                  },
+                  [
+                    h(Vhtml, {
+                      msg: scope.shop_title
+                    })
+                  ]
+                )
               ])
             ]
           )

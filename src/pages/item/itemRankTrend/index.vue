@@ -84,8 +84,12 @@ export default defineComponent({
       if (history.state?.catalogTitle !== '') {
         state.catalogTitle = history.state?.catalogTitle
       }
-      console.log(state.catalogTitle)
-      if (query?.catalogId !== '' && !state.catalogTitle) {
+      if (
+        query?.catalogId * 1 !== '' &&
+        query?.catalogId !== undefined &&
+        query?.catalogId * 1 !== 0 &&
+        !state.catalogTitle
+      ) {
         await getCatalogs({
           market: state.market || 'rakuten',
           catalog_id: query?.catalogId,
