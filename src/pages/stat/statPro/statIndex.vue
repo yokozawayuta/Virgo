@@ -21,12 +21,12 @@
           <span class="split" v-if="index !== 0">></span>
           <span
             :class="
-              index > 2 && index < breadCrumb.length - 1 && item.type !== 'tag'
+              index > 1 && index < breadCrumb.length - 1 && item.type !== 'tag'
                 ? 'blue'
                 : ''
             "
             @click="
-              index > 2 && index < breadCrumb.length - 1
+              index > 1 && index < breadCrumb.length - 1
                 ? clickBreadcrumb(item)
                 : ''
             "

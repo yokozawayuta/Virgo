@@ -33,15 +33,12 @@
           <span class="split" v-if="index !== 0">></span>
           <span
             :class="
-              (index > allCategoryClickAble && index < breadCrumb.length - 2) ||
-              item.title === $t('$condition5')
+              index > allCategoryClickAble && index < breadCrumb.length - 2
                 ? 'blue'
                 : ''
             "
             @click="
-              ;(index > allCategoryClickAble &&
-                index < breadCrumb.length - 2) ||
-              item.title === $t('$condition5')
+              index > allCategoryClickAble && index < breadCrumb.length - 2
                 ? changeCid(item)
                 : ''
             "

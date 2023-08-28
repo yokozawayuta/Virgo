@@ -19,7 +19,10 @@
         </el-select>
       </p>
 
-      <h6 @click="clickAll" v-if="getAllAuthEnt('AttributeAllCategory')">
+      <h6
+        @click="clickAll"
+        v-if="getAllAuthEnt('AttributeAllCategory') || type === 'pro'"
+      >
         {{ $t('$condition5') }}
       </h6>
       <h6 v-else class="unClickAble">
