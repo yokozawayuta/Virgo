@@ -27,11 +27,13 @@
             class="btn"
             :class="{ active: isActive }"
           >
+            <q-icon name="fas fa-sort"></q-icon>
             {{ $t('$sort') }}
           </NButton>
         </span>
         <span class="q-mr-md">
           <NButton colorType="white" @click.stop="openDialog()">
+            <q-icon name="fas fa-minus-circle"></q-icon>
             {{ $t('$delete3') }}
           </NButton>
         </span>

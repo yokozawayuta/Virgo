@@ -78,6 +78,7 @@ export default {
               noticeBtn = (
                 <addNoticeShop
                   label={$t('$hotShop_table5')}
+                  iconLeft="fas fa-plus-circle"
                   checked={[row]}
                   onAddSuccess={() => emitRefresh()}
                 ></addNoticeShop>

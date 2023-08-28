@@ -47,6 +47,7 @@
         </div>
         <div class="q-mr-md">
           <NButton colorType="white" @click.stop="openDialog()">
+            <q-icon name="fas fa-minus-circle"></q-icon>
             {{ $t('$delete3') }}
           </NButton>
         </div>
