@@ -217,6 +217,7 @@ export default defineComponent({
       {
         width: 80,
         prop: 'item_image',
+        fixed: 'left',
         render(h, scope) {
           const img = scope.item_image ? scope.item_image : ''
           const url = getSmallImg(state.market, img)
@@ -231,7 +232,7 @@ export default defineComponent({
             () => [
               h('img', {
                 src: url,
-                class: 'search-image',
+                class: 'search-image b-pointer',
                 onClick: () => {
                   state.compareRef.addItem(scope)
                 }
@@ -243,6 +244,7 @@ export default defineComponent({
       {
         label: $t('$itemName'),
         minWidth: 140,
+        fixed: 'left',
         prop: 'item_title',
         render(h, scope) {
           const trimmed =

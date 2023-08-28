@@ -16,7 +16,7 @@ const singleMessage = (options) => {
     setTimeout(() => {
       messageInstance.close()
       messageInstance = false
-    }, 5000)
+    }, 3000)
   }
 }
 const array = ['error', 'success', 'info', 'warning']

@@ -243,7 +243,7 @@ export default defineComponent({
                   src: url,
                   class: 'search-image',
                   onClick: () => {
-                    state.compareRef.open(scope)
+                    state.compareRef.addItem(scope)
                   }
                 })
               ]
