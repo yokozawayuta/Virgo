@@ -46,6 +46,7 @@ import NStatSelect from 'src/components/NStatSelect.vue'
 export default {
   components: { DateRange, NStatSelect },
   props: ['isSimple', 'isTagGroup', 'tab', 'condition', 'monthOption'],
+  emits: ['update:condition'],
   setup(props, { emit }) {
     const state = reactive({
       date_start: cloneDeep(props.condition.date_start),
@@ -80,9 +81,11 @@ export default {
     })
     if (props.tab === '5' || props.tab === '4') {
       state.show_type = props.condition.show_type === 'sales' ? 'sales' : 'num'
+      emit('fixShowType', state.show_type)
     } else {
       state.show_type =
         props.condition.show_type === 'sales' ? 'sales' : 'hot_item_num'
+      emit('fixShowType', state.show_type)
     }
     watch(
       () => props.tab,
@@ -90,9 +93,11 @@ export default {
         if (props.tab === '5' || props.tab === '4') {
           state.show_type =
             props.condition.show_type === 'sales' ? 'sales' : 'num'
+          emit('fixShowType', state.show_type)
         } else {
           state.show_type =
             props.condition.show_type === 'sales' ? 'sales' : 'hot_item_num'
+          emit('fixShowType', state.show_type)
         }
       },
       {

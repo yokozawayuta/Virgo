@@ -693,9 +693,7 @@ export default {
         '商品評価',
         '商品URL'
       ]
-      if (!getAllAuthPro('StatSimpleController')) {
-        header.splice(8, 1)
-      }
+
       const contentData = data.data.list.map((element) => {
         let categoryString = ''
         if (element.category) {
@@ -731,9 +729,6 @@ export default {
           element.item_image
         ]
 
-        if (!getAllAuthPro('StatSimpleController')) {
-          result.splice(8, 1)
-        }
         return result
       })
       return [header, ...contentData]

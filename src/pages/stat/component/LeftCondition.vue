@@ -22,6 +22,9 @@
       <h6 @click="clickAll" v-if="getAllAuthEnt('AttributeAllCategory')">
         {{ $t('$condition5') }}
       </h6>
+      <h6 v-else class="unClickAble">
+        {{ $t('$condition5') }}
+      </h6>
       {{ $t('$stat_add_item_title18') }}
       <el-switch
         v-model="filterTreeLabel"
@@ -1675,5 +1678,14 @@ export default {
 
 :deep(.needHidden .is-hidden) {
   display: none;
+}
+
+.unClickAble {
+  color: black !important;
+  &:hover {
+    text-decoration: none !important;
+    color: black !important;
+    cursor: unset !important;
+  }
 }
 </style>
