@@ -80,7 +80,6 @@
     :showDialog="showDialog"
     @callback="queryData(1, true)"
   />
-  <ItemNoticeDialog />
   <ItemCompare @compare="compare" ref="compareRef"></ItemCompare>
 </template>
 <script>
@@ -185,7 +184,6 @@ export default defineComponent({
       myCurPage: null,
       compareRef: null
     })
-
     const statSimpleController = computed(() =>
       store.getters['example/getAllAuthPro']('StatSimpleController')
     )
@@ -953,14 +951,6 @@ export default defineComponent({
       () => state.myCurPage,
       () => {
         clearAllCheckbox()
-      }
-    )
-    watch(
-      () => state.showDialog,
-      (newVal) => {
-        if (newVal === false) {
-          fetchItemData('search', state.params)
-        }
       }
     )
 
