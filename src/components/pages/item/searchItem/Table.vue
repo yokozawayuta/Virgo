@@ -877,6 +877,11 @@ export default defineComponent({
       const { data } = await searchItem(state.params)
       state.params.pageSize = 20
 
+      const dlHasJanAuth = {
+        rakuten: 'DLFileHasJan',
+        yahoo: 'YahooDLFileHasJan',
+        amazon: 'AmazonDLFileHasJan'
+      }
       const header = [
         'JAN',
         '商品名',
@@ -899,6 +904,14 @@ export default defineComponent({
         '画像URL',
         state.market === 'rakuten' ? 'タグ' : ''
       ]
+
+      if (!getAllAuthPro('StatSimpleController')) {
+        header.splice(7, 1)
+      }
+
+      if (!getAllAuthPro(dlHasJanAuth[state.market])) {
+        header.splice(0, 1)
+      }
       const contentData = data.data.list.map((element) => {
         let categoryString = ''
         let categoryIndex = 0
@@ -909,7 +922,8 @@ export default defineComponent({
             categoryString += ' » '
           }
         })
-        return [
+
+        const result = [
           String(element.jan),
           element.item_title,
           element.shop_title,
@@ -931,6 +945,13 @@ export default defineComponent({
           element.item_image,
           state.market === 'rakuten' ? element.tag : ''
         ]
+        if (!getAllAuthPro('StatSimpleController')) {
+          result.splice(7, 1)
+        }
+        if (!getAllAuthPro(dlHasJanAuth[state.market])) {
+          result.splice(0, 1)
+        }
+        return result
       })
       return [header, ...contentData]
     }

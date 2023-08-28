@@ -693,6 +693,9 @@ export default {
         '商品評価',
         '商品URL'
       ]
+      if (!getAllAuthPro('StatSimpleController')) {
+        header.splice(8, 1)
+      }
       const contentData = data.data.list.map((element) => {
         let categoryString = ''
         if (element.category) {
@@ -705,7 +708,8 @@ export default {
             }
           })
         }
-        return [
+
+        const result = [
           element.item_code,
           element.item_title,
           element.item_url,
@@ -726,6 +730,11 @@ export default {
           element.review_rate,
           element.item_image
         ]
+
+        if (!getAllAuthPro('StatSimpleController')) {
+          result.splice(8, 1)
+        }
+        return result
       })
       return [header, ...contentData]
     }
