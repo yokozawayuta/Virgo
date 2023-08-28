@@ -283,7 +283,7 @@ export default {
               !dayRangInDay(
                 condition.fixed_date_start,
                 condition.fixed_date_end,
-                14
+                13
               )
             ) {
               callback(new Error($t('$dashboard_warning9')))
@@ -343,12 +343,8 @@ export default {
           value: 'last6m'
         },
         {
-          dateRangeTitle: $t('$dashboard_shopCategory_24'),
-          value: 'last12m'
-        },
-        {
-          dateRangeTitle: $t('$dashboard_shopCategory_25'),
-          value: 'last14m'
+          dateRangeTitle: $t('$dashboard_shopCategory_13'),
+          value: 'last13m'
         }
       ],
       day: [
@@ -398,12 +394,9 @@ export default {
         } else if (newVal === 'last6m') {
           condition.fixed_date_start = getLastMonth(6, 'month')[0]
           condition.fixed_date_end = getLastMonth(6, 'month')[1]
-        } else if (newVal === 'last12m') {
-          condition.fixed_date_start = getLastMonth(12, 'month')[0]
-          condition.fixed_date_end = getLastMonth(12, 'month')[1]
-        } else if (newVal === 'last14m') {
-          condition.fixed_date_start = getLastMonth(14, 'month')[0]
-          condition.fixed_date_end = getLastMonth(14, 'month')[1]
+        } else if (newVal === 'last13m') {
+          condition.fixed_date_start = getLastMonth(13, 'month')[0]
+          condition.fixed_date_end = getLastMonth(13, 'month')[1]
         }
         if (newVal === 'fixed_date') {
           condition.fixed_date_start = getDateArray(14, 'day', 2)[13]
