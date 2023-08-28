@@ -80,7 +80,6 @@
     :showDialog="showDialog"
     @callback="queryData(1, true)"
   />
-  <ItemNoticeDialog />
   <ItemCompare @compare="compare" ref="compareRef"></ItemCompare>
 </template>
 <script>
@@ -174,6 +173,7 @@ export default defineComponent({
           label: $t('$asin'),
           width: 120,
           prop: 'asin',
+          fixed: 'left',
           render(h, scope) {
             return h('div', {}, [
               h(
@@ -189,6 +189,7 @@ export default defineComponent({
         {
           width: 80,
           prop: 'item_image',
+          fixed: 'left',
           render(h, scope) {
             const img = scope.item_image ? scope.item_image : ''
             const url = getSmallImg(state.market, img)
@@ -853,7 +854,6 @@ export default defineComponent({
       resData,
       queryData
     } = useMixPagination(mixParams)
-
     return {
       unescapeHtml,
       resize,

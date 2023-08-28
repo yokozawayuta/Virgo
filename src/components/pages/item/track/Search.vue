@@ -114,6 +114,7 @@ import store from 'src/store/index.js'
 import {
   arrayToString,
   dateIsSameOrBefore,
+  filterParams,
   getAddDate,
   NDownLoad,
   usePagination
@@ -258,6 +259,7 @@ async function breadCrumb() {
  * el-pagination layout="prev, pager, next, sizes"
  */
 function handleSizeChange(pageSize) {
+  console.log(2333)
   fetchData(1, pageSize)
 }
 
@@ -294,15 +296,17 @@ function getData(type, info) {
       break
     case 'search':
       params.catalogId = catalogId
+      params.cid_path = ''
+      params.unique_item_codes = []
       delete params.market
       delete params.catalog_id
       if (route.query.more) {
         router.push({
           path: route.path,
-          query: { ...params, more: route.query.more }
+          query: filterParams({ ...params, more: route.query.more })
         })
       } else {
-        router.push({ path: route.path, query: params })
+        router.push({ path: route.path, query: filterParams(params) })
       }
 
       state.selectedTrackType = selectedTrackType()

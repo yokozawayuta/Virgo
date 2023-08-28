@@ -80,7 +80,6 @@
     :showDialog="showDialog"
     @callback="queryData(1, true)"
   />
-  <ItemNoticeDialog />
   <ItemCompare @compare="compare" ref="compareRef"></ItemCompare>
 </template>
 <script>
@@ -185,7 +184,6 @@ export default defineComponent({
       myCurPage: null,
       compareRef: null
     })
-
     const statSimpleController = computed(() =>
       store.getters['example/getAllAuthPro']('StatSimpleController')
     )
@@ -246,7 +244,8 @@ export default defineComponent({
                 'a',
                 {
                   href: scope.item_url,
-                  target: '_blank'
+                  target: '_blank',
+                  class: 'shop-hover-underline'
                 },
                 [
                   h(Vhtml, {
@@ -273,11 +272,19 @@ export default defineComponent({
             },
             () => [
               h('div', {}, [
-                h('a', { target: '_blank', href: scope.shop_url }, [
-                  h(Vhtml, {
-                    msg: scope.shop_title
-                  })
-                ])
+                h(
+                  'a',
+                  {
+                    target: '_blank',
+                    href: scope.shop_url,
+                    class: 'shop-hover-underline'
+                  },
+                  [
+                    h(Vhtml, {
+                      msg: scope.shop_title
+                    })
+                  ]
+                )
               ])
             ]
           )
@@ -953,14 +960,6 @@ export default defineComponent({
       () => state.myCurPage,
       () => {
         clearAllCheckbox()
-      }
-    )
-    watch(
-      () => state.showDialog,
-      (newVal) => {
-        if (newVal === false) {
-          fetchItemData('search', state.params)
-        }
       }
     )
 
