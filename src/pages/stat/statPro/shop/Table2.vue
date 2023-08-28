@@ -34,6 +34,7 @@
           :checked="checked"
           @addSuccess="emitRefresh"
           class="addBtn"
+          iconLeft="fas fa-plus-circle"
         ></AddShopDialog>
       </template>
       <template #content>

@@ -47,6 +47,7 @@
         </div>
         <div class="q-mr-md">
           <NButton colorType="white" @click.stop="openDialog()">
+            <q-icon name="fas fa-minus-circle"></q-icon>
             {{ $t('$delete3') }}
           </NButton>
         </div>
@@ -1056,6 +1057,10 @@ export default defineComponent({
         '商品評価',
         '画像URL'
       ]
+
+      if (!getAllAuthPro('StatSimpleController')) {
+        header.splice(8, 1)
+      }
       const contentData = data.data.list.map((element) => {
         let categoryString = ''
         let categoryIndex = 0
@@ -1066,7 +1071,8 @@ export default defineComponent({
             categoryString += ' » '
           }
         })
-        return [
+
+        const result = [
           element.item_code,
           element.item_title,
           element.item_url,
@@ -1087,6 +1093,10 @@ export default defineComponent({
           element.review_rate,
           element.item_image
         ]
+        if (!getAllAuthPro('StatSimpleController')) {
+          result.splice(8, 1)
+        }
+        return result
       })
       return [header, ...contentData]
     }

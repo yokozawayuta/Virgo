@@ -60,7 +60,8 @@
           </el-col>
         </el-row>
 
-        <el-row :gutter="0" class="q-mb-sm items-center">
+        <el-row :gutter="0" class="q-mb-sm">
+          <!-- 左列 -->
           <el-col :span="14">
             <el-form-item :label="$t('$priceRange')" prop="price">
               <NInput
@@ -75,20 +76,6 @@
                 name="price2"
               ></NInput>
             </el-form-item>
-          </el-col>
-          <el-col :span="10">
-            <el-form-item>
-              <template #label>
-                {{ $t('$tag') }}
-                <Tooltip :msg="$t('$tagDescription')" />
-              </template>
-              <NInput v-model="tag" name="tag"></NInput>
-            </el-form-item>
-          </el-col>
-        </el-row>
-
-        <el-row :gutter="0" class="q-mb-sm items-center">
-          <el-col :span="14">
             <el-form-item :label="$t('$lastSaleAll30')" prop="sales">
               <NInput
                 v-model="sale1"
@@ -102,34 +89,7 @@
                 name="sale2"
               ></NInput>
             </el-form-item>
-          </el-col>
-          <el-col :span="10" v-if="statSimpleController">
-            <el-form-item>
-              <template #label>
-                {{ $t('$inventory') }}
-                <Tooltip :msg="$t('$itemTooltipRakuten2')" />
-              </template>
-              <NSelect
-                v-model="inventory"
-                :dataList="inventoryList"
-                class="small"
-                name="inventory"
-              ></NSelect>
-            </el-form-item>
-          </el-col>
-          <el-col :span="10" v-else>
-            <el-form-item :label="$t('$advertise')">
-              <NSelect
-                v-model="advertise"
-                :dataList="advertiseList"
-                name="advertise"
-              ></NSelect>
-            </el-form-item>
-          </el-col>
-        </el-row>
 
-        <el-row :gutter="0" class="q-mb-sm items-center">
-          <el-col :span="14">
             <el-form-item :label="$t('$reviewNum2')" prop="review">
               <NInput
                 v-model="review1"
@@ -144,9 +104,29 @@
               ></NInput>
             </el-form-item>
           </el-col>
+          <!-- 右列 -->
+          <el-col :span="10">
+            <el-form-item v-if="market === 'rakuten'">
+              <template #label>
+                {{ $t('$tag') }}
+                <Tooltip :msg="$t('$tagDescription')" />
+              </template>
+              <NInput v-model="tag" name="tag"></NInput>
+            </el-form-item>
 
-          <!-- statSimpleController单纯判断显示位置 -->
-          <el-col :span="10" v-if="statSimpleController">
+            <el-form-item v-if="statSimpleController">
+              <template #label>
+                {{ $t('$inventory') }}
+                <Tooltip :msg="$t('$itemTooltipRakuten2')" />
+              </template>
+              <NSelect
+                v-model="inventory"
+                :dataList="inventoryList"
+                class="small"
+                name="inventory"
+              ></NSelect>
+            </el-form-item>
+
             <el-form-item :label="$t('$advertise')">
               <NSelect
                 v-model="advertise"
@@ -156,6 +136,7 @@
             </el-form-item>
           </el-col>
         </el-row>
+
         <el-row :gutter="10" class="q-mb-sm items-center">
           <el-col :span="11"></el-col>
           <el-col :span="2">

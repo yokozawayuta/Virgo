@@ -260,6 +260,7 @@ export default {
                   </div>
                   <div class="item-btn">
                     <AddItemDialogVue
+                      iconLeft="fas fa-plus-circle"
                       label={$t('$stat_add_item_analysis')}
                       checked={[{ unique_item_code: scope.unique_item_code }]}
                       key={scope.platform_shop_code}

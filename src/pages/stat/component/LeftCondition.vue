@@ -19,7 +19,7 @@
         </el-select>
       </p>
 
-      <h6 @click="clickAll">
+      <h6 @click="clickAll" v-if="getAllAuthEnt('AttributeAllCategory')">
         {{ $t('$condition5') }}
       </h6>
       {{ $t('$stat_add_item_title18') }}
@@ -1450,7 +1450,8 @@ export default {
       customNodeClass,
       expandAndNodeClick,
       initTreeByCid,
-      initOption
+      initOption,
+      getAllAuthEnt
     }
   }
 }
