@@ -66,7 +66,7 @@ export default defineComponent({
     NButton
   },
   provides: [],
-  props: ['isShop'],
+  props: ['isShop', 'loading'],
   emits: ['download', 'emitSearch'],
   injects: ['monthlySalesResult', 'checkedUniqueItemCodes'],
   setup(props, { emit }) {
@@ -75,7 +75,6 @@ export default defineComponent({
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
       chartId: '',
-      loading: false,
       result: inject('monthlySalesResult'),
       tableData: [],
       tableName: [],

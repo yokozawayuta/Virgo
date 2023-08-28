@@ -109,7 +109,7 @@ import { reactive, toRefs, ref, watch, onMounted, provide } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
-import { ElMessage, ElTooltip } from 'element-plus'
+import { ElTooltip } from 'element-plus'
 
 import { getItemList } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
@@ -182,17 +182,17 @@ export default {
 
     const pickupItems = ref([])
     provide('compareItems', pickupItems)
-    const checkInclude = (code) => {
-      const arr = pickupItems.value || []
-      return (
-        arr.filter((item) => item.unique_item_code.includes(code)).length === 0
-      )
-    }
-    const pushItems = (params) => {
-      if (pickupItems.value?.length < 20) {
-        state.compareRef.addItem(params)
-      }
-    }
+    // const checkInclude = (code) => {
+    //   const arr = pickupItems.value || []
+    //   return (
+    //     arr.filter((item) => item.unique_item_code.includes(code)).length === 0
+    //   )
+    // }
+    // const pushItems = (params) => {
+    //   if (pickupItems.value?.length < 20) {
+    //     state.compareRef.addItem(params)
+    //   }
+    // }
     const clearItems = () => {
       pickupItems.value = []
     }
@@ -212,6 +212,7 @@ export default {
         {
           width: 80,
           prop: 'item_image',
+          fixed: true,
           render(h, scope) {
             const img = scope.item_image ? scope.item_image : ''
             const url = getSmallImg(state.market, img)
@@ -226,27 +227,9 @@ export default {
               () => [
                 h('img', {
                   src: url,
-                  class: 'search-image',
+                  class: 'search-image b-pointer',
                   onClick: () => {
-                    if (checkInclude(scope.unique_item_code)) {
-                      pushItems({
-                        item_image: scope.item_image,
-                        unique_item_code: scope.unique_item_code
-                      })
-                    } else {
-                      ElMessage({
-                        message: $t('$compare_info3'),
-                        type: 'warning'
-                      })
-                      if (pickupItems.value?.length > 0) {
-                        localStorage.setItem(
-                          state.market + 'CompareItems',
-                          JSON.stringify(pickupItems.value)
-                        )
-                        state.compareRef.getFromLocalstorage()
-                        state.compareRef.open()
-                      }
-                    }
+                    state.compareRef.addItem(scope)
                   }
                 })
               ]

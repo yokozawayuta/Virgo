@@ -11,10 +11,13 @@ import { clearNintLocalStorage } from 'src/util/localstorage.js'
 // elmessage 单例
 let messageInstance = null
 const singleMessage = (options) => {
-  if (messageInstance) {
-    messageInstance.close()
+  if (!messageInstance) {
+    messageInstance = ElMessage(options)
+    setTimeout(() => {
+      messageInstance.close()
+      messageInstance = false
+    }, 3000)
   }
-  messageInstance = ElMessage(options)
 }
 const array = ['error', 'success', 'info', 'warning']
 array.forEach((type) => {
@@ -184,8 +187,7 @@ api.interceptors.response.use(
             showClose: true,
             message: err.response.data.message,
             type: 'error',
-            duration: 0,
-            dangerouslyUseHTMLString: true
+            duration: 0
           })
         }
       } else if ((code + '').match(/^70003/g)) {
