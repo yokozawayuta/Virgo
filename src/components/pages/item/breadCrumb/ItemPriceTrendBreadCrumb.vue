@@ -50,10 +50,7 @@ const catalogId = setCatalogId()
 
 onMounted(async () => {
   try {
-    if (history.state?.catalogId) {
-      state.catalogInfo.catalog_id = history.state?.catalogId
-      state.catalogInfo.catalog_title = history.state?.catalogTitle
-    } else if (catalogId * 1 !== 0) {
+    if (catalogId * 1 !== 0) {
       const res = await getCatalogList({ market, catalog_id: catalogId })
       const { data, code } = res.data
 
