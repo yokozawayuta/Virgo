@@ -46,7 +46,6 @@ import NStatSelect from 'src/components/NStatSelect.vue'
 export default {
   components: { DateRange, NStatSelect },
   props: ['isSimple', 'isTagGroup', 'tab', 'condition', 'monthOption'],
-  emits: ['update:condition'],
   setup(props, { emit }) {
     const state = reactive({
       date_start: cloneDeep(props.condition.date_start),
