@@ -165,6 +165,7 @@ const PieBaseOption = {
   label: {
     fontWeight: 'bold'
   },
+
   graphic: [
     {
       type: 'image', // 图形元素类型
@@ -387,6 +388,13 @@ function useChart(options) {
                 shadowColor: 'rgba(0, 0, 0, 0.5)'
               },
               focus: 'item'
+            },
+            labelLine: {
+              length: 40,
+              length2: 42
+            },
+            labelLayout: {
+              hideOverlap: false
             }
           },
           item
