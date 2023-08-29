@@ -40,7 +40,7 @@ export default defineComponent({
                         &nbsp;
                       </td>
                       <td align="right">
-                        <span style="font-size:16px;">
+                        <span style="font-size:12px;">
                         ${numFormat(data.value)}円</span>
                       </td>
                       <td align="left">
@@ -54,7 +54,7 @@ export default defineComponent({
         ''
       )
       return `
-            <div style="color:black; font-weight:700; font-size: 16px;">
+            <div style="color:black; font-weight:700; font-size: 10px;">
               <div>${date}:</div>
               <table>${html}</table>
             </div>`
@@ -64,10 +64,12 @@ export default defineComponent({
         text: '',
         left: 'center'
       },
+
       grid: {
-        top: '40px',
-        left: '30px',
-        bottom: '30px'
+        top: '30px',
+        left: '100px',
+        bottom: '100px',
+        containLabel: false
       },
       tooltip: {
         trigger: 'axis',
@@ -92,10 +94,15 @@ export default defineComponent({
         minInterval: 1,
         type: 'value',
         nameLocation: 'middle',
-        nameGap: 40,
+        name: $t('$daily') + $t('$trend_tablep2'),
+        nameGap: 0,
         splitLine: {
           show: true
         },
+        nameTextStyle: {
+          color: 'rgb(110, 112, 121)'
+        },
+
         axisLabel: {
           color: '#000',
           fontStyle: 'normal',
@@ -138,13 +145,7 @@ export default defineComponent({
       const series = [
         {
           name: trim(state.item_title, 40),
-          data: salesData,
-          itemStyle: {
-            color: '#7aace6',
-            normal: {
-              color: '#7aace6'
-            }
-          }
+          data: salesData
         }
       ]
 

@@ -717,7 +717,7 @@ export default {
         return
       }
       const res = await getReportConfig(params)
-      console.log(res?.data)
+
       const { code, data = {} } = res?.data || {}
       if (code === 20000) {
         state.defaultCondition = data

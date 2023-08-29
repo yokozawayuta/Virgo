@@ -6,6 +6,7 @@
 <script>
 import { defineComponent, onMounted, reactive, watch } from 'vue'
 
+import { $t } from 'src/boot/i18n'
 import { numFormat } from 'src/util'
 import { useChart } from 'src/util/chart.js'
 export default defineComponent({
@@ -21,15 +22,17 @@ export default defineComponent({
       type: 'line',
       id: 'price-trend-line-chart'
     })
+    const symbols = ['circle', 'square', 'diamond', 'triangle', 'triangle-down']
     const option = {
       title: {
         text: '',
         left: 'center'
       },
       grid: {
-        top: '40px',
-        left: '30px',
-        bottom: '30px'
+        top: '30px',
+        left: '100px',
+        bottom: '100px',
+        containLabel: false
       },
       legend: {
         show: true,
@@ -49,7 +52,7 @@ export default defineComponent({
         borderColor: 'rgba(255,255,255,0.8)',
         formatter: (params) => {
           const date = params[0].axisValue
-          let html = `<div style="color:black; font-weight:700; font-size: 16px;"><div>${date}:</div><table>`
+          let html = `<div style="color:black; font-weight:700; font-size: 10px;"><div>${date}:</div><table>`
           params.forEach((item) => {
             html += `<tr><td style="color:${item.color}">${item.seriesName}</td>
             <td style="width:30px">&nbsp;</td>
@@ -66,6 +69,8 @@ export default defineComponent({
         minInterval: 1,
         position: 'left',
         nameLocation: 'middle',
+        name: $t('$price2'),
+        nameGap: 0,
         splitLine: {
           show: true
         },
@@ -105,11 +110,15 @@ export default defineComponent({
       const series = [
         {
           name: '価格',
-          data: priceState
+          data: priceState,
+          symbol: symbols[0],
+          symbolSize: 6
         },
         {
           name: '最低価格',
-          data: minPriceState
+          data: minPriceState,
+          symbol: symbols[1],
+          symbolSize: 6
         }
       ]
 

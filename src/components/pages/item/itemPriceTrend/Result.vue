@@ -14,11 +14,12 @@
       :monthlyConditionState="monthlyConditionState"
       @get-result-month="getResultMonth"
     />
-    <div v-loading2="isLoadingMonthlySales">
+    <div v-loading2="isLoadingMonthlySales" v-if="chartKey">
       <MonthlyChart
         v-if="showingType === 1"
         :resultState="resultState"
         @downloadMonth="downloadMonth"
+        :key="chartKey"
       />
       <MonthlyTable
         v-else
@@ -30,7 +31,7 @@
 </template>
 
 <script>
-import { defineComponent } from 'vue'
+import { defineComponent, watch, ref } from 'vue'
 
 import ResultFrame from 'src/components/ResultFrame.vue'
 import DailyChart from 'src/components/pages/item/itemPriceTrend/Daily/DailyChart.vue'
@@ -79,11 +80,20 @@ export default defineComponent({
     const getResultMonth = () => emit('get-result-month')
     const download = (type) => emit('download', type)
     const downloadMonth = (option) => emit('downloadMonth', option)
-
+    const chartKey = ref(0)
+    watch(
+      () => props.isLoadingMonthlySales,
+      (value) => {
+        if (props.showingType === 1 && !value) {
+          chartKey.value++
+        }
+      }
+    )
     return {
       getResultMonth,
       download,
-      downloadMonth
+      downloadMonth,
+      chartKey
     }
   }
 })

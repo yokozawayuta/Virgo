@@ -249,6 +249,7 @@ export default {
 
     return {
       ...toRefs(state),
+      init,
       changeCategory,
       changeCategoryByLevel
     }

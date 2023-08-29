@@ -64,7 +64,9 @@ export default defineComponent({
         date_start: conditionState.startDate,
         date_end: conditionState.endDate
       }
-      const response = await getItemsTrendSales(dailyParams)
+      const response = await getItemsTrendSales(dailyParams).finally(() => {
+        isLoading.value = false
+      })
       trendDailySalesRef.value = response.data.data.list
       isLoading.value = false
     }

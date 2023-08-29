@@ -38,18 +38,7 @@ export default defineComponent({
           </div>
         </div>`
     }
-    const colors = [
-      '#7aace6',
-      '#3b3b3f',
-      '#9ae57a',
-      '#ea9c5a',
-      '#747de1',
-      '#de5e75',
-      '#decc58',
-      '#3e8283',
-      '#e15d54',
-      '#98e1dc'
-    ]
+
     const updateOption = () => {
       const list = props.asinList
       const option = {
@@ -65,8 +54,7 @@ export default defineComponent({
             data: list.slice(0, 10).map((item, index) => {
               return {
                 name: item.asin,
-                value: item.sales,
-                itemStyle: { color: colors[index] }
+                value: item.sales
               }
             })
           }
@@ -139,7 +127,7 @@ export default defineComponent({
 
   .tooltip-label-box {
     color: #666;
-    font-size: 16px;
+    font-size: 10px;
     font-weight: 400;
     margin-left: 2px;
   }
@@ -153,12 +141,12 @@ export default defineComponent({
   }
 
   .tooltip-label-title {
-    font-size: 16px;
+    font-size: 14px;
     font-weight: bold;
   }
 
   .tooltip-body {
-    font-size: 16px;
+    font-size: 10px;
     line-height: 1.48;
     padding: 5px;
   }

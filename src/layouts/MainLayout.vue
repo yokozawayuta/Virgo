@@ -1,5 +1,10 @@
 <template>
-  <q-layout view="hhh lpr fff" v-if="load" style="min-width: 1200px">
+  <q-layout
+    view="hhh lpr fff"
+    v-if="load"
+    style="min-width: 1200px"
+    :style="{ zoom: zoom }"
+  >
     <!-- header -->
     <q-header class="header">
       <q-toolbar
@@ -114,7 +119,7 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="getAllAuthOther('recommandVisible')"
+                v-if="getAllAuthOther('recommandVisiable')"
               >
                 <a :href="url.url26" target="_blank" class="noDecoration">
                   お薦め購入内容
@@ -125,7 +130,7 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="getAllAuthOther('priceSimulationVisible')"
+                v-if="getAllAuthOther('priceSimulationVisiable')"
               >
                 <a :href="url.url27" target="_blank" class="noDecoration">
                   価格シミュレーション
@@ -136,7 +141,7 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="getAllAuthOther('addPriceSimulationVisible')"
+                v-if="getAllAuthOther('addPriceSimulationVisiable')"
               >
                 <a :href="url.url28" target="_blank" class="noDecoration">
                   追加購入
@@ -147,7 +152,7 @@
                 v-close-popup
                 class="mqitem"
                 v-if="
-                  getAllAuthOther('casestudyVisible') &&
+                  getAllAuthOther('casestudyVisiable') &&
                   $route.fullPath.indexOf('/growth') > -1
                 "
               >
@@ -159,7 +164,7 @@
                 clickable
                 v-close-popup
                 class="mqitem"
-                v-if="getAllAuthOther('noticeVisible')"
+                v-if="getAllAuthOther('noticeVisiable')"
               >
                 <a :href="url.url30" target="_blank" class="noDecoration">
                   お知らせ
@@ -231,7 +236,7 @@
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
-          :href="url.url36"
+          :href="url.url37"
           v-if="authVisibleMap.rakuten.item"
         >
           商品分析
@@ -335,7 +340,7 @@
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
-          :href="url.url36"
+          :href="url.url37"
           v-if="authVisibleMap.yahoo.item"
         >
           商品分析
@@ -540,7 +545,7 @@
 </template>
 
 <script>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 // import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
 
@@ -614,7 +619,8 @@ export default {
         url101: `${process.env.BASEURL}/v/statEnt?Cpage=${market.value}`,
         url130: `${process.env.BASEURL}/v/dashboard?Cpage=${market.value}`,
         url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`,
-        url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`
+        url37: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
+        url36: `${process.env.BASEURL}/amazon/item`
       }
     })
 
@@ -622,7 +628,17 @@ export default {
       clearNintLocalStorage()
       form.value.submit()
     }
-
+    const zoom = ref('')
+    const keyDown = (e) => {
+      zoom.value = window.innerWidth / 1200 > 1 ? 1 : window.innerWidth / 1200
+    }
+    onMounted(() => {
+      zoom.value = window.innerWidth / 1200 > 1 ? 1 : window.innerWidth / 1200
+      window.addEventListener('resize', keyDown)
+    })
+    onUnmounted(() => {
+      window.removeEventListener('resize', keyDown, false)
+    })
     const serviceTime = ref('')
     const username = ref('')
 
@@ -979,6 +995,10 @@ export default {
         route.path.indexOf('/item/') > -1 &&
         authVisibleMap.value[newMarket].item
       ) {
+        if (newMarket === 'amazon') {
+          window.location.href = url.value.url36
+          return
+        }
         router.push({ name: 'catalogList', query: { Cpage: newMarket } })
       } else if (
         route.path.indexOf('/statEnt') > -1 &&
@@ -1082,6 +1102,13 @@ export default {
         route.path.indexOf('/item/') > -1 &&
         authVisibleMap.value[newMarket].item
       ) {
+        if (
+          newMarket === 'amazon' &&
+          !getAllAuthPro('ServicePackSuperAdmin') &&
+          !getAllAuthPro('ServicePackAdmin')
+        ) {
+          return false
+        }
         return true
       } else if (
         route.path.indexOf('/statEnt') > -1 &&
@@ -1179,7 +1206,8 @@ export default {
       noticeMessage,
       getAllAuthOther,
       getDefaultPage,
-      scrollToTop
+      scrollToTop,
+      zoom
     }
   }
 }

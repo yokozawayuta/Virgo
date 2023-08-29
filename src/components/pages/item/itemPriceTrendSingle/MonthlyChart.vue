@@ -28,7 +28,7 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive, watch } from 'vue'
+import { defineComponent, onMounted, reactive } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -65,9 +65,10 @@ export default defineComponent({
         left: 'center'
       },
       grid: {
-        top: '40px',
-        left: '30px',
-        bottom: '30px'
+        top: '30px',
+        left: '100px',
+        bottom: '100px',
+        containLabel: false
       },
       legend: {
         show: false,
@@ -91,14 +92,14 @@ export default defineComponent({
             (html, { color, seriesName, data }) =>
               `${html}
                     <tr>
-                      <td style="font-size:16px; color:${color}">
+                      <td style="font-size:12px; color:${color}">
                         ${$t('$trend_table4')}:
                       </td>
                       <td style="width:30px;">
                         &nbsp;
                       </td>
                       <td align="right">
-                        <span style="font-size:16px;">
+                        <span style="font-size:12px;">
                         ${numFormat(data.value)}</span>
                       </td>
                       <td align="left">
@@ -112,7 +113,7 @@ export default defineComponent({
             ''
           )
           return `
-            <div style="color:black; font-weight:700; font-size: 16px;">
+            <div style="color:black; font-weight:700; font-size: 10px;">
               <div>${date}:</div>
               <table>${html}</table>
             </div>`
@@ -122,8 +123,12 @@ export default defineComponent({
         minInterval: 1,
         data: [],
         position: 'left',
+        name: $t('$monthly') + $t('$trend_tablep2'),
         nameLocation: 'middle',
-        nameRotate: 90,
+        nameGap: 0,
+        nameTextStyle: {
+          padding: [0, 0, 60, 0]
+        },
         splitLine: {
           show: true
         },
@@ -154,16 +159,7 @@ export default defineComponent({
         .map((value) => {
           return {
             date: value.date,
-            value: value.sales,
-            itemStyle: {
-              color: '#7aace6'
-            },
-            emphasis: {
-              itemStyle: {
-                borderColor: 'rgba(100, 100, 100, 0.3)',
-                borderWidth: 0
-              }
-            }
+            value: value.sales
           }
         })
         .reverse()
@@ -198,9 +194,9 @@ export default defineComponent({
       return store.getters['example/getAllAuthPro'](auth)
     }
 
-    watch(state, (_) => {
-      updateOption()
-    })
+    // watch(state, (_) => {
+    //   updateOption()
+    // })
 
     onMounted(() => {
       const oriOption = getOption()

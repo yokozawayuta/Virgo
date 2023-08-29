@@ -6,8 +6,8 @@
 <script>
 import { defineComponent, onMounted, reactive, watch } from 'vue'
 
+import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
-
 export default defineComponent({
   props: {
     resultState: {
@@ -37,9 +37,10 @@ export default defineComponent({
         left: 'center'
       },
       grid: {
-        top: '40px',
-        left: '30px',
-        bottom: '30px'
+        top: '30px',
+        left: '100px',
+        bottom: '100px',
+        containLabel: false
       },
       legend: {
         show: true,
@@ -80,6 +81,9 @@ export default defineComponent({
           show: true
         },
         min: 1,
+        name: $t('$shop_rank'),
+        nameLocation: 'middle',
+        nameGap: 0,
         axisLabel: {
           color: '#000',
           fontStyle: 'normal',
@@ -112,7 +116,7 @@ export default defineComponent({
         return {
           name: value.cid_path_title,
           data: rankingData,
-          symbol: symbols[index],
+          symbol: symbols[index % 5],
           symbolSize: 6
         }
       })

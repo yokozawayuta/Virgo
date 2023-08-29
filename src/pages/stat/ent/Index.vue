@@ -33,14 +33,12 @@
           <span class="split" v-if="index !== 0">></span>
           <span
             :class="
-              (index > 1 && index < breadCrumb.length - 2) ||
-              item.title === $t('$condition5')
+              index > allCategoryClickAble && index < breadCrumb.length - 2
                 ? 'blue'
                 : ''
             "
             @click="
-              ;(index > 1 && index < breadCrumb.length - 2) ||
-              item.title === $t('$condition5')
+              index > allCategoryClickAble && index < breadCrumb.length - 2
                 ? changeCid(item)
                 : ''
             "
@@ -152,7 +150,8 @@ import {
   watch,
   ref,
   onMounted,
-  onUnmounted
+  onUnmounted,
+  computed
 } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -682,6 +681,14 @@ export default {
     //     state.isFinished = true
     //   })
     // }
+
+    const allCategoryClickAble = computed(() => {
+      if (getAllAuthEnt('AttributeAllCategory')) {
+        return 1
+      } else {
+        return 2
+      }
+    })
     return {
       ...toRefs(state),
       switchTab,
@@ -695,7 +702,8 @@ export default {
       changeCondition,
       getReload,
       // selectCondition,
-      consitionlist
+      consitionlist,
+      allCategoryClickAble
       // openDialog
     }
   }

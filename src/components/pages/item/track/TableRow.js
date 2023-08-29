@@ -1,10 +1,17 @@
 import dayjs from 'dayjs'
-import diffMatchPatch from 'diff_match_patch'
-import { ElTooltip } from 'element-plus'
+// import diffMatchPatch from 'diff_match_patch'
 
 import { $t } from 'src/boot/i18n'
-import { getSmallImg, numFormat, generateURL, arrayToString } from 'src/util'
-const dmp = new diffMatchPatch.diff_match_patch() // eslint-disable-line new-cap
+import {
+  getSmallImg,
+  numFormat,
+  generateURL,
+  arrayToString,
+  getHtml
+} from 'src/util'
+
+import HtmlText from 'src/pages/shop/component/htmlText.vue'
+// const dmp = new diffMatchPatch.diff_match_patch() // eslint-disable-line new-cap
 
 class TableRow {
   constructor(route) {
@@ -89,15 +96,9 @@ class TableRow {
       width: 'auto',
       maxWidth: 200,
       render: (h, scope) => {
-        return h(
-          ElTooltip,
-          {
-            content: $t('$externalLink'),
-            effect: 'light',
-            offset: 1
-          },
-          () => [h(this.externalTableLink(scope.shop_url, scope.shop_title))]
-        )
+        return h(() => [
+          h(this.externalTableLink(scope.shop_url, scope.shop_title))
+        ])
       }
     }
   }
@@ -124,15 +125,9 @@ class TableRow {
       width: 'auto',
       minWidth: 300,
       render: (h, scope) => {
-        return h(
-          ElTooltip,
-          {
-            content: $t('$externalLink'),
-            effect: 'light',
-            offset: 1
-          },
-          () => [h(this.externalTableLink(scope.item_url, scope.item_title))]
-        )
+        return h(() => [
+          h(this.externalTableLink(scope.item_url, scope.item_title))
+        ])
       }
     }
   }
@@ -143,28 +138,32 @@ class TableRow {
       width: 'auto',
       minWidth: 300,
       render: (h, scope) => {
-        if (scope?.pre_title == null && scope?.after_title == null) return ''
-        const preTitle = scope.pre_title ?? scope.after_title
-        const itemTitle = scope.after_title ?? scope.pre_title
-        try {
-          const diffs = dmp.diff_main(preTitle, itemTitle, 0)
-          const html = diffs.map(([diff, text]) => {
-            if (diff === 0) return <>{text}</>
-            if (diff === 1) return <span class="diff-add">{text}</span>
-            return ''
-          })
-          return h(
-            ElTooltip,
-            {
-              content: $t('$externalLink'),
-              effect: 'light',
-              offset: 1
-            },
-            () => [h(this.externalTableLink(scope.item_url, <>{html}</>))]
-          )
-        } catch (ex) {
-          console.warn(ex)
-        }
+        return (
+          <div class="table-title">
+            <a target="_blank" href={scope.item_url}>
+              <HtmlText
+                text={getHtml(scope.pre_title, scope.after_title, 'new')}
+              ></HtmlText>
+            </a>
+          </div>
+        )
+        // if (scope?.pre_title == null && scope?.after_title == null) return ''
+        // const preTitle = scope.pre_title ?? scope.after_title
+        // const itemTitle = scope.after_title ?? scope.pre_title
+
+        // try {
+        //   const diffs = dmp.diff_main(preTitle, itemTitle, 0)
+        //   const html = diffs.map(([diff, text]) => {
+        //     if (diff === 0) return <>{text}</>
+        //     if (diff === 1) return <span class="diff-add">{text}</span>
+        //     return ''
+        //   })
+        //   return h(
+        //     () => [h(this.externalTableLink(scope.item_url, <>{html}</>))]
+        //   )
+        // } catch (ex) {
+        //   console.warn(ex)
+        // }
       }
     }
   }
@@ -175,20 +174,25 @@ class TableRow {
       width: 'auto',
       minWidth: 300,
       render: (_h, scope) => {
-        if (scope?.pre_title == null && scope?.item_title == null) return ''
-        const preTitle = scope.pre_title ?? scope.item_title
-        const itemTitle = scope.item_title ?? scope.pre_title
-        try {
-          const diffs = dmp.diff_main(itemTitle, preTitle, 0)
-          const html = diffs.map(([diff, text]) => {
-            if (diff === 0) return <>{text}</>
-            if (diff === 1) return <span class="diff-del">{text}</span>
-            return ''
-          })
-          return <>{html}</>
-        } catch (ex) {
-          console.warn(ex)
-        }
+        return _h(
+          <HtmlText
+            text={getHtml(scope.pre_title, scope.after_title, 'pre')}
+          ></HtmlText>
+        )
+        // if (scope?.pre_title == null && scope?.item_title == null) return ''
+        // const preTitle = scope.pre_title ?? scope.item_title
+        // const itemTitle = scope.item_title ?? scope.pre_title
+        // try {
+        //   const diffs = dmp.diff_main(itemTitle, preTitle, 0)
+        //   const html = diffs.map(([diff, text]) => {
+        //     if (diff === 0) return <>{text}</>
+        //     if (diff === 1) return <span class="diff-del">{text}</span>
+        //     return ''
+        //   })
+        //   return <>{html}</>
+        // } catch (ex) {
+        //   console.warn(ex)
+        // }
       }
     }
   }

@@ -81,6 +81,7 @@ export default {
       },
       {
         prop: 'sales',
+        align: 'right',
         headerRender() {
           let msg = ''
           if (state.market === 'rakuten') {
@@ -102,6 +103,7 @@ export default {
       },
       {
         prop: 'hot_item_num',
+        align: 'right',
         headerRender() {
           const msg = $t('$shop_detail_41')
           return (
@@ -117,13 +119,14 @@ export default {
         label: $t('$shop_detail_42'),
         render(h, row) {
           return (
-            <div>
-              <img
-                src="op-detail.png"
-                class="b-pointer"
-                onClick={() => emitJump(row.date)}
-              ></img>
-            </div>
+            <span
+              class="shop-operate"
+              onClick={() => {
+                emitJump(row.date)
+              }}
+            >
+              {$t('$shop_operate')}
+            </span>
           )
         },
         width: 100

@@ -22,13 +22,14 @@
       <div class="chart-title">
         {{ $t('$monthly') + $t('$trend_tablep2') }}
       </div>
+
       <div id="monthly-trend-bar-chart" :style="{ minHeight: '400px' }"></div>
     </template>
   </ChartFrame>
 </template>
 
 <script>
-import { defineComponent, onMounted, watch } from 'vue'
+import { defineComponent, onMounted } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -61,8 +62,9 @@ export default defineComponent({
       title: { text: '', left: 'center' },
       grid: {
         top: '40px',
-        left: '50px',
-        bottom: '30px'
+        left: '100px',
+        bottom: '50px',
+        containLabel: false
       },
       legend: {
         show: false,
@@ -86,14 +88,14 @@ export default defineComponent({
             (html, { color, seriesName, data }) =>
               `${html}
                     <tr>
-                      <td style="font-size:16px; color:${color}">
+                      <td style="font-size:12px; color:${color}">
                         ${$t('$sales')}:
                       </td>
                       <td style="width:30px;">
                         &nbsp;
                       </td>
                       <td align="right">
-                        <span style="font-size:16px;">
+                        <span style="font-size:12px;">
                         ${numFormat(data.value)}千円</span>
                       </td>
                       <td align="left">
@@ -107,7 +109,7 @@ export default defineComponent({
             ''
           )
           return `
-            <div style="color:black; font-weight:700; font-size: 16px;">
+            <div style="color:black; font-weight:700; font-size: 10px;">
               <div>${date}:</div>
               <table>${html}</table>
             </div>`
@@ -126,7 +128,7 @@ export default defineComponent({
         inverse: false,
         type: 'value',
         nameLocation: 'middle',
-        nameGap: 65,
+        nameGap: 0,
         nameRotate: 90,
         splitLine: { show: true },
         axisLabel: {
@@ -161,9 +163,7 @@ export default defineComponent({
       const salesData = props.resultState.monthly.map((value) => ({
         date: value.date,
         value: value.sales,
-        itemStyle: {
-          color: '#7aace6'
-        },
+
         emphasis: {
           itemStyle: {
             borderColor: 'rgba(100, 100, 100, 0.3)',
@@ -185,15 +185,16 @@ export default defineComponent({
 
     onMounted(() => {
       mergeOption(option)
+
       updateOption()
     })
 
-    watch(
-      () => props.resultState.monthly,
-      (_) => {
-        updateOption()
-      }
-    )
+    // watch(
+    //   () => props.resultState.monthly,
+    //   (_) => {
+    //     updateOption()
+    //   }
+    // )
 
     const download = (type) => emit('downloadMonth', type)
 

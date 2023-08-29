@@ -109,7 +109,6 @@ import { reactive, toRefs, ref, watch, onMounted, provide } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
-import { ElMessage, ElTooltip } from 'element-plus'
 
 import { getItemList } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
@@ -182,17 +181,17 @@ export default {
 
     const pickupItems = ref([])
     provide('compareItems', pickupItems)
-    const checkInclude = (code) => {
-      const arr = pickupItems.value || []
-      return (
-        arr.filter((item) => item.unique_item_code.includes(code)).length === 0
-      )
-    }
-    const pushItems = (params) => {
-      if (pickupItems.value?.length < 20) {
-        state.compareRef.addItem(params)
-      }
-    }
+    // const checkInclude = (code) => {
+    //   const arr = pickupItems.value || []
+    //   return (
+    //     arr.filter((item) => item.unique_item_code.includes(code)).length === 0
+    //   )
+    // }
+    // const pushItems = (params) => {
+    //   if (pickupItems.value?.length < 20) {
+    //     state.compareRef.addItem(params)
+    //   }
+    // }
     const clearItems = () => {
       pickupItems.value = []
     }
@@ -212,45 +211,19 @@ export default {
         {
           width: 80,
           prop: 'item_image',
+          fixed: true,
           render(h, scope) {
             const img = scope.item_image ? scope.item_image : ''
             const url = getSmallImg(state.market, img)
-            return h(
-              ElTooltip,
-              {
-                content: $t('$compareItem'),
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [
-                h('img', {
-                  src: url,
-                  class: 'search-image',
-                  onClick: () => {
-                    if (checkInclude(scope.unique_item_code)) {
-                      pushItems({
-                        item_image: scope.item_image,
-                        unique_item_code: scope.unique_item_code
-                      })
-                    } else {
-                      ElMessage({
-                        message: $t('$compare_info3'),
-                        type: 'warning'
-                      })
-                      if (pickupItems.value?.length > 0) {
-                        localStorage.setItem(
-                          state.market + 'CompareItems',
-                          JSON.stringify(pickupItems.value)
-                        )
-                        state.compareRef.getFromLocalstorage()
-                        state.compareRef.open()
-                      }
-                    }
-                  }
-                })
-              ]
-            )
+            return h(() => [
+              h('img', {
+                src: url,
+                class: 'search-image b-pointer',
+                onClick: () => {
+                  state.compareRef.addItem(scope)
+                }
+              })
+            ])
           }
         },
         {
@@ -263,30 +236,21 @@ export default {
                 ? scope.item_title.substring(0, 70) + '...'
                 : scope.item_title
 
-            return h(
-              ElTooltip,
-              {
-                content: scope.item_title + ' (' + $t('$externalLink') + ')',
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [
-                h(
-                  'a',
-                  {
-                    href: scope.item_url,
-                    target: '_blank',
-                    class: 'shop-hover-underline'
-                  },
-                  [
-                    h(Vhtml, {
-                      msg: trimmed
-                    })
-                  ]
-                )
-              ]
-            )
+            return h(() => [
+              h(
+                'a',
+                {
+                  href: scope.item_url,
+                  target: '_blank',
+                  class: 'shop-hover-underline'
+                },
+                [
+                  h(Vhtml, {
+                    msg: trimmed
+                  })
+                ]
+              )
+            ])
           }
         },
         {
@@ -323,32 +287,23 @@ export default {
           minWidth: 90,
           prop: 'shop_title',
           render(h, scope) {
-            return h(
-              ElTooltip,
-              {
-                content: $t('$externalLink'),
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [
-                h('div', {}, [
-                  h(
-                    'a',
-                    {
-                      target: '_blank',
-                      href: scope.shop_url,
-                      class: 'shop-hover-underline'
-                    },
-                    [
-                      h(Vhtml, {
-                        msg: scope.shop_title
-                      })
-                    ]
-                  )
-                ])
-              ]
-            )
+            return h(() => [
+              h('div', {}, [
+                h(
+                  'a',
+                  {
+                    target: '_blank',
+                    href: scope.shop_url,
+                    class: 'shop-hover-underline'
+                  },
+                  [
+                    h(Vhtml, {
+                      msg: scope.shop_title
+                    })
+                  ]
+                )
+              ])
+            ])
           }
         },
         {
@@ -617,37 +572,28 @@ export default {
           label: $t('$operate'),
           width: 55,
           render(h, scope) {
-            return h(
-              ElTooltip,
-              {
-                content: $t('$gotoItemDetail'),
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [
-                h(
-                  'span',
-                  {
-                    class: 'shop-operate',
-                    onClick: () => {
-                      linkTo(
-                        'itemRankTrend',
-                        {
-                          Cpage: state.market,
-                          unique_item_code: scope.unique_item_code
-                        },
-                        {
-                          Cpage: state.market,
-                          unique_item_code: scope.unique_item_code
-                        }
-                      )
-                    }
-                  },
-                  $t('$shop_operate')
-                )
-              ]
-            )
+            return h(() => [
+              h(
+                'span',
+                {
+                  class: 'shop-operate',
+                  onClick: () => {
+                    linkTo(
+                      'itemRankTrend',
+                      {
+                        Cpage: state.market,
+                        unique_item_code: scope.unique_item_code
+                      },
+                      {
+                        Cpage: state.market,
+                        unique_item_code: scope.unique_item_code
+                      }
+                    )
+                  }
+                },
+                $t('$shop_operate')
+              )
+            ])
           }
         }
       ]
@@ -710,6 +656,7 @@ export default {
         '商品評価',
         '商品URL'
       ]
+
       const contentData = data.data.list.map((element) => {
         let categoryString = ''
         if (element.category) {
@@ -722,7 +669,8 @@ export default {
             }
           })
         }
-        return [
+
+        const result = [
           element.item_code,
           element.item_title,
           element.item_url,
@@ -743,6 +691,8 @@ export default {
           element.review_rate,
           element.item_image
         ]
+
+        return result
       })
       return [header, ...contentData]
     }
@@ -829,8 +779,7 @@ export default {
       getNameList,
       linkTo,
       getAllAuthPro,
-      resize,
-      ElTooltip
+      resize
     }
   }
 }

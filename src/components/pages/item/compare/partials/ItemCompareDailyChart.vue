@@ -190,7 +190,7 @@ export default defineComponent({
           symbol: symbols[index],
           symbolSize: 9,
           z: 999,
-          smooth: false,
+          smooth: true,
           itemStyle: {
             color: colors[index]
           },

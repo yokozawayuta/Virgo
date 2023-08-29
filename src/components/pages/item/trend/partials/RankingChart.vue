@@ -93,8 +93,11 @@ export default defineComponent({
       },
       grid: {
         top: '15px',
-        left: '45px',
-        right: '0.5%'
+
+        right: '0.5%',
+        left: '100px',
+        bottom: '60px',
+        containLabel: false
       },
       tooltip: {
         confine: true,
@@ -121,7 +124,13 @@ export default defineComponent({
       },
       yAxis: {
         minInterval: 1,
-        data: []
+        data: [],
+        name: $t('$shop_detail_24'),
+        nameLocation: 'middle',
+        nameGap: 0,
+        nameTextStyle: {
+          padding: [0, 0, 60, 0]
+        }
       },
       series: []
     }

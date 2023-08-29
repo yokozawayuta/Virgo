@@ -60,6 +60,7 @@
                 :condition="condition"
                 ref="TopconditionRef"
                 @changeCondition="changeCondition"
+                @fixShowType="fixShowType"
               ></ProTopCondition>
             </ConditionFrame>
           </div>
@@ -276,8 +277,19 @@ export default {
     async function getReload($event) {
       if (isTagGroup.value) {
         state.tab = '1'
+        route.push({
+          name: 'stat',
+          query: {
+            ...route.currentRoute.value.query,
+            ...{ type: state.tab }
+          }
+        })
       } else if (isTag.value) {
         state.tab = '5'
+        route.push({
+          name: 'stat',
+          query: { ...route.currentRoute.value.query, ...{ type: state.tab } }
+        })
       }
       if (a === 0) {
         await getDateRange()
@@ -382,6 +394,10 @@ export default {
           if (state.tab === '1') {
             state.tab = '2'
           }
+          route.push({
+            name: 'stat',
+            query: { ...route.currentRoute.value.query, ...{ type: state.tab } }
+          })
         }
       }
       getCategoryListArr(categoryArr)
@@ -466,6 +482,13 @@ export default {
         if (isSimple) {
           state.tab = '2'
         }
+        route.push({
+          name: 'stat',
+          query: {
+            ...route.currentRoute.value.query,
+            ...{ type: state.tab }
+          }
+        })
       } else {
         const data = state.conditionRef.getCurrentNode(param.unique_key).data
         const node = state.conditionRef.getCurrentNode(param.unique_key)
@@ -551,6 +574,11 @@ export default {
     function changeBreadcrumb(categoryArr) {
       getCategoryListArr(categoryArr)
     }
+
+    function fixShowType(type) {
+      state.condition.show_type = type
+    }
+
     return {
       ...toRefs(state),
       switchTab,
@@ -565,7 +593,8 @@ export default {
       clickBreadcrumb,
       changeBreadcrumb,
       changeCondition,
-      keyDownKey
+      keyDownKey,
+      fixShowType
     }
   }
 }

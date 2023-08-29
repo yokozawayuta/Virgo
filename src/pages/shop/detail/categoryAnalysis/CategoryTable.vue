@@ -67,11 +67,13 @@ export default {
     const tableNameList = [
       {
         label: $t('$shop_detail_32'),
-        prop: 'sales'
+        prop: 'sales',
+        align: 'right'
       },
       {
         label: $t('$shop_detail_33'),
-        prop: 'hot_item_num'
+        prop: 'hot_item_num',
+        align: 'right'
       }
     ]
 

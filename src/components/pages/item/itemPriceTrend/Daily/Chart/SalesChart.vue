@@ -67,13 +67,13 @@ export default defineComponent({
         return color
       }
     }
-
     const option = {
       title: { text: '', left: 'center' },
       grid: {
         top: '20px',
-        left: '50px',
-        bottom: '30px'
+        left: '100px',
+        bottom: '100px',
+        containLabel: false
       },
       legend: {
         show: true,
@@ -106,7 +106,7 @@ export default defineComponent({
                         &nbsp;
                       </td>
                       <td align="right">
-                        <span style="font-size:16px;">
+                        <span style="font-size:12px;">
                         ${numFormat(data.value)}円</span>
                       </td>
                       <td align="left">
@@ -120,7 +120,7 @@ export default defineComponent({
             ''
           )
           return `
-            <div style="color:black; font-weight:700; font-size: 16px;">
+            <div style="color:black; font-weight:700; font-size: 10px;">
               <div>${date}:</div>
               <table>${html}</table>
             </div>`
@@ -133,7 +133,7 @@ export default defineComponent({
         minInterval: 1,
         type: 'value',
         nameLocation: 'middle',
-        nameGap: 40,
+        nameGap: 0,
         splitLine: { show: true },
         axisLabel: {
           color: '#000',
@@ -172,13 +172,7 @@ export default defineComponent({
       updatedOption.series = [
         {
           name: $t('$sales'),
-          data: salesData,
-          itemStyle: {
-            color: '#7aace6',
-            normal: {
-              color: '#7aace6'
-            }
-          }
+          data: salesData
         }
       ]
 
@@ -194,7 +188,7 @@ export default defineComponent({
           fontWeight: 'bold'
         }
       }
-      oriOption.grid.bottom = '50px'
+      oriOption.grid.bottom = '90px'
       oriOption.yAxis = [
         {
           type: 'value',

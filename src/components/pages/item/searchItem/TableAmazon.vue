@@ -78,15 +78,15 @@
   <ItemNoticeDialog
     :unique_item_codes="unique_item_codes"
     :showDialog="showDialog"
+    @callback="queryData(1, true)"
   />
-  <ItemNoticeDialog />
   <ItemCompare @compare="compare" ref="compareRef"></ItemCompare>
 </template>
 <script>
 import { defineComponent, inject, reactive, toRefs, ref, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { ElMessage, ElTooltip } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
 import {
@@ -173,6 +173,7 @@ export default defineComponent({
           label: $t('$asin'),
           width: 120,
           prop: 'asin',
+          fixed: 'left',
           render(h, scope) {
             return h('div', {}, [
               h(
@@ -188,45 +189,19 @@ export default defineComponent({
         {
           width: 80,
           prop: 'item_image',
+          fixed: 'left',
           render(h, scope) {
             const img = scope.item_image ? scope.item_image : ''
             const url = getSmallImg(state.market, img)
-            return h(
-              ElTooltip,
-              {
-                content: $t('$compareItem'),
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [
-                h('img', {
-                  src: url,
-                  class: 'search-image',
-                  onClick: () => {
-                    if (checkInclude(scope.unique_item_code)) {
-                      pushItems({
-                        item_image: scope.item_image,
-                        unique_item_code: scope.unique_item_code
-                      })
-                    } else {
-                      ElMessage({
-                        message: $t('$compare_info3'),
-                        type: 'warning'
-                      })
-                      if (pickupItems.value?.length > 0) {
-                        localStorage.setItem(
-                          state.market + 'CompareItems',
-                          JSON.stringify(pickupItems.value)
-                        )
-                        state.compareRef.getFromLocalstorage()
-                        state.compareRef.open()
-                      }
-                    }
-                  }
-                })
-              ]
-            )
+            return h(() => [
+              h('img', {
+                src: url,
+                class: 'search-image',
+                onClick: () => {
+                  state.compareRef.addItem(scope)
+                }
+              })
+            ])
           }
         },
         {
@@ -239,33 +214,20 @@ export default defineComponent({
               scope?.item_title?.length > 60
                 ? scope?.item_title?.substring(0, 60) + '...'
                 : scope.item_title
-            return h(
-              ElTooltip,
-              {
-                content:
-                  unescapeHtml(scope.item_title) +
-                  ' (' +
-                  $t('$externalLink') +
-                  ')',
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [
-                h(
-                  'a',
-                  {
-                    href: scope.item_url,
-                    target: '_blank'
-                  },
-                  [
-                    h(Vhtml, {
-                      msg: trimmed
-                    })
-                  ]
-                )
-              ]
-            )
+            return h(() => [
+              h(
+                'a',
+                {
+                  href: scope.item_url,
+                  target: '_blank'
+                },
+                [
+                  h(Vhtml, {
+                    msg: trimmed
+                  })
+                ]
+              )
+            ])
           }
         },
         {
@@ -563,39 +525,30 @@ export default defineComponent({
           label: $t('$operate'),
           width: 55,
           render(h, scope) {
-            return h(
-              ElTooltip,
-              {
-                content: $t('$gotoItemDetail'),
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [
-                h(
-                  'span',
-                  {
-                    class: 'shop-operate',
-                    onClick: () => {
-                      const myState = {
-                        catalogId: state.catalogId,
-                        catalogTitle: state.catalogTitle,
-                        item_title: scope.item_title,
-                        unique_item_code: scope.unique_item_code,
-                        itemTitle: scope.item_title
-                      }
-                      const query = {
-                        Cpage: state.market,
-                        catalogId: state.catalogId,
-                        unique_item_code: scope.unique_item_code
-                      }
-                      linkTo('itemPriceTrend', myState, query)
+            return h(() => [
+              h(
+                'span',
+                {
+                  class: 'shop-operate',
+                  onClick: () => {
+                    const myState = {
+                      catalogId: state.catalogId,
+                      catalogTitle: state.catalogTitle,
+                      item_title: scope.item_title,
+                      unique_item_code: scope.unique_item_code,
+                      itemTitle: scope.item_title
                     }
-                  },
-                  $t('$shop_operate')
-                )
-              ]
-            )
+                    const query = {
+                      Cpage: state.market,
+                      catalogId: state.catalogId,
+                      unique_item_code: scope.unique_item_code
+                    }
+                    linkTo('itemPriceTrend', myState, query)
+                  }
+                },
+                $t('$shop_operate')
+              )
+            ])
           }
         },
         {
@@ -643,17 +596,17 @@ export default defineComponent({
       ]
     })
 
-    const checkInclude = (code) => {
-      const arr = pickupItems.value || []
-      return (
-        arr.filter((item) => item.unique_item_code.includes(code)).length === 0
-      )
-    }
-    const pushItems = (params) => {
-      if (pickupItems.value?.length < 20) {
-        state.compareRef.addItem(params)
-      }
-    }
+    // const checkInclude = (code) => {
+    //   const arr = pickupItems.value || []
+    //   return (
+    //     arr.filter((item) => item.unique_item_code.includes(code)).length === 0
+    //   )
+    // }
+    // const pushItems = (params) => {
+    //   if (pickupItems.value?.length < 20) {
+    //     state.compareRef.addItem(params)
+    //   }
+    // }
     const clearItems = () => {
       pickupItems.value = []
     }
@@ -870,7 +823,6 @@ export default defineComponent({
       resData,
       queryData
     } = useMixPagination(mixParams)
-
     return {
       unescapeHtml,
       resize,

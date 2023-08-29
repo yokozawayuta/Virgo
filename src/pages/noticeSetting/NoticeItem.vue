@@ -596,12 +596,12 @@ export default defineComponent({
                   onClick={() => {
                     window.open(
                       state.market === 'amazon'
-                        ? `https://ec-test.nint.jp/v/item/detail?Cpage=${
+                        ? `${process.env.BASEURL}/v/item/detail?Cpage=${
                             state.market
                           }&catalogId=&unique_item_code=${encodeURIComponent(
                             scope.unique_item_code
                           )}&type=price`
-                        : `https://ec-test.nint.jp/v/item/detail?Cpage=${
+                        : `${process.env.BASEURL}/v/item/detail?Cpage=${
                             state.market
                           }&catalogId=&unique_item_code=${encodeURIComponent(
                             scope.unique_item_code
@@ -642,6 +642,10 @@ export default defineComponent({
         arr1.splice(2, 2)
         arr1.splice(4, 2)
         arr1.splice(7, 3)
+      }
+
+      if (state.market === 'amazon') {
+        arr1.splice(-1, 1)
       }
       state.tableName = cloneDeep(arr1)
     }

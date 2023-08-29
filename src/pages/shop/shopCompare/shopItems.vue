@@ -102,7 +102,7 @@
   ></ItemCompareDialog>
 </template>
 <script>
-import { computed, reactive, toRefs, ref } from 'vue'
+import { computed, reactive, toRefs, ref, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { debounce } from 'quasar'
@@ -517,7 +517,9 @@ export default {
           info
         )
       } else if (type === 'search') {
-        changeBreadcrumb()
+        if (!route.query.report_id) {
+          changeBreadcrumb()
+        }
         if (state.shops.length === 0) {
           state.shopList.forEach((item) => {
             state.shops.push(item.platform_shop_code)
@@ -555,16 +557,25 @@ export default {
             }
           })
         } else {
-          router.push({
-            name: 'shopCompetitionItem',
-            query: {
-              Cpage: route.query.Cpage || 'rakuten',
-              cid_path: encodeURIComponent(code),
-              shops: route.query.shops,
-              date: route.query.date,
-              report_id: route.query.report_id
-            }
+          loading.value = true
+          state.cidPath = code
+          state.date = params.date
+          state.shops = params.platform_shop_codes
+          changeShops()
+          nextTick(() => {
+            categoryRef.value.init()
           })
+
+          // router.push({
+          //   name: 'shopCompetitionItem',
+          //   query: {
+          //     Cpage: route.query.Cpage || 'rakuten',
+          //     cid_path: encodeURIComponent(code),
+          //     shops: route.query.shops,
+          //     date: route.query.date,
+          //     report_id: route.query.report_id
+          //   }
+          // })
         }
       } else {
         router.push({

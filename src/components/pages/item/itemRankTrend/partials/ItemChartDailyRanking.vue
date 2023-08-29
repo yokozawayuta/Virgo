@@ -209,9 +209,9 @@ export default defineComponent({
           if (hasAds[params[0].dataIndex] === 1) {
             html += `<tr><td style="font-weight: bold;">
               ${$t('$advertisement')}
-            </td
-            <td style="width:5px">&nbsp;</td>
-            ><td align="right">${ads}</td></tr>`
+              </td>
+              <td style="width:5px">&nbsp;</td>
+              <td align="right">${ads}</td></tr>`
           }
           if (hasRename[params[0].dataIndex] === 1) {
             html += `<tr><td style="font-weight: bold;">

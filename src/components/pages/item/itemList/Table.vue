@@ -47,6 +47,7 @@
         </div>
         <div class="q-mr-md">
           <NButton colorType="white" @click.stop="openDialog()">
+            <q-icon name="fas fa-minus-circle"></q-icon>
             {{ $t('$delete3') }}
           </NButton>
         </div>
@@ -119,7 +120,7 @@ import {
 import { useRouter, useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
-import { ElMessage, ElTooltip } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
 import {
@@ -217,84 +218,46 @@ export default defineComponent({
       {
         width: 80,
         prop: 'item_image',
+        fixed: 'left',
         render(h, scope) {
           const img = scope.item_image ? scope.item_image : ''
           const url = getSmallImg(state.market, img)
-          return h(
-            ElTooltip,
-            {
-              content: $t('$compareItem'),
-              effect: 'light',
-              offset: 1,
-              'popper-class': 'tooltip'
-            },
-            () => [
-              h('img', {
-                src: url,
-                class: 'search-image',
-                onClick: () => {
-                  if (checkInclude(scope.unique_item_code)) {
-                    pushItems({
-                      item_image: scope.item_image,
-                      unique_item_code: scope.unique_item_code
-                    })
-                  } else {
-                    ElMessage({
-                      message: $t('$compare_info3'),
-                      type: 'warning'
-                    })
-                    if (pickupItems.value?.length > 0) {
-                      localStorage.setItem(
-                        state.market + 'CompareItems',
-                        JSON.stringify(pickupItems.value)
-                      )
-                      state.compareRef.getFromLocalstorage()
-                      state.compareRef.open()
-                    }
-                  }
-                }
-              })
-            ]
-          )
+          return h(() => [
+            h('img', {
+              src: url,
+              class: 'search-image b-pointer',
+              onClick: () => {
+                state.compareRef.addItem(scope)
+              }
+            })
+          ])
         }
       },
       {
         label: $t('$itemName'),
         minWidth: 140,
+        fixed: 'left',
         prop: 'item_title',
         render(h, scope) {
           const trimmed =
             scope?.item_title?.length > 70
               ? scope?.item_title?.substring(0, 70) + '...'
               : scope.item_title
-          return h(
-            ElTooltip,
-            {
-              content:
-                unescapeHtml(scope.item_title) +
-                '(' +
-                $t('$externalLink') +
-                ')',
-              effect: 'light',
-              offset: 1,
-              'popper-class': 'tooltip'
-            },
-            () => [
-              h(
-                'a',
-                {
-                  href: scope.item_url,
-                  target: '_blank',
-                  class: 'table-title'
-                },
-                [
-                  h(Vhtml, {
-                    msg: trimmed
-                  })
-                ]
-              )
-            ]
-          )
+          return h(() => [
+            h(
+              'a',
+              {
+                href: scope.item_url,
+                target: '_blank',
+                class: 'table-title'
+              },
+              [
+                h(Vhtml, {
+                  msg: trimmed
+                })
+              ]
+            )
+          ])
         }
       },
       {
@@ -369,16 +332,9 @@ export default defineComponent({
               )
             }
           }
-          return h(
-            ElTooltip,
-            {
-              content: $t('$filterByGenre'),
-              effect: 'light',
-              offset: 1,
-              'popper-class': 'tooltip'
-            },
-            () => [h('div', { class: 'table-category genre' }, [h(html)])]
-          )
+          return h(() => [
+            h('div', { class: 'table-category genre' }, [h(html)])
+          ])
         }
       },
       {
@@ -388,24 +344,15 @@ export default defineComponent({
         render(h, scope) {
           const name = scope.shop_title !== '' ? scope.shop_title : '-'
           const url = scope.shop_url !== '' ? scope.shop_url : '#'
-          return h(
-            ElTooltip,
-            {
-              content: $t('$externalLink'),
-              effect: 'light',
-              offset: 1,
-              'popper-class': 'tooltip'
-            },
-            () => [
-              h('div', {}, [
-                h('a', { target: '_blank', class: 'table-title', href: url }, [
-                  h(Vhtml, {
-                    msg: name
-                  })
-                ])
+          return h(() => [
+            h('div', {}, [
+              h('a', { target: '_blank', class: 'table-title', href: url }, [
+                h(Vhtml, {
+                  msg: name
+                })
               ])
-            ]
-          )
+            ])
+          ])
         }
       },
       {
@@ -727,40 +674,30 @@ export default defineComponent({
         label: $t('$operate'),
         width: 55,
         render(h, scope) {
-          return h(
-            ElTooltip,
-            {
-              content: $t('$gotoItemDetail'),
-              effect: 'light',
-              offset: 1,
-              transition: '',
-              'popper-class': 'tooltip'
-            },
-            () => [
-              h(
-                'span',
-                {
-                  class: 'shop-operate',
-                  onClick: () => {
-                    const myState = {
-                      Cpage: state.market,
-                      catalogId: state.catalogId,
-                      catalogTitle: state.catalogTitle,
-                      unique_item_code: scope.unique_item_code,
-                      itemTitle: scope.item_title
-                    }
-                    const query = {
-                      Cpage: state.market,
-                      catalogId: state.catalogId,
-                      unique_item_code: scope.unique_item_code
-                    }
-                    linkTo('itemRankTrend', myState, query)
+          return h(() => [
+            h(
+              'span',
+              {
+                class: 'shop-operate',
+                onClick: () => {
+                  const myState = {
+                    Cpage: state.market,
+                    catalogId: state.catalogId,
+                    catalogTitle: state.catalogTitle,
+                    unique_item_code: scope.unique_item_code,
+                    itemTitle: scope.item_title
                   }
-                },
-                $t('$shop_operate')
-              )
-            ]
-          )
+                  const query = {
+                    Cpage: state.market,
+                    catalogId: state.catalogId,
+                    unique_item_code: scope.unique_item_code
+                  }
+                  linkTo('itemRankTrend', myState, query)
+                }
+              },
+              $t('$shop_operate')
+            )
+          ])
         }
       },
       {
@@ -809,17 +746,17 @@ export default defineComponent({
       }
     )
 
-    const checkInclude = (code) => {
-      const arr = pickupItems.value || []
-      return (
-        arr.filter((item) => item.unique_item_code.includes(code)).length === 0
-      )
-    }
-    const pushItems = (params) => {
-      if (pickupItems.value?.length < 20) {
-        state.compareRef.addItem(params)
-      }
-    }
+    // const checkInclude = (code) => {
+    //   const arr = pickupItems.value || []
+    //   return (
+    //     arr.filter((item) => item.unique_item_code.includes(code)).length === 0
+    //   )
+    // }
+    // const pushItems = (params) => {
+    //   if (pickupItems.value?.length < 20) {
+    //     state.compareRef.addItem(params)
+    //   }
+    // }
     const clearItems = () => {
       pickupItems.value = []
     }
@@ -1031,6 +968,7 @@ export default defineComponent({
     })
 
     const fetchItemData = async (type, info) => {
+      console.log(122)
       if (type === 'order') {
         params.sort_type = info.prop
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'
@@ -1082,7 +1020,8 @@ export default defineComponent({
             categoryString += ' » '
           }
         })
-        return [
+
+        const result = [
           element.item_code,
           element.item_title,
           element.item_url,
@@ -1103,6 +1042,8 @@ export default defineComponent({
           element.review_rate,
           element.item_image
         ]
+
+        return result
       })
       return [header, ...contentData]
     }

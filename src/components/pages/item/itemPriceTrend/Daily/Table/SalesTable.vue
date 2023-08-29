@@ -56,7 +56,7 @@ export default defineComponent({
       data: [],
       tableName: [
         { label: $t('$logDate'), prop: 'date' },
-        { label: $t('$asinSalesUnit'), prop: 'sales' }
+        { label: $t('$asinSalesUnit'), prop: 'sales', align: 'right' }
       ]
     })
 
