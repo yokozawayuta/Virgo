@@ -31,7 +31,7 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive, watch } from 'vue'
+import { defineComponent, onMounted, reactive, watch, nextTick } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -181,7 +181,9 @@ export default defineComponent({
       setOption(oriOption)
 
       const dom = document.getElementById('price-trend-line-chart')
-      drawChart(dom)
+      nextTick(() => {
+        drawChart(dom)
+      })
     }
 
     watch(state, (_) => {

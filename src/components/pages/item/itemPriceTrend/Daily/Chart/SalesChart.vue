@@ -28,7 +28,14 @@
 </template>
 
 <script>
-import { defineComponent, reactive, watch, inject, onMounted } from 'vue'
+import {
+  defineComponent,
+  reactive,
+  watch,
+  inject,
+  onMounted,
+  nextTick
+} from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -215,7 +222,9 @@ export default defineComponent({
       ]
       setOption(oriOption)
       const dom = document.getElementById('sales-trend-line-chart')
-      drawChart(dom)
+      nextTick(() => {
+        drawChart(dom)
+      })
     }
 
     const done = inject('trendSalesApiGetDone')

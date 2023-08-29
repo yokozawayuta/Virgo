@@ -22,16 +22,13 @@
       <div class="chart-title">
         {{ $t('$monthly') + $t('$trend_tablep2') }}
       </div>
-      <div
-        id="monthly-trend-bar-chart-single"
-        :style="{ minHeight: '400px' }"
-      ></div>
+      <div id="monthly-trend-bar-chart" :style="{ minHeight: '400px' }"></div>
     </template>
   </ChartFrame>
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive } from 'vue'
+import { defineComponent, onMounted, reactive, nextTick } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -60,7 +57,7 @@ export default defineComponent({
     const state = reactive(props.resultState)
     const { mergeOption, drawChart, getOption, setOption, resize } = useChart({
       type: 'bar',
-      id: 'monthly-trend-bar-chart-single'
+      id: 'monthly-trend-bar-chart'
     })
     const option = {
       title: {
@@ -185,8 +182,10 @@ export default defineComponent({
       mergeOption(updatedOption)
       setOption(oriOption)
 
-      const dom = document.getElementById('monthly-trend-bar-chart-single')
-      drawChart(dom)
+      const dom = document.getElementById('monthly-trend-bar-chart')
+      nextTick(() => {
+        drawChart(dom)
+      })
     }
 
     const download = (type) => {
