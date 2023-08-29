@@ -745,12 +745,12 @@ export default {
       const res = await getNotices()
 
       if (res.data.code === 20000) {
-        noticeMessage.value = res.data.data
+        noticeMessage.value = res.data.data.data
       }
 
       const params = JSON.stringify({
         authData: authRes.data.data,
-        noticeMessage: res.data.data
+        noticeMessage: res.data.data.data
       })
       const key = '-htua'
 
