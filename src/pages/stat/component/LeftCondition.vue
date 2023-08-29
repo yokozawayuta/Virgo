@@ -297,13 +297,18 @@ export default {
           return
         } else if (
           props.market === 'amazon' &&
-          !getAllAuthEnt('AmazonCategoryTree')
+          !getAllAuthEnt('AmazonCategoryTree') &&
+          !getAllAuthEnt('AmazonCategory')
         ) {
           location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
           return
         }
       } else {
-        if (props.market === 'amazon' && !getAllAuthEnt('AmazonCategory')) {
+        if (
+          props.market === 'amazon' &&
+          !getAllAuthEnt('AmazonCategoryTree') &&
+          !getAllAuthEnt('AmazonCategory')
+        ) {
           location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?type=1&amazontree=0`
           return
         }
@@ -564,9 +569,7 @@ export default {
         'amazontree',
         computed(
           () =>
-            ['amazon'].includes(props.market) &&
-            ['ent'].includes(props.type) &&
-            getAllAuthEnt('AmazonCategoryTree')
+            ['amazon'].includes(props.market) && ['ent'].includes(props.type)
         )
       ],
       [
@@ -694,9 +697,8 @@ export default {
 
     function getAmazontreeOption() {
       state.amazontreeOptions.push({ label: 'Original', value: 'amazon' })
-      if (getAllAuthEnt('AmazonCategoryTree')) {
-        state.amazontreeOptions.push({ label: 'New', value: 'amazontree' })
-      }
+
+      state.amazontreeOptions.push({ label: 'New', value: 'amazontree' })
 
       if (props.market === 'amazon') {
         condition.value.market = 'amazontree'
@@ -1052,9 +1054,7 @@ export default {
     function jumpToEnt(cid, jumpToType) {
       if (jumpToType === 'oldNet') {
         const query = `AttributeForm[cid]=${cid}`
-        window.open(
-          `${process.env.BASEURL}/statPro/attribute/amazonindex?${query}`
-        )
+        location.href = `${process.env.BASEURL}/statPro/attribute/amazonindex?${query}`
       } else {
         router.push({
           name: 'ent',

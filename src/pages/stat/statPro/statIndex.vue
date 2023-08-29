@@ -348,7 +348,7 @@ export default {
           {
             type: '4',
             name: $t('$stat_hotShop'),
-            icon: 'fas fa-shopping-cart'
+            icon: 'fas fa-store'
           }
         ]
       } else if (isTag.value) {
@@ -363,7 +363,7 @@ export default {
           {
             type: '4',
             name: $t('$stat_hotShop'),
-            icon: 'fas fa-shopping-cart'
+            icon: 'fas fa-store'
           }
         ]
       } else {
