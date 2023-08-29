@@ -29,7 +29,7 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, nextTick, ref } from 'vue'
+import { defineComponent, onMounted, nextTick, watch } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -54,7 +54,6 @@ export default defineComponent({
     resultState: { require: true }
   },
   setup(props, { emit }) {
-    const chartKey = ref(0)
     const { mergeOption, drawChart, getOption, setOption, resize } = useChart({
       type: 'bar',
       id: 'monthly-trend-bar-chart'
@@ -181,7 +180,7 @@ export default defineComponent({
       mergeOption(updatedOption)
       setOption(oriOption)
       const dom = document.getElementById('monthly-trend-bar-chart')
-      chartKey.value++
+
       nextTick(() => {
         drawChart(dom)
       })
@@ -192,12 +191,12 @@ export default defineComponent({
       updateOption()
     })
 
-    // watch(
-    //   () => props.resultState.monthly,
-    //   (_) => {
-    //     updateOption()
-    //   }
-    // )
+    watch(
+      () => props.resultState.monthly,
+      (_) => {
+        updateOption()
+      }
+    )
 
     const download = (type) => emit('downloadMonth', type)
 
@@ -232,8 +231,7 @@ export default defineComponent({
     return {
       resize,
       download,
-      getAllAuthPro,
-      chartKey
+      getAllAuthPro
     }
   }
 })
