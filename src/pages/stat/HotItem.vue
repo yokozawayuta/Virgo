@@ -271,7 +271,7 @@ export default {
                       {scope.title}
                     </a>
                   </div>
-                  <div class="item-btn">{{ addItem }}</div>
+                  <div class="item-btn">{addItem}</div>
                 </div>
               )
             }
