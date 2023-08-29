@@ -19,8 +19,8 @@
   </div>
 </template>
 <script>
-import { defineComponent, reactive, toRefs, computed } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { defineComponent, reactive, toRefs } from 'vue'
+import { useRoute } from 'vue-router'
 
 import { debounce } from 'lodash'
 
@@ -29,7 +29,7 @@ export default defineComponent({
   name: 'FilterForm',
   components: {},
   setup(_, { emit }) {
-    const router = useRouter()
+    // const router = useRouter()
     const route = useRoute()
     const state = reactive({
       market: route.query?.Cpage || 'rakuten',
@@ -45,18 +45,18 @@ export default defineComponent({
     if (state.queryParam) {
       state.filterWordRef = state.queryParam
     }
-    const urlParams = computed(() => {
-      return state.market === 'rakuten'
-        ? {
-            catalogName: removeProtocol(state.filterWordRef),
-            catalogId: state.catalogId
-          }
-        : {
-            Cpage: state.market,
-            catalogName: removeProtocol(state.filterWordRef),
-            catalogId: state.catalogId
-          }
-    })
+    // const urlParams = computed(() => {
+    //   return state.market === 'rakuten'
+    //     ? {
+    //         catalogName: removeProtocol(state.filterWordRef),
+    //         catalogId: state.catalogId
+    //       }
+    //     : {
+    //         Cpage: state.market,
+    //         catalogName: removeProtocol(state.filterWordRef),
+    //         catalogId: state.catalogId
+    //       }
+    // })
 
     const onKeyup = (e) => {
       if (state.beforeKey === 'Enter' && e.key === 'Enter') {
@@ -72,14 +72,14 @@ export default defineComponent({
         emit('asin', state.filterWordRef)
       } else {
         emit('search', removeProtocol(state.filterWordRef))
-        const catalogName = state.filterWordRef
-          ? removeProtocol(state.filterWordRef)
-          : ''
-        router.push({
-          name,
-          state: { catalogName },
-          query: urlParams.value
-        })
+        // const catalogName = state.filterWordRef
+        //   ? removeProtocol(state.filterWordRef)
+        //   : ''
+        // router.push({
+        //   name,
+        //   state: { catalogName },
+        //   query: urlParams.value
+        // })
       }
     }, 500)
 
