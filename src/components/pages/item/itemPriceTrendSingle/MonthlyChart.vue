@@ -28,7 +28,9 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive, nextTick, watch } from 'vue'
+import { defineComponent, onMounted, reactive, nextTick } from 'vue'
+
+import * as echarts from 'echarts'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -185,6 +187,8 @@ export default defineComponent({
       setOption(oriOption)
 
       const dom = document.getElementById('monthly-trend-bar-chart')
+
+      echarts.dispose(dom)
       nextTick(() => {
         drawChart(dom)
       })
@@ -197,13 +201,6 @@ export default defineComponent({
     const getAllAuthPro = (auth) => {
       return store.getters['example/getAllAuthPro'](auth)
     }
-
-    watch(
-      () => props.resultState.monthly,
-      (_) => {
-        updateOption()
-      }
-    )
 
     onMounted(() => {
       const oriOption = getOption()
