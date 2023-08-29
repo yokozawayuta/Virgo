@@ -904,7 +904,6 @@ export default defineComponent({
       store.getters['example/getAllAuthPro']('NormalMember')
     )
     const openDialog = () => {
-      alert(state.unique_item_codes.length)
       if (state.unique_item_codes.length > 0) {
         const today = dayjs()
         const thirtyDaysAgo = today.subtract(30, 'day')
@@ -921,7 +920,6 @@ export default defineComponent({
           })
         })
         if (NormalMember.value && count > 0) {
-          console.log(state.catalogTitle)
           const title = state.catalogTitle ? state.catalogTitle : 'ALL'
           ElMessage.error(
             $t('$deleteCatalogError', {
