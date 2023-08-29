@@ -4,7 +4,7 @@
       <ChartFrame :chartId="chartId" @resize="mResize" :collapse="true">
         <template #title>
           <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
-          {{ $t('$splineChart') }}
+          {{ $t('$trend_tablep2') }}
         </template>
         <template #btns>
           <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">

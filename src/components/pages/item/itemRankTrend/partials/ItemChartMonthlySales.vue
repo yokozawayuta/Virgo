@@ -9,7 +9,7 @@
       <template #title>
         <div class="title">
           <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
-          {{ $t('$splineChart') }}
+          {{ $t('$trend_tablep2') }}
         </div>
       </template>
       <template #btns>

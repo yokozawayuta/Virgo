@@ -920,7 +920,6 @@ export default defineComponent({
           })
         })
         if (NormalMember.value && count > 0) {
-          console.log(state.catalogTitle)
           const title = state.catalogTitle ? state.catalogTitle : 'ALL'
           ElMessage.error(
             $t('$deleteCatalogError', {
