@@ -48,7 +48,7 @@
 import { defineComponent, reactive, toRefs, watch, inject, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { ElTooltip, ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -139,16 +139,7 @@ export default defineComponent({
               class: 'each-check',
               style: 'transform: scale(1.4);'
             })
-            return h(
-              ElTooltip,
-              {
-                content: $t('$displayToggleSwitch'),
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [h(vnode)]
-            )
+            return h(() => [h(vnode)])
           }
         })
       }
@@ -158,44 +149,35 @@ export default defineComponent({
           width: 60,
           fixed: true,
           render(h, scope) {
-            return h(
-              ElTooltip,
-              {
-                content: $t('$gotoItemDetail'),
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [
-                h(
-                  'span',
-                  {
-                    class: 'shop-operate',
-                    onClick: () => {
-                      const myState = {
-                        catalogId: state.catalogId,
-                        catalogTitle: state.catalogTitle,
-                        item_title: scope.item_title,
-                        unique_item_code: scope.unique_item_code,
-                        itemTitle: scope.item_title
-                      }
-                      const query = {
-                        Cpage: state.market,
-                        catalogId: state.catalogId,
-                        unique_item_code: scope.unique_item_code,
-                        platform_shop_code: ''
-                      }
-                      if (state.market !== 'amazon') {
-                        linkTo('itemRankTrend', myState, query)
-                      } else {
-                        linkTo('itemPriceTrend', myState, query)
-                      }
+            return h(() => [
+              h(
+                'span',
+                {
+                  class: 'shop-operate',
+                  onClick: () => {
+                    const myState = {
+                      catalogId: state.catalogId,
+                      catalogTitle: state.catalogTitle,
+                      item_title: scope.item_title,
+                      unique_item_code: scope.unique_item_code,
+                      itemTitle: scope.item_title
                     }
-                  },
-                  $t('$shop_operate')
-                )
-              ]
-            )
+                    const query = {
+                      Cpage: state.market,
+                      catalogId: state.catalogId,
+                      unique_item_code: scope.unique_item_code,
+                      platform_shop_code: ''
+                    }
+                    if (state.market !== 'amazon') {
+                      linkTo('itemRankTrend', myState, query)
+                    } else {
+                      linkTo('itemPriceTrend', myState, query)
+                    }
+                  }
+                },
+                $t('$shop_operate')
+              )
+            ])
           }
         },
         {
@@ -232,30 +214,21 @@ export default defineComponent({
               scope?.item_title?.length > 100
                 ? scope?.item_title?.substring(0, 100) + '...'
                 : scope.item_title
-            return h(
-              ElTooltip,
-              {
-                content: scope.item_title + ' (' + $t('$externalLink') + ')',
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [
-                h(
-                  'a',
-                  {
-                    href: scope.item_url,
-                    target: '_blank',
-                    title: trimmed
-                  },
-                  [
-                    h(Vhtml, {
-                      msg: trimmed
-                    })
-                  ]
-                )
-              ]
-            )
+            return h(() => [
+              h(
+                'a',
+                {
+                  href: scope.item_url,
+                  target: '_blank',
+                  title: trimmed
+                },
+                [
+                  h(Vhtml, {
+                    msg: trimmed
+                  })
+                ]
+              )
+            ])
           }
         }
       )
@@ -271,30 +244,21 @@ export default defineComponent({
           fixed: true,
           prop: 'shop_title',
           render(h, scope) {
-            return h(
-              ElTooltip,
-              {
-                content: $t('$externalLink'),
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [
-                h(
-                  'a',
-                  {
-                    href: scope.shop_url,
-                    target: '_blank',
-                    title: scope.shop_title
-                  },
-                  [
-                    h(Vhtml, {
-                      msg: scope.shop_title
-                    })
-                  ]
-                )
-              ]
-            )
+            return h(() => [
+              h(
+                'a',
+                {
+                  href: scope.shop_url,
+                  target: '_blank',
+                  title: scope.shop_title
+                },
+                [
+                  h(Vhtml, {
+                    msg: scope.shop_title
+                  })
+                ]
+              )
+            ])
           }
         })
       }

@@ -383,11 +383,12 @@ export default {
             })
             state.lineCompareOption1 = lineOption(priceArr)
             state.lineCompareOption1.title = {
-              text: 'ショップ価格動向',
+              text: $t('$price5'),
               x: 'center',
               y: 'top'
             }
             state.lineCompareOption1.legend.data = []
+            state.lineCompareOption1.yAxis.name = $t('$price2')
             state.lineCompareOption1.tooltip.formatter = function (params) {
               const data = `<div>
                       <div>${params[0].name}</div>
@@ -481,20 +482,15 @@ export default {
                 return [x, y]
               }
               state.lineCompareOption2.title = {
-                text: 'ランク',
+                text: $t('$shop_rank'),
                 x: 'center',
                 y: 'top'
               }
               state.lineCompareOption2.legend = {
                 bottom: '10'
               }
-              state.lineCompareOption2.grid = {
-                left: '3%',
-                right: '4%',
-                bottom: '20%',
-                containLabel: true
-              }
               state.lineCompareOption2.yAxis.inverse = true
+              state.lineCompareOption2.yAxis.name = $t('$shop_rank')
               state.lineCompareOption2.series[0].markLine = {
                 silent: true,
                 symbol: ['none', 'none'], // none为标线两端的样式为无，可更改
@@ -654,6 +650,13 @@ export default {
         })
       }
     }
+
+    window.addEventListener('resize', function () {
+      const myChart1 = echarts.init(document.getElementById('line1'))
+      const myChart2 = echarts.init(document.getElementById('line2'))
+      myChart1.resize()
+      myChart2.resize()
+    })
     return {
       ...toRefs(state),
       ...toRefs(params),

@@ -3,6 +3,8 @@ import dayjs from 'dayjs'
 
 import { $t } from 'src/boot/i18n'
 
+import { symbolList } from 'src/pages/stat/component/lineSymbol'
+
 const img = new Image()
 img.src = require('../assets/img/graph_backtile_logo-plane-glay.png')
 import { colorArr } from './chart'
@@ -153,12 +155,13 @@ export const statScatterOption = function (data) {
 }
 export const lineOption = function (data) {
   const seriesArr = []
-  data.forEach((item) => {
+  data.forEach((item, index) => {
     seriesArr.push({
       name: item.title,
       type: 'line',
       data: item.value,
-      smooth: true
+      smooth: true,
+      ...symbolList[index % 5]
     })
   })
   const option = {
@@ -168,10 +171,10 @@ export const lineOption = function (data) {
       })
     },
     grid: {
-      left: '3%',
+      left: 120,
       right: '4%',
-      bottom: '10%',
-      containLabel: true
+      bottom: 90,
+      containLabel: false
     },
     tooltip: {
       trigger: 'axis',
@@ -194,7 +197,15 @@ export const lineOption = function (data) {
     },
     yAxis: {
       type: 'value',
-      minInterval: 1
+      minInterval: 1,
+      nameTextStyle: {
+        padding: [0, 0, 60, 0],
+        fontSize: 14,
+        fontWeight: 'bold'
+      },
+      nameRotate: 90,
+      nameLocation: 'middle',
+      boundaryGap: true
     },
     color: colorArr,
     series: seriesArr,
@@ -376,19 +387,20 @@ export const dashboardLineOption = function (data, categoryTitle) {
       data: item.data.map((items) => {
         return items.sales
       }),
-      smooth: true
+      smooth: true,
+      ...symbolList[index % 5]
     })
   })
   const option = {
     legend: {
-      data: data.map((item, index) => {
-        return {
-          name: item.shop_title,
-          icon: iconType[index]
-        }
-      }),
-      itemHeight: 11,
-      itemWidth: 11,
+      // data: data.map((item, index) => {
+      //   return {
+      //     name: item.shop_title
+      //     // icon: iconType[index]
+      //   }
+      // }),
+      // itemHeight: 11,
+      // itemWidth: 11,
       bottom: 10
     },
     graphic: [
@@ -456,7 +468,9 @@ export const dashboardLineOption = function (data, categoryTitle) {
       name: '売上指数',
       nameRotate: 90,
       nameTextStyle: {
-        padding: [0, 0, 60, 0]
+        padding: [0, 0, 60, 0],
+        fontSize: 14,
+        fontWeight: 'bold'
       },
       nameLocation: 'middle',
       type: 'value',
@@ -474,5 +488,6 @@ export const dashboardLineOption = function (data, categoryTitle) {
     series: seriesArr,
     textStyle: { fontFamily: 'Noto Sans' }
   }
+  console.log(option.series)
   return option
 }

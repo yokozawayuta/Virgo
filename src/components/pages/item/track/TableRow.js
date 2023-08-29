@@ -1,6 +1,5 @@
 import dayjs from 'dayjs'
 // import diffMatchPatch from 'diff_match_patch'
-import { ElTooltip } from 'element-plus'
 
 import { $t } from 'src/boot/i18n'
 import {
@@ -97,15 +96,9 @@ class TableRow {
       width: 'auto',
       maxWidth: 200,
       render: (h, scope) => {
-        return h(
-          ElTooltip,
-          {
-            content: $t('$externalLink'),
-            effect: 'light',
-            offset: 1
-          },
-          () => [h(this.externalTableLink(scope.shop_url, scope.shop_title))]
-        )
+        return h(() => [
+          h(this.externalTableLink(scope.shop_url, scope.shop_title))
+        ])
       }
     }
   }
@@ -132,15 +125,9 @@ class TableRow {
       width: 'auto',
       minWidth: 300,
       render: (h, scope) => {
-        return h(
-          ElTooltip,
-          {
-            content: $t('$externalLink'),
-            effect: 'light',
-            offset: 1
-          },
-          () => [h(this.externalTableLink(scope.item_url, scope.item_title))]
-        )
+        return h(() => [
+          h(this.externalTableLink(scope.item_url, scope.item_title))
+        ])
       }
     }
   }
@@ -172,12 +159,6 @@ class TableRow {
         //     return ''
         //   })
         //   return h(
-        //     ElTooltip,
-        //     {
-        //       content: $t('$externalLink'),
-        //       effect: 'light',
-        //       offset: 1
-        //     },
         //     () => [h(this.externalTableLink(scope.item_url, <>{html}</>))]
         //   )
         // } catch (ex) {

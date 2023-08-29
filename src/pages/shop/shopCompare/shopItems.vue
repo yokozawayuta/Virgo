@@ -102,7 +102,7 @@
   ></ItemCompareDialog>
 </template>
 <script>
-import { computed, reactive, toRefs, ref } from 'vue'
+import { computed, reactive, toRefs, ref, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { debounce } from 'quasar'
@@ -557,11 +557,15 @@ export default {
             }
           })
         } else {
+          loading.value = true
           state.cidPath = code
           state.date = params.date
           state.shops = params.platform_shop_codes
           changeShops()
-          categoryRef.value.init()
+          nextTick(() => {
+            categoryRef.value.init()
+          })
+
           // router.push({
           //   name: 'shopCompetitionItem',
           //   query: {
