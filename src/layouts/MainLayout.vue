@@ -236,7 +236,7 @@
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
-          :href="url.url36"
+          :href="url.url37"
           v-if="authVisibleMap.rakuten.item"
         >
           商品分析
@@ -340,7 +340,7 @@
         </a>
         <a
           :class="['navItem', tab === 'item' ? 'navItemActive' : '']"
-          :href="url.url36"
+          :href="url.url37"
           v-if="authVisibleMap.yahoo.item"
         >
           商品分析
@@ -619,7 +619,7 @@ export default {
         url101: `${process.env.BASEURL}/v/statEnt?Cpage=${market.value}`,
         url130: `${process.env.BASEURL}/v/dashboard?Cpage=${market.value}`,
         url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`,
-        // url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`
+        url37: `${process.env.BASEURL}/v/item?Cpage=${market.value}`,
         url36: `${process.env.BASEURL}/amazon/item`
       }
     })
@@ -995,6 +995,10 @@ export default {
         route.path.indexOf('/item/') > -1 &&
         authVisibleMap.value[newMarket].item
       ) {
+        if (newMarket === 'amazon') {
+          window.location.href = url.value.url36
+          return
+        }
         router.push({ name: 'catalogList', query: { Cpage: newMarket } })
       } else if (
         route.path.indexOf('/statEnt') > -1 &&
