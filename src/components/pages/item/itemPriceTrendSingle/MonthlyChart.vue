@@ -28,11 +28,12 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive } from 'vue'
+import { defineComponent, onMounted, reactive, nextTick } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { useChart } from 'src/util/chart.js'
+import { formatSalesUnit } from 'src/util/numFormat'
 import { numFormat } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame.vue'
@@ -139,7 +140,7 @@ export default defineComponent({
           fontFamily: 'Helvetica',
           fontSize: 11,
           formatter: function (value) {
-            return formatSalesUnitModify(value * 1000)
+            return formatSalesUnit(value * 1000)
           }
         }
       },
@@ -183,7 +184,9 @@ export default defineComponent({
       setOption(oriOption)
 
       const dom = document.getElementById('monthly-trend-bar-chart')
-      drawChart(dom)
+      nextTick(() => {
+        drawChart(dom)
+      })
     }
 
     const download = (type) => {

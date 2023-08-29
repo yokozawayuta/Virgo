@@ -28,11 +28,19 @@
 </template>
 
 <script>
-import { defineComponent, reactive, watch, inject, onMounted } from 'vue'
+import {
+  defineComponent,
+  reactive,
+  watch,
+  inject,
+  onMounted,
+  nextTick
+} from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { useChart } from 'src/util/chart.js'
+import { formatSalesUnit } from 'src/util/numFormat'
 import { numFormat } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame.vue'
@@ -133,7 +141,7 @@ export default defineComponent({
         minInterval: 1,
         type: 'value',
         nameLocation: 'middle',
-        nameGap: 0,
+        nameGap: 5,
         splitLine: { show: true },
         axisLabel: {
           color: '#000',
@@ -141,10 +149,10 @@ export default defineComponent({
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
           fontSize: 11,
-          width: 50,
+          width: 100,
           overflow: 'truncate',
           formatter: function (value) {
-            return formatSalesUnitModify(value)
+            return formatSalesUnit(value)
           }
         }
       },
@@ -203,7 +211,7 @@ export default defineComponent({
           },
           axisLabel: {
             formatter: function (value) {
-              return formatSalesUnitModify(value)
+              return formatSalesUnit(value)
             },
             color: '#000',
             fontStyle: 'normal',
@@ -215,7 +223,9 @@ export default defineComponent({
       ]
       setOption(oriOption)
       const dom = document.getElementById('sales-trend-line-chart')
-      drawChart(dom)
+      nextTick(() => {
+        drawChart(dom)
+      })
     }
 
     const done = inject('trendSalesApiGetDone')

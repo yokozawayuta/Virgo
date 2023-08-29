@@ -224,7 +224,8 @@ export default defineComponent({
               {
                 href: scope.item_url,
                 target: '_blank',
-                class: 'shop-hover-underline'
+                class: 'shop-hover-underline',
+                title: scope?.item_title
               },
               [
                 h(Vhtml, {

@@ -8,6 +8,7 @@ import { computed, defineComponent, onMounted, watch } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
+import { formatSalesUnit } from 'src/util/numFormat'
 import { numFormat } from 'src/util/numFormat.js'
 export default defineComponent({
   props: {
@@ -155,7 +156,7 @@ export default defineComponent({
       oriOption.yAxis.splitNumber = 5
       oriOption.yAxis.axisLabel = {
         formatter: function (value) {
-          return formatSalesUnitModify(value * 1000)
+          return formatSalesUnit(value * 1000)
         },
         color: '#000',
         fontStyle: 'normal',

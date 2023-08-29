@@ -9,7 +9,7 @@
       <template #title>
         <div class="title">
           <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
-          {{ $t('$splineChart') }}
+          {{ $t('$trend_tablep2') }}
         </div>
       </template>
       <template #btns>
@@ -54,6 +54,7 @@ import { useRoute } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { useChart } from 'src/util/chart.js'
+import { formatSalesUnit } from 'src/util/numFormat'
 import { numFormat } from 'src/util/numFormat.js'
 
 import { ChartFrame, NButton } from 'src/components/'
@@ -214,7 +215,7 @@ export default defineComponent({
           },
           axisLabel: {
             formatter: function (value) {
-              return formatSalesUnitModify(value)
+              return formatSalesUnit(value)
             },
             color: '#000',
             fontStyle: 'normal',

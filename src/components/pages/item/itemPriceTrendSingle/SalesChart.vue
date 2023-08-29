@@ -4,12 +4,12 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive, watch } from 'vue'
+import { defineComponent, onMounted, reactive, watch, nextTick } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
+import { formatSalesUnit } from 'src/util/numFormat'
 import { numFormat } from 'src/util/numFormat.js'
-
 export default defineComponent({
   props: {
     resultState: {
@@ -95,7 +95,7 @@ export default defineComponent({
         type: 'value',
         nameLocation: 'middle',
         name: $t('$daily') + $t('$trend_tablep2'),
-        nameGap: 0,
+        nameGap: 5,
         splitLine: {
           show: true
         },
@@ -109,10 +109,10 @@ export default defineComponent({
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
           fontSize: 11,
-          width: 50,
+
           overflow: 'truncate',
           formatter: function (value) {
-            return formatSalesUnitModify(value)
+            return formatSalesUnit(value)
           }
         }
       },
@@ -166,7 +166,9 @@ export default defineComponent({
       setOption(oriOption)
 
       const dom = document.getElementById('sales-trend-line-chart')
-      drawChart(dom)
+      nextTick(() => {
+        drawChart(dom)
+      })
     }
     onMounted(() => {
       mergeOption(option)

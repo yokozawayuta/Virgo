@@ -4,7 +4,7 @@
       <ChartFrame :chartId="chartId" @resize="mResize" :collapse="true">
         <template #title>
           <font-awesome-icon :icon="['fas', 'chart-line']" class="b-mr-10" />
-          {{ $t('$splineChart') }}
+          {{ $t('$trend_tablep2') }}
         </template>
         <template #btns>
           <div class="q-mr-xs" v-if="!getAllAuthPro('CsvDownloadForbidden')">
@@ -50,6 +50,7 @@ import { useRoute } from 'vue-router'
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { useChart } from 'src/util/chart.js'
+import { formatSalesUnit } from 'src/util/numFormat'
 import { numFormat } from 'src/util/numFormat.js'
 
 import { ResultFrame, ChartFrame, NButton } from 'src/components/'
@@ -226,7 +227,7 @@ export default defineComponent({
           },
           axisLabel: {
             formatter: function (value) {
-              return formatSalesUnitModify(value)
+              return formatSalesUnit(value)
             },
             color: '#000',
             fontStyle: 'normal',
@@ -247,7 +248,7 @@ export default defineComponent({
           nameRotate: -90,
           axisLabel: {
             formatter: function (value) {
-              return formatSalesUnitModify(value)
+              return formatSalesUnit(value)
             },
             color: '#000',
             fontStyle: 'normal',
@@ -394,7 +395,6 @@ export default defineComponent({
         return numFormat(item) + $t('$yen')
       }
     }
-
     return {
       excludePaleBlue,
       formatSalesUnitModify,

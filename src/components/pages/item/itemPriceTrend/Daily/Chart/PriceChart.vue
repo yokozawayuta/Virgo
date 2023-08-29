@@ -31,12 +31,13 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive, watch } from 'vue'
+import { defineComponent, onMounted, reactive, watch, nextTick } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { numFormat } from 'src/util'
 import { useChart } from 'src/util/chart.js'
+import { formatSalesUnit } from 'src/util/numFormat'
 
 import ChartFrame from 'src/components/ChartFrame.vue'
 import NButton from 'src/components/NButton.vue'
@@ -122,7 +123,7 @@ export default defineComponent({
         name: $t('$price2'),
         position: 'left',
         nameLocation: 'middle',
-        nameGap: 0,
+        nameGap: 5,
         nameRotate: 90,
         minInterval: 1,
         splitLine: {
@@ -137,7 +138,7 @@ export default defineComponent({
           width: 100,
           overflow: 'truncate',
           formatter: function (value) {
-            return formatSalesUnitModify(value)
+            return formatSalesUnit(value)
           }
         }
       },
@@ -181,7 +182,9 @@ export default defineComponent({
       setOption(oriOption)
 
       const dom = document.getElementById('price-trend-line-chart')
-      drawChart(dom)
+      nextTick(() => {
+        drawChart(dom)
+      })
     }
 
     watch(state, (_) => {
@@ -196,32 +199,6 @@ export default defineComponent({
     const download = (type) => emit('download', type)
 
     const getAllAuthPro = (auth) => store.getters['example/getAllAuthPro'](auth)
-
-    function formatSalesUnitModify(item, decimals = 0, isAxisUnit = false) {
-      if (item >= 95000000) {
-        const needDecimal =
-          Math.floor((item / 100000000) * 10) % 10 !== 0 ? 1 : 0
-        return (
-          numFormat(item / 100000000, needDecimal) + $t('$oneHundredMillionYen')
-        )
-      } else if (item > 9500000) {
-        return numFormat(item / 10000000, decimals) + $t('$tenMillionYen')
-      } else if (item > 950000) {
-        return numFormat(item / 1000000, decimals) + $t('$millionYen')
-      } else if (item > 95000) {
-        return numFormat(item / 100000, decimals) + $t('$oneHundredThousandYen')
-      } else if (item >= 9500) {
-        const needDecimal = Math.floor((item / 10000) * 10) % 10 !== 0 ? 1 : 0
-        return numFormat(item / 10000, needDecimal) + $t('$tenThousandYen')
-      } else if (item >= 950) {
-        const needDecimal = Math.floor((item / 1000) * 10) % 10 !== 0 ? 1 : 0
-        return numFormat(item / 1000, needDecimal) + $t('$thousandYen')
-      } else if (isAxisUnit) {
-        return numFormat(item, decimals) + $t('$yen')
-      } else {
-        return numFormat(item) + $t('$yen')
-      }
-    }
 
     return {
       download,

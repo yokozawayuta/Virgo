@@ -199,9 +199,7 @@ export const lineOption = function (data) {
       type: 'value',
       minInterval: 1,
       nameTextStyle: {
-        padding: [0, 0, 60, 0],
-        fontSize: 14,
-        fontWeight: 'bold'
+        padding: [0, 0, 60, 0]
       },
       nameRotate: 90,
       nameLocation: 'middle',
@@ -468,9 +466,7 @@ export const dashboardLineOption = function (data, categoryTitle) {
       name: '売上指数',
       nameRotate: 90,
       nameTextStyle: {
-        padding: [0, 0, 60, 0],
-        fontSize: 14,
-        fontWeight: 'bold'
+        padding: [0, 0, 60, 0]
       },
       nameLocation: 'middle',
       type: 'value',
@@ -488,6 +484,6 @@ export const dashboardLineOption = function (data, categoryTitle) {
     series: seriesArr,
     textStyle: { fontFamily: 'Noto Sans' }
   }
-  console.log(option.series)
+
   return option
 }

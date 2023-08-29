@@ -63,6 +63,7 @@ import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { downloadCsv, downloadExcel } from 'src/util'
 import { useChart } from 'src/util/chart.js'
+import { formatSalesUnit } from 'src/util/numFormat'
 import { numFormat } from 'src/util/numFormat.js'
 
 import { ResultFrame, ChartFrame, NButton } from 'src/components/'
@@ -233,7 +234,7 @@ export default defineComponent({
           },
           axisLabel: {
             formatter: function (value) {
-              return formatSalesUnitModify(value)
+              return formatSalesUnit(value)
             },
             color: '#000',
             fontStyle: 'normal',
