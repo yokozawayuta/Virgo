@@ -150,10 +150,8 @@ export default {
         state.monthOption = getDateArray(3, 'month', 32).reverse()
       } else if (state.date_range === 'last6m') {
         state.monthOption = getDateArray(6, 'month', 32).reverse()
-      } else if (state.date_range === 'last12m') {
-        state.monthOption = getDateArray(12, 'month', 32).reverse()
-      } else {
-        state.monthOption = getDateArray(14, 'month', 32).reverse()
+      } else if (state.date_range === 'last13m') {
+        state.monthOption = getDateArray(13, 'month', 32).reverse()
       }
       if (
         new Date(route.query?.date).getTime() >

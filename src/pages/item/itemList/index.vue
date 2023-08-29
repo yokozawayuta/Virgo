@@ -1,11 +1,11 @@
 <template>
   <div class="item">
-    <Suspense>
+    <!-- <Suspense>
       <ItemBreadCrumb :current-bread-crumb="currentBreadCrumb" />
       <template #fallback>
         <p style="margin: 0; padding: 26px 0">Loading...</p>
       </template>
-    </Suspense>
+    </Suspense> -->
 
     <div class="b-flex">
       <div class="stat-tab stat-tab-active">
@@ -60,14 +60,14 @@ import { useRouter, useRoute } from 'vue-router'
 
 import { $t } from 'src/boot/i18n'
 
-import ItemBreadCrumb from 'src/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
+// import ItemBreadCrumb from 'src/components/pages/item/breadCrumb/ItemBreadCrumb.vue'
 import Condition from 'src/components/pages/item/itemList/Condition.vue'
 import ResultTable from 'src/components/pages/item/itemList/Table.vue'
 import ResultTableAmazon from 'src/components/pages/item/itemList/TableAmazon.vue'
 
 export default defineComponent({
   components: {
-    ItemBreadCrumb,
+    // ItemBreadCrumb,
     Condition,
     ResultTable,
     ResultTableAmazon
