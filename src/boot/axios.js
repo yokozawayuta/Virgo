@@ -125,12 +125,23 @@ api.interceptors.response.use(
   (response) => {
     response.data.data = superLongPrivateKeyDecrypt(response.data.data)
     const excludeApi = [BASE_URL.GETALLAUTH]
+    console.log(response.data.authVersion)
+    console.log(
+      response.data.authVersion !== localStorage.getItem('-version') * 1
+    )
+    console.log(authAlertCount)
+    console.log(!authAlertCount)
+    console.log(response.config.url)
+    console.log(!excludeApi.includes(response.config.url))
+    console.log(response.config.data)
+    console.log(!JSON.parse(response.config.data).data.dl_type)
     if (
       response.data.authVersion !== localStorage.getItem('-version') * 1 &&
       !authAlertCount &&
       !excludeApi.includes(response.config.url) &&
       !JSON.parse(response.config.data).data.dl_type
     ) {
+      alert(123)
       authAlertCount++
 
       clearNintLocalStorage()
