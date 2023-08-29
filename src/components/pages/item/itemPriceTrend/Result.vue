@@ -86,6 +86,7 @@ export default defineComponent({
       (value) => {
         if (props.showingType === 1 && !value) {
           chartKey.value++
+          console.log(222)
         }
       }
     )

@@ -205,11 +205,17 @@ export default defineComponent({
           numFormat(item / 100000000, needDecimal) + $t('$oneHundredMillionYen')
         )
       } else if (item > 9500000) {
-        return numFormat(item / 10000000, decimals) + $t('$tenMillionYen')
+        const needDecimal =
+          Math.floor((item / 10000000) * 10) % 10 !== 0 ? 1 : 0
+        return numFormat(item / 10000000, needDecimal) + $t('$tenMillionYen')
       } else if (item > 950000) {
-        return numFormat(item / 1000000, decimals) + $t('$millionYen')
+        const needDecimal = Math.floor((item / 1000000) * 10) % 10 !== 0 ? 1 : 0
+        return numFormat(item / 1000000, needDecimal) + $t('$millionYen')
       } else if (item > 95000) {
-        return numFormat(item / 100000, decimals) + $t('$oneHundredThousandYen')
+        const needDecimal = Math.floor((item / 100000) * 10) % 10 !== 0 ? 1 : 0
+        return (
+          numFormat(item / 100000, needDecimal) + $t('$oneHundredThousandYen')
+        )
       } else if (item >= 9500) {
         const needDecimal = Math.floor((item / 10000) * 10) % 10 !== 0 ? 1 : 0
         return numFormat(item / 10000, needDecimal) + $t('$tenThousandYen')
