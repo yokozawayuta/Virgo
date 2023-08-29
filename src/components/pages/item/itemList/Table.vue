@@ -249,7 +249,8 @@ export default defineComponent({
               {
                 href: scope.item_url,
                 target: '_blank',
-                class: 'table-title'
+                class: 'table-title',
+                title: scope?.item_title
               },
               [
                 h(Vhtml, {
@@ -968,7 +969,6 @@ export default defineComponent({
     })
 
     const fetchItemData = async (type, info) => {
-      console.log(122)
       if (type === 'order') {
         params.sort_type = info.prop
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'
@@ -1057,6 +1057,7 @@ export default defineComponent({
     }
 
     const generateNgList = (data) => {
+      state.ngList = []
       data.forEach((item) => {
         state.ngList.push(item.item_url)
       })

@@ -726,7 +726,12 @@ export default {
         obj.value.have = trim(dialogObj.keywordLike)
       }
       if (dialogObj.keywordAll !== '') {
-        obj.key += '&&' + '"' + dialogObj.keywordAll + '"'
+        if (obj.key) {
+          obj.key += '&&' + '"' + dialogObj.keywordAll + '"'
+        } else {
+          obj.key += '"' + dialogObj.keywordAll + '"'
+        }
+
         obj.value.all = trim(dialogObj.keywordAll)
       }
       if (dialogObj.keywordOr !== '') {
@@ -734,8 +739,8 @@ export default {
         obj.value.or = trim(dialogObj.keywordOr)
         arr.forEach((item, index) => {
           if (item !== '') {
-            if (index === 0) {
-              obj.key += '&& ' + item
+            if (index === 0 && obj.key) {
+              obj.key += '&& || ' + item
             } else {
               obj.key += '||' + item
             }
@@ -747,7 +752,7 @@ export default {
         const arr = dialogObj.keywordNot.split(' ')
         arr.forEach((item, index) => {
           if (item !== '') {
-            if (index === 0) {
+            if (index === 0 && obj.key) {
               obj.key += '&& -' + item
             } else {
               obj.key += '-' + item

@@ -4,7 +4,7 @@
 </template>
 
 <script>
-import { defineComponent, onMounted, reactive, watch } from 'vue'
+import { defineComponent, onMounted, reactive, watch, nextTick } from 'vue'
 
 import { $t } from 'src/boot/i18n'
 import { useChart } from 'src/util/chart.js'
@@ -132,8 +132,9 @@ export default defineComponent({
       setOption(oriOption)
 
       const dom = document.getElementById('ranking-trend-line-chart')
-
-      drawChart(dom)
+      nextTick(() => {
+        drawChart(dom)
+      })
     }
 
     onMounted(() => {

@@ -1,10 +1,5 @@
 <template>
-  <q-layout
-    view="hhh lpr fff"
-    v-if="load"
-    style="min-width: 1200px"
-    :style="{ zoom: zoom }"
-  >
+  <q-layout view="hhh lpr fff" v-if="load" style="min-width: 1200px">
     <!-- header -->
     <q-header class="header">
       <q-toolbar
@@ -750,12 +745,12 @@ export default {
       const res = await getNotices()
 
       if (res.data.code === 20000) {
-        noticeMessage.value = res.data.data
+        noticeMessage.value = res.data.data.data
       }
 
       const params = JSON.stringify({
         authData: authRes.data.data,
-        noticeMessage: res.data.data
+        noticeMessage: res.data.data.data
       })
       const key = '-htua'
 

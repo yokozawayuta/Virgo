@@ -257,7 +257,8 @@ export default defineComponent({
                 {
                   href: scope.item_url,
                   target: '_blank',
-                  class: 'table-title'
+                  class: 'table-title shop-hover-underline',
+                  title: scope?.item_title
                 },
                 [
                   h(Vhtml, {
@@ -281,7 +282,7 @@ export default defineComponent({
                     h(
                       'span',
                       {
-                        class: 'table-title',
+                        class: 'table-title shop-hover-underline',
                         onClick: () => {
                           const query = () => {
                             if (index === 0) {
@@ -972,6 +973,7 @@ export default defineComponent({
     }
 
     const generateNgList = (data) => {
+      state.ngList = []
       data.forEach((item) => {
         state.ngList.push(item.item_url)
       })

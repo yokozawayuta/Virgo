@@ -219,7 +219,9 @@ export default defineComponent({
                 'a',
                 {
                   href: scope.item_url,
-                  target: '_blank'
+                  target: '_blank',
+                  class: 'shop-hover-underline',
+                  title: scope?.item_title
                 },
                 [
                   h(Vhtml, {
@@ -243,7 +245,7 @@ export default defineComponent({
                     h(
                       'span',
                       {
-                        class: 'genre-text'
+                        class: 'genre-text shop-hover-underline'
                       },
                       scope?.category[item]
                     )
