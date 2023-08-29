@@ -41,8 +41,8 @@ h/1nPiyUPYfUHx2z5QIDAQAB
 -----END PUBLIC KEY-----
 `
 
-const PRIVATE_KEY = `
-`
+// const PRIVATE_KEY = `
+// `
 
 function strSplitByStep(str, step) {
   const arr = []
@@ -53,23 +53,23 @@ function strSplitByStep(str, step) {
   return arr
 }
 
-function superLongPrivateKeyDecrypt(content) {
-  let result = ''
-  if ([].includes(process.env.ENV)) {
-    // 前端解密
-    const encrypt = new JSEncrypt()
-    encrypt.setPrivateKey(PRIVATE_KEY)
-    const strArr = strSplitByStep(content, 172)
-    strArr.forEach((value) => {
-      result += encrypt.decrypt(value)
-    })
-    result = decodeURIComponent(result)
-    result = JSON.parse(result)
-  } else {
-    result = content
-  }
-  return result
-}
+// function superLongPrivateKeyDecrypt(content) {
+//   let result = ''
+//   if ([].includes(process.env.ENV)) {
+//     // 前端解密
+//     const encrypt = new JSEncrypt()
+//     encrypt.setPrivateKey(PRIVATE_KEY)
+//     const strArr = strSplitByStep(content, 172)
+//     strArr.forEach((value) => {
+//       result += encrypt.decrypt(value)
+//     })
+//     result = decodeURIComponent(result)
+//     result = JSON.parse(result)
+//   } else {
+//     result = content
+//   }
+//   return result
+// }
 
 function superLongPublicKeyEncrypt(content) {
   let result = ''
@@ -124,29 +124,17 @@ let authAlertCount = 0
 api.interceptors.response.use(
   (response) => {
     const excludeApi = [BASE_URL.GETALLAUTH]
-    console.log(response.data.authVersion)
-    console.log(authAlertCount)
-    console.log(response.config.data)
-    console.log(!excludeApi.includes(response.config.url))
-    console.log(!JSON.parse(response.config.data).data.dl_type)
-    console.log(
-      response.data.authVersion !== localStorage.getItem('-version') * 1
-    )
     if (
       response.data.authVersion !== localStorage.getItem('-version') * 1 &&
       !authAlertCount &&
       !excludeApi.includes(response.config.url) &&
-      !JSON.parse(response.config.data).data.dl_type
+      !response.config.dl_type
     ) {
-      alert(123)
       authAlertCount++
-
       clearNintLocalStorage()
-
       window.location.reload(true)
       return
     }
-    response.data.data = superLongPrivateKeyDecrypt(response.data.data)
     return Promise.resolve(response)
   },
   (err) => {
@@ -165,7 +153,7 @@ api.interceptors.response.use(
           localStorage.getItem('-version') * 1 &&
         !authAlertCount &&
         !excludeApi.includes(err.response.config.url) &&
-        !JSON.parse(err.response.config.data).data.dl_type
+        !err.response.config.dl_type
       ) {
         authAlertCount++
 
@@ -230,6 +218,7 @@ api.interceptors.response.use(
 // 添加请求拦截器
 api.interceptors.request.use(
   function (config) {
+    config.dl_type = config.data?.dl_type
     config.data = { data: superLongPublicKeyEncrypt(config.data) }
     // 在发送请求之前做些什么
     return config
