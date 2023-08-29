@@ -995,6 +995,10 @@ export default {
         route.path.indexOf('/item/') > -1 &&
         authVisibleMap.value[newMarket].item
       ) {
+        if (newMarket === 'amazon') {
+          window.location.href = url.value.url36
+          return
+        }
         router.push({ name: 'catalogList', query: { Cpage: newMarket } })
       } else if (
         route.path.indexOf('/statEnt') > -1 &&
