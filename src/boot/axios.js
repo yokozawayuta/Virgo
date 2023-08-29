@@ -73,7 +73,7 @@ function superLongPrivateKeyDecrypt(content) {
 
 function superLongPublicKeyEncrypt(content) {
   let result = ''
-  if (['pre', 'prod'].includes(process.env.ENV)) {
+  if (['pre', 'local', 'prod'].includes(process.env.ENV)) {
     // 前端加密
     content = JSON.stringify(content)
     content = encodeURIComponent(content)
@@ -124,12 +124,21 @@ let authAlertCount = 0
 api.interceptors.response.use(
   (response) => {
     const excludeApi = [BASE_URL.GETALLAUTH]
+    console.log(response.data.authVersion)
+    console.log(authAlertCount)
+    console.log(response.config.data)
+    console.log(!excludeApi.includes(response.config.url))
+    console.log(!JSON.parse(response.config.data).data.dl_type)
+    console.log(
+      response.data.authVersion !== localStorage.getItem('-version') * 1
+    )
     if (
       response.data.authVersion !== localStorage.getItem('-version') * 1 &&
       !authAlertCount &&
       !excludeApi.includes(response.config.url) &&
       !JSON.parse(response.config.data).data.dl_type
     ) {
+      alert(123)
       authAlertCount++
 
       clearNintLocalStorage()
