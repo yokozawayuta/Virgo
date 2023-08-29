@@ -176,7 +176,6 @@ export default defineComponent({
       const dateArr = props.resultState.monthly.map((value) => value.date)
       updatedOption.xAxis.data = dateArr
       const oriOption = getOption()
-
       mergeOption(updatedOption)
       setOption(oriOption)
       const dom = document.getElementById('monthly-trend-bar-chart')
@@ -184,9 +183,7 @@ export default defineComponent({
     }
 
     onMounted(() => {
-      console.log('2222_222')
       mergeOption(option)
-
       updateOption()
     })
 

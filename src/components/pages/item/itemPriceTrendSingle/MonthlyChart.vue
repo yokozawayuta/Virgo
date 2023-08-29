@@ -22,7 +22,10 @@
       <div class="chart-title">
         {{ $t('$monthly') + $t('$trend_tablep2') }}
       </div>
-      <div id="monthly-trend-bar-chart" :style="{ minHeight: '400px' }"></div>
+      <div
+        id="monthly-trend-bar-chart-single"
+        :style="{ minHeight: '400px' }"
+      ></div>
     </template>
   </ChartFrame>
 </template>
@@ -57,7 +60,7 @@ export default defineComponent({
     const state = reactive(props.resultState)
     const { mergeOption, drawChart, getOption, setOption, resize } = useChart({
       type: 'bar',
-      id: 'monthly-trend-bar-chart'
+      id: 'monthly-trend-bar-chart-single'
     })
     const option = {
       title: {
@@ -182,7 +185,7 @@ export default defineComponent({
       mergeOption(updatedOption)
       setOption(oriOption)
 
-      const dom = document.getElementById('monthly-trend-bar-chart')
+      const dom = document.getElementById('monthly-trend-bar-chart-single')
       drawChart(dom)
     }
 
@@ -199,7 +202,6 @@ export default defineComponent({
     // })
 
     onMounted(() => {
-      console.log('1111_111')
       const oriOption = getOption()
       const xAxis = oriOption.xAxis
       const yAxis = oriOption.yAxis

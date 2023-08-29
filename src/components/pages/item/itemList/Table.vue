@@ -968,7 +968,6 @@ export default defineComponent({
     })
 
     const fetchItemData = async (type, info) => {
-      console.log(122)
       if (type === 'order') {
         params.sort_type = info.prop
         params.order_type = info.order === 'descending' ? 'desc' : 'asc'
