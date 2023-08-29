@@ -74,7 +74,7 @@
 import { defineComponent, reactive, toRefs, watch, inject, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import { ElMessage, ElTooltip } from 'element-plus'
+import { ElMessage } from 'element-plus'
 
 import {
   getCatalogList,
@@ -255,105 +255,75 @@ export default defineComponent({
         fixed: 'right',
         render(h, scope) {
           return h('div', { class: 'text-center aj_addBorderLeft' }, [
-            h(
-              ElTooltip,
-              {
-                content: $t('$gotoItemInCatalog'),
-                effect: 'light',
-                offset: 1,
-                transition: '',
-                'popper-class': 'tooltip'
-              },
-              () => [
-                h(
-                  NButton,
-                  {
-                    colorType: 'orange',
-                    class: 'q-mr-xs',
-                    style: 'color: white;display: inline-block;',
-                    onClick(event) {
-                      linkTo(
-                        'itemListItem',
-                        {
-                          catalogId: scope.catalog_id,
-                          catalogTitle: scope.catalog_title
-                        },
-                        {
-                          Cpage: state.market,
-                          catalogId: scope.catalog_id
-                        }
-                      )
-                    }
-                  },
-                  () => $t('$itemOmit')
-                )
-              ]
-            ),
-            h(
-              ElTooltip,
-              {
-                content: $t('$gotoItemTrend'),
-                effect: 'light',
-                offset: 1,
-                transition: '',
-                'popper-class': 'tooltip'
-              },
-              () => [
-                h(
-                  NButton,
-                  {
-                    colorType: 'orange',
-                    class: 'q-mr-xs',
-                    style: 'color: white;display: inline-block;',
-                    onClick(event) {
-                      linkTo(
-                        'itemTrend',
-                        {
-                          catalogId: scope.catalog_id,
-                          catalogTitle: scope.catalog_title
-                        },
-                        { Cpage: state.market, catalogId: scope.catalog_id }
-                      )
-                    }
-                  },
-                  () => $t('$trendOmit')
-                )
-              ]
-            ),
-            h(
-              ElTooltip,
-              {
-                content: $t('$gotoItemTrack'),
-                effect: 'light',
-                offset: 1,
-                transition: '',
-                'popper-class': 'tooltip'
-              },
-              () => [
-                h(
-                  NButton,
-                  {
-                    colorType: 'orange',
-                    class: 'q-mr-xs',
-                    style:
-                      state.market === 'amazon'
-                        ? 'color: white;display: none;'
-                        : 'color: white;display: inline-block;',
-                    onClick(event) {
-                      linkTo(
-                        'itemTrack',
-                        {
-                          catalogId: scope.catalog_id,
-                          catalogTitle: scope.catalog_title
-                        },
-                        { Cpage: state.market, catalogId: scope.catalog_id }
-                      )
-                    }
-                  },
-                  () => $t('$trackOmit')
-                )
-              ]
-            )
+            h(() => [
+              h(
+                NButton,
+                {
+                  colorType: 'orange',
+                  class: 'q-mr-xs',
+                  style: 'color: white;display: inline-block;',
+                  onClick(event) {
+                    linkTo(
+                      'itemListItem',
+                      {
+                        catalogId: scope.catalog_id,
+                        catalogTitle: scope.catalog_title
+                      },
+                      {
+                        Cpage: state.market,
+                        catalogId: scope.catalog_id
+                      }
+                    )
+                  }
+                },
+                () => $t('$itemOmit')
+              )
+            ]),
+            h(() => [
+              h(
+                NButton,
+                {
+                  colorType: 'orange',
+                  class: 'q-mr-xs',
+                  style: 'color: white;display: inline-block;',
+                  onClick(event) {
+                    linkTo(
+                      'itemTrend',
+                      {
+                        catalogId: scope.catalog_id,
+                        catalogTitle: scope.catalog_title
+                      },
+                      { Cpage: state.market, catalogId: scope.catalog_id }
+                    )
+                  }
+                },
+                () => $t('$trendOmit')
+              )
+            ]),
+            h(() => [
+              h(
+                NButton,
+                {
+                  colorType: 'orange',
+                  class: 'q-mr-xs',
+                  style:
+                    state.market === 'amazon'
+                      ? 'color: white;display: none;'
+                      : 'color: white;display: inline-block;',
+                  onClick(event) {
+                    linkTo(
+                      'itemTrack',
+                      {
+                        catalogId: scope.catalog_id,
+                        catalogTitle: scope.catalog_title
+                      },
+                      { Cpage: state.market, catalogId: scope.catalog_id }
+                    )
+                  }
+                },
+                () => $t('$trackOmit')
+              )
+            ])
           ])
         }
       },

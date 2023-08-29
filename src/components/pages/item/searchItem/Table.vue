@@ -94,7 +94,7 @@ import {
 } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { ElMessage, ElTooltip } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
 import {
@@ -196,24 +196,15 @@ export default defineComponent({
         render(h, scope) {
           const img = scope.item_image ? scope.item_image : ''
           const url = getSmallImg(state.market, img)
-          return h(
-            ElTooltip,
-            {
-              content: $t('$compareItem'),
-              effect: 'light',
-              offset: 1,
-              'popper-class': 'tooltip'
-            },
-            () => [
-              h('img', {
-                src: url,
-                class: 'search-image b-pointer',
-                onClick: () => {
-                  state.compareRef.addItem(scope)
-                }
-              })
-            ]
-          )
+          return h(() => [
+            h('img', {
+              src: url,
+              class: 'search-image b-pointer',
+              onClick: () => {
+                state.compareRef.addItem(scope)
+              }
+            })
+          ])
         }
       },
       {
@@ -227,34 +218,21 @@ export default defineComponent({
               ? scope.item_title.substring(0, 60) + '...'
               : scope.item_title
 
-          return h(
-            ElTooltip,
-            {
-              content:
-                unescapeHtml(scope.item_title) +
-                ' (' +
-                $t('$externalLink') +
-                ')',
-              effect: 'light',
-              offset: 1,
-              'popper-class': 'tooltip'
-            },
-            () => [
-              h(
-                'a',
-                {
-                  href: scope.item_url,
-                  target: '_blank',
-                  class: 'shop-hover-underline'
-                },
-                [
-                  h(Vhtml, {
-                    msg: trimmed
-                  })
-                ]
-              )
-            ]
-          )
+          return h(() => [
+            h(
+              'a',
+              {
+                href: scope.item_url,
+                target: '_blank',
+                class: 'shop-hover-underline'
+              },
+              [
+                h(Vhtml, {
+                  msg: trimmed
+                })
+              ]
+            )
+          ])
         }
       },
       {
@@ -262,32 +240,23 @@ export default defineComponent({
         minWidth: 75,
         prop: 'shop_url',
         render(h, scope) {
-          return h(
-            ElTooltip,
-            {
-              content: $t('$externalLink'),
-              effect: 'light',
-              offset: 1,
-              'popper-class': 'tooltip'
-            },
-            () => [
-              h('div', {}, [
-                h(
-                  'a',
-                  {
-                    target: '_blank',
-                    href: scope.shop_url,
-                    class: 'shop-hover-underline'
-                  },
-                  [
-                    h(Vhtml, {
-                      msg: scope.shop_title
-                    })
-                  ]
-                )
-              ])
-            ]
-          )
+          return h(() => [
+            h('div', {}, [
+              h(
+                'a',
+                {
+                  target: '_blank',
+                  href: scope.shop_url,
+                  class: 'shop-hover-underline'
+                },
+                [
+                  h(Vhtml, {
+                    msg: scope.shop_title
+                  })
+                ]
+              )
+            ])
+          ])
         }
       },
       {
@@ -607,38 +576,29 @@ export default defineComponent({
         label: $t('$operate'),
         width: 55,
         render(h, scope) {
-          return h(
-            ElTooltip,
-            {
-              content: $t('$gotoItemDetail'),
-              effect: 'light',
-              offset: 1,
-              'popper-class': 'tooltip'
-            },
-            () => [
-              h(
-                'span',
-                {
-                  class: 'shop-operate',
-                  onClick: () => {
-                    const myState = {
-                      Cpage: state.market,
-                      catalogId: state.catalogId,
-                      unique_item_code: scope.unique_item_code,
-                      itemTitle: scope.item_title
-                    }
-                    const query = {
-                      Cpage: state.market,
-                      catalogId: state.catalogId,
-                      unique_item_code: scope.unique_item_code
-                    }
-                    linkTo('itemRankTrend', myState, query)
+          return h(() => [
+            h(
+              'span',
+              {
+                class: 'shop-operate',
+                onClick: () => {
+                  const myState = {
+                    Cpage: state.market,
+                    catalogId: state.catalogId,
+                    unique_item_code: scope.unique_item_code,
+                    itemTitle: scope.item_title
                   }
-                },
-                $t('$shop_operate')
-              )
-            ]
-          )
+                  const query = {
+                    Cpage: state.market,
+                    catalogId: state.catalogId,
+                    unique_item_code: scope.unique_item_code
+                  }
+                  linkTo('itemRankTrend', myState, query)
+                }
+              },
+              $t('$shop_operate')
+            )
+          ])
         }
       },
       {

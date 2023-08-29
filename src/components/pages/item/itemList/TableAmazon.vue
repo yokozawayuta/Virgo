@@ -120,7 +120,7 @@ import {
 import { useRouter, useRoute } from 'vue-router'
 
 import dayjs from 'dayjs'
-import { ElMessage, ElTooltip } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash'
 
 import {
@@ -231,24 +231,15 @@ export default defineComponent({
           render(h, scope) {
             const img = scope.item_image ? scope.item_image : ''
             const url = getSmallImg(state.market, img)
-            return h(
-              ElTooltip,
-              {
-                content: $t('$compareItem'),
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [
-                h('img', {
-                  src: url,
-                  class: 'search-image',
-                  onClick: () => {
-                    state.compareRef.addItem(scope)
-                  }
-                })
-              ]
-            )
+            return h(() => [
+              h('img', {
+                src: url,
+                class: 'search-image',
+                onClick: () => {
+                  state.compareRef.addItem(scope)
+                }
+              })
+            ])
           }
         },
         {
@@ -260,34 +251,21 @@ export default defineComponent({
               scope?.item_title?.length > 70
                 ? scope?.item_title?.substring(0, 70) + '...'
                 : scope.item_title
-            return h(
-              ElTooltip,
-              {
-                content:
-                  unescapeHtml(scope.item_title) +
-                  ' (' +
-                  $t('$externalLink') +
-                  ')',
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [
-                h(
-                  'a',
-                  {
-                    href: scope.item_url,
-                    target: '_blank',
-                    class: 'table-title'
-                  },
-                  [
-                    h(Vhtml, {
-                      msg: trimmed
-                    })
-                  ]
-                )
-              ]
-            )
+            return h(() => [
+              h(
+                'a',
+                {
+                  href: scope.item_url,
+                  target: '_blank',
+                  class: 'table-title'
+                },
+                [
+                  h(Vhtml, {
+                    msg: trimmed
+                  })
+                ]
+              )
+            ])
           }
         },
         {
@@ -366,16 +344,9 @@ export default defineComponent({
                 )
               }
             }
-            return h(
-              ElTooltip,
-              {
-                content: $t('$filterByGenre'),
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [h('div', { class: 'table-category genre' }, [h(html)])]
-            )
+            return h(() => [
+              h('div', { class: 'table-category genre' }, [h(html)])
+            ])
           }
         },
         {
@@ -603,41 +574,31 @@ export default defineComponent({
           label: $t('$operate'),
           width: 55,
           render(h, scope) {
-            return h(
-              ElTooltip,
-              {
-                content: $t('$gotoItemDetail'),
-                effect: 'light',
-                offset: 1,
-                transition: '',
-                'popper-class': 'tooltip'
-              },
-              () => [
-                h(
-                  'span',
-                  {
-                    class: 'shop-operate',
-                    onClick: () => {
-                      const myState = {
-                        catalogId,
-                        catalogTitle: state.catalogTitle,
-                        item_title: scope.item_title,
-                        unique_item_code: scope.unique_item_code,
-                        itemTitle: scope.item_title
-                      }
-
-                      const query = {
-                        Cpage: state.market,
-                        catalogId,
-                        unique_item_code: scope.unique_item_code
-                      }
-                      linkTo('itemPriceTrend', myState, query)
+            return h(() => [
+              h(
+                'span',
+                {
+                  class: 'shop-operate',
+                  onClick: () => {
+                    const myState = {
+                      catalogId,
+                      catalogTitle: state.catalogTitle,
+                      item_title: scope.item_title,
+                      unique_item_code: scope.unique_item_code,
+                      itemTitle: scope.item_title
                     }
-                  },
-                  $t('$shop_operate')
-                )
-              ]
-            )
+
+                    const query = {
+                      Cpage: state.market,
+                      catalogId,
+                      unique_item_code: scope.unique_item_code
+                    }
+                    linkTo('itemPriceTrend', myState, query)
+                  }
+                },
+                $t('$shop_operate')
+              )
+            ])
           }
         },
         {

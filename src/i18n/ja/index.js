@@ -196,6 +196,7 @@ export default {
   $itemName: '商品名',
   $shopName: 'ショップ名',
   $price2: '価格',
+  $price5: 'ショップ価格動向',
   $price4: '価格(円)',
   $price3: '平均価格',
   $freePostage: '送料',

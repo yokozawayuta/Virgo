@@ -1,18 +1,11 @@
 <template>
   <span ref="props">
-    <ElTooltip
-      :content="$t('$renameCatalog')"
-      effect="light"
-      :offset="Number(1)"
+    <q-icon
       v-if="isToggle"
-      popper-class="tooltip"
-    >
-      <q-icon
-        name="fas fa-edit"
-        style="color: #007de4; vertical-align: 0.03em"
-        @click="openForm"
-      ></q-icon>
-    </ElTooltip>
+      name="fas fa-edit"
+      style="color: #007de4; vertical-align: 0.03em"
+      @click="openForm"
+    ></q-icon>
     <div class="n-input-wrapper" v-else>
       <el-input
         v-model="modelValue"
@@ -32,13 +25,12 @@ import { defineComponent, reactive, toRefs, inject, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { $t } from 'boot/i18n.js'
-import { ElTooltip, ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus'
 
 import { renameCatalog, RESPONSE_CODE_SUCCESS } from 'src/api/item.js'
 
 export default defineComponent({
   name: 'RenameForm',
-  components: { ElTooltip },
   setup() {
     const route = useRoute()
     const state = reactive({

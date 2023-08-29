@@ -59,7 +59,6 @@ import { useRoute, useRouter } from 'vue-router'
 
 import dayjs from 'dayjs'
 import diffMatchPatch from 'diff_match_patch'
-import { ElTooltip } from 'element-plus'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -141,16 +140,7 @@ export default defineComponent({
                 return <span class="diff-add">{unescapeHtml(text)}</span>
               return ''
             })
-            return h(
-              ElTooltip,
-              {
-                content: $t('$externalLink'),
-                effect: 'light',
-                offset: 1,
-                'popper-class': 'tooltip'
-              },
-              () => [h(externalTableLink(scope.item_url, <>{html}</>))]
-            )
+            return h(() => [h(externalTableLink(scope.item_url, <>{html}</>))])
           } catch (ex) {
             console.warn(ex)
           }
