@@ -973,6 +973,7 @@ export default defineComponent({
     }
 
     const generateNgList = (data) => {
+      state.ngList = []
       data.forEach((item) => {
         state.ngList.push(item.item_url)
       })
