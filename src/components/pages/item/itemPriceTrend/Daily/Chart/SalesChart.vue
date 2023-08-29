@@ -40,6 +40,7 @@ import {
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { useChart } from 'src/util/chart.js'
+import { formatSalesUnit } from 'src/util/numFormat'
 import { numFormat } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame.vue'
@@ -140,7 +141,7 @@ export default defineComponent({
         minInterval: 1,
         type: 'value',
         nameLocation: 'middle',
-        nameGap: 0,
+        nameGap: 5,
         splitLine: { show: true },
         axisLabel: {
           color: '#000',
@@ -148,10 +149,10 @@ export default defineComponent({
           fontWeight: 'normal',
           fontFamily: 'Helvetica',
           fontSize: 11,
-          width: 50,
+          width: 100,
           overflow: 'truncate',
           formatter: function (value) {
-            return formatSalesUnitModify(value)
+            return formatSalesUnit(value)
           }
         }
       },
@@ -210,7 +211,7 @@ export default defineComponent({
           },
           axisLabel: {
             formatter: function (value) {
-              return formatSalesUnitModify(value)
+              return formatSalesUnit(value)
             },
             color: '#000',
             fontStyle: 'normal',
@@ -249,17 +250,11 @@ export default defineComponent({
           numFormat(item / 100000000, needDecimal) + $t('$oneHundredMillionYen')
         )
       } else if (item > 9500000) {
-        const needDecimal =
-          Math.floor((item / 10000000) * 10) % 10 !== 0 ? 1 : 0
-        return numFormat(item / 10000000, needDecimal) + $t('$tenMillionYen')
+        return numFormat(item / 10000000, decimals) + $t('$tenMillionYen')
       } else if (item > 950000) {
-        const needDecimal = Math.floor((item / 1000000) * 10) % 10 !== 0 ? 1 : 0
-        return numFormat(item / 1000000, needDecimal) + $t('$millionYen')
+        return numFormat(item / 1000000, decimals) + $t('$millionYen')
       } else if (item > 95000) {
-        const needDecimal = Math.floor((item / 100000) * 10) % 10 !== 0 ? 1 : 0
-        return (
-          numFormat(item / 100000, needDecimal) + $t('$oneHundredThousandYen')
-        )
+        return numFormat(item / 100000, decimals) + $t('$oneHundredThousandYen')
       } else if (item >= 9500) {
         const needDecimal = Math.floor((item / 10000) * 10) % 10 !== 0 ? 1 : 0
         return numFormat(item / 10000, needDecimal) + $t('$tenThousandYen')

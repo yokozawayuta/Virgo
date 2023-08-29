@@ -484,6 +484,6 @@ export const dashboardLineOption = function (data, categoryTitle) {
     series: seriesArr,
     textStyle: { fontFamily: 'Noto Sans' }
   }
-  console.log(option.series)
+
   return option
 }
