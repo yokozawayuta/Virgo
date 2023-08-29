@@ -259,7 +259,6 @@ async function breadCrumb() {
  * el-pagination layout="prev, pager, next, sizes"
  */
 function handleSizeChange(pageSize) {
-  console.log(2333)
   fetchData(1, pageSize)
 }
 

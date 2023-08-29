@@ -60,6 +60,7 @@
                 :condition="condition"
                 ref="TopconditionRef"
                 @changeCondition="changeCondition"
+                @fixShowType="fixShowType"
               ></ProTopCondition>
             </ConditionFrame>
           </div>
@@ -573,6 +574,11 @@ export default {
     function changeBreadcrumb(categoryArr) {
       getCategoryListArr(categoryArr)
     }
+
+    function fixShowType(type) {
+      state.condition.show_type = type
+    }
+
     return {
       ...toRefs(state),
       switchTab,
@@ -587,7 +593,8 @@ export default {
       clickBreadcrumb,
       changeBreadcrumb,
       changeCondition,
-      keyDownKey
+      keyDownKey,
+      fixShowType
     }
   }
 }

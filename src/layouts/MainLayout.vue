@@ -619,7 +619,8 @@ export default {
         url101: `${process.env.BASEURL}/v/statEnt?Cpage=${market.value}`,
         url130: `${process.env.BASEURL}/v/dashboard?Cpage=${market.value}`,
         url35: `${process.env.BASEURL}/v/shop?Cpage=${market.value}`,
-        url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`
+        // url36: `${process.env.BASEURL}/v/item?Cpage=${market.value}`
+        url36: `${process.env.BASEURL}/amazon/item`
       }
     })
 
@@ -1097,6 +1098,13 @@ export default {
         route.path.indexOf('/item/') > -1 &&
         authVisibleMap.value[newMarket].item
       ) {
+        if (
+          newMarket === 'amazon' &&
+          !getAllAuthPro('ServicePackSuperAdmin') &&
+          !getAllAuthPro('ServicePackAdmin')
+        ) {
+          return false
+        }
         return true
       } else if (
         route.path.indexOf('/statEnt') > -1 &&

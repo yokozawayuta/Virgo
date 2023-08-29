@@ -20,7 +20,6 @@ import { filterParams } from 'src/util/diff'
  * @param {boolean} option.cancelMountedQuery - cancelMountedQuery {default false}
  */
 const usePagination = (options = {}) => {
-  console.log(123123)
   const state = reactive({
     loading: false,
     result: [],

@@ -98,7 +98,7 @@ export default defineComponent({
           state.catalogTitle = res.data?.data?.list?.[0]?.catalog_title
         })
       }
-      console.log(state.catalogTitle)
+
       if (query?.unique_item_code !== '' && query?.platform_shop_code === '') {
         const uic =
           state.platform_shop_code !== ''
