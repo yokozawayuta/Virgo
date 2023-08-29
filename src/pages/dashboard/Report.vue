@@ -695,6 +695,7 @@ export default {
       const { data = {} } = res.data || {}
       if (data.success) {
         emit('refresh', { type: 'delete', reportId: props.reportId })
+        ElMessage.success($t('$dashboard_reportFrame_21'))
         setVisible('deleteVisible', false)
       }
     }
