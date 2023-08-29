@@ -9,10 +9,8 @@
       @keyup.enter="setNoticeItems"
     >
       <span v-if="checkedName.length == 1">
-        <span v-for="(item, index) in checkedName" :key="index">
-          {{ trim(item) }}
-          <span v-if="index != Object.keys(checkedName).length - 1">・</span>
-        </span>
+        <span v-html="checkedName[0]"></span>
+        ・
       </span>
       <span v-else>{{ checkedName.length }}{{ $t('$item') }}</span>
       <span>{{ $t('$confirmNoticeItem') }}</span>
