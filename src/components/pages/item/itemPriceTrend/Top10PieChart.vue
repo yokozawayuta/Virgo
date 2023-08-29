@@ -56,7 +56,11 @@ export default defineComponent({
                 name: item.asin,
                 value: item.sales
               }
-            })
+            }),
+            labelLine: {
+              length: 10,
+              length2: 10
+            }
           }
         ]
       }

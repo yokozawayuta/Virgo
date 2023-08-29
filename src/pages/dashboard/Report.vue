@@ -702,7 +702,7 @@ export default {
 
     const debounceDeleteReport = debounce(() => {
       deleteReport()
-    }, 500)
+    }, 1000)
 
     async function fetchCondition() {
       if (state.authError) {
