@@ -186,7 +186,12 @@ export default {
       chart1.setOption(state.trackBarOption)
     })
     function resize() {
-      emit('refresh')
+      const chart1 = echarts.init(
+        document.getElementById('shopCompetitionChart' + prop.reportId),
+        null,
+        { renderer: 'svg' }
+      )
+      chart1.resize()
     }
     function openDialog(date) {
       state.dialogDate = date

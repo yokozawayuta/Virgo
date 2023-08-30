@@ -241,8 +241,6 @@ export default defineComponent({
           fontWeight: 'bold'
         }
       }
-      mergedOption.grid.bottom = '10px'
-      mergedOption.grid.top = '40px'
 
       const isSaturday = (day) => new Date(day).getDay() === 6
       const isSunday = (day) => new Date(day).getDay() === 0
@@ -266,7 +264,7 @@ export default defineComponent({
           name: $t('$daily') + $t('$ranking'),
           position: 'left',
           nameLocation: 'middle',
-          nameGap: 40,
+          nameGap: 70,
           nameRotate: 90,
           splitLine: {
             show: true
@@ -357,11 +355,10 @@ export default defineComponent({
         }
       },
       grid: {
-        left: '60',
-        right: '3%',
-        top: '5%',
-        bottom: '1%',
-        containLabel: true
+        left: '110',
+        right: '2%',
+        top: '9%',
+        bottom: '70'
       },
       graphic: [
         {

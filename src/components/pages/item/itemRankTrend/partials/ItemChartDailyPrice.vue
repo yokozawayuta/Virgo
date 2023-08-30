@@ -121,7 +121,7 @@ export default defineComponent({
 
       const symbolSizes = []
       prop.data.ad_count?.forEach((item, index) => {
-        if (prop.data.title_change[index].value > 0 || item.value > 0) {
+        if (prop.data.title_change[index].value > 0 && item.value > 0) {
           symbolSizes.push('16')
         } else if (prop.data.title_change[index].value > 0 || item.value > 0) {
           symbolSizes.push('12')
@@ -165,7 +165,6 @@ export default defineComponent({
           }
         },
         grid: {
-          containLabel: true,
           backgroundColor: '#f5f5f5'
         }
       })
@@ -210,7 +209,7 @@ export default defineComponent({
           type: 'value',
           position: 'left',
           nameLocation: 'middle',
-          nameGap: 40,
+          nameGap: 70,
           nameRotate: 90,
           minInterval: 1,
           axisLabel: {
@@ -309,7 +308,6 @@ export default defineComponent({
           fontWeight: 'bold'
         }
       }
-      mergedOption.grid.bottom = '40px'
       mergedOption.xAxis.labels = {
         step: 1,
         rotation: -45
@@ -399,11 +397,10 @@ export default defineComponent({
         }
       },
       grid: {
-        left: '60',
-        right: '3%',
+        left: '110',
+        right: '60',
         top: '5%',
-        bottom: '1%',
-        containLabel: true
+        bottom: '90'
       },
       graphic: [
         {
