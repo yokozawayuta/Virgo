@@ -276,7 +276,7 @@ export default defineComponent({
           hotJan: 3,
           hotShop: 5
         }
-        let query = `AttributeForm[cid]=${cid}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=5`
+        let query = `AttributeForm[cid]=${cid}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
 
         query += '&amazontree=0'
         query =
