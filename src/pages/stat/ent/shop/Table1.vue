@@ -24,6 +24,7 @@
 </template>
 <script>
 import { reactive, toRefs, nextTick } from 'vue'
+import { useRoute } from 'vue-router'
 
 import { cloneDeep } from 'lodash'
 import { QIcon } from 'quasar'
@@ -37,7 +38,7 @@ import NButton from 'src/components/NButton'
 import NTable from 'src/components/NTable'
 import Tooltip from 'src/components/Tooltip'
 
-import addNoticeShop from '../../component/addShopDialog'
+import AddShopDialogVue from '../../component/addShopDialog.vue'
 export default {
   name: 'Table1',
   components: {
@@ -52,8 +53,10 @@ export default {
   },
   emits: ['download', 'switchTab'],
   setup(props, { emit }) {
+    const route = useRoute()
     const state = reactive({
       result: [],
+      market: route.query?.Cpage || 'rakuten',
       tableName: []
     })
 
@@ -78,7 +81,7 @@ export default {
             if (!row.shop_noticed) {
               if (row.shop_noticeable) {
                 noticeBtn = (
-                  <addNoticeShop
+                  <AddShopDialogVue
                     label={$t('$hotShop_table5')}
                     iconLeft="fas fa-plus-circle"
                     checked={[row]}
@@ -91,18 +94,18 @@ export default {
                         : getAllAuthPro('AmazonShopInvisible'))
                     }
                     onAddSuccess={() => emitRefresh()}
-                  ></addNoticeShop>
+                  ></AddShopDialogVue>
                 )
               } else {
                 noticeBtn = (
                   <div class="b-flex b-align-center">
-                    <addNoticeShop
+                    <AddShopDialogVue
                       iconLeft="fas fa-plus-circle"
                       label={$t('$hotShop_table5')}
                       disabled={true}
                       checked={[{ platform_shop_code: row.platform_shop_code }]}
                       key={row.platform_shop_code}
-                    ></addNoticeShop>
+                    ></AddShopDialogVue>
                     <Tooltip msg="ご契約が必要です。お問い合わせください。"></Tooltip>
                   </div>
                 )
