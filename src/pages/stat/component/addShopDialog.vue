@@ -7,7 +7,7 @@
   ></NormalBtn> -->
   <span
     :class="disabled ? 'add-btn disabled-btn' : 'add-btn'"
-    @click.stop="disabled ? '' : addDialog"
+    @click="disabled ? '' : addDialog()"
   >
     <i :class="iconLeft" style="margin-right: 5px"></i>
     {{ label }}
@@ -22,13 +22,13 @@
     :append-to-body="true"
   >
     <p>{{ $t('$stat_add_shop_title') }}</p>
-    <p>
+    <p class="b-ml-20">
       {{ $t('$stat_add_shop_title1') }}
       <span class="red">{{ noticeNum }}</span>
       {{ $t('$stat_add_shop_title4') }}
     </p>
     <p>{{ $t('$stat_add_shop_title2') }}</p>
-    <p>
+    <p class="b-ml-20">
       {{ $t('$stat_add_shop_title1') }}
       <span class="red">{{ totalNum - noticeNum }}</span>
       {{ $t('$stat_add_shop_title4') }}

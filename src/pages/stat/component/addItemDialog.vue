@@ -8,7 +8,7 @@
   ></NormalBtn> -->
   <span
     :class="disabled ? 'add-btn disabled-btn' : 'add-btn'"
-    @click.stop="disabled ? '' : addDialog"
+    @click.stop="disabled ? '' : addDialog()"
   >
     <i :class="iconLeft" style="margin-right: 5px"></i>
     {{ label }}

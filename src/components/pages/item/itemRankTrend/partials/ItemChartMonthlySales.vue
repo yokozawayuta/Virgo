@@ -199,8 +199,6 @@ export default defineComponent({
           fontWeight: 'bold'
         }
       }
-
-      mergedOption.grid.bottom = '50px'
       mergedOption.yAxis = [
         {
           type: 'value',
@@ -208,7 +206,7 @@ export default defineComponent({
           name: $t('$monthly') + $t('$trend_tablep2'),
           position: 'left',
           nameLocation: 'middle',
-          nameGap: 60,
+          nameGap: 70,
           nameRotate: 90,
           splitLine: {
             show: true
@@ -306,11 +304,10 @@ export default defineComponent({
         }
       },
       grid: {
-        left: '2.5%',
+        left: '110',
         right: '2%',
         top: '5%',
-        bottom: '1%',
-        containLabel: true
+        bottom: '80'
       },
       graphic: [
         {
