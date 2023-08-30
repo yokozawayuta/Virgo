@@ -3,7 +3,7 @@
     <ResultFrame>
       <!-- <CategoryList :categoryNum="categoryNum" class="stat-chartFrame"></CategoryList> -->
       <div>
-        <el-row v-if="tableData.length > 0">
+        <el-row>
           <el-col
             :span="item.col"
             v-for="(item, index) in resultList"
@@ -416,6 +416,45 @@ export default {
         }
       })
     }
+
+    function initResultList() {
+      if (getAllAuthPro('StatSimpleController')) {
+        // 判断权限
+        state.resultList = [
+          {
+            title:
+              prop.condition.show_type === 'sales'
+                ? $t('$stat_item_top100_sales')
+                : $t('$stat_item_top100_num'),
+            value: '-',
+            col: 8
+          },
+          { title: $t('$stat_top100_price'), value: '-', col: 8 }
+        ]
+      } else {
+        state.resultList = [
+          {
+            title:
+              prop.condition.show_type === 'sales'
+                ? $t('$stat_category_total_sales')
+                : $t('$stat_category_total_num'),
+            value: '-',
+            col: 6
+          },
+          {
+            title:
+              prop.condition.show_type === 'sales'
+                ? $t('$stat_item_top100_sales')
+                : $t('$stat_item_top100_num'),
+            value: '-',
+            col: 6
+          },
+          { title: $t('$stat_share'), value: '-', col: 6 },
+          { title: $t('$stat_average_price'), value: '-', col: 6 }
+        ]
+      }
+    }
+
     function getData(downloadType) {
       if (downloadType) {
         NDownLoad(formatter(downloadType), '/stat/get-scale-data', downloadType)
@@ -423,6 +462,8 @@ export default {
       }
       state.loading = true
       state.checked = []
+      state.tableData = []
+      initResultList()
       getScaleData(formatter(downloadType))
         .then((res) => {
           if (res.data.code === 20000) {
@@ -434,17 +475,7 @@ export default {
             }
             if (getAllAuthPro('StatSimpleController')) {
               // 判断权限
-              state.resultList = [
-                {
-                  title:
-                    prop.condition.show_type === 'sales'
-                      ? $t('$stat_item_top100_sales')
-                      : $t('$stat_item_top100_num'),
-                  value: 0,
-                  col: 8
-                },
-                { title: $t('$stat_top100_price'), value: 0, col: 8 }
-              ]
+
               state.resultList[0].value =
                 prop.condition.show_type === 'sales'
                   ? numFormat(res.data.data.summary.top_total / 1000)
@@ -453,26 +484,6 @@ export default {
                 ? numFormat(res.data.data.summary.avg_price)
                 : 0
             } else {
-              state.resultList = [
-                {
-                  title:
-                    prop.condition.show_type === 'sales'
-                      ? $t('$stat_category_total_sales')
-                      : $t('$stat_category_total_num'),
-                  value: 0,
-                  col: 6
-                },
-                {
-                  title:
-                    prop.condition.show_type === 'sales'
-                      ? $t('$stat_item_top100_sales')
-                      : $t('$stat_item_top100_num'),
-                  value: 0,
-                  col: 6
-                },
-                { title: $t('$stat_share'), value: 0, col: 6 },
-                { title: $t('$stat_average_price'), value: 0, col: 6 }
-              ]
               state.resultList[0].value =
                 prop.condition.show_type === 'sales'
                   ? numFormat(res.data.data.summary.condition_total / 1000)

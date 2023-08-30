@@ -57,7 +57,7 @@ export default defineComponent({
       selectData: '',
       makerList: [],
       name: '',
-      title: $t('stat_item_title') + ':' + prop.markerObj.title
+      title: $t('$stat_item_title') + ':' + prop.markerObj.title
     })
     function openDialog() {
       state.showDialog = true

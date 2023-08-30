@@ -101,6 +101,38 @@ export default {
       isNeedTotal: true,
       loading: true
     })
+
+    function initResultList() {
+      let isDouble = false
+      if (getAllAuthEnt('HotProductDouble')) {
+        isDouble = true
+      }
+      state.resultList = [
+        {
+          title:
+            $t('$stat_specified_condition') +
+            (prop.condition.show_type === 'sales'
+              ? $t('$stat_k_money_unit')
+              : $t('$stat_k_mum_unit')),
+          value: '-',
+          span: 4,
+          msg: $t('$hotShop_index2')
+        },
+        {
+          title:
+            $t('$stat_jan_top300', { value: isDouble ? 300 : 150 }) +
+            (prop.condition.show_type === 'sales'
+              ? $t('$stat_k_money_unit')
+              : $t('$stat_k_mum_unit')),
+          value: '-',
+          span: 4
+        },
+        { title: $t('$stat_share'), value: '-', span: 4 },
+        { title: $t('$stat_shop_num'), value: '-', span: 4 },
+        { title: $t('$stat_item_num'), value: '-', span: 4 },
+        { title: $t('$stat_avg_price'), value: '-', span: 4 }
+      ]
+    }
     function getData(downloadType) {
       if (downloadType) {
         NDownLoad(formatter(downloadType), '/stat/get-trend-data', downloadType)
@@ -110,6 +142,7 @@ export default {
       state.showcharts = false
       state.lineCompareOption = null
       state.loading = true
+      initResultList()
       getTrendData(formatter(downloadType))
         .then((res) => {
           if (res.data.code === 20000) {
@@ -118,35 +151,7 @@ export default {
               formatterData(res.data.data)
             }
             formatterTableName(res.data.data.dates)
-            let isDouble = false
-            if (getAllAuthEnt('HotProductDouble')) {
-              isDouble = true
-            }
-            state.resultList = [
-              {
-                title:
-                  $t('$stat_specified_condition') +
-                  (prop.condition.show_type === 'sales'
-                    ? $t('$stat_k_money_unit')
-                    : $t('$stat_k_mum_unit')),
-                value: 0,
-                span: 4,
-                msg: $t('$hotShop_index2')
-              },
-              {
-                title:
-                  $t('$stat_jan_top300', { value: isDouble ? 300 : 150 }) +
-                  (prop.condition.show_type === 'sales'
-                    ? $t('$stat_k_money_unit')
-                    : $t('$stat_k_mum_unit')),
-                value: 0,
-                span: 4
-              },
-              { title: $t('$stat_share'), value: 0, span: 4 },
-              { title: $t('$stat_shop_num'), value: 0, span: 4 },
-              { title: $t('$stat_item_num'), value: 0, span: 4 },
-              { title: $t('$stat_avg_price'), value: 0, span: 4 }
-            ]
+
             state.resultList[0].value =
               prop.condition.show_type === 'sales'
                 ? numFormat(res.data.data.summary.condition_total / 1000)

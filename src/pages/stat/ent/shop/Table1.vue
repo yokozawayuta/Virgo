@@ -154,7 +154,7 @@ export default {
 
     function geneData() {
       const dataTmp = cloneDeep(props.data.list)
-      if (dataTmp.length === 0) {
+      if (!dataTmp || dataTmp.length === 0) {
         return
       }
       if (props.data.total_data) {

@@ -10,8 +10,8 @@
           "
           :value="
             dataShowType === 'sales'
-              ? numFormat(data.summary.category_total / 1000)
-              : numFormat(data.summary.category_total)
+              ? numFormat(data?.summary?.category_total / 1000)
+              : numFormat(data?.summary?.category_total)
           "
         ></Total>
       </el-col>
@@ -25,8 +25,8 @@
           "
           :value="
             dataShowType === 'sales'
-              ? numFormat(data.summary.top_total / 1000)
-              : numFormat(data.summary.top_total)
+              ? numFormat(data?.summary?.top_total / 1000)
+              : numFormat(data?.summary?.top_total)
           "
         ></Total>
       </el-col>
@@ -34,14 +34,14 @@
       <el-col :span="6" v-if="!isSimple">
         <Total
           :title="$t('$hotShop_index4')"
-          :value="getShare(data.summary.top_share)"
+          :value="getShare(data?.summary?.top_share)"
         ></Total>
       </el-col>
 
       <el-col :span="6">
         <Total
           :title="isSimple ? $t('$hotShop_index10') : $t('$hotShop_index11')"
-          :value="numFormat(data.summary.avg_price)"
+          :value="numFormat(data?.summary?.avg_price)"
         ></Total>
       </el-col>
     </el-row>
@@ -106,6 +106,7 @@ export default {
           }
         })
         .finally(() => {
+          state.finish = true
           state.loading = false
         })
     }
