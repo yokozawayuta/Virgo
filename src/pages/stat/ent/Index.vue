@@ -425,7 +425,11 @@ export default {
           name: 'ent',
           query: { type: state.tab, Cpage: state.market }
         })
-        state.topConditionRef.searchData()
+        if (state.tab === '7') {
+          state.topConditionRef.searchData(true)
+        } else {
+          state.topConditionRef.searchData()
+        }
       }
     }
 

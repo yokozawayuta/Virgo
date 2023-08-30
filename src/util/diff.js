@@ -214,3 +214,32 @@ export function dayRangInDay(dateStart, dateEnd, day) {
     return false
   }
 }
+export function getHtmlString(str) {
+  if (typeof str !== 'string') return str
+
+  const patterns = {
+    '&lt;': '<',
+    '&gt;': '>',
+    '&amp;': '&',
+    '&quot;': '"',
+    '&#x27;': "'",
+    '&#x60;': '`',
+    '&times;': '×',
+    '&plusmn;': '±',
+    '&copy;': '©',
+    '&reg;': '®',
+    '&yen;': '¥',
+    '&deg;': '°',
+    '&larr;': '←',
+    '&uarr;': '↑',
+    '&rarr;': '→',
+    '&darr;': '↓',
+    '&hellip;': '…'
+  }
+  return str.replace(
+    /&(lt|gt|amp|quot|#x27|#x60|times|plusmn|copy|reg|yen|deg|larr|uarr|rarr|darr|hellip);/g,
+    function (match) {
+      return patterns[match]
+    }
+  )
+}

@@ -711,6 +711,7 @@ export default {
       }
       emit('searchData', state)
     }, 500)
+
     emit('changeCondition', state)
 
     function openDialog() {
