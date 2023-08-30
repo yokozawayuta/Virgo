@@ -31,7 +31,7 @@ export function getTrendData(params) {
     ['shop', 'item', 'jan'].includes(params.segment_type) &&
     !params.cid_path
   ) {
-    ElMessage.warning('类目不能为空')
+    ElMessage.warning('ジャンルを選択してください。')
     close()
     return Promise.reject('')
   }
@@ -46,7 +46,7 @@ export function getDateRange(params) {
 export function getScaleData(params) {
   open()
   if (['shop', 'item'].includes(params.segment_type) && !params.cid_path) {
-    ElMessage.warning('类目不能为空')
+    ElMessage.warning('ジャンルを選択してください。')
     close()
     return Promise.reject('')
   }
