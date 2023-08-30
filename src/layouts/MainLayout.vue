@@ -678,7 +678,7 @@ export default {
         rakuten: {
           dashboard: !getAllAuthPro('TopInvisible'),
           stat:
-            (getAllAuthPro('StatController') &&
+            (!getAllAuthPro('StatSimpleController') &&
               !getAllAuthPro('StatInvisible')) ||
             (getAllAuthPro('StatSimpleController') &&
               !getAllAuthPro('StatSimpleInvisible')),
@@ -702,7 +702,7 @@ export default {
         yahoo: {
           dashboard: !getAllAuthPro('TopInvisible'),
           stat:
-            (getAllAuthPro('StatController') &&
+            (!getAllAuthPro('StatSimpleController') &&
               !getAllAuthPro('YahooStatInvisible')) ||
             (getAllAuthPro('StatSimpleController') &&
               !getAllAuthPro('YahooStatSimpleInvisible')),
@@ -728,7 +728,7 @@ export default {
         amazon: {
           dashboard: !getAllAuthPro('TopInvisible'),
           stat:
-            (getAllAuthPro('StatController') &&
+            (!getAllAuthPro('StatSimpleController') &&
               !getAllAuthPro('AmazonStatInvisible')) ||
             (getAllAuthPro('StatSimpleController') &&
               !getAllAuthPro('AmazonStatSimpleInvisible')),
