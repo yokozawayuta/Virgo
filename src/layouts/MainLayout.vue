@@ -1186,6 +1186,7 @@ export default {
         if (new1) {
           if (!checkExpired()) {
             load.value = true
+            getActiveTab()
             return
           }
           if (checkEnterAuth(market.value)) {
