@@ -1,4 +1,5 @@
 import { _post } from 'boot/axios'
+import { ElMessage } from 'element-plus'
 
 import { close, open } from 'src/util/loading'
 
@@ -26,6 +27,14 @@ export function getTags(params) {
 }
 export function getTrendData(params) {
   open()
+  if (
+    ['shop', 'item', 'jan'].includes(params.segment_type) &&
+    !params.cid_path
+  ) {
+    ElMessage.warning('类目不能为空')
+    close()
+    return Promise.reject('')
+  }
   return _post(STAT_URL.GETTRENDDATA, params).finally(() => {
     close()
   })
@@ -36,6 +45,11 @@ export function getDateRange(params) {
 
 export function getScaleData(params) {
   open()
+  if (['shop', 'item'].includes(params.segment_type) && !params.cid_path) {
+    ElMessage.warning('类目不能为空')
+    close()
+    return Promise.reject('')
+  }
   return _post(STAT_URL.GETSCALEDATA, params).finally(() => {
     close()
   })

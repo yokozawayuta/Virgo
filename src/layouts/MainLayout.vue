@@ -21,9 +21,14 @@
         </div>
         <q-space />
         <!-- 市场 -->
-        <span style="color: red">
-          {{ noticeMessage?.[market]?.title || '' }}
-        </span>
+        <a
+          style="color: red"
+          class="b-pointer q-mr-md b-hover-underline"
+          :href="noticeMessageUrl(noticeMessage?.[market]?.notice_id)"
+          v-if="noticeMessage?.[market]?.notice_id"
+        >
+          {{ noticeMessage[market].title }}
+        </a>
         <div>
           <q-btn-dropdown
             class="market noMinWidth"
@@ -640,6 +645,8 @@ export default {
     const load = ref(false)
     const allAuthLoaded = ref(false)
     const noticeMessage = ref('')
+    const noticeMessageUrl = (noticeId) =>
+      `${process.env.BASEURL}/news/notice?Cpage=${market.value}&notice_id=${noticeId}`
     const authVisibleMap = ref({
       rakuten: {},
       yahoo: {},
@@ -1202,7 +1209,8 @@ export default {
       getAllAuthOther,
       getDefaultPage,
       scrollToTop,
-      zoom
+      zoom,
+      noticeMessageUrl
     }
   }
 }

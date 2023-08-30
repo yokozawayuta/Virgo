@@ -1,6 +1,6 @@
 // decimals 小数点后保存的位数
 function numFormat(num, decimals = 0) {
-  if (num === undefined || num === null || num === '-') {
+  if (num === undefined || num === null || num === '-' || isNaN(num)) {
     return '-'
   }
   if (num === '') {

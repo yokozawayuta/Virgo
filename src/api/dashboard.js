@@ -1,4 +1,6 @@
 import { _post } from 'boot/axios'
+
+import { RequestLimit } from './queueRequest'
 export const DASHBOARDURL = {
   SETREPORT: '/dashboard/set-report',
   GETREPORTDATA: '/dashboard/get-report-data',
@@ -20,8 +22,11 @@ export function setReport(params) {
   return _post(DASHBOARDURL.SETREPORT, params)
 }
 
+const RequestLimitInstance = new RequestLimit(5)
 export function getReportData(params) {
-  return _post(DASHBOARDURL.GETREPORTDATA, params)
+  return RequestLimitInstance.request(() =>
+    _post(DASHBOARDURL.GETREPORTDATA, params)
+  )
 }
 
 export function deleteReport(params) {

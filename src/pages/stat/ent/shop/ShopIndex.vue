@@ -10,8 +10,8 @@
           "
           :value="
             dataShowType === 'sales'
-              ? numFormat(data.summary.condition_total / 1000)
-              : numFormat(data.summary.condition_total)
+              ? numFormat(data?.summary?.condition_total / 1000)
+              : numFormat(data?.summary?.condition_total)
           "
           :msg="$t('$hotShop_index2')"
         ></Total>
@@ -21,24 +21,24 @@
         <template v-if="dataShowType === 'sales'">
           <Total
             :title="$t('$hotShop_index3')"
-            :value="numFormat(data.summary.top_total / 1000)"
+            :value="numFormat(data?.summary?.top_total / 1000)"
             v-if="getAllAuthEnt('HotShopDouble')"
           ></Total>
           <Total
             :title="$t('$hotShop_index9')"
-            :value="numFormat(data.summary.top_total / 1000)"
+            :value="numFormat(data?.summary?.top_total / 1000)"
             v-else
           ></Total>
         </template>
         <template v-else>
           <Total
             :title="$t('$hotShop_index14')"
-            :value="numFormat(data.summary.top_total)"
+            :value="numFormat(data?.summary?.top_total)"
             v-if="getAllAuthEnt('HotShopDouble')"
           ></Total>
           <Total
             :title="$t('$hotShop_index15')"
-            :value="numFormat(data.summary.top_total)"
+            :value="numFormat(data?.summary?.top_total)"
             v-else
           ></Total>
         </template>
@@ -47,27 +47,27 @@
       <el-col :span="3">
         <Total
           :title="$t('$hotShop_index4')"
-          :value="getShare(data.summary.top_share)"
+          :value="getShare(data?.summary?.top_share)"
         ></Total>
       </el-col>
 
       <el-col :span="3">
         <Total
           :title="$t('$hotShop_index5')"
-          :value="numFormat(data.summary.shop_num)"
+          :value="numFormat(data?.summary?.shop_num)"
         ></Total>
       </el-col>
 
       <el-col :span="3">
         <Total
           :title="$t('$hotShop_index6')"
-          :value="numFormat(data.summary.item_num)"
+          :value="numFormat(data?.summary?.item_num)"
         ></Total>
       </el-col>
       <el-col :span="4">
         <Total
           :title="$t('$hotShop_index7')"
-          :value="numFormat(data.summary.avg_price)"
+          :value="numFormat(data?.summary?.avg_price)"
         ></Total>
       </el-col>
     </el-row>
@@ -129,6 +129,7 @@ export default {
           }
         })
         .finally(() => {
+          state.finish = true
           state.loading = false
         })
     }
