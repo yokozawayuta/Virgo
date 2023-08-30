@@ -106,25 +106,22 @@ export default defineComponent({
 
       const hasInventoryColor =
         prop.data.inventory?.map((item, index) => {
-          const color = item.value === 0 ? '#EEEEEE' : 'transparent'
+          const color = item.value < 1 ? '#EEEEEE' : 'transparent'
           return [{ xAxis: index }, { xAxis: index + 1, itemStyle: { color } }]
         }) || []
 
       const yahooInventoryColor =
         prop.data.inventory?.map((item, index) => {
-          const color = item.value === 0 ? '#EEEEEE' : 'transparent'
+          const color = item.value < 1 ? '#EEEEEE' : 'transparent'
           return [{ xAxis: index }, { xAxis: index + 1, itemStyle: { color } }]
         }) || []
 
       const symbolSizes = []
       prop.data.ad_count?.forEach((item, index) => {
-        if (prop.data.title_change[index].value === 1 && item.value === 1) {
-          symbolSizes.push('20')
-        } else if (
-          prop.data.title_change[index].value === 1 ||
-          item.value === 1
-        ) {
-          symbolSizes.push('15')
+        if (prop.data.title_change[index].value > 0 || item.value > 0) {
+          symbolSizes.push('16')
+        } else if (prop.data.title_change[index].value > 0 || item.value > 0) {
+          symbolSizes.push('12')
         } else {
           symbolSizes.push('8')
         }
@@ -210,7 +207,7 @@ export default defineComponent({
           type: 'value',
           position: 'left',
           nameLocation: 'middle',
-          nameGap: 55,
+          nameGap: 40,
           nameRotate: 90,
           minInterval: 1,
           axisLabel: {
@@ -256,13 +253,11 @@ export default defineComponent({
         formatter: (params) => {
           const date = params[0].axisValue
           const ads =
-            hasAds[params[0].dataIndex] === 1 ? $t('$with') : $t('$without')
+            hasAds[params[0].dataIndex] > 0 ? $t('$with') : $t('$without')
           const rename =
-            hasRename[params[0].dataIndex] === 1 ? $t('$with') : $t('$without')
+            hasRename[params[0].dataIndex] > 0 ? $t('$with') : $t('$without')
           const inventory =
-            hasInventory[params[0].dataIndex] === 1
-              ? $t('$with')
-              : $t('$without')
+            hasInventory[params[0].dataIndex] > 0 ? $t('$with') : $t('$without')
 
           let html = `<div style="color:black; font-weight:700; font-size: 12px;"><div>${date}:</div><table>`
           params.forEach((item) => {
@@ -272,21 +267,21 @@ export default defineComponent({
               item.seriesName === $t('$price2') ? $t('$yen') : $t('$multiple')
             }</td></tr>`
           })
-          if (hasAds[params[0].dataIndex] === 1) {
+          if (hasAds[params[0].dataIndex] > 0) {
             html += `<tr><td style="font-weight: bold;">
               ${$t('$advertisement')}
               </td>
               <td style="width:5px">&nbsp;</td>
               <td align="right">${ads}</td></tr>`
           }
-          if (hasRename[params[0].dataIndex] === 1) {
+          if (hasRename[params[0].dataIndex] > 0) {
             html += `<tr><td style="font-weight: bold;">
               ${$t('$trackTypeTitle')}
               </td>
               <td style="width:5px">&nbsp;</td>
               <td align="right">${rename}</td></tr>`
           }
-          if (hasInventory[params[0].dataIndex] === 0) {
+          if (hasInventory[params[0].dataIndex] > 0) {
             html += `<tr><td style="font-weight: bold;">
               ${$t('$inventory')}
               </td>
@@ -304,8 +299,6 @@ export default defineComponent({
           fontWeight: 'bold'
         }
       }
-      mergedOption.grid.left = '40px'
-      mergedOption.grid.right = '40px'
       mergedOption.grid.bottom = '40px'
       mergedOption.xAxis.labels = {
         step: 1,
@@ -396,8 +389,8 @@ export default defineComponent({
         }
       },
       grid: {
-        left: '2%',
-        right: '2%',
+        left: '60',
+        right: '3%',
         top: '5%',
         bottom: '1%',
         containLabel: true

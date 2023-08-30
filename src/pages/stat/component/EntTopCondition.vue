@@ -160,8 +160,10 @@
   </el-row>
   <div class="search-btn">
     <div class="btn">
-      <span @click="reset" v-if="tab === '7'">{{ $t('$stat_reset') }}</span>
-      <span @click="searchData">{{ $t('$stat_search') }}</span>
+      <span @click="getDefault(true)" v-if="tab === '7'">
+        {{ $t('$stat_reset') }}
+      </span>
+      <span @click="searchData(false)">{{ $t('$stat_search') }}</span>
     </div>
   </div>
   <el-dialog-v2
@@ -336,7 +338,7 @@ export default {
     }
     function reset() {
       state.priceStart = 0
-      state.priceEnd = state.defaultPrice
+      // state.priceEnd = state.defaultPrice
       state.maker_num = 10
       state.show_type = 'sales'
       state.cutType = '0'
@@ -345,6 +347,7 @@ export default {
         parseInt(state.priceEnd ? numFormat(state.priceEnd / 1000) : 0) * 100
       state.other_price = 0
       state.other_maker = 0
+      emit('changeCondition', state)
     }
     if (
       props.condition.market === 'rakuten' &&
@@ -502,12 +505,12 @@ export default {
     }
     function changeDifferPrice() {
       state.differ_price = state.differ_price.replace(/\D/g, '')
-      if (!state.differ_price) {
-        state.differ_price =
-          Math.floor(state.priceEnd ? state.priceEnd / 1000 : 0) * 100 > 100
-            ? Math.floor(state.priceEnd ? state.priceEnd / 1000 : 0) * 100
-            : 100
-      }
+      // if (!state.differ_price) {
+      //   state.differ_price =
+      //     Math.floor(state.priceEnd ? state.priceEnd / 1000 : 0) * 100 > 100
+      //       ? Math.floor(state.priceEnd ? state.priceEnd / 1000 : 0) * 100
+      //       : 100
+      // }
       if (state.cutType === '1') {
         watchPriceEnd()
       } else if (state.cutType === '3') {
@@ -516,9 +519,9 @@ export default {
     }
     function changePriceMax() {
       state.priceEnd = state.priceEnd.replace(/\D/g, '')
-      if (!state.priceEnd) {
-        state.priceEnd = state.defaultPrice
-      }
+      // if (!state.priceEnd) {
+      //   state.priceEnd = state.defaultPrice
+      // }
       if (state.cutType === '2') {
         watchDifferPrice()
       } else if (state.cutType === '3') {
@@ -585,7 +588,7 @@ export default {
       }
     )
     function getDefault(flag) {
-      if (!props.condition.priceEnd) {
+      if (!props.condition.priceEnd || flag) {
         getDefaultMaxPrice({
           ...props.condition,
           market:
@@ -601,9 +604,12 @@ export default {
               Math.floor(state.priceEnd ? state.priceEnd / 1000 : 0) * 100 > 100
                 ? Math.floor(state.priceEnd ? state.priceEnd / 1000 : 0) * 100
                 : 100
+            reset()
             searchData()
           }
         })
+      } else {
+        searchData()
       }
     }
     const placeholderValue = computed(() => {
@@ -629,7 +635,11 @@ export default {
       }
       return str
     })
-    const searchData = debounce(function () {
+    const searchData = debounce(function (flag) {
+      if (flag) {
+        getDefault()
+        return
+      }
       if (props.tab === '7') {
         if (state.priceEnd * 1 > 1000000000) {
           return ElMessage({
@@ -702,7 +712,6 @@ export default {
       emit('searchData', state)
     }, 500)
     emit('changeCondition', state)
-    getDefault()
 
     function openDialog() {
       state.showKey = true
@@ -785,7 +794,7 @@ export default {
       priceSegment,
       showTypeList,
       searchData,
-      reset,
+      getDefault,
       changePriceMin,
       changeDifferPrice,
       changePriceMax,

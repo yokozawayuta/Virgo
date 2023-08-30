@@ -379,6 +379,12 @@ export default {
         state.isFinished = true
         getCategoryListArr($event)
       }
+      if (state.tab === '7') {
+        nextTick(() => {
+          state.topConditionRef.searchData(true)
+        })
+        return
+      }
       a++
       searchData($event)
     }
