@@ -43,7 +43,7 @@
       ></NormalBtn>
     </div>
     <div class="tableWrap" v-loading2="loading">
-      <el-table :data="searchResult" height="300" border>
+      <el-table :data="searchResult" height="300" border ref="tableRef">
         <el-table-column
           prop="name"
           :label="
@@ -57,7 +57,7 @@
               @click="(e) => handlePickedTemp(e, scoped.row)"
               :checked="!canPickItem(scoped.row.id)"
               :disabled="!canPickItem(scoped.row.id)"
-              :key="scoped.row.id"
+              :key="scoped.row"
             />
           </template>
         </el-table-column>
@@ -208,6 +208,7 @@ export default defineComponent({
     )
     const state = reactive({
       dialogVisible: false,
+      tableRef: null,
       picked: [],
       keyword: '',
       searchResult: [],
