@@ -30,8 +30,6 @@
 <script>
 import { defineComponent, onMounted, reactive, nextTick } from 'vue'
 
-import * as echarts from 'echarts'
-
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
 import { useChart } from 'src/util/chart.js'
@@ -188,7 +186,6 @@ export default defineComponent({
 
       const dom = document.getElementById('monthly-trend-bar-chart')
 
-      echarts.dispose(dom)
       nextTick(() => {
         drawChart(dom)
       })
@@ -203,18 +200,20 @@ export default defineComponent({
     }
 
     onMounted(() => {
-      const oriOption = getOption()
-      const xAxis = oriOption.xAxis
-      const yAxis = oriOption.yAxis
-      oriOption.xAxis = yAxis
-      oriOption.yAxis = xAxis
-      oriOption.yAxis.splitNumber = 5
-      oriOption.xAxis.labels = {
-        step: 1,
-        rotation: -45
+      if (state.monthly.length > 0) {
+        const oriOption = getOption()
+        const xAxis = oriOption.xAxis
+        const yAxis = oriOption.yAxis
+        oriOption.xAxis = yAxis
+        oriOption.yAxis = xAxis
+        oriOption.yAxis.splitNumber = 5
+        oriOption.xAxis.labels = {
+          step: 1,
+          rotation: -45
+        }
+        mergeOption(option)
+        updateOption()
       }
-      mergeOption(option)
-      updateOption()
     })
 
     function formatSalesUnitModify(item, decimals = 0, isAxisUnit = false) {

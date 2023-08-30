@@ -10,23 +10,25 @@
       <DailyTable v-else :resultState="resultState" @download="download" />
     </div>
   </ResultFrame>
-  <MonthlyCondition
-    :monthlyConditionState="monthlyConditionState"
-    @get-result="getResult"
-  />
-  <div v-loading2="isLoadingMonthly" v-if="chartKey">
-    <MonthlyChart
-      v-if="showingType === 1"
-      :isLoading="isLoading2"
-      :resultState="resultState"
-      @downloadMonth="downloadMonth"
-      :key="chartKey"
+
+  <div v-loading2="isLoadingMonthly">
+    <MonthlyCondition
+      :monthlyConditionState="monthlyConditionState"
+      @get-result="getResult"
     />
-    <MonthlyTable
-      v-else
-      :resultState="resultState"
-      @downloadMonth="downloadMonth"
-    />
+    <div>
+      <MonthlyChart
+        v-if="showingType === 1"
+        :resultState="resultState"
+        @downloadMonth="downloadMonth"
+        :key="chartKey"
+      />
+      <MonthlyTable
+        v-else
+        :resultState="resultState"
+        @downloadMonth="downloadMonth"
+      />
+    </div>
   </div>
   <div :isLoadingSeller="isLoadingSeller">
     <SellerSales
@@ -39,7 +41,7 @@
 </template>
 
 <script>
-import { defineComponent, ref, watch } from 'vue'
+import { defineComponent, watch, ref } from 'vue'
 
 import ResultFrame from 'src/components/ResultFrame.vue'
 import SellerSales from 'src/components/pages/item/itemPriceTrend/SellerSales.vue'
@@ -115,8 +117,8 @@ export default defineComponent({
     const chartKey = ref(0)
     watch(
       () => props.isLoadingMonthly,
-      (value) => {
-        if (props.showingType === 1 && !value) {
+      (val) => {
+        if (!val) {
           chartKey.value++
         }
       }
