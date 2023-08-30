@@ -98,7 +98,10 @@ export default defineComponent({
       prop.data.title_change?.forEach((item) => {
         hasRename.push(item.value)
       })
-
+      const superDeal = []
+      prop.data.super_deal?.forEach((item) => {
+        superDeal.push(item.value)
+      })
       const hasInventory = []
       prop.data.inventory?.forEach((item) => {
         hasInventory.push(item.value)
@@ -281,12 +284,19 @@ export default defineComponent({
               <td style="width:5px">&nbsp;</td>
               <td align="right">${rename}</td></tr>`
           }
-          if (hasInventory[params[0].dataIndex] > 0) {
+          if (hasInventory[params[0].dataIndex] < 1) {
             html += `<tr><td style="font-weight: bold;">
               ${$t('$inventory')}
               </td>
               <td style="width:5px">&nbsp;</td>
               <td align="right">${inventory}</td></tr>`
+          }
+          if (superDeal[params[0].dataIndex] < 1) {
+            html += `<tr><td style="font-weight: bold;">
+              ${$t('$shop_detail_17')}
+              </td>
+              <td style="width:5px">&nbsp;</td>
+              <td align="right"></td></tr>`
           }
           html += '</table></div>'
           return html
