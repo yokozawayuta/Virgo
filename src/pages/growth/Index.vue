@@ -265,13 +265,18 @@ export default defineComponent({
     }
 
     function handleJump(type, cid) {
-      const typeMap = {
+      let typeMap = {
         price: 7,
         hotJan: 3,
         hotShop: 4
       }
       if (state.condition.market === 'amazon') {
-        let query = `AttributeForm[cid]=${cid}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=5`
+        typeMap = {
+          price: 7,
+          hotJan: 3,
+          hotShop: 5
+        }
+        let query = `AttributeForm[cid]=${cid}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
 
         query += '&amazontree=0'
         query =
