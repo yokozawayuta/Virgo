@@ -77,7 +77,6 @@ import ChartFrame from 'src/components/ChartFrame'
 import JanDialog from 'src/components/JanDialog.vue'
 import MakerDialog from 'src/components/MakerDialog.vue'
 import NTable from 'src/components/NTable'
-import NormalBtn from 'src/components/NormalBtn'
 import ResultFrame from 'src/components/ResultFrame'
 import Tooltip from 'src/components/Tooltip.vue'
 
@@ -254,6 +253,10 @@ export default {
                   <AddItemDialogVue
                     iconLeft="fas fa-plus-circle"
                     label={$t('$stat_add_item_analysis')}
+                    disabled={
+                      !getAllAuthPro('ItemController') ||
+                      getAllAuthPro('ItemInvisible')
+                    }
                     checked={[{ unique_item_code: scope.unique_item_code }]}
                     key={scope.platform_shop_code}
                     onAddSuccess={() => getData()}
@@ -377,13 +380,17 @@ export default {
                     ) : (
                       ''
                     )}
-                    <p class="item-btn1">
-                      <NormalBtn
+                    <p>
+                      <AddShopDialogVue
                         iconLeft="fas fa-plus-circle"
-                        class="btn disabled-btn"
                         label={$t('$hotShop_table5')}
                         disabled={true}
-                      ></NormalBtn>
+                        checked={[
+                          { platform_shop_code: scope.platform_shop_code }
+                        ]}
+                        key={scope.platform_shop_code}
+                        onAddSuccess={($event) => shopSuccess($event)}
+                      ></AddShopDialogVue>
                       <Tooltip msg={$t('$hotShop_table22')}></Tooltip>
                     </p>
                   </div>
@@ -748,6 +755,9 @@ export default {
     }
     function getAllAuthEnt(auth) {
       return store.getters['example/getAllAuthEnt'](auth)
+    }
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
     }
     function shopSuccess(checked) {
       state.tableData.forEach((item) => {

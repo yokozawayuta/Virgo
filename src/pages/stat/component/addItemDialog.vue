@@ -1,10 +1,18 @@
 <template>
-  <NormalBtn
+  <!-- <NormalBtn
     class="btn"
     :label="label"
     :iconLeft="iconLeft"
+    :disabled="disabled"
     @click.stop="addDialog"
-  ></NormalBtn>
+  ></NormalBtn> -->
+  <span
+    :class="disabled ? 'add-btn disabled-btn' : 'add-btn'"
+    @click.stop="disabled ? '' : addDialog"
+  >
+    <i :class="iconLeft" style="margin-right: 5px"></i>
+    {{ label }}
+  </span>
   <el-dialog-v2
     v-model="showDialog"
     :title="$t('$caution')"
@@ -80,10 +88,10 @@ import { ElMessage } from 'element-plus'
 import { getCatalogs, noticeItems } from 'src/api/item'
 import { $t } from 'src/boot/i18n'
 
-import NormalBtn from 'src/components/NormalBtn'
+// import NormalBtn from 'src/components/NormalBtn'
 export default defineComponent({
-  components: { NormalBtn },
-  props: ['label', 'iconLeft', 'checked'],
+  // components: { NormalBtn },
+  props: ['label', 'iconLeft', 'checked', 'disabled'],
   setup(prop, { emit }) {
     const route = useRouter()
     const state = reactive({

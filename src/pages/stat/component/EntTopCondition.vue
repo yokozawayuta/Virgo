@@ -210,7 +210,7 @@
             class="search-select"
           ></el-input>
         </div>
-        <span class="keyword-btn" @click="getKeyWord">
+        <span class="keyword-btn b-pointer" @click="getKeyWord">
           {{ $t('$stat_sure') }}
         </span>
         <div class="key-content">
@@ -219,7 +219,9 @@
             :key="index"
             class="keyList"
           >
-            <span @click="setKeyWord(item)">{{ item.key }}</span>
+            <span @click="setKeyWord(item)">
+              {{ item.key }}
+            </span>
             <i class="fas fa-times" @click="deleteKey(index)"></i>
           </span>
         </div>
@@ -906,10 +908,17 @@ export default {
     border: 1px solid #46b8da;
     margin-right: 20px;
   }
+  span:first-child:hover {
+    background: #5bc0de;
+    color: #fff;
+  }
 
   span:last-child {
-    background: #46b8da;
+    background: #5bc0de;
     color: #fff;
+  }
+  span:last-child:hover {
+    background-color: #31b0d5;
   }
 }
 .search-key {

@@ -224,7 +224,7 @@ export default defineComponent({
               <td style="width:5px">&nbsp;</td>
               <td align="right">${inventory}</td></tr>`
           }
-          if (superDeal[params[0].dataIndex] < 1) {
+          if (superDeal[params[0].dataIndex] > 0) {
             html += `<tr><td style="font-weight: bold;">
               ${$t('$shop_detail_17')}
               </td>
