@@ -26,6 +26,7 @@
           class="b-pointer q-mr-md b-hover-underline"
           :href="noticeMessageUrl(noticeMessage?.[market]?.notice_id)"
           v-if="noticeMessage?.[market]?.notice_id"
+          target="_blank"
         >
           {{ noticeMessage[market].title }}
         </a>
@@ -653,26 +654,34 @@ export default {
       amazon: {}
     })
 
+    function checkExpired() {
+      let now = new Date()
+      now = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate()
+      const serviceDate = new Date(serviceTime.value)
+      now = new Date(now)
+
+      if (serviceDate < now) {
+        store.commit('example/setErrorExpired')
+        return false
+      }
+      return true
+    }
+
     function handleAuth(resData) {
       store.commit('example/setAllAuth', resData)
 
       serviceTime.value = resData.info.expireTime
       username.value = resData.info.userName + '(' + resData.info.userRole + ')'
-
-      let now = new Date()
-      now = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate()
-      const serviceDate = new Date(serviceTime.value)
-      now = new Date(now)
-      if (serviceDate < now) {
-        store.commit('example/setErrorExpired')
-      }
+      checkExpired()
       setGtm(resData.info.userName)
       authVisibleMap.value = {
         rakuten: {
           dashboard: !getAllAuthPro('TopInvisible'),
-          stat: getAllAuthPro('StatSimpleController')
-            ? !getAllAuthPro('StatSimpleInvisible')
-            : !getAllAuthPro('StatInvisible'),
+          stat:
+            (getAllAuthPro('StatSimpleController') &&
+              !getAllAuthPro('StatInvisible')) ||
+            (getAllAuthPro('StatSimpleController') &&
+              !getAllAuthPro('StatSimpleInvisible')),
           ent: getAllAuthEnt('RakutenPage'),
           shop:
             getAllAuthPro('ShopController') && !getAllAuthPro('ShopInvisible'),
@@ -684,16 +693,19 @@ export default {
           share:
             getAllAuthPro('ShareController') &&
             !getAllAuthPro('ShareLinkInvisible'),
-          analysis: getAllAuthEnt('RakutenPage'),
-          notification:
-            getAllAuthPro('StatSimpleController') &&
-            !getAllAuthPro('StatSimpleInvisible')
+          analysis:
+            getAllAuthEnt('RakutenPage') ||
+            getAllAuthEnt('YahooPage') ||
+            getAllAuthEnt('AmazonPage'),
+          notification: getAllAuthPro('StatSimpleController')
         },
         yahoo: {
           dashboard: !getAllAuthPro('TopInvisible'),
-          stat: getAllAuthPro('StatSimpleController')
-            ? !getAllAuthPro('YahooStatSimpleInvisible')
-            : !getAllAuthPro('YahooStatInvisible'),
+          stat:
+            (getAllAuthPro('StatSimpleController') &&
+              !getAllAuthPro('YahooStatInvisible')) ||
+            (getAllAuthPro('StatSimpleController') &&
+              !getAllAuthPro('YahooStatSimpleInvisible')),
           ent: getAllAuthEnt('YahooPage'),
           shop:
             getAllAuthPro('ShopController') &&
@@ -707,16 +719,19 @@ export default {
           share:
             getAllAuthPro('ShareController') &&
             !getAllAuthPro('ShareLinkInvisible'),
-          analysis: getAllAuthEnt('YahooPage'),
-          notification:
-            getAllAuthPro('StatSimpleController') &&
-            !getAllAuthPro('YahooStatSimpleInvisible')
+          analysis:
+            getAllAuthEnt('RakutenPage') ||
+            getAllAuthEnt('YahooPage') ||
+            getAllAuthEnt('AmazonPage'),
+          notification: getAllAuthPro('StatSimpleController')
         },
         amazon: {
           dashboard: !getAllAuthPro('TopInvisible'),
-          stat: getAllAuthPro('StatSimpleController')
-            ? !getAllAuthPro('AmazonStatSimpleInvisible')
-            : !getAllAuthPro('AmazonStatInvisible'),
+          stat:
+            (getAllAuthPro('StatSimpleController') &&
+              !getAllAuthPro('AmazonStatInvisible')) ||
+            (getAllAuthPro('StatSimpleController') &&
+              !getAllAuthPro('AmazonStatSimpleInvisible')),
           ent: getAllAuthEnt('AmazonPage'),
           shop:
             getAllAuthPro('ShopController') &&
@@ -730,10 +745,11 @@ export default {
           share:
             getAllAuthPro('ShareController') &&
             !getAllAuthPro('ShareLinkInvisible'),
-          analysis: getAllAuthEnt('AmazonPage'),
-          notification:
-            getAllAuthPro('StatSimpleController') &&
-            !getAllAuthPro('AmazonStatSimpleInvisible')
+          analysis:
+            getAllAuthEnt('RakutenPage') ||
+            getAllAuthEnt('YahooPage') ||
+            getAllAuthEnt('AmazonPage'),
+          notification: getAllAuthPro('StatSimpleController')
         }
       }
     }
@@ -1168,6 +1184,10 @@ export default {
       [() => allAuthLoaded.value, () => route.fullPath],
       ([new1]) => {
         if (new1) {
+          if (!checkExpired()) {
+            load.value = true
+            return
+          }
           if (checkEnterAuth(market.value)) {
             load.value = true
             getActiveTab()

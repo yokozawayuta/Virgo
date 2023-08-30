@@ -69,6 +69,7 @@
             v-model:current-page="curPage"
             :pageSize="pageSize"
             class="b-justify-end q-mt-md"
+            @click="scrollIntoView"
           />
         </div>
       </template>
@@ -825,6 +826,11 @@ export default defineComponent({
       resData,
       queryData
     } = useMixPagination(mixParams)
+
+    function scrollIntoView() {
+      const element = document.getElementById('searchItem' + 'Frame')
+      element.scrollIntoView()
+    }
     return {
       unescapeHtml,
       resize,
@@ -843,7 +849,8 @@ export default defineComponent({
       compare,
       pickupItems,
       clearItems,
-      ...toRefs(state)
+      ...toRefs(state),
+      scrollIntoView
     }
   }
 })

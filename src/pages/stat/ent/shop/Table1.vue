@@ -35,6 +35,8 @@ import { numFormat, getShare } from 'src/util/numFormat.js'
 import ChartFrame from 'src/components/ChartFrame'
 import NButton from 'src/components/NButton'
 import NTable from 'src/components/NTable'
+import NormalBtn from 'src/components/NormalBtn'
+import Tooltip from 'src/components/Tooltip'
 
 import addNoticeShop from '../../component/addShopDialog'
 export default {
@@ -74,15 +76,28 @@ export default {
           if (row.shop_title) {
             let noticeIcon = ''
             let noticeBtn = ''
-            if (row.shop_noticeable && !row.shop_noticed) {
-              noticeBtn = (
-                <addNoticeShop
-                  label={$t('$hotShop_table5')}
-                  iconLeft="fas fa-plus-circle"
-                  checked={[row]}
-                  onAddSuccess={() => emitRefresh()}
-                ></addNoticeShop>
-              )
+            if (!row.shop_noticed) {
+              if (row.shop_noticeable) {
+                noticeBtn = (
+                  <addNoticeShop
+                    label={$t('$hotShop_table5')}
+                    iconLeft="fas fa-plus-circle"
+                    checked={[row]}
+                    onAddSuccess={() => emitRefresh()}
+                  ></addNoticeShop>
+                )
+              } else {
+                noticeBtn = (
+                  <div class="b-flex b-align-center">
+                    <NormalBtn
+                      label={$t('$hotShop_table5')}
+                      iconLeft="fas fa-plus-circle"
+                      disabled
+                    ></NormalBtn>
+                    <Tooltip msg="ご契約が必要です。お問い合わせください。"></Tooltip>
+                  </div>
+                )
+              }
             }
 
             if (row.shop_noticed) {

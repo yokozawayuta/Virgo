@@ -69,6 +69,7 @@
             v-model:current-page="curPage"
             :pageSize="pageSize"
             class="b-justify-end q-mt-md"
+            @click="scrollIntoView"
           />
         </div>
       </template>
@@ -975,6 +976,11 @@ export default defineComponent({
       )
     }
 
+    function scrollIntoView() {
+      const element = document.getElementById('searchItem' + 'Frame')
+      element.scrollIntoView()
+    }
+
     const {
       loading,
       curPage,
@@ -1005,7 +1011,8 @@ export default defineComponent({
       pickupItems,
       clearItems,
       statSimpleController,
-      ...toRefs(state)
+      ...toRefs(state),
+      scrollIntoView
     }
   }
 })

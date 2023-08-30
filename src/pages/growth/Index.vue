@@ -271,12 +271,12 @@ export default defineComponent({
         hotShop: 4
       }
       if (state.condition.market === 'amazon') {
-        let query = `AttributeForm[cid]=${cid}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=${typeMap[type]}`
-        if (state.condition.market === 'amazon') {
-          query += '&amazontree=0'
-          query =
-            query + '&AttributeForm[calculation]=' + state.condition.calculation
-        }
+        let query = `AttributeForm[cid]=${cid}&AttributeForm[startMonth]=${state.condition.after_start_month}&AttributeForm[endMonth]=${state.condition.after_end_month}&type=5`
+
+        query += '&amazontree=0'
+        query =
+          query + '&AttributeForm[calculation]=' + state.condition.calculation
+
         window.open(
           `${process.env.BASEURL}/statPro/attribute/amazonindex?${query}`
         )
