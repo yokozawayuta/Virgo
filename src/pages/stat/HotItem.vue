@@ -255,7 +255,9 @@ export default {
                     label={$t('$stat_add_item_analysis')}
                     disabled={
                       !getAllAuthPro('ItemController') ||
-                      getAllAuthPro('ItemInvisible')
+                      (state.market === 'rakuten'
+                        ? getAllAuthPro('ItemInvisible')
+                        : getAllAuthPro('YahooItemInvisible'))
                     }
                     checked={[{ unique_item_code: scope.unique_item_code }]}
                     key={scope.platform_shop_code}
@@ -351,6 +353,14 @@ export default {
                           checked={[
                             { platform_shop_code: scope.platform_shop_code }
                           ]}
+                          disabled={
+                            !getAllAuthPro('ShopController') ||
+                            (state.market === 'rakuten'
+                              ? getAllAuthPro('ShopInvisible')
+                              : state.market === 'yahoo'
+                              ? getAllAuthPro('YahooShopInvisible')
+                              : getAllAuthPro('AmazonShopInvisible'))
+                          }
                           key={scope.platform_shop_code}
                           onAddSuccess={($event) => shopSuccess($event)}
                         ></AddShopDialogVue>
