@@ -103,12 +103,30 @@ export default defineComponent({
         superDeal.push(item.value)
       })
       const hasInventory = []
-      prop.data.inventory?.forEach((item) => {
-        hasInventory.push(item.value)
+      prop.data.inventory?.forEach((item, index) => {
+        if (item.value < 1) {
+          if (
+            prop.data.category_rank[prop.data.category_rank.length - 1]?.trend[
+              index
+            ].rank < 1
+          ) {
+            hasInventory.push(0)
+          } else {
+            hasInventory.push(1)
+          }
+        } else {
+          hasInventory.push(item.value)
+        }
       })
       const colorArr =
         prop.data.inventory?.map((item, index) => {
-          const color = item.value < 1 ? '#EEEEEE' : 'transparent'
+          const color =
+            item.value < 1 &&
+            prop.data.category_rank[prop.data.category_rank.length - 1]?.trend[
+              index
+            ].rank < 1
+              ? '#EEEEEE'
+              : 'transparent'
           return color
         }) || []
       // const hasInventoryColor =
