@@ -50,7 +50,7 @@ const search = {
   $shop_search_36: '選択',
   $shop_search_37: '追跡済み',
   $shop_search_38: '要注意!',
-  $shop_search_39: '追跡しているショップが1つもありません!',
+  $shop_search_39: '最低一件ショップを選択して下さい。',
   $shop_search_40: '追跡に成功しました！',
   $shop_search_41: '商品名(キーワード含む)',
   $shop_search_42: '商品名(キーワードを除く)',

@@ -177,7 +177,8 @@ export default defineComponent({
         getNotice()
         state.showDialog = true
       } else {
-        state.errorDialog = true
+        ElMessage.warning($t('$shop_search_39'))
+        // state.errorDialog = true
       }
     }
     function callback() {
