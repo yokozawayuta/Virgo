@@ -1062,9 +1062,8 @@ export default defineComponent({
 }
 
 :deep(.search-image) {
-  height: auto;
-  max-height: 60px !important;
-  max-width: 60px;
+  height: 60px !important;
+  width: 60px;
   vertical-align: middle;
   width: auto;
 }

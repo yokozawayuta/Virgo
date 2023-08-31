@@ -220,9 +220,10 @@ export default defineComponent({
           return 5
         }
       }
-
       for (let index = 0; index < count(); index++) {
         const item = list[index]
+        let flag = false
+        let name = ''
         item?.category_rank.forEach((i, index2) => {
           const data = []
           i.trend.forEach((item3, index3) => {
@@ -243,6 +244,7 @@ export default defineComponent({
             i.cid_path_title +
             ')：商品' +
             (index + 1)
+          name = composedName
           all.push({
             name: composedName,
             level: i.cid_path_level + '_',
@@ -271,15 +273,20 @@ export default defineComponent({
             price: list[index].info.price,
             title: trim(list[index].info.item_title, 20),
             cid: 'Lv' + i.cid_path_level + '：' + i.cid_path_title,
-            level: i.cid_path_level + '_'
+            level: i.cid_path_level + '_',
+            has_ad: list[index].ad_count[index2].value
           })
 
           if (i.cid_path_level === 3) {
+            flag = true
             state.legend[composedName] = true
           } else {
             state.legend[composedName] = false
           }
         })
+        if (!flag) {
+          state.legend[name] = true
+        }
       }
       all.sort(function (a, b) {
         return a.level.localeCompare(b.level)
@@ -305,7 +312,9 @@ export default defineComponent({
         formatter: (params) => {
           const date = params[0].axisValue
           let html = `<div style="color:black; font-weight:700; font-size: 12px;"><div>${date}:</div><table>`
-          params.forEach((item) => {
+          params.forEach((item, index) => {
+            const ads =
+              state.result.list[index].ad_count[params[0].dataIndex].value
             html += `<tr>
               <td style="color:${item.color}">${
               item.seriesIndex + 1 + '. '
@@ -326,8 +335,14 @@ export default defineComponent({
               <td style="width:5px">&nbsp;</td>
               <td align="right" style="color:${item.color}">${numFormat(
               info[item.seriesIndex].price
-            )}円</td>
-            </tr>`
+            )}円</td>`
+            if (ads > 0) {
+              html += `<td align="right" style="color:${item.color}">${$t(
+                '$advertisement'
+              )}: ${$t('$with')} </td></tr>`
+            } else {
+              html += `</tr>`
+            }
           })
           html += '</table></div>'
           return html

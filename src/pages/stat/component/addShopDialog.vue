@@ -83,7 +83,7 @@
 </template>
 <script>
 import { defineComponent, reactive, toRefs, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
@@ -94,11 +94,12 @@ import store from 'src/store/index.js'
 // import NormalBtn from 'src/components/NormalBtn'
 export default defineComponent({
   // components: { NormalBtn },
-  props: ['label', 'iconLeft', 'checked', 'market', 'disabled'],
+  props: ['label', 'iconLeft', 'checked', 'disabled'],
   setup(prop, { emit }) {
-    const route = useRouter()
+    const route = useRoute()
     const state = reactive({
       showDialog: false,
+      market: route.query.Cpage || 'rakuten',
       successDialog: false,
       errorDialog: false,
       errText: '',
@@ -136,11 +137,7 @@ export default defineComponent({
         : !getAllAuthPro('AmazonShopInvisible'))
     function addShop() {
       const params = {
-        market: prop.market
-          ? prop.market
-          : route.currentRoute.value.query?.Cpage
-          ? route.currentRoute.value.query?.Cpage
-          : 'rakuten',
+        market: state.market,
         platform_shop_codes: state.shopList
       }
       if (
@@ -167,11 +164,7 @@ export default defineComponent({
     }
     function getNotice() {
       getNoticeInfo({
-        market: prop.market
-          ? prop.market
-          : route.currentRoute.value.query?.Cpage
-          ? route.currentRoute.value.query?.Cpage
-          : 'rakuten'
+        market: state.market
       }).then((res) => {
         if (res.data.code === 20000) {
           state.noticeNum = res.data.data.notice_shop_count

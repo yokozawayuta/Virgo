@@ -32,7 +32,7 @@ export default {
     const router = useRouter()
     const state = reactive({
       platform_shop_code: decodeURIComponent(route.query.platform_shop_code),
-      unique_item_code: decodeURIComponent(route.query.unique_item_code),
+      unique_item_code: route.query.unique_item_code,
       breadCrumb: [
         {
           title:
