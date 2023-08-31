@@ -42,9 +42,12 @@
       <template #btns>
         <div
           v-if="!getAllAuthPro('CsvDownloadForbidden')"
-          class="margin-right20"
+          class="margin-right20 b-flex b-align-center"
         >
-          <span @click.stop="showDialog = true" class="compare-item">
+          <span
+            @click.stop="showDialog = true"
+            class="compare-item b-flex b-align-center"
+          >
             {{ $t('$wayOfCompareItems') }}
           </span>
 
@@ -803,5 +806,8 @@ export default {
 .notice-track2 {
   left: 11px !important;
   top: 560px !important;
+}
+.btn {
+  margin-left: 3px;
 }
 </style>
