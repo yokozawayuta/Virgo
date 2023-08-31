@@ -85,20 +85,12 @@ export default {
                     label={$t('$hotShop_table5')}
                     iconLeft="fas fa-plus-circle"
                     checked={[row]}
-                    disabled={
-                      !getAllAuthPro('ShopController') ||
-                      (state.market === 'rakuten'
-                        ? getAllAuthPro('ShopInvisible')
-                        : state.market === 'yahoo'
-                        ? getAllAuthPro('YahooShopInvisible')
-                        : getAllAuthPro('AmazonShopInvisible'))
-                    }
                     onAddSuccess={() => emitRefresh()}
                   ></AddShopDialogVue>
                 )
               } else {
                 noticeBtn = (
-                  <div class="b-flex b-align-center">
+                  <div class="b-flex b-align-center b-justify-center">
                     <AddShopDialogVue
                       iconLeft="fas fa-plus-circle"
                       label={$t('$hotShop_table5')}
@@ -138,7 +130,7 @@ export default {
                     {row.shop_title}{' '}
                   </a>
                 </div>
-                <div style="display: flex;justify-content: center;">
+                <div style="display: flex;justify-content: center; align-items: center;">
                   <NButton
                     colorType="white"
                     style="margin-right:3px"
@@ -178,9 +170,6 @@ export default {
       }
     ]
     const tableName2 = []
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
-    }
     function geneData() {
       const dataTmp = cloneDeep(props.data.list)
       if (!dataTmp || dataTmp.length === 0) {
