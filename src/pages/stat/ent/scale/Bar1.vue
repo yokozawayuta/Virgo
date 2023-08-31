@@ -46,25 +46,33 @@
           $store.getters['example/getAllAuthEnt']('CsvDownload') && showDlall
         "
       >
-        <NormalBtn
+        <NButton
+          colorType="white"
           class="btn"
-          label="XLS ALL"
-          iconLeft="fas fa-download"
           @click.stop="emitDownload('xls_all')"
           v-if="getAllAuthEnt('XLSall')"
-        ></NormalBtn>
-        <NormalBtn
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          XLS ALL
+        </NButton>
+
+        <NButton
+          colorType="white"
           class="btn"
-          label="XLS DL"
-          iconLeft="fas fa-download"
           @click.stop="emitDownload('xls')"
-        ></NormalBtn>
-        <NormalBtn
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          XLS DL
+        </NButton>
+
+        <NButton
+          colorType="white"
           class="btn"
-          label="CSV DL"
-          iconLeft="fas fa-download"
           @click.stop="emitDownload('csv')"
-        ></NormalBtn>
+        >
+          <q-icon class="fas fa-download q-mr-xs"></q-icon>
+          CSV DL
+        </NButton>
       </template>
     </ChartFrame>
   </div>
@@ -78,8 +86,8 @@ import { useChart } from 'src/util/chart.js'
 import { formatNumUnit, formatSalesUnit } from 'src/util/numFormat.js'
 
 import ChartFrame from 'src/components/ChartFrame'
+import NButton from 'src/components/NButton'
 import NLegend from 'src/components/NLegend'
-import NormalBtn from 'src/components/NormalBtn'
 
 export default {
   name: 'Bar1',
@@ -87,7 +95,7 @@ export default {
     ChartFrame,
     NLegend,
 
-    NormalBtn
+    NButton
   },
   props: {
     data: {},

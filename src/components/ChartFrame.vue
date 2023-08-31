@@ -15,20 +15,25 @@
         <q-space />
 
         <slot name="btns">
-          <NormalBtn
+          <NButton
+            colorType="white"
             class="btn"
-            label="XLS DL"
-            iconLeft="fas fa-download"
-            v-if="getAllAuthEnt('CsvDownload')"
             @click.stop="emitDownload('xls')"
-          ></NormalBtn>
-          <NormalBtn
-            class="btn"
-            label="CSV DL"
-            iconLeft="fas fa-download"
             v-if="getAllAuthEnt('CsvDownload')"
+          >
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            XLS DL
+          </NButton>
+
+          <NButton
+            colorType="white"
+            class="btn"
             @click.stop="emitDownload('csv')"
-          ></NormalBtn>
+            v-if="getAllAuthEnt('CsvDownload')"
+          >
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            CSV DL
+          </NButton>
         </slot>
       </div>
       <div class="main" v-show="!isCollapse">
@@ -46,7 +51,7 @@ import { useRouter } from 'vue-router'
 
 import store from 'src/store/index.js'
 
-import NormalBtn from './NormalBtn'
+import NButton from './NButton'
 export default {
   name: 'chartFrame',
   props: {
@@ -58,7 +63,7 @@ export default {
     }
   },
   components: {
-    NormalBtn
+    NButton
   },
   emits: ['download', 'resize'],
   setup(props, { emit }) {
@@ -165,10 +170,10 @@ h4 {
 }
 
 .slide-up {
-  cursor: url("src/assets/img/cursor-slideup-gray.ico"), auto;
+  cursor: url('src/assets/img/cursor-slideup-gray.ico'), auto;
 }
 
 .slide-down {
-  cursor: url("src/assets/img/cursor-slidedown-gray.ico"), auto;
+  cursor: url('src/assets/img/cursor-slidedown-gray.ico'), auto;
 }
 </style>

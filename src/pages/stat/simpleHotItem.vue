@@ -23,18 +23,15 @@
             v-if="!getAllAuthPro('CsvDownloadForbidden')"
             class="margin-right20 down-right"
           >
-            <NormalBtn
-              class="btn margin-right20"
-              label="XLS DL"
-              iconLeft="fas fa-download"
-              @click.stop="getData('xls')"
-            ></NormalBtn>
-            <NormalBtn
-              class="btn margin-right20"
-              label="CSV DL"
-              iconLeft="fas fa-download"
-              @click.stop="getData('csv')"
-            ></NormalBtn>
+            <NButton colorType="white" class="btn" @click.stop="getData('xls')">
+              <q-icon class="fas fa-download q-mr-xs"></q-icon>
+              XLS DL
+            </NButton>
+
+            <NButton colorType="white" class="btn" @click.stop="getData('csv')">
+              <q-icon class="fas fa-download q-mr-xs"></q-icon>
+              CSV DL
+            </NButton>
             <addShopDialogVue
               :label="$t('$track')"
               iconLeft="fas fa-plus-circle"
@@ -75,8 +72,8 @@ import { NDownLoad } from 'src/util/download'
 import { numFormat } from 'src/util/numFormat'
 
 import ChartFrame from 'src/components/ChartFrame.vue'
+import NButton from 'src/components/NButton'
 import NTable from 'src/components/NTable.vue'
-import NormalBtn from 'src/components/NormalBtn'
 import ResultFrame from 'src/components/ResultFrame'
 import Tooltip from 'src/components/Tooltip.vue'
 
@@ -89,7 +86,7 @@ export default {
     ChartFrame,
     Total,
     ResultFrame,
-    NormalBtn,
+    NButton,
     addShopDialogVue
   },
   props: ['condition'],
