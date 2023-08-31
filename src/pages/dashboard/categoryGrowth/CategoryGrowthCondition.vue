@@ -65,7 +65,7 @@
 
       <el-form-item :label="$t('$dashboard_shopCategory_10')"></el-form-item>
 
-      <el-form-item label="" label-width="0">
+      <el-form-item label="" label-width="0" prop="cid_path">
         <Category
           :cidPath="cid_path"
           :market="market"

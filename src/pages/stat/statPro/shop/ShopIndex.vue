@@ -10,7 +10,11 @@
           "
           :value="
             dataShowType === 'sales'
-              ? numFormat(data?.summary?.category_total / 1000)
+              ? numFormat(
+                  isNaN(data?.summary?.category_total / 1000)
+                    ? '-'
+                    : data?.summary?.category_total / 1000
+                )
               : numFormat(data?.summary?.category_total)
           "
         ></Total>
@@ -25,7 +29,11 @@
           "
           :value="
             dataShowType === 'sales'
-              ? numFormat(data?.summary?.top_total / 1000)
+              ? numFormat(
+                  isNaN(data?.summary?.top_total / 1000)
+                    ? '-'
+                    : data?.summary?.top_total / 1000
+                )
               : numFormat(data?.summary?.top_total)
           "
         ></Total>
