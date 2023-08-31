@@ -164,7 +164,7 @@ export default {
         },
         {
           label: $t('$stat_item_name'),
-          minWidth: 120,
+          minWidth: 100,
           render(h, scope) {
             return (
               <div style="display:flex;flex-flow: column; alige-item: flex-start;justify-content:flex-start;">
@@ -318,7 +318,7 @@ export default {
         },
         {
           type: 'selection',
-          width: 100,
+          width: 120,
           render(h, scope) {
             if (scope.shop_noticeable > 0) {
               // 可追击
