@@ -67,7 +67,7 @@
             getShare(
               isNaN(data?.summary?.top_total / 1)
                 ? '-'
-                : data?.summary?.top_total / 1000
+                : data?.summary?.top_total / 1
             )
           "
         ></Total>
