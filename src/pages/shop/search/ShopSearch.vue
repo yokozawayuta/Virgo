@@ -240,6 +240,7 @@
 import { reactive, toRefs, onMounted, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { ElMessage } from 'element-plus'
 import { cloneDeep, debounce } from 'lodash'
 
 import {
@@ -623,12 +624,14 @@ export default {
     )
     function handleNotice() {
       if (state.checked.length === 0) {
-        apiDialogState.apiDialogHeader = $t('$shop_search_38')
-        apiDialogState.apiDialogMsg = $t('$shop_search_39')
-        apiDialogState.apiDialogBtnFunc = () => {
-          cancelDialog('apiDialogShow')
-        }
-        apiDialogState.apiDialogShow = true
+        // apiDialogState.apiDialogHeader = $t('$shop_search_38')
+        // apiDialogState.apiDialogMsg = $t('$shop_search_39')
+        // apiDialogState.apiDialogBtnFunc = () => {
+        //   cancelDialog('apiDialogShow')
+        // }
+        // apiDialogState.apiDialogShow = true
+
+        ElMessage.warning('最低一件ショップを選択して下さい。')
         return
       }
       state.dialogShow = true
