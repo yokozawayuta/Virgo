@@ -174,6 +174,7 @@ api.interceptors.response.use(
         singleMessage({
           showClose: true,
           message: $t('$stat_params_error'),
+          dangerouslyUseHTMLString: true,
           type: 'error',
           duration: 0
         })
@@ -183,6 +184,7 @@ api.interceptors.response.use(
           singleMessage({
             showClose: true,
             message: err.response.data.message,
+            dangerouslyUseHTMLString: true,
             type: 'error',
             duration: 0
           })
