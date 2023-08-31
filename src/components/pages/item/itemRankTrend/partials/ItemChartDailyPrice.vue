@@ -106,18 +106,22 @@ export default defineComponent({
       prop.data.inventory?.forEach((item) => {
         hasInventory.push(item.value)
       })
-
-      const hasInventoryColor =
+      const colorArr =
         prop.data.inventory?.map((item, index) => {
           const color = item.value < 1 ? '#EEEEEE' : 'transparent'
-          return [{ xAxis: index }, { xAxis: index + 1, itemStyle: { color } }]
+          return color
         }) || []
+      // const hasInventoryColor =
+      //   prop.data.inventory?.map((item, index) => {
+      //     const color = item.value < 1 ? '#EEEEEE' : 'transparent'
+      //     return [{ xAxis: index }, { xAxis: index + 1, itemStyle: { color } }]
+      //   }) || []
 
-      const yahooInventoryColor =
-        prop.data.inventory?.map((item, index) => {
-          const color = item.value < 1 ? '#EEEEEE' : 'transparent'
-          return [{ xAxis: index }, { xAxis: index + 1, itemStyle: { color } }]
-        }) || []
+      // const yahooInventoryColor =
+      //   prop.data.inventory?.map((item, index) => {
+      //     const color = item.value < 1 ? '#EEEEEE' : 'transparent'
+      //     return [{ xAxis: index }, { xAxis: index + 1, itemStyle: { color } }]
+      //   }) || []
 
       const symbolSizes = []
       prop.data.ad_count?.forEach((item, index) => {
@@ -134,12 +138,21 @@ export default defineComponent({
       prop.data.price.forEach((item) => {
         priceData.push(item.value)
       })
-
+      state.option.xAxis.splitArea = {
+        show: true,
+        interval: 0,
+        areaStyle: {
+          color: colorArr
+          // 这里重点，用于设置颜色的数组，
+          // （有了这个属性，那我们完全可以自己在根据某些条件来生成这样一个数组）
+        }
+      }
       state.option.series.push({
         name: $t('$price2'),
         data: priceData,
         z: 999,
         yAxisIndex: 0,
+        interval: 0,
         symbol: 'circle',
         symbolSize: (_, param) => {
           return symbolSizes[param.dataIndex]
@@ -153,17 +166,17 @@ export default defineComponent({
             shadowOffsetY: 5
           }
         },
-        markArea: {
-          data:
-            state.market === 'rakuten'
-              ? hasInventoryColor
-              : yahooInventoryColor,
-          emphasis: {
-            itemStyle: {
-              color: 'inherit'
-            }
-          }
-        },
+        // markArea: {
+        //   data:
+        //     state.market === 'rakuten'
+        //       ? hasInventoryColor
+        //       : yahooInventoryColor,
+        //   emphasis: {
+        //     itemStyle: {
+        //       color: 'inherit'
+        //     }
+        //   }
+        // },
         grid: {
           backgroundColor: '#f5f5f5'
         }
