@@ -636,6 +636,7 @@ export default {
   display: flex;
   flex-flow: row nowrap;
   justify-content: center;
+  margin-left: 3px;
 
   span {
     background: #46b8da;
