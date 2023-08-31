@@ -491,7 +491,6 @@ export default {
 
     function format(result) {
       result.forEach((item) => {
-        item.item_num = numFormat(item.item_num)
         item.hot_item_num = numFormat(item.hot_item_num)
         item.last_7_sales = numFormat((item.last_7_sales * 1) / 1000)
 
