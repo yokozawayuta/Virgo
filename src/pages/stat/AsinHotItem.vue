@@ -320,7 +320,7 @@ export default {
                 </div>
               )
             } else {
-              if (scope.jan === '--') {
+              if (scope.jan === '--' || !getAllAuthEnt('JanChange')) {
                 return (
                   <div>
                     <span>{scope.jan}</span>
