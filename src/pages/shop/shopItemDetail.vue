@@ -33,6 +33,7 @@ export default {
     const state = reactive({
       platform_shop_code: decodeURIComponent(route.query.platform_shop_code),
       unique_item_code: route.query.unique_item_code,
+      market: route.query.Cpage || 'rakuten',
       breadCrumb: [
         {
           title:
@@ -81,11 +82,11 @@ export default {
     if (!getShopSession(state.unique_item_code)) {
       const params = {
         market: state.market,
-        platform_shop_code: state.platform_shop_code
+        unique_item_codes: [state.unique_item_code]
       }
       getItemInfo(params).then((res) => {
         if (res.data.code === 20000) {
-          state.breadCrumb[5].title = res.data.data.item_title
+          state.breadCrumb[5].title = res.data.data.list[0].item_title
         }
       })
     }
