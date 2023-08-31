@@ -105,20 +105,42 @@ export default defineComponent({
       })
 
       const hasInventory = []
-      prop.data.inventory?.forEach((item) => {
-        hasInventory.push(item.value)
+      prop.data.inventory?.forEach((item, index) => {
+        if (item.value < 1) {
+          if (
+            prop.data.category_rank[prop.data.category_rank.length - 1]?.trend[
+              index
+            ].rank < 1
+          ) {
+            hasInventory.push(0)
+          } else {
+            hasInventory.push(1)
+          }
+        } else {
+          hasInventory.push(item.value)
+        }
       })
-      const hasInventoryColor =
+      // const hasInventoryColor =
+      //   prop.data.inventory?.map((item, index) => {
+      //     const color = item.value < 1 ? '#EEEEEE' : 'transparent'
+      //     return [{ xAxis: index }, { xAxis: index + 1, itemStyle: { color } }]
+      //   }) || []
+      // const yahooInventoryColor =
+      //   prop.data.inventory?.map((item, index) => {
+      //     const color = item.value < 1 ? '#EEEEEE' : 'transparent'
+      //     return [{ xAxis: index }, { xAxis: index + 1, itemStyle: { color } }]
+      //   }) || []
+      const colorArr =
         prop.data.inventory?.map((item, index) => {
-          const color = item.value < 1 ? '#EEEEEE' : 'transparent'
-          return [{ xAxis: index }, { xAxis: index + 1, itemStyle: { color } }]
+          const color =
+            item.value < 1 &&
+            prop.data.category_rank[prop.data.category_rank.length - 1].trend[
+              index
+            ].rank < 1
+              ? '#EEEEEE'
+              : 'transparent'
+          return color
         }) || []
-      const yahooInventoryColor =
-        prop.data.inventory?.map((item, index) => {
-          const color = item.value < 1 ? '#EEEEEE' : 'transparent'
-          return [{ xAxis: index }, { xAxis: index + 1, itemStyle: { color } }]
-        }) || []
-
       const symbolSizes = []
       prop.data.ad_count?.forEach((item, index) => {
         if (prop.data.title_change[index].value > 0 && item.value > 0) {
@@ -129,7 +151,15 @@ export default defineComponent({
           symbolSizes.push('8')
         }
       })
-
+      state.option.xAxis.splitArea = {
+        show: true,
+        interval: 0,
+        areaStyle: {
+          color: colorArr
+          // 这里重点，用于设置颜色的数组，
+          // （有了这个属性，那我们完全可以自己在根据某些条件来生成这样一个数组）
+        }
+      }
       prop.data.category_rank.forEach((item, index) => {
         const data = []
         item.trend?.forEach((i) => {
@@ -154,18 +184,18 @@ export default defineComponent({
               shadowColor: 'rgba(200, 200, 200, 0.1)',
               shadowOffsetY: 5
             }
-          },
-          markArea: {
-            data:
-              state.market === 'rakuten'
-                ? hasInventoryColor
-                : yahooInventoryColor,
-            emphasis: {
-              itemStyle: {
-                color: 'inherit'
-              }
-            }
           }
+          // markArea: {
+          //   data:
+          //     state.market === 'rakuten'
+          //       ? hasInventoryColor
+          //       : yahooInventoryColor,
+          //   emphasis: {
+          //     itemStyle: {
+          //       color: 'inherit'
+          //     }
+          //   }
+          // }
         })
       })
 

@@ -6,10 +6,10 @@
     @click.stop="addDialog"
   ></NormalBtn> -->
   <span
-    :class="disabled ? 'add-btn disabled-btn' : 'add-btn'"
-    @click="disabled ? '' : addDialog()"
+    :class="disabled || !isAuth ? 'add-btn disabled-btn' : 'add-btn'"
+    @click="!disabled && isAuth ? addDialog() : ''"
   >
-    <i :class="iconLeft" style="margin-right: 5px"></i>
+    <i :class="iconLeft" style="margin-right: 2px"></i>
     {{ label }}
   </span>
   <el-dialog-v2
@@ -89,6 +89,7 @@ import { ElMessage } from 'element-plus'
 
 import { addNoticeShop, getNoticeInfo } from 'src/api/shop'
 import { $t } from 'src/boot/i18n'
+import store from 'src/store/index.js'
 
 // import NormalBtn from 'src/components/NormalBtn'
 export default defineComponent({
@@ -104,7 +105,8 @@ export default defineComponent({
       noticeNum: 0,
       totalNum: 0,
       shopList: [],
-      shopNum: 0
+      shopNum: 0,
+      isAuth: false
     })
     watch(
       () => prop.checked,
@@ -122,6 +124,16 @@ export default defineComponent({
         immediate: true
       }
     )
+    function getAllAuthPro(auth) {
+      return store.getters['example/getAllAuthPro'](auth)
+    }
+    state.isAuth =
+      getAllAuthPro('ShopController') &&
+      (state.market === 'rakuten'
+        ? !getAllAuthPro('ShopInvisible')
+        : state.market === 'yahoo'
+        ? !getAllAuthPro('YahooShopInvisible')
+        : !getAllAuthPro('AmazonShopInvisible'))
     function addShop() {
       const params = {
         market: prop.market

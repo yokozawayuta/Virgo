@@ -795,9 +795,19 @@ export default {
         })
     }
 
-    function searchCategory(val) {
+    async function searchCategory(val) {
       if (!val.trim()) {
-        initTreeAndDate()
+        await initTreeAndDate()
+        state.parentArr = []
+        state.parentArr.unshift({
+          title: $t('$condition5'),
+          cid_path:
+            !getAllAuthEnt('AttributeAllCategory') && props.type === 'ent'
+              ? state.treeOption[0].cid_path
+              : '',
+          unique_key: null
+        })
+        emit('search', state.parentArr)
         return
       }
 

@@ -10,7 +10,11 @@
           "
           :value="
             dataShowType === 'sales'
-              ? numFormat(data?.summary?.condition_total / 1000)
+              ? numFormat(
+                  isNaN(data?.summary?.condition_total / 1000)
+                    ? '-'
+                    : data?.summary?.condition_total / 1000
+                )
               : numFormat(data?.summary?.condition_total)
           "
           :msg="$t('$hotShop_index2')"
@@ -21,12 +25,24 @@
         <template v-if="dataShowType === 'sales'">
           <Total
             :title="$t('$hotShop_index3')"
-            :value="numFormat(data?.summary?.top_total / 1000)"
+            :value="
+              numFormat(
+                isNaN(data?.summary?.top_total / 1000)
+                  ? '-'
+                  : data?.summary?.top_total / 1000
+              )
+            "
             v-if="getAllAuthEnt('HotShopDouble')"
           ></Total>
           <Total
             :title="$t('$hotShop_index9')"
-            :value="numFormat(data?.summary?.top_total / 1000)"
+            :value="
+              numFormat(
+                isNaN(data?.summary?.top_total / 1000)
+                  ? '-'
+                  : data?.summary?.top_total / 1000
+              )
+            "
             v-else
           ></Total>
         </template>
@@ -47,7 +63,13 @@
       <el-col :span="3">
         <Total
           :title="$t('$hotShop_index4')"
-          :value="getShare(data?.summary?.top_share)"
+          :value="
+            getShare(
+              isNaN(data?.summary?.top_total / 1)
+                ? '-'
+                : data?.summary?.top_total / 1
+            )
+          "
         ></Total>
       </el-col>
 

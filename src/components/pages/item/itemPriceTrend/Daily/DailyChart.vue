@@ -12,11 +12,12 @@
     ref="priceChart"
     :chartResize="chartResize"
     @download="priceDownload"
+    :key="chartKey"
   />
 </template>
 
 <script>
-import { defineComponent, ref } from 'vue'
+import { defineComponent, ref, watch } from 'vue'
 
 import PriceChart from 'src/components/pages/item/itemPriceTrend/Daily/Chart/PriceChart.vue'
 import SalesChart from 'src/components/pages/item/itemPriceTrend/Daily/Chart/SalesChart.vue'
@@ -64,12 +65,22 @@ export default defineComponent({
       priceChart.value.resize()
     }
 
+    const chartKey = ref(0)
+    watch(
+      () => props.isLoadingPriceTransition,
+      (val) => {
+        if (!val) {
+          chartKey.value++
+        }
+      }
+    )
     return {
       download,
       priceDownload,
       chartResize,
       salesChart,
-      priceChart
+      priceChart,
+      chartKey
     }
   }
 })
