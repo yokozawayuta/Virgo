@@ -34,7 +34,7 @@
       class="q-mt-md"
     ></Pie>
     <Table2
-      v-if="finish && !loading && showPieAndTable"
+      v-if="finish && !loading"
       :data="data"
       :showType="dataShowType"
       @download="
