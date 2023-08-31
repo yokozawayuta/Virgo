@@ -47,18 +47,24 @@
           <span @click.stop="showDialog = true" class="compare-item">
             {{ $t('$wayOfCompareItems') }}
           </span>
-          <NormalBtn
-            class="btn margin-right20"
-            label="XLS DL"
-            iconLeft="fas fa-download"
-            @click.stop="getData('download', 'xls')"
-          ></NormalBtn>
-          <NormalBtn
+
+          <NButton
+            colorType="white"
             class="btn"
-            label="CSV DL"
-            iconLeft="fas fa-download"
+            @click.stop="getData('download', 'xls')"
+          >
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            XLS DL
+          </NButton>
+
+          <NButton
+            colorType="white"
+            class="btn"
             @click.stop="getData('download', 'csv')"
-          ></NormalBtn>
+          >
+            <q-icon class="fas fa-download q-mr-xs"></q-icon>
+            CSV DL
+          </NButton>
         </div>
       </template>
       <template #content>
@@ -120,8 +126,8 @@ import { numFormat } from 'src/util/numFormat'
 import CategoryCascade from 'src/components/CategoryCascade.vue'
 import ChartFrame from 'src/components/ChartFrame'
 import ConditionFrame from 'src/components/ConditionFrame'
+import NButton from 'src/components/NButton'
 import NTable from 'src/components/NTable'
-import NormalBtn from 'src/components/NormalBtn'
 import ResultFrame from 'src/components/ResultFrame'
 import Tooltip from 'src/components/Tooltip.vue'
 import { ItemNoticePanel } from 'src/components/pages/item/'
@@ -137,7 +143,7 @@ export default {
     ChartFrame,
     NTable,
     ItemCompareDialog,
-    NormalBtn,
+    NButton,
     CategoryCascade,
     ItemCompare,
     ItemNoticePanel
