@@ -253,12 +253,6 @@ export default {
                   <AddItemDialogVue
                     iconLeft="fas fa-plus-circle"
                     label={$t('$stat_add_item_analysis')}
-                    disabled={
-                      !getAllAuthPro('ItemController') ||
-                      (state.market === 'rakuten'
-                        ? getAllAuthPro('ItemInvisible')
-                        : getAllAuthPro('YahooItemInvisible'))
-                    }
                     checked={[{ unique_item_code: scope.unique_item_code }]}
                     key={scope.platform_shop_code}
                     onAddSuccess={() => getData()}
@@ -353,14 +347,6 @@ export default {
                           checked={[
                             { platform_shop_code: scope.platform_shop_code }
                           ]}
-                          disabled={
-                            !getAllAuthPro('ShopController') ||
-                            (state.market === 'rakuten'
-                              ? getAllAuthPro('ShopInvisible')
-                              : state.market === 'yahoo'
-                              ? getAllAuthPro('YahooShopInvisible')
-                              : getAllAuthPro('AmazonShopInvisible'))
-                          }
                           key={scope.platform_shop_code}
                           onAddSuccess={($event) => shopSuccess($event)}
                         ></AddShopDialogVue>
@@ -765,9 +751,6 @@ export default {
     }
     function getAllAuthEnt(auth) {
       return store.getters['example/getAllAuthEnt'](auth)
-    }
-    function getAllAuthPro(auth) {
-      return store.getters['example/getAllAuthPro'](auth)
     }
     function shopSuccess(checked) {
       state.tableData.forEach((item) => {
