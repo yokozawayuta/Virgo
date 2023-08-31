@@ -137,7 +137,17 @@ export default {
       getShopNotice()
       getMarketingNotice()
     }
-    getNum()
+
+    if (
+      getAllAuthPro('ShopController') &&
+      (state.market === 'rakuten'
+        ? !getAllAuthPro('ShopInvisible')
+        : state.market === 'yahoo'
+        ? !getAllAuthPro('YahooShopInvisible')
+        : !getAllAuthPro('AmazonShopInvisible'))
+    ) {
+      getNum()
+    }
     function getTableName() {
       state.tableName = [
         // 顺位 asin 商品名 店铺名 价格 销售额 销售量 销售额占比 销售量占比 评价数 评分 选择

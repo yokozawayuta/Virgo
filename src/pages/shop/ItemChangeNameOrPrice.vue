@@ -759,4 +759,7 @@ export default {
   left: 109px !important;
   top: 596px !important;
 }
+.btn {
+  margin-left: 3px;
+}
 </style>
