@@ -10,22 +10,24 @@
     />
     <DailyTable v-else :resultState="resultState" @download="download" />
 
-    <MonthlyCondition
-      :monthlyConditionState="monthlyConditionState"
-      @get-result-month="getResultMonth"
-    />
-    <div v-loading2="isLoadingMonthlySales" v-if="chartKey">
-      <MonthlyChart
-        v-if="showingType === 1"
-        :resultState="resultState"
-        @downloadMonth="downloadMonth"
-        :key="chartKey"
+    <div v-loading2="isLoadingMonthlySales">
+      <MonthlyCondition
+        :monthlyConditionState="monthlyConditionState"
+        @get-result-month="getResultMonth"
       />
-      <MonthlyTable
-        v-else
-        :resultState="resultState"
-        @downloadMonth="downloadMonth"
-      />
+      <div>
+        <MonthlyChart
+          v-if="showingType === 1"
+          :resultState="resultState"
+          @downloadMonth="downloadMonth"
+          :key="chartKey"
+        />
+        <MonthlyTable
+          v-else
+          :resultState="resultState"
+          @downloadMonth="downloadMonth"
+        />
+      </div>
     </div>
   </ResultFrame>
 </template>
@@ -83,12 +85,13 @@ export default defineComponent({
     const chartKey = ref(0)
     watch(
       () => props.isLoadingMonthlySales,
-      (value) => {
-        if (props.showingType === 1 && !value) {
+      (val) => {
+        if (!val) {
           chartKey.value++
         }
       }
     )
+
     return {
       getResultMonth,
       download,

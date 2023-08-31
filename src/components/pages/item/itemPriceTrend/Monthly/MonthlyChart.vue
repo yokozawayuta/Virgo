@@ -22,7 +22,6 @@
       <div class="chart-title">
         {{ $t('$monthly') + $t('$trend_tablep2') }}
       </div>
-
       <div id="monthly-trend-bar-chart" :style="{ minHeight: '400px' }"></div>
     </template>
   </ChartFrame>
@@ -30,8 +29,6 @@
 
 <script>
 import { defineComponent, onMounted, nextTick } from 'vue'
-
-import * as echarts from 'echarts'
 
 import { $t } from 'src/boot/i18n'
 import store from 'src/store/index.js'
@@ -182,15 +179,16 @@ export default defineComponent({
       mergeOption(updatedOption)
       setOption(oriOption)
       const dom = document.getElementById('monthly-trend-bar-chart')
-      echarts.dispose(dom)
       nextTick(() => {
         drawChart(dom)
       })
     }
 
     onMounted(() => {
-      mergeOption(option)
-      updateOption()
+      if (props.resultState.monthly.length > 0) {
+        mergeOption(option)
+        updateOption()
+      }
     })
 
     const download = (type) => emit('downloadMonth', type)
