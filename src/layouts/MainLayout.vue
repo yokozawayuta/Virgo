@@ -153,8 +153,9 @@
                 v-close-popup
                 class="mqitem"
                 v-if="
-                  getAllAuthOther('casestudyVisiable') &&
-                  $route.fullPath.indexOf('/growth') > -1
+                  (getAllAuthOther('casestudyVisiable') &&
+                    $route.fullPath.indexOf('/growth') > -1) ||
+                  $route.fullPath.indexOf('/statEnt') > -1
                 "
               >
                 <a :href="url.url29" target="_blank" class="noDecoration">
