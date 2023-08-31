@@ -447,6 +447,7 @@ a {
   background: #dddddd;
   color: black;
   cursor: not-allowed;
+  border: none;
 }
 .disabled-btn:hover {
   background-color: #dddddd;
@@ -494,9 +495,6 @@ a {
 }
 .item-btn1 {
   width: 170px;
-}
-.disabled-btn {
-  opacity: 0.42 !important;
 }
 
 .super-star {
